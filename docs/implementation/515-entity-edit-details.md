@@ -15,6 +15,10 @@ Frontend for [work item 515](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-
 - Logo: PNG only (the API refuses SVG, so the spec's "PNG or SVG" is narrowed), at least 256 px each side, at most 1 MB and 16 megapixels, checked from the file's own header before sending and again by the API. It cannot be sent without the rights statement, by mouse or keyboard. A logo waiting for review is read from the API's private route with the session.
 - States: default; validation errors (a summary that takes focus and a message under each field); saved (what shows now, what waits, what was withdrawn, in words); could not save (nothing changed, the form keeps what was entered; a field the API refused is marked). Leaving with unsaved changes uses the shared dialog (`useUnsavedChanges`, work `profile`).
 
+### Save and reconnect safety
+
+The details and ownership reads do not refetch on network reconnect, which would unmount the dirty form. A successful PATCH advances the form baseline before re-reading the server. If that read fails, saved text and the selected logo remain clean; a later text-only save does not upload the same logo again.
+
 ## Changes waiting (reviewers)
 
 `/entity-review/changes` lists `GET /entity-review/details`: for each change, which profile (its public name and address, added to the queue response here), when it was asked for, and the value shown now beside the one asked for. Approve, or refuse with a reason that cannot be empty and is sent as written. A change decided elsewhere (409) says so.

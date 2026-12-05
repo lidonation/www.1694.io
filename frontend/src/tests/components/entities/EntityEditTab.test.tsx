@@ -1,5 +1,9 @@
-import { render, screen } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -120,4 +124,19 @@ test('another signed-in account keeps the public profile and never reads the det
   expect(
     fetch.mock.calls.some(([url]) => String(url).endsWith('/details')),
   ).toBe(false);
+});
+
+test('network reconnect keeps the manager form and unsaved edits mounted', async () => {
+  const fetch = serve({ state: 'manager', claimPending: false, claim });
+  view();
+  const description = await screen.findByLabelText('Description');
+  fireEvent.input(description, { target: { value: 'Keep my draft.' } });
+  const calls = fetch.mock.calls.length;
+  await act(async () => {
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  });
+  expect(screen.getByLabelText('Description')).toHaveValue('Keep my draft.');
+  expect(fetch).toHaveBeenCalledTimes(calls);
 });

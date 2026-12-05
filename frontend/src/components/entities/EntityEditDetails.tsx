@@ -99,6 +99,7 @@ function EditDetails({ profile }: { profile: EntityProfile }) {
     gcTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   if (query.isPending)
     return (
@@ -167,7 +168,7 @@ function DetailsForm({
   const date = useEntityDate();
   const locale = useLocale();
   const states = detailStates(details);
-  const [baseline] = useState(() => detailsFormValues(states));
+  const [baseline, setBaseline] = useState(() => detailsFormValues(states));
   const [form, setForm] = useState<EntityDetailsForm>(baseline);
   const [errors, setErrors] = useState<DetailErrors>({});
   const [logoProblem, setLogoProblem] = useState<DetailError | null>(null);
@@ -217,9 +218,10 @@ function DetailsForm({
     onResult(null);
     inFlight.current = true;
     // Checked again here: Save can come before the check started on choosing the file.
-    const problem = form.logo ? await logoIssue(form.logo) : null;
+    const logo = form.logo !== baseline.logo ? form.logo : null;
+    const problem = logo ? await logoIssue(logo) : null;
     inFlight.current = false;
-    const found = validateDetails(form, baseline, problem);
+    const found = validateDetails({ ...form, logo }, baseline, problem);
     if (Object.keys(found).length) {
       setErrors(found);
       setAttempt((previous) => previous + 1);
@@ -227,18 +229,19 @@ function DetailsForm({
     }
     setErrors({});
     const patch = detailsPatch(form, baseline);
-    if (!form.logo && !Object.keys(patch).length) {
+    if (!logo && !Object.keys(patch).length) {
       onResult({ kind: 'unchanged' });
       return;
     }
     inFlight.current = true;
     setPending(true);
     try {
-      const saved = await saveEntityDetails(slug, patch, form.logo);
+      const saved = await saveEntityDetails(slug, patch, logo);
       if (saved.status === 'saved') {
+        setBaseline(form);
         onResult({
           kind: 'saved',
-          outcome: saveOutcome(patch, !!form.logo, states),
+          outcome: saveOutcome(patch, !!logo, states),
         });
         await onSaved();
       } else if (saved.status === 'invalid') {

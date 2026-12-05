@@ -236,7 +236,7 @@ export const hasDetailChanges = (
   form: EntityDetailsForm,
   baseline: EntityDetailsForm,
 ) =>
-  !!form.logo ||
+  form.logo !== baseline.logo ||
   entityTextFields.some(
     (name) => comparable(name, form[name]) !== comparable(name, baseline[name]),
   );

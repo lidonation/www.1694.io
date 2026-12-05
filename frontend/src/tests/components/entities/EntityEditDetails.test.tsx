@@ -343,7 +343,7 @@ test('a read that fails offers Try again', async () => {
   ).toBeInTheDocument();
 });
 
-test('a failed re-read after saving keeps the form and says the changes were saved', async () => {
+test('a failed re-read after saving keeps saved values clean and never resends them', async () => {
   view();
   await form();
   vi.stubGlobal(
@@ -358,9 +358,18 @@ test('a failed re-read after saving keeps the form and says the changes were sav
   await waitFor(() =>
     expect(screen.queryByText('Could not load your details')).toBeNull(),
   );
+  expect(screen.getByLabelText('Description')).toHaveValue('Saved words.');
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Discard changes' }),
+    ).toBeDisabled(),
+  );
+  const fetch = vi.mocked(globalThis.fetch);
+  save();
+  await screen.findByText('Nothing to save');
   expect(
-    screen.getByRole('form', { name: 'Edit details' }),
-  ).toBeInTheDocument();
+    fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH'),
+  ).toHaveLength(1);
 });
 
 test('leaving with unsaved changes asks first, through the shared dialog', async () => {
@@ -377,4 +386,34 @@ test('leaving with unsaved changes asks first, through the shared dialog', async
     await screen.findByRole('alertdialog', { name: 'Leave without saving?' }),
   ).toBeVisible();
   expect(router.push).not.toHaveBeenCalled();
+});
+
+test('a saved logo is not uploaded again when the refresh fails and another field changes', async () => {
+  view();
+  await form();
+  const fetch = vi.fn(async (_url: string, init?: RequestInit) =>
+    init?.method === 'PATCH' ? json(200, {}) : json(503, {}),
+  );
+  vi.stubGlobal('fetch', fetch);
+  fireEvent.change(document.querySelector('[data-entity-logo-input]')!, {
+    target: { files: [png()] },
+  });
+  fireEvent.click(screen.getByRole('checkbox', { name: /I have the right/ }));
+  save();
+  await screen.findByText('Changes saved');
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Discard changes' }),
+    ).toBeDisabled(),
+  );
+  type('Description', 'Another update.');
+  save();
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH'),
+    ).toHaveLength(2),
+  );
+  expect(
+    fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')[1][1]?.body,
+  ).toBe('{"description":"Another update."}');
 });
