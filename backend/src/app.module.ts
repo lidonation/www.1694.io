@@ -1,3 +1,4 @@
+import { DonorNamesModule } from './donor-names/donor-names.module';
 import { EntityClaimsModule } from './entity-claims/entity-claims.module';
 import { EntityDisputesModule } from './entity-disputes/entity-disputes.module';
 import { EntityReviewModule } from './entity-review/entity-review.module';
@@ -55,6 +56,7 @@ import { FundingGroupsModule } from './funding-groups/funding-groups.module';
       }),
     }),
     AnalyticsModule,
+    DonorNamesModule,
     FundingGroupsModule,
     EntityProfileModule,
     EntityReviewModule,
