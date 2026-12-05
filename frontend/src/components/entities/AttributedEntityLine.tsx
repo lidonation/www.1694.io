@@ -1,7 +1,6 @@
 'use client';
 
 import type { EntityAttribution } from '@/lib/entityAttribution';
-import { useTheme } from '@/hooks/useTheme';
 import { EntityLine } from './EntityLine';
 import type { EntityLineProps } from './entity.types';
 
@@ -18,7 +17,6 @@ export function AttributedEntityLine({
   attribution: EntityAttribution;
   label: EntityLineProps['label'];
 }) {
-  const { resolvedTheme } = useTheme();
   return (
     <EntityLine
       label={label}
@@ -29,7 +27,8 @@ export function AttributedEntityLine({
           attribution.status === 'claimed_wallet_linked'
             ? 'wallet-linked'
             : attribution.status,
-        logoUrl: attribution.logo?.[resolvedTheme],
+        logoUrl: attribution.logo?.light,
+        darkLogoUrl: attribution.logo?.dark,
       }}
       basis={label === 'entity' ? bases[attribution.tie.basis] : undefined}
     />

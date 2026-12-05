@@ -11,6 +11,8 @@ export type EntityReference = {
   status: EntityStatus;
   /** Present only where 1694.io has permission to show the logo. */
   logoUrl?: string | null;
+  /** The dark-theme variant of logoUrl, under the same permission. */
+  darkLogoUrl?: string | null;
 };
 
 /** The card's one headline figure (spec 17 section 5). */

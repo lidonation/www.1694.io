@@ -25,37 +25,55 @@ export function entityInitials(name: string) {
 export function EntityTile({
   name,
   logoUrl,
+  darkLogoUrl,
   size = 'large',
 }: {
   name: string;
   logoUrl?: string | null;
+  /** Shown instead of logoUrl under the dark theme, swapped by CSS so server and client render the same markup. */
+  darkLogoUrl?: string | null;
   size?: keyof typeof sizes;
 }) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
   const frame = cx(
-    'rounded-medium inline-flex shrink-0 items-center justify-center overflow-hidden',
+    'rounded-medium shrink-0 items-center justify-center overflow-hidden',
     sizes[size],
   );
-  if (logoUrl && logoUrl !== failedLogo)
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- Entity logos come from the entity's own hosts, which the image optimizer does not allow.
-      <img
-        src={logoUrl}
-        alt=""
-        onError={() => setFailedLogo(logoUrl)}
-        data-entity-tile="logo"
-        className={cx(
-          frame,
-          'bg-surface-raised border-border-subtle border object-contain',
-        )}
-      />
+  const logoKey = [logoUrl, darkLogoUrl].filter(Boolean).join(' ');
+  const logo = (src: string, theme?: 'light' | 'dark') => (
+    // eslint-disable-next-line @next/next/no-img-element -- Entity logos come from the entity's own hosts, which the image optimizer does not allow.
+    <img
+      key={src}
+      src={src}
+      alt=""
+      onError={() => setFailedLogo(logoKey)}
+      data-entity-tile="logo"
+      data-logo-theme={theme}
+      className={cx(
+        frame,
+        'bg-surface-raised border-border-subtle border object-contain',
+        theme === 'dark'
+          ? 'hidden [[data-theme=dark]_&]:inline-flex'
+          : 'inline-flex',
+        theme === 'light' && '[[data-theme=dark]_&]:hidden',
+      )}
+    />
+  );
+  if (logoUrl && logoKey !== failedLogo)
+    return darkLogoUrl && darkLogoUrl !== logoUrl ? (
+      <>
+        {logo(logoUrl, 'light')}
+        {logo(darkLogoUrl, 'dark')}
+      </>
+    ) : (
+      logo(logoUrl)
     );
   return (
     <span
       aria-hidden="true"
       data-entity-tile="initials"
       translate="no"
-      className={cx(frame, 'bg-border-subtle text-text-primary')}
+      className={cx(frame, 'bg-border-subtle text-text-primary inline-flex')}
     >
       {entityInitials(name)}
     </span>

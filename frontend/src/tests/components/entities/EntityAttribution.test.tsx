@@ -1,10 +1,11 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { ActionOrigin } from '@/components/governance/GovernanceActionFunding';
 import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
 import { ActionIdentity } from '@/components/governance/GovernanceActionIdentity';
 import { ProposalPage } from '@/components/proposals/ProposalPage';
 import { FigureStub } from '@/components/budget/FigureStub';
+import { EntityTile } from '@/components/entities/EntityTile';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
 import type { EntityAttribution } from '@/lib/entityAttribution';
@@ -129,7 +130,7 @@ test('card stub opens entity profile without changing profile-page wallet/claim 
   expect(screen.queryByText(/Claim this profile/)).not.toBeInTheDocument();
 });
 
-test('attribution logo follows theme and denied logos fall back to initials', async () => {
+test('attribution renders both permitted logos for CSS to swap, so server and client markup match', async () => {
   const { updatePreferences, resetPreferences } =
     await import('@/lib/preferences/store');
   const permitted = {
@@ -141,22 +142,46 @@ test('attribution logo follows theme and denied logos fall back to initials', as
       permission: 'Written permission',
     },
   };
-  updatePreferences({ theme: 'dark' });
   const r = record();
-  const { container, unmount: unmountLogo } = renderUi(
-    <ActionOrigin origin={r.origin} entity={permitted} />,
-  );
-  expect(container.querySelector('[data-entity-tile="logo"]')).toHaveAttribute(
-    'src',
-    permitted.logo.dark,
-  );
-  unmountLogo();
+  const logos = () =>
+    Array.from(
+      document.querySelectorAll('[data-entity-tile="logo"]'),
+      (img) => [img.getAttribute('data-logo-theme'), img.getAttribute('src')],
+    );
+  const expected = [
+    ['light', permitted.logo.light],
+    ['dark', permitted.logo.dark],
+  ];
+  try {
+    for (const theme of ['light', 'dark'] as const) {
+      updatePreferences({ theme });
+      const { unmount } = renderUi(
+        <ActionOrigin origin={r.origin} entity={permitted} />,
+      );
+      expect(logos()).toEqual(expected);
+      unmount();
+    }
+  } finally {
+    resetPreferences();
+  }
   const { unmount } = renderUi(
     <ActionOrigin origin={r.origin} entity={entity} />,
   );
   expect(screen.getByText('KL')).toBeVisible();
   unmount();
-  resetPreferences();
+});
+
+test('a failing themed logo falls back to initials for both themes', () => {
+  const { container } = renderUi(
+    <EntityTile
+      name="Kijani Labs"
+      logoUrl="/images/funding-groups/kijani.png"
+      darkLogoUrl="/images/funding-groups/kijani-dark.png"
+    />,
+  );
+  fireEvent.error(container.querySelector('[data-logo-theme="dark"]')!);
+  expect(container.querySelector('[data-entity-tile="logo"]')).toBeNull();
+  expect(screen.getByText('KL')).toBeVisible();
 });
 
 test('the full action page takes attribution only from its identity record', () => {
