@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Entity dispute form (#513): anonymous private submission, five subjects, accessible validation, retained failure state, rate-limit retry timing and reference receipt. No profile mark is added; the declined-claim ownership entry selects the reconsideration subject.
+
 - Build the MBOs & Groups directory with independent labelled filters, settled result announcements, two-column sourced group cards, historical-cycle qualifiers and PRAGMA’s not-applicable state (#529).
 - Treasury donor lines (#540): wallet grouping, live current profile/entity names and links, proof dates and script/no-stake explanations in the public analytics response; retain flat paying addresses for one compatibility release.
 

@@ -106,6 +106,8 @@ export type CheckboxProps = {
 
 export type RadioGroupProps = {
   label: string;
+  error?: ReactNode;
+  required?: boolean;
   options: SelectOption[];
   value?: string;
   defaultValue?: string;

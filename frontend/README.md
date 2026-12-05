@@ -985,8 +985,7 @@ switches are in `scripts/entities-browser-fixture.mjs`; CI's archive fixture
 uses the same handler. Screenshots are disposable Cypress outputs, not source.
 
 The English directory is in the public sitemap; filtered addresses and draft
-translations remain noindex. Entity profiles and their public Record tabs are published; owner, claim and
-dispute child pages remain guarded. The five non-English catalogs contain unreviewed drafts;
+translations remain noindex. Entity profiles and their public Record tabs are published; owner and claim child pages remain guarded; dispute pages are anonymous and noindex. The five non-English catalogs contain unreviewed drafts;
 community/Weblate approval remains [#523](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/523).
 
 ### Entity attribution on records (#506)
@@ -1038,6 +1037,21 @@ DEV_BROWSER_PATH=/en/dev/entity-attribution DEV_BROWSER_SPEC=cypress/dev/entityA
 The dev-only fixture exercises both records with and without a long entity
 name. Cypress checks 375/1280 px in both themes, named profile links, focus,
 reflow, and axe. The fixture is excluded from production by `page.dev.tsx`.
+
+### Raising an entity dispute (#513)
+
+The anonymous `/cardano-treasury-funded-entities/<slug>/dispute` form posts only
+subject, plain text and email to #509. It keeps failed submissions in memory,
+shows the server retry time, and focuses a private reference on success without
+changing public profile state. `?subject=other` is the integration address for
+#511's declined-claim ownership entry, now linked with that subject. No unverified `claimId` is
+sent. Draft translations remain subject to #523.
+
+Run `pnpm test:entity-dispute-browser` after building with
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19650`; the runner owns its three
+loopback listeners and covers phone/desktop, both themes, anonymous sending,
+unchanged profile content, errors, keyboard/focus and axe. See
+[the consumer contract](../docs/implementation/513-entity-dispute.md).
 
 ### MBOs & Groups directory
 

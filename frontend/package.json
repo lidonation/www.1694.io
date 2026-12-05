@@ -65,7 +65,8 @@
     "test:analytics-locales-browser": "NEXT_PUBLIC_NETWORK_ID=0 NEXT_PUBLIC_BASE_URL_API=/api pnpm build && DEV_BROWSER_PRODUCTION=1 DEV_BROWSER_WIDTH=1280 DEV_BROWSER_PATH=/de/analytics DEV_BROWSER_SPEC=cypress/dev/analyticsLocales.cy.ts node scripts/test-feedback-browser.mjs",
     "test:entities-directory-browser": "node scripts/test-entities-directory-browser.mjs",
     "test:mbo-routes": "node scripts/test-mbo-routes.mjs",
-    "test:mbo-directory": "node scripts/test-mbo-directory.mjs"
+    "test:mbo-directory": "node scripts/test-mbo-directory.mjs",
+    "test:entity-dispute-browser": "node scripts/test-entity-dispute.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",

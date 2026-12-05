@@ -3913,5 +3913,43 @@
       "closed": "Umefungwa",
       "ongoing": "Unaendelea"
     }
+  },
+  "entityDispute": {
+    "title": "Wasilisha pingamizi",
+    "intro": "Kuna jambo lisilo sahihi kwenye wasifu huu? Tuambie kosa na jinsi tunavyoweza kulikagua. Huhitaji kuingia.",
+    "subject": "Linahusu nini?",
+    "text": "Ni nini kisicho sahihi na kinawezaje kukaguliwa?",
+    "textHint": "Weka vyanzo au viungo vinavyosaidia ukaguzi. Hadi herufi 10,000; maandishi ya kawaida pekee.",
+    "email": "Anwani yako ya barua pepe",
+    "emailHint": "Mkaguzi wa Lido Nation pekee ndiye anayesoma unachotuma. Anwani yako ya barua pepe haitawekwa hadharani.",
+    "required": "Sehemu zote zinahitajika.",
+    "send": "Tuma pingamizi",
+    "sending": "Inatuma…",
+    "cancel": "Ghairi",
+    "nextTitle": "Nini kinafuata?",
+    "nextBody": "Mtu wa Lido Nation hushughulikia kila pingamizi. Hakuna muda wa ukaguzi unaoahidiwa.",
+    "unchanged": "Wasifu haubadiliki hadi mtu wa Lido Nation aamue. Pingamizi lako halionyeshwi kwenye wasifu.",
+    "errorsTitle": "Kagua pingamizi lako",
+    "errorsBody": "Tafadhali rekebisha sehemu zilizoainishwa hapa chini.",
+    "subjectError": "Chagua jambo ambalo pingamizi lako linahusu.",
+    "textError": "Eleza kosa na jinsi ya kulikagua kwa maandishi ya kawaida yasiyozidi herufi 10,000.",
+    "emailError": "Weka anwani halali ya barua pepe, kama wewe@example.org.",
+    "failedTitle": "Imeshindikana kutuma pingamizi lako",
+    "failedBody": "Hatukuweza kuthibitisha kuwa pingamizi lako limepokelewa. Kila ulichoandika bado kipo hapa. Jaribu tena ukiwa tayari.",
+    "rateTitle": "Mapingamizi mengi sana",
+    "rateBody": "Jaribu tena baada ya sekunde {seconds}. Kila ulichoandika bado kipo hapa.",
+    "rateUnknown": "Jaribu tena baadaye. Kila ulichoandika bado kipo hapa.",
+    "sentTitle": "Pingamizi lako limetumwa",
+    "sentBody": "Mtu wa Lido Nation atashughulikia pingamizi lako. Ulichotuma ni cha faragha; hifadhi rejeleo hili kwa maswali.",
+    "reference": "Rejeleo lako:",
+    "back": "Rudi kwenye wasifu",
+    "subjects": {
+      "wrong_managers": "Wasifu unasimamiwa na watu wasiofaa",
+      "wrong_detail": "Taarifa si sahihi",
+      "wrong_wallet": "Pochi iliyounganishwa haipaswi kuwa hapa",
+      "wrong_attribution": "Hatua au pendekezo limehusishwa na huluki isiyo sahihi",
+      "other": "Jambo jingine"
+    },
+    "rateReady": "Unaweza kujaribu tena sasa. Kila ulichoandika bado kipo hapa."
   }
 }

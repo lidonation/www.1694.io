@@ -1,6 +1,6 @@
 'use client';
 
-import { FieldLabel, Field as UiField } from '@ui-sdk/react/field';
+import { FieldError, FieldLabel, Field as UiField } from '@ui-sdk/react/field';
 import {
   Radio,
   RadioIndicator,
@@ -13,6 +13,8 @@ export type { RadioGroupProps } from './controls.types';
 
 export function RadioGroup({
   label,
+  error,
+  required,
   options,
   value,
   defaultValue,
@@ -21,7 +23,11 @@ export function RadioGroup({
   disabled,
 }: RadioGroupProps) {
   return (
-    <UiField disabled={disabled} className="flex flex-col gap-1">
+    <UiField
+      invalid={error ? true : undefined}
+      disabled={disabled}
+      className="flex flex-col gap-1"
+    >
       <FieldLabel className="type-label text-text-primary">{label}</FieldLabel>
       <UiRadioGroup
         value={value}
@@ -30,6 +36,7 @@ export function RadioGroup({
           if (typeof next === 'string') onValueChange?.(next);
         }}
         name={name}
+        required={required}
         className="flex flex-col"
       >
         {options.map((option) => (
@@ -52,6 +59,11 @@ export function RadioGroup({
           </label>
         ))}
       </UiRadioGroup>
+      {error ? (
+        <FieldError match className="type-body-small text-status-danger">
+          {error}
+        </FieldError>
+      ) : null}
     </UiField>
   );
 }

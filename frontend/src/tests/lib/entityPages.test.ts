@@ -14,9 +14,14 @@ const lookup = vi.hoisted(() => vi.fn());
 vi.mock('@/services/requests/getEntityProfile', () => ({
   loadEntityProfile: lookup,
 }));
+vi.mock('@/components/entities/EntityDisputeClient', () => ({
+  EntityDisputeClient: () => null,
+}));
 vi.mock('@/components/entities/EntityProfileClient', () => ({
   EntityProfileClient: () => null,
 }));
+
+vi.mock('../../app/[locale]/not-found', () => ({ SiteNotFound: () => null }));
 
 const pages = import.meta.glob(
   '../../app/\[locale\]/cardano-treasury-funded-entities/**/page.tsx',
@@ -26,12 +31,13 @@ const profilePage = Object.keys(pages).find((path) =>
 )!;
 beforeEach(() => lookup.mockReset());
 
-test('claim and dispute pages still to build are real not-found pages, not empty frames', async () => {
+test('the claim page still to build is a real not-found page, not an empty frame', async () => {
   expect(Object.keys(pages)).toHaveLength(7);
   for (const [path, load] of Object.entries(pages)) {
     if (
       path === profilePage ||
       path.endsWith('/record/page.tsx') ||
+      path.endsWith('/dispute/page.tsx') ||
       path.endsWith('/edit/page.tsx') ||
       path.endsWith('/wallets/page.tsx') ||
       !path.includes('[slug]')
@@ -114,6 +120,87 @@ test('record page keeps its canonical tab and alias redirect', async () => {
     });
   }
 });
+
+test('dispute page supplies the profile and a validated subject without reading a session, and is always noindex', async () => {
+  const load = Object.entries(pages).find(([path]) =>
+    path.endsWith('/dispute/page.tsx'),
+  )![1];
+  const page = (await load()) as {
+    default: (props: {
+      params: Promise<object>;
+      searchParams: Promise<object>;
+    }) => Promise<{
+      key: string;
+      props: { initialSubject?: string; seed: unknown };
+    }>;
+    generateMetadata: (props: {
+      params: Promise<object>;
+    }) => Promise<{ robots: unknown }>;
+  };
+  const params = Promise.resolve({ locale: 'de', slug: 'kijani-labs' });
+  lookup.mockResolvedValue({ status: 'found', value: fixture });
+  const rendered = await page.default({
+    params,
+    searchParams: Promise.resolve({}),
+  });
+  expect((rendered as unknown as { key: string }).key).toBe('kijani-labs');
+  expect(
+    (
+      await page.default({
+        params,
+        searchParams: Promise.resolve({ subject: 'other' }),
+      })
+    ).props.initialSubject,
+  ).toBe('other');
+  expect(
+    (
+      await page.default({
+        params,
+        searchParams: Promise.resolve({ subject: 'unknown' }),
+      })
+    ).props.initialSubject,
+  ).toBeUndefined();
+  expect((await page.generateMetadata({ params })).robots).toEqual({
+    index: false,
+    follow: true,
+  });
+  lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
+  await expect(
+    page.default({
+      params,
+      searchParams: Promise.resolve({ subject: 'other' }),
+    }),
+  ).rejects.toThrow(
+    'NEXT_REDIRECT;/de/cardano-treasury-funded-entities/kijani/dispute?subject=other',
+  );
+});
+
+test.each([
+  { subject: 'other' },
+  { subject: 'wrong_wallet' },
+  { subject: 'unknown' },
+  { subject: ['other', 'wrong_wallet'] },
+])(
+  'dispute status page restores only a validated subject: $subject',
+  async ({ subject }) => {
+    const { default: statusPage } =
+      await import('../../app/[locale]/entity-route-status/page');
+    const rendered = await statusPage({
+      searchParams: Promise.resolve({
+        entity: 'kijani-labs',
+        status: '503',
+        tab: 'dispute',
+        subject,
+      }),
+    });
+    expect(rendered.props.initialSubject).toBe(
+      typeof subject === 'string' && subject !== 'unknown'
+        ? subject
+        : undefined,
+    );
+    expect(rendered.props.seed).toEqual({ status: 'failed' });
+  },
+);
 
 test.each(['edit', 'wallets'])(
   '%s reads the profile with its guarded client, a titled noindex page',

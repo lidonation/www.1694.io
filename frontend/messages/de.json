@@ -3913,5 +3913,43 @@
       "closed": "Geschlossen",
       "ongoing": "Laufend"
     }
+  },
+  "entityDispute": {
+    "title": "Einen Einwand melden",
+    "intro": "Ist etwas an diesem Profil falsch? Beschreiben Sie es und wie wir es prüfen können. Eine Anmeldung ist nicht nötig.",
+    "subject": "Worum geht es?",
+    "text": "Was ist falsch und wie lässt es sich prüfen?",
+    "textHint": "Fügen Sie hilfreiche Quellen oder Links hinzu. Bis zu 10.000 Zeichen; nur einfacher Text.",
+    "email": "Ihre E-Mail-Adresse",
+    "emailHint": "Nur die prüfende Person bei Lido Nation liest Ihre Angaben. Ihre E-Mail-Adresse wird nicht veröffentlicht.",
+    "required": "Alle Felder sind erforderlich.",
+    "send": "Einwand senden",
+    "sending": "Wird gesendet…",
+    "cancel": "Abbrechen",
+    "nextTitle": "Wie geht es weiter?",
+    "nextBody": "Eine Person bei Lido Nation bearbeitet jeden Einwand. Es wird keine Bearbeitungszeit zugesagt.",
+    "unchanged": "Das Profil bleibt unverändert, bis eine Person bei Lido Nation entscheidet. Ihr Einwand erscheint nicht im Profil.",
+    "errorsTitle": "Prüfen Sie Ihren Einwand",
+    "errorsBody": "Bitte korrigieren Sie die unten markierten Felder.",
+    "subjectError": "Wählen Sie, worum es bei Ihrem Einwand geht.",
+    "textError": "Beschreiben Sie den Fehler und wie er geprüft werden kann, mit bis zu 10.000 Zeichen einfachem Text.",
+    "emailError": "Geben Sie eine gültige E-Mail-Adresse ein, etwa sie@example.org.",
+    "failedTitle": "Ihr Einwand konnte nicht gesendet werden",
+    "failedBody": "Wir konnten den Eingang Ihres Einwands nicht bestätigen. Alle Angaben sind noch vorhanden. Versuchen Sie es erneut, wenn Sie bereit sind.",
+    "rateTitle": "Zu viele Einwände",
+    "rateBody": "Versuchen Sie es in {seconds} Sekunden erneut. Alle Angaben sind noch vorhanden.",
+    "rateUnknown": "Versuchen Sie es später erneut. Alle Angaben sind noch vorhanden.",
+    "sentTitle": "Ihr Einwand wurde gesendet",
+    "sentBody": "Eine Person bei Lido Nation wird Ihren Einwand bearbeiten. Ihre Angaben sind vertraulich; bewahren Sie diese Referenz für Rückfragen auf.",
+    "reference": "Ihre Referenz:",
+    "back": "Zurück zum Profil",
+    "subjects": {
+      "wrong_managers": "Das Profil wird von den falschen Personen verwaltet",
+      "wrong_detail": "Eine Angabe ist falsch",
+      "wrong_wallet": "Eine verknüpfte Wallet gehört nicht hierher",
+      "wrong_attribution": "Eine Aktion oder ein Vorschlag ist der falschen Entität zugeordnet",
+      "other": "Etwas anderes"
+    },
+    "rateReady": "Sie können es jetzt erneut versuchen. Alle Angaben sind noch vorhanden."
   }
 }

@@ -91,7 +91,10 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
           {t(state === 'declined' ? 'newClaim' : 'claim')}
         </Button>
         {state === 'declined' && (
-          <Button variant="secondary" href={entityPath(slug, 'dispute')}>
+          <Button
+            variant="secondary"
+            href={`${entityPath(slug, 'dispute')}?subject=other`}
+          >
             {t('anotherLook')}
           </Button>
         )}

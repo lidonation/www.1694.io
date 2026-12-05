@@ -1,3 +1,4 @@
+import { disputeSubject } from './entityDispute';
 import {
   entityDirectoryPath,
   entityPath,
@@ -14,7 +15,7 @@ export const entityStatusPath = '/entity-route-status';
 
 // The profile is answered from its lookup: found renders, a retired alias
 // moves, unknown is a real 404 and a failed read a 503. The pages still to be
-// built (claim, dispute) keep the 404 guard.
+// built (claim) keep the 404 guard.
 // Like proposalDetailRoute, this keeps the status outside streaming layouts.
 export async function entityRouteResponse(
   url: URL,
@@ -44,7 +45,9 @@ export async function entityRouteResponse(
   };
   const child = parts.length === 3 ? parts[2] : undefined;
   const tab =
-    child !== 'profile' && isEntityProfileTab(child) ? child : 'profile';
+    child !== 'profile' && (child === 'dispute' || isEntityProfileTab(child))
+      ? child
+      : 'profile';
   const profile =
     (parts.length === 2 || tab !== 'profile') && isEntitySlug(parts[1]);
   if (profile && !localized) return null;
@@ -64,6 +67,12 @@ export async function entityRouteResponse(
       status: String(status),
       ...(tab !== 'profile' ? { tab } : {}),
     });
+    if (tab === 'dispute') {
+      const subjects = url.searchParams.getAll('subject');
+      const subject =
+        subjects.length === 1 ? disputeSubject(subjects[0]) : undefined;
+      if (subject) params.subject = subject;
+    }
     if (status === 503) Object.assign(headers, { 'Retry-After': '30' });
   }
   if (head) return new Response(null, { status, headers });

@@ -3913,5 +3913,43 @@
       "closed": "Đã đóng",
       "ongoing": "Đang diễn ra"
     }
+  },
+  "entityDispute": {
+    "title": "Gửi phản đối",
+    "intro": "Có thông tin sai trên hồ sơ này? Hãy cho chúng tôi biết lỗi và cách kiểm tra. Bạn không cần đăng nhập.",
+    "subject": "Về vấn đề gì?",
+    "text": "Điều gì sai và có thể kiểm tra bằng cách nào?",
+    "textHint": "Kèm nguồn hoặc liên kết giúp kiểm tra. Tối đa 10.000 ký tự; chỉ văn bản thuần túy.",
+    "email": "Địa chỉ email của bạn",
+    "emailHint": "Chỉ người xét duyệt tại Lido Nation đọc nội dung bạn gửi. Địa chỉ email không được công khai.",
+    "required": "Tất cả các trường đều bắt buộc.",
+    "send": "Gửi phản đối",
+    "sending": "Đang gửi…",
+    "cancel": "Hủy",
+    "nextTitle": "Tiếp theo là gì?",
+    "nextBody": "Một người tại Lido Nation xử lý từng phản đối. Không hứa hẹn thời gian xét duyệt.",
+    "unchanged": "Hồ sơ không thay đổi cho đến khi một người tại Lido Nation quyết định. Phản đối không xuất hiện trên hồ sơ.",
+    "errorsTitle": "Kiểm tra phản đối",
+    "errorsBody": "Vui lòng sửa các trường được đánh dấu bên dưới.",
+    "subjectError": "Chọn vấn đề bạn muốn phản đối.",
+    "textError": "Nhập lỗi và cách kiểm tra bằng văn bản thuần túy, tối đa 10.000 ký tự.",
+    "emailError": "Nhập địa chỉ email hợp lệ, chẳng hạn ban@example.org.",
+    "failedTitle": "Không thể gửi phản đối",
+    "failedBody": "Chúng tôi chưa thể xác nhận đã nhận phản đối. Mọi nội dung bạn nhập vẫn còn đây. Hãy thử lại khi sẵn sàng.",
+    "rateTitle": "Quá nhiều phản đối",
+    "rateBody": "Thử lại sau {seconds} giây. Mọi nội dung bạn nhập vẫn còn đây.",
+    "rateUnknown": "Hãy thử lại sau. Mọi nội dung bạn nhập vẫn còn đây.",
+    "sentTitle": "Đã gửi phản đối",
+    "sentBody": "Một người tại Lido Nation sẽ xử lý phản đối. Nội dung bạn gửi là riêng tư; hãy giữ mã này để hỏi thêm khi cần.",
+    "reference": "Mã tham chiếu:",
+    "back": "Quay lại hồ sơ",
+    "subjects": {
+      "wrong_managers": "Hồ sơ do sai người quản lý",
+      "wrong_detail": "Một chi tiết không đúng",
+      "wrong_wallet": "Ví liên kết không nên có ở đây",
+      "wrong_attribution": "Hành động hoặc đề xuất được gắn với sai thực thể",
+      "other": "Vấn đề khác"
+    },
+    "rateReady": "Bạn có thể thử lại ngay. Mọi nội dung bạn nhập vẫn còn đây."
   }
 }

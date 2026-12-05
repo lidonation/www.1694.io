@@ -150,7 +150,10 @@ test.each([
       expect(container.querySelector('script')).toBeNull();
       expect(
         screen.getByRole('link', { name: 'Ask for another look' }),
-      ).toHaveAttribute('href', expect.stringContaining('/dispute'));
+      ).toHaveAttribute(
+        'href',
+        expect.stringContaining('/dispute?subject=other'),
+      );
     }
     if (ownState === 'in_review')
       expect(screen.getByText(/private@example.test/)).toBeVisible();
