@@ -116,7 +116,7 @@ test('record page keeps its canonical tab and alias redirect', async () => {
 });
 
 test.each(['edit', 'wallets'])(
-  '%s reads the profile with its guarded client and keeps noindex',
+  '%s reads the profile with its guarded client, a titled noindex page',
   async (tab) => {
     const load = Object.entries(pages).find(([path]) =>
       path.endsWith(`/${tab}/page.tsx`),
@@ -125,7 +125,9 @@ test.each(['edit', 'wallets'])(
       default: (props: {
         params: Promise<object>;
       }) => Promise<{ props: { tab: string; seed: unknown } }>;
-      metadata: { robots: unknown };
+      generateMetadata: (props: {
+        params: Promise<object>;
+      }) => Promise<{ title: unknown; robots: unknown }>;
     };
     const params = Promise.resolve({ locale: 'en', slug: 'kijani-labs' });
     lookup.mockResolvedValue({ status: 'found', value: fixture });
@@ -133,7 +135,13 @@ test.each(['edit', 'wallets'])(
       tab,
       seed: { status: 'found' },
     });
-    expect(page.metadata.robots).toEqual({ index: false, follow: true });
+    const label = tab === 'edit' ? 'Edit details' : 'Linked wallets';
+    expect(await page.generateMetadata({ params })).toMatchObject({
+      title: {
+        absolute: `${label} · Kijani Labs · Cardano Entities · 1694.io`,
+      },
+      robots: { index: false, follow: true },
+    });
     lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
     await expect(page.default({ params })).rejects.toThrow(
       `NEXT_REDIRECT;/en/cardano-treasury-funded-entities/kijani/${tab}`,

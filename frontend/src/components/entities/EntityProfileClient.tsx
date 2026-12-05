@@ -4,11 +4,10 @@ import { useEffect } from 'react';
 import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { entityPath } from '@/lib/entityRoutes';
-import type { EntityProfileResult } from '@/lib/entityProfile';
+import { entityPath, type EntityProfileTab } from '@/lib/entityRoutes';
+import { entityStatus, type EntityProfileResult } from '@/lib/entityProfile';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityProfile } from './EntityProfile';
-import { entityStatus } from '@/lib/entityProfile';
 import { EntityOwnershipProvider } from './EntityOwnership';
 import { EntityRecord } from './EntityRecord';
 
@@ -19,7 +18,7 @@ export function EntityProfileClient({
   tab = 'profile',
 }: {
   slug: string;
-  tab?: 'profile' | 'record' | 'edit' | 'wallets';
+  tab?: EntityProfileTab;
   seed: Exclude<EntityProfileResult, { status: 'moved' }>;
 }) {
   const client = useQueryClient();

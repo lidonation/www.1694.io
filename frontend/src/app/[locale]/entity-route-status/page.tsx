@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
-import { isEntitySlug } from '@/lib/entityRoutes';
+import { isEntityProfileTab, isEntitySlug } from '@/lib/entityRoutes';
 import { SiteNotFound } from '../not-found';
 
 export const metadata: Metadata = { robots: { index: false, follow: true } };
@@ -21,13 +21,7 @@ export default async function EntityRouteStatus({
     return (
       <EntityProfileClient
         slug={query.entity}
-        tab={
-          query.tab === 'edit' ||
-          query.tab === 'wallets' ||
-          query.tab === 'record'
-            ? query.tab
-            : 'profile'
-        }
+        tab={isEntityProfileTab(query.tab) ? query.tab : 'profile'}
         seed={{ status: query.status === '503' ? 'failed' : 'not-found' }}
       />
     );

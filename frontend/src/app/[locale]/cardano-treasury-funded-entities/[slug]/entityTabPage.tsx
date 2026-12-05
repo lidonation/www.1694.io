@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
 import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
-import { entityPageFrame, entityPath } from '@/lib/entityRoutes';
+import {
+  entityPageFrame,
+  entityPath,
+  isIndexableEntityPage,
+  type EntityProfileTab,
+} from '@/lib/entityRoutes';
 import { loadEntityProfile } from '@/services/requests/getEntityProfile';
 import {
   metaDescription,
@@ -11,12 +16,11 @@ import {
 import type { Locale } from '@/constants/locales';
 
 export type EntityTabParams = Promise<{ locale: string; slug: string }>;
-type EntityTab = 'profile' | 'record' | 'edit' | 'wallets';
 
 /** Metadata for a public entity tab: noindex unless the profile is found. */
 export async function entityTabMetadata(
   params: EntityTabParams,
-  tab: EntityTab,
+  tab: EntityProfileTab,
 ): Promise<Metadata> {
   const { slug, locale } = await params;
   const result = await loadEntityProfile(slug);
@@ -31,15 +35,20 @@ export async function entityTabMetadata(
       tab,
     ).metadata,
     description: metaDescription(profile.identity.description?.value ?? null),
+    // Owner tabs keep the frame's noindex.
     ...publicRouteMetadata(
       locale as Locale,
       entityPath(profile.slug, tab) as PublicMetadataPath,
+      { query: '', indexable: isIndexableEntityPage(tab) },
     ),
   };
 }
 
 /** A public entity tab: a retired alias moves to the same tab on its slug. */
-export async function renderEntityTab(params: EntityTabParams, tab: EntityTab) {
+export async function renderEntityTab(
+  params: EntityTabParams,
+  tab: EntityProfileTab,
+) {
   const { locale, slug } = await params;
   const result = await loadEntityProfile(slug);
   if (result.status === 'moved')

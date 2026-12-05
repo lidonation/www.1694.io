@@ -1,7 +1,17 @@
 import type { Metadata } from 'next';
-import { renderEntityTab, type EntityTabParams } from '../entityTabPage';
+import {
+  entityTabMetadata,
+  renderEntityTab,
+  type EntityTabParams,
+} from '../entityTabPage';
 
-export const metadata: Metadata = { robots: { index: false, follow: true } };
+export function generateMetadata({
+  params,
+}: {
+  params: EntityTabParams;
+}): Promise<Metadata> {
+  return entityTabMetadata(params, 'wallets');
+}
 
 export default function Page({ params }: { params: EntityTabParams }) {
   return renderEntityTab(params, 'wallets');

@@ -1,4 +1,9 @@
-import { entityDirectoryPath, entityPath, isEntitySlug } from './entityRoutes';
+import {
+  entityDirectoryPath,
+  entityPath,
+  isEntityProfileTab,
+  isEntitySlug,
+} from './entityRoutes';
 import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
@@ -37,13 +42,11 @@ export async function entityRouteResponse(
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, follow',
   };
+  const child = parts.length === 3 ? parts[2] : undefined;
   const tab =
-    parts.length === 3 && ['record', 'edit', 'wallets'].includes(parts[2])
-      ? (parts[2] as 'record' | 'edit' | 'wallets')
-      : 'profile';
+    child !== 'profile' && isEntityProfileTab(child) ? child : 'profile';
   const profile =
-    (parts.length === 2 || (parts.length === 3 && tab !== 'profile')) &&
-    isEntitySlug(parts[1]);
+    (parts.length === 2 || tab !== 'profile') && isEntitySlug(parts[1]);
   if (profile && !localized) return null;
   let status = 404;
   const params: Record<string, string> = { path: url.pathname };
