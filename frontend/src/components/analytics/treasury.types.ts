@@ -57,7 +57,20 @@ export interface TreasuryDonation {
   payingAddresses: { address: string; stake_address: string | null }[] | null;
   kind: 'donation' | 'deposit_not_returned';
   depositKind: 'proposal_deposit' | 'pool_deposit' | null;
-  donorName: null;
+  wallets: {
+    address: string;
+    additionalAddressCount: number;
+    stakeAddress: string | null;
+    name: {
+      text: string;
+      kind: 'drep' | 'entity';
+      href: string;
+      method: 'signed_message' | 'signed_message_offline';
+      provedAt: string;
+      lastConfirmed: boolean;
+    } | null;
+    cannotCarryName: 'script' | 'no_stake_key' | null;
+  }[];
 }
 
 export interface TreasuryWithdrawalData {

@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Treasury donor lines (#540): wallet grouping, live current profile/entity names and links, proof dates and script/no-stake explanations in the public analytics response; retain flat paying addresses for one compatibility release.
+
 - Add the MBOs & Groups directory API with name/alias search, independent kind and funding-role filters, entry counts, sourced model-specific funding cards, explicit historical/current scopes and PRAGMA’s no-process state (#526).
 
 - Add the sourced group detail API, date-gated cycle selection, independent funding states and canonical recipient history (#527).

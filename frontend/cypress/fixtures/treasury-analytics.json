@@ -106,7 +106,7 @@
           ],
           "kind": "deposit_not_returned",
           "depositKind": "proposal_deposit",
-          "donorName": null
+          "wallets": []
         }
       ]
     }
