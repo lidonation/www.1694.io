@@ -35,13 +35,16 @@ export class FundingGroupsService {
       cycles: {
         slug: string;
         label: string;
-        state: string;
+        state: FundingCycle['state'];
         position: number;
         hasRecords: boolean;
+        startDate: string;
+        endDate: string;
       }[];
     })[] = await this.db.query(`
       SELECT g.*, COALESCE((SELECT jsonb_agg(jsonb_build_object(
         'slug',c.slug,'label',c.record->>'label','state',c.record->>'state','position',c.position,
+        'startDate',c.start_date::text,'endDate',c.end_date::text,
         'hasRecords',(COALESCE(jsonb_array_length(c.record->'proposalList'->'rows'),0)>0 OR EXISTS(SELECT 1 FROM funding_cycle_actions a WHERE a.group_slug=c.group_slug AND a.cycle_slug=c.slug))) ORDER BY c.position)
         FROM funding_cycles c WHERE c.group_slug=g.slug),'[]'::jsonb) AS cycles
       FROM funding_groups g ORDER BY g.position

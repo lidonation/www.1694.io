@@ -68,7 +68,10 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
         providers: [
           {
             provide: FundingDirectoryService,
-            useValue: new FundingDirectoryService(db, summaries),
+            useValue: new FundingDirectoryService(
+              new FundingGroupsService(db),
+              summaries,
+            ),
           },
         ],
       }).compile();

@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { FundingGroupsService } from './funding-groups.service';
 import { CycleSummaryService } from './cycle-summary.service';
 import type { FundingGroup } from './funding-groups.schema';
 import type {
@@ -11,12 +10,6 @@ import type {
   FundingDirectoryResponse,
 } from './funding-directory.contract';
 
-type DirectoryRow = {
-  slug: string;
-  position: number;
-  record: Omit<FundingGroup, 'slug' | 'position'>;
-  cycles: DirectoryCycle[];
-};
 const roleLabel = (roles: FundingGroup['fundingRoles']) => {
   const recipient = roles.recipient.status === 'confirmed';
   const administrator = roles.administrator.status === 'confirmed';
@@ -33,25 +26,16 @@ const roleLabel = (roles: FundingGroup['fundingRoles']) => {
 export class FundingDirectoryService {
   private readonly logger = new Logger(FundingDirectoryService.name);
   constructor(
-    @InjectDataSource() private readonly db: DataSource,
+    private readonly groups: FundingGroupsService,
     private readonly summaries: CycleSummaryService,
   ) {}
 
   async read(query: FundingDirectoryQuery): Promise<FundingDirectoryResponse> {
-    // Counts and filtered identities originate from one catalogue read. Search
-    // is literal, so SQL wildcard characters cannot broaden a name or alias.
-    const rows: DirectoryRow[] = await this.db.query(`
-      SELECT g.*, COALESCE((SELECT jsonb_agg(jsonb_build_object(
-        'slug',c.slug,'label',c.record->>'label','state',c.record->>'state',
-        'position',c.position,'startDate',c.start_date::text,'endDate',c.end_date::text,
-        'hasRecords',(COALESCE(jsonb_array_length(c.record->'proposalList'->'rows'),0)>0 OR EXISTS(
-          SELECT 1 FROM funding_cycle_actions a WHERE a.group_slug=c.group_slug AND a.cycle_slug=c.slug))) ORDER BY c.position)
-        FROM funding_cycles c WHERE c.group_slug=g.slug),'[]'::jsonb) AS cycles
-      FROM funding_groups g
-    `);
+    // One catalogue read supplies counts and menu defaults as well as identity.
+    const rows = await this.groups.findAll();
     const term = query.q?.trim().toLowerCase() ?? '';
     const filtered = rows
-      .filter(({ record }) => {
+      .filter((record) => {
         const roles = record.fundingRoles;
         return (
           (!term ||
@@ -68,14 +52,14 @@ export class FundingDirectoryService {
       })
       .toSorted(
         (a, b) =>
-          a.record.name.localeCompare(b.record.name, 'en') ||
+          a.name.localeCompare(b.name, 'en') ||
           a.slug.localeCompare(b.slug, 'en'),
       );
     const today = new Date().toISOString().slice(0, 10);
     const entries: FundingDirectoryResponse['entries'] = [];
     // Bound provider concurrency; only matching administrators read figures.
-    for (const { slug, position, record, cycles } of filtered) {
-      const group = { slug, position, ...record };
+    for (const group of filtered) {
+      const cycles = group.cycles;
       entries.push({
         ...group,
         cycles,
@@ -88,6 +72,15 @@ export class FundingDirectoryService {
         fundingSummary: await this.fundingSummary(group, cycles, today),
       });
     }
+    if (
+      entries.some(
+        ({ fundingSummary }) =>
+          fundingSummary.state === 'unavailable' && fundingSummary.retryable,
+      )
+    )
+      this.logger.warn(
+        'One or more directory cycle summaries could not be read.',
+      );
     return { total: rows.length, count: entries.length, entries };
   }
 
@@ -143,9 +136,6 @@ export class FundingDirectoryService {
           : null,
       );
     } catch {
-      this.logger.warn(
-        `Directory cycle summary could not be read for ${group.slug}.`,
-      );
       return {
         ...unavailable('Cycle figures could not be read.'),
         retryable: true,

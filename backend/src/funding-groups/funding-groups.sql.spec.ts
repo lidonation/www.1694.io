@@ -59,7 +59,7 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
           {
             provide: FundingDirectoryService,
             useValue: new FundingDirectoryService(
-              db,
+              service,
               new CycleSummaryService(
                 service,
                 new SnapshotVendorContracts(),
