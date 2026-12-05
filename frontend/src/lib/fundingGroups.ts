@@ -81,8 +81,21 @@ const noProcessGroupSchema = fundingGroupSchema.extend({
   filters: z.array(z.never()).max(0),
   reportedFigures: z.array(z.never()).max(0),
 });
+const directoryEntriesSchema = z.array(
+  z.union([fundingGroupSchema, noProcessGroupSchema]),
+);
+// Accept legacy arrays during rollout; both paths validate every menu entry.
 export const proposalFundingGroupsSchema = z
-  .array(z.union([fundingGroupSchema, noProcessGroupSchema]))
+  .union([
+    directoryEntriesSchema,
+    z
+      .object({
+        total: z.number().int().nonnegative(),
+        count: z.number().int().nonnegative(),
+        entries: directoryEntriesSchema,
+      })
+      .transform(({ entries }) => entries),
+  ])
   .transform((groups) =>
     groups.filter(
       (g): g is z.infer<typeof fundingGroupSchema> =>
