@@ -1,3 +1,11 @@
+import 'cypress-axe';
+import { wcagAaScan } from '../../support/axe';
+import {
+  setThemePreference,
+  stubAccountReads,
+  stubDRepSession,
+} from '../../support/accountFixtures';
+
 const entityRoot = '/cardano-treasury-funded-entities';
 const entityLocales = ['en', 'de', 'ja', 'sw', 'zh', 'vi'];
 const entitySuffixes = [
@@ -144,13 +152,6 @@ describe('entity owner routes (#511)', () => {
   }
 });
 
-import 'cypress-axe';
-import { wcagAaScan } from '../../support/axe';
-import {
-  setThemePreference,
-  stubAccountReads,
-  stubDRepSession,
-} from '../../support/accountFixtures';
 const ownClaim = {
   id: '550e8400-e29b-41d4-a716-446655440000',
   state: 'approved',
