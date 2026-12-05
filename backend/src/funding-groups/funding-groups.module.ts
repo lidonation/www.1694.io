@@ -1,3 +1,5 @@
+import { FundingDirectoryController } from './funding-directory.controller';
+import { FundingDirectoryService } from './funding-directory.service';
 import { BudgetSnapshotsModule } from '../actions-proposals/budget-snapshots.module';
 import { Module } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
@@ -20,9 +22,14 @@ import { FundingGroupsService } from './funding-groups.service';
 
 @Module({
   imports: [BlockfrostModule, ProposalsModule, BudgetSnapshotsModule],
-  controllers: [FundingGroupsController, CycleSummaryController],
+  controllers: [
+    FundingDirectoryController,
+    FundingGroupsController,
+    CycleSummaryController,
+  ],
   providers: [
     FundingGroupsService,
+    FundingDirectoryService,
     CycleMandateService,
     CycleSummaryService,
     { provide: VENDOR_CONTRACT_READER, useClass: SnapshotVendorContracts },
