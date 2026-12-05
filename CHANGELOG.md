@@ -15,6 +15,7 @@ changes.
 - Donor-name storage (#538): wallet-scoped source pointers, proof provenance, atomic replacement/removal and claim-ending cleanup. No public naming API or UI is enabled.
 
 - Entity route infrastructure (#501): treasury-funded addresses, permanent legacy redirects, footer/mobile destinations, URL-state normalization, page-frame contracts and publication-gated sitemap support. Unbuilt entity pages return the site not-found response.
+- Entity profile (#504): the public page of an entity at `/cardano-treasury-funded-entities/<slug>`: head with the status in words and mark, Profile and Record tabs, and Identity (every detail with its source and date), Governance actions, Off-chain proposals, Funds, Linked wallets, Also on 1694.io and Raise a dispute, with the side column from 1024 px. A group-entity shows one block in place of its proposals and figures. Loading, could not load (503), stale and unknown address (404) states; retired aliases redirect with 308. Published profiles join the sitemap.
 - Shared Entities parts (#502): entity status (Not claimed / Claimed / Claimed · wallet linked, told apart by word and mark), initials tile, entity card, entity line, link block and the public linked-wallet row. The figure stub gains the entity's claim and link-a-wallet calls to action, a badge-only form for cards, and Not attributable beside it; an on-chain zero can say "The chain shows none."
 
 ### Fixed
