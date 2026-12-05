@@ -49,7 +49,7 @@ test('a failed shell render keeps a localized noindex 404 fallback', async () =>
     }),
   );
   const response = await entityRouteResponse(
-    new URL('https://site.test/en/cardano-treasury-funded-entities'),
+    new URL('https://site.test/en/cardano-treasury-funded-entities/missing/record'),
   );
   expect(response?.status).toBe(404);
   const html = await response?.text();
@@ -149,4 +149,12 @@ describe('the profile route answers from its lookup', () => {
     ).toBe(404);
     expect(lookup).not.toHaveBeenCalled();
   });
+});
+
+test('published directory passes through for GET and HEAD', async () => {
+  const url = new URL(
+    'https://site.test/en/cardano-treasury-funded-entities?q=ada',
+  );
+  expect(await entityRouteResponse(url)).toBeNull();
+  expect(await entityRouteResponse(url, { head: true })).toBeNull();
 });

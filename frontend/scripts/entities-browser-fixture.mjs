@@ -1,0 +1,100 @@
+const kinds = [
+  'organisation',
+  'company',
+  'open_source_project',
+  'dao',
+  'member_based_organisation',
+  'community_group',
+  'person',
+];
+const source = { kind: 'on chain', readAt: '2026-12-02' };
+const statuses = ['unclaimed', 'claimed', 'claimed_wallet_linked'];
+const figures = [
+  { kind: 'not published' },
+  { kind: 'zero', amount: '0', source },
+  { kind: 'amount', amount: '1840000000000', source },
+  { kind: 'on group page', groups: ['intersect'] },
+  { kind: 'not attributable', reason: 'shared-between-entities' },
+];
+export function createEntitiesBrowserFixture() {
+  let count = 512;
+  let stale = false;
+  let failed = false;
+  return async (request, response, url) => {
+    if (!['/entities', '/__entities'].includes(url.pathname)) return false;
+    response.setHeader('Access-Control-Allow-Origin', '*');
+    if (url.pathname === '/__entities') {
+      if (request.method !== 'POST') {
+        response.writeHead(405).end();
+        return true;
+      }
+      let body = '';
+      for await (const chunk of request) {
+        body += chunk;
+        if (body.length > 4096) {
+          response.writeHead(413).end();
+          return true;
+        }
+      }
+      try {
+        const input = JSON.parse(body);
+        if (
+          ![0, 5, 512].includes(input.count) ||
+          typeof input.stale !== 'boolean' ||
+          typeof input.failed !== 'boolean'
+        )
+          throw new Error('Invalid fixture');
+        ({ count, stale, failed } = input);
+        response.writeHead(204).end();
+      } catch {
+        response.writeHead(400).end();
+      }
+      return true;
+    }
+    if (failed) {
+      response.writeHead(503).end();
+      return true;
+    }
+    const rows = Array.from({ length: count }, (_, i) => ({
+      slug: `sample-entity-${String(i + 1).padStart(3, '0')}`,
+      name: `Sample entity ${String(i + 1).padStart(3, '0')}`,
+      kind: kinds[i % kinds.length],
+      status: statuses[i % statuses.length],
+      logoAllowed: false,
+      logo: null,
+      governanceActionsCount: i % 13,
+      offChainProposalsCount: i % 7,
+      awarded: figures[i % figures.length],
+    }));
+    const q = (url.searchParams.get('q') ?? '').toLowerCase();
+    const kind = url.searchParams.get('kind');
+    const profile = url.searchParams.get('profile');
+    const page = Number(url.searchParams.get('page') || 1);
+    const filtered = rows.filter(
+      (row) =>
+        row.name.toLowerCase().includes(q) &&
+        (!kind || row.kind === kind) &&
+        (!profile ||
+          (profile === 'unclaimed'
+            ? row.status === 'unclaimed'
+            : row.status !== 'unclaimed')),
+    );
+    response.writeHead(200, { 'Content-Type': 'application/json' });
+    response.end(
+      JSON.stringify({
+        data: filtered.slice((page - 1) * 24, page * 24),
+        totalEntities: count,
+        totalItems: filtered.length,
+        totalPages: Math.ceil(filtered.length / 24),
+        currentPage: page,
+        itemsPerPage: 24,
+        readAt: '2026-12-02',
+        updatedAt: '2026-12-02T00:00:00Z',
+        epoch: null,
+        chainEpoch: 500,
+        stale,
+      }),
+    );
+    return true;
+  };
+}

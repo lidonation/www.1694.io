@@ -1,3 +1,4 @@
+import { createEntitiesBrowserFixture } from "../frontend/scripts/entities-browser-fixture.mjs";
 import { createPulseBrowserFixture } from "../frontend/scripts/pulse-browser-fixture.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -103,8 +104,10 @@ export async function startArchiveFixture(origin) {
   // Off by default: the other proposal specs stub the list in the browser.
   let proposalFrame = false;
   const pulse = createPulseBrowserFixture();
+  const entities = createEntitiesBrowserFixture();
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, url);
+    if (await entities(request, response, path)) return;
     if (
       path.pathname === "/__pulse" ||
       path.pathname === "/misc/activity" ||

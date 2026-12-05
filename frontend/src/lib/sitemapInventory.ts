@@ -17,10 +17,10 @@ const cachedInventory = unstable_cache(
       directory: (page) =>
         getDirectoryPage(parseDirectoryState({ page: String(page) })),
       profile: getPublicDRep,
-      // Profiles are published (#504); the directory is not yet.
-      entityPages: { directory: false, profileSlugs: await getEntitySlugs() },
+      // Both directory (#503) and profiles (#504) are published.
+      entityPages: { directory: true, profileSlugs: await getEntitySlugs() },
     }),
-  ['public-sitemap-v2'],
+  ['public-sitemap-v3'],
   { revalidate: 3600 },
 );
 

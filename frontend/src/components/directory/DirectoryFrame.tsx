@@ -7,7 +7,20 @@ import { cx, focusRing } from '@/components/ui/classes';
 import DirectoryToolbar from '@/components/molecules/DirectoryToolbar';
 import { Link } from '@/navigation';
 
-export function DirectoryFrame({ children }: { children: ReactNode }) {
+export function DirectoryFrame({
+  children,
+  content,
+}: {
+  children: ReactNode;
+  content?: {
+    title: string;
+    lead: string;
+    home: string;
+    filters: string;
+    results: string;
+    toolbar: ReactNode;
+  };
+}) {
   const t = useTranslations('directory');
   return (
     <div
@@ -15,38 +28,47 @@ export function DirectoryFrame({ children }: { children: ReactNode }) {
       className="text-text-primary gap-space-6 py-space-6 flex min-w-0 flex-col"
     >
       <Breadcrumbs
-        items={[{ label: t('home'), href: '/' }, { label: t('title') }]}
+        items={[
+          { label: content?.home ?? t('home'), href: '/' },
+          { label: content?.title ?? t('title') },
+        ]}
       />
       <header className="gap-space-3 flex flex-col items-start">
-        <h1 className="type-title-xl">{t('title')}</h1>
+        <h1 className="type-title-xl">{content?.title ?? t('title')}</h1>
         <p className="type-body text-text-secondary max-w-[72ch]">
-          {t('lead')}
+          {content?.lead ?? t('lead')}
         </p>
-        <Link
-          href="/dreps"
-          className={cx(
-            'type-body text-action-primary rounded-small underline underline-offset-4',
-            focusRing,
-          )}
-        >
-          {t('what')}
-        </Link>
+        {!content && (
+          <Link
+            href="/dreps"
+            className={cx(
+              'type-body text-action-primary rounded-small underline underline-offset-4',
+              focusRing,
+            )}
+          >
+            {t('what')}
+          </Link>
+        )}
       </header>
-      <section data-directory-slot="governance-figures" className="min-w-0">
-        <h2 className="sr-only">{t('figures')}</h2>
-        <DirectoryFigures />
-      </section>
-      <section data-directory-slot="discovery-toolbar" className="min-w-0">
-        <h2 className="sr-only">{t('filters')}</h2>
-        <DirectoryToolbar />
-      </section>
+      {!content && (
+        <section data-directory-slot="governance-figures" className="min-w-0">
+          <h2 className="sr-only">{t('figures')}</h2>
+          <DirectoryFigures />
+        </section>
+      )}
+      {(!content || content.toolbar) && (
+        <section data-directory-slot="discovery-toolbar" className="min-w-0">
+          <h2 className="sr-only">{content?.filters ?? t('filters')}</h2>
+          {content?.toolbar ?? <DirectoryToolbar />}
+        </section>
+      )}
       {/* Short result sets need enough room below the search to keep the
           browser from clamping the current scroll position. */}
       <section
         data-directory-slot="directory-results"
         className="min-h-[max(16rem,calc(100svh-40rem))] min-w-0 [overflow-anchor:none]"
       >
-        <h2 className="sr-only">{t('results')}</h2>
+        <h2 className="sr-only">{content?.results ?? t('results')}</h2>
         {children}
       </section>
     </div>

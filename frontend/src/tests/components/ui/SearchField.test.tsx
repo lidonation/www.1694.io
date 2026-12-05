@@ -99,3 +99,16 @@ describe('SearchField clear button', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+test('visible labels and the unlabeled layout both retain a full-width input wrapper', () => {
+  const { unmount } = renderUi(<SearchField label="Name" placeholder="Name" />);
+  expect(screen.getByRole('searchbox').parentElement).toHaveClass(
+    'w-full',
+    'min-w-0',
+  );
+  unmount();
+  renderUi(<SearchField label="Name" placeholder="Name" labelVisible />);
+  expect(screen.getByText('Name', { selector: 'label' })).not.toHaveClass(
+    'sr-only',
+  );
+});

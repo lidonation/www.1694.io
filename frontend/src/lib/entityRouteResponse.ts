@@ -9,7 +9,7 @@ export const entityStatusPath = '/entity-route-status';
 
 // The profile is answered from its lookup: found renders, a retired alias
 // moves, unknown is a real 404 and a failed read a 503. The pages still to be
-// built (directory, record, owner tabs, claim, dispute) keep the 404 guard.
+// built (record, owner tabs, claim, dispute) keep the 404 guard.
 // Like proposalDetailRoute, this keeps the status outside streaming layouts.
 export async function entityRouteResponse(
   url: URL,
@@ -26,7 +26,12 @@ export async function entityRouteResponse(
   const parts = url.pathname.split('/').filter(Boolean);
   const localized = isLocale(parts[0]);
   const locale = localized ? parts.shift()! : locales.defaultLocale;
-  if (parts[0] !== entityDirectoryPath.slice(1) || !document) return null;
+  if (
+    parts[0] !== entityDirectoryPath.slice(1) ||
+    parts.length === 1 ||
+    !document
+  )
+    return null;
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'private, no-store',

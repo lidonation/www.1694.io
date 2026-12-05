@@ -17,6 +17,7 @@ const read = (name) =>
 export async function startEntityProfileFixture({
   port = 19460,
   archivePort = 19463,
+  directoryPassthrough = false,
 } = {}) {
   const archive = await startArchiveFixture(`http://127.0.0.1:${archivePort}`);
   const profile = read('entity-profile.json');
@@ -35,7 +36,7 @@ export async function startEntityProfileFixture({
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, `http://127.0.0.1:${port}`);
     const entity = /^\/entities\/([^/]+)$/.exec(url.pathname);
-    if (url.pathname === '/entities')
+    if (url.pathname === '/entities' && !directoryPassthrough)
       return json(response, 200, {
         data: [{ slug: profile.slug }],
         totalPages: 1,

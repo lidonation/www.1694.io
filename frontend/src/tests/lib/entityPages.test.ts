@@ -26,10 +26,10 @@ const profilePage = Object.keys(pages).find((path) =>
 )!;
 beforeEach(() => lookup.mockReset());
 
-test('the six pages still to build are real not-found pages, not empty frames', async () => {
+test('the five child pages still to build are real not-found pages, not empty frames', async () => {
   expect(Object.keys(pages)).toHaveLength(7);
   for (const [path, load] of Object.entries(pages)) {
-    if (path === profilePage) continue;
+    if (path === profilePage || !path.includes('[slug]')) continue;
     const page = (await load()) as {
       default: () => never;
       metadata?: { robots: { index: boolean; follow: boolean } };

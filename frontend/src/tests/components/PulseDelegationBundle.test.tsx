@@ -215,7 +215,7 @@ test('a failed later page moves focus from Show more to Try again and announces 
   more.focus();
   fireEvent.click(more);
   const retry = await screen.findByRole('button', { name: 'Try again' });
-  expect(retry).toHaveFocus();
+  await waitFor(() => expect(retry).toHaveFocus());
   expect(screen.getByRole('status')).toHaveTextContent(
     'Could not load delegations.',
   );

@@ -62,7 +62,8 @@
     "test:proposal-locales-browser": "node scripts/test-proposal-locales-browser.mjs",
     "test:pulse-acceptance": "PULSE_BROWSER_SPEC=cypress/e2e/Pulse/acceptance.cy.ts node scripts/test-pulse-browser.mjs",
     "test:pulse-live": "cypress run --config-file cypress.live.config.ts",
-    "test:analytics-locales-browser": "NEXT_PUBLIC_NETWORK_ID=0 NEXT_PUBLIC_BASE_URL_API=/api pnpm build && DEV_BROWSER_PRODUCTION=1 DEV_BROWSER_WIDTH=1280 DEV_BROWSER_PATH=/de/analytics DEV_BROWSER_SPEC=cypress/dev/analyticsLocales.cy.ts node scripts/test-feedback-browser.mjs"
+    "test:analytics-locales-browser": "NEXT_PUBLIC_NETWORK_ID=0 NEXT_PUBLIC_BASE_URL_API=/api pnpm build && DEV_BROWSER_PRODUCTION=1 DEV_BROWSER_WIDTH=1280 DEV_BROWSER_PATH=/de/analytics DEV_BROWSER_SPEC=cypress/dev/analyticsLocales.cy.ts node scripts/test-feedback-browser.mjs",
+    "test:entities-directory-browser": "node scripts/test-entities-directory-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
