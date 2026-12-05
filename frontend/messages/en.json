@@ -3826,6 +3826,53 @@
     "defaultCycle": "Default cycle",
     "unknownCycle": "We could not recognise that cycle. Choose another cycle."
   },
+  "entityOwnership": {
+    "visitor": {
+      "title": "Is this you?",
+      "body": "If you represent this entity, you can claim this profile. A person at Lido Nation checks every claim before it takes effect."
+    },
+    "pending": {
+      "title": "A claim on this profile is being checked.",
+      "body": "Nothing a claimant entered is shown until a person at Lido Nation approves the claim."
+    },
+    "checking": {
+      "title": "Checking whether you manage this profile…",
+      "body": "Owner controls stay off until the server has checked."
+    },
+    "not-manager": {
+      "title": "You do not manage this profile",
+      "body": "You are signed in as {address}. Another account’s claim was approved. You can still read this profile."
+    },
+    "unavailable": {
+      "title": "Could not check who manages this profile",
+      "warning": "Editing is off until it can be checked",
+      "body": "Reading is not affected. Try again to check whether you manage this profile."
+    },
+    "submitted": {
+      "title": "Your claim was sent",
+      "body": "Sent on {date}. A person at Lido Nation has not started on it yet. Nothing you entered is public."
+    },
+    "in_review": {
+      "title": "Your claim is being checked",
+      "body": "A person at Lido Nation started on {date}. They may write to {email}. Nothing you entered is public until the claim is approved."
+    },
+    "approved": {
+      "title": "Your claim was approved",
+      "body": "Approved on {date}. You now manage this profile: add your details, then link a wallet if you want to. A linked wallet never decides who may edit: your approved claim does."
+    },
+    "declined": {
+      "title": "Your claim was declined",
+      "body": "Declined on {date}. Reason given:"
+    },
+    "claim": "Claim this profile",
+    "newClaim": "Start a new claim",
+    "anotherLook": "Ask for another look",
+    "viewClaim": "View your claim",
+    "retry": "Try again",
+    "edit": "Edit details",
+    "wallets": "Linked wallets",
+    "linkWallet": "Link a wallet"
+  },
   "mboDirectory": {
     "lead": "Explore teams that receive funding and groups that administer it.",
     "results": "Results",

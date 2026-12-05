@@ -1,5 +1,10 @@
 import { disputeSubject } from './entityDispute';
-import { entityDirectoryPath, entityPath, isEntitySlug } from './entityRoutes';
+import {
+  entityDirectoryPath,
+  entityPath,
+  isEntityProfileTab,
+  isEntitySlug,
+} from './entityRoutes';
 import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
@@ -10,7 +15,7 @@ export const entityStatusPath = '/entity-route-status';
 
 // The profile is answered from its lookup: found renders, a retired alias
 // moves, unknown is a real 404 and a failed read a 503. The pages still to be
-// built (owner tabs and claim) keep the 404 guard.
+// built (claim) keep the 404 guard.
 // Like proposalDetailRoute, this keeps the status outside streaming layouts.
 export async function entityRouteResponse(
   url: URL,
@@ -38,9 +43,10 @@ export async function entityRouteResponse(
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, follow',
   };
+  const child = parts.length === 3 ? parts[2] : undefined;
   const tab =
-    parts.length === 3 && (parts[2] === 'record' || parts[2] === 'dispute')
-      ? parts[2]
+    child !== 'profile' && (child === 'dispute' || isEntityProfileTab(child))
+      ? child
       : 'profile';
   const profile =
     (parts.length === 2 || tab !== 'profile') && isEntitySlug(parts[1]);

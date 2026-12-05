@@ -3826,6 +3826,53 @@
     "defaultCycle": "Chu kỳ mặc định",
     "unknownCycle": "Không nhận ra chu kỳ này. Hãy chọn chu kỳ khác."
   },
+  "entityOwnership": {
+    "visitor": {
+      "title": "Đây có phải là bạn?",
+      "body": "Nếu đại diện cho tổ chức này, bạn có thể yêu cầu quản lý hồ sơ này. Một người tại Lido Nation kiểm tra từng yêu cầu trước khi yêu cầu có hiệu lực."
+    },
+    "pending": {
+      "title": "Một yêu cầu quản lý hồ sơ này đang được kiểm tra.",
+      "body": "Thông tin người yêu cầu nhập chỉ được hiển thị sau khi một người tại Lido Nation phê duyệt yêu cầu."
+    },
+    "checking": {
+      "title": "Đang kiểm tra xem bạn có quản lý hồ sơ này không…",
+      "body": "Các điều khiển quản lý chỉ xuất hiện sau khi máy chủ kiểm tra xong."
+    },
+    "not-manager": {
+      "title": "Bạn không quản lý hồ sơ này",
+      "body": "Bạn đã đăng nhập bằng {address}. Yêu cầu của tài khoản khác đã được phê duyệt. Bạn vẫn có thể đọc hồ sơ này."
+    },
+    "unavailable": {
+      "title": "Không thể kiểm tra ai quản lý hồ sơ này",
+      "warning": "Tính năng chỉnh sửa bị tắt cho đến khi kiểm tra được",
+      "body": "Việc đọc không bị ảnh hưởng. Hãy thử lại để kiểm tra xem bạn có quản lý hồ sơ này không."
+    },
+    "submitted": {
+      "title": "Yêu cầu của bạn đã được gửi",
+      "body": "Đã gửi vào {date}. Chưa có ai tại Lido Nation bắt đầu kiểm tra. Thông tin bạn nhập không được công khai."
+    },
+    "in_review": {
+      "title": "Yêu cầu của bạn đang được kiểm tra",
+      "body": "Một người tại Lido Nation bắt đầu vào {date}. Họ có thể liên hệ qua {email}. Thông tin bạn nhập không được công khai cho đến khi yêu cầu được phê duyệt."
+    },
+    "approved": {
+      "title": "Yêu cầu của bạn đã được phê duyệt",
+      "body": "Đã phê duyệt vào {date}. Giờ bạn quản lý hồ sơ này: hãy thêm thông tin, rồi liên kết ví nếu muốn. Ví được liên kết không quyết định ai được chỉnh sửa: yêu cầu đã được phê duyệt của bạn mới quyết định điều đó."
+    },
+    "declined": {
+      "title": "Yêu cầu của bạn đã bị từ chối",
+      "body": "Đã từ chối vào {date}. Lý do được đưa ra:"
+    },
+    "claim": "Yêu cầu quản lý hồ sơ này",
+    "newClaim": "Bắt đầu yêu cầu mới",
+    "anotherLook": "Yêu cầu xem xét lại",
+    "viewClaim": "Xem yêu cầu của bạn",
+    "retry": "Thử lại",
+    "edit": "Chỉnh sửa thông tin",
+    "wallets": "Ví đã liên kết",
+    "linkWallet": "Liên kết ví"
+  },
   "mboDirectory": {
     "lead": "Khám phá các nhóm nhận tài trợ và các tổ chức quản lý tài trợ.",
     "results": "Kết quả",

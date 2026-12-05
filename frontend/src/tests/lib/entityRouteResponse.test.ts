@@ -14,7 +14,7 @@ test('renders the site 404 through fixed loopback without forwarding identity or
   vi.stubGlobal('fetch', fetcher);
   const response = await entityRouteResponse(
     new URL(
-      'https://untrusted.invalid/de/cardano-treasury-funded-entities/kijani-labs/edit?private=secret',
+      'https://untrusted.invalid/de/cardano-treasury-funded-entities/kijani-labs/claim?private=secret',
     ),
   );
   expect(response?.status).toBe(404);
@@ -25,7 +25,7 @@ test('renders the site 404 through fixed loopback without forwarding identity or
   expect(target.origin).toBe('http://127.0.0.1:19461');
   expect(target.pathname).toBe('/de/entity-route-status');
   expect(target.searchParams.get('path')).toBe(
-    '/de/cardano-treasury-funded-entities/kijani-labs/edit',
+    '/de/cardano-treasury-funded-entities/kijani-labs/claim',
   );
   expect(target.search).not.toContain('secret');
   expect(init.credentials).toBe('omit');
@@ -35,7 +35,7 @@ test('HEAD and client navigation never render loopback', async () => {
   const fetcher = vi.fn();
   vi.stubGlobal('fetch', fetcher);
   const url = new URL(
-    'https://site.test/en/cardano-treasury-funded-entities/example/edit',
+    'https://site.test/en/cardano-treasury-funded-entities/example/claim',
   );
   expect((await entityRouteResponse(url, { head: true }))?.status).toBe(404);
   expect(await entityRouteResponse(url, { document: false })).toBeNull();
@@ -50,7 +50,7 @@ test('a failed shell render keeps a localized noindex 404 fallback', async () =>
   );
   const response = await entityRouteResponse(
     new URL(
-      'https://site.test/en/cardano-treasury-funded-entities/missing/edit',
+      'https://site.test/en/cardano-treasury-funded-entities/missing/claim',
     ),
   );
   expect(response?.status).toBe(404);
@@ -185,6 +185,26 @@ test('record is public, uses the profile lookup and keeps its tab on alias redir
     )?.status,
   ).toBe(404);
 });
+
+test.each(['edit', 'wallets'])(
+  '%s owner URL uses the public lookup and preserves its alias tab',
+  async (tab) => {
+    const url = new URL(
+      `https://site.test/en/cardano-treasury-funded-entities/kijani-labs/${tab}`,
+    );
+    expect(
+      await entityRouteResponse(url, {
+        lookup: async () => ({ status: 'found', value: {} as never }),
+      }),
+    ).toBeNull();
+    const moved = await entityRouteResponse(url, {
+      lookup: async () => ({ status: 'moved', slug: 'kijani' }),
+    });
+    expect(moved?.headers.get('location')).toBe(
+      `https://site.test/en/cardano-treasury-funded-entities/kijani/${tab}`,
+    );
+  },
+);
 
 test('dispute route is public for a found entity, preserves subject on aliases and guards absent/failed entities', async () => {
   const url = new URL(

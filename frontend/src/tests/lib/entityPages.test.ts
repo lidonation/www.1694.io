@@ -31,13 +31,15 @@ const profilePage = Object.keys(pages).find((path) =>
 )!;
 beforeEach(() => lookup.mockReset());
 
-test('the three child pages still to build are real not-found pages, not empty frames', async () => {
+test('the claim page still to build is a real not-found page, not an empty frame', async () => {
   expect(Object.keys(pages)).toHaveLength(7);
   for (const [path, load] of Object.entries(pages)) {
     if (
       path === profilePage ||
       path.endsWith('/record/page.tsx') ||
       path.endsWith('/dispute/page.tsx') ||
+      path.endsWith('/edit/page.tsx') ||
+      path.endsWith('/wallets/page.tsx') ||
       !path.includes('[slug]')
     )
       continue;
@@ -197,5 +199,39 @@ test.each([
         : undefined,
     );
     expect(rendered.props.seed).toEqual({ status: 'failed' });
+  },
+);
+
+test.each(['edit', 'wallets'])(
+  '%s reads the profile with its guarded client, a titled noindex page',
+  async (tab) => {
+    const load = Object.entries(pages).find(([path]) =>
+      path.endsWith(`/${tab}/page.tsx`),
+    )![1];
+    const page = (await load()) as {
+      default: (props: {
+        params: Promise<object>;
+      }) => Promise<{ props: { tab: string; seed: unknown } }>;
+      generateMetadata: (props: {
+        params: Promise<object>;
+      }) => Promise<{ title: unknown; robots: unknown }>;
+    };
+    const params = Promise.resolve({ locale: 'en', slug: 'kijani-labs' });
+    lookup.mockResolvedValue({ status: 'found', value: fixture });
+    expect((await page.default({ params })).props).toMatchObject({
+      tab,
+      seed: { status: 'found' },
+    });
+    const label = tab === 'edit' ? 'Edit details' : 'Linked wallets';
+    expect(await page.generateMetadata({ params })).toMatchObject({
+      title: {
+        absolute: `${label} · Kijani Labs · Cardano Entities · 1694.io`,
+      },
+      robots: { index: false, follow: true },
+    });
+    lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
+    await expect(page.default({ params })).rejects.toThrow(
+      `NEXT_REDIRECT;/en/cardano-treasury-funded-entities/kijani/${tab}`,
+    );
   },
 );

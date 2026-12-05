@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { PATHS } from '@/constants/paths';
 import { Alert } from '@/components/ui/Alert';
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/LoadingPlaceholder';
 import type { ProfileOwnershipState } from '@/hooks/profileOwnership.types';
 
-interface OwnershipBandProps {
+interface DRepBandProps {
   state: ProfileOwnershipState;
   address: string;
   drepId: string;
@@ -22,7 +23,30 @@ interface OwnershipBandProps {
   notesAvailable?: boolean;
 }
 
-export function OwnershipBand({
+/** Another profile family supplies its own wording and actions in the band. */
+interface PresentedBandProps {
+  state: ProfileOwnershipState;
+  presentation: { title: ReactNode; body: ReactNode; actions?: ReactNode };
+}
+
+const bandClass =
+  'border-border-subtle bg-surface-raised text-text-primary rounded-large flex min-w-0 flex-col gap-4 border p-6 wrap-anywhere';
+
+export function OwnershipBand(props: DRepBandProps | PresentedBandProps) {
+  if ('presentation' in props) {
+    const { title, body, actions } = props.presentation;
+    return (
+      <div data-ownership-state={props.state} className={bandClass}>
+        <h2 className="type-title-sm">{title}</h2>
+        <div className="type-body-small text-text-secondary">{body}</div>
+        {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+      </div>
+    );
+  }
+  return <DRepOwnershipBand {...props} />;
+}
+
+function DRepOwnershipBand({
   state,
   address,
   drepId,
@@ -31,14 +55,11 @@ export function OwnershipBand({
   onEdit,
   editHref = PATHS.editDrepProfile,
   notesAvailable = true,
-}: OwnershipBandProps) {
+}: DRepBandProps) {
   const t = useTranslations('ownership');
   const owner = state === 'owner-unclaimed' || state === 'owner-claimed';
   return (
-    <div
-      data-ownership-state={state}
-      className="border-border-subtle bg-surface-raised text-text-primary rounded-large flex min-w-0 flex-col gap-4 border p-6 wrap-anywhere"
-    >
+    <div data-ownership-state={state} className={bandClass}>
       {owner && (
         <div>
           <Badge kind="success">{t('yourId')}</Badge>

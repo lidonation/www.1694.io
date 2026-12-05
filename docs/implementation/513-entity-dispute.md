@@ -34,11 +34,11 @@ badge, dispute, count, or allegation. Server-side privacy invariants belong to
 ## Integration limits
 
 The form accepts one `?subject=<known-subject>` parameter. Unknown/repeated values
-are ignored. The declined-claim screen in #511 can link to `.../dispute?subject=other`
-for "Ask for another look". That screen is not on the target branch at this
-implementation's base. No claimant identity is accepted from a URL. The #509 API
-also still rejects `claimId` pending genuine declined-claim authorization. This
-change does not invent an attachment or mark that end-to-end entry complete.
+are ignored. The declined-claim ownership band from #511 now links to
+`.../dispute?subject=other` for "Ask for another look". This integration was joined
+when resolving the release merge; no new local tests were run after that merge.
+No claimant identity is accepted from a URL. The #509 API still rejects `claimId`
+pending genuine declined-claim authorization; no attachment is invented.
 
 English is the source; five other locale catalogs contain draft translations.
 Community review remains #523. No private draft is saved across refreshes.

@@ -33,6 +33,7 @@ import {
   type EntityProfileResult,
 } from '@/lib/entityProfile';
 import { getEntityList } from '@/services/requests/getEntityProfile';
+import { EntityOwnershipBand, useEntityAccess } from './EntityOwnership';
 import { EntityFundsFigures } from './EntityFunds';
 import { EntityLinkBlock } from './EntityLinkBlock';
 import { EntityStatusBadge } from './EntityStatusBadge';
@@ -472,6 +473,8 @@ export function EntityProfileHeader({ profile }: { profile: Profile }) {
   const locale = useLocale();
   const date = useEntityDate();
   const base = `/${locale}${entityPath(profile.slug)}`;
+  const access = useEntityAccess();
+  const ownership = useTranslations('entityOwnership');
   return (
     <>
       <Head profile={profile} />
@@ -480,11 +483,18 @@ export function EntityProfileHeader({ profile }: { profile: Profile }) {
           {t('stale.body', { date: date(profile.readAt) })}
         </Alert>
       )}
+      <EntityOwnershipBand slug={profile.slug} />
       <RouteNavigation
         label={t('tabs.label')}
         items={[
           { label: t('tabs.profile'), href: base },
           { label: t('tabs.record'), href: `${base}/record` },
+          ...(access?.isManager
+            ? [
+                { label: ownership('edit'), href: `${base}/edit` },
+                { label: ownership('wallets'), href: `${base}/wallets` },
+              ]
+            : []),
         ]}
       />
     </>

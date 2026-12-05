@@ -1044,7 +1044,7 @@ The anonymous `/cardano-treasury-funded-entities/<slug>/dispute` form posts only
 subject, plain text and email to #509. It keeps failed submissions in memory,
 shows the server retry time, and focuses a private reference on success without
 changing public profile state. `?subject=other` is the integration address for
-#511's declined-claim entry, which is not yet built. No unverified `claimId` is
+#511's declined-claim ownership entry, now linked with that subject. No unverified `claimId` is
 sent. Draft translations remain subject to #523.
 
 Run `pnpm test:entity-dispute-browser` after building with

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { EntityDisputeClient } from '@/components/entities/EntityDisputeClient';
-import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
 import { disputeSubject } from '@/lib/entityDispute';
-import { isEntitySlug } from '@/lib/entityRoutes';
+import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
+import { isEntityProfileTab, isEntitySlug } from '@/lib/entityRoutes';
 import { SiteNotFound } from '../not-found';
 
 export const metadata: Metadata = { robots: { index: false, follow: true } };
@@ -33,7 +33,7 @@ export default async function EntityRouteStatus({
     return (
       <EntityProfileClient
         slug={query.entity}
-        tab={query.tab === 'record' ? 'record' : 'profile'}
+        tab={isEntityProfileTab(query.tab) ? query.tab : 'profile'}
         seed={{ status: query.status === '503' ? 'failed' : 'not-found' }}
       />
     );

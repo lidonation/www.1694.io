@@ -3826,6 +3826,53 @@
     "defaultCycle": "Standardzyklus",
     "unknownCycle": "Dieser Zyklus wurde nicht erkannt. Wählen Sie einen anderen Zyklus."
   },
+  "entityOwnership": {
+    "visitor": {
+      "title": "Bist du das?",
+      "body": "Wenn du diese Organisation vertrittst, kannst du dieses Profil beanspruchen. Eine Person bei Lido Nation prüft jeden Anspruch, bevor er wirksam wird."
+    },
+    "pending": {
+      "title": "Ein Anspruch auf dieses Profil wird geprüft.",
+      "body": "Angaben einer antragstellenden Person werden erst angezeigt, wenn eine Person bei Lido Nation den Anspruch genehmigt."
+    },
+    "checking": {
+      "title": "Es wird geprüft, ob du dieses Profil verwaltest…",
+      "body": "Die Verwaltungsfunktionen bleiben aus, bis der Server die Prüfung abgeschlossen hat."
+    },
+    "not-manager": {
+      "title": "Du verwaltest dieses Profil nicht",
+      "body": "Du bist als {address} angemeldet. Der Anspruch eines anderen Kontos wurde genehmigt. Du kannst dieses Profil weiterhin lesen."
+    },
+    "unavailable": {
+      "title": "Es konnte nicht geprüft werden, wer dieses Profil verwaltet",
+      "warning": "Die Bearbeitung bleibt aus, bis die Prüfung möglich ist",
+      "body": "Das Lesen ist nicht betroffen. Versuche erneut zu prüfen, ob du dieses Profil verwaltest."
+    },
+    "submitted": {
+      "title": "Dein Anspruch wurde gesendet",
+      "body": "Gesendet am {date}. Eine Person bei Lido Nation hat noch nicht mit der Prüfung begonnen. Deine Angaben sind nicht öffentlich."
+    },
+    "in_review": {
+      "title": "Dein Anspruch wird geprüft",
+      "body": "Eine Person bei Lido Nation hat am {date} begonnen. Sie kann dir an {email} schreiben. Deine Angaben sind bis zur Genehmigung nicht öffentlich."
+    },
+    "approved": {
+      "title": "Dein Anspruch wurde genehmigt",
+      "body": "Genehmigt am {date}. Du verwaltest jetzt dieses Profil: Ergänze deine Angaben und verknüpfe dann bei Bedarf eine Wallet. Eine verknüpfte Wallet entscheidet niemals, wer bearbeiten darf: Das entscheidet dein genehmigter Anspruch."
+    },
+    "declined": {
+      "title": "Dein Anspruch wurde abgelehnt",
+      "body": "Abgelehnt am {date}. Angegebener Grund:"
+    },
+    "claim": "Dieses Profil beanspruchen",
+    "newClaim": "Neuen Anspruch stellen",
+    "anotherLook": "Um erneute Prüfung bitten",
+    "viewClaim": "Deinen Anspruch ansehen",
+    "retry": "Erneut versuchen",
+    "edit": "Angaben bearbeiten",
+    "wallets": "Verknüpfte Wallets",
+    "linkWallet": "Wallet verknüpfen"
+  },
   "mboDirectory": {
     "lead": "Entdecke Teams, die Fördermittel erhalten, und Gruppen, die sie verwalten.",
     "results": "Ergebnisse",
