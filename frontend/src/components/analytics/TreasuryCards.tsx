@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useFormatter, useLocale } from 'next-intl';
 import { ChartCard } from '@/components/charts/ChartCard';
 import type {
@@ -8,11 +8,12 @@ import type {
   ChartSeries,
 } from '@/components/charts/chart.types';
 import { Table } from '@/components/ui/Table';
+import { DonationRows } from './DonationRows';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { InfoBubble } from '@/components/ui/InfoBubble';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { ExplorerLink, ExternalLink } from '@/components/ui/ExternalLink';
+import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
 import { PATHS } from '@/constants/paths';
 import { recordHandoff } from '@/lib/external/recordHandoff';
@@ -21,7 +22,6 @@ import type { AnalyticsContent, AnalyticsView } from './analytics.types';
 import type {
   AnalyticsPart,
   TreasuryAnalytics as Response,
-  TreasuryDonation,
 } from './treasury.types';
 import {
   limitProgress,
@@ -56,8 +56,6 @@ const DEFINITIONS = [
   ['d5', 'd5b'],
   ['d6', 'd6b'],
 ] as const;
-// Donation evidence shows this many rows until the reader asks for all.
-const DONATION_PREVIEW_ROWS = 6;
 
 /** Lovelace as ada; `full` is the exact signing format used in tables and lists. */
 function useTreasuryMoney() {
@@ -200,6 +198,7 @@ export function TreasuryCard({
       rows={points}
       series={keys}
       view={view}
+      tableContent={id === 'donations' ? children : undefined}
       onRetry={retry}
       status={part.status === 'unavailable' ? 'error' : 'ready'}
       stale={
@@ -213,7 +212,7 @@ export function TreasuryCard({
       sourceCaption={sourceLine(part, t)}
     >
       {notice ? <PartNotice part={part} t={t} /> : null}
-      {children}
+      {id === 'donations' ? null : children}
     </ChartCard>
   );
   if (id === 'balance')
@@ -694,94 +693,4 @@ function FigureCard({
       </p>
     </div>
   );
-}
-function DonationRows({ rows }: { rows: TreasuryDonation[] }) {
-  const t = useTreasuryTranslations();
-  const money = useTreasuryMoney();
-  const [all, setAll] = useState(false);
-  if (!rows.length)
-    return <p className="type-body-small mt-4">{t('noDonations')}</p>;
-  return (
-    <div className="mt-4 grid gap-3">
-      <Table
-        caption={t('donations')}
-        rows={all ? rows : rows.slice(0, DONATION_PREVIEW_ROWS)}
-        getRowKey={(r) => r.reference}
-        renderCard={(r) => (
-          <dl className="grid gap-2">
-            {donationCells(r, t, money).map(([label, value]) => (
-              <div key={label}>
-                <dt className="type-caption text-text-secondary">{label}</dt>
-                <dd className="type-body-small wrap-anywhere">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        columns={[
-          { key: 'epoch', header: t('epoch'), cell: (r) => r.epoch },
-          {
-            key: 'tx',
-            header: t('transaction'),
-            cell: (r) => <DonationTransaction row={r} />,
-          },
-          {
-            key: 'amount',
-            header: t('amount'),
-            cell: (r) => money(r.amount, true),
-          },
-          {
-            key: 'address',
-            header: t('address'),
-            cell: (r) => (
-              <span className="break-all">
-                {r.payingAddresses?.map((a) => a.address).join(', ') ||
-                  t('addressUnknown')}
-              </span>
-            ),
-          },
-          {
-            key: 'kind',
-            header: t('kind'),
-            cell: (r) =>
-              t(r.kind === 'donation' ? 'donationKind' : 'depositKind'),
-          },
-        ]}
-      />
-      {rows.length > DONATION_PREVIEW_ROWS && !all ? (
-        <Button variant="secondary" onClick={() => setAll(true)}>
-          {t('showRows', { count: rows.length })}
-        </Button>
-      ) : null}
-    </div>
-  );
-}
-function DonationTransaction({ row }: { row: TreasuryDonation }) {
-  return (
-    <ExplorerLink
-      kind="transaction"
-      id={row.transaction}
-      label={row.transaction}
-    >
-      <span className="font-mono break-all">
-        {row.transaction.slice(0, 12)}…{row.transaction.slice(-8)}
-      </span>
-    </ExplorerLink>
-  );
-}
-function donationCells(
-  row: TreasuryDonation,
-  t: T,
-  money: ReturnType<typeof useTreasuryMoney>,
-): [string, ReactNode][] {
-  return [
-    [t('epoch'), row.epoch],
-    [t('transaction'), <DonationTransaction key="tx" row={row} />],
-    [t('amount'), money(row.amount, true)],
-    [
-      t('address'),
-      row.payingAddresses?.map((a) => a.address).join(', ') ||
-        t('addressUnknown'),
-    ],
-    [t('kind'), t(row.kind === 'donation' ? 'donationKind' : 'depositKind')],
-  ];
 }

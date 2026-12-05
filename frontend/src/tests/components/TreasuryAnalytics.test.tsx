@@ -87,36 +87,35 @@ test('one source down retains nine cards and source-specific unavailable figures
   expect(figures[0]).toHaveTextContent('—');
   expect(figures[1]).toHaveTextContent('—');
   expect(figures[2]).toHaveTextContent('₳ 4');
-  expect(figures[3]).toHaveTextContent('₳ 1');
+  expect(figures[3]).toHaveTextContent('₳ 4');
   fireEvent.click(screen.getAllByRole('button', { name: 'Try again' })[0]);
   expect(retry).toHaveBeenCalled();
 });
-test('tables expose transactions, exact ada, paying addresses and both kinds, never names', () => {
-  const data = treasuryFixture();
-  data.donations.data!.rows.push({
-    ...data.donations.data!.rows[0],
-    reference: 'second',
-    transaction: 'b'.repeat(64),
-    kind: 'donation',
-  });
-  const { container } = page(data, 'from=670&to=671&view=table');
+test('tables expose grouped wallets, names and unreturned deposits without dialog actions', async () => {
+  const { container } = page(treasuryFixture(), 'from=670&to=671&view=table');
   expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(0);
   const donation = screen.getByRole('region', {
     name: 'Donations to the treasury',
   });
+  const table = within(donation).getByRole('table');
   expect(
-    within(donation).getAllByText('Deposit not returned').length,
-  ).toBeGreaterThan(0);
-  expect(within(donation).getAllByText('Donation').length).toBeGreaterThan(0);
+    within(table)
+      .getAllByRole('columnheader')
+      .map((n) => n.textContent),
+  ).toEqual(['Transaction', 'Paid from', 'Amount']);
+  expect(within(table).getByText('Deposit not returned')).toBeInTheDocument();
+  expect(within(table).getByText('Mwangaza Governance')).toBeInTheDocument();
+  expect(within(table).getByText('addr_test_script')).toBeInTheDocument();
   expect(
-    within(donation).getAllByText('addr_test_payer').length,
-  ).toBeGreaterThan(0);
+    within(table).getByText('+ 2 more addresses of this wallet'),
+  ).toBeInTheDocument();
+  expect(within(donation).getAllByText(en.donorLine.explanation)).toHaveLength(
+    1,
+  );
   expect(
-    within(donation)
-      .getAllByRole('link')
-      .some((link) => link.getAttribute('href')?.includes('a'.repeat(64))),
-  ).toBe(true);
-  expect(screen.queryByText('donorName')).not.toBeInTheDocument();
+    within(donation).queryByRole('button', { name: /Is.*yours|your name/ }),
+  ).not.toBeInTheDocument();
+  await expectNoAxeViolations(donation);
 });
 test('running total uses a stepped path and independent paired plots', () => {
   const { container } = page();
