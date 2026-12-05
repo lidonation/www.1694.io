@@ -3787,7 +3787,11 @@
       "actionTied": "Governance action tied",
       "actionUntied": "Governance action tie removed",
       "proposalTied": "Proposal tied",
-      "proposalUntied": "Proposal tie removed"
+      "proposalUntied": "Proposal tie removed",
+      "walletLinked": "Wallet linked by signed message",
+      "walletLinkedOffline": "Wallet linked by signed message, signed offline",
+      "walletWithdrawn": "Wallet link withdrawn",
+      "walletRevoked": "Wallet link revoked"
     }
   },
   "mboRoutes": {

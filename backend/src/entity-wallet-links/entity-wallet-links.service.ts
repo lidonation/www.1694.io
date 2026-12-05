@@ -32,6 +32,7 @@ import {
   type WalletLinkSession,
 } from './entity-wallet-links.contract';
 import { MANAGED_LINKS_SQL, TIED_ACTIONS_SQL } from './entity-wallet-links.sql';
+import { actionSummary } from './entity-wallet-links.public';
 import { WalletLinkChain } from './wallet-link-chain';
 
 type Db = Pick<EntityManager, 'query'>;
@@ -62,6 +63,7 @@ type ManagedRow = LinkRow & {
   reason: string | null;
 };
 
+const CHAIN_READS = 6;
 const PROOF_FAILURES = new Set<string>([
   'another_address_signed',
   'challenge_expired',
@@ -70,14 +72,9 @@ const PROOF_FAILURES = new Set<string>([
 const fail = (code: string, status = 400): never => {
   throw new HttpException({ code, message: code }, status);
 };
-export const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);
+const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);
 /** The wallet shows times to the second, as spec 17 section 8.3 prints them. */
 const second = (value: string) => value.replace(/\.\d{3}Z$/, 'Z');
-export const action = (row: { ref: string; title: string | null }) => ({
-  ref: row.ref,
-  id: canonicalActionId(row.ref),
-  title: row.title,
-});
 
 /** Exact English text of spec 17 section 8.3; signed and compared byte for byte. */
 export function walletLinkMessage(
@@ -173,21 +170,39 @@ export class EntityWalletLinksService {
     const entity = await this.managed(this.db, slug, session.stakeKey);
     const rows = await this.tied(this.db, entity.id);
     const networkId = this.networkId();
-    const options: WalletLinkActionOption[] = [];
-    for (const row of rows) {
-      const kind = await this.chain.kind(row.stakeAddress, networkId);
-      // A return address of another network or an unreadable one cannot be linked.
-      if (!kind) continue;
-      options.push({
-        action: action(row),
-        stakeAddress: row.stakeAddress,
-        kind,
-        route: routeFor(kind),
-        rewardAccount: await this.chain.rewardAccount(row.stakeAddress),
-        sharedWithActions: row.sharedWithActions,
-      });
+    // Many actions share one return address: read each address once, a few at a time.
+    const addresses = [...new Set(rows.map((row) => row.stakeAddress))];
+    const reads = new Map<
+      string,
+      [ReturnAddressKind | null, WalletLinkActionOption['rewardAccount']]
+    >();
+    for (let i = 0; i < addresses.length; i += CHAIN_READS) {
+      await Promise.all(
+        addresses.slice(i, i + CHAIN_READS).map(async (stakeAddress) => {
+          const kind = await this.chain.kind(stakeAddress, networkId);
+          reads.set(stakeAddress, [
+            kind,
+            kind ? await this.chain.rewardAccount(stakeAddress) : null,
+          ]);
+        }),
+      );
     }
-    return options;
+    // A return address of another network cannot be linked.
+    return rows.flatMap((row) => {
+      const [kind, rewardAccount] = reads.get(row.stakeAddress);
+      return kind
+        ? [
+            {
+              action: actionSummary(row),
+              stakeAddress: row.stakeAddress,
+              kind,
+              route: routeFor(kind),
+              rewardAccount,
+              sharedWithActions: row.sharedWithActions,
+            },
+          ]
+        : [];
+    });
   }
 
   private async keyAction(entityId: string, ref: string, m: Db = this.db) {
@@ -388,7 +403,7 @@ export class EntityWalletLinksService {
     return rows.map((row) => ({
       id: row.id,
       stakeAddress: row.stakeAddress,
-      action: action(row),
+      action: actionSummary(row),
       kind: row.kind,
       state:
         row.state === 'linked'

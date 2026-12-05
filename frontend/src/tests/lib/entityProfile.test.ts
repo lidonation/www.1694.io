@@ -113,6 +113,43 @@ describe('entity profile contract', () => {
   });
 });
 
+describe('linked wallets from the wallet-link API (#516)', () => {
+  const id = `gov_action1${'q'.repeat(59)}`;
+  const wallet = {
+    id: '6f4f8a0e-3b0a-4d6e-9f7a-1c2b3d4e5f60',
+    stakeAddress: 'stake1uxmsp56yqhm2eqg0fk3e6ud3cfxr57nj98ysfqqyqlycnzcc5xe6',
+    action: { ref: `${'a'.repeat(64)}#0`, id, title: null },
+    method: 'signed_message_offline',
+    state: 'last_confirmed',
+    provedAt: '2025-11-20T10:00:00.000Z',
+    sharedWithActions: 66,
+  };
+  test('maps a link in force onto the public row, naming an untitled action by its id', () => {
+    const found = entityProfileFromBody({ ...kijani, linkedWallets: [wallet] });
+    expect(found.status).toBe('found');
+    if (found.status !== 'found') return;
+    expect(found.value.linkedWallets).toEqual([
+      {
+        stakeAddress: wallet.stakeAddress,
+        action: { title: id, href: `/cardano-governance-actions/${id}` },
+        method: 'signed-message',
+        provedAt: wallet.provedAt,
+        otherActions: 66,
+      },
+    ]);
+  });
+  test('a link it cannot read fails the profile instead of guessing', () => {
+    for (const bad of [
+      { ...wallet, method: 'transaction' },
+      { ...wallet, sharedWithActions: -1 },
+      { ...wallet, action: { ...wallet.action, id: 'javascript:alert(1)' } },
+    ])
+      expect(
+        entityProfileFromBody({ ...kijani, linkedWallets: [bad] }).status,
+      ).toBe('failed');
+  });
+});
+
 describe('getEntityProfile', () => {
   test('maps 404, failures and malformed slugs without guessing', async () => {
     vi.stubGlobal('fetch', fetchMock);

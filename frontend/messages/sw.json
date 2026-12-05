@@ -3787,7 +3787,11 @@
       "actionTied": "Hatua ya utawala imehusishwa",
       "actionUntied": "Uhusiano wa hatua ya utawala umeondolewa",
       "proposalTied": "Pendekezo limehusishwa",
-      "proposalUntied": "Uhusiano wa pendekezo umeondolewa"
+      "proposalUntied": "Uhusiano wa pendekezo umeondolewa",
+      "walletLinked": "Pochi imeunganishwa kwa ujumbe uliotiwa saini",
+      "walletLinkedOffline": "Pochi imeunganishwa kwa ujumbe uliotiwa saini nje ya mtandao",
+      "walletWithdrawn": "Muunganisho wa pochi umeondolewa",
+      "walletRevoked": "Muunganisho wa pochi umebatilishwa"
     }
   },
   "mboRoutes": {

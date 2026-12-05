@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { instant } from '@/lib/valueFormatters';
 
 export const entityRecordPageSize = 24;
-// GET /entities/:slug/record publishes only these templates (#498, #507).
+// GET /entities/:slug/record publishes only these templates (#498, #507, #516).
 // Never render a new free-form audit message as a public change.
 export const entityRecordChanges = {
   'Built from the public record': 'built',
@@ -19,6 +19,10 @@ export const entityRecordChanges = {
   'Governance action tie removed': 'actionUntied',
   'Proposal tied': 'proposalTied',
   'Proposal tie removed': 'proposalUntied',
+  'Wallet linked by signed message': 'walletLinked',
+  'Wallet linked by signed message, signed offline': 'walletLinkedOffline',
+  'Wallet link withdrawn': 'walletWithdrawn',
+  'Wallet link revoked': 'walletRevoked',
 } as const;
 export const entityRecordEntrySchema = z.object({
   id: z.string().min(1),

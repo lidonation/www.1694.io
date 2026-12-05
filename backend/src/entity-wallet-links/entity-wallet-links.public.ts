@@ -6,6 +6,13 @@ import type {
 import { PUBLIC_LINKS_SQL } from './entity-wallet-links.sql';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
 
+/** An action as every wallet-link response names it. */
+export const actionSummary = (row: { ref: string; title: string | null }) => ({
+  ref: row.ref,
+  id: canonicalActionId(row.ref),
+  title: row.title,
+});
+
 /** Links in force for the public profile: Linked, or Last confirmed after 12 months. */
 export async function readPublicLinks(
   m: Pick<EntityManager, 'query'>,
@@ -27,11 +34,7 @@ export async function readPublicLinks(
   return rows.map((row) => ({
     id: row.id,
     stakeAddress: row.stakeAddress,
-    action: {
-      ref: row.ref,
-      id: canonicalActionId(row.ref),
-      title: row.title,
-    },
+    action: actionSummary(row),
     method: row.method,
     state: row.old ? 'last_confirmed' : 'linked',
     provedAt: new Date(row.provedAt).toISOString(),

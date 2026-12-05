@@ -3,7 +3,11 @@ import { actionStatuses, actionTypes } from '@/lib/governanceActionParams';
 import { entityKinds } from '@/lib/entityDirectory';
 import { isEntitySlug } from '@/lib/entityRoutes';
 import { instant } from '@/lib/valueFormatters';
-import type { EntityStatus } from '@/components/entities/entity.types';
+import type {
+  EntityStatus,
+  LinkedWalletProps,
+} from '@/components/entities/entity.types';
+import { governanceActionPath } from '@/lib/governanceActionRoute';
 
 // The contract of GET /entities/:slug (#498) and its paged lists. Anything
 // outside it fails the read rather than rendering a guessed detail.
@@ -92,13 +96,28 @@ const milestones = z.object({
   total: z.number().int().positive(),
 });
 
-const linkedWallet = z.object({
-  stakeAddress: z.string().min(1),
-  action: z.object({ title: z.string(), href: z.string() }),
-  method: z.enum(['signed-message', 'transaction']),
-  provedAt: day,
-  otherActions: z.number().int().nonnegative(),
-});
+// A link in force from the wallet-link API (#516), shaped for the LinkedWallet row.
+const linkedWallet = z
+  .object({
+    stakeAddress: z.string().min(1),
+    action: z.object({
+      id: z.string().regex(/^gov_action1[a-z0-9]+$/),
+      title: z.string().nullable(),
+    }),
+    method: z.enum(['signed_message', 'signed_message_offline']),
+    provedAt: day,
+    sharedWithActions: z.number().int().nonnegative(),
+  })
+  .transform((wallet): LinkedWalletProps => ({
+    stakeAddress: wallet.stakeAddress,
+    action: {
+      title: wallet.action.title ?? wallet.action.id,
+      href: `${governanceActionPath}/${encodeURIComponent(wallet.action.id)}`,
+    },
+    method: 'signed-message',
+    provedAt: wallet.provedAt,
+    otherActions: wallet.sharedWithActions,
+  }));
 
 export const entityProfileSchema = z
   .object({

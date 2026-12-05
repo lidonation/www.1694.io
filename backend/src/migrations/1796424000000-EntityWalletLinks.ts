@@ -44,12 +44,10 @@ export class EntityWalletLinks1796424000000 implements MigrationInterface {
       CREATE INDEX entity_wallet_link_public ON entity_wallet_links(entity_id,network,proved_at) WHERE state='linked';
       ALTER TABLE entity_records ADD COLUMN reason text
         CHECK(reason IS NULL OR length(btrim(reason)) BETWEEN 1 AND 1000);
-      CREATE INDEX IF NOT EXISTS idx_proposal_return_stake_address ON proposals(return_stake_address);
     `);
   }
   async down(r: QueryRunner) {
-    await r.query(`DROP INDEX IF EXISTS idx_proposal_return_stake_address;
-      ALTER TABLE entity_records DROP COLUMN reason;
+    await r.query(`ALTER TABLE entity_records DROP COLUMN reason;
       DROP TABLE entity_wallet_links,entity_wallet_link_attempts;`);
   }
 }

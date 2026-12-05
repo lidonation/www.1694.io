@@ -49,6 +49,7 @@ import { EntityProfileProvenance1796412000000 } from '../migrations/179641200000
 import { EntityReviewAudit1796421000000 } from '../migrations/1796421000000-EntityReviewAudit';
 import { EntityClaims1796422000000 } from '../migrations/1796422000000-EntityClaims';
 import { EntityWalletLinks1796424000000 } from '../migrations/1796424000000-EntityWalletLinks';
+import { ProposalReturnAddressIndex1796424100000 } from '../migrations/1796424100000-ProposalReturnAddressIndex';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
 import { readPublicLinks } from './entity-wallet-links.public';
 import type {
@@ -246,6 +247,7 @@ describe.skipIf(!url || !redisUrl)(
         await r.query(`CREATE TABLE proposals(id text PRIMARY KEY,tx_hash text,cert_index integer,return_stake_address text);
           CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);`);
         await new EntityWalletLinks1796424000000().up(r);
+        await new ProposalReturnAddressIndex1796424100000().up(r);
       } finally {
         await r.release();
       }

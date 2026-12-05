@@ -21,6 +21,7 @@ import {
 } from '../src/auth/session-cookie';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
+import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { ENTITY_RECORD_SQL } from '../src/entity-registry/entity-profile.sql';
 import { publicEntityChanges } from '../src/entity-registry/entity-profile.contract';
 
@@ -108,6 +109,7 @@ describe.skipIf(!databaseUrl)(
         }
         await new EntityRegistry1796400000000().up(m as never);
         await new EntityReviewAudit1796421000000().up(m as never);
+        await new EntityWalletLinks1796424000000().up(m as never);
         await m.query(
           'UPDATE entities SET approved_claim_count=1 WHERE id=$1',
           [id],

@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Entity wallet-link API (#516): the governance actions offered to a manager with each return address's kind, single route and reward account; the exact English stake-address challenge for an approved claimant's session; the full CIP-8 check through the shared bound store, kept apart from sign-in; offline signing on the same path; the seven link states and Last confirmed after 12 months; public links with the shared-address count; withdrawal and staff revocation with the reason in the Record. The script route remains #520.
+
 - Add the MBOs & Groups directory API with name/alias search, independent kind and funding-role filters, entry counts, sourced model-specific funding cards, explicit historical/current scopes and PRAGMA’s no-process state (#526).
 
 - Add the sourced group detail API, date-gated cycle selection, independent funding states and canonical recipient history (#527).
