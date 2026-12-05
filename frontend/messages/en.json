@@ -3789,5 +3789,37 @@
       "proposalTied": "Proposal tied",
       "proposalUntied": "Proposal tie removed"
     }
+  },
+  "mboRoutes": {
+    "lead": "Explore organisations and groups involved in Cardano. See what they do, how funding works, and the sources behind the record.",
+    "filters": "Directory filters",
+    "results": "Group results",
+    "search": "Search names",
+    "kind": "Kind",
+    "allKinds": "All kinds",
+    "kinds": {
+      "mbo": "Member-based organisations",
+      "dao": "DAOs",
+      "group": "Groups"
+    },
+    "role": "Funding role",
+    "allRoles": "All roles",
+    "roles": {
+      "recipient": "Recipient",
+      "administrator": "Administrator",
+      "both": "Both"
+    },
+    "reset": "Reset filters",
+    "unknownKind": "We could not recognise that kind; showing all kinds.",
+    "coverage": "Inclusion is not endorsement. This is a curated starting set, not a complete list of Cardano organisations.",
+    "count": "{count, plural, one {# entry} other {# entries}}",
+    "failed": "Could not load MBOs & Groups",
+    "failedBody": "Please try again later. An unavailable record is not an empty directory.",
+    "empty": "No matching groups",
+    "emptyBody": "Try another name or reset the filters.",
+    "allGroups": "All MBOs & Groups",
+    "cycle": "Cycle",
+    "defaultCycle": "Default cycle",
+    "unknownCycle": "We could not recognise that cycle. Choose another cycle."
   }
 }

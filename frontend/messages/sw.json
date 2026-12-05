@@ -3789,5 +3789,37 @@
       "proposalTied": "Pendekezo limehusishwa",
       "proposalUntied": "Uhusiano wa pendekezo umeondolewa"
     }
+  },
+  "mboRoutes": {
+    "lead": "Gundua mashirika na vikundi vinavyohusika katika Cardano. Ona wanachofanya, jinsi ufadhili unavyofanya kazi na vyanzo vya rekodi.",
+    "filters": "Vichujio vya saraka",
+    "results": "Matokeo ya vikundi",
+    "search": "Tafuta majina",
+    "kind": "Aina",
+    "allKinds": "Aina zote",
+    "kinds": {
+      "mbo": "Mashirika ya wanachama",
+      "dao": "DAO",
+      "group": "Vikundi"
+    },
+    "role": "Jukumu la ufadhili",
+    "allRoles": "Majukumu yote",
+    "roles": {
+      "recipient": "Mpokeaji",
+      "administrator": "Msimamizi",
+      "both": "Vyote viwili"
+    },
+    "reset": "Weka upya vichujio",
+    "unknownKind": "Hatukuweza kutambua aina hiyo; tunaonyesha aina zote.",
+    "coverage": "Kujumuishwa si kuidhinishwa. Hili ni chaguo lililoratibiwa, si orodha kamili ya mashirika ya Cardano.",
+    "count": "{count, plural, one {Ingizo #} other {Maingizo #}}",
+    "failed": "Imeshindikana kupakia MBO na Vikundi",
+    "failedBody": "Tafadhali jaribu tena baadaye. Rekodi isiyopatikana si saraka tupu.",
+    "empty": "Hakuna vikundi vinavyolingana",
+    "emptyBody": "Jaribu jina lingine au uweke upya vichujio.",
+    "allGroups": "MBO na Vikundi vyote",
+    "cycle": "Mzunguko",
+    "defaultCycle": "Mzunguko chaguomsingi",
+    "unknownCycle": "Hatukuweza kutambua mzunguko huo. Chagua mzunguko mwingine."
   }
 }

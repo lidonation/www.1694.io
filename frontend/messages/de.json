@@ -3789,5 +3789,37 @@
       "proposalTied": "Vorschlag zugeordnet",
       "proposalUntied": "Zuordnung des Vorschlags entfernt"
     }
+  },
+  "mboRoutes": {
+    "lead": "Entdecken Sie Organisationen und Gruppen in Cardano. Erfahren Sie, was sie tun, wie die Finanzierung funktioniert und welche Quellen dem Eintrag zugrunde liegen.",
+    "filters": "Verzeichnisfilter",
+    "results": "Gruppenergebnisse",
+    "search": "Namen suchen",
+    "kind": "Art",
+    "allKinds": "Alle Arten",
+    "kinds": {
+      "mbo": "Mitgliederorganisationen",
+      "dao": "Dezentralisierte autonome Organisationen",
+      "group": "Gruppen"
+    },
+    "role": "Finanzierungsrolle",
+    "allRoles": "Alle Rollen",
+    "roles": {
+      "recipient": "Empfänger",
+      "administrator": "Verwalter",
+      "both": "Beides"
+    },
+    "reset": "Filter zurücksetzen",
+    "unknownKind": "Diese Art wurde nicht erkannt; alle Arten werden angezeigt.",
+    "coverage": "Die Aufnahme ist keine Empfehlung. Dies ist eine kuratierte Auswahl, keine vollständige Liste der Cardano-Organisationen.",
+    "count": "{count, plural, one {# Eintrag} other {# Einträge}}",
+    "failed": "MBOs & Gruppen konnten nicht geladen werden",
+    "failedBody": "Bitte versuchen Sie es später erneut. Ein nicht verfügbarer Datensatz ist kein leeres Verzeichnis.",
+    "empty": "Keine passenden Gruppen",
+    "emptyBody": "Versuchen Sie einen anderen Namen oder setzen Sie die Filter zurück.",
+    "allGroups": "Alle MBOs & Gruppen",
+    "cycle": "Zyklus",
+    "defaultCycle": "Standardzyklus",
+    "unknownCycle": "Dieser Zyklus wurde nicht erkannt. Wählen Sie einen anderen Zyklus."
   }
 }

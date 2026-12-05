@@ -1,3 +1,4 @@
+import { mboRouteResponse } from '@/lib/mboRouteResponse';
 import { entityDirectoryPath, legacyEntityPath } from '@/lib/entityRoutes';
 import { entityRouteResponse } from '@/lib/entityRouteResponse';
 import createMiddleware from 'next-intl/middleware';
@@ -118,6 +119,11 @@ export default async function proxy(request) {
     );
     return NextResponse.redirect(destination, 308);
   }
+  const mboResponse = await mboRouteResponse(new URL(request.url), {
+    document: isDocumentRequest(request),
+    head: request.method === 'HEAD',
+  });
+  if (mboResponse) return mboResponse;
   const entityResponse = await entityRouteResponse(new URL(request.url), {
     document: isDocumentRequest(request),
     head: request.method === 'HEAD',

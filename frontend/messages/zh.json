@@ -3789,5 +3789,37 @@
       "proposalTied": "已关联提案",
       "proposalUntied": "已移除提案关联"
     }
+  },
+  "mboRoutes": {
+    "lead": "探索参与 Cardano 的组织和团体，了解其工作、资金运作方式及记录背后的来源。",
+    "filters": "目录筛选",
+    "results": "团体结果",
+    "search": "搜索名称",
+    "kind": "类型",
+    "allKinds": "所有类型",
+    "kinds": {
+      "mbo": "会员制组织",
+      "dao": "DAO",
+      "group": "团体"
+    },
+    "role": "资金角色",
+    "allRoles": "所有角色",
+    "roles": {
+      "recipient": "接收方",
+      "administrator": "管理方",
+      "both": "两者兼有"
+    },
+    "reset": "重置筛选",
+    "unknownKind": "无法识别该类型，正在显示所有类型。",
+    "coverage": "收录不代表认可。这是一份精选的初始名单，并非所有 Cardano 组织的完整列表。",
+    "count": "{count} 个条目",
+    "failed": "无法加载 MBO 与团体",
+    "failedBody": "请稍后重试。记录暂不可用不代表目录为空。",
+    "empty": "没有匹配的团体",
+    "emptyBody": "请尝试其他名称或重置筛选。",
+    "allGroups": "所有 MBO 与团体",
+    "cycle": "周期",
+    "defaultCycle": "默认周期",
+    "unknownCycle": "无法识别该周期。请选择其他周期。"
   }
 }

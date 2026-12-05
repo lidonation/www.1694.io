@@ -1,0 +1,109 @@
+import { act, fireEvent, screen } from '@testing-library/react';
+import { createAgent } from '@ui-sdk/react/agent';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { MboDirectory } from '@/components/mbos/MboDirectory';
+import { MboDetail } from '@/components/mbos/MboDetail';
+import { mboGroupsSchema } from '@/lib/mboGroups';
+import fixture from '../../../cypress/fixtures/mbo-groups.json';
+import { expectNoAxeViolations, renderUi } from './ui/helpers';
+const nav = vi.hoisted(() => ({
+  current: '',
+  path: '/en/cardano-mbos-groups',
+  router: { replace: vi.fn(), push: vi.fn() },
+}));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useSearchParams: () => new URLSearchParams(nav.current),
+  usePathname: () => nav.path,
+  useRouter: () => nav.router,
+}));
+const groups = mboGroupsSchema.parse(fixture);
+beforeEach(() => {
+  nav.current = '';
+  nav.path = '/en/cardano-mbos-groups';
+  vi.clearAllMocks();
+});
+test('directory has an accessible heading, real group links, named controls and agent-operated URL state', async () => {
+  const agent = createAgent();
+  const { container } = renderUi(<MboDirectory groups={groups} />);
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  expect(screen.getByRole('link', { name: 'PRAGMA' })).toHaveAttribute(
+    'href',
+    '/en/cardano-mbos-groups/pragma',
+  );
+  expect(JSON.stringify(agent.snapshot())).toContain('Search names');
+  await act(async () => {
+    const result = await agent.act({
+      steps: [{ ref: 'Search names', action: 'setValue', args: ['PRAGMA'] }],
+    });
+    expect(result.ok, result.error?.message).toBe(true);
+  });
+  // Results follow the draft at once; the address waits for typing to pause.
+  expect(
+    screen.getByRole('status', { name: 'Group results' }),
+  ).toHaveTextContent('1 entry');
+  expect(nav.router.replace).not.toHaveBeenCalled();
+  await vi.waitFor(() =>
+    expect(nav.router.replace).toHaveBeenLastCalledWith(
+      '/en/cardano-mbos-groups?q=PRAGMA',
+      { scroll: false },
+    ),
+  );
+  expect(nav.router.replace).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+  expect(nav.router.replace).toHaveBeenLastCalledWith(
+    '/en/cardano-mbos-groups',
+    { scroll: false },
+  );
+  await expectNoAxeViolations(container);
+});
+test('a burst of typing writes the address once, and a filter chosen mid-burst pushes it with the search', async () => {
+  vi.useFakeTimers();
+  try {
+    renderUi(<MboDirectory groups={groups} />);
+    const input = screen.getByRole('searchbox', { name: 'Search names' });
+    for (const value of ['P', 'PR', 'PRA'])
+      fireEvent.input(input, { target: { value } });
+    act(() => vi.advanceTimersByTime(300));
+    expect(nav.router.replace).toHaveBeenCalledTimes(1);
+    expect(nav.router.replace).toHaveBeenLastCalledWith(
+      '/en/cardano-mbos-groups?q=PRA',
+      { scroll: false },
+    );
+    fireEvent.input(input, { target: { value: 'PRAGMA' } });
+    fireEvent.click(screen.getByRole('combobox', { name: /Kind/ }));
+    fireEvent.click(screen.getByRole('option', { name: 'DAOs' }));
+    act(() => vi.advanceTimersByTime(300));
+    expect(nav.router.push).toHaveBeenCalledTimes(1);
+    expect(nav.router.push).toHaveBeenLastCalledWith(
+      '/en/cardano-mbos-groups?q=PRAGMA&kind=dao',
+      { scroll: false },
+    );
+    expect(nav.router.replace).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+test('unknown-kind notice is shown while the address is corrected', () => {
+  nav.current = 'kind=unknown';
+  renderUi(<MboDirectory groups={groups} />);
+  expect(
+    screen.getByText('We could not recognise that kind; showing all kinds.'),
+  ).toBeVisible();
+});
+test('detail honours the selected cycle and links to the unfiltered directory', async () => {
+  const group = groups.find((item) => item.slug === 'intersect')!;
+  nav.path += `/${group.slug}`;
+  nav.current = 'cycle=cardano-budget-2026';
+  const { container } = renderUi(<MboDetail group={group} />);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    group.name,
+  );
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+    group.cycles.find((item) => item.slug === 'cardano-budget-2026')!.label,
+  );
+  expect(
+    screen.getByRole('link', { name: 'All MBOs & Groups' }),
+  ).toHaveAttribute('href', '/en/cardano-mbos-groups');
+  await expectNoAxeViolations(container);
+});

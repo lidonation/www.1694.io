@@ -1,0 +1,101 @@
+[
+  {
+    "slug": "intersect",
+    "name": "Intersect",
+    "kind": "MBO",
+    "kindLabel": "Member-based organisation",
+    "description": "Member-based organisation facilitating the Cardano budget process. 1694.io shows the record and does not run the process.",
+    "aliases": [],
+    "fundingRoles": {
+      "recipient": {
+        "status": "unresolved"
+      },
+      "administrator": {
+        "status": "confirmed"
+      }
+    },
+    "cycles": [
+      {
+        "slug": "2025-cardano-budget",
+        "label": "2025 Cardano Budget"
+      },
+      {
+        "slug": "cardano-budget-2026",
+        "label": "Cardano Budget 2026"
+      }
+    ],
+    "defaultCycle": "cardano-budget-2026"
+  },
+  {
+    "slug": "amaru",
+    "name": "Amaru",
+    "kind": "Group",
+    "kindLabel": "Open-source project",
+    "description": "Amaru is an open-source Cardano node written in Rust. The Amaru maintainer committee submits its treasury actions and administers the funds: each year’s budget goes on chain as its own treasury withdrawal. 1694.io shows the record and does not run the process.",
+    "aliases": ["Amaru node"],
+    "fundingRoles": {
+      "recipient": {
+        "status": "unresolved"
+      },
+      "administrator": {
+        "status": "unresolved"
+      }
+    },
+    "cycles": [],
+    "defaultCycle": null
+  },
+  {
+    "slug": "cardano-builder-dao",
+    "name": "Cardano Builder DAO",
+    "kind": "DAO",
+    "kindLabel": "DAO",
+    "description": "A member DAO that funds member projects through semi-annual funding polls. 1694.io shows the record and does not run the process.",
+    "aliases": ["Building on Cardano", "Builder DAO"],
+    "fundingRoles": {
+      "recipient": {
+        "status": "unresolved"
+      },
+      "administrator": {
+        "status": "confirmed"
+      }
+    },
+    "cycles": [],
+    "defaultCycle": null
+  },
+  {
+    "slug": "alphagrowth",
+    "name": "AlphaGrowth",
+    "kind": "Group",
+    "kindLabel": "Company running a programme",
+    "description": "A company running Cardano PRIME, with recommendations reviewed by a five-member Operating Group. 1694.io shows the record and does not run the process.",
+    "aliases": ["Alpha Growth", "Cardano PRIME"],
+    "fundingRoles": {
+      "recipient": {
+        "status": "unresolved"
+      },
+      "administrator": {
+        "status": "confirmed"
+      }
+    },
+    "cycles": [],
+    "defaultCycle": null
+  },
+  {
+    "slug": "pragma",
+    "name": "PRAGMA",
+    "kind": "MBO",
+    "kindLabel": "Member-based organisation",
+    "description": "Supports open-source Cardano software; does not receive, administer or deploy project funding.",
+    "aliases": [],
+    "fundingRoles": {
+      "recipient": {
+        "status": "none"
+      },
+      "administrator": {
+        "status": "none"
+      }
+    },
+    "cycles": [],
+    "defaultCycle": null
+  }
+]
