@@ -82,7 +82,11 @@ export class EntityClaimsService {
     });
   }
 
-  private async mayStart(m: EntityManager, entityId: string, stakeKey: string) {
+  private async mayStart(
+    m: Pick<EntityManager, 'query'>,
+    entityId: string,
+    stakeKey: string,
+  ) {
     const rows = await m.query<unknown[]>(
       `SELECT id FROM entity_claims WHERE entity_id=$1 AND stake_key=$2 AND state IN ('submitted','in_review','approved')`,
       [entityId, stakeKey],
@@ -158,6 +162,10 @@ export class EntityClaimsService {
 
   async submit(slug: string, stakeKey: string, input: SubmitEntityClaim) {
     await this.rate(stakeKey, 'submit');
+    const before = await this.entity(this.db, slug);
+    await this.mayStart(this.db, before.id, stakeKey);
+    this.checkEmail(before, input);
+    await this.rate(stakeKey, 'email');
     return this.db.transaction(async (m) => {
       const entity = await this.entity(m, slug, true);
       await this.mayStart(m, entity.id, stakeKey);
@@ -170,7 +178,6 @@ export class EntityClaimsService {
         throw new BadRequestException(
           'Issue a fresh claim code for this account and profile.',
         );
-      await this.rate(stakeKey, 'email');
       const id = randomUUID(),
         token = randomBytes(32).toString('hex');
       await m.query(
@@ -316,18 +323,13 @@ export class EntityClaimsService {
         throw new ConflictException(
           'This claim has already moved to another state.',
         );
-      const state =
-        input.decision === 'start_review'
-          ? 'in_review'
-          : input.decision === 'approve'
-            ? 'approved'
-            : 'declined';
-      const reason =
-        input.decision === 'decline'
-          ? input.reason
-          : input.decision === 'approve'
-            ? 'Claim approved'
-            : 'Claim review started';
+      const transition = {
+        start_review: { state: 'in_review', change: 'Claim review started' },
+        approve: { state: 'approved', change: 'Claim approved' },
+        decline: { state: 'declined', change: 'Claim declined' },
+      }[input.decision];
+      const { state, change } = transition;
+      const reason = input.decision === 'decline' ? input.reason : change;
       await m.query(
         `UPDATE entity_claims SET state=$2,review_started_at=COALESCE(review_started_at,clock_timestamp()),decided_at=CASE WHEN $2='in_review' THEN NULL ELSE clock_timestamp() END,reason=$3 WHERE id=$1`,
         [id, state, input.decision === 'decline' ? reason : null],
@@ -341,12 +343,7 @@ export class EntityClaimsService {
       const record = await new EntityRecordsRepository(m).append({
         entityId: claim.entityId,
         author: 'Lido Nation',
-        change:
-          state === 'approved'
-            ? 'Claim approved'
-            : state === 'declined'
-              ? 'Claim declined'
-              : 'Claim review started',
+        change,
       });
       await m.query(
         `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)`,

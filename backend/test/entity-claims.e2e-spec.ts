@@ -116,7 +116,11 @@ describe.skipIf(!databaseUrl)(
       db = await new DataSource({
         type: 'postgres',
         url: databaseUrl,
-        extra: { options: `-c search_path=${schema}` },
+        extra: {
+          max: 2,
+          connectionTimeoutMillis: 1000,
+          options: `-c search_path=${schema}`,
+        },
       }).initialize();
       await db.transaction(async (m) => {
         await m.query('CREATE TABLE funding_groups(slug text PRIMARY KEY)');
@@ -242,7 +246,10 @@ describe.skipIf(!databaseUrl)(
           post('/entities/claim-test/claims').send({ ...form, code: issued }),
         ),
       );
-      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect(results.filter((r) => r.status === 201)).toHaveLength(1);
+      expect(results.filter((r) => [409, 429].includes(r.status))).toHaveLength(
+        1,
+      );
       expect(send).toHaveBeenCalledTimes(1);
       await post('/entities/claim-test/claims/code').expect(409);
       expect(
