@@ -1,0 +1,60 @@
+{
+ "ticket": 494,
+ "spec": "docs/specs/ui-ux/18-review.md",
+ "designPass20261206": {
+  "source": {
+   "file": "1694.io — 32 Review (optimized)",
+   "fileId": "a8717060-910c-81f7-8009-0d5b3a60d0ec",
+   "page": "32 Review",
+   "pageId": "11b3c7dd-9128-5de1-8e08-2811f790f6b2",
+   "revision": 54,
+   "library": "ab3a8046-4d50-817c-8009-01b72e8ab66c"
+  },
+  "boards": 280,
+  "families": 71,
+  "objects": 34704,
+  "links": 858,
+  "flows": 8,
+  "readback": {
+   "missing": 0,
+   "extra": 0,
+   "layerOrderEqual": true
+  },
+  "structuralCheck": {
+   "script": "checks/review_boards.py",
+   "pass": 9,
+   "of": 9,
+   "tests": 8
+  },
+  "geometryAudit": {
+   "script": "lido-design geometry_audit.py",
+   "checks": 56832,
+   "failed": 0,
+   "containment": 14304,
+   "minimumSize": 14304,
+   "nonOverlap": 10924,
+   "contrast": 17300
+  },
+  "textFitOffline": {
+   "texts": 17300,
+   "outside": 0,
+   "fieldValuesOutsideBox": 0
+  },
+  "nativeRender": {
+   "boards": 280,
+   "of": 280,
+   "rendererErrors": 0,
+   "textBlocks": 17300,
+   "flaggedFirstPass": 1,
+   "flaggedAfterRerender": 0,
+   "note": "breadcrumb on Review: Claims, one open — 375 — dark; three re-renders 0"
+  },
+  "findingsFixed": 6,
+  "viewerWalk": "not run",
+  "files": {
+   "generatorAndEvidence": "6e181749ef9e4c178a996a8acbfbd006",
+   "nativeRenders": "d9de380734b34a63b1d64c7d69504bd0",
+   "readback": "bb0aa4b74fac432889405e58b2f2a6b4"
+  }
+ }
+}
