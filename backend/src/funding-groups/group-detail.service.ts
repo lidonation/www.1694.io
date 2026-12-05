@@ -23,6 +23,7 @@ import type {
 
 type EntityReference = { id: string; slug: string };
 const recordCountSchema = z.object({
+  hasRecords: z.boolean().optional(),
   proposalList: z.object({ rows: z.array(z.unknown()) }).optional(),
 });
 
@@ -57,7 +58,9 @@ export function publishedDetailCycle(input: unknown): GroupDetailCycle | null {
     evidence: c.evidence,
     hasRecords:
       c.actions.length > 0 ||
-      (records.success && (records.data.proposalList?.rows.length ?? 0) > 0),
+      (records.success &&
+        (records.data.hasRecords ||
+          (records.data.proposalList?.rows.length ?? 0) > 0)),
   };
 }
 
@@ -92,6 +95,11 @@ export class GroupDetailService {
       `SELECT e.id,e.slug FROM entity_groups eg JOIN entities e ON e.id=eg.entity_id WHERE eg.group_slug=$1 ORDER BY e.id`,
       [slug],
     );
+    if (entities.length > 1)
+      throw new ServiceUnavailableException({
+        code: 'group_identity_ambiguous',
+        message: 'The entity pairing could not be resolved.',
+      });
     const entity = entities.length === 1 ? entities[0] : null;
     const identity: GroupIdentity = {
       slug: group.slug,
@@ -143,11 +151,6 @@ export class GroupDetailService {
           'Curated directory, not a complete inventory or endorsement. Source read dates are historical, not a claim of currentness.',
           'Relationships do not transfer cycles, money or permissions. Figures and mandate are read separately.',
           ownWork.coverage,
-          ...(entities.length > 1
-            ? [
-                'Multiple entity pairings are recorded; no single entity identity has been selected.',
-              ]
-            : []),
         ],
       },
     };
@@ -162,8 +165,9 @@ export class GroupDetailService {
     try {
       const rows = await this.db.query<Array<{ cycle: unknown }>>(
         `
-        SELECT c.record || jsonb_build_object('groupSlug',c.group_slug,'slug',c.slug,'position',c.position,
-          'startDate',c.start_date::text,'endDate',c.end_date::text) || jsonb_build_object(
+        SELECT (c.record - 'proposalList') || jsonb_build_object('groupSlug',c.group_slug,'slug',c.slug,'position',c.position,
+          'startDate',c.start_date::text,'endDate',c.end_date::text,
+          'hasRecords',CASE WHEN jsonb_typeof(c.record->'proposalList'->'rows')='array' THEN jsonb_array_length(c.record->'proposalList'->'rows')>0 ELSE false END) || jsonb_build_object(
           'actions',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',a.action_id,'mark',a.mark,'source',a.source,'readAt',a.read_at::text))
             FROM funding_cycle_actions a WHERE a.group_slug=c.group_slug AND a.cycle_slug=c.slug),'[]'::jsonb)) AS cycle
         FROM funding_cycles c WHERE c.group_slug=$1 ORDER BY c.position DESC`,

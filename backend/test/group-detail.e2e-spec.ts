@@ -176,6 +176,18 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
     }
     await db.query(`INSERT INTO entity_groups VALUES('ent_amaru','amaru')`);
   });
+  it('does not guess between multiple curated entity pairings', async () => {
+    await db.query(`INSERT INTO entity_groups VALUES('ent_intersect','amaru')`);
+    try {
+      await request(app.getHttpServer() as Server)
+        .get('/funding-groups/amaru')
+        .expect(503);
+    } finally {
+      await db.query(
+        `DELETE FROM entity_groups WHERE entity_id='ent_intersect' AND group_slug='amaru'`,
+      );
+    }
+  });
   it('returns a canonical own-work award once even when received and administered across two cycles', async () => {
     const source = {
       url: 'https://example.org/award',
@@ -213,6 +225,14 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
       `/cardano-governance-proposals/${row.id}`,
     );
     expect((await get('amaru')).ownWork.records).toEqual([]);
+    row.attribution.recipient = known('ent_amaru');
+    await db.query(
+      `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList}',$1::jsonb) WHERE group_slug='intersect'`,
+      [JSON.stringify(payload)],
+    );
+    expect((await get('intersect')).ownWork.records).toEqual([]);
+    expect((await get('amaru')).ownWork.records).toHaveLength(1);
+
     await db.query(
       `UPDATE funding_cycles SET record=record-'proposalList' WHERE group_slug='intersect'`,
     );
@@ -245,7 +265,18 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
         selectedCycle: null,
         budgetRecords: '/cardano-governance-proposals?group=intersect',
       });
+      await db.query(
+        `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList}',$1::jsonb) WHERE group_slug='intersect' AND slug='cardano-budget-2026'`,
+        [JSON.stringify(lists[0].proposalList)],
+      );
+      expect((await get('intersect')).process).toMatchObject({
+        status: 'published',
+        defaultCycle: 'cardano-budget-2026',
+      });
     } finally {
+      await db.query(
+        `UPDATE funding_cycles SET record=record-'proposalList' WHERE group_slug='intersect'`,
+      );
       await db.query(
         'DROP TABLE funding_cycle_actions; ALTER TABLE saved_actions RENAME TO funding_cycle_actions',
       );
