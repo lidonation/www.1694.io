@@ -4200,6 +4200,47 @@
     "withdrawing": "Verknüpfung wird zurückgezogen",
     "withdrawn": "Verknüpfung zurückgezogen. Der Verlauf bewahrt Datum und Grund.",
     "withdrawFailed": "Zurückziehen konnte nicht bestätigt werden",
-    "withdrawFailedBody": "Der Ausgang konnte nicht bestätigt werden. Ihr Grund bleibt hier erhalten. Versuchen Sie es erneut oder laden Sie die Liste neu."
+    "withdrawFailedBody": "Der Ausgang konnte nicht bestätigt werden. Ihr Grund bleibt hier erhalten. Versuchen Sie es erneut oder laden Sie die Liste neu.",
+    "continue": "Weiter",
+    "proveAgain": "Erneut nachweisen",
+    "startAgain": "Neu starten",
+    "nothingLinked": "Es wurde nichts verknüpft."
+  },
+  "entityWalletSigning": {
+    "intro": "Lies vor dem Signieren die Nachricht im Wallet. Die Signatur ist kostenlos, sendet keine Transaktion und kann keine Ada übertragen.",
+    "published": "Der Link ist jetzt auf deinem Profil. Du kannst ihn unter „Verknüpfte Wallets“ zurückziehen.",
+    "title": "Wallet verknüpfen",
+    "badge": "Signatur · keine Gebühr",
+    "mainnet": "Cardano-Mainnet",
+    "preview": "Cardano-Vorschaunetz",
+    "publicHeading": "Was Leser sehen",
+    "messageHeading": "Die Nachricht, die dein Wallet anzeigt",
+    "expiry": "Diese Nachricht ist einmalig verwendbar und läuft nach {minutes, plural, one {# Minute} other {# Minuten}} ab.",
+    "copyMessage": "Nachricht kopieren",
+    "copyCommand": "Befehl kopieren",
+    "copied": "Kopiert.",
+    "copyFailed": "Kopieren fehlgeschlagen. Markiere den Text, um ihn manuell zu kopieren.",
+    "sign": "Nachricht signieren",
+    "useOffline": "Mein Wallet kann nicht mit dem Stake-Schlüssel signieren",
+    "newMessage": "Neue Nachricht abrufen",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "expected": "Erwartete Stake-Adresse: {address}",
+    "download": "Nachricht herunterladen",
+    "signOffline": "Signiere die Nachricht offline mit dem Stake-Schlüssel und cardano-signer. Speichere die JSON-Ausgabe. Lade niemals deinen geheimen Schlüssel hoch.",
+    "upload": "Signatur-JSON hochladen",
+    "invalidFile": "Dies ist keine gültige Signatur-JSON-Datei. Es wurde nichts verknüpft.",
+    "status": {
+      "loading": "Signaturnachricht wird abgerufen …",
+      "waiting": "Warten auf dein Wallet …",
+      "saving": "Signatur wird geprüft …",
+      "linked": "Wallet verknüpft.",
+      "cancelled": "Im Wallet abgebrochen. Es wurde nichts verknüpft.",
+      "wrongAddress": "Die Signatur passt nicht zu dieser Adresse und Nachricht. Es wurde nichts verknüpft.",
+      "expired": "Die Nachricht ist abgelaufen. Es wurde nichts verknüpft.",
+      "offline": "Signiere offline mit dem Stake-Schlüssel. Es ist keine Transaktion erforderlich.",
+      "unavailable": "Die Signaturnachricht konnte nicht abgerufen werden. Es wurde nichts verknüpft.",
+      "unconfirmed": "Das Ergebnis konnte nicht bestätigt werden. Prüfe vor einem neuen Versuch die verknüpften Wallets."
+    }
   }
 }

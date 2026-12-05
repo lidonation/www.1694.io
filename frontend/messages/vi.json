@@ -4200,6 +4200,47 @@
     "withdrawing": "Đang rút lại liên kết",
     "withdrawn": "Đã rút lại liên kết. Nhật ký giữ lại ngày và lý do của bạn.",
     "withdrawFailed": "Không thể xác nhận việc rút lại",
-    "withdrawFailedBody": "Không thể xác nhận kết quả. Lý do của bạn vẫn được giữ ở đây. Hãy thử lại hoặc tải lại danh sách."
+    "withdrawFailedBody": "Không thể xác nhận kết quả. Lý do của bạn vẫn được giữ ở đây. Hãy thử lại hoặc tải lại danh sách.",
+    "continue": "Tiếp tục",
+    "proveAgain": "Chứng minh lại",
+    "startAgain": "Bắt đầu lại",
+    "nothingLinked": "Không có liên kết nào được tạo."
+  },
+  "entityWalletSigning": {
+    "intro": "Đọc thông điệp trong ví trước khi ký. Việc ký miễn phí, không gửi giao dịch và không thể chuyển ada.",
+    "published": "Liên kết hiện có trên hồ sơ. Bạn có thể gỡ liên kết trong mục Ví đã liên kết.",
+    "title": "Liên kết ví",
+    "badge": "Chữ ký · không mất phí",
+    "mainnet": "Mạng chính Cardano",
+    "preview": "Mạng thử nghiệm Cardano Preview",
+    "publicHeading": "Người đọc sẽ thấy gì",
+    "messageHeading": "Thông điệp ví của bạn sẽ hiển thị",
+    "expiry": "Thông điệp này chỉ dùng một lần và hết hạn sau {minutes} phút.",
+    "copyMessage": "Sao chép thông điệp",
+    "copyCommand": "Sao chép lệnh",
+    "copied": "Đã sao chép.",
+    "copyFailed": "Không thể sao chép. Hãy chọn văn bản để sao chép thủ công.",
+    "sign": "Ký thông điệp",
+    "useOffline": "Ví của tôi không thể ký bằng khóa stake",
+    "newMessage": "Lấy thông điệp mới",
+    "cancel": "Hủy",
+    "done": "Xong",
+    "expected": "Địa chỉ stake dự kiến: {address}",
+    "download": "Tải xuống thông điệp cần ký",
+    "signOffline": "Dùng cardano-signer để ký thông điệp ngoại tuyến bằng khóa stake. Lưu kết quả JSON; không tải khóa bí mật lên.",
+    "upload": "Tải lên tệp chữ ký JSON",
+    "invalidFile": "Đây không phải là tệp chữ ký JSON hợp lệ. Không có liên kết nào được tạo.",
+    "status": {
+      "loading": "Đang lấy thông điệp để ký…",
+      "waiting": "Đang chờ ví của bạn…",
+      "saving": "Đang kiểm tra chữ ký…",
+      "linked": "Đã liên kết ví.",
+      "cancelled": "Đã hủy trong ví. Không có liên kết nào được tạo.",
+      "wrongAddress": "Chữ ký không khớp với địa chỉ và thông điệp này. Không có liên kết nào được tạo.",
+      "expired": "Thông điệp đã hết hạn. Không có liên kết nào được tạo.",
+      "offline": "Ký ngoại tuyến bằng khóa stake. Không cần giao dịch.",
+      "unavailable": "Không lấy được thông điệp để ký. Không có liên kết nào được tạo.",
+      "unconfirmed": "Không thể xác nhận kết quả. Hãy kiểm tra các ví đã liên kết trước khi thử lại."
+    }
   }
 }

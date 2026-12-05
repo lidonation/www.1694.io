@@ -4200,6 +4200,47 @@
     "withdrawing": "Inaondoa kiungo",
     "withdrawn": "Kiungo kimeondolewa. Rekodi inahifadhi tarehe na sababu yako.",
     "withdrawFailed": "Imeshindwa kuthibitisha kuondolewa",
-    "withdrawFailedBody": "Hatukuweza kuthibitisha kilichotokea. Sababu yako imehifadhiwa hapa. Jaribu tena au pakia orodha upya."
+    "withdrawFailedBody": "Hatukuweza kuthibitisha kilichotokea. Sababu yako imehifadhiwa hapa. Jaribu tena au pakia orodha upya.",
+    "continue": "Endelea",
+    "proveAgain": "Thibitisha tena",
+    "startAgain": "Anza tena",
+    "nothingLinked": "Hakuna kilichounganishwa."
+  },
+  "entityWalletSigning": {
+    "intro": "Soma ujumbe kwenye pochi kabla ya kusaini. Kusaini ni bure, hakutumi muamala na hakuwezi kuhamisha ada.",
+    "published": "Kiungo sasa kinaonekana kwenye wasifu wako. Unaweza kukiondoa katika Pochi zilizounganishwa.",
+    "title": "Unganisha pochi",
+    "badge": "Sahihi · bila ada",
+    "mainnet": "Mtandao mkuu wa Cardano",
+    "preview": "Mtandao wa majaribio wa Cardano (Preview)",
+    "publicHeading": "Wasomaji wataona nini",
+    "messageHeading": "Ujumbe ambao pochi yako itaonyesha",
+    "expiry": "Ujumbe huu unaweza kutumika mara moja tu na unaisha muda baada ya dakika {minutes}.",
+    "copyMessage": "Nakili ujumbe",
+    "copyCommand": "Nakili amri",
+    "copied": "Imenakiliwa.",
+    "copyFailed": "Haikuweza kunakiliwa. Chagua maandishi ili kuyanakili mwenyewe.",
+    "sign": "Saini ujumbe",
+    "useOffline": "Pochi yangu haiwezi kusaini kwa ufunguo wa stake",
+    "newMessage": "Pata ujumbe mpya",
+    "cancel": "Ghairi",
+    "done": "Nimemaliza",
+    "expected": "Anwani ya stake inayotarajiwa: {address}",
+    "download": "Pakua ujumbe wa kusaini",
+    "signOffline": "Saini ujumbe nje ya mtandao kwa kutumia ufunguo wa stake na cardano-signer. Hifadhi matokeo ya JSON; usipakie ufunguo wako wa siri.",
+    "upload": "Pakia faili ya sahihi ya JSON",
+    "invalidFile": "Faili hii si sahihi halali ya JSON. Hakuna kilichounganishwa.",
+    "status": {
+      "loading": "Tunapata ujumbe wa kusaini…",
+      "waiting": "Tunasubiri pochi yako…",
+      "saving": "Tunakagua sahihi…",
+      "linked": "Pochi imeunganishwa.",
+      "cancelled": "Imeghairiwa kwenye pochi. Hakuna kilichounganishwa.",
+      "wrongAddress": "Sahihi hailingani na anwani hii na ujumbe huu. Hakuna kilichounganishwa.",
+      "expired": "Muda wa ujumbe umeisha. Hakuna kilichounganishwa.",
+      "offline": "Saini nje ya mtandao kwa ufunguo wa stake. Hakuna muamala unaohitajika.",
+      "unavailable": "Haikuwezekana kupata ujumbe wa kusaini. Hakuna kilichounganishwa.",
+      "unconfirmed": "Matokeo hayakuweza kuthibitishwa. Kagua pochi zilizounganishwa kabla ya kujaribu tena."
+    }
   }
 }

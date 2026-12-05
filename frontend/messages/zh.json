@@ -4200,6 +4200,47 @@
     "withdrawing": "正在撤回关联",
     "withdrawn": "关联已撤回。记录会保留日期和您的原因。",
     "withdrawFailed": "无法确认撤回结果",
-    "withdrawFailedBody": "我们无法确认结果。您填写的原因仍保留在此处。请重试或重新加载列表。"
+    "withdrawFailedBody": "我们无法确认结果。您填写的原因仍保留在此处。请重试或重新加载列表。",
+    "continue": "继续",
+    "proveAgain": "重新证明",
+    "startAgain": "重新开始",
+    "nothingLinked": "未建立任何关联。"
+  },
+  "entityWalletSigning": {
+    "intro": "签名前请在钱包中阅读消息。签名免费，不会发送交易，也不会转移 ADA。",
+    "published": "关联已显示在你的资料中。你可以从“已关联钱包”撤销它。",
+    "title": "关联钱包",
+    "badge": "签名 · 无费用",
+    "mainnet": "Cardano 主网",
+    "preview": "Cardano 预览网",
+    "publicHeading": "读者将看到的内容",
+    "messageHeading": "钱包将显示的消息",
+    "expiry": "此挑战只能使用一次，并在 {minutes} 分钟后过期。",
+    "copyMessage": "复制消息",
+    "copyCommand": "复制命令",
+    "copied": "已复制。",
+    "copyFailed": "无法复制。请选择文本并手动复制。",
+    "sign": "签署消息",
+    "useOffline": "我的钱包无法用质押密钥签名",
+    "newMessage": "获取新消息",
+    "cancel": "取消",
+    "done": "完成",
+    "expected": "预期质押地址：{address}",
+    "download": "下载待签消息",
+    "signOffline": "用 cardano-signer 和质押密钥离线签名。保存 JSON 输出，切勿上传你的私钥。",
+    "upload": "上传签名 JSON",
+    "invalidFile": "这不是有效的 JSON 签名文件。未建立任何关联。",
+    "status": {
+      "loading": "正在获取待签消息…",
+      "waiting": "正在等待钱包响应…",
+      "saving": "正在验证签名…",
+      "linked": "钱包已关联。",
+      "cancelled": "已在钱包中取消。未建立任何关联。",
+      "wrongAddress": "签名与此地址和消息不匹配。未建立任何关联。",
+      "expired": "消息已过期。未建立任何关联。",
+      "offline": "使用质押密钥离线签名。无需交易。",
+      "unavailable": "无法获取待签消息。未建立任何关联。",
+      "unconfirmed": "无法确认结果。请先查看已关联的钱包，再重试。"
+    }
   }
 }

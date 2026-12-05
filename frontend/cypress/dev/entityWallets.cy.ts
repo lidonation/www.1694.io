@@ -13,7 +13,8 @@ const options = ['key', 'native_script', 'plutus_script'].map((kind, i) => ({
     ref: `${'a'.repeat(64)}#${i}`,
     title: `Governance action ${i}`,
   },
-  stakeAddress: rows[0].stakeAddress,
+  stakeAddress:
+    'stake_test1uz368gar5w368gar5w368gar5w368gar5w368gar5w368gc2a5g6e',
   kind,
   route: ['signed_message', 'transaction', 'person', 'person'][i],
   rewardAccount: null,
@@ -113,5 +114,55 @@ describe('Linked wallets (#517)', () => {
       .should('be.focused');
     noOverflow(1280);
     cy.screenshot('wallets-en-1280-dark', { capture: 'fullPage' });
+  });
+});
+
+describe('Key-address signing (#518)', () => {
+  it('375px: key chooser opens the exact message and offers offline signing without a transaction', () => {
+    cy.viewport(375, 900);
+    const message = `1694.io: control of a stake address\nStake address: ${options[0].stakeAddress}\nSign this only on 1694.io.`;
+    const dataHex = Array.from(new TextEncoder().encode(message), (b) =>
+      b.toString(16).padStart(2, '0'),
+    ).join('');
+    const issued = Date.now();
+    cy.intercept('GET', '**/entities/kijani-labs/wallet-links', { body: rows });
+    cy.intercept('GET', '**/entities/kijani-labs/wallet-links/actions', {
+      body: options,
+    });
+    cy.intercept('POST', '**/entities/kijani-labs/wallet-links/challenge', {
+      body: {
+        challengeId: '00000000-0000-4000-8000-000000000008',
+        stakeAddress: options[0].stakeAddress,
+        networkId: 0,
+        message,
+        dataHex,
+        issuedAt: new Date(issued).toISOString(),
+        expiresAt: new Date(issued + 600_000).toISOString(),
+      },
+    }).as('issue');
+    cy.visit('/en/dev/entity-wallets');
+    cy.contains('button', 'Link a wallet').click();
+    cy.get('[role=dialog]:visible').contains('button', 'Continue').click();
+    cy.wait('@issue')
+      .its('request.body')
+      .should('deep.equal', { action: options[0].action.ref });
+    cy.get('[data-signing-state=review]').within(() => {
+      cy.get('pre')
+        .should('have.text', message)
+        .and('have.attr', 'translate', 'no');
+      cy.contains('What readers will see');
+    });
+    cy.get('[role=dialog]:visible h2').should('be.focused');
+    noOverflow(375);
+    cy.screenshot('wallet-signing-en-375', { capture: 'viewport' });
+    cy.contains('button', 'My wallet cannot sign with the stake key').click();
+    cy.get('[data-signing-state=offline]').within(() => {
+      cy.contains('No transaction is needed');
+      cy.get('input[type=file]').should('exist');
+    });
+    noOverflow(375);
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.contains('button', 'Link a wallet').should('be.focused');
+    cy.contains('Nothing was linked.').should('be.visible');
   });
 });

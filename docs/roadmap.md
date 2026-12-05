@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Wallet linking by signed message (#518)**: Key addresses sign the server's challenge with the session wallet (`signData`) or offline with cardano-signer; the dialog shows the public statement and exact message first, and every outcome says what was linked. No transaction path. Stacked on #517; responding-address display waits on an API change, native language review #523 and real-wallet acceptance #524. No deployment.
+
 - **Linked wallets tab (#517)**: Manager-only seven-state list, action chooser and reasoned withdrawal implemented for review; shared wallet cards and session-safe private reads. Unlisted actions use the private attribution-review form. Signing remains #518/#521, native language review #523 and live/native acceptance #524. No deployment. See [consumer contract](specs/517-linked-wallets-contract.md).
 
 - **Naming a donation (#542)**: The seventeen naming dialogs from the Donations table, signature-free removal and shared signed-message pieces implemented for review; English only. "Manage your name" opens removal until My donations (#543); translations remain #545. No deployment. See [dialog contract](implementation/542-name-a-donation.md).

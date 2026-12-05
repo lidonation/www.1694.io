@@ -26,6 +26,7 @@ import type { EntityProfile } from '@/lib/entityProfile';
 import {
   withdrawReasonSchema,
   type ManagedWalletLink,
+  type WalletLinkAction,
 } from '@/lib/entityWalletLinks';
 import {
   getManagedWalletLinks,
@@ -35,8 +36,32 @@ import {
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityOwnerAccess } from './EntityOwnership';
 import { EntityProfileHeader } from './EntityProfile';
+import { EntityWalletSigning } from './EntityWalletSigning';
 import { LinkedWallet } from './LinkedWallet';
 import { useEntityDate } from './useEntityDate';
+
+type SigningTarget = {
+  action: string;
+  stakeAddress: string;
+  title: string;
+  id: string;
+};
+const toSigningTarget = ({
+  action,
+  stakeAddress,
+}: Pick<WalletLinkAction, 'action' | 'stakeAddress'>): SigningTarget => ({
+  action: action.ref,
+  stakeAddress,
+  title: action.title || action.id,
+  id: action.id,
+});
+
+const signAgainLabels: Partial<
+  Record<ManagedWalletLink['state'], 'proveAgain' | 'continue'>
+> = {
+  last_confirmed: 'proveAgain',
+  proof_pending: 'continue',
+};
 
 const marks = {
   linked: 'tick',
@@ -50,9 +75,11 @@ const marks = {
 function WalletRow({
   row,
   onWithdraw,
+  onSign,
 }: {
   row: ManagedWalletLink;
   onWithdraw: (row: ManagedWalletLink, trigger: HTMLElement) => void;
+  onSign: (target: SigningTarget, trigger: HTMLElement) => void;
 }) {
   const t = useTranslations('entityWallets');
   const date = useEntityDate();
@@ -81,10 +108,20 @@ function WalletRow({
     withdrawn: null,
     revoked: null,
   } as const;
+  const actionLabel = signAgainLabels[row.state] ?? 'startAgain';
   const unavailable = unavailableActions[row.state];
-  const statusAction = unavailable && (
-    <p className="type-body-small text-text-secondary">{t(unavailable)}</p>
-  );
+  const statusAction =
+    unavailable &&
+    (row.kind === 'key' ? (
+      <Button
+        variant="secondary"
+        onClick={(event) => onSign(toSigningTarget(row), event.currentTarget)}
+      >
+        {t(actionLabel)}
+      </Button>
+    ) : (
+      <p className="type-body-small text-text-secondary">{t(unavailable)}</p>
+    ));
   const actionHref = `${governanceActionPath}/${encodeURIComponent(row.action.id)}`;
   return (
     <section
@@ -182,9 +219,11 @@ function WalletRow({
 function ChooseAction({
   slug,
   cacheScope,
+  onSign,
 }: {
   slug: string;
   cacheScope: string;
+  onSign: (target: SigningTarget) => void;
 }) {
   const t = useTranslations('entityWallets');
   const query = useQuery({
@@ -232,13 +271,22 @@ function ChooseAction({
                 {option.stakeAddress}
               </p>
               <p className="type-body-small">{t(`methods.${option.kind}`)}</p>
-              <p className="type-body-small text-text-secondary">
-                {t(
-                  option.route === 'person'
-                    ? 'personUnavailable'
-                    : 'unavailable',
-                )}
-              </p>
+              {option.kind === 'key' && option.route === 'signed_message' ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => onSign(toSigningTarget(option))}
+                >
+                  {t('continue')}
+                </Button>
+              ) : (
+                <p className="type-body-small text-text-secondary">
+                  {t(
+                    option.route === 'person'
+                      ? 'personUnavailable'
+                      : 'unavailable',
+                  )}
+                </p>
+              )}
             </li>
           ))}
         </ul>
@@ -268,6 +316,9 @@ export function EntityWalletsContent({
   const t = useTranslations('entityWallets');
   const client = useQueryClient();
   const [choosing, setChoosing] = useState(false);
+  const [signing, setSigning] = useState<SigningTarget | null>(null);
+  const enteringSigning = useRef(false);
+  const newLinkButton = useRef<HTMLButtonElement>(null);
   const [selected, setSelected] = useState<ManagedWalletLink | null>(null);
   const [reason, setReason] = useState('');
   const [pending, setPending] = useState(false);
@@ -291,6 +342,19 @@ export function EntityWalletsContent({
       request.current?.abort();
     };
   }, []);
+  function refreshAfterSigning() {
+    for (const queryKey of [
+      ['entity-wallet-links', slug, cacheScope],
+      ['entity-profile', slug],
+      ['entity-record', slug],
+    ]) {
+      void client.invalidateQueries({ queryKey });
+    }
+  }
+  function cancelChoosing() {
+    setChoosing(false);
+    setMessage(t('unchanged'));
+  }
   function cancel() {
     if (request.current) return;
     setSelected(null);
@@ -383,8 +447,11 @@ export function EntityWalletsContent({
           )}
           <div className="flex min-w-0 [&_button]:min-h-11 [&_button]:max-w-full [&_button]:whitespace-normal">
             <Button
+              ref={newLinkButton}
               onClick={(event) => {
                 trigger.current = event.currentTarget;
+                enteringSigning.current = false;
+                setMessage('');
                 setChoosing(true);
               }}
             >
@@ -395,6 +462,11 @@ export function EntityWalletsContent({
             <WalletRow
               key={row.id}
               row={row}
+              onSign={(target, control) => {
+                trigger.current = control;
+                setMessage('');
+                setSigning(target);
+              }}
               onWithdraw={(value, control) => {
                 trigger.current = control;
                 setSelected(value);
@@ -408,20 +480,49 @@ export function EntityWalletsContent({
       )}
       <Modal
         open={choosing}
-        onOpenChange={setChoosing}
+        onOpenChange={(open) => {
+          if (!open) cancelChoosing();
+        }}
         title={t('choose')}
         size="preferences"
         focusTitle
         largeTargets
-        finalFocus={() => trigger.current}
+        finalFocus={() => (enteringSigning.current ? null : trigger.current)}
         actions={
-          <Button variant="secondary" onClick={() => setChoosing(false)}>
+          <Button variant="secondary" onClick={cancelChoosing}>
             {t('cancel')}
           </Button>
         }
       >
-        {choosing && <ChooseAction slug={slug} cacheScope={cacheScope} />}
+        {choosing && (
+          <ChooseAction
+            slug={slug}
+            cacheScope={cacheScope}
+            onSign={(target) => {
+              enteringSigning.current = true;
+              setChoosing(false);
+              setSigning(target);
+            }}
+          />
+        )}
       </Modal>
+      {signing && (
+        <EntityWalletSigning
+          key={signing.action}
+          slug={slug}
+          target={signing}
+          onActivity={refreshAfterSigning}
+          finalFocus={() =>
+            trigger.current?.isConnected
+              ? trigger.current
+              : newLinkButton.current
+          }
+          onClose={(cancelled) => {
+            setSigning(null);
+            if (cancelled) setMessage(t('nothingLinked'));
+          }}
+        />
+      )}
       <Modal
         open={!!selected}
         onOpenChange={(open) => {

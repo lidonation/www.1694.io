@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Wallet linking by signed message (#518): exact challenge preview, wallet and offline signing, and clear results; no transaction.
+
 - Manager-only Linked wallets tab (#517): seven states, method-safe action chooser, private attribution-review handoff, and withdrawal with a required public Record reason. Shared wallet rows, session-isolated private reads and six-locale draft copy; signing flows remain #518/#521.
 
 - Naming a donation (#542): "Is this yours?", "Add your name" and "Manage your name" on the Donations table open the seventeen naming dialogs — sign in first, wallet did not pay, no name yet, choose name and donations with the live donor-line preview, replace a name, the signed message, waiting, named, cancelled, another address signed, expired, could not save, script and no-stake addresses, offline signing, and signature-free removal. Shared signed-message pieces for #518. English only; translations follow in #545.
