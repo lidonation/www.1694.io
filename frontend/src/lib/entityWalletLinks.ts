@@ -61,16 +61,15 @@ export const walletLinkActionSchema = z
       .nullable(),
     sharedWithActions: shared,
   })
-  .refine(
-    (row) =>
-      row.route ===
-      (row.kind === 'key'
-        ? 'signed_message'
-        : row.kind === 'native_script'
-          ? 'transaction'
-          : 'person'),
-    'Inconsistent wallet link method',
-  );
+  .refine((row) => {
+    const routes = {
+      key: 'signed_message',
+      native_script: 'transaction',
+      plutus_script: 'person',
+      unknown_script: 'person',
+    } as const;
+    return row.route === routes[row.kind];
+  }, 'Inconsistent wallet link method');
 export const withdrawReasonSchema = z
   .string()
   .trim()

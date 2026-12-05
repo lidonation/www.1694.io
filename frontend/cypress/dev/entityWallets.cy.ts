@@ -15,7 +15,7 @@ const options = ['key', 'native_script', 'plutus_script'].map((kind, i) => ({
   },
   stakeAddress: rows[0].stakeAddress,
   kind,
-  route: i === 0 ? 'signed_message' : i === 1 ? 'transaction' : 'person',
+  route: ['signed_message', 'transaction', 'person', 'person'][i],
   rewardAccount: null,
   sharedWithActions: 0,
 }));

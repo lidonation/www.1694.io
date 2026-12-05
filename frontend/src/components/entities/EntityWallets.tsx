@@ -72,14 +72,16 @@ function WalletRow({
       {label}
     </Badge>
   );
-  const unavailable =
-    row.state === 'last_confirmed'
-      ? 'proveUnavailable'
-      : row.state === 'proof_pending'
-        ? 'continueUnavailable'
-        : row.state === 'proof_failed'
-          ? 'restartUnavailable'
-          : null;
+  const unavailableActions = {
+    last_confirmed: 'proveUnavailable',
+    proof_pending: 'continueUnavailable',
+    proof_failed: 'restartUnavailable',
+    linked: null,
+    waiting_for_person: null,
+    withdrawn: null,
+    revoked: null,
+  } as const;
+  const unavailable = unavailableActions[row.state];
   const statusAction = unavailable && (
     <p className="type-body-small text-text-secondary">{t(unavailable)}</p>
   );

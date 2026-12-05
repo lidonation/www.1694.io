@@ -81,7 +81,7 @@ test('chooser shows address kinds and only their method; unavailable signing has
     },
     stakeAddress: rows[0].stakeAddress,
     kind,
-    route: i === 0 ? 'signed_message' : i === 1 ? 'transaction' : 'person',
+    route: ['signed_message', 'transaction', 'person', 'person'][i],
     rewardAccount: null,
     sharedWithActions: 0,
   }));
@@ -132,20 +132,20 @@ test('chooser shows address kinds and only their method; unavailable signing has
 });
 test('withdrawal requires a reason; cancel changes nothing; failure retains input; success evicts public snapshots', async () => {
   let fail = true;
-  const fetcher = vi.fn(async (_url, init) =>
-    init?.method === 'POST'
-      ? fail
-        ? respond({}, 503)
-        : respond({
-            ...rows[0],
-            state: 'withdrawn',
-            endedAt: '2026-12-05T12:00:00Z',
-            reason: 'Moved funds',
-          })
-      : respond(
-          String(_url).endsWith('/entities/kijani-labs') ? profile : [rows[0]],
-        ),
-  );
+  const fetcher = vi.fn(async (_url, init) => {
+    if (init?.method === 'POST') {
+      if (fail) return respond({}, 503);
+      return respond({
+        ...rows[0],
+        state: 'withdrawn',
+        endedAt: '2026-12-05T12:00:00Z',
+        reason: 'Moved funds',
+      });
+    }
+    return respond(
+      String(_url).endsWith('/entities/kijani-labs') ? profile : [rows[0]],
+    );
+  });
   vi.stubGlobal('fetch', fetcher);
   const client = new QueryClient();
   client.setQueryData(['entity-profile', 'kijani-labs'], {
