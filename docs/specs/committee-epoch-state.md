@@ -73,14 +73,21 @@ directly and the snapshot job stays unused.
 - **Read.** `loadGovernanceTallies` asks `loadGatewayCommittees`
   (`backend/src/governance/committee-gateway.ts`) for each evaluation epoch. It
   first checks the gateway tip's `network` (cached 10 minutes) and reads nothing
-  from a gateway on another network.
+  from a gateway on another network. The same flag moves the other two committee
+  readers, so no page mixes sources: the action's vote list (non-voting members,
+  `ProposalVotesService`) and the voting-bodies analytics committee series,
+  whose coverage is the first and last epoch the gateway answered.
 - **Aliases.** A member's aliases are its hot keys at the end of every epoch in
   which a committee vote on the loaded actions was cast (never after the
   evaluation epoch), each in CIP-129, CIP-5 (`cc_hot1` / `cc_hot_script1`) and
   hex spelling. A rotated key keeps resolving to its cold member; a shared
-  identifier fails validation and leaves that epoch's committee unavailable.
+  identifier fails validation and leaves that epoch's committee unavailable, and
+  so does an unanswered vote epoch, whose missing aliases would otherwise leave
+  a rotated-key vote silently unresolved.
 - **Cache.** Closed epochs never change and stay cached in the process (512
-  epochs); the tip epoch is re-read after a minute. A failed read is not cached.
+  epochs); the tip epoch is re-read after a minute. A failed read (tip or epoch)
+  is logged and retried after 15 seconds, so an outage costs one timeout per
+  window rather than one per request.
 - **Failure.** An epoch the gateway cannot answer leaves the three committee
   inputs unavailable for that tally, exactly like missing stored state. It never
   fails the request.

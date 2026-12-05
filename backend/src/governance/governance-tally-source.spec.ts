@@ -536,7 +536,6 @@ describe('committee state read directly from the gateway', () => {
   });
   it('tallies the committee from gateway state without reading the synced tables', async () => {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
-    vi.stubEnv('COMMITTEE_GATEWAY', 'true');
     const f = setup();
     // The stored vote keeps the provider's CIP-5 spelling of the old hot key.
     const oldVote = bech32.encode(
@@ -566,7 +565,7 @@ describe('committee state read directly from the gateway', () => {
         : envelope(committeeAt(q.epoch)),
     );
     const chain = Object.assign(f.chain, {
-      gatewayConfigured: true,
+      gatewayCommitteeEnabled: true,
       readGatewayGovernance: read,
     });
     const result = (await loadGovernanceTallies(f.db, chain, ['a'])).get('a');

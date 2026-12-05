@@ -27,6 +27,7 @@ import type {
   DonorSession,
   MyDonation,
 } from './donor-names.contract';
+import { donorProfileHref } from '../analytics/treasury-donor-wallets';
 import { donorSourcesSql, myDonationsSql } from './donor-names.sql';
 
 const fail = (code: string, status = 400): never => {
@@ -37,6 +38,7 @@ type SourceRow = {
   entityId: string | null;
   id: string;
   name: string;
+  slug: string | null;
 };
 const choice = (row: SourceRow): DonorNameChoice => ({
   source:
@@ -45,13 +47,17 @@ const choice = (row: SourceRow): DonorNameChoice => ({
       : { entityId: row.entityId },
   id: row.id,
   name: row.name,
+  href:
+    row.drepProfileId !== null
+      ? donorProfileHref('drep', row.id)
+      : donorProfileHref('entity', row.slug ?? row.id),
 });
 const sameSource = (a: DonorNameSource, b: DonorNameSource) =>
   a.drepProfileId === b.drepProfileId && a.entityId === b.entityId;
 
 export function donorNamingMessage(
   context: DonorChallengeContext,
-  name: DonorNameChoice,
+  name: Omit<DonorNameChoice, 'href'>,
   challenge: Pick<
     BoundChallenge,
     'stakeAddress' | 'nonce' | 'issuedAt' | 'expiresAt'
@@ -109,9 +115,10 @@ export class DonorNamesService {
     const ids = await ownedProfileIds(m, session.stakeKey);
     const rows = await m.query<SourceRow[]>(
       `${donorSourcesSql}
-      SELECT drep_profile_id AS "drepProfileId",entity_id AS "entityId",id,name FROM sources s
+      SELECT s.drep_profile_id AS "drepProfileId",s.entity_id AS "entityId",s.id,s.name,e.slug
+      FROM sources s LEFT JOIN entities e ON e.id=s.entity_id
       WHERE s.drep_profile_id=ANY($1::integer[]) OR EXISTS(SELECT 1 FROM entity_claims c
-        WHERE c.entity_id=s.entity_id AND c.stake_key=$2 AND c.state='approved') ORDER BY name,id`,
+        WHERE c.entity_id=s.entity_id AND c.stake_key=$2 AND c.state='approved') ORDER BY s.name,s.id`,
       [ids, session.stakeKey],
     );
     return rows.map(choice);

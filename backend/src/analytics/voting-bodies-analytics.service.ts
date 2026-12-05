@@ -16,6 +16,12 @@ import {
 } from '../governance/committee-epoch';
 import { calculateTally } from '../governance/governance-tally';
 import {
+  committeeGatewayEnabled,
+  loadGatewayCommittees,
+} from '../governance/committee-gateway';
+import type { SnapshotNetwork } from '../governance/snapshot-network';
+import { inBatches } from '../common/in-batches';
+import {
   epochParameters,
   TALLY_VOTES_SQL,
   tallyVotesByAction,
@@ -104,9 +110,16 @@ export class VotingBodiesAnalyticsService {
       (_, i) => period.from + i,
     );
     const network = this.config.get<string>('CARDANO_NETWORK');
-    const committeeNetwork =
-      committeeReadNetwork() === network ? network : null;
-    const [actions, committee, dreps, poolCoverage] = await Promise.all([
+    const readNetwork = committeeReadNetwork();
+    const committeeNetwork = readNetwork === network ? network : null;
+    // COMMITTEE_GATEWAY: committee epochs come from the gateway once the votes are known.
+    const gatewayNetwork =
+      readNetwork !== undefined &&
+      committeeNetwork !== null &&
+      committeeGatewayEnabled(this.chain)
+        ? readNetwork
+        : null;
+    const [actions, storedCommittee, dreps, poolCoverage] = await Promise.all([
       this.read(
         'closed actions',
         async () =>
@@ -118,7 +131,7 @@ export class VotingBodiesAnalyticsService {
             ])
           )[0],
       ),
-      committeeNetwork
+      committeeNetwork && !gatewayNetwork
         ? this.read(
             'committee epochs',
             async () =>
@@ -166,6 +179,11 @@ export class VotingBodiesAnalyticsService {
         ]),
       ),
     ]);
+    const committee = gatewayNetwork
+      ? await this.read('committee epochs', () =>
+          this.gatewayCommittee(gatewayNetwork, epochs, votes ?? []),
+        )
+      : storedCommittee;
     const snapshots = new Map<number, unknown>();
     const duplicate = new Set<number>();
     for (const s of committee?.snapshots ?? []) {
@@ -180,14 +198,9 @@ export class VotingBodiesAnalyticsService {
         ...(committee?.snapshots.map((s) => s.epochNo) ?? []),
       ]),
     ];
-    for (let i = 0; i < needed.length; i += 6)
-      await Promise.all(
-        needed
-          .slice(i, i + 6)
-          .map(async (epoch) =>
-            params.set(epoch, await epochParameters(this.chain, epoch)),
-          ),
-      );
+    await inBatches(needed, 6, async (epoch) => {
+      params.set(epoch, await epochParameters(this.chain, epoch));
+    });
     const { votesByAction: byAction, invalidPoolVoters: invalidPools } =
       tallyVotesByAction(votes ?? []);
     const drepPoints = new Map(
@@ -284,6 +297,27 @@ export class VotingBodiesAnalyticsService {
             ? poolCoverage.first_epoch
             : null,
       },
+    };
+  }
+
+  /** Same coverage shape as BODY_COMMITTEE_SQL, over the epochs the gateway answered. */
+  private async gatewayCommittee(
+    network: SnapshotNetwork,
+    epochs: number[],
+    votes: VoteRow[],
+  ): Promise<CommitteeRead> {
+    const loaded = await loadGatewayCommittees(
+      this.chain,
+      network,
+      epochs,
+      votes.filter((v) => v.voter_role === 'constitutional_committee'),
+    );
+    const answered = [...loaded.keys()].sort((a, b) => a - b);
+    return {
+      first_epoch: answered[0] ?? null,
+      latest_epoch: answered.at(-1) ?? null,
+      updated_at: answered.length ? new Date() : null,
+      snapshots: answered.flatMap((e) => loaded.get(e) ?? []),
     };
   }
 

@@ -91,7 +91,7 @@ test('one source down retains nine cards and source-specific unavailable figures
   fireEvent.click(screen.getAllByRole('button', { name: 'Try again' })[0]);
   expect(retry).toHaveBeenCalled();
 });
-test('tables expose grouped wallets, names and unreturned deposits without dialog actions', async () => {
+test('tables expose grouped wallets, names, unreturned deposits and the naming entry', async () => {
   const { container } = page(treasuryFixture(), 'from=670&to=671&view=table');
   expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(0);
   const donation = screen.getByRole('region', {
@@ -113,7 +113,12 @@ test('tables expose grouped wallets, names and unreturned deposits without dialo
     1,
   );
   expect(
-    within(donation).queryByRole('button', { name: /Is.*yours|your name/ }),
+    within(donation).getAllByRole('button', {
+      name: /^Is (this|one of these) yours\?$/,
+    }).length,
+  ).toBeGreaterThan(0);
+  expect(
+    within(donation).queryByRole('button', { name: /your name/ }),
   ).not.toBeInTheDocument();
   await expectNoAxeViolations(donation);
 });

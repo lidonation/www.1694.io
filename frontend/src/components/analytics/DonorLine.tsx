@@ -12,7 +12,12 @@ import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { DonorLineProps } from './donor.types';
 
-export function DonorLine({ wallet, depositKind, onName }: DonorLineProps) {
+export function DonorLine({
+  wallet,
+  depositKind,
+  onName,
+  preview = false,
+}: DonorLineProps) {
   const t = useTranslations('donorLine');
   const locale = useLocale();
   const { isAuthenticated, accountInfo } = useAuth();
@@ -60,6 +65,7 @@ export function DonorLine({ wallet, depositKind, onName }: DonorLineProps) {
     );
   const { address, name, cannotCarryName } = wallet;
   const isReader = Boolean(
+    !preview &&
     isAuthenticated &&
     wallet.stakeAddress &&
     wallet.stakeAddress === accountInfo?.stakeKeyBech32 &&
@@ -80,30 +86,34 @@ export function DonorLine({ wallet, depositKind, onName }: DonorLineProps) {
             ? `${address.slice(0, 12)}…${address.slice(-8)}`
             : address}
         </span>
-        <UiButton
-          aria-label={t('copyAddress', { address })}
-          className={cx(
-            'text-text-secondary rounded-small ui-hover:bg-state-hover inline-flex min-h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center',
-            focusRing,
-          )}
-          onClick={() => {
-            void handleCopyText(
-              address,
-              () => report('copied'),
-              () => report('copyFailed'),
-            );
-          }}
-        >
-          <Icon name={outcome === 'copied' ? 'check' : 'copy'} size={16} />
-        </UiButton>
+        {preview ? null : (
+          <UiButton
+            aria-label={t('copyAddress', { address })}
+            className={cx(
+              'text-text-secondary rounded-small ui-hover:bg-state-hover inline-flex min-h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center',
+              focusRing,
+            )}
+            onClick={() => {
+              void handleCopyText(
+                address,
+                () => report('copied'),
+                () => report('copyFailed'),
+              );
+            }}
+          >
+            <Icon name={outcome === 'copied' ? 'check' : 'copy'} size={16} />
+          </UiButton>
+        )}
       </div>
-      <span
-        role="status"
-        aria-atomic="true"
-        className="type-caption text-text-secondary empty:sr-only"
-      >
-        {outcome ? t(outcome) : ''}
-      </span>
+      {preview ? null : (
+        <span
+          role="status"
+          aria-atomic="true"
+          className="type-caption text-text-secondary empty:sr-only"
+        >
+          {outcome ? t(outcome) : ''}
+        </span>
+      )}
       {wallet.additionalAddressCount > 0 ? (
         <p className="type-caption text-text-secondary">
           {t('moreAddresses', { count: wallet.additionalAddressCount })}
@@ -119,7 +129,11 @@ export function DonorLine({ wallet, depositKind, onName }: DonorLineProps) {
             </div>
           ) : null}
           <div className="min-w-0 [overflow-wrap:break-word] whitespace-normal">
-            <Link href={name.href}>{name.text}</Link>
+            {preview ? (
+              <span className="type-label">{name.text}</span>
+            ) : (
+              <Link href={name.href}>{name.text}</Link>
+            )}
           </div>
           <p className="type-caption">{t('controlsWallet')}</p>
           <p className="type-caption text-text-secondary">
@@ -130,7 +144,9 @@ export function DonorLine({ wallet, depositKind, onName }: DonorLineProps) {
                 ? 'signedMessageOffline'
                 : 'signedMessage',
             )}
-            {!name.lastConfirmed ? <> · {t('proved', { date })}</> : null}
+            {!name.lastConfirmed && (name.provedAt || !preview) ? (
+              <> · {t('proved', { date })}</>
+            ) : null}
           </p>
         </>
       ) : null}

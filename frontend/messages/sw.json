@@ -4143,10 +4143,6 @@
     "directory": "Rudi kwenye Mashirika ya Cardano"
   },
   "entityWallets": {
-    "continue": "Endelea",
-    "proveAgain": "Thibitisha tena",
-    "startAgain": "Anza tena",
-    "nothingLinked": "Hakuna kilichounganishwa.",
     "title": "Pochi zilizounganishwa",
     "lead": "Kiungo hakitoi ruhusa wala kuhusisha kitendo na mtu. Hakionyeshi aliyeandika au kuwasilisha hatua.",
     "link": "Unganisha pochi",
@@ -4204,7 +4200,11 @@
     "withdrawing": "Inaondoa kiungo",
     "withdrawn": "Kiungo kimeondolewa. Rekodi inahifadhi tarehe na sababu yako.",
     "withdrawFailed": "Imeshindwa kuthibitisha kuondolewa",
-    "withdrawFailedBody": "Hatukuweza kuthibitisha kilichotokea. Sababu yako imehifadhiwa hapa. Jaribu tena au pakia orodha upya."
+    "withdrawFailedBody": "Hatukuweza kuthibitisha kilichotokea. Sababu yako imehifadhiwa hapa. Jaribu tena au pakia orodha upya.",
+    "continue": "Endelea",
+    "proveAgain": "Thibitisha tena",
+    "startAgain": "Anza tena",
+    "nothingLinked": "Hakuna kilichounganishwa."
   },
   "entityWalletSigning": {
     "intro": "Soma ujumbe kwenye pochi kabla ya kusaini. Kusaini ni bure, hakutumi muamala na hakuwezi kuhamisha ada.",

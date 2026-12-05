@@ -51,6 +51,8 @@ export interface DonorNameChoice {
   name: string;
   /** DRep ID or entity ID, as shown in the signed message. */
   id: string;
+  /** The public profile path, as the Treasury donor line links it. */
+  href: string;
 }
 export interface DonorSession {
   stakeKey: string;

@@ -4143,10 +4143,6 @@
     "directory": "返回 Cardano 实体目录"
   },
   "entityWallets": {
-    "continue": "继续",
-    "proveAgain": "重新证明",
-    "startAgain": "重新开始",
-    "nothingLinked": "未建立任何关联。",
     "title": "已关联钱包",
     "lead": "关联不会授予权限，也不表示归属。它不能说明是谁撰写或提交了行动。",
     "link": "关联钱包",
@@ -4204,7 +4200,11 @@
     "withdrawing": "正在撤回关联",
     "withdrawn": "关联已撤回。记录会保留日期和您的原因。",
     "withdrawFailed": "无法确认撤回结果",
-    "withdrawFailedBody": "我们无法确认结果。您填写的原因仍保留在此处。请重试或重新加载列表。"
+    "withdrawFailedBody": "我们无法确认结果。您填写的原因仍保留在此处。请重试或重新加载列表。",
+    "continue": "继续",
+    "proveAgain": "重新证明",
+    "startAgain": "重新开始",
+    "nothingLinked": "未建立任何关联。"
   },
   "entityWalletSigning": {
     "intro": "签名前请在钱包中阅读消息。签名免费，不会发送交易，也不会转移 ADA。",

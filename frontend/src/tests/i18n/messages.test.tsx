@@ -443,17 +443,21 @@ test.each(locales.variants)(
   },
 );
 
-test('only the exact #541 donor strings are deferred to #545, with working English fallback', async () => {
+const donorNamespaces = ['donorLine', 'donorNaming', 'signedMessage'] as const;
+test('only the exact #541 and #542 donor strings are deferred to #545, with working English fallback', async () => {
   expect(
     Object.keys(catalogLeaves(english))
-      .filter((key) => key.startsWith('donorLine.'))
+      .filter((key) =>
+        donorNamespaces.some((namespace) => key.startsWith(`${namespace}.`)),
+      )
       .sort(),
   ).toEqual([...pendingDonorTranslations]);
   for (const locale of translatedLocales) {
     const messages = await getLocaleMessages(locale);
-    expect(messages.donorLine).toEqual({
-      ...english.donorLine,
-      ...(readJson(`${locale}.json`).donorLine ?? {}),
-    });
+    for (const namespace of donorNamespaces)
+      expect(messages[namespace]).toEqual({
+        ...english[namespace],
+        ...(readJson(`${locale}.json`)[namespace] ?? {}),
+      });
   }
 });

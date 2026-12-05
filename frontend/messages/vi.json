@@ -4143,10 +4143,6 @@
     "directory": "Quay lại danh sách các tổ chức Cardano"
   },
   "entityWallets": {
-    "continue": "Tiếp tục",
-    "proveAgain": "Chứng minh lại",
-    "startAgain": "Bắt đầu lại",
-    "nothingLinked": "Không có liên kết nào được tạo.",
     "title": "Ví đã liên kết",
     "lead": "Liên kết không cấp quyền hay xác lập sự quy thuộc. Nó không cho biết ai đã viết hoặc gửi hành động.",
     "link": "Liên kết ví",
@@ -4204,7 +4200,11 @@
     "withdrawing": "Đang rút lại liên kết",
     "withdrawn": "Đã rút lại liên kết. Nhật ký giữ lại ngày và lý do của bạn.",
     "withdrawFailed": "Không thể xác nhận việc rút lại",
-    "withdrawFailedBody": "Không thể xác nhận kết quả. Lý do của bạn vẫn được giữ ở đây. Hãy thử lại hoặc tải lại danh sách."
+    "withdrawFailedBody": "Không thể xác nhận kết quả. Lý do của bạn vẫn được giữ ở đây. Hãy thử lại hoặc tải lại danh sách.",
+    "continue": "Tiếp tục",
+    "proveAgain": "Chứng minh lại",
+    "startAgain": "Bắt đầu lại",
+    "nothingLinked": "Không có liên kết nào được tạo."
   },
   "entityWalletSigning": {
     "intro": "Đọc thông điệp trong ví trước khi ký. Việc ký miễn phí, không gửi giao dịch và không thể chuyển ada.",

@@ -4143,10 +4143,6 @@
     "directory": "Cardano Entitiesに戻る"
   },
   "entityWallets": {
-    "continue": "続ける",
-    "proveAgain": "再確認する",
-    "startAgain": "やり直す",
-    "nothingLinked": "リンクは作成されませんでした。",
     "title": "リンク済みウォレット",
     "lead": "リンクによって権限が付与されたり、帰属が示されたりすることはありません。誰がアクションを書いたか、提出したかを示すものではありません。",
     "link": "ウォレットをリンク",
@@ -4204,7 +4200,11 @@
     "withdrawing": "リンクを撤回中",
     "withdrawn": "リンクを撤回しました。記録に日付と理由が残ります。",
     "withdrawFailed": "撤回を確認できませんでした",
-    "withdrawFailedBody": "結果を確認できませんでした。入力した理由はここに残ります。再試行するか一覧を再読み込みしてください。"
+    "withdrawFailedBody": "結果を確認できませんでした。入力した理由はここに残ります。再試行するか一覧を再読み込みしてください。",
+    "continue": "続ける",
+    "proveAgain": "再確認する",
+    "startAgain": "やり直す",
+    "nothingLinked": "リンクは作成されませんでした。"
   },
   "entityWalletSigning": {
     "intro": "署名の前にウォレットでメッセージを確認してください。署名は無料で、トランザクションを送信せず、ADA は移動しません。",

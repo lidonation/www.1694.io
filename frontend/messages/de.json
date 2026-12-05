@@ -4143,10 +4143,6 @@
     "directory": "Zurück zu Cardano Entities"
   },
   "entityWallets": {
-    "continue": "Weiter",
-    "proveAgain": "Erneut nachweisen",
-    "startAgain": "Neu starten",
-    "nothingLinked": "Es wurde nichts verknüpft.",
     "title": "Verknüpfte Wallets",
     "lead": "Eine Verknüpfung erteilt keine Berechtigung und ordnet nichts zu. Sie zeigt nicht, wer einen Antrag verfasst oder eingereicht hat.",
     "link": "Wallet verknüpfen",
@@ -4204,7 +4200,11 @@
     "withdrawing": "Verknüpfung wird zurückgezogen",
     "withdrawn": "Verknüpfung zurückgezogen. Der Verlauf bewahrt Datum und Grund.",
     "withdrawFailed": "Zurückziehen konnte nicht bestätigt werden",
-    "withdrawFailedBody": "Der Ausgang konnte nicht bestätigt werden. Ihr Grund bleibt hier erhalten. Versuchen Sie es erneut oder laden Sie die Liste neu."
+    "withdrawFailedBody": "Der Ausgang konnte nicht bestätigt werden. Ihr Grund bleibt hier erhalten. Versuchen Sie es erneut oder laden Sie die Liste neu.",
+    "continue": "Weiter",
+    "proveAgain": "Erneut nachweisen",
+    "startAgain": "Neu starten",
+    "nothingLinked": "Es wurde nichts verknüpft."
   },
   "entityWalletSigning": {
     "intro": "Lies vor dem Signieren die Nachricht im Wallet. Die Signatur ist kostenlos, sendet keine Transaktion und kann keine Ada übertragen.",

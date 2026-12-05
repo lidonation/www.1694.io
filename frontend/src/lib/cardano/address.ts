@@ -115,7 +115,12 @@ export const ed25519KeyHash = (publicKeyHex: string): string => {
   if (!ED25519_PUBLIC_KEY_HEX.test(publicKeyHex ?? '')) {
     throw new Error('Ed25519 public key must be 32 bytes of hex');
   }
-  return blake2bHex(Buffer.from(publicKeyHex, 'hex'), undefined, HASH_BYTES);
+  // A plain Uint8Array: blakejs rejects a Buffer from another realm (jsdom).
+  return blake2bHex(
+    new Uint8Array(Buffer.from(publicKeyHex, 'hex')),
+    undefined,
+    HASH_BYTES,
+  );
 };
 
 /**
