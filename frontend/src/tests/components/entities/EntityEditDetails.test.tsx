@@ -362,3 +362,19 @@ test('a failed re-read after saving keeps the form and says the changes were sav
     screen.getByRole('form', { name: 'Edit details' }),
   ).toBeInTheDocument();
 });
+
+test('leaving with unsaved changes asks first, through the shared dialog', async () => {
+  history.replaceState(
+    {},
+    '',
+    '/en/cardano-treasury-funded-entities/kijani-labs/edit',
+  );
+  view();
+  await form();
+  type('Description', 'Not saved yet.');
+  fireEvent.click(screen.getAllByRole('link', { name: 'Record' })[0]);
+  expect(
+    await screen.findByRole('alertdialog', { name: 'Leave without saving?' }),
+  ).toBeVisible();
+  expect(router.push).not.toHaveBeenCalled();
+});
