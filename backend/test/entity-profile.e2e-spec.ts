@@ -564,3 +564,74 @@ it('R7 dates indexed action fields by the source read, not only the editorial ti
     );
   }
 });
+
+it('#516 publishes links in force with the shared count and Last confirmed; endings leave with their reason in the Record', async () => {
+  const shared = 'stake1u_shared_fixture';
+  const once = 'stake1u_once_fixture';
+  const ref = (i: number) => `${i.toString(16).padStart(64, 'e')}#0`;
+  await db.query(
+    `INSERT INTO entities(id,slug,kind) VALUES('ent_linked','linked','organisation');
+    INSERT INTO entity_slugs VALUES('linked','ent_linked');
+    INSERT INTO entity_details VALUES('ent_linked','name','"Linked"','public_record','2026-12-01','public source');`,
+  );
+  // 67 actions return to one address: each link to it names 66 others.
+  for (let i = 1; i <= 68; i++)
+    await db.query(
+      `INSERT INTO proposals(id,tx_hash,cert_index,governance_type,expiration_epoch,return_stake_address) VALUES($1,$2,0,'info_action',999,$3)`,
+      [ref(i), ref(i).split('#')[0], i <= 67 ? shared : once],
+    );
+  for (const [i, state, provedAgo] of [
+    [1, 'linked', '1 day'],
+    [68, 'linked', '12 months 1 day'],
+    [2, 'withdrawn', '2 days'],
+  ] as const) {
+    const attempt = randomUUID();
+    const stake = i === 68 ? once : shared;
+    await db.query(
+      `INSERT INTO entity_governance_actions VALUES('ent_linked','mainnet',$1,'public_record','2026-12-02','fixture')`,
+      [ref(i)],
+    );
+    await db.query(
+      `INSERT INTO entity_wallet_link_attempts(id,entity_id,network,action_ref,stake_address,issued_to,issued_at,expires_at,state,decided_at)
+      VALUES($1,'ent_linked','mainnet',$2,$3,'stake1manager',now()-$4::interval,now()-$4::interval+interval '10 minutes','proved',now())`,
+      [attempt, ref(i), stake, provedAgo],
+    );
+    const ended = state === 'withdrawn';
+    await db.query(
+      `INSERT INTO entity_wallet_links(id,entity_id,network,action_ref,stake_address,address_kind,state,method,proved_at,attempt_id,ended_at,ended_by,reason)
+      VALUES($1,'ent_linked','mainnet',$2,$3,'key',$4,'signed_message',now()-$5::interval,$6,$7,$8,$9)`,
+      [
+        randomUUID(),
+        ref(i),
+        stake,
+        state,
+        provedAgo,
+        attempt,
+        ended ? new Date() : null,
+        ended ? 'The entity' : null,
+        ended ? 'Moved' : null,
+      ],
+    );
+  }
+  await db.query(
+    `INSERT INTO entity_records(entity_id,change,author,reason) VALUES('ent_linked','Wallet linked by signed message','The entity',NULL),('ent_linked','Wallet link withdrawn','The entity','Moved')`,
+  );
+  const body = (await get('linked').expect(200)).body as EntityProfile;
+  expect(
+    body.linkedWallets.map((w) => [w.action.ref, w.state, w.sharedWithActions]),
+  ).toEqual([
+    [ref(1), 'linked', 66],
+    [ref(68), 'last_confirmed', 0],
+  ]);
+  expect(body.linkedWallets[0]).toMatchObject({
+    stakeAddress: shared,
+    method: 'signed_message',
+  });
+  expect(body.linkedWallets[0].action.id).toMatch(/^gov_action1/);
+  const record = (await get('linked/record').expect(200))
+    .body as EntityPage<PublicEntityRecord>;
+  expect(record.data.map((r) => [r.change, r.reason])).toEqual([
+    ['Wallet link withdrawn', 'Moved'],
+    ['Wallet linked by signed message', undefined],
+  ]);
+});
