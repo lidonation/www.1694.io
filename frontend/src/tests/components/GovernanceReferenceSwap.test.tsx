@@ -93,7 +93,7 @@ test('an Impact vote names and links the DRep and does not repeat the rationale'
   );
   expect(screen.getByRole('link', { name: 'Ada DRep' })).toHaveAttribute(
     'href',
-    '/dreps/drep1xyz',
+    '/dreps/drep1xyz/timeline',
   );
   expect(
     screen.getByText('While delegated to Ada DRep · Dates unconfirmed'),

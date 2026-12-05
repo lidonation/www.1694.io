@@ -1,6 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { CONFIGURED_NETWORK } from '@/constants';
+import { drepLinkPath } from '@/lib/profileTabs';
 import type { DelegationResultProps } from '../../../types/transactionOutcome';
 import { TransactionReviewDialog } from './TransactionReviewDialog';
 import { TransactionProgress } from '../molecules/TransactionProgress';
@@ -39,10 +40,7 @@ export function DelegationResult({
             <Button onClick={onCheckAgain}>{tx('checkAgain')}</Button>
           )}
           {outcome.status === 'confirmed' && (
-            <Button
-              href={`/dreps/${encodeURIComponent(targetId)}/timeline`}
-              onClick={onClose}
-            >
+            <Button href={drepLinkPath(targetId)} onClick={onClose}>
               {t('timeline')}
             </Button>
           )}

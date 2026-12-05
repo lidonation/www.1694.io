@@ -375,7 +375,7 @@ describe('link block', () => {
     ).toHaveAttribute('href', '/en/cardano-mbos-groups/intersect');
     expect(
       screen.getByRole('link', { name: 'Go to the DRep profile of Intersect' }),
-    ).toHaveAttribute('href', '/en/dreps/drep1abc');
+    ).toHaveAttribute('href', '/en/dreps/drep1abc/timeline');
   });
 });
 

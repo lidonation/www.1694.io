@@ -244,6 +244,8 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       record.profile.metadata.json_metadata.body.bio,
     ).should('be.visible');
     cy.visit('/de/dreps/list');
-    cy.get(`main a[href="/de/dreps/${record.id}"]`).should('be.visible');
+    cy.get(`main a[href="/de/dreps/${record.id}/timeline"]`).should(
+      'be.visible',
+    );
   });
 });

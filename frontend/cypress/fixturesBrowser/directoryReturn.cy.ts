@@ -23,7 +23,7 @@ function openProfileFromPageTwo() {
     .should('be.greaterThan', 0)
     .then((left) => {
       rowLink().click({ scrollBehavior: false });
-      cy.location('pathname').should('eq', `/en/dreps/${openedDRep}`);
+      cy.location('pathname').should('eq', `/en/dreps/${openedDRep}/timeline`);
       backLink().should('have.attr', 'href', `/en/dreps/list${leftSearch}`);
       listCrumb().should('have.attr', 'href', `/en/dreps/list${leftSearch}`);
       return cy.wrap(left);
@@ -55,7 +55,7 @@ describe('Into a profile and back (#298)', () => {
 
       // Forward and Back again lands on the same row.
       cy.go('forward');
-      cy.location('pathname').should('eq', `/en/dreps/${openedDRep}`);
+      cy.location('pathname').should('eq', `/en/dreps/${openedDRep}/timeline`);
       cy.go('back');
       expectReturnedTo(left);
     });

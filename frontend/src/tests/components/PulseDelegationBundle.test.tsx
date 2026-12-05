@@ -101,7 +101,7 @@ test('lazy pages retain DRep scope, retry in place, freeze open members across s
   fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('link', { name: /Alice/ })).toHaveAttribute(
     'href',
-    '/dreps/alice',
+    '/dreps/alice/timeline',
   );
   const query = new URL(fetch.mock.calls[0][0], 'https://test').searchParams;
   expect(query.get('drep')).toBe('alice');

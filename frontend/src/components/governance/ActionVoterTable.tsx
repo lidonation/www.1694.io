@@ -8,7 +8,7 @@ import { cx, focusRing } from '@/components/ui/classes';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { shortenDRepId } from '@/lib/drepListIdentity';
-import { profileTabPath } from '@/lib/profileTabs';
+import { drepLinkPath } from '@/lib/profileTabs';
 import type { VoterBody } from '@/lib/actionVoters';
 import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
 import { ActionId } from './ActionId';
@@ -40,7 +40,7 @@ function Voter({
   if (name && body === 'dreps')
     label = (
       <Link
-        href={profileTabPath(row.voterId)}
+        href={drepLinkPath(row.voterId)}
         prefetch={false}
         className={cx(
           'type-body-strong text-action-primary rounded-small ui-hover:text-action-primary-hover wrap-anywhere underline decoration-1 underline-offset-4',

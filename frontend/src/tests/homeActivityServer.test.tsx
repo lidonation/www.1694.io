@@ -106,7 +106,7 @@ test('Home renders the hydrated entries and profile links in anonymous HTML with
   expect(html).toContain('₳\u00a05.21B');
   expect(html).not.toMatch(/₳\s*0\.00/);
   expect(html).toContain('A note');
-  expect(html).toContain('href="/dreps/alice"');
+  expect(html).toContain('href="/dreps/alice/timeline"');
   expect(html).toContain('Epoch');
   expect(html).not.toContain('<script');
 });

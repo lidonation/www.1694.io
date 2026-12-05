@@ -1,4 +1,5 @@
 'use client';
+import { drepLinkPath } from '@/lib/profileTabs';
 import {
   TimeOfDay,
   AdaAmount,
@@ -343,7 +344,7 @@ export default function DRepsTable(props: DRepsTableProps) {
     const original = !option && Boolean(givenName);
     const nameLink = (
       <Link
-        href={`/dreps/${drep.view}`}
+        href={drepLinkPath(drep.view)}
         prefetch={false}
         dir="auto"
         lang={original ? '' : undefined}
@@ -615,7 +616,7 @@ export default function DRepsTable(props: DRepsTableProps) {
             {t('notOnPage')}
           </p>
           <Link
-            href={`/dreps/${offPageId}`}
+            href={drepLinkPath(offPageId)}
             prefetch={false}
             {...directoryProfileLink(offPageId)}
             className={cx(

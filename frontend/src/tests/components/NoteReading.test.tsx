@@ -95,6 +95,13 @@ test('one h1 and reading order, original-language prose, images and file data, l
   ])
     expect(text.indexOf(first)).toBeLessThan(text.indexOf(second));
 });
+test("the author's link opens their Timeline tab, like every other DRep link", () => {
+  view();
+  expect(screen.getByRole('link', { name: 'View profile' })).toHaveAttribute(
+    'href',
+    '/dreps/drep1author/timeline',
+  );
+});
 test('small files keep a meaningful localized size instead of 0 MB', () => {
   render(
     <NextIntlClientProvider
