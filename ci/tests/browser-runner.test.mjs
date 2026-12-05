@@ -838,8 +838,22 @@ test("Groups directory fixture is opt-in and resets without changing other specs
     const pragma = directory.entries.find((group) => group.slug === "pragma");
     assert.equal(pragma.fundingSummary.state, "not-applicable");
     assert.equal(JSON.stringify(pragma.fundingSummary).includes('"value"'), false);
+    assert.equal((await control(JSON.stringify({ enabled: true, mode: "made-up" }))).status, 400);
+    assert.equal((await control(JSON.stringify({ enabled: true, mode: "error" }))).status, 204);
+    assert.equal((await fetch(server.origin + "/funding-groups")).status, 503);
+    assert.equal((await control(JSON.stringify({ enabled: true, mode: "partial" }))).status, 204);
+    const partial = await (await fetch(server.origin + "/funding-groups")).json();
+    const failed = partial.entries.filter((group) => group.fundingSummary.retryable);
+    assert.deepEqual(failed.map((group) => group.slug), ["intersect"]);
+    assert.equal(failed[0].fundingSummary.state, "unavailable");
+    assert.equal(failed[0].fundingSummary.historical, null);
     assert.equal((await control(JSON.stringify({ enabled: false }))).status, 204);
     assert.equal((await fetch(server.origin + "/funding-groups")).status, 404);
+    // Re-enabling without a mode starts from the normal catalogue again.
+    assert.equal((await control(JSON.stringify({ enabled: true }))).status, 204);
+    const normal = await (await fetch(server.origin + "/funding-groups")).json();
+    assert.equal(normal.entries.some((group) => group.fundingSummary.retryable), false);
+    assert.equal((await control(JSON.stringify({ enabled: false }))).status, 204);
     assert.equal((await fetch(server.origin + "/cip1694/history?page=1")).status, 200);
   } finally { await server.close(); }
 });

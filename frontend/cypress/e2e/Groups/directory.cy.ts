@@ -119,4 +119,94 @@ describe('MBOs & Groups directory (#529)', () => {
       cy.screenshot(`groups-375-german-${theme}`, { capture: 'fullPage' });
     }
   });
+
+  for (const width of [375, 1280]) {
+    for (const theme of ['light', 'dark']) {
+      it(`recovers at ${width}px in ${theme} without reloading`, () => {
+        const mode = (value: string) =>
+          cy.request(
+            'POST',
+            `${Cypress.expose('backendUrl')}/__mbo-directory`,
+            { enabled: true, mode: value },
+          );
+        const visit = (path: string) =>
+          cy.visit(path, {
+            onBeforeLoad(win) {
+              win.localStorage.setItem('theme', theme);
+            },
+          });
+        const checkLayout = () => {
+          cy.get('main h1').should('have.length', 1);
+          cy.get('main input[type="search"]').should('be.visible');
+          cy.document().then((doc) => {
+            expect(doc.documentElement.scrollWidth).to.be.at.most(
+              doc.documentElement.clientWidth,
+            );
+          });
+        };
+        cy.viewport(width, 900);
+        mode('error');
+        visit(directoryPath);
+        cy.document().then((doc) =>
+          doc.documentElement.setAttribute('data-theme', theme),
+        );
+        cy.contains('main h3', 'Could not load MBOs & Groups').should(
+          'be.visible',
+        );
+        checkLayout();
+        cy.document().as('beforeRetry', { type: 'static' });
+        mode('partial');
+        cy.contains('main button', /^Retry$/).click();
+        cy.get(cards).should('have.length', 6);
+        cy.get('main [role="status"]').should('contain.text', '6 entries');
+        cy.get('@beforeRetry').then((before) =>
+          cy.document().should('eq', before),
+        );
+        cy.contains('main article', 'Intersect').should(
+          'contain.text',
+          'Funding figures unavailable',
+        );
+        cy.contains('main h3', /^PRAGMA$/)
+          .closest('article')
+          .should('contain.text', 'Not applicable');
+        cy.get('main input[type="search"]').type('no such group');
+        cy.contains('main', 'No results for “no such group”.').should(
+          'be.visible',
+        );
+        checkLayout();
+        cy.contains('main button', 'Reset filters').click();
+        cy.get(cards).should('have.length', 6);
+        visit(`${directoryPath}?kind=made-up`);
+        cy.document().then((doc) =>
+          doc.documentElement.setAttribute('data-theme', theme),
+        );
+        cy.contains(
+          'main',
+          'We could not recognise that kind; showing all kinds.',
+        ).should('be.visible');
+        cy.location('search').should('eq', '');
+        cy.get(cards).should('have.length', 6);
+        checkLayout();
+      });
+    }
+  }
+
+  it('streams the heading, controls and loading placeholders before a slow catalogue', () => {
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__mbo-directory`, {
+      enabled: true,
+      mode: 'slow',
+    });
+    cy.request({
+      url: directoryPath,
+      headers: { 'User-Agent': 'Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36' },
+    }).then(({ body }) => {
+      const loading = body.indexOf('Loading groups…');
+      const list = body.indexOf('data-mbo-grid');
+      expect(loading).to.be.greaterThan(0);
+      expect(list).to.be.greaterThan(loading);
+      const fallback = body.slice(0, list);
+      expect(fallback).to.contain('data-skeleton');
+      expect(fallback).to.contain('Search names');
+    });
+  });
 });

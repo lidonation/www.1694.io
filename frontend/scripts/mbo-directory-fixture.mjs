@@ -52,6 +52,7 @@ export const mboDirectoryFixture = {
 
 /** Opt-in shared-runner fixture; other specs retain their original responses. */
 export function createMboDirectoryFixture(enabled = false) {
+  let mode = 'normal';
   return async (request, response, url) => {
     if (url.pathname === '/__mbo-directory' && request.method === 'POST') {
       let body = '';
@@ -66,7 +67,11 @@ export function createMboDirectoryFixture(enabled = false) {
         const value = JSON.parse(body);
         if (typeof value.enabled !== 'boolean')
           throw new Error('Invalid fixture mode');
+        const next = value.mode ?? 'normal';
+        if (!['normal', 'error', 'partial', 'slow'].includes(next))
+          throw new Error('Invalid recovery mode');
         enabled = value.enabled;
+        mode = next;
         response.writeHead(204).end();
       } catch {
         response.writeHead(400).end();
@@ -79,11 +84,40 @@ export function createMboDirectoryFixture(enabled = false) {
       url.pathname !== '/funding-groups'
     )
       return false;
+    if (mode === 'error') {
+      response.writeHead(503).end();
+      return true;
+    }
+    if (mode === 'slow')
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+    const body =
+      mode === 'partial'
+        ? {
+            ...mboDirectoryFixture,
+            entries: entries.map((entry) =>
+              entry.slug === 'intersect'
+                ? {
+                    ...entry,
+                    // The backend's failed-read shape, whatever Intersect's
+                    // catalogue state becomes.
+                    fundingSummary: {
+                      state: 'unavailable',
+                      model: entry.fundingModel,
+                      label: 'Current cycle unavailable',
+                      reason: 'Cycle figures could not be read.',
+                      retryable: true,
+                      historical: null,
+                    },
+                  }
+                : entry,
+            ),
+          }
+        : mboDirectoryFixture;
     response.writeHead(200, {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
     });
-    response.end(JSON.stringify(mboDirectoryFixture));
+    response.end(JSON.stringify(body));
     return true;
   };
 }

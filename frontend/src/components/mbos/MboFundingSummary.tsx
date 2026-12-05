@@ -23,6 +23,14 @@ export function MboFundingSummary({ group }: { group: MboGroup }) {
         </p>
       </div>
     );
+  // A failed read replaces the figures; recipient and combined roles show none.
+  if (summary?.state === 'unavailable' && summary.retryable)
+    return (
+      <div className="gap-space-2 flex flex-col">
+        <p className="type-label">{t('figuresUnavailable')}</p>
+        <p aria-hidden="true">—</p>
+      </div>
+    );
   if (summary?.state === 'not-applicable')
     return (
       <div className="gap-space-2 flex flex-col">

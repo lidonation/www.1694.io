@@ -1,4 +1,6 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
 import { createAgent } from '@ui-sdk/react/agent';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { MboDirectory } from '@/components/mbos/MboDirectory';
@@ -9,7 +11,7 @@ import { expectNoAxeViolations, renderUi } from './ui/helpers';
 const nav = vi.hoisted(() => ({
   current: '',
   path: '/en/cardano-mbos-groups',
-  router: { replace: vi.fn(), push: vi.fn() },
+  router: { replace: vi.fn(), push: vi.fn(), refresh: vi.fn() },
 }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
@@ -95,9 +97,15 @@ test('a burst of typing writes the address once, and a filter chosen mid-burst p
 test('unknown-kind notice is shown while the address is corrected', () => {
   nav.current = 'kind=unknown';
   renderUi(<MboDirectory groups={groups} />);
+  const notice = screen.getByText(
+    'We could not recognise that kind; showing all kinds.',
+  );
+  expect(notice).toBeVisible();
+  const list = screen.getByRole('list', { name: 'Results' });
+  expect(list.children).toHaveLength(groups.length);
   expect(
-    screen.getByText('We could not recognise that kind; showing all kinds.'),
-  ).toBeVisible();
+    notice.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });
 test('detail honours the selected cycle and links to the unfiltered directory', async () => {
   const group = groups.find((item) => item.slug === 'intersect')!;
@@ -114,4 +122,30 @@ test('detail honours the selected cycle and links to the unfiltered directory', 
     screen.getByRole('link', { name: 'All MBOs & Groups' }),
   ).toHaveAttribute('href', '/en/cardano-mbos-groups');
   await expectNoAxeViolations(container);
+});
+
+test('Retry refreshes in place and updates the same polite status with a count', async () => {
+  const { rerender } = renderUi(<MboDirectory />);
+  const status = screen.getByRole('status', { name: 'Results' });
+  expect(
+    screen.getByRole('heading', { name: 'Could not load MBOs & Groups' }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('list', { name: 'Results' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(nav.router.refresh).toHaveBeenCalledOnce();
+  expect(nav.router.push).not.toHaveBeenCalled();
+  rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <MboDirectory groups={groups} />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('list', { name: 'Results' }).children).toHaveLength(
+    5,
+  );
+  expect(screen.getByRole('status', { name: 'Results' })).toBe(status);
+  await waitFor(() => expect(status).toHaveTextContent('5 entries'));
+  // The Retry button left with the panel, so focus returns to the search.
+  expect(screen.getByRole('searchbox', { name: 'Search names' })).toHaveFocus();
 });

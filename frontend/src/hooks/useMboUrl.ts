@@ -6,7 +6,7 @@ import { mboLocation, mboNavigation, type MboUrlState } from '@/lib/mboRoutes';
 
 // Like useEntityDirectoryUrl, queued writes compose while Next acknowledges
 // intermediate navigations. A history navigation discards the optimistic queue.
-export function useMboUrl(detail = false) {
+export function useMboUrl(detail = false, correct = true) {
   const current = useSearchParams().toString();
   const pathname = usePathname();
   const router = useRouter();
@@ -29,13 +29,14 @@ export function useMboUrl(detail = false) {
   }
   const effective = pending.at(-1) ?? current;
   useEffect(() => {
+    if (!correct) return;
     const correction = mboLocation(current, detail).correction;
     if (correction)
       router.replace(
         `${pathname}${correction.query ? `?${correction.query}` : ''}`,
         { scroll: false },
       );
-  }, [current, detail, pathname, router]);
+  }, [correct, current, detail, pathname, router]);
   const write = (
     changes: Partial<MboUrlState>,
     method?: 'push' | 'replace',
