@@ -17,12 +17,6 @@ export class FundingGroupsController {
     @Inject(CycleMandateService)
     private readonly mandates?: CycleMandateService,
   ) {}
-  @Get()
-  @Header('Cache-Control', 'public, max-age=60')
-  findAll() {
-    return this.groups.findAll();
-  }
-
   @Get(':group/cycles/:cycle')
   @Header('Cache-Control', 'public, max-age=60')
   async findCycle(

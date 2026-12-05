@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add the MBOs & Groups directory API with name/alias search, independent kind and funding-role filters, entry counts, sourced model-specific funding cards, explicit historical/current scopes and PRAGMA’s no-process state (#526).
+
 - Add the sourced group detail API, date-gated cycle selection, independent funding states and canonical recipient history (#527).
 
 - Donor naming API (#539): private eligible names and donation cards, purpose/session-bound stake proofs, atomic batch naming/replacement, holder-only removal and safe audit logs. The shared challenge extension is available for entity wallet links (#516); no UI or public donor-line activation.

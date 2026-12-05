@@ -1,3 +1,8 @@
+import { FundingDirectoryController } from './funding-directory.controller';
+import { FundingDirectoryService } from './funding-directory.service';
+import { CycleSummaryService } from './cycle-summary.service';
+import { SnapshotVendorContracts } from './cycle-summary-evidence';
+import type { FundingDirectoryResponse } from './funding-directory.contract';
 import 'reflect-metadata';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { DataSource } from 'typeorm';
@@ -49,8 +54,21 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
       }
       service = new FundingGroupsService(db);
       const module = await Test.createTestingModule({
-        controllers: [FundingGroupsController],
-        providers: [{ provide: FundingGroupsService, useValue: service }],
+        controllers: [FundingGroupsController, FundingDirectoryController],
+        providers: [
+          { provide: FundingGroupsService, useValue: service },
+          {
+            provide: FundingDirectoryService,
+            useValue: new FundingDirectoryService(
+              service,
+              new CycleSummaryService(
+                service,
+                new SnapshotVendorContracts(),
+                () => Promise.resolve(undefined),
+              ),
+            ),
+          },
+        ],
       }).compile();
       app = module.createNestApplication();
       await app.init();
@@ -175,12 +193,17 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
         .expect(200);
       expect(r.headers['cache-control']).toBe('public, max-age=60');
       expect(r.headers['set-cookie']).toBeUndefined();
-      expect(r.body[0].cycles.map((c) => c.slug)).toEqual([
+      const { entries } = r.body as FundingDirectoryResponse;
+      const intersect = entries.find((g) => g.slug === 'intersect');
+      expect(intersect?.cycles.map((c) => c.slug)).toEqual([
         '2025-cardano-budget',
         'cardano-budget-2026',
       ]);
-      expect(r.body[0].defaultCycle).toBe('cardano-budget-2026');
-      expect(r.body[1]).toMatchObject({ cycles: [], defaultCycle: null });
+      expect(intersect?.defaultCycle).toBe('cardano-budget-2026');
+      expect(entries.find((g) => g.slug === 'amaru')).toMatchObject({
+        cycles: [],
+        defaultCycle: null,
+      });
     });
     it('returns full cycle details, dated sources, threshold, mandate and action mapping', async () => {
       const r = await request(app.getHttpServer())

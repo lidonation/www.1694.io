@@ -81,8 +81,35 @@ const noProcessGroupSchema = fundingGroupSchema.extend({
   filters: z.array(z.never()).max(0),
   reportedFigures: z.array(z.never()).max(0),
 });
+const directoryEntriesSchema = z.array(
+  z.union([fundingGroupSchema, noProcessGroupSchema]),
+);
+const cataloguePosition = (entry: unknown) =>
+  typeof entry === 'object' &&
+  entry !== null &&
+  'position' in entry &&
+  typeof entry.position === 'number'
+    ? entry.position
+    : Number.MAX_SAFE_INTEGER;
+const byCataloguePosition = (a: unknown, b: unknown) =>
+  cataloguePosition(a) - cataloguePosition(b);
+// Accept legacy arrays during rollout; both paths validate every menu entry.
 export const proposalFundingGroupsSchema = z
-  .array(z.union([fundingGroupSchema, noProcessGroupSchema]))
+  .union([
+    directoryEntriesSchema,
+    z
+      .object({
+        total: z.number().int().nonnegative(),
+        count: z.number().int().nonnegative(),
+        // The directory sorts by name; the menu keeps the catalogue's order.
+        entries: z.preprocess(
+          (value) =>
+            Array.isArray(value) ? value.toSorted(byCataloguePosition) : value,
+          directoryEntriesSchema,
+        ),
+      })
+      .transform(({ entries }) => entries),
+  ])
   .transform((groups) =>
     groups.filter(
       (g): g is z.infer<typeof fundingGroupSchema> =>

@@ -1,3 +1,5 @@
+import { FundingDirectoryController } from './funding-directory.controller';
+import { FundingDirectoryService } from './funding-directory.service';
 import { BudgetSnapshotsModule } from '../actions-proposals/budget-snapshots.module';
 import { Module } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
@@ -23,12 +25,14 @@ import { GroupDetailService } from './group-detail.service';
 @Module({
   imports: [BlockfrostModule, ProposalsModule, BudgetSnapshotsModule],
   controllers: [
+    FundingDirectoryController,
     FundingGroupsController,
     CycleSummaryController,
     GroupDetailController,
   ],
   providers: [
     FundingGroupsService,
+    FundingDirectoryService,
     GroupDetailService,
     CycleMandateService,
     CycleSummaryService,
