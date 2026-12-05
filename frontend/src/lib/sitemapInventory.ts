@@ -16,8 +16,9 @@ const cachedInventory = unstable_cache(
       directory: (page) =>
         getDirectoryPage(parseDirectoryState({ page: String(page) })),
       profile: getPublicDRep,
+      entityPages: { directory: true, profileSlugs: [] },
     }),
-  ['public-sitemap-v1'],
+  ['public-sitemap-v2'],
   { revalidate: 3600 },
 );
 

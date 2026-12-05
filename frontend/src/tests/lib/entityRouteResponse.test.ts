@@ -56,3 +56,11 @@ test('a failed shell render keeps a localized noindex 404 fallback', async () =>
   expect(html).toContain('noindex');
   expect(html).toContain('Page not found');
 });
+
+test('published directory passes through for GET and HEAD while child pages stay guarded', async () => {
+  const url = new URL(
+    'https://site.test/en/cardano-treasury-funded-entities?q=ada',
+  );
+  expect(await entityRouteResponse(url)).toBeNull();
+  expect(await entityRouteResponse(url, { head: true })).toBeNull();
+});

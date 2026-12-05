@@ -17,6 +17,7 @@ export type EntityReference = {
 export type EntityCardFigure =
   | { kind: 'awarded'; lovelace: string }
   | { kind: 'not-published' }
+  | { kind: 'not-attributable'; reason: string }
   | { kind: 'group' };
 
 export type EntityCardProps = {

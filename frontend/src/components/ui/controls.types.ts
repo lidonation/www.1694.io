@@ -69,6 +69,8 @@ export type FieldProps = InputProps & {
 };
 
 export type SearchFieldProps = Omit<InputProps, 'type' | 'placeholder'> & {
+  labelVisible?: boolean;
+  clearLabel?: string;
   label: string;
   placeholder: string;
   // With a controlled `value`, shows a clear button while there is a query.

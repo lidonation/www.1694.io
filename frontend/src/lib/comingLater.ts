@@ -3,8 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import type { ComingLaterProps } from '@/components/layout/comingLater.types';
 
-export type ComingLaterPage =
-  'pulse' | 'constitution' | 'onChain' | 'mbos' | 'entities';
+export type ComingLaterPage = 'pulse' | 'constitution' | 'onChain' | 'mbos';
 
 export async function comingLaterMetadata(
   locale: string,

@@ -24,6 +24,12 @@ function CardFigure({ figure }: { figure: EntityCardFigure }) {
         <p className="type-title-md">
           {ada(lovelaceAdaValue(figure.lovelace), 'list')}
         </p>
+      ) : figure.kind === 'not-attributable' ? (
+        <FigureStub
+          metric={t('card.awarded')}
+          state="not-attributable"
+          reason={figure.reason}
+        />
       ) : (
         <FigureStub
           metric={t('card.awarded')}

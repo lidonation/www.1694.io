@@ -9,9 +9,12 @@ vi.mock('next/navigation', () => ({
 const pages = import.meta.glob(
   '../../app/\[locale\]/cardano-treasury-funded-entities/**/page.tsx',
 );
-test('all seven unbuilt pages are real not-found pages, not empty frames', async () => {
-  expect(Object.keys(pages)).toHaveLength(7);
+test('all six unbuilt profile pages are real not-found pages, not empty frames', async () => {
+  expect(
+    Object.keys(pages).filter((path) => path.includes('[slug]')),
+  ).toHaveLength(6);
   for (const [path, load] of Object.entries(pages)) {
+    if (!path.includes('[slug]')) continue;
     const page = (await load()) as {
       default: () => never;
       metadata?: { robots: { index: boolean; follow: boolean } };

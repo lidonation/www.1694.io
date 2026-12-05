@@ -11,11 +11,17 @@ import { Icon } from './Icon';
 
 export type { SearchFieldProps } from './controls.types';
 
-function ClearButton({ onClick }: { onClick: () => void }) {
+function ClearButton({
+  onClick,
+  label,
+}: {
+  onClick: () => void;
+  label?: string;
+}) {
   const t = useTranslations('ui');
   return (
     <UiButton
-      aria-label={t('clearSearch')}
+      aria-label={label ?? t('clearSearch')}
       onClick={onClick}
       className={cx(
         'text-text-secondary ui-hover:bg-surface-sunken absolute end-1 flex size-8 cursor-pointer items-center justify-center rounded-full',
@@ -29,6 +35,8 @@ function ClearButton({ onClick }: { onClick: () => void }) {
 
 export function SearchField({
   label,
+  labelVisible = false,
+  clearLabel,
   disabled,
   onClear,
   ...props
@@ -39,31 +47,39 @@ export function SearchField({
     <UiField
       ref={field}
       disabled={disabled}
-      className="relative flex items-center"
+      className={cx(
+        'relative flex',
+        labelVisible ? 'gap-space-2 flex-col items-stretch' : 'items-center',
+      )}
     >
-      <FieldLabel className="sr-only">{label}</FieldLabel>
-      <span className="text-text-secondary pointer-events-none absolute start-3 flex">
-        <Icon name="search" size={20} />
-      </span>
-      <Input
-        {...props}
-        type="search"
-        className={cx(
-          inputBase,
-          'rounded-pill ps-10',
-          // The field draws its own clear button in place of the browser's.
-          onClear && '[&::-webkit-search-cancel-button]:appearance-none',
-          clearable ? 'pe-11' : 'pe-4',
-        )}
-      />
-      {clearable ? (
-        <ClearButton
-          onClick={() => {
-            onClear?.();
-            field.current?.querySelector('input')?.focus();
-          }}
+      <FieldLabel className={labelVisible ? 'type-label' : 'sr-only'}>
+        {label}
+      </FieldLabel>
+      <div className="relative flex w-full min-w-0 items-center">
+        <span className="text-text-secondary pointer-events-none absolute start-3 flex">
+          <Icon name="search" size={20} />
+        </span>
+        <Input
+          {...props}
+          type="search"
+          className={cx(
+            inputBase,
+            'rounded-pill ps-10',
+            // The field draws its own clear button in place of the browser's.
+            onClear && '[&::-webkit-search-cancel-button]:appearance-none',
+            clearable ? 'pe-11' : 'pe-4',
+          )}
         />
-      ) : null}
+        {clearable ? (
+          <ClearButton
+            label={clearLabel}
+            onClick={() => {
+              onClear?.();
+              field.current?.querySelector('input')?.focus();
+            }}
+          />
+        ) : null}
+      </div>
     </UiField>
   );
 }

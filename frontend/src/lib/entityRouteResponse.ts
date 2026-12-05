@@ -12,7 +12,12 @@ export async function entityRouteResponse(
   const parts = url.pathname.split('/').filter(Boolean);
   const localized = isLocale(parts[0]);
   const locale = localized ? parts.shift()! : locales.defaultLocale;
-  if (parts[0] !== entityDirectoryPath.slice(1) || !document) return null;
+  if (
+    parts[0] !== entityDirectoryPath.slice(1) ||
+    parts.length === 1 ||
+    !document
+  )
+    return null;
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'private, no-store',
