@@ -15,6 +15,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     BullModule.registerQueue({ name: Queues.DREP_CLAIM }),
   ],
   controllers: [AuthController],
+  exports: [CardanoSignerService],
   providers: [CardanoSignerService, AuthService, JwtStrategy],
 })
 export class AuthModule {}

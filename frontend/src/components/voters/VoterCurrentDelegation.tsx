@@ -1,4 +1,5 @@
 'use client';
+import { drepLinkPath } from '@/lib/profileTabs';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/components/ui/Link';
 import { VoterTarget } from './VoterTarget';
@@ -31,7 +32,7 @@ export function VoterCurrentDelegation({
           }}
         />
         {current.drep_id && (
-          <Link href={`/dreps/${encodeURIComponent(current.drep_id)}`} arrow>
+          <Link href={drepLinkPath(current.drep_id)} arrow>
             {t('openProfile')}
           </Link>
         )}

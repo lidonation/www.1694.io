@@ -40,7 +40,7 @@ import {
   timelineNoteId,
 } from '@/lib/timeline';
 import { sourceLanguage } from '@/lib/sourceLanguage';
-import { profileTabPath } from '@/lib/profileTabs';
+import { profileTabPath, drepLinkPath } from '@/lib/profileTabs';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import { Link as LocaleLink } from '@/navigation';
 import dynamic from 'next/dynamic';
@@ -93,7 +93,7 @@ export function DelegationContext({
   return (
     <p>
       {t(leaving ? 'to' : 'from')}{' '}
-      <Link href={profileTabPath(target.id)}>{name}</Link>
+      <Link href={drepLinkPath(target.id)}>{name}</Link>
     </p>
   );
 }
@@ -328,7 +328,7 @@ export function TimelineDelegationBundle({
                 key={member.id}
                 className="flex min-w-0 flex-col gap-2 py-3 wrap-anywhere"
               >
-                <Link href={profileTabPath(member.drep.id)}>
+                <Link href={drepLinkPath(member.drep.id)}>
                   {member.drep.name || pulse('noDrepName')}
                 </Link>
                 {!member.drep.name ? (
@@ -564,7 +564,7 @@ export function TimelineEntry({
           {drep ? (
             <p className="mb-2">
               <LocaleLink
-                href={profileTabPath(drep.id)}
+                href={drepLinkPath(drep.id)}
                 aria-label={t('viewDrep', { name: drepName, id: drep.id })}
                 className={cx(
                   'type-label text-action-primary hover:text-action-primary-hover rounded-small inline-flex min-h-11 max-w-full flex-col justify-center no-underline hover:underline focus-visible:underline',

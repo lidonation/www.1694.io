@@ -158,7 +158,7 @@ describe('public voter page', () => {
     expect(current).toHaveLength(1);
     const profile = within(current[0]).getByRole('link', { name: /drep1/ });
     expect(within(profile).getByText(/drep1/)).toHaveClass('font-mono');
-    expect(profile).toHaveAttribute('href', `/en/dreps/${drep}`);
+    expect(profile).toHaveAttribute('href', `/en/dreps/${drep}/timeline`);
     expect(profile.getAttribute('aria-label')).toContain(profile.textContent);
     expect(within(current[0]).getAllByText(/drep1/)).toHaveLength(1);
     const tx = within(current[0]).getByRole('link', {

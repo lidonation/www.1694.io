@@ -30,6 +30,15 @@ export function profileTabPath(
   return tab === 'profile' ? profile : `${profile}/${tab}`;
 }
 
+/**
+ * Where a link to a DRep goes from anywhere else on the site: the Timeline
+ * tab. The bare profile address still shows the Profile tab, and the tab order
+ * is unchanged.
+ */
+export function drepLinkPath(drepId: string): `/dreps/${string}` {
+  return profileTabPath(drepId, 'timeline');
+}
+
 /** The tab an address shows. Anything that is not a tab segment is Profile. */
 export function profileTabFromPath(pathname: string | null): ProfileTab {
   const last = pathname?.split('?')[0]?.split('/').filter(Boolean).pop();

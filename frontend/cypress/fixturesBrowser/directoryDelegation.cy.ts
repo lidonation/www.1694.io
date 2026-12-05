@@ -78,7 +78,7 @@ for (const width of [375, 1280]) {
       .parent()
       .then(($note) => cy.checkA11y($note[0]));
     cy.contains('a', 'Open their profile')
-      .should('have.attr', 'href', `/en/dreps/${fixtureDRep}`)
+      .should('have.attr', 'href', `/en/dreps/${fixtureDRep}/timeline`)
       .focus()
       .should('have.focus');
     entries().find('span.bg-action-primary').should('not.exist');

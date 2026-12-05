@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Donor naming API (#539)**: Cookie-authenticated choices and My donations, exact English challenges, shared purpose/session-bound CIP-8 checks, atomic multi-donation naming/replacement and holder-only removal implemented for review. The common challenge extension needed by #516 is built here. Public donor lines and UI remain #540–#545; no deployment. See [API contract](implementation/539-donor-naming-api.md).
+
 - **Entity reviewer foundation (#507)**: Deployment-owned reviewer lists, canonical cookie-session guard, action/proposal tie routes and atomic public Record/private audit writes implemented for review. Preview/preprod remain denied until test reviewers are configured. Queue-specific decisions remain with their producer tickets. No deployment. See [review contract](implementation/507-entity-review.md).
 
 - **Donor-name storage (#538)**: Wallet-scoped name pointers and proof history, atomic replace/remove helpers and same-transaction claim-ending triggers implemented for review. Public naming and donor-line APIs remain #539/#540. No deployment. See [storage contract](implementation/538-donation-donor-names.md).

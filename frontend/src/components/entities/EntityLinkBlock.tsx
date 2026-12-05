@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { mobileDestinations } from '@/components/layout/mobile-menu.types';
 import { Link } from '@/components/ui/Link';
-import { profileTabPath } from '@/lib/profileTabs';
+import { drepLinkPath } from '@/lib/profileTabs';
 import type { EntityLinkBlockProps } from './entity.types';
 import { useEntityTranslations } from './useEntityTranslations';
 
@@ -19,7 +19,7 @@ export function EntityLinkBlock(
   const group = props.to === 'group';
   const href = group
     ? groupPagePath(props.groupSlug)
-    : profileTabPath(props.drepId);
+    : drepLinkPath(props.drepId);
   const key = group ? 'linkBlock.group' : 'linkBlock.drep';
   return (
     <section

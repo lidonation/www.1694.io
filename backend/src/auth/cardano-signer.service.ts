@@ -2,7 +2,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { HttpException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import * as cbor from 'cbor';
 import {
   Address,
@@ -15,6 +15,12 @@ import type {
   CardanoSignerChallenge,
   CardanoSignerChallengeInput,
 } from './auth.dto';
+
+import type {
+  BoundChallenge,
+  ProofBinding,
+  StakeSignature,
+} from './bound-challenge.contract';
 
 type RedisClient = Awaited<ReturnType<Queue['getBackend']>['client']>;
 
@@ -30,6 +36,17 @@ end
 redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[4])
 redis.call('SET', ARGV[1] .. ARGV[2], ARGV[3], 'EX', ARGV[5])
 return ARGV[3]`;
+const boundRateScript = `local count = tonumber(redis.call('GET', KEYS[1]) or '0')
+if count >= 5 then return 0 end
+redis.call('INCR', KEYS[1])
+if count == 0 then redis.call('EXPIRE', KEYS[1], 60) end
+return 1`;
+const boundIssueScript = `redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[2])
+return 1`;
+const boundConsumeScript = `if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+redis.call('DEL', KEYS[1])
+redis.call('SET', ARGV[2], '1', 'EX', 600)
+return 1`;
 const ISSUE_WINDOW = 10;
 const fail = (code: string, status = 401): never => {
   throw new HttpException({ code, message: code }, status);
@@ -71,6 +88,18 @@ export class CardanoSignerService {
         numberOfKeys: 1,
         lua: consumeScript,
       });
+      client.defineCommand('boundChallengeRate', {
+        numberOfKeys: 1,
+        lua: boundRateScript,
+      });
+      client.defineCommand('boundChallengeIssue', {
+        numberOfKeys: 1,
+        lua: boundIssueScript,
+      });
+      client.defineCommand('boundChallengeConsume', {
+        numberOfKeys: 1,
+        lua: boundConsumeScript,
+      });
       return client;
     } catch {
       this.client = undefined;
@@ -104,14 +133,17 @@ export class CardanoSignerService {
     return `1694:signer:${createHash('sha256').update(`${this.domain()}:${networkId}`).digest('hex').slice(0, 24)}`;
   }
 
-  private address(stakeAddress: string) {
+  private address(stakeAddress: string, bound = false) {
     try {
       const address = Address.from_bech32(stakeAddress);
       const reward = RewardAddress.from_address(address);
+      if (reward?.payment_cred().to_scripthash() && bound)
+        return fail('script_address', 400);
       if (!reward?.payment_cred().to_keyhash())
         return fail('invalid_address', 400);
       return { address, canonical: address.to_bech32() };
-    } catch {
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
       return fail('invalid_address', 400);
     }
   }
@@ -161,15 +193,98 @@ export class CardanoSignerService {
     }
   }
 
-  async verifyAndConsume(input: {
-    stakeKey: string;
-    challengeId?: string;
-    signature: string;
-    signatureKey: string;
-  }): Promise<string> {
+  /** Shared by donor naming and entity wallet links, never by sign-in. */
+  async createBoundChallenge<T>(
+    input: ProofBinding & {
+      stakeAddress: string;
+      context: T;
+      message: (challenge: BoundChallenge<T>) => string | Promise<string>;
+    },
+  ): Promise<BoundChallenge<T>> {
+    const { address, canonical } = this.address(input.stakeAddress, true);
+    const networkId = this.networkId();
+    if (address.network_id() !== networkId) return fail('wrong_network', 400);
+    if (!input.sessionId) return fail('wrong_session');
+    const issuedAt = new Date().toISOString();
+    const challenge: BoundChallenge<T> = {
+      challengeId: randomUUID(),
+      stakeAddress: canonical,
+      networkId,
+      dataHex: '',
+      purpose: input.purpose,
+      sessionId: input.sessionId,
+      nonce: randomBytes(16).toString('hex'),
+      issuedAt,
+      expiresAt: new Date(
+        Date.parse(issuedAt) + TEN_MINUTES * 1000,
+      ).toISOString(),
+      context: input.context,
+    };
+    const prefix = `${this.prefix(networkId)}:proof:${input.purpose}`;
+    const sessionHash = createHash('sha256')
+      .update(input.sessionId)
+      .digest('hex');
+    try {
+      const client = await this.redis();
+      const allowed: unknown = await client.runCommand('boundChallengeRate', [
+        `${prefix}:rate:${sessionHash}`,
+      ]);
+      if (allowed === 0) return fail('rate_limited', 429);
+      if (allowed !== 1) throw new Error('Not permitted');
+      challenge.dataHex = Buffer.from(
+        await input.message(challenge),
+        'utf8',
+      ).toString('hex');
+      const issued: unknown = await client.runCommand('boundChallengeIssue', [
+        `${prefix}:challenge:${challenge.challengeId}`,
+        JSON.stringify(challenge),
+        String(TEN_MINUTES),
+      ]);
+      if (issued !== 1) throw new Error('Not issued');
+      return challenge;
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      return fail('service_unavailable', 503);
+    }
+  }
+
+  async getBoundChallenge<T>(
+    challengeId: string,
+    binding: ProofBinding,
+  ): Promise<BoundChallenge<T>> {
+    const prefix = `${this.prefix(this.networkId())}:proof:${binding.purpose}`;
+    try {
+      const client = await this.redis();
+      const stored = await client.get(`${prefix}:challenge:${challengeId}`);
+      if (!stored) {
+        if (await client.get(`${prefix}:used:${challengeId}`))
+          return fail('challenge_used');
+        return fail('challenge_expired');
+      }
+      const challenge = JSON.parse(stored) as BoundChallenge<T>;
+      if (Date.parse(challenge.expiresAt) <= Date.now())
+        return fail('challenge_expired');
+      if (challenge.purpose !== binding.purpose) return fail('wrong_purpose');
+      if (challenge.sessionId !== binding.sessionId)
+        return fail('wrong_session');
+      return challenge;
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      return fail('service_unavailable', 503);
+    }
+  }
+
+  async verifyAndConsume(
+    input: StakeSignature,
+    binding?: ProofBinding,
+  ): Promise<string> {
     if (!input.challengeId) return fail('challenge_expired');
     const networkId = this.networkId();
-    const id = `${this.prefix(networkId)}:challenge:${input.challengeId}`;
+    const prefix = binding
+      ? `${this.prefix(networkId)}:proof:${binding.purpose}`
+      : this.prefix(networkId);
+    const id = `${prefix}:challenge:${input.challengeId}`;
+    if (binding) await this.getBoundChallenge(input.challengeId, binding);
     const client = await this.redis();
     let stored: string | null;
     try {
@@ -246,16 +361,22 @@ export class CardanoSignerService {
       )
         throw new Error('Invalid signature');
     } catch {
-      return fail('invalid_signature');
+      return fail(binding ? 'another_address_signed' : 'invalid_signature');
     }
     // Compare-and-delete prevents two replicas accepting the same signed challenge.
     let consumed: unknown;
     try {
-      consumed = await client.runCommand('authChallengeConsume', [id, stored]);
+      consumed = await client.runCommand(
+        binding ? 'boundChallengeConsume' : 'authChallengeConsume',
+        binding
+          ? [id, stored, `${prefix}:used:${input.challengeId}`]
+          : [id, stored],
+      );
     } catch {
       return fail('service_unavailable', 503);
     }
-    if (consumed !== 1) return fail('challenge_expired');
+    if (consumed !== 1)
+      return fail(binding ? 'challenge_used' : 'challenge_expired');
     return challenge.stakeAddress;
   }
 }
