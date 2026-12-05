@@ -174,7 +174,10 @@ export function GovernanceActionDetail({
               }
             />
           )}
-          <ActionOrigin origin={record.origin} />
+          <ActionOrigin
+            origin={record.origin}
+            entity={record.identity.entity}
+          />
           <ActionAbstract record={record} />
         </div>
         <div className="gap-space-6 flex min-w-0 flex-col" data-action-side>

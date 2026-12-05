@@ -25,30 +25,45 @@ export function entityInitials(name: string) {
 export function EntityTile({
   name,
   logoUrl,
+  darkLogoUrl,
   size = 'large',
 }: {
   name: string;
   logoUrl?: string | null;
+  /** The logo drawn for the dark theme, where the entity has one. */
+  darkLogoUrl?: string | null;
   size?: keyof typeof sizes;
 }) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
-  const frame = cx(
-    'rounded-medium inline-flex shrink-0 items-center justify-center overflow-hidden',
-    sizes[size],
+  const box = cx('rounded-medium shrink-0 overflow-hidden', sizes[size]);
+  const frame = cx('inline-flex items-center justify-center', box);
+  const logos = `${logoUrl ?? ''} ${darkLogoUrl ?? ''}`;
+  const logo = (src: string, theme?: 'light' | 'dark') => (
+    // eslint-disable-next-line @next/next/no-img-element -- Entity logos come from the entity's own hosts, which the image optimizer does not allow.
+    <img
+      key={src}
+      src={src}
+      alt=""
+      onError={() => setFailedLogo(logos)}
+      data-entity-tile="logo"
+      data-logo-theme={theme}
+      className={cx(
+        theme === 'dark'
+          ? cx(box, 'hidden [[data-theme=dark]_&]:inline-flex')
+          : frame,
+        'bg-surface-raised border-border-subtle border object-contain',
+        theme === 'light' && '[[data-theme=dark]_&]:hidden',
+      )}
+    />
   );
-  if (logoUrl && logoUrl !== failedLogo)
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- Entity logos come from the entity's own hosts, which the image optimizer does not allow.
-      <img
-        src={logoUrl}
-        alt=""
-        onError={() => setFailedLogo(logoUrl)}
-        data-entity-tile="logo"
-        className={cx(
-          frame,
-          'bg-surface-raised border-border-subtle border object-contain',
-        )}
-      />
+  if (logoUrl && logos !== failedLogo)
+    return darkLogoUrl && darkLogoUrl !== logoUrl ? (
+      <>
+        {logo(logoUrl, 'light')}
+        {logo(darkLogoUrl, 'dark')}
+      </>
+    ) : (
+      logo(logoUrl)
     );
   return (
     <span

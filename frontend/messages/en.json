@@ -2827,8 +2827,6 @@
     "depositUnknown": "Deposit state unavailable",
     "depositCaveat": "The deposit state follows the action lifecycle; it is not proof of a credit to the return address.",
     "returnAddress": "Deposit return address",
-    "entity": "Entity behind it",
-    "unclaimed": "No entity has claimed this action.",
     "transaction": "View transaction",
     "unmatched": "Not in a matched contract"
   },
@@ -2894,7 +2892,9 @@
     "notAttributable": "Not attributable",
     "unattributableName": "{metric}: not attributable. {reason}",
     "chainShowsNone": "The chain shows none.",
-    "noneName": "{value}. The chain shows none."
+    "noneName": "{value}. The chain shows none.",
+    "entitySourceLabel": "Figure from {source} · <date></date>",
+    "entitySourceName": "Figure from {source}, {date}"
   },
   "cycleSummary": {
     "region": "Cycle summary",
@@ -3620,5 +3620,107 @@
       "shared-between-entities": "These funds are shared between entities."
     },
     "clearName": "Clear name search"
+  },
+  "entityProfile": {
+    "home": "Home",
+    "directory": "Cardano Entities",
+    "statusLine": {
+      "unclaimed": "Built from the public record. Nobody from {name} has claimed this profile.",
+      "claimed": "Claimed on {date}. A person at Lido Nation checked the claim.",
+      "walletLinked": "Claimed on {date}. {count, plural, one {# wallet linked.} other {# wallets linked.}}"
+    },
+    "tabs": {
+      "label": "Entity sections",
+      "profile": "Profile",
+      "record": "Record"
+    },
+    "stale": {
+      "title": "This profile may be out of date",
+      "body": "We last read the record on {date}. Counts and figures may have changed since."
+    },
+    "loading": "Loading the entity profile…",
+    "failed": {
+      "title": "We could not load this profile",
+      "body": "Nothing is wrong with your connection to 1694.io: our record did not answer. Try again in a moment.",
+      "retry": "Try again"
+    },
+    "notFound": {
+      "title": "We could not find that entity",
+      "body": "The address may be mistyped, or the entity may have been merged into another. Nothing was changed.",
+      "link": "All Cardano Entities"
+    },
+    "identity": {
+      "title": "Identity",
+      "about": "About",
+      "noDescription": "No description. An entity can add one after claiming its profile.",
+      "links": {
+        "website": "Website",
+        "x": "X",
+        "github": "GitHub",
+        "cardano_forum": "Cardano Forum"
+      },
+      "linkName": "{label}: {address}. Leaves 1694.io, opens in a new tab",
+      "fromRecord": "From the public record · read {date}",
+      "fromEntity": "From the entity · {date}",
+      "logoShown": "Logo shown with permission.",
+      "noLogo": "No logo: we show a logo only with permission."
+    },
+    "actions": {
+      "title": "Governance actions ({count})",
+      "basis": {
+        "action_metadata": "Tied to this entity by the action’s own metadata · {date}",
+        "public_record": "Tied to this entity by the public record · {date}",
+        "lido_nation": "Tied to this entity by a person at Lido Nation · {date}"
+      },
+      "titleUnavailable": "Title not available yet",
+      "view": "View the action",
+      "viewName": "View the action: {title}",
+      "all": "All {count} governance actions",
+      "noneTitle": "No governance action on chain yet",
+      "noneBody": "{name} is tied to off-chain proposals only. Actions appear here when one is submitted and tied to it.",
+      "noneBodyAlone": "Actions appear here when one is submitted and tied to {name}."
+    },
+    "lists": {
+      "loading": "Loading the full list…",
+      "failed": "We could not load the full list. The first three are still shown."
+    },
+    "proposals": {
+      "title": "Off-chain proposals ({count})",
+      "all": "All {count} proposals",
+      "none": "No off-chain proposal is tied to this entity."
+    },
+    "group": {
+      "title": "Off-chain proposals · Funds",
+      "lead": "{name} also runs a funding process",
+      "body": "Its cycles, proposals and the four figures (received, awarded, distributed, returned) are on its group page, and only there."
+    },
+    "funds": {
+      "title": "Funds",
+      "awarded": "Awarded",
+      "distributed": "Distributed",
+      "returned": "Returned to the treasury",
+      "milestones": "Milestones completed",
+      "milestonesValue": "{completed} of {total}",
+      "stablecoin": "Paid in a stablecoin: amounts are in each milestone’s detail.",
+      "reasons": {
+        "return-shared-by-cycle": "The return was made for several proposals at once, so it cannot be split between them.",
+        "return-shared-by-group": "The return was made for the whole group, so it cannot be split between its proposals.",
+        "mixed-currencies": "The amounts are in more than one currency, so they cannot be added together.",
+        "shared-between-entities": "The amount is shared with other entities, so it cannot be split between them."
+      }
+    },
+    "wallets": {
+      "title": "Linked wallets",
+      "none": "No wallet linked.",
+      "noneHint": "An entity can link a wallet after its claim is approved."
+    },
+    "also": {
+      "title": "Also on 1694.io"
+    },
+    "dispute": {
+      "title": "Something wrong on this page?",
+      "link": "Raise a dispute",
+      "body": "A person at Lido Nation handles every dispute."
+    }
   }
 }

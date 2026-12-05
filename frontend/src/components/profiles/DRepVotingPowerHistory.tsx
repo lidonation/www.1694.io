@@ -8,7 +8,7 @@ import { ChartTableSwitch } from '@/components/charts/ChartTableSwitch';
 import {
   analyticsCalendar,
   epochBoundary,
-  RECENT_EPOCH_COUNT,
+  epochPresets,
 } from '@/lib/analyticsEpochs';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import {
@@ -22,13 +22,16 @@ export function PreviewDRepVotingPowerHistory({
   credential: string;
 }) {
   const now = useNow({ updateInterval: 60_000 }).getTime();
-  const { anchor, anchorEpoch, length } = analyticsCalendar.preview;
-  const to = anchorEpoch + Math.floor((now - anchor) / length) - 1;
+  const calendar = analyticsCalendar.preview;
+  const to =
+    calendar.anchorEpoch +
+    Math.floor((now - calendar.anchor) / calendar.length) -
+    1;
   if (to < 0) return null;
   return (
     <DRepVotingPowerHistory
       credential={credential}
-      period={{ from: Math.max(0, to - RECENT_EPOCH_COUNT + 1), to }}
+      period={epochPresets(to, calendar).recent}
     />
   );
 }

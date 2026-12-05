@@ -27,8 +27,13 @@ export function EntityLine({ label, entity, basis }: EntityLineProps) {
         <span className="type-caption-strong text-text-secondary">
           {labelText}
         </span>
-        <EntityTile name={entity.name} logoUrl={entity.logoUrl} size="small" />
-        <span className="inline-flex min-w-0 wrap-anywhere">
+        <EntityTile
+          name={entity.name}
+          logoUrl={entity.logoUrl}
+          darkLogoUrl={entity.darkLogoUrl}
+          size="small"
+        />
+        <span translate="no" className="inline-flex min-w-0 wrap-anywhere">
           <Link
             href={entityPath(entity.slug)}
             aria-label={t('line.linkName', {

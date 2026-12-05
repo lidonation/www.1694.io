@@ -1,4 +1,6 @@
 'use client';
+import { AttributedEntityLine } from '@/components/entities/AttributedEntityLine';
+import type { EntityAttribution } from '@/lib/entityAttribution';
 import Image from 'next/image';
 import { mobileDestinations } from '@/components/layout/mobile-menu.types';
 import type { ReactNode } from 'react';
@@ -233,7 +235,13 @@ export function ActionTreasury({
     </ActionCard>
   );
 }
-export function ActionOrigin({ origin }: { origin: ActionCards['origin'] }) {
+export function ActionOrigin({
+  origin,
+  entity,
+}: {
+  origin: ActionCards['origin'];
+  entity?: EntityAttribution | null;
+}) {
   const t = useActionCardTranslations();
   const locale = useLocale();
   const decisionText = (p: ActionCards['origin']['proposals'][number]) => {
@@ -295,6 +303,7 @@ export function ActionOrigin({ origin }: { origin: ActionCards['origin'] }) {
   );
   return (
     <ActionCard title={t('origin')}>
+      {entity && <AttributedEntityLine label="entity" attribution={entity} />}
       {origin.proposals.length === 0 && origin.mandates.length === 0 ? (
         <>
           <p className="type-body-strong">{t('noOrigin')}</p>

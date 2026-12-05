@@ -1,3 +1,4 @@
+import { reviewChanges } from '../entity-review/entity-review.contract';
 import { z } from 'zod';
 import type { EntityFunds } from './entity-funds.contract';
 import { pageNumber, pageSize } from '../common/validation';
@@ -48,6 +49,7 @@ export type EntityProposal = {
 };
 /** Only exact public templates are published. Free-form audit messages are never a public API. */
 export const publicEntityChanges = [
+  ...Object.values(reviewChanges),
   'Built from the public record',
   'Claim approved',
   'Name changed',

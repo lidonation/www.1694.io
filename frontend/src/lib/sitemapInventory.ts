@@ -3,6 +3,7 @@ import { publicOrigin } from '@/lib/publicMetadata';
 import { buildSitemap } from '@/lib/sitemap';
 import { getDirectoryPage } from '@/services/requests/getDirectoryPage';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
+import { getEntitySlugs } from '@/services/requests/getEntityProfile';
 import { parseDirectoryState } from '@/lib/directory';
 
 // The shared canonical origin, including #430's SITE_ORIGIN validation.
@@ -16,9 +17,10 @@ const cachedInventory = unstable_cache(
       directory: (page) =>
         getDirectoryPage(parseDirectoryState({ page: String(page) })),
       profile: getPublicDRep,
-      entityPages: { directory: true, profileSlugs: [] },
+      // Both directory (#503) and profiles (#504) are published.
+      entityPages: { directory: true, profileSlugs: await getEntitySlugs() },
     }),
-  ['public-sitemap-v2'],
+  ['public-sitemap-v3'],
   { revalidate: 3600 },
 );
 

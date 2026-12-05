@@ -88,3 +88,14 @@ A repeated production browser run exposed a race in the busy-state test's 600ms
 response delay: the loading view could disappear before Cypress observed it.
 Both the client read and its parallel RSC seed are now held until the unchanged
 loading assertion succeeds, then released and awaited. No retry or timeout threshold was increased.
+
+## Release integration
+
+The merge with the published profile work (#504) keeps both translation
+namespaces, publishes directory and profile sitemap entries together, and leaves
+only the five unbuilt child routes guarded. The directory browser runner composes
+the existing profile fixture with the shared directory API fixture so the shared
+route spec can read both published page families. The profile-only runner retains
+its existing default inventory behavior.
+
+No new local tests were run for this conflict resolution and CI was not awaited.

@@ -8,7 +8,8 @@ export type PublicMetadataPath =
   | `/dreps/${string}`
   | '/cardano-governance-actions'
   | '/cardano-governance-proposals'
-  | `/cardano-governance-proposals/${string}`;
+  | `/cardano-governance-proposals/${string}`
+  | `/cardano-treasury-funded-entities/${string}`;
 
 export function publicOrigin(): string {
   const configured = process.env.SITE_ORIGIN ?? 'https://www.1694.io';

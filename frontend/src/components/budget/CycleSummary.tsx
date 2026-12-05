@@ -13,7 +13,11 @@ import { BUILDER_DAO_GROUP } from '@/lib/fundingGroups';
 import { BudgetBar } from './BudgetBar';
 import { FigureBySource } from './FigureBySource';
 import { FigureStub } from './FigureStub';
-import type { BudgetFigureValue, FigureSource } from './figures.types';
+import type {
+  BudgetFigureValue,
+  FigureSource,
+  StubEntity,
+} from './figures.types';
 import type {
   Comparison,
   CycleFigure,
@@ -24,8 +28,17 @@ import { useSummaryTranslations } from './useSummaryTranslations';
 import type english from '../../../messages/en.json';
 type SummaryMessages = typeof english.cycleSummary;
 
+/** The summary metrics the API compares by source; the keys a figure entity can attribute. */
+export type SummaryMetric =
+  | 'returned_ada'
+  | 'distributed_ada'
+  | 'awarded_ada'
+  | 'lump_sum_ada'
+  | 'awards_count';
+
 type Context = {
   groupName: string;
+  figureEntities?: Readonly<Partial<Record<SummaryMetric, StubEntity>>>;
   fallbackKind?: CycleSummary['kind'];
   cycleLabel?: string;
   steps?: readonly { key: string; label: string }[];
@@ -80,11 +93,13 @@ function SummaryFigure({
   amount = false,
   groupName,
   groupReports = false,
+  entity,
 }: {
   figure: CycleFigure<string | number>;
   metric: string;
   comparison?: Comparison;
   groupReports?: boolean;
+  entity?: StubEntity;
   amount?: boolean;
   groupName: string;
 }) {
@@ -108,6 +123,8 @@ function SummaryFigure({
       <>
         <FigureStub
           metric={metric}
+          entity={entity}
+          destination="profile"
           state={
             figure.state === 'not published' ? 'not-published' : 'not-imported'
           }
@@ -200,6 +217,7 @@ export function CycleSummaryCards({
   loading = false,
   error = false,
   groupName,
+  figureEntities,
   cycleLabel,
   fallbackKind,
   steps = [],
@@ -212,18 +230,19 @@ export function CycleSummaryCards({
   const count = (value: number) => new Intl.NumberFormat(locale).format(value);
   const ada = (value: string) =>
     adaValue(lovelaceAdaValue(value), locale, 'full', 'signing');
-  const compare = (metric: string) =>
+  const compare = (metric: SummaryMetric) =>
     data?.bySource.find((row) => row.metric === metric);
   const figure = (
     value: CycleFigure<string | number>,
     label: string,
-    metric?: string,
+    metric?: SummaryMetric,
     amount = false,
   ) => (
     <SummaryFigure
       figure={value}
       metric={label}
       groupName={groupName}
+      entity={metric ? figureEntities?.[metric] : undefined}
       groupReports={data?.bySource.some(
         (row) => row.reportState !== 'group does not report',
       )}

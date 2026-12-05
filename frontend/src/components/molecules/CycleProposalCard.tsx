@@ -27,11 +27,20 @@ import {
   missingFigureState,
 } from '@/components/budget/figureValues';
 import { FigureStub } from '@/components/budget/FigureStub';
+import type { StubEntity } from '@/components/budget/figures.types';
 import { isPollMechanism } from '@/lib/proposalScope';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
 
-function Amount({ label, figure }: { label: string; figure: ProposalFigure }) {
+function Amount({
+  label,
+  figure,
+  entity,
+}: {
+  label: string;
+  figure: ProposalFigure;
+  entity?: StubEntity;
+}) {
   return 'value' in figure ? (
     <div>
       <dt className="type-label text-text-secondary">{label}</dt>
@@ -45,6 +54,8 @@ function Amount({ label, figure }: { label: string; figure: ProposalFigure }) {
       <dd>
         <FigureStub
           metric={label}
+          entity={entity}
+          destination="profile"
           state={missingFigureState(figure.availability)}
         />
       </dd>
@@ -54,16 +65,22 @@ function Amount({ label, figure }: { label: string; figure: ProposalFigure }) {
 function AwardFigure({
   proposal,
   context,
+  entity,
 }: {
   proposal: CycleProposal;
   context: ProposalCardContext;
+  entity?: StubEntity;
 }) {
   const t = useProposalCardTranslations();
   const report = proposal.reportedFigures?.awarded;
   if (!report || !('value' in report) || !('value' in proposal.awarded))
     return (
       <dl>
-        <Amount label={t('awarded')} figure={proposal.awarded} />
+        <Amount
+          label={t('awarded')}
+          figure={proposal.awarded}
+          entity={entity}
+        />
       </dl>
     );
   return (
@@ -188,7 +205,13 @@ function OnChainLine({
     </div>
   );
 }
-function Paid({ proposal }: { proposal: CycleProposal }) {
+function Paid({
+  proposal,
+  entity,
+}: {
+  proposal: CycleProposal;
+  entity?: StubEntity;
+}) {
   const t = useProposalCardTranslations();
   if ('value' in proposal.awarded && proposal.awarded.value === 0)
     return <p className="type-body-small">{t('nothingAwarded')}</p>;
@@ -207,8 +230,8 @@ function Paid({ proposal }: { proposal: CycleProposal }) {
         </Progress>
       )}
       <dl className="gap-space-3 flex flex-wrap justify-between">
-        <Amount label={t('paid')} figure={paid} />
-        <Amount label={t('awarded')} figure={awarded} />
+        <Amount label={t('paid')} figure={paid} entity={entity} />
+        <Amount label={t('awarded')} figure={awarded} entity={entity} />
       </dl>
     </div>
   );
@@ -290,9 +313,11 @@ function Poll({
 function AwardBody({
   proposal,
   context,
+  entity,
 }: {
   proposal: CycleProposal;
   context: ProposalCardContext;
+  entity?: StubEntity;
 }) {
   const t = useProposalCardTranslations();
   const address = proposal.recipientAddress;
@@ -313,7 +338,7 @@ function AwardBody({
         </p>
       )}
       {recipientName}
-      <AwardFigure proposal={proposal} context={context} />
+      <AwardFigure proposal={proposal} context={context} entity={entity} />
     </>
   );
 }
@@ -321,10 +346,12 @@ export function CycleProposalCard({
   proposal,
   context,
   poll,
+  entity,
 }: {
   proposal: CycleProposal;
   context: ProposalCardContext;
   poll?: CardPoll;
+  entity?: StubEntity;
 }) {
   const t = useProposalCardTranslations();
   const titleId = useId();
@@ -352,13 +379,17 @@ export function CycleProposalCard({
       </header>
       <OnChainLine proposal={proposal} context={context} />
       {proposal.kind === 'award' ? (
-        <AwardBody proposal={proposal} context={context} />
+        <AwardBody proposal={proposal} context={context} entity={entity} />
       ) : (
         <>
           <dl>
-            <Amount label={t('requested')} figure={proposal.requested} />
+            <Amount
+              label={t('requested')}
+              figure={proposal.requested}
+              entity={entity}
+            />
           </dl>
-          <Paid proposal={proposal} />
+          <Paid proposal={proposal} entity={entity} />
         </>
       )}
       {isPollMechanism(context.mechanism) &&

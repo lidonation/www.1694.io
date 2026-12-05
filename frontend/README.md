@@ -899,8 +899,9 @@ before locale or static-file handling, preserving the path and query for GET
 and HEAD. The label remains Cardano Entities, in the footer and mobile menu
 only.
 
-These pages currently call the site's `notFound()` rather than rendering an
-empty frame or a ComingLater screen. The directory/profile/record/owner/claim
+The profile (`[slug]`) is built (#504, below). The other pages currently call
+the site's `notFound()` rather than rendering an empty frame or a ComingLater
+screen. The directory/profile/record/owner/claim
 and dispute tickets replace those handlers with their real pages. The
 `entityRouteResponse` proxy guard must be narrowed or removed as each page
 ships: it preserves a real 404 despite the parent streaming/loading boundary,
@@ -930,10 +931,38 @@ profile page tickets must wire their actual public inventory into
 owner, claim, dispute or record-tab paths. English-only is conservative until
 localized page content is verified, following the site's metadata policy.
 
+### Entity profile (#504)
+
+`[slug]/page.tsx` reads `GET /entities/:slug` through `getEntityProfile`
+(`lib/entityProfile.ts` parses the contract strictly: found, moved alias, not
+found, failed) and renders `EntityProfileClient`, whose Try again reads it once
+more. For a localized document request `entityRouteResponse` looks the profile
+up first: found renders, a retired alias is a 308 to the canonical slug, unknown
+is a noindex 404 and a failed read a 503 (`Retry-After: 30`), both rendered
+through `/entity-route-status` with the profile's own state. HEAD skips the
+render; client navigation is not looked up. The other pages keep the 404 guard.
+
+Sections follow spec 17 section 6.1 in document order; from 1024 px Identity,
+Linked wallets, Also on 1694.io and the dispute link form the right column (a
+two-row grid, so the document order never changes). Lists show the API's three,
+then "All n" reads every page of `/entities/:slug/governance-actions` or
+`/proposals` in place (there is no entity filter on the list pages yet). Funds
+use `FigureBySource` with `chainLabel` for a reporter or the entity ("Figure
+from …") and the stub of #502. A group-entity (no `proposals`/`funds` keys)
+shows one block in their place and **no group link** until the group pages
+exist (UI/UX 15). The band and claim (#511) and the Record tab (#505) are not
+part of this page yet.
+
+`sitemapInventory.ts` lists every profile slug the directory API returns
+(`getEntitySlugs`, stopping at a failed page); the directory itself stays out
+until it ships.
+
 Verification: `pnpm test:entity-routes` uses the standalone production build,
-checks redirects for GET/HEAD in every locale and bare, checks all seven
-localized 404/noindex responses, and opens the shared not-found page in a real
-browser. Build first with `NEXT_PUBLIC_NETWORK_ID=0
+checks redirects for GET/HEAD in every locale and bare, checks the six
+unbuilt pages' localized 404/noindex responses and the profile's 200/308/404/503
+against `scripts/entity-profile-fixture.mjs`, opens the shared not-found page,
+and walks the profile (order and axe at 375 and 1280 px, profile to a
+governance action and back) in a real browser. Build first with `NEXT_PUBLIC_NETWORK_ID=0
 NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460 pnpm build`. Unit tests cover URL
 state, page frames, sitemap gating, navigation links and route-file parity.
 
@@ -956,6 +985,55 @@ switches are in `scripts/entities-browser-fixture.mjs`; CI's archive fixture
 uses the same handler. Screenshots are disposable Cypress outputs, not source.
 
 The English directory is in the public sitemap; filtered addresses and draft
-translations remain noindex. Profile routes remain guarded until their own
-page tickets ship. The five non-English catalogs contain unreviewed drafts;
+translations remain noindex. Entity profiles are published; record, owner, claim and dispute child pages
+remain guarded. The five non-English catalogs contain unreviewed drafts;
 community/Weblate approval remains [#523](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/523).
+### Entity attribution on records (#506)
+
+The governance action's **Where it came from** card starts with
+`AttributedEntityLine`, labelled Entity, when `record.identity.entity` is not
+null. The proposal detail uses its own `record.entity` immediately after the
+title, labelled Submitted by. Neither derives an entity from a wallet link, a
+vendor name, a funding group, or the proposal's linked action. A null entity
+renders no wrapper, placeholder or spacing. The old identity-card claim
+placeholder is removed.
+
+`AttributedEntityLine` adapts the #500 API's status and tie basis to the #502
+shared part. It selects only the permitted logo's light/dark asset, falling
+back to the existing initials tile, and leaves entity names untranslated.
+Existing Entity parts supply the translated labels, status, basis and complete
+link names in all six locales; this change adds no strings.
+
+Card-level singular attribution is an explicit input, not a guess:
+
+- `CycleProposalCard.entity` supplies the entity its figures belong to.
+- `CycleSummaryCards.figureEntities` maps the existing metric identifiers
+  (for example `distributed_ada`) to singular entities; another metric is
+  never attributed merely because one metric has an entity.
+- These inputs select `FigureStub`'s `destination="profile"` variant. Missing
+  attribution retains the generic directory call to action. Profile-page
+  claim/wallet calls to action and badge-only cards are unchanged.
+
+**Integration limits:** the current proposal-list and cycle-summary API
+responses do not supply these singular card attributions, and their production
+callers therefore do not pass these inputs yet. The component behavior is
+implemented and tested, but live card routing remains pending an authoritative
+card-attribution contract. Do not copy the funding group's identity into every
+metric or fetch each detail record just to guess an aggregate attribution.
+The profile route is now published by #504. No new action → entity → action
+browser round-trip was run for this merge.
+
+Local checks:
+
+```sh
+pnpm test --maxWorkers=6
+pnpm typecheck
+pnpm lint
+pnpm format
+pnpm build
+DEV_BROWSER_PATH=/en/dev/entity-attribution DEV_BROWSER_SPEC=cypress/dev/entityAttribution.cy.ts node scripts/test-feedback-browser.mjs
+```
+
+The dev-only fixture exercises both records with and without a long entity
+name. Cypress checks 375/1280 px in both themes, named profile links, focus,
+reflow, and axe. The fixture is excluded from production by `page.dev.tsx`.

@@ -1,7 +1,11 @@
 import { verifyEntitiesKeyboard } from './entities-keyboard.mjs';
-import { startArchiveFixture } from '../../ci/browser-archive.mjs';
+import { startEntityProfileFixture } from './entity-profile-fixture.mjs';
 import { runProductionCypress } from './run-production-cypress.mjs';
-const api = await startArchiveFixture('http://127.0.0.1:19560');
+const api = await startEntityProfileFixture({
+  port: 19560,
+  archivePort: 19562,
+  directoryPassthrough: true,
+});
 try {
   await runProductionCypress({
     port: 19561,

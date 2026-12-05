@@ -15,13 +15,23 @@ vi.mock('@/services/requests/getDirectoryPage', () => ({
 vi.mock('@/services/requests/getPublicDRep', () => ({
   getPublicDRep: vi.fn(),
 }));
+vi.mock('@/services/requests/getEntityProfile', () => ({
+  getEntitySlugs: vi.fn(async () => ['kijani-labs', '../not-a-slug']),
+}));
 
 test('cold requests coalesce and retry after rejection without reading session data', async () => {
   const origin = sitemapOrigin();
   expect(origin).toBe('https://www.1694.io');
   const first = publicSitemapInventory(origin);
   expect(publicSitemapInventory(origin)).toBe(first);
-  expect(await first).toHaveLength(20);
+  const urls = await first;
+  expect(urls).toHaveLength(21);
+  expect(urls).toContain(
+    'https://www.1694.io/en/cardano-treasury-funded-entities/kijani-labs',
+  );
+  expect(urls).toContain(
+    'https://www.1694.io/en/cardano-treasury-funded-entities',
+  );
   expect(getDirectoryPage).toHaveBeenCalledTimes(1);
   expect(getPublicDRep).not.toHaveBeenCalled();
   expect(vi.mocked(getDirectoryPage).mock.calls[0][0]).toMatchObject({
@@ -32,7 +42,7 @@ test('cold requests coalesce and retry after rejection without reading session d
   });
   vi.mocked(getDirectoryPage).mockResolvedValueOnce(null);
   await expect(publicSitemapInventory(origin)).rejects.toThrow();
-  expect(await publicSitemapInventory(origin)).toHaveLength(20);
+  expect(await publicSitemapInventory(origin)).toHaveLength(21);
 });
 
 test('the sitemap origin is the shared validated canonical origin', () => {
