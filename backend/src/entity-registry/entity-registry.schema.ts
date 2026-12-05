@@ -159,4 +159,19 @@ export const recordEntrySchema = z.strictObject({
 export type EntityRecordEntry = z.infer<typeof recordEntrySchema>;
 
 /** Published logos use the catalogue contract but never expose extra database properties. */
-export const publicEntityLogoSchema = entityLogoSchema.strip();
+const uploadedLogoPath = z
+  .string()
+  .regex(/^\/entity-logos\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
+export const publicEntityLogoSchema = z.union([
+  entityLogoSchema.strip(),
+  z.object({
+    light: uploadedLogoPath,
+    dark: uploadedLogoPath,
+    icon: uploadedLogoPath,
+    sources: z.array(httpUrl),
+    fetchedAt: date,
+    permission: text,
+    lightTreatment: text,
+    darkTreatment: text,
+  }),
+]);

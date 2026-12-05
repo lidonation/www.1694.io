@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { urls } from '@/constants/urls';
 import { actionStatuses, actionTypes } from '@/lib/governanceActionParams';
 import { entityKinds } from '@/lib/entityDirectory';
 import { isEntitySlug } from '@/lib/entityRoutes';
@@ -12,10 +13,12 @@ import { governanceActionPath } from '@/lib/governanceActionRoute';
 // The contract of GET /entities/:slug (#498) and its paged lists. Anything
 // outside it fails the read rather than rendering a guessed detail.
 const day = z.string().refine((value) => instant(value) !== null);
-// The catalogue serves permitted logos from its own image folder (#496).
+// Curated assets stay on the frontend; approved uploads are served by the API.
 const logoPath = z
   .string()
-  .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/);
+  .regex(
+    /^\/(?:images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)|entity-logos\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/,
+  );
 const lovelace = z.string().regex(/^\d+$/);
 const sourced = <T extends z.ZodType>(value: T) =>
   z.object({
@@ -203,7 +206,12 @@ export function hasOwnFigures(
 /** A logo is published only with its permission (spec 17 section 6.1), in both themes. */
 export function entityLogo(profile: EntityProfile) {
   const logo = profile.identity.logo?.value;
-  return logo ? { light: logo.light, dark: logo.dark } : null;
+  if (!logo) return null;
+  const resolve = (path: string) =>
+    path.startsWith('/entity-logos/')
+      ? `${urls.baseServerUrl.replace(/\/$/, '')}${path}`
+      : path;
+  return { light: resolve(logo.light), dark: resolve(logo.dark) };
 }
 
 export const entityProfilePreview = 3;
