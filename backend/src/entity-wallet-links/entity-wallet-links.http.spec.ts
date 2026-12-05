@@ -414,6 +414,25 @@ describe.skipIf(!url || !redisUrl)(
         .expect(404);
     });
 
+    it('builds the shared-address index concurrently, outside a transaction, and can rebuild it', async () => {
+      const migration = new ProposalReturnAddressIndex1796424100000();
+      expect(migration.transaction).toBe(false);
+      const r = db.createQueryRunner();
+      try {
+        // A retry after a failed concurrent build must replace the index, not trip on it.
+        await migration.up(r);
+      } finally {
+        await r.release();
+      }
+      expect(
+        await db.query(
+          `SELECT i.indisvalid AS valid FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+          WHERE c.relname='idx_proposal_return_stake_address' AND c.relnamespace=to_regnamespace($1)`,
+          [schema],
+        ),
+      ).toEqual([{ valid: true }]);
+    });
+
     it('offers only tied actions, with the address kind, the one route, the reward account and the shared count', async () => {
       const r = await http()
         .get('/entities/kijani/wallet-links/actions')
