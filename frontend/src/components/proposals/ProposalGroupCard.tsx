@@ -3,11 +3,7 @@ import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
 import { useLocale } from 'next-intl';
 import { unbrokenLongDate } from '@/lib/valueFormatters';
 import { useFrameTranslations } from '@/components/proposals/useFrameTranslations';
-import {
-  logoPlate,
-  type FundingGroup,
-  type FundingCycle,
-} from '@/lib/fundingGroups';
+import { type FundingGroup, type FundingCycle } from '@/lib/fundingGroups';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { Button } from '@/components/ui/Button';
 import { ExternalLink } from '@/components/ui/ExternalLink';
@@ -22,6 +18,7 @@ import {
 } from '@ui-sdk/react/popover';
 import { focusRing } from '@/components/ui/classes';
 import { Alert } from '@/components/ui/Alert';
+import { GroupCardIdentity } from './GroupCardIdentity';
 
 export function ProposalGroupCard({
   group,
@@ -56,54 +53,20 @@ export function ProposalGroupCard({
     .at(-1);
   const state =
     cycle?.state ?? group.cycles.find((c) => c.slug === cycleSlug)?.state;
-  // The icon replaces the wordmark below the tablet breakpoint when a group has one.
-  const logo = (dark: boolean) => (
-    <span
-      data-theme={dark ? 'dark' : logoPlate(group.logo.lightTreatment)}
-      className="bg-surface-raised flex h-10 items-center"
-    >
-      {group.logo.icon && (
-        <img
-          src={group.logo.icon}
-          alt=""
-          className="tablet:hidden max-h-10 max-w-10 object-contain"
-        />
-      )}
-      <img
-        src={dark ? group.logo.dark : group.logo.light}
-        alt=""
-        className={`max-h-10 max-w-40 object-contain ${group.logo.icon ? 'tablet:block hidden' : ''}`}
-      />
-    </span>
-  );
   return (
     <section
       aria-labelledby="proposal-group-name"
       data-slot="group-card"
       className="rounded-large border-border-subtle bg-surface-raised gap-space-5 p-space-5 flex min-w-0 flex-col border"
     >
-      <div className="gap-space-4 flex min-w-0 flex-wrap items-center">
-        <span
-          className="rounded-small flex h-10 max-w-40 shrink-0 items-center overflow-hidden"
-          aria-hidden="true"
-        >
-          <span className="flex [[data-theme=dark]_&]:hidden">
-            {logo(false)}
-          </span>
-          <span className="hidden [[data-theme=dark]_&]:flex">
-            {logo(true)}
-          </span>
-        </span>
-        <h2
-          id="proposal-group-name"
-          className="type-title-md min-w-0 wrap-anywhere"
-        >
-          {group.name}
-        </h2>
-        <Badge kind="neutral">
-          {copy(group.slug, 'kindLabel', group.kindLabel)}
-        </Badge>
-      </div>
+      <GroupCardIdentity
+        logo={group.logo}
+        name={group.name}
+        kindLabel={
+          copy(group.slug, 'kindLabel', group.kindLabel) ?? group.kindLabel
+        }
+        id="proposal-group-name"
+      />
       <div className="gap-space-4 tablet:grid-cols-[minmax(0,1fr)_auto] grid items-center">
         <div className="gap-space-3 flex min-w-0 flex-col">
           <p className="type-body text-text-secondary">

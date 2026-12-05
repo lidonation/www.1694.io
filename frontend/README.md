@@ -1038,3 +1038,18 @@ DEV_BROWSER_PATH=/en/dev/entity-attribution DEV_BROWSER_SPEC=cypress/dev/entityA
 The dev-only fixture exercises both records with and without a long entity
 name. Cypress checks 375/1280 px in both themes, named profile links, focus,
 reflow, and axe. The fixture is excluded from production by `page.dev.tsx`.
+
+### MBOs & Groups directory
+
+After `pnpm build`, run `CYPRESS_BROWSER=chrome pnpm test:mbo-directory` for the
+production Groups journey, clear/reset focus, 375/767/768/1536 column checks and
+long German wrapping in both themes. The runner owns loopback ports 19478/19479
+and uses a test-only catalogue, never a production database. The separate
+`pnpm test:mbo-routes` runner retains the route-foundation checks.
+
+The directory consumes the counted public API response (legacy arrays remain
+accepted during rollout), keeps filters in the URL and retains the unfiltered
+inventory locally for instant filtering. Cards reuse the process identity and
+cycle summary figure components. New directory chrome has draft translations in all six catalogs; full
+translation and community review belong to #536. Curated source prose
+is explicitly marked English. No design-only recipient is production seed data.
