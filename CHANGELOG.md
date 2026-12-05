@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Tallies read the Constitutional Committee directly from the gateway (#440): opt-in `COMMITTEE_GATEWAY` replaces the synced committee tables with the gateway's db-sync committee route per evaluation epoch, resolving rotated hot keys in every spelling, cached for closed epochs and unavailable rather than guessed when the gateway cannot answer.
 - Entity dispute form (#513): anonymous private submission, five subjects, accessible validation, retained failure state, rate-limit retry timing and reference receipt. No profile mark is added; the declined-claim ownership entry selects the reconsideration subject.
 
 - Build the MBOs & Groups directory with independent labelled filters, settled result announcements, two-column sourced group cards, historical-cycle qualifiers and PRAGMA’s not-applicable state (#529).
