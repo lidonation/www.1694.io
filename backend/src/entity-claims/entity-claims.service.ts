@@ -11,7 +11,10 @@ import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { DataSource, type EntityManager } from 'typeorm';
 import { EntityRecordsRepository } from '../entity-registry/entity-records.repository';
 import type { Reviewer } from '../entity-review/entity-review.contract';
-import type { EntityPageQuery } from '../entity-registry/entity-profile.contract';
+import {
+  entityPage,
+  type EntityPageQuery,
+} from '../entity-registry/entity-profile.contract';
 import type {
   DecideEntityClaim,
   EntityMe,
@@ -24,6 +27,7 @@ const columns = `id::text, entity_id AS "entityId", code, name, role, email,
   published_code_url AS "publishedCodeUrl", note, authorised, state,
   submitted_at AS "submittedAt", email_confirmed_at AS "emailConfirmedAt",
   review_started_at AS "reviewStartedAt", decided_at AS "decidedAt", reason`;
+const entityName = `COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),e.slug)`;
 const digest = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 type Entity = { id: string; name: string; website: string | null };
@@ -42,17 +46,27 @@ export class EntityClaimsService {
   private async entity(
     m: Pick<EntityManager, 'query'>,
     slug: string,
-    lock = false,
   ): Promise<Entity> {
     const [entity] = await m.query<Entity[]>(
-      `SELECT e.id,
-      COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),e.slug) AS name,
+      `SELECT e.id, ${entityName} AS name,
       (SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='website') AS website
-      FROM entities e JOIN entity_slugs s ON s.entity_id=e.id WHERE s.slug=$1 ${lock ? 'FOR UPDATE OF e' : ''}`,
+      FROM entities e JOIN entity_slugs s ON s.entity_id=e.id WHERE s.slug=$1`,
       [slug],
     );
     if (!entity) throw new NotFoundException();
     return entity;
+  }
+
+  /** Serializes one account's claim work on one entity without locking the entity row, which SMTP may hold for seconds. */
+  private async lockActor(
+    m: Pick<EntityManager, 'query'>,
+    entityId: string,
+    stakeKey: string,
+  ) {
+    await m.query('SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))', [
+      `entity-claim:${entityId}`,
+      stakeKey,
+    ]);
   }
 
   /** A committed counter survives a rejected request or SMTP failure. */
@@ -100,7 +114,8 @@ export class EntityClaimsService {
   async issueCode(slug: string, stakeKey: string) {
     await this.rate(stakeKey, 'code');
     return this.db.transaction(async (m) => {
-      const entity = await this.entity(m, slug, true);
+      const entity = await this.entity(m, slug);
+      await this.lockActor(m, entity.id, stakeKey);
       await this.mayStart(m, entity.id, stakeKey);
       await m.query(
         'DELETE FROM entity_claim_codes WHERE expires_at<=clock_timestamp()',
@@ -167,11 +182,12 @@ export class EntityClaimsService {
     this.checkEmail(before, input);
     await this.rate(stakeKey, 'email');
     return this.db.transaction(async (m) => {
-      const entity = await this.entity(m, slug, true);
+      const entity = await this.entity(m, slug);
+      await this.lockActor(m, entity.id, stakeKey);
       await this.mayStart(m, entity.id, stakeKey);
       this.checkEmail(entity, input);
-      const [codes] = await m.query<[unknown[], number]>(
-        `DELETE FROM entity_claim_codes WHERE entity_id=$1 AND stake_key=$2 AND code=$3 AND expires_at>clock_timestamp() RETURNING code`,
+      const codes = await m.query<unknown[]>(
+        `SELECT 1 FROM entity_claim_codes WHERE entity_id=$1 AND stake_key=$2 AND code=$3 AND expires_at>clock_timestamp()`,
         [entity.id, stakeKey, input.code],
       );
       if (!codes.length)
@@ -180,6 +196,12 @@ export class EntityClaimsService {
         );
       const id = randomUUID(),
         token = randomBytes(32).toString('hex');
+      // Send before writing: the claim's foreign key would otherwise hold a share lock on the entity row for the whole SMTP attempt.
+      await this.mail.send(input.email, entity.name, id, token);
+      await m.query(
+        'DELETE FROM entity_claim_codes WHERE entity_id=$1 AND stake_key=$2',
+        [entity.id, stakeKey],
+      );
       await m.query(
         `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,note,authorised,token_hash,token_expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10,clock_timestamp()+interval '24 hours')`,
         [
@@ -195,7 +217,6 @@ export class EntityClaimsService {
           digest(token),
         ],
       );
-      await this.mail.send(input.email, entity.name, id, token);
       return this.own(m, id, stakeKey);
     });
   }
@@ -227,7 +248,7 @@ export class EntityClaimsService {
       );
       if (!claim) throw new NotFoundException();
       const [{ name }] = await m.query<{ name: string }[]>(
-        `SELECT COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),slug) AS name FROM entities e WHERE id=$1`,
+        `SELECT ${entityName} AS name FROM entities e WHERE id=$1`,
         [claim.entity_id],
       );
       const token = randomBytes(32).toString('hex');
@@ -283,13 +304,17 @@ export class EntityClaimsService {
   }
 
   async queue(page: EntityPageQuery) {
-    const rows = await this.db.query<
-      Array<OwnEntityClaim & { stakeKey: string }>
-    >(
-      `SELECT ${columns},stake_key AS "stakeKey" FROM entity_claims WHERE email_confirmed_at IS NOT NULL AND state IN ('submitted','in_review') ORDER BY submitted_at,id LIMIT $1 OFFSET $2`,
-      [page.pageSize, (page.page - 1) * page.pageSize],
-    );
-    return { data: rows, currentPage: page.page, itemsPerPage: page.pageSize };
+    const open = `email_confirmed_at IS NOT NULL AND state IN ('submitted','in_review')`;
+    const [rows, [{ total }]] = await Promise.all([
+      this.db.query<Array<OwnEntityClaim & { stakeKey: string }>>(
+        `SELECT ${columns},stake_key AS "stakeKey" FROM entity_claims WHERE ${open} ORDER BY submitted_at,id LIMIT $1 OFFSET $2`,
+        [page.pageSize, (page.page - 1) * page.pageSize],
+      ),
+      this.db.query<{ total: number }[]>(
+        `SELECT count(*)::int AS total FROM entity_claims WHERE ${open}`,
+      ),
+    ]);
+    return entityPage(rows, total, page);
   }
 
   async reviewRead(id: string) {
@@ -357,16 +382,7 @@ export class EntityClaimsService {
           record.id,
         ],
       );
-      return this.own(
-        m,
-        id,
-        (
-          await m.query<{ stake_key: string }[]>(
-            'SELECT stake_key FROM entity_claims WHERE id=$1',
-            [id],
-          )
-        )[0].stake_key,
-      );
+      return this.own(m, id, claim.stakeKey);
     });
   }
 }

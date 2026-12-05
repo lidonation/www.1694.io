@@ -10,17 +10,17 @@ can hold an approved claim on the same entity.
 Every response, including private-route errors, is `Cache-Control: no-store`.
 Writes use the existing exact-Origin session protection.
 
-| Method | Route | Access and result |
-| --- | --- | --- |
-| POST | `/entities/:slug/claims/code` | Session. Stable code for this account/entity, expires after 24 hours. |
-| POST | `/entities/:slug/claims` | Session. Submit the code and the private form below. |
-| GET | `/entity-claims/:id` | Claimant only. Other accounts receive 404. |
-| POST | `/entity-claims/:id/resend` | Claimant only, unconfirmed submitted claims only. Invalidates the previous link on successful delivery. |
-| POST | `/entity-claims/:id/confirm` | Bearer email link. `{token}`; no wallet/session required. Single use and claim-bound, expires after 24 hours. |
-| GET | `/entities/:slug/me` | Optional session. See the response below. |
-| GET | `/entity-review/claims` | Existing reviewer allow-list. Confirmed open claims only, bounded `page`/`pageSize`. |
-| GET | `/entity-review/claims/:id` | Reviewer. Confirmed claims only, including completed claims. |
-| POST | `/entity-review/claims/:id/decide` | Reviewer. `{decision: "start_review"}`, `{decision: "approve"}` or `{decision: "decline", reason}`. |
+| Method | Route                              | Access and result                                                                                                                                                                           |
+| ------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/entities/:slug/claims/code`      | Session. Stable code for this account/entity, expires after 24 hours.                                                                                                                       |
+| POST   | `/entities/:slug/claims`           | Session. Submit the code and the private form below.                                                                                                                                        |
+| GET    | `/entity-claims/:id`               | Claimant only. Other accounts receive 404.                                                                                                                                                  |
+| POST   | `/entity-claims/:id/resend`        | Claimant only, unconfirmed submitted claims only. Invalidates the previous link on successful delivery.                                                                                     |
+| POST   | `/entity-claims/:id/confirm`       | Bearer email link. `{token}`; no wallet/session required. Single use and claim-bound, expires after 24 hours.                                                                               |
+| GET    | `/entities/:slug/me`               | Optional session. See the response below.                                                                                                                                                   |
+| GET    | `/entity-review/claims`            | Existing reviewer allow-list. Confirmed open claims only, bounded `page`/`pageSize`, returned as the entity page shape (`data`, `totalItems`, `currentPage`, `itemsPerPage`, `totalPages`). |
+| GET    | `/entity-review/claims/:id`        | Reviewer. Confirmed claims only, including completed claims.                                                                                                                                |
+| POST   | `/entity-review/claims/:id/decide` | Reviewer. `{decision: "start_review"}`, `{decision: "approve"}` or `{decision: "decline", reason}`.                                                                                         |
 
 The private form is `code`, `name`, `role`, `email`, `publishedCodeUrl`, optional
 `note`, and `authorised: true`. Unknown properties are discarded. Text is bounded,
@@ -56,7 +56,10 @@ token, expiry and unconfirmed state in one update. No token is returned in a
 claim response or stored in plaintext.
 
 Submission and resend hold the write transaction until the bounded SMTP attempt
-finishes. On failure, a new submission and code consumption roll back; a failed
+finishes. A submission takes a per-account, per-entity advisory lock and sends
+the email before it consumes the code or inserts the claim, so the entity row is
+never locked during SMTP and other accounts, reviewers and donation naming are
+not blocked. On failure, nothing is written and the code stays valid; a failed
 resend preserves the old token. The independently committed email counter does
 not roll back. SMTP may accept a message and then lose the connection before
 acknowledging it; in that case its link may be unavailable and the claimant must

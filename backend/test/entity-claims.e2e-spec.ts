@@ -397,6 +397,12 @@ describe.skipIf(!databaseUrl)(
         .get('/entity-review/claims')
         .set('Cookie', cookies(0))
         .expect(200);
+      expect(queue.body).toMatchObject({
+        totalItems: 1,
+        currentPage: 1,
+        itemsPerPage: 24,
+        totalPages: 1,
+      });
       expect(queue.body.data).toHaveLength(1);
       expect(
         (await http().get('/entities/claim-test/me').expect(200)).body,
@@ -561,6 +567,36 @@ describe.skipIf(!databaseUrl)(
         "UPDATE entity_claim_rate_event SET created_at=clock_timestamp()-interval '61 seconds'",
       );
       await post('/entities/unrelated/claims/code', 3).expect(201);
+    });
+
+    it('keeps the entity row unlocked while a submission waits on SMTP', async () => {
+      const issued = await code();
+      let release!: () => void;
+      let entered!: () => void;
+      const sending = new Promise<void>((resolve) => (entered = resolve));
+      send.mockImplementationOnce(
+        async (to: string, entity: string, id: string, token: string) => {
+          entered();
+          await new Promise<void>((resolve) => (release = resolve));
+          deliveries.push({ to, entity, id, token });
+        },
+      );
+      const pending = post('/entities/claim-test/claims')
+        .send({ ...form, code: issued })
+        .then((res) => res);
+      await sending;
+      try {
+        await admin.transaction(async (m) => {
+          await m.query(
+            `SELECT id FROM "${schema}".entities WHERE id=$1 FOR UPDATE NOWAIT`,
+            [entityId],
+          );
+        });
+        expect(await code(2)).toMatch(/^1694-claim-/);
+      } finally {
+        release();
+      }
+      expect((await pending).status).toBe(201);
     });
 
     it('rejects expired issued codes and preserves the earlier confirmation after a failed resend', async () => {
