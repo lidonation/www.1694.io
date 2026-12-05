@@ -338,12 +338,20 @@ describe.skipIf(!url || !redisUrl)(
         source: { drepProfileId: 1 },
         name: 'Ada',
         id: 'drep_fixture1',
+        href: '/dreps/drep_fixture1',
       });
+      const [{ slug }] = await db.query<{ slug: string }[]>(
+        'SELECT slug FROM entities WHERE approved_claim_count>0',
+      );
       expect(
-        (names.body as { source: { entityId?: string } }[]).filter(
-          (n) => n.source.entityId,
-        ),
-      ).toHaveLength(1);
+        (
+          names.body as { source: { entityId?: string }; href: string }[]
+        ).filter((n) => n.source.entityId),
+      ).toEqual([
+        expect.objectContaining({
+          href: `/cardano-treasury-funded-entities/${slug}`,
+        }),
+      ]);
       expect(JSON.stringify(names.body)).not.toContain('Grace');
       const rows = await mine();
       expect(rows).toHaveLength(3);
@@ -363,7 +371,10 @@ describe.skipIf(!url || !redisUrl)(
       await prove(proof).expect(201);
       expect(
         (await mine()).every(
-          (r) => r.state === 'named' && r.name?.name === 'Ada',
+          (r) =>
+            r.state === 'named' &&
+            r.name?.name === 'Ada' &&
+            r.name.href === '/dreps/drep_fixture1',
         ),
       ).toBe(true);
       await prove(proof)

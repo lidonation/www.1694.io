@@ -91,8 +91,12 @@ describe('Treasury analytics', () => {
           'be.visible',
         );
         cy.contains(
+          `${donors} button:visible`,
+          /^Is (this|one of these) yours\?$/,
+        ).should('be.visible');
+        cy.contains(
           `${donors} button`,
-          /Is.*yours|Add your name|Manage your name/,
+          /Add your name|Manage your name/,
         ).should('not.exist');
         if (width < 768) {
           cy.get(`${donors} table`).should('not.be.visible');
@@ -136,26 +140,146 @@ describe('Treasury analytics', () => {
       cy.focused().should('have.attr', 'href').and('include', firstRevealed);
     });
   }
-  it('a restored matching session is marked without rendering unwired naming actions', () => {
-    const data = structuredClone(response);
-    data.donations.data.rows[1].wallets[1].stakeAddress = fixtureStake;
-    cy.intercept('GET', '**/analytics/treasury?*', data);
-    cy.intercept('GET', '**/auth/session', {
-      stakeKey: fixtureStake,
-      loginMethod: 'cardano_signer',
-      expiresAt: '2099-01-01T00:00:00.000Z',
+  for (const width of [375, 1280]) {
+    it(`${width}px: a donor names a donation with a signed message, then removes the name`, () => {
+      const data = structuredClone(response);
+      const row = data.donations.data.rows[1];
+      row.wallets[1].stakeAddress = fixtureStake;
+      const message = [
+        '1694.io: control of a wallet that paid a treasury donation',
+        'Site: https://preview.1694.io',
+        'Network: Cardano preview',
+        'Name: Kijani Labs (ent_7q4km2xd)',
+        `Donation: ${row.reference}`,
+        `Stake address: ${fixtureStake}`,
+        'Nonce: 03b015cf01b7d1ba67e96d027b668c00',
+        'Issued: 2026-12-03T09:20:00Z',
+        'Expires: 2026-12-03T09:30:00Z',
+        'Sign this only on 1694.io.',
+      ].join('\n');
+      const challengeId = '6f1c1e57-0d7a-4c1b-9a51-0d1c0f6e2a10';
+      cy.viewport(width, 1000);
+      cy.intercept('GET', '**/analytics/treasury?*', data);
+      cy.intercept('GET', '**/auth/session', {
+        stakeKey: fixtureStake,
+        loginMethod: 'cardano_signer',
+        expiresAt: '2099-01-01T00:00:00.000Z',
+      });
+      stubAccountReads();
+      cy.intercept('GET', '**/donor-names/names', [
+        {
+          source: { entityId: 'ent_7q4km2xd' },
+          name: 'Kijani Labs',
+          id: 'ent_7q4km2xd',
+          href: '/cardano-treasury-funded-entities/kijani-labs',
+        },
+      ]);
+      cy.intercept('GET', '**/donor-names/mine', [
+        {
+          reference: row.reference,
+          transaction: row.transaction,
+          amount: row.amount,
+          date: row.occurredAt,
+          epoch: row.epoch,
+          otherWallets: 1,
+          state: 'no_name',
+          name: null,
+          provedAt: null,
+        },
+      ]);
+      cy.intercept('POST', '**/donor-names/challenge', (req) => {
+        expect(req.body).to.deep.equal({
+          source: { entityId: 'ent_7q4km2xd' },
+          donations: [row.reference],
+        });
+        req.reply({
+          challengeId,
+          stakeAddress: fixtureStake,
+          networkId: 0,
+          message,
+          dataHex: Cypress.Buffer.from(message, 'utf8').toString('hex'),
+          issuedAt: '2026-12-03T09:20:00Z',
+          expiresAt: '2026-12-03T09:30:00Z',
+          replacements: [],
+        });
+      }).as('challenge');
+      cy.intercept('POST', '**/donor-names', (req) => {
+        expect(req.body).to.deep.equal({
+          challengeId,
+          signature: '84ab',
+          signatureKey: 'a4ab',
+          method: 'signed_message_offline',
+        });
+        req.reply({
+          donations: [row.reference],
+          provedAt: '2026-12-03T09:21:00Z',
+        });
+      }).as('prove');
+      cy.intercept('DELETE', `**/donor-names/${row.reference}`, {
+        statusCode: 204,
+      }).as('remove');
+      cy.visit('/en/analytics?from=670&to=671&view=table');
+      const donors = '#treasury-donations';
+      cy.contains(`${donors} button:visible`, 'Add your name')
+        .as('entry')
+        .focus();
+      pressNativeEnter();
+      cy.contains('[role="dialog"] h2', 'Add your name to a donation');
+      cy.get('[role="dialog"]').should('contain', 'Kijani Labs');
+      cy.get('[role="dialog"] [role="checkbox"]').should(
+        'have.attr',
+        'aria-checked',
+        'true',
+      );
+      checkAxe('[role="dialog"]');
+      cy.screenshot(`donor-naming-${width}-choose`, { capture: 'viewport' });
+      cy.contains('[role="dialog"] button', 'Continue').click();
+      cy.wait('@challenge');
+      cy.contains('[role="dialog"] h2', 'Prove you control this wallet');
+      cy.get('[data-challenge-message]').should(($pre) =>
+        expect($pre[0].textContent).to.equal(message),
+      );
+      cy.get('body').then(($body) =>
+        expect($body[0].scrollWidth).to.be.at.most(width),
+      );
+      checkAxe('[role="dialog"]');
+      cy.screenshot(`donor-naming-${width}-signed-message`, {
+        capture: 'viewport',
+      });
+      cy.contains('[role="dialog"] button', 'Sign the message').click();
+      cy.contains('[role="dialog"] h2', 'Sign the challenge offline');
+      cy.get('[role="dialog"] input[type=file]').selectFile(
+        {
+          contents: Cypress.Buffer.from(
+            JSON.stringify({ COSE_Sign1_hex: '84ab', COSE_Key_hex: 'a4ab' }),
+          ),
+          fileName: 'signature.json',
+        },
+        { force: true },
+      );
+      cy.wait('@prove');
+      cy.contains('[role="dialog"] h2', 'Your name was added');
+      cy.get('[role="dialog"]').should('contain', 'Signed message (offline)');
+      cy.screenshot(`donor-naming-${width}-named`, { capture: 'viewport' });
+      cy.contains('[role="dialog"] button', 'Done').click();
+      cy.get('[role="dialog"]').should('not.exist');
+      cy.contains(`${donors} [data-donor-line]:visible`, 'Kijani Labs')
+        .should('contain', 'Signed message (offline)')
+        .contains('button', 'Manage your name')
+        .should('be.focused')
+        .click();
+      cy.contains('[role="dialog"] h2', 'Remove your name?');
+      cy.contains('[role="dialog"] button', 'Remove name').click();
+      cy.wait('@remove');
+      cy.contains('[role="dialog"] h2', 'Your name was removed');
+      cy.contains('[role="dialog"] button', 'Done').click();
+      cy.get(`${donors}`).should('not.contain', 'Kijani Labs');
+      cy.contains(`${donors} button:visible`, 'Add your name').should(
+        'be.focused',
+      );
+      cy.screenshot(`donor-naming-${width}`, { capture: 'viewport' });
     });
-    stubAccountReads();
-    cy.visit('/en/analytics?from=670&to=671&view=table');
-    cy.get('#treasury-donations').should(
-      'contain',
-      'Paid from the wallet you are signed in with',
-    );
-    cy.contains(
-      '#treasury-donations button',
-      /Add your name|Manage your name/,
-    ).should('not.exist');
-  });
+  }
   it('a failed source leaves independent cards and figures available', () => {
     cy.intercept('GET', '**/analytics/treasury?*', {
       ...response,
@@ -170,7 +294,7 @@ describe('Treasury analytics', () => {
   });
 });
 
-function checkAxe() {
+function checkAxe(selector = '[data-analytics]') {
   cy.readFile('node_modules/axe-core/axe.min.js').then((source) => {
     cy.window().then(async (win) => {
       const script = win.document.createElement('script');
@@ -182,7 +306,7 @@ function checkAxe() {
             run: (element: Element, options: unknown) => Promise<AxeResults>;
           };
         }
-      ).axe.run(win.document.querySelector('[data-analytics]')!, {
+      ).axe.run(win.document.querySelector(selector)!, {
         runOnly: {
           type: 'tag',
           values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],

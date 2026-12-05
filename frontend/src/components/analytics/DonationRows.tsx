@@ -7,7 +7,8 @@ import { Table } from '@/components/ui/Table';
 import { Button } from '@/components/ui/Button';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { cx, focusRing } from '@/components/ui/classes';
-import { longDateValue, lovelaceAdaValue } from '@/lib/valueFormatters';
+import { longDateValue } from '@/lib/valueFormatters';
+import { useWholeAda } from './donationFormat';
 import { DonorLine } from './DonorLine';
 import { useTreasuryTranslations } from './useTreasuryTranslations';
 import type { DonationRowsProps } from './donor.types';
@@ -31,14 +32,8 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
       if (link === document.activeElement) break;
     }
   }, [all]);
-  const wholeAda = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const amount = (row: TreasuryDonation) => {
-    const ada = lovelaceAdaValue(row.amount);
-    // Intl formats decimal strings exactly, without an intermediate Number.
-    return ada === null
-      ? '—'
-      : `₳\u00a0${wholeAda.format(ada as unknown as number)}`;
-  };
+  const wholeAda = useWholeAda();
+  const amount = (row: TreasuryDonation) => wholeAda(row.amount);
   const paidFrom = (row: TreasuryDonation) => {
     if (row.kind === 'deposit_not_returned')
       return <DonorLine depositKind={row.depositKind} />;
