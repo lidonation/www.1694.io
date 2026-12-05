@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useDebouncedCallback, useDebounce } from 'use-debounce';
 import { DirectoryFrame } from '@/components/directory/DirectoryFrame';
@@ -8,17 +9,38 @@ import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { MboGroupCard } from './MboGroupCard';
 import { useMboUrl } from '@/hooks/useMboUrl';
 import { filterMboGroups, type MboGroup } from '@/lib/mboGroups';
 import { mboKinds, mboRoles, mboSearchMaxLength } from '@/lib/mboRoutes';
 
-export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
+const grid = 'gap-space-5 grid min-w-0 grid-cols-1 md:grid-cols-2';
+
+export function MboDirectory({
+  groups,
+  loading = false,
+}: {
+  groups?: MboGroup[];
+  loading?: boolean;
+}) {
   const t = useTranslations('mboRoutes');
   const shell = useTranslations('shell');
   const directory = useTranslations('mboDirectory');
-  const { state, write, dropped } = useMboUrl();
+  const { state, write, dropped } = useMboUrl(false, !loading);
+  const router = useRouter();
+  const [retrying, startRetry] = useTransition();
+  const retryRequested = useRef(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!groups || !retryRequested.current) return;
+    retryRequested.current = false;
+    if (document.activeElement === document.body) searchInput.current?.focus();
+  }, [groups]);
   const [search, setSearch] = useState({ observed: state.q, draft: state.q });
   // Filtering is local, so results follow the draft at once. The address (and
   // with it the server render and catalogue read) follows after a pause.
@@ -42,17 +64,22 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
     commitSearch.cancel();
     write({ q: search.draft, ...changes }, 'push');
   };
+  const clear = (changes: Partial<typeof state> = {}) => {
+    commitSearch.cancel();
+    setSearch({ observed: state.q, draft: '' });
+    write({ q: '', ...changes });
+  };
+  const reset = () => clear({ kind: undefined, role: undefined });
+  const query = search.draft.trim().slice(0, mboSearchMaxLength).trim();
   const results =
     groups &&
     filterMboGroups(groups, {
       ...state,
-      q: search.draft.trim().slice(0, mboSearchMaxLength).trim(),
+      q: query,
     });
   const [settledCount] = useDebounce(results?.length, 350);
   const active = [
-    search.draft.trim()
-      ? directory('searchFilter', { query: search.draft.trim() })
-      : '',
+    query ? directory('searchFilter', { query }) : '',
     state.kind ? `${t('kind')}: ${t(`kinds.${state.kind}`)}` : '',
     state.role ? `${t('role')}: ${t(`roles.${state.role}`)}` : '',
   ].filter(Boolean);
@@ -75,7 +102,7 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
             </p>
           </>
         ) : null,
-        resultStatus: groups ? (
+        resultStatus: !loading ? (
           <div className="gap-space-3 flex min-w-0 flex-wrap items-center justify-between">
             <div className="gap-space-2 flex min-w-0 flex-col">
               <p
@@ -83,34 +110,38 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
                 aria-live="polite"
                 aria-atomic="true"
                 aria-label={directory('results')}
+                className={results ? undefined : 'sr-only'}
               >
-                {t('count', { count: settledCount ?? groups.length })}
+                {results
+                  ? t('count', { count: settledCount ?? results.length })
+                  : t(retrying ? 'loading' : 'failed')}
               </p>
-              <p className="type-body-small text-text-secondary wrap-anywhere">
-                {active.length
-                  ? directory('activeFilters', { filters: active.join(' · ') })
-                  : directory('noFilters')}
-              </p>
+              {results && (
+                <p className="type-body-small text-text-secondary wrap-anywhere">
+                  {active.length
+                    ? directory('activeFilters', {
+                        filters: active.join(' · '),
+                      })
+                    : directory('noFilters')}
+                </p>
+              )}
             </div>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                commitSearch.cancel();
-                setSearch({ observed: state.q, draft: '' });
-                write({ q: '', kind: undefined, role: undefined });
-              }}
-            >
-              {t('reset')}
-            </Button>
+            {results && results.length > 0 && (
+              <Button variant="secondary" onClick={reset}>
+                {t('reset')}
+              </Button>
+            )}
           </div>
         ) : null,
-        toolbar: groups ? (
+        toolbar: (
           <search
             aria-label={t('filters')}
             className="gap-space-4 flex min-w-0 flex-wrap items-end [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:h-11"
           >
             <div className="min-w-0 grow basis-64">
               <SearchField
+                ref={searchInput}
+                disabled={loading}
                 name="q"
                 autoCorrect="off"
                 autoCapitalize="none"
@@ -121,14 +152,11 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
                 value={search.draft}
                 maxLength={mboSearchMaxLength}
                 onValueChange={changeSearch}
-                onClear={() => {
-                  commitSearch.cancel();
-                  setSearch({ observed: state.q, draft: '' });
-                  write({ q: '' });
-                }}
+                onClear={loading ? undefined : () => clear()}
               />
             </div>
             <SelectButton
+              disabled={loading}
               name="kind"
               label={t('kind')}
               showLabel
@@ -148,6 +176,7 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
               }
             />
             <SelectButton
+              disabled={loading}
               name="role"
               label={t('role')}
               showLabel
@@ -167,22 +196,71 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
               }
             />
           </search>
-        ) : null,
+        ),
       }}
     >
       <div className="gap-space-4 flex flex-col">
-        {dropped.includes('kind') && (
+        {!loading && dropped.includes('kind') && (
           <Alert kind="info" title={t('kind')}>
             {t('unknownKind')}
           </Alert>
         )}
-        {!results && (
-          <StatePanel headingLevel={2} title={t('failed')}>
+        {loading && (
+          <LoadingPlaceholder label={t('loading')}>
+            <div className={grid}>
+              {[0, 1, 2, 3].map((card) => (
+                <div
+                  key={card}
+                  className="rounded-large border-border-subtle bg-surface-raised gap-space-5 p-space-5 flex min-w-0 flex-col border motion-safe:animate-[pulse_2s_ease-in-out_2]"
+                >
+                  <div className="gap-space-4 flex items-center">
+                    <Skeleton className="size-12 shrink-0 rounded-full" />
+                    <Skeleton className="h-5 w-1/2" />
+                  </div>
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-10 w-1/2" />
+                </div>
+              ))}
+            </div>
+          </LoadingPlaceholder>
+        )}
+        {!loading && !results && (
+          <StatePanel
+            headingLevel={3}
+            title={t('failed')}
+            actions={[
+              {
+                variant: 'secondary',
+                children: t(retrying ? 'loading' : 'retry'),
+                'aria-disabled': retrying || undefined,
+                onClick: () => {
+                  if (retrying) return;
+                  retryRequested.current = true;
+                  startRetry(() => router.refresh());
+                },
+              },
+            ]}
+          >
             <p>{t('failedBody')}</p>
           </StatePanel>
         )}
         {results?.length === 0 && (
-          <StatePanel headingLevel={2} title={t('empty')}>
+          <StatePanel
+            headingLevel={3}
+            title={t('empty')}
+            actions={[
+              {
+                variant: 'secondary',
+                children: t('reset'),
+                onClick: () => {
+                  searchInput.current?.focus();
+                  reset();
+                },
+              },
+            ]}
+          >
+            {query && <p>{t('emptyQuery', { query })}</p>}
             <p>{t('emptyBody')}</p>
           </StatePanel>
         )}
@@ -192,7 +270,7 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
             role="list"
             aria-label={directory('results')}
             data-mbo-grid
-            className="gap-space-5 grid min-w-0 grid-cols-1 md:grid-cols-2"
+            className={grid}
           >
             {results.map((group) => (
               <li key={group.slug} className="min-w-0">

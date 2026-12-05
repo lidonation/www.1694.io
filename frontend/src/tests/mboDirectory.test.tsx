@@ -5,6 +5,10 @@ import { mboGroupsSchema } from '@/lib/mboGroups';
 import catalogue from '../../../backend/src/funding-groups/data/catalogue-v2.json';
 import { renderUi, expectNoAxeViolations } from './components/ui/helpers';
 
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('@/components/molecules/DirectoryToolbar', () => ({
   default: () => null,
 }));
@@ -183,7 +187,68 @@ test('a search with no match shows the empty state without an empty results list
     target: { value: 'no such group' },
   });
   expect(
-    screen.getByRole('heading', { level: 2, name: 'No matching groups' }),
+    screen.getByRole('heading', { level: 3, name: 'No matching groups' }),
   ).toBeInTheDocument();
   expect(screen.queryByRole('list', { name: 'Results' })).toBeNull();
+  expect(screen.getByText('No results for “no such group”.')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+  expect(screen.getByRole('searchbox', { name: 'Search names' })).toHaveFocus();
+  expect(screen.getByRole('list', { name: 'Results' }).children).toHaveLength(
+    5,
+  );
+});
+
+test('loading retains the heading and controls with decorative placeholders, not an error', () => {
+  const { container } = renderUi(<MboDirectory loading />);
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  expect(screen.getByRole('searchbox', { name: 'Search names' })).toBeVisible();
+  expect(screen.getAllByRole('combobox')).toHaveLength(2);
+  expect(screen.getByRole('status')).toHaveTextContent('Loading groups…');
+  expect(container.querySelectorAll('[data-skeleton]').length).toBeGreaterThan(
+    1,
+  );
+  expect(
+    screen.queryByText('Could not load MBOs & Groups'),
+  ).not.toBeInTheDocument();
+});
+
+test('only the card whose figures failed shows the explicit failure copy', () => {
+  const sample = groups.map((group) =>
+    group.slug === 'intersect' && group.fundingSummary?.state === 'unavailable'
+      ? {
+          ...group,
+          fundingSummary: { ...group.fundingSummary, retryable: true as const },
+        }
+      : group,
+  );
+  renderUi(<MboDirectory groups={sample} />);
+  expect(
+    within(screen.getByRole('article', { name: 'Intersect' })).getByText(
+      'Funding figures unavailable',
+    ),
+  ).toBeVisible();
+  expect(screen.getAllByText('Funding figures unavailable')).toHaveLength(1);
+  expect(screen.getByRole('article', { name: 'PRAGMA' })).toHaveTextContent(
+    'Not applicable',
+  );
+});
+
+test('a failed figure read keeps the combined-role explanation instead of a figure placeholder', () => {
+  const sample = groups.map((group) =>
+    group.slug === 'alphagrowth' &&
+    group.fundingSummary?.state === 'unavailable'
+      ? {
+          ...group,
+          fundingRoles: {
+            ...group.fundingRoles,
+            recipient: { status: 'confirmed' as const },
+          },
+          fundingSummary: { ...group.fundingSummary, retryable: true as const },
+        }
+      : group,
+  );
+  renderUi(<MboDirectory groups={sample} />);
+  const card = screen.getByRole('article', { name: 'AlphaGrowth' });
+  expect(card).toHaveTextContent('Own-project and administered funding');
+  expect(card).not.toHaveTextContent('Funding figures unavailable');
 });
