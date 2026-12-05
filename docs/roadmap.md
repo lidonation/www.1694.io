@@ -1,6 +1,6 @@
 # Project Roadmap
 
-- **Entity dispute form (#513, pending declined-claim integration)**: Anonymous form and reference receipt, validation/recovery, rate-limit retry timing and unchanged public profile. The preselected-subject address is available; #511's actual entry and #509's claim attachment remain pending. No deployment. See [consumer contract](implementation/513-entity-dispute.md).
+- **Entity dispute form (#513, pending declined-claim integration)**: Anonymous form and reference receipt, validation/recovery, rate-limit retry timing and unchanged public profile. The preselected-subject address is available; #511's actual entry remains pending. No claim attachment is assumed or submitted. No deployment. See [consumer contract](implementation/513-entity-dispute.md).
 
 - **Donor naming API (#539)**: Cookie-authenticated choices and My donations, exact English challenges, shared purpose/session-bound CIP-8 checks, atomic multi-donation naming/replacement and holder-only removal implemented for review. The common challenge extension needed by #516 is built here. Public donor lines and UI remain #540–#545; no deployment. See [API contract](implementation/539-donor-naming-api.md).
 
