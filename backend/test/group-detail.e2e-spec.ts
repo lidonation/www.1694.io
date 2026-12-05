@@ -72,7 +72,7 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
         ? 'no-store'
         : 'public, max-age=60',
     );
-    return JSON.parse(response.text) as GroupDetail;
+    return parsed;
   }
   it('serves the five identities without leaking linked group records, figures or mandate', async () => {
     for (const slug of [
@@ -164,17 +164,20 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
     for (const key of ['logo', 'description', 'officialSite'])
       expect(body.identity).not.toHaveProperty(key);
     await db.query(`DELETE FROM entity_groups WHERE group_slug='amaru'`);
-    const standalone = (await get('amaru')).identity;
-    expect(standalone).toMatchObject({
-      variant: 'standalone',
-    });
-    if (standalone.variant === 'standalone') {
-      expect(standalone.officialSite.host).toBe(
-        new URL(standalone.officialSite.url).host,
-      );
-      expect(standalone.description.length).toBeGreaterThan(0);
+    try {
+      const standalone = (await get('amaru')).identity;
+      expect(standalone).toMatchObject({
+        variant: 'standalone',
+      });
+      if (standalone.variant === 'standalone') {
+        expect(standalone.officialSite.host).toBe(
+          new URL(standalone.officialSite.url).host,
+        );
+        expect(standalone.description.length).toBeGreaterThan(0);
+      }
+    } finally {
+      await db.query(`INSERT INTO entity_groups VALUES('ent_amaru','amaru')`);
     }
-    await db.query(`INSERT INTO entity_groups VALUES('ent_amaru','amaru')`);
   });
   it('does not guess between multiple curated entity pairings', async () => {
     await db.query(`INSERT INTO entity_groups VALUES('ent_intersect','amaru')`);
@@ -210,33 +213,36 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
       `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList}',$1::jsonb) WHERE group_slug='intersect'`,
       [JSON.stringify(payload)],
     );
-    const body = await get('intersect');
-    expect(body.ownWork.status).toBe('records');
-    expect(body.ownWork.records).toHaveLength(1);
-    expect(body.ownWork.records[0]).toMatchObject({
-      id: row.id,
-      attribution: row.attribution,
-    });
-    expect(body.ownWork.records[0].evidence).toContainEqual({
-      url: source.url,
-      readAt: source.readAt,
-    });
-    expect(body.ownWork.records[0].recordHref).toBe(
-      `/cardano-governance-proposals/${row.id}`,
-    );
-    expect((await get('amaru')).ownWork.records).toEqual([]);
-    row.attribution.recipient = known('ent_amaru');
-    await db.query(
-      `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList}',$1::jsonb) WHERE group_slug='intersect'`,
-      [JSON.stringify(payload)],
-    );
-    expect((await get('intersect')).ownWork.records).toEqual([]);
-    expect((await get('amaru')).ownWork.records).toHaveLength(1);
-
-    await db.query(
-      `UPDATE funding_cycles SET record=record-'proposalList' WHERE group_slug='intersect'`,
-    );
+    try {
+      const body = await get('intersect');
+      expect(body.ownWork.status).toBe('records');
+      expect(body.ownWork.records).toHaveLength(1);
+      expect(body.ownWork.records[0]).toMatchObject({
+        id: row.id,
+        attribution: row.attribution,
+      });
+      expect(body.ownWork.records[0].evidence).toContainEqual({
+        url: source.url,
+        readAt: source.readAt,
+      });
+      expect(body.ownWork.records[0].recordHref).toBe(
+        `/cardano-governance-proposals/${row.id}`,
+      );
+      expect((await get('amaru')).ownWork.records).toEqual([]);
+      row.attribution.recipient = known('ent_amaru');
+      await db.query(
+        `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList}',$1::jsonb) WHERE group_slug='intersect'`,
+        [JSON.stringify(payload)],
+      );
+      expect((await get('intersect')).ownWork.records).toEqual([]);
+      expect((await get('amaru')).ownWork.records).toHaveLength(1);
+    } finally {
+      await db.query(
+        `UPDATE funding_cycles SET record=record-'proposalList' WHERE group_slug='intersect'`,
+      );
+    }
   });
+
   it('does not publish an invalid date provenance and uses only defaults with records', async () => {
     await db.query(
       `UPDATE funding_cycles SET record=jsonb_set(record,'{evidence}','[]'::jsonb) WHERE group_slug='intersect' AND slug='cardano-budget-2026'`,
@@ -310,7 +316,11 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
         records: [],
         retryable: true,
       });
-      expect(body.correction.corrected).toBe(true);
+      expect(body.correction).toEqual({
+        corrected: true,
+        requestedCycle: null,
+        cycle: 'cardano-budget-2026',
+      });
     } finally {
       await db.query(
         `UPDATE funding_cycles SET record=record-'proposalList' WHERE group_slug='intersect'`,
