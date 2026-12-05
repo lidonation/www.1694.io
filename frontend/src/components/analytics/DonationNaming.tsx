@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { accountDestinations } from '@/components/layout/header.types';
 import { useAuth } from '@/context/authContext';
 import { DonationRows } from './DonationRows';
 import { NameDonationDialog } from './NameDonationDialog';
@@ -54,6 +55,7 @@ export function DonationNaming({ rows }: { rows: TreasuryDonation[] }) {
         <NameDonationDialog
           key={active.row.reference}
           row={active.row}
+          myDonationsHref={accountDestinations.myDonations}
           onClose={close}
           finalFocus={finalFocus}
         />

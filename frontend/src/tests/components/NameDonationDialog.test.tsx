@@ -83,6 +83,7 @@ const mine: MyDonation[] = [
     state: 'no_name',
     name: null,
     provedAt: null,
+    method: null,
   },
   {
     reference: tx(2),
@@ -94,6 +95,7 @@ const mine: MyDonation[] = [
     state: 'no_name',
     name: null,
     provedAt: null,
+    method: null,
   },
   {
     reference: tx(3),
@@ -104,6 +106,7 @@ const mine: MyDonation[] = [
     otherWallets: 0,
     state: 'named',
     name: ada,
+    method: 'signed_message',
     provedAt: '2026-10-24T10:00:00Z',
   },
 ];
@@ -433,6 +436,16 @@ describe('outcomes', () => {
     await toSign();
     fireEvent.click(screen.getByRole('button', { name: 'Sign the message' }));
     await title('Sign in to add your name');
+  });
+  test('a refusal without the payer list (My donations) shows no empty "paid from" section', async () => {
+    vi.mocked(requestDonorChallenge).mockRejectedValue(
+      refusal('wallet_did_not_pay', 400),
+    );
+    open({ ...row, wallets: [] });
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await title('This wallet did not pay this donation');
+    expect(dialog()).not.toHaveTextContent('This donation was paid from');
+    expect(within(dialog()).queryByRole('list')).toBeNull();
   });
   test.each([
     ['wallet_did_not_pay', 'This wallet did not pay this donation'],

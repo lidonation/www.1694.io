@@ -26,11 +26,29 @@ export interface MyDonation {
   state: 'named' | 'last_confirmed' | 'no_name';
   name: DonorNameChoice | null;
   provedAt: string | null;
+  method: SignedProof['method'] | null;
 }
 
 export interface DonorChallenge extends SigningChallenge {
   /** This wallet's current names on the requested donations, replaced by a new proof. */
   replacements: MyDonation[];
+}
+
+export function reproofMatches(
+  challenge: DonorChallenge,
+  reference: string,
+  name: DonorNameChoice,
+) {
+  return challenge.replacements.some(
+    ({ reference: current, name: existing }) =>
+      current === reference &&
+      existing &&
+      ('drepProfileId' in name.source
+        ? 'drepProfileId' in existing.source &&
+          existing.source.drepProfileId === name.source.drepProfileId
+        : 'entityId' in existing.source &&
+          existing.source.entityId === name.source.entityId),
+  );
 }
 
 export interface DonorNamed {

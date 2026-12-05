@@ -68,4 +68,5 @@ export interface MyDonation {
   state: 'named' | 'last_confirmed' | 'no_name';
   name: DonorNameChoice | null;
   provedAt: string | null;
+  method: DonorProofInput['method'] | null;
 }

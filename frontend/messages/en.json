@@ -4142,6 +4142,24 @@
     "signInResend": "Sign in to request a new link",
     "directory": "Back to Cardano Entities"
   },
+  "myDonations": {
+    "title": "My donations",
+    "signInTitle": "Sign in to see your donations",
+    "signIn": "Sign in",
+    "signedInWith": "Signed in as",
+    "intro": "Donations to the Cardano treasury paid from the wallet you are signed in with.",
+    "signInBody": "Sign in with the wallet that paid the donation. Signing in does not add a name.",
+    "loading": "Loading your donations…",
+    "loadError": "We could not load your donations.",
+    "emptyTitle": "No donation was paid from this wallet",
+    "emptyBody": "Sign in with the wallet that paid the donation.",
+    "named": "Named",
+    "staleProof": "This proof is more than 12 months old. The name stays; readers see when it was last confirmed.",
+    "otherWallets": "Your name shows beside your wallet only",
+    "reprove": "Prove again",
+    "proofError": "We could not prepare the signed message. Try again.",
+    "donationAction": "{action} — {donation}"
+  },
   "donorLine": {
     "paidFrom": "Paid from",
     "copyAddress": "Copy address {address}",
