@@ -223,16 +223,18 @@ export class EntityWalletLinksService {
     const binding = this.binding(session);
     const network = this.network();
     // Resolve the address before issuance; eligibility is checked again inside the charged issue.
-    const [target] = await this.db.query<
-      { entityId: string; stakeAddress: string }[]
-    >(
-      `SELECT s.entity_id AS "entityId",p.return_stake_address AS "stakeAddress" FROM entity_slugs s
-      JOIN entity_governance_actions x ON x.entity_id=s.entity_id AND x.network=$2 AND x.action_ref=$3
-      JOIN proposals p ON p.tx_hash=split_part(x.action_ref,'#',1) AND p.cert_index=split_part(x.action_ref,'#',2)::integer
-      WHERE s.slug=$1 AND p.return_stake_address IS NOT NULL`,
-      [slug, network, input.action],
+    const [slugged] = await this.db.query<{ entityId: string }[]>(
+      'SELECT entity_id AS "entityId" FROM entity_slugs WHERE slug=$1',
+      [slug],
     );
-    if (!target) throw new NotFoundException();
+    const [tied] = slugged
+      ? await this.tied(this.db, slugged.entityId, input.action)
+      : [];
+    if (!tied) throw new NotFoundException();
+    const target = {
+      entityId: slugged.entityId,
+      stakeAddress: tied.stakeAddress,
+    };
     const issued = await this.signer.createBoundChallenge<WalletLinkContext>({
       ...binding,
       stakeAddress: target.stakeAddress,

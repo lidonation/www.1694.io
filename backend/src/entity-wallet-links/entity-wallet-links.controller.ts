@@ -8,14 +8,12 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import type { Request } from 'express';
-import { createHash } from 'node:crypto';
 import {
   EntityReviewerGuard,
   type EntityReviewRequest,
 } from '../auth/guards/entity-reviewer.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
-import { sessionCookieExtractor } from '../auth/session-cookie';
+import { boundSession, type SignedInRequest } from '../auth/session-cookie';
 import { ZodValidationPipe } from '../common/validation';
 import { reviewEntityParamsSchema } from '../entity-review/entity-review.contract';
 import {
@@ -26,17 +24,8 @@ import {
   type WalletLinkChallengeInput,
   type WalletLinkEndInput,
   type WalletLinkProofInput,
-  type WalletLinkSession,
 } from './entity-wallet-links.contract';
 import { EntityWalletLinksService } from './entity-wallet-links.service';
-
-type SessionRequest = Request & { user: { stakeKey: string } };
-const actor = (req: SessionRequest): WalletLinkSession => ({
-  stakeKey: req.user.stakeKey,
-  sessionId: createHash('sha256')
-    .update(sessionCookieExtractor(req) ?? '')
-    .digest('hex'),
-});
 
 /** The manager's routes: only an approved claimant of the entity; anyone else gets 404. */
 @Controller('entities/:slug/wallet-links')
@@ -45,44 +34,44 @@ export class EntityWalletLinksController {
   constructor(private readonly links: EntityWalletLinksService) {}
 
   @Get()
-  list(@Req() req: SessionRequest, @Param('slug') slug: string) {
-    return this.links.list(actor(req), slug);
+  list(@Req() req: SignedInRequest, @Param('slug') slug: string) {
+    return this.links.list(boundSession(req), slug);
   }
 
   @Get('actions')
-  actions(@Req() req: SessionRequest, @Param('slug') slug: string) {
-    return this.links.actions(actor(req), slug);
+  actions(@Req() req: SignedInRequest, @Param('slug') slug: string) {
+    return this.links.actions(boundSession(req), slug);
   }
 
   @Post('challenge')
   challenge(
-    @Req() req: SessionRequest,
+    @Req() req: SignedInRequest,
     @Param('slug') slug: string,
     @Body(new ZodValidationPipe(walletLinkChallengeSchema))
     input: WalletLinkChallengeInput,
   ) {
-    return this.links.challenge(actor(req), slug, input);
+    return this.links.challenge(boundSession(req), slug, input);
   }
 
   @Post()
   prove(
-    @Req() req: SessionRequest,
+    @Req() req: SignedInRequest,
     @Param('slug') slug: string,
     @Body(new ZodValidationPipe(walletLinkProofSchema))
     input: WalletLinkProofInput,
   ) {
-    return this.links.prove(actor(req), slug, input);
+    return this.links.prove(boundSession(req), slug, input);
   }
 
   @Post(':id/withdraw')
   @HttpCode(200)
   withdraw(
-    @Req() req: SessionRequest,
+    @Req() req: SignedInRequest,
     @Param('slug') slug: string,
     @Param('id', new ZodValidationPipe(walletLinkIdSchema)) id: string,
     @Body(new ZodValidationPipe(walletLinkEndSchema)) input: WalletLinkEndInput,
   ) {
-    return this.links.withdraw(actor(req), slug, id, input);
+    return this.links.withdraw(boundSession(req), slug, id, input);
   }
 }
 
