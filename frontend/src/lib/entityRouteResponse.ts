@@ -1,3 +1,4 @@
+import { entityClaimsEnabled } from './entityClaimFeature';
 import { disputeSubject } from './entityDispute';
 import {
   entityDirectoryPath,
@@ -14,8 +15,8 @@ import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
 export const entityStatusPath = '/entity-route-status';
 
 // The profile is answered from its lookup: found renders, a retired alias
-// moves, unknown is a real 404 and a failed read a 503. The pages still to be
-// built (claim) keep the 404 guard.
+// moves, unknown is a real 404 and a failed read a 503. The claim form stays a
+// 404 until the build enables it (NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED).
 // Like proposalDetailRoute, this keeps the status outside streaming layouts.
 export async function entityRouteResponse(
   url: URL,
@@ -45,7 +46,10 @@ export async function entityRouteResponse(
   };
   const child = parts.length === 3 ? parts[2] : undefined;
   const tab =
-    child !== 'profile' && (child === 'dispute' || isEntityProfileTab(child))
+    child !== 'profile' &&
+    (child === 'dispute' ||
+      (child === 'claim' && entityClaimsEnabled) ||
+      isEntityProfileTab(child))
       ? child
       : 'profile';
   const profile =

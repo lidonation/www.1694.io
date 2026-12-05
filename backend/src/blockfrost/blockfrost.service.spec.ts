@@ -5,6 +5,7 @@ import { RequestBudget, ProviderDeferred } from './request-budget';
 import { ConfigService } from '@nestjs/config';
 import { of, throwError } from 'rxjs';
 import { BlockfrostService } from './blockfrost.service';
+import { GatewayGovernanceUnavailable } from './gateway-governance';
 
 const gateway =
   'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0';
@@ -348,5 +349,60 @@ describe('Cardano gateway routing', () => {
       'https://legacy.test/api/v0/epochs/latest',
       expect.objectContaining({ headers: { project_id: 'legacy-key' } }),
     );
+  });
+});
+describe('native gateway governance reads', () => {
+  const tip = {
+    source: 'dbsync',
+    epoch: 1200,
+    block_height: 2000,
+    slot: 100,
+    updated_at: '2026-02-06T00:00:20Z',
+    data: { epoch: 1200 },
+  };
+  it('reads /api/v2/governance on the gateway origin with the gateway key', async () => {
+    const { service, http, budget } = setup();
+    http.get.mockReturnValue(of({ data: tip }));
+    await expect(
+      service.readGatewayGovernance('committee', { epoch: 1200 }),
+    ).resolves.toBe(tip);
+    expect(http.get).toHaveBeenCalledWith(
+      `${new URL(gateway).origin}/api/v2/governance/committee?epoch=1200`,
+      expect.objectContaining({ headers: { project_id: 'gateway-key' } }),
+    );
+    expect(budget.acquire).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [
+      'a 503 from a switched-off route',
+      () => throwError(() => ({ response: { status: 503 } })),
+    ],
+    [
+      'a passthrough answer that is not a db-sync envelope',
+      () => of({ data: { epoch: 1200 } }),
+    ],
+  ])(
+    'reports %s as unavailable without deferring other reads',
+    async (_, reply) => {
+      const { service, http, budget } = setup();
+      http.get.mockReturnValue(reply());
+      await expect(service.readGatewayGovernance('tip')).rejects.toBeInstanceOf(
+        GatewayGovernanceUnavailable,
+      );
+      expect(budget.failure).not.toHaveBeenCalled();
+    },
+  );
+
+  it('never sends a native read to a legacy provider', async () => {
+    const { service, http } = setup({
+      CARDANO_API_URL: '',
+      CARDANO_API_PROJECT_ID: '',
+    });
+    expect(service.gatewayConfigured).toBe(false);
+    await expect(service.readGatewayGovernance('tip')).rejects.toBeInstanceOf(
+      GatewayGovernanceUnavailable,
+    );
+    expect(http.get).not.toHaveBeenCalled();
   });
 });

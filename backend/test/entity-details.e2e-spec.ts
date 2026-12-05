@@ -209,7 +209,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
     expect(publicProfile.identity.description).toMatchObject({
       value: '  As written\nnever translated  ',
       source: 'entity',
-      recordedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      recordedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) as string,
     });
     expect(JSON.stringify(publicProfile)).not.toContain('Pending Name');
     const own = await ownBody();
@@ -220,7 +220,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
           oldValue: 'Original',
           newValue: 'Pending Name',
           state: 'pending',
-          submittedAt: expect.any(String),
+          submittedAt: expect.any(String) as string,
         }),
       ]),
     );

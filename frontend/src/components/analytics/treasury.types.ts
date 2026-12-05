@@ -130,3 +130,5 @@ export interface TreasuryAnalytics {
   netChangeLimit: AnalyticsPart<TreasuryLimitData>;
   byGroup: AnalyticsPart<TreasuryGroupData>;
 }
+
+export type TreasuryDonorWallet = TreasuryDonation['wallets'][number];

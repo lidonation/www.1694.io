@@ -56,3 +56,45 @@ Unit: rejected snapshots, eligibility boundaries, alias collisions/rotation,
 confidence, missing/partial data, network and mainnet gating.
 PostgreSQL: migration up/down, atomic replay/rollback and bounded two-query loader
 for multiple actions/epochs. Existing consumer parity suites remain required.
+
+## Direct gateway reads (5 December 2026)
+
+Direction: read governance data from the internal gateway at request time
+instead of syncing it into the application database. Infrastructure
+[!452](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/452)
+serves `GET /api/v2/governance/committee?epoch=` from our db-sync: members with
+CIP-129 cold and hot IDs, term expiry, resignation, quorum and no confidence per
+epoch. That is the authoritative history R6 waited for, so the tally reads it
+directly and the snapshot job stays unused.
+
+- **Switch.** `COMMITTEE_GATEWAY=true` on the backend, with the existing
+  `COMMITTEE_SNAPSHOT_NETWORK` read gate and the gateway pair (`CARDANO_API_URL`,
+  `CARDANO_API_PROJECT_ID`). Off: the stored tables are read as before.
+- **Read.** `loadGovernanceTallies` asks `loadGatewayCommittees`
+  (`backend/src/governance/committee-gateway.ts`) for each evaluation epoch. It
+  first checks the gateway tip's `network` (cached 10 minutes) and reads nothing
+  from a gateway on another network.
+- **Aliases.** A member's aliases are its hot keys at the end of every epoch in
+  which a committee vote on the loaded actions was cast (never after the
+  evaluation epoch), each in CIP-129, CIP-5 (`cc_hot1` / `cc_hot_script1`) and
+  hex spelling. A rotated key keeps resolving to its cold member; a shared
+  identifier fails validation and leaves that epoch's committee unavailable.
+- **Cache.** Closed epochs never change and stay cached in the process (512
+  epochs); the tip epoch is re-read after a minute. A failed read is not cached.
+- **Failure.** An epoch the gateway cannot answer leaves the three committee
+  inputs unavailable for that tally, exactly like missing stored state. It never
+  fails the request.
+
+**Known gap.** Hot keys are as of each epoch's end: a key authorised, used and
+replaced within one epoch leaves that vote unresolved. None on Preview today.
+
+**Preview check (5 Dec, tip 1502).** All 1,592 actions, 17 with committee votes:
+41/41 committee votes resolve to a member at their action's evaluation epoch.
+First request per action 32 ms at most (2 gateway reads), cached afterwards 1 ms.
+A batch over all 300 distinct evaluation epochs from a cold cache took 1.35 s.
+
+**Activation (Preview).** Set `COMMITTEE_GATEWAY=true` and
+`COMMITTEE_SNAPSHOT_NETWORK=preview` in the backend env file and roll the API.
+Roll back by unsetting `COMMITTEE_GATEWAY`. Mainnet is out of scope for now.
+Once Preview is accepted, the snapshot job and the `committee_epoch_*` tables can
+be removed in a follow-up.
