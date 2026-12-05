@@ -19,6 +19,12 @@ import {
 import { getEntityRecord } from '@/services/requests/getEntityRecord';
 import { useEntityDate } from './useEntityDate';
 
+const authorKeys = {
+  'The entity': 'entity',
+  'Lido Nation': 'lido',
+  'Public record': 'record',
+} as const;
+
 export function EntityRecordContent({ slug }: { slug: string }) {
   const t = useTranslations('entityRecord');
   const date = useEntityDate();
@@ -62,14 +68,7 @@ export function EntityRecordContent({ slug }: { slug: string }) {
       key: 'by',
       header: t('by'),
       width: '22%',
-      cell: (row) =>
-        t(
-          row.author === 'The entity'
-            ? 'authors.entity'
-            : row.author === 'Lido Nation'
-              ? 'authors.lido'
-              : 'authors.record',
-        ),
+      cell: (row) => t(`authors.${authorKeys[row.author]}`),
     },
   ];
   const record = query.data;
@@ -85,13 +84,14 @@ export function EntityRecordContent({ slug }: { slug: string }) {
     (record.totalItems === 0 ||
       (record.totalItems === 1 &&
         record.data[0]?.change === 'Built from the public record'));
+  let state = 'loaded';
+  if (query.isPending) state = 'loading';
+  else if (query.isError) state = 'failed';
   return (
     <section
       aria-label={t('title')}
       className="gap-space-5 flex min-w-0 flex-col"
-      data-entity-record-state={
-        query.isPending ? 'loading' : query.isError ? 'failed' : 'loaded'
-      }
+      data-entity-record-state={state}
     >
       <h2 className="sr-only">{t('title')}</h2>
       <p className="type-body">{t('lead')}</p>
