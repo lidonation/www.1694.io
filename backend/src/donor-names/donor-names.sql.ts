@@ -21,11 +21,12 @@ SELECT m.reference,m.tx_hash AS transaction,m.amount::text,m.occurred_at AS date
   (SELECT count(DISTINCT COALESCE(a->>'stake_address',a->>'address'))::int
     FROM jsonb_array_elements(m.paying_addresses) a
     WHERE COALESCE(a->>'stake_address',a->>'address')<>$2) AS "otherWallets",
-  n.proved_at AS "provedAt",s.drep_profile_id AS "drepProfileId",s.entity_id AS "entityId",s.id,s.name
+  n.proved_at AS "provedAt",s.drep_profile_id AS "drepProfileId",s.entity_id AS "entityId",s.id,s.name,e.slug
 FROM treasury_movements m
 LEFT JOIN donation_donor_names n ON n.network=m.network AND n.epoch=m.epoch AND n.reference=m.reference
   AND n.stake_address=$2 AND n.removed_at IS NULL
 LEFT JOIN sources s ON s.drep_profile_id=n.drep_profile_id OR s.entity_id=n.entity_id
+LEFT JOIN entities e ON e.id=s.entity_id
 WHERE m.network=$1 AND m.kind='donation'
   AND EXISTS(SELECT 1 FROM jsonb_array_elements(m.paying_addresses) a WHERE a->>'stake_address'=$2)
 ORDER BY m.occurred_at DESC,m.reference`;

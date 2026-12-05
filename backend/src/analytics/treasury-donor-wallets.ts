@@ -8,6 +8,10 @@ const profilePath: Record<TreasuryDonorName['kind'], string> = {
   drep: '/dreps/',
   entity: '/cardano-treasury-funded-entities/',
 };
+export const donorProfileHref = (
+  kind: TreasuryDonorName['kind'],
+  target: string,
+) => `${profilePath[kind]}${encodeURIComponent(target)}`;
 
 export interface DonorNameRow {
   stakeAddress: string;
@@ -64,7 +68,7 @@ export function treasuryDonorWallets(
         ? {
             text: row.text,
             kind: row.kind,
-            href: `${profilePath[row.kind]}${encodeURIComponent(row.target)}`,
+            href: donorProfileHref(row.kind, row.target),
             method: row.method,
             provedAt: new Date(row.provedAt).toISOString(),
             lastConfirmed: new Date(row.provedAt) < cutoff,

@@ -8,7 +8,7 @@ import type {
   ChartSeries,
 } from '@/components/charts/chart.types';
 import { Table } from '@/components/ui/Table';
-import { DonationRows } from './DonationRows';
+import { DonationNaming } from './DonationNaming';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { InfoBubble } from '@/components/ui/InfoBubble';
@@ -372,7 +372,7 @@ export function TreasuryCard({
       [series('amount', t('donationSeries'))],
       t('donationsSentence', { amount: money(figures.donated) }),
       view === 'table' && data.donations.data ? (
-        <DonationRows rows={data.donations.data.rows} />
+        <DonationNaming rows={data.donations.data.rows} />
       ) : null,
     );
   if (id === 'requested') {
