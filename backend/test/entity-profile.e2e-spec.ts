@@ -29,6 +29,7 @@ import { EntityProfileModule } from '../src/entity-registry/entity-profile.modul
 import { FundingGroups1796175000000 } from '../src/migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
+import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import type {
   EntityProfile,
   EntityPage,
@@ -84,6 +85,15 @@ beforeAll(async () => {
       ('ent_solo','Claim approved','Lido Nation','2026-12-02'),
       ('ent_solo','Declined claim: Secret Person, secret@example.org','Lido Nation','2026-12-03'),
       ('ent_solo','Open dispute: Secret Person','The entity','2026-12-04');`);
+  {
+    const runner = db.createQueryRunner();
+    await runner.connect();
+    try {
+      await new EntityWalletLinks1796424000000().up(runner);
+    } finally {
+      await runner.release();
+    }
+  }
   await db.query(`INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
     SELECT 'ent_solo','mainnet',lpad(i::text,64,'a')||'#0','public_record','2026-12-02','evidence' FROM generate_series(1,5)i;
     INSERT INTO entity_governance_actions VALUES('ent_solo','preview',repeat('b',64)||'#0','lido_nation','2026-12-02','preview only');

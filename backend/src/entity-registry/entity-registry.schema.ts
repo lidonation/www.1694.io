@@ -154,6 +154,7 @@ export const recordEntrySchema = z.strictObject({
   entityId,
   change: text,
   author: z.enum(['The entity', 'Lido Nation', 'Public record']),
+  reason: z.string().trim().min(1).max(1000).optional(),
 });
 export type EntityRecordEntry = z.infer<typeof recordEntrySchema>;
 
