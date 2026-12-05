@@ -17,9 +17,9 @@ import {
   ENTITY_RECORD_SQL,
 } from './entity-profile.sql';
 import {
+  entityPage,
   publicEntityChanges,
   type EntityAction,
-  type EntityPage,
   type EntityPageQuery,
   type EntityProfile,
   type EntityProposal,
@@ -55,17 +55,6 @@ const proposalMatch = z.object({
     .min(1),
   reachedSteps: z.array(z.string()).min(1),
   readAt: z.iso.date(),
-});
-const page = <T>(
-  data: T[],
-  total: number,
-  q: EntityPageQuery,
-): EntityPage<T> => ({
-  data,
-  totalItems: total,
-  currentPage: q.page,
-  itemsPerPage: q.pageSize,
-  totalPages: Math.ceil(total / q.pageSize),
 });
 const preview = { page: 1, pageSize: 3 };
 // Editorial snapshots have no ledger epoch; use a conservative month as their maximum age.
@@ -109,7 +98,7 @@ export class EntityProfileService {
       ENTITY_ACTIONS_SQL,
       [id, this.network(), q.pageSize, (q.page - 1) * q.pageSize, chainEpoch],
     );
-    return page(row.data, Number(row.total), q);
+    return entityPage(row.data, Number(row.total), q);
   }
 
   private async proposalPage(m: EntityManager, id: string, q: EntityPageQuery) {
@@ -147,7 +136,7 @@ export class EntityProfileService {
         status: { key: status.key, label: status.label },
       };
     });
-    return page<EntityProposal>(data, Number(result.total), q);
+    return entityPage<EntityProposal>(data, Number(result.total), q);
   }
 
   private async groups(m: EntityManager, id: string) {
@@ -334,7 +323,7 @@ export class EntityProfileService {
         q.pageSize,
         (q.page - 1) * q.pageSize,
       ]);
-      return page(row.data, Number(row.total), q);
+      return entityPage(row.data, Number(row.total), q);
     });
   }
 }
