@@ -1,3 +1,4 @@
+import { mboDirectoryPath, mboPath, isMboSlug } from './mboRoutes';
 import { locales } from '@/constants/locales';
 import { profileLookupId } from '@/lib/profileRoute';
 import { profileTabPath, profileTabsFor } from '@/lib/profileTabs';
@@ -44,12 +45,14 @@ export async function buildSitemap({
   directory,
   profile,
   entityPages,
+  mboSlugs,
 }: {
   origin: string;
   directory: (page: number) => Promise<DirectoryPage | null>;
   profile: (id: string) => Promise<ProfileResult>;
   // Supply only when the page tickets publish real, indexable content.
   entityPages?: { directory: boolean; profileSlugs: readonly string[] };
+  mboSlugs?: readonly string[];
 }): Promise<string[]> {
   const urls = new Set<string>();
   for (const locale of locales.variants) {
@@ -61,6 +64,11 @@ export async function buildSitemap({
   // One malformed inventory slug must not take the whole sitemap down.
   for (const slug of entityPages?.profileSlugs ?? [])
     if (isEntitySlug(slug)) urls.add(`${origin}/en${entityPath(slug)}`);
+  if (mboSlugs) {
+    urls.add(`${origin}/en${mboDirectoryPath}`);
+    for (const slug of mboSlugs)
+      if (isMboSlug(slug)) urls.add(`${origin}/en${mboPath(slug)}`);
+  }
   const ids = new Set<string>();
   let pageCount = 1;
   let totalItems: number | undefined;

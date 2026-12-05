@@ -1,14 +1,44 @@
-import { ComingLater } from '@/components/layout/ComingLater';
-import { comingLaterMetadata, getComingLaterProps } from '@/lib/comingLater';
+import { Suspense } from 'react';
+import { MboDirectory } from '@/components/mbos/MboDirectory';
+import { getMboGroups } from '@/services/requests/getMboGroups';
+import { mboDirectoryPath, mboPageFrame, mboLocation } from '@/lib/mboRoutes';
+import { publicOrigin } from '@/lib/publicMetadata';
+import { isLocale } from '@/constants/locales';
+import { notFound } from 'next/navigation';
 
-export async function generateMetadata({
-  params,
-}: {
+type Props = {
   params: Promise<{ locale: string }>;
-}) {
-  return comingLaterMetadata((await params).locale, 'mbos');
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+export async function generateMetadata({ params, searchParams }: Props) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const query = new URLSearchParams();
+  for (const [key, values] of Object.entries(await searchParams)) {
+    if (Array.isArray(values))
+      for (const value of values) query.append(key, value);
+    else if (values !== undefined) query.append(key, values);
+  }
+  const location = mboLocation(query.toString());
+  const filtered = Boolean(
+    location.state.q || location.state.kind || location.state.role,
+  );
+  return {
+    ...mboPageFrame().metadata,
+    alternates: {
+      canonical: `${publicOrigin()}/${locale}${mboDirectoryPath}`,
+    },
+    robots: {
+      index: locale === 'en' && !filtered && Boolean(await getMboGroups()),
+      follow: true,
+    },
+  };
 }
-
 export default async function Page() {
-  return <ComingLater {...await getComingLaterProps('mbos')} />;
+  const groups = await getMboGroups();
+  return (
+    <Suspense>
+      <MboDirectory groups={groups} />
+    </Suspense>
+  );
 }

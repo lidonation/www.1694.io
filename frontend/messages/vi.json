@@ -3789,5 +3789,37 @@
       "proposalTied": "Đã liên kết đề xuất",
       "proposalUntied": "Đã gỡ liên kết đề xuất"
     }
+  },
+  "mboRoutes": {
+    "lead": "Khám phá các tổ chức và nhóm tham gia Cardano. Tìm hiểu hoạt động, cách tài trợ và nguồn thông tin của hồ sơ.",
+    "filters": "Bộ lọc danh mục",
+    "results": "Kết quả nhóm",
+    "search": "Tìm theo tên",
+    "kind": "Loại",
+    "allKinds": "Tất cả loại",
+    "kinds": {
+      "mbo": "Tổ chức thành viên",
+      "dao": "DAO",
+      "group": "Nhóm"
+    },
+    "role": "Vai trò tài trợ",
+    "allRoles": "Tất cả vai trò",
+    "roles": {
+      "recipient": "Bên nhận",
+      "administrator": "Bên quản lý",
+      "both": "Cả hai"
+    },
+    "reset": "Đặt lại bộ lọc",
+    "unknownKind": "Không nhận ra loại này; đang hiển thị tất cả loại.",
+    "coverage": "Việc có tên không có nghĩa là được chứng thực. Đây là danh sách khởi đầu được tuyển chọn, không phải toàn bộ tổ chức Cardano.",
+    "count": "{count} mục",
+    "failed": "Không thể tải MBO và Nhóm",
+    "failedBody": "Vui lòng thử lại sau. Hồ sơ không khả dụng không có nghĩa là danh mục trống.",
+    "empty": "Không có nhóm phù hợp",
+    "emptyBody": "Thử tên khác hoặc đặt lại bộ lọc.",
+    "allGroups": "Tất cả MBO và Nhóm",
+    "cycle": "Chu kỳ",
+    "defaultCycle": "Chu kỳ mặc định",
+    "unknownCycle": "Không nhận ra chu kỳ này. Hãy chọn chu kỳ khác."
   }
 }

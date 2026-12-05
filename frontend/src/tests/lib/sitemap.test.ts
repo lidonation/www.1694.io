@@ -211,3 +211,22 @@ test('a malformed entity slug is skipped instead of failing the sitemap', async 
     'https://www.1694.io/en/cardano-treasury-funded-entities/kijani-labs',
   ]);
 });
+
+test('MBO directory and every published group identity are included, without cycle variants or unsafe slugs', async () => {
+  const urls = await buildSitemap({
+    origin: 'https://www.1694.io',
+    directory: async () => ({
+      data: [],
+      currentPage: 1,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+    profile: async () => ({ status: 'not-found' }),
+    mboSlugs: ['pragma', 'intersect', 'pragma', '../bad'],
+  });
+  expect(urls.filter((url) => url.includes('mbos-groups'))).toEqual([
+    'https://www.1694.io/en/cardano-mbos-groups',
+    'https://www.1694.io/en/cardano-mbos-groups/intersect',
+    'https://www.1694.io/en/cardano-mbos-groups/pragma',
+  ]);
+});

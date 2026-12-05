@@ -10,6 +10,7 @@ const pathFor = (file: string) =>
     .replace('[drepid]', drep)
     .replace('[voterId]', voter)
     .replace('[id]', '20')
+    .replace('[slug]', 'pragma')
     .replace('[noteid]', '1')
     .replace('[...rest]', 'no-such-shell-route')}`;
 
