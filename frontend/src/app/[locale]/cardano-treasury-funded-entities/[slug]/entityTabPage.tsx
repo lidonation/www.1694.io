@@ -44,6 +44,23 @@ export async function entityTabMetadata(
   };
 }
 
+/** Metadata for the claim and dispute forms: named after a found profile, never indexed. */
+export async function entityFormMetadata(
+  params: EntityTabParams,
+  page: 'claim' | 'dispute',
+): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadEntityProfile(slug);
+  const identity =
+    result.status === 'found'
+      ? { slug: result.value.slug, name: result.value.identity.name.value }
+      : undefined;
+  return {
+    ...entityPageFrame(identity, page).metadata,
+    robots: { index: false, follow: true },
+  };
+}
+
 /** A public entity tab: a retired alias moves to the same tab on its slug. */
 export async function renderEntityTab(
   params: EntityTabParams,
