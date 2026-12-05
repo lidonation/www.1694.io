@@ -206,8 +206,9 @@ origin and key. It is used only in gateway mode, accepts only a
 `source: "dbsync"` envelope, and reports a `503` or any other failure as
 `GatewayGovernanceUnavailable`, never a provider deferral, so one unavailable
 route cannot pause other Cardano reads. Callers cache what cannot change (closed
-epochs) and degrade to "unavailable", never to a guess. First consumer: the
-committee inputs of every tally (`COMMITTEE_GATEWAY`, see
+epochs) and degrade to "unavailable", never to a guess. First consumer: every
+committee reader, i.e. tally inputs, an action's vote list and the voting-bodies
+analytics committee series (`COMMITTEE_GATEWAY`, see
 [committee epoch state](specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026)).
 
 ## Per-address vote delegation history (#455)

@@ -69,3 +69,7 @@ export type DetailChange = {
   decidedAt: Date | null;
   reason: string | null;
 };
+export type QueuedDetailChange = DetailChange & {
+  entitySlug: string;
+  entityName: string | null;
+};

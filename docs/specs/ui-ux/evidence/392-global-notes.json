@@ -1755,5 +1755,189 @@
     "update-file acknowledgements may carry the preceding revision. Read back before retrying after a timeout; do not blindly repeat writes.",
     "Original full source snapshot: Files 6dec24188b59471d97f6bbdbd5f01309. Revision 1852 reduced source snapshot: Files a64118e77ae94d2d8e1794e21cd61b64. Latest live Penpot is authoritative.",
     "The current native viewer stall is unresolved. Do not reproduce speculative component detachment or relocation experiments; those experiments on the global entry board were reverted."
-  ]
+  ],
+  "designPass20261205": {
+    "status": "Drawn, critiqued, revised and checked. Not approved: waiting for Darlington.",
+    "source": {
+      "file": "1694.io — 17 Global Notes (optimized)",
+      "fileId": "a8717060-910c-81f7-8009-0d253c34c12e",
+      "revision": 73,
+      "pages": [
+        {
+          "name": "17 Global Notes",
+          "id": "af5349d1-22ba-5460-9974-89229a7fad06",
+          "boards": 108
+        },
+        {
+          "name": "12 Prototype · Global Notes",
+          "id": "854d48a3-0f43-5185-8bbd-b5b21a5adff8",
+          "boards": 30,
+          "flows": [
+            "Global Notes: from the footer, signed out",
+            "Global Notes: signed in, no delegation",
+            "Global Notes: a delegator of Ada Lovelace",
+            "Global Notes: Ada Lovelace, owner",
+            "Global Notes: could not load"
+          ]
+        }
+      ],
+      "library": "1694.io — Shared design library (optimized clean) ab3a8046-4d50-817c-8009-01b72e8ab66c",
+      "copiedFrom": "1694.io 2.0 revision 3355, pages 17 and 12; board ids kept"
+    },
+    "mainFileChange": {
+      "file": "1694.io 2.0",
+      "page": "12 Prototype",
+      "change": "Home: added 'hotspot: Notes → Global Notes: signed out' over the footer Notes label, navigating to 6a00af24-a337-5254-9dd8-6bb19cfb0231",
+      "revision": 3356
+    },
+    "fixes": [
+      {
+        "id": "F1",
+        "what": "text layout cache removed",
+        "boards": 129
+      },
+      {
+        "id": "F10",
+        "what": "author name box fitted",
+        "boards": 32
+      },
+      {
+        "id": "F10",
+        "what": "long author name cut after two lines",
+        "boards": 16
+      },
+      {
+        "id": "F11",
+        "what": "gap under the author closed",
+        "boards": 24
+      },
+      {
+        "id": "F2",
+        "what": "stray owner-action underlines hidden",
+        "boards": 24
+      },
+      {
+        "id": "F3",
+        "what": "Write a note is the shared primary Button",
+        "boards": 16
+      },
+      {
+        "id": "F4",
+        "what": "375 title gap closed",
+        "boards": 24
+      },
+      {
+        "id": "F5",
+        "what": "1536 author row gap closed",
+        "boards": 18
+      },
+      {
+        "id": "F6",
+        "what": "no-name author reads No name provided",
+        "boards": 84
+      },
+      {
+        "id": "F7",
+        "what": "Home footer Notes linked to the global list",
+        "boards": 1
+      },
+      {
+        "id": "F8",
+        "what": "Show older notes is the shared Button",
+        "boards": 84
+      },
+      {
+        "id": "F9",
+        "what": "owner actions hidden on cards",
+        "boards": 16
+      }
+    ],
+    "checks": {
+      "method": "docs/specs/ui-ux/checks/global_notes_boards.py on a read-back of the file",
+      "onDraft24November": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "pass",
+        "C6": "fail",
+        "C7": "pass",
+        "C8": "fail",
+        "C9": "pass",
+        "C10": "pass",
+        "C11": "pass",
+        "C12": "pass",
+        "C13": "fail",
+        "C14": "pass",
+        "C15": "fail",
+        "C16": "fail",
+        "C17": "pass"
+      },
+      "onRevision": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "pass",
+        "C6": "pass",
+        "C7": "pass",
+        "C8": "pass",
+        "C9": "pass",
+        "C10": "pass",
+        "C11": "pass",
+        "C12": "pass",
+        "C13": "pass",
+        "C14": "pass",
+        "C15": "pass",
+        "C16": "pass",
+        "C17": "pass"
+      },
+      "note": "C15 on the draft fails only because the draft's boards link to other prototype screens of 1694.io 2.0 that the check was not given."
+    },
+    "renders": {
+      "method": "Penpot render.html per board, design fonts installed on the rendering computer",
+      "boards": 138,
+      "rendererErrors": 0,
+      "textOverflow": [],
+      "files": {
+        "final, revision 73": "9d1d9a10c59f473faba583f8bc6261d4",
+        "24 November boards as copied, revision 17": "efe135ba86614b97b8bfd6a1b9033f07"
+      }
+    },
+    "viewerWalk": {
+      "method": "Penpot viewer (view mode, frame-id URLs); every distinct link of every board on page 12 clicked, landing board read from the viewer header; Back links reached from a list first",
+      "revision": 37,
+      "links": 210,
+      "result": {
+        "pass": 210
+      },
+      "authorLinksRewalked": {
+        "revision": 73,
+        "links": 32,
+        "result": {
+          "pass": 32
+        }
+      },
+      "files": {
+        "revision 37, links 1-70": "1a8bea5920154b5f919eacc49c84b79c",
+        "links 71-140": "b9611579677e4959a730bc36f41e8766",
+        "links 141-210": "9f6105e86e144eefa6929473c78f3b0f",
+        "author links at revision 73": "0f96289ebaa64482bd4b66b381589f76"
+      }
+    },
+    "choicesForDarlington": [
+      "No name: 'No name provided' and the ID (directory and timeline pattern), not the voter page's ID-in-place-of-name",
+      "Write a note after the reader sentence, above the count",
+      "DReps stays the current header item (route under /dreps/, as built)",
+      "The 24 November boards stay in 1694.io 2.0 until Darlington says to remove them"
+    ],
+    "notRun": [
+      "Screen reader, keyboard-only and zoom runs",
+      "Safari and Firefox",
+      "Native-speaker review of de, ja, sw, vi, zh",
+      "Implementation parity (#410)",
+      "WCAG conformance: not claimed"
+    ],
+    "authoringSource": "ba2967cda77a46ceaf41fb1525cb0cea"
+  }
 }

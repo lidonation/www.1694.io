@@ -190,11 +190,6 @@ export class BlockfrostService {
     return dispatch();
   }
 
-  /** True only when reads go through the internal gateway, never a legacy provider. */
-  get gatewayConfigured(): boolean {
-    return this.gatewayMode;
-  }
-
   /**
    * One native `/api/v2/governance` read, answered only from the gateway's
    * db-sync. A 503 means the route is off, stale or busy; it is reported as
@@ -235,6 +230,14 @@ export class BlockfrostService {
       );
     }
     return gatewayEnvelope<T>(route, data);
+  }
+
+  /** COMMITTEE_GATEWAY: tallies read committee state from the gateway, not the synced tables. */
+  get gatewayCommitteeEnabled(): boolean {
+    return (
+      this.gatewayMode &&
+      this.configService.get<string>('COMMITTEE_GATEWAY') === 'true'
+    );
   }
 
   get gatewayDrepVotesEnabled(): boolean {

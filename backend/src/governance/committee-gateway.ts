@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
+import { inBatches } from 'src/common/in-batches';
 import {
   validateCommitteeSnapshot,
   type CommitteeEpochMemberInput,
@@ -25,6 +26,9 @@ export interface GatewayCommittee {
 }
 
 export const COMMITTEE_GATEWAY_SOURCE = 'gateway-dbsync:committee';
+/** Epochs of one action's committee votes, for the aliases of rotated hot keys. */
+export const COMMITTEE_VOTE_EPOCHS_SQL = `SELECT DISTINCT pv.vote_epoch FROM proposal_votes pv
+  WHERE pv.proposal_id = $1 AND LOWER(pv.voter_role) = 'constitutional_committee'`;
 const INT4_MAX = 2147483647n;
 const logger = new Logger('CommitteeGateway');
 
@@ -133,14 +137,14 @@ export function committeeSnapshotFromGateway(
 
 /** Read directly at request time instead of a synced copy (Preview first). */
 export function committeeGatewayEnabled(chain: BlockfrostService): boolean {
-  return (
-    process.env.COMMITTEE_GATEWAY === 'true' && chain.gatewayConfigured === true
-  );
+  return chain.gatewayCommitteeEnabled === true;
 }
 
 const MAX_CACHED_EPOCHS = 512;
 const OPEN_EPOCH_MS = 60_000;
 const NETWORK_MS = 10 * 60_000;
+/** A failed read is retried after this, so an outage costs one timeout per window, not per request. */
+export const FAILED_READ_MS = 15_000;
 type Entry<T> = { until: number; value: Promise<T> };
 const caches = new WeakMap<
   BlockfrostService,
@@ -172,18 +176,24 @@ function gatewayNetwork(chain: BlockfrostService): Promise<string | null> {
       .then((tip) =>
         typeof tip.data.network === 'string' ? tip.data.network : null,
       )
-      .catch(() => null),
+      .catch((error: unknown) => {
+        logger.warn(
+          `Gateway tip unavailable; committee inputs left unavailable: ${error instanceof Error ? error.message : 'unknown error'}`,
+        );
+        return null;
+      }),
   };
   cache.network = entry;
   void entry.value.then((network) => {
-    if (network === null) {
-      if (cache.network === entry) cache.network = undefined;
-    } else entry.until = Date.now() + NETWORK_MS;
+    entry.until = Date.now() + (network === null ? FAILED_READ_MS : NETWORK_MS);
   });
   return entry.value;
 }
 
-/** Closed epochs never change and stay cached; the tip epoch is re-read after a minute. */
+/**
+ * Closed epochs never change and stay cached; the tip epoch is re-read after a
+ * minute and a failed read after FAILED_READ_MS.
+ */
 function committeeAt(
   chain: BlockfrostService,
   epoch: number,
@@ -201,13 +211,15 @@ function committeeAt(
         return answer.data;
       })
       .catch((error: unknown) => {
-        if (epochs.get(epoch) === entry) epochs.delete(epoch);
+        entry.until = Date.now() + FAILED_READ_MS;
         logger.warn(
           `Committee for epoch ${epoch} unavailable: ${error instanceof Error ? error.message : 'unknown error'}`,
         );
         return null;
       }),
   };
+  // Re-inserting moves a refreshed epoch to the back and never evicts a neighbour for it.
+  epochs.delete(epoch);
   if (epochs.size >= MAX_CACHED_EPOCHS) {
     const oldest = epochs.keys().next().value;
     if (oldest !== undefined) epochs.delete(oldest);
@@ -221,7 +233,9 @@ function committeeAt(
  * aliases come from the committees at the epochs the committee votes were
  * cast in (bounded by the actions' voting windows). An epoch the gateway
  * cannot answer, or answers inconsistently, is left out: the tally then shows
- * committee inputs as unavailable, exactly as for missing stored state.
+ * committee inputs as unavailable, exactly as for missing stored state. So is
+ * an evaluation epoch whose aliases would miss an unanswered vote epoch, since
+ * a vote cast with a since-rotated key would silently stop resolving.
  */
 export async function loadGatewayCommittees(
   chain: BlockfrostService,
@@ -248,15 +262,21 @@ export async function loadGatewayCommittees(
   ];
   const wanted = [...new Set([...evaluationEpochs, ...voteEpochs])];
   const committees = new Map<number, GatewayCommittee | null>();
-  for (let i = 0; i < wanted.length; i += 6)
-    await Promise.all(
-      wanted.slice(i, i + 6).map(async (e) => {
-        committees.set(e, await committeeAt(chain, e));
-      }),
-    );
+  await inBatches(wanted, 6, async (e) => {
+    committees.set(e, await committeeAt(chain, e));
+  });
   for (const epoch of evaluationEpochs) {
     const committee = committees.get(epoch);
     if (!committee) continue;
+    const unanswered = voteEpochs.find(
+      (voteEpoch) => voteEpoch <= epoch && !committees.get(voteEpoch),
+    );
+    if (unanswered !== undefined) {
+      logger.warn(
+        `Committee for epoch ${epoch} left unavailable: vote epoch ${unanswered} is unanswered`,
+      );
+      continue;
+    }
     try {
       const aliases = new Map<string, Set<string>>();
       for (const voteEpoch of voteEpochs) {
