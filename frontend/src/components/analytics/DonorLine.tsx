@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import { useAuth } from '@/context/authContext';
+import { useCopyOutcome } from '@/hooks/useCopyOutcome';
 import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { Link } from '@/components/ui/Link';
 import { cx, focusRing } from '@/components/ui/classes';
-import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
+import { shortAddress } from './donationFormat';
 import type { DonorLineProps } from './donor.types';
 
 export function DonorLine({
@@ -21,26 +21,7 @@ export function DonorLine({
   const t = useTranslations('donorLine');
   const locale = useLocale();
   const { isAuthenticated, accountInfo } = useAuth();
-  const [outcome, setOutcome] = useState<'copied' | 'copyFailed' | null>(null);
-  const scope = useRef({
-    mounted: true,
-    timer: undefined as ReturnType<typeof setTimeout> | undefined,
-  });
-  useEffect(() => {
-    const current = scope.current;
-    current.mounted = true;
-    return () => {
-      current.mounted = false;
-      clearTimeout(current.timer);
-    };
-  }, []);
-  const report = (next: 'copied' | 'copyFailed') => {
-    const current = scope.current;
-    if (!current.mounted) return;
-    setOutcome(next);
-    clearTimeout(current.timer);
-    current.timer = setTimeout(() => setOutcome(null), 4000);
-  };
+  const { outcome, copy } = useCopyOutcome();
   if (!wallet)
     return (
       <div data-donor-line className="grid min-w-0 gap-1">
@@ -82,9 +63,7 @@ export function DonorLine({
           title={address}
           translate="no"
         >
-          {address.length > 28
-            ? `${address.slice(0, 12)}…${address.slice(-8)}`
-            : address}
+          {shortAddress(address, 12, 8)}
         </span>
         {preview ? null : (
           <UiButton
@@ -94,11 +73,7 @@ export function DonorLine({
               focusRing,
             )}
             onClick={() => {
-              void handleCopyText(
-                address,
-                () => report('copied'),
-                () => report('copyFailed'),
-              );
+              void copy(address);
             }}
           >
             <Icon name={outcome === 'copied' ? 'check' : 'copy'} size={16} />
