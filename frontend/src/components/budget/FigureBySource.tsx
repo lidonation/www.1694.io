@@ -37,12 +37,14 @@ function SourceRow({
   primary,
   showSource,
   arrangement,
+  none = false,
 }: {
   source: FigureSource;
   metric: string;
   primary: boolean;
   showSource: boolean;
   arrangement: 'below' | 'beside';
+  none?: boolean;
 }) {
   const t = useFigureTranslations();
   const locale = useLocale();
@@ -111,6 +113,7 @@ function SourceRow({
     speech = numericSpeech(value, locale);
     if (value.kind === 'ada') speech = t('adaSpeech', { value: speech });
   }
+  if (none) speech = t('noneName', { value: speech });
   return (
     <figure
       aria-label={t('figureName', { source: sourceName, value: speech })}
@@ -119,7 +122,7 @@ function SourceRow({
       <figcaption
         className={cx(
           'type-caption text-text-secondary min-w-0 wrap-anywhere',
-          !showSource && 'sr-only',
+          !showSource && !none && 'sr-only',
         )}
       >
         {sourceLabel}
@@ -132,6 +135,11 @@ function SourceRow({
       >
         {text}
       </span>
+      {none && (
+        <span className="type-body-small min-w-0 wrap-anywhere">
+          {t('chainShowsNone')}
+        </span>
+      )}
     </figure>
   );
 }
@@ -144,6 +152,7 @@ export function FigureBySource({
   reports = [],
   arrangement = 'below',
   showAgreement = false,
+  explainZero = false,
 }: FigureBySourceProps) {
   const t = useFigureTranslations();
   const locale = useLocale();
@@ -188,6 +197,13 @@ export function FigureBySource({
           primary={index === 0}
           showSource={groupReports || !chain}
           arrangement={arrangement}
+          none={
+            explainZero &&
+            index === 0 &&
+            Boolean(chain) &&
+            isNumericFigure(source.value) &&
+            isZeroFigure(source.value)
+          }
         />
       ))}
       {groupReports && reports.length === 0 && (

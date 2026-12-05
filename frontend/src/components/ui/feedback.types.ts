@@ -7,7 +7,7 @@ import type {
 import type { ButtonProps } from './controls.types';
 
 export type StatusKind = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
-export type BadgeMark = 'dot' | 'square' | 'dash' | 'ring';
+export type BadgeMark = 'dot' | 'square' | 'dash' | 'ring' | 'tick';
 export type BadgeProps = {
   kind: StatusKind;
   children: string;

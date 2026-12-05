@@ -2347,7 +2347,14 @@
     "unimportedName": "{metric}: 未取り込み",
     "unpublishedExplanation": "組織はこの数値を公開していません。",
     "unimportedExplanation": "この数値はグループのツールに存在しますが、まだ取り込まれていません。",
-    "linkWallet": "組織のウォレットをリンク"
+    "linkWallet": "組織のウォレットをリンク",
+    "claimToPublish": "{name} の方ですか？このプロフィールを申請して公開してください",
+    "linkForTransparency": "透明性のためにウォレットを連携",
+    "unpublishedBy": "{name} はこの数値を公開していません。",
+    "notAttributable": "特定できません",
+    "unattributableName": "{metric}: 特定できません。{reason}",
+    "chainShowsNone": "チェーン上には記録がありません。",
+    "noneName": "{value}。チェーン上には記録がありません。"
   },
   "cycleSummary": {
     "region": "サイクルの概要",
@@ -3487,6 +3494,70 @@
       "sourceWithoutStart": "出典：{source} · エポック{updated}に更新",
       "readingEpochOnly": "エポック{epoch}。",
       "readingNone": "記録なし"
+    }
+  },
+  "entityParts": {
+    "status": {
+      "unclaimed": "未申請",
+      "claimed": "申請済み",
+      "walletLinked": "申請済み · ウォレット連携"
+    },
+    "kinds": {
+      "organisation": "組織",
+      "company": "企業",
+      "open_source_project": "オープンソースプロジェクト",
+      "dao": "DAO",
+      "member_based_organisation": "会員制組織",
+      "community_group": "コミュニティグループ",
+      "person": "個人"
+    },
+    "card": {
+      "governanceActions": "ガバナンスアクション",
+      "proposals": "オフチェーン提案",
+      "awarded": "採択額",
+      "groupFigures": "数値はグループページにあります",
+      "viewProfile": "プロフィールを見る",
+      "viewProfileName": "{name} のプロフィールを見る"
+    },
+    "line": {
+      "entity": "エンティティ",
+      "submittedBy": "提出元",
+      "linkName": "{label}: {name}、{status}",
+      "basis": {
+        "metadata": "このアクション自身のメタデータで結び付けられています",
+        "publicRecord": "公開記録によってこのアクションに結び付けられています",
+        "person": "Lido Nation の担当者がこのアクションに結び付けました"
+      }
+    },
+    "linkBlock": {
+      "group": {
+        "title": "グループページ",
+        "text": "{name} は資金提供プロセスも運営しています。サイクル、提案、数値はグループページにあります。",
+        "link": "グループページへ",
+        "linkName": "{name} のグループページへ"
+      },
+      "drep": {
+        "title": "DRep プロフィール",
+        "text": "{name} は DRep でもあります。投票と委任は DRep プロフィールにあります。",
+        "link": "DRep プロフィールへ",
+        "linkName": "{name} の DRep プロフィールへ"
+      }
+    },
+    "wallet": {
+      "statement": "このアクションのデポジットの返却先アドレスを管理しています",
+      "method": {
+        "signedMessage": "署名付きメッセージ",
+        "transaction": "オンチェーントランザクション"
+      },
+      "proved": "{date} に証明",
+      "lastConfirmed": "最終確認 {date}",
+      "shared": "{count, plural, other {このアドレスは他の # 件のガバナンスアクションの返却先アドレスでもあります。}}",
+      "disclaimer": "これは、誰がアクションを作成または提出したかを示すものではありません。",
+      "rowName": "ステークアドレス {address}。{statement}: {action}。{method} · {date}。",
+      "copyAddress": "ステークアドレス {address} をコピー",
+      "copied": "ステークアドレスをコピーしました",
+      "viewAddress": "アドレスを見る",
+      "viewAddressName": "アドレスを見る：{address}（{destination}）。1694.io を離れ、新しいタブで開きます"
     }
   }
 }

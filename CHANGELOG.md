@@ -13,6 +13,7 @@ changes.
 ### Added
 
 - Entity route infrastructure (#501): treasury-funded addresses, permanent legacy redirects, footer/mobile destinations, URL-state normalization, page-frame contracts and publication-gated sitemap support. Unbuilt entity pages return the site not-found response.
+- Shared Entities parts (#502): entity status (Not claimed / Claimed / Claimed · wallet linked, told apart by word and mark), initials tile, entity card, entity line, link block and the public linked-wallet row. The figure stub gains the entity's claim and link-a-wallet calls to action, a badge-only form for cards, and Not attributable beside it; an on-chain zero can say "The chain shows none."
 
 ### Fixed
 

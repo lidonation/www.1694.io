@@ -1,3 +1,5 @@
+import type { EntityReference } from '@/components/entities/entity.types';
+
 export type NumericFigure =
   | { kind: 'ada'; lovelace: string }
   | { kind: 'count'; value: number }
@@ -24,10 +26,22 @@ export type FigureBySourceProps = {
   reports?: readonly FigureSource[];
   arrangement?: 'below' | 'beside';
   showAgreement?: boolean;
+  /** Say "The chain shows none." under an on-chain zero, with its source shown. */
+  explainZero?: boolean;
 };
+
+export type StubEntity = Pick<EntityReference, 'slug' | 'name' | 'status'>;
 
 export type FigureStubProps = {
   metric: string;
-  state: MissingFigure['kind'];
   sourceName?: string;
-};
+} & (
+  | {
+      state: MissingFigure['kind'];
+      /** The entity the figure belongs to: its name and call to action replace the generic ones. */
+      entity?: StubEntity;
+      /** A card has no room for the sentence or the call to action. */
+      badgeOnly?: boolean;
+    }
+  | { state: 'not-attributable'; reason: string }
+);

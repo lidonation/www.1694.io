@@ -1,4 +1,5 @@
 import { cx } from './classes';
+import { Icon } from './Icon';
 import type { BadgeMark, BadgeProps } from './feedback.types';
 import { statusClasses } from './statusClasses';
 
@@ -9,6 +10,16 @@ export const badgeClass =
   'type-caption-strong inline-flex min-h-6 max-w-full items-center gap-1 rounded px-2 py-1';
 
 function Mark({ mark }: { mark: BadgeMark }) {
+  if (mark === 'tick')
+    return (
+      <span
+        aria-hidden="true"
+        data-mark={mark}
+        className="inline-flex shrink-0 [&>svg]:size-3"
+      >
+        <Icon name="check" size={16} />
+      </span>
+    );
   return (
     <span
       aria-hidden="true"
