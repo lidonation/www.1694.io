@@ -43,7 +43,7 @@ const reportsAnything = (group: FundingGroup, cycle: FundingCycle) =>
     (figure) => figure.mark === 'reported',
   );
 
-const reasonOf = (error: unknown) =>
+export const reasonOf = (error: unknown) =>
   error instanceof Error ? error.message : 'unknown error';
 
 /** True when any figure in the response is a failed read, so it must not be cached. */

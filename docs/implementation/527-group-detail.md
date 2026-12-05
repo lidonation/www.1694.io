@@ -31,7 +31,8 @@ There is no new migration, environment variable, seed, frontend or queue change.
   Snapshot rows are not transferred into the process response merely to count them.
 - `defaultCycle`: highest configured published cycle with action or proposal
   records. Absent selection uses it. Invalid or structured selection uses only
-  that group's valid default and sets `correction.corrected`; if none exists,
+  that group's valid default and sets `correction.corrected`; a structured
+  (non-string) value is not echoed, so `requestedCycle` is `null`. If none exists,
   selection is null and status is `dates-unconfirmed`. Explicit valid historical
   selections remain selectable. PRAGMA ignores/removes any selection with notice.
   On process read failure no URL correction is asserted.

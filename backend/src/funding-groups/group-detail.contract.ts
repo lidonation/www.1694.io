@@ -63,7 +63,7 @@ export type GroupDetail = {
   relationships: FundingGroup['relationships'];
   correction: {
     corrected: boolean;
-    requestedCycle: unknown;
+    requestedCycle: string | null;
     cycle: string | null;
   };
   process: GroupProcess;

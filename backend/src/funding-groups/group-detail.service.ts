@@ -13,6 +13,7 @@ import {
   type FundingGroup,
 } from './funding-groups.schema';
 import { proposalListRowSchema } from '../actions-proposals/proposal-list.contract';
+import { reasonOf } from './cycle-summary.service';
 import type {
   GroupDetail,
   GroupDetailCycle,
@@ -22,6 +23,9 @@ import type {
 } from './group-detail.contract';
 
 type EntityReference = { id: string; slug: string };
+// Public site routes the detail page hands off to.
+const ENTITY_PROFILE_PATH = '/cardano-treasury-funded-entities';
+const PROPOSALS_PATH = '/cardano-governance-proposals';
 const recordCountSchema = z.object({
   hasRecords: z.boolean().optional(),
   proposalList: z.object({ rows: z.array(z.unknown()) }).optional(),
@@ -112,7 +116,7 @@ export class GroupDetailService {
             variant: 'entity-linked' as const,
             entity: {
               ...entity,
-              href: `/cardano-treasury-funded-entities/${entity.slug}`,
+              href: `${ENTITY_PROFILE_PATH}/${entity.slug}`,
             },
           }
         : {
@@ -139,7 +143,9 @@ export class GroupDetailService {
           requestedCycle !== undefined &&
           requestedCycle !== selected &&
           process.status !== 'read-failed',
-        requestedCycle: requestedCycle ?? null,
+        // Structured query input is corrected but never echoed back.
+        requestedCycle:
+          typeof requestedCycle === 'string' ? requestedCycle : null,
         cycle: selected,
       },
       process,
@@ -191,10 +197,12 @@ export class GroupDetailService {
         cycles,
         defaultCycle,
         selectedCycle,
-        budgetRecords: `/cardano-governance-proposals?${params}`,
+        budgetRecords: `${PROPOSALS_PATH}?${params}`,
       };
-    } catch {
-      this.logger.warn(`Funding process read failed for ${group.slug}`);
+    } catch (error) {
+      this.logger.warn(
+        `Funding process read failed for ${group.slug}: ${reasonOf(error)}`,
+      );
       return {
         status: 'read-failed',
         message: 'The funding process could not be read.',
@@ -258,7 +266,7 @@ export class GroupDetailService {
             attribution: row.attribution,
             statusEvidence: row.statusEvidence,
             evidence,
-            recordHref: `/cardano-governance-proposals/${encodeURIComponent(row.id)}`,
+            recordHref: `${PROPOSALS_PATH}/${encodeURIComponent(row.id)}`,
           });
       }
       return {
@@ -267,8 +275,10 @@ export class GroupDetailService {
         coverage:
           'Own-work coverage is incomplete: only imported proposal/award records with explicit sourced recipient attribution are included. Missing mappings are not zero funding. Canonical IDs are deduplicated; administration is not receipt. No totals are inferred.',
       };
-    } catch {
-      this.logger.warn(`Own-work funding read failed for ${group.slug}`);
+    } catch (error) {
+      this.logger.warn(
+        `Own-work funding read failed for ${group.slug}: ${reasonOf(error)}`,
+      );
       return {
         status: 'read-failed',
         records: [],
