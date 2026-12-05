@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Donor-name storage (#538): wallet-scoped source pointers, proof provenance, atomic replacement/removal and claim-ending cleanup. No public naming API or UI is enabled.
+
 - Entity route infrastructure (#501): treasury-funded addresses, permanent legacy redirects, footer/mobile destinations, URL-state normalization, page-frame contracts and publication-gated sitemap support. Unbuilt entity pages return the site not-found response.
 
 ### Fixed
