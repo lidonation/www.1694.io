@@ -988,6 +988,7 @@ The English directory is in the public sitemap; filtered addresses and draft
 translations remain noindex. Entity profiles are published; record, owner, claim and dispute child pages
 remain guarded. The five non-English catalogs contain unreviewed drafts;
 community/Weblate approval remains [#523](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/523).
+
 ### Entity attribution on records (#506)
 
 The governance action's **Where it came from** card starts with
