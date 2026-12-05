@@ -132,16 +132,18 @@ export class DrepService {
             throw new NotFoundException('DRep not found on onchain!');
           }
 
+          // Same id Blockfrost just resolved; avoids reading the untyped reply.
+          const delegators = await this.chainDelegatorTotals(drepVoterId);
           return {
             view: blockfrostDrep.drep_id,
             chain_id: blockfrostDrep.hex,
-            delegation_vote_count: null,
+            delegation_vote_count: delegators?.count ?? null,
             voting_power: (
               parseFloat(blockfrostDrep.amount || '0') / 1000000
             ).toString(),
-            // Blockfrost's amount is voting power; without indexed delegators
-            // the live stake is unknown, so do not report one as the other.
-            live_stake: null,
+            // Blockfrost's amount is voting power (epoch snapshot), not live
+            // stake: report live stake only from a complete delegator list.
+            live_stake: delegators?.liveStakeAda ?? null,
             epoch_no: blockfrostDrep.active_epoch,
             retired: blockfrostDrep.retired,
             active: blockfrostDrep.active,
@@ -175,6 +177,49 @@ export class DrepService {
         }
       }
       throw error;
+    }
+  }
+
+  /**
+   * Live delegator count and stake for a DRep the index has not reached yet.
+   * Null unless every page was read: a partial list would understate both.
+   */
+  private async chainDelegatorTotals(
+    drepId: string,
+  ): Promise<{ count: number; liveStakeAda: string } | null> {
+    const pageSize = 100;
+    const maxPages = 20;
+    let count = 0;
+    let lovelace = 0n;
+    try {
+      for (let page = 1; page <= maxPages; page++) {
+        const rows = (await this.blockfrostService.getDRepDelegators(
+          drepId,
+          page,
+          pageSize,
+        )) as { amount?: string }[];
+        if (!Array.isArray(rows)) return null;
+        for (const row of rows) {
+          if (typeof row?.amount !== 'string' || !/^\d+$/.test(row.amount))
+            return null;
+          count += 1;
+          lovelace += BigInt(row.amount);
+        }
+        if (rows.length < pageSize) {
+          const whole = lovelace / 1_000_000n;
+          const fraction = (lovelace % 1_000_000n)
+            .toString()
+            .padStart(6, '0')
+            .replace(/0+$/, '');
+          return {
+            count,
+            liveStakeAda: fraction ? `${whole}.${fraction}` : whole.toString(),
+          };
+        }
+      }
+      return null;
+    } catch {
+      return null;
     }
   }
 

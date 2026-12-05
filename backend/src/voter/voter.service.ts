@@ -16,6 +16,7 @@ import {
 } from './voter-impact';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { loadStakeVoter } from './stake-voter';
+import { stakeAddressBech32 } from './stake-address';
 import { lovelaceAsAdaOrNull } from 'src/governance/drep-stake.util';
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -173,7 +174,22 @@ export class VoterService {
     }
   }
   async getAdaHolderCurrentDelegation(stakeKey: string): Promise<Delegation> {
-    if (!stakeKey) return null;
+    // Wallets send the reward address as hex; the index stores bech32.
+    const address = stakeAddressBech32(stakeKey);
+    if (!address) return null;
+
+    // The chain is authoritative and current; the index can lag by epochs.
+    let target: string | null | undefined;
+    try {
+      const info = (await this.blockfrostService.getStakeAddressInfo(
+        address,
+      )) as { drep_id?: string | null } | null;
+      if (info && (info.drep_id === null || typeof info.drep_id === 'string'))
+        target = info.drep_id;
+    } catch {
+      // Provider unavailable: fall back to the indexed snapshot below.
+    }
+    if (target === null) return null;
 
     try {
       const delegationData = await this.voltaireDb.query(
@@ -183,24 +199,30 @@ export class VoterService {
          WHERE dd.stake_address = $1
          ORDER BY dd.updated_at DESC
          LIMIT 1`,
-        [stakeKey],
+        [address],
       );
-
-      if (!delegationData || delegationData.length === 0) {
-        return null;
-      }
-
-      const delegation = delegationData[0];
+      const indexed = delegationData?.[0] ?? null;
+      const drepId = target ?? indexed?.drep_id;
+      if (!drepId) return null;
+      // Index figures describe the indexed DRep; never attach them to another.
+      const same = !!indexed && indexed.drep_id === drepId;
       return {
-        drep_view: delegation.drep_id,
-        drep_raw: delegation.drep_id,
-        voting_power: delegation.voting_power_ada,
-        has_script: delegation.has_script || false,
-        stake_address_id: stakeKey,
+        drep_view: drepId,
+        drep_raw: drepId,
+        voting_power: same ? indexed.voting_power_ada : null,
+        has_script: same ? indexed.has_script || false : false,
+        stake_address_id: address,
       } as Delegation;
     } catch (error) {
       console.error('Error getting current delegation:', error);
-      return null;
+      if (!target) return null;
+      return {
+        drep_view: target,
+        drep_raw: target,
+        voting_power: null,
+        has_script: false,
+        stake_address_id: address,
+      } as Delegation;
     }
   }
 
