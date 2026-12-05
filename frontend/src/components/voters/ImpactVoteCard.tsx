@@ -11,7 +11,7 @@ import {
   timelineVoteReference,
   votesTabActionHref,
 } from '@/lib/governanceReference';
-import { profileTabPath } from '@/lib/profileTabs';
+import { drepLinkPath } from '@/lib/profileTabs';
 import type { VoterGovActions } from '../../../types/api';
 
 /** A vote this delegation counted in, with the DRep who cast it. */
@@ -63,7 +63,7 @@ export function ImpactVoteCard({
         counted || action.view ? (
           <div className="flex min-w-0 flex-col gap-1">
             {!counted && action.view && (
-              <Link href={profileTabPath(action.view)}>
+              <Link href={drepLinkPath(action.view)}>
                 <span translate="no" lang={sourceLanguage(name)}>
                   {name}
                 </span>

@@ -1,4 +1,5 @@
 'use client';
+import { drepLinkPath } from '@/lib/profileTabs';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import {
   DateValue,
@@ -49,7 +50,7 @@ const DrepLink = ({
   if (isPrevious) {
     return (
       <Link
-        href={`/dreps/${drepAddress}`}
+        href={drepLinkPath(drepAddress)}
         className="text-sm font-bold text-gray-400 uppercase"
       >
         {shortenAddress(drepAddress, drepLength)}
@@ -63,7 +64,7 @@ const DrepLink = ({
     </p>
   ) : (
     <Link
-      href={`/dreps/${drepAddress}`}
+      href={drepLinkPath(drepAddress)}
       className="text-sm font-bold text-yellow-500 uppercase"
     >
       {shortenAddress(drepAddress, drepLength)}

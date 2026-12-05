@@ -202,7 +202,7 @@ test('below 768 px each voter is a card with the name first, then labelled facts
 test('a DRep name links to the profile; pools and committee members are plain text; missing names say so', () => {
   view(ok(dreps, pools, committee));
   const alice = table().getByRole('link', { name: 'Alice' });
-  expect(alice).toHaveAttribute('href', `/en/dreps/${drepId(1)}`);
+  expect(alice).toHaveAttribute('href', `/en/dreps/${drepId(1)}/timeline`);
   // A link differs from the plain names by more than its colour.
   expect(alice).toHaveClass('underline');
   const unnamed = table().getByText('No name provided');

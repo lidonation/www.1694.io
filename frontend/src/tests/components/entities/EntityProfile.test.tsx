@@ -416,7 +416,7 @@ describe('entity profile', () => {
       screen.getByRole('link', {
         name: 'Go to the DRep profile of Kijani Labs',
       }),
-    ).toHaveAttribute('href', '/en/dreps/drep1abc');
+    ).toHaveAttribute('href', '/en/dreps/drep1abc/timeline');
   });
 
   test('a wallet-linked status with no published wallet never says "0 wallets linked"', () => {

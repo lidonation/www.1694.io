@@ -50,7 +50,7 @@ async function setup(
           ...extra,
           ...(gateway
             ? {
-                CARDANO_API_URL: 'http://preview.example.test/api/v0',
+                CARDANO_API_URL: `http://${extra.CARDANO_NETWORK ?? 'preview'}.example.test/api/v0`,
                 CARDANO_API_PROJECT_ID: 'test-project-id',
               }
             : {
@@ -83,6 +83,107 @@ const networkPoint = {
   always_no_confidence_lovelace: null,
 };
 const networkSource = { ...source, epochs: [networkPoint] };
+
+describe('Expired Treasury DRep turnout API', () => {
+  const hash = 'ab'.repeat(32);
+  const canonical = bech32.encode(
+    'gov_action',
+    bech32.toWords(Buffer.concat([Buffer.alloc(32, 0xab), Buffer.from([7])])),
+    128,
+  );
+  const path = '/analytics/dreps/treasury-turnout';
+  const flags = {
+    CARDANO_NETWORK: 'preview',
+    TREASURY_DREP_TURNOUT_ENABLED: 'true',
+  };
+  const turnout = {
+    source: 'dbsync',
+    unit: 'lovelace',
+    observation_epoch: 1483,
+    eligible_credentialed_lovelace: '12345678901234567',
+    participating_lovelace: '0',
+    yes_lovelace: '0',
+    no_lovelace: '0',
+    explicit_abstain_lovelace: '0',
+    non_voting_lovelace: '12345678901234567',
+    always_abstain_lovelace: null,
+    always_no_confidence_lovelace: '4',
+  };
+
+  it.each([
+    {},
+    { TREASURY_DREP_TURNOUT_ENABLED: 'true' },
+    { ...flags, CARDANO_NETWORK: 'preprod' },
+    { CARDANO_NETWORK: 'mainnet', TREASURY_DREP_TURNOUT_ENABLED: 'false' },
+  ])(
+    'is off unless flagged for the configured Preview or Mainnet network (%j)',
+    async (extra) => {
+      const { api, get } = await setup(false, true, false, extra);
+      await api.get(path).query({ action: canonical }).expect(404);
+      expect(get).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['preview', 'mainnet'])(
+    'uses one cached authenticated exact-action read on %s and keeps zero and null distinct',
+    async (network) => {
+      const { api, get, budget } = await setup(false, true, false, {
+        ...flags,
+        CARDANO_NETWORK: network,
+      });
+      get.mockReturnValueOnce(of({ data: turnout }));
+      await api
+        .get(path)
+        .query({ action: `${hash}#7` })
+        .expect('Cache-Control', 'no-store')
+        .expect(200, { ...turnout, actionId: canonical });
+      await api
+        .get(path)
+        .query({ action: canonical })
+        .expect(200, { ...turnout, actionId: canonical });
+      expect(get).toHaveBeenCalledExactlyOnceWith(
+        `http://${network}.example.test/api/v0/governance/proposals/${hash}/7/drep-turnout`,
+        expect.objectContaining({
+          headers: { project_id: 'test-project-id' },
+          maxRedirects: 0,
+        }),
+      );
+      expect(budget.acquire).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('rejects invalid IDs without gateway reads and normalizes bad or unavailable results to 503', async () => {
+    const { api, get, budget } = await setup(false, true, false, flags);
+    await api
+      .get(path)
+      .query({ action: `${hash}#256` })
+      .expect(400);
+    await api
+      .get(`${path}?action=${canonical}&action=${canonical}`)
+      .expect(400);
+    expect(get).not.toHaveBeenCalled();
+    get.mockReturnValueOnce(
+      of({ data: { ...turnout, participating_lovelace: '7' } }),
+    );
+    await api.get(path).query({ action: canonical }).expect(503);
+    get.mockReturnValueOnce(
+      of({ data: { ...turnout, eligible_credentialed_lovelace: 'invalid' } }),
+    );
+    await api.get(path).query({ action: canonical }).expect(503);
+    get.mockReturnValueOnce(
+      throwError(() =>
+        Object.assign(new Error('unavailable'), {
+          isAxiosError: true,
+          response: { status: 503 },
+        }),
+      ),
+    );
+    await api.get(path).query({ action: canonical }).expect(503);
+    expect(budget.failure).not.toHaveBeenCalled();
+    get.mockReturnValueOnce(of({ data: turnout }));
+    await api.get(path).query({ action: canonical }).expect(200);
+  });
+});
 
 describe('Network DRep gateway history API', () => {
   it('uses one authenticated aggregate request and preserves gaps, zero, null and exact amounts', async () => {

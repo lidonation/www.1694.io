@@ -1,4 +1,5 @@
 'use client';
+import { drepLinkPath } from '@/lib/profileTabs';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { AdaAmount } from '@/components/formatting/Values';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
@@ -49,7 +50,7 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
                 Delegated
               </Typography>
               <Box className="flex items-center overflow-hidden text-gray-300">
-                <Link href={`/dreps/${cip129Identifier}`}>
+                <Link href={drepLinkPath(cip129Identifier)}>
                   <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>
                     (CIP-129) {shortenAddress(cip129Identifier, 12)}
                   </Typography>
@@ -72,7 +73,7 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
                 </Tooltip>
               </Box>
               <Box className="flex items-center overflow-hidden text-gray-300">
-                <Link href={`/dreps/${currentDelegation?.drep_view}`}>
+                <Link href={drepLinkPath(currentDelegation?.drep_view ?? '')}>
                   <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>
                     (Legacy) {shortenAddress(currentDelegation?.drep_view, 12)}
                   </Typography>

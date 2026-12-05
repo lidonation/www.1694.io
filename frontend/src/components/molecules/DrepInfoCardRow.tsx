@@ -1,4 +1,5 @@
 'use client';
+import { drepLinkPath } from '@/lib/profileTabs';
 import { externalUrl } from '@/lib/external/urls';
 import React from 'react';
 import DrepInfoCard from '../atoms/DrepInfoCard';
@@ -48,7 +49,9 @@ const DrepInfoCardRow = () => {
         action={{
           label: isConnected ? 'See Your Profile' : 'Connect Wallet',
           href: isConnected
-            ? `/dreps/${currentDelegation?.currentDelegation?.drep_view}`
+            ? drepLinkPath(
+                currentDelegation?.currentDelegation?.drep_view ?? '',
+              )
             : '',
         }}
         clicked={isConnected ? undefined : () => openModal(ModalType.LOGIN)}
@@ -63,7 +66,9 @@ const DrepInfoCardRow = () => {
         action={{
           label: isConnected ? 'Go To Your Timeline' : 'Connect Wallet',
           href: isConnected
-            ? `/dreps/${currentDelegation?.currentDelegation?.drep_view}`
+            ? drepLinkPath(
+                currentDelegation?.currentDelegation?.drep_view ?? '',
+              )
             : '',
         }}
         description={

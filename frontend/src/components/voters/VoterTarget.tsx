@@ -1,4 +1,5 @@
 'use client';
+import { drepLinkPath } from '@/lib/profileTabs';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/components/ui/Link';
 import {
@@ -18,7 +19,7 @@ export function VoterTarget({ row }: { row: VoterHistoryRow }) {
   return (
     <div className="min-w-0 wrap-anywhere">
       <Link
-        href={`/dreps/${encodeURIComponent(id)}`}
+        href={drepLinkPath(id)}
         lang={named ? '' : undefined}
         translate={named ? 'no' : undefined}
         aria-label={named ? name : `${shortenVoterId(id)} (${id})`}
