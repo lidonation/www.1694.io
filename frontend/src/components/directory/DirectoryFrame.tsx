@@ -19,6 +19,9 @@ export function DirectoryFrame({
     filters: string;
     results: string;
     toolbar: ReactNode;
+    introduction?: ReactNode;
+    resultStatus?: ReactNode;
+    resultsHeadingVisible?: boolean;
   };
 }) {
   const t = useTranslations('directory');
@@ -49,6 +52,7 @@ export function DirectoryFrame({
             {t('what')}
           </Link>
         )}
+        {content?.introduction}
       </header>
       {!content && (
         <section data-directory-slot="governance-figures" className="min-w-0">
@@ -62,13 +66,22 @@ export function DirectoryFrame({
           {content?.toolbar ?? <DirectoryToolbar />}
         </section>
       )}
+      {content?.resultStatus}
       {/* Short result sets need enough room below the search to keep the
           browser from clamping the current scroll position. */}
       <section
         data-directory-slot="directory-results"
         className="min-h-[max(16rem,calc(100svh-40rem))] min-w-0 [overflow-anchor:none]"
       >
-        <h2 className="sr-only">{content?.results ?? t('results')}</h2>
+        <h2
+          className={
+            content?.resultsHeadingVisible
+              ? 'type-title-md mb-space-4'
+              : 'sr-only'
+          }
+        >
+          {content?.results ?? t('results')}
+        </h2>
         {children}
       </section>
     </div>

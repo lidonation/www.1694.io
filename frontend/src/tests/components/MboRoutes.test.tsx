@@ -38,15 +38,23 @@ test('directory has an accessible heading, real group links, named controls and 
     });
     expect(result.ok, result.error?.message).toBe(true);
   });
-  // Results follow the draft at once; the address waits for typing to pause.
-  expect(
-    screen.getByRole('status', { name: 'Group results' }),
-  ).toHaveTextContent('1 entry');
+  // Cards follow the draft at once; the count and address settle after typing.
+  expect(screen.getByRole('list', { name: 'Results' }).children).toHaveLength(
+    1,
+  );
+  expect(screen.getByRole('status', { name: 'Results' })).toHaveTextContent(
+    '5 entries',
+  );
   expect(nav.router.replace).not.toHaveBeenCalled();
   await vi.waitFor(() =>
     expect(nav.router.replace).toHaveBeenLastCalledWith(
       '/en/cardano-mbos-groups?q=PRAGMA',
       { scroll: false },
+    ),
+  );
+  await vi.waitFor(() =>
+    expect(screen.getByRole('status', { name: 'Results' })).toHaveTextContent(
+      '1 entry',
     ),
   );
   expect(nav.router.replace).toHaveBeenCalledTimes(1);
