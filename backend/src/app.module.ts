@@ -1,5 +1,7 @@
+import { EntityDetailsModule } from './entity-details/entity-details.module';
 import { DonorNamesModule } from './donor-names/donor-names.module';
 import { EntityClaimsModule } from './entity-claims/entity-claims.module';
+import { EntityWalletLinksModule } from './entity-wallet-links/entity-wallet-links.module';
 import { EntityDisputesModule } from './entity-disputes/entity-disputes.module';
 import { EntityReviewModule } from './entity-review/entity-review.module';
 import { EntityProfileModule } from './entity-registry/entity-profile.module';
@@ -61,6 +63,8 @@ import { FundingGroupsModule } from './funding-groups/funding-groups.module';
     EntityProfileModule,
     EntityReviewModule,
     EntityClaimsModule,
+    EntityWalletLinksModule,
+    EntityDetailsModule,
     EntityDisputesModule,
     EntitiesModule,
     HistoryModule,

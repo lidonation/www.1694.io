@@ -1,0 +1,80 @@
+'use client';
+
+import Image from 'next/image';
+import { useState, type ReactNode } from 'react';
+import { logoPlate, type FundingGroup } from '@/lib/fundingGroups';
+import { Badge } from '@/components/ui/Badge';
+
+/** Identity treatment shared by the process card and directory variant. */
+export function GroupCardIdentity({
+  logo,
+  name,
+  kindLabel,
+  headingLevel = 2,
+  id,
+}: {
+  logo?: FundingGroup['logo'] | null;
+  name: ReactNode;
+  kindLabel: string;
+  headingLevel?: 2 | 3;
+  id?: string;
+}) {
+  const [failedFor, setFailedFor] = useState<string>();
+  const logoKey = logo ? `${logo.light}|${logo.dark}|${logo.icon}` : undefined;
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
+  const image = (logo: FundingGroup['logo'], dark: boolean) => (
+    <span
+      data-theme={dark ? 'dark' : logoPlate(logo.lightTreatment)}
+      className="bg-surface-raised flex h-10 items-center"
+    >
+      {logo.icon && (
+        <Image
+          unoptimized
+          width={40}
+          height={40}
+          src={logo.icon}
+          alt=""
+          onError={() => setFailedFor(logoKey)}
+          className="tablet:hidden h-auto max-h-10 max-w-10 object-contain"
+        />
+      )}
+      <Image
+        unoptimized
+        width={160}
+        height={40}
+        src={dark ? logo.dark : logo.light}
+        alt=""
+        onError={() => setFailedFor(logoKey)}
+        className={`h-auto max-h-10 max-w-40 object-contain ${logo.icon ? 'tablet:block hidden' : ''}`}
+      />
+    </span>
+  );
+  return (
+    <div className="gap-space-4 flex min-w-0 flex-wrap items-center">
+      <span
+        className="rounded-small flex h-10 max-w-40 shrink-0 items-center overflow-hidden"
+        aria-hidden="true"
+      >
+        {logo && failedFor !== logoKey ? (
+          <>
+            <span className="flex [[data-theme=dark]_&]:hidden">
+              {image(logo, false)}
+            </span>
+            <span className="hidden [[data-theme=dark]_&]:flex">
+              {image(logo, true)}
+            </span>
+          </>
+        ) : (
+          <span
+            data-logo-placeholder
+            className="bg-surface-sunken border-border-subtle size-10 rounded border"
+          />
+        )}
+      </span>
+      <Heading id={id} className="type-title-md min-w-0 wrap-anywhere">
+        {name}
+      </Heading>
+      <Badge kind="neutral">{kindLabel}</Badge>
+    </div>
+  );
+}

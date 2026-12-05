@@ -1,10 +1,12 @@
+import { donorSourcesSql } from '../donor-names/donor-names.sql';
+
 /**
  * One statement keeps the checkpoint, range and movement evidence in one snapshot.
  * $2 is the requested first epoch; when absent the default 73-epoch window is
  * derived here from the horizon (chain epoch $4, else the held checkpoint), so an
  * open-ended request never reads the whole history.
  */
-export const TREASURY_HISTORY_SQL = `WITH h AS (
+export const TREASURY_HISTORY_SQL = `${donorSourcesSql}, h AS (
   SELECT latest_epoch, read_at FROM treasury_history_sync WHERE network=$1
 ), w AS (
   SELECT COALESCE($2::int, GREATEST(0, LEAST($3::int, COALESCE($4::int, h.latest_epoch)) - 72)) AS lo,
@@ -23,8 +25,18 @@ SELECT
     FROM treasury_epochs, w WHERE network=$1 AND epoch BETWEEN w.lo AND w.hi
   ) e),'[]'::jsonb) AS epochs,
   COALESCE((SELECT jsonb_agg(to_jsonb(m) ORDER BY epoch,kind,reference) FROM (
-    SELECT epoch, kind, reference, amount::text, tx_hash, occurred_at::text, paying_addresses
-    FROM treasury_movements, w WHERE network=$1 AND epoch BETWEEN w.lo AND w.hi
+    SELECT m.epoch, m.kind, m.reference, m.amount::text, m.tx_hash, m.occurred_at::text, m.paying_addresses,
+      COALESCE((SELECT jsonb_agg(jsonb_build_object(
+        'stakeAddress',n.stake_address,'text',s.name,
+        'kind',CASE WHEN s.drep_profile_id IS NOT NULL THEN 'drep' ELSE 'entity' END,
+        'target',COALESCE(e.slug,s.id),'method',n.method,'provedAt',n.proved_at
+      ) ORDER BY n.stake_address)
+      FROM donation_donor_names n
+      JOIN sources s ON s.drep_profile_id=n.drep_profile_id OR s.entity_id=n.entity_id
+      LEFT JOIN entities e ON e.id=s.entity_id
+      WHERE m.kind='donation' AND n.network=m.network AND n.epoch=m.epoch
+        AND n.reference=m.reference AND n.removed_at IS NULL),'[]'::jsonb) AS donor_names
+    FROM treasury_movements m, w WHERE m.network=$1 AND m.epoch BETWEEN w.lo AND w.hi
   ) m),'[]'::jsonb) AS movements`;
 
 /** Never fall back to zero for a missing recipient row or unnormalised action. */

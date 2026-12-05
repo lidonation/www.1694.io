@@ -28,6 +28,7 @@ import {
 } from '../src/auth/session-cookie';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
+import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
 import catalogue from '../src/entity-registry/data/public-record-2026-11-19.json';
 import type { OwnEntityClaim } from '../src/entity-claims/entity-claims.contract';
@@ -129,6 +130,7 @@ describe.skipIf(!databaseUrl)(
         await new EntityRegistry1796400000000().up(m as never);
         await new EntityReviewAudit1796421000000().up(m as never);
         await new EntityClaims1796422000000().up(m as never);
+        await new EntityWalletLinks1796424000000().up(m as never);
         for (const [id, slug] of [
           [entityId, 'claim-test'],
           ['ent_no_domain', 'no-domain'],

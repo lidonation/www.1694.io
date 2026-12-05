@@ -2,27 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useDebouncedCallback } from 'use-debounce';
+import { useDebouncedCallback, useDebounce } from 'use-debounce';
 import { DirectoryFrame } from '@/components/directory/DirectoryFrame';
 import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { focusRing, cx } from '@/components/ui/classes';
-import { Link } from '@/navigation';
+import { MboGroupCard } from './MboGroupCard';
 import { useMboUrl } from '@/hooks/useMboUrl';
 import { filterMboGroups, type MboGroup } from '@/lib/mboGroups';
-import {
-  mboKinds,
-  mboRoles,
-  mboPath,
-  mboSearchMaxLength,
-} from '@/lib/mboRoutes';
+import { mboKinds, mboRoles, mboSearchMaxLength } from '@/lib/mboRoutes';
 
 export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
   const t = useTranslations('mboRoutes');
   const shell = useTranslations('shell');
+  const directory = useTranslations('mboDirectory');
   const { state, write, dropped } = useMboUrl();
   const [search, setSearch] = useState({ observed: state.q, draft: state.q });
   // Filtering is local, so results follow the draft at once. The address (and
@@ -53,18 +48,73 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
       ...state,
       q: search.draft.trim().slice(0, mboSearchMaxLength).trim(),
     });
+  const [settledCount] = useDebounce(results?.length, 350);
+  const active = [
+    search.draft.trim()
+      ? directory('searchFilter', { query: search.draft.trim() })
+      : '',
+    state.kind ? `${t('kind')}: ${t(`kinds.${state.kind}`)}` : '',
+    state.role ? `${t('role')}: ${t(`roles.${state.role}`)}` : '',
+  ].filter(Boolean);
   return (
     <DirectoryFrame
       content={{
         title: shell('mbos'),
         home: shell('home'),
-        lead: t('lead'),
+        lead: directory('lead'),
         filters: t('filters'),
-        results: t('results'),
+        results: directory('results'),
+        resultsHeadingVisible: true,
+        introduction: groups ? (
+          <>
+            <p className="type-body-small text-text-secondary">
+              {t('count', { count: groups.length })}
+            </p>
+            <p className="type-body-small text-text-secondary">
+              {t('coverage')}
+            </p>
+          </>
+        ) : null,
+        resultStatus: groups ? (
+          <div className="gap-space-3 flex min-w-0 flex-wrap items-center justify-between">
+            <div className="gap-space-2 flex min-w-0 flex-col">
+              <p
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                aria-label={directory('results')}
+              >
+                {t('count', { count: settledCount ?? groups.length })}
+              </p>
+              <p className="type-body-small text-text-secondary wrap-anywhere">
+                {active.length
+                  ? directory('activeFilters', { filters: active.join(' · ') })
+                  : directory('noFilters')}
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                commitSearch.cancel();
+                setSearch({ observed: state.q, draft: '' });
+                write({ q: '', kind: undefined, role: undefined });
+              }}
+            >
+              {t('reset')}
+            </Button>
+          </div>
+        ) : null,
         toolbar: groups ? (
-          <div className="gap-space-4 flex min-w-0 flex-wrap items-end">
+          <search
+            aria-label={t('filters')}
+            className="gap-space-4 flex min-w-0 flex-wrap items-end [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:h-11"
+          >
             <div className="min-w-0 grow basis-64">
               <SearchField
+                name="q"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 label={t('search')}
                 placeholder={t('search')}
                 labelVisible
@@ -79,7 +129,9 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
               />
             </div>
             <SelectButton
+              name="kind"
               label={t('kind')}
+              showLabel
               value={state.kind ?? 'all'}
               options={[
                 { value: 'all', label: t('allKinds') },
@@ -96,7 +148,9 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
               }
             />
             <SelectButton
+              name="role"
               label={t('role')}
+              showLabel
               value={state.role ?? 'all'}
               options={[
                 { value: 'all', label: t('allRoles') },
@@ -112,17 +166,7 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
                 })
               }
             />
-            <Button
-              variant="secondary"
-              onClick={() => {
-                commitSearch.cancel();
-                setSearch({ observed: state.q, draft: '' });
-                write({ q: '', kind: undefined, role: undefined });
-              }}
-            >
-              {t('reset')}
-            </Button>
-          </div>
+          </search>
         ) : null,
       }}
     >
@@ -132,48 +176,30 @@ export function MboDirectory({ groups }: { groups?: MboGroup[] }) {
             {t('unknownKind')}
           </Alert>
         )}
-        {!results ? (
+        {!results && (
           <StatePanel headingLevel={2} title={t('failed')}>
             <p>{t('failedBody')}</p>
           </StatePanel>
-        ) : (
-          <>
-            <p className="type-body-small text-text-secondary">
-              {t('coverage')}
-            </p>
-            <p role="status" aria-label={t('results')}>
-              {t('count', { count: results.length })}
-            </p>
-            {!results.length && (
-              <StatePanel headingLevel={2} title={t('empty')}>
-                <p>{t('emptyBody')}</p>
-              </StatePanel>
-            )}
-            <ul className="gap-space-4 flex flex-col">
-              {results.map((group) => (
-                <li key={group.slug}>
-                  <Link
-                    lang="en"
-                    translate="no"
-                    className={cx(
-                      'type-title-sm text-action-primary rounded-small underline underline-offset-4',
-                      focusRing,
-                    )}
-                    href={mboPath(group.slug)}
-                  >
-                    {group.name}
-                  </Link>
-                  <p
-                    lang="en"
-                    translate="no"
-                    className="type-body text-text-secondary"
-                  >
-                    {group.description}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </>
+        )}
+        {results?.length === 0 && (
+          <StatePanel headingLevel={2} title={t('empty')}>
+            <p>{t('emptyBody')}</p>
+          </StatePanel>
+        )}
+        {/* An empty list would be announced as "Results, 0 items" beside the empty state. */}
+        {results && results.length > 0 && (
+          <ul
+            role="list"
+            aria-label={directory('results')}
+            data-mbo-grid
+            className="gap-space-5 grid min-w-0 grid-cols-1 md:grid-cols-2"
+          >
+            {results.map((group) => (
+              <li key={group.slug} className="min-w-0">
+                <MboGroupCard group={group} groups={groups ?? []} />
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </DirectoryFrame>

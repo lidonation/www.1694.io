@@ -821,3 +821,25 @@ test("shared Pulse control rejects malformed and oversized bodies without stoppi
     await server.close();
   }
 });
+
+test("Groups directory fixture is opt-in and resets without changing other specs", async () => {
+  const server = await startArchiveFixture("http://127.0.0.1:0");
+  const control = (body) => fetch(server.origin + "/__mbo-directory", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body,
+  });
+  try {
+    assert.equal((await fetch(server.origin + "/funding-groups")).status, 404);
+    assert.equal((await control("{bad")).status, 400);
+    assert.equal((await control(JSON.stringify({ enabled: true }))).status, 204);
+    const response = await fetch(server.origin + "/funding-groups");
+    const directory = await response.json();
+    assert.equal(directory.total, directory.entries.length);
+    assert.equal(directory.count, 6);
+    const pragma = directory.entries.find((group) => group.slug === "pragma");
+    assert.equal(pragma.fundingSummary.state, "not-applicable");
+    assert.equal(JSON.stringify(pragma.fundingSummary).includes('"value"'), false);
+    assert.equal((await control(JSON.stringify({ enabled: false }))).status, 204);
+    assert.equal((await fetch(server.origin + "/funding-groups")).status, 404);
+    assert.equal((await fetch(server.origin + "/cip1694/history?page=1")).status, 200);
+  } finally { await server.close(); }
+});

@@ -28,6 +28,7 @@ import {
 import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
+import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { FundingGroups1796175000000 } from '../src/migrations/1796175000000-FundingGroups';
 import { EntitiesModule } from '../src/entity-registry/entities.module';
 import { EntityFundsService } from '../src/entity-registry/entity-funds.service';
@@ -118,10 +119,11 @@ describe.skipIf(!url)(
         await new EntityRegistry1796400000000().up(m as never);
         await new EntityProfileProvenance1796412000000().up(m as never);
         await new EntityDisputes1796422000000().up(m as never);
-        await m.query(`CREATE TABLE proposals(id text,tx_hash text,cert_index integer,governance_type text,expiration_epoch integer,enacted_epoch integer,ratified_epoch integer,expired_epoch integer,dropped_epoch integer);
+        await m.query(`CREATE TABLE proposals(id text,tx_hash text,cert_index integer,governance_type text,expiration_epoch integer,enacted_epoch integer,ratified_epoch integer,expired_epoch integer,dropped_epoch integer,return_stake_address text);
     CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);
     CREATE TABLE cardano_sync_completion(scope text PRIMARY KEY,epoch integer,finished_at timestamptz);
     INSERT INTO cardano_sync_completion VALUES('proposals-sync:all',701,'2026-12-01');`);
+        await new EntityWalletLinks1796424000000().up(m as never);
       });
       const source = Object.create(db) as DataSource;
       source.getRepository = (() => ({

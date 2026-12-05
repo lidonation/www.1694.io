@@ -3787,7 +3787,11 @@
       "actionTied": "ガバナンスアクションを関連付け",
       "actionUntied": "ガバナンスアクションの関連付けを解除",
       "proposalTied": "提案を関連付け",
-      "proposalUntied": "提案の関連付けを解除"
+      "proposalUntied": "提案の関連付けを解除",
+      "walletLinked": "署名付きメッセージでウォレットを連携",
+      "walletLinkedOffline": "署名付きメッセージでウォレットを連携（オフライン署名）",
+      "walletWithdrawn": "ウォレットの連携を取り下げ",
+      "walletRevoked": "ウォレットの連携を取り消し"
     }
   },
   "mboRoutes": {
@@ -3868,5 +3872,46 @@
     "edit": "情報を編集",
     "wallets": "リンクされたウォレット",
     "linkWallet": "ウォレットをリンク"
+  },
+  "mboDirectory": {
+    "lead": "資金を受け取るチームと資金を管理するグループを調べます。",
+    "results": "検索結果",
+    "searchFilter": "名前：「{query}」",
+    "activeFilters": "適用中のフィルター：{filters}",
+    "noFilters": "すべての種類 · すべての役割",
+    "fundingRole": "資金に関する役割：{role}",
+    "recipient": "受領者",
+    "administrator": "管理者",
+    "both": "受領者兼管理者",
+    "none": "資金に関する役割なし",
+    "unverified": "役割未検証",
+    "projectOf": "所属プロジェクト：{name}",
+    "relatedProject": "関連プロジェクト：{name}",
+    "sources": "{name} の情報源",
+    "identity": "基本情報",
+    "relationship": "関連性",
+    "evidenceUnavailable": "情報源の詳細は利用できません。",
+    "ownFunding": "自らのプロジェクトへの資金",
+    "bothSummary": "自らのプロジェクトへの資金と管理する資金は別の指標です。それぞれの情報源はグループの記録で確認できます。",
+    "ownUnavailable": "検証済みの自らのプロジェクトへの助成記録は読み込まれていません。",
+    "notApplicable": "該当なし",
+    "perProposal": "提案ごと",
+    "lumpSum": "一括交付",
+    "currentUnavailable": "現在のサイクルは利用できません",
+    "current": "現在",
+    "historical": "過去",
+    "awarded": "助成決定額",
+    "paid": "委託先への支払額",
+    "received": "一括受領額",
+    "distributed": "受領者への分配額",
+    "submissions": "提出件数",
+    "requested": "申請額",
+    "fundingFigures": "資金の数値",
+    "states": {
+      "not-started": "未開始",
+      "open": "受付中",
+      "closed": "終了",
+      "ongoing": "進行中"
+    }
   }
 }

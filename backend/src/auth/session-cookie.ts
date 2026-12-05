@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import type { CookieOptions, Request, Response } from 'express';
+import { createHash } from 'node:crypto';
 
 export const SESSION_COOKIE = '__Host-session1694';
 export const SESSION_LIFETIME_SECONDS = 24 * 60 * 60;
@@ -31,6 +32,25 @@ export function sessionCookieExtractor(req: Request): string | null {
   } catch {
     return null;
   }
+}
+
+/** A request that passed the JWT cookie guard. */
+export type SignedInRequest = Request & { user: { stakeKey: string } };
+
+/**
+ * The signed-in stake key and a SHA-256 fingerprint of the session cookie, which
+ * bound challenges (donor naming, wallet links) are tied to.
+ */
+export function boundSession(req: SignedInRequest): {
+  stakeKey: string;
+  sessionId: string;
+} {
+  return {
+    stakeKey: req.user.stakeKey,
+    sessionId: createHash('sha256')
+      .update(sessionCookieExtractor(req) ?? '')
+      .digest('hex'),
+  };
 }
 
 export function configureSessionSecurity(

@@ -3787,7 +3787,11 @@
       "actionTied": "Hatua ya utawala imehusishwa",
       "actionUntied": "Uhusiano wa hatua ya utawala umeondolewa",
       "proposalTied": "Pendekezo limehusishwa",
-      "proposalUntied": "Uhusiano wa pendekezo umeondolewa"
+      "proposalUntied": "Uhusiano wa pendekezo umeondolewa",
+      "walletLinked": "Pochi imeunganishwa kwa ujumbe uliotiwa saini",
+      "walletLinkedOffline": "Pochi imeunganishwa kwa ujumbe uliotiwa saini nje ya mtandao",
+      "walletWithdrawn": "Muunganisho wa pochi umeondolewa",
+      "walletRevoked": "Muunganisho wa pochi umebatilishwa"
     }
   },
   "mboRoutes": {
@@ -3868,5 +3872,46 @@
     "edit": "Hariri taarifa",
     "wallets": "Pochi zilizounganishwa",
     "linkWallet": "Unganisha pochi"
+  },
+  "mboDirectory": {
+    "lead": "Chunguza timu zinazopokea ufadhili na vikundi vinavyousimamia.",
+    "results": "Matokeo",
+    "searchFilter": "Jina: “{query}”",
+    "activeFilters": "Vichujio vinavyotumika: {filters}",
+    "noFilters": "Aina zote · Majukumu yote",
+    "fundingRole": "Jukumu la ufadhili: {role}",
+    "recipient": "Mpokeaji",
+    "administrator": "Msimamizi",
+    "both": "Mpokeaji na msimamizi",
+    "none": "Hakuna jukumu la ufadhili",
+    "unverified": "Jukumu halijathibitishwa",
+    "projectOf": "Mradi wa: {name}",
+    "relatedProject": "Mradi unaohusiana: {name}",
+    "sources": "Vyanzo vya {name}",
+    "identity": "Utambulisho",
+    "relationship": "Uhusiano",
+    "evidenceUnavailable": "Maelezo ya chanzo hayapatikani.",
+    "ownFunding": "Ufadhili wa miradi binafsi",
+    "bothSummary": "Ufadhili wa miradi binafsi na fedha zinazosimamiwa ni vipimo tofauti. Fungua rekodi ya kikundi uone vyanzo vya kila kimoja.",
+    "ownUnavailable": "Hakuna rekodi zilizothibitishwa za ruzuku za miradi binafsi zilizopakiwa.",
+    "notApplicable": "Haitumiki",
+    "perProposal": "Kwa kila pendekezo",
+    "lumpSum": "Mkupuo",
+    "currentUnavailable": "Mzunguko wa sasa haupatikani",
+    "current": "Ya sasa",
+    "historical": "Ya kihistoria",
+    "awarded": "Zilizotolewa kama ruzuku",
+    "paid": "Zilizolipwa kwa watoa huduma",
+    "received": "Mkupuo uliopokelewa",
+    "distributed": "Zilizosambazwa kwa wapokeaji",
+    "submissions": "Mawasilisho",
+    "requested": "Zilizoombwa",
+    "fundingFigures": "Takwimu za ufadhili",
+    "states": {
+      "not-started": "Haujaanza",
+      "open": "Wazi",
+      "closed": "Umefungwa",
+      "ongoing": "Unaendelea"
+    }
   }
 }

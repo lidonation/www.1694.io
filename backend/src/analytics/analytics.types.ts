@@ -1,3 +1,5 @@
+import type { TreasuryDonorWallet } from './analytics.schemas';
+
 export interface AnalyticsPeriod {
   from: number;
   to: number;
@@ -56,7 +58,7 @@ export interface TreasuryDonation {
   payingAddresses: { address: string; stake_address: string | null }[] | null;
   kind: 'donation' | 'deposit_not_returned';
   depositKind: 'proposal_deposit' | 'pool_deposit' | null;
-  donorName: null;
+  wallets: TreasuryDonorWallet[];
 }
 
 export interface TreasuryWithdrawalData {
