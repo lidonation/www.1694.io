@@ -8,6 +8,7 @@ import {
   type EntityProfileResult,
 } from '@/lib/entityProfile';
 import { z } from 'zod';
+import { getPublicJson } from './getPublicJson';
 
 async function read(path: string) {
   const response = await fetch(
@@ -89,15 +90,14 @@ export async function getEntitySlugs(): Promise<string[]> {
   });
   const slugs: string[] = [];
   for (let page = 1; page <= slugPageLimit; page++) {
-    try {
-      const response = await read(`entities?page=${page}`);
-      if (!response.ok) break;
-      const body = schema.parse(await response.json());
-      slugs.push(...body.data.map((row) => row.slug).filter(isEntitySlug));
-      if (page >= body.totalPages) break;
-    } catch {
-      break;
-    }
+    const body = await getPublicJson<z.infer<typeof schema>>(
+      'entities',
+      schema,
+      { page: String(page) },
+    );
+    if (!body) break;
+    slugs.push(...body.data.map((row) => row.slug).filter(isEntitySlug));
+    if (page >= body.totalPages) break;
   }
   return slugs;
 }

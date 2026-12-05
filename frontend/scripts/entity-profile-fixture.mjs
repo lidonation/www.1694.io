@@ -65,7 +65,6 @@ export async function startEntityProfileFixture({
   await once(server, 'listening');
   return {
     origin: `http://127.0.0.1:${port}`,
-    actionId: action.id,
     close: async () => {
       await new Promise((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()));

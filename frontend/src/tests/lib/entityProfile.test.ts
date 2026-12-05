@@ -173,7 +173,7 @@ describe('getEntityProfile', () => {
       )
       .mockResolvedValueOnce(answer(503));
     expect(await getEntitySlugs()).toEqual(['kijani-labs', 'intersect']);
-    expect(fetchMock.mock.calls[1][0]).toMatch(/\/entities\?page=2$/);
+    expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/entities\?page=2$/);
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
