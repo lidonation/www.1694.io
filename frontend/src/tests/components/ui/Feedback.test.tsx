@@ -23,7 +23,7 @@ test.each(kinds)('%s badge has a word and a non-colour mark', (kind) => {
   );
 });
 
-test.each(['dash', 'ring'] as const)(
+test.each(['dash', 'ring', 'tick'] as const)(
   'a %s mark replaces the implied one and stays decorative',
   (mark) => {
     renderUi(

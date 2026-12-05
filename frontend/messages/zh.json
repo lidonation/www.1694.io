@@ -2347,7 +2347,14 @@
     "unimportedName": "{metric}：尚未导入",
     "unpublishedExplanation": "该组织尚未公布此数字。",
     "unimportedExplanation": "此数字存在于该团体的工具中，但尚未导入。",
-    "linkWallet": "关联该组织的钱包"
+    "linkWallet": "关联该组织的钱包",
+    "claimToPublish": "您是 {name} 吗？认领此资料以发布该数字",
+    "linkForTransparency": "关联钱包以示透明",
+    "unpublishedBy": "{name} 尚未公布此数字。",
+    "notAttributable": "无法归属",
+    "unattributableName": "{metric}：无法归属。{reason}",
+    "chainShowsNone": "链上没有记录。",
+    "noneName": "{value}。链上没有记录。"
   },
   "cycleSummary": {
     "region": "周期摘要",
@@ -3487,6 +3494,70 @@
       "sourceWithoutStart": "来源：{source} · 更新于纪元 {updated}",
       "readingEpochOnly": "纪元 {epoch}。",
       "readingNone": "无记录"
+    }
+  },
+  "entityParts": {
+    "status": {
+      "unclaimed": "未认领",
+      "claimed": "已认领",
+      "walletLinked": "已认领 · 已关联钱包"
+    },
+    "kinds": {
+      "organisation": "组织",
+      "company": "公司",
+      "open_source_project": "开源项目",
+      "dao": "DAO",
+      "member_based_organisation": "会员制组织",
+      "community_group": "社区团体",
+      "person": "个人"
+    },
+    "card": {
+      "governanceActions": "治理行动",
+      "proposals": "链下提案",
+      "awarded": "已授予",
+      "groupFigures": "数字见其团体页面",
+      "viewProfile": "查看资料",
+      "viewProfileName": "查看资料：{name}"
+    },
+    "line": {
+      "entity": "实体",
+      "submittedBy": "提交方",
+      "linkName": "{label}：{name}，{status}",
+      "basis": {
+        "metadata": "通过该行动自身的元数据关联",
+        "publicRecord": "通过公开记录与该行动关联",
+        "person": "由 Lido Nation 的工作人员与该行动关联"
+      }
+    },
+    "linkBlock": {
+      "group": {
+        "title": "团体页面",
+        "text": "{name} 也运营一个资助流程。其周期、提案和数字见团体页面。",
+        "link": "前往团体页面",
+        "linkName": "前往团体页面：{name}"
+      },
+      "drep": {
+        "title": "DRep 资料",
+        "text": "{name} 也是 DRep。其投票和委托见 DRep 资料。",
+        "link": "前往 DRep 资料",
+        "linkName": "前往 DRep 资料：{name}"
+      }
+    },
+    "wallet": {
+      "statement": "控制该行动押金退回的地址",
+      "method": {
+        "signedMessage": "签名消息",
+        "transaction": "链上交易"
+      },
+      "proved": "{date} 证明",
+      "lastConfirmed": "最后确认于 {date}",
+      "shared": "{count, plural, other {该地址也是另外 # 个治理行动的退回地址。}}",
+      "disclaimer": "这并不表明是谁撰写或提交了该行动。",
+      "rowName": "质押地址 {address}。{statement}：{action}。{method} · {date}。",
+      "copyAddress": "复制质押地址 {address}",
+      "copied": "已复制质押地址",
+      "viewAddress": "查看地址",
+      "viewAddressName": "在 {destination} 上查看地址 {address}。将离开 1694.io，在新标签页中打开"
     }
   }
 }

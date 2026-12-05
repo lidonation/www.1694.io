@@ -2870,7 +2870,14 @@
     "unimportedName": "{metric}: not imported yet",
     "unpublishedExplanation": "The organisation has not published this figure.",
     "unimportedExplanation": "This figure exists in the group's tool but has not been imported yet.",
-    "linkWallet": "Link the organisation's wallet"
+    "linkWallet": "Link the organisation's wallet",
+    "claimToPublish": "Are you {name}? Claim this profile to publish it",
+    "linkForTransparency": "Link a wallet for transparency",
+    "unpublishedBy": "{name} has not published this figure.",
+    "notAttributable": "Not attributable",
+    "unattributableName": "{metric}: not attributable. {reason}",
+    "chainShowsNone": "The chain shows none.",
+    "noneName": "{value}. The chain shows none."
   },
   "cycleSummary": {
     "region": "Cycle summary",
@@ -3487,6 +3494,70 @@
       "decisionTitle": "Operating Group decision",
       "decisionHow": "A five-member Operating Group reviews recommendations; Intersect and the custodian execute.",
       "decisionPassed": "Operating Group votes to release Phase 3; decisions so far: not published."
+    }
+  },
+  "entityParts": {
+    "status": {
+      "unclaimed": "Not claimed",
+      "claimed": "Claimed",
+      "walletLinked": "Claimed · wallet linked"
+    },
+    "kinds": {
+      "organisation": "Organisation",
+      "company": "Company",
+      "open_source_project": "Open-source project",
+      "dao": "DAO",
+      "member_based_organisation": "Member-based organisation",
+      "community_group": "Community group",
+      "person": "Person"
+    },
+    "card": {
+      "governanceActions": "Governance actions",
+      "proposals": "Off-chain proposals",
+      "awarded": "Awarded",
+      "groupFigures": "Figures are on its group page",
+      "viewProfile": "View profile",
+      "viewProfileName": "View profile of {name}"
+    },
+    "line": {
+      "entity": "Entity",
+      "submittedBy": "Submitted by",
+      "linkName": "{label}: {name}, {status}",
+      "basis": {
+        "metadata": "Tied to this action by its own metadata",
+        "publicRecord": "Tied to this action by the public record",
+        "person": "Tied to this action by a person at Lido Nation"
+      }
+    },
+    "linkBlock": {
+      "group": {
+        "title": "Group page",
+        "text": "{name} also runs a funding process. Its cycles, proposals and figures are on its group page.",
+        "link": "Go to the group page",
+        "linkName": "Go to the group page of {name}"
+      },
+      "drep": {
+        "title": "DRep profile",
+        "text": "{name} is also a DRep. Its votes and delegations are on its DRep profile.",
+        "link": "Go to the DRep profile",
+        "linkName": "Go to the DRep profile of {name}"
+      }
+    },
+    "wallet": {
+      "statement": "Controls the address this action’s deposit returns to",
+      "method": {
+        "signedMessage": "Signed message",
+        "transaction": "On-chain transaction"
+      },
+      "proved": "Proved {date}",
+      "lastConfirmed": "Last confirmed {date}",
+      "shared": "{count, plural, one {This address is also the return address of # other governance action.} other {This address is also the return address of # other governance actions.}}",
+      "disclaimer": "This does not show who wrote or submitted the action.",
+      "rowName": "Stake address {address}. {statement}: {action}. {method} · {date}.",
+      "copyAddress": "Copy stake address {address}",
+      "copied": "Stake address copied",
+      "viewAddress": "View address",
+      "viewAddressName": "View address {address} on {destination}. Leaves 1694.io, opens in a new tab"
     }
   }
 }

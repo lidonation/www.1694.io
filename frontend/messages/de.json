@@ -2347,7 +2347,14 @@
     "unimportedName": "{metric}: noch nicht importiert",
     "unpublishedExplanation": "Die Organisation hat diese Zahl nicht veröffentlicht.",
     "unimportedExplanation": "Diese Zahl gibt es im Tool der Gruppe, sie wurde aber noch nicht importiert.",
-    "linkWallet": "Wallet der Organisation verknüpfen"
+    "linkWallet": "Wallet der Organisation verknüpfen",
+    "claimToPublish": "Sind Sie {name}? Beanspruchen Sie dieses Profil, um die Zahl zu veröffentlichen",
+    "linkForTransparency": "Für Transparenz ein Wallet verknüpfen",
+    "unpublishedBy": "{name} hat diese Zahl nicht veröffentlicht.",
+    "notAttributable": "Nicht zuordenbar",
+    "unattributableName": "{metric}: nicht zuordenbar. {reason}",
+    "chainShowsNone": "Die Chain zeigt keinen Betrag.",
+    "noneName": "{value}. Die Chain zeigt keinen Betrag."
   },
   "cycleSummary": {
     "region": "Zyklusübersicht",
@@ -3487,6 +3494,70 @@
       "sourceWithoutStart": "Quelle: {source} · Aktualisiert in Epoche {updated}",
       "readingEpochOnly": "Epoche {epoch}.",
       "readingNone": "Nichts erfasst"
+    }
+  },
+  "entityParts": {
+    "status": {
+      "unclaimed": "Nicht beansprucht",
+      "claimed": "Beansprucht",
+      "walletLinked": "Beansprucht · Wallet verknüpft"
+    },
+    "kinds": {
+      "organisation": "Institution",
+      "company": "Unternehmen",
+      "open_source_project": "Open-Source-Projekt",
+      "dao": "DAO",
+      "member_based_organisation": "Mitgliederbasierte Organisation",
+      "community_group": "Community-Gruppe",
+      "person": "Einzelperson"
+    },
+    "card": {
+      "governanceActions": "Governance-Aktionen",
+      "proposals": "Off-Chain-Vorschläge",
+      "awarded": "Bewilligt",
+      "groupFigures": "Die Zahlen stehen auf ihrer Gruppenseite",
+      "viewProfile": "Profil ansehen",
+      "viewProfileName": "Profil ansehen: {name}"
+    },
+    "line": {
+      "entity": "Organisation",
+      "submittedBy": "Eingereicht von",
+      "linkName": "{label}: {name}, {status}",
+      "basis": {
+        "metadata": "Mit dieser Aktion über ihre eigenen Metadaten verbunden",
+        "publicRecord": "Mit dieser Aktion über öffentliche Aufzeichnungen verbunden",
+        "person": "Mit dieser Aktion von einer Person bei Lido Nation verbunden"
+      }
+    },
+    "linkBlock": {
+      "group": {
+        "title": "Gruppenseite",
+        "text": "{name} betreibt auch einen Finanzierungsprozess. Zyklen, Vorschläge und Zahlen stehen auf der Gruppenseite.",
+        "link": "Zur Gruppenseite",
+        "linkName": "Zur Gruppenseite von {name}"
+      },
+      "drep": {
+        "title": "DRep-Profil",
+        "text": "{name} ist auch ein DRep. Stimmen und Delegationen stehen auf dem DRep-Profil.",
+        "link": "Zum DRep-Profil",
+        "linkName": "Zum DRep-Profil von {name}"
+      }
+    },
+    "wallet": {
+      "statement": "Kontrolliert die Adresse, an die die Kaution dieser Aktion zurückgeht",
+      "method": {
+        "signedMessage": "Signierte Nachricht",
+        "transaction": "On-Chain-Transaktion"
+      },
+      "proved": "Nachgewiesen am {date}",
+      "lastConfirmed": "Zuletzt bestätigt am {date}",
+      "shared": "{count, plural, one {Diese Adresse ist auch die Rückgabeadresse von # weiteren Governance-Aktion.} other {Diese Adresse ist auch die Rückgabeadresse von # weiteren Governance-Aktionen.}}",
+      "disclaimer": "Das zeigt nicht, wer die Aktion verfasst oder eingereicht hat.",
+      "rowName": "Stake-Adresse {address}. {statement}: {action}. {method} · {date}.",
+      "copyAddress": "Stake-Adresse {address} kopieren",
+      "copied": "Stake-Adresse kopiert",
+      "viewAddress": "Adresse ansehen",
+      "viewAddressName": "Adresse ansehen: {address} auf {destination}. Verlässt 1694.io, öffnet in einem neuen Tab"
     }
   }
 }
