@@ -2369,7 +2369,9 @@
     "notAttributable": "Nicht zuordenbar",
     "unattributableName": "{metric}: nicht zuordenbar. {reason}",
     "chainShowsNone": "Die Chain zeigt keinen Betrag.",
-    "noneName": "{value}. Die Chain zeigt keinen Betrag."
+    "noneName": "{value}. Die Chain zeigt keinen Betrag.",
+    "entitySourceLabel": "Zahl von {source} · <date></date>",
+    "entitySourceName": "Zahl von {source}, {date}"
   },
   "cycleSummary": {
     "region": "Zyklusübersicht",
@@ -3573,6 +3575,108 @@
       "copied": "Stake-Adresse kopiert",
       "viewAddress": "Adresse ansehen",
       "viewAddressName": "Adresse ansehen: {address} auf {destination}. Verlässt 1694.io, öffnet in einem neuen Tab"
+    }
+  },
+  "entityProfile": {
+    "home": "Startseite",
+    "directory": "Cardano-Organisationen",
+    "statusLine": {
+      "unclaimed": "Aus dem öffentlichen Bestand erstellt. Niemand von {name} hat dieses Profil beansprucht.",
+      "claimed": "Beansprucht am {date}. Eine Person bei Lido Nation hat den Anspruch geprüft.",
+      "walletLinked": "Beansprucht am {date}. {count, plural, one {# Wallet verknüpft.} other {# Wallets verknüpft.}}"
+    },
+    "tabs": {
+      "label": "Bereiche der Organisation",
+      "profile": "Profil",
+      "record": "Protokoll"
+    },
+    "stale": {
+      "title": "Dieses Profil ist möglicherweise veraltet",
+      "body": "Wir haben den Bestand zuletzt am {date} gelesen. Zahlen und Beträge können sich seitdem geändert haben."
+    },
+    "loading": "Profil der Organisation wird geladen…",
+    "failed": {
+      "title": "Wir konnten dieses Profil nicht laden",
+      "body": "Mit Ihrer Verbindung zu 1694.io ist alles in Ordnung: Unser Bestand hat nicht geantwortet. Versuchen Sie es gleich noch einmal.",
+      "retry": "Erneut versuchen"
+    },
+    "notFound": {
+      "title": "Wir konnten diese Organisation nicht finden",
+      "body": "Die Adresse ist vielleicht falsch geschrieben, oder die Organisation wurde mit einer anderen zusammengeführt. Es wurde nichts geändert.",
+      "link": "Alle Cardano-Organisationen"
+    },
+    "identity": {
+      "title": "Identität",
+      "about": "Über",
+      "noDescription": "Keine Beschreibung. Eine Organisation kann eine hinzufügen, nachdem sie ihr Profil beansprucht hat.",
+      "links": {
+        "website": "Webseite",
+        "x": "X",
+        "github": "GitHub",
+        "cardano_forum": "Cardano Forum"
+      },
+      "linkName": "{label}: {address}. Verlässt 1694.io, öffnet in einem neuen Tab",
+      "fromRecord": "Aus dem öffentlichen Bestand · gelesen am {date}",
+      "fromEntity": "Von der Organisation · {date}",
+      "logoShown": "Logo mit Erlaubnis gezeigt.",
+      "noLogo": "Kein Logo: Wir zeigen ein Logo nur mit Erlaubnis."
+    },
+    "actions": {
+      "title": "Governance-Aktionen ({count})",
+      "basis": {
+        "action_metadata": "Durch die eigenen Metadaten der Aktion mit dieser Organisation verbunden · {date}",
+        "public_record": "Durch den öffentlichen Bestand mit dieser Organisation verbunden · {date}",
+        "lido_nation": "Von einer Person bei Lido Nation mit dieser Organisation verbunden · {date}"
+      },
+      "titleUnavailable": "Titel noch nicht verfügbar",
+      "view": "Aktion ansehen",
+      "viewName": "Aktion ansehen: {title}",
+      "all": "Alle {count} Governance-Aktionen",
+      "noneTitle": "Noch keine Governance-Aktion auf der Chain",
+      "noneBody": "{name} ist nur mit Off-Chain-Vorschlägen verbunden. Aktionen erscheinen hier, sobald eine eingereicht und mit ihr verbunden wird.",
+      "noneBodyAlone": "Aktionen erscheinen hier, sobald eine eingereicht und mit {name} verbunden wird."
+    },
+    "lists": {
+      "loading": "Vollständige Liste wird geladen…",
+      "failed": "Wir konnten die vollständige Liste nicht laden. Die ersten drei werden weiterhin gezeigt."
+    },
+    "proposals": {
+      "title": "Off-Chain-Vorschläge ({count})",
+      "all": "Alle {count} Vorschläge",
+      "none": "Mit dieser Organisation ist kein Off-Chain-Vorschlag verbunden."
+    },
+    "group": {
+      "title": "Off-Chain-Vorschläge · Mittel",
+      "lead": "{name} betreibt auch ein Förderverfahren",
+      "body": "Seine Zyklen, Vorschläge und die vier Zahlen (erhalten, bewilligt, ausgezahlt, zurückgegeben) stehen auf seiner Gruppenseite, und nur dort."
+    },
+    "funds": {
+      "title": "Mittel",
+      "awarded": "Bewilligt",
+      "distributed": "Ausgezahlt",
+      "returned": "An die Treasury zurückgegeben",
+      "milestones": "Abgeschlossene Meilensteine",
+      "milestonesValue": "{completed} von {total}",
+      "stablecoin": "In einem Stablecoin bezahlt: Die Beträge stehen bei jedem Meilenstein.",
+      "reasons": {
+        "return-shared-by-cycle": "Die Rückgabe erfolgte für mehrere Vorschläge zugleich und lässt sich daher nicht auf sie aufteilen.",
+        "return-shared-by-group": "Die Rückgabe erfolgte für die ganze Gruppe und lässt sich daher nicht auf ihre Vorschläge aufteilen.",
+        "mixed-currencies": "Die Beträge lauten auf mehr als eine Währung und lassen sich daher nicht addieren.",
+        "shared-between-entities": "Der Betrag wird mit anderen Organisationen geteilt und lässt sich daher nicht aufteilen."
+      }
+    },
+    "wallets": {
+      "title": "Verknüpfte Wallets",
+      "none": "Keine Wallet verknüpft.",
+      "noneHint": "Eine Organisation kann eine Wallet verknüpfen, nachdem ihr Anspruch genehmigt wurde."
+    },
+    "also": {
+      "title": "Auch auf 1694.io"
+    },
+    "dispute": {
+      "title": "Stimmt auf dieser Seite etwas nicht?",
+      "link": "Einspruch einlegen",
+      "body": "Eine Person bei Lido Nation bearbeitet jeden Einspruch."
     }
   }
 }

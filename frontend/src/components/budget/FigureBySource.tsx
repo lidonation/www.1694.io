@@ -65,13 +65,17 @@ function SourceRow({
     now.getTime(),
   ).replace(/\s/g, '\u00a0');
   const value = source.value;
-  const sourceName = t('sourceName', { source: source.label, date: absolute });
+  const entity = source.from === 'entity';
+  const sourceName = t(entity ? 'entitySourceName' : 'sourceName', {
+    source: source.label,
+    date: absolute,
+  });
   const sourceLabel = (
     <>
       <span className="inline-flex align-middle">
         <Icon name="info" size={16} />
       </span>{' '}
-      {t.rich('sourceLabel', {
+      {t.rich(entity ? 'entitySourceLabel' : 'sourceLabel', {
         source: source.label,
         date: () => (
           <time
@@ -153,11 +157,13 @@ export function FigureBySource({
   arrangement = 'below',
   showAgreement = false,
   explainZero = false,
+  showSource,
+  chainLabel,
 }: FigureBySourceProps) {
   const t = useFigureTranslations();
   const locale = useLocale();
   const sources: FigureSource[] = [
-    ...(chain ? [{ ...chain, label: t('onChain') }] : []),
+    ...(chain ? [{ ...chain, label: chainLabel ?? t('onChain') }] : []),
     ...(groupReports ? reports : []),
   ];
   const difference =
@@ -195,7 +201,7 @@ export function FigureBySource({
           source={source}
           metric={metric}
           primary={index === 0}
-          showSource={groupReports || !chain}
+          showSource={showSource ?? (groupReports || !chain)}
           arrangement={arrangement}
           none={
             explainZero &&

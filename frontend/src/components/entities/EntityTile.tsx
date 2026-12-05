@@ -30,36 +30,33 @@ export function EntityTile({
 }: {
   name: string;
   logoUrl?: string | null;
-  /** Shown instead of logoUrl under the dark theme, swapped by CSS so server and client render the same markup. */
+  /** The logo drawn for the dark theme, where the entity has one. */
   darkLogoUrl?: string | null;
   size?: keyof typeof sizes;
 }) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
-  const frame = cx(
-    'rounded-medium shrink-0 items-center justify-center overflow-hidden',
-    sizes[size],
-  );
-  const logoKey = [logoUrl, darkLogoUrl].filter(Boolean).join(' ');
+  const box = cx('rounded-medium shrink-0 overflow-hidden', sizes[size]);
+  const frame = cx('inline-flex items-center justify-center', box);
+  const logos = `${logoUrl ?? ''} ${darkLogoUrl ?? ''}`;
   const logo = (src: string, theme?: 'light' | 'dark') => (
     // eslint-disable-next-line @next/next/no-img-element -- Entity logos come from the entity's own hosts, which the image optimizer does not allow.
     <img
       key={src}
       src={src}
       alt=""
-      onError={() => setFailedLogo(logoKey)}
+      onError={() => setFailedLogo(logos)}
       data-entity-tile="logo"
       data-logo-theme={theme}
       className={cx(
-        frame,
-        'bg-surface-raised border-border-subtle border object-contain',
         theme === 'dark'
-          ? 'hidden [[data-theme=dark]_&]:inline-flex'
-          : 'inline-flex',
+          ? cx(box, 'hidden [[data-theme=dark]_&]:inline-flex')
+          : frame,
+        'bg-surface-raised border-border-subtle border object-contain',
         theme === 'light' && '[[data-theme=dark]_&]:hidden',
       )}
     />
   );
-  if (logoUrl && logoKey !== failedLogo)
+  if (logoUrl && logos !== failedLogo)
     return darkLogoUrl && darkLogoUrl !== logoUrl ? (
       <>
         {logo(logoUrl, 'light')}
@@ -73,7 +70,7 @@ export function EntityTile({
       aria-hidden="true"
       data-entity-tile="initials"
       translate="no"
-      className={cx(frame, 'bg-border-subtle text-text-primary inline-flex')}
+      className={cx(frame, 'bg-border-subtle text-text-primary')}
     >
       {entityInitials(name)}
     </span>

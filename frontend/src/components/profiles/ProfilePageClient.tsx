@@ -22,7 +22,7 @@ export function ProfilePageClient({
       />
       {showVotingPowerHistory && profileKind(drep) !== 'automatic' && (
         <PreviewDRepVotingPowerHistory
-          key={drepId}
+          key={`${drepId}-voting-power`}
           credential={drep.view || drepId}
         />
       )}

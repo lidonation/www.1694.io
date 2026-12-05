@@ -12,9 +12,12 @@ changes.
 
 ### Added
 
+- Entity reviewer foundation (#507): deployment-owned per-network allow-lists, hidden cookie-session review routes, action/proposal ties and atomic public Records with private append-only decision audits.
+
 - Donor-name storage (#538): wallet-scoped source pointers, proof provenance, atomic replacement/removal and claim-ending cleanup. No public naming API or UI is enabled.
 
 - Entity route infrastructure (#501): treasury-funded addresses, permanent legacy redirects, footer/mobile destinations, URL-state normalization, page-frame contracts and publication-gated sitemap support. Unbuilt entity pages return the site not-found response.
+- Entity profile (#504): the public page of an entity at `/cardano-treasury-funded-entities/<slug>`: head with the status in words and mark, Profile and Record tabs, and Identity (every detail with its source and date), Governance actions, Off-chain proposals, Funds, Linked wallets, Also on 1694.io and Raise a dispute, with the side column from 1024 px. A group-entity shows one block in place of its proposals and figures. Loading, could not load (503), stale and unknown address (404) states; retired aliases redirect with 308. Published profiles join the sitemap.
 - Shared Entities parts (#502): entity status (Not claimed / Claimed / Claimed · wallet linked, told apart by word and mark), initials tile, entity card, entity line, link block and the public linked-wallet row. The figure stub gains the entity's claim and link-a-wallet calls to action, a badge-only form for cards, and Not attributable beside it; an on-chain zero can say "The chain shows none."
 
 ### Fixed
@@ -28,6 +31,7 @@ changes.
 
 ### Added
 
+- Show an opt-in Preview DRep profile chart and table of voting power over the last 30 completed epochs, read through the authenticated Cardano gateway. Answers are cached per API instance and gateway reads are capped hourly (`DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT`) so anonymous profile views cannot exhaust the shared Cardano request budget.
 - Keep entity profile funds on the same database snapshot and include identity/index provenance in freshness (#498).
 
 - Add public entity profile, governance/proposal pagination and privacy-safe Record reads with per-detail provenance and the source-dated funds contract from #499 (#498).

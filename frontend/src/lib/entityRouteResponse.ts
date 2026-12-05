@@ -1,13 +1,27 @@
-import { entityDirectoryPath } from './entityRoutes';
+import { entityDirectoryPath, entityPath, isEntitySlug } from './entityRoutes';
 import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
+import { getEntityProfile } from '@/services/requests/getEntityProfile';
+import type { EntityProfileResult } from './entityProfile';
 import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
 
-// Remove this unpublished-family guard as the entity page tickets ship. Like
-// proposalDetailRoute, it keeps not-found HTTP status outside streaming layouts.
+export const entityStatusPath = '/entity-route-status';
+
+// The profile is answered from its lookup: found renders, a retired alias
+// moves, unknown is a real 404 and a failed read a 503. The pages still to be
+// built (directory, record, owner tabs, claim, dispute) keep the 404 guard.
+// Like proposalDetailRoute, this keeps the status outside streaming layouts.
 export async function entityRouteResponse(
   url: URL,
-  { document = true, head = false } = {},
+  {
+    document = true,
+    head = false,
+    lookup = getEntityProfile,
+  }: {
+    document?: boolean;
+    head?: boolean;
+    lookup?: (slug: string) => Promise<EntityProfileResult>;
+  } = {},
 ): Promise<Response | null> {
   const parts = url.pathname.split('/').filter(Boolean);
   const localized = isLocale(parts[0]);
@@ -18,21 +32,41 @@ export async function entityRouteResponse(
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, follow',
   };
-  if (head) return new Response(null, { status: 404, headers });
+  const profile = parts.length === 2 && isEntitySlug(parts[1]);
+  if (profile && !localized) return null;
+  let status = 404;
+  const params: Record<string, string> = { path: url.pathname };
+  if (profile) {
+    const result = await lookup(parts[1]);
+    if (result.status === 'found') return null;
+    if (result.status === 'moved') {
+      const destination = new URL(url);
+      destination.pathname = `/${locale}${entityPath(result.slug)}`;
+      return Response.redirect(destination, 308);
+    }
+    status = result.status === 'failed' ? 503 : 404;
+    Object.assign(params, { entity: parts[1], status: String(status) });
+    if (status === 503) Object.assign(headers, { 'Retry-After': '30' });
+  }
+  if (head) return new Response(null, { status, headers });
   if (localized) {
     const rendered = await renderLoopbackStatus(
-      `/${locale}/entity-route-status`,
-      { path: url.pathname },
-      404,
+      `/${locale}${entityStatusPath}`,
+      params,
+      status,
       headers,
     );
     if (rendered) return rendered;
   }
   const messages = await getLocaleMessages(locale as Locale);
   const labels = messages.system as Record<string, string>;
-  const title = labels.notFound;
+  const profileLabels = messages.entityProfile as Record<
+    string,
+    Record<string, string>
+  >;
+  const title = status === 503 ? profileLabels.failed.title : labels.notFound;
   return new Response(
     `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}">${escapeHtml(labels.goHome)}</a></main></body></html>`,
-    { status: 404, headers },
+    { status, headers },
   );
 }
