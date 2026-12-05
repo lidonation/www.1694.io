@@ -376,6 +376,12 @@ export function EntityWalletsContent({
         controller.signal,
       );
       if (!alive.current || controller.signal.aborted) return;
+      // Cancel stale private reads before publishing the committed receipt.
+      await client.cancelQueries({
+        queryKey: ['entity-wallet-links', slug, cacheScope],
+        exact: true,
+      });
+      if (!alive.current || controller.signal.aborted) return;
       client.setQueryData<ManagedWalletLink[]>(
         ['entity-wallet-links', slug, cacheScope],
         (old) => old?.map((row) => (row.id === ended.id ? ended : row)),

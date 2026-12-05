@@ -251,3 +251,45 @@ test('agent-visible controls are named and withdrawal requires human confirmatio
     within(dialog).getByRole('textbox', { name: 'Reason' }),
   ).toHaveAttribute('required');
 });
+
+test('an older private refetch cannot restore a successfully withdrawn link', async () => {
+  let finish: (r: Response) => void = () => {};
+  let reads = 0;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url, init) => {
+      if (init?.method === 'POST')
+        return respond({
+          ...rows[0],
+          state: 'withdrawn',
+          endedAt: '2026-12-05T12:00:00Z',
+          reason: 'Moved funds',
+        });
+      if (String(url).endsWith('/entities/kijani-labs'))
+        return respond(profile);
+      if (++reads === 1) return respond([rows[0]]);
+      return new Promise<Response>((resolve) => {
+        finish = resolve;
+      });
+    }),
+  );
+  const { client } = view();
+  fireEvent.click(await screen.findByRole('button', { name: 'Withdraw link' }));
+  fireEvent.input(screen.getByRole('textbox', { name: 'Reason' }), {
+    target: { value: 'Moved funds' },
+  });
+  let refresh: Promise<void>;
+  await act(async () => {
+    refresh = client.refetchQueries({ queryKey: ['entity-wallet-links'] });
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm withdrawal' }));
+  await screen.findByText(
+    'Link withdrawn. The Record keeps the date and your reason.',
+  );
+  await act(async () => {
+    finish(respond([rows[0]]));
+    await refresh;
+  });
+  expect(screen.queryByRole('button', { name: 'Withdraw link' })).toBeNull();
+  expect(screen.getByText('Withdrawn')).toBeVisible();
+});
