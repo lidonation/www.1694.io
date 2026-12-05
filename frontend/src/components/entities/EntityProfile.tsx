@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/Alert';
@@ -47,19 +47,17 @@ function Section({
   name,
   title,
   children,
-  className,
 }: {
   name: string;
   title: ReactNode;
   children: ReactNode;
-  className?: string;
 }) {
   const id = useId();
   return (
     <section
       aria-labelledby={id}
       data-entity-section={name}
-      className={`gap-space-4 flex min-w-0 flex-col ${className ?? ''}`}
+      className="gap-space-4 flex min-w-0 flex-col"
     >
       <h2 id={id} className="type-title-md">
         {title}
@@ -141,6 +139,15 @@ function Identity({ profile }: { profile: Profile }) {
       </p>
     </Section>
   );
+}
+
+/** After "All n", focus moves to the list it replaced the button with. */
+function useListFocus(ready: boolean) {
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (ready) list.current?.focus();
+  }, [ready]);
+  return list;
 }
 
 function useAllRows<L extends 'governance-actions' | 'proposals'>(
@@ -245,6 +252,7 @@ function Actions({ profile }: { profile: Profile }) {
   const [shown, setShown] = useState(false);
   const page = profile.governanceActions;
   const all = useAllRows(profile.slug, 'governance-actions', shown);
+  const listRef = useListFocus(shown && Boolean(all.data));
   const name = profile.identity.name.value;
   const rows =
     shown && all.data ? all.data : page.data.slice(0, entityProfilePreview);
@@ -260,7 +268,11 @@ function Actions({ profile }: { profile: Profile }) {
             : t('actions.noneBodyAlone', { name })}
         </StatePanel>
       ) : (
-        <ul className="gap-space-4 flex min-w-0 flex-col">
+        <ul
+          ref={listRef}
+          tabIndex={-1}
+          className="gap-space-4 rounded-medium flex min-w-0 flex-col"
+        >
           {rows.map((action) => (
             <ActionRow key={action.id} action={action} />
           ))}
@@ -315,6 +327,7 @@ function Proposals({
   const t = useProfileTranslations();
   const [shown, setShown] = useState(false);
   const all = useAllRows(profile.slug, 'proposals', shown);
+  const listRef = useListFocus(shown && Boolean(all.data));
   const rows =
     shown && all.data ? all.data : page.data.slice(0, entityProfilePreview);
   return (
@@ -327,7 +340,11 @@ function Proposals({
           {t('proposals.none')}
         </p>
       ) : (
-        <ul className="flex min-w-0 flex-col">
+        <ul
+          ref={listRef}
+          tabIndex={-1}
+          className="rounded-medium flex min-w-0 flex-col"
+        >
           {rows.map((proposal) => (
             <ProposalRow key={proposal.id} proposal={proposal} />
           ))}
@@ -420,11 +437,14 @@ function Head({ profile }: { profile: Profile }) {
   const name = profile.identity.name.value;
   const since = date(profile.identity.status.recordedOn);
   let line = t('statusLine.unclaimed', { name });
-  if (status === 'claimed') line = t('statusLine.claimed', { date: since });
-  if (status === 'wallet-linked')
+  const wallets = profile.linkedWallets.length;
+  // Linked wallets are not published yet (#516): never say "0 wallets linked".
+  if (status === 'claimed' || (status === 'wallet-linked' && !wallets))
+    line = t('statusLine.claimed', { date: since });
+  else if (status === 'wallet-linked')
     line = t('statusLine.walletLinked', {
       date: since,
-      count: profile.linkedWallets.length,
+      count: wallets,
     });
   return (
     <header className="gap-space-4 flex min-w-0 items-start">

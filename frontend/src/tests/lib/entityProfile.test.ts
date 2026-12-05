@@ -37,6 +37,19 @@ describe('entity profile contract', () => {
         funds: { ...kijani.funds, awarded: { kind: 'amount', amount: '-1' } },
       }),
     ).toEqual({ status: 'failed' });
+    expect(
+      entityProfileFromBody({
+        ...kijani,
+        funds: {
+          ...kijani.funds,
+          awarded: {
+            kind: 'amount',
+            amount: '1',
+            source: { kind: 'reported', reports: [], readAt: '2026-12-02' },
+          },
+        },
+      }),
+    ).toEqual({ status: 'failed' });
   });
 
   test('derives the status, the group-entity case and a permitted logo', () => {

@@ -230,6 +230,7 @@ describe('entity profile', () => {
     ).toBeVisible();
     expect(within(list).getAllByRole('listitem')).toHaveLength(5);
     expect(within(list).queryByRole('button')).toBeNull();
+    expect(within(list).getByRole('list')).toHaveFocus();
     expect(String(fetchMock.mock.calls[0][0])).toMatch(
       /entities\/kijani-labs\/proposals\?page=1&pageSize=100$/,
     );
@@ -416,6 +417,19 @@ describe('entity profile', () => {
         name: 'Go to the DRep profile of Kijani Labs',
       }),
     ).toHaveAttribute('href', '/en/dreps/drep1abc');
+  });
+
+  test('a wallet-linked status with no published wallet never says "0 wallets linked"', () => {
+    profile(withStatus('claimed_wallet_linked', 0));
+    expect(document.querySelector('[data-entity-status]')).toHaveTextContent(
+      'Claimed · wallet linked',
+    );
+    expect(
+      screen.getByText(
+        'Claimed on 14 November 2026. A person at Lido Nation checked the claim.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText(/0 wallets/)).toBeNull();
   });
 
   test('no governance action yet', () => {

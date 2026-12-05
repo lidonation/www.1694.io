@@ -48,9 +48,11 @@ const figureSource = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('on chain'), readAt: day }),
   z.object({
     kind: z.literal('reported'),
-    reports: z.array(
-      z.object({ name: z.string(), url: z.string(), readAt: day }),
-    ),
+    reports: z
+      .array(
+        z.object({ name: z.string().min(1), url: z.string(), readAt: day }),
+      )
+      .min(1),
     readAt: day,
   }),
   z.object({ kind: z.literal('entity'), recordedOn: day }),

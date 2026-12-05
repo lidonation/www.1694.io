@@ -56,6 +56,11 @@ test('the profile page renders its read, moves a retired alias, and indexes only
   expect(await page.default({ params })).toBeTruthy();
   expect(await page.generateMetadata({ params })).toEqual({
     title: { absolute: 'Kijani Labs · Cardano Entities · 1694.io' },
+    description: undefined,
+    alternates: {
+      canonical:
+        'https://www.1694.io/de/cardano-treasury-funded-entities/kijani-labs',
+    },
     robots: { index: true, follow: true },
   });
   lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
