@@ -82,7 +82,91 @@ describe('group detail contract (#527 response)', () => {
   });
 });
 
+describe('funding process contract', () => {
+  const parse = (value: unknown) => mboGroupDetailSchema.safeParse(value);
+  test('keeps the four process states and the published selection', () => {
+    const intersect = mboGroupDetailSchema.parse(mboDetailFixture('intersect'));
+    expect(intersect.process).toMatchObject({
+      status: 'published',
+      selectedCycle: 'cardano-budget-2026',
+      budgetRecords:
+        '/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026',
+    });
+    expect(
+      mboGroupDetailSchema.parse(mboDetailFixture('amaru')).process,
+    ).toMatchObject({
+      status: 'dates-unconfirmed',
+      cycles: [],
+      budgetRecords: '/cardano-governance-proposals?group=amaru',
+    });
+    expect(
+      mboGroupDetailSchema.parse(mboDetailFixture('pragma')).process.status,
+    ).toBe('no-process');
+    const failed = {
+      status: 'read-failed',
+      message: 'The funding process could not be read.',
+      retryable: true,
+    };
+    expect(
+      parse({ ...mboDetailFixture('intersect'), process: failed }).success,
+    ).toBe(true);
+  });
+
+  test('a handoff to another group, an unpublished cycle or another address fails the read', () => {
+    const base = mboDetailFixture('intersect');
+    const process = (patch: object) =>
+      parse({ ...base, process: { ...base.process, ...patch } }).success;
+    expect(process({})).toBe(true);
+    expect(
+      process({
+        budgetRecords:
+          '/cardano-governance-proposals?group=amaru&cycle=cardano-budget-2026',
+      }),
+    ).toBe(false);
+    expect(
+      process({
+        budgetRecords:
+          'https://evil.test/?group=intersect&cycle=cardano-budget-2026',
+      }),
+    ).toBe(false);
+    expect(
+      process({
+        selectedCycle: 'round-1',
+        budgetRecords:
+          '/cardano-governance-proposals?group=intersect&cycle=round-1',
+      }),
+    ).toBe(false);
+    expect(process({ defaultCycle: 'round-1' })).toBe(false);
+    // Dates-unconfirmed never carries a selected cycle.
+    expect(process({ status: 'dates-unconfirmed' })).toBe(false);
+    expect(
+      process({
+        participation: { label: 'Apply', url: 'javascript:alert(1)' },
+      }),
+    ).toBe(false);
+  });
+});
+
 describe('getMboGroupDetail', () => {
+  test('asks the API for a well-formed cycle only', async () => {
+    vi.stubGlobal('fetch', fetchMock);
+    fetchMock.mockImplementation(async () =>
+      answer(200, mboDetailFixture('intersect', '2025-cardano-budget')),
+    );
+    const found = await getMboGroupDetail('intersect', '2025-cardano-budget');
+    expect(String(fetchMock.mock.calls[0][0])).toBe(
+      'https://api.test/funding-groups/intersect?cycle=2025-cardano-budget',
+    );
+    expect(found).toMatchObject({
+      status: 'ok',
+      detail: { process: { selectedCycle: '2025-cardano-budget' } },
+    });
+    await getMboGroupDetail('intersect', '../x');
+    expect(String(fetchMock.mock.calls[1][0])).toBe(
+      'https://api.test/funding-groups/intersect',
+    );
+  });
+
   test('keeps not-found, failure and a found group apart', async () => {
     vi.stubGlobal('fetch', fetchMock);
     fetchMock.mockResolvedValueOnce(answer(200, mboDetailFixture('pragma')));

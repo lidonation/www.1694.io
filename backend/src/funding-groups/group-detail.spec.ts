@@ -13,6 +13,12 @@ describe('group detail mandatory publication gate', () => {
       startDate: '2025-04-01',
       endDate: '2025-05-05',
       state: 'closed',
+      stale: false,
+      pollThreshold: {
+        percent: 50,
+        comparison: 'gt',
+        basis: 'participating DRep stake',
+      },
       hasRecords: true,
     });
     expect(result?.steps).toEqual(cycle.steps);

@@ -3843,8 +3843,6 @@
     "emptyQuery": "Keine Ergebnisse für „{query}“.",
     "emptyBody": "Versuchen Sie einen anderen Namen oder setzen Sie die Filter zurück.",
     "allGroups": "Alle MBOs & Gruppen",
-    "cycle": "Zyklus",
-    "defaultCycle": "Standardzyklus",
     "unknownCycle": "Dieser Zyklus wurde nicht erkannt. Wählen Sie einen anderen Zyklus."
   },
   "entityOwnership": {
@@ -3982,6 +3980,54 @@
       "reported": "Gemeldet",
       "derived": "Abgeleitet",
       "matched": "Zugeordnet"
+    }
+  },
+  "mboProcess": {
+    "title": "Finanzierungsprozess",
+    "models": {
+      "per-proposal": {
+        "title": "Pro Antrag on-chain",
+        "body": "Jeder Antrag oder ein Bündel von Anträgen wird zu einer eigenen Governance-Aktion. Die Off-Chain-Auswahl und die On-Chain-Genehmigung sind getrennte Entscheidungen."
+      },
+      "lump-sum": {
+        "title": "Pauschalbetrag vorab",
+        "body": "Eine Auszahlung aus der Treasury finanziert die Gruppe vorab. Danach entscheidet ihr eigener Prozess über Vergaben. Eine Freigabe an die Gruppe zeigt nicht, was bei den Empfängern angekommen ist."
+      }
+    },
+    "cycle": "Finanzierungszyklus",
+    "dateSources": "Quellen für diese Daten",
+    "steps": "Ablauf des Finanzierungsprozesses",
+    "where": {
+      "on-chain": "On-Chain",
+      "off-chain": "Off-Chain",
+      "dao-contract": "DAO-Vertrag",
+      "mixed": "On- und Off-Chain"
+    },
+    "staleTitle": "Dieser offene Zyklus ist möglicherweise nicht aktuell",
+    "staleBody": "Seine Quellen wurden zuletzt am {date} geprüft. Prüfen Sie die eigenen Quellen der Gruppe, bevor Sie sich darauf verlassen.",
+    "decided": "Wie über Anträge entschieden wird",
+    "threshold": "In {cycle} lag die Schwelle bei {comparison, select, gt {über} other {mindestens}} {percent} % von <basis></basis>.",
+    "pollNote": "Eine DRep-Umfrage ist ein Off-Chain-Signal. Sie ist nicht die On-Chain-Abstimmung über eine Treasury-Aktion.",
+    "recordedAt": "Wo Entscheidungen festgehalten werden",
+    "noProcessTitle": "Kein eigener Finanzierungsprozess",
+    "noFunding": "{name} erhält, verwaltet oder vergibt keine Projektfinanzierung.",
+    "noProcess": "{name} hat keinen eigenen Finanzierungsprozess.",
+    "ownRecord": "{name} hat einen eigenen Finanzierungsdatensatz.",
+    "explore": "{name} ansehen",
+    "unconfirmedTitle": "Die Zyklusdaten sind noch nicht bestätigt",
+    "unconfirmedBody": "Aktueller Zyklus nicht verfügbar – Daten nicht bestätigt.",
+    "budgetRecords": "Budgetdatensätze ansehen",
+    "addressUpdated": "Adresse aktualisiert",
+    "cycleCorrected": "Der Zyklus „{value}“ wurde nicht gefunden, daher wird {cycle} angezeigt.",
+    "cycleRemoved": "Der Zyklus „{value}“ wurde nicht gefunden. Für diese Gruppe ist noch kein Zyklus mit bestätigten Daten veröffentlicht.",
+    "cycleIgnored": "{name} hat keine Finanzierungszyklen, daher wurde der Zyklus aus der Adresse entfernt.",
+    "failed": "Der Finanzierungsprozess konnte nicht geladen werden",
+    "failedBody": "Bitte versuchen Sie es erneut. Ein nicht verfügbarer Prozess ist kein fehlender Prozess.",
+    "meaning": {
+      "not-started": "{cycle} hat noch nicht begonnen.",
+      "open": "{cycle} ist offen. Der Eintrag kann sich ändern, wenn Quellen aktualisiert werden.",
+      "closed": "{cycle} ist geschlossen und der Eintrag ist endgültig.",
+      "ongoing": "{cycle} läuft. Der Eintrag kann sich ändern, wenn Quellen aktualisiert werden."
     }
   },
   "entityDispute": {

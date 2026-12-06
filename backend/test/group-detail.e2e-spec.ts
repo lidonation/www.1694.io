@@ -103,9 +103,23 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
         expect(body.process.budgetRecords).toBe(
           '/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026',
         );
+        expect(body.process.participation).toEqual({
+          label: 'Take part at Intersect',
+          url: 'https://hydra-voting.intersectmbo.org/',
+        });
+        expect(body.process.cycles[1]).toMatchObject({
+          stale: false,
+          pollThreshold: { percent: 50, comparison: 'gt' },
+        });
       } else if (slug === 'pragma') {
         expect(body.process.status).toBe('no-process');
-        for (const key of ['cycles', 'figures', 'mandate', 'budgetRecords'])
+        for (const key of [
+          'cycles',
+          'figures',
+          'mandate',
+          'budgetRecords',
+          'participation',
+        ])
           expect(body.process).not.toHaveProperty(key);
       } else {
         expect(body.process).toMatchObject({
@@ -113,6 +127,13 @@ describe.skipIf(!url)('group detail HTTP and PostgreSQL #527', () => {
           cycles: [],
           selectedCycle: null,
           budgetRecords: `/cardano-governance-proposals?group=${slug}`,
+          participation:
+            slug === 'cardano-builder-dao'
+              ? {
+                  label: 'Member portal on Clarity',
+                  url: 'https://www.clarity.vote/organizations/cardano/CBDAORound2',
+                }
+              : null,
         });
       }
     }

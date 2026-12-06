@@ -47,10 +47,22 @@ describe('MBO route foundation (#528)', () => {
     cy.location('search').should('eq', '?q=PRAGMA&role=recipient');
   });
   it('opens exactly one cycle and keeps it across reload', () => {
-    cy.visit(`/en${base}/intersect?cycle=cardano-budget-2026`);
-    cy.get('main h2').should('contain.text', 'Cardano Budget 2026');
+    // Cycle figures (#533) have their own spec; here they stay unavailable.
+    const backend = Cypress.expose('backendUrl') as string;
+    cy.intercept('GET', `${backend}/funding-groups/*/cycles/**`, {
+      statusCode: 503,
+      body: {},
+    });
+    const cycleMenu = () =>
+      cy
+        .contains('main h2', 'Funding process')
+        .closest('section')
+        .find('[role="combobox"]');
+    cy.visit(`/en${base}/intersect?cycle=2025-cardano-budget`);
+    cycleMenu().should('contain.text', '2025 Cardano Budget');
     cy.reload();
-    cy.get('main h2').should('contain.text', 'Cardano Budget 2026');
+    cycleMenu().should('contain.text', '2025 Cardano Budget');
+    cy.location('search').should('eq', '?cycle=2025-cardano-budget');
     cy.get('header a[aria-current="page"]').should('not.exist');
     cy.viewport(375, 812);
     cy.document().then((doc) =>

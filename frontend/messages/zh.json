@@ -3843,8 +3843,6 @@
     "emptyQuery": "没有与“{query}”匹配的结果。",
     "emptyBody": "请尝试其他名称或重置筛选。",
     "allGroups": "所有 MBO 与团体",
-    "cycle": "周期",
-    "defaultCycle": "默认周期",
     "unknownCycle": "无法识别该周期。请选择其他周期。"
   },
   "entityOwnership": {
@@ -3982,6 +3980,54 @@
       "reported": "据报告",
       "derived": "推算",
       "matched": "已匹配"
+    }
+  },
+  "mboProcess": {
+    "title": "资助流程",
+    "models": {
+      "per-proposal": {
+        "title": "按提案上链",
+        "body": "每个提案或一组提案都会成为单独的治理行动。链下遴选和链上批准是两个独立的决定。"
+      },
+      "lump-sum": {
+        "title": "一次性预先拨款",
+        "body": "一次国库提款预先为该团体提供资金，之后由其自身流程决定资助对象。拨付给该团体的资金并不能说明有多少到达了受资助方。"
+      }
+    },
+    "cycle": "资助周期",
+    "dateSources": "这些日期的来源",
+    "steps": "资助流程步骤",
+    "where": {
+      "on-chain": "链上",
+      "off-chain": "链下",
+      "dao-contract": "DAO 合约",
+      "mixed": "链上与链下"
+    },
+    "staleTitle": "此开放周期可能已过时",
+    "staleBody": "其来源最后核对于 {date}。依赖这些信息前，请查看该团体自己的来源。",
+    "decided": "提案如何决定",
+    "threshold": "在 {cycle} 中，门槛为<basis></basis>的{comparison, select, gt {超过} other {至少}} {percent}%。",
+    "pollNote": "DRep 投票是链下信号，并非对国库行动的链上投票。",
+    "recordedAt": "决定的记录位置",
+    "noProcessTitle": "没有自己的资助流程",
+    "noFunding": "{name} 不接收、不管理，也不发放项目资金。",
+    "noProcess": "{name} 没有自己的资助流程。",
+    "ownRecord": "{name} 有自己的资助记录。",
+    "explore": "查看 {name}",
+    "unconfirmedTitle": "周期日期尚未确认",
+    "unconfirmedBody": "当前周期不可用——日期未确认。",
+    "budgetRecords": "查看预算记录",
+    "addressUpdated": "地址已更新",
+    "cycleCorrected": "找不到周期“{value}”，因此显示 {cycle}。",
+    "cycleRemoved": "找不到周期“{value}”。该团体尚未发布任何日期已确认的周期。",
+    "cycleIgnored": "{name} 没有资助周期，因此已从地址中移除该周期。",
+    "failed": "无法加载资助流程",
+    "failedBody": "请重试。无法加载并不代表没有该流程。",
+    "meaning": {
+      "not-started": "{cycle} 尚未开始。",
+      "open": "{cycle} 开放中。随着来源更新，其记录可能会变化。",
+      "closed": "{cycle} 已关闭，其记录为最终记录。",
+      "ongoing": "{cycle} 进行中。随着来源更新，其记录可能会变化。"
     }
   },
   "entityDispute": {

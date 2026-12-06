@@ -40,8 +40,8 @@ filtered one.
 ## Boundaries
 
 - The funding process, cycle selector, "dates not confirmed", PRAGMA's panel
-  and "View budget records" are #532. The existing #528 cycle choice is kept
-  unchanged.
+  and "View budget records" are #532 ([record](532-group-funding-process.md));
+  it replaced the #528 cycle choice.
 - TxPipe and every `DEMO-…` figure on the boards are design samples. Nothing is
   seeded; the unit-test recipient is a fictional "Test Cooperative" that lives
   only in `src/tests/components/mboDetailFixtures.ts`.

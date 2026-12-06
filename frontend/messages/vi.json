@@ -3843,8 +3843,6 @@
     "emptyQuery": "Không có kết quả cho “{query}”.",
     "emptyBody": "Thử tên khác hoặc đặt lại bộ lọc.",
     "allGroups": "Tất cả MBO và Nhóm",
-    "cycle": "Chu kỳ",
-    "defaultCycle": "Chu kỳ mặc định",
     "unknownCycle": "Không nhận ra chu kỳ này. Hãy chọn chu kỳ khác."
   },
   "entityOwnership": {
@@ -3982,6 +3980,54 @@
       "reported": "Được báo cáo",
       "derived": "Suy ra",
       "matched": "Đã đối chiếu"
+    }
+  },
+  "mboProcess": {
+    "title": "Quy trình tài trợ",
+    "models": {
+      "per-proposal": {
+        "title": "Theo từng đề xuất trên chuỗi",
+        "body": "Mỗi đề xuất, hoặc một nhóm đề xuất, trở thành một hành động quản trị riêng. Việc chọn ngoài chuỗi và việc phê duyệt trên chuỗi là hai quyết định riêng."
+      },
+      "lump-sum": {
+        "title": "Trọn gói trả trước",
+        "body": "Một khoản rút tiền từ ngân quỹ tài trợ trước cho nhóm. Sau đó quy trình riêng của nhóm quyết định các khoản trao. Khoản giải ngân cho nhóm không cho biết số tiền đã đến tay người nhận."
+      }
+    },
+    "cycle": "Chu kỳ tài trợ",
+    "dateSources": "Nguồn của các ngày này",
+    "steps": "Các bước của quy trình tài trợ",
+    "where": {
+      "on-chain": "Trên chuỗi",
+      "off-chain": "Ngoài chuỗi",
+      "dao-contract": "Hợp đồng DAO",
+      "mixed": "Trên và ngoài chuỗi"
+    },
+    "staleTitle": "Chu kỳ đang mở này có thể đã cũ",
+    "staleBody": "Các nguồn của chu kỳ được kiểm tra lần cuối vào {date}. Hãy kiểm tra nguồn riêng của nhóm trước khi dựa vào.",
+    "decided": "Cách quyết định các đề xuất",
+    "threshold": "Trong {cycle}, ngưỡng là {comparison, select, gt {trên} other {ít nhất}} {percent}% <basis></basis>.",
+    "pollNote": "Khảo sát DRep là tín hiệu ngoài chuỗi. Đây không phải cuộc bỏ phiếu trên chuỗi cho một hành động ngân quỹ.",
+    "recordedAt": "Nơi ghi lại các quyết định",
+    "noProcessTitle": "Không có quy trình tài trợ riêng",
+    "noFunding": "{name} không nhận, quản lý hay giải ngân tài trợ dự án.",
+    "noProcess": "{name} không có quy trình tài trợ riêng.",
+    "ownRecord": "{name} có hồ sơ tài trợ riêng.",
+    "explore": "Khám phá {name}",
+    "unconfirmedTitle": "Ngày của chu kỳ chưa được xác nhận",
+    "unconfirmedBody": "Không có chu kỳ hiện tại — ngày chưa được xác nhận.",
+    "budgetRecords": "Xem hồ sơ ngân sách",
+    "addressUpdated": "Đã cập nhật địa chỉ",
+    "cycleCorrected": "Không tìm thấy chu kỳ “{value}”, vì vậy trang hiển thị {cycle}.",
+    "cycleRemoved": "Không tìm thấy chu kỳ “{value}”. Nhóm này chưa công bố chu kỳ nào có ngày đã xác nhận.",
+    "cycleIgnored": "{name} không có chu kỳ tài trợ, vì vậy chu kỳ đã được xóa khỏi địa chỉ.",
+    "failed": "Không thể tải quy trình tài trợ",
+    "failedBody": "Vui lòng thử lại. Quy trình không tải được không có nghĩa là không tồn tại.",
+    "meaning": {
+      "not-started": "{cycle} chưa bắt đầu.",
+      "open": "{cycle} đang mở. Hồ sơ có thể thay đổi khi các nguồn được cập nhật.",
+      "closed": "{cycle} đã đóng và hồ sơ đã chốt.",
+      "ongoing": "{cycle} đang diễn ra. Hồ sơ có thể thay đổi khi các nguồn được cập nhật."
     }
   },
   "entityDispute": {

@@ -8,7 +8,7 @@ import { MboDetail } from '@/components/mbos/MboDetail';
 import { mboGroupsSchema } from '@/lib/mboGroups';
 import fixture from '../../../cypress/fixtures/mbo-groups.json';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
-import { detail } from './mboDetailFixtures';
+import { detail, detailFor } from './mboDetailFixtures';
 vi.mock('@/components/mbos/MboCycleFigures', () => ({
   MboCycleFigures: () => null,
   MboCycleSources: () => null,
@@ -112,23 +112,22 @@ test('unknown-kind notice is shown while the address is corrected', () => {
     notice.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
 });
-test('detail honours the selected cycle and links to the unfiltered directory', async () => {
+test('detail shows the selected cycle and links to the unfiltered directory', async () => {
   const group = groups.find((item) => item.slug === 'intersect')!;
   nav.path += `/${group.slug}`;
-  nav.current = 'cycle=cardano-budget-2026';
+  nav.current = 'cycle=2025-cardano-budget';
   const { container } = renderUi(
-    <MboDetail detail={detail(group.slug)} group={group} groups={groups} />,
+    <MboDetail
+      detail={detailFor(group.slug, '2025-cardano-budget')}
+      groups={groups}
+    />,
   );
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     group.name,
   );
-  expect(
-    screen.getByRole('heading', {
-      level: 2,
-      name: group.cycles.find((item) => item.slug === 'cardano-budget-2026')!
-        .label,
-    }),
-  ).toBeVisible();
+  expect(screen.getByRole('combobox', { name: /Cycle/ })).toHaveTextContent(
+    '2025 Cardano Budget · Closed',
+  );
   expect(
     screen.getByRole('link', { name: 'All MBOs & Groups' }),
   ).toHaveAttribute('href', '/en/cardano-mbos-groups');
