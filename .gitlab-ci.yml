@@ -559,7 +559,7 @@ test_cardano_quota:
     - node --test ci/tests/browser-runner.test.mjs
     - node --test --test-concurrency=6 ci/tests/scheduler-migration.test.mjs
     - pnpm --dir backend test --maxWorkers=6
-    - pnpm --dir backend exec vitest run --config test/vitest-e2e.config.mts test/entity-claims.e2e-spec.ts
+    - pnpm --dir backend exec vitest run --config test/vitest-e2e.config.mts test/entity-claims.e2e-spec.ts test/constitution.e2e-spec.ts
     - pnpm --dir backend exec tsc --project tsconfig.prod.json --noEmit
     - pnpm --dir queue-backend test --maxWorkers=6
     - pnpm --dir queue-backend build

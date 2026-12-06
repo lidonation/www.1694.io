@@ -49,6 +49,7 @@
   "page.tsx",
   "profile-status/page.tsx",
   "proposal-detail-status/page.tsx",
+  "review/[[...parts]]/page.tsx",
   "voters/[voterId]/impact/page.tsx",
   "voters/[voterId]/page.tsx"
 ]

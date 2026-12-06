@@ -9,7 +9,7 @@ Design specification for [#364](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Code baseline | The facts of section 2 are the ticket's, read at `release/2.0.0` `40888d98c3229823b4d87eb37dcdc0a028833bfd`; they were **not read again** in this pass and nothing was run against a live service. This document was written on `release/2.0.0` at `034e712c14a8454532cd4546e910a2e903c0c453` |
 | Dependencies | [01 — brief](01-redesign-brief.md) (coverage, section 7), [03 — system and shell](03-design-system-and-shell.md) (footer and mobile menu, section 4.2), [04 — wallet and ownership](04-wallet-and-ownership.md) (the three kinds of step, section 2; offline signing, section 5; the ownership band, section 7; who can do what, section 8; explorer links, section 15.5), [06 — profiles](06-profiles-and-metadata.md) (edit, review, publish, section 6), [09 — budget proposals](09-budget-proposals.md) (what linking a wallet proves, section 10.1; figures by source, section 6.2a; the stub), [14 — governance actions](14-governance-actions.md), [15 — MBOs & Groups](15-mbos-and-groups.md) |
 | Decisions | Darlington, 19 to 21 November 2026, as recorded in the ticket: section 15.1. 2 December 2026: the 18 decisions of section 15.2 accepted, the address, the sender of the claim email and who reviews |
-| Design source | Penpot `1694.io 2.0` (file `567e025f-9099-812e-8008-f346ae1e37b3`), new page **`28 Entities`** (id `335512cc-77ed-555d-8c1f-ce5af55d20e7`), and new boards on page `12 Prototype`: section 20.1 |
+| Design source | Penpot `1694.io 2.0` (file `567e025f-9099-812e-8008-f346ae1e37b3`), new page **`28 Entities`** (id `335512cc-77ed-555d-8c1f-ce5af55d20e7`), and new boards on page `12 Prototype`: section 20.1. **Current at revision 3394** after [UI Build 13.27] ([#522](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/522)): the library parts of section 16 on page `11 Library`, every part of page 28 linked where a variant exists, the address corrected, and the placeholders of pages 18 and 19 replaced (section 20.1, "#522") |
 
 Paths are relative to the repository root. Requirements are proposed build behaviour unless explicitly identified as existing.
 
@@ -438,20 +438,22 @@ Drawn on `Reference: who can do what`. Identity and permissions are decided **on
 - **How a second manager is added.** That there may be one is decided (section 15.1). Where a second person starts their claim, what the first manager is told, and how a manager leaves or is removed are drawn in [spec 18 section 7](18-review.md#7-more-than-one-manager-the-public-side), for Darlington's decision.
 - **#490** (naming the donor of a treasury donation) reuses section 8; it should start from this spec once the defaults above are settled.
 
-## 16. New library components proposed
+## 16. Library components
 
-Drawn on `Reference: proposed library components`. None was added to page `11 Library` in this pass: they are compositions of existing parts (Badge, Link, Button) and are proposed as components when the build starts.
+Proposed by #364 and drawn on `Reference: proposed library components`; **added to page `11 Library` on 6 December 2026 by [#522](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/522)** (revision 3375). Each component has a `Light / …` and a `Dark / …` variant set, below the existing sets of page 11. The mains were made from the parts as drawn on page 28 (English, 1280 px where it exists), so linking changed no paint. Page 28 is the only page whose copies were linked; page 12 stays plain shapes like every board of that page, and the boards of specs 09 and 15 were not touched (below).
 
-| Component | Variants | Used |
-| --- | --- | --- |
-| **Stub** | With the sentence and a call to action (claim / link a wallet); badge only | Entity profile; spec 09 summary cards and boards; spec 15 group pages. Spec 09's existing stub (`Not published` with "Link the organisation’s wallet") is the same part and takes this one's wording rules |
-| **Entity status** | Not claimed; Claimed; Claimed · wallet linked | Directory card, profile head, entity line |
-| **Entity card** | With a figure; stubbed; also a group; loading | Directory |
-| **Linked wallet** | Public; Last confirmed; shared address; the manager's seven states | Profile; Linked wallets tab; the dialogs' "What readers will see" |
-| **Entity line** | Label "Entity" / "Submitted by"; with or without the basis of the tie | Governance action page; proposal page |
-| **Link block** | To the group page; to the DRep profile | Entity profile; group page |
+| Component | Variants (each light and dark) | Linked on page 28 | Left as shapes on page 28, and why |
+| --- | --- | ---: | --- |
+| **Entity status** | `status`: not claimed; claimed; claimed, wallet linked | 138 | None. The 522 statuses inside directory cards are part of the Entity card |
+| **Entity card** | `content` figure / stubbed / group / loading, `status`, `logo` initials / image: 7 variants (figure × three statuses, stubbed × not claimed and claimed, group with an image logo, loading) | 465 | 52 cards of AlphaGrowth and Amaru: their logos are vectors, which a copy cannot carry as an override; they need a logo slot. 20 group cards with an image logo whose layers differ from the variant |
+| **Stub** | `content` sentence and call to action / badge and link / badge only, `action` claim / link a wallet / none: 4 variants | 51 | 2: the claim on the sheet is drawn as a Link, while the profiles draw the same call to action as text (finding 11). The badge-only stub of a card is part of the Entity card |
+| **Linked wallet** | `view` manager: the seven states of section 15.2 #12; `view` public: linked, last confirmed (shared address): 9 variants | 125 | 60 public rows on the profiles: they are drawn as rows inside one card, not as cards, so they are not copies of this part |
+| **Entity line** | `label` Entity / Submitted by, `basis` with / without: 4 variants | 0 | Drawn only on page 12 (plain shapes there) |
+| **Link block** | `to` group page / DRep profile | 9 | None |
 
-Existing library parts used unchanged: Header, Footer, Breadcrumbs, Button, Badge, Link, Search field, Select button, Tabs, Pagination, Alert, Network label, Icon button, Metadata field, State panel.
+**The Stub and spec 09's stub.** Spec 09's stub (`Not published` with "Link the organisation’s wallet") is the variant `badge and link`. Its copies on pages 18, 19 and 12 (about 350, including translations) were **not replaced** in #522: replacing them changes spec 09's wording on its own boards, and that is waiting for Darlington's decision (section 20.3). The three on this page's sheet are linked.
+
+Existing library parts used unchanged: Header, Footer, Breadcrumbs, Button, Badge, Link, Search field, Select button, Tabs, Pagination, Alert, Network label, Icon button, Metadata field, State panel. For Header and Metadata field #522 added the variants page 28 needed (section 20.1).
 
 ## 17. Prototype
 
@@ -464,7 +466,16 @@ On page `12 Prototype`, 29 boards at 1280 px light, added to the right of the la
 
 Page `28 Entities` carries the same links between its own boards at 1280 px light, 375 px light and 1280 px dark, and five flows: find an entity and read its profile; claim a profile; manage a claimed profile and link a wallet; link a wallet with a transaction; raise a dispute.
 
-**The links are declared in the file and resolve. They were not executed in Penpot's viewer in this pass.**
+**#364 declared the links and checked that they resolve; it did not execute them.** **#522 clicked them in Penpot's viewer** (`/#/view`, headless Chromium, 6 December 2026, file unchanged in links since 3374; the viewer listed all 294 boards of page 28):
+
+| Run | Saved evidence | Clicks | Result |
+| --- | --- | ---: | --- |
+| Flows "find an entity and read its profile" and "claim a profile", every hotspot of each board on the way, 1280 px light | [Files ebb885ab](https://qm.2lovelaces.io/files?file=ebb885abb86e423e88610b4ef764a530): log and a screenshot per step | 60 | **60 open the board the hotspot names**; 60 returns pass |
+| Flow "manage a claimed profile and link a wallet", 1280 px light | [Files e8d90500](https://qm.2lovelaces.io/files?file=e8d905004848426baec511f5cda6bfbe) | 30 | **30 pass**; 30 returns pass |
+| The journeys above at 1280 px light, 375 px light and 1280 px dark, including the transaction route, withdraw and dispute | None: the run's computer was lost before it saved; result read from its live log | 99 | 99 pass (not retained) |
+| Every hotspot of the 1280 px dark Edit details, Record and directory states | None: stopped before it saved; live log | 65 | 65 pass (not retained) |
+
+**Not executed:** the flows "link a wallet with a transaction" and "raise a dispute" as their own saved runs (their steps passed only in the unsaved journey run); page 12's journeys (the entity line of the governance action and proposal pages, and the footer entry points); the language boards. No click failed.
 
 ## 18. Data contract
 
@@ -536,11 +547,30 @@ Sizes and themes: section 12. Links between the boards of the page: 575, at 1280
 
 **Page `12 Prototype`**, revisions 3280 to **3286**. The placeholder `Entities (to design)` was deleted and added again under the same id (`c05d0f2a-d0e6-57d4-88f6-d8db82aea5b5`), at the same place and the same position in the layer order, with the designed directory as its contents, so the 49 links that led to the placeholder open the directory. 28 boards were added to the right of the last board. The header links of the board `Analytics` were copied onto the 17 new boards that are pages. 82 hotspots were added over the footer link "Cardano Entities" on boards that had the link and no hotspot. Three flows were set. Nothing else on the page was changed.
 
-**Not changed:** the placeholders `Entities (to design)` on pages `18 Budget proposals` (6 boards) and `19 Budget proposals: languages` (10 boards) still say the page is to be designed.
+**Not changed by #364:** the placeholders `Entities (to design)` on pages `18 Budget proposals` and `19 Budget proposals: languages`. #522 replaced them (below).
 
-**Library.** 3,561 component copies on page 28: **3,279 are linked** to a component that exists in the live library (the library read at 3131 and checked equal at 3240); **282 are left as plain shapes** because the library has no such variant: Header with no current navigation item, 220 (the library's Header always marks one item; an entity page marks none); Metadata field on the dark theme, 59; Metadata field as a text area in error, 2; a full-width text Button, 1. 0 colour or text style links are missing. The 220 Footer copies are linked to the variants that survived #406. The 29 prototype boards are plain copies, as every board of page 12.
+**Library, as #364 left it** (superseded by #522 below). 3,561 component copies on page 28: **3,279 are linked** to a component that exists in the live library (the library read at 3131 and checked equal at 3240); **282 are left as plain shapes** because the library has no such variant: Header with no current navigation item, 220 (the library's Header always marks one item; an entity page marks none); Metadata field on the dark theme, 59; Metadata field as a text area in error, 2; a full-width text Button, 1. 0 colour or text style links are missing. The 220 Footer copies are linked to the variants that survived #406. The 29 prototype boards are plain copies, as every board of page 12.
 
 Generator: `ent.py` with `ent_copy.py` (wording) and `ent_tr.json` (draft translations), executed last from the file's generator; it reuses the shell, the ownership band (`pband`), the tabs, the profile editor's fields and actions, the modal layout of page 13, the badges and tally labels of pages 16 and 25, the group logos and the stub of page 18. Sources, writers and reports in Files: [generator and writers](https://qm.2lovelaces.io/files?file=ee9a2d5b45064fe0924bedfad78e5329); the built page [as written](https://qm.2lovelaces.io/files?file=34db380aced64917901da548389481e1); read-back reports of page 28 ([81c54ea9](https://qm.2lovelaces.io/files?file=81c54ea966ee49a3a8ad0a67f2331dd0)) and of page 12 ([e45afd5f](https://qm.2lovelaces.io/files?file=e45afd5f76744992b0c5b9dd40a142c9)); [native renders](https://qm.2lovelaces.io/files?file=62d0bc11685047b789feff97a25ddaf2) of the 294 boards and of five prototype boards, with the text measurements.
+
+#### #522, 6 December 2026: library parts, links, address and placeholders
+
+Written at revisions **3361 to 3394** from a read of revision 3360 (main file) by guarded writers: before each write the revision and the pointers of the pages it touches were compared with the read; each batch was sent once with Penpot's validation on; after each write every other page pointer was compared and the touched pages were read back against the planned objects. Writers, plans and reports: [Files fc9bc363](https://qm.2lovelaces.io/files?file=fc9bc36383a0440fb64d2d319960bf70); the read of 3360: [Files 3ed40bb1](https://qm.2lovelaces.io/files?file=3ed40bb1926744d283bb939292793bd5). Native renders at 3393–3394 with the text measurements: [Files eb179469](https://qm.2lovelaces.io/files?file=eb17946960fb4cfea9f6fde43218fb6c). The shared library file (`ab3a8046-4d50-817c-8009-01b72e8ab66c`) was read and not written: page 28 links only to page 11 of the main file.
+
+| Revisions | Page | What changed |
+| --- | --- | --- |
+| 3361 | `11 Library` | 10 variants added: Header with no current item (desktop signed in, light and dark; wide signed out and signed in, light) and Metadata field (dark: empty, with help, with a value in error, text area with help, text area in error; light: text area in error). Three Header variants labelled `current=none` that underline Home relabelled `current=home` (no visual change). The dark Metadata field set gains the property `layout` (its two variants are `a`) |
+| 3362 to 3365 | `28 Entities` | The 282 plain copies linked: **194 to variants that already existed** (the #364 matcher missed them on a variant label) and **88 to the 10 new ones**. The "full-width text Button" is pixel-identical to Button `secondary, full` and is linked to it. Only component and shape references and override flags changed; no paint. On `Reference: how entities relate` (1280 light and dark) the address reads **`/cardano-treasury-funded-entities/<slug>`** |
+| 3366 | `11 Library` | Repair: the relabel of 3361 had left five components outside their variant sets (below) |
+| 3367 to 3369 | `18 Budget proposals` | The six placeholders `Entities (to design)` are the designed directory (`Entities — 1280/375/768 — light/dark`). Each keeps its id and its layer position, so the **421 links** of the page that led to the placeholders open the directory. The boards moved right of the page (x 9,260 on), at the same height, because the directory is taller than the placeholder and would cover the next row. The 768 px dark board, not drawn on page 28, was converted from the 768 px light board (colour styles to their dark pair; library copies to their dark variant; the dark Amaru and Intersect logos). The 72 card hotspots lead to profiles that are not on this page and were left out; 17 footer hotspots of the placeholders were carried onto the same footer links; 5 "Back to off-chain proposals" hotspots have no counterpart on the designed page |
+| 3370 to 3374 | `19 Budget proposals: languages` | The ten placeholders are the translated directory (`Entities — 1280/375 — light — de/sw/vi/ja/zh`), same ids, same layer positions, moved right of the page |
+| 3375 | `11 Library` | The six components of section 16: 58 variants in 12 variant sets |
+| 3376 to 3393 | `28 Entities` | 788 parts wrapped in a frame at the place and layer position of their first shape, and linked: Entity card 465, Entity status 138, Linked wallet 125, Stub 51, Link block 9. Repair at 3386 to 3393 (below) |
+| 3394 | `18 Budget proposals` | The pagination of the converted 768 px dark board: the current page and page 2 take the paint of the 1280 px dark board |
+
+**Two writer faults, both repaired; do not restore revisions 3361 to 3365 or 3376 to 3392.** (1) `mod-component` with new variant properties but no `variantId` removes the component from its variant set: the three relabelled Header variants and the two dark Metadata field variants were outside their sets from 3361 to 3365; 3366 restored them. (2) `mov-objects` sent through the JSON API is accepted and silently ignored (the shape ids arrive as strings): from 3376 to 3385 the 788 frames were empty copies and their parts sat on the boards with shape references; 3386 to 3393 moved the parts by assigning their parent. The read-back at 3393 equals the plan for all 45,461 objects of page 28 except Penpot's own normalisation of identity transforms.
+
+**Library after #522.** Page 28: 3,681 top-level component copies, **0 plain copies of a part the library has**, 0 missing colour or text style links, no shape reference outside a copy. Left as shapes, with the reason in section 16: 72 entity cards, 2 stubs, 60 public wallet rows.
 
 ### 20.2 Checks
 
@@ -555,6 +585,10 @@ Generator: `ent.py` with `ent_copy.py` (wording) and `ent_tr.json` (draft transl
 | Visual | Text blocks measured in the native render against their boxes | 22,230 text blocks on page 28 measured: **0** taller or wider than its box by more than 1.5 px. On the five prototype boards 759 blocks: 1, the title of the proposal page (2 px taller; that title is drawn by spec 09’s generator, not by this pass) |
 | Visual | Boards looked at by the designer of this pass | In the native render: the manager's profile at 1280 px, Edit details at 375 px, and "Where it came from" on the governance action page that names the entity. In the generator's own preview (the same geometry, not Penpot's renderer): the directory at 1280 and 1536 px; the profile unclaimed, with a wallet linked (1280 and 375 px), as a manager in dark, also a group at 768 px, with long content, and in Japanese at 375 px; the claim form; Linked wallets at 1280 px and in German at 375 px; the dialogs for the signed message (1280 px, and German at 375 px), the choice of action and what a transaction must include (375 px); the three reference sheets; the proposal page that names the entity |
 | Prototype | Links and flows | Declared and resolved in the file: 575 on page 28, 284 on the new boards of page 12, 82 footer links added. **Not executed** in Penpot's viewer in this pass |
+| Prototype (#522) | Clicked in Penpot's viewer | 90 clicks with saved evidence on three of the five flows of page 28 at 1280 px light, 90 of 90 open the named board; 164 more clicks pass in runs whose evidence was lost. Section 17 lists what was not executed |
+| Structural (#522) | Read-back of every write, 3361 to 3394 | Page 28 at 3393: all 45,461 objects equal the plan (component and shape references, override flags, parents, layer order, paint, text), apart from Penpot's normalisation of identity transforms. Page 11: the 865 added objects (133 at 3361, 732 at 3375) equal the plan apart from float32 path coordinates and identity transforms; no existing page-11 object changed except the three relabelled Header mains (variant name), the two dark Metadata field mains (variant name) and the four grown variant containers. Pages 18 and 19: 9,040 added objects equal the plan; 0 dangling links; the 421 links into the old placeholders resolve. No other page pointer changed in any write; no existing component, colour or text style changed except the five records named in section 20.1 |
+| Structural (#522) | Library references on pages 28, 18, 19 | 0 frames named like a library part that are not copies of it on page 28; 0 missing colour or text style links on pages 11, 18, 19 and 28; 0 shape references outside a copy |
+| Visual (#522) | Penpot's renderer (`render.html`, headless Chromium), with every rendered text block measured against its box | At 3393–3394: the 16 directory boards of pages 18 and 19 (4,768 text blocks, **0** over their box by more than 1.5 px), the 10 Header and Metadata field variants and the 58 new variants of page 11 (347 text blocks, 0 over), and the 294 boards of page 28 (294 of 294 rendered). Page 28's text is drawn from stored glyph positions, so the measurement does not apply there; its paint is unchanged by #522 (read-back), and its renders were looked at, not compared pixel by pixel: the renders of 2 December come from an older Penpot and differ on every board, so they cannot serve as a baseline |
 
 **Findings of the rendered critique, all fixed before the write:**
 
@@ -568,6 +602,11 @@ Generator: `ent.py` with `ent_copy.py` (wording) and `ent_tr.json` (draft transl
 8. The first prototype of the governance action page named the invented Kijani Labs as the entity behind a real action (Intersect's Midgard withdrawal). It now uses a sample action; no real action on any board is tied to an invented entity.
 9. The Intersect board showed two real actions with invented ids and dates. It shows their real titles and ids from the research dataset, with no date, and its note says what is an illustration.
 
+**Findings of #522's rendered critique:**
+
+10. The 768 px dark directory converted for page 18 showed the pagination with page 2 drawn as the current page in the dark theme (its number invisible) and page 1's number unreadable on the highlight: the light board's overrides kept the fills but not the text colours. Fixed at 3394 from the 1280 px dark board, rendered again.
+11. The claim call to action of the stub is drawn two ways: as a Link on the sheet `Reference: proposed library components`, and as plain link-coloured text with no underline or arrow on the 35 profile boards. The library takes the profile drawing (variant `claim`); the two stubs on the sheet are left as shapes. One drawing has to be chosen; the Link is the library's pattern for an action that opens a page.
+
 **Open, minor:**
 
 - A link too long for one line is broken by hand and drawn in the text colour, not the link colour (`Entity: long content`).
@@ -576,11 +615,15 @@ Generator: `ent.py` with `ent_copy.py` (wording) and `ent_tr.json` (draft transl
 
 ### 20.3 Not checked, and open
 
-- The 18 decisions of section 15.2 were accepted on 2 December 2026 from the review page and its renders. No independent design review. **The boards still show the address of 20 November** on the sheet `Reference: how entities relate`; [UI Build 13.27] corrects it.
-- The prototype was not clicked through in Penpot's viewer. Keyboard order, focus and announcements cannot be shown in Penpot and are requirements for the build (section 13).
+- The 18 decisions of section 15.2 were accepted on 2 December 2026 from the review page and its renders. No independent design review. The address of 20 November on the sheet `Reference: how entities relate` was corrected by [UI Build 13.27] (#522) at 3365.
+- The prototype was clicked in Penpot's viewer by #522 only in part (section 17): two of the five flows of page 28 and the journeys of page 12 have no saved run. Keyboard order, focus and announcements cannot be shown in Penpot and are requirements for the build (section 13).
 - Contrast was checked on the flat colour pairs the audit declares; this is not a statement of WCAG 2.2 AA conformance.
 - **Every translation is an unreviewed machine draft.** The languages were rendered to test length and line height, not wording.
 - The facts of section 2 are the ticket's and were not read again; the data contract (section 18) has not been agreed with whoever owns the backend.
 - Not verified, as spec 09 section 10.1 already records: signing a message with the stake key in each wallet and on hardware wallets; a ₳ 0 withdrawal or a certificate carrying the metadata of section 8.4 on any network. The build proves the second on Preview before the script route ships.
-- The reviewer's screens are not designed (section 15.3). The placeholders on pages 18 and 19 are unchanged.
+- The reviewer's screens are drawn in spec 18 (section 15.3). The placeholders on pages 18 and 19 were replaced by #522; their boards carry no link to a profile, because the profiles are on page 28.
+- **Waiting for Darlington (#522):** whether the Stub replaces spec 09's stub on pages 18, 19 and 12 (about 350 copies, with translations): it changes spec 09's wording on boards that spec owns. The Stub's `badge and link` variant is that stub as drawn.
+- Not linked, with the reason in section 16: 52 entity cards with a vector logo (they need a logo slot in the Entity card), 20 group cards whose layers differ, the 2 stubs of finding 11, the 60 public wallet rows of the profiles. The Entity line has no copy on page 28.
+- The 768 px dark directory of page 18 is converted, not drawn by the generator; it was rendered and looked at (finding 10).
+- Penpot's native validator was not run on the file; the writes ran with the server's validation on, which is not the editor's validation.
 - The counts for the four real groups are from the research dataset of 19 November 2026.
