@@ -71,11 +71,15 @@ export function isBarePagePath(pathname: string): boolean {
     return false;
   if (segments[0] === 'review') {
     if (segments.length === 1) return true;
-    const queue = segments[1];
-    if (queue === 'changes') return segments.length === 2;
+    const section = segments[1];
+    // Plutus scripts and Ties have no item pages until #521 and #619.
+    const items = ['claims', 'disputes', 'changes', 'entities'];
     return (
-      (queue === 'claims' || queue === 'disputes') &&
-      (segments.length === 2 || (segments.length === 3 && Boolean(segments[2])))
+      ['plutus', 'ties', ...items].includes(section) &&
+      (segments.length === 2 ||
+        (segments.length === 3 &&
+          items.includes(section) &&
+          Boolean(segments[2])))
     );
   }
   return bareRoutePatterns.some((pattern) => {

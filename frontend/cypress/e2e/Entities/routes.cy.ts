@@ -1,5 +1,6 @@
 import 'cypress-axe';
 import { wcagAaScan } from '../../support/axe';
+import { nativeEnter } from '../../support/nativeKeyboard';
 import {
   setThemePreference,
   stubAccountReads,
@@ -250,4 +251,278 @@ describe('entity ownership band (#511)', () => {
         }
       });
     }
+});
+
+// The review API by path; the area asks it whether this session is a reviewer (spec 18 section 3).
+const reviewClaimId = '854e0ad6-488f-4efb-81f9-41b45bd390d2';
+const reviewEntity = {
+  id: 'ent_kijani',
+  slug: 'kijani-labs',
+  name: 'Kijani Labs',
+  kind: 'company',
+  initials: 'KL',
+  logo: null,
+  managers: 0,
+  domain: 'kijanilabs.example',
+};
+const reviewClaim = {
+  id: reviewClaimId,
+  entityId: 'ent_kijani',
+  state: 'in_review',
+  queueState: 'in_review',
+  name: 'Amina Otieno',
+  role: 'Operations lead',
+  email: 'amina@kijanilabs.example',
+  emailConfirmedAt: '2026-12-03T11:42:00Z',
+  emailLinkSentAt: null,
+  emailLinkExpiresAt: null,
+  code: '1694-claim-7Q4K-M2XD',
+  publishedCodeUrl: 'https://kijanilabs.example/news/1694-claim',
+  note: '',
+  stakeKey: 'stake1uxmsp56claimantxxxxxxxxxxxxxx5xe6x',
+  submittedAt: '2026-12-03T10:00:00Z',
+  reviewStartedAt: '2026-12-05T09:00:00Z',
+  reviewStartedBy: 'stake1u8rvqreviewerxxxxxxxxxxxxxxq4lnz',
+  decidedAt: null,
+  reason: null,
+  entity: reviewEntity,
+};
+const reviewAddresses = [
+  '/review',
+  '/review/claims',
+  `/review/claims/${reviewClaimId}`,
+  '/review/disputes',
+  '/review/changes',
+  '/review/changes/kijani-labs',
+  '/review/plutus',
+  '/review/ties',
+  '/review/entities',
+];
+function reviewApi(reviewer: boolean) {
+  const api = Cypress.expose('backendUrl');
+  cy.intercept(`${api}/entity-review/**`, { statusCode: 404, body: {} });
+  if (!reviewer) return;
+  cy.intercept('GET', `${api}/entity-review/queues`, {
+    claims: 0,
+    disputes: 2,
+    changes: 1,
+    total: 3,
+  });
+  const page = (data: unknown[]) => ({
+    data,
+    totalItems: data.length,
+    currentPage: 1,
+    itemsPerPage: 24,
+    totalPages: data.length ? 1 : 0,
+  });
+  cy.intercept('GET', `${api}/entity-review/claims?*`, page([reviewClaim]));
+  cy.intercept(
+    'GET',
+    `${api}/entity-review/claims/${reviewClaimId}`,
+    reviewClaim,
+  );
+  cy.intercept('GET', `${api}/entity-review/disputes?*`, {
+    data: [],
+    page: 1,
+    pageSize: 24,
+  });
+  cy.intercept('GET', `${api}/entity-review/details?*`, page([]));
+  cy.intercept('POST', `${api}/entity-review/**`, () => {
+    throw new Error('A review decision was sent');
+  });
+}
+
+describe('the review area (#615, spec 18 section 3)', () => {
+  it('an account off the list gets the site not-found page at every address', () => {
+    reviewApi(false);
+    for (const address of reviewAddresses) {
+      cy.visit(`/en${address}`, { failOnStatusCode: false });
+      cy.get('[data-system-page="not-found"]').should('be.visible');
+      cy.get('main h1').should('contain.text', 'Page not found');
+      cy.get('head meta[name="robots"]')
+        .should('have.attr', 'content')
+        .and('contain', 'noindex');
+    }
+    cy.visit('/en/review/plutus/anything', { failOnStatusCode: false });
+    cy.get('[data-system-page="not-found"]').should('be.visible');
+  });
+
+  it('/review opens the first queue with something waiting; the old changes address redirects', () => {
+    reviewApi(true);
+    cy.visit('/en/review');
+    cy.location('pathname').should('eq', '/en/review/disputes');
+    cy.contains('main h2', 'No dispute is waiting').should('be.visible');
+    cy.visit('/en/entity-review/changes');
+    cy.location('pathname').should('eq', '/en/review/changes');
+    cy.contains('main h1', 'Changes waiting').should('be.visible');
+  });
+
+  for (const width of [375, 1280])
+    it(`${width}px: titles and breadcrumbs per queue and item; no header or footer link to the queues`, () => {
+      cy.viewport(width, 900);
+      reviewApi(true);
+      for (const [path, title, crumbs] of [
+        ['/review/claims', 'Claims · Review · 1694.io', ['Review', 'Claims']],
+        [
+          '/review/disputes',
+          'Disputes · Review · 1694.io',
+          ['Review', 'Disputes'],
+        ],
+        [
+          '/review/changes',
+          'Changes waiting · Review · 1694.io',
+          ['Review', 'Changes waiting'],
+        ],
+        [
+          '/review/plutus',
+          'Plutus scripts · Review · 1694.io',
+          ['Review', 'Plutus scripts'],
+        ],
+        [
+          `/review/claims/${reviewClaimId}`,
+          'Claim on Kijani Labs · Review · 1694.io',
+          ['Review', 'Claims', 'Claim on Kijani Labs'],
+        ],
+      ] as const) {
+        cy.visit(`/en${path}`, {
+          onBeforeLoad: (win) => setThemePreference(win, 'light'),
+        });
+        cy.get('main h1').should('be.visible');
+        cy.title().should('eq', title);
+        cy.get('main nav[aria-label="Breadcrumb"] li')
+          .filter(':visible')
+          .then(($items) =>
+            expect(
+              [...$items].map((item) => item.innerText.replace('/', '').trim()),
+            ).to.deep.equal(width < 768 ? [...crumbs] : ['Home', ...crumbs]),
+          );
+      }
+      cy.get('header a[href*="/review"], footer a[href*="/review"]').should(
+        'not.exist',
+      );
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+      );
+      cy.injectAxe();
+      cy.checkA11y('main', wcagAaScan);
+    });
+
+  it('keyboard only: decline with no reason lands on the alert, which leads to the field', () => {
+    cy.viewport(1280, 900);
+    reviewApi(true);
+    cy.visit(`/en/review/claims/${reviewClaimId}`);
+    cy.contains('main h1', 'Claim on Kijani Labs').should('be.visible');
+    cy.get('[role="radio"]').first().focus();
+    cy.press(Cypress.Keyboard.Keys.DOWN);
+    cy.focused().should('have.attr', 'aria-checked', 'true');
+    cy.contains('label', 'Reason (the claimant reads it)').should('be.visible');
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should('match', 'textarea');
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should('match', 'button').and('contain.text', 'Save decision');
+    nativeEnter();
+    cy.focused()
+      .should('have.attr', 'data-review-notice', 'danger')
+      .and('contain.text', 'Write a reason before you decline');
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should('have.text', 'Go to the field');
+    nativeEnter();
+    cy.focused()
+      .should('match', 'textarea')
+      .and('have.attr', 'aria-invalid', 'true');
+  });
+
+  it('Changes waiting: three changes saved in one request, with the logo measured in the browser', () => {
+    cy.viewport(1280, 900);
+    reviewApi(true);
+    const api = Cypress.expose('backendUrl');
+    const change = (
+      id: string,
+      field: string,
+      oldValue: unknown,
+      newValue: unknown,
+    ) => ({
+      id,
+      entityId: 'ent_kijani',
+      field,
+      oldValue,
+      newValue,
+      submittedAt: '2026-12-04T10:00:00Z',
+      state: 'pending',
+      decidedAt: null,
+      reason: null,
+    });
+    const ids = [1, 2, 3].map((n) => `0b9b1b0e-1111-4c1a-9a51-00000000000${n}`);
+    cy.intercept('GET', `${api}/entity-review/details?*`, {
+      data: [
+        {
+          entity: reviewEntity,
+          checkedDomains: ['kijanilabs.example'],
+          submittedAt: '2026-12-04T10:00:00Z',
+          changes: [
+            change(ids[0], 'name', 'Kijani Labs', 'Kijani Labs Ltd'),
+            change(
+              ids[1],
+              'website',
+              'https://kijanilabs.example',
+              'https://kijani.example',
+            ),
+            change(ids[2], 'logo', null, {
+              light: '/entity-logos/9f1d',
+              dark: '/entity-logos/9f1d',
+              permission:
+                'I have the right to use this logo, and 1694.io may show it.',
+            }),
+          ],
+        },
+      ],
+      totalItems: 1,
+      currentPage: 1,
+      itemsPerPage: 100,
+      totalPages: 1,
+    });
+    cy.intercept('GET', `${api}/entity-logos/9f1d`, {
+      fixture: 'review-logo.png,null',
+      headers: { 'content-type': 'image/png' },
+    });
+    cy.intercept(
+      'POST',
+      `${api}/entity-review/details/entities/ent_kijani/decisions`,
+      {
+        decided: 3,
+      },
+    ).as('save');
+    cy.visit('/en/review/changes/kijani-labs');
+    cy.contains('main h1', 'Changes to Kijani Labs').should('be.visible');
+    cy.get('[data-review-logo-facts]').should(
+      'have.text',
+      'PNG, 4 × 3 px, 1 KB · “I have the right to use this logo” ticked',
+    );
+    cy.contains('The new domain is not the one the claim was checked against');
+    cy.contains('[data-review-change="name"] label', 'Approve').click();
+    cy.contains('[data-review-change="website"] label', 'Refuse').click();
+    cy.contains('[data-review-change="logo"] label', 'Approve').click();
+    cy.contains('[data-review-panel]', '2 to approve, 1 to refuse');
+    cy.get('[data-review-change="website"] textarea').type(
+      'Write to us from kijanilabs.example.',
+    );
+    cy.contains('button', 'Save decisions').click();
+    cy.wait('@save')
+      .its('request.body')
+      .should('deep.equal', {
+        changes: [
+          { id: ids[0], decision: 'approve' },
+          {
+            id: ids[1],
+            decision: 'refuse',
+            reason: 'Write to us from kijanilabs.example.',
+          },
+          { id: ids[2], decision: 'approve' },
+        ],
+      });
+    cy.contains('Decisions saved').should('be.visible');
+    cy.contains('Name and logo show on the profile now and are in the Record.');
+    cy.injectAxe();
+    cy.checkA11y('main', wcagAaScan);
+  });
 });

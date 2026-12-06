@@ -22,8 +22,9 @@ function signIn() {
     '/entities/kijani-labs/me',
     '/entities/kijani-labs/details',
     '/entities/kijani-labs',
+    '/entity-review/queues',
     '/entity-review/details*',
-    '/entity-review/details/*/decide',
+    '/entity-review/details/entities/*/decisions',
   ])
     cy.intercept(`${api}${path}`, (request) => request.continue());
 }
@@ -71,12 +72,17 @@ describe('editing an entity’s details (#515)', () => {
     cy.get('main').should('contain.text', description);
 
     cy.visit('/en/entity-review/changes');
+    cy.location('pathname').should('eq', '/en/review/changes');
     cy.contains('h1', 'Changes waiting').should('be.visible');
-    cy.contains('article', 'Name for Kijani Labs')
-      .should('contain.text', 'Kijani Labs Ltd')
-      .within(() => cy.contains('button', 'Approve').click());
-    cy.contains('Approved. Name now shows on the profile of Kijani Labs.');
-    cy.contains('h2', 'Nothing is waiting for review.').should('be.visible');
+    cy.contains('table a', 'Kijani Labs').click();
+    cy.contains('h1', 'Changes to Kijani Labs').should('be.visible');
+    cy.contains('[data-review-change="name"]', 'Kijani Labs Ltd').within(() =>
+      cy.contains('label', 'Approve').click(),
+    );
+    cy.contains('[data-review-writes]', 'Name changed from');
+    cy.contains('button', 'Save decisions').click();
+    cy.contains('Decisions saved').should('be.visible');
+    cy.contains('Name shows on the profile now and is in the Record.');
     cy.get('head meta[name="robots"]')
       .should('have.attr', 'content')
       .and('contain', 'noindex');
