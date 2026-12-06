@@ -25,6 +25,8 @@ In: what a signed-in delegator sees and does in the Voting Center: the live acti
 
 `/[locale]/voting-center` is one address for both roles. The session's role from [#561](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/561) decides the view: a DRep session gets spec 20's queue, a delegator session gets the page below. A wallet that is both signs in once per role. The delegator reaches it from the first item of the account menu, with the number of live actions they have not answered ([`Account menu: delegator`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=5ce52ea7-263c-5424-af2a-edd8088f2cfe)). It is not in the main navigation.
 
+**Amended by [spec 22](22-voting-center-records-and-matching.md) (UI/UX 27, #571):** the delegator's Voting Center has a tab row, **Live actions · Your record**; this page is the Live actions tab, and Your record holds the record, alignment and the DRep match panel.
+
 ## 4. Layout
 
 | Width | Layout |
