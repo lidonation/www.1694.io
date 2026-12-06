@@ -3,6 +3,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import {
+  cachedChainEpoch,
+  PROFILE_SHARED_CACHE_MS,
+} from '../governance/profile-metrics';
 import { getVoteFreshness } from '../governance/vote-freshness';
 import {
   activitySourceSql,
@@ -83,6 +87,7 @@ export class ActivityService {
     string,
     Promise<{ epoch: number; count: string }[]>
   >();
+  private gatewayTipRetryAt = 0;
   private figuresCache: CacheEntry<ActivityFigures> | undefined;
   private pendingFigures:
     { epoch: number; value: Promise<ActivityFigures> } | undefined;
@@ -219,13 +224,28 @@ export class ActivityService {
     );
   }
 
+  private async activityChainEpoch(): Promise<number | null> {
+    if (
+      process.env.CARDANO_NETWORK !== 'preview' ||
+      process.env.GOVERNANCE_TIP_GATEWAY !== 'true'
+    ) {
+      return (await getVoteFreshness(this.source, this.chain)).chainEpoch;
+    }
+    // Head polling bypasses the feed cache; bound retries on a failed tip.
+    if (Date.now() < this.gatewayTipRetryAt) return null;
+    const epoch = await cachedChainEpoch(this.chain);
+    if (epoch === null)
+      this.gatewayTipRetryAt = Date.now() + PROFILE_SHARED_CACHE_MS;
+    return epoch;
+  }
+
   private async load(
     query: ActivityQuery,
     head: boolean,
     scope: string,
     position: ActivityPosition | undefined,
   ): Promise<ActivityPage> {
-    const { chainEpoch } = await getVoteFreshness(this.source, this.chain);
+    const chainEpoch = await this.activityChainEpoch();
     const token = query.cursor ?? query.at;
     const newer = head || (!!token && query.loadDirection === 'newer');
     const anchorKey = '(a.time,a.kind,a.id)';
