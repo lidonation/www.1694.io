@@ -23,7 +23,7 @@ In scope: the directory, the public profile of one entity, claiming a profile an
 
 Out of scope, each with the place that owns it:
 
-- **The screens a person at Lido Nation uses** to read a claim, a dispute, a change that waits for review, a Plutus script or a link to revoke. They are not drawn. They need their own ticket before the build of claiming starts (section 15.3).
+- **The screens a person at Lido Nation uses** to read a claim, a dispute, a change that waits for review, a Plutus script or a link to revoke: [spec 18](18-review.md) ([#494](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/494)).
 - The group page, its funding process and the four aggregate figures: [spec 15](15-mbos-and-groups.md) and [spec 09](09-budget-proposals.md).
 - The governance action page and the proposal page themselves: specs 14 and 09. This spec adds one line to each (section 9).
 - The DRep profile and its claim: [spec 06](06-profiles-and-metadata.md). An entity that is also a DRep links to it and is not merged into it.
@@ -432,10 +432,10 @@ Drawn on `Reference: who can do what`. Identity and permissions are decided **on
 
 ### 15.3 Open
 
-- **The reviewer's screens** (claims, disputes, changes waiting, Plutus scripts, revoking a link, tying an action to an entity) are not designed. Claiming cannot ship without them: they are the design ticket UI/UX 24. Who may use them is decided: an allow-list (section 15.1).
+- **The reviewer's screens** (claims, disputes, changes waiting, Plutus scripts, revoking a link, tying an action to an entity) are drawn in [spec 18](18-review.md) (UI/UX 24, [#494](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/494)), waiting for Darlington's review. Who may use them is decided: an allow-list (section 15.1).
 - **"Deep enough not to be rolled back"**: the number of blocks is the build's to set and to state on the board `transaction found`.
-- **A merge of two entities** (the same organisation listed twice): the rule for which slug stays, and what happens to links and claims.
-- **How a second manager is added.** That there may be one is decided (section 15.1). The boards give a claimed profile no "Claim this profile", so where a second person starts their claim, what the first manager is told, and how a manager is removed are drawn by UI/UX 24 ([#494](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/494)).
+- **A merge of two entities** (the same organisation listed twice): proposed in [spec 18 section 6.1](18-review.md#61-merging-two-entries), for Darlington's decision.
+- **How a second manager is added.** That there may be one is decided (section 15.1). Where a second person starts their claim, what the first manager is told, and how a manager leaves or is removed are drawn in [spec 18 section 7](18-review.md#7-more-than-one-manager-the-public-side), for Darlington's decision.
 - **#490** (naming the donor of a treasury donation) reuses section 8; it should start from this spec once the defaults above are settled.
 
 ## 16. New library components proposed
