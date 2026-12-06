@@ -1,3 +1,4 @@
+import type { EntityRecordTemplate } from '../entity-registry/entity-record-templates';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
@@ -19,7 +20,7 @@ export class EntityReviewWriter {
     decision: ReviewDecision,
     reason: string,
     details: Record<string, unknown>,
-    apply: (manager: EntityManager) => Promise<void>,
+    apply: (manager: EntityManager) => Promise<EntityRecordTemplate | void>,
   ) {
     return this.db.transaction(async (m) => {
       const entity = await m.query<Array<{ id: string }>>(
@@ -27,12 +28,15 @@ export class EntityReviewWriter {
         [entityId],
       );
       if (!entity.length) throw new NotFoundException();
-      await apply(m);
-      const record = await new EntityRecordsRepository(m).append({
-        entityId,
-        change: reviewChanges[decision],
-        author: 'Lido Nation',
-      });
+      const template = await apply(m);
+      const records = new EntityRecordsRepository(m);
+      const record = template
+        ? await records.appendTemplate(entityId, template)
+        : await records.append({
+            entityId,
+            change: reviewChanges[decision],
+            author: 'Lido Nation',
+          });
       await m.query(
         `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id)
         VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)`,

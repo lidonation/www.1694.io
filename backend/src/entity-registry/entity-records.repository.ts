@@ -1,3 +1,7 @@
+import {
+  entityRecordTemplates,
+  type EntityRecordTemplate,
+} from './entity-record-templates';
 import type { EntityManager, QueryRunner } from 'typeorm';
 import {
   recordEntrySchema,
@@ -22,6 +26,18 @@ export class EntityRecordsRepository {
           `INSERT INTO entity_records(entity_id,change,author,reason) VALUES($1,$2,$3,$4) RETURNING id::text`,
           [entry.entityId, entry.change, entry.author, entry.reason],
         ))) as { id: string }[];
+    return rows[0];
+  }
+  async appendTemplate(
+    entityId: string,
+    entry: EntityRecordTemplate,
+  ): Promise<{ id: string }> {
+    const template = entityRecordTemplates[entry.key];
+    const params = template.params.parse(entry.params);
+    const rows = (await this.db.query(
+      `INSERT INTO entity_records(entity_id,change,author,params) VALUES($1,$2,$3,$4::jsonb) RETURNING id::text`,
+      [entityId, entry.key, template.author, JSON.stringify(params)],
+    )) as { id: string }[];
     return rows[0];
   }
 }

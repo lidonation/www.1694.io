@@ -59,7 +59,11 @@ test('reads every wallet-link change, with the reason a link ending carries (#51
     data,
     totalItems: 4,
   });
-  expect(parsed.data.map((row) => [row.change, row.reason])).toEqual([
+  expect(
+    parsed.data.map((row) =>
+      'change' in row ? [row.change, row.reason] : [row.key, row.params],
+    ),
+  ).toEqual([
     ['Wallet linked by signed message', undefined],
     ['Wallet linked by signed message, signed offline', undefined],
     ['Wallet link withdrawn', 'We moved the deposit address'],

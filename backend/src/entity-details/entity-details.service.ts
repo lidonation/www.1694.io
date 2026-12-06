@@ -94,20 +94,12 @@ export class EntityDetailsService {
           [id, field],
         );
         if (reviewedFields.has(field)) {
-          const superseded = await m.query<{ id: string }[]>(
-            `WITH changed AS (UPDATE entity_detail_changes SET state='superseded',decided_at=clock_timestamp() WHERE entity_id=$1 AND field=$2 AND state='pending' RETURNING id) SELECT id FROM changed`,
+          await m.query(
+            `UPDATE entity_detail_changes SET state='superseded',decided_at=clock_timestamp() WHERE entity_id=$1 AND field=$2 AND state='pending'`,
             [id, field],
           );
           // Saving the current public value cancels a previous pending edit without creating another review.
-          if (JSON.stringify(old?.value) === JSON.stringify(value)) {
-            if (superseded.length)
-              await new EntityRecordsRepository(m).append({
-                entityId: id,
-                change: detailLabels[field],
-                author: 'The entity',
-              });
-            continue;
-          }
+          if (JSON.stringify(old?.value) === JSON.stringify(value)) continue;
           await m.query(
             `INSERT INTO entity_detail_changes(id,entity_id,field,old_value,new_value,submitted_by) VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6)`,
             [
@@ -119,10 +111,10 @@ export class EntityDetailsService {
               stakeKey,
             ],
           );
-        } else {
-          if (JSON.stringify(old?.value) === JSON.stringify(value)) continue;
-          await this.publish(m, id, field, value);
+          continue;
         }
+        if (JSON.stringify(old?.value) === JSON.stringify(value)) continue;
+        await this.publish(m, id, field, value);
         await new EntityRecordsRepository(m).append({
           entityId: id,
           change: detailLabels[field],
@@ -181,8 +173,44 @@ export class EntityDetailsService {
         throw new ConflictException(
           'This change is no longer waiting for review.',
         );
-      if (input.decision === 'approve')
-        await this.publish(m, change.entityId, change.field, change.newValue);
+      let recordId: string | null = null;
+      if (input.decision === 'approve') {
+        const { entityId, field, newValue } = change;
+        const [current] = await m.query<{ value: unknown }[]>(
+          'SELECT value FROM entity_details WHERE entity_id=$1 AND field=$2',
+          [entityId, field],
+        );
+        const records = new EntityRecordsRepository(m);
+        if (field === 'logo') {
+          recordId = (
+            await records.appendTemplate(entityId, {
+              key:
+                current === undefined || current.value === null
+                  ? 'logo_added'
+                  : 'logo_changed',
+              params: {},
+            })
+          ).id;
+        } else if (
+          (field === 'name' || field === 'website') &&
+          typeof newValue === 'string'
+        ) {
+          recordId = (
+            await records.appendTemplate(entityId, {
+              key: field === 'name' ? 'name_changed' : 'website_changed',
+              params: {
+                old: typeof current?.value === 'string' ? current.value : null,
+                new: newValue,
+              },
+            })
+          ).id;
+        } else {
+          throw new ConflictException(
+            'This field does not have a reviewable change.',
+          );
+        }
+        await this.publish(m, entityId, field, newValue);
+      }
       await m.query(
         `UPDATE entity_detail_changes SET state=$2,decided_at=clock_timestamp(),reason=$3 WHERE id=$1`,
         [
@@ -191,14 +219,6 @@ export class EntityDetailsService {
           input.decision === 'decline' ? input.reason : null,
         ],
       );
-      const record = await new EntityRecordsRepository(m).append({
-        entityId: change.entityId,
-        change:
-          input.decision === 'approve'
-            ? 'Reviewed change approved'
-            : 'Reviewed change declined',
-        author: 'Lido Nation',
-      });
       await m.query(
         `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)`,
         [
@@ -210,7 +230,7 @@ export class EntityDetailsService {
             ? input.reason
             : 'Reviewed change approved',
           JSON.stringify({ changeId: id, field: change.field }),
-          record.id,
+          recordId,
         ],
       );
       return { decided: true };

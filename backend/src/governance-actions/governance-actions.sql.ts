@@ -22,6 +22,10 @@ const anchorText = (
        WHEN jsonb_typeof(m.json_metadata->'body'->'${field}'->'@value') = 'string' THEN m.json_metadata->'body'->'${field}'->>'@value'
   END END`;
 export const TITLE_SQL = anchorText('title');
+/** Joins an action reference (`<tx hash>#<index>`) to its proposal `p` and metadata `m`, as the fragments above read them. */
+export const actionByRefJoin = (ref: string) =>
+  `LEFT JOIN proposals p ON p.tx_hash=split_part(${ref},'#',1) AND p.cert_index=split_part(${ref},'#',2)::integer
+  LEFT JOIN proposal_metadata m ON m.proposal_id=p.id`;
 export const ABSTRACT_SQL = anchorText('abstract');
 export const MOTIVATION_SQL = anchorText('motivation');
 export const RATIONALE_SQL = anchorText('rationale');

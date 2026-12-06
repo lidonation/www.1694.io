@@ -3773,6 +3773,23 @@
       "noEntries": "Bado hakuna maingizo yaliyochapishwa."
     },
     "pagination": "Kurasa za rekodi",
+    "templates": {
+      "claim_approved": "Ombi limeidhinishwa: wasifu unasimamiwa na shirika",
+      "second_manager_approved": "Msimamizi wa pili ameidhinishwa",
+      "name_changed": "Jina limebadilishwa kutoka {oldKind, select, missing {hakuna jina} other {“<value>{old}</value>”}} hadi “<value>{new}</value>”",
+      "logo_added": "Nembo imeongezwa",
+      "logo_changed": "Nembo imebadilishwa",
+      "website_changed": "Tovuti imebadilishwa kutoka {oldKind, select, missing {hakuna tovuti} other {<value>{old}</value>}} hadi <value>{new}</value>",
+      "link_revoked": "Kiungo kimebatilishwa na Lido Nation: <value>{address}</value>. Sababu: “<value>{reason}</value>”",
+      "action_tied": "Hatua ya utawala “<value>{title}</value>” imehusishwa na shirika hili",
+      "action_untied": "Hatua ya utawala “<value>{title}</value>” haihusishwi tena na shirika hili. Sababu: “<value>{reason}</value>”",
+      "manager_removed": "Msimamizi ameondolewa na Lido Nation",
+      "manager_stopped": "Msimamizi ameacha kusimamia wasifu",
+      "last_manager_stopped": "Msimamizi wa mwisho ameacha kusimamia wasifu: haujadaiwa",
+      "last_manager_removed": "Msimamizi wa mwisho ameondolewa na Lido Nation: wasifu haujadaiwa",
+      "merged": "Imeunganishwa na <value>{entry}</value>: shirika lilelile liliorodheshwa mara mbili",
+      "plutus_link_published": "Pochi imeunganishwa: <value>{address}</value> inadhibiti anwani ambayo amana ya “<value>{action}</value>” inarudishwa · imethibitishwa kwa muamala, imekaguliwa na mtu"
+    },
     "changes": {
       "built": "Imejengwa kutoka rekodi ya umma",
       "claimed": "Dai limeidhinishwa",

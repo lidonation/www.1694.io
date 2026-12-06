@@ -1,5 +1,7 @@
+import { entityRecordTemplates } from './entity-record-templates';
 import {
   TITLE_SQL,
+  actionByRefJoin,
   TYPE_SQL,
   governanceActionStatusSql,
 } from '../governance-actions/governance-actions.sql';
@@ -13,8 +15,7 @@ export const ENTITY_ACTIONS_SQL = `WITH tied AS MATERIALIZED (
     CASE WHEN p.id IS NOT NULL THEN ${governanceActionStatusSql('$5::integer')} END AS status,
     ${TITLE_SQL} AS title,a.basis,a.recorded_on::text AS "recordedOn"
   FROM paged a
-  LEFT JOIN proposals p ON p.tx_hash=split_part(a.action_ref,'#',1) AND p.cert_index=split_part(a.action_ref,'#',2)::integer
-  LEFT JOIN proposal_metadata m ON m.proposal_id=p.id
+  ${actionByRefJoin('a.action_ref')}
 ) SELECT (SELECT count(*)::text FROM tied) AS total,
   COALESCE((SELECT jsonb_agg(to_jsonb(t) ORDER BY t."recordedOn" DESC,t.id) FROM resolved t),'[]'::jsonb) AS data`;
 
@@ -36,10 +37,20 @@ export const ENTITY_PROPOSALS_SQL = `WITH tied AS MATERIALIZED (
 ) SELECT (SELECT count(*)::text FROM tied) AS total,
   COALESCE((SELECT jsonb_agg(jsonb_build_object('matches',matches) ORDER BY recorded_on DESC,proposal_source,proposal_id) FROM resolved),'[]'::jsonb) AS data`;
 
+// Only static, code-defined keys enter this SQL fragment.
+const templateKeys = Object.keys(entityRecordTemplates)
+  .map((key) => `'${key}'`)
+  .join(',');
+
 export const ENTITY_RECORD_SQL = `WITH visible AS MATERIALIZED (
-  SELECT id,recorded_at,change,author,reason FROM entity_records
-  WHERE entity_id=$1 AND change=ANY($2::text[])
+  SELECT id,recorded_at,change,author,reason,params FROM entity_records
+  WHERE entity_id=$1 AND (
+    (params IS NULL AND change=ANY($2::text[])) OR
+    (params IS NOT NULL AND change IN (${templateKeys}))
+  )
 ) SELECT (SELECT count(*)::text FROM visible) AS total,
-  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',id::text,'recordedAt',recorded_at,'change',change,'author',author)
-    || CASE WHEN reason IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('reason',reason) END ORDER BY recorded_at DESC,id DESC)
+  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',id::text,'recordedAt',recorded_at,'author',author)
+    || CASE WHEN params IS NOT NULL THEN jsonb_build_object('key',change,'params',params)
+      ELSE jsonb_build_object('change',change) || CASE WHEN reason IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('reason',reason) END
+    END ORDER BY recorded_at DESC,id DESC)
     FROM (SELECT * FROM visible ORDER BY recorded_at DESC,id DESC LIMIT $3 OFFSET $4) page),'[]'::jsonb) AS data`;

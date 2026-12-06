@@ -3773,6 +3773,23 @@
       "noEntries": "尚未发布任何记录。"
     },
     "pagination": "记录分页",
+    "templates": {
+      "claim_approved": "认领申请已获批准：此资料由该组织管理",
+      "second_manager_approved": "第二位管理员已获批准",
+      "name_changed": "名称从{oldKind, select, missing {未设置} other {“<value>{old}</value>”}}更改为“<value>{new}</value>”",
+      "logo_added": "已添加标志",
+      "logo_changed": "已更改标志",
+      "website_changed": "网站从{oldKind, select, missing {未设置} other {<value>{old}</value>}}更改为<value>{new}</value>",
+      "link_revoked": "Lido Nation 已撤销链接：<value>{address}</value>。原因：“<value>{reason}</value>”",
+      "action_tied": "治理行动“<value>{title}</value>”已关联到此组织",
+      "action_untied": "治理行动“<value>{title}</value>”不再与此组织关联。原因：“<value>{reason}</value>”",
+      "manager_removed": "Lido Nation 已移除一位管理员",
+      "manager_stopped": "一位管理员已停止管理此资料",
+      "last_manager_stopped": "最后一位管理员已停止管理：此资料未被认领",
+      "last_manager_removed": "Lido Nation 已移除最后一位管理员：此资料未被认领",
+      "merged": "已与<value>{entry}</value>合并：同一组织被列出了两次",
+      "plutus_link_published": "钱包已链接：<value>{address}</value> 控制“<value>{action}</value>”的押金退还地址 · 由交易证明，经人工核查"
+    },
     "changes": {
       "built": "从公开记录创建",
       "claimed": "认领已批准",

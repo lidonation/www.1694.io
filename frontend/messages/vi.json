@@ -3773,6 +3773,23 @@
       "noEntries": "Chưa có mục nào được công bố."
     },
     "pagination": "Các trang lịch sử",
+    "templates": {
+      "claim_approved": "Yêu cầu đã được chấp thuận: hồ sơ do tổ chức quản lý",
+      "second_manager_approved": "Người quản lý thứ hai đã được chấp thuận",
+      "name_changed": "Tên đã đổi từ {oldKind, select, missing {chưa có tên} other {“<value>{old}</value>”}} thành “<value>{new}</value>”",
+      "logo_added": "Đã thêm biểu trưng",
+      "logo_changed": "Đã thay đổi biểu trưng",
+      "website_changed": "Trang web đã đổi từ {oldKind, select, missing {chưa có trang web} other {<value>{old}</value>}} thành <value>{new}</value>",
+      "link_revoked": "Lido Nation đã thu hồi liên kết: <value>{address}</value>. Lý do: “<value>{reason}</value>”",
+      "action_tied": "Hành động quản trị “<value>{title}</value>” đã được gắn với tổ chức này",
+      "action_untied": "Hành động quản trị “<value>{title}</value>” không còn được gắn với tổ chức này. Lý do: “<value>{reason}</value>”",
+      "manager_removed": "Lido Nation đã gỡ một người quản lý",
+      "manager_stopped": "Một người quản lý đã ngừng quản lý hồ sơ",
+      "last_manager_stopped": "Người quản lý cuối cùng đã ngừng quản lý: hồ sơ chưa được nhận quản lý",
+      "last_manager_removed": "Lido Nation đã gỡ người quản lý cuối cùng: hồ sơ chưa được nhận quản lý",
+      "merged": "Đã hợp nhất với <value>{entry}</value>: cùng một tổ chức được liệt kê hai lần",
+      "plutus_link_published": "Đã liên kết ví: <value>{address}</value> kiểm soát địa chỉ nhận lại tiền đặt cọc của “<value>{action}</value>” · được chứng minh bằng giao dịch và được người kiểm tra"
+    },
     "changes": {
       "built": "Được tạo từ hồ sơ công khai",
       "claimed": "Yêu cầu đã được chấp thuận",

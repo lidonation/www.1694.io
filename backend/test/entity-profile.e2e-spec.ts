@@ -29,6 +29,8 @@ import { EntityProfileModule } from '../src/entity-registry/entity-profile.modul
 import { FundingGroups1796175000000 } from '../src/migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
+import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
+import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import type {
   EntityProfile,
@@ -90,6 +92,8 @@ beforeAll(async () => {
     await runner.connect();
     try {
       await new EntityWalletLinks1796424000000().up(runner);
+      await new EntityReviewAudit1796421000000().up(runner);
+      await new EntityRecordTemplates1796424200000().up(runner);
     } finally {
       await runner.release();
     }
@@ -289,7 +293,7 @@ it('R8 R10 publishes only safe public entries, newest first with an id tie-break
   expect(a.headers['cache-control']).toBe('no-store');
   const body = a.body as EntityPage<PublicEntityRecord>;
   expect(body.totalItems).toBe(3);
-  expect(body.data.map((r) => r.change)).toEqual([
+  expect(body.data.map((r) => ('change' in r ? r.change : r.key))).toEqual([
     'Claim approved',
     'Description changed',
   ]);
@@ -297,9 +301,9 @@ it('R8 R10 publishes only safe public entries, newest first with an id tie-break
     /Secret|declin|dispute|claimant|email/i,
   );
   const next = await get('solo/record?pageSize=2&page=2').expect(200);
-  expect((next.body as EntityPage<PublicEntityRecord>).data[0].change).toBe(
-    'Built from the public record',
-  );
+  expect((next.body as EntityPage<PublicEntityRecord>).data[0]).toMatchObject({
+    change: 'Built from the public record',
+  });
 });
 it('R9 unknown slugs remain 404 after a successful read; retired slugs point to canonical on every route', async () => {
   await get('solo').expect(200);
@@ -630,7 +634,11 @@ it('#516 publishes links in force with the shared count and Last confirmed; endi
   expect(body.linkedWallets[0].action.id).toMatch(/^gov_action1/);
   const record = (await get('linked/record').expect(200))
     .body as EntityPage<PublicEntityRecord>;
-  expect(record.data.map((r) => [r.change, r.reason])).toEqual([
+  expect(
+    record.data.map((r) =>
+      'change' in r ? [r.change, r.reason] : [r.key, r.params],
+    ),
+  ).toEqual([
     ['Wallet link withdrawn', 'Moved'],
     ['Wallet linked by signed message', undefined],
   ]);

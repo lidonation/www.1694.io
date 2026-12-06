@@ -1,3 +1,5 @@
+import { ENTITY_RECORD_SQL } from '../entity-registry/entity-profile.sql';
+import { publicEntityChanges } from '../entity-registry/entity-profile.contract';
 import 'reflect-metadata';
 import {
   afterAll,
@@ -48,6 +50,7 @@ import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityR
 import { EntityProfileProvenance1796412000000 } from '../migrations/1796412000000-EntityProfileProvenance';
 import { EntityReviewAudit1796421000000 } from '../migrations/1796421000000-EntityReviewAudit';
 import { EntityClaims1796422000000 } from '../migrations/1796422000000-EntityClaims';
+import { EntityRecordTemplates1796424200000 } from '../migrations/1796424200000-EntityRecordTemplates';
 import { EntityWalletLinks1796424000000 } from '../migrations/1796424000000-EntityWalletLinks';
 import { ProposalReturnAddressIndex1796424100000 } from '../migrations/1796424100000-ProposalReturnAddressIndex';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
@@ -247,6 +250,7 @@ describe.skipIf(!url || !redisUrl)(
         await r.query(`CREATE TABLE proposals(id text PRIMARY KEY,tx_hash text,cert_index integer,return_stake_address text);
           CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);`);
         await new EntityWalletLinks1796424000000().up(r);
+        await new EntityRecordTemplates1796424200000().up(r);
         await new ProposalReturnAddressIndex1796424100000().up(r);
       } finally {
         await r.release();
@@ -728,12 +732,22 @@ describe.skipIf(!url || !redisUrl)(
           author: 'The entity',
           reason: 'We moved the deposit address',
         },
-        {
-          change: 'Wallet link revoked',
-          author: 'Lido Nation',
-          reason: 'A dispute showed the keys were lost',
-        },
       ]);
+      const [publicRecord] = await db.query<{ data: unknown[] }[]>(
+        ENTITY_RECORD_SQL,
+        ['ent_kijani', publicEntityChanges, 100, 0],
+      );
+      expect(publicRecord.data).toContainEqual(
+        expect.objectContaining({
+          key: 'link_revoked',
+          author: 'Lido Nation',
+          params: {
+            address: second.stakeAddress,
+            reason: 'A dispute showed the keys were lost',
+          },
+        }),
+      );
+      expect(JSON.stringify(publicRecord)).not.toContain(stakes[2]);
       expect((await managed()).map((x) => [x.state, x.reason]).sort()).toEqual(
         [
           ['revoked', 'A dispute showed the keys were lost'],

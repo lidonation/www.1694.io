@@ -28,6 +28,7 @@ import {
 } from '../src/auth/session-cookie';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
+import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
 import catalogue from '../src/entity-registry/data/public-record-2026-11-19.json';
@@ -131,6 +132,7 @@ describe.skipIf(!databaseUrl)(
         await new EntityReviewAudit1796421000000().up(m as never);
         await new EntityClaims1796422000000().up(m as never);
         await new EntityWalletLinks1796424000000().up(m as never);
+        await new EntityRecordTemplates1796424200000().up(m as never);
         for (const [id, slug] of [
           [entityId, 'claim-test'],
           ['ent_no_domain', 'no-domain'],
@@ -473,6 +475,18 @@ describe.skipIf(!databaseUrl)(
         100,
         0,
       ]);
+      expect(publicRows[0].data.slice(0, 2)).toEqual([
+        expect.objectContaining({
+          key: 'second_manager_approved',
+          params: {},
+          author: 'Lido Nation',
+        }),
+        expect.objectContaining({
+          key: 'claim_approved',
+          params: {},
+          author: 'Lido Nation',
+        }),
+      ]);
       expect(JSON.stringify(publicRows)).not.toContain('Private Person');
       expect(JSON.stringify(publicRows)).not.toContain(actors[0]);
     });
@@ -657,6 +671,10 @@ describe.skipIf(!databaseUrl)(
         100,
         0,
       ]);
+      const recordsBefore = await db.query(
+        'SELECT count(*) FROM entity_records',
+      );
+      await decide(claim.id, 'start_review').expect(200);
       await decide(claim.id, 'decline', { reason: 'Claim approved' }).expect(
         200,
       );
@@ -667,6 +685,18 @@ describe.skipIf(!databaseUrl)(
         0,
       ]);
       expect(after.total).toBe(before.total);
+      expect(await db.query('SELECT count(*) FROM entity_records')).toEqual(
+        recordsBefore,
+      );
+      expect(
+        await db.query(
+          `SELECT decision,record_id FROM entity_review_audit WHERE details->>'claimId'=$1 ORDER BY id`,
+          [claim.id],
+        ),
+      ).toEqual([
+        { decision: 'claim_start_review', record_id: null },
+        { decision: 'claim_decline', record_id: null },
+      ]);
     });
 
     it('reverses and reapplies the claims migration without touching entity identities or public details', async () => {

@@ -24,15 +24,9 @@ export const entityRecordChanges = {
   'Wallet link withdrawn': 'walletWithdrawn',
   'Wallet link revoked': 'walletRevoked',
 } as const;
-export const entityRecordEntrySchema = z.object({
+const recordBase = z.object({
   id: z.string().min(1),
   recordedAt: z.string().refine((value) => instant(value) !== null),
-  change: z.enum(
-    Object.keys(entityRecordChanges) as [
-      keyof typeof entityRecordChanges,
-      ...(keyof typeof entityRecordChanges)[],
-    ],
-  ),
   author: z
     .unknown()
     .transform((value) =>
@@ -40,9 +34,60 @@ export const entityRecordEntrySchema = z.object({
         ? value
         : ('Public record' as const),
     ),
-  // Only an explicitly public API reason, never a private audit endpoint.
-  reason: z.string().optional(),
 });
+const text = z.string();
+const changed = z.object({ old: text.nullable(), new: text });
+const templatedRecord = z.discriminatedUnion('key', [
+  z.object({
+    key: z.enum([
+      'claim_approved',
+      'second_manager_approved',
+      'logo_added',
+      'logo_changed',
+      'manager_removed',
+      'manager_stopped',
+      'last_manager_stopped',
+      'last_manager_removed',
+    ]),
+    params: z.object({}),
+  }),
+  z.object({
+    key: z.enum(['name_changed', 'website_changed']),
+    params: changed,
+  }),
+  z.object({
+    key: z.literal('link_revoked'),
+    params: z.object({ address: text, reason: text }),
+  }),
+  z.object({
+    key: z.literal('action_tied'),
+    params: z.object({ title: text }),
+  }),
+  z.object({
+    key: z.literal('action_untied'),
+    params: z.object({ title: text, reason: text }),
+  }),
+  z.object({ key: z.literal('merged'), params: z.object({ entry: text }) }),
+  z.object({
+    key: z.literal('plutus_link_published'),
+    params: z.object({ address: text, action: text }),
+  }),
+]);
+export const entityRecordEntrySchema = recordBase.and(
+  z.union([
+    templatedRecord,
+    z.object({
+      change: z.enum(
+        Object.keys(entityRecordChanges) as [
+          keyof typeof entityRecordChanges,
+          ...(keyof typeof entityRecordChanges)[],
+        ],
+      ),
+      // Only an explicitly public API reason, never a private audit endpoint.
+      reason: z.string().optional(),
+    }),
+  ]),
+);
 export const entityRecordSchema = z
   .object({
     data: z.array(entityRecordEntrySchema).max(entityRecordPageSize),

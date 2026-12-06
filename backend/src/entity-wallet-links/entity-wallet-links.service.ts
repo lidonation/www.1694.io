@@ -446,8 +446,8 @@ export class EntityWalletLinksService {
     by: 'The entity' | 'Lido Nation',
     reason: string,
   ) {
-    const [link] = await m.query<{ state: string; network: string }[]>(
-      `SELECT state,network FROM entity_wallet_links WHERE id=$1 AND entity_id=$2 AND state='linked' FOR UPDATE`,
+    const [link] = await m.query<{ address: string }[]>(
+      `SELECT stake_address AS address FROM entity_wallet_links WHERE id=$1 AND entity_id=$2 AND state='linked' FOR UPDATE`,
       [linkId, entityId],
     );
     if (!link) throw new NotFoundException();
@@ -459,12 +459,16 @@ export class EntityWalletLinksService {
       'UPDATE entities SET active_wallet_link_count=active_wallet_link_count-1 WHERE id=$1',
       [entityId],
     );
-    return new EntityRecordsRepository(m).append({
+    const records = new EntityRecordsRepository(m);
+    if (by === 'Lido Nation') {
+      return records.appendTemplate(entityId, {
+        key: 'link_revoked',
+        params: { address: link.address, reason },
+      });
+    }
+    return records.append({
       entityId,
-      change:
-        by === 'The entity'
-          ? walletLinkChanges.withdrawn
-          : walletLinkChanges.revoked,
+      change: walletLinkChanges.withdrawn,
       author: by,
       reason,
     });

@@ -1,4 +1,9 @@
 import {
+  TITLE_SQL,
+  actionByRefJoin,
+} from '../governance-actions/governance-actions.sql';
+import { canonicalActionId } from '../proposals/proposal-votes.service';
+import {
   ConflictException,
   Injectable,
   NotFoundException,
@@ -99,6 +104,18 @@ export class EntityReviewService {
         );
         if (!rows.length)
           throw new ConflictException('This tie already exists');
+        if (tie.kind === 'action') {
+          const [action] = await m.query<{ title: string | null }[]>(
+            `SELECT ${TITLE_SQL} AS title FROM (SELECT $1::text AS action_ref) a ${actionByRefJoin('a.action_ref')}`,
+            [tie.actionRef],
+          );
+          return {
+            key: 'action_tied',
+            params: {
+              title: action?.title?.trim() || canonicalActionId(tie.actionRef),
+            },
+          };
+        }
       },
     );
   }

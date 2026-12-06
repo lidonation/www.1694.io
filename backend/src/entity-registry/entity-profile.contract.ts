@@ -1,3 +1,4 @@
+import type { EntityRecordTemplate } from './entity-record-templates';
 import { reviewChanges } from '../entity-review/entity-review.contract';
 import {
   walletLinkChanges,
@@ -80,11 +81,15 @@ export const publicEntityChanges = [
 export type PublicEntityRecord = {
   id: string;
   recordedAt: string;
-  change: (typeof publicEntityChanges)[number];
   author: 'The entity' | 'Lido Nation' | 'Public record';
-  /** Only a withdrawn or revoked wallet link carries one, as its author wrote it. */
-  reason?: string;
-};
+} & (
+  | EntityRecordTemplate
+  | {
+      change: (typeof publicEntityChanges)[number];
+      /** Legacy wallet-link endings carry the reason in a separate field. */
+      reason?: string;
+    }
+);
 export type EntityProfile = {
   id: string;
   slug: string;
