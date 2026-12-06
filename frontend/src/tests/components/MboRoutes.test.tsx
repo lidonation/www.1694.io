@@ -9,6 +9,10 @@ import { mboGroupsSchema } from '@/lib/mboGroups';
 import fixture from '../../../cypress/fixtures/mbo-groups.json';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 import { detail } from './mboDetailFixtures';
+vi.mock('@/components/mbos/MboCycleFigures', () => ({
+  MboCycleFigures: () => null,
+  MboCycleSources: () => null,
+}));
 const nav = vi.hoisted(() => ({
   current: '',
   path: '/en/cardano-mbos-groups',

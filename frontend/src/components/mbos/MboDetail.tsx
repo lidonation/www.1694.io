@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { SelectButton } from '@/components/ui/SelectButton';
@@ -16,16 +16,25 @@ import { recordHandoff } from '@/lib/external/recordHandoff';
 import { mboDirectoryPath, mboPageFrame, mboPath } from '@/lib/mboRoutes';
 import { mboFundingRole, type MboGroup } from '@/lib/mboGroups';
 import type { MboGroupDetail } from '@/lib/mboGroupDetail';
+import { MboCycleFigures, MboCycleSources } from './MboCycleFigures';
 import { MboOwnWork } from './MboOwnWork';
 import { MboSourceLine, hostOf } from './MboSourceLine';
 
 /** The cycle address state from the route foundation (#528). */
-function CycleChoice({ group }: { group: MboGroup }) {
+function CycleChoice({
+  group,
+  selected,
+  address,
+}: {
+  group: MboGroup;
+  selected?: MboGroup['cycles'][number];
+  address: ReturnType<typeof useMboUrl>;
+}) {
   const t = useTranslations('mboRoutes');
-  const { state, write, dropped } = useMboUrl(true);
-  const selected = state.cycle ?? group.defaultCycle;
-  const cycle = group.cycles.find((item) => item.slug === selected);
-  const unknown = dropped.includes('cycle') || Boolean(state.cycle && !cycle);
+  const { state, write, dropped } = address;
+  const unknown =
+    dropped.includes('cycle') ||
+    Boolean(state.cycle && state.cycle !== selected?.slug);
   return (
     <>
       {unknown && (
@@ -36,7 +45,7 @@ function CycleChoice({ group }: { group: MboGroup }) {
       {group.cycles.length > 0 && (
         <SelectButton
           label={t('cycle')}
-          value={cycle?.slug ?? 'default'}
+          value={(!unknown && selected?.slug) || 'default'}
           options={[
             { value: 'default', label: t('defaultCycle') },
             ...group.cycles.map((item) => ({
@@ -49,10 +58,10 @@ function CycleChoice({ group }: { group: MboGroup }) {
           }
         />
       )}
-      {cycle && !unknown && (
+      {selected && !unknown && (
         <section aria-label={t('cycle')}>
           <h2 lang="en" translate="no" className="type-title-sm">
-            {cycle.label}
+            {selected.label}
           </h2>
         </section>
       )}
@@ -198,7 +207,13 @@ function Relationships({
   );
 }
 
-function Sources({ detail }: { detail: MboGroupDetail }) {
+function Sources({
+  detail,
+  children,
+}: {
+  detail: MboGroupDetail;
+  children?: ReactNode;
+}) {
   const t = useTranslations('mboDetail');
   const directory = useTranslations('mboDirectory');
   const id = useId();
@@ -266,6 +281,7 @@ function Sources({ detail }: { detail: MboGroupDetail }) {
           </ul>
         </div>
       )}
+      {children}
     </aside>
   );
 }
@@ -282,6 +298,12 @@ export function MboDetail({
 }) {
   const t = useTranslations('mboRoutes');
   const shell = useTranslations('shell');
+  const address = useMboUrl(true);
+  const selected =
+    group?.fundingSummary?.state !== 'not-applicable'
+      ? (group?.cycles.find(({ slug }) => slug === address.state.cycle) ??
+        group?.cycles.find(({ slug }) => slug === group.defaultCycle))
+      : undefined;
   const headingId = useId();
   const frame = mboPageFrame(detail.identity, {
     home: shell('home'),
@@ -295,13 +317,22 @@ export function MboDetail({
         <div data-slot="main" className="gap-space-6 flex min-w-0 flex-col">
           <Identity detail={detail} headingId={headingId} />
           <Relationships detail={detail} groups={groups} />
-          {group && <CycleChoice group={group} />}
+          {group && (
+            <CycleChoice group={group} selected={selected} address={address} />
+          )}
+          {group && selected && (
+            <MboCycleFigures group={group} cycle={selected} />
+          )}
           <MboOwnWork ownWork={detail.ownWork} />
           <Link href={mboDirectoryPath} arrow>
             {t('allGroups')}
           </Link>
         </div>
-        <Sources detail={detail} />
+        <Sources detail={detail}>
+          {group && selected && (
+            <MboCycleSources group={group} cycle={selected} />
+          )}
+        </Sources>
       </div>
     </div>
   );

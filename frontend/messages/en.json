@@ -3126,6 +3126,7 @@
     "noProgrammeAwards": "{group} has published no awards."
   },
   "cycleFigures": {
+    "chartsTitle": "Cycle charts",
     "title": "Cycle figures",
     "show": "Show the cycle figures",
     "hide": "Hide the cycle figures",
@@ -3936,6 +3937,16 @@
     }
   },
   "mboDetail": {
+    "cycleSummaryUnavailable": "The cycle summary could not be loaded. Missing figures are not zero.",
+    "cycleSummaryPartial": "Some sources could not be loaded. Figures from other sources remain available.",
+    "cycleDetailsUnavailable": "Cycle details, including any mandate, could not be loaded.",
+    "retryCycleSummary": "Retry cycle summary",
+    "sourceComparison": "Source comparison",
+    "showComparison": "Show source comparison",
+    "hideComparison": "Hide source comparison",
+    "comparisonUnavailable": "Source comparison could not be loaded. Retry the cycle summary to try again.",
+    "comparisonScope": "Sources may cover different records or periods. A reported figure is not a verified on-chain amount.",
+    "noComparison": "No source comparison has been published for this cycle.",
     "ownWork": "Funding for own work",
     "ownWorkLead": "Track proposals, awarded funds, payments and delivery. These are not funds administered for other teams.",
     "noRecords": "No verified award records loaded",

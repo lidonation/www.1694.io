@@ -89,7 +89,13 @@ function Sources({ rows }: { rows: Row[] }) {
   );
 }
 
-function FigureChart({ chart }: { chart: Chart }) {
+function FigureChart({
+  chart,
+  Heading = 'h3',
+}: {
+  chart: Chart;
+  Heading?: 'h3' | 'h4';
+}) {
   const id = useId();
   const t = useCycleFiguresTranslations();
   const locale = useLocale();
@@ -109,9 +115,9 @@ function FigureChart({ chart }: { chart: Chart }) {
       className={cx(cardClass, '@container')}
       data-cycle-chart={chart.key}
     >
-      <h3 id={`${id}-title`} className="type-title-sm">
+      <Heading id={`${id}-title`} className="type-title-sm">
         {chart.title}
-      </h3>
+      </Heading>
       {chart.note}
       <ChartTableSwitch
         table={table}
@@ -357,7 +363,8 @@ export function CycleFiguresCards({
   groupName,
   steps = [],
   groupReports,
-}: Context & { data: CycleFiguresSeed }) {
+  selectedOnly = false,
+}: Context & { data: CycleFiguresSeed; selectedOnly?: boolean }) {
   const t = useCycleFiguresTranslations();
   const [expanded, setExpanded] = useState(false);
   const series = data.summary.series;
@@ -492,14 +499,19 @@ export function CycleFiguresCards({
         parts: [part('amount', scope.amount, t('reported'), 1)],
       })),
     });
-  if (!charts.length && data.summary.group !== BUILDER_DAO_GROUP) return null;
+  const compareRounds =
+    !selectedOnly && data.summary.group === BUILDER_DAO_GROUP;
+  if (!charts.length && !compareRounds) return null;
+  const Heading = selectedOnly ? 'h3' : 'h2';
   return (
     <section
-      aria-label={t('title')}
+      aria-label={t(selectedOnly ? 'chartsTitle' : 'title')}
       className="space-y-space-4"
       data-cycle-figures
     >
-      <h2 className="type-title-md">{t('title')}</h2>
+      <Heading className="type-title-md">
+        {t(selectedOnly ? 'chartsTitle' : 'title')}
+      </Heading>
       <Collapsible open={expanded} onOpenChange={setExpanded}>
         <CollapsibleTrigger
           className={cx(outlinedControl, 'rounded-pill px-space-4 min-h-11')}
@@ -510,14 +522,20 @@ export function CycleFiguresCards({
           <p className="type-body-small">{t('wholeCycle')}</p>
           <div className="gap-space-5 grid grid-cols-1 lg:grid-cols-2">
             {charts.map((chart) => (
-              <FigureChart key={chart.key} chart={chart} />
+              <FigureChart
+                key={chart.key}
+                chart={chart}
+                Heading={selectedOnly ? 'h4' : 'h3'}
+              />
             ))}
           </div>
-          <SourceCards
-            data={data}
-            groupName={groupName}
-            groupReports={groupReports}
-          />
+          {compareRounds && (
+            <SourceCards
+              data={data}
+              groupName={groupName}
+              groupReports={groupReports}
+            />
+          )}
         </CollapsiblePanel>
       </Collapsible>
     </section>
