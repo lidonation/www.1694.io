@@ -54,11 +54,9 @@ export const editEntityDetailsSchema = z.object({
 });
 export type EditEntityDetails = z.infer<typeof editEntityDetailsSchema>;
 export const detailChangeIdSchema = z.uuid();
-export const decideEntityDetailSchema = z.discriminatedUnion('decision', [
-  z.object({ decision: z.literal('approve') }),
-  z.object({ decision: z.literal('decline'), reason: text(5000) }),
-]);
-export type DecideEntityDetail = z.infer<typeof decideEntityDetailSchema>;
+/** One change's decision, as the batch route applies it. */
+export type DecideEntityDetail =
+  { decision: 'approve' } | { decision: 'decline'; reason: string };
 /** Every decision on one entity's waiting changes, saved together or not at all. */
 export const decideEntityDetailsSchema = z.object({
   changes: z

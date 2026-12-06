@@ -188,36 +188,6 @@ export class EntityDetailsService {
     });
   }
 
-  /** The one-change route stays until the rebuilt screens (UI Build 13.33) stop using it. */
-  async decide(id: string, reviewer: Reviewer, input: DecideEntityDetail) {
-    const [before] = await this.db.query<DetailChange[]>(
-      `SELECT ${columns} FROM entity_detail_changes WHERE id=$1`,
-      [id],
-    );
-    if (!before) throw new NotFoundException();
-    return this.db.transaction(async (m) => {
-      await m.query('SELECT id FROM entities WHERE id=$1 FOR UPDATE', [
-        before.entityId,
-      ]);
-      const [change] = await m.query<DetailChange[]>(
-        `SELECT ${columns} FROM entity_detail_changes WHERE id=$1 FOR UPDATE`,
-        [id],
-      );
-      if (!change || change.state !== 'pending')
-        throw new ConflictException(
-          'This change is no longer waiting for review.',
-        );
-      await this.apply(
-        m,
-        change,
-        reviewer,
-        input,
-        await EntityMessages.managers(m, [change.entityId]),
-      );
-      return { decided: true };
-    });
-  }
-
   /** Every decision on one entity's changes in one transaction: all are saved, or none. */
   async decideAll(
     entityId: string,
