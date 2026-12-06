@@ -222,8 +222,10 @@ requires `data.network=preview`. A failed or mismatched read returns an unknown
 epoch without falling back. Both epoch helpers share one in-flight gateway read
 and reuse successful answers for one minute; a failed read is retried on the
 next call. The flag accepts `true` or `false`; with `true` on Preview the
-backend refuses to start unless `CARDANO_API_URL` is set. Set the flag to `false`
-and redeploy to restore the previous `/api/v0/epochs/latest` lookup. This changes
+backend refuses to start unless `CARDANO_API_URL` is set. To restore the previous
+`/api/v0/epochs/latest` lookup, set the GitLab CI/CD variable to `false` and run
+a full deploy. Editing `ENV_FILE_BACKEND` has no effect while the variable is
+set, and an indexer-only deploy keeps the backend Secret as it is. This changes
 neither queue freshness checks nor app-database writes.
 
 The [DRep Timeline](specs/drep-timeline-gateway-tip.md) also uses the native tip
