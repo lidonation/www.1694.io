@@ -10,6 +10,7 @@ describe('validateEnv', () => {
       REDIS_PORT: '6379',
       PDF_BASE_URL: 'https://pdf.example.org',
       IPFS_GATEWAY_URL: 'https://ipfs.example.org/ipfs',
+      GOVERNANCE_TIP_GATEWAY: 'true',
       SOMETHING_ELSE: 'kept',
     };
     expect(validateEnv(env)).toBe(env);
@@ -51,6 +52,8 @@ describe('validateEnv', () => {
     ['PDF_BASE_URL', 'not a url'],
     ['BLOCKFROST_NETWORK_URL', 'example.org/api'],
     ['KOIOS_TREASURY_URL', 'not a url'],
+    ['GOVERNANCE_TIP_GATEWAY', 'TRUE'],
+    ['GOVERNANCE_TIP_GATEWAY', '1'],
     ['GOVERNANCE_STAKE_TALLIES_ENABLED', 'TRUE'],
     ['GOVERNANCE_STAKE_TALLIES_ENABLED', '1'],
   ])('rejects a malformed %s', (key, value) => {
