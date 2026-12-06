@@ -1,5 +1,6 @@
 import { mboDetailFixture } from '../../../scripts/mbo-detail-fixture.mjs';
 import {
+  mboBudgetRecordsPath,
   mboGroupDetailSchema,
   type MboGroupDetail,
   type MboOwnWorkRecord,
@@ -61,6 +62,44 @@ export const ownWorkRecord: MboOwnWorkRecord = {
 
 export const detail = (slug: string): MboGroupDetail =>
   mboGroupDetailSchema.parse(mboDetailFixture(slug));
+/** The API's answer for a group with `?cycle=` in the address. */
+export const detailFor = (slug: string, cycle: string): MboGroupDetail =>
+  mboGroupDetailSchema.parse(mboDetailFixture(slug, cycle));
+
+/**
+ * The API's answer selecting one fictional published cycle, as `?cycle=` with
+ * `requested` would get it: Intersect's newest cycle renamed, for figure tests.
+ */
+export function detailSelecting(
+  slug: string,
+  cycle: { slug: string; label: string },
+  requested: string = cycle.slug,
+): MboGroupDetail {
+  const base = detail(slug);
+  const template = detail('intersect').process;
+  if (
+    template.status !== 'published' ||
+    (base.process.status !== 'published' &&
+      base.process.status !== 'dates-unconfirmed')
+  )
+    throw new Error(`${slug} has no funding process to select from`);
+  return mboGroupDetailSchema.parse({
+    ...base,
+    correction: {
+      corrected: requested !== cycle.slug,
+      requestedCycle: requested,
+      cycle: cycle.slug,
+    },
+    process: {
+      ...base.process,
+      status: 'published',
+      cycles: [{ ...template.cycles[0], ...cycle }],
+      defaultCycle: cycle.slug,
+      selectedCycle: cycle.slug,
+      budgetRecords: mboBudgetRecordsPath(slug, cycle.slug),
+    },
+  });
+}
 
 /** A recipient-only entry with no process, no logo and one own-work record. */
 export function recipientDetail(): MboGroupDetail {
@@ -84,6 +123,7 @@ export function recipientDetail(): MboGroupDetail {
       administrator: { status: 'none', evidence: [source] },
     },
     relationships: [],
+    process: { status: 'no-process', reason: 'A recipient only.' },
     ownWork: {
       status: 'records',
       records: [ownWorkRecord],

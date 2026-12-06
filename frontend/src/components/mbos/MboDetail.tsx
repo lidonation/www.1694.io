@@ -3,69 +3,20 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { SelectButton } from '@/components/ui/SelectButton';
-import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { GroupCardIdentity } from '@/components/proposals/GroupCardIdentity';
 import { cx, focusRing, raisedPanel as panel } from '@/components/ui/classes';
 import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
-import { useMboUrl } from '@/hooks/useMboUrl';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { mboDirectoryPath, mboPageFrame, mboPath } from '@/lib/mboRoutes';
 import { mboFundingRole, type MboGroup } from '@/lib/mboGroups';
 import type { MboGroupDetail } from '@/lib/mboGroupDetail';
 import { MboCycleFigures, MboCycleSources } from './MboCycleFigures';
+import { MboFundingProcess } from './MboFundingProcess';
 import { MboOwnWork } from './MboOwnWork';
 import { MboSourceLine, hostOf } from './MboSourceLine';
-
-/** The cycle address state from the route foundation (#528). */
-function CycleChoice({
-  group,
-  selected,
-  unknown,
-  write,
-}: {
-  group: MboGroup;
-  selected?: MboGroup['cycles'][number];
-  unknown: boolean;
-  write: ReturnType<typeof useMboUrl>['write'];
-}) {
-  const t = useTranslations('mboRoutes');
-  return (
-    <>
-      {unknown && (
-        <Alert kind="info" title={t('cycle')}>
-          {t('unknownCycle')}
-        </Alert>
-      )}
-      {group.cycles.length > 0 && (
-        <SelectButton
-          label={t('cycle')}
-          value={(!unknown && selected?.slug) || 'default'}
-          options={[
-            { value: 'default', label: t('defaultCycle') },
-            ...group.cycles.map((item) => ({
-              value: item.slug,
-              label: item.label,
-            })),
-          ]}
-          onValueChange={(value) =>
-            write({ cycle: value === 'default' ? undefined : value })
-          }
-        />
-      )}
-      {selected && !unknown && (
-        <section aria-label={t('cycle')}>
-          <h2 lang="en" translate="no" className="type-title-sm">
-            {selected.label}
-          </h2>
-        </section>
-      )}
-    </>
-  );
-}
 
 function Identity({
   detail,
@@ -284,6 +235,21 @@ function Sources({
   );
 }
 
+/** Figures follow the cycle the funding process selected, never the raw address. */
+function figuresScope(detail: MboGroupDetail, group?: MboGroup) {
+  const funding = detail.process;
+  if (
+    !group ||
+    funding.status !== 'published' ||
+    group.fundingSummary?.state === 'not-applicable'
+  )
+    return undefined;
+  const cycle = funding.cycles.find(
+    ({ slug }) => slug === funding.selectedCycle,
+  );
+  return cycle && { group, cycle: { slug: cycle.slug, label: cycle.label } };
+}
+
 export function MboDetail({
   detail,
   group,
@@ -296,16 +262,7 @@ export function MboDetail({
 }) {
   const t = useTranslations('mboRoutes');
   const shell = useTranslations('shell');
-  const { state, write, dropped } = useMboUrl(true);
-  const requested = state.cycle ?? group?.defaultCycle;
-  const selected = group?.cycles.find(({ slug }) => slug === requested);
-  const unknownCycle =
-    dropped.includes('cycle') || Boolean(state.cycle && !selected);
-  // Figures follow only a recognised cycle of a group that funds work.
-  const figuresCycle =
-    !unknownCycle && group?.fundingSummary?.state !== 'not-applicable'
-      ? selected
-      : undefined;
+  const figures = figuresScope(detail, group);
   const headingId = useId();
   const frame = mboPageFrame(detail.identity, {
     home: shell('home'),
@@ -319,26 +276,15 @@ export function MboDetail({
         <div data-slot="main" className="gap-space-6 flex min-w-0 flex-col">
           <Identity detail={detail} headingId={headingId} />
           <Relationships detail={detail} groups={groups} />
-          {group && (
-            <CycleChoice
-              group={group}
-              selected={selected}
-              unknown={unknownCycle}
-              write={write}
-            />
-          )}
-          {group && figuresCycle && (
-            <MboCycleFigures group={group} cycle={figuresCycle} />
-          )}
+          <MboFundingProcess detail={detail} groups={groups} />
+          {figures && <MboCycleFigures {...figures} />}
           <MboOwnWork ownWork={detail.ownWork} />
           <Link href={mboDirectoryPath} arrow>
             {t('allGroups')}
           </Link>
         </div>
         <Sources detail={detail}>
-          {group && figuresCycle && (
-            <MboCycleSources group={group} cycle={figuresCycle} />
-          )}
+          {figures && <MboCycleSources {...figures} />}
         </Sources>
       </div>
     </div>

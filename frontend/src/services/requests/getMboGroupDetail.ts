@@ -7,15 +7,21 @@ import {
 import { fetchPublic } from './getPublicJson';
 
 /**
- * Anonymous public read of one group. An unknown slug is the API's 404, never
- * another group; any other failure is `failed`, never an empty record.
+ * Anonymous public read of one group and its selected cycle. An unknown slug is
+ * the API's 404, never another group; any other failure is `failed`, never an
+ * empty record.
  */
 export async function getMboGroupDetail(
   slug: string,
+  cycle?: string,
 ): Promise<MboGroupDetailResult> {
   if (!isMboSlug(slug)) return { status: 'not-found' };
   try {
-    const response = await fetchPublic(`funding-groups/${slug}`);
+    // Only a well-formed cycle is asked for; the page corrects anything else.
+    const response = await fetchPublic(
+      `funding-groups/${slug}`,
+      cycle && isMboSlug(cycle) ? { cycle } : {},
+    );
     if (response.status === 404) return { status: 'not-found' };
     if (!response.ok) return { status: 'failed' };
     const parsed = mboGroupDetailSchema.safeParse(await response.json());

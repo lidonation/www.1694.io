@@ -3843,8 +3843,6 @@
     "emptyQuery": "「{query}」に一致する結果がありません。",
     "emptyBody": "別の名前を試すか、絞り込みをリセットしてください。",
     "allGroups": "すべてのMBO・グループ",
-    "cycle": "サイクル",
-    "defaultCycle": "既定のサイクル",
     "unknownCycle": "そのサイクルを認識できませんでした。別のサイクルを選択してください。"
   },
   "entityOwnership": {
@@ -3982,6 +3980,54 @@
       "reported": "報告",
       "derived": "算出",
       "matched": "照合"
+    }
+  },
+  "mboProcess": {
+    "title": "資金提供プロセス",
+    "models": {
+      "per-proposal": {
+        "title": "提案ごとにオンチェーン",
+        "body": "各提案、または提案のまとまりが、それぞれ独立したガバナンスアクションになります。オフチェーンでの選定とオンチェーンでの承認は別々の決定です。"
+      },
+      "lump-sum": {
+        "title": "一括で前払い",
+        "body": "1回のトレジャリーからの引き出しで、グループに前もって資金が提供されます。その後、グループ独自のプロセスで交付先が決まります。グループへの拠出は、受給者に届いた額を示すものではありません。"
+      }
+    },
+    "cycle": "資金提供サイクル",
+    "dateSources": "これらの日付の出典",
+    "steps": "資金提供プロセスの流れ",
+    "where": {
+      "on-chain": "オンチェーン",
+      "off-chain": "オフチェーン",
+      "dao-contract": "DAOコントラクト",
+      "mixed": "オンチェーンとオフチェーン"
+    },
+    "staleTitle": "このオープンなサイクルは最新でない可能性があります",
+    "staleBody": "出典の最終確認日は{date}です。参考にする前に、グループ自身の出典を確認してください。",
+    "decided": "提案の決定方法",
+    "threshold": "{cycle}のしきい値は、<basis></basis>の{percent}%{comparison, select, gt {超} other {以上}}でした。",
+    "pollNote": "DRepポールはオフチェーンのシグナルです。トレジャリーアクションに対するオンチェーンの投票ではありません。",
+    "recordedAt": "決定が記録されている場所",
+    "noProcessTitle": "独自の資金提供プロセスはありません",
+    "noFunding": "{name}はプロジェクト資金を受け取らず、管理も配分もしません。",
+    "noProcess": "{name}には独自の資金提供プロセスがありません。",
+    "ownRecord": "{name}には独自の資金記録があります。",
+    "explore": "{name}を見る",
+    "unconfirmedTitle": "サイクルの日付はまだ確認されていません",
+    "unconfirmedBody": "現在のサイクルは利用できません — 日付が確認されていません。",
+    "budgetRecords": "予算記録を見る",
+    "addressUpdated": "アドレスを更新しました",
+    "cycleCorrected": "サイクル「{value}」が見つからないため、{cycle}を表示しています。",
+    "cycleRemoved": "サイクル「{value}」が見つかりません。このグループでは、日付が確認されたサイクルはまだ公開されていません。",
+    "cycleIgnored": "{name}には資金提供サイクルがないため、アドレスからサイクルを削除しました。",
+    "failed": "資金提供プロセスを読み込めませんでした",
+    "failedBody": "もう一度お試しください。読み込めないことは、プロセスが存在しないことを意味しません。",
+    "meaning": {
+      "not-started": "{cycle} はまだ開始していません。",
+      "open": "{cycle} はオープン中です。ソースの更新に伴い、記録が変わる場合があります。",
+      "closed": "{cycle} は終了し、記録は確定しています。",
+      "ongoing": "{cycle} は継続中です。ソースの更新に伴い、記録が変わる場合があります。"
     }
   },
   "entityDispute": {

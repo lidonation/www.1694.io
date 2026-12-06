@@ -23,6 +23,8 @@ export type GroupDetailCycle = Pick<
   | 'label'
   | 'position'
   | 'state'
+  | 'stale'
+  | 'pollThreshold'
   | 'startDate'
   | 'endDate'
   | 'dateMeaning'
@@ -40,6 +42,7 @@ export type GroupProcess =
       selectedCycle: string | null;
       defaultCycle: string | null;
       budgetRecords: string;
+      participation: FundingGroup['participation'];
     }
   | { status: 'read-failed'; message: string; retryable: true };
 export type OwnWorkRecord = Pick<

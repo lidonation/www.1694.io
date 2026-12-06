@@ -3843,8 +3843,6 @@
     "emptyQuery": "No results for “{query}”.",
     "emptyBody": "Try another name or reset the filters.",
     "allGroups": "All MBOs & Groups",
-    "cycle": "Cycle",
-    "defaultCycle": "Default cycle",
     "unknownCycle": "We could not recognise that cycle. Choose another cycle."
   },
   "entityOwnership": {
@@ -3982,6 +3980,54 @@
       "reported": "Reported",
       "derived": "Derived",
       "matched": "Matched"
+    }
+  },
+  "mboProcess": {
+    "title": "Funding process",
+    "models": {
+      "per-proposal": {
+        "title": "Per proposal on chain",
+        "body": "Each proposal, or a bundle of proposals, becomes its own governance action. Off-chain selection and on-chain approval are separate decisions."
+      },
+      "lump-sum": {
+        "title": "Lump sum up front",
+        "body": "One treasury withdrawal funds the group up front. Its own process then decides awards. A release to the group does not show what reached recipients."
+      }
+    },
+    "cycle": "Funding cycle",
+    "dateSources": "Sources for these dates",
+    "steps": "Through the funding process",
+    "where": {
+      "on-chain": "On chain",
+      "off-chain": "Off chain",
+      "dao-contract": "DAO contract",
+      "mixed": "On and off chain"
+    },
+    "staleTitle": "This open cycle may be out of date",
+    "staleBody": "Its sources were last checked on {date}. Check the group’s own sources before relying on it.",
+    "decided": "How proposals are decided",
+    "threshold": "In {cycle}, the threshold was {comparison, select, gt {over} other {at least}} {percent}% of <basis></basis>.",
+    "pollNote": "A DRep poll is an off-chain signal. It is not the on-chain vote on a treasury action.",
+    "recordedAt": "Where decisions are recorded",
+    "noProcessTitle": "No funding process of its own",
+    "noFunding": "{name} does not receive, administer or deploy project funding.",
+    "noProcess": "{name} has no funding process of its own.",
+    "ownRecord": "{name} has its own funding record.",
+    "explore": "Explore {name}",
+    "unconfirmedTitle": "Cycle dates are not yet confirmed",
+    "unconfirmedBody": "Current cycle unavailable — dates not confirmed.",
+    "budgetRecords": "View budget records",
+    "addressUpdated": "Address updated",
+    "cycleCorrected": "We could not find the cycle “{value}”, so this shows {cycle}.",
+    "cycleRemoved": "We could not find the cycle “{value}”. No cycle with confirmed dates is published for this group yet.",
+    "cycleIgnored": "{name} has no funding cycles, so the cycle was removed from the address.",
+    "failed": "The funding process could not be loaded",
+    "failedBody": "Please try again. An unavailable process is not a missing one.",
+    "meaning": {
+      "not-started": "{cycle} has not started yet.",
+      "open": "{cycle} is open. Its record may change as sources are updated.",
+      "closed": "{cycle} is closed and its record is final.",
+      "ongoing": "{cycle} is ongoing. Its record may change as sources are updated."
     }
   },
   "entityDispute": {

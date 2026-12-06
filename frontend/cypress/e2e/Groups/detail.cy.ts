@@ -6,8 +6,31 @@ const groupsFixture = (enabled: boolean) =>
 const groupContent = () => cy.get('main [data-slot="main"]');
 const groupSources = () => cy.get('main aside');
 
+// Cycle figures (#533) are read in the browser and have their own spec. Here
+// they stay unavailable; the alias records which cycle the page asked for.
+const cycleFigures = () => {
+  const backend = Cypress.expose('backendUrl') as string;
+  cy.intercept('GET', `${backend}/funding-groups/*/cycles/*`, {
+    statusCode: 503,
+    body: {},
+  }).as('cycleRead');
+  cy.intercept('GET', `${backend}/funding-groups/*/cycles/*/summary`, {
+    statusCode: 503,
+    body: {},
+  });
+};
+const cyclesRead = (check: (paths: string[]) => void) =>
+  cy
+    .get<{ request: { url: string } }[]>('@cycleRead.all')
+    .should((calls) =>
+      check(calls.map(({ request }) => new URL(request.url).pathname)),
+    );
+
 describe('MBOs & Groups group page (#531)', () => {
-  beforeEach(() => groupsFixture(true));
+  beforeEach(() => {
+    groupsFixture(true);
+    cycleFigures();
+  });
   afterEach(() => groupsFixture(false));
 
   it('search "Amaru", open it, follow PRAGMA, and Back twice returns to the search', () => {
@@ -104,6 +127,97 @@ describe('MBOs & Groups group page (#531)', () => {
       );
     });
   }
+
+  describe('funding process (#532)', () => {
+    const fundingProcess = () =>
+      cy.contains('main h2', 'Funding process').closest('section');
+
+    it('Intersect: choose a cycle, then View budget records opens the list with that exact group and cycle', () => {
+      cy.visit(`${groupsPath}/intersect`);
+      fundingProcess()
+        .find('[role="combobox"]')
+        .should('contain.text', 'Cardano Budget 2026 · Closed')
+        .click();
+      cy.contains('[role="option"]', '2025 Cardano Budget · Closed').click();
+      cy.location('pathname').should('eq', `${groupsPath}/intersect`);
+      cy.location('search').should('eq', '?cycle=2025-cardano-budget');
+      fundingProcess()
+        .should('contain.text', 'the threshold was over 50%')
+        .find('time')
+        .first()
+        .should('have.attr', 'datetime', '2025-04-01');
+      // The figures follow the cycle the process shows.
+      cyclesRead((paths) =>
+        expect(paths).to.include(
+          '/funding-groups/intersect/cycles/2025-cardano-budget',
+        ),
+      );
+      fundingProcess().contains('a', 'View budget records').click();
+      cy.location('pathname').should('eq', '/en/cardano-governance-proposals');
+      cy.location('search').should(
+        'eq',
+        '?group=intersect&cycle=2025-cardano-budget',
+      );
+    });
+
+    it('the cycle menu opens and closes by keyboard; Escape returns focus to it', () => {
+      cy.visit(`${groupsPath}/intersect`);
+      fundingProcess().find('[role="combobox"]').as('menu').focus();
+      cy.get('@menu').trigger('keydown', { key: 'ArrowDown' });
+      cy.get('@menu').should('have.attr', 'aria-expanded', 'true');
+      cy.get('[role="listbox"]').should('be.visible');
+      cy.focused().trigger('keydown', { key: 'Escape' });
+      cy.get('@menu').should('have.attr', 'aria-expanded', 'false');
+      cy.get('@menu').should('have.focus');
+      cy.location('search').should('eq', '');
+    });
+
+    it('an unknown cycle shows the default with a notice, and the address drops it', () => {
+      cy.visit(`${groupsPath}/intersect?cycle=cardano-budget-2030`);
+      cy.location('search').should('eq', '');
+      fundingProcess()
+        .should(
+          'contain.text',
+          'We could not find the cycle “cardano-budget-2030”, so this shows Cardano Budget 2026.',
+        )
+        .find('[role="combobox"]')
+        .should('contain.text', 'Cardano Budget 2026');
+      cyclesRead((paths) => {
+        expect(paths).to.include(
+          '/funding-groups/intersect/cycles/cardano-budget-2026',
+        );
+        expect(paths).not.to.include(
+          '/funding-groups/intersect/cycles/cardano-budget-2030',
+        );
+      });
+    });
+
+    it('dates not confirmed and PRAGMA: no selector or figures, and the right handoffs', () => {
+      cy.visit(`${groupsPath}/amaru`);
+      fundingProcess()
+        .should('contain.text', 'Cycle dates are not yet confirmed')
+        .and('contain.text', 'Current cycle unavailable — dates not confirmed.')
+        .find('[role="combobox"]')
+        .should('not.exist');
+      fundingProcess()
+        .contains('a', 'View budget records')
+        .should(
+          'have.attr',
+          'href',
+          '/en/cardano-governance-proposals?group=amaru',
+        );
+      cy.visit(`${groupsPath}/pragma`);
+      fundingProcess()
+        .should(
+          'contain.text',
+          'PRAGMA does not receive, administer or deploy project funding. Amaru has its own funding record.',
+        )
+        .invoke('text')
+        .should('not.match', /\d/);
+      fundingProcess().contains('a', 'Explore Amaru').click();
+      cy.location('pathname').should('eq', `${groupsPath}/amaru`);
+    });
+  });
 
   it('an unknown group is the site not-found page, never another group', () => {
     cy.request({ url: `${groupsPath}/txpipe`, failOnStatusCode: false })

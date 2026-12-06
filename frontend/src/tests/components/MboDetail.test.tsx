@@ -23,9 +23,8 @@ vi.mock('next/navigation', async (original) => ({
   useRouter: () => nav.router,
 }));
 const groups = mboGroupsSchema.parse(mboDirectoryFixture);
-const listed = (slug: string) => groups.find((group) => group.slug === slug);
 const view = (slug: string, value = detail(slug)) =>
-  renderUi(<MboDetail detail={value} group={listed(slug)} groups={groups} />);
+  renderUi(<MboDetail detail={value} groups={groups} />);
 const main = () => document.querySelector<HTMLElement>('[data-slot="main"]')!;
 const aside = () =>
   screen.getByRole('complementary', {

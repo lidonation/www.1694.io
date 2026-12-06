@@ -3843,8 +3843,6 @@
     "emptyQuery": "Hakuna matokeo ya “{query}”.",
     "emptyBody": "Jaribu jina lingine au uweke upya vichujio.",
     "allGroups": "MBO na Vikundi vyote",
-    "cycle": "Mzunguko",
-    "defaultCycle": "Mzunguko chaguomsingi",
     "unknownCycle": "Hatukuweza kutambua mzunguko huo. Chagua mzunguko mwingine."
   },
   "entityOwnership": {
@@ -3982,6 +3980,54 @@
       "reported": "Imeripotiwa",
       "derived": "Imekokotolewa",
       "matched": "Imelinganishwa"
+    }
+  },
+  "mboProcess": {
+    "title": "Mchakato wa ufadhili",
+    "models": {
+      "per-proposal": {
+        "title": "Kwa kila pendekezo kwenye mnyororo",
+        "body": "Kila pendekezo, au kifurushi cha mapendekezo, kinakuwa hatua yake ya utawala. Uteuzi nje ya mnyororo na idhini kwenye mnyororo ni maamuzi tofauti."
+      },
+      "lump-sum": {
+        "title": "Mkupuo mapema",
+        "body": "Utoaji mmoja kutoka hazina hufadhili kikundi mapema. Kisha mchakato wake wenyewe huamua tuzo. Utoaji kwa kikundi hauonyeshi kilichowafikia wapokeaji."
+      }
+    },
+    "cycle": "Mzunguko wa ufadhili",
+    "dateSources": "Vyanzo vya tarehe hizi",
+    "steps": "Hatua za mchakato wa ufadhili",
+    "where": {
+      "on-chain": "Kwenye mnyororo",
+      "off-chain": "Nje ya mnyororo",
+      "dao-contract": "Mkataba wa DAO",
+      "mixed": "Kwenye na nje ya mnyororo"
+    },
+    "staleTitle": "Mzunguko huu ulio wazi huenda haujasasishwa",
+    "staleBody": "Vyanzo vyake vilikaguliwa mara ya mwisho tarehe {date}. Kagua vyanzo vya kikundi chenyewe kabla ya kuutegemea.",
+    "decided": "Jinsi mapendekezo yanavyoamuliwa",
+    "threshold": "Katika {cycle}, kiwango kilikuwa {comparison, select, gt {zaidi ya} other {angalau}} {percent}% ya <basis></basis>.",
+    "pollNote": "Kura ya maoni ya DRep ni ishara nje ya mnyororo. Si kura kwenye mnyororo kuhusu hatua ya hazina.",
+    "recordedAt": "Mahali maamuzi yanaporekodiwa",
+    "noProcessTitle": "Hakuna mchakato wake wa ufadhili",
+    "noFunding": "{name} haipokei, haisimamii wala haitoi ufadhili wa miradi.",
+    "noProcess": "{name} haina mchakato wake wa ufadhili.",
+    "ownRecord": "{name} ina rekodi yake ya ufadhili.",
+    "explore": "Gundua {name}",
+    "unconfirmedTitle": "Tarehe za mzunguko bado hazijathibitishwa",
+    "unconfirmedBody": "Mzunguko wa sasa haupatikani — tarehe hazijathibitishwa.",
+    "budgetRecords": "Tazama rekodi za bajeti",
+    "addressUpdated": "Anwani imesasishwa",
+    "cycleCorrected": "Hatukuweza kupata mzunguko “{value}”, kwa hivyo hii inaonyesha {cycle}.",
+    "cycleRemoved": "Hatukuweza kupata mzunguko “{value}”. Bado hakuna mzunguko wenye tarehe zilizothibitishwa uliochapishwa kwa kikundi hiki.",
+    "cycleIgnored": "{name} haina mizunguko ya ufadhili, kwa hivyo mzunguko umeondolewa kwenye anwani.",
+    "failed": "Mchakato wa ufadhili haukuweza kupakiwa",
+    "failedBody": "Tafadhali jaribu tena. Mchakato usiopatikana si mchakato usiokuwepo.",
+    "meaning": {
+      "not-started": "Mzunguko wa {cycle} haujaanza bado.",
+      "open": "Mzunguko wa {cycle} uko wazi. Rekodi yake inaweza kubadilika vyanzo vinaposasishwa.",
+      "closed": "Mzunguko wa {cycle} umefungwa na rekodi yake ni ya mwisho.",
+      "ongoing": "Mzunguko wa {cycle} unaendelea. Rekodi yake inaweza kubadilika vyanzo vinaposasishwa."
     }
   },
   "entityDispute": {

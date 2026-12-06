@@ -15,7 +15,7 @@ import {
 } from '@/tests/fixtures/cycleSummary';
 import { mandate } from '@/tests/fixtures/mandate';
 import fixture from '../../../cypress/fixtures/mbo-groups.json';
-import { detail } from './mboDetailFixtures';
+import { detail, detailSelecting } from './mboDetailFixtures';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
 const nav = vi.hoisted(() => ({
@@ -69,21 +69,29 @@ function renderGroup(
   overrides: Partial<(typeof groups)[number]> = {},
 ) {
   const entry = groups.find((group) => group.slug === slug)!;
+  const selected = {
+    slug: cycle,
+    label: cycle === 'round-1' ? 'Round 1' : 'Budget 2025',
+  };
   const group = {
     ...entry,
     ...overrides,
-    cycles: [
-      { slug: cycle, label: cycle === 'round-1' ? 'Round 1' : 'Budget 2025' },
-    ],
+    cycles: [selected],
     defaultCycle: cycle,
   };
+  // Figures follow the API's selection; an unknown address cycle is corrected.
+  const requested = new URLSearchParams(nav.search).get('cycle') ?? cycle;
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return renderUi(
     <QueryClientProvider client={client}>
       <div data-theme={theme}>
-        <MboDetail detail={detail(slug)} group={group} groups={groups} />
+        <MboDetail
+          detail={detailSelecting(slug, selected, requested)}
+          group={group}
+          groups={groups}
+        />
       </div>
     </QueryClientProvider>,
   );
@@ -251,20 +259,21 @@ test('no published cycle means no summary read or disclosure', () => {
   expect(get).not.toHaveBeenCalled();
 });
 
-test('an unrecognised cycle address reads no figures for another cycle', () => {
+test('an unrecognised cycle address reads figures only for the cycle the API selected', async () => {
   nav.search = 'cycle=no-such-cycle';
   get.mockImplementation(async () => ({ data: closed }));
   renderGroup();
   expect(
     screen.getByText(
-      'We could not recognise that cycle. Choose another cycle.',
+      'We could not find the cycle “no-such-cycle”, so this shows Budget 2025.',
     ),
   ).toBeVisible();
-  expect(screen.queryByRole('region', { name: 'Cycle figures' })).toBeNull();
   expect(
-    within(aside()).queryByRole('button', { name: 'Show source comparison' }),
-  ).toBeNull();
-  expect(get).not.toHaveBeenCalled();
+    await screen.findByRole('region', { name: 'Cycle figures' }),
+  ).toBeVisible();
+  const asked = JSON.stringify(get.mock.calls);
+  expect(asked).toContain(closed.cycle);
+  expect(asked).not.toContain('no-such-cycle');
 });
 
 test('a group without funding keeps its chosen cycle but reads no figures', () => {
@@ -277,14 +286,10 @@ test('a group without funding keeps its chosen cycle but reads no figures', () =
       reason: 'Test fixture',
     },
   });
-  expect(
-    screen.queryByText(
-      'We could not recognise that cycle. Choose another cycle.',
-    ),
-  ).toBeNull();
-  expect(
-    screen.getByRole('heading', { level: 2, name: 'Budget 2025' }),
-  ).toBeVisible();
+  expect(screen.queryByText(/We could not (find|recognise)/)).toBeNull();
+  expect(screen.getByRole('combobox', { name: /Cycle/ })).toHaveTextContent(
+    'Budget 2025',
+  );
   expect(screen.queryByRole('region', { name: 'Cycle figures' })).toBeNull();
   expect(get).not.toHaveBeenCalled();
 });

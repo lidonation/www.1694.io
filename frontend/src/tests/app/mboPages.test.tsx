@@ -73,3 +73,19 @@ test('detail: an API 404 is the site not-found page; a failed read is a failure 
     absolute: 'MBOs & Groups · 1694.io',
   });
 });
+test('detail asks for the cycle in the address once, and only a single value', async () => {
+  const params = Promise.resolve({ locale: 'en', slug: 'intersect' });
+  await detail.default({
+    params,
+    searchParams: Promise.resolve({ cycle: '2025-cardano-budget' }),
+  });
+  expect(detailLookup).toHaveBeenLastCalledWith(
+    'intersect',
+    '2025-cardano-budget',
+  );
+  await detail.default({
+    params,
+    searchParams: Promise.resolve({ cycle: ['a', 'b'] }),
+  });
+  expect(detailLookup).toHaveBeenLastCalledWith('intersect', undefined);
+});

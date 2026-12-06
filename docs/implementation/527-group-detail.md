@@ -36,6 +36,9 @@ There is no new migration, environment variable, seed, frontend or queue change.
   selection is null and status is `dates-unconfirmed`. Explicit valid historical
   selections remain selectable. PRAGMA ignores/removes any selection with notice.
   On process read failure no URL correction is asserted.
+- `process.participation` (#532): the group's curated participation link or
+  `null`, and each published cycle's `stale` flag and DRep-poll `pollThreshold`.
+  The page decides when a participation link applies; the API never does.
 - `process.budgetRecords`: the canonical proposals route with `group` and selected
   published `cycle`, or just `group` when dates/default are unresolved. This does
   not make quarantined cycles selectable. It does not assert complete historical

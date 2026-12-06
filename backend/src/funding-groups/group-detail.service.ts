@@ -54,6 +54,8 @@ export function publishedDetailCycle(input: unknown): GroupDetailCycle | null {
     label: c.label,
     position: c.position,
     state: c.state,
+    stale: c.stale,
+    pollThreshold: c.pollThreshold,
     startDate: c.startDate,
     endDate: c.endDate,
     dateMeaning: c.dateMeaning,
@@ -198,6 +200,7 @@ export class GroupDetailService {
         defaultCycle,
         selectedCycle,
         budgetRecords: `${PROPOSALS_PATH}?${params}`,
+        participation: group.participation,
       };
     } catch (error) {
       this.logger.warn(
