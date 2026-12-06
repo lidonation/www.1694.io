@@ -47,9 +47,19 @@ class FallbackIsolation(unittest.TestCase):
                     self.assertEqual(result.stdout, '')
                     self.assertEqual(dest.read_text(), expected)
                     self.assertEqual(source.read_text(), content)
-            invalid = subprocess.run(command + ['--backend'], env={**os.environ, 'GOVERNANCE_TIP_GATEWAY': 'invalid'}, capture_output=True, text=True)
-            self.assertNotEqual(invalid.returncode, 0)
-            self.assertIn('GOVERNANCE_TIP_GATEWAY must be true or false', invalid.stderr)
+            dest.unlink()
+            rejected = [
+                (['--backend'], 'invalid', 'GOVERNANCE_TIP_GATEWAY must be true or false'),
+                (['--backed'], 'true', 'the only supported option is --backend'),
+                (['--backend', 'extra'], 'true', 'separate readable source and output paths are required'),
+            ]
+            for args, flag, message in rejected:
+                with self.subTest(args=args, flag=flag):
+                    env = {**os.environ, 'GOVERNANCE_TIP_GATEWAY': flag}
+                    result = subprocess.run(command + args, env=env, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(message, result.stderr)
+                    self.assertFalse(dest.exists())
 
     def test_full_deploys_use_filtered_inputs(self):
         class Loader(yaml.SafeLoader):
