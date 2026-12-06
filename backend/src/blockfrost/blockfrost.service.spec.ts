@@ -351,6 +351,60 @@ describe('Cardano gateway routing', () => {
     );
   });
 });
+describe('gateway DRep directory transport', () => {
+  it('uses the authenticated internal gateway with bounded, abortable reads', async () => {
+    const { service, http, budget } = setup({ DREP_DIRECTORY_GATEWAY: 'true' });
+    const signal = new AbortController().signal;
+    const data = [{ drep_id: 'drep1test' }];
+    http.get.mockReturnValue(of({ data }));
+    await expect(service.readGatewayDrepDirectoryPage(2, signal)).resolves.toBe(
+      data,
+    );
+    expect(http.get).toHaveBeenCalledExactlyOnceWith(
+      `${gateway}/governance/dreps?count=100&page=2&order=asc`,
+      expect.objectContaining({
+        headers: { project_id: 'gateway-key' },
+        signal,
+        maxRedirects: 0,
+        maxContentLength: expect.any(Number),
+      }),
+    );
+    expect(budget.acquire).toHaveBeenCalledOnce();
+
+    const upstream = { response: { status: 503 } };
+    http.get.mockReset().mockReturnValue(throwError(() => upstream));
+    await expect(service.readGatewayDrepDirectoryPage(2, signal)).rejects.toBe(
+      upstream,
+    );
+    expect(http.get).toHaveBeenCalledTimes(1);
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it('does not spend request budget once the directory read has timed out', async () => {
+    const { service, http, budget } = setup({ DREP_DIRECTORY_GATEWAY: 'true' });
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      service.readGatewayDrepDirectoryPage(3, controller.signal),
+    ).rejects.toThrow();
+    expect(budget.acquire).not.toHaveBeenCalled();
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it('cannot use legacy credentials when the gateway is absent', async () => {
+    const { service, http } = setup({
+      DREP_DIRECTORY_GATEWAY: 'true',
+      CARDANO_API_URL: '',
+      CARDANO_API_PROJECT_ID: '',
+    });
+    expect(service.gatewayDrepDirectoryEnabled).toBe(false);
+    await expect(
+      service.readGatewayDrepDirectoryPage(1, new AbortController().signal),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+    expect(http.get).not.toHaveBeenCalled();
+  });
+});
+
 describe('native gateway governance reads', () => {
   const tip = {
     source: 'dbsync',

@@ -26,6 +26,7 @@ import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { budgetDrepKey as identityKey } from './budget-identity';
 import { Drep } from '../entities/governance/drep.entity';
+import { formatLovelaceAsAda } from '../governance/drep-stake.util';
 import type { Signature } from '../entities/signatures.entity';
 import {
   BUDGET_SESSION_CONTEXT,
@@ -73,8 +74,6 @@ const usableGovTool = (
   !!g?.accessToken &&
   Number.isFinite(g.expiresAt.getTime()) &&
   g.expiresAt.getTime() > Date.now();
-const ada = (v: bigint) =>
-  `${v / 1000000n}.${(v % 1000000n).toString().padStart(6, '0')}`;
 
 /** A stored final is served only when it names this proposal (and poll) and a snapshot. */
 function finalTally(
@@ -737,7 +736,7 @@ export class BudgetInteractionService {
     const total = sides[0].power + sides[1].power;
     const side = (s: (typeof sides)[number]) => ({
       count: s.count,
-      powerAda: pending ? null : ada(s.power),
+      powerAda: pending ? null : formatLovelaceAsAda(s.power),
       unknownPowerCount: s.unknown,
       sharePercent:
         pending || total === 0n
@@ -775,7 +774,7 @@ export class BudgetInteractionService {
       pollId: poll.id,
       state: pending ? 'pending' : 'live',
       snapshot: null,
-      totalPowerAda: pending ? null : ada(total),
+      totalPowerAda: pending ? null : formatLovelaceAsAda(total),
       responders,
       shareBasis: 'known_power',
       yes: side(sides[0]),

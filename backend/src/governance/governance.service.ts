@@ -3,6 +3,10 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { loadDRepTimeline } from './drep-timeline';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { getDRepFreshness } from './drep-freshness';
+import {
+  DREP_DIRECTORY_NAME_SQL,
+  loadGatewayDirectoryRows,
+} from './drep-directory-gateway';
 import type { DRepMetadataStatus } from 'src/common/types';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -68,45 +72,26 @@ export class GovernanceService {
     includeRetired: boolean = false,
     type?: 'has_script',
   ) {
-    // 1. Build base query for DReps
-    const queryBuilder = this.governanceDataSource
-      .getRepository(Drep)
-      .createQueryBuilder('drep');
-
-    if (search) {
-      // CIP-119 wraps givenName as { "@value": "..." }; prefer the unwrapped
-      // value (fall back to a raw scalar). Match by ILIKE-contains OR pg_trgm
-      // similarity (`%`, threshold 0.3) for typo tolerance, index-backed by
-      // idx_dreps_given_name_trgm.
-      const nameExpr = `COALESCE(drep.metadata->'json_metadata'->'body'->'givenName'->>'@value', drep.metadata->'json_metadata'->'body'->>'givenName', '')`;
-      queryBuilder.andWhere(
-        `(drep.drepId ILIKE :search OR drep.hex ILIKE :search OR ${nameExpr} ILIKE :search OR ${nameExpr} % :q)`,
-        { search: `%${search}%`, q: search },
-      );
-    }
-
-    if (onChainStatus === 'active') {
-      queryBuilder.andWhere('drep.active = true');
-    } else if (onChainStatus === 'inactive') {
-      queryBuilder.andWhere('drep.active = false');
-    }
-
-    if (campaignStatus === 'claimed') {
-      queryBuilder.andWhere('drep.isClaimed = true');
-    } else if (campaignStatus === 'unclaimed') {
-      queryBuilder.andWhere('drep.isClaimed = false');
-    }
-
-    // if (!includeRetired) {
-    //   queryBuilder.andWhere('drep.retired = false');
-    // }
-
-    if (type === 'has_script') {
-      queryBuilder.andWhere('drep.hasScript = true');
-    }
-
-    // Fetch all matching DReps (dataset is small ~2k, so this is efficient)
-    const allDreps = await queryBuilder.getMany();
+    const gateway = await loadGatewayDirectoryRows(
+      this.blockfrostService,
+      this.governanceDataSource,
+      search,
+    );
+    const allDreps = gateway
+      ? gateway.rows.filter(
+          (row) =>
+            (!onChainStatus || row.active === (onChainStatus === 'active')) &&
+            (!campaignStatus ||
+              row.isClaimed === (campaignStatus === 'claimed')) &&
+            (type !== 'has_script' || row.hasScript),
+        )
+      : await this.getIndexedDirectoryRows(
+          search,
+          onChainStatus,
+          campaignStatus,
+          type,
+        );
+    const keyForId = gateway?.keyForId ?? ((id: string) => id);
 
     // 2. Fetch raw data for accurate deduplication
     const votesQuery = await this.governanceDataSource.query(
@@ -115,8 +100,9 @@ export class GovernanceService {
 
     const votesMap = new Map<string, Set<string>>();
     for (const row of votesQuery) {
-      if (!votesMap.has(row.voter)) votesMap.set(row.voter, new Set());
-      votesMap.get(row.voter).add(row.proposal_id);
+      const key = keyForId(row.voter);
+      if (!votesMap.has(key)) votesMap.set(key, new Set());
+      votesMap.get(key).add(row.proposal_id);
     }
 
     const delegatorsQuery: DelegatorRow[] =
@@ -128,12 +114,17 @@ export class GovernanceService {
     const delegatorsMap = new Map<string, Map<string, DelegatedAmount>>();
 
     for (const row of delegatorsQuery) {
-      if (!delegatorsMap.has(row.drep_id))
-        delegatorsMap.set(row.drep_id, new Map());
-      delegatorsMap.get(row.drep_id).set(row.stake_address, {
-        amount: row.amount_lovelace,
-        updatedAt: new Date(row.updated_at ?? 0).getTime() || 0,
-      });
+      const key = keyForId(row.drep_id);
+      if (!delegatorsMap.has(key)) delegatorsMap.set(key, new Map());
+      const addresses = delegatorsMap.get(key);
+      const updatedAt = new Date(row.updated_at ?? 0).getTime() || 0;
+      const seen = addresses.get(row.stake_address);
+      if (!seen || updatedAt > seen.updatedAt) {
+        addresses.set(row.stake_address, {
+          amount: row.amount_lovelace,
+          updatedAt,
+        });
+      }
     }
 
     // 3. In-memory Aggregation & Consolidation
@@ -153,7 +144,7 @@ export class GovernanceService {
       group.sort(
         (a, b) =>
           b.hex.length - a.hex.length ||
-          b.createdAt.getTime() - a.createdAt.getTime(),
+          (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0),
       );
       const primary = group[0];
 
@@ -162,13 +153,13 @@ export class GovernanceService {
 
       for (const member of group) {
         // Merge Votes
-        const memberVotes = votesMap.get(member.drepId);
+        const memberVotes = votesMap.get(keyForId(member.drepId));
         if (memberVotes) {
           for (const vote of memberVotes) uniqueVotes.add(vote);
         }
 
         // Merge Delegators
-        const memberDelegators = delegatorsMap.get(member.drepId);
+        const memberDelegators = delegatorsMap.get(keyForId(member.drepId));
         if (memberDelegators) {
           // Same rule as LIVE_STAKE_FOR_DREP_SQL: an address listed under two
           // aliases counts once, at its most recently synced amount.
@@ -180,19 +171,20 @@ export class GovernanceService {
         }
       }
 
-      // Create virtual consolidated entity
-      const consolidated = { ...primary };
-      consolidated.delegationVoteCount = uniqueDelegators.size;
-      consolidated.governanceVoteCount = uniqueVotes.size;
-      consolidated.votingPowerAda = primary.votingPowerAda;
-
-      // Live stake is what delegators hold right now; voting power is the
-      // epoch snapshot. They differ, so never report one as the other.
+      const indexed = !gateway || gateway.hasIndexedDRep(primary.drepId);
+      const hasDelegatorData = indexed || uniqueDelegators.size > 0;
+      const hasVoteData = indexed || uniqueVotes.size > 0;
       return {
-        drep: consolidated,
-        liveStakeAda: sumLovelaceAsAda(
-          Array.from(uniqueDelegators.values(), ({ amount }) => amount),
-        ),
+        drep: {
+          ...primary,
+          delegationVoteCount: hasDelegatorData ? uniqueDelegators.size : null,
+          governanceVoteCount: hasVoteData ? uniqueVotes.size : null,
+        },
+        liveStakeAda: hasDelegatorData
+          ? sumLovelaceAsAda(
+              Array.from(uniqueDelegators.values(), ({ amount }) => amount),
+            )
+          : null,
       };
     });
 
@@ -228,6 +220,10 @@ export class GovernanceService {
         valB = (b as any)[sortCol];
       }
 
+      // New gateway credentials might not yet have locally indexed figures.
+      if (valA === null && valB === null) return 0;
+      if (valA === null) return 1;
+      if (valB === null) return -1;
       if (valA < valB) return sortOrder === 'ASC' ? -1 : 1;
       if (valA > valB) return sortOrder === 'ASC' ? 1 : -1;
       return 0;
@@ -246,6 +242,8 @@ export class GovernanceService {
     ]);
     return {
       ...freshness,
+      // v0 does not attest to the voting-power epoch across these pages.
+      epoch: gateway ? null : freshness.epoch,
       chainEpoch,
       data: paginated.map(({ drep, liveStakeAda }) =>
         this.formatDRepForAPI(drep, liveStakeAda),
@@ -257,6 +255,35 @@ export class GovernanceService {
         totalPages: Math.ceil(total / perPage),
       },
     };
+  }
+
+  private async getIndexedDirectoryRows(
+    search: string,
+    onChainStatus?: 'active' | 'inactive',
+    campaignStatus?: 'claimed' | 'unclaimed',
+    type?: 'has_script',
+  ) {
+    const query = this.governanceDataSource
+      .getRepository(Drep)
+      .createQueryBuilder('drep');
+    if (search) {
+      query.andWhere(
+        `(drep.drepId ILIKE :search OR drep.hex ILIKE :search OR ${DREP_DIRECTORY_NAME_SQL} ILIKE :search OR ${DREP_DIRECTORY_NAME_SQL} % :q)`,
+        { search: `%${search}%`, q: search },
+      );
+    }
+    if (onChainStatus) {
+      query.andWhere('drep.active = :active', {
+        active: onChainStatus === 'active',
+      });
+    }
+    if (campaignStatus) {
+      query.andWhere('drep.isClaimed = :claimed', {
+        claimed: campaignStatus === 'claimed',
+      });
+    }
+    if (type === 'has_script') query.andWhere('drep.hasScript = true');
+    return query.getMany();
   }
 
   async getDRepTimeline(voterId: string, options: TimelineOptions = {}) {
@@ -365,13 +392,17 @@ export class GovernanceService {
   // CIP-119 wraps scalar body fields as { "@value": "..." }. Unwrap objects, and
   // tolerate values stored as a (possibly doubly-encoded) JSON string, so the
   // name renders as text instead of "[object Object]".
-  private cipValue(v: any): string | null {
-    if (v == null) return null;
-    if (typeof v === 'object') return v['@value'] ?? null;
-    if (typeof v === 'string' && v.trim().startsWith('{')) {
+  private cipValue(v: unknown): string | null {
+    if (v !== null && typeof v === 'object' && '@value' in v) {
+      return typeof v['@value'] === 'string' ? v['@value'] : null;
+    }
+    if (typeof v !== 'string') return null;
+    if (v.trim().startsWith('{')) {
       try {
-        const parsed = JSON.parse(v);
-        return parsed['@value'] ?? parsed.givenName ?? v;
+        const parsed = JSON.parse(v) as Record<string, unknown>;
+        const name = parsed['@value'] ?? parsed.givenName;
+        if (name === undefined) return v;
+        return typeof name === 'string' ? name : null;
       } catch {
         return v;
       }
