@@ -225,6 +225,11 @@ backend refuses to start unless `CARDANO_API_URL` is set. Unset it to restore
 the previous `/api/v0/epochs/latest` lookup. This changes neither queue
 freshness checks nor app-database writes.
 
+The [DRep Timeline](specs/drep-timeline-gateway-tip.md) also uses the native tip
+when that same Preview switch is enabled. The cursor bounds, coverage checks and
+public figures use the same observed epoch. If the tip cannot be verified, both
+Timeline endpoints return 503; indexed events and note visibility are unchanged.
+
 ## Per-address vote delegation history (#455)
 
 This is an explicit, narrow exception to spec 03's removal of direct db-sync.

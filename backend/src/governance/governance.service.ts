@@ -1,6 +1,8 @@
 import { loadTimelineFigures } from './timeline-figures';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { loadDRepTimeline } from './drep-timeline';
+import { cachedChainEpoch } from './profile-metrics';
+import { timelineCoverageNetwork } from './timeline-coverage';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { getDRepFreshness } from './drep-freshness';
 import {
@@ -287,17 +289,28 @@ export class GovernanceService {
   }
 
   async getDRepTimeline(voterId: string, options: TimelineOptions = {}) {
+    const gatewayEpoch = await this.getTimelineGatewayEpoch();
     return loadDRepTimeline(
       this.governanceDataSource,
       this.blockfrostService,
       voterId,
-      await this.getCurrentEpoch(),
+      gatewayEpoch ?? (await this.getCurrentEpoch()),
       this.EPOCH_ANCHOR_MS,
       options,
+      gatewayEpoch ?? undefined,
     );
   }
 
   async getDRepTimelineFigures(voterId: string) {
+    const gatewayEpoch = await this.getTimelineGatewayEpoch();
+    if (gatewayEpoch !== null) {
+      return loadTimelineFigures(
+        this.governanceDataSource,
+        'preview',
+        voterId,
+        gatewayEpoch,
+      );
+    }
     const epoch = await this.getCurrentEpoch(false);
     if (epoch === null)
       throw new ServiceUnavailableException('Chain epoch is unavailable');
@@ -321,6 +334,18 @@ export class GovernanceService {
       voterId,
       epoch,
     );
+  }
+
+  private async getTimelineGatewayEpoch(): Promise<number | null> {
+    if (
+      process.env.GOVERNANCE_TIP_GATEWAY !== 'true' ||
+      timelineCoverageNetwork() !== 'preview'
+    )
+      return null;
+    const epoch = await cachedChainEpoch(this.blockfrostService);
+    if (epoch === null)
+      throw new ServiceUnavailableException('Chain epoch is unavailable');
+    return epoch;
   }
 
   private getEpochNo(timestamp: number): number {

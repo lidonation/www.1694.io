@@ -172,6 +172,7 @@ export async function loadDRepTimeline(
   current: number,
   anchorMs: number,
   options: TimelineOptions = {},
+  observedGatewayEpoch?: number,
 ) {
   const cursor = parseTimelineCursor(options.cursor, current);
   const aliases = await resolveTimelineAliases(db, voterId);
@@ -222,7 +223,7 @@ export async function loadDRepTimeline(
     minimum,
   );
   // Figures are delivered by their own API, never on the list critical path.
-  const [[snapshot], freshness] = await Promise.all([
+  const [[snapshot], chainEpoch] = await Promise.all([
     db.query<
       {
         entries: { entry: DRepTimelineEntry }[];
@@ -242,7 +243,8 @@ export async function loadDRepTimeline(
         FROM timeline_source_coverage WHERE network=$10::text AND drep_id=ANY($1::text[])) c),'[]'::jsonb) AS coverage_rows`,
       [...parameters, range.start, range.end, timelineCoverageNetwork()],
     ),
-    getVoteFreshness(db, chain),
+    observedGatewayEpoch ??
+      getVoteFreshness(db, chain).then((freshness) => freshness.chainEpoch),
   ]);
   const entries = snapshot.entries;
   const tallies = await loadGovernanceTallies(
@@ -268,14 +270,14 @@ export async function loadDRepTimeline(
     automatic
       ? (snapshot.coverage_first_join_epoch ?? null)
       : (snapshot.coverage_registration_epoch ?? null),
-    freshness.chainEpoch,
+    chainEpoch,
     automatic,
   );
   return {
     updatedAt: coverage.updatedAt,
     epoch: coverage.throughEpoch,
     coverage,
-    chainEpoch: freshness.chainEpoch,
+    chainEpoch,
     freshnessReason:
       coverage.updatedAt === null
         ? ('timeline_sync_marker_unavailable' as const)
