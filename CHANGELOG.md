@@ -28,6 +28,7 @@ changes.
 - `COMMITTEE_GATEWAY` also moves an action's committee vote list and the voting-bodies committee series to the gateway, so no page mixes committee sources; an unanswered vote epoch leaves the committee unavailable instead of dropping rotated-key votes, and failed gateway reads are logged and retried after 15 seconds instead of on every request (#440).
 - Entity dispute form (#513): anonymous private submission, five subjects, accessible validation, retained failure state, rate-limit retry timing and reference receipt. No profile mark is added; the declined-claim ownership entry selects the reconsideration subject.
 
+- Group pages (#531): identity in its entity-linked or full form, sourced relationships (Amaru ↔ PRAGMA), funding for own work with separate award, payment and delivery labels and evidence, and a "Where this comes from" aside that shares the grid from 1024 px and follows the content below it. The page heading takes focus on arrival.
 - Build the MBOs & Groups directory with independent labelled filters, settled result announcements, two-column sourced group cards, historical-cycle qualifiers and PRAGMA’s not-applicable state (#529).
 - Treasury donor lines (#540): wallet grouping, live current profile/entity names and links, proof dates and script/no-stake explanations in the public analytics response; retain flat paying addresses for one compatibility release.
 

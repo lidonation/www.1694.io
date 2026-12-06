@@ -838,6 +838,12 @@ test("Groups directory fixture is opt-in and resets without changing other specs
     const pragma = directory.entries.find((group) => group.slug === "pragma");
     assert.equal(pragma.fundingSummary.state, "not-applicable");
     assert.equal(JSON.stringify(pragma.fundingSummary).includes('"value"'), false);
+    // The group page's own record (#531) follows the same opt-in switch.
+    const amaru = await (await fetch(server.origin + "/funding-groups/amaru")).json();
+    assert.equal(amaru.identity.variant, "standalone");
+    assert.deepEqual(amaru.relationships.map((relation) => relation.groupSlug), ["pragma"]);
+    assert.deepEqual(amaru.ownWork.records, []);
+    assert.equal((await fetch(server.origin + "/funding-groups/txpipe")).status, 404);
     assert.equal((await control(JSON.stringify({ enabled: true, mode: "made-up" }))).status, 400);
     assert.equal((await control(JSON.stringify({ enabled: true, mode: "error" }))).status, 204);
     assert.equal((await fetch(server.origin + "/funding-groups")).status, 503);
@@ -849,6 +855,7 @@ test("Groups directory fixture is opt-in and resets without changing other specs
     assert.equal(failed[0].fundingSummary.historical, null);
     assert.equal((await control(JSON.stringify({ enabled: false }))).status, 204);
     assert.equal((await fetch(server.origin + "/funding-groups")).status, 404);
+    assert.equal((await fetch(server.origin + "/funding-groups/amaru")).status, 404);
     // Re-enabling without a mode starts from the normal catalogue again.
     assert.equal((await control(JSON.stringify({ enabled: true }))).status, 204);
     const normal = await (await fetch(server.origin + "/funding-groups")).json();

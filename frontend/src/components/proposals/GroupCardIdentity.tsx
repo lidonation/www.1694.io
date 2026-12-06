@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import { logoPlate, type FundingGroup } from '@/lib/fundingGroups';
 import { Badge } from '@/components/ui/Badge';
+import { cx, focusRing } from '@/components/ui/classes';
 
 /** Identity treatment shared by the process card and directory variant. */
 export function GroupCardIdentity({
@@ -12,16 +13,20 @@ export function GroupCardIdentity({
   kindLabel,
   headingLevel = 2,
   id,
+  headingRef,
 }: {
   logo?: FundingGroup['logo'] | null;
   name: ReactNode;
   kindLabel: string;
-  headingLevel?: 2 | 3;
+  headingLevel?: 1 | 2 | 3;
   id?: string;
+  /** A page heading (level 1) takes focus when its route opens. */
+  headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const [failedFor, setFailedFor] = useState<string>();
   const logoKey = logo ? `${logo.light}|${logo.dark}|${logo.icon}` : undefined;
-  const Heading = headingLevel === 3 ? 'h3' : 'h2';
+  const Heading = `h${headingLevel}` as const;
+  const focusable = headingRef !== undefined;
   const image = (logo: FundingGroup['logo'], dark: boolean) => (
     <span
       data-theme={dark ? 'dark' : logoPlate(logo.lightTreatment)}
@@ -71,7 +76,16 @@ export function GroupCardIdentity({
           />
         )}
       </span>
-      <Heading id={id} className="type-title-md min-w-0 wrap-anywhere">
+      <Heading
+        id={id}
+        ref={headingRef}
+        tabIndex={focusable ? -1 : undefined}
+        className={cx(
+          headingLevel === 1 ? 'type-title-xl' : 'type-title-md',
+          'min-w-0 wrap-anywhere',
+          focusable && focusRing,
+        )}
+      >
         {name}
       </Heading>
       <Badge kind="neutral">{kindLabel}</Badge>

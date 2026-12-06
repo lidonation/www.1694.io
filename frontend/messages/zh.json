@@ -3918,6 +3918,44 @@
       "ongoing": "进行中"
     }
   },
+  "mboDetail": {
+    "ownWork": "用于自身工作的资金",
+    "ownWorkLead": "跟踪提案、获批资助、付款和交付情况。这些不是代其他团队管理的资金。",
+    "noRecords": "尚未加载已核实的资助记录",
+    "ownWorkFailed": "无法加载用于自身工作的资金",
+    "ownWorkFailedBody": "请重试。记录不可用并不代表资金为零。",
+    "entityProfile": "查看 Cardano Entity 资料",
+    "officialWebsite": "官方网站",
+    "relationships": "相关团体",
+    "sources": "信息来源",
+    "roleSources": "资金角色",
+    "records": "记录",
+    "coverage": "覆盖范围限制",
+    "source": "来源：{host}",
+    "checked": "核查日期",
+    "awarded": "获批金额",
+    "paid": "已付给接收方",
+    "delivery": "交付情况",
+    "reported": "报告数值",
+    "evidence": "资助与付款证据",
+    "attribution": "这笔资金来自哪里",
+    "notVerified": "未核实",
+    "notApplicable": "不适用",
+    "notPublished": "未发布",
+    "notImported": "尚未导入",
+    "dimensions": {
+      "origin": "来源",
+      "approvalProcess": "批准流程",
+      "administrator": "管理方",
+      "recipient": "接收方"
+    },
+    "marks": {
+      "verified": "已核实",
+      "reported": "据报告",
+      "derived": "推算",
+      "matched": "已匹配"
+    }
+  },
   "entityDispute": {
     "title": "提出异议",
     "intro": "此资料有错误吗？请说明错误以及核实方法。无需登录。",

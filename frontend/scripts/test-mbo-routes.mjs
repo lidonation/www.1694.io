@@ -2,12 +2,15 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { runProductionCypress } from './run-production-cypress.mjs';
+import { serveMboDetail } from './mbo-detail-fixture.mjs';
 
 const groups = readFileSync(
   new URL('../cypress/fixtures/mbo-groups.json', import.meta.url),
 );
 const api = createServer((request, response) => {
-  const path = new URL(request.url, 'http://127.0.0.1').pathname;
+  const url = new URL(request.url, 'http://127.0.0.1');
+  if (serveMboDetail(request, response, url)) return;
+  const path = url.pathname;
   response.writeHead(path === '/funding-groups' ? 200 : 404, {
     'Content-Type': 'application/json',
   });

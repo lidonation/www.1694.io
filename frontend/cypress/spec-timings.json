@@ -77,5 +77,8 @@
   "Entities/routes.cy.ts": 8,
   "Groups/directory.cy.ts": 12,
   "Entities/profile.cy.ts": 12,
-  "Entities/record.cy.ts": 12
+  "Entities/record.cy.ts": 12,
+  "Groups/detail.cy.ts": 10,
+  "Entities/dispute.cy.ts": 12,
+  "Entities/editDetails.cy.ts": 12
 }

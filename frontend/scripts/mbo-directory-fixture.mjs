@@ -1,14 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { serveMboDetail } from './mbo-detail-fixture.mjs';
+import catalogue from '../../backend/src/funding-groups/data/catalogue-v2.json' with { type: 'json' };
 
 // Test-only catalogue: never installed as runtime or production seed data.
-const catalogue = JSON.parse(
-  readFileSync(
-    new URL(
-      '../../backend/src/funding-groups/data/catalogue-v2.json',
-      import.meta.url,
-    ),
-  ),
-);
 const entries = catalogue.groups.map((group) => {
   const cycles = catalogue.cycles.filter(
     (cycle) => cycle.groupSlug === group.slug,
@@ -78,6 +71,8 @@ export function createMboDirectoryFixture(enabled = false) {
       }
       return true;
     }
+    // Group pages (#531) read their own record beside the directory.
+    if (enabled && serveMboDetail(request, response, url)) return true;
     if (
       !enabled ||
       request.method !== 'GET' ||

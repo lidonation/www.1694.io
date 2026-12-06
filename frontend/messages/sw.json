@@ -3918,6 +3918,44 @@
       "ongoing": "Unaendelea"
     }
   },
+  "mboDetail": {
+    "ownWork": "Ufadhili wa kazi zake yenyewe",
+    "ownWorkLead": "Fuatilia mapendekezo, fedha zilizoidhinishwa, malipo na utekelezaji. Hizi si fedha zinazosimamiwa kwa ajili ya timu nyingine.",
+    "noRecords": "Hakuna rekodi za ruzuku zilizothibitishwa zilizopakiwa",
+    "ownWorkFailed": "Ufadhili wa kazi zake yenyewe haukuweza kupakiwa",
+    "ownWorkFailedBody": "Tafadhali jaribu tena. Rekodi isiyopatikana haimaanishi kuwa hakuna ufadhili.",
+    "entityProfile": "Tazama wasifu wa Cardano Entity",
+    "officialWebsite": "Tovuti rasmi",
+    "relationships": "Vikundi vinavyohusiana",
+    "sources": "Haya yanatoka wapi",
+    "roleSources": "Majukumu ya ufadhili",
+    "records": "Rekodi",
+    "coverage": "Mipaka ya ukamilifu",
+    "source": "Chanzo: {host}",
+    "checked": "Imekaguliwa",
+    "awarded": "Iliyoidhinishwa",
+    "paid": "Iliyolipwa kwa mpokeaji",
+    "delivery": "Utekelezaji",
+    "reported": "Kiasi kilichoripotiwa",
+    "evidence": "Ushahidi wa ruzuku na malipo",
+    "attribution": "Ufadhili huu ulitoka wapi",
+    "notVerified": "Haijathibitishwa",
+    "notApplicable": "Haihusiki",
+    "notPublished": "Haijachapishwa",
+    "notImported": "Bado haijaingizwa",
+    "dimensions": {
+      "origin": "Asili",
+      "approvalProcess": "Mchakato wa idhini",
+      "administrator": "Msimamizi",
+      "recipient": "Mpokeaji"
+    },
+    "marks": {
+      "verified": "Imethibitishwa",
+      "reported": "Imeripotiwa",
+      "derived": "Imekokotolewa",
+      "matched": "Imelinganishwa"
+    }
+  },
   "entityDispute": {
     "title": "Wasilisha pingamizi",
     "intro": "Kuna jambo lisilo sahihi kwenye wasifu huu? Tuambie kosa na jinsi tunavyoweza kulikagua. Huhitaji kuingia.",

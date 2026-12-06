@@ -20,7 +20,10 @@ try {
     backendUrl: 'http://127.0.0.1:19478',
     env: { NEXT_PUBLIC_BASE_URL_API: 'http://127.0.0.1:19478' },
     readyPath: '/en/cardano-mbos-groups',
-    specs: ['cypress/e2e/Groups/directory.cy.ts'],
+    specs: [
+      'cypress/e2e/Groups/directory.cy.ts',
+      'cypress/e2e/Groups/detail.cy.ts',
+    ],
   });
 } finally {
   await new Promise((resolve) => {

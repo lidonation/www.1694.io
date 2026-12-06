@@ -39,10 +39,9 @@ import {
 import { useOnchainTranslations } from '@/components/budget/useOnchainTranslations';
 import { isOnchainProposal, onchainSections } from '@/lib/proposalOnchain';
 import { useDetailTranslations } from './useDetailTranslations';
+import { raisedPanel as panel } from '@/components/ui/classes';
 
 export type PollState = 'loading' | 'none' | 'available' | 'failed';
-const panel =
-  'bg-surface-raised border-border-subtle rounded-large border p-space-5 min-w-0';
 const fields = ['problem', 'benefit', 'costs', 'links', 'who'] as const;
 
 export function ProposalPage({
