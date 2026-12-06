@@ -220,8 +220,10 @@ epoch lookup takes the envelope's `epoch`, not `stake_snapshot_epoch`, and
 requires `data.network=preview`. A failed or mismatched read returns an unknown
 epoch without falling back. Both epoch helpers share one in-flight gateway read
 and reuse successful answers for one minute; a failed read is retried on the
-next call. The flag accepts `true` or `false`. Unset it to restore the previous
-`/api/v0/epochs/latest` lookup. This changes neither queue freshness checks nor app-database writes.
+next call. The flag accepts `true` or `false`; with `true` on Preview the
+backend refuses to start unless `CARDANO_API_URL` is set. Unset it to restore
+the previous `/api/v0/epochs/latest` lookup. This changes neither queue
+freshness checks nor app-database writes.
 
 ## Per-address vote delegation history (#455)
 

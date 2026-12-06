@@ -45,6 +45,32 @@ describe('validateEnv', () => {
     },
   );
 
+  it('refuses the Preview governance tip switch without a gateway', () => {
+    const preview = {
+      GOVERNANCE_TIP_GATEWAY: 'true',
+      CARDANO_NETWORK: 'preview',
+    };
+    for (const CARDANO_API_URL of [undefined, '', '  '])
+      expect(() => validateEnv({ ...preview, CARDANO_API_URL })).toThrow(
+        /Invalid environment configuration: GOVERNANCE_TIP_GATEWAY:/,
+      );
+    expect(() =>
+      validateEnv({ ...preview, CARDANO_API_URL: 'https://gw.example.org' }),
+    ).not.toThrow();
+    expect(() =>
+      validateEnv({
+        GOVERNANCE_TIP_GATEWAY: 'true',
+        CARDANO_NETWORK: 'mainnet',
+      }),
+    ).not.toThrow();
+    expect(() =>
+      validateEnv({
+        GOVERNANCE_TIP_GATEWAY: 'false',
+        CARDANO_NETWORK: 'preview',
+      }),
+    ).not.toThrow();
+  });
+
   test.each([
     ['PORT', 'eighty'],
     ['DATABASE_PORT', '70000'],
