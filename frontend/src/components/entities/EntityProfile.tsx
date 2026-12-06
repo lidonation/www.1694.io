@@ -363,17 +363,18 @@ function Proposals({
 }
 
 /** Where proposals and figures would be: a group-entity keeps them on its group page. */
-function GroupBlock({ name }: { name: string }) {
+function GroupBlock({ groups }: { groups: Profile['alsoOn1694']['groups'] }) {
   const t = useProfileTranslations();
   return (
     <Section name="group" title={t('group.title')}>
-      <div
-        data-link-block="group"
-        className="border-border-subtle rounded-medium gap-space-2 p-space-5 flex min-w-0 flex-col items-start border wrap-anywhere"
-      >
-        <p className="type-title-sm">{t('group.lead', { name })}</p>
-        <p className="type-body-small">{t('group.body')}</p>
-      </div>
+      {groups.map((group) => (
+        <EntityLinkBlock
+          key={group.slug}
+          to="group"
+          name={group.name}
+          groupSlug={group.slug}
+        />
+      ))}
     </Section>
   );
 }
@@ -405,7 +406,6 @@ function Wallets({ profile }: { profile: Profile }) {
 function AlsoOn({ profile }: { profile: Profile }) {
   const t = useProfileTranslations();
   const drep = profile.alsoOn1694.dreps[0];
-  // The group page is still a placeholder (UI/UX 15): its link waits for it.
   if (!drep) return null;
   return (
     <Section name="also-on" title={t('also.title')}>
@@ -523,7 +523,7 @@ function Loaded({ profile }: { profile: Profile }) {
               </Section>
             </>
           ) : (
-            <GroupBlock name={name} />
+            <GroupBlock groups={profile.alsoOn1694.groups} />
           )}
         </div>
         <div className="gap-space-6 shell:col-start-2 shell:row-start-2 shell:flex shell:flex-col contents min-w-0 self-start">

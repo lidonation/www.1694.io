@@ -410,7 +410,7 @@ describe('entity profile', () => {
     },
   );
 
-  test('a group-entity renders no figure and no proposal list anywhere, and no group link', () => {
+  test('a group-entity renders no figure and no proposal list anywhere, and links to its group page', () => {
     const { proposals: _p, funds: _f, ...rest } = kijani;
     profile({
       ...rest,
@@ -429,10 +429,8 @@ describe('entity profile', () => {
     ).toBeNull();
     expect(document.querySelector('[data-entity-section="funds"]')).toBeNull();
     expect(
-      screen.getByText('Intersect also runs a funding process'),
-    ).toBeVisible();
-    expect(screen.queryByRole('link', { name: /group page/i })).toBeNull();
-    expect(document.querySelector('a[href*="cardano-mbos-groups"]')).toBeNull();
+      screen.getByRole('link', { name: 'Go to the group page of Intersect' }),
+    ).toHaveAttribute('href', '/en/cardano-mbos-groups/intersect');
     expect(sections()).toEqual([
       'identity',
       'governance-actions',
@@ -440,6 +438,33 @@ describe('entity profile', () => {
       'linked-wallets',
       'dispute',
     ]);
+  });
+
+  test('every curated group pairing remains reachable alongside a DRep profile', () => {
+    const { proposals: _p, funds: _f, ...rest } = kijani;
+    profile({
+      ...rest,
+      alsoOn1694: {
+        groups: [
+          { slug: 'amaru', name: 'Amaru' },
+          { slug: 'intersect', name: 'Intersect' },
+        ],
+        dreps: [{ id: 'drep1abc', network: 'mainnet' }],
+      },
+    });
+    expect(screen.queryByText(/runs a funding process/)).toBeNull();
+    for (const [slug, name] of [
+      ['amaru', 'Amaru'],
+      ['intersect', 'Intersect'],
+    ])
+      expect(
+        screen.getByRole('link', { name: `Go to the group page of ${name}` }),
+      ).toHaveAttribute('href', `/en/cardano-mbos-groups/${slug}`);
+    expect(
+      screen.getByRole('link', {
+        name: 'Go to the DRep profile of Kijani Labs',
+      }),
+    ).toBeVisible();
   });
 
   test('also a DRep: a link block to the DRep profile', () => {
