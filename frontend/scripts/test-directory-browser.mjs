@@ -321,7 +321,7 @@ try {
     assert.equal(frame.querySelectorAll('h1').length, 1);
     assert.equal(frame.querySelector('h1').textContent, 'DReps');
     assert.ok(doc.body.textContent.includes('Ada Lovelace'));
-    assert.ok(doc.querySelector(`a[href="/${locale}/dreps/${id}"]`));
+    assert.ok(doc.querySelector(`a[href="/${locale}/dreps/${id}/timeline"]`));
     assert.equal(
       doc.querySelector('link[rel="canonical"]').href,
       `https://www.1694.io/${locale}/dreps/list`,
@@ -408,7 +408,8 @@ try {
   );
   for (const row of responsiveRows) {
     assert.equal(
-      results.querySelectorAll(`a[href="/en/dreps/${row.view}"]`).length,
+      results.querySelectorAll(`a[href="/en/dreps/${row.view}/timeline"]`)
+        .length,
       2,
       'table and card have stable public anchors in server HTML',
     );
