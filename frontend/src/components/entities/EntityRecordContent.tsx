@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -24,6 +24,12 @@ const authorKeys = {
   'Lido Nation': 'lido',
   'Public record': 'record',
 } as const;
+
+const untranslated = (value: ReactNode) => (
+  <bdi translate="no" lang="und" className="whitespace-pre-wrap">
+    {value}
+  </bdi>
+);
 
 export function EntityRecordContent({ slug }: { slug: string }) {
   const t = useTranslations('entityRecord');
@@ -59,8 +65,19 @@ export function EntityRecordContent({ slug }: { slug: string }) {
       header: t('what'),
       cell: (row) => (
         <div className="gap-space-1 flex min-w-0 flex-col wrap-anywhere">
-          <p>{t(`changes.${entityRecordChanges[row.change]}`)}</p>
-          {row.reason !== undefined && (
+          <p>
+            {'key' in row
+              ? t.rich(`templates.${row.key}`, {
+                  ...row.params,
+                  ...('old' in row.params && {
+                    old: row.params.old ?? '',
+                    oldKind: row.params.old === null ? 'missing' : 'present',
+                  }),
+                  value: untranslated,
+                })
+              : t(`changes.${entityRecordChanges[row.change]}`)}
+          </p>
+          {'reason' in row && row.reason !== undefined && (
             <p
               className="text-text-secondary whitespace-pre-wrap"
               translate="no"
@@ -85,7 +102,9 @@ export function EntityRecordContent({ slug }: { slug: string }) {
     record &&
     (record.totalItems === 0 ||
       (record.totalItems === 1 &&
-        record.data[0]?.change === 'Built from the public record'));
+        record.data[0] &&
+        'change' in record.data[0] &&
+        record.data[0].change === 'Built from the public record'));
   let state = 'loaded';
   if (query.isPending) state = 'loading';
   else if (query.isError) state = 'failed';

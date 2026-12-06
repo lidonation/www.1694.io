@@ -34,6 +34,7 @@ import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
 import { EntityDetails1796423000000 } from '../src/migrations/1796423000000-EntityDetails';
+import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import catalogue from '../src/entity-registry/data/public-record-2026-11-19.json';
 
@@ -117,6 +118,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       await new EntityClaims1796422000000().up(m as never);
       await new EntityDetails1796423000000().up(m as never);
       await new EntityWalletLinks1796424000000().up(m as never);
+      await new EntityRecordTemplates1796424200000().up(m as never);
       await m.query(`INSERT INTO entities(id,slug,kind,approved_claim_count) VALUES('ent_detail_test','detail-test','company',2);
         INSERT INTO entity_slugs VALUES('detail-test','ent_detail_test');
         INSERT INTO entity_details VALUES('ent_detail_test','name','"Original"','public_record',CURRENT_DATE,'Public record');
@@ -231,12 +233,11 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
     ).data;
     expect(records).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({
-          change: 'Name changed',
-          author: 'The entity',
-        }),
         expect.objectContaining({ change: 'Description changed' }),
       ]),
+    );
+    expect(records).not.toContainEqual(
+      expect.objectContaining({ change: 'Name changed' }),
     );
     expect(JSON.stringify(records)).not.toMatch(
       /stake_test|Pending Name|secret/,
@@ -280,6 +281,17 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       value: 'Approved Name',
       source: 'entity',
     });
+    const record = (
+      await http().get('/entities/detail-test/record').expect(200)
+    ).body as { data: PublicEntityRecord[] };
+    expect(record.data).toContainEqual(
+      expect.objectContaining({
+        key: 'name_changed',
+        params: { old: 'Original', new: 'Approved Name' },
+        author: 'The entity',
+      }),
+    );
+    expect(JSON.stringify(record)).not.toMatch(/stake_test|Pending Name/);
     expect(publicProfile.slug).toBe('detail-test');
     expect(
       await db.query(
@@ -291,6 +303,9 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
     const change = (await ownBody()).changes.find(
       (c: { field: string; state: string }) =>
         c.field === 'website' && c.state === 'pending',
+    );
+    const [before] = await db.query<{ count: string }[]>(
+      'SELECT count(*) FROM entity_records',
     );
     await decide(change.id, 'decline', { reason: ' ' }).expect(400);
     await decide(change.id, 'decline', {
@@ -314,6 +329,15 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
     expect(
       JSON.stringify((await http().get('/entities/detail-test/record')).body),
     ).not.toContain('Private refusal reason');
+    expect(await db.query('SELECT count(*) FROM entity_records')).toEqual([
+      before,
+    ]);
+    expect(
+      await db.query(
+        `SELECT record_id FROM entity_review_audit WHERE decision='detail_decline' AND details->>'changeId'=$1`,
+        [change.id],
+      ),
+    ).toEqual([{ record_id: null }]);
   });
   it('invalid inputs and a failed final audit insert roll back the entire save/decision', async () => {
     await patch()
@@ -414,6 +438,16 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       .expect(200);
     const next = await logoChange();
     await decide(next.id).expect(200);
+    const record = (
+      await http().get('/entities/detail-test/record').expect(200)
+    ).body as { data: PublicEntityRecord[] };
+    expect(record.data).toContainEqual(
+      expect.objectContaining({
+        key: 'logo_added',
+        params: {},
+        author: 'The entity',
+      }),
+    );
     await http().get(next.newValue.light).expect(200);
     expect((await profile()).identity.logo.value.light).toBe(
       next.newValue.light,
@@ -448,20 +482,20 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       1,
     );
   });
-  it('cancelling a pending identity edit is recorded and old ids cannot be approved', async () => {
+  it('cancelling a pending identity edit does not write a Record entry and old ids cannot be approved', async () => {
     await patch().send({ website: 'https://cancel.example.org' }).expect(200);
     const pending = (await ownBody()).changes.find(
       (c) => c.field === 'website' && c.state === 'pending',
     );
     await patch().send({ name: 'Temporary pending name' }).expect(200);
     const [before] = await db.query<{ count: string }[]>(
-      "SELECT count(*) FROM entity_records WHERE entity_id='ent_detail_test' AND change='Name changed'",
+      "SELECT count(*) FROM entity_records WHERE entity_id='ent_detail_test'",
     );
     await patch().send({ name: 'Approved Name' }).expect(200);
     const [after] = await db.query<{ count: string }[]>(
-      "SELECT count(*) FROM entity_records WHERE entity_id='ent_detail_test' AND change='Name changed'",
+      "SELECT count(*) FROM entity_records WHERE entity_id='ent_detail_test'",
     );
-    expect(Number(after.count)).toBe(Number(before.count) + 1);
+    expect(Number(after.count)).toBe(Number(before.count));
     expect(
       (await ownBody()).changes.filter(
         (c) => c.field === 'name' && c.state === 'pending',
@@ -469,6 +503,16 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
     ).toHaveLength(0);
     // Distinct fields remain independent.
     await decide(pending.id).expect(200);
+    const record = (
+      await http().get('/entities/detail-test/record').expect(200)
+    ).body as { data: PublicEntityRecord[] };
+    expect(record.data).toContainEqual(
+      expect.objectContaining({
+        key: 'website_changed',
+        params: { old: null, new: 'https://cancel.example.org' },
+        author: 'The entity',
+      }),
+    );
   });
   it('migration rolls down and up without deleting the public Record', async () => {
     const [before] = await db.query<{ count: string }[]>(

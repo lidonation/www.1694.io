@@ -21,9 +21,11 @@ import {
 } from '../src/auth/session-cookie';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
+import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { ENTITY_RECORD_SQL } from '../src/entity-registry/entity-profile.sql';
 import { publicEntityChanges } from '../src/entity-registry/entity-profile.contract';
+import { canonicalActionId } from '../src/proposals/proposal-votes.service';
 
 const databaseUrl =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -101,6 +103,16 @@ describe.skipIf(!databaseUrl)(
         extra: { options: `-c search_path=${schema}` },
       }).initialize();
       await db.transaction(async (m) => {
+        await m.query(`CREATE TABLE proposals(id text,tx_hash text,cert_index integer);
+          CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);`);
+        await m.query('INSERT INTO proposals VALUES ($1,$2,0)', [
+          'action',
+          tie.actionRef.split('#')[0],
+        ]);
+        await m.query(
+          'INSERT INTO proposal_metadata(proposal_id,json_metadata) VALUES ($1,$2::jsonb)',
+          ['action', JSON.stringify({ body: { title: 'Snapshot title' } })],
+        );
         await m.query('CREATE TABLE funding_groups(slug text PRIMARY KEY)');
         for (const slug of new Set(
           catalogue.entities.flatMap((e) => e.groups),
@@ -110,6 +122,7 @@ describe.skipIf(!databaseUrl)(
         await new EntityRegistry1796400000000().up(m as never);
         await new EntityReviewAudit1796421000000().up(m as never);
         await new EntityWalletLinks1796424000000().up(m as never);
+        await new EntityRecordTemplates1796424200000().up(m as never);
         await m.query(
           'UPDATE entities SET approved_claim_count=1 WHERE id=$1',
           [id],
@@ -281,6 +294,9 @@ describe.skipIf(!databaseUrl)(
         },
       ]);
       expect(audit[1].reason).toBe('Superseded evidence');
+      await db.query(
+        `UPDATE proposal_metadata SET json_metadata='{"body":{"title":"Edited title"}}'`,
+      );
       const [record] = await db.query<
         Array<{ data: Array<{ author: string }> }>
       >(ENTITY_RECORD_SQL, [id, [...publicEntityChanges], 100, 0]);
@@ -289,6 +305,14 @@ describe.skipIf(!databaseUrl)(
           (r: { author: string }) => r.author === 'Lido Nation',
         ),
       ).toHaveLength(4);
+      expect(record.data).toContainEqual(
+        expect.objectContaining({
+          key: 'action_tied',
+          params: { title: 'Snapshot title' },
+          author: 'Lido Nation',
+        }),
+      );
+      expect(JSON.stringify(record)).not.toContain('Edited title');
       expect(JSON.stringify(record)).not.toContain(reviewer);
       expect(JSON.stringify(record)).not.toContain(tie.basis);
       await expect(
@@ -341,6 +365,39 @@ describe.skipIf(!databaseUrl)(
           [tie.actionRef],
         ),
       ).toHaveLength(1);
+    });
+    it('snapshots the trimmed title, or the canonical action id when no readable title is indexed', async () => {
+      const padded = `${'c'.repeat(64)}#0`;
+      const unindexed = `${'d'.repeat(64)}#1`;
+      await db.query("INSERT INTO proposals VALUES ('padded',$1,0)", [
+        padded.split('#')[0],
+      ]);
+      await db.query(
+        `INSERT INTO proposal_metadata(proposal_id,json_metadata) VALUES ('padded','{"body":{"title":"  Padded title  "}}')`,
+      );
+      for (const actionRef of [padded, unindexed])
+        await http()
+          .post(base)
+          .set('Cookie', cookie(reviewer))
+          .send({ ...tie, actionRef })
+          .expect(200);
+      const [record] = await db.query<
+        Array<{ data: Array<{ key?: string; params?: unknown }> }>
+      >(ENTITY_RECORD_SQL, [id, [...publicEntityChanges], 2, 0]);
+      expect(record.data.map((r) => [r.key, r.params])).toEqual([
+        ['action_tied', { title: canonicalActionId(unindexed) }],
+        ['action_tied', { title: 'Padded title' }],
+      ]);
+    });
+    it('refuses to roll back the template schema after snapshots have been recorded', async () => {
+      const runner = db.createQueryRunner();
+      try {
+        await expect(
+          new EntityRecordTemplates1796424200000().down(runner),
+        ).rejects.toThrow('roll forward to preserve history');
+      } finally {
+        await runner.release();
+      }
     });
     it('migration down removes only private review storage and up recreates it', async () => {
       const records = await db.query<unknown[]>(

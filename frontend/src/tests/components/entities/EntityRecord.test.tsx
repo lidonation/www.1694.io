@@ -220,3 +220,102 @@ test('a failed later page keeps page navigation after earlier pages leave the ca
   await screen.findByRole('button', { name: 'Try again' });
   expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
 });
+
+test('renders every keyed decision with immutable values as untranslated text', async () => {
+  const cases = [
+    [
+      'claim_approved',
+      {},
+      'Claim approved: the profile is managed by the entity',
+    ],
+    ['second_manager_approved', {}, 'A second manager was approved'],
+    [
+      'name_changed',
+      { old: 'Before', new: 'After <img>' },
+      'Name changed from "Before" to "After <img>"',
+    ],
+    ['logo_added', {}, 'Logo added'],
+    ['logo_changed', {}, 'Logo changed'],
+    [
+      'website_changed',
+      { old: 'https://old.example', new: 'https://new.example' },
+      'Website changed from https://old.example to https://new.example',
+    ],
+    [
+      'website_changed',
+      { old: null, new: 'https://new.example' },
+      'Website changed from none to https://new.example',
+    ],
+    [
+      'link_revoked',
+      { address: 'stake_test1proof', reason: 'Wrong link' },
+      'Link revoked by Lido Nation: stake_test1proof. Reason: "Wrong link"',
+    ],
+    [
+      'action_tied',
+      { title: 'The vote' },
+      'Governance action "The vote" tied to this entity',
+    ],
+    [
+      'action_untied',
+      { title: 'The vote', reason: 'Wrong tie' },
+      'Governance action "The vote" no longer tied to this entity. Reason: "Wrong tie"',
+    ],
+    ['manager_removed', {}, 'A manager was removed by Lido Nation'],
+    ['manager_stopped', {}, 'A manager stopped managing the profile'],
+    [
+      'last_manager_stopped',
+      {},
+      'The last manager stopped managing the profile: it is not claimed',
+    ],
+    [
+      'last_manager_removed',
+      {},
+      'The last manager was removed by Lido Nation: the profile is not claimed',
+    ],
+    [
+      'merged',
+      { entry: 'Other organisation' },
+      'Merged with Other organisation: the same organisation was listed twice',
+    ],
+    [
+      'plutus_link_published',
+      { address: 'stake_test1script', action: 'The vote' },
+      'Wallet linked: stake_test1script controls the address the deposit of "The vote" returns to · proved by a transaction, checked by a person',
+    ],
+  ] as const;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      respond({
+        ...page,
+        totalItems: cases.length + 1,
+        data: [
+          ...cases.map(([key, params], i) => ({
+            id: String(i + 3),
+            recordedAt: entry.recordedAt,
+            author: 'Lido Nation',
+            key,
+            params,
+          })),
+          entry,
+        ],
+      }),
+    ),
+  );
+  view();
+  const table = await screen.findByRole('table');
+  const cells = within(table)
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[1]);
+  expect(cells.slice(0, -1).map((cell) => cell.textContent)).toEqual(
+    cases.map(([, , text]) => text),
+  );
+  expect(within(cells[2]).getByText('After <img>')).toHaveAttribute(
+    'translate',
+    'no',
+  );
+  expect(cells[2].querySelector('img')).toBeNull();
+  expect(within(cells.at(-1)!).getByText('Name changed')).toBeVisible();
+});

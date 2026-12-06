@@ -3773,6 +3773,23 @@
       "noEntries": "Es wurden noch keine Einträge veröffentlicht."
     },
     "pagination": "Verlaufsseiten",
+    "templates": {
+      "claim_approved": "Antrag genehmigt: Die Organisation verwaltet das Profil",
+      "second_manager_approved": "Eine zweite Person wurde zur Verwaltung zugelassen",
+      "name_changed": "Name geändert von {oldKind, select, missing {keinem Namen} other {„<value>{old}</value>“}} zu „<value>{new}</value>“",
+      "logo_added": "Logo hinzugefügt",
+      "logo_changed": "Logo geändert",
+      "website_changed": "Website geändert von {oldKind, select, missing {keiner Website} other {<value>{old}</value>}} zu <value>{new}</value>",
+      "link_revoked": "Verknüpfung von Lido Nation widerrufen: <value>{address}</value>. Grund: „<value>{reason}</value>“",
+      "action_tied": "Governance-Aktion „<value>{title}</value>“ dieser Organisation zugeordnet",
+      "action_untied": "Governance-Aktion „<value>{title}</value>“ ist dieser Organisation nicht mehr zugeordnet. Grund: „<value>{reason}</value>“",
+      "manager_removed": "Lido Nation hat eine Person aus der Verwaltung entfernt",
+      "manager_stopped": "Eine Person hat die Verwaltung des Profils beendet",
+      "last_manager_stopped": "Die letzte Person hat die Verwaltung beendet: Das Profil ist nicht beansprucht",
+      "last_manager_removed": "Lido Nation hat die letzte Person aus der Verwaltung entfernt: Das Profil ist nicht beansprucht",
+      "merged": "Mit <value>{entry}</value> zusammengeführt: Dieselbe Organisation war zweimal eingetragen",
+      "plutus_link_published": "Wallet verknüpft: <value>{address}</value> kontrolliert die Adresse, an die die Einlage für „<value>{action}</value>“ zurückgeht · durch eine Transaktion belegt, von einer Person geprüft"
+    },
     "changes": {
       "built": "Aus öffentlichen Aufzeichnungen erstellt",
       "claimed": "Anspruch genehmigt",

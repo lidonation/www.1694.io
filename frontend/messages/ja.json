@@ -3773,6 +3773,23 @@
       "noEntries": "まだ記録は公開されていません。"
     },
     "pagination": "記録のページ",
+    "templates": {
+      "claim_approved": "申請が承認されました：このプロフィールは団体が管理しています",
+      "second_manager_approved": "2人目の管理者が承認されました",
+      "name_changed": "名前が{oldKind, select, missing {未設定} other {「<value>{old}</value>」}}から「<value>{new}</value>」に変更されました",
+      "logo_added": "ロゴが追加されました",
+      "logo_changed": "ロゴが変更されました",
+      "website_changed": "ウェブサイトが{oldKind, select, missing {未設定} other {<value>{old}</value>}}から<value>{new}</value>に変更されました",
+      "link_revoked": "Lido Nation がリンクを取り消しました：<value>{address}</value>。理由：「<value>{reason}</value>」",
+      "action_tied": "ガバナンスアクション「<value>{title}</value>」がこの団体に関連付けられました",
+      "action_untied": "ガバナンスアクション「<value>{title}</value>」とこの団体の関連付けが解除されました。理由：「<value>{reason}</value>」",
+      "manager_removed": "Lido Nation が管理者を1人削除しました",
+      "manager_stopped": "管理者がプロフィールの管理を終了しました",
+      "last_manager_stopped": "最後の管理者が管理を終了しました：このプロフィールは未申請です",
+      "last_manager_removed": "Lido Nation が最後の管理者を削除しました：このプロフィールは未申請です",
+      "merged": "<value>{entry}</value>と統合されました：同じ団体が重複して登録されていました",
+      "plutus_link_published": "ウォレットがリンクされました：<value>{address}</value>は「<value>{action}</value>」の預託金の返還先アドレスを管理しています · トランザクションで証明し、人が確認しました"
+    },
     "changes": {
       "built": "公開記録から作成",
       "claimed": "申請を承認",

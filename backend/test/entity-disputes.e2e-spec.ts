@@ -28,6 +28,8 @@ import {
 import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
+import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
+import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { FundingGroups1796175000000 } from '../src/migrations/1796175000000-FundingGroups';
 import { EntitiesModule } from '../src/entity-registry/entities.module';
@@ -124,6 +126,8 @@ describe.skipIf(!url)(
     CREATE TABLE cardano_sync_completion(scope text PRIMARY KEY,epoch integer,finished_at timestamptz);
     INSERT INTO cardano_sync_completion VALUES('proposals-sync:all',701,'2026-12-01');`);
         await new EntityWalletLinks1796424000000().up(m as never);
+        await new EntityReviewAudit1796421000000().up(m as never);
+        await new EntityRecordTemplates1796424200000().up(m as never);
       });
       const source = Object.create(db) as DataSource;
       source.getRepository = (() => ({

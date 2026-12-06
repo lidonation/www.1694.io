@@ -359,17 +359,22 @@ export class EntityClaimsService {
         `UPDATE entity_claims SET state=$2,review_started_at=COALESCE(review_started_at,clock_timestamp()),decided_at=CASE WHEN $2='in_review' THEN NULL ELSE clock_timestamp() END,reason=$3 WHERE id=$1`,
         [id, state, input.decision === 'decline' ? reason : null],
       );
-      if (state === 'approved')
-        await m.query(
-          'UPDATE entities SET approved_claim_count=approved_claim_count+1 WHERE id=$1',
+      let recordId: string | null = null;
+      if (state === 'approved') {
+        const [{ count }] = await m.query<{ count: number }[]>(
+          `WITH changed AS (UPDATE entities SET approved_claim_count=approved_claim_count+1
+            WHERE id=$1 RETURNING approved_claim_count) SELECT approved_claim_count AS count FROM changed`,
           [claim.entityId],
         );
-      // Non-approval entries are private to the audit: public Record filtering excludes these change names.
-      const record = await new EntityRecordsRepository(m).append({
-        entityId: claim.entityId,
-        author: 'Lido Nation',
-        change,
-      });
+        const record = await new EntityRecordsRepository(m).appendTemplate(
+          claim.entityId,
+          {
+            key: count === 1 ? 'claim_approved' : 'second_manager_approved',
+            params: {},
+          },
+        );
+        recordId = record.id;
+      }
       await m.query(
         `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)`,
         [
@@ -379,7 +384,7 @@ export class EntityClaimsService {
           `claim_${input.decision}`,
           reason,
           JSON.stringify({ claimId: id }),
-          record.id,
+          recordId,
         ],
       );
       return this.own(m, id, claim.stakeKey);

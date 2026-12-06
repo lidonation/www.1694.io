@@ -1,11 +1,13 @@
-import { TITLE_SQL } from '../governance-actions/governance-actions.sql';
+import {
+  TITLE_SQL,
+  actionByRefJoin,
+} from '../governance-actions/governance-actions.sql';
 
 /** `p` is the action's proposal row; counts the other actions returning to its address. */
 const SHARED_SQL = `(SELECT count(*)::int FROM proposals o
   WHERE o.return_stake_address=p.return_stake_address
     AND NOT (o.tx_hash=p.tx_hash AND o.cert_index=p.cert_index))`;
-const ACTION_JOIN = `LEFT JOIN proposals p ON p.tx_hash=split_part(x.action_ref,'#',1) AND p.cert_index=split_part(x.action_ref,'#',2)::integer
-  LEFT JOIN proposal_metadata m ON m.proposal_id=p.id`;
+const ACTION_JOIN = actionByRefJoin('x.action_ref');
 
 /** Governance actions the public record ties to the entity, with a known return address. */
 export const TIED_ACTIONS_SQL = `SELECT x.action_ref AS ref,p.return_stake_address AS "stakeAddress",

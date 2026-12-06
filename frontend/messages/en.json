@@ -3773,6 +3773,23 @@
       "noEntries": "No entries have been published yet."
     },
     "pagination": "Record pages",
+    "templates": {
+      "claim_approved": "Claim approved: the profile is managed by the entity",
+      "second_manager_approved": "A second manager was approved",
+      "name_changed": "Name changed from {oldKind, select, missing {none} other {\"<value>{old}</value>\"}} to \"<value>{new}</value>\"",
+      "logo_added": "Logo added",
+      "logo_changed": "Logo changed",
+      "website_changed": "Website changed from {oldKind, select, missing {none} other {<value>{old}</value>}} to <value>{new}</value>",
+      "link_revoked": "Link revoked by Lido Nation: <value>{address}</value>. Reason: \"<value>{reason}</value>\"",
+      "action_tied": "Governance action \"<value>{title}</value>\" tied to this entity",
+      "action_untied": "Governance action \"<value>{title}</value>\" no longer tied to this entity. Reason: \"<value>{reason}</value>\"",
+      "manager_removed": "A manager was removed by Lido Nation",
+      "manager_stopped": "A manager stopped managing the profile",
+      "last_manager_stopped": "The last manager stopped managing the profile: it is not claimed",
+      "last_manager_removed": "The last manager was removed by Lido Nation: the profile is not claimed",
+      "merged": "Merged with <value>{entry}</value>: the same organisation was listed twice",
+      "plutus_link_published": "Wallet linked: <value>{address}</value> controls the address the deposit of \"<value>{action}</value>\" returns to · proved by a transaction, checked by a person"
+    },
     "changes": {
       "built": "Built from the public record",
       "claimed": "Claim approved",
