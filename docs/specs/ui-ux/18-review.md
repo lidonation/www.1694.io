@@ -4,7 +4,7 @@ Design specification for [#494](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 | | |
 | --- | --- |
-| Status | Decisions 1 to 13 of section 12 approved by Darlington, 6 December 2026. Decisions 14 (untying an action) and 15 (the last manager) drawn on 6 December 2026 for his approval. Build tickets: section 15 |
+| Status | Approved by Darlington, 6 December 2026: every decision of section 12. Build tickets: section 15 |
 | Target | Branch from and merge into **`release/2.0.0`** |
 | Depends on | [17 — Entities](17-entities.md) (claims, section 7; disputes, section 7.4; wallet links, section 8; Edit details and the Record, section 11; who can do what, section 14; decisions, section 15), [04 — wallet and ownership](04-wallet-and-ownership.md) (the account menu, the ownership band), the not-found page of Penpot file `1694.io — 10 System pages (optimized)` |
 | Decisions it builds on | Darlington, 2 December 2026: reviewers are an **allow-list** of accounts; nobody else can open a reviewer's screen or call its API. 3 December 2026: the allow-list holds **stake addresses** (the first two are in [UI Build 13.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/507)); **a claimant is not told a review time**; **an entity may have more than one manager**, each an account with its own approved claim |
@@ -223,7 +223,7 @@ Every route below answers **404** unless the session's stake address is on the a
 
 ## 12. Decisions
 
-Decisions 1 to 13 were drawn at their defaults on 5 December 2026 and **approved by Darlington on 6 December 2026** (decision 8: "By The entity"). Decision 1 replaces the line of [UI Build 13.15](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/510) that the screens are reachable by address only: the account menu now has the **Review** item for allow-listed accounts, and still nothing in the header bar, the footer or the mobile menu. Decisions 14 and 15 were drawn on 6 December 2026 at Darlington's request and wait for his approval.
+Decisions 1 to 13 were drawn at their defaults on 5 December 2026 and **approved by Darlington on 6 December 2026** (decision 8: "By The entity"). Decision 1 replaces the line of [UI Build 13.15](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/510) that the screens are reachable by address only: the account menu now has the **Review** item for allow-listed accounts, and still nothing in the header bar, the footer or the mobile menu. Decisions 14 and 15 were drawn on 6 December 2026 at Darlington's request and approved by him the same day, with the manager's "Ask us to tie an action" form (section 5.5); so were 16 to 18.
 
 | # | Question | Decided |
 | --- | --- | --- |
@@ -240,8 +240,11 @@ Decisions 1 to 13 were drawn at their defaults on 5 December 2026 and **approved
 | 11 | Merging | The reviewer chooses which entry stays (default the claimed one, else the older); the other address redirects permanently; everything tied to it moves; both Records are joined and gain "Merged with…"; managers of both stay managers |
 | 12 | Removing a manager | Only a person at Lido Nation, with a reason the removed manager reads; the Record says "A manager was removed by Lido Nation", never who. A manager can stop managing on their own |
 | 13 | Language | The reviewer's screens are English only |
-| 14 | Untying an action | **Drawn, for approval** (section 6.2): from the entity page, any tie, with a reason shown in the Record; the managers are told; the untie is kept against later readings of metadata; wallet links are untouched |
-| 15 | The last manager leaves or is removed | **Drawn, for approval** (section 6.3): the profile becomes Not claimed and can be claimed again; its links stay in force until withdrawn or revoked; the only manager is warned first |
+| 14 | Untying an action | **Approved** (section 6.2): from the entity page, any tie, with a reason shown in the Record; the managers are told; the untie is kept against later readings of metadata; wallet links are untouched |
+| 15 | The last manager leaves or is removed | **Approved** (section 6.3): the profile becomes Not claimed and can be claimed again; its links stay in force until withdrawn or revoked; the only manager is warned first |
+| 16 | What an account not on the list gets at `/review` | The site's not-found page with HTTP status **200**: the session cookie lives on the API host, so the page's server cannot decide. The API answers 404 |
+| 17 | A decision sent without a reason it needs | The review API answers **422** (not 400) |
+| 18 | The language of the messages people are told | **Translated**, like the claim confirmation email: each person gets them in the language they used to claim, dispute or manage; a reviewer's reason and every value stay as written
 
 ## 13. Acceptance criteria for implementation
 
