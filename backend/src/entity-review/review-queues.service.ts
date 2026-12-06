@@ -15,12 +15,13 @@ export class ReviewQueuesService {
       `SELECT
         (SELECT count(*)::int FROM entity_claims WHERE ${CLAIM_QUEUE_SQL}) AS claims,
         (SELECT count(*)::int FROM entity_disputes WHERE network=$1 AND state='open') AS disputes,
-        (SELECT count(DISTINCT entity_id)::int FROM entity_detail_changes WHERE ${DETAIL_QUEUE_SQL}) AS changes`,
+        (SELECT count(DISTINCT entity_id)::int FROM entity_detail_changes WHERE ${DETAIL_QUEUE_SQL}) AS changes,
+        (SELECT count(*)::int FROM entity_wallet_link_attempts WHERE network=$1 AND state='review') AS plutus`,
       [reviewer.network],
     );
     return {
       ...counts,
-      total: counts.claims + counts.disputes + counts.changes,
+      total: counts.claims + counts.disputes + counts.changes + counts.plutus,
     };
   }
 }

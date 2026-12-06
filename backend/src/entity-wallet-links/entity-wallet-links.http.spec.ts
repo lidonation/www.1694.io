@@ -53,14 +53,24 @@ import { EntityClaims1796422000000 } from '../migrations/1796422000000-EntityCla
 import { EntityRecordTemplates1796424200000 } from '../migrations/1796424200000-EntityRecordTemplates';
 import { EntityWalletLinks1796424000000 } from '../migrations/1796424000000-EntityWalletLinks';
 import { ProposalReturnAddressIndex1796424100000 } from '../migrations/1796424100000-ProposalReturnAddressIndex';
+import { EntityDisputes1796422000000 } from '../migrations/1796422000000-EntityDisputes';
+import { EntityDetails1796423000000 } from '../migrations/1796423000000-EntityDetails';
+import { EntityMessages1796424300000 } from '../migrations/1796424300000-EntityMessages';
+import { EntityReviewQueues1796424400000 } from '../migrations/1796424400000-EntityReviewQueues';
+import { EntityWalletLinkTransactions1796424500000 } from '../migrations/1796424500000-EntityWalletLinkTransactions';
+import { ReviewQueuesService } from '../entity-review/review-queues.service';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
 import { readPublicLinks } from './entity-wallet-links.public';
 import type {
   ManagedWalletLink,
+  PlutusReviewItem,
   WalletLinkActionOption,
   WalletLinkChallenge,
+  WalletLinkTransactionChallenge,
+  WalletLinkTransactionCost,
 } from './entity-wallet-links.contract';
 import { EntityWalletLinksModule } from './entity-wallet-links.module';
+import { WalletLinkChain } from './wallet-link-chain';
 
 @Module({})
 class TestAuthModule {}
@@ -252,6 +262,11 @@ describe.skipIf(!url || !redisUrl)(
         await new EntityWalletLinks1796424000000().up(r);
         await new EntityRecordTemplates1796424200000().up(r);
         await new ProposalReturnAddressIndex1796424100000().up(r);
+        await new EntityDisputes1796422000000().up(r);
+        await new EntityDetails1796423000000().up(r);
+        await new EntityMessages1796424300000().up(r);
+        await new EntityReviewQueues1796424400000().up(r);
+        await new EntityWalletLinkTransactions1796424500000().up(r);
       } finally {
         await r.release();
       }
@@ -318,7 +333,7 @@ describe.skipIf(!url || !redisUrl)(
       const stored = await redis.keys(`${prefix}:*`);
       if (stored.length) await redis.del(...stored);
       logs.mockClear();
-      await db.query(`TRUNCATE entity_wallet_links,entity_wallet_link_attempts,entity_claims,proposals,proposal_metadata CASCADE;
+      await db.query(`TRUNCATE entity_wallet_links,entity_wallet_link_attempts,entity_claims,proposals,proposal_metadata,entity_messages CASCADE;
         DELETE FROM entity_governance_actions WHERE entity_id IN ('ent_kijani','ent_other');
         INSERT INTO entities(id,slug,kind) VALUES('ent_kijani','kijani','organisation'),('ent_other','other','organisation') ON CONFLICT DO NOTHING;
         INSERT INTO entity_slugs VALUES('kijani','ent_kijani'),('other','ent_other'),('old-kijani','ent_kijani') ON CONFLICT DO NOTHING;
@@ -763,6 +778,319 @@ describe.skipIf(!url || !redisUrl)(
       expect(JSON.stringify(logs.mock.calls)).not.toMatch(
         /signature|signatureKey|session1694=/,
       );
+    });
+
+    describe('#520: a script address links with a transaction of its own', () => {
+      const cost = (action = scriptAction, cookie = cookies[0]) =>
+        http()
+          .post('/entities/kijani/wallet-links/transaction/cost')
+          .set('Origin', origin)
+          .set('Cookie', cookie)
+          .send({ action });
+      const txChallenge = (action = scriptAction, cookie = cookies[0]) =>
+        http()
+          .post('/entities/kijani/wallet-links/transaction/challenge')
+          .set('Origin', origin)
+          .set('Cookie', cookie)
+          .send({ action });
+      const plutusScriptHash = 'ef'.repeat(28);
+      const found = (
+        id: string,
+        state: 'found' | 'review',
+        scriptType = 'timelock',
+      ) =>
+        db.query(
+          `UPDATE entity_wallet_link_attempts SET state=$2,tx_hash=$3,tx_index=0,block_hash=$4,block_height=4933130,
+            block_time='2026-12-06T13:49:54Z',proof_kind='withdrawal',script_hash=$5,script_type=$6,script_size=16,
+            script_cbor=CASE WHEN $6 LIKE 'plutus%' THEN '4e4d01' END,depth=12,found_at=clock_timestamp(),
+            metadata=jsonb_build_object('1694',jsonb_build_object('entity',entity_id,'action',jsonb_build_array(split_part(action_ref,'#',1),split_part(action_ref,'#',2)::int),'nonce',nonce))
+          WHERE id=$1`,
+          [
+            id,
+            state,
+            '9'.repeat(64),
+            '8'.repeat(64),
+            plutusScriptHash,
+            scriptType,
+          ],
+        );
+      const reviewerCookie = () => cookies[2];
+      // The reward account is cached for a minute; each cost read here starts fresh.
+      const clearAccounts = () =>
+        app
+          .get<WalletLinkChain, { accounts: Map<string, unknown> }>(
+            WalletLinkChain,
+          )
+          .accounts.clear();
+      const plutusQueue = (cookie = reviewerCookie()) =>
+        http().get('/entity-review/plutus').set('Cookie', cookie);
+      const decide = (id: string, body: object, cookie = reviewerCookie()) =>
+        http()
+          .post(`/entity-review/plutus/${id}/decision`)
+          .set('Origin', origin)
+          .set('Cookie', cookie)
+          .send(body);
+
+      it('states the fee and the refundable deposit before any challenge, and never to a key address', async () => {
+        clearAccounts();
+        chain.getStakeAddressInfo.mockResolvedValueOnce({
+          active: false,
+          withdrawable_amount: '0',
+        });
+        const unregistered = (await cost().expect(200))
+          .body as WalletLinkTransactionCost;
+        expect(unregistered).toMatchObject({
+          stakeAddress: scriptAddress,
+          kind: 'native_script',
+          feeLovelace: '181385',
+          depositLovelace: '2000000',
+          chargeLovelace: '0',
+          confirmations: 432,
+          rewardAccount: { registered: false, balance: '0' },
+        });
+        expect(unregistered.action.ref).toBe(scriptAction);
+        clearAccounts();
+        const registered = (await cost().expect(200))
+          .body as WalletLinkTransactionCost;
+        expect(registered.depositLovelace).toBeNull();
+        expect((await cost(keyAction).expect(400)).body.code).toBe(
+          'method_not_offered',
+        );
+        await cost(scriptAction, cookies[1]).expect(404);
+        await cost(untiedAction).expect(404);
+        expect(
+          await db.query(
+            'SELECT count(*)::int AS n FROM entity_wallet_link_attempts',
+          ),
+        ).toEqual([{ n: 0 }]);
+      });
+
+      it('issues the exact metadata of spec 17 section 8.4 for seven days, and shows it pending', async () => {
+        const c = (await txChallenge().expect(201))
+          .body as WalletLinkTransactionChallenge;
+        const [hash] = scriptAction.split('#');
+        expect(c.metadata).toEqual({
+          '1694': {
+            entity: 'ent_kijani',
+            action: [hash, 1],
+            nonce: expect.stringMatching(/^[a-f0-9]{32}$/),
+          },
+        });
+        expect(Object.keys(c.metadata['1694']).sort()).toEqual([
+          'action',
+          'entity',
+          'nonce',
+        ]);
+        expect(Date.parse(c.expiresAt) - Date.parse(c.issuedAt)).toBe(
+          7 * 86400000,
+        );
+        expect(c).toMatchObject({
+          kind: 'native_script',
+          confirmations: 432,
+          cost: { feeLovelace: '181385', chargeLovelace: '0' },
+        });
+        const second = (await txChallenge().expect(201))
+          .body as WalletLinkTransactionChallenge;
+        expect(second.metadata['1694'].nonce).not.toBe(
+          c.metadata['1694'].nonce,
+        );
+        const [row] = (await managed()).filter(
+          (r) => r.action.ref === scriptAction,
+        );
+        expect(row).toMatchObject({
+          state: 'proof_pending',
+          kind: 'native_script',
+          failure: null,
+          transaction: {
+            metadata: second.metadata,
+            txHash: null,
+            confirmations: 432,
+            steps: { found: false, authorised: false, deep: false },
+          },
+        });
+        // A signed-message proof can never answer a transaction challenge.
+        await prove({
+          challengeId: c.challengeId,
+          action: scriptAction,
+          signature: 'aa',
+          signatureKey: 'aa',
+        }).expect((r) => expect(r.status).toBeGreaterThanOrEqual(400));
+        for (let i = 0; i < 3; i++) await txChallenge().expect(201);
+        expect((await txChallenge().expect(429)).body.code).toBe(
+          'too_many_challenges',
+        );
+        expect((await txChallenge(keyAction).expect(400)).body.code).toBe(
+          'method_not_offered',
+        );
+      });
+
+      it("shows found, refused and waiting for a person in the manager's words", async () => {
+        const c = (await txChallenge().expect(201))
+          .body as WalletLinkTransactionChallenge;
+        await found(c.challengeId, 'found');
+        expect((await txChallenge().expect(409)).body.code).toBe(
+          'proof_in_progress',
+        );
+        let [row] = (await managed()).filter(
+          (r) => r.action.ref === scriptAction,
+        );
+        expect(row).toMatchObject({
+          state: 'proof_pending',
+          transaction: {
+            txHash: '9'.repeat(64),
+            blockHeight: 4933130,
+            depth: 12,
+            steps: { found: true, authorised: true, deep: false },
+          },
+        });
+        await db.query(
+          `UPDATE entity_wallet_link_attempts SET state='failed',failure='not_authorised',decided_at=now() WHERE id=$1`,
+          [c.challengeId],
+        );
+        [row] = (await managed()).filter((r) => r.action.ref === scriptAction);
+        expect(row).toMatchObject({
+          state: 'proof_failed',
+          failure: 'not_authorised',
+        });
+      });
+
+      it('sends a Plutus link to a person: publish writes the Record and tells the managers, once', async () => {
+        const c = (await txChallenge(unseenAction).expect(201))
+          .body as WalletLinkTransactionChallenge;
+        expect(c.kind).toBe('unknown_script');
+        await found(c.challengeId, 'review', 'plutusV3');
+        const [waiting] = (await managed()).filter(
+          (r) => r.action.ref === unseenAction,
+        );
+        expect(waiting).toMatchObject({
+          state: 'waiting_for_person',
+          transaction: { steps: { deep: true } },
+        });
+        await plutusQueue(cookies[0]).expect(404);
+        const queue = (await plutusQueue().expect(200))
+          .body as PlutusReviewItem[];
+        expect(queue).toHaveLength(1);
+        expect(queue[0]).toMatchObject({
+          id: c.challengeId,
+          entity: { id: 'ent_kijani', name: 'Kijani Labs' },
+          action: {
+            ref: unseenAction,
+            stakeAddress: unseenScriptAddress,
+            title: 'Action c',
+          },
+          transaction: {
+            hash: '9'.repeat(64),
+            index: 0,
+            blockHeight: 4933130,
+            metadata: c.metadata,
+          },
+          script: {
+            hash: plutusScriptHash,
+            version: 'plutusV3',
+            size: 16,
+            cbor: '4e4d01',
+          },
+        });
+        expect(queue[0].script.explorerUrl).toBe(
+          `https://preview.cardanoscan.io/transaction/${'9'.repeat(64)}`,
+        );
+        expect(
+          (
+            await http()
+              .get(`/entity-review/plutus/${c.challengeId}`)
+              .set('Cookie', reviewerCookie())
+              .expect(200)
+          ).body,
+        ).toEqual(queue[0]);
+        expect(
+          await new ReviewQueuesService(db).counts({
+            network: 'preview',
+            stakeKey: stakes[2],
+          }),
+        ).toMatchObject({ plutus: 1 });
+        const published = await decide(c.challengeId, {
+          decision: 'publish',
+        }).expect(200);
+        expect(published.body).toMatchObject({ decision: 'published' });
+        await decide(c.challengeId, { decision: 'publish' }).expect(409);
+        const [linked] = (await managed()).filter(
+          (r) => r.action.ref === unseenAction,
+        );
+        expect(linked).toMatchObject({
+          state: 'linked',
+          method: 'transaction_reviewed',
+          kind: 'plutus_script',
+        });
+        expect(await status()).toMatchObject({ count: 1 });
+        const [record] = await db.query(
+          `SELECT change,author,params FROM entity_records WHERE entity_id='ent_kijani' ORDER BY id DESC LIMIT 1`,
+        );
+        expect(record).toEqual({
+          change: 'plutus_link_published',
+          author: 'The entity',
+          params: { address: unseenScriptAddress, action: 'Action c' },
+        });
+        expect(
+          await db.query(
+            `SELECT template_key AS key,template_values AS v FROM entity_messages`,
+          ),
+        ).toEqual([
+          {
+            key: 'link_published',
+            v: { date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) },
+          },
+        ]);
+        expect((await plutusQueue().expect(200)).body).toEqual([]);
+        expect(
+          await new ReviewQueuesService(db).counts({
+            network: 'preview',
+            stakeKey: stakes[2],
+          }),
+        ).toMatchObject({ plutus: 0 });
+      });
+
+      it('refuses a Plutus link only with a reason: nothing public, Proof failed with the reason', async () => {
+        const c = (await txChallenge(unseenAction).expect(201))
+          .body as WalletLinkTransactionChallenge;
+        await found(c.challengeId, 'review', 'plutusV3');
+        await decide(c.challengeId, { decision: 'refuse' }).expect(422);
+        await decide(
+          c.challengeId,
+          { decision: 'refuse', reason: 'No' },
+          cookies[0],
+        ).expect(404);
+        const before = await records();
+        await decide(c.challengeId, {
+          decision: 'refuse',
+          reason: 'The script lets another key spend.',
+        }).expect(200);
+        expect(await records()).toEqual(before);
+        const [row] = (await managed()).filter(
+          (r) => r.action.ref === unseenAction,
+        );
+        expect(row).toMatchObject({
+          state: 'proof_failed',
+          failure: 'refused_by_reviewer',
+          reason: 'The script lets another key spend.',
+        });
+        expect(
+          await db.query(
+            `SELECT template_key AS key,template_values AS v FROM entity_messages`,
+          ),
+        ).toEqual([
+          {
+            key: 'link_refused',
+            v: { reason: 'The script lets another key spend.' },
+          },
+        ]);
+        expect(
+          await db.query(
+            `SELECT decision FROM entity_review_audit WHERE details->>'attemptId'=$1`,
+            [c.challengeId],
+          ),
+        ).toEqual([{ decision: 'plutus_link_refused' }]);
+        await decide(c.challengeId, { decision: 'publish' }).expect(409);
+      });
     });
   },
 );

@@ -6,14 +6,24 @@ import { EntityReviewModule } from '../entity-review/entity-review.module';
 import {
   EntityWalletLinkReviewController,
   EntityWalletLinksController,
+  PlutusLinkReviewController,
 } from './entity-wallet-links.controller';
+import { PlutusLinkReviewService } from './plutus-link-review.service';
 import { EntityWalletLinksService } from './entity-wallet-links.service';
 import { WalletLinkChain } from './wallet-link-chain';
 
 @Module({
   imports: [AuthModule, BlockfrostModule, EntityReviewModule],
-  controllers: [EntityWalletLinksController, EntityWalletLinkReviewController],
-  providers: [EntityWalletLinksService, WalletLinkChain],
+  controllers: [
+    EntityWalletLinksController,
+    EntityWalletLinkReviewController,
+    PlutusLinkReviewController,
+  ],
+  providers: [
+    EntityWalletLinksService,
+    PlutusLinkReviewService,
+    WalletLinkChain,
+  ],
 })
 export class EntityWalletLinksModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

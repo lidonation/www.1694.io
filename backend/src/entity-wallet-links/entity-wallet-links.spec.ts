@@ -7,12 +7,17 @@ import {
   ScriptHash,
 } from '@emurgo/cardano-serialization-lib-nodejs';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { routeFor } from './entity-wallet-links.contract';
+import {
+  TRANSACTION_COST,
+  plutusDecisionSchema,
+  routeFor,
+  transactionConfirmations,
+} from './entity-wallet-links.contract';
 import {
   walletLinkEndSchema,
   walletLinkProofSchema,
 } from './entity-wallet-links.contract';
-import { walletLinkMessage } from './entity-wallet-links.service';
+import { linkMetadata, walletLinkMessage } from './entity-wallet-links.service';
 import { WalletLinkChain, rewardCredential } from './wallet-link-chain';
 
 const key = RewardAddress.new(
@@ -192,5 +197,56 @@ describe('WalletLinkChain', () => {
       getStakeAddressInfo: () => Promise.reject(new HttpException('down', 503)),
     });
     await expect(reader.rewardAccount(key)).resolves.toBeNull();
+  });
+});
+
+describe('#520 transaction route rules', () => {
+  it('offers the route on Preview at 432 blocks and on mainnet only once a depth is set', () => {
+    expect(transactionConfirmations('preview')).toBe(432);
+    expect(transactionConfirmations('preview', '10')).toBe(432);
+    expect(transactionConfirmations('mainnet')).toBeNull();
+    expect(transactionConfirmations('mainnet', 'abc')).toBeNull();
+    expect(transactionConfirmations('mainnet', '2160')).toBe(2160);
+  });
+
+  it('states the cost #519 measured', () => {
+    expect(TRANSACTION_COST).toEqual({
+      feeLovelace: '181385',
+      depositLovelace: '2000000',
+    });
+  });
+
+  it('writes the action as hash and index, and keeps every string within 64 bytes', () => {
+    const hash = 'b'.repeat(64);
+    expect(linkMetadata('ent_7q4km2xd', `${hash}#1`, 'a'.repeat(32))).toEqual({
+      '1694': {
+        entity: 'ent_7q4km2xd',
+        action: [hash, 1],
+        nonce: 'a'.repeat(32),
+      },
+    });
+    expect(() =>
+      linkMetadata('e'.repeat(65), `${hash}#1`, 'a'.repeat(32)),
+    ).toThrow(HttpException);
+  });
+
+  it('refuses a refusal without a reason', () => {
+    expect(
+      plutusDecisionSchema.safeParse({ decision: 'publish' }).success,
+    ).toBe(true);
+    expect(plutusDecisionSchema.safeParse({ decision: 'refuse' }).success).toBe(
+      false,
+    );
+    expect(
+      plutusDecisionSchema.safeParse({ decision: 'refuse', reason: '  ' })
+        .success,
+    ).toBe(false);
+    expect(
+      plutusDecisionSchema.safeParse({
+        decision: 'publish',
+        reason: 'x',
+        extra: 1,
+      }).success,
+    ).toBe(false);
   });
 });
