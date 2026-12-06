@@ -1,7 +1,6 @@
 #!/bin/sh
 # Frontend runtime configuration comes from the generated frontend and global
-# Secrets. The Deployment must not add one-off env entries that can override a
-# valid envFrom value with an empty Helm value.
+# Secrets. Only the chart-owned Treasury turnout switch may override envFrom.
 
 set -u
 
@@ -37,16 +36,27 @@ printf 'DATABASE_URL=postgres://u:p@db:5432/x\n' > "$tmp/chart/global_env"
   --set-string ipfs.clusterApiUrl=http://ipfs.test:9094 \
   --set-string ipfs.clusterApiUser=tester \
   --set-string ipfs.clusterApiPassword=test-password \
-  --set-string ipfs.gatewayUrl=https://ipfs.test > "$tmp/rendered"
+  --set-string ipfs.gatewayUrl=https://ipfs.test \
+  --set analytics.treasuryDRepTurnoutEnabled=false > "$tmp/rendered"
 
 awk '/^# Source: www-1694\/templates\/deployment.frontend.yaml$/{p=1; next} /^---$/{if(p) exit} p' \
   "$tmp/rendered" > "$tmp/frontend-deployment"
 
-# envFrom is the only environment source for the frontend container. This
-# prevents an empty explicit env value from masking the generated Secret.
 if grep -q '^ *envFrom:$' "$tmp/frontend-deployment"; then pass; else fail "frontend Deployment lacks envFrom"; fi
 if grep -q 'name: "www-1694-frontend-secrets"' "$tmp/frontend-deployment"; then pass; else fail "frontend Secret is not loaded"; fi
-expect_absent "$tmp/frontend-deployment" '^ *env:$' "frontend Deployment contains explicit env overrides"
+
+# Golden block: exclude any other explicit env entry, even if it has a value.
+awk '/^          [^ ]/{env = /^          env:/} env' \
+  "$tmp/frontend-deployment" > "$tmp/frontend-explicit-env"
+printf '%s\n' \
+  '          env:' \
+  '            - name: TREASURY_DREP_TURNOUT_ENABLED' \
+  '              value: "false"' > "$tmp/expected-explicit-env"
+if cmp -s "$tmp/expected-explicit-env" "$tmp/frontend-explicit-env"; then
+  pass
+else
+  fail "frontend Deployment must override only the chart-owned Treasury turnout flag"
+fi
 
 # Deploy jobs must not pass ad-hoc frontend secrets through Helm, and the chart
 # must not retain an unused values block for them.

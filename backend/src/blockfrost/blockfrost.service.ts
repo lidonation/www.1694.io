@@ -289,6 +289,17 @@ export class BlockfrostService {
     }
   }
 
+  get usesCardanoGateway(): boolean {
+    return this.gatewayMode;
+  }
+
+  get gatewayDrepProfileEnabled(): boolean {
+    return (
+      this.gatewayMode &&
+      this.configService.get<string>('DREP_PROFILE_GATEWAY', 'true') === 'true'
+    );
+  }
+
   get gatewayDrepDirectoryEnabled(): boolean {
     return (
       this.gatewayMode &&
@@ -302,7 +313,36 @@ export class BlockfrostService {
   ): Promise<unknown> {
     if (!this.gatewayDrepDirectoryEnabled)
       throw new GatewayGovernanceUnavailable('dreps', null);
-    const endpoint = `/governance/dreps?count=${DREP_DIRECTORY_PAGE_SIZE}&page=${page}&order=asc`;
+    return this.readGatewayCompatibility(
+      `/governance/dreps?count=${DREP_DIRECTORY_PAGE_SIZE}&page=${page}&order=asc`,
+      signal,
+    );
+  }
+
+  async readGatewayDrepProfile(
+    drepId: string,
+    resource: 'detail' | 'metadata',
+    signal: AbortSignal,
+  ): Promise<unknown> {
+    if (
+      !this.gatewayDrepProfileEnabled ||
+      !/^(?:drep1[a-z0-9]{53}|drep_always_(?:abstain|no_confidence))$/.test(
+        drepId,
+      )
+    ) {
+      throw new GatewayGovernanceUnavailable('drep-profile', null);
+    }
+    const suffix = resource === 'metadata' ? '/metadata' : '';
+    return this.readGatewayCompatibility(
+      `/governance/dreps/${drepId}${suffix}`,
+      signal,
+    );
+  }
+
+  private async readGatewayCompatibility(
+    endpoint: string,
+    signal: AbortSignal,
+  ): Promise<unknown> {
     const scope = this.scope(this.primaryConfig, { method: 'GET', endpoint });
     signal.throwIfAborted();
     await this.budget.acquire(scope, false);

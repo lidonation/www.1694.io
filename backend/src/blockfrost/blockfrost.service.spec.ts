@@ -405,6 +405,76 @@ describe('gateway DRep directory transport', () => {
   });
 });
 
+describe('gateway DRep profile transport', () => {
+  it('reads both profile resources by default through the configured gateway', async () => {
+    const { service, http, budget } = setup();
+    const drepId = `drep1${'q'.repeat(53)}`;
+    const signal = new AbortController().signal;
+    const payload = { drep_id: drepId };
+    const error = { response: { status: 404 } };
+    http.get
+      .mockReturnValueOnce(of({ data: payload }))
+      .mockReturnValueOnce(throwError(() => error));
+    await expect(
+      service.readGatewayDrepProfile(drepId, 'detail', signal),
+    ).resolves.toBe(payload);
+    await expect(
+      service.readGatewayDrepProfile(drepId, 'metadata', signal),
+    ).rejects.toBe(error);
+    const options = expect.objectContaining({
+      headers: { project_id: 'gateway-key' },
+      signal,
+      maxRedirects: 0,
+      maxContentLength: expect.any(Number),
+    });
+    expect(http.get.mock.calls).toEqual([
+      [`${gateway}/governance/dreps/${drepId}`, options],
+      [`${gateway}/governance/dreps/${drepId}/metadata`, options],
+    ]);
+    expect(budget.acquire).toHaveBeenCalledTimes(2);
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it('does not dispatch profile reads when explicitly disabled or on an unsafe ID', async () => {
+    const enabled = setup();
+    const disabled = setup({ DREP_PROFILE_GATEWAY: 'false' });
+    const signal = new AbortController().signal;
+    await expect(
+      disabled.service.readGatewayDrepProfile(
+        'drep_always_abstain',
+        'detail',
+        signal,
+      ),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+    await expect(
+      enabled.service.readGatewayDrepProfile(
+        'drep1test/metadata',
+        'detail',
+        signal,
+      ),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+    expect(enabled.http.get).not.toHaveBeenCalled();
+    expect(disabled.http.get).not.toHaveBeenCalled();
+  });
+
+  it('does not enable profile reads when only a legacy provider is configured', async () => {
+    const { service, http, budget } = setup({
+      CARDANO_API_URL: '',
+      CARDANO_API_PROJECT_ID: '',
+      DREP_PROFILE_GATEWAY: 'true',
+    });
+    await expect(
+      service.readGatewayDrepProfile(
+        'drep_always_abstain',
+        'detail',
+        new AbortController().signal,
+      ),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+    expect(http.get).not.toHaveBeenCalled();
+    expect(budget.acquire).not.toHaveBeenCalled();
+  });
+});
+
 describe('native gateway governance reads', () => {
   const tip = {
     source: 'dbsync',
