@@ -3918,6 +3918,44 @@
       "ongoing": "Laufend"
     }
   },
+  "mboDetail": {
+    "ownWork": "Finanzierung eigener Arbeit",
+    "ownWorkLead": "Anträge, zugesagte Mittel, Zahlungen und Umsetzung verfolgen. Dies sind keine für andere Teams verwalteten Mittel.",
+    "noRecords": "Keine überprüften Fördernachweise geladen",
+    "ownWorkFailed": "Die Finanzierung eigener Arbeit konnte nicht geladen werden",
+    "ownWorkFailedBody": "Bitte versuchen Sie es erneut. Ein nicht verfügbarer Datensatz bedeutet nicht, dass keine Finanzierung vorliegt.",
+    "entityProfile": "Cardano-Entity-Profil ansehen",
+    "officialWebsite": "Offizielle Website",
+    "relationships": "Verbundene Gruppen",
+    "sources": "Woher diese Angaben stammen",
+    "roleSources": "Finanzierungsrollen",
+    "records": "Datensätze",
+    "coverage": "Grenzen der Abdeckung",
+    "source": "Quelle: {host}",
+    "checked": "Geprüft",
+    "awarded": "Bewilligt",
+    "paid": "An Empfänger gezahlt",
+    "delivery": "Umsetzung",
+    "reported": "Gemeldeter Wert",
+    "evidence": "Belege für Bewilligung und Zahlung",
+    "attribution": "Woher diese Finanzierung stammt",
+    "notVerified": "Nicht überprüft",
+    "notApplicable": "Nicht zutreffend",
+    "notPublished": "Nicht veröffentlicht",
+    "notImported": "Nicht importiert",
+    "dimensions": {
+      "origin": "Herkunft",
+      "approvalProcess": "Bewilligungsverfahren",
+      "administrator": "Verwalter",
+      "recipient": "Empfänger"
+    },
+    "marks": {
+      "verified": "Überprüft",
+      "reported": "Gemeldet",
+      "derived": "Abgeleitet",
+      "matched": "Zugeordnet"
+    }
+  },
   "entityDispute": {
     "title": "Einen Einwand melden",
     "intro": "Ist etwas an diesem Profil falsch? Beschreiben Sie es und wie wir es prüfen können. Eine Anmeldung ist nicht nötig.",

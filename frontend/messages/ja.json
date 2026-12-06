@@ -3918,6 +3918,44 @@
       "ongoing": "進行中"
     }
   },
+  "mboDetail": {
+    "ownWork": "自らの活動のための資金",
+    "ownWorkLead": "提案、承認済み助成金、支払い、実施状況を確認します。他のチームのために管理する資金ではありません。",
+    "noRecords": "検証済みの助成記録が読み込まれていません",
+    "ownWorkFailed": "自らの活動のための資金を読み込めませんでした",
+    "ownWorkFailedBody": "もう一度お試しください。記録を利用できないことは、資金がゼロであることを意味しません。",
+    "entityProfile": "Cardano Entityのプロフィールを見る",
+    "officialWebsite": "公式ウェブサイト",
+    "relationships": "関連するグループ",
+    "sources": "情報の出所",
+    "roleSources": "資金上の役割",
+    "records": "記録",
+    "coverage": "収録範囲の制約",
+    "source": "出典：{host}",
+    "checked": "確認日",
+    "awarded": "承認額",
+    "paid": "受領者への支払額",
+    "delivery": "実施状況",
+    "reported": "報告された数値",
+    "evidence": "助成と支払いの証拠",
+    "attribution": "この資金の出所",
+    "notVerified": "未検証",
+    "notApplicable": "該当なし",
+    "notPublished": "未公開",
+    "notImported": "未取り込み",
+    "dimensions": {
+      "origin": "出所",
+      "approvalProcess": "承認プロセス",
+      "administrator": "管理者",
+      "recipient": "受領者"
+    },
+    "marks": {
+      "verified": "検証済み",
+      "reported": "報告",
+      "derived": "算出",
+      "matched": "照合"
+    }
+  },
   "entityDispute": {
     "title": "異議を申し立てる",
     "intro": "このプロフィールに誤りがありますか？誤りと確認方法をお知らせください。サインインは不要です。",

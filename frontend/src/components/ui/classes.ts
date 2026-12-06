@@ -4,6 +4,10 @@ export const cx = (...parts: (string | false | null | undefined)[]) =>
 export const focusRing =
   'ui-focus:outline-2 ui-focus:outline-offset-2 ui-focus:outline-focus-ring';
 
+// A raised content panel (group page sections, proposal page blocks).
+export const raisedPanel =
+  'bg-surface-raised border-border-subtle rounded-large border p-space-5 min-w-0';
+
 // Shared by the secondary button, icon button, select button and filter chip.
 export const outlinedControl = cx(
   'border border-border-control bg-surface-raised text-text-primary',

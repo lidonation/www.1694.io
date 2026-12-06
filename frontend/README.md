@@ -1055,9 +1055,11 @@ unchanged profile content, errors, keyboard/focus and axe. See
 
 ### MBOs & Groups directory
 
-After `pnpm build`, run `CYPRESS_BROWSER=chrome pnpm test:mbo-directory` for the
-production Groups journey, clear/reset focus, 375/767/768/1536 column checks and
-long German wrapping in both themes. The runner owns loopback ports 19478/19479
+After `pnpm build` (with `NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19478`),
+run `CYPRESS_BROWSER=chrome pnpm test:mbo-directory` for the production Groups
+journey, clear/reset focus, 375/767/768/1536 column checks and long German
+wrapping in both themes, and the group page journey (search → Amaru → PRAGMA →
+Back twice; see [the group page record](../docs/implementation/531-group-page.md)). The runner owns loopback ports 19478/19479
 and uses a test-only catalogue, never a production database. The separate
 `pnpm test:mbo-routes` runner retains the route-foundation checks.
 

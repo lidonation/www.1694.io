@@ -4,13 +4,21 @@ import { fundingGroupSchema, cycleState } from './fundingGroups';
 import type { CycleSummary } from '@/services/cycleSummary.types';
 import { parseCycleSummary } from '@/services/cycleSummary.schema';
 
-const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-const text = z.string().trim().min(1);
-const evidence = z.object({
-  url: z.url().refine((v) => ['https:', 'http:'].includes(new URL(v).protocol)),
+// Shared with the group detail record (mboGroupDetail.ts).
+export const mboSlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const mboTextSchema = z.string().trim().min(1);
+export const mboHttpUrlSchema = z
+  .url()
+  .refine((v) => ['https:', 'http:'].includes(new URL(v).protocol));
+/** A dated source: where a statement comes from and when it was read. */
+export const mboEvidenceSchema = z.object({
+  url: mboHttpUrlSchema,
   readAt: z.iso.date(),
-  note: text,
+  note: mboTextSchema,
 });
+const slug = mboSlugSchema;
+const text = mboTextSchema;
+const evidence = mboEvidenceSchema;
 const role = z.object({
   status: z.enum(['confirmed', 'none', 'unresolved']),
   reason: text.optional(),

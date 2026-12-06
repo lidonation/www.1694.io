@@ -3918,6 +3918,44 @@
       "ongoing": "Đang diễn ra"
     }
   },
+  "mboDetail": {
+    "ownWork": "Tài trợ cho công việc của chính nhóm",
+    "ownWorkLead": "Theo dõi đề xuất, khoản tài trợ được duyệt, thanh toán và triển khai. Đây không phải là tiền được quản lý cho các nhóm khác.",
+    "noRecords": "Chưa tải hồ sơ tài trợ đã xác minh nào",
+    "ownWorkFailed": "Không thể tải khoản tài trợ cho công việc của chính nhóm",
+    "ownWorkFailedBody": "Vui lòng thử lại. Hồ sơ không khả dụng không có nghĩa là không có tài trợ.",
+    "entityProfile": "Xem hồ sơ Thực thể Cardano",
+    "officialWebsite": "Trang web chính thức",
+    "relationships": "Nhóm liên quan",
+    "sources": "Nguồn thông tin",
+    "roleSources": "Vai trò tài trợ",
+    "records": "Hồ sơ",
+    "coverage": "Giới hạn phạm vi",
+    "source": "Nguồn: {host}",
+    "checked": "Đã kiểm tra",
+    "awarded": "Được duyệt",
+    "paid": "Đã trả cho bên nhận",
+    "delivery": "Triển khai",
+    "reported": "Số liệu được báo cáo",
+    "evidence": "Bằng chứng tài trợ và thanh toán",
+    "attribution": "Nguồn gốc của khoản tài trợ này",
+    "notVerified": "Chưa xác minh",
+    "notApplicable": "Không áp dụng",
+    "notPublished": "Chưa công bố",
+    "notImported": "Chưa nhập",
+    "dimensions": {
+      "origin": "Nguồn gốc",
+      "approvalProcess": "Quy trình phê duyệt",
+      "administrator": "Bên quản lý",
+      "recipient": "Bên nhận"
+    },
+    "marks": {
+      "verified": "Đã xác minh",
+      "reported": "Được báo cáo",
+      "derived": "Suy ra",
+      "matched": "Đã đối chiếu"
+    }
+  },
   "entityDispute": {
     "title": "Gửi phản đối",
     "intro": "Có thông tin sai trên hồ sơ này? Hãy cho chúng tôi biết lỗi và cách kiểm tra. Bạn không cần đăng nhập.",

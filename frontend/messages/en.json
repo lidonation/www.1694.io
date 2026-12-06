@@ -3918,6 +3918,44 @@
       "ongoing": "Ongoing"
     }
   },
+  "mboDetail": {
+    "ownWork": "Funding for own work",
+    "ownWorkLead": "Track proposals, awarded funds, payments and delivery. These are not funds administered for other teams.",
+    "noRecords": "No verified award records loaded",
+    "ownWorkFailed": "Funding for own work could not be loaded",
+    "ownWorkFailedBody": "Please try again. An unavailable record is not zero funding.",
+    "entityProfile": "View Cardano Entity profile",
+    "officialWebsite": "Official website",
+    "relationships": "Related groups",
+    "sources": "Where this comes from",
+    "roleSources": "Funding roles",
+    "records": "Records",
+    "coverage": "Coverage limits",
+    "source": "Source: {host}",
+    "checked": "Checked",
+    "awarded": "Awarded",
+    "paid": "Paid to recipient",
+    "delivery": "Delivery",
+    "reported": "Reported figure",
+    "evidence": "Award and payment evidence",
+    "attribution": "Where this funding came from",
+    "notVerified": "Not verified",
+    "notApplicable": "Not applicable",
+    "notPublished": "Not published",
+    "notImported": "Not imported",
+    "dimensions": {
+      "origin": "Origin",
+      "approvalProcess": "Approval process",
+      "administrator": "Administrator",
+      "recipient": "Recipient"
+    },
+    "marks": {
+      "verified": "Verified",
+      "reported": "Reported",
+      "derived": "Derived",
+      "matched": "Matched"
+    }
+  },
   "entityDispute": {
     "title": "Raise a dispute",
     "intro": "Something wrong on this profile? Tell us what is wrong and how we can check it. You do not need to sign in.",

@@ -8,6 +8,7 @@ import { MboDetail } from '@/components/mbos/MboDetail';
 import { mboGroupsSchema } from '@/lib/mboGroups';
 import fixture from '../../../cypress/fixtures/mbo-groups.json';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
+import { detail } from './mboDetailFixtures';
 const nav = vi.hoisted(() => ({
   current: '',
   path: '/en/cardano-mbos-groups',
@@ -111,13 +112,19 @@ test('detail honours the selected cycle and links to the unfiltered directory', 
   const group = groups.find((item) => item.slug === 'intersect')!;
   nav.path += `/${group.slug}`;
   nav.current = 'cycle=cardano-budget-2026';
-  const { container } = renderUi(<MboDetail group={group} />);
+  const { container } = renderUi(
+    <MboDetail detail={detail(group.slug)} group={group} groups={groups} />,
+  );
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     group.name,
   );
-  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-    group.cycles.find((item) => item.slug === 'cardano-budget-2026')!.label,
-  );
+  expect(
+    screen.getByRole('heading', {
+      level: 2,
+      name: group.cycles.find((item) => item.slug === 'cardano-budget-2026')!
+        .label,
+    }),
+  ).toBeVisible();
   expect(
     screen.getByRole('link', { name: 'All MBOs & Groups' }),
   ).toHaveAttribute('href', '/en/cardano-mbos-groups');
