@@ -16,6 +16,9 @@ describe('MBO route foundation (#528)', () => {
           .should('eq', 404);
       cy.visit(`/${locale}${base}/missing`, { failOnStatusCode: false });
       cy.get('[data-system-page="not-found"]').should('be.visible');
+      cy.get(
+        `[data-system-page="not-found"] a[href="/${locale}${base}"]`,
+      ).should('be.visible');
     }
   });
   it('search replaces history, kind/role push, Back and reload restore address state', () => {
@@ -70,5 +73,66 @@ describe('MBO route foundation (#528)', () => {
         doc.documentElement.clientWidth,
       ),
     );
+  });
+});
+
+describe('Group recovery (#534)', () => {
+  const group = `/en${base}/pragma`;
+  const mode = (value: string) =>
+    cy.request(
+      'POST',
+      `${Cypress.expose('backendUrl')}/test/mbo-recovery?mode=${value}`,
+    );
+  const fits = () =>
+    cy.document().then(({ documentElement: root }) => {
+      expect(root.scrollWidth).to.be.at.most(root.clientWidth);
+    });
+  afterEach(() => mode('ready'));
+
+  for (const width of [375, 1280]) {
+    for (const theme of ['light', 'dark']) {
+      it(`shows recovery without overflow at ${width}px in ${theme}`, () => {
+        cy.viewport(width, 900);
+        const onBeforeLoad = (win: Window) => {
+          win.localStorage.setItem(
+            '1694.preferences',
+            JSON.stringify({ v: 1, theme }),
+          );
+        };
+        mode('failed');
+        cy.visit(`${group}?cycle=unknown`, { onBeforeLoad });
+        cy.get('html').should('have.attr', 'data-theme', theme);
+        cy.get('[data-mbo-recovery="failed"]').within(() => {
+          cy.get('h1').should('have.length', 1);
+          cy.get('[aria-current="page"]').should('have.text', 'PRAGMA');
+        });
+        fits();
+        mode('ready');
+        cy.contains('button', 'Retry').click();
+        cy.location('search').should('eq', '?cycle=unknown');
+        cy.focused().should('match', 'main h1').and('have.text', 'PRAGMA');
+        cy.visit(`/en${base}/missing`, {
+          failOnStatusCode: false,
+          onBeforeLoad,
+        });
+        cy.get('[data-system-page="not-found"] h1').should('have.length', 1);
+        fits();
+      });
+    }
+  }
+
+  it('can retry a 503 from the document guard', () => {
+    mode('no-directory');
+    cy.request({ url: group, failOnStatusCode: false })
+      .its('status')
+      .should('eq', 503);
+    cy.visit(group, { failOnStatusCode: false });
+    cy.get('[data-mbo-recovery="failed"] [aria-current="page"]').should(
+      'have.text',
+      'pragma',
+    );
+    mode('ready');
+    cy.contains('button', 'Retry').click();
+    cy.focused().should('match', 'main h1').and('have.text', 'PRAGMA');
   });
 });

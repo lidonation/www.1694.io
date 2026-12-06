@@ -38,7 +38,12 @@ export async function mboRouteResponse(
   if (localized) {
     const rendered = await renderLoopbackStatus(
       `/${locale}/mbo-route-status`,
-      { path: url.pathname, status: String(status) },
+      {
+        path: url.pathname,
+        status: String(status),
+        // A 503 is only answered after the slug passed isMboSlug.
+        ...(status === 503 && { group: parts[1] }),
+      },
       status,
       headers,
     );
@@ -47,9 +52,14 @@ export async function mboRouteResponse(
   const messages = await getLocaleMessages(locale as Locale);
   const system = messages.system as Record<string, string>;
   const labels = messages.mboRoutes as Record<string, string>;
-  const title = status === 503 ? labels.failed : system.notFound;
+  const detail = messages.mboDetail as Record<string, string>;
+  const title = status === 503 ? detail.groupLoadFailed : system.notFound;
+  const retry =
+    status === 503
+      ? `<p>${escapeHtml(parts[1])}</p><p>${escapeHtml(detail.groupLoadFailedBody)}</p><a href="">${escapeHtml(labels.retry)}</a> `
+      : '';
   return new Response(
-    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} · 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}">${escapeHtml(system.goHome)}</a></main></body></html>`,
+    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} · 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1>${retry}<a href="/${locale}${mboDirectoryPath}">${escapeHtml(labels.allGroups)}</a></main></body></html>`,
     { status, headers },
   );
 }

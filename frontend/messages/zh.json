@@ -3935,6 +3935,9 @@
     }
   },
   "mboDetail": {
+    "loadingGroup": "正在加载群组…",
+    "groupLoadFailed": "无法加载此群组",
+    "groupLoadFailedBody": "无法获取已发布的群组详情。请重试。",
     "cycleSummaryUnavailable": "无法加载周期摘要。缺失的数值不代表零。",
     "cycleSummaryPartial": "部分来源无法加载。其他来源的数值仍可查看。",
     "cycleDetailsUnavailable": "无法加载周期详情，包括可能存在的授权行动。",

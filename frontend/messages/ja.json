@@ -3935,6 +3935,9 @@
     }
   },
   "mboDetail": {
+    "loadingGroup": "グループを読み込み中…",
+    "groupLoadFailed": "このグループを読み込めませんでした",
+    "groupLoadFailedBody": "公開されているグループの詳細を取得できませんでした。もう一度お試しください。",
     "cycleSummaryUnavailable": "サイクルの概要を読み込めませんでした。取得できなかった数値はゼロではありません。",
     "cycleSummaryPartial": "一部の情報源を読み込めませんでした。他の情報源の数値は引き続き表示されます。",
     "cycleDetailsUnavailable": "マンデートに関するアクションを含むサイクルの詳細を読み込めませんでした。",

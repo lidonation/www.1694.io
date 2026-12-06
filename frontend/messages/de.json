@@ -3935,6 +3935,9 @@
     }
   },
   "mboDetail": {
+    "loadingGroup": "Gruppe wird geladen…",
+    "groupLoadFailed": "Diese Gruppe konnte nicht geladen werden",
+    "groupLoadFailedBody": "Die veröffentlichten Gruppendetails konnten nicht abgerufen werden. Versuche es erneut.",
     "cycleSummaryUnavailable": "Die Zyklusübersicht konnte nicht geladen werden. Fehlende Werte sind keine Nullwerte.",
     "cycleSummaryPartial": "Einige Quellen konnten nicht geladen werden. Zahlen aus anderen Quellen sind weiterhin verfügbar.",
     "cycleDetailsUnavailable": "Die Zyklusdetails einschließlich einer etwaigen Mandatsaktion konnten nicht geladen werden.",
