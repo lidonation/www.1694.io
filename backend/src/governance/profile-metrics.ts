@@ -19,15 +19,21 @@ export const PROFILE_PREVIOUS_POWER_SQL = `
 export const PROFILE_TOTAL_DELEGATORS_SQL = `
   SELECT COUNT(DISTINCT stake_address)::text AS count FROM drep_delegators`;
 
+/** GOVERNANCE_TIP_GATEWAY reads the epoch from the gateway tip on this network only. */
+const TIP_GATEWAY_NETWORK = 'preview';
+type EpochSource = 'gateway' | 'legacy';
+
 async function loadChainEpoch(
   chain: BlockfrostService,
-  source: 'gateway' | 'legacy',
+  source: EpochSource,
 ): Promise<number | null> {
   let epoch: unknown;
   if (source === 'gateway') {
     const tip = await chain.readGatewayGovernance<{ network?: unknown }>('tip');
-    if (tip.data.network !== 'preview')
-      throw new Error('Governance tip did not come from Preview');
+    if (tip.data.network !== TIP_GATEWAY_NETWORK)
+      throw new Error(
+        `Governance tip network ${JSON.stringify(tip.data.network) ?? 'missing'} is not ${TIP_GATEWAY_NETWORK}`,
+      );
     epoch = tip.epoch;
   } else {
     const latest: unknown = await chain.getLatestEpoch();
@@ -42,8 +48,7 @@ async function loadChainEpoch(
 export const PROFILE_SHARED_CACHE_MS = 60_000;
 type NetworkTotals = { total_voting_power?: number; total_delegators?: number };
 type Cached<T> = { value: Promise<T>; expiresAt: number };
-const epochCache: Partial<Record<'gateway' | 'legacy', Cached<number | null>>> =
-  {};
+const epochCache: Partial<Record<EpochSource, Cached<number | null>>> = {};
 let totalsCache: Cached<NetworkTotals> | undefined;
 
 /** Coalesces concurrent loads and caches only complete results. */
@@ -72,9 +77,9 @@ async function readChainEpoch(
   cacheLegacy: boolean,
   onError?: (error: unknown) => void,
 ): Promise<number | null> {
-  const source =
+  const source: EpochSource =
     process.env.GOVERNANCE_TIP_GATEWAY === 'true' &&
-    process.env.CARDANO_NETWORK === 'preview'
+    process.env.CARDANO_NETWORK === TIP_GATEWAY_NETWORK
       ? 'gateway'
       : 'legacy';
   const load = () => loadChainEpoch(chain, source);

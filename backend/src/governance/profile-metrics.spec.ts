@@ -170,6 +170,23 @@ describe('Preview governance tip source', () => {
     expect(chain.getLatestEpoch).not.toHaveBeenCalled();
   });
 
+  it('names the network a mismatched tip came from', async () => {
+    const chain = makeChain();
+    chain.readGatewayGovernance.mockResolvedValueOnce({
+      epoch: 1502,
+      data: { network: 'mainnet' },
+    });
+    const onError = vi.fn();
+    await expect(
+      currentChainEpoch(chain as never, onError),
+    ).resolves.toBeNull();
+    expect(onError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        message: 'Governance tip network "mainnet" is not preview',
+      }),
+    );
+  });
+
   it('reports a shared gateway error to direct callers and retries after failure', async () => {
     const chain = makeChain();
     const failure = new Error('503');
