@@ -3,6 +3,9 @@ import fixture from '../../../cypress/fixtures/mbo-groups.json';
 import { mboDetailFixture } from '../../../scripts/mbo-detail-fixture.mjs';
 import * as directory from '@/app/[locale]/cardano-mbos-groups/page';
 import * as detail from '@/app/[locale]/cardano-mbos-groups/[slug]/page';
+import MboRouteStatus from '@/app/[locale]/mbo-route-status/page';
+import { SiteNotFound } from '@/app/[locale]/not-found';
+import { MboDetailFailure } from '@/components/mbos/MboDetailRecovery';
 const lookup = vi.hoisted(() => vi.fn());
 const detailLookup = vi.hoisted(() => vi.fn());
 vi.mock('@/services/requests/getMboGroups', () => ({ getMboGroups: lookup }));
@@ -27,6 +30,12 @@ beforeEach(() => {
     return detail ? { status: 'ok', detail } : { status: 'not-found' };
   });
 });
+async function groupContent(props: Parameters<typeof detail.default>[0]) {
+  const page = await detail.default(props);
+  const child = page.props.children;
+  return child.type(child.props);
+}
+
 test('directory replaces the placeholder with its absolute title and a catalogue-backed frame', async () => {
   const metadata = await directory.generateMetadata({
     params: Promise.resolve({ locale: 'en' }),
@@ -47,7 +56,7 @@ test('detail renders known identities including PRAGMA and rejects unknown slugs
   });
   expect(await detail.default({ params })).toBeTruthy();
   await expect(
-    detail.default({
+    groupContent({
       params: Promise.resolve({ locale: 'en', slug: 'missing' }),
     }),
   ).rejects.toThrow('NEXT_NOT_FOUND');
@@ -57,10 +66,11 @@ test('detail renders known identities including PRAGMA and rejects unknown slugs
 test('detail: an API 404 is the site not-found page; a failed read is a failure page, not another group', async () => {
   const params = Promise.resolve({ locale: 'en', slug: 'intersect' });
   detailLookup.mockResolvedValueOnce({ status: 'not-found' });
-  await expect(detail.default({ params })).rejects.toThrow('NEXT_NOT_FOUND');
+  await expect(groupContent({ params })).rejects.toThrow('NEXT_NOT_FOUND');
   detailLookup.mockResolvedValue({ status: 'failed' });
-  const page = await detail.default({ params });
-  expect(page.props.title).toBe('mboRoutes.failed');
+  const page = await groupContent({ params });
+  expect(page.type).toBe(MboDetailFailure);
+  expect(page.props).toMatchObject({ slug: 'intersect', name: 'Intersect' });
   const metadata = await detail.generateMetadata({ params });
   // The title still names the group the directory knows; a failure is not indexed.
   expect(metadata.title).toEqual({
@@ -75,7 +85,7 @@ test('detail: an API 404 is the site not-found page; a failed read is a failure 
 });
 test('detail asks for the cycle in the address once, and only a single value', async () => {
   const params = Promise.resolve({ locale: 'en', slug: 'intersect' });
-  await detail.default({
+  await groupContent({
     params,
     searchParams: Promise.resolve({ cycle: '2025-cardano-budget' }),
   });
@@ -83,9 +93,30 @@ test('detail asks for the cycle in the address once, and only a single value', a
     'intersect',
     '2025-cardano-budget',
   );
-  await detail.default({
+  await groupContent({
     params,
     searchParams: Promise.resolve({ cycle: ['a', 'b'] }),
   });
   expect(detailLookup).toHaveBeenLastCalledWith('intersect', undefined);
+});
+
+test('the route status page names only a valid requested group, never the free-form path', async () => {
+  const status = (query: Record<string, string | string[]>) =>
+    MboRouteStatus({ searchParams: Promise.resolve(query) });
+  const failed = await status({
+    status: '503',
+    path: '/en/cardano-mbos-groups/pragma',
+    group: 'pragma',
+  });
+  expect(failed.type).toBe(MboDetailFailure);
+  expect(failed.props).toMatchObject({ slug: 'pragma' });
+  for (const query of [
+    { status: '503', path: '/en/cardano-mbos-groups/Spoofed Name' },
+    { status: '503', path: '/x', group: 'Not a group' },
+    { status: '503', path: ['/a', '/b'], group: ['pragma', 'amaru'] },
+  ]) {
+    const page = await status(query);
+    expect(page.type).toBe(SiteNotFound);
+    expect(typeof page.props.pathname).toBe('string');
+  }
 });

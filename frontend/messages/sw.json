@@ -3935,6 +3935,9 @@
     }
   },
   "mboDetail": {
+    "loadingGroup": "Inapakia kikundi…",
+    "groupLoadFailed": "Haikuweza kupakia kikundi hiki",
+    "groupLoadFailedBody": "Maelezo yaliyochapishwa kuhusu kikundi hayakuweza kupatikana. Jaribu tena.",
     "cycleSummaryUnavailable": "Muhtasari wa mzunguko haukuweza kupakiwa. Takwimu ambazo hazikupatikana si sifuri.",
     "cycleSummaryPartial": "Baadhi ya vyanzo havikuweza kupakiwa. Takwimu kutoka vyanzo vingine bado zinapatikana.",
     "cycleDetailsUnavailable": "Maelezo ya mzunguko, ikiwemo hatua yoyote ya mamlaka, hayakuweza kupakiwa.",

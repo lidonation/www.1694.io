@@ -5,8 +5,17 @@ import { useTranslations } from 'next-intl';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
-export function SiteNotFound({ pathname }: { pathname: string }) {
+import { mboDirectoryPath } from '@/lib/mboRoutes';
+
+export function SiteNotFound({
+  pathname,
+  directory = false,
+}: {
+  pathname: string;
+  directory?: boolean;
+}) {
   const t = useTranslations('system');
+  const groups = useTranslations('mboRoutes');
   return (
     <div className="py-space-9" data-system-page="not-found">
       <div className="max-w-[40rem]">
@@ -18,7 +27,9 @@ export function SiteNotFound({ pathname }: { pathname: string }) {
           headingLevel={1}
           title={t('notFound')}
           actions={[
-            { href: routes.dreps, children: t('browseDReps') },
+            directory
+              ? { href: mboDirectoryPath, children: groups('allGroups') }
+              : { href: routes.dreps, children: t('browseDReps') },
             { href: routes.home, variant: 'secondary', children: t('goHome') },
           ]}
         >

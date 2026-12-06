@@ -293,3 +293,50 @@ test('a group without funding keeps its chosen cycle but reads no figures', () =
   expect(screen.queryByRole('region', { name: 'Cycle figures' })).toBeNull();
   expect(get).not.toHaveBeenCalled();
 });
+
+test('a stale open cycle is warned about once, by the funding process', async () => {
+  const opened = { ...metadata(closed.group, closed.cycle) };
+  opened.cycle = { ...opened.cycle, state: 'open' };
+  get.mockImplementation(async (path) => {
+    if (path === '/actions-proposals/freshness')
+      return {
+        data: {
+          group: closed.group,
+          cycle: closed.cycle,
+          stale: true,
+          final: false,
+          readAt: '2026-11-19',
+        },
+      };
+    return { data: path.endsWith('/summary') ? closed : opened };
+  });
+  const entry = groups.find((group) => group.slug === closed.group)!;
+  const selected = { slug: closed.cycle, label: 'Budget 2025' };
+  const stale = { ...selected, state: 'open', stale: true };
+  renderUi(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <MboDetail
+        detail={detailSelecting(closed.group, stale)}
+        group={{ ...entry, cycles: [selected], defaultCycle: closed.cycle }}
+        groups={groups}
+      />
+    </QueryClientProvider>,
+  );
+  expect(
+    await screen.findByRole('region', { name: 'Cycle figures' }),
+  ).toBeVisible();
+  await vi.waitFor(() =>
+    expect(get).toHaveBeenCalledWith(
+      `/funding-groups/${closed.group}/cycles/${closed.cycle}`,
+      expect.anything(),
+    ),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(screen.getAllByText(/may be out of date/)).toHaveLength(1);
+  expect(screen.getByText('This open cycle may be out of date')).toBeVisible();
+  expect(JSON.stringify(get.mock.calls)).not.toContain('freshness');
+});

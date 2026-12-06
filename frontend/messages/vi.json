@@ -3935,6 +3935,9 @@
     }
   },
   "mboDetail": {
+    "loadingGroup": "Đang tải nhóm…",
+    "groupLoadFailed": "Không thể tải nhóm này",
+    "groupLoadFailedBody": "Không thể truy xuất thông tin đã công bố về nhóm. Hãy thử lại.",
     "cycleSummaryUnavailable": "Không thể tải bản tóm tắt chu kỳ. Số liệu bị thiếu không có nghĩa là bằng 0.",
     "cycleSummaryPartial": "Không thể tải một số nguồn. Số liệu từ các nguồn khác vẫn có sẵn.",
     "cycleDetailsUnavailable": "Không thể tải chi tiết chu kỳ, bao gồm cả hành động ủy quyền nếu có.",

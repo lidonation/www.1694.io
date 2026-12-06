@@ -3935,6 +3935,9 @@
     }
   },
   "mboDetail": {
+    "loadingGroup": "Loading group…",
+    "groupLoadFailed": "Could not load this group",
+    "groupLoadFailedBody": "The published group details could not be retrieved. Try again.",
     "cycleSummaryUnavailable": "The cycle summary could not be loaded. Missing figures are not zero.",
     "cycleSummaryPartial": "Some sources could not be loaded. Figures from other sources remain available.",
     "cycleDetailsUnavailable": "Cycle details, including any mandate, could not be loaded.",

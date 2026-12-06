@@ -14,6 +14,7 @@ import { mboDirectoryPath, mboPageFrame, mboPath } from '@/lib/mboRoutes';
 import { mboFundingRole, type MboGroup } from '@/lib/mboGroups';
 import type { MboGroupDetail } from '@/lib/mboGroupDetail';
 import { MboCycleFigures, MboCycleSources } from './MboCycleFigures';
+import { mboDetailFrame, mboDetailGrid } from './MboDetailRecovery';
 import { MboFundingProcess } from './MboFundingProcess';
 import { MboOwnWork } from './MboOwnWork';
 import { MboSourceLine, hostOf } from './MboSourceLine';
@@ -269,10 +270,10 @@ export function MboDetail({
     title: shell('mbos'),
   });
   return (
-    <div className="gap-space-6 py-space-6 text-text-primary flex min-w-0 flex-col">
+    <div className={mboDetailFrame}>
       <Breadcrumbs items={frame.breadcrumbs} />
       {/* One page: below 1024 px the sources follow the content. */}
-      <div className="gap-space-6 grid min-w-0 items-start min-[1024px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className={mboDetailGrid}>
         <div data-slot="main" className="gap-space-6 flex min-w-0 flex-col">
           <Identity detail={detail} headingId={headingId} />
           <Relationships detail={detail} groups={groups} />

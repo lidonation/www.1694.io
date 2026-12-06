@@ -2,8 +2,10 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/constants/locales';
 import { MboDetail } from '@/components/mbos/MboDetail';
-import { StatePanel } from '@/components/ui/StatePanel';
-import { getTranslations } from 'next-intl/server';
+import {
+  MboDetailFailure,
+  MboDetailLoading,
+} from '@/components/mbos/MboDetailRecovery';
 import { getMboGroups } from '@/services/requests/getMboGroups';
 import { loadMboGroupDetail } from '@/services/requests/getMboGroupDetail';
 import { isMboSlug, mboPageFrame, mboPath } from '@/lib/mboRoutes';
@@ -46,19 +48,18 @@ export async function generateMetadata(props: Props) {
     }),
   };
 }
+
+async function GroupContent(props: Props) {
+  const { slug, name, detail, group, groups } = await read(props);
+  if (!detail) return <MboDetailFailure slug={slug} name={name} />;
+  return <MboDetail detail={detail} group={group} groups={groups} />;
+}
+
 export default async function Page(props: Props) {
-  const { locale, detail, group, groups } = await read(props);
-  if (!detail) {
-    const t = await getTranslations({ locale, namespace: 'mboRoutes' });
-    return (
-      <StatePanel headingLevel={1} variant="page" title={t('failed')}>
-        <p>{t('failedBody')}</p>
-      </StatePanel>
-    );
-  }
+  const { slug } = await props.params;
   return (
-    <Suspense>
-      <MboDetail detail={detail} group={group} groups={groups} />
+    <Suspense fallback={<MboDetailLoading slug={slug} />}>
+      <GroupContent {...props} />
     </Suspense>
   );
 }
