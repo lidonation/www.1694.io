@@ -7,7 +7,7 @@
   "id": "1e9ef4a0-42a4-5d9d-95fb-a2d8af39c0c1",
   "name": "31 Constitution"
  },
- "revision": 49,
+ "revision": 69,
  "library": {
   "file": "ab3a8046-4d50-817c-8009-01b72e8ab66c",
   "name": "1694.io — Shared design library (optimized clean)"
@@ -2212,6 +2212,582 @@
    "query": "from=1.0&to=2.4",
    "height": 2672,
    "objects": 179,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — light — current version not verified",
+   "id": "406987e1-caa1-56b4-b4a0-3a00cb04652a",
+   "page": "Constitution",
+   "state": "unverified",
+   "width": 1280,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable",
+   "height": 2125,
+   "objects": 156,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — dark — current version not verified",
+   "id": "a71c9a9b-bcf9-5914-b6af-2cc4732124ba",
+   "page": "Constitution",
+   "state": "unverified",
+   "width": 1280,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable",
+   "height": 2125,
+   "objects": 156,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 768 — light — current version not verified",
+   "id": "7e4b9ccf-7436-54f0-94cc-8461ea69cf30",
+   "page": "Constitution",
+   "state": "unverified",
+   "width": 768,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable",
+   "height": 2129,
+   "objects": 142,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 768 — dark — current version not verified",
+   "id": "0cf74bfc-9917-57ec-ab36-085126061285",
+   "page": "Constitution",
+   "state": "unverified",
+   "width": 768,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable",
+   "height": 2129,
+   "objects": 142,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — light — current version not verified",
+   "id": "b0abd19d-4d54-50e5-a84c-662305010e20",
+   "page": "Constitution",
+   "state": "unverified",
+   "width": 375,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable",
+   "height": 2635,
+   "objects": 138,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — dark — current version not verified",
+   "id": "292fe3b7-821c-56ae-9a85-d5f1513d7205",
+   "page": "Constitution",
+   "state": "unverified",
+   "width": 375,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable",
+   "height": 2635,
+   "objects": 138,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — light — ledger version not in history",
+   "id": "9f8e767b-1352-57c6-8675-bcdad89457f8",
+   "page": "Constitution",
+   "state": "notinhistory",
+   "width": 1280,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unmatched",
+   "height": 2125,
+   "objects": 156,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — dark — ledger version not in history",
+   "id": "a3cc9156-b7fd-59d5-90f6-df702be01a2e",
+   "page": "Constitution",
+   "state": "notinhistory",
+   "width": 1280,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unmatched",
+   "height": 2125,
+   "objects": 156,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 768 — light — ledger version not in history",
+   "id": "47668da7-eb4c-5369-9c10-6a0b0e819896",
+   "page": "Constitution",
+   "state": "notinhistory",
+   "width": 768,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unmatched",
+   "height": 2109,
+   "objects": 142,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 768 — dark — ledger version not in history",
+   "id": "916ec095-ef65-59a1-8f43-e3dcddef0fe9",
+   "page": "Constitution",
+   "state": "notinhistory",
+   "width": 768,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unmatched",
+   "height": 2109,
+   "objects": 142,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — light — ledger version not in history",
+   "id": "c75e9cdb-12bd-5db8-9bbd-41e0ada2950e",
+   "page": "Constitution",
+   "state": "notinhistory",
+   "width": 375,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unmatched",
+   "height": 2659,
+   "objects": 138,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — dark — ledger version not in history",
+   "id": "03213287-82ad-5a33-be49-68d4af0279d0",
+   "page": "Constitution",
+   "state": "notinhistory",
+   "width": 375,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unmatched",
+   "height": 2659,
+   "objects": 138,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — light — an older version, current not verified",
+   "id": "18c280c7-0ae2-5005-a05a-fc09faeb1d6f",
+   "page": "Constitution",
+   "state": "chosen",
+   "width": 1280,
+   "theme": "light",
+   "lang": "en",
+   "mode": "top",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 972,
+   "objects": 98,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — dark — an older version, current not verified",
+   "id": "cee2c117-00f8-5d81-bbee-a36392b6deae",
+   "page": "Constitution",
+   "state": "chosen",
+   "width": 1280,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "top",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 972,
+   "objects": 98,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 768 — light — an older version, current not verified",
+   "id": "6d7857a2-f37c-5ac5-9dfd-1a6fc2ad7c94",
+   "page": "Constitution",
+   "state": "chosen",
+   "width": 768,
+   "theme": "light",
+   "lang": "en",
+   "mode": "top",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 1096,
+   "objects": 74,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 768 — dark — an older version, current not verified",
+   "id": "feed47db-37e9-54af-9f1a-df19eac999fb",
+   "page": "Constitution",
+   "state": "chosen",
+   "width": 768,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "top",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 1096,
+   "objects": 74,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — light — an older version, current not verified",
+   "id": "b15ee271-ef9b-5bfc-862a-f462920b1ceb",
+   "page": "Constitution",
+   "state": "chosen",
+   "width": 375,
+   "theme": "light",
+   "lang": "en",
+   "mode": "top",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 884,
+   "objects": 52,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — dark — an older version, current not verified",
+   "id": "d2d7558c-c673-5feb-8def-bfcae3f70826",
+   "page": "Constitution",
+   "state": "chosen",
+   "width": 375,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "top",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 884,
+   "objects": 52,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — light — an older version, current not verified, version history",
+   "id": "1828d903-b11e-5e43-bcd8-27a4e243d628",
+   "page": "Constitution",
+   "state": "chosenhistory",
+   "width": 1280,
+   "theme": "light",
+   "lang": "en",
+   "mode": "at",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 900,
+   "objects": 73,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — dark — an older version, current not verified, version history",
+   "id": "cd45fdc0-8e60-5e45-a50b-a85b54e7f5d0",
+   "page": "Constitution",
+   "state": "chosenhistory",
+   "width": 1280,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "at",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 900,
+   "objects": 73,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 768 — light — an older version, current not verified, version history",
+   "id": "ec153670-bd6f-5d36-aab7-af7550f02241",
+   "page": "Constitution",
+   "state": "chosenhistory",
+   "width": 768,
+   "theme": "light",
+   "lang": "en",
+   "mode": "at",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 1024,
+   "objects": 63,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 768 — dark — an older version, current not verified, version history",
+   "id": "b6e31934-62a0-5d8c-87a4-3c27a77367d1",
+   "page": "Constitution",
+   "state": "chosenhistory",
+   "width": 768,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "at",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 1024,
+   "objects": 63,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — light — an older version, current not verified, version history",
+   "id": "6c28c2f3-a774-5091-a83a-9c8e6a247b36",
+   "page": "Constitution",
+   "state": "chosenhistory",
+   "width": 375,
+   "theme": "light",
+   "lang": "en",
+   "mode": "at",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 812,
+   "objects": 32,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — dark — an older version, current not verified, version history",
+   "id": "bce70928-901a-52e4-b5b7-e97ab50e3c1d",
+   "page": "Constitution",
+   "state": "chosenhistory",
+   "width": 375,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "at",
+   "query": "abridge=1&version=1.0&ledger=unavailable",
+   "height": 812,
+   "objects": 32,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1536 — light — current version not verified",
+   "id": "a37382c8-0eee-5a5f-b716-96eb3eedc9f0",
+   "page": "Constitution",
+   "state": "unverified",
+   "width": 1536,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable",
+   "height": 2125,
+   "objects": 156,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1536 — dark — current version not verified",
+   "id": "21d144a1-1ce6-5ab2-ab42-da7e73325e32",
+   "page": "Constitution",
+   "state": "unverified",
+   "width": 1536,
+   "theme": "dark",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable",
+   "height": 2125,
+   "objects": 156,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — light — current version not verified, checking",
+   "id": "17de3d88-84d5-5581-8d8b-37f44afd0104",
+   "page": "Constitution",
+   "state": "checking",
+   "width": 1280,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable&phase=checking",
+   "height": 2157,
+   "objects": 157,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — light — current version not verified, checking",
+   "id": "558503c6-206b-52ac-ac1d-d66b62fbbd26",
+   "page": "Constitution",
+   "state": "checking",
+   "width": 375,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unavailable&phase=checking",
+   "height": 2667,
+   "objects": 139,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — light — current version not verified, checked again",
+   "id": "8d0a2e03-c1af-59b4-86aa-dc3fd09f83f5",
+   "page": "Constitution",
+   "state": "still",
+   "width": 1280,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unmatched&phase=still",
+   "height": 2157,
+   "objects": 157,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — light — current version not verified, checked again",
+   "id": "1534248b-659a-5dc6-8764-26e604cd6c27",
+   "page": "Constitution",
+   "state": "still",
+   "width": 375,
+   "theme": "light",
+   "lang": "en",
+   "mode": "full",
+   "query": "ledger=unmatched&phase=still",
+   "height": 2711,
+   "objects": 139,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 1280 — light — current version confirmed after retry",
+   "id": "c2dc0e94-5c0c-57b9-9ae5-f359c6136c8e",
+   "page": "Constitution",
+   "state": "recovered",
+   "width": 1280,
+   "theme": "light",
+   "lang": "en",
+   "mode": "at",
+   "query": "abridge=1&phase=recovered",
+   "height": 900,
+   "objects": 77,
+   "ticket": 611,
+   "nativeRender": {
+    "errors": 0,
+    "textOutsideItsBox": []
+   }
+  },
+  {
+   "name": "Constitution — 375 — light — current version confirmed after retry",
+   "id": "680071b1-c0c1-5dbe-b3e7-69e40034d81b",
+   "page": "Constitution",
+   "state": "recovered",
+   "width": 375,
+   "theme": "light",
+   "lang": "en",
+   "mode": "at",
+   "query": "abridge=1&phase=recovered",
+   "height": 812,
+   "objects": 37,
+   "ticket": 611,
    "nativeRender": {
     "errors": 0,
     "textOutsideItsBox": []

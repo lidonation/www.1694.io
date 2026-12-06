@@ -4429,5 +4429,33 @@
     "reprove": "Chứng minh lại",
     "proofError": "Không chuẩn bị được thông điệp để ký. Hãy thử lại.",
     "donationAction": "{action} — {donation}"
+  },
+  "constitution": {
+    "ledger": {
+      "unavailable": {
+        "title": "Không thể xác minh phiên bản hiện tại.",
+        "body": "Chúng tôi không thể kết nối với sổ cái Cardano để xác nhận phiên bản nào đang có hiệu lực. Lịch sử phiên bản bên dưới được lấy từ các hành động quản trị mà chúng tôi lập chỉ mục. Vì vậy, sẽ không có phiên bản nào được đánh dấu là đang có hiệu lực cho đến khi sổ cái xác nhận.",
+        "checkedAgain": "Đã kiểm tra lại lúc {time}. Vẫn không thể kết nối với sổ cái."
+      },
+      "unmatched": {
+        "title": "Hiến pháp hiện tại trên sổ cái chưa có trong lịch sử phiên bản.",
+        "body": "Sổ cái đã phản hồi, nhưng hiến pháp trên sổ cái không khớp với bất kỳ phiên bản nào chúng tôi đã lập chỉ mục. Có thể hiến pháp này vừa mới được ban hành. Cho đến khi hiến pháp này được lập chỉ mục, sẽ không có phiên bản nào bên dưới được đánh dấu là đang có hiệu lực.",
+        "checkedAgain": "Đã kiểm tra lại lúc {time}. Hiến pháp trên sổ cái vẫn chưa có trong lịch sử phiên bản."
+      },
+      "retry": "Thử lại",
+      "checkingButton": "Đang kiểm tra…",
+      "checking": "Đang kiểm tra lại sổ cái…",
+      "failed": "Không thể kiểm tra lại vì lịch sử phiên bản chưa tải được. Danh sách bên dưới không thay đổi.",
+      "confirmed": {
+        "title": "Đã xác nhận phiên bản hiện tại",
+        "body": "Sổ cái xác nhận {version} đang có hiệu lực.",
+        "read": "Đọc phiên bản này"
+      },
+      "statusUnconfirmed": "Chưa xác nhận trạng thái",
+      "enteredForce": "Bắt đầu có hiệu lực tại epoch {epoch}",
+      "chooseVersion": "Chọn một phiên bản",
+      "chooseHint": "Bất kỳ phiên bản nào trong lịch sử",
+      "chooseBoth": "Chọn một phiên bản ở mục Từ và ở mục Đến."
+    }
   }
 }

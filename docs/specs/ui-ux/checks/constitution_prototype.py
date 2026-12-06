@@ -1,4 +1,4 @@
-"""Read-only browser journeys for the #274 Constitution prototype, at 1280, 375 and 320 px, reduced motion.
+"""Read-only browser journeys for the #274 Constitution prototype, with the #611 states for a version in force the ledger cannot confirm, at 1280, 375 and 320 px, reduced motion.
 
 Usage: python3 docs/specs/ui-ux/checks/constitution_prototype.py [path-to-constitution-prototype.html [engine ...]] [--axe path/to/axe.min.js]
 Needs Playwright. Engines default to chromium; firefox and webkit run when installed and named. WebKit is the engine of Safari, not Safari itself.
@@ -75,8 +75,38 @@ async def main(eng):
       ok(T("text not fetched: comparison refused with a link to the original"), await pg.evaluate("!!document.querySelector('.alert.danger a[href^=\"https://ipfs.2lovelaces.com/cid/\"]') && !document.querySelector('.dsec')"))
       await opened(pg,"?from=1.0&to=2.4&expand=all")
       ok(T("long changes opened: nothing sideways"), await wide())
+      # #611: the ledger cannot confirm which version is in force
+      ORDER="Cardano Constitution 2 (v2.4)|Constitution v2.3|Constitution v2.0|Cardano Constitution 1 (v1.0)|Interim Constitution"
+      for led,title in (("unavailable","Current version couldn't be verified."),("unmatched","The ledger's current constitution isn't in version history yet.")):
+        await opened(pg,"?ledger="+led)
+        ok(T(led+": its own notice, above Version history"), title==await pg.inner_text("#ledger h3") and await pg.evaluate("!!(document.getElementById('ledger').compareDocumentPosition(document.getElementById('history'))&Node.DOCUMENT_POSITION_FOLLOWING)"))
+        ok(T(led+": no version card, no text, no In force claim"), await pg.evaluate("!document.querySelector('.facts')&&!document.getElementById('text')&&!document.querySelector('.badge.ok')&&![...document.querySelectorAll('.vlist .badge, .pbtn .badge')].some(b=>b.textContent==='In force')"))
+        ok(T(led+": history order kept, every row has Read this version"), await pg.evaluate("[...document.querySelectorAll('.vlist > li h3')].map(h=>h.textContent).join('|')")==ORDER and await pg.evaluate("[...document.querySelectorAll('.vlist > li')].every(li=>/[?&]version=/.test(li.querySelector('a[data-nav]')?.getAttribute('href')||''))"))
+        ok(T(led+": no comparison against the version in force, nothing chosen"), await pg.evaluate("!/Compare with the version in force/.test(document.querySelector('.vlist').textContent)&&!document.querySelector('.vlist .cur')") and "Choose a version" in await pg.inner_text("#cf-b") and "Choose a version" in await pg.inner_text("#ct-b"))
+        ok(T(led+": nothing sideways"), await wide())
+      await opened(pg,"?ledger=unavailable&delay=400")
+      await pg.focus("#ledger-retry"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(60)
+      ok(T("Try again: the list stays while checking, focus stays"), await pg.evaluate("document.querySelectorAll('.vlist > li').length===5 && document.activeElement.id==='ledger-retry' && document.activeElement.getAttribute('aria-disabled')==='true'"))
+      await pg.wait_for_timeout(600)
+      ok(T("Try again: the result is written and announced, focus stays"), "still couldn't be reached" in await pg.inner_text("#ledger-result") and await pg.evaluate("document.activeElement.id")=="ledger-retry" and "still couldn't be reached" in await pg.inner_text("#live"))
+      await opened(pg,"?ledger=unmatched&next=matched&delay=50")
+      await pg.click("#ledger-retry"); await pg.wait_for_timeout(300)
+      ok(T("recovery with no version chosen: the confirmed version, focus on the confirmation"), "Cardano Constitution 2 (v2.4)" in await pg.inner_text(".facts-in-main, .aside .facts") and await pg.evaluate("document.activeElement.id")=="ledger-ok" and "ledger=" not in pg.url)
+      await opened(pg,"?version=1.0&ledger=unavailable&next=matched&delay=50")
+      ok(T("a chosen version while unconfirmed: its notice without in-force actions"), "You are reading a replaced version" in await pg.inner_text(".main") and await pg.evaluate("!/Read the version in force|Compare with the version in force/.test(document.querySelector('.main').textContent)") and "This version" in await pg.inner_text(".facts-in-main"))
+      await pg.click("#ledger-retry"); await pg.wait_for_timeout(300)
+      ok(T("a chosen version stays chosen through recovery"), "version=1.0" in pg.url and "Cardano Constitution 1 (v1.0)" in await pg.inner_text(".facts-in-main") and "Read the version in force" in await pg.inner_text(".main"))
+      await opened(pg,"?version=2.0&state=nofetch&ledger=unmatched")
+      ok(T("a chosen version keeps its own text state"), await pg.evaluate("!!document.querySelector('#text .alert.danger') && !!document.getElementById('ledger')"))
+      await opened(pg,"?version=2.4&ledger=unavailable")
+      ok(T("the newest enacted version, chosen, is not called in force"), await pg.evaluate("!document.querySelector('.badge.ok')") and "Status not confirmed" in await pg.inner_text(".facts-in-main"))
+      await opened(pg,"?ledger=unmatched")
+      await pg.click("[data-cmp]")
+      ok(T("Compare with nothing chosen asks for both and moves to From"), await pg.is_visible("#cmp-msg") and await pg.evaluate("document.activeElement.id")=="cf-b")
+      await opened(pg,"?from=1.0&to=2.4&ledger=unmatched")
+      ok(T("two chosen versions still compare while unconfirmed"), await pg.evaluate("document.querySelectorAll('.dsec').length>0 && ![...document.querySelectorAll('.pbtn .badge')].some(b=>b.textContent==='In force')"))
       if AXE and w in (1280,375):
-        for q in ("?","?from=1.0&to=2.4","?from=1.0&to=2.4&pick=from","?version=2.3&theme=dark","?from=1.0&to=2.4&theme=dark&lang=de"):
+        for q in ("?","?from=1.0&to=2.4","?from=1.0&to=2.4&pick=from","?version=2.3&theme=dark","?from=1.0&to=2.4&theme=dark&lang=de","?ledger=unavailable","?version=1.0&ledger=unmatched&phase=still&theme=dark","?phase=recovered"):
           await opened(pg,q); await pg.add_script_tag(content=AXE)
           r=await pg.evaluate("axe.run(document.getElementById('page'),{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})")
           v=[(x['id'],len(x['nodes'])) for x in r['violations']]
