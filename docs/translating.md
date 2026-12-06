@@ -109,6 +109,9 @@ Read these with particular care:
 - Each public-rationale sentence stays one sentence.
 - Keep the difference between a chain record and the DRep's own words.
 - The names of the voting bodies and the governance action types.
+- On MBOs & Groups, "group", "project", "programme" and "administrator"
+  are four different words. The glossary shows the agreed word for each. Group
+  names and step names such as Round 1 stay as published.
 
 English is the original language. Its reviewer checks the English wording, and
 can approve English strings only after the 1694.io team switches on source

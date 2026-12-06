@@ -41,6 +41,7 @@ export function icuArguments(message: string): string[] {
 const invariantValues = new Set([
   'DRep',
   'DAO',
+  'DAOs',
   'DReps',
   'GovTool',
   'AdaStat',
@@ -59,6 +60,9 @@ const invariantValues = new Set([
   'Preprod',
   '{type} · {size} MB',
   '{count} / 255',
+  // Published funding step names stay as their groups name them (#536).
+  'Round 1',
+  'Round 2',
 ]);
 export function invariantMessage(message: string): boolean {
   if (invariantValues.has(message)) return true;

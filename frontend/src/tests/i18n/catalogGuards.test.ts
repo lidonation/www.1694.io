@@ -128,5 +128,7 @@ test('number-placeholder-only copy is invariant, prose around a number is not', 
   expect(invariantMessage('Count: {count, number}')).toBe(false);
   expect(invariantMessage('{type} · {size} MB')).toBe(true);
   expect(invariantMessage('{count} / 255')).toBe(true);
+  expect(invariantMessage('Round 1')).toBe(true);
+  expect(invariantMessage('Both rounds')).toBe(false);
   expect(invariantMessage('Upload {size} MB')).toBe(false);
 });

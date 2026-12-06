@@ -33,3 +33,7 @@ Votes,投票,The voting-record tab; not the number of votes in a tally.
 Impact,影響,The governance impact tab; not the current voting power.
 Notes,ノート,The DRep-authored posts tab; not governance vote rationales.
 Delegators,委任者,People or stake addresses delegating to a DRep; not the DRep voting body.
+Group,グループ,"A funding group listed under MBOs & Groups, such as an MBO, a DAO or a company running a programme; not a project, a programme or the administrator role. Group names stay untranslated."
+Project,プロジェクト,"A piece of work that receives funding, such as Amaru; not the group behind it, a programme or an administrator."
+Programme,プログラム,"A funding programme a group runs for others, such as Cardano PRIME; not a project, a group or a software program."
+Administrator,管理者,"The funding role of a group that administers money for others; not a recipient, a project or a site administrator."

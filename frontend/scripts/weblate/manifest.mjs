@@ -39,6 +39,13 @@ export const proposalNamespaces = [
   'budgetFigures',
   'cycleSummary',
 ];
+/** MBOs & Groups page namespaces; reviewers need each one in context (#536). */
+export const mboNamespaces = [
+  'mboRoutes',
+  'mboDirectory',
+  'mboDetail',
+  'mboProcess',
+];
 export function validateManifest(manifest, catalog) {
   if (
     manifest.version !== 1 ||
@@ -119,6 +126,16 @@ export function validateManifest(manifest, catalog) {
         ![...keys].some((key) => key.startsWith(prefix))
       )
         throw new Error(`Missing proposal surface at ${width}px: ${namespace}`);
+    }
+    for (const namespace of mboNamespaces) {
+      const prefix = `${namespace}.`;
+      if (
+        knownKeys.some((key) => key.startsWith(prefix)) &&
+        ![...keys].some((key) => key.startsWith(prefix))
+      )
+        throw new Error(
+          `Missing MBOs & Groups surface at ${width}px: ${namespace}`,
+        );
     }
     if (![...keys].some((key) => key.startsWith('timeline.')))
       throw new Error(`No Timeline strings captured at ${width}px`);

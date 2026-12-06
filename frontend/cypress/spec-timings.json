@@ -70,6 +70,7 @@
   "Proposals/pollResponse.cy.ts": 12,
   "Proposals/states.cy.ts": 12,
   "Locales/pulse.cy.ts": 140,
+  "Locales/mbos.cy.ts": 12,
   "Proposals/comments.cy.ts": 9,
   "Analytics/votingBodies.cy.ts": 12,
   "Pulse/acceptance.cy.ts": 137,

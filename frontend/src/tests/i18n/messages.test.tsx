@@ -268,6 +268,7 @@ describe('catalog-wide translation guards', () => {
     const sources = englishGlossary.map((entry) => entry.source).sort();
     expect(sources).toEqual([
       'Abstained',
+      'Administrator',
       'Always abstain',
       'Always no confidence',
       'Committee update',
@@ -280,6 +281,7 @@ describe('catalog-wide translation guards', () => {
       'Enacted',
       'Expired',
       'Final tally',
+      'Group',
       'Hard fork',
       'Impact',
       'Info action',
@@ -289,6 +291,8 @@ describe('catalog-wide translation guards', () => {
       'Note',
       'Notes',
       'Parameter change',
+      'Programme',
+      'Project',
       'Ratified',
       'Rationale',
       'Stake pools',
