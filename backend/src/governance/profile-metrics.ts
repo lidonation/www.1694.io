@@ -19,29 +19,36 @@ export const PROFILE_PREVIOUS_POWER_SQL = `
 export const PROFILE_TOTAL_DELEGATORS_SQL = `
   SELECT COUNT(DISTINCT stake_address)::text AS count FROM drep_delegators`;
 
-export async function currentChainEpoch(
+/** GOVERNANCE_TIP_GATEWAY reads the epoch from the gateway tip on this network only. */
+const TIP_GATEWAY_NETWORK = 'preview';
+type EpochSource = 'gateway' | 'legacy';
+
+async function loadChainEpoch(
   chain: BlockfrostService,
-  onError?: (error: unknown) => void,
+  source: EpochSource,
 ): Promise<number | null> {
-  try {
+  let epoch: unknown;
+  if (source === 'gateway') {
+    const tip = await chain.readGatewayGovernance<{ network?: unknown }>('tip');
+    if (tip.data.network !== TIP_GATEWAY_NETWORK)
+      throw new Error(
+        `Governance tip network ${JSON.stringify(tip.data.network) ?? 'missing'} is not ${TIP_GATEWAY_NETWORK}`,
+      );
+    epoch = tip.epoch;
+  } else {
     const latest: unknown = await chain.getLatestEpoch();
-    const epoch = (latest as { epoch?: unknown })?.epoch;
-    return typeof epoch === 'number' &&
-      Number.isSafeInteger(epoch) &&
-      epoch >= 0
-      ? epoch
-      : null;
-  } catch (error) {
-    onError?.(error);
-    return null;
+    epoch = (latest as { epoch?: unknown })?.epoch;
   }
+  return typeof epoch === 'number' && Number.isSafeInteger(epoch) && epoch >= 0
+    ? epoch
+    : null;
 }
 
 /** Network-wide figures and the chain epoch change slowly; every profile view shares them. */
 export const PROFILE_SHARED_CACHE_MS = 60_000;
 type NetworkTotals = { total_voting_power?: number; total_delegators?: number };
 type Cached<T> = { value: Promise<T>; expiresAt: number };
-let epochCache: Cached<number | null> | undefined;
+const epochCache: Partial<Record<EpochSource, Cached<number | null>>> = {};
 let totalsCache: Cached<NetworkTotals> | undefined;
 
 /** Coalesces concurrent loads and caches only complete results. */
@@ -65,15 +72,42 @@ function cached<T>(
   return next.value;
 }
 
+async function readChainEpoch(
+  chain: BlockfrostService,
+  cacheLegacy: boolean,
+  onError?: (error: unknown) => void,
+): Promise<number | null> {
+  const source: EpochSource =
+    process.env.GOVERNANCE_TIP_GATEWAY === 'true' &&
+    process.env.CARDANO_NETWORK === TIP_GATEWAY_NETWORK
+      ? 'gateway'
+      : 'legacy';
+  const load = () => loadChainEpoch(chain, source);
+  try {
+    if (source === 'legacy' && !cacheLegacy) return await load();
+    return await cached(
+      epochCache[source],
+      load,
+      (epoch) => epoch !== null,
+      (entry) => (epochCache[source] = entry),
+    );
+  } catch (error) {
+    onError?.(error);
+    return null;
+  }
+}
+
+export function currentChainEpoch(
+  chain: BlockfrostService,
+  onError?: (error: unknown) => void,
+): Promise<number | null> {
+  return readChainEpoch(chain, false, onError);
+}
+
 export function cachedChainEpoch(
   chain: BlockfrostService,
 ): Promise<number | null> {
-  return cached(
-    epochCache,
-    () => currentChainEpoch(chain),
-    (epoch) => epoch !== null,
-    (entry) => (epochCache = entry),
-  );
+  return readChainEpoch(chain, true);
 }
 
 async function loadNetworkTotals(db: DataSource): Promise<NetworkTotals> {
@@ -114,7 +148,8 @@ function networkTotals(db: DataSource): Promise<NetworkTotals> {
 
 /** Test hook: forget the shared epoch and network totals. */
 export function resetProfileMetricsCache() {
-  epochCache = undefined;
+  delete epochCache.gateway;
+  delete epochCache.legacy;
   totalsCache = undefined;
 }
 

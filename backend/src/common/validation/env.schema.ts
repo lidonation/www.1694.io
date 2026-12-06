@@ -36,7 +36,7 @@ const proxyList = unsetIfEmpty(
  * only checked, never converted: ConfigService keeps returning the strings
  * it returned before. Unknown keys pass through.
  */
-export const envSchema = z.looseObject({
+const envFields = z.looseObject({
   RUSTFS_ENDPOINT: unsetIfEmpty(z.url({ protocol: /^https?$/ })),
   RUSTFS_BUCKET: unsetIfEmpty(
     z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/),
@@ -70,11 +70,27 @@ export const envSchema = z.looseObject({
   METRICS_BASE_URL: url,
   KOIOS_TREASURY_URL: url,
   GOVERNANCE_STAKE_TALLIES_ENABLED: unsetIfEmpty(z.enum(['true', 'false'])),
+  GOVERNANCE_TIP_GATEWAY: unsetIfEmpty(z.enum(['true', 'false'])),
   BLOCKFROST_NETWORK_URL: url,
   BLOCKFROST_NETWORK_URL_FALLBACK: url,
   IPFS_GATEWAY_URL: url,
   IPFS_CLUSTER_API_URL: url,
   IPFS_KUBO_GATEWAY_URL: url,
+});
+
+/** GOVERNANCE_TIP_GATEWAY on Preview without the gateway would leave every governance epoch unknown. */
+export const envSchema = envFields.superRefine((env, ctx) => {
+  const gateway = env.CARDANO_API_URL;
+  if (
+    env.GOVERNANCE_TIP_GATEWAY === 'true' &&
+    env.CARDANO_NETWORK === 'preview' &&
+    !(typeof gateway === 'string' && gateway.trim())
+  )
+    ctx.addIssue({
+      code: 'custom',
+      path: ['GOVERNANCE_TIP_GATEWAY'],
+      message: 'Requires CARDANO_API_URL on Preview',
+    });
 });
 
 /** `ConfigModule.forRoot({ validate })` hook. Throws on a malformed value. */

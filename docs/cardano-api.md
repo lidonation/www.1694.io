@@ -211,6 +211,20 @@ committee reader, i.e. tally inputs, an action's vote list and the voting-bodies
 analytics committee series (`COMMITTEE_GATEWAY`, see
 [committee epoch state](specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026)).
 
+### Preview governance tip
+
+Set `GOVERNANCE_TIP_GATEWAY=true` on the Preview backend with
+`CARDANO_NETWORK=preview` and the existing gateway URL and key to read the
+current governance epoch directly from `GET /api/v2/governance/tip`. The shared
+epoch lookup takes the envelope's `epoch`, not `stake_snapshot_epoch`, and
+requires `data.network=preview`. A failed or mismatched read returns an unknown
+epoch without falling back. Both epoch helpers share one in-flight gateway read
+and reuse successful answers for one minute; a failed read is retried on the
+next call. The flag accepts `true` or `false`; with `true` on Preview the
+backend refuses to start unless `CARDANO_API_URL` is set. Unset it to restore
+the previous `/api/v0/epochs/latest` lookup. This changes neither queue
+freshness checks nor app-database writes.
+
 ## Per-address vote delegation history (#455)
 
 This is an explicit, narrow exception to spec 03's removal of direct db-sync.

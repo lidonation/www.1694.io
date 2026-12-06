@@ -10,6 +10,7 @@ describe('validateEnv', () => {
       REDIS_PORT: '6379',
       PDF_BASE_URL: 'https://pdf.example.org',
       IPFS_GATEWAY_URL: 'https://ipfs.example.org/ipfs',
+      GOVERNANCE_TIP_GATEWAY: 'true',
       SOMETHING_ELSE: 'kept',
     };
     expect(validateEnv(env)).toBe(env);
@@ -44,6 +45,32 @@ describe('validateEnv', () => {
     },
   );
 
+  it('refuses the Preview governance tip switch without a gateway', () => {
+    const preview = {
+      GOVERNANCE_TIP_GATEWAY: 'true',
+      CARDANO_NETWORK: 'preview',
+    };
+    for (const CARDANO_API_URL of [undefined, '', '  '])
+      expect(() => validateEnv({ ...preview, CARDANO_API_URL })).toThrow(
+        /Invalid environment configuration: GOVERNANCE_TIP_GATEWAY:/,
+      );
+    expect(() =>
+      validateEnv({ ...preview, CARDANO_API_URL: 'https://gw.example.org' }),
+    ).not.toThrow();
+    expect(() =>
+      validateEnv({
+        GOVERNANCE_TIP_GATEWAY: 'true',
+        CARDANO_NETWORK: 'mainnet',
+      }),
+    ).not.toThrow();
+    expect(() =>
+      validateEnv({
+        GOVERNANCE_TIP_GATEWAY: 'false',
+        CARDANO_NETWORK: 'preview',
+      }),
+    ).not.toThrow();
+  });
+
   test.each([
     ['PORT', 'eighty'],
     ['DATABASE_PORT', '70000'],
@@ -51,6 +78,8 @@ describe('validateEnv', () => {
     ['PDF_BASE_URL', 'not a url'],
     ['BLOCKFROST_NETWORK_URL', 'example.org/api'],
     ['KOIOS_TREASURY_URL', 'not a url'],
+    ['GOVERNANCE_TIP_GATEWAY', 'TRUE'],
+    ['GOVERNANCE_TIP_GATEWAY', '1'],
     ['GOVERNANCE_STAKE_TALLIES_ENABLED', 'TRUE'],
     ['GOVERNANCE_STAKE_TALLIES_ENABLED', '1'],
   ])('rejects a malformed %s', (key, value) => {
