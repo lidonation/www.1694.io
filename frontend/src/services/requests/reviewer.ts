@@ -78,6 +78,11 @@ async function request(
 export function reviewNotFound(error: unknown) {
   return error instanceof ReviewError && [401, 403, 404].includes(error.status);
 }
+export async function checkChangesAccess(signal: AbortSignal) {
+  const response = await request('details?page=1&pageSize=1', signal);
+  await response.body?.cancel();
+  return true as const;
+}
 export async function listReview(
   queue: 'claims' | 'disputes',
   page: number,
@@ -107,7 +112,12 @@ export async function readReview(
 ) {
   if (!isReviewId(queue, id)) throw new ReviewError(404);
   const response = await request(`${queue}/${id}`, signal);
-  return (queue === 'claims' ? claim : dispute).parse(await response.json());
+  const item = (queue === 'claims' ? claim : dispute).parse(
+    await response.json(),
+  );
+  if (('id' in item ? item.id : item.reference) !== id)
+    throw new Error('Review response does not match the selected item');
+  return item;
 }
 export async function saveReview(
   queue: 'claims' | 'disputes',

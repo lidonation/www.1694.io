@@ -12,6 +12,7 @@ const pathFor = (file: string) =>
     .replace('[id]', '20')
     .replace('[slug]', 'pragma')
     .replace('[noteid]', '1')
+    .replace('[[...parts]]', 'claims')
     .replace('[...rest]', 'no-such-shell-route')}`;
 
 function marginAt(width: number) {

@@ -32,6 +32,7 @@ import { inputBase } from '@/components/ui/classes';
 import { useAuth } from '@/context/authContext';
 import { sessionGeneration } from '@/auth/sessionState';
 import {
+  checkChangesAccess,
   disputeText,
   listReview,
   readReview,
@@ -120,13 +121,14 @@ function AuthorisedArea({
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [denied, setDenied] = useState(false);
-  const apiQueue = queue === 'changes' ? 'claims' : queue;
   const query = useQuery({
-    queryKey: ['review-private', identity, apiQueue, id, page],
-    queryFn: async ({ signal }) =>
-      id
-        ? { item: await readReview(apiQueue, id, signal) }
-        : { list: await listReview(apiQueue, page, signal) },
+    queryKey: ['review-private', identity, queue, id, page],
+    queryFn: async ({ signal }) => {
+      if (queue === 'changes')
+        return { changes: await checkChangesAccess(signal) };
+      if (id) return { item: await readReview(queue, id, signal) };
+      return { list: await listReview(queue, page, signal) };
+    },
     gcTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
