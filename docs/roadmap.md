@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Reviewer screens (#615)**: Review in the account menus, the `/review` area with the queue column and counts, the decision panel with What this writes, and the eight states of Claims, Disputes and Changes waiting implemented for review on `release/2.0.0`. Plutus scripts, Ties and Entities are in the column with plain panels until #521, #619 and #618. Real allow-listed sessions on Preview remain #524. No deployment. See [implementation note](implementation/615-review-screens.md).
+
 - **MBOs & Groups localization (#536)**: Five-language drafts reviewed for one vocabulary (group, project, programme, administrator as glossary terms), formal German and untranslated step names; MBO pages added to the Weblate screenshot job; 375 px German/Japanese fit and six-language layout checks. Native-speaker approval in Weblate is pending and needs people. No deployment. See [the localization record](specs/536-mbo-localization.md).
 
 - **Wallet linking by signed message (#518)**: Key addresses sign the server's challenge with the session wallet (`signData`) or offline with cardano-signer; the dialog shows the public statement and exact message first, and every outcome says what was linked. No transaction path. Stacked on #517; responding-address display waits on an API change, native language review #523 and real-wallet acceptance #524. No deployment.
