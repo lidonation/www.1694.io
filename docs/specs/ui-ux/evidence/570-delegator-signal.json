@@ -7,7 +7,7 @@
   "fileName": "1694.io — 34 Voting Center: delegators",
   "page": "1b76ec2f-5cba-5ac9-afad-4daae545dab0",
   "pageName": "34 Voting Center: delegators",
-  "revision": 26,
+  "revision": 28,
   "library": "ab3a8046-4d50-817c-8009-01b72e8ab66c"
  },
  "write": {
@@ -17,7 +17,13 @@
   "extra": 0,
   "order_equal": true,
   "interactions": 1354,
-  "flows": 6
+  "flows": 6,
+  "note_limit_patch": {
+   "texts": 58,
+   "revision": 28,
+   "objects": 58273,
+   "order_equal": true
+  }
  },
  "coverage": {
   "families": 45,
@@ -172,7 +178,7 @@
   "implementation parity (nothing built)"
  ],
  "files": {
-  "generator_and_evidence": "53098c259cc24cde892444396734dcb6",
+  "generator_and_evidence": "4748884972794cafbdf6d1ea989a066a",
   "native_renders_r26": "e7b41b46e56c4044822e899118060c37",
   "readback_r26": "9c01bc3078c34965ac382ec642bc72e6",
   "plan": "b4baeef46c7e430286ee81a5c59404a0"
@@ -2758,5 +2764,12 @@
    "w": 375,
    "h": 3994
   }
- ]
+ ],
+ "decisions": {
+  "answered": "2026-12-06",
+  "by": "Darlington",
+  "changed": {
+   "3": "note limit 5,000 characters, was 1,000"
+  }
+ }
 }

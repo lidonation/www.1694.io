@@ -147,8 +147,8 @@ def run(inv):
     for b in inv["boards"]:
         if any("anonym" in t.lower() for t in T(b)): f.append(b["name"]+": mentions an anonymous option")
     check("D8","The public-forever warning comes before signing, can be dismissed for the session, the review repeats it, and no board offers an anonymous note",f,"2 families x 8 + every board")
-    f=words(["Signal: writing a note"],["of 1,000 characters","Who can read the note","Everyone","%s only"%DREP],"note")
-    f+=words(["Signal: note too long"],["The limit is 1,000."],"limit")+words(["Signal: DRep has no note key"],["has not set up a note key yet"],"no key")
+    f=words(["Signal: writing a note"],["of 5,000 characters","Who can read the note","Everyone","%s only"%DREP],"note")
+    f+=words(["Signal: note too long"],["The limit is 5,000."],"limit")+words(["Signal: DRep has no note key"],["has not set up a note key yet"],"no key")
     for n in variants("Signal: DRep has no note key"):
         b=B.get(n)
         if b and not any(i["name"]=="input / radio / disabled" for i in b["items"]): f.append(n+": the DRep-only choice is not disabled")

@@ -4,7 +4,7 @@ Design for [UI/UX 26 (#570)](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-
 
 It builds on [spec 19](19-voting-center.md) (sections 2, 3, 5 and 7), [spec 20](20-voting-center-drep.md) (the DRep's side, whose parts, dialog and fee block are reused), [spec 09](09-budget-proposals.md) section 12 (the poll response card, the closest journey that exists) and [spec 04](04-wallet-and-ownership.md) (wallet and sign-in states).
 
-**Penpot:** file `1694.io — 34 Voting Center: delegators`, page `34 Voting Center: delegators`, 430 boards in 45 families, revision 26. It is a new file linked to the shared library; the main file, the library and the DRep file `1694.io — 33 Voting Center` were not changed. Board names end in `— width — theme`; language boards add ` · de`, ` · ja`, ` · sw`, ` · vi` or ` · zh` before the width.
+**Penpot:** file `1694.io — 34 Voting Center: delegators`, page `34 Voting Center: delegators`, 430 boards in 45 families, revision 28. It is a new file linked to the shared library; the main file, the library and the DRep file `1694.io — 33 Voting Center` were not changed. Board names end in `— width — theme`; language boards add ` · de`, ` · ja`, ` · sw`, ` · vi` or ` · zh` before the width.
 
 Every delegator, DRep, action, note, address and figure on the boards is invented. Each board says so in a note under the page.
 
@@ -56,12 +56,12 @@ States: [`Signal: loading`](https://penpot.2lovelaces.io/#/workspace?team-id=d80
 
 ## 6. The note
 
-"Add a note" or "Edit note" opens the note under the choice ([`Signal: writing a note`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=6592248a-14ef-5b3d-ad23-0ebe630601b2), empty: [`Signal: writing a note, empty`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=a7335314-c344-55c6-825f-233fa36776c2)): a text area, "131 of 1,000 characters", and **Who can read the note**:
+"Add a note" or "Edit note" opens the note under the choice ([`Signal: writing a note`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=6592248a-14ef-5b3d-ad23-0ebe630601b2), empty: [`Signal: writing a note, empty`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=a7335314-c344-55c6-825f-233fa36776c2)): a text area, "131 of 5,000 characters", and **Who can read the note**:
 
 - **Everyone**: "Stored on IPFS and linked from your answer. Anyone can read it, for good." Chosen by default.
 - **Kijani Governance only**: "Encrypted in this browser for Kijani Governance and for you. Your answer itself stays public." The first time, a box says a note key is set up with one signature that costs nothing ([`Signal: note for your DRep only`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=6fba778f-b6d7-5710-89c9-1b3574d8e21c)); "Save note" then opens the note key dialog (section 10).
 
-Refusals: [`Signal: note too long`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=341d2953-e333-524d-a4c6-199067eca238) ("This note is 1,046 characters. The limit is 1,000. Shorten it by 46 characters."); [`Signal: DRep has no note key`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=e426c63a-85ac-5e06-8cac-617f6b65e789): the DRep-only choice is disabled with "Not available: Kijani Governance has not set up a note key yet, so a note for them only cannot be sealed. Write a public note, or send your answer without one." Until [UI Build 15.6](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/579) ships, the DRep-only choice is not shown at all ([UI Build 15.4](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/577)).
+Refusals: [`Signal: note too long`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=341d2953-e333-524d-a4c6-199067eca238) ("This note is 5,046 characters. The limit is 5,000. Shorten it by 46 characters."); [`Signal: DRep has no note key`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=e426c63a-85ac-5e06-8cac-617f6b65e789): the DRep-only choice is disabled with "Not available: Kijani Governance has not set up a note key yet, so a note for them only cannot be sealed. Write a public note, or send your answer without one." Until [UI Build 15.6](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/579) ships, the DRep-only choice is not shown at all ([UI Build 15.4](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/577)).
 
 ## 7. The public-forever warning
 
@@ -144,13 +144,15 @@ When the index sees a redelegation and some open answers carry a note sealed to 
 
 Refusals: [`Resend: could not open your notes`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=36a2a710-0022-5257-853c-01fb7d45549e) (the signature gives a different key: another wallet wrote them; resend without notes); [`Resend: new DRep has no note key`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0df7db10319f&page-id=1b76ec2f-5cba-5ac9-afad-4daae545dab0&board-id=e572d5b1-c4ca-502c-abd8-60f63adf8632) (resend later, or as public notes). With no note sealed to the previous DRep there is no card.
 
-## 12. Decisions taken at their defaults, for Darlington
+## 12. Decisions
 
-| # | Topic | Default taken |
+Darlington accepted these on 6 December 2026, with one change: the note limit is 5,000 characters, not 1,000 (decision 3).
+
+| # | Topic | Decided |
 |---|---|---|
 | 1 | Address | One address, `/[locale]/voting-center`; the session's role picks the view. First account-menu item for a delegator session, with "N to answer". Consequence for spec 20: its board `Voting Center: not a DRep` now applies only at DRep-only addresses (an action's review, rationale, batch), and its last line should send a delegator to the Voting Center instead of the voter page. Owed to [UI Build 15.8 (#581)](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/581); the DRep boards were not redrawn |
 | 2 | One page | Every live action on one page with its answer; no per-action page for delegators. Answers chosen on several actions go in one transaction |
-| 3 | Note length | 1,000 characters |
+| 3 | Note length | 5,000 characters. A note is stored on IPFS and only its link and hash go on chain, so its length changes neither the fee nor the size of the transaction |
 | 4 | Default visibility | Everyone. A note for the DRep only needs the delegator's key the first time and the DRep's note key |
 | 5 | Delegator's note key | Derived the same way as the DRep's, but **not announced on chain**: only the delegator opens what is sealed to it. This removes a sponsored transaction per delegator. Moves [UI Build 15.5 (#578)](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/578) |
 | 6 | DRep-only needs the author's key | Yes: the note is always sealed to both, so it can be reread and resent. The key is asked for once per browser session |
@@ -170,6 +172,7 @@ Refusals: [`Resend: could not open your notes`](https://penpot.2lovelaces.io/#/w
 - **Status and errors.** Saved, sent, counted and every alert are announced (`role="status"` or `role="alert"`). A field error is tied to its field and focus moves to it. The disabled "Sign and submit" says why in its description.
 - **Targets.** Every control is at least 24 by 24 px; buttons and selects are 40 px or taller.
 - **Languages.** Text grows up to about 40% in German and Swahili; nothing has a fixed width that depends on English. Numbers, dates and ada amounts use the site's formatters.
+- **Long notes.** A note can be 5,000 characters. The text area grows to about 12 lines and then scrolls; wherever a note is listed (the review, the DRep's notes in spec 20) it shows its first 6 lines with "Read the whole note".
 - **Motion.** Skeletons and the pending button respect reduced motion.
 
 These are requirements for the build tickets. None of them is tested by this design.
@@ -253,7 +256,7 @@ Each name opens the 1280 px light board; the four widths in both themes are in t
 |---|---|---|---|
 | Structural | Every screen by state at four widths and both themes; every family; the languages; every signing step and outcome; each refusal with its cause and no sign button; the 10th and 11th side by side and the count left; the donation at 2, 10 and under 2 with signing disabled; the warning and no anonymous option; the note limit and the disabled DRep-only choice; the note key; the resend; the links; header and design note | [`checks/delegator_signal_boards.py`](checks/delegator_signal_boards.py) on the Penpot read-back; 16 unit tests on a synthetic inventory | **pass**, 13 of 13 (D1 to D13). D1 records eight cells that do not apply, with the reason in 14.1 |
 | Structural | Prototype links | The same script, D12 | **pass**: 1,354 links, each opens a board on the page. Six flows are defined |
-| Write | Every object of the build is in the file, in order | Read-back after the write | **pass**: 430 boards, 58,272 objects, 0 missing, 0 extra, order equal, revision 26 |
+| Write | Every object of the build is in the file, in order | Read-back after the write | **pass**: 430 boards, 58,272 objects, 0 missing, 0 extra, order equal, revision 26. The note limit was then changed from 1,000 to 5,000 on its 58 texts and read back: revision 28, the same 58,273 objects in the same order |
 | Geometry | Every top-level layer inside its board; hotspots at least 24 by 24 px; texts near each other do not overlap | lido-design `geometry_audit.py` on the build | **pass**: 30,773 containment, 30,773 size and 20,668 overlap checks, 0 failed |
 | Contrast | Every text against the layers under it, 4.5:1, or 3:1 from 24 px | The same audit, flat colours | **pass**: 26,052 texts, 0 failed. Not a WCAG conformance claim |
 | Text fit, estimated | Every text wrapped with the fonts' metrics against its box | `audit.py` | **pass** for this design's texts. 38 boards at 768 px carry the cloned footer line whose box is 1 px short of the estimate (59 for 60 px); it is the shell's and renders inside its box |
@@ -262,7 +265,7 @@ Each name opens the 1280 px light board; the four widths in both themes are in t
 | Prototype behaviour | Journeys clicked through | | **not run** |
 | Accessibility in use | Keyboard, focus, screen reader | | **not run** (requirements in section 13) |
 
-Evidence: [`evidence/570-delegator-signal.json`](evidence/570-delegator-signal.json); the generator, manifest and plan ([Files](https://qm.2lovelaces.io/files?file=53098c259cc24cde892444396734dcb6)); the native renders at revision 26 ([Files](https://qm.2lovelaces.io/files?file=e7b41b46e56c4044822e899118060c37)).
+Evidence: [`evidence/570-delegator-signal.json`](evidence/570-delegator-signal.json); the generator, manifest and plan ([Files](https://qm.2lovelaces.io/files?file=4748884972794cafbdf6d1ea989a066a)); the native renders at revision 26 ([Files](https://qm.2lovelaces.io/files?file=e7b41b46e56c4044822e899118060c37)).
 
 ### 14.5 What the renders found, and the fix
 
@@ -296,7 +299,7 @@ Open, not fixed in this pass:
 
 | Ticket | Matches | Design moved or added |
 |---|---|---|
-| [UI Build 15.4 (#577)](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/577) delegator signal | Choose, note, the public-forever warning, several answers in one transaction, change, the five refusals, the pending state, newest wins | A sixth refusal, DRep retired; survey closed while reviewing offers to send the others; the warning is a dialog dismissible until sign-out; note limit 1,000; the sponsored count is shown on the page and in the review; one address for both roles (decision 1) |
+| [UI Build 15.4 (#577)](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/577) delegator signal | Choose, note, the public-forever warning, several answers in one transaction, change, the five refusals, the pending state, newest wins | A sixth refusal, DRep retired; survey closed while reviewing offers to send the others; the warning is a dialog dismissible until sign-out; note limit 5,000; the sponsored count is shown on the page and in the review; one address for both roles (decision 1) |
 | [UI Build 15.5 (#578)](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/578) note keys | The message, `signData`, HKDF, the signature never leaving the browser, the DRep's announcement | The delegator's key is not announced (decision 5); the delegator's message names the stake address; the "wallet cannot sign a message" state for a delegator |
 | [UI Build 15.6 (#579)](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/579) DRep-only notes | Sealing to two recipients, IPFS, the redelegation prompt | The disabled DRep-only choice when the DRep has no key; the resend flow: open the notes with the author's key, one transaction, the new DRep without a key, notes that cannot be opened |
 
@@ -308,7 +311,7 @@ Open, not fixed in this pass:
 4. The warning opens before every signing until dismissed for the session.
 5. The fee choice follows section 8, the count of sponsored transactions left is shown, and a donation under 2 ada cannot be signed.
 6. The dialog has exactly the states of section 9 with those words.
-7. A note is at most 1,000 characters; the DRep-only choice is disabled while the DRep has no note key, and hidden until UI Build 15.6.
+7. A note is at most 5,000 characters; the DRep-only choice is disabled while the DRep has no note key, and hidden until UI Build 15.6.
 8. The delegator's note key set-up shows the message and "Sign this only on 1694.io"; nothing is published.
 9. After a redelegation, notes sealed to the previous DRep are offered for resending, as in section 11.
 10. Every screen has its loading, empty, error and refusal state as drawn, at 375, 768, 1280 and 1536 px in both themes; the strings are in the six catalogs and the layout holds in each language.
