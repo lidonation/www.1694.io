@@ -213,17 +213,18 @@ analytics committee series (`COMMITTEE_GATEWAY`, see
 
 ### Preview governance tip
 
-Set `GOVERNANCE_TIP_GATEWAY=true` on the Preview backend with
-`CARDANO_NETWORK=preview` and the existing gateway URL and key to read the
-current governance epoch directly from `GET /api/v2/governance/tip`. The shared
+Full Preview and Production deploys copy the `GOVERNANCE_TIP_GATEWAY` GitLab
+CI/CD variable into the backend environment when set. The variable is set to
+`true` for all environments, but only `CARDANO_NETWORK=preview` uses the native
+`GET /api/v2/governance/tip` route. Mainnet keeps its existing lookup. The shared
 epoch lookup takes the envelope's `epoch`, not `stake_snapshot_epoch`, and
 requires `data.network=preview`. A failed or mismatched read returns an unknown
 epoch without falling back. Both epoch helpers share one in-flight gateway read
 and reuse successful answers for one minute; a failed read is retried on the
 next call. The flag accepts `true` or `false`; with `true` on Preview the
-backend refuses to start unless `CARDANO_API_URL` is set. Unset it to restore
-the previous `/api/v0/epochs/latest` lookup. This changes neither queue
-freshness checks nor app-database writes.
+backend refuses to start unless `CARDANO_API_URL` is set. Set the flag to `false`
+and redeploy to restore the previous `/api/v0/epochs/latest` lookup. This changes
+neither queue freshness checks nor app-database writes.
 
 The [DRep Timeline](specs/drep-timeline-gateway-tip.md) also uses the native tip
 when that same Preview switch is enabled. The cursor bounds, coverage checks and
