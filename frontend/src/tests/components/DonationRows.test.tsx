@@ -139,3 +139,12 @@ test('unreturned deposits identify their action or pool in the transaction colum
     `Stake pool: ${pool}`,
   );
 });
+
+test('an unreadable transaction date says so without an invalid machine-readable time', () => {
+  const row = treasuryFixture().donations.data!.rows[0];
+  const { container } = table({ rows: [{ ...row, occurredAt: 'not-a-date' }] });
+  expect(
+    within(screen.getByRole('table')).getByText('Date unknown'),
+  ).toBeInTheDocument();
+  expect(container.querySelector('time[datetime="not-a-date"]')).toBeNull();
+});

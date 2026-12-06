@@ -8,13 +8,17 @@ import { Button } from '@/components/ui/Button';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { cx, focusRing } from '@/components/ui/classes';
 import { longDateValue } from '@/lib/valueFormatters';
-import { useWholeAda } from './donationFormat';
+import { shortAddress, useWholeAda } from './donationFormat';
 import { DonorLine } from './DonorLine';
 import { useTreasuryTranslations } from './useTreasuryTranslations';
 import type { DonationRowsProps } from './donor.types';
 import type { TreasuryDonation } from './treasury.types';
 
 const PREVIEW_ROWS = 6;
+const DEPOSIT_REFERENCE = {
+  proposal_deposit: 'governanceActionReference',
+  pool_deposit: 'stakePoolReference',
+} as const;
 
 export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
   const t = useTreasuryTranslations();
@@ -151,11 +155,8 @@ function DonationTransaction({
 }) {
   const t = useTranslations('donorLine');
   const locale = useLocale();
-  const shortened = `${row.transaction.slice(0, 12)}…${row.transaction.slice(-8)}`;
-  const depositLabel = {
-    proposal_deposit: 'governanceActionReference',
-    pool_deposit: 'stakePoolReference',
-  } as const;
+  const shortened = shortAddress(row.transaction, 12, 8);
+  const date = longDateValue(row.occurredAt, locale);
   return (
     <div
       data-first-revealed={firstRevealed || undefined}
@@ -167,16 +168,18 @@ function DonationTransaction({
         </span>
       </ExplorerLink>
       <p className="type-caption text-text-secondary">
-        <time dateTime={row.occurredAt}>
-          {longDateValue(row.occurredAt, locale) ?? t('dateUnknown')}
-        </time>
+        {date ? (
+          <time dateTime={row.occurredAt}>{date}</time>
+        ) : (
+          t('dateUnknown')
+        )}
       </p>
       <p className="type-caption text-text-secondary">
         {t('epoch', { epoch: row.epoch })}
       </p>
       {row.kind === 'deposit_not_returned' && row.depositKind ? (
         <p className="type-caption text-text-secondary wrap-anywhere">
-          {t.rich(depositLabel[row.depositKind], {
+          {t.rich(DEPOSIT_REFERENCE[row.depositKind], {
             id: (chunks) => <bdi translate="no">{chunks}</bdi>,
             reference: row.reference,
           })}
