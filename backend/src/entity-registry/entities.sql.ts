@@ -1,3 +1,6 @@
+/** An entity's public name, falling back to its slug; expects the entity aliased as `e`. */
+export const ENTITY_NAME_SQL = `COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),e.slug)`;
+
 /** One snapshot for global provenance, both counts and the requested page; only named entities are listable. */
 export const entitiesSql = `WITH names AS MATERIALIZED (
   SELECT e.id,e.slug,e.kind,e.status,d.value#>>'{}' AS name

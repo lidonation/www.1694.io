@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Entity review decision mail outbox (#613): claim, detail, wallet-link revoke, action tie/untie and dispute-close decisions queue a message in the recipient's language inside the same transaction as the decision. Delivery is off by default and reuses the claim Mailtrap STARTTLS settings; every locale and template needs its own wording approval, retries back off to one hour and stop after 24 attempts, and dispute outcomes are queued but not sent until address ownership is verified. See `docs/claim-mail.md`.
 - Constitution page fallback when the ledger cannot confirm the version in force (#611): spec 13 §7.1 (proposed) with prototype journeys and 32 Penpot boards, the `GET /constitution` view and request (no In force claim, history order and `?version=` kept through Try again, no other network's answer), and six-locale draft copy. The page itself is #605/#606.
 - Constitution version history API (#602): `GET /constitution` lists every indexed new-constitution action newest first, plus the network's Conway genesis Interim, with friendly mainnet IDs, CIP-129 action IDs, document anchors, guardrails scripts and inclusive force ranges. The ledger's document and guardrails script together decide which version is in force; an unavailable or unmatched ledger answer marks none. Preview keeps its own history.
 

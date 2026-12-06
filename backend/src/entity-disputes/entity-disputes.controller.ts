@@ -94,9 +94,15 @@ export class EntityDisputeReviewController {
   close(
     @Param('reference', new ZodValidationPipe(disputeReferenceSchema))
     reference: string,
-    @Body(new ZodValidationPipe(closeDisputeSchema)) input: { outcome: string },
+    @Body(new ZodValidationPipe(closeDisputeSchema))
+    input: { outcome: string; changed?: boolean },
     @Req() req: EntityReviewRequest,
   ) {
-    return this.disputes.close(reference, input.outcome, req.entityReviewer);
+    return this.disputes.close(
+      reference,
+      input.outcome,
+      req.entityReviewer,
+      input.changed,
+    );
   }
 }

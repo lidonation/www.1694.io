@@ -1,3 +1,6 @@
+import { EntityMessages } from '../entity-messages/entity-messages';
+import { siteOrigin } from '../common/site-origin';
+import { ENTITY_NAME_SQL } from '../entity-registry/entities.sql';
 import {
   HttpException,
   Injectable,
@@ -95,7 +98,7 @@ export function walletLinkMessage(
     return fail('invalid_name');
   return [
     '1694.io: control of a stake address',
-    `Site: ${context.network === 'mainnet' ? 'https://www.1694.io' : 'https://preview.1694.io'}`,
+    `Site: ${siteOrigin(context.network)}`,
     `Network: Cardano ${context.network}`,
     `Entity: ${context.entityName} (${context.entityId})`,
     `Governance action: ${canonicalActionId(context.action)}`,
@@ -140,7 +143,7 @@ export class EntityWalletLinksService {
     lock = false,
   ): Promise<Entity> {
     const [entity] = await m.query<Entity[]>(
-      `SELECT e.id,COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),e.slug) AS name
+      `SELECT e.id,${ENTITY_NAME_SQL} AS name
       FROM entity_slugs s JOIN entities e ON e.id=s.entity_id WHERE s.slug=$1`,
       [slug],
     );
@@ -535,6 +538,12 @@ export class EntityWalletLinksService {
           JSON.stringify({ linkId }),
           record.id,
         ],
+      );
+      await EntityMessages.queue(
+        m,
+        'link_revoked',
+        await EntityMessages.managers(m, [entityId]),
+        { date: await EntityMessages.today(m), reason: input.reason },
       );
       return { id: linkId, state: 'revoked' as const, recordId: record.id };
     });

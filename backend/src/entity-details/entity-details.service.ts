@@ -1,3 +1,4 @@
+import { EntityMessages } from '../entity-messages/entity-messages';
 import {
   BadRequestException,
   ConflictException,
@@ -233,6 +234,16 @@ export class EntityDetailsService {
           recordId,
         ],
       );
+      const recipients = await EntityMessages.managers(m, [change.entityId]);
+      if (input.decision === 'approve')
+        await EntityMessages.queue(m, 'detail_approved', recipients, {
+          field: change.field,
+        });
+      else
+        await EntityMessages.queue(m, 'detail_refused', recipients, {
+          field: change.field,
+          reason: input.reason,
+        });
       return { decided: true };
     });
   }

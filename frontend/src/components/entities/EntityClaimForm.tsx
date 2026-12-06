@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useController, useForm } from 'react-hook-form';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Field as UiField,
   FieldLabel,
@@ -73,6 +73,7 @@ export function EntityClaimForm({
   onSent: (claim: OwnClaim) => void;
 }) {
   const t = useTranslations('entityClaim');
+  const locale = useLocale();
   const {
     control,
     watch,
@@ -166,7 +167,7 @@ export function EntityClaimForm({
     setPending(true);
     setFailure('');
     try {
-      const result = await submitClaim(slug, parsed);
+      const result = await submitClaim(slug, parsed, locale);
       if (active.current) {
         clearDraft();
         markSaved();

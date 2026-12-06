@@ -1,3 +1,5 @@
+import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
+import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import type {
   EntityProfile,
   PublicEntityRecord,
@@ -119,6 +121,8 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       await new EntityDetails1796423000000().up(m as never);
       await new EntityWalletLinks1796424000000().up(m as never);
       await new EntityRecordTemplates1796424200000().up(m as never);
+      await new EntityDisputes1796422000000().up(m as never);
+      await new EntityMessages1796424300000().up(m as never);
       await m.query(`INSERT INTO entities(id,slug,kind,approved_claim_count) VALUES('ent_detail_test','detail-test','company',2);
         INSERT INTO entity_slugs VALUES('detail-test','ent_detail_test');
         INSERT INTO entity_details VALUES('ent_detail_test','name','"Original"','public_record',CURRENT_DATE,'Public record');

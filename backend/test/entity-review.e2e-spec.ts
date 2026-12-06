@@ -1,3 +1,6 @@
+import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
+import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
+import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import catalogue from '../src/entity-registry/data/public-record-2026-11-19.json';
 import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -123,6 +126,9 @@ describe.skipIf(!databaseUrl)(
         await new EntityReviewAudit1796421000000().up(m as never);
         await new EntityWalletLinks1796424000000().up(m as never);
         await new EntityRecordTemplates1796424200000().up(m as never);
+        await new EntityClaims1796422000000().up(m as never);
+        await new EntityDisputes1796422000000().up(m as never);
+        await new EntityMessages1796424300000().up(m as never);
         await m.query(
           'UPDATE entities SET approved_claim_count=1 WHERE id=$1',
           [id],

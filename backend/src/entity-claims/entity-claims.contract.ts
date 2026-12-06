@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { messageLocaleSchema } from '../entity-messages/entity-message.contract';
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const claimIdSchema = z.uuid();
 export const submitEntityClaimSchema = z.object({
+  locale: messageLocaleSchema.optional(),
   code: z.string().regex(/^1694-claim-[A-Z2-9]{4}-[A-Z2-9]{4}$/),
   name: text(200),
   role: text(200),

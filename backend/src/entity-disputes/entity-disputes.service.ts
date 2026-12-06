@@ -1,3 +1,6 @@
+import { EntityMessages } from '../entity-messages/entity-messages';
+import type { MessageLocale } from '../entity-messages/entity-message.contract';
+import { ENTITY_NAME_SQL } from '../entity-registry/entities.sql';
 import {
   ConflictException,
   HttpException,
@@ -109,8 +112,8 @@ export class EntityDisputesService {
       await this.rate(m, `${network}:entity:${entity.id}`, limits.entity);
       const reference = `dsp_${randomUUID()}`;
       await m.query(
-        `INSERT INTO entity_disputes(reference,entity_id,network,subject,text,email,account_stake_address)
-        VALUES($1,$2,$3,$4,$5,$6,$7)`,
+        `INSERT INTO entity_disputes(reference,entity_id,network,subject,text,email,account_stake_address,message_locale)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
         [
           reference,
           entity.id,
@@ -119,6 +122,7 @@ export class EntityDisputesService {
           input.text,
           input.email,
           account ?? null,
+          input.locale ?? 'en',
         ],
       );
       await m.query(
@@ -156,22 +160,42 @@ export class EntityDisputesService {
     return privateView(row);
   }
 
-  close(reference: string, outcome: string, reviewer: Reviewer) {
+  close(
+    reference: string,
+    outcome: string,
+    reviewer: Reviewer,
+    changed = false,
+  ) {
     return this.db.transaction(async (m) => {
-      const [row] = await m.query<Array<{ state: string }>>(
-        'SELECT state FROM entity_disputes WHERE reference=$1 AND network=$2 FOR UPDATE',
+      const [row] = await m.query<
+        Array<{
+          state: string;
+          email: string;
+          locale: MessageLocale;
+          entity: string;
+        }>
+      >(
+        `SELECT d.state, d.email, d.message_locale AS locale, ${ENTITY_NAME_SQL} AS entity
+         FROM entity_disputes d JOIN entities e ON d.entity_id=e.id
+         WHERE d.reference=$1 AND d.network=$2 FOR UPDATE OF d`,
         [reference, reviewer.network],
       );
       if (!row) throw new NotFoundException();
       if (row.state !== 'open')
         throw new ConflictException('This dispute is already closed.');
-      await m.query(
-        "UPDATE entity_disputes SET state='closed',closed_at=clock_timestamp(),outcome=$2 WHERE reference=$1",
+      const [[{ date }]] = await m.query<[{ date: string }[], number]>(
+        `UPDATE entity_disputes SET state='closed',closed_at=clock_timestamp(),outcome=$2 WHERE reference=$1 RETURNING to_char(closed_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS date`,
         [reference, outcome],
       );
       await m.query(
         'INSERT INTO entity_dispute_reviews(reference,reviewer_stake_address,outcome) VALUES($1,$2,$3)',
         [reference, reviewer.stakeKey, outcome],
+      );
+      await EntityMessages.queue(
+        m,
+        changed ? 'dispute_closed_changed' : 'dispute_closed_unchanged',
+        [{ kind: 'dispute', reference, email: row.email, locale: row.locale }],
+        { date, entity: row.entity, words: outcome },
       );
       return { reference };
     });

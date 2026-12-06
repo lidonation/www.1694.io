@@ -1,3 +1,4 @@
+import { siteOrigin } from '../common/site-origin';
 import {
   HttpException,
   Injectable,
@@ -74,7 +75,7 @@ export function donorNamingMessage(
     return fail('invalid_name');
   return [
     '1694.io: control of a wallet that paid a treasury donation',
-    `Site: ${context.network === 'mainnet' ? 'https://www.1694.io' : 'https://preview.1694.io'}`,
+    `Site: ${siteOrigin(context.network)}`,
     `Network: Cardano ${context.network}`,
     `Name: ${name.name} (${name.id})`,
     ...context.donations.map((reference) => `Donation: ${reference}`),

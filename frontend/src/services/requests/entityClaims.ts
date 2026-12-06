@@ -60,8 +60,8 @@ function claim(id: string) {
 }
 export const issueClaimCode = (slug: string) =>
   request(`${entity(slug)}/code`, claimCodeSchema, {});
-export const submitClaim = (slug: string, input: ClaimInput) =>
-  request(entity(slug), ownClaimSchema, input);
+export const submitClaim = (slug: string, input: ClaimInput, locale?: string) =>
+  request(entity(slug), ownClaimSchema, { ...input, locale });
 export const readClaim = (id: string) => request(claim(id), ownClaimSchema);
 export const resendClaim = (id: string) =>
   request(`${claim(id)}/resend`, z.object({ sent: z.literal(true) }), {});
