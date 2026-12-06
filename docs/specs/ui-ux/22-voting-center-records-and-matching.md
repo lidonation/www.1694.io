@@ -92,9 +92,9 @@ Then spec 04's steps, drawn here with this content: [`Redelegate: preparing`](ht
 
 ## 9. Decisions
 
-Taken as defaults for this design, for Darlington to confirm or change:
+Taken as defaults for this design and **approved by Darlington on 6 December 2026** ("your defaults are good"). They are the decisions for the build:
 
-| # | Question | Default taken |
+| # | Question | Decision |
 |---|---|---|
 | 1 | Where the record and the match panel live | A second tab of the Voting Center, **Your record**, beside **Live actions**; the panel beside the record. Spec 21's page gets the tab row |
 | 2 | Where the Match column goes | Last, after Votes; the last row of each card below 768 px. The columns the directory already has keep their order |
