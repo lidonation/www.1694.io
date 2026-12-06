@@ -1,4 +1,5 @@
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
+import { EntityReviewQueues1796424400000 } from '../src/migrations/1796424400000-EntityReviewQueues';
 import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import 'reflect-metadata';
 import {
@@ -45,7 +46,7 @@ const stake = (n: number) =>
     'stake_test',
     bech32.toWords(Uint8Array.from([0xe0, ...new Array<number>(28).fill(n)])),
   );
-const actors = [stake(1), stake(2), stake(3), stake(4)];
+const actors = [stake(1), stake(2), stake(3), stake(4), stake(5)];
 const origin = 'https://preview.1694.io';
 const entityId = 'ent_claim_test';
 const form = {
@@ -137,6 +138,7 @@ describe.skipIf(!databaseUrl)(
         await new EntityRecordTemplates1796424200000().up(m as never);
         await new EntityDisputes1796422000000().up(m as never);
         await new EntityMessages1796424300000().up(m as never);
+        await new EntityReviewQueues1796424400000().up(m as never);
         for (const [id, slug] of [
           [entityId, 'claim-test'],
           ['ent_no_domain', 'no-domain'],
@@ -302,7 +304,7 @@ describe.skipIf(!databaseUrl)(
         .expect(201);
     });
 
-    it('keeps form data and tokens private, and excludes unconfirmed claims from review', async () => {
+    it('keeps form data and tokens private, and shows reviewers a claim waiting for its email without letting them decide it', async () => {
       const details = await db.query(
         'SELECT * FROM entity_details WHERE entity_id=$1',
         [entityId],
@@ -325,19 +327,56 @@ describe.skipIf(!databaseUrl)(
         claim.id,
         expect.any(String),
       );
+      const time: unknown = expect.any(String);
+      const waiting = {
+        id: claim.id,
+        state: 'submitted',
+        queueState: 'waiting_for_email',
+        emailConfirmedAt: null,
+        emailLinkSentAt: time,
+        emailLinkExpiresAt: time,
+        reviewStartedBy: null,
+      };
+      const list = await http()
+        .get('/entity-review/claims')
+        .set('Cookie', cookies(0))
+        .expect(200);
+      expect(list.body).toMatchObject({ data: [waiting], totalItems: 1 });
+      const [row] = (list.body as { data: Array<Record<string, string>> }).data;
+      expect(
+        Date.parse(row.emailLinkExpiresAt) - Date.parse(row.emailLinkSentAt),
+      ).toBe(24 * 60 * 60 * 1000);
       expect(
         (
           await http()
-            .get('/entity-review/claims')
+            .get(`/entity-review/claims/${claim.id}`)
             .set('Cookie', cookies(0))
             .expect(200)
-        ).body.data,
+        ).body,
+      ).toMatchObject(waiting);
+      const before = await db.query<unknown[]>(
+        'SELECT state, review_started_at, review_started_by FROM entity_claims WHERE id=$1',
+        [claim.id],
+      );
+      for (const [decision, extra] of [
+        ['start_review', {}],
+        ['approve', {}],
+        ['decline', { reason: 'No code on the site.' }],
+      ] as const)
+        await decide(claim.id, decision, extra).expect(409);
+      expect(
+        await db.query(
+          'SELECT state, review_started_at, review_started_by FROM entity_claims WHERE id=$1',
+          [claim.id],
+        ),
+      ).toEqual(before);
+      expect(await db.query('SELECT id FROM entity_messages')).toEqual([]);
+      expect(
+        await db.query(
+          `SELECT id FROM entity_review_audit WHERE details->>'claimId'=$1`,
+          [claim.id],
+        ),
       ).toEqual([]);
-      await http()
-        .get(`/entity-review/claims/${claim.id}`)
-        .set('Cookie', cookies(0))
-        .expect(404);
-      await decide(claim.id, 'approve').expect(404);
       await http()
         .get(`/entity-claims/${claim.id}`)
         .set('Cookie', cookies(2))
@@ -424,7 +463,24 @@ describe.skipIf(!databaseUrl)(
       await decide(first.id, 'start_review')
         .expect(200)
         .expect((r) => expect(r.body.state).toBe('in_review'));
-      await decide(first.id, 'approve').expect(200);
+      // A decided claim has left the queue, so it carries no queue state.
+      await decide(first.id, 'approve')
+        .expect(200)
+        .expect((r) =>
+          expect(r.body).toMatchObject({
+            state: 'approved',
+            queueState: null,
+            reviewStartedBy: actors[0],
+          }),
+        );
+      expect(
+        (
+          await http()
+            .get(`/entity-review/claims/${first.id}`)
+            .set('Cookie', cookies(0))
+            .expect(200)
+        ).body.queueState,
+      ).toBeNull();
       const own = await http()
         .get('/entities/claim-test/me')
         .set('Cookie', cookies(1))
@@ -448,6 +504,7 @@ describe.skipIf(!databaseUrl)(
       ).toEqual({ state: 'managed_by_another', claimPending: false });
       const second = await start(2, 'claim-test', { locale: 'ja' });
       await confirm(second.id);
+      await decide(second.id, 'start_review').expect(200);
       await decide(second.id, 'approve').expect(200);
       expect(
         (
@@ -490,6 +547,7 @@ describe.skipIf(!databaseUrl)(
         ['claim_review_started', first.id],
         ['claim_approved', first.id],
         ['someone_asked', first.id],
+        ['claim_review_started', second.id],
         ['claim_approved', second.id],
         ['second_manager_approved', first.id],
       ]);
@@ -523,8 +581,10 @@ describe.skipIf(!databaseUrl)(
     it('declines with a private reason and date, permits retry and never reveals rejection to visitors', async () => {
       const claim = await start();
       await confirm(claim.id);
-      await decide(claim.id, 'decline').expect(400);
-      await decide(claim.id, 'decline', { reason: ' ' }).expect(400);
+      await decide(claim.id, 'decline').expect(422);
+      await decide(claim.id, 'decline', { reason: ' ' }).expect(422);
+      await decide(claim.id, 'decline', { reason: 7 }).expect(400);
+      await decide(claim.id, 'start_review').expect(200);
       await decide(claim.id, 'decline', {
         reason: 'The site did not publish your code.',
       }).expect(200);
@@ -562,6 +622,8 @@ describe.skipIf(!databaseUrl)(
     it('rolls back the decision, count, Record and audit when the outbox insert fails', async () => {
       const claim = await start();
       await confirm(claim.id);
+      await decide(claim.id, 'start_review').expect(200);
+      await db.query('DELETE FROM entity_messages');
       const before = await db.query(
         'SELECT * FROM entity_records WHERE entity_id=$1',
         [entityId],
@@ -582,7 +644,7 @@ describe.skipIf(!databaseUrl)(
             claim.id,
           ])
         )[0].state,
-      ).toBe('submitted');
+      ).toBe('in_review');
       expect(
         (
           await db.query(
@@ -599,10 +661,10 @@ describe.skipIf(!databaseUrl)(
       expect(await db.query('SELECT id FROM entity_messages')).toEqual([]);
       expect(
         await db.query(
-          `SELECT id FROM entity_review_audit WHERE details->>'claimId'=$1`,
+          `SELECT decision FROM entity_review_audit WHERE details->>'claimId'=$1`,
           [claim.id],
         ),
-      ).toEqual([]);
+      ).toEqual([{ decision: 'claim_start_review' }]);
     });
 
     it('limits concurrent email resends and code issuance across replicas; SMTP failure leaves no open claim', async () => {
@@ -693,6 +755,8 @@ describe.skipIf(!databaseUrl)(
       const b = await start(2);
       await confirm(a.id);
       await confirm(b.id);
+      await decide(a.id, 'start_review').expect(200);
+      await decide(b.id, 'start_review').expect(200);
       await Promise.all([
         decide(a.id, 'approve').expect(200),
         decide(b.id, 'approve').expect(200),
@@ -754,6 +818,7 @@ describe.skipIf(!databaseUrl)(
       const before = await db.query(
         'SELECT * FROM entity_details ORDER BY entity_id,field',
       );
+      await new EntityReviewQueues1796424400000().down(db as never);
       await new EntityMessages1796424300000().down(db as never);
       await new EntityClaims1796422000000().down(db as never);
       const [absent] = await db.query<{ table: string | null }[]>(
@@ -762,10 +827,163 @@ describe.skipIf(!databaseUrl)(
       expect(absent.table).toBeNull();
       await new EntityClaims1796422000000().up(db as never);
       await new EntityMessages1796424300000().up(db as never);
+      await new EntityReviewQueues1796424400000().up(db as never);
       expect(
         await db.query('SELECT * FROM entity_details ORDER BY entity_id,field'),
       ).toEqual(before);
       expect(await code()).toMatch(/^1694-claim-/);
+    });
+
+    it('refuses Approve and Decline until a review is started, and any reviewer may decide one another started', async () => {
+      lists.preview = [actors[0], actors[4]];
+      const claim = await start();
+      await confirm(claim.id);
+      await decide(claim.id, 'approve').expect(409);
+      await decide(claim.id, 'decline', { reason: 'Too early.' }).expect(409);
+      expect(
+        (
+          await db.query<{ state: string }[]>(
+            'SELECT state FROM entity_claims WHERE id=$1',
+            [claim.id],
+          )
+        )[0].state,
+      ).toBe('submitted');
+      await decide(claim.id, 'start_review').expect(200);
+      await decide(claim.id, 'start_review').expect(409);
+      await post(`/entity-review/claims/${claim.id}/decide`, 4)
+        .send({ decision: 'approve' })
+        .expect(200);
+      expect(
+        await db.query(
+          `SELECT reviewer_stake_address AS reviewer, decision FROM entity_review_audit WHERE details->>'claimId'=$1 ORDER BY id`,
+          [claim.id],
+        ),
+      ).toEqual([
+        { reviewer: actors[0], decision: 'claim_start_review' },
+        { reviewer: actors[4], decision: 'claim_approve' },
+      ]);
+    });
+
+    it('carries the entity, its managers and domain, and who started the review, to reviewers only', async () => {
+      const manager = await start(2);
+      await confirm(manager.id);
+      await decide(manager.id, 'start_review').expect(200);
+      await decide(manager.id, 'approve').expect(200);
+      const claim = await start();
+      await confirm(claim.id);
+      await decide(claim.id, 'start_review').expect(200);
+      const entity = {
+        id: entityId,
+        slug: 'claim-test',
+        name: 'claim-test',
+        kind: 'company',
+        initials: 'CT',
+        logo: null,
+        managers: 1,
+        domain: 'example.org',
+      };
+      const item = {
+        id: claim.id,
+        state: 'in_review',
+        queueState: 'in_review',
+        stakeKey: actors[1],
+        reviewStartedBy: actors[0],
+        emailLinkSentAt: null,
+        emailLinkExpiresAt: null,
+        entity,
+      };
+      const list = await http()
+        .get('/entity-review/claims')
+        .set('Cookie', cookies(0))
+        .expect(200);
+      expect((list.body as { data: unknown[] }).data).toEqual([
+        expect.objectContaining(item),
+      ]);
+      expect(
+        (
+          await http()
+            .get(`/entity-review/claims/${claim.id}`)
+            .set('Cookie', cookies(0))
+            .expect(200)
+        ).body,
+      ).toEqual(expect.objectContaining(item));
+      const own = await http()
+        .get(`/entity-claims/${claim.id}`)
+        .set('Cookie', cookies(1))
+        .expect(200);
+      const me = await http()
+        .get('/entities/claim-test/me')
+        .set('Cookie', cookies(1))
+        .expect(200);
+      for (const body of [
+        own.body as object,
+        (me.body as { claim: object }).claim,
+      ]) {
+        expect(body).toMatchObject({ id: claim.id, state: 'in_review' });
+        expect(JSON.stringify(body)).not.toContain(actors[0]);
+        expect(body).not.toHaveProperty('reviewStartedBy');
+        expect(body).not.toHaveProperty('entity');
+      }
+      expect(
+        (
+          await db.query<{ checked_domain: string | null }[]>(
+            'SELECT checked_domain FROM entity_claims WHERE id=$1',
+            [claim.id],
+          )
+        )[0].checked_domain,
+      ).toBe('example.org');
+      await cool();
+      const noDomain = await start(1, 'no-domain', {
+        email: 'person@elsewhere.example',
+        note: 'We have no website.',
+      });
+      expect(
+        (
+          await db.query<{ checked_domain: string | null }[]>(
+            'SELECT checked_domain FROM entity_claims WHERE id=$1',
+            [noDomain.id],
+          )
+        )[0].checked_domain,
+      ).toBeNull();
+    });
+
+    it('tells each manager, and only them, when a claim on their profile is confirmed', async () => {
+      for (const i of [1, 2]) {
+        const manager = await start(i);
+        await confirm(manager.id);
+        await decide(manager.id, 'start_review').expect(200);
+        await decide(manager.id, 'approve').expect(200);
+      }
+      await db.query('DELETE FROM entity_messages');
+      const records = await db.query<unknown[]>(
+        'SELECT * FROM entity_records ORDER BY id',
+      );
+      const audit = await db.query<unknown[]>(
+        'SELECT * FROM entity_review_audit ORDER BY id',
+      );
+      const managers = await db.query<{ id: string }[]>(
+        "SELECT id::text FROM entity_claims WHERE state='approved' ORDER BY id",
+      );
+      const claim = await start(3);
+      expect(await db.query('SELECT id FROM entity_messages')).toEqual([]);
+      await confirm(claim.id);
+      const messages = await db.query<
+        { template_key: string; recipient_reference: string }[]
+      >(
+        'SELECT template_key, recipient_reference FROM entity_messages ORDER BY recipient_reference',
+      );
+      expect(messages).toEqual(
+        managers.map(({ id }) => ({
+          template_key: 'someone_asked',
+          recipient_reference: id,
+        })),
+      );
+      expect(
+        await db.query('SELECT * FROM entity_records ORDER BY id'),
+      ).toEqual(records);
+      expect(
+        await db.query('SELECT * FROM entity_review_audit ORDER BY id'),
+      ).toEqual(audit);
     });
 
     it('removes reviewer access on the next request while its session remains valid', async () => {

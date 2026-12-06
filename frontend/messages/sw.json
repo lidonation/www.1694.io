@@ -3577,7 +3577,7 @@
     "linkBlock": {
       "group": {
         "title": "Ukurasa wa kikundi",
-        "text": "{name} pia inaendesha mchakato wa ufadhili. Mizunguko, mapendekezo na takwimu zake ziko kwenye ukurasa wa kikundi.",
+        "text": "Rekodi za ufadhili za {name} ziko kwenye ukurasa wa kikundi chake.",
         "link": "Nenda kwenye ukurasa wa kikundi",
         "linkName": "Nenda kwenye ukurasa wa kikundi wa {name}"
       },
@@ -3718,9 +3718,7 @@
       "none": "Hakuna pendekezo nje ya mnyororo lililounganishwa na taasisi hii."
     },
     "group": {
-      "title": "Mapendekezo nje ya mnyororo · Fedha",
-      "lead": "{name} pia inaendesha mchakato wa ufadhili",
-      "body": "Mizunguko yake, mapendekezo na takwimu nne (zilizopokelewa, zilizotolewa, zilizosambazwa, zilizorejeshwa) ziko kwenye ukurasa wa kikundi chake, na hapo pekee."
+      "title": "Mapendekezo nje ya mnyororo · Fedha"
     },
     "funds": {
       "title": "Fedha",

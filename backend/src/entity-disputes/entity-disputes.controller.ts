@@ -23,6 +23,7 @@ import { ZodValidationPipe } from '../common/validation';
 import {
   closeDisputeSchema,
   disputeBodySchema,
+  type CloseDispute,
   disputeQueueSchema,
   disputeReferenceSchema,
   disputeSlugSchema,
@@ -94,15 +95,10 @@ export class EntityDisputeReviewController {
   close(
     @Param('reference', new ZodValidationPipe(disputeReferenceSchema))
     reference: string,
-    @Body(new ZodValidationPipe(closeDisputeSchema))
-    input: { outcome: string; changed?: boolean },
+    @Body(new ZodValidationPipe(closeDisputeSchema, { required: ['words'] }))
+    input: CloseDispute,
     @Req() req: EntityReviewRequest,
   ) {
-    return this.disputes.close(
-      reference,
-      input.outcome,
-      req.entityReviewer,
-      input.changed,
-    );
+    return this.disputes.close(reference, input, req.entityReviewer);
   }
 }

@@ -103,3 +103,66 @@ test('the review queue answers not found to anyone off the list, and decisions r
   expect(url).toMatch(/\/entity-review\/details\/id%2F..%2Fx\/decide$/);
   expect(init.body).toBe('{"decision":"decline","reason":"Why"}');
 });
+
+test('reads one entity’s changes per item and lists them as today’s screen shows them', async () => {
+  const change = (id: string, field: string) => ({
+    id,
+    entityId: 'ent_kijani',
+    field,
+    oldValue: null,
+    newValue: 'New',
+    submittedAt: '2026-12-02T09:00:00Z',
+    state: 'pending',
+    decidedAt: null,
+    reason: null,
+  });
+  const fetch = reply(200, {
+    data: [
+      {
+        entity: {
+          id: 'ent_kijani',
+          slug: 'kijani-labs',
+          name: 'Kijani Labs',
+          kind: 'company',
+          initials: 'KL',
+          logo: null,
+          managers: 2,
+          domain: 'kijani.example',
+        },
+        checkedDomains: ['kijani.example'],
+        submittedAt: '2026-12-02T09:00:00Z',
+        changes: [change('a', 'name'), change('b', 'website')],
+      },
+    ],
+    totalItems: 4,
+    totalChanges: 7,
+    currentPage: 2,
+    itemsPerPage: 1,
+    totalPages: 4,
+  });
+  vi.stubGlobal('fetch', fetch);
+  expect(await getDetailQueue(2)).toEqual({
+    status: 'found',
+    queue: {
+      data: [
+        {
+          ...change('a', 'name'),
+          entitySlug: 'kijani-labs',
+          entityName: 'Kijani Labs',
+        },
+        {
+          ...change('b', 'website'),
+          entitySlug: 'kijani-labs',
+          entityName: 'Kijani Labs',
+        },
+      ],
+      totalItems: 7,
+      currentPage: 2,
+      itemsPerPage: 1,
+      totalPages: 4,
+    },
+  });
+  expect(String(fetch.mock.calls[0][0])).toMatch(
+    /\/entity-review\/details\?page=2&pageSize=24$/,
+  );
+});

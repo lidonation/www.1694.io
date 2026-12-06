@@ -43,11 +43,6 @@ function Identity({
       {identity.name}
     </span>
   );
-  const role = (
-    <p className="type-label">
-      {directory('fundingRole', { role: directory(mboFundingRole(detail)) })}
-    </p>
-  );
   if (identity.variant === 'entity-linked')
     return (
       <div
@@ -64,10 +59,14 @@ function Identity({
           {name}
         </h1>
         <Badge kind="neutral">{kindLabel}</Badge>
-        {role}
-        <Link href={identity.entity.href} arrow>
-          {t('entityProfile')}
-        </Link>
+        <div
+          data-link-block="entity"
+          className="border-border-subtle rounded-medium p-space-5 min-w-0 border wrap-anywhere [&>a]:min-h-11"
+        >
+          <Link href={identity.entity.href} arrow>
+            {t('entityProfile')}
+          </Link>
+        </div>
       </div>
     );
   const site = recordHandoff(
@@ -88,7 +87,9 @@ function Identity({
         name={name}
         kindLabel={kindLabel}
       />
-      {role}
+      <p className="type-label">
+        {directory('fundingRole', { role: directory(mboFundingRole(detail)) })}
+      </p>
       <p lang="en" translate="no" className="type-body text-text-secondary">
         {identity.description}
       </p>

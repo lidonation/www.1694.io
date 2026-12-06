@@ -1,0 +1,320 @@
+{
+  "network": "preview",
+  "depthApproval": null,
+  "gatewaySupportedKinds": [],
+  "transactions": {
+    "setup": {
+      "txHash": "7eb1d0b3ab64505739dba9a789977ef3f0e24ca8716e5a2a2e81cd56813e5eab",
+      "accepted": true,
+      "feeLovelace": 167129,
+      "depositDeltaLovelace": 2000000,
+      "input": "68d6689aa42c4f63168600c5ff5a60c1ec64116111b752ca7798d4bf2824c363#0",
+      "requiredKindsFromBody": [],
+      "metadata": null,
+      "gatewaySupported": false,
+      "observedBlockHeight": 4933128,
+      "observedDepth": 19,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "action": {
+      "txHash": "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+      "accepted": true,
+      "feeLovelace": 173993,
+      "depositDeltaLovelace": 1000000000,
+      "input": "7eb1d0b3ab64505739dba9a789977ef3f0e24ca8716e5a2a2e81cd56813e5eab#0",
+      "requiredKindsFromBody": [],
+      "metadata": null,
+      "gatewaySupported": false,
+      "observedBlockHeight": 4933129,
+      "observedDepth": 18,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "withdrawal": {
+      "txHash": "c32be88d5cd6e6b4d15991900d7885d7c1e81460a93d049edc9d2d6fee14bcd9",
+      "accepted": true,
+      "feeLovelace": 180945,
+      "depositDeltaLovelace": 0,
+      "input": "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899#0",
+      "requiredKindsFromBody": [
+        "withdrawal"
+      ],
+      "metadata": {
+        "1694": {
+          "entity": "ent_preview519",
+          "action": [
+            "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+            0
+          ],
+          "nonce": "004b9c535d5365d4a34964ccf3f1f62f"
+        }
+      },
+      "gatewaySupported": false,
+      "missingWitnessRefused": true,
+      "observedBlockHeight": 4933130,
+      "observedDepth": 17,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "delegation": {
+      "txHash": "1f69d70457ecedd81e9d7e99ad9a81ac90caeb5d800fc649976da8afa3b2fe8a",
+      "accepted": true,
+      "feeLovelace": 181253,
+      "depositDeltaLovelace": 0,
+      "input": "c32be88d5cd6e6b4d15991900d7885d7c1e81460a93d049edc9d2d6fee14bcd9#0",
+      "requiredKindsFromBody": [
+        "delegation"
+      ],
+      "metadata": {
+        "1694": {
+          "entity": "ent_preview519",
+          "action": [
+            "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+            0
+          ],
+          "nonce": "004b9c535d5365d4a34964ccf3f1f62f"
+        }
+      },
+      "gatewaySupported": false,
+      "missingWitnessRefused": true,
+      "observedBlockHeight": 4933133,
+      "observedDepth": 14,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "deregistration": {
+      "txHash": "4bb9800cdf810276bc1293c877950920057f58b874dee96fae2f6633b2f768ed",
+      "accepted": true,
+      "feeLovelace": 181385,
+      "depositDeltaLovelace": -2000000,
+      "input": "1f69d70457ecedd81e9d7e99ad9a81ac90caeb5d800fc649976da8afa3b2fe8a#0",
+      "requiredKindsFromBody": [
+        "deregistration"
+      ],
+      "metadata": {
+        "1694": {
+          "entity": "ent_preview519",
+          "action": [
+            "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+            0
+          ],
+          "nonce": "004b9c535d5365d4a34964ccf3f1f62f"
+        }
+      },
+      "gatewaySupported": false,
+      "missingWitnessRefused": true,
+      "observedBlockHeight": 4933136,
+      "observedDepth": 11,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "registration": {
+      "txHash": "36f7154c8f80b42a6265edab3d790b83bf1cb814509ae589dabd6057155f5ca7",
+      "accepted": true,
+      "feeLovelace": 181385,
+      "depositDeltaLovelace": 2000000,
+      "input": "4bb9800cdf810276bc1293c877950920057f58b874dee96fae2f6633b2f768ed#0",
+      "requiredKindsFromBody": [
+        "registration"
+      ],
+      "metadata": {
+        "1694": {
+          "entity": "ent_preview519",
+          "action": [
+            "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+            0
+          ],
+          "nonce": "004b9c535d5365d4a34964ccf3f1f62f"
+        }
+      },
+      "gatewaySupported": false,
+      "missingWitnessRefused": true,
+      "observedBlockHeight": 4933139,
+      "observedDepth": 8,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "release": {
+      "txHash": "2bbb999203d2c5a3cae5fab2f8b4b08d931254cf3474c1f3bc1213d75b2c9c83",
+      "accepted": true,
+      "feeLovelace": 181385,
+      "depositDeltaLovelace": -2000000,
+      "input": "36f7154c8f80b42a6265edab3d790b83bf1cb814509ae589dabd6057155f5ca7#0",
+      "requiredKindsFromBody": [
+        "deregistration"
+      ],
+      "metadata": {
+        "1694": {
+          "entity": "ent_preview519",
+          "action": [
+            "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+            0
+          ],
+          "nonce": "004b9c535d5365d4a34964ccf3f1f62f"
+        }
+      },
+      "gatewaySupported": false,
+      "missingWitnessRefused": true,
+      "observedBlockHeight": 4933141,
+      "observedDepth": 6,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "legacy-registration": {
+      "txHash": "ef4b8b6656a5247f730aeb75ca6fc2185c3378d336e653a4081183c8ec777f4f",
+      "accepted": true,
+      "feeLovelace": 175093,
+      "depositDeltaLovelace": 2000000,
+      "input": "2bbb999203d2c5a3cae5fab2f8b4b08d931254cf3474c1f3bc1213d75b2c9c83#0",
+      "requiredKindsFromBody": [],
+      "metadata": {
+        "1694": {
+          "entity": "ent_preview519",
+          "action": [
+            "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+            0
+          ],
+          "nonce": "004b9c535d5365d4a34964ccf3f1f62f"
+        }
+      },
+      "gatewaySupported": false,
+      "observedBlockHeight": 4933142,
+      "observedDepth": 5,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "plain-payment": {
+      "txHash": "05cdabf9d894b938dcae22c1845662d8279c100230d821107ed5f305c6007d83",
+      "accepted": true,
+      "feeLovelace": 174873,
+      "depositDeltaLovelace": 0,
+      "input": "ef4b8b6656a5247f730aeb75ca6fc2185c3378d336e653a4081183c8ec777f4f#0",
+      "requiredKindsFromBody": [],
+      "metadata": {
+        "1694": {
+          "entity": "ent_preview519",
+          "action": [
+            "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+            0
+          ],
+          "nonce": "004b9c535d5365d4a34964ccf3f1f62f"
+        }
+      },
+      "gatewaySupported": false,
+      "observedBlockHeight": 4933143,
+      "observedDepth": 4,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    },
+    "drep-text": {
+      "txHash": "2cb396ad73e4df174ec23ebff9d8efc308d939679e87794d71000cb135e06b3d",
+      "accepted": true,
+      "feeLovelace": 168801,
+      "depositDeltaLovelace": 0,
+      "input": "05cdabf9d894b938dcae22c1845662d8279c100230d821107ed5f305c6007d83#0",
+      "requiredKindsFromBody": [],
+      "metadata": {
+        "1694": "004b9c535d5365d4a34964ccf3f1f62f"
+      },
+      "gatewaySupported": false,
+      "observedBlockHeight": 4933145,
+      "observedDepth": 2,
+      "observedAtTip": {
+        "hash": "886047e9369bd9c49ba141b424d0981ffa0a221e67a48917b7d18e308cbea248",
+        "epoch_no": 1503,
+        "era": "Conway",
+        "abs_slot": 129909278,
+        "epoch_slot": 50078,
+        "block_height": 4933146,
+        "block_no": 4933146,
+        "block_time": 1796565278
+      }
+    }
+  },
+  "scriptHash": "3a8edb124c9b0288b884abfe970473dcaf9e240883cdb367623e5dc6",
+  "rewardAddress": "stake_test17qagakcjfjds9z9csj4la9cyw0w2l83ypzpumvm8vgl9m3sr5klqz",
+  "payerAddress": "addr_test1qrsxnj5fjuklej322m03z6dcx8k79jztyff3jr9g0rh093ge7jj9shw4kaq299d8uc7wtp287nt8e96p3kn0jtkekhqqul0ma4",
+  "cliVersion": "cardano-cli 11.2.3.0 - linux-x86_64 - ghc-9.6\ngit rev fef83fed01d7926f3de83b3b917be5a4a48768b5",
+  "nonce": "004b9c535d5365d4a34964ccf3f1f62f",
+  "derivationIndex": 519,
+  "proposedDepthBlocks": 432,
+  "depthProposalReason": "Preview genesis securityParameter k=432; conservative settlement policy, not absolute finality. Darlington approval is absent.",
+  "explorerCheck": {
+    "route": "https://preview.cardanoscan.io/transaction/<hash>",
+    "status": 403,
+    "result": "Blocked; independent Koios fee/deposit check passed, explorer UI not checked"
+  }
+}

@@ -17,11 +17,18 @@ import type { Reviewer } from '../entity-review/entity-review.contract';
 import { entityNetwork } from '../entity-registry/entity-network';
 import { disputeClientBucket } from './dispute-client';
 import {
+  REVIEW_ENTITY_SQL,
+  reviewEntity,
+  type StoredReviewEntity,
+} from '../entity-review/review-entity';
+import {
   escapeDisputeText,
+  type CloseDispute,
   type DisputeInput,
   type DisputeQueue,
   type DisputeReceipt,
   type DisputeRow,
+  type ReviewDispute,
 } from './entity-disputes.contract';
 
 export class DisputeRateLimitException extends HttpException {
@@ -39,10 +46,13 @@ export class DisputeRateLimitException extends HttpException {
 const limits = { client: 5, entity: 20, windowSeconds: 60 } as const;
 const columns = `reference,entity_id AS "entityId",network,subject,text,email,
   account_stake_address AS account,state,submitted_at::text AS "submittedAt",
-  closed_at::text AS "closedAt",outcome`;
-function privateView(row: DisputeRow): DisputeRow {
+  closed_at::text AS "closedAt",outcome,closed_with_change AS changed,
+  (SELECT ${REVIEW_ENTITY_SQL} FROM entities e WHERE e.id=d.entity_id) AS entity`;
+type StoredDispute = DisputeRow & { entity: StoredReviewEntity };
+function privateView({ entity, ...row }: StoredDispute): ReviewDispute {
   return {
     ...row,
+    entity: reviewEntity(entity),
     text: escapeDisputeText(row.text),
     email: escapeDisputeText(row.email),
     account: row.account === null ? null : escapeDisputeText(row.account),
@@ -134,8 +144,8 @@ export class EntityDisputesService {
   }
 
   async list(reviewer: Reviewer, page: DisputeQueue) {
-    const rows = await this.db.query<DisputeRow[]>(
-      `SELECT ${columns} FROM entity_disputes
+    const rows = await this.db.query<StoredDispute[]>(
+      `SELECT ${columns} FROM entity_disputes d
       WHERE network=$1 AND state=$2 ORDER BY submitted_at,reference LIMIT $3 OFFSET $4`,
       [
         reviewer.network,
@@ -152,19 +162,19 @@ export class EntityDisputesService {
   }
 
   async open(reference: string, reviewer: Reviewer) {
-    const [row] = await this.db.query<DisputeRow[]>(
-      `SELECT ${columns} FROM entity_disputes WHERE reference=$1 AND network=$2`,
+    const [row] = await this.db.query<StoredDispute[]>(
+      `SELECT ${columns} FROM entity_disputes d WHERE reference=$1 AND network=$2`,
       [reference, reviewer.network],
     );
     if (!row) throw new NotFoundException();
     return privateView(row);
   }
 
+  /** Closing tells the person who raised it and adds nothing to the Record (spec 18 decision 6). */
   close(
     reference: string,
-    outcome: string,
+    { changed, words: outcome }: CloseDispute,
     reviewer: Reviewer,
-    changed = false,
   ) {
     return this.db.transaction(async (m) => {
       const [row] = await m.query<
@@ -184,8 +194,8 @@ export class EntityDisputesService {
       if (row.state !== 'open')
         throw new ConflictException('This dispute is already closed.');
       const [[{ date }]] = await m.query<[{ date: string }[], number]>(
-        `UPDATE entity_disputes SET state='closed',closed_at=clock_timestamp(),outcome=$2 WHERE reference=$1 RETURNING to_char(closed_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS date`,
-        [reference, outcome],
+        `UPDATE entity_disputes SET state='closed',closed_at=clock_timestamp(),outcome=$2,closed_with_change=$3 WHERE reference=$1 RETURNING to_char(closed_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS date`,
+        [reference, outcome, changed],
       );
       await m.query(
         'INSERT INTO entity_dispute_reviews(reference,reviewer_stake_address,outcome) VALUES($1,$2,$3)',

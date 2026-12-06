@@ -1,0 +1,5 @@
+{
+  "type": "CertificateConway",
+  "description": "Legacy stake registration (negative control)",
+  "cborHex": "82008201581c3a8edb124c9b0288b884abfe970473dcaf9e240883cdb367623e5dc6"
+}

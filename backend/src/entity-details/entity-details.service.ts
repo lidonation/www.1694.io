@@ -1,3 +1,4 @@
+import type { MessageRecipient } from '../entity-messages/entity-message.contract';
 import { EntityMessages } from '../entity-messages/entity-messages';
 import {
   BadRequestException,
@@ -15,17 +16,24 @@ import {
 } from '../entity-registry/entity-profile.contract';
 import type { Reviewer } from '../entity-review/entity-review.contract';
 import {
+  REVIEW_ENTITY_SQL,
+  reviewEntity,
+  type StoredReviewEntity,
+} from '../entity-review/review-entity';
+import {
   detailLabels,
   reviewedFields,
   type DecideEntityDetail,
+  type DecideEntityDetails,
   type DetailChange,
   type DetailField,
-  type QueuedDetailChange,
+  type ReviewDetailGroup,
   type EditEntityDetails,
 } from './entity-details.contract';
 
+/** Changes still waiting for a reviewer; the queue and its count read the same rows. */
+export const DETAIL_QUEUE_SQL = `state='pending'`;
 const columns = `id::text,entity_id AS "entityId",field,old_value AS "oldValue",new_value AS "newValue",submitted_at AS "submittedAt",state,decided_at AS "decidedAt",reason`;
-const queued = `c.id::text,c.entity_id AS "entityId",c.field,c.old_value AS "oldValue",c.new_value AS "newValue",c.submitted_at AS "submittedAt",c.state,c.decided_at AS "decidedAt",c.reason`;
 @Injectable()
 export class EntityDetailsService {
   constructor(@InjectDataSource() private readonly db: DataSource) {}
@@ -139,23 +147,48 @@ export class EntityDetailsService {
     );
   }
 
+  /** One item per entity with changes waiting, oldest first (spec 18 section 5.3). */
   async queue(page: EntityPageQuery) {
     return this.db.transaction('REPEATABLE READ', async (m) => {
-      // The reviewer sees each profile by its current public name and canonical address.
-      const rows = await m.query<QueuedDetailChange[]>(
-        `SELECT ${queued}, e.slug AS "entitySlug", n.value #>> '{}' AS "entityName"
-        FROM entity_detail_changes c JOIN entities e ON e.id=c.entity_id
-        LEFT JOIN entity_details n ON n.entity_id=c.entity_id AND n.field='name'
-        WHERE c.state='pending' ORDER BY c.submitted_at,c.id LIMIT $1 OFFSET $2`,
+      const groups = await m.query<
+        {
+          entity: StoredReviewEntity;
+          checkedDomains: string[];
+          submittedAt: Date;
+        }[]
+      >(
+        `WITH waiting AS (
+          SELECT entity_id, min(submitted_at) AS first FROM entity_detail_changes
+          WHERE ${DETAIL_QUEUE_SQL} GROUP BY entity_id)
+        SELECT (SELECT ${REVIEW_ENTITY_SQL} FROM entities e WHERE e.id=w.entity_id) AS entity,
+          ARRAY(SELECT checked_domain FROM entity_claims
+            WHERE entity_id=w.entity_id AND state='approved' AND checked_domain IS NOT NULL
+            GROUP BY checked_domain ORDER BY min(decided_at), checked_domain) AS "checkedDomains",
+          w.first AS "submittedAt"
+        FROM waiting w ORDER BY w.first, w.entity_id LIMIT $1 OFFSET $2`,
         [page.pageSize, (page.page - 1) * page.pageSize],
       );
-      const [{ total }] = await m.query<{ total: number }[]>(
-        `SELECT count(*)::int AS total FROM entity_detail_changes WHERE state='pending'`,
+      const changes = await m.query<DetailChange[]>(
+        `SELECT ${columns} FROM entity_detail_changes
+        WHERE ${DETAIL_QUEUE_SQL} AND entity_id = ANY($1::text[]) ORDER BY submitted_at, id`,
+        [groups.map((g) => g.entity.id)],
       );
-      return entityPage(rows, total, page);
+      const [{ total, totalChanges }] = await m.query<
+        { total: number; totalChanges: number }[]
+      >(
+        `SELECT count(DISTINCT entity_id)::int AS total, count(*)::int AS "totalChanges"
+        FROM entity_detail_changes WHERE ${DETAIL_QUEUE_SQL}`,
+      );
+      const data: ReviewDetailGroup[] = groups.map((group) => ({
+        ...group,
+        entity: reviewEntity(group.entity),
+        changes: changes.filter((c) => c.entityId === group.entity.id),
+      }));
+      return { ...entityPage(data, total, page), totalChanges };
     });
   }
 
+  /** The one-change route stays until the rebuilt screens (UI Build 13.33) stop using it. */
   async decide(id: string, reviewer: Reviewer, input: DecideEntityDetail) {
     const [before] = await this.db.query<DetailChange[]>(
       `SELECT ${columns} FROM entity_detail_changes WHERE id=$1`,
@@ -174,77 +207,131 @@ export class EntityDetailsService {
         throw new ConflictException(
           'This change is no longer waiting for review.',
         );
-      let recordId: string | null = null;
-      if (input.decision === 'approve') {
-        const { entityId, field, newValue } = change;
-        const [current] = await m.query<{ value: unknown }[]>(
-          'SELECT value FROM entity_details WHERE entity_id=$1 AND field=$2',
-          [entityId, field],
-        );
-        const records = new EntityRecordsRepository(m);
-        if (field === 'logo') {
-          recordId = (
-            await records.appendTemplate(entityId, {
-              key:
-                current === undefined || current.value === null
-                  ? 'logo_added'
-                  : 'logo_changed',
-              params: {},
-            })
-          ).id;
-        } else if (
-          (field === 'name' || field === 'website') &&
-          typeof newValue === 'string'
-        ) {
-          recordId = (
-            await records.appendTemplate(entityId, {
-              key: field === 'name' ? 'name_changed' : 'website_changed',
-              params: {
-                old: typeof current?.value === 'string' ? current.value : null,
-                new: newValue,
-              },
-            })
-          ).id;
-        } else {
-          throw new ConflictException(
-            'This field does not have a reviewable change.',
-          );
-        }
-        await this.publish(m, entityId, field, newValue);
-      }
-      await m.query(
-        `UPDATE entity_detail_changes SET state=$2,decided_at=clock_timestamp(),reason=$3 WHERE id=$1`,
-        [
-          id,
-          input.decision === 'approve' ? 'approved' : 'declined',
-          input.decision === 'decline' ? input.reason : null,
-        ],
+      await this.apply(
+        m,
+        change,
+        reviewer,
+        input,
+        await EntityMessages.managers(m, [change.entityId]),
       );
-      await m.query(
-        `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)`,
-        [
-          change.entityId,
-          reviewer.network,
-          reviewer.stakeKey,
-          `detail_${input.decision}`,
-          input.decision === 'decline'
-            ? input.reason
-            : 'Reviewed change approved',
-          JSON.stringify({ changeId: id, field: change.field }),
-          recordId,
-        ],
-      );
-      const recipients = await EntityMessages.managers(m, [change.entityId]);
-      if (input.decision === 'approve')
-        await EntityMessages.queue(m, 'detail_approved', recipients, {
-          field: change.field,
-        });
-      else
-        await EntityMessages.queue(m, 'detail_refused', recipients, {
-          field: change.field,
-          reason: input.reason,
-        });
       return { decided: true };
     });
+  }
+
+  /** Every decision on one entity's changes in one transaction: all are saved, or none. */
+  async decideAll(
+    entityId: string,
+    reviewer: Reviewer,
+    input: DecideEntityDetails,
+  ) {
+    return this.db.transaction(async (m) => {
+      const [entity] = await m.query<{ id: string }[]>(
+        'SELECT id FROM entities WHERE id=$1 FOR UPDATE',
+        [entityId],
+      );
+      if (!entity) throw new NotFoundException();
+      const changes = await m.query<DetailChange[]>(
+        `SELECT ${columns} FROM entity_detail_changes
+        WHERE id = ANY($1::uuid[]) AND entity_id=$2 AND ${DETAIL_QUEUE_SQL} FOR UPDATE`,
+        [input.changes.map((c) => c.id), entityId],
+      );
+      if (changes.length !== input.changes.length)
+        throw new ConflictException(
+          'One of these changes is no longer waiting for review. Nothing was saved.',
+        );
+      // Every change is this entity's, so its managers are read once for the whole save.
+      const recipients = await EntityMessages.managers(m, [entityId]);
+      for (const decision of input.changes)
+        await this.apply(
+          m,
+          changes.find((c) => c.id === decision.id),
+          reviewer,
+          decision.decision === 'approve'
+            ? { decision: 'approve' }
+            : { decision: 'decline', reason: decision.reason },
+          recipients,
+        );
+      return { decided: changes.length };
+    });
+  }
+
+  /** Expects the entity and the change locked by the caller's transaction, and the entity's managers read in it. */
+  private async apply(
+    m: EntityManager,
+    change: DetailChange,
+    reviewer: Reviewer,
+    input: DecideEntityDetail,
+    recipients: MessageRecipient[],
+  ) {
+    const id = change.id;
+    let recordId: string | null = null;
+    if (input.decision === 'approve') {
+      const { entityId, field, newValue } = change;
+      const [current] = await m.query<{ value: unknown }[]>(
+        'SELECT value FROM entity_details WHERE entity_id=$1 AND field=$2',
+        [entityId, field],
+      );
+      const records = new EntityRecordsRepository(m);
+      if (field === 'logo') {
+        recordId = (
+          await records.appendTemplate(entityId, {
+            key:
+              current === undefined || current.value === null
+                ? 'logo_added'
+                : 'logo_changed',
+            params: {},
+          })
+        ).id;
+      } else if (
+        (field === 'name' || field === 'website') &&
+        typeof newValue === 'string'
+      ) {
+        recordId = (
+          await records.appendTemplate(entityId, {
+            key: field === 'name' ? 'name_changed' : 'website_changed',
+            params: {
+              old: typeof current?.value === 'string' ? current.value : null,
+              new: newValue,
+            },
+          })
+        ).id;
+      } else {
+        throw new ConflictException(
+          'This field does not have a reviewable change.',
+        );
+      }
+      await this.publish(m, entityId, field, newValue);
+    }
+    await m.query(
+      `UPDATE entity_detail_changes SET state=$2,decided_at=clock_timestamp(),reason=$3 WHERE id=$1`,
+      [
+        id,
+        input.decision === 'approve' ? 'approved' : 'declined',
+        input.decision === 'decline' ? input.reason : null,
+      ],
+    );
+    await m.query(
+      `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)`,
+      [
+        change.entityId,
+        reviewer.network,
+        reviewer.stakeKey,
+        `detail_${input.decision}`,
+        input.decision === 'decline'
+          ? input.reason
+          : 'Reviewed change approved',
+        JSON.stringify({ changeId: id, field: change.field }),
+        recordId,
+      ],
+    );
+    if (input.decision === 'approve')
+      await EntityMessages.queue(m, 'detail_approved', recipients, {
+        field: change.field,
+      });
+    else
+      await EntityMessages.queue(m, 'detail_refused', recipients, {
+        field: change.field,
+        reason: input.reason,
+      });
   }
 }

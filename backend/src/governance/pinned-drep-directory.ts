@@ -8,6 +8,7 @@ import {
 import { MAX_ADA_SUPPLY_LOVELACE } from '../common/ada-supply';
 import type { Metrics } from '../common/types';
 import { isVotingOption, sumLovelaceAsAda } from './drep-stake.util';
+import { gatewayFailureReason } from './gateway-failure';
 
 const maxPages = 100; // The gateway's 10,000-row capture limit.
 const maxCaptureBytes = 8 * 1024 * 1024;
@@ -99,6 +100,7 @@ const figures = capture.extend({
 
 type Capture = z.infer<typeof capture>;
 type Row = z.infer<typeof pinnedRow>;
+export type PinnedDRepRow = Row;
 type DirectoryFigures = Pick<
   Metrics,
   | 'totalRegisteredDReps'
@@ -281,14 +283,14 @@ export async function getPinnedDRepDirectory(
   if (Date.now() < entry.expiresAt) return entry.value;
   const current = entry;
   current.inFlight ??= load(gateway, network)
-    .catch(() => {
+    .catch((error: unknown) => {
       if (current.value !== null)
         logger.warn(
-          'Pinned DRep directory unavailable; using the existing directory readers',
+          `Pinned DRep directory unavailable (${gatewayFailureReason(error)}); using the existing directory readers`,
         );
       return null;
     })
-    .then((value) => {
+    .then((value: Directory | null) => {
       current.value = value;
       current.expiresAt = Date.now() + (value ? cacheMs : retryMs);
       return value;
@@ -296,5 +298,7 @@ export async function getPinnedDRepDirectory(
     .finally(() => {
       current.inFlight = undefined;
     });
-  return current.inFlight;
+  // Like the v0 directory, keep serving the last complete capture while it
+  // refreshes, so only a cold or failed load waits on the gateway walk.
+  return current.value ?? current.inFlight;
 }

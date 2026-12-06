@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   editEntityDetailsSchema,
   decideEntityDetailSchema,
+  decideEntityDetailsSchema,
 } from './entity-details.contract';
 
 describe('entity detail edit contract', () => {
@@ -66,5 +67,40 @@ describe('entity detail edit contract', () => {
         reason: 'Use the official name',
       }),
     ).toEqual({ decision: 'decline', reason: 'Use the official name' });
+  });
+  it('takes every decision on an entity once, with a reason for each refusal', () => {
+    const [a, b, c] = [
+      '00000000-0000-4000-8000-00000000000a',
+      '00000000-0000-4000-8000-00000000000b',
+      '00000000-0000-4000-8000-00000000000c',
+    ];
+    expect(
+      decideEntityDetailsSchema.parse({
+        changes: [
+          { id: a, decision: 'approve' },
+          { id: b, decision: 'approve', reason: 'ignored' },
+          { id: c, decision: 'refuse', reason: 'Not the official name' },
+        ],
+      }),
+    ).toEqual({
+      changes: [
+        { id: a, decision: 'approve' },
+        { id: b, decision: 'approve' },
+        { id: c, decision: 'refuse', reason: 'Not the official name' },
+      ],
+    });
+    for (const changes of [
+      [],
+      [{ id: a, decision: 'refuse', reason: ' ' }],
+      [{ id: a, decision: 'decline', reason: 'old word' }],
+      [
+        { id: a, decision: 'approve' },
+        { id: a, decision: 'approve' },
+      ],
+      [{ id: 'not-a-uuid', decision: 'approve' }],
+    ])
+      expect(decideEntityDetailsSchema.safeParse({ changes }).success).toBe(
+        false,
+      );
   });
 });

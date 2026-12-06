@@ -167,6 +167,46 @@ test('refreshes a stale dispute without resubmitting its outcome', async () => {
   ).toHaveLength(1);
 });
 
+test('closes a dispute as the review API takes it: with no change, in the reviewer words', async () => {
+  session.isAuthenticated = true;
+  const reference = 'dsp_5b0f3c1e-9a2d-4c7e-8f61-2d4a6b8c0e13';
+  const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') return Response.json({ reference });
+    return Response.json({
+      reference,
+      entityId: claim.entityId,
+      submittedAt: claim.submittedAt,
+      state: 'open',
+      subject: 'wrong_detail',
+      text: 'The website is wrong.',
+      email: 'reporter@example.test',
+      account: null,
+      outcome: null,
+    });
+  });
+  vi.stubGlobal('fetch', fetch);
+  mount('disputes', reference);
+  fireEvent.input(await screen.findByRole('textbox', { name: 'Outcome' }), {
+    target: { value: 'The website is right.' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Close dispute' }));
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.filter(([, init]) => init?.method === 'POST'),
+    ).toHaveLength(1),
+  );
+  const [url, init] = fetch.mock.calls.find(
+    ([, init]) => init?.method === 'POST',
+  )!;
+  expect(url).toMatch(
+    new RegExp(`/entity-review/disputes/${reference}/close$`),
+  );
+  expect(JSON.parse(String(init?.body))).toEqual({
+    changed: false,
+    words: 'The website is right.',
+  });
+});
+
 test('shows the signed-in evidence but no decision controls for an unconfirmed claim', async () => {
   session.isAuthenticated = true;
   vi.stubGlobal(

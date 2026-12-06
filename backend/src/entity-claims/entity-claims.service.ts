@@ -16,6 +16,12 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { EntityRecordsRepository } from '../entity-registry/entity-records.repository';
 import type { Reviewer } from '../entity-review/entity-review.contract';
 import {
+  REVIEW_ENTITY_SQL,
+  reviewEntity,
+  websiteDomain,
+  type StoredReviewEntity,
+} from '../entity-review/review-entity';
+import {
   entityPage,
   type EntityPageQuery,
 } from '../entity-registry/entity-profile.contract';
@@ -23,6 +29,7 @@ import type {
   DecideEntityClaim,
   EntityMe,
   OwnEntityClaim,
+  ReviewClaim,
   SubmitEntityClaim,
 } from './entity-claims.contract';
 import { ClaimMailService } from './claim-mail.service';
@@ -31,6 +38,25 @@ const columns = `id::text, entity_id AS "entityId", code, name, role, email,
   published_code_url AS "publishedCodeUrl", note, authorised, state,
   submitted_at AS "submittedAt", email_confirmed_at AS "emailConfirmedAt",
   review_started_at AS "reviewStartedAt", decided_at AS "decidedAt", reason`;
+/** Every claim still waiting for a reviewer, including one waiting for its email (spec 18 decision 4). */
+export const CLAIM_QUEUE_SQL = `state IN ('submitted','in_review')`;
+/** How long a confirmation link stays valid; the reviewer's "link sent" is derived from it. */
+const LINK_TTL = `interval '24 hours'`;
+// Reviewers only: the claimant's own read never carries who started the review.
+const reviewColumns = `${columns}, stake_key AS "stakeKey",
+  review_started_by AS "reviewStartedBy",
+  CASE WHEN email_confirmed_at IS NULL THEN 'waiting_for_email'
+    WHEN ${CLAIM_QUEUE_SQL} THEN state END AS "queueState",
+  CASE WHEN email_confirmed_at IS NULL THEN token_expires_at-${LINK_TTL} END AS "emailLinkSentAt",
+  CASE WHEN email_confirmed_at IS NULL THEN token_expires_at END AS "emailLinkExpiresAt",
+  (SELECT ${REVIEW_ENTITY_SQL} FROM entities e WHERE e.id=c.entity_id) AS entity`;
+type StoredReviewClaim = Omit<ReviewClaim, 'entity'> & {
+  entity: StoredReviewEntity;
+};
+const reviewClaim = ({ entity, ...claim }: StoredReviewClaim): ReviewClaim => ({
+  ...claim,
+  entity: reviewEntity(entity),
+});
 const digest = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 type Entity = { id: string; name: string; website: string | null };
@@ -143,19 +169,13 @@ export class EntityClaimsService {
     });
   }
 
+  /** Returns the domain the email address was checked against, if the entity names one. */
   private checkEmail(entity: Entity, input: SubmitEntityClaim) {
-    let domain: string | null = null;
-    if (entity.website) {
-      try {
-        domain = new URL(entity.website).hostname
-          .toLowerCase()
-          .replace(/^www\./, '');
-      } catch {
-        throw new BadRequestException(
-          'The organisation website needs review before a claim can be submitted.',
-        );
-      }
-    }
+    const domain = websiteDomain(entity.website);
+    if (entity.website && !domain)
+      throw new BadRequestException(
+        'The organisation website needs review before a claim can be submitted.',
+      );
     if (
       (domain && input.email.split('@')[1].toLowerCase() !== domain) ||
       (!domain && !input.note.trim())
@@ -176,6 +196,7 @@ export class EntityClaimsService {
           },
         ],
       });
+    return domain;
   }
 
   async submit(slug: string, stakeKey: string, input: SubmitEntityClaim) {
@@ -188,7 +209,7 @@ export class EntityClaimsService {
       const entity = await this.entity(m, slug);
       await this.lockActor(m, entity.id, stakeKey);
       await this.mayStart(m, entity.id, stakeKey);
-      this.checkEmail(entity, input);
+      const checkedDomain = this.checkEmail(entity, input);
       const codes = await m.query<unknown[]>(
         `SELECT 1 FROM entity_claim_codes WHERE entity_id=$1 AND stake_key=$2 AND code=$3 AND expires_at>clock_timestamp()`,
         [entity.id, stakeKey, input.code],
@@ -206,7 +227,7 @@ export class EntityClaimsService {
         [entity.id, stakeKey],
       );
       await m.query(
-        `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,note,authorised,token_hash,token_expires_at,message_locale) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10,clock_timestamp()+interval '24 hours',$11)`,
+        `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,note,authorised,token_hash,token_expires_at,message_locale,checked_domain) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10,clock_timestamp()+${LINK_TTL},$11,$12)`,
         [
           id,
           entity.id,
@@ -219,6 +240,7 @@ export class EntityClaimsService {
           input.note,
           digest(token),
           input.locale ?? 'en',
+          checkedDomain,
         ],
       );
       return this.own(m, id, stakeKey);
@@ -257,7 +279,7 @@ export class EntityClaimsService {
       );
       const token = randomBytes(32).toString('hex');
       await m.query(
-        `UPDATE entity_claims SET token_hash=$2,token_expires_at=clock_timestamp()+interval '24 hours' WHERE id=$1`,
+        `UPDATE entity_claims SET token_hash=$2,token_expires_at=clock_timestamp()+${LINK_TTL} WHERE id=$1`,
         [id, digest(token)],
       );
       await this.mail.send(claim.email, name, id, token);
@@ -327,33 +349,40 @@ export class EntityClaimsService {
     };
   }
 
+  /** Every open claim oldest first, including one still waiting for its email (spec 18 decision 4). */
   async queue(page: EntityPageQuery) {
-    const open = `email_confirmed_at IS NOT NULL AND state IN ('submitted','in_review')`;
+    const open = CLAIM_QUEUE_SQL;
     const [rows, [{ total }]] = await Promise.all([
-      this.db.query<Array<OwnEntityClaim & { stakeKey: string }>>(
-        `SELECT ${columns},stake_key AS "stakeKey" FROM entity_claims WHERE ${open} ORDER BY submitted_at,id LIMIT $1 OFFSET $2`,
+      this.db.query<StoredReviewClaim[]>(
+        `SELECT ${reviewColumns} FROM entity_claims c WHERE ${open} ORDER BY submitted_at,id LIMIT $1 OFFSET $2`,
         [page.pageSize, (page.page - 1) * page.pageSize],
       ),
       this.db.query<{ total: number }[]>(
         `SELECT count(*)::int AS total FROM entity_claims WHERE ${open}`,
       ),
     ]);
-    return entityPage(rows, total, page);
+    return entityPage(rows.map(reviewClaim), total, page);
   }
 
-  async reviewRead(id: string) {
-    const [claim] = await this.db.query<
-      Array<OwnEntityClaim & { stakeKey: string }>
-    >(
-      `SELECT ${columns},stake_key AS "stakeKey" FROM entity_claims WHERE id=$1 AND email_confirmed_at IS NOT NULL`,
+  private async reviewView(m: Pick<EntityManager, 'query'>, id: string) {
+    const [claim] = await m.query<StoredReviewClaim[]>(
+      `SELECT ${reviewColumns} FROM entity_claims c WHERE id=$1`,
       [id],
     );
     if (!claim) throw new NotFoundException();
-    return claim;
+    return reviewClaim(claim);
+  }
+
+  async reviewRead(id: string) {
+    return this.reviewView(this.db, id);
   }
 
   async decide(id: string, reviewer: Reviewer, input: DecideEntityClaim) {
-    const claim = await this.reviewRead(id);
+    const [claim] = await this.db.query<{ entityId: string }[]>(
+      'SELECT entity_id AS "entityId" FROM entity_claims WHERE id=$1',
+      [id],
+    );
+    if (!claim) throw new NotFoundException();
     return this.db.transaction(async (m) => {
       // All approvals lock the entity before the claim so concurrent managers increment safely.
       await m.query('SELECT id FROM entities WHERE id=$1 FOR UPDATE', [
@@ -362,17 +391,21 @@ export class EntityClaimsService {
       const [current] = await m.query<
         (OwnEntityClaim & { locale: MessageLocale })[]
       >(
-        `SELECT ${columns}, message_locale AS locale FROM entity_claims WHERE id=$1 AND email_confirmed_at IS NOT NULL FOR UPDATE`,
+        `SELECT ${columns}, message_locale AS locale FROM entity_claims WHERE id=$1 FOR UPDATE`,
         [id],
       );
       if (!current) throw new NotFoundException();
-      if (
-        current.state === 'approved' ||
-        current.state === 'declined' ||
-        (input.decision === 'start_review' && current.state !== 'submitted')
-      )
+      if (current.emailConfirmedAt === null)
         throw new ConflictException(
-          'This claim has already moved to another state.',
+          'You can decide once the claimant confirms the email address.',
+        );
+      const from =
+        input.decision === 'start_review' ? 'submitted' : 'in_review';
+      if (current.state !== from)
+        throw new ConflictException(
+          current.state === 'submitted'
+            ? 'Start the review before you approve or decline this claim.'
+            : 'This claim has already moved to another state.',
         );
       const transition = {
         start_review: { state: 'in_review', change: 'Claim review started' },
@@ -382,8 +415,13 @@ export class EntityClaimsService {
       const { state, change } = transition;
       const reason = input.decision === 'decline' ? input.reason : change;
       const [[{ date }]] = await m.query<[{ date: string }[], number]>(
-        `UPDATE entity_claims SET state=$2,review_started_at=COALESCE(review_started_at,clock_timestamp()),decided_at=CASE WHEN $2='in_review' THEN NULL ELSE clock_timestamp() END,reason=$3 WHERE id=$1 RETURNING to_char(COALESCE(decided_at, review_started_at) AT TIME ZONE 'UTC','YYYY-MM-DD') AS date`,
-        [id, state, input.decision === 'decline' ? reason : null],
+        `UPDATE entity_claims SET state=$2,review_started_at=COALESCE(review_started_at,clock_timestamp()),review_started_by=COALESCE(review_started_by,$4),decided_at=CASE WHEN $2='in_review' THEN NULL ELSE clock_timestamp() END,reason=$3 WHERE id=$1 RETURNING to_char(COALESCE(decided_at, review_started_at) AT TIME ZONE 'UTC','YYYY-MM-DD') AS date`,
+        [
+          id,
+          state,
+          input.decision === 'decline' ? reason : null,
+          reviewer.stakeKey,
+        ],
       );
       let recordId: string | null = null;
       if (state === 'approved') {
@@ -454,7 +492,7 @@ export class EntityClaimsService {
           );
         }
       }
-      return this.own(m, id, claim.stakeKey);
+      return this.reviewView(m, id);
     });
   }
 }

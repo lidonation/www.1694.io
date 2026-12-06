@@ -1,5 +1,8 @@
 import { describe, it, test, expect } from 'vitest';
-import { BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { z } from 'zod';
 import { ZodValidationPipe } from './zod-validation.pipe';
 import {
@@ -54,6 +57,102 @@ describe('ZodValidationPipe', () => {
         ],
       });
     }
+  });
+
+  describe('required words', () => {
+    const decision = new ZodValidationPipe(
+      z.discriminatedUnion('decision', [
+        z.object({ decision: z.literal('approve') }),
+        z.object({
+          decision: z.literal('decline'),
+          reason: z.string().trim().min(1),
+        }),
+      ]),
+      { required: ['reason'] },
+    );
+    const batch = new ZodValidationPipe(
+      z.object({
+        changes: z.array(
+          z.object({ id: z.string(), reason: z.string().trim().min(1) }),
+        ),
+      }),
+      { required: ['reason'] },
+    );
+    const status = (run: () => unknown) => {
+      try {
+        run();
+      } catch (error) {
+        if (error instanceof UnprocessableEntityException) return 422;
+        if (error instanceof BadRequestException) return 400;
+        throw error;
+      }
+      return 200;
+    };
+
+    it.each([
+      ['missing', { decision: 'decline' }],
+      ['null', { decision: 'decline', reason: null }],
+      ['blank', { decision: 'decline', reason: ' \n ' }],
+    ])('answers 422 when the reason is %s', (_label, body) => {
+      expect(status(() => decision.transform(body, { type: 'body' }))).toBe(
+        422,
+      );
+    });
+
+    it('answers 422 for a missing reason nested in a list, with the usual issue body', () => {
+      const summary: unknown = expect.stringMatching(
+        /^Invalid request body: changes\.0\.reason: /,
+      );
+      try {
+        batch.transform({ changes: [{ id: 'a' }] }, { type: 'body' });
+        throw new Error('expected a 422');
+      } catch (error) {
+        expect(error).toBeInstanceOf(UnprocessableEntityException);
+        expect((error as UnprocessableEntityException).getResponse()).toEqual({
+          statusCode: 422,
+          error: 'Unprocessable Entity',
+          message: summary,
+          issues: [
+            expect.objectContaining({
+              path: 'changes.0.reason',
+              code: 'invalid_type',
+            }),
+          ],
+        });
+      }
+    });
+
+    it('keeps 400 for a malformed body, a wrong type or an invalid reason, even beside a missing one', () => {
+      expect(
+        status(() => decision.transform({ decision: 'x' }, { type: 'body' })),
+      ).toBe(400);
+      expect(
+        status(() =>
+          decision.transform(
+            { decision: 'decline', reason: 5 },
+            { type: 'body' },
+          ),
+        ),
+      ).toBe(400);
+      expect(
+        status(() =>
+          batch.transform({ changes: [{ reason: 'ok' }] }, { type: 'body' }),
+        ),
+      ).toBe(400);
+      expect(
+        status(() =>
+          batch.transform(
+            { changes: [{ id: 'a' }, { reason: 'ok' }] },
+            { type: 'body' },
+          ),
+        ),
+      ).toBe(400);
+    });
+
+    it('leaves a pipe without required words on 400', () => {
+      const plain = new ZodValidationPipe(z.object({ reason: z.string() }));
+      expect(status(() => plain.transform({}, { type: 'body' }))).toBe(400);
+    });
   });
 
   it('prefixes the path with the named field of a field-level pipe', () => {

@@ -48,9 +48,25 @@ describe('private plain-text dispute contract', () => {
     expect(
       disputeBodySchema.safeParse({ ...body, text: 'a'.repeat(10000) }).success,
     ).toBe(true);
-    expect(closeDisputeSchema.safeParse({ outcome: ' \n' }).success).toBe(
+  });
+  it('closes with or without a change, words required either way', () => {
+    for (const changed of [true, false])
+      expect(
+        closeDisputeSchema.parse({ changed, words: 'Checked the record.' }),
+      ).toEqual({ changed, words: 'Checked the record.' });
+    expect(
+      closeDisputeSchema.safeParse({ changed: true, words: ' \n' }).success,
+    ).toBe(false);
+    expect(closeDisputeSchema.safeParse({ changed: false }).success).toBe(
       false,
     );
+    expect(closeDisputeSchema.safeParse({ words: 'No change.' }).success).toBe(
+      false,
+    );
+    expect(
+      closeDisputeSchema.safeParse({ changed: 'yes', words: 'No change.' })
+        .success,
+    ).toBe(false);
   });
   it('escapes rather than interpreting markup, including seeded arbitrary text', () => {
     expect(escapeDisputeText('<b title="x">&\'</b>')).toBe(

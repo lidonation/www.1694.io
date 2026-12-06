@@ -3577,7 +3577,7 @@
     "linkBlock": {
       "group": {
         "title": "Trang nhóm",
-        "text": "{name} cũng điều hành một quy trình tài trợ. Các chu kỳ, đề xuất và số liệu nằm trên trang nhóm.",
+        "text": "Hồ sơ tài trợ của {name} nằm trên trang nhóm.",
         "link": "Đến trang nhóm",
         "linkName": "Đến trang nhóm của {name}"
       },
@@ -3718,9 +3718,7 @@
       "none": "Không có đề xuất ngoài chuỗi nào gắn với tổ chức này."
     },
     "group": {
-      "title": "Đề xuất ngoài chuỗi · Quỹ",
-      "lead": "{name} cũng điều hành một quy trình cấp vốn",
-      "body": "Các chu kỳ, đề xuất và bốn số liệu (nhận, cấp, giải ngân, hoàn trả) nằm trên trang nhóm, và chỉ ở đó."
+      "title": "Đề xuất ngoài chuỗi · Quỹ"
     },
     "funds": {
       "title": "Quỹ",

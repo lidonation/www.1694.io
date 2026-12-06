@@ -121,16 +121,31 @@ async function startEditDetailsFixture({ port, profilePort, archivePort }) {
       });
     }
     if (url.pathname === '/entity-review/details') {
-      const data = changes
-        .filter((c) => c.state === 'pending')
-        .map((c) => ({
-          ...c,
-          entitySlug: 'kijani-labs',
-          entityName: published.name,
-        }));
+      // One item per entity, as the review API answers (spec 18 section 5.3).
+      const pending = changes.filter((c) => c.state === 'pending');
+      const data = pending.length
+        ? [
+            {
+              entity: {
+                id: 'ent_kijani',
+                slug: 'kijani-labs',
+                name: published.name,
+                kind: 'company',
+                initials: 'KL',
+                logo: null,
+                managers: 1,
+                domain: null,
+              },
+              checkedDomains: [],
+              submittedAt: pending[0].submittedAt,
+              changes: pending,
+            },
+          ]
+        : [];
       return send(request, response, 200, {
         data,
         totalItems: data.length,
+        totalChanges: pending.length,
         currentPage: 1,
         itemsPerPage: 24,
         totalPages: data.length ? 1 : 0,

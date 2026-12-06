@@ -13,6 +13,7 @@ changes.
 ### Added
 
 - MBOs & Groups translation review (#536): one vocabulary per language for group, project, programme and administrator (now Weblate glossary terms), formal German, untranslated round and phase names, MBO screenshots in the Weblate capture job, a 375 px German/Japanese fit check in all six languages, and a pending native-review record.
+- Paired group and entity pages link to each other (#535): minimal group identity without repeated biography, logo or website; every curated group pairing is reachable from the entity profile while funding figures and proposal lists stay on the group page.
 - Entity review decision mail outbox (#613): claim, detail, wallet-link revoke, action tie/untie and dispute-close decisions queue a message in the recipient's language inside the same transaction as the decision. Delivery is off by default and reuses the claim Mailtrap STARTTLS settings; every locale and template needs its own wording approval, retries back off to one hour and stop after 24 attempts, and dispute outcomes are queued but not sent until address ownership is verified. See `docs/claim-mail.md`.
 - Constitution page fallback when the ledger cannot confirm the version in force (#611): spec 13 §7.1 (proposed) with prototype journeys and 32 Penpot boards, the `GET /constitution` view and request (no In force claim, history order and `?version=` kept through Try again, no other network's answer), and six-locale draft copy. The page itself is #605/#606.
 - Constitution version history API (#602): `GET /constitution` lists every indexed new-constitution action newest first, plus the network's Conway genesis Interim, with friendly mainnet IDs, CIP-129 action IDs, document anchors, guardrails scripts and inclusive force ranges. The ledger's document and guardrails script together decide which version is in force; an unavailable or unmatched ledger answer marks none. Preview keeps its own history.
@@ -59,6 +60,7 @@ changes.
 
 ### Fixed
 
+- The Treasury DRep turnout switch reaches the API and frontend pods from a chart-owned ConfigMap via `envFrom`, ignores stale copies in env files and preserved Secrets, never reaches the queue, and rolls both pods when only the switch changes (#601).
 - DRep profile Delegate button now recognises the wallet's own delegation: the current-delegation lookup accepts the CIP-30 hex reward address and reads the chain first, falling back to the index. DReps the index has not reached show live stake and delegators from a complete chain delegator list instead of "Not available".
 - Remove the unused legacy POST session request while preserving cookie-session lookup (#404).
 - Render Home figures and Recent activity with the runtime API configuration instead of saving a build-time unavailable page (#435).

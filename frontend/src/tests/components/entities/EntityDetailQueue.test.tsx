@@ -32,8 +32,6 @@ const change = (
 ) => ({
   id,
   entityId: 'ent_kijani',
-  entitySlug: 'kijani-labs',
-  entityName: 'Kijani Labs',
   field,
   oldValue,
   newValue,
@@ -63,6 +61,28 @@ let server: {
   decide: number;
   decisions: unknown[];
 };
+const kijani = {
+  id: 'ent_kijani',
+  slug: 'kijani-labs',
+  name: 'Kijani Labs',
+  kind: 'company',
+  initials: 'KL',
+  logo: null,
+  managers: 1,
+  domain: 'kijani.example',
+};
+/** The review API's shape: one item per entity with its changes. */
+const groups = (changes: unknown[]) =>
+  changes.length
+    ? [
+        {
+          entity: kijani,
+          checkedDomains: ['kijani.example'],
+          submittedAt: '2026-12-02T09:00:00Z',
+          changes,
+        },
+      ]
+    : [];
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -79,8 +99,9 @@ beforeEach(() => {
         return json(server.decide, {});
       }
       return json(server.status, {
-        data: server.queue,
-        totalItems: server.queue.length,
+        data: groups(server.queue),
+        totalItems: server.queue.length ? 1 : 0,
+        totalChanges: server.queue.length,
         currentPage: 1,
         itemsPerPage: 24,
         totalPages: 1,
@@ -263,8 +284,9 @@ test('deciding the last change on a page steps back to a page that has changes',
       pages.push(page);
       const data = Number(page) <= total ? [page === '1' ? name : logo] : [];
       return json(200, {
-        data,
+        data: groups(data),
         totalItems: total,
+        totalChanges: total,
         currentPage: Number(page),
         itemsPerPage: 1,
         totalPages: total,

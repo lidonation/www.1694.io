@@ -3577,7 +3577,7 @@
     "linkBlock": {
       "group": {
         "title": "Group page",
-        "text": "{name} also runs a funding process. Its cycles, proposals and figures are on its group page.",
+        "text": "{name}’s funding records are on its group page.",
         "link": "Go to the group page",
         "linkName": "Go to the group page of {name}"
       },
@@ -3718,9 +3718,7 @@
       "none": "No off-chain proposal is tied to this entity."
     },
     "group": {
-      "title": "Off-chain proposals · Funds",
-      "lead": "{name} also runs a funding process",
-      "body": "Its cycles, proposals and the four figures (received, awarded, distributed, returned) are on its group page, and only there."
+      "title": "Off-chain proposals · Funds"
     },
     "funds": {
       "title": "Funds",

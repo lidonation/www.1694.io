@@ -49,7 +49,9 @@ export class EntityClaimReviewController {
   decide(
     @Param('id', new ZodValidationPipe(claimIdSchema)) id: string,
     @Req() req: EntityReviewRequest,
-    @Body(new ZodValidationPipe(decideEntityClaimSchema))
+    @Body(
+      new ZodValidationPipe(decideEntityClaimSchema, { required: ['reason'] }),
+    )
     input: DecideEntityClaim,
   ) {
     return this.claims.decide(id, req.entityReviewer, input);

@@ -1,4 +1,6 @@
+import { EntityMessages } from '../src/entity-messages/entity-messages';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
+import { EntityReviewQueues1796424400000 } from '../src/migrations/1796424400000-EntityReviewQueues';
 import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import type {
   EntityProfile,
@@ -9,7 +11,7 @@ import { Jimp } from 'jimp';
 import { Readable } from 'node:stream';
 import { PrivateUploadStore } from '../src/attachment/private-upload.store';
 import 'reflect-metadata';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import type { INestApplication } from '@nestjs/common';
@@ -123,6 +125,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       await new EntityRecordTemplates1796424200000().up(m as never);
       await new EntityDisputes1796422000000().up(m as never);
       await new EntityMessages1796424300000().up(m as never);
+      await new EntityReviewQueues1796424400000().up(m as never);
       await m.query(`INSERT INTO entities(id,slug,kind,approved_claim_count) VALUES('ent_detail_test','detail-test','company',2);
         INSERT INTO entity_slugs VALUES('detail-test','ent_detail_test');
         INSERT INTO entity_details VALUES('ent_detail_test','name','"Original"','public_record',CURRENT_DATE,'Public record');
@@ -131,8 +134,14 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
         CREATE TABLE upload_object_delete(object_key text PRIMARY KEY,created_at timestamptz NOT NULL); CREATE TABLE cardano_sync_completion(scope text PRIMARY KEY,epoch integer,finished_at timestamptz); CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text,url text,hash text);`);
       for (const i of [1, 3])
         await m.query(
-          `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,authorised,state,email_confirmed_at,decided_at) VALUES($1,'ent_detail_test',$2,$3,'Private Person','Director','secret@example.org','https://example.org/code',true,'approved',now(),now())`,
-          [randomUUID(), actors[i], `claim-${i}`],
+          `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,authorised,state,email_confirmed_at,decided_at,checked_domain) VALUES($1,'ent_detail_test',$2,$3,'Private Person','Director','secret@example.org','https://example.org/code',true,'approved',now()-$4*interval '1 day',now()-$4*interval '1 day',$5)`,
+          [
+            randomUUID(),
+            actors[i],
+            `claim-${i}`,
+            5 - i,
+            i === 1 ? 'example.org' : 'old.example.org',
+          ],
         );
     });
     const source = Object.create(db) as DataSource;
@@ -250,14 +259,34 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       .get('/entity-review/details')
       .set('Cookie', cookie(0))
       .expect(200);
-    const waiting = (queue.body as { data: Record<string, unknown>[] }).data;
-    expect(waiting.length).toBe(2);
-    // The reviewer sees which profile each change is for, by its public name and address.
-    for (const change of waiting)
-      expect(change).toMatchObject({
-        entityName: 'Original',
-        entitySlug: 'detail-test',
-      });
+    // One item is one entity's changes, shown by its public name and address.
+    expect(queue.body).toEqual({
+      data: [
+        {
+          entity: {
+            id: 'ent_detail_test',
+            slug: 'detail-test',
+            name: 'Original',
+            kind: 'company',
+            initials: 'OR',
+            logo: null,
+            managers: 2,
+            domain: null,
+          },
+          checkedDomains: ['example.org', 'old.example.org'],
+          submittedAt: expect.any(String) as string,
+          changes: [
+            expect.objectContaining({ field: 'name', state: 'pending' }),
+            expect.objectContaining({ field: 'website', state: 'pending' }),
+          ],
+        },
+      ],
+      totalItems: 1,
+      totalChanges: 2,
+      currentPage: 1,
+      itemsPerPage: 24,
+      totalPages: 1,
+    });
     await http()
       .get('/entity-review/details')
       .set('Cookie', cookie(1))
@@ -311,7 +340,8 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
     const [before] = await db.query<{ count: string }[]>(
       'SELECT count(*) FROM entity_records',
     );
-    await decide(change.id, 'decline', { reason: ' ' }).expect(400);
+    await decide(change.id, 'decline', { reason: ' ' }).expect(422);
+    await decide(change.id, 'decline').expect(422);
     await decide(change.id, 'decline', {
       reason: 'Private refusal reason',
     }).expect(200);
@@ -517,6 +547,193 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
         author: 'The entity',
       }),
     );
+  });
+  const png = () =>
+    new Jimp({ width: 256, height: 256, color: 0xffffffff }).getBuffer(
+      'image/png',
+    );
+  const askForAll = async (name: string) => {
+    await patch()
+      .field('name', name)
+      .field(
+        'website',
+        `https://${name.toLowerCase().replaceAll(' ', '-')}.example.org`,
+      )
+      .field('logoRights', 'true')
+      .attach('logo', await png(), 'logo.png')
+      .expect(200);
+    const pending = (await ownBody()).changes.filter(
+      (c) => c.state === 'pending',
+    );
+    const by = (field: string) => pending.find((c) => c.field === field).id;
+    return { name: by('name'), website: by('website'), logo: by('logo') };
+  };
+  const decideAll = (changes: unknown[], entityId = 'ent_detail_test', i = 0) =>
+    http()
+      .post(`/entity-review/details/entities/${entityId}/decisions`)
+      .set('Origin', origin)
+      .set('Cookie', cookie(i))
+      .send({ changes });
+  const state = async (ids: string[]) =>
+    (
+      await db.query<{ state: string }[]>(
+        'SELECT state FROM entity_detail_changes WHERE id = ANY($1::uuid[]) ORDER BY id',
+        [ids],
+      )
+    ).map((row) => row.state);
+  it('saves one entity’s decisions together: two approved and one refused', async () => {
+    const ids = await askForAll('Batch Name');
+    const queue = await http()
+      .get('/entity-review/details')
+      .set('Cookie', cookie(0))
+      .expect(200);
+    const [group] = (
+      queue.body as { data: Array<{ changes: Array<{ id: string }> }> }
+    ).data;
+    expect(group.changes.map((c) => c.id).sort()).toEqual(
+      Object.values(ids).sort(),
+    );
+    await db.query('DELETE FROM entity_messages');
+    const [records] = await db.query<{ count: string }[]>(
+      'SELECT count(*) FROM entity_records',
+    );
+    // The managers are looked up once for the whole save, not once per change.
+    const managers = vi.spyOn(EntityMessages, 'managers');
+    try {
+      await decideAll([
+        { id: ids.name, decision: 'approve' },
+        { id: ids.website, decision: 'approve' },
+        { id: ids.logo, decision: 'refuse', reason: 'Not your logo.' },
+      ]).expect(200);
+      expect(managers).toHaveBeenCalledTimes(1);
+    } finally {
+      managers.mockRestore();
+    }
+    expect(await state(Object.values(ids))).toEqual(
+      expect.arrayContaining(['approved', 'approved', 'declined']),
+    );
+    const publicProfile = await profile();
+    expect(publicProfile.identity.name.value).toBe('Batch Name');
+    expect(
+      publicProfile.identity.links.some(
+        (link: { value: string }) =>
+          link.value === 'https://batch-name.example.org',
+      ),
+    ).toBe(true);
+    const record = (
+      await http().get('/entities/detail-test/record').expect(200)
+    ).body as { data: PublicEntityRecord[] };
+    expect(record.data.slice(0, 2)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: 'name_changed', author: 'The entity' }),
+        expect.objectContaining({
+          key: 'website_changed',
+          author: 'The entity',
+        }),
+      ]),
+    );
+    const [after] = await db.query<{ count: string }[]>(
+      'SELECT count(*) FROM entity_records',
+    );
+    expect(Number(after.count)).toBe(Number(records.count) + 2);
+    expect(JSON.stringify(record)).not.toContain('Not your logo.');
+    const messages = await db.query<
+      { template_key: string; template_values: Record<string, string> }[]
+    >('SELECT template_key, template_values FROM entity_messages');
+    expect(
+      messages
+        .map((m) => `${m.template_key}:${m.template_values.field}`)
+        .sort(),
+    ).toEqual([
+      'detail_approved:name',
+      'detail_approved:name',
+      'detail_approved:website',
+      'detail_approved:website',
+      'detail_refused:logo',
+      'detail_refused:logo',
+    ]);
+    expect(
+      (
+        await http()
+          .get('/entity-review/details')
+          .set('Cookie', cookie(0))
+          .expect(200)
+      ).body,
+    ).toMatchObject({ data: [], totalItems: 0, totalChanges: 0 });
+  });
+  it('a failure on the third decision leaves all three waiting, with nothing written', async () => {
+    const ids = await askForAll('Rolled Back');
+    await db.query('DELETE FROM entity_messages');
+    const before = await profile();
+    const [records] = await db.query<{ count: string }[]>(
+      'SELECT count(*) FROM entity_records',
+    );
+    const [audit] = await db.query<{ count: string }[]>(
+      'SELECT count(*) FROM entity_review_audit',
+    );
+    await db.query(`CREATE FUNCTION fail_third_decision() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'forced failure'; END $$;
+      CREATE TRIGGER fail_third_decision BEFORE INSERT ON entity_messages FOR EACH ROW WHEN (NEW.template_key='detail_refused') EXECUTE FUNCTION fail_third_decision();`);
+    try {
+      await decideAll([
+        { id: ids.name, decision: 'approve' },
+        { id: ids.website, decision: 'approve' },
+        { id: ids.logo, decision: 'refuse', reason: 'Not your logo.' },
+      ]).expect(500);
+    } finally {
+      await db.query(
+        'DROP TRIGGER fail_third_decision ON entity_messages; DROP FUNCTION fail_third_decision()',
+      );
+    }
+    expect(await state(Object.values(ids))).toEqual([
+      'pending',
+      'pending',
+      'pending',
+    ]);
+    expect((await profile()).identity).toEqual(before.identity);
+    expect(await db.query('SELECT count(*) FROM entity_records')).toEqual([
+      records,
+    ]);
+    expect(await db.query('SELECT count(*) FROM entity_review_audit')).toEqual([
+      audit,
+    ]);
+    expect(await db.query('SELECT id FROM entity_messages')).toEqual([]);
+  });
+  it('refuses the whole save for a change that is not waiting, a missing reason or a non-reviewer', async () => {
+    const pending = (await ownBody()).changes.filter(
+      (c) => c.state === 'pending',
+    );
+    expect(pending).toHaveLength(3);
+    const decided = (await ownBody()).changes.find(
+      (c) => c.state === 'approved',
+    );
+    const all = pending.map((c) => ({ id: c.id, decision: 'approve' }));
+    for (const changes of [
+      [{ id: decided.id, decision: 'approve' }, ...all.slice(1)],
+      [...all.slice(1), { id: randomUUID(), decision: 'approve' }],
+    ])
+      await decideAll(changes).expect(409);
+    await decideAll(all, 'ent_no_such_entity').expect(404);
+    await decideAll([{ id: pending[0].id, decision: 'refuse' }]).expect(422);
+    await decideAll([
+      { id: pending[0].id, decision: 'refuse', reason: '  ' },
+    ]).expect(422);
+    await decideAll([]).expect(400);
+    await decideAll([all[0], all[0]]).expect(400);
+    await decideAll([
+      { id: pending[0].id, decision: 'decline', reason: 'x' },
+    ]).expect(400);
+    for (const i of [1, 2])
+      await decideAll(all, 'ent_detail_test', i).expect(404);
+    await http()
+      .post('/entity-review/details/entities/ent_detail_test/decisions')
+      .set('Origin', origin)
+      .send({ changes: all })
+      .expect(404);
+    expect(await state(pending.map((c) => c.id))).toEqual([
+      'pending',
+      'pending',
+      'pending',
+    ]);
   });
   it('migration rolls down and up without deleting the public Record', async () => {
     const [before] = await db.query<{ count: string }[]>(
