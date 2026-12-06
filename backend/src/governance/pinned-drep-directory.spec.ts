@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
 import type { DataSource } from 'typeorm';
@@ -101,6 +102,7 @@ function setup(
     figuresUnavailable?: boolean;
     figuresOnAnotherCapture?: boolean;
     wrongNetwork?: boolean;
+    gate?: Promise<void>;
   } = {},
 ) {
   const query = vi.fn((sql: string): Promise<unknown> => {
@@ -133,29 +135,27 @@ function setup(
       params: Record<string, string | number>,
       signal: AbortSignal,
     ) => Promise<unknown>
-  >((route, params) => {
+  >(async (route, params) => {
+    await opts.gate;
     if (route.endsWith('/figures')) {
-      if (opts.figuresUnavailable)
-        return Promise.reject(new Error('unavailable'));
-      return Promise.resolve(
-        opts.figuresOnAnotherCapture
-          ? { ...figures, snapshot: 'different-capture' }
-          : figures,
-      );
+      if (opts.figuresUnavailable) throw new Error('unavailable');
+      return opts.figuresOnAnotherCapture
+        ? { ...figures, snapshot: 'different-capture' }
+        : figures;
     }
     if (params.after)
-      return Promise.resolve({
+      return {
         ...envelope,
         block_hash: opts.changedBlock ? 'c'.repeat(64) : envelope.block_hash,
         data: [script],
         next_cursor: null,
-      });
-    return Promise.resolve({
+      };
+    return {
       ...envelope,
       network: opts.wrongNetwork ? 'mainnet' : 'preview',
       data: [row],
       next_cursor: 'cursor-with-original-capture',
-    });
+    };
   });
   const chain = {
     gatewayDrepDirectorySnapshotNetwork:
@@ -288,6 +288,38 @@ describe('pinned gateway directory', () => {
       ]);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('serves the last complete capture while an expired one refreshes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const options: { gate?: Promise<void> } = {};
+      const { service, read } = setup(options);
+      expect((await service.getAllDReps()).pagination.total).toBe(2);
+      let release = () => {};
+      options.gate = new Promise((resolve) => (release = resolve));
+      vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
+      expect((await service.getAllDReps()).pagination.total).toBe(2);
+      expect(read).toHaveBeenCalledTimes(4);
+      release();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('logs why a native capture was discarded', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
+    try {
+      const { service } = setup({ changedBlock: true });
+      await service.getAllDReps();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('(Inconsistent gateway directory capture)'),
+      );
+    } finally {
+      warn.mockRestore();
     }
   });
 

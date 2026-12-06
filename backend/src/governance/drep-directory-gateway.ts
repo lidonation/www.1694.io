@@ -13,10 +13,12 @@ import {
   isVotingOption,
 } from './drep-stake.util';
 import { snapshotDrepAlias } from './delegator-stake.sql';
+import { gatewayFailureReason } from './gateway-failure';
 import {
   gatewayDrepRow,
   getPinnedDRepDirectory,
   pinnedDirectoryKey,
+  type PinnedDRepRow,
 } from './pinned-drep-directory';
 
 const DIRECTORY_MAX_PAGES = 50;
@@ -60,19 +62,6 @@ async function readDirectory(
   throw new Error('Gateway DRep list is empty or exceeds the directory limit');
 }
 
-function failureReason(error: unknown): string {
-  if (error instanceof z.ZodError) return 'unexpected list shape';
-  if (
-    error instanceof Error &&
-    (error.name === 'TimeoutError' || error.name === 'CanceledError')
-  )
-    return 'timed out';
-  const status = (error as { response?: { status?: unknown } } | null)?.response
-    ?.status;
-  if (typeof status === 'number') return `status ${status}`;
-  return error instanceof Error ? error.message : 'unknown error';
-}
-
 async function cachedDirectory(gateway: BlockfrostService) {
   if (!gateway.gatewayDrepDirectoryEnabled) return null;
   let entry = cache.get(gateway);
@@ -86,7 +75,7 @@ async function cachedDirectory(gateway: BlockfrostService) {
     .catch((error: unknown) => {
       if (current.value !== null) {
         logger.warn(
-          `Enriched DRep list unavailable (${failureReason(error)}); using the indexed directory`,
+          `Enriched DRep list unavailable (${gatewayFailureReason(error)}); using the indexed directory`,
         );
       }
       return null;
@@ -115,11 +104,11 @@ export async function loadGatewayDirectoryRows(
   const pinned = await getPinnedDRepDirectory(gateway);
   // A failed native walk falls straight back to the index rather than starting
   // a second network walk within the public directory request's deadline.
-  const snapshot = gateway.gatewayDrepDirectorySnapshotNetwork
-    ? pinned?.rows
-    : await cachedDirectory(gateway);
+  const snapshot: (GatewayDrep | PinnedDRepRow)[] | null | undefined =
+    gateway.gatewayDrepDirectorySnapshotNetwork
+      ? pinned?.rows
+      : await cachedDirectory(gateway);
   if (!snapshot) return null;
-  const nativeRows = new Map(pinned?.rows.map((row) => [row.drep_id, row]));
   const joinKey = pinned ? pinnedDirectoryKey : drepAliasKey;
 
   const indexed = await db.getRepository(Drep).find({
@@ -154,7 +143,7 @@ export async function loadGatewayDirectoryRows(
       hasScript: row.has_script,
     };
     const key = joinKey(credential);
-    const native = nativeRows.get(row.drep_id);
+    const native = 'voted_actions' in row ? row : undefined;
     aliases.set(row.drep_id, key);
     const campaign = campaignByKey.get(key);
     const local = latestByKey.get(key);
