@@ -230,6 +230,13 @@ when that same Preview switch is enabled. The cursor bounds, coverage checks and
 public figures use the same observed epoch. If the tip cannot be verified, both
 Timeline endpoints return 503; indexed events and note visibility are unchanged.
 
+The [shared Home and Pulse activity feed](specs/site-wide-activity.md) also
+uses that tip on Preview to report the observed chain epoch and classify
+open/expired votes. An unavailable or wrong-network tip leaves the epoch
+unknown but does not hide indexed activity. Feed-triggered retries wait one
+minute after failure. Pulse figures still roll over on the configured epoch
+clock; there is no feed row or grouping migration in this slice.
+
 ## Per-address vote delegation history (#455)
 
 This is an explicit, narrow exception to spec 03's removal of direct db-sync.
