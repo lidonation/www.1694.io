@@ -6,7 +6,10 @@ def board(name):
     items=[dict(type="frame",name="Header",top=True,parent="",x=0,y=0,w=10,h=10),T("Design note, not part of the page · Sample data")]
     fam=name.split(" — ")[0]
     if fam in g.DECISIONS: items+=[T("What this writes"),T("In the public Record"),T("The claimant is told")]
-    if any(fam==st["no reason"] for st in g.QUEUES.values()): items.append(T("Write the reason. The claimant reads it."))
+    if any(fam==st["no reason"] for st in g.QUEUES.values()) or fam in g.REASON: items.append(T("Write the reason. The claimant reads it."))
+    if fam=="Entity: not claimed, links still in force": items+=[T("Not claimed"),T("Claim this profile"),T("stake1uxmsp56…5xe6x")]
+    if fam=="Review: Last manager removed": items+=[T("Managers (0)"),T("Not claimed"),T("Wallet links in force (2)")]
+    if fam=="Review: Action untied": items+=[T("Governance actions tied (2)"),T("Untied")]
     if fam=="Review: not on the list": items+=[T("Error 404"),T("Page not found")]
     return dict(id=name,name=name,w=1280,h=100,items=items)
 def full():
@@ -42,4 +45,12 @@ class Tests(unittest.TestCase):
     def test_word_verified_fails(self):
         inv=full(); inv["boards"][5]["items"].append(T("Verified wallet"))
         self.assertEqual(self.res(inv)["R9"],"fail")
+    def test_last_manager_without_claim_button_fails(self):
+        inv=full()
+        for b in inv["boards"]:
+            if b["name"]=="Entity: not claimed, links still in force — 375 — dark": b["items"]=[i for i in b["items"] if i.get("text")!="Claim this profile"]
+        self.assertEqual(self.res(inv)["R10"],"fail")
+    def test_untie_without_reason_board_fails(self):
+        inv=full(); inv["boards"]=[b for b in inv["boards"] if not b["name"].startswith("Review: Untie an action, no reason — 1280 — light")]
+        self.assertEqual(self.res(inv)["R2"],"fail")
 if __name__=="__main__": unittest.main()

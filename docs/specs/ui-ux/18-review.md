@@ -4,11 +4,11 @@ Design specification for [#494](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 | | |
 | --- | --- |
-| Status | Draft for Darlington's review. The boards are drawn, rendered and checked as section 14 records. The defaults of section 12 wait for his answer |
+| Status | Decisions 1 to 13 of section 12 approved by Darlington, 6 December 2026. Decisions 14 (untying an action) and 15 (the last manager) drawn on 6 December 2026 for his approval. Build tickets: section 15 |
 | Target | Branch from and merge into **`release/2.0.0`** |
 | Depends on | [17 — Entities](17-entities.md) (claims, section 7; disputes, section 7.4; wallet links, section 8; Edit details and the Record, section 11; who can do what, section 14; decisions, section 15), [04 — wallet and ownership](04-wallet-and-ownership.md) (the account menu, the ownership band), the not-found page of Penpot file `1694.io — 10 System pages (optimized)` |
 | Decisions it builds on | Darlington, 2 December 2026: reviewers are an **allow-list** of accounts; nobody else can open a reviewer's screen or call its API. 3 December 2026: the allow-list holds **stake addresses** (the first two are in [UI Build 13.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/507)); **a claimant is not told a review time**; **an entity may have more than one manager**, each an account with its own approved claim |
-| Design source | Penpot file **`1694.io — 32 Review (optimized)`** (`a8717060-910c-81f7-8009-0d5b3a60d0ec`), page **`32 Review`** (`11b3c7dd-9128-5de1-8e08-2811f790f6b2`), bound to the shared library `1694.io — Shared design library (optimized clean)`. 280 boards in 71 families, revision 54. Nothing in `1694.io 2.0` was changed |
+| Design source | Penpot file **`1694.io — 32 Review (optimized)`** (`a8717060-910c-81f7-8009-0d5b3a60d0ec`), page **`32 Review`** (`11b3c7dd-9128-5de1-8e08-2811f790f6b2`), bound to the shared library `1694.io — Shared design library (optimized clean)`. 344 boards in 87 families, revision 98. Nothing in `1694.io 2.0` was changed |
 
 **Sample data.** Every entity, person, address, claim, dispute, action, script and date on the boards is invented for the design (Kijani Labs, Open Ledger Tools, Amina Otieno…), as on page 28. Each board carries a design note saying so.
 
@@ -87,17 +87,46 @@ The reader sees **the action** (title, id, deposit return address with "A script
 
 The reader sees **the action** (title, id, kind, submitted date, the authors in its metadata, "Tied today to: No entity"), **what the manager says** and their evidence link, and **what the chain shows** (whether the deposit returns to a link in force on this entity; "A linked return address shows who gets the deposit back, not who wrote the action."). Decides: **Tie the action to `<entity>`** or **Refuse** (reason required). Tying makes the action page read "Tied to this action by a person at Lido Nation" (spec 17 section 9).
 
+**How a manager asks** (drawn 6 December 2026). "An action that is not listed" on Linked wallets opens the dialog `Ask to tie an action`, titled **Ask us to tie an action**: "The public record does not tie this action to `<entity>`. Tell us why it should: a person at Lido Nation checks it before anything is published." Fields: **The action: its id or its 1694.io address** (required), **Why it should be tied to `<entity>`** (required), **A page that shows it (optional)**, `https://` only. What this writes: nothing in the Record until a person ties it; the manager is told when it is tied or refused, with the reason, and a refusal is never public. **Send** / Cancel. States: `Ask to tie an action, not found` ("We could not find this action. Paste its id, which starts with gov_action1, or its address on 1694.io."), `… could not send` (nothing sent, what was written kept), `… sent` ("A person at Lido Nation checks it. Nothing is published until they tie the action to `<entity>`, and you are told either way."). The request then shows under Linked wallets until it is decided. It replaces today's link to the dispute form.
+
 ## 6. Entities: wallet links in force, managers, merging
 
 `/review/entities` searches names (as the directory) and lists Entity, Kind, Managers, Links in force, Waiting. One entity's page shows:
 
 - **Wallet links in force (N)**: every link that is Linked or Last confirmed, as the public row (address, state badge, the statement with the action, the method and date), each with **Revoke**. Revoke opens a dialog with the address, **Reason (shown in the Record)** (required), What this writes, **Revoke link** / Keep link. Revoked links move to **Ended**, with "Revoked by Lido Nation, `<date>`" and the reason. `Review: Entity, no link in force` is the empty state.
-- **Managers (N)**: each manager's name, role and "claim approved, since `<date>`", with **Remove manager** (dialog; reason required; the removed manager reads it). "Each manager is an account with its own approved claim. A manager who leaves, or is removed, keeps no access; their links stay until withdrawn or revoked."
+- **Governance actions tied (N)**: each action tied to the entity, with its title, id and basis ("Tied by the action's own metadata · `<date>`" or "Tied by a person at Lido Nation · `<date>`"), each with **Untie** (section 6.2). Untied actions follow under **Untied**.
+- **Managers (N)**: each manager's name, role and "claim approved, since `<date>`", with **Remove manager** (dialog; reason required; the removed manager reads it). "Each manager is an account with its own approved claim. A manager who leaves, or is removed, keeps no access; their links stay until withdrawn or revoked. When the last manager goes, the profile is not claimed." Removing the last manager is section 6.3.
 - **The same organisation listed twice?** › Merge with another entry (section 6.1).
 
 ### 6.1 Merging two entries
 
 Board `Review: Merge entries`: the two entries side by side (one column each on a phone), each with its address, how and when it was created, claimed or not, its actions and proposals and its links; a radio chooses **which stays** (default: the claimed one, else the older). **What happens**: the address of the one that goes redirects permanently to the one that stays; its actions, proposals and groups are tied to the one that stays; both Records are kept and joined by date and gain "Merged with `<entry>`"; managers, links and claims move, and a claim waiting on the entry that goes moves with its place in the queue. **Merge the entries…** opens the confirmation ("This cannot be undone here."), then `Review: Merge entries, merged`. Decision 12.11.
+
+### 6.2 Untying an action (decision 12.14)
+
+Any tie can be untied from the entity page: one the action's own metadata made, one a person at Lido Nation made, or one a merge moved. **Untie** opens `Review: Untie an action`:
+
+- "`<title>` leaves the profile at once, and its page names no entity. It stays untied: reading the action's metadata again will not tie it back. A wallet link that names this action stays until it is revoked."
+- **Tied now**: the basis and date.
+- **Reason (shown in the Record)**, required (`Review: Untie an action, no reason`).
+- What this writes: the Record entry "Governance action "`<title>`" no longer tied to this entity. Reason: "`<reason>`"" · By Lido Nation; each manager is told "The action "`<title>`" is no longer listed on your profile: untied by Lido Nation on `<date>`. The reason: "`<reason>`" If this is wrong, raise a dispute."
+- **Untie action** / Keep it tied. A failed save: `Review: Untie an action, could not save`.
+
+After it, `Review: Action untied`: a success alert, the action gone from **Governance actions tied (N − 1)** and listed under **Untied** (sunken card) with "Untied by Lido Nation, `<date>`", the reason and "Stays untied: reading the action's metadata again will not tie it back." Each manager sees the warning alert of `Entity: manager, an action untied` above their band, and the action leaves the profile's list. The action page then names no entity, as for an action no entity is tied to (spec 17 section 9).
+
+**The untie is kept.** The indexer that ties actions from their metadata must not tie an untied pair again. A reviewer can tie it again only through the Ties queue, which writes its own Record entry. Untying does not touch wallet links: a link says who gets the deposit back, not who wrote the action; to end it, revoke it.
+
+### 6.3 When the last manager goes (decision 12.15)
+
+When an entity's only manager is removed or stops managing, **the profile is not claimed**:
+
+- The status reads **Not claimed** (the ring) and the line "Not claimed since `<date>`: no account manages it. `<n>` wallets linked." The band "Is this you?" with **Claim this profile** returns, and anyone, the former manager too, can claim it; the claim is reviewed like a first claim (`Entity: not claimed, links still in force`).
+- **Its wallet links stay in force** and listed as before, until withdrawn by a future manager or revoked by Lido Nation. Their statements stay true: they are about who controls an address, not about who manages the profile.
+- Ties, details, logo and the Record stay as they are. Changes waiting from the last manager are dropped with the reason "No one manages this profile now"; a claim waiting on the profile stays in the queue.
+
+Removing the last manager (`Review: Remove the last manager`) is the same dialog as removing a manager, with a warning alert first: "Kijani Labs will have no manager. `<Name>` is its only manager. Once removed, the profile is not claimed: its 2 wallet links stay in force until revoked, and anyone can claim it again." Record: "The last manager was removed by Lido Nation: the profile is not claimed" · By Lido Nation. Then `Review: Last manager removed`: the status **Not claimed**, **Managers (0)** with the panel "No manager. Kijani Labs is not claimed now. Its links stay in force until revoked. Anyone can claim the profile; a claim appears under Claims.", and the links still in force. The `no reason` and `could not save` boards are drawn.
+
+A manager who is the only one sees, in `Edit details: who manages this profile, the last manager`, "You are the only manager. If you stop, the profile is not claimed." **Stop managing this profile** opens `Edit details: stop managing, the last manager` with the warning alert "Kijani Labs will have no manager. You are its only manager. The profile becomes Not claimed. Its 2 wallet links stay in force until revoked, and anyone, you too, can claim it again." Record: "The last manager stopped managing the profile: it is not claimed" · By The entity. The manager is told: "You stopped managing Kijani Labs on `<date>`. The profile is not claimed now; you can claim it again."
 
 ## 7. More than one manager (the public side)
 
@@ -111,6 +140,9 @@ Drawn on page 32 from the boards of page 28, changed only where shown:
 | `Entity: manager, a second manager approved` | Success alert: "`<Name>`, `<role>`, manages Kijani Labs with you from `<date>`. Each manager can do everything you can. To have a manager removed, raise a dispute: a person at Lido Nation decides." |
 | `Edit details: who manages this profile` | A section after the form: each manager (name, role, since), "(you)" on one's own, **Stop managing this profile**, and "To have another manager removed, raise a dispute…" with Raise a dispute. A manager cannot remove another manager |
 | `Edit details: stop managing` | Dialog: "You lose Edit details and Linked wallets at once. `<Other>` still manages Kijani Labs. Your links stay until a manager withdraws them." **Stop managing** / Keep managing |
+| `Entity: manager, an action untied` | Warning alert above the band: "An action is no longer listed on your profile. Lido Nation untied "`<title>`" from Kijani Labs on `<date>`. The reason, in the reviewer's words: "…" If this is wrong, raise a dispute." The action leaves Governance actions (section 6.2) |
+| `Edit details: who manages this profile, the last manager`, `Edit details: stop managing, the last manager` | The only manager is warned before the profile becomes not claimed (section 6.3) |
+| `Entity: not claimed, links still in force` | The visitor's profile once the last manager has gone: Not claimed, "Is this you?" with Claim this profile, and the wallet links still listed (section 6.3) |
 | `Entity: no longer a manager` | A removed manager sees the visitor's profile with the warning alert "You no longer manage this profile. Removed by Lido Nation on `<date>`. The reason, in the reviewer's words: …" |
 
 ## 8. What each decision writes
@@ -133,8 +165,11 @@ Also drawn as the board `Reference: what each decision writes`. Every decision i
 | Revoke a wallet link (reason required) | "Link revoked by Lido Nation: `<address>`. Reason: "`<reason>`"" · By Lido Nation | Each manager, on Linked wallets: Revoked by Lido Nation, the date and the reason |
 | Tie an action to an entity | "Governance action "`<title>`" tied to this entity" · By Lido Nation | The manager: "The action "`<title>`" is now listed on your profile." |
 | Refuse to tie an action (reason required) | Nothing | The manager: "We did not tie "`<title>`" to your profile. The reason, in the reviewer's words: "`<reason>`"." |
+| Untie an action from an entity (reason required) | "Governance action "`<title>`" no longer tied to this entity. Reason: "`<reason>`"" · By Lido Nation | Each manager: "The action "`<title>`" is no longer listed on your profile: untied by Lido Nation on `<date>`. The reason: "`<reason>`" If this is wrong, raise a dispute." |
 | Remove a manager (reason required) | "A manager was removed by Lido Nation" · By Lido Nation (never who) | The removed manager: "You no longer manage `<entity>`: removed by Lido Nation on `<date>`. The reason: …" Each other manager: "A manager of `<entity>` was removed by Lido Nation on `<date>`." |
 | A manager stops managing | "A manager stopped managing the profile" · By The entity | Each other manager: "A manager of `<entity>` stopped managing it on `<date>`." |
+| Remove the last manager (reason required) | "The last manager was removed by Lido Nation: the profile is not claimed" · By Lido Nation | The removed manager: as for removing a manager. Nobody else is told |
+| The last manager stops managing | "The last manager stopped managing the profile: it is not claimed" · By The entity | The manager who stopped: "You stopped managing `<entity>` on `<date>`. The profile is not claimed now; you can claim it again." |
 | Merge two entries | On the entry that stays: "Merged with `<entry that goes>`: the same organisation was listed twice" · By Lido Nation; both Records joined | Each manager of either entry: "`<entry that goes>` was merged into `<entry that stays>` on `<date>`." |
 
 ## 9. States and coverage
@@ -148,9 +183,12 @@ Every board is drawn at **1280 px and 375 px, in light and dark** (the ticket's 
 | How a reviewer reaches the queues; an account not on the list | `Account menu: reviewer`; `Review: not on the list` |
 | Merging two entries | `Review: Merge entries`, `… confirm`, `… merged` |
 | A second manager; the first manager told; removing a manager | Section 7 boards; `Review: Remove a manager`, `Review: Manager removed` |
+| Untying an action (decision 12.14) | `Review: Untie an action`, `… no reason`, `… could not save`, `Review: Action untied`, `Entity: manager, an action untied` |
+| The last manager (decision 12.15) | `Review: Remove the last manager`, `… no reason`, `… could not save`, `Review: Last manager removed`, `Edit details: who manages this profile, the last manager`, `Edit details: stop managing, the last manager`, `Entity: not claimed, links still in force` |
+| Asking to tie an action (the manager's side of 5.5) | `Ask to tie an action`, `… not found`, `… could not send`, `… sent` |
 | Claims also | `Review: Claims, in review`, `… declining`, `… already managed`, `… email not confirmed`; `Review: Entities`, `… nothing matches`; `Review: choose a queue` |
 
-Not drawn, with the reason: hover and focus of each control (the library's variants apply); the email messages' layout (#495); a second reviewer looking at a claim another reviewer started (the badge reads "In review · started by `<reviewer>`" and the decision is open to either; no lock); undoing a decision (decision 12.10).
+Not drawn, with the reason: hover and focus of each control (the library's variants apply); the email messages' layout (#495); a second reviewer looking at a claim another reviewer started (the badge reads "In review · started by `<reviewer>`" and the decision is open to either; no lock); undoing a decision (decision 12.10; a tie is undone by untying, section 6.2).
 
 ## 10. Responsive behaviour, keyboard and accessibility (requirements for the build; Penpot cannot show them)
 
@@ -176,15 +214,18 @@ Every route below answers **404** unless the session's stake address is on the a
 | `GET /api/review/changes`, `POST …/:entityId/decisions` `{changes: [{field, decision, reason?}]}` | All in one transaction |
 | `GET /api/review/plutus`, `POST …/:id/decision` `{decision: publish\|refuse, reason?}` | |
 | `GET /api/review/ties`, `POST …/:id/decision` `{decision: tie\|refuse, reason?}` | |
-| `GET /api/review/entities?q=`, `GET /api/review/entities/:slug` | Links in force, ended links, managers |
+| `GET /api/review/entities?q=`, `GET /api/review/entities/:slug` | Links in force, ended links, actions tied with their basis, untied actions, managers |
+| `POST /api/review/entities/:slug/actions/:actionId/untie` `{reason}` | Removes the tie, records the untie so no later reading of metadata ties the pair again, notifies each manager |
 | `POST /api/review/links/:id/revoke` `{reason}` | |
-| `POST /api/review/entities/:slug/managers/:accountId/remove` `{reason}` | |
+| `POST /api/review/entities/:slug/managers/:accountId/remove` `{reason}` | When it is the last manager the entity becomes not claimed, in the same transaction |
 | `POST /api/review/entities/:slug/merge` `{into: slug}` | Redirect, moves, joined Record |
-| `POST /api/entities/:slug/managers/me/leave` (a manager, not a reviewer) | |
+| `POST /api/entities/:slug/managers/me/leave` (a manager, not a reviewer) | The same rule for the last manager |
 
-## 12. Decisions taken in this pass at their defaults: for Darlington
+## 12. Decisions
 
-| # | Question | Default drawn |
+Decisions 1 to 13 were drawn at their defaults on 5 December 2026 and **approved by Darlington on 6 December 2026** (decision 8: "By The entity"). Decision 1 replaces the line of [UI Build 13.15](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/510) that the screens are reachable by address only: the account menu now has the **Review** item for allow-listed accounts, and still nothing in the header bar, the footer or the mobile menu. Decisions 14 and 15 were drawn on 6 December 2026 at Darlington's request and wait for his approval.
+
+| # | Question | Decided |
 | --- | --- | --- |
 | 1 | How a reviewer reaches the queues | An item **Review** with the number waiting in the account (wallet) menu, only for allow-listed accounts; `/review`. Nothing in the header or footer |
 | 2 | What others see | The site's not-found page at every `/review` address, signed in or not; the API answers 404 |
@@ -193,14 +234,14 @@ Every route below answers **404** unless the session's stake address is on the a
 | 5 | Starting a review | One button, Start review, which tells the claimant; any reviewer may then decide; no lock between reviewers |
 | 6 | Closing a dispute | Adds nothing to the Record; the person who raised it is told in the reviewer's words; the change is recorded where it is made |
 | 7 | A refused change, script or tie | Adds nothing to the Record; only the manager is told, with the reason |
-| 8 | Who an approved name, logo or website change is "By" | **The entity** (it asked; a person approved). The alternative is "Lido Nation" |
+| 8 | Who an approved name, logo or website change is "By" | **The entity** (it asked; a person approved) |
 | 9 | A second manager | Starts from the band on a claimed profile (Ask to manage this profile); same form and review; the managers are told that someone asked, not who, and the name and role once approved |
-| 10 | Undoing a decision | Not from the queue. An approved claim is ended by removing the manager; a published link by revoking it; a tie by … (open, 12.14) |
+| 10 | Undoing a decision | Not from the queue. An approved claim is ended by removing the manager; a published link by revoking it; a tie by untying it (12.14) |
 | 11 | Merging | The reviewer chooses which entry stays (default the claimed one, else the older); the other address redirects permanently; everything tied to it moves; both Records are joined and gain "Merged with…"; managers of both stay managers |
 | 12 | Removing a manager | Only a person at Lido Nation, with a reason the removed manager reads; the Record says "A manager was removed by Lido Nation", never who. A manager can stop managing on their own |
 | 13 | Language | The reviewer's screens are English only |
-| 14 | Open: untying an action | Not drawn. Proposed: a reviewer can untie from the entity page, with a reason, Record "Governance action "…" no longer tied to this entity" |
-| 15 | Open: the last manager leaves or is removed | Not drawn. Proposed: the profile becomes Not claimed; its links stay in force until withdrawn or revoked, and the status reads "Not claimed" with the links still listed |
+| 14 | Untying an action | **Drawn, for approval** (section 6.2): from the entity page, any tie, with a reason shown in the Record; the managers are told; the untie is kept against later readings of metadata; wallet links are untouched |
+| 15 | The last manager leaves or is removed | **Drawn, for approval** (section 6.3): the profile becomes Not claimed and can be claimed again; its links stay in force until withdrawn or revoked; the only manager is warned first |
 
 ## 13. Acceptance criteria for implementation
 
@@ -212,18 +253,20 @@ Every route below answers **404** unless the session's stake address is on the a
 6. A second claim can be started from the band of a claimed profile, and managers are told as section 7 says; a manager can stop managing; only a reviewer can remove another manager.
 7. A merge redirects the slug that goes, moves what section 6.1 lists, joins the Records and adds the merge entry.
 8. The Record never names a person; the review log does.
+9. Untying removes the action from the profile and names no entity on the action's page; re-indexing the action's metadata does not tie it again.
+10. When the last manager is removed or stops, the profile reads Not claimed, offers Claim this profile, keeps its wallet links, and the right Record entry of section 8 is written.
 
 ## 14. Evidence and open limitations
 
 | Layer | Check | Result |
 | --- | --- | --- |
-| Structural | `checks/review_boards.py` on the read-back at revision 54 (`python3 review_boards.py --from-page …`) | **9 of 9 pass**: every queue's states (R1), every empty-reason board (R2), "What this writes" on 23 decision families (R3), the not-found page (R4), no header or footer link to the queues (R5), the access, merge and manager boards (R6), all 858 prototype links land on a board of the page (R7), a design note on every board (R8), "verified" nowhere (R9). `python3 -m unittest test_review_boards`: 8 tests pass |
-| Structural | Read-back against the build | 280 boards, 34,704 objects, 0 missing, 0 extra, layer order equal |
-| Geometry and contrast | lido-design `geometry_audit.py` | **56,832 checks, 0 failed**: 14,304 containment and 14,304 minimum-size (hotspots ≥ 24 px), 10,924 non-overlap of texts, 17,300 text contrast samples (4.5:1, 3:1 from 24 px), each text on the topmost filled layer under it. Dialog boards pair only the layers above the scrim |
-| Text fit (offline estimate) | Every text measured with the Source fonts, a 10 % margin for Source Serif 4 and 3 % for Source Sans 3 | 17,300 texts, 0 outside their box |
-| Visual | Penpot's own renderer (`render.html`, headless Chromium) | **280 of 280 boards rendered** at revision 54, 0 renderer errors, 17,300 text blocks measured. One block was flagged on the first pass (the breadcrumb "Kijani Labs" on `Review: Claims, one open — 375 — dark`); that board rendered three more times measured 0, and the same text passes on the light board: a font-loading timing of the headless renderer, not a layout fault. Section 14.1 lists what the earlier rounds found |
-| Visual | Boards looked at in the native render | The Claims list (1280 dark), a claim in review (375 light), a claim on a managed profile (1280 light), Changes waiting (375 light), a Plutus script (375 dark), a dispute closed (1280 light), the Entity page (1280 light), merging, confirm (375 light), the account menu (1280 light), not on the list (375 dark), choose a queue (375 light), Ask to manage (1280 light) and the reference sheet |
-| Prototype | Links and flows | 858 links and 8 flows declared and resolved. **Not executed** in Penpot's viewer |
+| Structural | `checks/review_boards.py` on the read-back at revision 98 (`python3 review_boards.py --from-page …`) | **10 of 10 pass**: every queue's states (R1), every empty-reason board, untie and removals included (R2), "What this writes" on 33 decision families (R3), the not-found page (R4), no header or footer link to the queues (R5), the access, merge, manager, untie, last-manager and ask-to-tie boards (R6), all 1,124 prototype links land on a board of the page (R7), a design note on every board (R8), "verified" nowhere (R9), the last manager and the untie show what section 6 says (R10). `python3 -m unittest test_review_boards`: 10 tests pass |
+| Structural | Read-back against the build | 344 boards, 47,306 objects, 0 missing, 0 extra, layer order equal |
+| Geometry and contrast | lido-design `geometry_audit.py` | **77,618 checks, 0 failed**: 20,608 containment and 20,608 minimum-size (hotspots ≥ 24 px), 12,984 non-overlap of texts, 23,418 text contrast samples (4.5:1, 3:1 from 24 px), each text on the topmost filled layer under it. Dialog boards pair only the layers above the scrim |
+| Text fit (offline estimate) | Every text measured with the Source fonts, a 10 % margin for Source Serif 4 and 3 % for Source Sans 3 | 23,418 texts, 0 outside their box; 0 field values outside their field |
+| Visual | Penpot's own renderer (`render.html`, headless Chromium) | **344 of 344 boards rendered** at revision 98, 0 renderer errors, 23,418 text blocks measured, **0 outside its box**. (At revision 54 one breadcrumb was flagged once and measured 0 on three re-renders: renderer font timing.) Section 14.1 lists what the earlier rounds found |
+| Visual | Boards looked at in the native render | The Claims list (1280 dark), a claim in review (375 light), a claim on a managed profile (1280 light), Changes waiting (375 light), a Plutus script (375 dark), a dispute closed (1280 light), the Entity page (1280 light), merging, confirm (375 light), the account menu (1280 light), not on the list (375 dark), choose a queue (375 light), Ask to manage (1280 light) and the reference sheet; on 6 December 2026, at revision 98: untie (1280 dark), last manager removed (375 dark), the profile not claimed with its links (1280 light), the manager told of an untie (1280 dark), and asking to tie an action (375 light) |
+| Prototype | Links and flows | 1,124 links and 8 flows declared and resolved. **Not executed** in Penpot's viewer |
 
 ### 14.1 Design pass: what the renders found, and the fix
 
@@ -236,4 +279,32 @@ Every route below answers **404** unless the session's stake address is on the a
 | 5 | Native render, revision 37 | A decided item's panel was titled "Your decision" in four queues and "Decision" in Claims | "Decision" (and "Decisions") once decided, everywhere |
 | 6 | Native render, revision 37 | The Plutus link's Record entry read "…this action's deposit returns to · by a transaction" with no action | "…controls the address the deposit of "`<action>`" returns to · proved by a transaction, checked by a person" |
 
+| 7 | Generator preview, 6 December 2026 | Removing the untied action's card on `Entity: manager, an action untied` also moved the right-hand column up over the Identity card | Only the left column moves when a card leaves it |
+| 8 | Generator preview, 6 December 2026 | The evidence link ran out of its field at 375 px on `Ask to tie an action` | A shorter sample address |
+
 Not checked: keyboard, focus, screen reader and real browser behaviour (section 10 are requirements); the viewer walk; emails; translation; implementation parity.
+
+## 15. Build tickets
+
+Filed on 6 December 2026 from a comparison of this spec with `release/2.0.0` at `5ed6e8d` (what !876, !879, !881, !900, !902 and !915 already built). In the order to build, which is also their order in the **To Do** column of the Development board:
+
+| Order | Ticket | What |
+| --- | --- | --- |
+| 1 | [UI Build 13.30](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/612) | Write each Record entry of section 8 with its values |
+| 2 | [UI Build 13.31](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/613) | Tell people: one outbox written with each decision, sent from hello@1694.io |
+| 3 | [UI Build 13.32](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/614) | Bring the claims, disputes and changes review API to this spec, with the counts |
+| 4 | [UI Build 13.25](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/520) | The script route of the wallet-link API, with the Plutus review route (amended) |
+| 5 | [UI Build 13.33](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/615) | Rebuild the reviewer screens: Review in the account menu, the queue column, the decision panel, the eight states |
+| 6 | [UI Build 13.26](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/521) | Linking with a transaction, and the Plutus scripts queue (amended) |
+| 7 | [UI Build 13.34](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/616) | End a manager: remove, stop managing, the last manager; the Entities look-up API |
+| 8 | [UI Build 13.35](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/617) | Ties: the manager's request, the Ties queue, and a kept untie |
+| 9 | [UI Build 13.36](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/618) | The Entities look-up screens: revoke, remove a manager, untie |
+| 10 | [UI Build 13.37](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/619) | Asking to tie an action, and the Ties queue screen |
+| 11 | [UI Build 13.38](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/620) | More than one manager on the profile, and the last manager |
+| 12 | [UI Build 13.39](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/621) | Merge two entries (API) |
+| 13 | [UI Build 13.40](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/622) | Merge two entries (screens) |
+| 14 | [UI Build 13.28](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/523) | Translate the Entities strings (amended: the new public strings; the reviewer's screens stay English) |
+| 15 | [UI Build 13.29](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/524) | Verify Entities on Preview (amended: this spec's criteria; claiming stays off until a wrong approval can be undone) |
+
+Blocking is written in each ticket's last line of Details and mirrored with related links; the tracker does not enforce it. [UI Build 13.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/507) and [UI Build 13.15](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/510), already in review, have a comment pointing here.
+
