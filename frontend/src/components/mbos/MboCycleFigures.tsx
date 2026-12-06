@@ -78,13 +78,17 @@ export function MboCycleFigures({ group, cycle }: Scope) {
     !summary.isError &&
     (hasFailure(summary.data) || hasFailure(charts.data?.series));
   const retryFigures = summary.isError || partial || charts.isError;
-  const fallbackKind =
-    group.fundingSummary?.model === 'lump-sum'
-      ? 'lump-sum'
-      : metadata.data?.cycle.state === 'open' ||
-          metadata.data?.cycle.state === 'not-started'
-        ? 'open-per-proposal'
-        : 'closed-per-proposal';
+  const open =
+    metadata.data?.cycle.state === 'open' ||
+    metadata.data?.cycle.state === 'not-started';
+  let fallbackKind: 'lump-sum' | 'open-per-proposal' | 'closed-per-proposal' =
+    'closed-per-proposal';
+  if (group.fundingSummary?.model === 'lump-sum') fallbackKind = 'lump-sum';
+  else if (open) fallbackKind = 'open-per-proposal';
+  let summaryStatus = '';
+  if (summary.isError) summaryStatus = t('cycleSummaryUnavailable');
+  else if (partial) summaryStatus = t('cycleSummaryPartial');
+  else if (!summary.isPending) summaryStatus = figures('wholeCycle');
   return (
     <>
       {!metadataFailed && (
@@ -103,13 +107,7 @@ export function MboCycleFigures({ group, cycle }: Scope) {
           {figures('title')}
         </h2>
         <p className="type-body-small" role="status">
-          {summary.isError
-            ? t('cycleSummaryUnavailable')
-            : partial
-              ? t('cycleSummaryPartial')
-              : summary.isPending
-                ? ''
-                : figures('wholeCycle')}
+          {summaryStatus}
         </p>
         <CycleSummaryCards
           embedded
@@ -177,6 +175,9 @@ export function MboCycleSources({ group, cycle }: Scope) {
     query.data?.kind !== 'open-per-proposal'
       ? query.data?.cards.returnedToTreasury
       : undefined;
+  let sourceStatus = t(rows.length ? 'comparisonScope' : 'noComparison');
+  if (query.isError) sourceStatus = t('comparisonUnavailable');
+  else if (query.isPending) sourceStatus = figures('loading');
   return (
     <Collapsible open={expanded} onOpenChange={setExpanded} className="min-w-0">
       <CollapsibleTrigger
@@ -191,13 +192,7 @@ export function MboCycleSources({ group, cycle }: Scope) {
       <CollapsiblePanel>
         <div className="gap-space-4 pt-space-4 flex min-w-0 flex-col">
           <p role="status" className="type-body-small">
-            {query.isError
-              ? t('comparisonUnavailable')
-              : query.isPending
-                ? figures('loading')
-                : rows.length
-                  ? t('comparisonScope')
-                  : t('noComparison')}
+            {sourceStatus}
           </p>
           {rows.map((row) => {
             const label = Object.hasOwn(metricLabels, row.metric)
