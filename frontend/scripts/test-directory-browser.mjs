@@ -438,7 +438,7 @@ try {
           ? { spec: process.env.DIRECTORY_SPEC }
           : {}),
         config: { baseUrl: base, video: false, retries: 0 },
-        env: {},
+        expose: { backendUrl: env.NEXT_PUBLIC_BASE_URL_API },
       },
       env.NEXT_PUBLIC_BASE_URL_API,
     ),

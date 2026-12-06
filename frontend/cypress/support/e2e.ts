@@ -52,13 +52,10 @@ beforeEach(() => {
     modeUsdToAdaConversionRate: 1,
     intersectNamedAdministrator: 0,
   });
-  cy.intercept(
-    { method: 'GET', pathname: new URL(`${backend}/misc/metrics`).pathname },
-    {
-      ...outlook,
-      updatedAt: new Date().toISOString(),
-    },
-  );
+  cy.intercept('GET', `${backend}/misc/metrics*`, {
+    ...outlook,
+    updatedAt: new Date().toISOString(),
+  });
 });
 
 // Home is present in shell journeys too; specs override this empty feed as needed.
