@@ -24,17 +24,15 @@ import { MboSourceLine, hostOf } from './MboSourceLine';
 function CycleChoice({
   group,
   selected,
-  address,
+  unknown,
+  write,
 }: {
   group: MboGroup;
   selected?: MboGroup['cycles'][number];
-  address: ReturnType<typeof useMboUrl>;
+  unknown: boolean;
+  write: ReturnType<typeof useMboUrl>['write'];
 }) {
   const t = useTranslations('mboRoutes');
-  const { state, write, dropped } = address;
-  const unknown =
-    dropped.includes('cycle') ||
-    Boolean(state.cycle && state.cycle !== selected?.slug);
   return (
     <>
       {unknown && (
@@ -298,11 +296,15 @@ export function MboDetail({
 }) {
   const t = useTranslations('mboRoutes');
   const shell = useTranslations('shell');
-  const address = useMboUrl(true);
-  const selected =
-    group?.fundingSummary?.state !== 'not-applicable'
-      ? (group?.cycles.find(({ slug }) => slug === address.state.cycle) ??
-        group?.cycles.find(({ slug }) => slug === group.defaultCycle))
+  const { state, write, dropped } = useMboUrl(true);
+  const requested = state.cycle ?? group?.defaultCycle;
+  const selected = group?.cycles.find(({ slug }) => slug === requested);
+  const unknownCycle =
+    dropped.includes('cycle') || Boolean(state.cycle && !selected);
+  // Figures follow only a recognised cycle of a group that funds work.
+  const figuresCycle =
+    !unknownCycle && group?.fundingSummary?.state !== 'not-applicable'
+      ? selected
       : undefined;
   const headingId = useId();
   const frame = mboPageFrame(detail.identity, {
@@ -318,10 +320,15 @@ export function MboDetail({
           <Identity detail={detail} headingId={headingId} />
           <Relationships detail={detail} groups={groups} />
           {group && (
-            <CycleChoice group={group} selected={selected} address={address} />
+            <CycleChoice
+              group={group}
+              selected={selected}
+              unknown={unknownCycle}
+              write={write}
+            />
           )}
-          {group && selected && (
-            <MboCycleFigures group={group} cycle={selected} />
+          {group && figuresCycle && (
+            <MboCycleFigures group={group} cycle={figuresCycle} />
           )}
           <MboOwnWork ownWork={detail.ownWork} />
           <Link href={mboDirectoryPath} arrow>
@@ -329,8 +336,8 @@ export function MboDetail({
           </Link>
         </div>
         <Sources detail={detail}>
-          {group && selected && (
-            <MboCycleSources group={group} cycle={selected} />
+          {group && figuresCycle && (
+            <MboCycleSources group={group} cycle={figuresCycle} />
           )}
         </Sources>
       </div>

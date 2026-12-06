@@ -66,10 +66,12 @@ function renderGroup(
   slug = closed.group,
   cycle = closed.cycle,
   theme = 'light',
+  overrides: Partial<(typeof groups)[number]> = {},
 ) {
   const entry = groups.find((group) => group.slug === slug)!;
   const group = {
     ...entry,
+    ...overrides,
     cycles: [
       { slug: cycle, label: cycle === 'round-1' ? 'Round 1' : 'Budget 2025' },
     ],
@@ -246,5 +248,43 @@ test('no published cycle means no summary read or disclosure', () => {
   expect(
     within(aside()).queryByRole('button', { name: 'Show source comparison' }),
   ).toBeNull();
+  expect(get).not.toHaveBeenCalled();
+});
+
+test('an unrecognised cycle address reads no figures for another cycle', () => {
+  nav.search = 'cycle=no-such-cycle';
+  get.mockImplementation(async () => ({ data: closed }));
+  renderGroup();
+  expect(
+    screen.getByText(
+      'We could not recognise that cycle. Choose another cycle.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Cycle figures' })).toBeNull();
+  expect(
+    within(aside()).queryByRole('button', { name: 'Show source comparison' }),
+  ).toBeNull();
+  expect(get).not.toHaveBeenCalled();
+});
+
+test('a group without funding keeps its chosen cycle but reads no figures', () => {
+  nav.search = `cycle=${closed.cycle}`;
+  renderGroup(closed.group, closed.cycle, 'light', {
+    fundingSummary: {
+      state: 'not-applicable',
+      model: 'not-applicable',
+      label: 'Not applicable',
+      reason: 'Test fixture',
+    },
+  });
+  expect(
+    screen.queryByText(
+      'We could not recognise that cycle. Choose another cycle.',
+    ),
+  ).toBeNull();
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Budget 2025' }),
+  ).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Cycle figures' })).toBeNull();
   expect(get).not.toHaveBeenCalled();
 });
