@@ -1,4 +1,3 @@
-import { pendingDonorTranslations } from './pendingDonorTranslations';
 import { analyticsIntentionalEnglish } from './analyticsIntentionalEnglish';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -35,11 +34,7 @@ describe('message catalogs', () => {
       const sourceKeys = keys(english);
       const catalogKeys = keys(catalog);
       expect({
-        missing: sourceKeys.filter(
-          (key) =>
-            !catalogKeys.includes(key) &&
-            !(pendingDonorTranslations as readonly string[]).includes(key),
-        ),
+        missing: sourceKeys.filter((key) => !catalogKeys.includes(key)),
         extra: catalogKeys.filter((key) => !sourceKeys.includes(key)),
       }).toEqual({ missing: [], extra: [] });
       for (const namespace of ['shell', 'home', 'learn', 'system', 'common']) {
@@ -443,26 +438,56 @@ test.each(locales.variants)(
   },
 );
 
+test.each(locales.variants)(
+  '%s keeps the wallet challenge out of the catalogs',
+  (locale) => {
+    const messages = catalogLeaves(readJson(`${locale}.json`));
+    // The actual payload comes from the donor-names API, not the UI translator.
+    for (const [key, value] of Object.entries(messages)) {
+      expect(value, key).not.toContain(
+        '1694.io: control of a wallet that paid a treasury donation',
+      );
+    }
+  },
+);
+
+// Core terms the rest of each catalog (and glossary/*.csv) already settled.
+const donorTermDrift: Record<string, [RegExp, string][]> = {
+  de: [],
+  ja: [
+    [/ログイン/, 'サインイン'],
+    [/ログアウト/, 'サインアウト'],
+    [/団体/, 'エンティティ'],
+  ],
+  sw: [
+    [/\bdau\b/, 'stake'],
+    [/\bEnzi\b/i, 'Epoki'],
+  ],
+  vi: [],
+  zh: [
+    [/质押池/, '权益池'],
+    [/组织/, '实体'],
+  ],
+};
 const donorNamespaces = [
   'donorLine',
   'donorNaming',
   'myDonations',
   'signedMessage',
-] as const;
-test('only the exact #541–#543 donor strings are deferred to #545, with working English fallback', async () => {
-  expect(
-    Object.keys(catalogLeaves(english))
-      .filter((key) =>
+];
+test.each(translatedLocales)(
+  '%s donor strings use the settled core terms',
+  (locale) => {
+    const translated = catalogLeaves(readJson(`${locale}.json`));
+    const drift = Object.entries(translated)
+      .filter(([key]) =>
         donorNamespaces.some((namespace) => key.startsWith(`${namespace}.`)),
       )
-      .sort(),
-  ).toEqual([...pendingDonorTranslations]);
-  for (const locale of translatedLocales) {
-    const messages = await getLocaleMessages(locale);
-    for (const namespace of donorNamespaces)
-      expect(messages[namespace]).toEqual({
-        ...english[namespace],
-        ...(readJson(`${locale}.json`)[namespace] ?? {}),
-      });
-  }
-});
+      .flatMap(([key, value]) =>
+        donorTermDrift[locale]
+          .filter(([term]) => term.test(value))
+          .map(([term, settled]) => `${key}: ${term.source} → ${settled}`),
+      );
+    expect(drift).toEqual([]);
+  },
+);

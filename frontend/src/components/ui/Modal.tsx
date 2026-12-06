@@ -112,7 +112,7 @@ export function Modal({
               size === 'wallet' ||
                 size === 'preferences' ||
                 size === 'rationale'
-                ? 'flex-col items-stretch md:flex-row md:items-center [&>*]:w-full md:[&>*]:w-auto'
+                ? 'flex-col items-stretch md:flex-row md:items-center [&>:not(.sr-only)]:w-full md:[&>:not(.sr-only)]:w-auto'
                 : 'flex-wrap items-center',
             )}
           >

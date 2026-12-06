@@ -1,3 +1,6 @@
+import de from '../../messages/de.json';
+import en from '../../messages/en.json';
+import vi from '../../messages/vi.json';
 import { fixtureStake, stubAccountReads } from '../support/accountFixtures';
 import { nativeEnter } from '../support/nativeKeyboard';
 import response from '../fixtures/treasury-analytics.json';
@@ -141,8 +144,13 @@ describe('Treasury analytics', () => {
       cy.focused().should('have.attr', 'href').and('include', firstRevealed);
     });
   }
-  for (const width of [375, 1280]) {
-    it(`${width}px: a donor names a donation with a signed message, then removes the name`, () => {
+  for (const [locale, width, copy] of [
+    ['en', 375, en],
+    ['en', 1280, en],
+    ['de', 375, de],
+    ['vi', 375, vi],
+  ] as const) {
+    it(`${locale} at ${width}px: a donor names a donation with a signed message, then removes the name`, () => {
       const data = structuredClone(response);
       const row = data.donations.data.rows[1];
       row.wallets[1].stakeAddress = fixtureStake;
@@ -219,13 +227,42 @@ describe('Treasury analytics', () => {
       cy.intercept('DELETE', `**/donor-names/${row.reference}`, {
         statusCode: 204,
       }).as('remove');
-      cy.visit('/en/analytics?from=670&to=671&view=table');
+      cy.visit(`/${locale}/analytics?from=670&to=671&view=table`);
       const donors = '#treasury-donations';
-      cy.contains(`${donors} button:visible`, 'Add your name')
+      const checkDialogReflow = () => {
+        cy.get('[role="dialog"]').should(($dialog) => {
+          const dialog = $dialog[0];
+          for (const section of [
+            dialog,
+            ...dialog.querySelectorAll(':scope > div'),
+          ]) {
+            expect(section.scrollWidth, 'dialog section width').to.be.at.most(
+              section.clientWidth + 1,
+            );
+          }
+        });
+        cy.get('[role="dialog"] button:visible').each(($button) => {
+          const button = $button[0];
+          if (!button.textContent?.trim()) return;
+          const range = button.ownerDocument.createRange();
+          range.selectNodeContents(button);
+          const bounds = button.getBoundingClientRect();
+          for (const rect of range.getClientRects()) {
+            expect(rect.left, 'label left').to.be.at.least(bounds.left - 1);
+            expect(rect.right, 'label right').to.be.at.most(bounds.right + 1);
+            expect(rect.top, 'label top').to.be.at.least(bounds.top - 1);
+            expect(rect.bottom, 'label bottom').to.be.at.most(
+              bounds.bottom + 1,
+            );
+          }
+        });
+      };
+      cy.contains(`${donors} button:visible`, copy.donorLine.addName)
         .as('entry')
         .focus();
       nativeEnter();
-      cy.contains('[role="dialog"] h2', 'Add your name to a donation');
+      cy.contains('[role="dialog"] h2', copy.donorNaming.chooseTitle);
+      checkDialogReflow();
       cy.get('[role="dialog"]').should('contain', 'Kijani Labs');
       cy.get('[role="dialog"] [role="checkbox"]').should(
         'have.attr',
@@ -233,10 +270,13 @@ describe('Treasury analytics', () => {
         'true',
       );
       checkAxe('[role="dialog"]');
-      cy.screenshot(`donor-naming-${width}-choose`, { capture: 'viewport' });
-      cy.contains('[role="dialog"] button', 'Continue').click();
+      cy.screenshot(`donor-naming-${locale}-${width}-choose`, {
+        capture: 'viewport',
+      });
+      cy.contains('[role="dialog"] button', copy.donorNaming.continue).click();
       cy.wait('@challenge');
-      cy.contains('[role="dialog"] h2', 'Prove you control this wallet');
+      cy.contains('[role="dialog"] h2', copy.donorNaming.signTitle);
+      checkDialogReflow();
       cy.get('[data-challenge-message]').should(($pre) =>
         expect($pre[0].textContent).to.equal(message),
       );
@@ -244,11 +284,12 @@ describe('Treasury analytics', () => {
         expect($body[0].scrollWidth).to.be.at.most(width),
       );
       checkAxe('[role="dialog"]');
-      cy.screenshot(`donor-naming-${width}-signed-message`, {
+      cy.screenshot(`donor-naming-${locale}-${width}-signed-message`, {
         capture: 'viewport',
       });
-      cy.contains('[role="dialog"] button', 'Sign the message').click();
-      cy.contains('[role="dialog"] h2', 'Sign the challenge offline');
+      cy.contains('[role="dialog"] button', copy.signedMessage.sign).click();
+      cy.contains('[role="dialog"] h2', copy.signedMessage.offlineTitle);
+      checkDialogReflow();
       cy.get('[role="dialog"] input[type=file]').selectFile(
         {
           contents: Cypress.Buffer.from(
@@ -259,26 +300,37 @@ describe('Treasury analytics', () => {
         { force: true },
       );
       cy.wait('@prove');
-      cy.contains('[role="dialog"] h2', 'Your name was added');
-      cy.get('[role="dialog"]').should('contain', 'Signed message (offline)');
-      cy.screenshot(`donor-naming-${width}-named`, { capture: 'viewport' });
-      cy.contains('[role="dialog"] button', 'Done').click();
+      cy.contains('[role="dialog"] h2', copy.donorNaming.namedTitle);
+      checkDialogReflow();
+      cy.get('[role="dialog"]').should(
+        'contain',
+        copy.donorLine.signedMessageOffline,
+      );
+      cy.screenshot(`donor-naming-${locale}-${width}-named`, {
+        capture: 'viewport',
+      });
+      cy.contains('[role="dialog"] button', copy.donorNaming.done).click();
       cy.get('[role="dialog"]').should('not.exist');
       cy.contains(`${donors} [data-donor-line]:visible`, 'Kijani Labs')
-        .should('contain', 'Signed message (offline)')
-        .contains('button', 'Manage your name')
+        .should('contain', copy.donorLine.signedMessageOffline)
+        .contains('button', copy.donorLine.manageName)
         .should('be.focused')
         .click();
-      cy.contains('[role="dialog"] h2', 'Remove your name?');
-      cy.contains('[role="dialog"] button', 'Remove name').click();
+      cy.contains('[role="dialog"] h2', copy.donorNaming.removeTitle);
+      checkDialogReflow();
+      cy.contains(
+        '[role="dialog"] button',
+        copy.donorNaming.removeConfirm,
+      ).click();
       cy.wait('@remove');
-      cy.contains('[role="dialog"] h2', 'Your name was removed');
-      cy.contains('[role="dialog"] button', 'Done').click();
+      cy.contains('[role="dialog"] h2', copy.donorNaming.removedTitle);
+      checkDialogReflow();
+      cy.contains('[role="dialog"] button', copy.donorNaming.done).click();
       cy.get(`${donors}`).should('not.contain', 'Kijani Labs');
-      cy.contains(`${donors} button:visible`, 'Add your name').should(
+      cy.contains(`${donors} button:visible`, copy.donorLine.addName).should(
         'be.focused',
       );
-      cy.screenshot(`donor-naming-${width}`, { capture: 'viewport' });
+      cy.screenshot(`donor-naming-${locale}-${width}`, { capture: 'viewport' });
     });
   }
   it('a failed source leaves independent cards and figures available', () => {
