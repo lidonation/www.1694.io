@@ -323,6 +323,15 @@ describe('pinned gateway directory', () => {
     }
   });
 
+  it('reuses the local live stake across directory figure requests', async () => {
+    const { controller, query } = setup();
+    await controller.getMetrics('directory');
+    await controller.getMetrics('directory');
+    expect(
+      query.mock.calls.filter(([sql]) => sql === TOTAL_LIVE_STAKE_SQL),
+    ).toHaveLength(1);
+  });
+
   it('has no native traffic when the rollout is disabled', async () => {
     const { service, controller, indexedMetrics, read } = setup({
       enabled: false,

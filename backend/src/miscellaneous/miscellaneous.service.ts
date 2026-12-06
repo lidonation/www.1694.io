@@ -51,6 +51,7 @@ export class MiscellaneousService {
   private metricsCache?: { value: Metrics; expiresAt: number };
   private metricsInFlight?: Promise<Metrics>;
   private readonly METRICS_CACHE_MS = 300_000;
+  private liveStakeCache?: { value: Promise<number>; expiresAt: number };
   private readonly IPFS_GATEWAYS = ['ipfs.io', 'dweb.link'];
   constructor(
     @InjectDataSource('default')
@@ -282,14 +283,22 @@ export class MiscellaneousService {
   async getDirectoryMetrics() {
     const pinned = await getPinnedDRepDirectory(this.blockfrostService);
     if (!pinned) return this.getMetrics();
-    const [stake] =
-      await this.voltaireDb.query<{ total_lovelace: string }[]>(
-        TOTAL_LIVE_STAKE_SQL,
-      );
-    return {
-      ...pinned.figures,
-      totalLiveStake: sumLovelaceAsAda([stake?.total_lovelace]),
-    };
+    return { ...pinned.figures, totalLiveStake: await this.getLiveStake() };
+  }
+
+  /** Same five-minute cache as the default metrics; failures are not cached. */
+  private getLiveStake(): Promise<number> {
+    const cached = this.liveStakeCache;
+    if (cached && Date.now() < cached.expiresAt) return cached.value;
+    const value = this.voltaireDb
+      .query<{ total_lovelace: string }[]>(TOTAL_LIVE_STAKE_SQL)
+      .then(([stake]) => sumLovelaceAsAda([stake?.total_lovelace]));
+    const entry = { value, expiresAt: Date.now() + this.METRICS_CACHE_MS };
+    this.liveStakeCache = entry;
+    value.catch(() => {
+      if (this.liveStakeCache === entry) this.liveStakeCache = undefined;
+    });
+    return value;
   }
 
   async getMetrics(): Promise<Metrics> {
