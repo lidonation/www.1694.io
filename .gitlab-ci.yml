@@ -182,7 +182,7 @@ app-preview:
       set -xev
 
       DEPLOYMENT_NAME="www-1694.$CI_ENVIRONMENT_SLUG"
-      sh ci/prepare-cardano-env.sh "$ENV_FILE_BACKEND" backend/.env.production --backend
+      sh ci/prepare-cardano-env.sh "$ENV_FILE_BACKEND" backend/.env.production --backend-preview
       cat $ENV_FILE_FRONTEND > frontend/.env.production
       cp backend/.env.production ./chart/backend_env
 

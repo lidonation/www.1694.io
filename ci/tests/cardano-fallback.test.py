@@ -51,7 +51,7 @@ class FallbackIsolation(unittest.TestCase):
             dest.unlink()
             rejected = [
                 (['--backend'], 'invalid', 'GOVERNANCE_TIP_GATEWAY must be true or false'),
-                (['--backed'], 'true', 'the only supported option is --backend'),
+                (['--backed'], 'true', 'expected --backend or --backend-preview'),
                 (['--backend', 'extra'], 'true', 'separate readable source and output paths are required'),
             ]
             for args, flag, message in rejected:
@@ -62,6 +62,33 @@ class FallbackIsolation(unittest.TestCase):
                     self.assertIn(message, result.stderr)
                     self.assertFalse(dest.exists())
 
+    def test_directory_snapshot_ci_override_is_preview_backend_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, dest = Path(tmp) / 'source', Path(tmp) / 'dest'
+            command = ['sh', str(ROOT / 'ci/prepare-cardano-env.sh'), str(source), str(dest)]
+            cases = [
+                (['--backend-preview'], 'true', 'false', 'true'),
+                (['--backend-preview'], 'false', 'true', 'false'),
+                (['--backend-preview'], '', 'false', 'false'),
+                (['--backend'], 'true', 'false', 'false'),
+                ([], 'true', 'false', 'false'),
+            ]
+            for args, flag, stored, expected in cases:
+                with self.subTest(args=args, flag=flag):
+                    content = f'DREP_DIRECTORY_SNAPSHOT_GATEWAY={stored}\nOTHER=retain=me\n'
+                    source.write_text(content)
+                    env = {**os.environ, 'DREP_DIRECTORY_SNAPSHOT_GATEWAY': flag, 'GOVERNANCE_TIP_GATEWAY': 'true'}
+                    result = subprocess.run(command + args, env=env, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    expected_lines = ['OTHER=retain=me', f'DREP_DIRECTORY_SNAPSHOT_GATEWAY={expected}']
+                    if args:
+                        expected_lines.append('GOVERNANCE_TIP_GATEWAY=true')
+                    self.assertCountEqual(dest.read_text().splitlines(), expected_lines)
+                    self.assertEqual(source.read_text(), content)
+            invalid = subprocess.run(command + ['--backend-preview'], env={**os.environ, 'DREP_DIRECTORY_SNAPSHOT_GATEWAY': 'invalid'}, capture_output=True, text=True)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn('DREP_DIRECTORY_SNAPSHOT_GATEWAY must be true or false', invalid.stderr)
+
     def test_full_deploys_use_filtered_inputs(self):
         class Loader(yaml.SafeLoader):
             pass
@@ -69,7 +96,8 @@ class FallbackIsolation(unittest.TestCase):
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
         for job in ('app-preview', 'production'):
             script = '\n'.join(s for s in config[job]['script'] if isinstance(s, str))
-            self.assertIn('sh ci/prepare-cardano-env.sh "$ENV_FILE_BACKEND" backend/.env.production --backend', script, job)
+            mode = '--backend-preview' if job == 'app-preview' else '--backend'
+            self.assertRegex(script, rf'sh ci/prepare-cardano-env.sh "\$ENV_FILE_BACKEND" backend/\.env\.production {mode}(?:\s|$)', job)
             self.assertIn('sh ci/prepare-cardano-env.sh "$ENV_FILE_QUEUE" queue-backend/.env.production\n', script, job)
             for component in ('BACKEND', 'QUEUE'):
                 self.assertNotRegex(script, rf'(cat|cp) \"?\$ENV_FILE_{component}\b', job)
