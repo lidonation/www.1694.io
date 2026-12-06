@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **MBOs & Groups localization (#536)**: Five-language drafts reviewed for one vocabulary (group, project, programme, administrator as glossary terms), formal German and untranslated step names; MBO pages added to the Weblate screenshot job; 375 px German/Japanese fit and six-language layout checks. Native-speaker approval in Weblate is pending and needs people. No deployment. See [the localization record](specs/536-mbo-localization.md).
+
 - **Wallet linking by signed message (#518)**: Key addresses sign the server's challenge with the session wallet (`signData`) or offline with cardano-signer; the dialog shows the public statement and exact message first, and every outcome says what was linked. No transaction path. Stacked on #517; responding-address display waits on an API change, native language review #523 and real-wallet acceptance #524. No deployment.
 
 - **Linked wallets tab (#517)**: Manager-only seven-state list, action chooser and reasoned withdrawal implemented for review; shared wallet cards and session-safe private reads. Unlisted actions use the private attribution-review form. Signing remains #518/#521, native language review #523 and live/native acceptance #524. No deployment. See [consumer contract](specs/517-linked-wallets-contract.md).
