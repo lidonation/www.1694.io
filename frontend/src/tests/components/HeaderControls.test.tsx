@@ -3,6 +3,12 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { WalletInfoCard } from '@/components/molecules/WalletInfoCard';
 import { renderUi } from './ui/helpers';
 
+// Rendered without a query client, like the donations row above: no Review item.
+vi.mock('@/components/review/ReviewMenuEntry', async (original) => ({
+  ...(await original<object>()),
+  useReviewMenu: () => null,
+}));
+
 vi.mock('@/hooks/useMyDonations', () => ({
   useMyDonations: () => ({ query: {} }),
 }));
