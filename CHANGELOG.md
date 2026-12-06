@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Constitution page fallback when the ledger cannot confirm the version in force (#611): spec 13 §7.1 (proposed) with prototype journeys and 32 Penpot boards, the `GET /constitution` view and request (no In force claim, history order and `?version=` kept through Try again, no other network's answer), and six-locale draft copy. The page itself is #605/#606.
 - Constitution version history API (#602): `GET /constitution` lists every indexed new-constitution action newest first, plus the network's Conway genesis Interim, with friendly mainnet IDs, CIP-129 action IDs, document anchors, guardrails scripts and inclusive force ranges. The ledger's document and guardrails script together decide which version is in force; an unavailable or unmatched ledger answer marks none. Preview keeps its own history.
 
 - Preview governance can read the current epoch directly from the db-sync gateway tip (`GOVERNANCE_TIP_GATEWAY`, off by default).

@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Ticket | [#274](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/274) |
-| Status | **Approved by Darlington on 5 December 2026** ("approved."), with the fourteen choices of section 2 as drawn. The page, the version history and the comparison are drawn in the Penpot file `1694.io — 31 Constitution (optimized)`, 128 boards, and the prototype board in `1694.io 2.0` is replaced (section 13). The history was read from the chain and checked by Q; a person who follows governance checks it on the build ([UI Build 3.30](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/610)). The translations are drafts |
+| Status | **Approved by Darlington on 5 December 2026** ("approved."), with the fourteen choices of section 2 as drawn. The page, the version history and the comparison are drawn in the Penpot file `1694.io — 31 Constitution (optimized)`, 128 boards, and the prototype board in `1694.io 2.0` is replaced (section 13). The history was read from the chain and checked by Q; a person who follows governance checks it on the build ([UI Build 3.30](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/610)). The translations are drafts. **Amended by [#611](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/611) on 6 December 2026: section 7.1, a version in force the ledger cannot confirm. Proposed by Q; not yet approved** |
 | Route | `/learn/cardano-governance-constitution` |
-| Code baseline | `release/2.0.0` at `787b96ca68ffb78956cd024fddfc068db384feaa` |
+| Code baseline | `release/2.0.0` at `787b96ca68ffb78956cd024fddfc068db384feaa`; section 7.1 (#611) at `5ed6e8d9d9d096224ffca043b55636a21450f408`, with `GET /constitution` as merged from [!916](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/916) |
 | Builds on | [spec 03, section 6.2 (the CIP-1694 reading page)](03-design-system-and-shell.md#62-cip-1694-learncip-1694) and [section 6.3 (pages to build later)](03-design-system-and-shell.md#63-pages-to-build-later); [spec 14, section 6 (links to a governance action)](14-governance-actions.md#6-links-handoffs-and-the-governance-action-view-preference) |
 | Build | [UI Build 3.22](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/602) to [UI Build 3.30](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/610), in To Do after MBOs & Groups and before the Voting Center: the versions API ([UI Build 3.22](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/602)), the texts ([UI Build 3.23](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/603)), the comparison API ([UI Build 3.24](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/604)), the reading page ([UI Build 3.25](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/605)), Version history and Guardrails ([UI Build 3.26](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/606)), the comparison page ([UI Build 3.27](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/607)), the Penpot library parts ([UI Build 3.28](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/608)), translations ([UI Build 3.29](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/609)) and verification ([UI Build 3.30](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/610)) |
 
@@ -132,8 +132,30 @@ Inside a changed section the text is compared paragraph by paragraph and then wo
 | A version whose text cannot be fetched | The same for that version, and its history row has "Text unavailable" | `… — a version whose text cannot be fetched` |
 | Hash does not match | A danger notice above the text, worded as on the governance action page (spec 14 section 5.8): "The text does not match its hash"; the text is still shown; the card's Text row says it does not match | `… — hash does not match` |
 | Version history in view | The history and the compare box | `… — version history` |
+| The ledger cannot be reached (#611) | Section 7.1: no version card and no text; "Current version couldn't be verified." above Version history; nothing in force | `… — current version not verified` |
+| The ledger's constitution is not in the history (#611) | Section 7.1, with its own explanation | `… — ledger version not in history` |
+| A chosen version while the version in force is not confirmed (#611) | That version, its notice and its text state; nothing that needs the version in force; the notice above Version history | `… — an older version, current not verified`, `… — an older version, current not verified, version history` |
+| Try again: checking, checked again, confirmed (#611) | Section 7.1 items 6 to 8 | `… — current version not verified, checking`, `… — current version not verified, checked again`, `… — current version confirmed after retry` |
 
 The loading and source-unavailable states follow the CIP-1694 page's (spec 03 section 6.2): the title stays, the body is placeholders or one alert with Try again and the original.
+
+### 7.1 When the ledger cannot confirm the version in force ([#611](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/611))
+
+**Proposed by Q on 6 December 2026; not yet approved.** `GET /constitution` ([#602](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/602)) says whether the ledger confirmed a version: `ledgerStatus` is `matched` with `inForceVersionId`, or `unavailable` (the ledger did not answer) or `unmatched` (the ledger answered with a constitution whose document anchor and guardrails script together match no indexed version), both with `inForceVersionId` null. The states of section 7 above describe the text of the version shown; this one describes whether any version can be called in force. A failed history request is not this state: it is the source-unavailable treatment for the whole page.
+
+1. **No version chosen** (no `?version=`). No version card, no text and no Guardrails: each would describe a version the page cannot name. The head keeps its title, lead and "Source: on chain"; "In force since epoch …" goes. A warning notice follows the head, above Version history:
+   - `unavailable`: **"Current version couldn't be verified."** "We couldn't reach the Cardano ledger to confirm which version is in force. The version history below comes from the governance actions we index, so no version in it is marked as in force until the ledger confirms one."
+   - `unmatched`: **"The ledger's current constitution isn't in version history yet."** "The ledger answered, but the constitution it holds doesn't match any version we have indexed. It may have been enacted moments ago. Until it is indexed, no version below is marked as in force."
+   - Then **Try again**. The contents rail has Version history only.
+2. **The history** is the response's, in its order. No row is "In force" and no row is selected or tinted. A row the response would otherwise call current, or an enacted version not known to be replaced (`unknown`), reads **"Status not confirmed"** (neutral badge) and "Entered force in epoch 609, 24 January 2026." Replaced, Not ratified and Interim keep their badges: they come from the history, not from the ledger. Every row has **Read this version** (`?version=<id>`, including the newest) and Governance action; none has Compare with the version in force.
+3. **Compare two versions** stays. With nothing chosen, From and To read "Choose a version" and "Any version in the history". Compare with either unchosen says "Choose a version in From and in To." and moves focus to the first unchosen picker. A comparison of two chosen versions (`?from=&to=`) works as in section 6; the pickers show "Status not confirmed" where they would show In force.
+4. **A version chosen** (`?version=` valid). That version stays, with its own notice (replaced, not ratified, Interim), its card titled "This version" and its own text state (loaded, cannot be fetched, hash does not match). What needs a confirmed version in force goes: Read the version in force, Compare with the version in force, Compare with the version before, and "In force since epoch …". The newest enacted version, chosen, has no notice of its own; its card's Version row reads "Status not confirmed" and its second row is "Entered force". The notice of item 1 sits above Version history, after the text.
+5. **Nothing is guessed.** The page never selects the newest row, never calls a row in force from its own status, and never uses another network's answer: a Preview site that gets a mainnet answer treats it as a failed request.
+6. **Try again** asks `GET /constitution` again, on the same site and network, without leaving the page or changing the address. While it checks, the button reads "Checking…" (`aria-disabled`, still focused) and the history stays as it is. In the build it is UI SDK's `Button` (`@ui-sdk/react/button`) with its pending state, which keeps it focusable with `aria-disabled` and announces "Checking the ledger again…" through `pendingAnnouncement` (section 9); the result line of item 7 is a polite live region, not a second alert role.
+7. **Still unconfirmed, or the request failed.** The notice gains a written line, which the polite live region also announces; focus stays on Try again: "Checked again at 11:20. The ledger still couldn't be reached." / "… The ledger's constitution still isn't in version history." If the answer is now the other unresolved status, the notice changes to that explanation. A failed request: "We couldn't check again because version history didn't load. The list below has not changed."
+8. **Confirmed.** The page becomes the matched page in place. With no version chosen, it shows the version `inForceVersionId` names, which need not be the first row; a chosen version stays chosen and regains the actions of item 4. Where the warning was, a success notice "Current version confirmed" says "The ledger confirms that Cardano Constitution 2 (v2.4) is in force." with Read it (no version chosen; a link to the text) or Read the version in force (another version chosen). Focus moves to that notice, because the button that had it is gone; the live region announces the sentence.
+
+Status is written, never colour alone: each notice has an icon and a heading, each badge a word. The notices reuse the alert of section 7 (warning, success); the success alert adds a check-in-octagon icon in the style of the other alert icons. The strings are in the translation files under `constitution.ledger`; the five translations are drafts (section 10).
 
 ## 8. Widths
 
@@ -166,7 +188,7 @@ Boards `Constitution — 1536 — light` and `— dark`, `Constitution: compare 
 
 ## 10. Languages
 
-The chrome is in the six languages from the translation files (`frontend/messages/<locale>.json`); the constitution's text, the versions' names and the document's headings are in English in every locale and marked `lang="en"`. The draft strings for German, Swahili, Vietnamese, Japanese and Simplified Chinese are in the prototype; a person who speaks each language must review them before they go into the files.
+The chrome is in the six languages from the translation files (`frontend/messages/<locale>.json`); the constitution's text, the versions' names and the document's headings are in English in every locale and marked `lang="en"`. The draft strings for German, Swahili, Vietnamese, Japanese and Simplified Chinese are in the prototype; a person who speaks each language must review them before they go into the files. The strings of section 7.1 (#611) are already in the files as drafts under `constitution.ledger`, because the catalog check requires every locale to carry every key; they need the same review ([UI Build 3.29](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/609)).
 
 ## 11. Data: what exists and what is owed
 
@@ -221,7 +243,7 @@ Cardano Constitution 1 and 2 and the two drafts use one heading style; the Inter
 
 ### 13.1 Penpot
 
-File [`1694.io — 31 Constitution (optimized)`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=e2695525-2faf-80c4-8009-0c87d8d85c76&page-id=1e9ef4a0-42a4-5d9d-95fb-a2d8af39c0c1), page `31 Constitution`, revision **49**: 128 boards, 19,829 objects, linked to `1694.io — Shared design library (optimized clean)`, as Pulse is. The [manifest](assets/constitution-boards.json) lists every board with its ID, state, width, theme and language. The boards are not in `1694.io 2.0`, which is too heavy to open in a browser (decided for Pulse on 3 December 2026).
+File [`1694.io — 31 Constitution (optimized)`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=e2695525-2faf-80c4-8009-0c87d8d85c76&page-id=1e9ef4a0-42a4-5d9d-95fb-a2d8af39c0c1), page `31 Constitution`, revision **69**: 160 boards, 23,375 objects (revision 49 had the 128 approved boards; #611 added 32 below them and changed none), linked to `1694.io — Shared design library (optimized clean)`, as Pulse is. The [manifest](assets/constitution-boards.json) lists every board with its ID, state, width, theme and language. The boards are not in `1694.io 2.0`, which is too heavy to open in a browser (decided for Pulse on 3 December 2026).
 
 | Rows | Boards |
 | --- | --- |
@@ -230,6 +252,9 @@ File [`1694.io — 31 Constitution (optimized)`](https://penpot.2lovelaces.io/#/
 | 1536 | the reading page and the comparison, light and dark; side by side, light |
 | Side by side | 1280 light and dark |
 | Languages | the reading page in German, Swahili, Vietnamese, Japanese and Chinese at 1280 and 375, light; Japanese at 1280, dark; the comparison in Japanese at 1280 and German at 375 |
+| #611, section 7.1 (proposed): the ledger cannot be reached; its constitution is not in the history; an older version chosen (top, and at Version history) | 4 × 375, 768, 1280 × light, dark |
+| #611: 1536 | the ledger cannot be reached, light and dark |
+| #611: Try again checking, checked again, confirmed | 3 × 375 and 1280, light |
 
 Boards of a state that does not change the top of the page show one screen at the position the state is about (the history, a change); the comparison's default boards show the first 2,600 px. The full pages are in the prototype.
 
@@ -241,10 +266,10 @@ Boards of a state that does not change the top of the page show one screen at th
 
 | Check | Result | Method |
 | --- | --- | --- |
-| Prototype journeys | 88 of 88 pass | [`checks/constitution_prototype.py`](checks/constitution_prototype.py) in Chromium at 1280, 375 and 320 px, reduced motion. Firefox and WebKit not run |
-| Automated accessibility scan | no violations | axe-core 4.10.2, WCAG 2.0 to 2.2 A and AA rules, 5 addresses at 1280 and 375 px |
+| Prototype journeys | 151 of 151 pass, with the #611 journeys and scans (6 December 2026) | [`checks/constitution_prototype.py`](checks/constitution_prototype.py) in Chromium at 1280, 375 and 320 px, reduced motion. Firefox and WebKit not run |
+| Automated accessibility scan | no violations | axe-core 4.10.2, WCAG 2.0 to 2.2 A and AA rules, 8 addresses at 1280 and 375 px, three of them #611 states |
 | Nothing scrolls sideways at 320 and 375 px | pass | part of the journeys, the reading page, the comparison and every long change opened |
-| Boards render in Penpot | 128 of 128 render with no errors. Three one-line headings ("Cardano憲法", "Cardano 宪法") measure wider than their box and are not cut | Penpot's own renderer, every board, with every text block measured against its box |
+| Boards render in Penpot | 128 of 128 render with no errors; the 32 #611 boards render with no errors and no text outside its box. Three one-line headings ("Cardano憲法", "Cardano 宪法") measure wider than their box and are not cut | Penpot's own renderer, every board, with every text block measured against its box |
 | Contrast of the change marks | pass | computed from the tokens (section 6.2) |
 | History against the chain and the repository | pass, by Q | section 12. A person's check is still owed |
 
@@ -262,6 +287,7 @@ The build is split into [UI Build 3.22](https://gitlab.2lovelaces.io/voltaire/ww
 6. Every rule of section 6.2 holds and is tested.
 7. The page meets section 8 at 320, 375, 768, 1024, 1280 and 1536 px without sideways scrolling, and section 9.
 8. Strings come from the translation files; the constitution text is never translated.
+9. (#611, proposed) When `ledgerStatus` is `unavailable` or `unmatched`, the page behaves as section 7.1: its own explanation, the history in the response's order with Read this version, no In force claim and nothing that needs the version in force; a valid `?version=` and its text state survive Try again and recovery; recovery with no version chosen selects `inForceVersionId`; no answer from another network is used. The view and the request are `frontend/src/lib/constitutionHistory.ts` and `frontend/src/services/requests/getConstitutionHistory.ts`, with the HTTP fixtures in `frontend/cypress/fixtures/constitution/`.
 
 ## 15. Amendments to other specs, made in the same merge request
 

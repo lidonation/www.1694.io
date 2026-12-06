@@ -1,0 +1,71 @@
+{
+  "network": "preview",
+  "ledgerStatus": "matched",
+  "inForceVersionId": "gov_action1preview0enacted",
+  "ledgerConstitution": {
+    "anchor": {
+      "url": "ipfs://bafkreipreviewfixture22222222",
+      "hash": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+  },
+  "versions": [
+    {
+      "id": "gov_action1preview0pending",
+      "name": "Constitution proposed in epoch 1112",
+      "status": "proposed",
+      "actionId": "gov_action1preview0pending",
+      "transactionReference": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "submittedEpoch": 1112,
+      "submittedAt": "2026-12-01",
+      "ratifiedEpoch": null,
+      "enteredForceEpoch": null,
+      "leftForceEpoch": null,
+      "expiryEpoch": 1118,
+      "droppedEpoch": null,
+      "anchor": {
+        "url": "ipfs://bafkreipreviewfixture11111111",
+        "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    },
+    {
+      "id": "gov_action1preview0enacted",
+      "name": "Constitution proposed in epoch 980",
+      "status": "in_force",
+      "actionId": "gov_action1preview0enacted",
+      "transactionReference": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#0",
+      "submittedEpoch": 980,
+      "submittedAt": "2026-05-14",
+      "ratifiedEpoch": 985,
+      "enteredForceEpoch": 986,
+      "leftForceEpoch": null,
+      "expiryEpoch": 986,
+      "droppedEpoch": null,
+      "anchor": {
+        "url": "ipfs://bafkreipreviewfixture22222222",
+        "hash": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    },
+    {
+      "id": "interim",
+      "name": "Interim Constitution",
+      "status": "replaced",
+      "actionId": null,
+      "transactionReference": null,
+      "submittedEpoch": null,
+      "submittedAt": null,
+      "ratifiedEpoch": null,
+      "enteredForceEpoch": 646,
+      "leftForceEpoch": 985,
+      "expiryEpoch": null,
+      "droppedEpoch": null,
+      "anchor": {
+        "url": "ipfs://bafkreifnwj6zpu3ixa4siz2lndqybyc5wnnt3jkwyutci4e2tmbnj3xrdm",
+        "hash": "ca41a91f399259bcefe57f9858e91f6d00e1a38d6d9c63d4052914ea7bd70cb2"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    }
+  ]
+}

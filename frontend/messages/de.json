@@ -4429,5 +4429,33 @@
     "reprove": "Erneut nachweisen",
     "proofError": "Die Nachricht zum Signieren konnte nicht vorbereitet werden. Versuche es erneut.",
     "donationAction": "{action} — {donation}"
+  },
+  "constitution": {
+    "ledger": {
+      "unavailable": {
+        "title": "Die aktuelle Version konnte nicht überprüft werden.",
+        "body": "Wir konnten das Cardano-Ledger nicht erreichen, um zu bestätigen, welche Version in Kraft ist. Der Versionsverlauf unten stammt aus den Governance-Aktionen, die wir indexieren. Deshalb ist darin keine Version als in Kraft markiert, bis das Ledger eine bestätigt.",
+        "checkedAgain": "Um {time} erneut geprüft. Das Ledger ist weiterhin nicht erreichbar."
+      },
+      "unmatched": {
+        "title": "Die aktuelle Verfassung im Ledger ist noch nicht im Versionsverlauf.",
+        "body": "Das Ledger hat geantwortet, aber die darin hinterlegte Verfassung stimmt mit keiner von uns indexierten Version überein. Möglicherweise wurde sie gerade erst in Kraft gesetzt. Bis sie indexiert ist, ist keine Version unten als in Kraft markiert.",
+        "checkedAgain": "Um {time} erneut geprüft. Die Verfassung im Ledger ist weiterhin nicht im Versionsverlauf."
+      },
+      "retry": "Erneut versuchen",
+      "checkingButton": "Wird geprüft…",
+      "checking": "Das Ledger wird erneut geprüft…",
+      "failed": "Wir konnten nicht erneut prüfen, weil der Versionsverlauf nicht geladen wurde. Die Liste unten hat sich nicht geändert.",
+      "confirmed": {
+        "title": "Aktuelle Version bestätigt",
+        "body": "Das Ledger bestätigt, dass {version} in Kraft ist.",
+        "read": "Lesen"
+      },
+      "statusUnconfirmed": "Status nicht bestätigt",
+      "enteredForce": "In Kraft getreten in Epoche {epoch}",
+      "chooseVersion": "Version auswählen",
+      "chooseHint": "Beliebige Version aus dem Verlauf",
+      "chooseBoth": "Unter „Von“ und „Bis“ jeweils eine Version auswählen."
+    }
   }
 }

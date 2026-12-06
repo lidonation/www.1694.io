@@ -4429,5 +4429,33 @@
     "reprove": "重新证明",
     "proofError": "无法准备待签名的消息。请重试。",
     "donationAction": "{action} — {donation}"
+  },
+  "constitution": {
+    "ledger": {
+      "unavailable": {
+        "title": "无法验证现行版本。",
+        "body": "我们无法连接 Cardano 账本来确认哪个版本是现行版本。下方的版本历史来自我们索引的治理行动,因此在账本确认之前,其中没有任何版本被标记为现行。",
+        "checkedAgain": "已于 {time} 重新检查。仍无法连接账本。"
+      },
+      "unmatched": {
+        "title": "账本中的现行宪法尚未收录到版本历史中。",
+        "body": "账本已响应,但其中的宪法与我们已索引的任何版本都不匹配。它可能刚刚颁布。在完成索引之前,下方没有任何版本被标记为现行。",
+        "checkedAgain": "已于 {time} 重新检查。账本中的宪法仍未收录到版本历史中。"
+      },
+      "retry": "重试",
+      "checkingButton": "正在检查…",
+      "checking": "正在重新检查账本…",
+      "failed": "版本历史未能加载,因此无法重新检查。下方列表没有变化。",
+      "confirmed": {
+        "title": "已确认现行版本",
+        "body": "账本确认 {version} 为现行版本。",
+        "read": "阅读"
+      },
+      "statusUnconfirmed": "状态未确认",
+      "enteredForce": "于 epoch {epoch} 生效",
+      "chooseVersion": "选择版本",
+      "chooseHint": "历史中的任意版本",
+      "chooseBoth": "请在“从”和“到”中各选择一个版本。"
+    }
   }
 }

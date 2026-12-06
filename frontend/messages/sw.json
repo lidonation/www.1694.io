@@ -4429,5 +4429,33 @@
     "reprove": "Thibitisha tena",
     "proofError": "Hatukuweza kuandaa ujumbe wa kutia saini. Jaribu tena.",
     "donationAction": "{action} — {donation}"
+  },
+  "constitution": {
+    "ledger": {
+      "unavailable": {
+        "title": "Toleo la sasa halikuweza kuthibitishwa.",
+        "body": "Hatukuweza kufikia leja ya Cardano ili kuthibitisha toleo linalotumika. Historia ya matoleo hapa chini inatokana na hatua za utawala tunazoorodhesha, kwa hivyo hakuna toleo ndani yake lililowekwa alama ya kutumika hadi leja ithibitishe moja.",
+        "checkedAgain": "Imekaguliwa tena saa {time}. Leja bado haikuweza kufikiwa."
+      },
+      "unmatched": {
+        "title": "Katiba ya sasa ya leja bado haipo kwenye historia ya matoleo.",
+        "body": "Leja ilijibu, lakini katiba iliyo nayo hailingani na toleo lolote tuliloorodhesha. Huenda ilitekelezwa muda mfupi uliopita. Hadi itakapoorodheshwa, hakuna toleo hapa chini lililowekwa alama ya kutumika.",
+        "checkedAgain": "Imekaguliwa tena saa {time}. Katiba ya leja bado haipo kwenye historia ya matoleo."
+      },
+      "retry": "Jaribu tena",
+      "checkingButton": "Inakagua…",
+      "checking": "Inakagua leja tena…",
+      "failed": "Hatukuweza kukagua tena kwa sababu historia ya matoleo haikupakia. Orodha iliyo hapa chini haijabadilika.",
+      "confirmed": {
+        "title": "Toleo la sasa limethibitishwa",
+        "body": "Leja inathibitisha kwamba {version} ndilo toleo linalotumika.",
+        "read": "Lisome"
+      },
+      "statusUnconfirmed": "Hali haijathibitishwa",
+      "enteredForce": "Ilianza kutumika katika epoch {epoch}",
+      "chooseVersion": "Chagua toleo",
+      "chooseHint": "Toleo lolote katika historia",
+      "chooseBoth": "Chagua toleo katika Kutoka na katika Hadi."
+    }
   }
 }

@@ -4429,5 +4429,33 @@
       "unavailable": "Could not get a signing message. Nothing was linked.",
       "unconfirmed": "Could not confirm the result. Check Linked wallets before trying again."
     }
+  },
+  "constitution": {
+    "ledger": {
+      "unavailable": {
+        "title": "Current version couldn't be verified.",
+        "body": "We couldn't reach the Cardano ledger to confirm which version is in force. The version history below comes from the governance actions we index, so no version in it is marked as in force until the ledger confirms one.",
+        "checkedAgain": "Checked again at {time}. The ledger still couldn't be reached."
+      },
+      "unmatched": {
+        "title": "The ledger's current constitution isn't in version history yet.",
+        "body": "The ledger answered, but the constitution it holds doesn't match any version we have indexed. It may have been enacted moments ago. Until it is indexed, no version below is marked as in force.",
+        "checkedAgain": "Checked again at {time}. The ledger's constitution still isn't in version history."
+      },
+      "retry": "Try again",
+      "checkingButton": "Checking…",
+      "checking": "Checking the ledger again…",
+      "failed": "We couldn't check again because version history didn't load. The list below has not changed.",
+      "confirmed": {
+        "title": "Current version confirmed",
+        "body": "The ledger confirms that {version} is in force.",
+        "read": "Read it"
+      },
+      "statusUnconfirmed": "Status not confirmed",
+      "enteredForce": "Entered force in epoch {epoch}",
+      "chooseVersion": "Choose a version",
+      "chooseHint": "Any version in the history",
+      "chooseBoth": "Choose a version in From and in To."
+    }
   }
 }
