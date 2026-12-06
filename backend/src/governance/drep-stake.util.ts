@@ -55,6 +55,11 @@ export function drepIdAliasKey(drepId: string): string {
   }
 }
 
+/** Exact ada decimal string (six places) for a lovelace amount. */
+export function formatLovelaceAsAda(lovelace: bigint): string {
+  return `${lovelace / LOVELACE_PER_ADA}.${(lovelace % LOVELACE_PER_ADA).toString().padStart(6, '0')}`;
+}
+
 /**
  * One unsigned integer lovelace amount as ada, or null when it is missing or
  * malformed, so an unknown balance is never shown as zero.

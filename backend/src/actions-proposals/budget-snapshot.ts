@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { budgetDrepKey } from './budget-identity';
+import { formatLovelaceAsAda } from '../governance/drep-stake.util';
 import type {
   BudgetCloseCapture,
   BudgetFinalTally,
@@ -43,8 +44,6 @@ const micro = (value: string) => {
   const [whole, fraction = ''] = value.split('.');
   return BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, '0'));
 };
-const ada = (value: bigint) =>
-  `${value / 1000000n}.${(value % 1000000n).toString().padStart(6, '0')}`;
 const share = (value: bigint, total: bigint) => {
   if (total === 0n) return null;
   const units = (value * 1000000n) / total;
@@ -93,7 +92,7 @@ export function materializeBudgetClose(
           return {
             ...row,
             createdAt: row.createdAt ?? null,
-            powerAda: power === null ? null : ada(micro(power)),
+            powerAda: power === null ? null : formatLovelaceAsAda(micro(power)),
             sharePercent: null,
           };
         });
@@ -103,7 +102,7 @@ export function materializeBudgetClose(
           responder.sharePercent = share(micro(responder.powerAda), total);
       const side = (s: (typeof sides)[number]) => ({
         count: s.count,
-        powerAda: ada(s.power),
+        powerAda: formatLovelaceAsAda(s.power),
         unknownPowerCount: s.unknown,
         sharePercent: share(s.power, total),
       });
@@ -115,7 +114,7 @@ export function materializeBudgetClose(
         snapshotReference: capture.reference,
         threshold: capture.threshold,
         shareBasis: 'known_power',
-        totalPowerAda: ada(total),
+        totalPowerAda: formatLovelaceAsAda(total),
         responders,
         yes: side(sides[0]),
         no: side(sides[1]),

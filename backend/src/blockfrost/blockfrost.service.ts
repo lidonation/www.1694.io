@@ -10,6 +10,8 @@ import {
 import { RequestBudget, ProviderDeferred } from './request-budget';
 import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
 
+export const DREP_DIRECTORY_PAGE_SIZE = 100;
+
 interface BlockfrostConfig {
   url: string;
   projectId: string;
@@ -285,6 +287,35 @@ export class BlockfrostService {
       );
       throw new HttpException('Gateway voting data is unavailable', 503);
     }
+  }
+
+  get gatewayDrepDirectoryEnabled(): boolean {
+    return (
+      this.gatewayMode &&
+      this.configService.get<string>('DREP_DIRECTORY_GATEWAY') === 'true'
+    );
+  }
+
+  async readGatewayDrepDirectoryPage(
+    page: number,
+    signal: AbortSignal,
+  ): Promise<unknown> {
+    if (!this.gatewayDrepDirectoryEnabled)
+      throw new GatewayGovernanceUnavailable('dreps', null);
+    const endpoint = `/governance/dreps?count=${DREP_DIRECTORY_PAGE_SIZE}&page=${page}&order=asc`;
+    const scope = this.scope(this.primaryConfig, { method: 'GET', endpoint });
+    signal.throwIfAborted();
+    await this.budget.acquire(scope, false);
+    signal.throwIfAborted();
+    const response = await lastValueFrom(
+      this.httpService.get<unknown>(this.primaryConfig.url + endpoint, {
+        headers: { project_id: this.primaryConfig.projectId },
+        signal,
+        maxRedirects: 0,
+        maxContentLength: 4 * 1024 * 1024,
+      }),
+    );
+    return response.data;
   }
 
   async getLatestBlock() {

@@ -1,0 +1,19 @@
+# Gateway-backed DRep directory
+
+Target: `release/2.0.0`. This extends the [directory provenance contract](drep-list-provenance.md) without changing the public API or deployment defaults.
+
+- **R1.** When `DREP_DIRECTORY_GATEWAY=true` and the internal Cardano gateway is configured, the directory uses the enhanced Blockfrost-compatible `GET /api/v0/governance/dreps` list for membership, identity, registration status, script type, epoch voting power and CIP-119 metadata. Only use an enriched list after reaching its final page; share a bounded, five-minute cache across searches and pages. An expired list keeps serving only while its refresh is in flight; a failed refresh returns to the indexed reader and retries after a minute. Use the existing indexed reader when disabled, unavailable, or served a plain Blockfrost-compatible list without those fields. Never query a second provider from the app.
+- **R2.** Keep the app's search (including PostgreSQL trigram matching), sort, filters, pagination and campaign data. Join indexed counts and live stake by credential suffix across legacy and CIP-129 IDs; automatic voting options stay separate. The newest stored balance per delegating address still wins. A gateway amount is voting power, never live stake. Show indexed figures as unknown, not zero, for a gateway credential the app has no matching indexed data for. Do not assign a local voting-power epoch to the gateway list; that route does not report the epoch for the assembled result. The local sync timestamp continues to describe the locally indexed part of the response.
+- **R3.** Preserve the existing metrics response and connected-account queries until the gateway can provide equivalent, bounded reads with provenance. The current delegation request already checks the gateway's account endpoint; app profiles and media remain app-owned.
+
+## Rollout and remaining gateway work
+
+Leave the flag off until the matching gateway enables `dbsync.routes.dreps` and operators verify that its list returns the enriched shape and complete metadata availability on the right network. Set the backend flag in Preview's `ENV_FILE_BACKEND` and check that the cold list fits the three-second, 50-request bound. Check for `dreps` / `dbsync` in the gateway's `cardanoapis_blockfrost_served_total` counter after requesting `/en/dreps/list`. This MR does not deploy or enable the flag remotely. Turn it off to return to the indexed reader. Normal Preview / production jobs remain manual.
+
+The infrastructure catalogue documents the enriched list and the limits of the public compatibility routes. To finish the migration without one or more calls per DRep, the gateway needs a bulk directory snapshot (cursor pinned to a common indexed point / voting-power epoch) with per-credential counts of **distinct governance actions voted on** and **current delegating addresses**. The network figures also need an equivalent bulk contract: registered/active totals, voting-power split including both automatic options and concentration, exact distinct delegating addresses with the current inclusion rules, and six-epoch turnout with closing-epoch weights, denominators and coverage as in [the directory metrics spec](directory-metrics.md). Per-DRep delegator lists return epoch-snapshot amounts, not live stake. Live stake stays in the app even after those aggregate reads migrate.
+
+## Test cases
+
+- R1: authenticated bounded pagination, cached/concurrent loads, refresh without blocking on an expired list, retry window after a failure, and atomic fallback on unavailable, malformed, incomplete, over-limit or unenhanced lists.
+- R2: gateway-only credential and metadata, fuzzy/name search, claim/status filters, voting-power order and pagination, indexed vote and live-stake joins across aliases, and no false gateway epoch.
+- R3: unchanged metrics and current-delegation contracts exercised by the existing backend suites.
