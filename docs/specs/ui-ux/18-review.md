@@ -30,6 +30,8 @@ Out of scope: the claimant's and manager's own screens already drawn in spec 17 
 | A signed-in account on the allow-list | The account (wallet) menu gains one item, **Review**, with the number waiting ("9 waiting") and the line "Only accounts on the reviewers' list see this." It opens `/review` (board `Account menu: reviewer`) |
 | A signed-in account not on the list, or anyone signed out | **The site's own not-found page** at every `/review…` address (board `Review: not on the list`: "Error 404", "Page not found", "There is no page at this address:", the address, "Go to home"). The review API answers **404**, not 403, so nothing shows the area exists |
 
+**Amended by [spec 23](23-voting-center-moderation-notices-checklist-export.md) (UI/UX 28, #572):** a sixth queue, **Notes reported**, at `/review/notes`, behind the same allow-list and English only (spec 23, section 3.8).
+
 The queues are **not** in the header, its menus or the footer (checked: section 14, R5). There is no link from the public profile to the reviewer's page.
 
 | Address | Page | Browser title |

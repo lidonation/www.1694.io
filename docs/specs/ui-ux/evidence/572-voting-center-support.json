@@ -1,0 +1,200 @@
+{
+ "ticket": 572,
+ "spec": "docs/specs/ui-ux/23-voting-center-moderation-notices-checklist-export.md",
+ "date": "2026-12-06",
+ "penpot": {
+  "file": "99b60ddb-ec88-812e-8009-0e286fefda67",
+  "fileName": "1694.io — 36 Voting Center: moderation, notices, checklist and export",
+  "page": "0f4ce17c-3081-51e4-9d85-1686a5623c9d",
+  "pageName": "36 Voting Center: moderation, notices, checklist and export",
+  "revision": 94,
+  "library": "ab3a8046-4d50-817c-8009-01b72e8ab66c",
+  "sources": {
+   "generators": [
+    "#494",
+    "#569",
+    "#570",
+    "#571"
+   ],
+   "mainFile": "567e025f-9099-812e-8008-f346ae1e37b3",
+   "mainRevision": 3394,
+   "shellPage": "Shell (notifications dropdown), read for reference"
+  }
+ },
+ "write": {
+  "file": "99b60ddb-ec88-812e-8009-0e286fefda67",
+  "revn": 94,
+  "page": "0f4ce17c-3081-51e4-9d85-1686a5623c9d",
+  "boards": 418,
+  "objects": 71477,
+  "missing": 0,
+  "extra": 0,
+  "order_equal": true,
+  "interactions": 658,
+  "flows": 7
+ },
+ "coverage": {
+  "families": 46,
+  "widths": [
+   375,
+   768,
+   1280,
+   1536
+  ],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "boards_en": 368,
+  "languages": [
+   "de",
+   "ja",
+   "sw",
+   "vi",
+   "zh"
+  ],
+  "boards_languages": 50,
+  "english_only": [
+   "Review: …"
+  ]
+ },
+ "structural": {
+  "script": "docs/specs/ui-ux/checks/voting_center_support_boards.py",
+  "unit_tests": 17,
+  "checks": [
+   {
+    "id": "S1",
+    "check": "Every screen has its default, loading, empty, error and refusal boards at 375, 768, 1280 and 1536 px, light and dark",
+    "result": "pass",
+    "scope": "9 screens x 5 states x 8",
+    "failures": [],
+    "not_applicable": [
+     "Report a note, loading: the dialog opens on a note already on screen; nothing loads",
+     "Report a note, empty: a report always concerns one note",
+     "Notes as the DRep sees them, loading: the notes list loads with the action review, spec 20",
+     "Notes as the DRep sees them, empty: spec 20's Action review: no signals yet has no notes to hide",
+     "Notes as the DRep sees them, error: hiding is kept in this browser and cannot fail on the server",
+     "The author's note, loading: the live actions load as in spec 21",
+     "The author's note, empty: there is a hidden note on this card or there is no notice",
+     "The author's note, error: asking for another review shows spec 21's could-not-load pattern",
+     "Reviewer's decision, loading: opened from the queue with its data",
+     "Reviewer's decision, empty: a decision always concerns one note",
+     "Your record downloads, refusal: spec 22's Record: not signed in, unchanged; the downloads are on the record",
+     "Survey responses download, refusal: the responses are public; anyone may download them"
+    ]
+   },
+   {
+    "id": "S2",
+    "check": "Every board family of the spec is drawn at all four widths in both themes",
+    "result": "pass",
+    "scope": "46 families",
+    "failures": []
+   },
+   {
+    "id": "S3",
+    "check": "The default of each public screen is drawn in German, Japanese, Swahili, Vietnamese and Chinese at 375 and 1280 px with its words translated; the reviewer's screens stay English only",
+    "result": "pass",
+    "scope": "5 screens x 5 languages x 2",
+    "failures": []
+   },
+   {
+    "id": "S4",
+    "check": "A report names its reason from five, says the chain copy and the answer stay, and for a note for the DRep only shares that one note's key with consent",
+    "result": "pass",
+    "scope": "4 families x 8",
+    "failures": []
+   },
+   {
+    "id": "S5",
+    "check": "A hidden note reads \"Hidden by 1694.io\" with its reason and says the chain copy stays and the answer counts; the DRep's own hide is theirs alone",
+    "result": "pass",
+    "scope": "4 families x 8",
+    "failures": []
+   },
+   {
+    "id": "S6",
+    "check": "Each rate limit says what was reached, what still works, and when it lifts",
+    "result": "pass",
+    "scope": "2 families x 8",
+    "failures": []
+   },
+   {
+    "id": "S7",
+    "check": "The reviewer's queue lists reports and appeals oldest first; a decision keeps or hides with a reason and shows what it writes; anyone off the list gets the not-found page",
+    "result": "pass",
+    "scope": "5 families x 8",
+    "failures": []
+   },
+   {
+    "id": "S8",
+    "check": "The existing notification list carries one notice per trigger, each with its time and epoch, and the bell's count covers every unread notice shown",
+    "result": "pass",
+    "scope": "4 families x 8",
+    "failures": []
+   },
+   {
+    "id": "S9",
+    "check": "The checklist cites an Article or Appendix I on every item, is marked by the DRep only, gives no verdict, is saved with the draft and can be added to the rationale",
+    "result": "pass",
+    "scope": "6 families x 8",
+    "failures": []
+   },
+   {
+    "id": "S10",
+    "check": "Downloads offer the delegator's answers and their DRep's votes, the survey's every response with counted or not and why, and never a note for the DRep only",
+    "result": "pass",
+    "scope": "3 families x 8",
+    "failures": []
+   },
+   {
+    "id": "S11",
+    "check": "Every prototype link opens a board on the page",
+    "result": "pass",
+    "scope": "658 links",
+    "failures": []
+   },
+   {
+    "id": "S12",
+    "check": "Every board has the site header and a design note that says what on it is sample data",
+    "result": "pass",
+    "scope": "418 boards",
+    "failures": []
+   }
+  ]
+ },
+ "geometry": {
+  "script": "lido-design geometry_audit.py",
+  "status": "pass",
+  "summary": {
+   "checks": 142780,
+   "failed": 0
+  }
+ },
+ "textfit": {
+  "estimated_texts": 34778,
+  "estimated_misfit": 68,
+  "misfit_note": "68 cloned footers at 768 px, 1 px short (pre-existing)",
+  "rendered": {
+   "boards": 418,
+   "texts": 34778,
+   "page_errors": 0,
+   "overflow": []
+  }
+ },
+ "constitution": {
+  "version": "Cardano Constitution 2, in force since epoch 609",
+  "anchorHash": "b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52",
+  "source": "https://github.com/IntersectMBO/cardano-constitution/tree/main/cardano-constitution-2"
+ },
+ "files": {
+  "generator_and_evidence": "2a066551719349bfb8a6709540c3cc71",
+  "native_renders": "392aed4d9f4d4c3fa9f17e1c47af9a22"
+ },
+ "not_run": [
+  "prototype journeys clicked through",
+  "keyboard, focus, screen reader, reduced motion",
+  "native-speaker review of translations",
+  "implementation parity (nothing built)",
+  "sharing a sealed note's content key against UI Build 15.6's envelope"
+ ]
+}
