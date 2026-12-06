@@ -5,6 +5,11 @@ import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
+  gatewayDrepProfile,
+  publicGatewayMetadata,
+  publicGatewayProfile,
+} from './gateway-drep-profile';
+import {
   ForbiddenException,
   HttpException,
   HttpStatus,
@@ -118,13 +123,27 @@ export class DrepService {
   }
 
   async getSingleDrepViaVoterID(drepVoterId: string) {
+    const gateway = gatewayDrepProfile(this.blockfrostService, drepVoterId);
     try {
-      return await this.drepRepository.getSingleDrepViaVoterID(
+      const indexed = (await this.drepRepository.getSingleDrepViaVoterID(
         drepVoterId,
         true,
-      );
+      )) as Record<string, unknown>;
+      const profile = await gateway;
+      return profile?.status === 'found'
+        ? publicGatewayProfile(profile, indexed)
+        : indexed;
     } catch (error) {
       if (error instanceof NotFoundException) {
+        const profile = await gateway;
+        if (profile) {
+          if (profile.status === 'found') return publicGatewayProfile(profile);
+          if (profile.status === 'not-found')
+            throw new NotFoundException('DRep not found');
+          throw new ServiceUnavailableException(
+            'DRep lookup is temporarily unavailable',
+          );
+        }
         try {
           const blockfrostDrep =
             await this.blockfrostService.getDRepInfo(drepVoterId);
@@ -132,8 +151,11 @@ export class DrepService {
             throw new NotFoundException('DRep not found on onchain!');
           }
 
-          // Same id Blockfrost just resolved; avoids reading the untyped reply.
-          const delegators = await this.chainDelegatorTotals(drepVoterId);
+          // The gateway's compatibility route can return epoch-snapshot amounts.
+          // For an unindexed DRep leave stake unknown rather than calling those live.
+          const delegators = this.blockfrostService.usesCardanoGateway
+            ? null
+            : await this.chainDelegatorTotals(drepVoterId);
           return {
             view: blockfrostDrep.drep_id,
             chain_id: blockfrostDrep.hex,
@@ -982,7 +1004,32 @@ export class DrepService {
   }
 
   async getMetadata(voterId: string) {
+    const profile = await gatewayDrepProfile(this.blockfrostService, voterId);
+    if (profile?.status === 'found') {
+      if (profile.metadata.status === 'loaded')
+        return profile.metadata.document;
+      if (profile.metadata.status === 'none') return null;
+      if (profile.metadata.status === 'invalid') {
+        throw new UnprocessableEntityException(
+          'Published details are malformed',
+        );
+      }
+    }
     const drepSnapshot = await this.governanceService.getSingleDRep(voterId);
+    if (profile) {
+      const indexed = publicGatewayMetadata(
+        profile.status === 'found'
+          ? profile.metadata
+          : { status: 'unavailable' },
+        drepSnapshot?.metadata,
+      );
+      if (indexed?.json_metadata != null) return indexed.json_metadata;
+      const missing =
+        profile.status === 'not-found' ||
+        (profile.status === 'found' && profile.metadata.status === 'missing');
+      if (missing && !indexed?.url && !drepSnapshot?.metadataUrl) return null;
+      throw new ServiceUnavailableException('Profile details could not load');
+    }
 
     if (drepSnapshot?.metadata?.json_metadata == null) {
       try {

@@ -25,6 +25,7 @@ import {
   unavailableParticipation,
 } from 'src/governance/profile-participation';
 import { isVotingOption } from 'src/governance/drep-stake.util';
+import { drepProfileFields } from 'src/common/drep-profile-fields';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, Repository, ILike, In } from 'typeorm';
@@ -1056,15 +1057,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       metadata: drepData.metadata,
       metadata_url: drepData.metadata?.url || null,
       has_script: drepData.hasScript,
-      given_name: drepData.metadata?.json_metadata?.body?.givenName || null,
-      image_url:
-        drepData.metadata?.json_metadata?.body?.image?.contentUrl || null,
-      payment_address:
-        drepData.metadata?.json_metadata?.body?.paymentAddress || null,
-      objectives: drepData.metadata?.json_metadata?.body?.objectives || null,
-      motivations: drepData.metadata?.json_metadata?.body?.motivations || null,
-      qualifications:
-        drepData.metadata?.json_metadata?.body?.qualifications || null,
+      ...drepProfileFields(drepData.metadata?.json_metadata),
       governance_vote_count: drepData.governanceVoteCount,
       // Set defaults for missing fields
       deposit: null,
