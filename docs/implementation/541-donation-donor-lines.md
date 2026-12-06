@@ -39,7 +39,7 @@ Slices: shared types; DonorLine and tests; DonationRows integration/fixtures/tes
 
 ## Delivery
 
-[MR !901](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/901) targets release/2.0.0, Ready and unmerged. Native related-issue and related-MR read-back includes project 13 / issue 541; the auto-close list is empty. Source branch is feat/541-donation-donor-lines.
+[MR !901](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/901) was merged to release/2.0.0 on 2026-12-05. Native related-issue and related-MR read-back includes project 13 / issue 541; the auto-close list is empty. Source branch is feat/541-donation-donor-lines.
 
 Final verification: 4,325 frontend tests; backend unit/SQL suite and 198 application e2e; queue 421 tests with two optional integrations skipped and two application e2e; all package formatting, lint, types and builds. Frontend's existing 70 lint warnings are outside changed frontend files; changed frontend files and the repaired backend fixture pass strict lint. Responsive production Chrome is 10/10; the donor card passes all axe rules, native Enter/Space and overflow checks in both themes at 375/768/1280. No timeout or assertion was relaxed. Remote CI is not checked.
 

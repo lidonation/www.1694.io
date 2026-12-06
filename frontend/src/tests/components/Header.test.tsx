@@ -7,6 +7,10 @@ import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { Header } from '@/components/atoms/Header';
 import messages from '../../../messages/en.json';
 
+vi.mock('@/hooks/useMyDonations', () => ({
+  useMyDonations: () => ({ query: {} }),
+}));
+
 const state = vi.hoisted(() => ({
   path: '/en',
   theme: 'system',

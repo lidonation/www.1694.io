@@ -1,4 +1,4 @@
-// #541 and #542 explicitly defer these translations to #545; all other keys remain mandatory.
+// #541–#543 explicitly defer these translations to #545; all other keys remain mandatory.
 export const pendingDonorTranslations = [
   'donorLine.addName',
   'donorLine.controlsWallet',
@@ -104,6 +104,22 @@ export const pendingDonorTranslations = [
   'donorNaming.viewMine',
   'donorNaming.waitingIntro',
   'donorNaming.waitingTitle',
+  'myDonations.donationAction',
+  'myDonations.emptyBody',
+  'myDonations.emptyTitle',
+  'myDonations.intro',
+  'myDonations.loadError',
+  'myDonations.loading',
+  'myDonations.named',
+  'myDonations.otherWallets',
+  'myDonations.proofError',
+  'myDonations.reprove',
+  'myDonations.signIn',
+  'myDonations.signInBody',
+  'myDonations.signInTitle',
+  'myDonations.signedInWith',
+  'myDonations.staleProof',
+  'myDonations.title',
   'signedMessage.badge',
   'signedMessage.cannotSign',
   'signedMessage.expiry',

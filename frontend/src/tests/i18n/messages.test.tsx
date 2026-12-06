@@ -443,8 +443,13 @@ test.each(locales.variants)(
   },
 );
 
-const donorNamespaces = ['donorLine', 'donorNaming', 'signedMessage'] as const;
-test('only the exact #541 and #542 donor strings are deferred to #545, with working English fallback', async () => {
+const donorNamespaces = [
+  'donorLine',
+  'donorNaming',
+  'myDonations',
+  'signedMessage',
+] as const;
+test('only the exact #541–#543 donor strings are deferred to #545, with working English fallback', async () => {
   expect(
     Object.keys(catalogLeaves(english))
       .filter((key) =>

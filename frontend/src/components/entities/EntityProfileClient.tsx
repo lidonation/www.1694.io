@@ -11,6 +11,7 @@ import { EntityProfile } from './EntityProfile';
 import { EntityEditDetails } from './EntityEditDetails';
 import { EntityOwnerAccess, EntityOwnershipProvider } from './EntityOwnership';
 import { EntityRecord } from './EntityRecord';
+import { EntityWallets } from './EntityWallets';
 
 /** The profile page: the server's read first, then Try again reads it once more. */
 export function EntityProfileClient({
@@ -58,6 +59,8 @@ export function EntityProfileClient({
     />
   );
   let content = profileView;
+  if (result.status === 'found' && tab === 'wallets')
+    content = <EntityWallets profile={result.value} />;
   if (result.status === 'found' && tab === 'record')
     content = <EntityRecord profile={result.value} />;
   // Only the manager gets the form; anyone else keeps the public profile here.

@@ -22,6 +22,7 @@ export interface RemoveDonorNameDialogProps {
   name: string;
   address: string;
   onClose: () => void;
+  onRemoved?: () => void;
   finalFocus?: () => HTMLElement | null;
 }
 
@@ -31,6 +32,7 @@ export function RemoveDonorNameDialog({
   name,
   address,
   onClose,
+  onRemoved,
   finalFocus,
 }: RemoveDonorNameDialogProps) {
   const t = useTranslations('donorNaming');
@@ -62,6 +64,7 @@ export function RemoveDonorNameDialog({
       if (!mounted.current) return;
       const stake = accountInfo?.stakeKeyBech32;
       if (stake) showDonorName(client, [donation.reference], stake, null);
+      onRemoved?.();
       setState('removed');
     } catch {
       if (mounted.current) setState('failed');

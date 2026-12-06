@@ -149,6 +149,7 @@ export class DonorNamesService {
         otherWallets: row.otherWallets,
         state,
         name: row.id ? choice(row) : null,
+        method: provedAt ? row.method : null,
         provedAt: provedAt ? new Date(provedAt).toISOString() : null,
       };
     });

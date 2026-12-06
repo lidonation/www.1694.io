@@ -361,6 +361,7 @@ describe.skipIf(!url || !redisUrl)(
         state: 'no_name',
         name: null,
         provedAt: null,
+        method: null,
         otherWallets: 1,
       });
       expect(await mine(cookies[2])).toEqual([]);
@@ -391,6 +392,11 @@ describe.skipIf(!url || !redisUrl)(
         ...(await sign(replacement)),
         method: 'signed_message_offline',
       }).expect(201);
+      expect((await mine()).find((r) => r.reference === refs[0])).toMatchObject(
+        {
+          method: 'signed_message_offline',
+        },
+      );
       const live = await readLiveDonorNames(db, 'preview', refs[0]);
       expect(live).toHaveLength(1);
       expect(live[0]).toMatchObject({

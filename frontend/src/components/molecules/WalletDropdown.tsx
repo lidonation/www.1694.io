@@ -20,6 +20,7 @@ import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useAccountMenu } from '@/context/accountMenuContext';
 import { AccountProfileChoices } from '@/components/layout/AccountProfileChoices';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { useMyDonations } from '@/hooks/useMyDonations';
 import { useStartProfileEdit } from '@/hooks/useStartProfileEdit';
 
 const rowClass =
@@ -27,6 +28,8 @@ const rowClass =
 
 export function WalletDropdown() {
   const t = useTranslations('walletMenu');
+  const donationText = useTranslations('myDonations');
+  const { query: donations } = useMyDonations();
   const { wallet, disconnectWallet } = useWallet();
   const { openModal } = useModals();
   const [signoutError, setSignoutError] = useState(false);
@@ -199,6 +202,12 @@ export function WalletDropdown() {
             )}
             {voterId &&
               destination('voter', t('myVoter'), routes.voter(voterId))}
+            {Boolean(donations.data?.length) &&
+              destination(
+                'donations',
+                donationText('title'),
+                routes.myDonations,
+              )}
             {!isOwner &&
               canClaimProfile &&
               destination(

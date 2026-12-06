@@ -34,11 +34,14 @@ export async function generateMetadata({ params, searchParams }: Props) {
     },
   };
 }
-export default async function Page() {
-  const groups = await getMboGroups();
+async function DirectoryResults() {
+  return <MboDirectory groups={await getMboGroups()} />;
+}
+
+export default function Page() {
   return (
-    <Suspense>
-      <MboDirectory groups={groups} />
+    <Suspense fallback={<MboDirectory loading />}>
+      <DirectoryResults />
     </Suspense>
   );
 }

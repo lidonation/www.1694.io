@@ -160,6 +160,8 @@ export function TreasuryCard({
     flow: t('in'),
     withdrawals: t('enactedEpoch'),
   };
+  // Donation evidence replaces the epoch table in Tables view, never sits beside it.
+  const ownTable = id === 'donations';
   const plot = (
     part: Part,
     kind: ChartKind,
@@ -198,7 +200,7 @@ export function TreasuryCard({
       rows={points}
       series={keys}
       view={view}
-      tableContent={id === 'donations' ? children : undefined}
+      tableContent={ownTable ? children : undefined}
       onRetry={retry}
       status={part.status === 'unavailable' ? 'error' : 'ready'}
       stale={
@@ -212,7 +214,7 @@ export function TreasuryCard({
       sourceCaption={sourceLine(part, t)}
     >
       {notice ? <PartNotice part={part} t={t} /> : null}
-      {id === 'donations' ? null : children}
+      {ownTable ? null : children}
     </ChartCard>
   );
   if (id === 'balance')

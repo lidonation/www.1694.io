@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
@@ -12,6 +13,7 @@ import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 const state = vi.hoisted(() => ({
   connected: false,
+  mine: vi.fn(),
   connecting: false,
   file: false,
   owner: false,
@@ -23,6 +25,17 @@ const state = vi.hoisted(() => ({
   ownership: vi.fn(),
   profiles: [{ claimedDRepBech32: 'drep1profile' }],
 }));
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({
+    isAuthenticated: state.connected,
+    accountInfo: { stakeKeyBech32: 'stake_fixture' },
+  }),
+}));
+vi.mock('@/services/requests/donorNames', async (original) => ({
+  ...(await original<object>()),
+  getMyDonations: state.mine,
+}));
+let client: QueryClient;
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
@@ -84,11 +97,18 @@ vi.mock('@/hooks/useGetDRepMetadataQuery', () => ({
     },
   }),
 }));
+function MenuTestProviders({ children }: { children: React.ReactNode }) {
+  return (
+    <QueryClientProvider client={client}>
+      <AccountMenuProvider>{children}</AccountMenuProvider>
+    </QueryClientProvider>
+  );
+}
 function WalletDropdown() {
   return (
-    <AccountMenuProvider>
+    <MenuTestProviders>
       <Dropdown />
-    </AccountMenuProvider>
+    </MenuTestProviders>
   );
 }
 const agent = createAgent();
@@ -105,6 +125,8 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
   });
   vi.clearAllMocks();
+  state.mine.mockResolvedValue([]);
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   Object.assign(state, {
     connected: false,
     connecting: false,
@@ -351,10 +373,10 @@ test('desktop and mobile share one selection when changing viewport', async () =
     ],
   });
   renderUi(
-    <AccountMenuProvider>
+    <MenuTestProviders>
       <Dropdown />
       <MobileMenuAccount onNavigate={vi.fn()} />
-    </AccountMenuProvider>,
+    </MenuTestProviders>,
   );
   const mobileGroup = screen.getByRole('radiogroup', { name: 'Your profiles' });
   fireEvent.click(within(mobileGroup).getAllByRole('radio')[1]);
@@ -415,17 +437,17 @@ test('the active profile survives a header remount during navigation', async () 
     ],
   });
   const view = renderUi(
-    <AccountMenuProvider>
+    <MenuTestProviders>
       <Dropdown key="home" />
-    </AccountMenuProvider>,
+    </MenuTestProviders>,
   );
   const menu = await open();
   fireEvent.click(within(menu).getAllByRole('menuitemradio')[1]);
   view.rerender(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <AccountMenuProvider>
+      <MenuTestProviders>
         <Dropdown key="profile-page" />
-      </AccountMenuProvider>
+      </MenuTestProviders>
     </NextIntlClientProvider>,
   );
   const nextMenu = await open();
@@ -471,3 +493,44 @@ test.each([
     expect(row).toHaveFocus();
   },
 );
+
+test('loads the donations row after other actions and does not refetch on reopen', async () => {
+  state.connected = true;
+  let resolve!: (value: object[]) => void;
+  state.mine.mockReturnValue(
+    new Promise((done) => {
+      resolve = done;
+    }),
+  );
+  renderUi(<WalletDropdown />);
+  const menu = await open();
+  expect(
+    within(menu).getByRole('menuitem', { name: 'My voter page' }),
+  ).toBeVisible();
+  expect(
+    within(menu).queryByRole('menuitem', { name: 'My donations' }),
+  ).toBeNull();
+  await act(async () => resolve([{ reference: 'first' }]));
+  const row = await within(menu).findByRole('menuitem', {
+    name: 'My donations',
+  });
+  expect(row).toHaveAttribute('href', '/en/my-donations');
+  expect(row.previousElementSibling).toHaveAccessibleName('My voter page');
+  fireEvent.keyDown(row, { key: 'Escape' });
+  await open();
+  expect(state.mine).toHaveBeenCalledOnce();
+});
+test('does not show a donations row for an empty wallet', async () => {
+  state.connected = true;
+  renderUi(<WalletDropdown />);
+  const menu = await open();
+  await vi.waitFor(() =>
+    expect(
+      client.getQueryState(['donor-names', 'mine', 'stake_fixture', null])
+        ?.status,
+    ).toBe('success'),
+  );
+  expect(
+    within(menu).queryByRole('menuitem', { name: 'My donations' }),
+  ).toBeNull();
+});
