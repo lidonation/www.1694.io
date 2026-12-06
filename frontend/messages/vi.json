@@ -2733,8 +2733,8 @@
     "failed": "Không thể tải số liệu chu kỳ. Giá trị thiếu không phải là số 0.",
     "retry": "Thử lại số liệu chu kỳ",
     "roundSources": "Đã trả cho thành viên: chuỗi và báo cáo của chính nhóm",
-    "round1": "Vòng 1",
-    "round2": "Vòng 2",
+    "round1": "Round 1",
+    "round2": "Round 2",
     "both": "Cả hai vòng",
     "sourceUnavailable": "Không thể tải số liệu từ chuỗi.",
     "aggregateCoverage": "Hai giao dịch phân phối, không phải mọi giao dịch của DAO.",
@@ -2874,8 +2874,8 @@
     "contract": "Hợp đồng",
     "milestones": "Đã hoàn thành {completed}/{total} cột mốc",
     "thisAward": "Khoản được trao này",
-    "round1": "Vòng 1",
-    "round2": "Vòng 2",
+    "round1": "Round 1",
+    "round2": "Round 2",
     "bothRounds": "Cả hai vòng",
     "notAttributable": "Không thể quy cho một đề xuất",
     "cycleReturn": "Số tiền hoàn về của chu kỳ",
@@ -3112,7 +3112,7 @@
       "description": "Một công ty vận hành Cardano PRIME, với các khuyến nghị được xem xét bởi Nhóm Vận hành gồm năm thành viên. 1694.io hiển thị hồ sơ và không vận hành quy trình.",
       "decisionTitle": "Quyết định của Nhóm Vận hành",
       "decisionHow": "Nhóm Vận hành gồm năm thành viên xem xét các khuyến nghị; Intersect và bên lưu ký thực thi.",
-      "decisionPassed": "Nhóm Vận hành bỏ phiếu về việc giải ngân Giai đoạn 3; các quyết định cho đến nay: chưa được công bố."
+      "decisionPassed": "Nhóm Vận hành bỏ phiếu về việc giải ngân Phase 3; các quyết định cho đến nay: chưa được công bố."
     }
   },
   "analytics": {
@@ -3893,11 +3893,11 @@
     "linkWallet": "Liên kết ví"
   },
   "mboDirectory": {
-    "lead": "Khám phá các nhóm nhận tài trợ và các tổ chức quản lý tài trợ.",
+    "lead": "Khám phá các nhóm nhận tài trợ và các nhóm quản lý tài trợ.",
     "results": "Kết quả",
     "searchFilter": "Tên: “{query}”",
     "activeFilters": "Bộ lọc đang dùng: {filters}",
-    "noFilters": "Mọi loại · Mọi vai trò",
+    "noFilters": "Tất cả loại · Tất cả vai trò",
     "fundingRole": "Vai trò tài trợ: {role}",
     "recipient": "Bên nhận",
     "administrator": "Bên quản lý",
@@ -3994,7 +3994,7 @@
       },
       "lump-sum": {
         "title": "Trọn gói trả trước",
-        "body": "Một khoản rút tiền từ ngân quỹ tài trợ trước cho nhóm. Sau đó quy trình riêng của nhóm quyết định các khoản trao. Khoản giải ngân cho nhóm không cho biết số tiền đã đến tay người nhận."
+        "body": "Một khoản rút tiền từ ngân quỹ tài trợ trước cho nhóm. Sau đó quy trình riêng của nhóm quyết định các khoản trao. Khoản giải ngân cho nhóm không cho biết số tiền đã đến tay bên nhận."
       }
     },
     "cycle": "Chu kỳ tài trợ",
