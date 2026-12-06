@@ -28,15 +28,39 @@ class FallbackIsolation(unittest.TestCase):
             self.assertEqual(dest.read_text(), content.split(KEYS[0])[0])
             self.assertEqual(source.read_text(), content)
 
+    def test_backend_tip_flag_is_copied_from_ci_without_duplicates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, dest = Path(tmp) / 'source', Path(tmp) / 'dest'
+            content = 'OTHER=retain=me\nGOVERNANCE_TIP_GATEWAY=false\n'
+            source.write_text(content)
+            command = ['sh', str(ROOT / 'ci/prepare-cardano-env.sh'), str(source), str(dest)]
+            cases = [
+                (['--backend'], 'true', 'OTHER=retain=me\nGOVERNANCE_TIP_GATEWAY=true\n'),
+                (['--backend'], '', content),
+                ([], 'true', content),
+            ]
+            for args, flag, expected in cases:
+                with self.subTest(args=args, flag=flag):
+                    env = {**os.environ, 'GOVERNANCE_TIP_GATEWAY': flag}
+                    result = subprocess.run(command + args, env=env, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout, '')
+                    self.assertEqual(dest.read_text(), expected)
+                    self.assertEqual(source.read_text(), content)
+            invalid = subprocess.run(command + ['--backend'], env={**os.environ, 'GOVERNANCE_TIP_GATEWAY': 'invalid'}, capture_output=True, text=True)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn('GOVERNANCE_TIP_GATEWAY must be true or false', invalid.stderr)
+
     def test_full_deploys_use_filtered_inputs(self):
         class Loader(yaml.SafeLoader):
             pass
         Loader.add_constructor('!reference', lambda loader, node: loader.construct_sequence(node))
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
-        for job, components in [('app-preview', ['BACKEND', 'QUEUE']), ('production', ['BACKEND', 'QUEUE'])]:
+        for job in ('app-preview', 'production'):
             script = '\n'.join(s for s in config[job]['script'] if isinstance(s, str))
-            for component in components:
-                self.assertIn(f'sh ci/prepare-cardano-env.sh "$ENV_FILE_{component}"', script, job)
+            self.assertIn('sh ci/prepare-cardano-env.sh "$ENV_FILE_BACKEND" backend/.env.production --backend', script, job)
+            self.assertIn('sh ci/prepare-cardano-env.sh "$ENV_FILE_QUEUE" queue-backend/.env.production\n', script, job)
+            for component in ('BACKEND', 'QUEUE'):
                 self.assertNotRegex(script, rf'(cat|cp) \"?\$ENV_FILE_{component}\b', job)
 
     def test_normal_and_preserved_secrets(self):
