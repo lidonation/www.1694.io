@@ -6,6 +6,7 @@ export default defineConfig({
   e2e: {
     specPattern: [
       'cypress/e2e/GetDReps/drepNavList.cy.ts',
+      'cypress/e2e/GetDReps/directoryFigures.cy.ts',
       'cypress/fixturesBrowser/directoryFrame.cy.ts',
       'cypress/fixturesBrowser/directoryToolbar.cy.ts',
       'cypress/fixturesBrowser/directoryList.cy.ts',

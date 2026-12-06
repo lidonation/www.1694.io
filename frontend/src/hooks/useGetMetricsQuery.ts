@@ -5,11 +5,12 @@ import { metricsQueryKey, METRICS_REFRESH_AFTER_MS } from '../../types/metrics';
 import { metricsResponse } from '@/lib/metricsResponse';
 import { useQuery } from '@tanstack/react-query';
 
-export const useGetMetricsQuery = () => {
+export const useGetMetricsQuery = (scope?: 'directory') => {
   const { data, isLoading, isError, isFetching, refetch } = useQuery<Metrics>({
-    queryKey: metricsQueryKey,
+    queryKey: scope ? [...metricsQueryKey, scope] : metricsQueryKey,
     staleTime: METRICS_REFRESH_AFTER_MS,
-    queryFn: async () => metricsResponse.parse(await getMetrics()) as Metrics,
+    queryFn: async () =>
+      metricsResponse.parse(await getMetrics(scope)) as Metrics,
     refetchOnWindowFocus: false,
   });
 

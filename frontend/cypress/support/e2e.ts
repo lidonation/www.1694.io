@@ -52,7 +52,7 @@ beforeEach(() => {
     modeUsdToAdaConversionRate: 1,
     intersectNamedAdministrator: 0,
   });
-  cy.intercept('GET', `${backend}/misc/metrics`, {
+  cy.intercept('GET', `${backend}/misc/metrics*`, {
     ...outlook,
     updatedAt: new Date().toISOString(),
   });

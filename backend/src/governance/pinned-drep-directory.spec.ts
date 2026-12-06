@@ -1,0 +1,302 @@
+import { ConfigService } from '@nestjs/config';
+import { bech32 } from 'bech32';
+import type { DataSource } from 'typeorm';
+import { describe, expect, it, vi } from 'vitest';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { Metrics } from '../common/types';
+import { MiscellaneousController } from '../miscellaneous/miscellaneous.controller';
+import { MiscellaneousService } from '../miscellaneous/miscellaneous.service';
+import { GovernanceService } from './governance.service';
+import { TOTAL_LIVE_STAKE_SQL } from './drep-stake.util';
+
+const raw = 'a'.repeat(56);
+const keyHex = `22${raw}`;
+const scriptHex = `23${raw}`;
+const credential = (hex: string, prefix = 'drep') =>
+  bech32.encode(prefix, bech32.toWords(Buffer.from(hex, 'hex')));
+const keyId = credential(keyHex);
+const scriptId = credential(scriptHex);
+const legacyKey = credential(raw);
+const time = '2026-12-01T12:00:00Z';
+const localTime = '2026-12-01T11:00:00Z';
+const envelope = {
+  source: 'dbsync',
+  network: 'preview',
+  snapshot: 'capture-token',
+  block_hash: 'b'.repeat(64),
+  block_height: 88,
+  slot: 100,
+  epoch: 1200,
+  voting_power_epoch: 1199,
+  updated_at: time,
+};
+const row = {
+  drep_id: keyId,
+  hex: keyHex,
+  has_script: false,
+  registered: true,
+  active: true,
+  retired: false,
+  amount: '4000000',
+  voted_actions: 5,
+  delegating_addresses: 9,
+  metadata: null,
+};
+const script = {
+  ...row,
+  drep_id: scriptId,
+  hex: scriptHex,
+  has_script: true,
+  active: false,
+  voted_actions: 2,
+  delegating_addresses: 3,
+};
+const figures = {
+  ...envelope,
+  data: {
+    registered_dreps: 2,
+    active_dreps: 1,
+    delegating_addresses: 12,
+    voting_power: {
+      delegated_to_dreps: '8000000',
+      always_abstain: '1000000',
+      always_no_confidence: '2000000',
+      total: '11000000',
+    },
+    voting_power_concentration: {
+      top10: 100,
+      top25: 100,
+      top50: 100,
+      top100: 100,
+    },
+    drep_turnout: {
+      percentage: null,
+      action_count: 1,
+      window_epochs: 6,
+      denominator: 'epoch_snapshot',
+      historical_action_count: 1,
+      vote_count: 2,
+      missing_power_vote_count: 1,
+      stored_power_vote_count: 0,
+    },
+  },
+};
+const local = {
+  drepId: legacyKey,
+  hex: raw,
+  hasScript: false,
+  isClaimed: true,
+  voltaireDrepId: 42,
+  delegationVoteCount: 0,
+  governanceVoteCount: 0,
+  votingPowerAda: '1',
+  createdAt: new Date(localTime),
+  updatedAt: new Date(localTime),
+};
+
+function setup(
+  opts: {
+    enabled?: boolean;
+    changedBlock?: boolean;
+    figuresUnavailable?: boolean;
+    figuresOnAnotherCapture?: boolean;
+    wrongNetwork?: boolean;
+  } = {},
+) {
+  const query = vi.fn((sql: string): Promise<unknown> => {
+    if (sql === TOTAL_LIVE_STAKE_SQL)
+      return Promise.resolve([{ total_lovelace: '13000000' }]);
+    if (sql.includes('sync_state'))
+      return Promise.resolve([{ updated_at: localTime, epoch: 1198 }]);
+    if (sql.includes('FROM drep_delegators'))
+      return Promise.resolve([
+        {
+          drep_id: legacyKey,
+          stake_address: 'stake1',
+          amount_lovelace: '13000000',
+        },
+      ]);
+    return Promise.resolve([]);
+  });
+  const db = {
+    query,
+    getRepository: () => ({
+      find: vi.fn().mockResolvedValue([local]),
+      createQueryBuilder: () => ({
+        getMany: vi.fn().mockResolvedValue([local]),
+      }),
+    }),
+  } as unknown as DataSource;
+  const read = vi.fn<
+    (
+      route: string,
+      params: Record<string, string | number>,
+      signal: AbortSignal,
+    ) => Promise<unknown>
+  >((route, params) => {
+    if (route.endsWith('/figures')) {
+      if (opts.figuresUnavailable)
+        return Promise.reject(new Error('unavailable'));
+      return Promise.resolve(
+        opts.figuresOnAnotherCapture
+          ? { ...figures, snapshot: 'different-capture' }
+          : figures,
+      );
+    }
+    if (params.after)
+      return Promise.resolve({
+        ...envelope,
+        block_hash: opts.changedBlock ? 'c'.repeat(64) : envelope.block_hash,
+        data: [script],
+        next_cursor: null,
+      });
+    return Promise.resolve({
+      ...envelope,
+      network: opts.wrongNetwork ? 'mainnet' : 'preview',
+      data: [row],
+      next_cursor: 'cursor-with-original-capture',
+    });
+  });
+  const chain = {
+    gatewayDrepDirectorySnapshotNetwork:
+      opts.enabled === false ? null : 'preview',
+    readGatewayGovernance: read,
+    getLatestBlock: vi.fn().mockResolvedValue({ epoch: 1201 }),
+  } as unknown as BlockfrostService;
+  const service = new GovernanceService(db, new ConfigService(), chain);
+  const misc = new MiscellaneousService(
+    db,
+    chain,
+    undefined,
+    undefined,
+    undefined,
+  );
+  const indexedMetrics = { totalActiveDReps: 10 } as Metrics;
+  const existingMetrics = vi
+    .spyOn(misc, 'getMetrics')
+    .mockResolvedValue(indexedMetrics);
+  return {
+    service,
+    controller: new MiscellaneousController(misc),
+    indexedMetrics,
+    existingMetrics,
+    read,
+    query,
+  };
+}
+
+describe('pinned gateway directory', () => {
+  it('uses the same capture for rows and scoped figures; joins only the matching local credential', async () => {
+    const {
+      service,
+      controller,
+      existingMetrics,
+      read,
+      query,
+      indexedMetrics,
+    } = setup();
+    const [list, metrics] = await Promise.all([
+      service.getAllDReps('', 1, 24, 'governance_vote_count', 'desc'),
+      controller.getMetrics('directory'),
+    ]);
+    expect(list).toMatchObject({
+      epoch: 1199,
+      chainEpoch: 1200,
+      updatedAt: new Date(localTime).toISOString(),
+      pagination: { total: 2 },
+      data: [
+        {
+          view: keyId,
+          governance_vote_count: 5,
+          delegation_vote_count: 9,
+          voting_power: 4,
+          live_stake: 13,
+          isClaimed: true,
+        },
+        {
+          view: scriptId,
+          governance_vote_count: 2,
+          delegation_vote_count: 3,
+          live_stake: null,
+          isClaimed: false,
+          active: false,
+        },
+      ],
+    });
+    expect(metrics).toMatchObject({
+      epoch: 1199,
+      chainEpoch: 1200,
+      updatedAt: new Date(time).toISOString(),
+      totalRegisteredDReps: 2,
+      totalActiveDReps: 1,
+      totalRegisteredStakeAddresses: 12,
+      totalLiveStake: 13,
+      votingPower: {
+        delegatedToDReps: 8,
+        alwaysAbstain: 1,
+        alwaysNoConfidence: 2,
+        total: 11,
+      },
+      votingPowerConcentration: { top100: 100 },
+      drepTurnout: { percentage: null, missingPowerVoteCount: 1 },
+    });
+    expect(existingMetrics).not.toHaveBeenCalled();
+    expect(await controller.getMetrics()).toBe(indexedMetrics);
+    expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
+      ['drep-directory', { limit: 100 }],
+      ['drep-directory', { after: 'cursor-with-original-capture', limit: 100 }],
+      ['drep-directory/figures', { snapshot: 'capture-token' }],
+    ]);
+    expect(
+      query.mock.calls.some(([sql]) => sql.includes('FROM proposal_votes')),
+    ).toBe(false);
+  });
+
+  it.each([
+    { changedBlock: true },
+    { figuresUnavailable: true },
+    { figuresOnAnotherCapture: true },
+    { wrongNetwork: true },
+  ])(
+    'discards the whole capture and uses the indexed path on %j',
+    async (options) => {
+      const { service, controller, indexedMetrics, read } = setup(options);
+      const [list, metrics] = await Promise.all([
+        service.getAllDReps(),
+        controller.getMetrics('directory'),
+      ]);
+      expect(list.data.map(({ view }) => view)).toEqual([legacyKey]);
+      expect(metrics).toBe(indexedMetrics);
+      const completed = read.mock.calls.length;
+      await service.getAllDReps();
+      expect(read).toHaveBeenCalledTimes(completed);
+    },
+  );
+
+  it('restarts at the first page after a failed capture expires', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const options = { changedBlock: true };
+      const { service, read } = setup(options);
+      expect((await service.getAllDReps()).data[0].view).toBe(legacyKey);
+      options.changedBlock = false;
+      vi.setSystemTime(Date.now() + 60_001);
+      expect((await service.getAllDReps()).pagination.total).toBe(2);
+      expect(read.mock.calls[2]?.slice(0, 2)).toEqual([
+        'drep-directory',
+        { limit: 100 },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('has no native traffic when the rollout is disabled', async () => {
+    const { service, controller, indexedMetrics, read } = setup({
+      enabled: false,
+    });
+    expect((await service.getAllDReps()).data[0].view).toBe(legacyKey);
+    expect(await controller.getMetrics('directory')).toBe(indexedMetrics);
+    expect(read).not.toHaveBeenCalled();
+  });
+});

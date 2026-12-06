@@ -201,6 +201,7 @@ export class BlockfrostService {
   async readGatewayGovernance<T>(
     route: string,
     query: Record<string, string | number> = {},
+    signal?: AbortSignal,
   ): Promise<GatewayGovernanceEnvelope<T>> {
     if (!this.gatewayMode || !/^[a-z0-9-]+(?:\/[A-Za-z0-9_-]+)*$/.test(route))
       throw new GatewayGovernanceUnavailable(route, null);
@@ -208,16 +209,19 @@ export class BlockfrostService {
     const url = new URL(endpoint, this.primaryConfig.url);
     for (const [key, value] of Object.entries(query))
       url.searchParams.set(key, String(value));
+    signal?.throwIfAborted();
     await this.budget.acquire(
       this.scope(this.primaryConfig, { method: 'GET', endpoint }),
       false,
     );
+    signal?.throwIfAborted();
     let data: unknown;
     try {
       const response = await lastValueFrom(
         this.httpService.get<unknown>(url.href, {
           headers: { project_id: this.primaryConfig.projectId },
           timeout: 3000,
+          signal,
           maxRedirects: 0,
           maxContentLength: 8 * 1024 * 1024,
         }),
@@ -298,6 +302,17 @@ export class BlockfrostService {
       this.gatewayMode &&
       this.configService.get<string>('DREP_PROFILE_GATEWAY', 'true') === 'true'
     );
+  }
+
+  get gatewayDrepDirectorySnapshotNetwork(): 'preview' | 'mainnet' | null {
+    if (
+      !this.gatewayMode ||
+      this.configService.get<string>('DREP_DIRECTORY_SNAPSHOT_GATEWAY') !==
+        'true'
+    )
+      return null;
+    const network = this.configService.get<string>('CARDANO_NETWORK');
+    return network === 'preview' || network === 'mainnet' ? network : null;
   }
 
   get gatewayDrepDirectoryEnabled(): boolean {

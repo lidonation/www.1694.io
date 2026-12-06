@@ -35,8 +35,10 @@ export class MiscellaneousController {
     return this.miscService.getAddressesRelatedToStakeAddress(address);
   }
   @Get('/metrics')
-  getMetrics() {
-    return this.miscService.getMetrics();
+  getMetrics(@Query('scope') scope?: string) {
+    return scope === 'directory'
+      ? this.miscService.getDirectoryMetrics()
+      : this.miscService.getMetrics();
   }
 
   @Get('/proposal/:hash/metadata')

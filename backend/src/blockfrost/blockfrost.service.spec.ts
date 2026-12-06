@@ -532,6 +532,52 @@ describe('native gateway governance reads', () => {
     ).toBe(false);
   });
 
+  it('requires opt-in and an explicit network for the native directory', () => {
+    expect(
+      setup({ CARDANO_NETWORK: 'preview' }).service
+        .gatewayDrepDirectorySnapshotNetwork,
+    ).toBeNull();
+    expect(
+      setup({
+        DREP_DIRECTORY_SNAPSHOT_GATEWAY: 'true',
+        CARDANO_NETWORK: 'preprod',
+      }).service.gatewayDrepDirectorySnapshotNetwork,
+    ).toBeNull();
+    expect(
+      setup({
+        DREP_DIRECTORY_SNAPSHOT_GATEWAY: 'true',
+        CARDANO_NETWORK: 'preview',
+      }).service.gatewayDrepDirectorySnapshotNetwork,
+    ).toBe('preview');
+  });
+
+  it('passes the directory deadline and encodes opaque tokens on the internal gateway', async () => {
+    const { service, http, budget } = setup();
+    http.get.mockReturnValue(of({ data: tip }));
+    const controller = new AbortController();
+    await expect(
+      service.readGatewayGovernance(
+        'drep-directory/figures',
+        { snapshot: 'a+b==' },
+        controller.signal,
+      ),
+    ).resolves.toBe(tip);
+    expect(http.get).toHaveBeenCalledExactlyOnceWith(
+      `${new URL(gateway).origin}/api/v2/governance/drep-directory/figures?snapshot=a%2Bb%3D%3D`,
+      expect.objectContaining({
+        headers: { project_id: 'gateway-key' },
+        signal: controller.signal,
+        maxRedirects: 0,
+      }),
+    );
+    controller.abort();
+    await expect(
+      service.readGatewayGovernance('drep-directory', {}, controller.signal),
+    ).rejects.toThrow();
+    expect(budget.acquire).toHaveBeenCalledOnce();
+    expect(http.get).toHaveBeenCalledOnce();
+  });
+
   it('never sends a native read to a legacy provider', async () => {
     const { service, http } = setup({
       CARDANO_API_URL: '',

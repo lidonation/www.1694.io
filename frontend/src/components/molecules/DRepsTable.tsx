@@ -166,7 +166,7 @@ function StakeFigure({ drep }: { drep: DirectoryDRep }) {
 
 export default function DRepsTable(props: DRepsTableProps) {
   const locale = useLocale();
-  const { metrics } = useGetMetricsQuery();
+  const { metrics } = useGetMetricsQuery('directory');
   const {
     query,
     page,
