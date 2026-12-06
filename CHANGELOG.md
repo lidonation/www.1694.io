@@ -58,6 +58,7 @@ changes.
 
 ### Fixed
 
+- The Treasury DRep turnout switch reaches the API and frontend pods from a chart-owned ConfigMap via `envFrom`, ignores stale copies in env files and preserved Secrets, never reaches the queue, and rolls both pods when only the switch changes (#601).
 - DRep profile Delegate button now recognises the wallet's own delegation: the current-delegation lookup accepts the CIP-30 hex reward address and reads the chain first, falling back to the index. DReps the index has not reached show live stake and delegators from a complete chain delegator list instead of "Not available".
 - Remove the unused legacy POST session request while preserving cookie-session lookup (#404).
 - Render Home figures and Recent activity with the runtime API configuration instead of saving a build-time unavailable page (#435).

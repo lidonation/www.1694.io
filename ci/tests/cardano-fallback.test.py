@@ -11,6 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 KEYS = ('BLOCKFROST_NETWORK_URL_FALLBACK', 'BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK')
+CHART_OWNED = ('TREASURY_DREP_TURNOUT_ENABLED',)
 RETIRED_IPFS = ('IPFS_KUBO_API_URL', 'IPFS_KUBO_GATEWAY_URL')
 
 
@@ -79,7 +80,7 @@ class FallbackIsolation(unittest.TestCase):
                 with self.subTest(preserved=preserved, production=production), tempfile.TemporaryDirectory() as tmp:
                     chart = Path(tmp) / 'chart'
                     shutil.copytree(ROOT / 'chart', chart)
-                    env = {'CARDANO_API_URL': 'http://preview.test/api/v0', 'CARDANO_API_PROJECT_ID': 'dummy-gateway-key', 'OTHER': 'retain=me', **{key: 'obsolete' for key in KEYS}}
+                    env = {'CARDANO_API_URL': 'http://preview.test/api/v0', 'CARDANO_API_PROJECT_ID': 'dummy-gateway-key', 'OTHER': 'retain=me', **{key: 'obsolete' for key in KEYS + CHART_OWNED}}
                     fixtures = {}
                     for suffix in ('backend', 'queue', 'global', 'frontend'):
                         file = chart / f'{suffix}_env'
@@ -113,7 +114,7 @@ class FallbackIsolation(unittest.TestCase):
                     for suffix in ('backend', 'queue', 'global', 'frontend'):
                         secret = next(d for d in docs if d['kind'] == 'Secret' and d['metadata']['name'] == f'www-1694-{suffix}-secrets')
                         data = secret['data']
-                        for key in KEYS + (RETIRED_IPFS if preserved else ()):
+                        for key in KEYS + CHART_OWNED + (RETIRED_IPFS if preserved else ()):
                             self.assertNotIn(key, data)
                         for key in ('CARDANO_API_URL', 'CARDANO_API_PROJECT_ID', 'OTHER'):
                             self.assertEqual(base64.b64decode(data[key]).decode(), env[key])
