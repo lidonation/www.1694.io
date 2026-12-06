@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { messageLocaleSchema } from '../entity-messages/entity-message.contract';
 import { entitySlugSchema } from '../entity-registry/entity-registry.schema';
 
 export const disputeSubjects = [
@@ -25,6 +26,7 @@ const plainText = z
     'Non-blank plain text required',
   );
 export const disputeBodySchema = z.object({
+  locale: messageLocaleSchema.optional(),
   subject: z.enum(disputeSubjects),
   text: plainText,
   email: z.email().max(254),
@@ -40,7 +42,10 @@ export const disputeQueueSchema = z.object({
   page: z.coerce.number().int().min(1).max(1000000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(24),
 });
-export const closeDisputeSchema = z.object({ outcome: plainText });
+export const closeDisputeSchema = z.object({
+  outcome: plainText,
+  changed: z.boolean().optional(),
+});
 export type DisputeInput = z.infer<typeof disputeBodySchema>;
 export type DisputeQueue = z.infer<typeof disputeQueueSchema>;
 export type DisputeReceipt = { reference: string };

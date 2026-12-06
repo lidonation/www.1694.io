@@ -1,3 +1,7 @@
+import { EntityMessages } from '../entity-messages/entity-messages';
+import { siteOrigin } from '../common/site-origin';
+import { ENTITY_NAME_SQL } from '../entity-registry/entities.sql';
+import type { MessageLocale } from '../entity-messages/entity-message.contract';
 import {
   BadRequestException,
   ConflictException,
@@ -27,7 +31,6 @@ const columns = `id::text, entity_id AS "entityId", code, name, role, email,
   published_code_url AS "publishedCodeUrl", note, authorised, state,
   submitted_at AS "submittedAt", email_confirmed_at AS "emailConfirmedAt",
   review_started_at AS "reviewStartedAt", decided_at AS "decidedAt", reason`;
-const entityName = `COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),e.slug)`;
 const digest = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 type Entity = { id: string; name: string; website: string | null };
@@ -48,7 +51,7 @@ export class EntityClaimsService {
     slug: string,
   ): Promise<Entity> {
     const [entity] = await m.query<Entity[]>(
-      `SELECT e.id, ${entityName} AS name,
+      `SELECT e.id, ${ENTITY_NAME_SQL} AS name,
       (SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='website') AS website
       FROM entities e JOIN entity_slugs s ON s.entity_id=e.id WHERE s.slug=$1`,
       [slug],
@@ -203,7 +206,7 @@ export class EntityClaimsService {
         [entity.id, stakeKey],
       );
       await m.query(
-        `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,note,authorised,token_hash,token_expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10,clock_timestamp()+interval '24 hours')`,
+        `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,note,authorised,token_hash,token_expires_at,message_locale) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10,clock_timestamp()+interval '24 hours',$11)`,
         [
           id,
           entity.id,
@@ -215,6 +218,7 @@ export class EntityClaimsService {
           input.publishedCodeUrl,
           input.note,
           digest(token),
+          input.locale ?? 'en',
         ],
       );
       return this.own(m, id, stakeKey);
@@ -248,7 +252,7 @@ export class EntityClaimsService {
       );
       if (!claim) throw new NotFoundException();
       const [{ name }] = await m.query<{ name: string }[]>(
-        `SELECT ${entityName} AS name FROM entities e WHERE id=$1`,
+        `SELECT ${ENTITY_NAME_SQL} AS name FROM entities e WHERE id=$1`,
         [claim.entity_id],
       );
       const token = randomBytes(32).toString('hex');
@@ -262,15 +266,35 @@ export class EntityClaimsService {
   }
 
   async confirm(id: string, token: string) {
-    const [rows] = await this.db.query<[unknown[], number]>(
-      `UPDATE entity_claims SET email_confirmed_at=clock_timestamp(),token_hash=NULL,token_expires_at=NULL WHERE id=$1 AND token_hash=$2 AND token_expires_at>clock_timestamp() AND state='submitted' AND email_confirmed_at IS NULL RETURNING id`,
-      [id, digest(token)],
-    );
-    if (!rows.length)
-      throw new BadRequestException(
-        'The confirmation link has expired or is unavailable.',
+    return this.db.transaction(async (m) => {
+      const tokenHash = digest(token);
+      const [before] = await m.query<{ entity_id: string }[]>(
+        `SELECT entity_id FROM entity_claims WHERE id=$1 AND token_hash=$2 AND token_expires_at>clock_timestamp() AND state='submitted' AND email_confirmed_at IS NULL`,
+        [id, tokenHash],
       );
-    return { confirmed: true };
+      if (!before)
+        throw new BadRequestException(
+          'The confirmation link has expired or is unavailable.',
+        );
+      await m.query('SELECT id FROM entities WHERE id=$1 FOR UPDATE', [
+        before.entity_id,
+      ]);
+      const [rows] = await m.query<[{ date: string }[], number]>(
+        `UPDATE entity_claims SET email_confirmed_at=clock_timestamp(),token_hash=NULL,token_expires_at=NULL WHERE id=$1 AND token_hash=$2 AND token_expires_at>clock_timestamp() AND state='submitted' AND email_confirmed_at IS NULL RETURNING to_char(submitted_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS date`,
+        [id, tokenHash],
+      );
+      if (!rows.length)
+        throw new BadRequestException(
+          'The confirmation link has expired or is unavailable.',
+        );
+      await EntityMessages.queue(
+        m,
+        'someone_asked',
+        await EntityMessages.managers(m, [before.entity_id]),
+        { date: rows[0].date },
+      );
+      return { confirmed: true };
+    });
   }
 
   async me(slug: string, stakeKey?: string): Promise<EntityMe> {
@@ -335,8 +359,10 @@ export class EntityClaimsService {
       await m.query('SELECT id FROM entities WHERE id=$1 FOR UPDATE', [
         claim.entityId,
       ]);
-      const [current] = await m.query<OwnEntityClaim[]>(
-        `SELECT ${columns} FROM entity_claims WHERE id=$1 AND email_confirmed_at IS NOT NULL FOR UPDATE`,
+      const [current] = await m.query<
+        (OwnEntityClaim & { locale: MessageLocale })[]
+      >(
+        `SELECT ${columns}, message_locale AS locale FROM entity_claims WHERE id=$1 AND email_confirmed_at IS NOT NULL FOR UPDATE`,
         [id],
       );
       if (!current) throw new NotFoundException();
@@ -355,8 +381,8 @@ export class EntityClaimsService {
       }[input.decision];
       const { state, change } = transition;
       const reason = input.decision === 'decline' ? input.reason : change;
-      await m.query(
-        `UPDATE entity_claims SET state=$2,review_started_at=COALESCE(review_started_at,clock_timestamp()),decided_at=CASE WHEN $2='in_review' THEN NULL ELSE clock_timestamp() END,reason=$3 WHERE id=$1`,
+      const [[{ date }]] = await m.query<[{ date: string }[], number]>(
+        `UPDATE entity_claims SET state=$2,review_started_at=COALESCE(review_started_at,clock_timestamp()),decided_at=CASE WHEN $2='in_review' THEN NULL ELSE clock_timestamp() END,reason=$3 WHERE id=$1 RETURNING to_char(COALESCE(decided_at, review_started_at) AT TIME ZONE 'UTC','YYYY-MM-DD') AS date`,
         [id, state, input.decision === 'decline' ? reason : null],
       );
       let recordId: string | null = null;
@@ -387,6 +413,47 @@ export class EntityClaimsService {
           recordId,
         ],
       );
+      const recipient = {
+        kind: 'claim' as const,
+        reference: id,
+        email: current.email,
+        locale: current.locale,
+      };
+      if (input.decision === 'start_review') {
+        await EntityMessages.queue(m, 'claim_review_started', [recipient], {
+          date,
+          email: current.email,
+        });
+      } else {
+        const [entity] = await m.query<{ slug: string; name: string }[]>(
+          `SELECT slug, ${ENTITY_NAME_SQL} AS name FROM entities e WHERE id=$1`,
+          [claim.entityId],
+        );
+        if (input.decision === 'decline') {
+          const profileUrl = `${siteOrigin(reviewer.network)}/${current.locale}/entities/${entity.slug}`;
+          await EntityMessages.queue(m, 'claim_declined', [recipient], {
+            date,
+            reason: input.reason,
+            profileUrl,
+            disputeUrl: `${profileUrl}/dispute`,
+          });
+        } else {
+          await EntityMessages.queue(m, 'claim_approved', [recipient], {
+            date,
+          });
+          await EntityMessages.queue(
+            m,
+            'second_manager_approved',
+            await EntityMessages.managers(m, [claim.entityId], id),
+            {
+              date,
+              entity: entity.name,
+              name: current.name,
+              role: current.role,
+            },
+          );
+        }
+      }
       return this.own(m, id, claim.stakeKey);
     });
   }

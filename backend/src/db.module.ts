@@ -23,7 +23,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         migrationsTransactionMode: 'each',
         migrations: [__dirname + '/migrations/*{.ts,.js}'],
         migrationsRun: process.env.NODE_ENV !== 'development',
-        logging: process.env.NODE_ENV === 'development',
+        // Bound query parameters can contain claim and outbox addresses or private message text.
+        logging: false,
         retryAttempts: 5,
         retryDelay: 3000,
       }),

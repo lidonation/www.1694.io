@@ -9,7 +9,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
+import { EntityMessages } from '../entity-messages/entity-messages';
 import type { Reviewer, ReviewTie } from './entity-review.contract';
 import { EntityReviewWriter } from './entity-review.writer';
 import type { EntityPageQuery } from '../entity-registry/entity-profile.contract';
@@ -44,6 +45,14 @@ function target(tie: ReviewTie, entityId: string, reviewer: Reviewer) {
           tie.proposalId,
         ],
       };
+}
+
+async function actionTitle(m: EntityManager, actionRef: string) {
+  const [action] = await m.query<{ title: string | null }[]>(
+    `SELECT ${TITLE_SQL} AS title FROM (SELECT $1::text AS action_ref) a ${actionByRefJoin('a.action_ref')}`,
+    [actionRef],
+  );
+  return action?.title?.trim() || canonicalActionId(actionRef);
 }
 
 @Injectable()
@@ -105,16 +114,14 @@ export class EntityReviewService {
         if (!rows.length)
           throw new ConflictException('This tie already exists');
         if (tie.kind === 'action') {
-          const [action] = await m.query<{ title: string | null }[]>(
-            `SELECT ${TITLE_SQL} AS title FROM (SELECT $1::text AS action_ref) a ${actionByRefJoin('a.action_ref')}`,
-            [tie.actionRef],
+          const title = await actionTitle(m, tie.actionRef);
+          await EntityMessages.queue(
+            m,
+            'action_tied',
+            await EntityMessages.managers(m, [entityId]),
+            { title },
           );
-          return {
-            key: 'action_tied',
-            params: {
-              title: action?.title?.trim() || canonicalActionId(tie.actionRef),
-            },
-          };
+          return { key: 'action_tied', params: { title } };
         }
       },
     );
@@ -134,6 +141,14 @@ export class EntityReviewService {
           t.values,
         );
         if (!rows.length) throw new NotFoundException();
+        if (tie.kind !== 'action') return;
+        const recipients = await EntityMessages.managers(m, [entityId]);
+        if (recipients.length)
+          await EntityMessages.queue(m, 'action_untied', recipients, {
+            title: await actionTitle(m, tie.actionRef),
+            date: await EntityMessages.today(m),
+            reason: tie.basis,
+          });
       },
     );
   }

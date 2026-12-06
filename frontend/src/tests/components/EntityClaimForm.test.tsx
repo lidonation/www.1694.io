@@ -79,6 +79,11 @@ test('validates, focuses summary, preserves review on failure/reload and clears 
   api.submitClaim.mockResolvedValueOnce({ id: 'claim' });
   fireEvent.click(screen.getByRole('button', { name: 'Send claim' }));
   await waitFor(() => expect(props.onSent).toHaveBeenCalled());
+  expect(api.submitClaim).toHaveBeenLastCalledWith(
+    'kijani-labs',
+    expect.objectContaining({ email: 'ada@example.org' }),
+    'en',
+  );
   expect(
     sessionStorage.getItem(accountDraftKey('form:entity-claim:kijani-labs')!),
   ).toBeNull();

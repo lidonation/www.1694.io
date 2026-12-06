@@ -1,3 +1,5 @@
+import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
+import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
 import 'reflect-metadata';
 import {
   afterAll,
@@ -128,6 +130,8 @@ describe.skipIf(!url)(
         await new EntityWalletLinks1796424000000().up(m as never);
         await new EntityReviewAudit1796421000000().up(m as never);
         await new EntityRecordTemplates1796424200000().up(m as never);
+        await new EntityClaims1796422000000().up(m as never);
+        await new EntityMessages1796424300000().up(m as never);
       });
       const source = Object.create(db) as DataSource;
       source.getRepository = (() => ({
@@ -177,6 +181,9 @@ describe.skipIf(!url)(
         const migration = new EntityDisputes1796422000000();
         await migration.down(m as never);
         await migration.up(m as never);
+        await m.query(
+          "ALTER TABLE entity_disputes ADD COLUMN message_locale text NOT NULL DEFAULT 'en'",
+        );
       });
     });
     afterAll(async () => {
@@ -516,6 +523,9 @@ describe.skipIf(!url)(
       await db.transaction(async (q) => {
         await m.down(q as never);
         await m.up(q as never);
+        await q.query(
+          "ALTER TABLE entity_disputes ADD COLUMN message_locale text NOT NULL DEFAULT 'en'",
+        );
       });
       await receipt();
     });

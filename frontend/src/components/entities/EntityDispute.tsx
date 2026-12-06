@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Field as UiField,
   FieldLabel,
@@ -39,6 +39,7 @@ export function EntityDispute({
   initialSubject?: DisputeSubject;
 }) {
   const t = useTranslations('entityDispute');
+  const locale = useLocale();
   const common = useTranslations('entityProfile');
   const [subject, setSubject] = useState(initialSubject ?? '');
   const [text, setText] = useState('');
@@ -95,7 +96,7 @@ export function EntityDispute({
     setPending(true);
     setResult(null);
     try {
-      const next = await postEntityDispute(slug, parsed.data);
+      const next = await postEntityDispute(slug, parsed.data, locale);
       setResult(next);
       setRemaining(
         next.status === 'rate-limited' ? next.retryAfterSeconds : null,

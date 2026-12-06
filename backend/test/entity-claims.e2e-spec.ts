@@ -1,3 +1,5 @@
+import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
+import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import 'reflect-metadata';
 import {
   afterAll,
@@ -133,6 +135,8 @@ describe.skipIf(!databaseUrl)(
         await new EntityClaims1796422000000().up(m as never);
         await new EntityWalletLinks1796424000000().up(m as never);
         await new EntityRecordTemplates1796424200000().up(m as never);
+        await new EntityDisputes1796422000000().up(m as never);
+        await new EntityMessages1796424300000().up(m as never);
         for (const [id, slug] of [
           [entityId, 'claim-test'],
           ['ent_no_domain', 'no-domain'],
@@ -179,6 +183,7 @@ describe.skipIf(!databaseUrl)(
       await app.init();
     });
     beforeEach(async () => {
+      await db.query('DELETE FROM entity_messages');
       await db.query('DELETE FROM entity_claims');
       await db.query('DELETE FROM entity_claim_codes');
       await db.query('UPDATE entities SET approved_claim_count=0');
@@ -441,7 +446,7 @@ describe.skipIf(!databaseUrl)(
             .expect(200)
         ).body,
       ).toEqual({ state: 'managed_by_another', claimPending: false });
-      const second = await start(2);
+      const second = await start(2, 'claim-test', { locale: 'ja' });
       await confirm(second.id);
       await decide(second.id, 'approve').expect(200);
       expect(
@@ -469,6 +474,30 @@ describe.skipIf(!databaseUrl)(
         )[0],
       ).toEqual({ approved_claim_count: 2, status: 'claimed' });
       await decide(second.id, 'approve').expect(409);
+      const messages = await db.query<
+        {
+          template_key: string;
+          recipient_reference: string;
+          locale: string;
+          template_values: Record<string, unknown>;
+        }[]
+      >(
+        'SELECT template_key, recipient_reference, locale, template_values FROM entity_messages ORDER BY created_at, id',
+      );
+      expect(
+        messages.map((row) => [row.template_key, row.recipient_reference]),
+      ).toEqual([
+        ['claim_review_started', first.id],
+        ['claim_approved', first.id],
+        ['someone_asked', first.id],
+        ['claim_approved', second.id],
+        ['second_manager_approved', first.id],
+      ]);
+      expect(JSON.stringify(messages)).not.toContain(actors[0]);
+      expect(
+        messages.find((row) => row.recipient_reference === second.id)?.locale,
+      ).toBe('ja');
+
       const publicRows = await db.query(ENTITY_RECORD_SQL, [
         entityId,
         publicEntityChanges,
@@ -508,6 +537,21 @@ describe.skipIf(!databaseUrl)(
         reason: 'The site did not publish your code.',
         decidedAt: expect.any(String),
       });
+      const [declined] = await db.query<
+        { locale: string; template_values: Record<string, string> }[]
+      >(
+        "SELECT locale, template_values FROM entity_messages WHERE template_key='claim_declined' AND recipient_reference=$1",
+        [claim.id],
+      );
+      expect(declined).toEqual({
+        locale: 'en',
+        template_values: {
+          date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+          reason: 'The site did not publish your code.',
+          profileUrl: 'https://preview.1694.io/en/entities/claim-test',
+          disputeUrl: 'https://preview.1694.io/en/entities/claim-test/dispute',
+        },
+      });
       expect(
         (await http().get('/entities/claim-test/me').expect(200)).body,
       ).toEqual({ state: 'not_signed_in', claimPending: false });
@@ -515,7 +559,7 @@ describe.skipIf(!databaseUrl)(
       expect((await start()).id).not.toBe(claim.id);
     });
 
-    it('rolls back the decision, count and Record together when the private audit fails', async () => {
+    it('rolls back the decision, count, Record and audit when the outbox insert fails', async () => {
       const claim = await start();
       await confirm(claim.id);
       const before = await db.query(
@@ -523,13 +567,13 @@ describe.skipIf(!databaseUrl)(
         [entityId],
       );
       await db.query(
-        `CREATE FUNCTION fail_claim_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test audit failure'; END $$; CREATE TRIGGER fail_claim_audit BEFORE INSERT ON entity_review_audit FOR EACH ROW EXECUTE FUNCTION fail_claim_audit()`,
+        `CREATE FUNCTION fail_claim_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test audit failure'; END $$; CREATE TRIGGER fail_claim_audit AFTER INSERT ON entity_messages FOR EACH ROW EXECUTE FUNCTION fail_claim_audit()`,
       );
       try {
         await decide(claim.id, 'approve').expect(500);
       } finally {
         await db.query(
-          'DROP TRIGGER fail_claim_audit ON entity_review_audit; DROP FUNCTION fail_claim_audit()',
+          'DROP TRIGGER fail_claim_audit ON entity_messages; DROP FUNCTION fail_claim_audit()',
         );
       }
       expect(
@@ -552,6 +596,13 @@ describe.skipIf(!databaseUrl)(
           entityId,
         ]),
       ).toEqual(before);
+      expect(await db.query('SELECT id FROM entity_messages')).toEqual([]);
+      expect(
+        await db.query(
+          `SELECT id FROM entity_review_audit WHERE details->>'claimId'=$1`,
+          [claim.id],
+        ),
+      ).toEqual([]);
     });
 
     it('limits concurrent email resends and code issuance across replicas; SMTP failure leaves no open claim', async () => {
@@ -703,12 +754,14 @@ describe.skipIf(!databaseUrl)(
       const before = await db.query(
         'SELECT * FROM entity_details ORDER BY entity_id,field',
       );
+      await new EntityMessages1796424300000().down(db as never);
       await new EntityClaims1796422000000().down(db as never);
       const [absent] = await db.query<{ table: string | null }[]>(
         "SELECT to_regclass('entity_claims')::text AS table",
       );
       expect(absent.table).toBeNull();
       await new EntityClaims1796422000000().up(db as never);
+      await new EntityMessages1796424300000().up(db as never);
       expect(
         await db.query('SELECT * FROM entity_details ORDER BY entity_id,field'),
       ).toEqual(before);

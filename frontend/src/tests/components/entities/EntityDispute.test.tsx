@@ -80,11 +80,15 @@ test('signed-out send locks once, then focuses the reference and explains privac
   submit();
   submit();
   expect(send).toHaveBeenCalledOnce();
-  expect(send).toHaveBeenCalledWith('kijani-labs', {
-    subject: 'wrong_detail',
-    text: 'Compare the public source.',
-    email: 'person@example.org',
-  });
+  expect(send).toHaveBeenCalledWith(
+    'kijani-labs',
+    {
+      subject: 'wrong_detail',
+      text: 'Compare the public source.',
+      email: 'person@example.org',
+    },
+    'en',
+  );
   expect(screen.getByRole('button', { name: /Sending/ })).toHaveAttribute(
     'aria-busy',
     'true',

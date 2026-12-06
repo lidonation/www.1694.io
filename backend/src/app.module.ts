@@ -1,3 +1,4 @@
+import { EntityMessageDelivery } from './entity-messages/entity-message-delivery.service';
 import { EntityDetailsModule } from './entity-details/entity-details.module';
 import { DonorNamesModule } from './donor-names/donor-names.module';
 import { EntityClaimsModule } from './entity-claims/entity-claims.module';
@@ -92,6 +93,6 @@ import { FundingGroupsModule } from './funding-groups/funding-groups.module';
     QueueModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [EntityMessageDelivery],
 })
 export class AppModule {}

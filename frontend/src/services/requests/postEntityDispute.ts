@@ -22,6 +22,7 @@ export function entityDisputeEndpoint(slug: string): string {
 export async function postEntityDispute(
   slug: string,
   input: EntityDisputeInput,
+  locale?: string,
 ): Promise<EntityDisputeResult> {
   const parsed = entityDisputeSchema.safeParse(input);
   if (!isEntitySlug(slug) || !parsed.success) return { status: 'failed' };
@@ -36,7 +37,7 @@ export async function postEntityDispute(
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(parsed.data),
+      body: JSON.stringify({ ...parsed.data, locale }),
     });
     if (response.status === 429) {
       const body = await response.json().catch(() => null);
