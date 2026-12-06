@@ -1,7 +1,8 @@
 import { urls } from '@/constants/urls';
 import { isEntitySlug } from '@/lib/entityRoutes';
 import {
-  detailQueueSchema,
+  detailGroupsSchema,
+  detailQueueFromGroups,
   entityDetailFields,
   entityDetailsSchema,
   type DetailErrors,
@@ -114,9 +115,9 @@ export async function getDetailQueue(
     if (response.status === 404 || response.status === 401)
       return { status: 'not-found' };
     if (!response.ok) return { status: 'failed' };
-    const parsed = detailQueueSchema.safeParse(await response.json());
+    const parsed = detailGroupsSchema.safeParse(await response.json());
     return parsed.success
-      ? { status: 'found', queue: parsed.data }
+      ? { status: 'found', queue: detailQueueFromGroups(parsed.data) }
       : { status: 'failed' };
   } catch {
     return { status: 'failed' };

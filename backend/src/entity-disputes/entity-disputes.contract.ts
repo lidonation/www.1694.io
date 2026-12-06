@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { messageLocaleSchema } from '../entity-messages/entity-message.contract';
 import { entitySlugSchema } from '../entity-registry/entity-registry.schema';
+import type { ReviewEntity } from '../entity-review/review-entity';
 
 export const disputeSubjects = [
   'wrong_managers',
@@ -42,10 +43,12 @@ export const disputeQueueSchema = z.object({
   page: z.coerce.number().int().min(1).max(1000000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(24),
 });
+/** Closed with a change or with none; the person who raised it reads the words either way. */
 export const closeDisputeSchema = z.object({
-  outcome: plainText,
-  changed: z.boolean().optional(),
+  changed: z.boolean(),
+  words: plainText,
 });
+export type CloseDispute = z.infer<typeof closeDisputeSchema>;
 export type DisputeInput = z.infer<typeof disputeBodySchema>;
 export type DisputeQueue = z.infer<typeof disputeQueueSchema>;
 export type DisputeReceipt = { reference: string };
@@ -61,7 +64,10 @@ export type DisputeRow = {
   submittedAt: string;
   closedAt: string | null;
   outcome: string | null;
+  /** Null while open, and for a dispute closed before this was recorded. */
+  changed: boolean | null;
 };
+export type ReviewDispute = DisputeRow & { entity: ReviewEntity };
 
 /** Review responses carry escaped plain text, never HTML or Markdown. */
 export function escapeDisputeText(value: string): string {

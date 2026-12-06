@@ -1,4 +1,5 @@
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
+import { EntityReviewQueues1796424400000 } from '../src/migrations/1796424400000-EntityReviewQueues';
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
 import 'reflect-metadata';
 import {
@@ -26,6 +27,7 @@ import {
   escapeDisputeText,
   type DisputeReceipt,
   type DisputeRow,
+  type ReviewDispute,
 } from '../src/entity-disputes/entity-disputes.contract';
 import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
@@ -132,6 +134,7 @@ describe.skipIf(!url)(
         await new EntityRecordTemplates1796424200000().up(m as never);
         await new EntityClaims1796422000000().up(m as never);
         await new EntityMessages1796424300000().up(m as never);
+        await new EntityReviewQueues1796424400000().up(m as never);
       });
       const source = Object.create(db) as DataSource;
       source.getRepository = (() => ({
@@ -179,11 +182,15 @@ describe.skipIf(!url)(
     beforeEach(async () => {
       await db.transaction(async (m) => {
         const migration = new EntityDisputes1796422000000();
+        const queues = new EntityReviewQueues1796424400000();
+        await queues.down(m as never);
         await migration.down(m as never);
         await migration.up(m as never);
         await m.query(
           "ALTER TABLE entity_disputes ADD COLUMN message_locale text NOT NULL DEFAULT 'en'",
         );
+        await queues.up(m as never);
+        await m.query('DELETE FROM entity_messages');
       });
     });
     afterAll(async () => {
@@ -404,8 +411,8 @@ describe.skipIf(!url)(
       await http()
         .post(`${review}/${ref}/close`)
         .set('Cookie', cookie(reviewer))
-        .send({ outcome: ' ' })
-        .expect(400);
+        .send({ changed: false, words: ' ' })
+        .expect(422);
       config.CARDANO_NETWORK = 'preprod';
       lists.preprod = [reviewer];
       await http()
@@ -423,7 +430,10 @@ describe.skipIf(!url)(
           http()
             .post(`${review}/${ref}/close`)
             .set('Cookie', cookie(reviewer))
-            .send({ outcome: 'Nothing changed: <checked> & read.' }),
+            .send({
+              changed: false,
+              words: 'Nothing changed: <checked> & read.',
+            }),
         ),
       );
       expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
@@ -450,6 +460,138 @@ describe.skipIf(!url)(
         db.query("UPDATE entity_dispute_reviews SET outcome='tampered'"),
       ).rejects.toThrow();
     });
+    it('R5 closes with or without a change, tells the person who raised it, and writes nothing public', async () => {
+      const records = await db.query<unknown[]>(
+        'SELECT * FROM entity_records ORDER BY id',
+      );
+      const audit = await db.query<unknown[]>(
+        'SELECT * FROM entity_review_audit ORDER BY id',
+      );
+      const changedRef = await receipt();
+      const unchangedRef = await receipt();
+      for (const [ref, body] of [
+        [changedRef, { changed: true }],
+        [changedRef, { changed: true, words: '' }],
+        [changedRef, { changed: true, words: null }],
+        [unchangedRef, { changed: false, words: ' \n ' }],
+      ] as const)
+        await http()
+          .post(`${review}/${ref}/close`)
+          .set('Cookie', cookie(reviewer))
+          .send(body)
+          .expect(422);
+      for (const body of [
+        { words: 'No change.' },
+        { changed: 'yes', words: 'No change.' },
+        { outcome: 'No change.' },
+      ])
+        await http()
+          .post(`${review}/${unchangedRef}/close`)
+          .set('Cookie', cookie(reviewer))
+          .send(body)
+          .expect(400);
+      expect(await db.query('SELECT id FROM entity_messages')).toEqual([]);
+      const isoDate: unknown = expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/);
+      await http()
+        .post(`${review}/${changedRef}/close`)
+        .set('Cookie', cookie(reviewer))
+        .send({ changed: true, words: 'We revoked the wallet link.' })
+        .expect(200);
+      await http()
+        .post(`${review}/${unchangedRef}/close`)
+        .set('Cookie', cookie(reviewer))
+        .send({ changed: false, words: 'The record is right as it is.' })
+        .expect(200);
+      expect(
+        await db.query(
+          'SELECT template_key, recipient_kind, recipient_reference, recipient_email, template_values FROM entity_messages ORDER BY created_at, id',
+        ),
+      ).toEqual([
+        {
+          template_key: 'dispute_closed_changed',
+          recipient_kind: 'dispute',
+          recipient_reference: changedRef,
+          recipient_email: 'private@example.org',
+          template_values: {
+            date: isoDate,
+            entity: 'Intersect',
+            words: 'We revoked the wallet link.',
+          },
+        },
+        {
+          template_key: 'dispute_closed_unchanged',
+          recipient_kind: 'dispute',
+          recipient_reference: unchangedRef,
+          recipient_email: 'private@example.org',
+          template_values: {
+            date: isoDate,
+            entity: 'Intersect',
+            words: 'The record is right as it is.',
+          },
+        },
+      ]);
+      const closed = readBody<{ data: Array<ReviewDispute> }>(
+        await http()
+          .get(`${review}?state=closed`)
+          .set('Cookie', cookie(reviewer))
+          .expect(200),
+      ).data;
+      expect(
+        closed.map(({ reference, changed, outcome }) => ({
+          reference,
+          changed,
+          outcome,
+        })),
+      ).toEqual([
+        {
+          reference: changedRef,
+          changed: true,
+          outcome: 'We revoked the wallet link.',
+        },
+        {
+          reference: unchangedRef,
+          changed: false,
+          outcome: 'The record is right as it is.',
+        },
+      ]);
+      expect(
+        await db.query<unknown[]>('SELECT * FROM entity_records ORDER BY id'),
+      ).toEqual(records);
+      expect(
+        await db.query<unknown[]>(
+          'SELECT * FROM entity_review_audit ORDER BY id',
+        ),
+      ).toEqual(audit);
+    });
+    it('R5 shows the entity on each dispute, and an open dispute has no outcome yet', async () => {
+      const ref = await receipt();
+      const entity = {
+        id: 'ent_intersect',
+        slug: 'intersect',
+        name: 'Intersect',
+        kind: 'member_based_organisation',
+        initials: 'IN',
+        logo: {
+          light: '/images/funding-groups/intersect-0.png',
+          dark: '/images/funding-groups/intersect-1.png',
+          icon: null,
+        },
+        managers: 0,
+      };
+      const [row] = readBody<{ data: ReviewDispute[] }>(
+        await http().get(review).set('Cookie', cookie(reviewer)).expect(200),
+      ).data;
+      expect(row).toMatchObject({ reference: ref, changed: null, entity });
+      expect(row.entity).toHaveProperty('domain');
+      expect(
+        readBody<ReviewDispute>(
+          await http()
+            .get(`${review}/${ref}`)
+            .set('Cookie', cookie(reviewer))
+            .expect(200),
+        ),
+      ).toMatchObject({ reference: ref, changed: null, entity });
+    });
     it('R5 rolls back state if audit fails', async () => {
       const ref = await receipt();
       await db.query(`CREATE FUNCTION refuse_dispute_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'forced audit failure'; END $$;
@@ -458,7 +600,7 @@ describe.skipIf(!url)(
         await http()
           .post(`${review}/${ref}/close`)
           .set('Cookie', cookie(reviewer))
-          .send({ outcome: 'Nothing changed' })
+          .send({ changed: false, words: 'Nothing changed' })
           .expect(500);
         expect(
           readBody<DisputeRow>(
@@ -520,14 +662,22 @@ describe.skipIf(!url)(
     });
     it('R7 migration down/up works without changing public entities', async () => {
       const m = new EntityDisputes1796422000000();
+      const queues = new EntityReviewQueues1796424400000();
       await db.transaction(async (q) => {
+        await queues.down(q as never);
         await m.down(q as never);
         await m.up(q as never);
         await q.query(
           "ALTER TABLE entity_disputes ADD COLUMN message_locale text NOT NULL DEFAULT 'en'",
         );
+        await queues.up(q as never);
       });
-      await receipt();
+      const ref = await receipt();
+      await http()
+        .post(`${review}/${ref}/close`)
+        .set('Cookie', cookie(reviewer))
+        .send({ changed: true, words: 'Revoked.' })
+        .expect(200);
     });
   },
 );
