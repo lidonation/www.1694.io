@@ -56,5 +56,75 @@
    "nativeRenders": "d9de380734b34a63b1d64c7d69504bd0",
    "readback": "bb0aa4b74fac432889405e58b2f2a6b4"
   }
+ },
+ "designPass20261206b": {
+  "what": "Darlington approved decisions 1-13 on 6 Dec 2026; drew decision 14 (untie an action), decision 15 (the last manager) and the manager's 'Ask to tie an action' form; filed build tickets 13.30-13.40 (#612-#622) and amended #520, #521, #523, #524",
+  "source": {
+   "fileId": "a8717060-910c-81f7-8009-0d5b3a60d0ec",
+   "pageId": "11b3c7dd-9128-5de1-8e08-2811f790f6b2",
+   "revision": 98
+  },
+  "boards": 344,
+  "families": 87,
+  "objects": 47306,
+  "links": 1124,
+  "flows": 8,
+  "readback": {
+   "missing": 0,
+   "extra": 0,
+   "layerOrderEqual": true
+  },
+  "structuralCheck": {
+   "script": "checks/review_boards.py",
+   "pass": 10,
+   "of": 10,
+   "tests": 10
+  },
+  "geometryAudit": {
+   "checks": 77618,
+   "failed": 0,
+   "containment": 20608,
+   "minimumSize": 20608,
+   "nonOverlap": 12984,
+   "contrast": 23418
+  },
+  "textFitOffline": {
+   "texts": 23418,
+   "outside": 0,
+   "fieldValuesOutsideBox": 0
+  },
+  "nativeRender": {
+   "boards": 344,
+   "of": 344,
+   "rendererErrors": 0,
+   "textBlocks": 23418,
+   "outside": 0
+  },
+  "viewerWalk": "not run",
+  "tickets": {
+   "new": [
+    612,
+    613,
+    614,
+    615,
+    616,
+    617,
+    618,
+    619,
+    620,
+    621,
+    622
+   ],
+   "amended": [
+    520,
+    521,
+    523,
+    524
+   ],
+   "commented": [
+    507,
+    510
+   ]
+  }
  }
 }

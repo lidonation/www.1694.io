@@ -24,8 +24,16 @@ for q in ("Disputes","Changes waiting","Plutus scripts","Ties"):
 OTHER=["Account menu: reviewer","Review: not on the list","Review: Claims, in review","Review: Claims, already managed","Review: Claims, email not confirmed",
        "Review: Remove a manager","Review: Remove a manager, no reason","Review: Manager removed","Review: Merge entries","Review: Merge entries, confirm","Review: Merge entries, merged",
        "Entity: signed in, someone else manages it","Claim: profile already managed","Entity: manager, someone asked to manage it too",
-       "Entity: manager, a second manager approved","Entity: no longer a manager","Edit details: who manages this profile","Edit details: stop managing"]
-DECISIONS=[f for q in QUEUES.values() for k,f in q.items() if k in("one open","no reason","could not save")]+["Review: Claims, in review","Review: Claims, already managed","Review: Remove a manager","Review: Merge entries, confirm","Edit details: stop managing"]
+       "Entity: manager, a second manager approved","Entity: no longer a manager","Edit details: who manages this profile","Edit details: stop managing",
+       "Review: Untie an action","Review: Untie an action, no reason","Review: Untie an action, could not save","Review: Action untied","Entity: manager, an action untied",
+       "Review: Remove the last manager","Review: Remove the last manager, no reason","Review: Remove the last manager, could not save","Review: Last manager removed",
+       "Edit details: who manages this profile, the last manager","Edit details: stop managing, the last manager","Entity: not claimed, links still in force",
+       "Ask to tie an action","Ask to tie an action, not found","Ask to tie an action, could not send","Ask to tie an action, sent"]
+REASON=["Review: Remove a manager, no reason","Review: Untie an action, no reason","Review: Remove the last manager, no reason"]
+DECISIONS=[f for q in QUEUES.values() for k,f in q.items() if k in("one open","no reason","could not save")]+["Review: Claims, in review","Review: Claims, already managed","Review: Remove a manager","Review: Merge entries, confirm","Edit details: stop managing",
+          "Review: Untie an action","Review: Untie an action, no reason","Review: Untie an action, could not save","Review: Remove the last manager","Review: Remove the last manager, no reason",
+          "Review: Remove the last manager, could not save","Edit details: stop managing, the last manager",
+          "Ask to tie an action","Ask to tie an action, not found","Ask to tie an action, could not send"]
 def txt(v):
     out=[]
     def w(n):
@@ -59,20 +67,20 @@ def run(inv):
                 if n not in B: f.append("%s: %s missing %s"%(q,s,n))
     check("R1","Every queue has boards for loading, empty, could not load, one item open, decided and could not save (and its list), at 375 and 1280 px, light and dark",f,"%d queues"%len(QUEUES))
     f=[]
-    for q,st in QUEUES.items():
-        for n in variants(st["no reason"]):
+    for fam in [st["no reason"] for st in QUEUES.values()]+REASON:
+        for n in variants(fam):
             b=B.get(n)
             if not b: f.append(n+" missing"); continue
             t=" ".join(i.get("text","") for i in b["items"])
             if not re.search(r"Write (the|a|why|what)",t): f.append(n+": no message asking for the reason")
-    check("R2","A decline, refusal, closing or revocation cannot be sent without a reason: the empty-reason board exists and says what to write",f,"%d queues x 4"%len(QUEUES))
+    check("R2","A decline, refusal, closing, revocation, untie or removal cannot be sent without a reason: the empty-reason board exists and says what to write",f,"%d families x 4"%(len(QUEUES)+len(REASON)))
     f=[]
     for fam in DECISIONS:
         for n in variants(fam):
             b=B.get(n)
             if not b: f.append(n+" missing"); continue
             t=[i.get("text","") for i in b["items"]]
-            if "What this writes" not in t or "In the public Record" not in t or not any(s.endswith(" is told") for s in t): f.append(n)
+            if "What this writes" not in t or "In the public Record" not in t or not any(s.endswith(" is told") or s=="You are told" for s in t): f.append(n)
     check("R3","Every decision shows what it adds to the public Record and the words the person is told",f,"%d families"%len(DECISIONS))
     f=[]
     for n in variants("Review: not on the list"):
@@ -106,6 +114,17 @@ def run(inv):
             for i in b["items"]:
                 if i.get("text") and re.search(r"\b(verified|Verified)\b",i["text"]): f.append(b["name"])
     check("R9","The word “verified” is used nowhere (spec 17, decision 4)",f,"%d boards"%len(B))
+    f=[]
+    for n in variants("Entity: not claimed, links still in force"):
+        b=B.get(n); t=[i.get("text","") for i in b["items"]] if b else []
+        if not b or "Not claimed" not in t or "Claim this profile" not in t or not any(s.startswith("stake1") for s in t): f.append(n)
+    for n in variants("Review: Last manager removed"):
+        b=B.get(n); t=[i.get("text","") for i in b["items"]] if b else []
+        if not b or "Managers (0)" not in t or "Not claimed" not in t or "Wallet links in force (2)" not in t: f.append(n)
+    for n in variants("Review: Action untied"):
+        b=B.get(n); t=[i.get("text","") for i in b["items"]] if b else []
+        if not b or "Governance actions tied (2)" not in t or "Untied" not in t: f.append(n)
+    check("R10","When the last manager goes the profile reads Not claimed, offers Claim this profile and keeps its links; an untied action leaves the list and is kept under Untied",f,"12 boards")
     return res
 if __name__=="__main__":
     a=sys.argv[1:]
