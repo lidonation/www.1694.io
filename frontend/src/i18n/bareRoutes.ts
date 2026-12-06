@@ -11,6 +11,7 @@ export const bareRoutePatterns = [
   '/governance-action-status',
   '/entity-route-status',
   '/entity-review/changes',
+  '/review/[[...parts]]',
   '/entity-claims/confirm',
   '/mbo-route-status',
   '/cardano-mbos-groups',
@@ -68,6 +69,15 @@ export function isBarePagePath(pathname: string): boolean {
     segments.some((segment) => segment.includes('/') || segment.includes('\\'))
   )
     return false;
+  if (segments[0] === 'review') {
+    if (segments.length === 1) return true;
+    const queue = segments[1];
+    if (queue === 'changes') return segments.length === 2;
+    return (
+      (queue === 'claims' || queue === 'disputes') &&
+      (segments.length === 2 || (segments.length === 3 && Boolean(segments[2])))
+    );
+  }
   return bareRoutePatterns.some((pattern) => {
     const expected = pattern.replace(/\/$/, '').split('/').slice(1);
     return (

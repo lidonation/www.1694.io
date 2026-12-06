@@ -49,6 +49,10 @@ describe('bare page route contract', () => {
     '/%64reps/list',
     '/dreps/drep_always_abstain/timeline',
     '/voters/stake1test/impact',
+    '/review',
+    '/review/claims',
+    '/review/disputes/dsp_e3ea8a39-9267-4727-8cb3-d5d74a95fbaa',
+    '/review/changes',
     '/dreps/workflow/profile/update/step1',
   ])('recognizes %s', (path) => {
     expect(isBarePagePath(path)).toBe(true);
@@ -64,6 +68,9 @@ describe('bare page route contract', () => {
     '/dreps/workflow/nope',
     '/dreps/id/unknown',
     '/dev/components',
+    '/review/unavailable',
+    '/review/changes/extra',
+    '/review/claims/id/extra',
     '/learn/cip-1694/extra',
   ])('rejects unknown path %s', (path) => {
     expect(isBarePagePath(path)).toBe(false);
