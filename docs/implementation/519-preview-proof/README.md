@@ -1,6 +1,6 @@
 # #519: real Preview native-script credential proof
 
-**Status: chain proof recorded; production acceptance remains disabled.** Four positive kinds and three negative controls are included in Preview blocks. No authenticated incumbent-gateway evidence or Darlington depth approval has been obtained. Do not equate Ogmios acceptance or Koios observations with gateway support.
+**Status: chain proof recorded; gateway check passed and 432-block Preview depth approved on 6 December 2026 (see below); #520 implements acceptance.** Four positive kinds and three negative controls are included in Preview blocks. No authenticated incumbent-gateway evidence or Darlington depth approval has been obtained. Do not equate Ogmios acceptance or Koios observations with gateway support.
 
 Run date: 6 December 2026. `cardano-cli 11.2.3.0`, current protocol version 11.0, Preview genesis magic 2, testnet.
 
@@ -32,6 +32,8 @@ Governance action index: **0**. Its return address is `stake_test17qagakcjfjds9z
 - Public Preview Koios `POST /api/v1/tx_info` independently confirms each accepted transaction's block, exact fee, deposit delta, metadata and applicable operation (the withdrawal or certificate names the script reward address; the plain-payment and DRep text controls do not touch it). `*.koios.json` retains responses. This is **not** the authenticated internal gateway. Cardanoscan HTML returned HTTP 403, so visual explorer verification is blocked, not claimed.
 
 ## Gateway: unsupported until observed
+
+> **Superseded on 6 December 2026.** The authenticated internal Preview gateway was then read with the Preview-scoped project ID: it returned enough evidence for all four kinds and rejected all three negative controls, and Darlington approved 432 successor blocks for Preview. #520 builds on that; see [`../520-script-wallet-links.md`](../520-script-wallet-links.md) and spec 17 section 8.4. The text below records the state when this proof was merged.
 
 No gateway key is granted in this proof context. The incumbent `/api/v0` gateway has not been called and **all four kinds remain unsupported for #520**. Missing evidence does not establish a link. No direct db-sync access is used.
 
