@@ -441,7 +441,7 @@ function DecisionPanel({
       return;
     }
     let body: Decision;
-    if (dispute) body = { outcome: reason };
+    if (dispute) body = { changed: false, words: reason };
     else if (startsReview) body = { decision: 'start_review' };
     else if (choice === 'approve') body = { decision: 'approve' };
     else if (choice === 'decline') body = { decision: 'decline', reason };

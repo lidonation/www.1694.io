@@ -49,3 +49,12 @@ export const reviewChanges = {
 } as const;
 export type ReviewDecision = keyof typeof reviewChanges;
 export type Reviewer = { stakeKey: string; network: ReviewNetwork };
+
+/** What waits in each queue, for the account menu and the queue column. */
+export type ReviewQueueCounts = {
+  claims: number;
+  disputes: number;
+  /** Entities with changes waiting: one item is one entity's changes. */
+  changes: number;
+  total: number;
+};

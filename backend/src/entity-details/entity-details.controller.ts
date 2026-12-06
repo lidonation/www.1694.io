@@ -29,6 +29,7 @@ import {
   type EntityReviewRequest,
 } from '../auth/guards/entity-reviewer.guard';
 import { ZodValidationPipe } from '../common/validation';
+import { reviewEntityParamsSchema } from '../entity-review/entity-review.contract';
 import { entitySlugSchema } from '../entity-registry/entity-registry.schema';
 import {
   entityPageSchema,
@@ -37,6 +38,8 @@ import {
 import {
   detailChangeIdSchema,
   decideEntityDetailSchema,
+  decideEntityDetailsSchema,
+  type DecideEntityDetails,
   editEntityDetailsSchema,
   type DecideEntityDetail,
   type EditEntityDetails,
@@ -105,10 +108,28 @@ export class EntityDetailReviewController {
   decide(
     @Param('id', new ZodValidationPipe(detailChangeIdSchema)) id: string,
     @Req() req: EntityReviewRequest,
-    @Body(new ZodValidationPipe(decideEntityDetailSchema))
+    @Body(
+      new ZodValidationPipe(decideEntityDetailSchema, { required: ['reason'] }),
+    )
     input: DecideEntityDetail,
   ) {
     return this.details.decide(id, req.entityReviewer, input);
+  }
+  @Post('entities/:entityId/decisions')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  decideAll(
+    @Param(new ZodValidationPipe(reviewEntityParamsSchema))
+    params: { entityId: string },
+    @Req() req: EntityReviewRequest,
+    @Body(
+      new ZodValidationPipe(decideEntityDetailsSchema, {
+        required: ['reason'],
+      }),
+    )
+    input: DecideEntityDetails,
+  ) {
+    return this.details.decideAll(params.entityId, req.entityReviewer, input);
   }
 }
 

@@ -1,3 +1,4 @@
+import type { ReviewEntity } from '../entity-review/review-entity';
 import { z } from 'zod';
 
 export const ENTITY_LOGO_BYTES = 1_000_000;
@@ -58,6 +59,27 @@ export const decideEntityDetailSchema = z.discriminatedUnion('decision', [
   z.object({ decision: z.literal('decline'), reason: text(5000) }),
 ]);
 export type DecideEntityDetail = z.infer<typeof decideEntityDetailSchema>;
+/** Every decision on one entity's waiting changes, saved together or not at all. */
+export const decideEntityDetailsSchema = z.object({
+  changes: z
+    .array(
+      z.discriminatedUnion('decision', [
+        z.object({ id: detailChangeIdSchema, decision: z.literal('approve') }),
+        z.object({
+          id: detailChangeIdSchema,
+          decision: z.literal('refuse'),
+          reason: text(5000),
+        }),
+      ]),
+    )
+    .min(1)
+    .max(reviewedFields.size)
+    .refine(
+      (changes) => new Set(changes.map((c) => c.id)).size === changes.length,
+      'Decide each change once',
+    ),
+});
+export type DecideEntityDetails = z.infer<typeof decideEntityDetailsSchema>;
 export type DetailChange = {
   id: string;
   entityId: string;
@@ -68,6 +90,14 @@ export type DetailChange = {
   state: 'pending' | 'superseded' | 'approved' | 'declined';
   decidedAt: Date | null;
   reason: string | null;
+};
+/** One item of Changes waiting: an entity's pending changes, oldest first (spec 18 section 5.3). */
+export type ReviewDetailGroup = {
+  entity: ReviewEntity;
+  /** The domains its managers' claims were checked against, oldest approval first. */
+  checkedDomains: string[];
+  submittedAt: Date;
+  changes: DetailChange[];
 };
 export type QueuedDetailChange = DetailChange & {
   entitySlug: string;

@@ -42,7 +42,8 @@ export type Dispute = z.infer<typeof dispute>;
 export type Decision =
   | { decision: 'start_review' | 'approve' }
   | { decision: 'decline'; reason: string }
-  | { outcome: string };
+  // Closing with a change arrives with the rebuilt screens (UI Build 13.33).
+  | { changed: false; words: string };
 export function isReviewId(queue: 'claims' | 'disputes', id: string) {
   return (queue === 'claims' ? claimId : reference).safeParse(id).success;
 }

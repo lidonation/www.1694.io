@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { messageLocaleSchema } from '../entity-messages/entity-message.contract';
+import type { ReviewEntity } from '../entity-review/review-entity';
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const claimIdSchema = z.uuid();
@@ -47,6 +48,20 @@ export type OwnEntityClaim = {
   reviewStartedAt: string | null;
   decidedAt: string | null;
   reason: string | null;
+};
+/** Where a claim stands in the reviewer's queue; `submitted` claims wait for the email first. */
+export type ClaimQueueState = 'waiting_for_email' | 'submitted' | 'in_review';
+/** A claim as only a reviewer reads it (spec 18 section 5.1). */
+export type ReviewClaim = OwnEntityClaim & {
+  stakeKey: string;
+  /** Null once the claim is approved or declined and has left the queue. */
+  queueState: ClaimQueueState | null;
+  /** When the confirmation link now valid was sent, and when it expires; null once confirmed. */
+  emailLinkSentAt: string | null;
+  emailLinkExpiresAt: string | null;
+  /** The reviewer who pressed Start review. There is no lock between reviewers. */
+  reviewStartedBy: string | null;
+  entity: ReviewEntity;
 };
 export type EntityMe = {
   state:
