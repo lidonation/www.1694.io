@@ -131,6 +131,7 @@ describe('Preview governance tip source', () => {
     vi.stubEnv('GOVERNANCE_TIP_GATEWAY', 'true');
   });
   afterEach(() => {
+    resetProfileMetricsCache();
     vi.unstubAllEnvs();
     vi.useRealTimers();
   });
@@ -146,7 +147,10 @@ describe('Preview governance tip source', () => {
     vi.useFakeTimers();
     const chain = makeChain();
     const read = () => cachedChainEpoch(chain as never);
-    expect(await Promise.all([read(), read()])).toEqual([1502, 1502]);
+    expect(
+      await Promise.all([read(), currentChainEpoch(chain as never)]),
+    ).toEqual([1502, 1502]);
+    await expect(currentChainEpoch(chain as never)).resolves.toBe(1502);
     expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('tip');
     expect(chain.getLatestEpoch).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(60_000);
@@ -166,6 +170,23 @@ describe('Preview governance tip source', () => {
     expect(chain.getLatestEpoch).not.toHaveBeenCalled();
   });
 
+  it('reports a shared gateway error to direct callers and retries after failure', async () => {
+    const chain = makeChain();
+    const failure = new Error('503');
+    const onError = vi.fn();
+    chain.readGatewayGovernance.mockRejectedValueOnce(failure);
+    expect(
+      await Promise.all([
+        cachedChainEpoch(chain as never),
+        currentChainEpoch(chain as never, onError),
+      ]),
+    ).toEqual([null, null]);
+    expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(1);
+    await expect(cachedChainEpoch(chain as never)).resolves.toBe(1502);
+    expect(chain.getLatestEpoch).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['preview', 'false'],
     ['mainnet', 'true'],
@@ -176,6 +197,8 @@ describe('Preview governance tip source', () => {
       vi.stubEnv('GOVERNANCE_TIP_GATEWAY', enabled);
       const chain = makeChain();
       await expect(currentChainEpoch(chain as never)).resolves.toBe(42);
+      await expect(currentChainEpoch(chain as never)).resolves.toBe(42);
+      expect(chain.getLatestEpoch).toHaveBeenCalledTimes(2);
       expect(chain.readGatewayGovernance).not.toHaveBeenCalled();
     },
   );
