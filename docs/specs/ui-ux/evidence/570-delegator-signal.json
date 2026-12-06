@@ -1,0 +1,2775 @@
+{
+ "ticket": 570,
+ "spec": "docs/specs/ui-ux/21-voting-center-delegator.md",
+ "date": "2026-12-06",
+ "penpot": {
+  "file": "99b60ddb-ec88-812e-8009-0df7db10319f",
+  "fileName": "1694.io — 34 Voting Center: delegators",
+  "page": "1b76ec2f-5cba-5ac9-afad-4daae545dab0",
+  "pageName": "34 Voting Center: delegators",
+  "revision": 28,
+  "library": "ab3a8046-4d50-817c-8009-01b72e8ab66c"
+ },
+ "write": {
+  "boards": 430,
+  "objects": 58272,
+  "missing": 0,
+  "extra": 0,
+  "order_equal": true,
+  "interactions": 1354,
+  "flows": 6,
+  "note_limit_patch": {
+   "texts": 58,
+   "revision": 28,
+   "objects": 58273,
+   "order_equal": true
+  }
+ },
+ "coverage": {
+  "families": 45,
+  "widths": [
+   375,
+   768,
+   1280,
+   1536
+  ],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "boards_en": 360,
+  "languages": [
+   "de",
+   "ja",
+   "sw",
+   "vi",
+   "zh"
+  ],
+  "boards_languages": 70
+ },
+ "structural": {
+  "script": "docs/specs/ui-ux/checks/delegator_signal_boards.py",
+  "unit_tests": 16,
+  "checks": [
+   {
+    "id": "D1",
+    "check": "Every screen has its default, loading, empty, error and refusal boards at 375, 768, 1280 and 1536 px, light and dark",
+    "result": "pass",
+    "scope": "8 screens x 5 states x 8",
+    "not_applicable": [
+     "Note, loading: the note is written and kept on the device; nothing is fetched while writing it",
+     "Public-forever warning, loading: a fixed statement; it fetches nothing",
+     "Public-forever warning, empty: a fixed statement; it has no list",
+     "Public-forever warning, error: a fixed statement; nothing in it can fail",
+     "Public-forever warning, refusal: it refuses nothing: Go back is the way out, and the review still says the answers are public",
+     "Signing, empty: there is always exactly one transaction being signed",
+     "Note key, empty: the dialog has no list or data to be empty",
+     "Resend after redelegating, empty: with no note sealed to the previous DRep there is no prompt at all"
+    ]
+   },
+   {
+    "id": "D2",
+    "check": "Every board family of the spec is drawn at all four widths in both themes",
+    "result": "pass",
+    "scope": "45 families"
+   },
+   {
+    "id": "D3",
+    "check": "The default of each screen is drawn in German, Japanese, Swahili, Vietnamese and Chinese at 375 and 1280 px, and its words are translated",
+    "result": "pass",
+    "scope": "7 screens x 5 languages x 2"
+   },
+   {
+    "id": "D4",
+    "check": "Signing has one board for every step and outcome, from review to counted, with the words of the existing transaction catalog",
+    "result": "pass",
+    "scope": "12 states x 8"
+   },
+   {
+    "id": "D5",
+    "check": "Each refusal has its own board naming its cause, and none offers a sign button",
+    "result": "pass",
+    "scope": "6 refusals x 8"
+   },
+   {
+    "id": "D6",
+    "check": "The 10th sponsored transaction and the 11th, now paying, are drawn side by side, and the count of sponsored transactions left is shown",
+    "result": "pass",
+    "scope": "2 families x 8 + counts"
+   },
+   {
+    "id": "D7",
+    "check": "The donation is drawn at 2 ada, at a higher amount, and refused under 2 with signing disabled",
+    "result": "pass",
+    "scope": "3 families x 8"
+   },
+   {
+    "id": "D8",
+    "check": "The public-forever warning comes before signing, can be dismissed for the session, the review repeats it, and no board offers an anonymous note",
+    "result": "pass",
+    "scope": "2 families x 8 + every board"
+   },
+   {
+    "id": "D9",
+    "check": "The note has its limit, public or DRep-only, and the DRep-only choice is disabled while the DRep has no note key",
+    "result": "pass",
+    "scope": "3 families x 8"
+   },
+   {
+    "id": "D10",
+    "check": "The delegator's note key set-up shows the message, says it is one signature, costs nothing and is not published, and to sign it only on 1694.io",
+    "result": "pass",
+    "scope": "3 families x 8"
+   },
+   {
+    "id": "D11",
+    "check": "After redelegating, notes sealed to the previous DRep are offered for resending, resealed for the new DRep",
+    "result": "pass",
+    "scope": "3 families x 8"
+   },
+   {
+    "id": "D12",
+    "check": "Every prototype link opens a board that exists",
+    "result": "pass",
+    "scope": "1354 links"
+   },
+   {
+    "id": "D13",
+    "check": "Every board has the site header and a design note that says what on it is sample data",
+    "result": "pass",
+    "scope": "430 boards"
+   }
+  ]
+ },
+ "geometry_and_contrast": {
+  "script": "lido-design geometry_audit.py",
+  "status": "pass",
+  "checks": 108266,
+  "failed": 0,
+  "by_kind": {
+   "containment": 30773,
+   "minimum_size": 30773,
+   "non_overlap": 20668,
+   "contrast": 26052
+  },
+  "scope": "Declared rectangles, pairs and flat sRGB samples only; not a whole-design accessibility certification."
+ },
+ "text_fit_estimate": {
+  "texts": 26052,
+  "misfit": 38,
+  "note": "all 38 are the cloned shell footer line at 768 px, 59 px box for a 60 px estimate; renders inside its box"
+ },
+ "native_render": {
+  "boards": 430,
+  "texts": 26052,
+  "overflow": 0,
+  "page_errors": 0,
+  "method": "Penpot render.html in headless Chromium, every text block measured against its box"
+ },
+ "visual_review": {
+  "boards_looked_at": 30,
+  "fixed": 5,
+  "open": 5
+ },
+ "not_run": [
+  "prototype journeys clicked through",
+  "keyboard, focus and screen reader",
+  "native-speaker review of the translations",
+  "implementation parity (nothing built)"
+ ],
+ "files": {
+  "generator_and_evidence": "4748884972794cafbdf6d1ea989a066a",
+  "native_renders_r26": "e7b41b46e56c4044822e899118060c37",
+  "readback_r26": "9c01bc3078c34965ac382ec642bc72e6",
+  "plan": "b4baeef46c7e430286ee81a5c59404a0"
+ },
+ "boards": [
+  {
+   "name": "Account menu: delegator — 375 — light",
+   "id": "c285edac-18ac-58a1-9ecb-15dc58db7515",
+   "w": 375,
+   "h": 668
+  },
+  {
+   "name": "Account menu: delegator — 375 — dark",
+   "id": "873448b7-a0a8-5ec7-b3e1-6686cf628d1b",
+   "w": 375,
+   "h": 668
+  },
+  {
+   "name": "Account menu: delegator — 768 — light",
+   "id": "629f94fa-0caa-52ed-9027-ac0b61256e10",
+   "w": 768,
+   "h": 636
+  },
+  {
+   "name": "Account menu: delegator — 768 — dark",
+   "id": "0d616b52-3260-5448-8008-f5b8ac284162",
+   "w": 768,
+   "h": 636
+  },
+  {
+   "name": "Account menu: delegator — 1280 — light",
+   "id": "5ce52ea7-263c-5424-af2a-edd8088f2cfe",
+   "w": 1280,
+   "h": 636
+  },
+  {
+   "name": "Account menu: delegator — 1280 — dark",
+   "id": "9de22489-d50f-562e-85db-ec8535a6ce26",
+   "w": 1280,
+   "h": 636
+  },
+  {
+   "name": "Account menu: delegator — 1536 — light",
+   "id": "6c37460d-3843-5290-a2b8-17c01e9a47ab",
+   "w": 1536,
+   "h": 636
+  },
+  {
+   "name": "Account menu: delegator — 1536 — dark",
+   "id": "7f710528-b056-5ce1-bfd0-3ac5685bc336",
+   "w": 1536,
+   "h": 636
+  },
+  {
+   "name": "Signal — 375 — light",
+   "id": "2e7f5efe-7ca1-5a5a-840e-e64a65753253",
+   "w": 375,
+   "h": 4018
+  },
+  {
+   "name": "Signal — 375 — dark",
+   "id": "a9017b9d-b9c1-5287-99aa-019a6118ba3a",
+   "w": 375,
+   "h": 4018
+  },
+  {
+   "name": "Signal — 768 — light",
+   "id": "747fb301-ac04-5ca2-b45a-786caea7cccb",
+   "w": 768,
+   "h": 2934
+  },
+  {
+   "name": "Signal — 768 — dark",
+   "id": "5b9a65c7-70b7-54fe-9377-ba9387360d85",
+   "w": 768,
+   "h": 2934
+  },
+  {
+   "name": "Signal — 1280 — light",
+   "id": "afd4c596-4980-5d71-9376-6eb6f85631f1",
+   "w": 1280,
+   "h": 2504
+  },
+  {
+   "name": "Signal — 1280 — dark",
+   "id": "4b5db0d2-c47f-5f78-974e-a498e74f3349",
+   "w": 1280,
+   "h": 2504
+  },
+  {
+   "name": "Signal — 1536 — light",
+   "id": "155ba4f0-670c-5284-843d-fb07386f7a02",
+   "w": 1536,
+   "h": 2504
+  },
+  {
+   "name": "Signal — 1536 — dark",
+   "id": "a25b0958-5a4b-5e93-8bd4-82d8349095eb",
+   "w": 1536,
+   "h": 2504
+  },
+  {
+   "name": "Signal: loading — 375 — light",
+   "id": "0db89d92-9776-5b23-b0af-ccd400befd09",
+   "w": 375,
+   "h": 1848
+  },
+  {
+   "name": "Signal: loading — 375 — dark",
+   "id": "871a6168-5ef4-51f2-a7f9-87e8f87cbe1e",
+   "w": 375,
+   "h": 1848
+  },
+  {
+   "name": "Signal: loading — 768 — light",
+   "id": "be371511-1669-51eb-a22a-b607f160e708",
+   "w": 768,
+   "h": 1470
+  },
+  {
+   "name": "Signal: loading — 768 — dark",
+   "id": "6338e96c-a301-57d4-9ac4-3221c031dc5d",
+   "w": 768,
+   "h": 1470
+  },
+  {
+   "name": "Signal: loading — 1280 — light",
+   "id": "782dd82d-916b-5037-af81-2abe9b8cb5e3",
+   "w": 1280,
+   "h": 1438
+  },
+  {
+   "name": "Signal: loading — 1280 — dark",
+   "id": "fed866aa-fe59-5b11-a980-065fa1cc8329",
+   "w": 1280,
+   "h": 1438
+  },
+  {
+   "name": "Signal: loading — 1536 — light",
+   "id": "825e69d9-d255-5c4e-8dad-e21a5804435c",
+   "w": 1536,
+   "h": 1438
+  },
+  {
+   "name": "Signal: loading — 1536 — dark",
+   "id": "4920c49e-d59b-5915-a57e-1186ec49e8fd",
+   "w": 1536,
+   "h": 1438
+  },
+  {
+   "name": "Signal: no live actions — 375 — light",
+   "id": "87d77627-9539-5316-8813-8267fc7177a8",
+   "w": 375,
+   "h": 1458
+  },
+  {
+   "name": "Signal: no live actions — 375 — dark",
+   "id": "803a479e-e380-5d15-a63c-ceead0d604c5",
+   "w": 375,
+   "h": 1458
+  },
+  {
+   "name": "Signal: no live actions — 768 — light",
+   "id": "14364d70-fc0f-587e-a139-1c4b9d22df18",
+   "w": 768,
+   "h": 1092
+  },
+  {
+   "name": "Signal: no live actions — 768 — dark",
+   "id": "8fbc54c2-0566-53cb-822f-bb7ca0691398",
+   "w": 768,
+   "h": 1092
+  },
+  {
+   "name": "Signal: no live actions — 1280 — light",
+   "id": "1672eb8a-1753-5ba0-b143-bbf5b89b4c98",
+   "w": 1280,
+   "h": 1060
+  },
+  {
+   "name": "Signal: no live actions — 1280 — dark",
+   "id": "229c7409-f1a6-5569-b134-2978b7dd2ba6",
+   "w": 1280,
+   "h": 1060
+  },
+  {
+   "name": "Signal: no live actions — 1536 — light",
+   "id": "244b002b-2983-50cb-a6b2-a344c37edf29",
+   "w": 1536,
+   "h": 1060
+  },
+  {
+   "name": "Signal: no live actions — 1536 — dark",
+   "id": "d27f6b5a-10c0-5192-842d-4603e17c8834",
+   "w": 1536,
+   "h": 1060
+  },
+  {
+   "name": "Signal: could not load — 375 — light",
+   "id": "81ed03ee-1f16-51a4-895b-df8ffb1e12db",
+   "w": 375,
+   "h": 1410
+  },
+  {
+   "name": "Signal: could not load — 375 — dark",
+   "id": "4ef651ec-69b6-53c9-bee9-ba3745903b39",
+   "w": 375,
+   "h": 1410
+  },
+  {
+   "name": "Signal: could not load — 768 — light",
+   "id": "434cc67b-5cce-5df8-a902-18293a2685ee",
+   "w": 768,
+   "h": 1064
+  },
+  {
+   "name": "Signal: could not load — 768 — dark",
+   "id": "d6f1c7c9-61ed-5bc7-b0b8-7d603571415b",
+   "w": 768,
+   "h": 1064
+  },
+  {
+   "name": "Signal: could not load — 1280 — light",
+   "id": "3b27abf8-ecfd-5e3d-8bdc-9bd7a2fe207f",
+   "w": 1280,
+   "h": 1032
+  },
+  {
+   "name": "Signal: could not load — 1280 — dark",
+   "id": "00513bd2-7fbb-5547-9403-c509ea92f593",
+   "w": 1280,
+   "h": 1032
+  },
+  {
+   "name": "Signal: could not load — 1536 — light",
+   "id": "05766c23-6c28-5544-b169-18df07fb8015",
+   "w": 1536,
+   "h": 1032
+  },
+  {
+   "name": "Signal: could not load — 1536 — dark",
+   "id": "9cd30616-ac33-5da5-907d-b7031ee84b8f",
+   "w": 1536,
+   "h": 1032
+  },
+  {
+   "name": "Signal: not signed in — 375 — light",
+   "id": "e05fda74-0524-5fe1-a67b-081f865c9aaa",
+   "w": 375,
+   "h": 1272
+  },
+  {
+   "name": "Signal: not signed in — 375 — dark",
+   "id": "adeb6e5b-d0a7-5302-9171-f2c9eaed5847",
+   "w": 375,
+   "h": 1272
+  },
+  {
+   "name": "Signal: not signed in — 768 — light",
+   "id": "510d2296-a620-5019-92c2-0d704c110ea0",
+   "w": 768,
+   "h": 972
+  },
+  {
+   "name": "Signal: not signed in — 768 — dark",
+   "id": "af916308-e555-5a22-bffa-2f33586565f8",
+   "w": 768,
+   "h": 972
+  },
+  {
+   "name": "Signal: not signed in — 1280 — light",
+   "id": "0c499290-2684-5635-866b-4f67b60ba6ee",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: not signed in — 1280 — dark",
+   "id": "e409c03f-4fd8-511f-ab57-918ed61c5c30",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: not signed in — 1536 — light",
+   "id": "2eddd2e5-f2d2-5245-a645-9f32d2343783",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: not signed in — 1536 — dark",
+   "id": "3d7d8b81-61b3-513e-b7c2-be901f53c242",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: no DRep delegation — 375 — light",
+   "id": "43f11d9b-b956-5c7d-b4f0-914e04f7ada1",
+   "w": 375,
+   "h": 1292
+  },
+  {
+   "name": "Signal: no DRep delegation — 375 — dark",
+   "id": "6604c556-43e9-5ca8-8e63-8d78610ec1b6",
+   "w": 375,
+   "h": 1292
+  },
+  {
+   "name": "Signal: no DRep delegation — 768 — light",
+   "id": "0759e0db-fdba-5b7a-af80-5fbeb473b8b0",
+   "w": 768,
+   "h": 972
+  },
+  {
+   "name": "Signal: no DRep delegation — 768 — dark",
+   "id": "42f816cf-c3c7-5a90-93d3-eb8f130025ec",
+   "w": 768,
+   "h": 972
+  },
+  {
+   "name": "Signal: no DRep delegation — 1280 — light",
+   "id": "4f5c3504-3583-52fb-b6ee-d40b7d79aaf8",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: no DRep delegation — 1280 — dark",
+   "id": "5da9f04d-cbc3-5e9a-a292-e8f83313dae5",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: no DRep delegation — 1536 — light",
+   "id": "3f7951e3-60c5-59f5-bfe0-827128546d4f",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: no DRep delegation — 1536 — dark",
+   "id": "3cafe115-afa8-5945-b8cd-5bfa1529161f",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: delegated to an automatic option — 375 — light",
+   "id": "83745b7a-399b-5839-8fd4-d63439dee8cc",
+   "w": 375,
+   "h": 1246
+  },
+  {
+   "name": "Signal: delegated to an automatic option — 375 — dark",
+   "id": "e707c286-623a-5f61-b128-97db53557db8",
+   "w": 375,
+   "h": 1246
+  },
+  {
+   "name": "Signal: delegated to an automatic option — 768 — light",
+   "id": "93202760-a7b9-5529-8711-98c463474b07",
+   "w": 768,
+   "h": 972
+  },
+  {
+   "name": "Signal: delegated to an automatic option — 768 — dark",
+   "id": "ecfe246e-c668-504a-8bde-01714ec0e7b1",
+   "w": 768,
+   "h": 972
+  },
+  {
+   "name": "Signal: delegated to an automatic option — 1280 — light",
+   "id": "f69ddc42-aa96-5693-bfd6-e8d358d1fb40",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: delegated to an automatic option — 1280 — dark",
+   "id": "4f9249b0-465a-564f-8874-9293b42f87b0",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: delegated to an automatic option — 1536 — light",
+   "id": "33c624c1-be43-557c-a697-c38777433370",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: delegated to an automatic option — 1536 — dark",
+   "id": "358d59ae-9828-5672-ab42-a3bc21f595a6",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: DRep retired — 375 — light",
+   "id": "845dccd2-ca8d-5310-bcad-8e5c51c4f0f8",
+   "w": 375,
+   "h": 1272
+  },
+  {
+   "name": "Signal: DRep retired — 375 — dark",
+   "id": "f7ed52eb-6283-5b36-a8b4-c604527f84f1",
+   "w": 375,
+   "h": 1272
+  },
+  {
+   "name": "Signal: DRep retired — 768 — light",
+   "id": "20affef0-2d44-5e4a-8c50-0d3d84564528",
+   "w": 768,
+   "h": 972
+  },
+  {
+   "name": "Signal: DRep retired — 768 — dark",
+   "id": "13e8d20b-7198-5ce2-b58c-1659c54201f8",
+   "w": 768,
+   "h": 972
+  },
+  {
+   "name": "Signal: DRep retired — 1280 — light",
+   "id": "fb026c3f-e19c-55f4-bf95-a12be997861a",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: DRep retired — 1280 — dark",
+   "id": "a57da870-2474-5daa-a9b8-b83f7b72ba38",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: DRep retired — 1536 — light",
+   "id": "ed7f0291-2e98-5452-be68-10219c1f343a",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: DRep retired — 1536 — dark",
+   "id": "997fd284-afad-5bb1-b2b8-4b0b49e20fe9",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: nothing chosen — 375 — light",
+   "id": "55778ca2-0dad-5b32-aec9-7c46e1e63f66",
+   "w": 375,
+   "h": 3592
+  },
+  {
+   "name": "Signal: nothing chosen — 375 — dark",
+   "id": "73f53a90-f48f-5d26-a097-c6572be2bfaf",
+   "w": 375,
+   "h": 3592
+  },
+  {
+   "name": "Signal: nothing chosen — 768 — light",
+   "id": "c2cecb37-4025-504d-bbfd-17cd13ab12a1",
+   "w": 768,
+   "h": 2604
+  },
+  {
+   "name": "Signal: nothing chosen — 768 — dark",
+   "id": "86460555-a472-58d7-90f7-08f3a2191328",
+   "w": 768,
+   "h": 2604
+  },
+  {
+   "name": "Signal: nothing chosen — 1280 — light",
+   "id": "b5524844-4308-5286-8ffe-55d6ec207421",
+   "w": 1280,
+   "h": 2346
+  },
+  {
+   "name": "Signal: nothing chosen — 1280 — dark",
+   "id": "21682fd9-d042-5fa2-a289-d9720b9b6ae3",
+   "w": 1280,
+   "h": 2346
+  },
+  {
+   "name": "Signal: nothing chosen — 1536 — light",
+   "id": "507ab2fb-0863-5c87-a616-ddf6f827d887",
+   "w": 1536,
+   "h": 2346
+  },
+  {
+   "name": "Signal: nothing chosen — 1536 — dark",
+   "id": "8cbfd163-26a3-5978-af75-3b8e5a608c20",
+   "w": 1536,
+   "h": 2346
+  },
+  {
+   "name": "Signal: changing an answer — 375 — light",
+   "id": "e72b5db3-2e15-5bb4-a626-efc04c5c6dd8",
+   "w": 375,
+   "h": 3974
+  },
+  {
+   "name": "Signal: changing an answer — 375 — dark",
+   "id": "d5f9e1bb-da9b-580c-ae01-802582b70c20",
+   "w": 375,
+   "h": 3974
+  },
+  {
+   "name": "Signal: changing an answer — 768 — light",
+   "id": "2d8a6894-21f5-5ae2-b22c-71d27ec9b74f",
+   "w": 768,
+   "h": 2830
+  },
+  {
+   "name": "Signal: changing an answer — 768 — dark",
+   "id": "190603e9-d5e7-55d0-bb8d-5a1006888b4a",
+   "w": 768,
+   "h": 2830
+  },
+  {
+   "name": "Signal: changing an answer — 1280 — light",
+   "id": "19afb714-0ee3-5be2-bb35-8e8a2ecf6c4e",
+   "w": 1280,
+   "h": 2496
+  },
+  {
+   "name": "Signal: changing an answer — 1280 — dark",
+   "id": "9c0685fe-8646-5a41-aeb3-1d5b5121f0bc",
+   "w": 1280,
+   "h": 2496
+  },
+  {
+   "name": "Signal: changing an answer — 1536 — light",
+   "id": "df3abea3-8b46-583c-b601-f1253a18d07f",
+   "w": 1536,
+   "h": 2496
+  },
+  {
+   "name": "Signal: changing an answer — 1536 — dark",
+   "id": "30476e82-6452-5f28-aba2-f20e7d4be688",
+   "w": 1536,
+   "h": 2496
+  },
+  {
+   "name": "Signal: writing a note — 375 — light",
+   "id": "f7869b22-3c46-50d4-ad41-a44605da2f7f",
+   "w": 375,
+   "h": 4433
+  },
+  {
+   "name": "Signal: writing a note — 375 — dark",
+   "id": "f631b828-0df3-5099-8c03-f454c0959ba7",
+   "w": 375,
+   "h": 4433
+  },
+  {
+   "name": "Signal: writing a note — 768 — light",
+   "id": "e55d5120-28db-5215-ac26-13b55315b7f2",
+   "w": 768,
+   "h": 3265
+  },
+  {
+   "name": "Signal: writing a note — 768 — dark",
+   "id": "6f104221-a5d5-534e-8561-dda4d3e40d84",
+   "w": 768,
+   "h": 3265
+  },
+  {
+   "name": "Signal: writing a note — 1280 — light",
+   "id": "6592248a-14ef-5b3d-ad23-0ebe630601b2",
+   "w": 1280,
+   "h": 2835
+  },
+  {
+   "name": "Signal: writing a note — 1280 — dark",
+   "id": "edf3c784-a767-5507-9b11-84a686ae458b",
+   "w": 1280,
+   "h": 2835
+  },
+  {
+   "name": "Signal: writing a note — 1536 — light",
+   "id": "977381fe-4aed-56ec-8232-6e3de4b48eb5",
+   "w": 1536,
+   "h": 2835
+  },
+  {
+   "name": "Signal: writing a note — 1536 — dark",
+   "id": "402dbe84-75f5-5685-8d6a-0d089883b294",
+   "w": 1536,
+   "h": 2835
+  },
+  {
+   "name": "Signal: writing a note, empty — 375 — light",
+   "id": "2e29a477-5757-54ec-89e6-b91e6cfa0b52",
+   "w": 375,
+   "h": 4556
+  },
+  {
+   "name": "Signal: writing a note, empty — 375 — dark",
+   "id": "c7bd2ab1-1bf5-568b-91fa-70995b20fa15",
+   "w": 375,
+   "h": 4556
+  },
+  {
+   "name": "Signal: writing a note, empty — 768 — light",
+   "id": "8805cf22-0032-59d1-8173-b6d8b311e237",
+   "w": 768,
+   "h": 3368
+  },
+  {
+   "name": "Signal: writing a note, empty — 768 — dark",
+   "id": "45ea72d7-cad7-56dc-93a3-535c69b7cdbb",
+   "w": 768,
+   "h": 3368
+  },
+  {
+   "name": "Signal: writing a note, empty — 1280 — light",
+   "id": "a7335314-c344-55c6-825f-233fa36776c2",
+   "w": 1280,
+   "h": 2890
+  },
+  {
+   "name": "Signal: writing a note, empty — 1280 — dark",
+   "id": "074f487f-4376-5897-9129-c1800b4df686",
+   "w": 1280,
+   "h": 2890
+  },
+  {
+   "name": "Signal: writing a note, empty — 1536 — light",
+   "id": "6185d935-c3fe-5474-bd6e-9135b4b8f401",
+   "w": 1536,
+   "h": 2890
+  },
+  {
+   "name": "Signal: writing a note, empty — 1536 — dark",
+   "id": "aaecc719-8f07-54dc-87e3-f53858dfa4dc",
+   "w": 1536,
+   "h": 2890
+  },
+  {
+   "name": "Signal: note for your DRep only — 375 — light",
+   "id": "ad31d0ff-8d4d-5b28-b8f9-75ac4ccd923a",
+   "w": 375,
+   "h": 4557
+  },
+  {
+   "name": "Signal: note for your DRep only — 375 — dark",
+   "id": "15b1b3a7-5216-5382-9344-9f0216655640",
+   "w": 375,
+   "h": 4557
+  },
+  {
+   "name": "Signal: note for your DRep only — 768 — light",
+   "id": "9eff0e3d-9788-576b-9f4d-5632d12c040f",
+   "w": 768,
+   "h": 3369
+  },
+  {
+   "name": "Signal: note for your DRep only — 768 — dark",
+   "id": "b98b161a-d3c8-50d6-90a4-6a7a5c18f85a",
+   "w": 768,
+   "h": 3369
+  },
+  {
+   "name": "Signal: note for your DRep only — 1280 — light",
+   "id": "6fba778f-b6d7-5710-89c9-1b3574d8e21c",
+   "w": 1280,
+   "h": 2939
+  },
+  {
+   "name": "Signal: note for your DRep only — 1280 — dark",
+   "id": "b6150231-5c2a-5db7-aab4-badff1988dcd",
+   "w": 1280,
+   "h": 2939
+  },
+  {
+   "name": "Signal: note for your DRep only — 1536 — light",
+   "id": "62c6c95a-5793-503a-9af7-28fb4a0acd4e",
+   "w": 1536,
+   "h": 2919
+  },
+  {
+   "name": "Signal: note for your DRep only — 1536 — dark",
+   "id": "757727e5-1bea-527e-9d46-312179f751e8",
+   "w": 1536,
+   "h": 2919
+  },
+  {
+   "name": "Signal: DRep has no note key — 375 — light",
+   "id": "ec834ff2-9232-5d7a-9691-3d034d2f564f",
+   "w": 375,
+   "h": 4465
+  },
+  {
+   "name": "Signal: DRep has no note key — 375 — dark",
+   "id": "91d14942-adcb-5708-b9c0-32b6d322b0a0",
+   "w": 375,
+   "h": 4465
+  },
+  {
+   "name": "Signal: DRep has no note key — 768 — light",
+   "id": "d88c7d4a-4d59-5a69-b4d0-9d19b16ebeb0",
+   "w": 768,
+   "h": 3281
+  },
+  {
+   "name": "Signal: DRep has no note key — 768 — dark",
+   "id": "34cb5958-a6fa-52b5-8dbc-63fd97982529",
+   "w": 768,
+   "h": 3281
+  },
+  {
+   "name": "Signal: DRep has no note key — 1280 — light",
+   "id": "e426c63a-85ac-5e06-8cac-617f6b65e789",
+   "w": 1280,
+   "h": 2851
+  },
+  {
+   "name": "Signal: DRep has no note key — 1280 — dark",
+   "id": "70627154-fcf4-5b61-929a-9084d2704d57",
+   "w": 1280,
+   "h": 2851
+  },
+  {
+   "name": "Signal: DRep has no note key — 1536 — light",
+   "id": "c6437590-7bd2-54cb-a246-cfe051b48859",
+   "w": 1536,
+   "h": 2851
+  },
+  {
+   "name": "Signal: DRep has no note key — 1536 — dark",
+   "id": "0ff93bb2-8f90-5c6d-bc9e-78b92865a51d",
+   "w": 1536,
+   "h": 2851
+  },
+  {
+   "name": "Signal: note too long — 375 — light",
+   "id": "07b51ce1-0305-5c4b-81b9-eef1c8b3cd2a",
+   "w": 375,
+   "h": 4957
+  },
+  {
+   "name": "Signal: note too long — 375 — dark",
+   "id": "73e242d0-655c-503c-9aa0-0f898433aa09",
+   "w": 375,
+   "h": 4957
+  },
+  {
+   "name": "Signal: note too long — 768 — light",
+   "id": "e548fd6e-1872-5e0a-8edb-452fbc180d47",
+   "w": 768,
+   "h": 3457
+  },
+  {
+   "name": "Signal: note too long — 768 — dark",
+   "id": "baa727d4-4b75-591b-a425-bf3fe40cc6ee",
+   "w": 768,
+   "h": 3457
+  },
+  {
+   "name": "Signal: note too long — 1280 — light",
+   "id": "341d2953-e333-524d-a4c6-199067eca238",
+   "w": 1280,
+   "h": 3027
+  },
+  {
+   "name": "Signal: note too long — 1280 — dark",
+   "id": "95df6082-d20f-562c-a1b1-75d1cc065ace",
+   "w": 1280,
+   "h": 3027
+  },
+  {
+   "name": "Signal: note too long — 1536 — light",
+   "id": "8fe72fbf-bd39-5b95-97b7-c8e9f098fa6d",
+   "w": 1536,
+   "h": 2979
+  },
+  {
+   "name": "Signal: note too long — 1536 — dark",
+   "id": "0bf9ce94-2cf8-5839-ab52-2c580af4e017",
+   "w": 1536,
+   "h": 2979
+  },
+  {
+   "name": "Signal: answers sent, not counted yet — 375 — light",
+   "id": "a9338a73-6696-5546-b934-2427b2d00910",
+   "w": 375,
+   "h": 3351
+  },
+  {
+   "name": "Signal: answers sent, not counted yet — 375 — dark",
+   "id": "c1a8d072-6f4c-5dfa-9dc9-42811fd927eb",
+   "w": 375,
+   "h": 3351
+  },
+  {
+   "name": "Signal: answers sent, not counted yet — 768 — light",
+   "id": "7ab79d48-d00c-5962-b8ad-2661277e6660",
+   "w": 768,
+   "h": 2465
+  },
+  {
+   "name": "Signal: answers sent, not counted yet — 768 — dark",
+   "id": "cd569652-ccd5-5140-9177-bbf8e914c698",
+   "w": 768,
+   "h": 2465
+  },
+  {
+   "name": "Signal: answers sent, not counted yet — 1280 — light",
+   "id": "61447cc8-a45b-552e-9d4d-3027c0ffdfed",
+   "w": 1280,
+   "h": 2413
+  },
+  {
+   "name": "Signal: answers sent, not counted yet — 1280 — dark",
+   "id": "e1aec95f-5f2c-5919-a5d2-abfe098ee4e1",
+   "w": 1280,
+   "h": 2413
+  },
+  {
+   "name": "Signal: answers sent, not counted yet — 1536 — light",
+   "id": "1ee05a34-8f83-5f4c-98c5-68f6bc6be46a",
+   "w": 1536,
+   "h": 2413
+  },
+  {
+   "name": "Signal: answers sent, not counted yet — 1536 — dark",
+   "id": "f478a31c-3a25-51d4-93f0-b2069dc2f3f3",
+   "w": 1536,
+   "h": 2413
+  },
+  {
+   "name": "Signal: answers counted — 375 — light",
+   "id": "6928331c-2a02-5483-87bf-ec06d3b15fa0",
+   "w": 375,
+   "h": 3307
+  },
+  {
+   "name": "Signal: answers counted — 375 — dark",
+   "id": "e10be331-9149-5d6f-bf83-4fc6b0d2f738",
+   "w": 375,
+   "h": 3307
+  },
+  {
+   "name": "Signal: answers counted — 768 — light",
+   "id": "ba0549f5-50ee-5cc7-88f7-49375b28458f",
+   "w": 768,
+   "h": 2421
+  },
+  {
+   "name": "Signal: answers counted — 768 — dark",
+   "id": "6493055e-f450-5213-a6d9-775b514a47d5",
+   "w": 768,
+   "h": 2421
+  },
+  {
+   "name": "Signal: answers counted — 1280 — light",
+   "id": "dc8c6fed-e851-556c-aeb5-6e1491e44709",
+   "w": 1280,
+   "h": 2389
+  },
+  {
+   "name": "Signal: answers counted — 1280 — dark",
+   "id": "dcc349ad-3cd7-5187-a833-a6801e6912e3",
+   "w": 1280,
+   "h": 2389
+  },
+  {
+   "name": "Signal: answers counted — 1536 — light",
+   "id": "2d03cef5-0956-5777-b97b-570abc843ecd",
+   "w": 1536,
+   "h": 2389
+  },
+  {
+   "name": "Signal: answers counted — 1536 — dark",
+   "id": "bec816bb-c4d1-510f-b150-542efe00c596",
+   "w": 1536,
+   "h": 2389
+  },
+  {
+   "name": "Signal: notes to resend after redelegating — 375 — light",
+   "id": "674700ba-a095-50a6-8d67-b9d2a0d04c00",
+   "w": 375,
+   "h": 3754
+  },
+  {
+   "name": "Signal: notes to resend after redelegating — 375 — dark",
+   "id": "9b8682e8-f7f9-5a45-b3fb-5932949be6b5",
+   "w": 375,
+   "h": 3754
+  },
+  {
+   "name": "Signal: notes to resend after redelegating — 768 — light",
+   "id": "514f2b7e-a589-5116-b250-c16973f1ece0",
+   "w": 768,
+   "h": 2746
+  },
+  {
+   "name": "Signal: notes to resend after redelegating — 768 — dark",
+   "id": "e9a148a4-5b2d-5926-b12c-0125b85885e3",
+   "w": 768,
+   "h": 2746
+  },
+  {
+   "name": "Signal: notes to resend after redelegating — 1280 — light",
+   "id": "70c16e06-db1a-5454-bf18-fd225f93f0c7",
+   "w": 1280,
+   "h": 2714
+  },
+  {
+   "name": "Signal: notes to resend after redelegating — 1280 — dark",
+   "id": "adf8f9b5-1e05-5013-b55c-3d9751bfad28",
+   "w": 1280,
+   "h": 2714
+  },
+  {
+   "name": "Signal: notes to resend after redelegating — 1536 — light",
+   "id": "69b81dce-157e-571d-9982-f2c78ee29e6c",
+   "w": 1536,
+   "h": 2714
+  },
+  {
+   "name": "Signal: notes to resend after redelegating — 1536 — dark",
+   "id": "550a62ae-e9e9-54cb-a498-499106830178",
+   "w": 1536,
+   "h": 2714
+  },
+  {
+   "name": "Resend: new DRep has no note key — 375 — light",
+   "id": "e056e489-37d1-5cc8-9c20-d372329ed03b",
+   "w": 375,
+   "h": 3850
+  },
+  {
+   "name": "Resend: new DRep has no note key — 375 — dark",
+   "id": "61b933b8-1724-5ee7-8a83-5b66c49818f9",
+   "w": 375,
+   "h": 3850
+  },
+  {
+   "name": "Resend: new DRep has no note key — 768 — light",
+   "id": "66c90257-dbc4-59c9-87b1-d6f52cc91163",
+   "w": 768,
+   "h": 2802
+  },
+  {
+   "name": "Resend: new DRep has no note key — 768 — dark",
+   "id": "38edef64-f154-5e7d-a0b4-1360f61b7c33",
+   "w": 768,
+   "h": 2802
+  },
+  {
+   "name": "Resend: new DRep has no note key — 1280 — light",
+   "id": "e572d5b1-c4ca-502c-abd8-60f63adf8632",
+   "w": 1280,
+   "h": 2770
+  },
+  {
+   "name": "Resend: new DRep has no note key — 1280 — dark",
+   "id": "077be581-60f8-5c42-9ae3-8a98a405d3cd",
+   "w": 1280,
+   "h": 2770
+  },
+  {
+   "name": "Resend: new DRep has no note key — 1536 — light",
+   "id": "a9cfc375-362a-500b-926b-d267c47abc5f",
+   "w": 1536,
+   "h": 2770
+  },
+  {
+   "name": "Resend: new DRep has no note key — 1536 — dark",
+   "id": "68ff4e28-7831-5b2d-9bf4-1faf6c890650",
+   "w": 1536,
+   "h": 2770
+  },
+  {
+   "name": "Signal: public-forever warning — 375 — light",
+   "id": "b837085f-2c52-534d-8503-52e7ba7e4f49",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: public-forever warning — 375 — dark",
+   "id": "e1d4a01d-5ccd-55b5-9ef7-49f57a6245a3",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: public-forever warning — 768 — light",
+   "id": "c81a86f9-8d4d-50ec-98cc-78b8ea6d1c50",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning — 768 — dark",
+   "id": "5159f684-7aee-588a-ba26-07f8ff2e1115",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning — 1280 — light",
+   "id": "6cd6271c-4c8c-5708-a96b-2d7572466141",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning — 1280 — dark",
+   "id": "1316198e-234a-5f12-8527-9af87fd4a788",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning — 1536 — light",
+   "id": "e50e79c8-4806-5e6b-bbb0-ec83e4b4c3c1",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning — 1536 — dark",
+   "id": "41e2249e-bba3-5645-a70e-db86f5e693a6",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: review — 375 — light",
+   "id": "a9f0566f-d67e-5de8-b616-d868795b51e5",
+   "w": 375,
+   "h": 1036
+  },
+  {
+   "name": "Signal: review — 375 — dark",
+   "id": "e1202539-bad2-5567-8bb6-0f38c7ec02eb",
+   "w": 375,
+   "h": 1036
+  },
+  {
+   "name": "Signal: review — 768 — light",
+   "id": "35767bad-7e65-5adc-a309-826c7b1ef6e8",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: review — 768 — dark",
+   "id": "01b425b6-a67a-54fa-a07f-8026f7defe53",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: review — 1280 — light",
+   "id": "91dfaf91-d075-5757-a286-f1b4010c30a1",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: review — 1280 — dark",
+   "id": "42091d64-12b3-535e-ae26-5cfa7bfa8a07",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: review — 1536 — light",
+   "id": "6a1df727-bd0d-5a65-9754-0b12fe16f40b",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: review — 1536 — dark",
+   "id": "df9cec79-9cfb-5b58-ab8e-49b6c8ea98ed",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: review, sponsored transaction 10 of 10 — 375 — light",
+   "id": "d49769bd-a7c2-5ab0-8337-09206a36c16e",
+   "w": 375,
+   "h": 1162
+  },
+  {
+   "name": "Signal: review, transaction 11, you pay — 375 — light",
+   "id": "d190e51e-f718-58a4-8f22-afa1450260ad",
+   "w": 375,
+   "h": 1196
+  },
+  {
+   "name": "Signal: review, sponsored transaction 10 of 10 — 375 — dark",
+   "id": "635a20bc-4847-577d-9c2d-e908a8881e90",
+   "w": 375,
+   "h": 1162
+  },
+  {
+   "name": "Signal: review, transaction 11, you pay — 375 — dark",
+   "id": "7387d305-c5ac-5d9a-895e-d95a8222229e",
+   "w": 375,
+   "h": 1196
+  },
+  {
+   "name": "Signal: review, sponsored transaction 10 of 10 — 768 — light",
+   "id": "068a768d-5ca4-5df0-88d4-f9acf231c522",
+   "w": 768,
+   "h": 978
+  },
+  {
+   "name": "Signal: review, transaction 11, you pay — 768 — light",
+   "id": "85f03150-f956-551e-862e-c6360d9abd8b",
+   "w": 768,
+   "h": 1028
+  },
+  {
+   "name": "Signal: review, sponsored transaction 10 of 10 — 768 — dark",
+   "id": "a52eb129-05d7-5367-9c86-67b312eb9d82",
+   "w": 768,
+   "h": 978
+  },
+  {
+   "name": "Signal: review, transaction 11, you pay — 768 — dark",
+   "id": "0ee87e4d-cd2b-5880-8d1a-0caad3a1f643",
+   "w": 768,
+   "h": 1028
+  },
+  {
+   "name": "Signal: review, sponsored transaction 10 of 10 — 1280 — light",
+   "id": "4dc312f7-6196-52fc-956c-5494c59088bf",
+   "w": 1280,
+   "h": 978
+  },
+  {
+   "name": "Signal: review, transaction 11, you pay — 1280 — light",
+   "id": "08651fb3-7ff6-5566-86d0-b5311b9fb252",
+   "w": 1280,
+   "h": 1028
+  },
+  {
+   "name": "Signal: review, sponsored transaction 10 of 10 — 1280 — dark",
+   "id": "b1143e83-88c0-52f3-a10d-efa588a129a7",
+   "w": 1280,
+   "h": 978
+  },
+  {
+   "name": "Signal: review, transaction 11, you pay — 1280 — dark",
+   "id": "df6d1849-9418-5138-9cc3-8ff78f7537c0",
+   "w": 1280,
+   "h": 1028
+  },
+  {
+   "name": "Signal: review, sponsored transaction 10 of 10 — 1536 — light",
+   "id": "0e001ae8-c392-543a-9a8d-35fdeb0a5065",
+   "w": 1536,
+   "h": 978
+  },
+  {
+   "name": "Signal: review, transaction 11, you pay — 1536 — light",
+   "id": "cff7d6c9-6e02-578a-982c-38055cca98c9",
+   "w": 1536,
+   "h": 1028
+  },
+  {
+   "name": "Signal: review, sponsored transaction 10 of 10 — 1536 — dark",
+   "id": "c2ece514-25f8-5f83-8622-1696c5aa310d",
+   "w": 1536,
+   "h": 978
+  },
+  {
+   "name": "Signal: review, transaction 11, you pay — 1536 — dark",
+   "id": "4a645771-a8ad-5449-b294-e42678ba936b",
+   "w": 1536,
+   "h": 1028
+  },
+  {
+   "name": "Signal: donation of ₳ 10 — 375 — light",
+   "id": "1f4d7b14-c070-54dd-aa76-6c41779e644a",
+   "w": 375,
+   "h": 1196
+  },
+  {
+   "name": "Signal: donation of ₳ 10 — 375 — dark",
+   "id": "0184fa97-81ba-5a21-8419-ae3e226673e8",
+   "w": 375,
+   "h": 1196
+  },
+  {
+   "name": "Signal: donation of ₳ 10 — 768 — light",
+   "id": "899d433c-e90a-5f0b-88fc-8254264368bd",
+   "w": 768,
+   "h": 1028
+  },
+  {
+   "name": "Signal: donation of ₳ 10 — 768 — dark",
+   "id": "0b12063a-3777-59bf-8f48-9cd351e1de72",
+   "w": 768,
+   "h": 1028
+  },
+  {
+   "name": "Signal: donation of ₳ 10 — 1280 — light",
+   "id": "58247879-ed23-561e-8edb-ac2507ca963f",
+   "w": 1280,
+   "h": 1028
+  },
+  {
+   "name": "Signal: donation of ₳ 10 — 1280 — dark",
+   "id": "bf776601-5149-59bb-9ca2-972d4e3cc746",
+   "w": 1280,
+   "h": 1028
+  },
+  {
+   "name": "Signal: donation of ₳ 10 — 1536 — light",
+   "id": "25555351-0b6d-546f-9b91-0a32f8ca745a",
+   "w": 1536,
+   "h": 1028
+  },
+  {
+   "name": "Signal: donation of ₳ 10 — 1536 — dark",
+   "id": "064597d7-6879-5edc-99b1-80f5dd16fe69",
+   "w": 1536,
+   "h": 1028
+  },
+  {
+   "name": "Signal: donation under ₳ 2 — 375 — light",
+   "id": "63f8fdd2-bd33-5d16-8c9f-aa9d29f3e6e3",
+   "w": 375,
+   "h": 1176
+  },
+  {
+   "name": "Signal: donation under ₳ 2 — 375 — dark",
+   "id": "48e3274f-0791-583f-bdc7-89039f17123e",
+   "w": 375,
+   "h": 1176
+  },
+  {
+   "name": "Signal: donation under ₳ 2 — 768 — light",
+   "id": "ccc8a73b-5d48-5460-b574-f90e628bf915",
+   "w": 768,
+   "h": 1008
+  },
+  {
+   "name": "Signal: donation under ₳ 2 — 768 — dark",
+   "id": "2aa77e7b-2dbf-5e89-bfdd-6ef4eb077eab",
+   "w": 768,
+   "h": 1008
+  },
+  {
+   "name": "Signal: donation under ₳ 2 — 1280 — light",
+   "id": "22fb4906-f5ff-5a7e-9ba9-200c2919de99",
+   "w": 1280,
+   "h": 1008
+  },
+  {
+   "name": "Signal: donation under ₳ 2 — 1280 — dark",
+   "id": "f037bc2d-2acf-5f19-b990-029b353a8546",
+   "w": 1280,
+   "h": 1008
+  },
+  {
+   "name": "Signal: donation under ₳ 2 — 1536 — light",
+   "id": "4b61cf03-8f63-5c62-9d3b-0714b37868e3",
+   "w": 1536,
+   "h": 1008
+  },
+  {
+   "name": "Signal: donation under ₳ 2 — 1536 — dark",
+   "id": "cb74ba2f-49e6-52f5-86a7-d1d1aec84f01",
+   "w": 1536,
+   "h": 1008
+  },
+  {
+   "name": "Signal: 1694.io cannot pay now — 375 — light",
+   "id": "791a1d67-abe7-5974-8315-4d240544f242",
+   "w": 375,
+   "h": 1090
+  },
+  {
+   "name": "Signal: 1694.io cannot pay now — 375 — dark",
+   "id": "f376fe7a-bc89-59db-b223-f53f3b35b0a1",
+   "w": 375,
+   "h": 1090
+  },
+  {
+   "name": "Signal: 1694.io cannot pay now — 768 — light",
+   "id": "1c4c0261-e803-5d23-a878-384cfac57d41",
+   "w": 768,
+   "h": 922
+  },
+  {
+   "name": "Signal: 1694.io cannot pay now — 768 — dark",
+   "id": "a21da4be-9b97-5478-acb2-8dfdb7787c90",
+   "w": 768,
+   "h": 922
+  },
+  {
+   "name": "Signal: 1694.io cannot pay now — 1280 — light",
+   "id": "8dcad57c-a0d2-5d84-b07d-7dd36a08fb19",
+   "w": 1280,
+   "h": 922
+  },
+  {
+   "name": "Signal: 1694.io cannot pay now — 1280 — dark",
+   "id": "8ea35d56-1cce-54c7-97c6-cd1a0da78e62",
+   "w": 1280,
+   "h": 922
+  },
+  {
+   "name": "Signal: 1694.io cannot pay now — 1536 — light",
+   "id": "e373adda-5ab1-5bdf-8671-60106dd18c62",
+   "w": 1536,
+   "h": 922
+  },
+  {
+   "name": "Signal: 1694.io cannot pay now — 1536 — dark",
+   "id": "049876aa-6bac-5e2c-9f7f-ac262cd35480",
+   "w": 1536,
+   "h": 922
+  },
+  {
+   "name": "Signal: preparing — 375 — light",
+   "id": "03d4e6ac-00b6-5643-85b1-24ca898db0f0",
+   "w": 375,
+   "h": 984
+  },
+  {
+   "name": "Signal: preparing — 375 — dark",
+   "id": "48dab133-ec99-5393-9286-b43ebeaca894",
+   "w": 375,
+   "h": 984
+  },
+  {
+   "name": "Signal: preparing — 768 — light",
+   "id": "ff2d995f-1a38-5ded-b89e-52e4e8a40fa5",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: preparing — 768 — dark",
+   "id": "a17bf8ce-428d-559f-812e-3a41290290ee",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: preparing — 1280 — light",
+   "id": "4e57efd4-3374-5163-9bcc-0056b77c0a33",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: preparing — 1280 — dark",
+   "id": "570ae7ff-b287-59c4-9e02-2437aa8bedfc",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: preparing — 1536 — light",
+   "id": "dc3f5a4d-cda6-57a5-b125-2f98af3cc969",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: preparing — 1536 — dark",
+   "id": "ed04f26f-0c56-54a5-94e7-bcb48e41172a",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: waiting for the wallet — 375 — light",
+   "id": "b35b68dc-a7a3-5a92-8c31-e7b0b8b55541",
+   "w": 375,
+   "h": 1028
+  },
+  {
+   "name": "Signal: waiting for the wallet — 375 — dark",
+   "id": "99d66c4e-1c61-5315-96c0-2e29ed436fb1",
+   "w": 375,
+   "h": 1028
+  },
+  {
+   "name": "Signal: waiting for the wallet — 768 — light",
+   "id": "89a49b47-f737-5bd9-a417-394ecc82ddd0",
+   "w": 768,
+   "h": 900
+  },
+  {
+   "name": "Signal: waiting for the wallet — 768 — dark",
+   "id": "e7612816-b7eb-53cb-89af-079ddc5cd078",
+   "w": 768,
+   "h": 900
+  },
+  {
+   "name": "Signal: waiting for the wallet — 1280 — light",
+   "id": "59077ee1-7d6f-531e-a881-dc52224b47a7",
+   "w": 1280,
+   "h": 900
+  },
+  {
+   "name": "Signal: waiting for the wallet — 1280 — dark",
+   "id": "b13f2b3b-175d-5851-8bbf-a6240ac2db50",
+   "w": 1280,
+   "h": 900
+  },
+  {
+   "name": "Signal: waiting for the wallet — 1536 — light",
+   "id": "3144a1b9-3758-5d59-be87-fc3e9d89da0a",
+   "w": 1536,
+   "h": 900
+  },
+  {
+   "name": "Signal: waiting for the wallet — 1536 — dark",
+   "id": "f1442f75-4d8d-52fe-9e78-d15af71f07e4",
+   "w": 1536,
+   "h": 900
+  },
+  {
+   "name": "Signal: submitted — 375 — light",
+   "id": "aececc1b-97bc-5359-914b-1b6218bf85f2",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: submitted — 375 — dark",
+   "id": "9955c82b-5244-5243-be74-af1eb627af70",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: submitted — 768 — light",
+   "id": "2ebc526d-4a86-53eb-ade3-8af2c25ef57c",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: submitted — 768 — dark",
+   "id": "50d3adbb-b09e-55c4-be28-58b7bc1210ed",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: submitted — 1280 — light",
+   "id": "fdf129e1-9be6-53d5-b213-4a232c6b043c",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: submitted — 1280 — dark",
+   "id": "717013d1-b4a1-5ff5-a64c-d596cf893b80",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: submitted — 1536 — light",
+   "id": "a77dc845-ed32-57e3-ae9b-cc4faf53970f",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: submitted — 1536 — dark",
+   "id": "f529f06d-2962-5c85-a49f-6d3b8a7e241a",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed — 375 — light",
+   "id": "6a284c93-e2f7-503c-8a5c-c4d6702b112e",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: confirmed — 375 — dark",
+   "id": "4318fddb-bb15-5091-88be-882c1aa1ffc7",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: confirmed — 768 — light",
+   "id": "9daf4f69-695e-5ea8-bdde-a35d56a8ef99",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed — 768 — dark",
+   "id": "4034f3ab-fad7-5c8a-8012-e0a2935624de",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed — 1280 — light",
+   "id": "5ff0ad91-581e-59e3-83f7-7375aa6cd9ef",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed — 1280 — dark",
+   "id": "d3d1afcd-c4b4-540b-ac67-be5b5c65fddb",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed — 1536 — light",
+   "id": "d9a95db1-79a8-54aa-81dd-b6de3dbe608f",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed — 1536 — dark",
+   "id": "573f9d82-5a2c-570f-95cc-e82e416601c0",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: not confirmed in time — 375 — light",
+   "id": "d46e4092-01e1-56fe-a4bd-5cbe10b1be99",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: not confirmed in time — 375 — dark",
+   "id": "68139be3-c8b7-5228-93c9-7a5d5f955292",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: not confirmed in time — 768 — light",
+   "id": "7962ed3c-d77c-5877-91fd-52fa9d4054ff",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: not confirmed in time — 768 — dark",
+   "id": "a81fe9aa-6232-5df6-8dd9-ab1d23274496",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: not confirmed in time — 1280 — light",
+   "id": "691bb8c6-4e9b-5e44-82e2-8a79ef591047",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: not confirmed in time — 1280 — dark",
+   "id": "4cd597b6-a185-5431-86e1-9b344a04e3dc",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: not confirmed in time — 1536 — light",
+   "id": "2d2f5086-888e-5561-a2bc-dcbc9a820ea8",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: not confirmed in time — 1536 — dark",
+   "id": "250f9692-df4b-5a56-a3f1-6f0fcc405315",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: declined in the wallet — 375 — light",
+   "id": "7411aedd-618e-508e-9c79-2b9ecbad400e",
+   "w": 375,
+   "h": 1144
+  },
+  {
+   "name": "Signal: declined in the wallet — 375 — dark",
+   "id": "b84f9435-7fb2-58f8-ab44-ed282657bec8",
+   "w": 375,
+   "h": 1144
+  },
+  {
+   "name": "Signal: declined in the wallet — 768 — light",
+   "id": "525a7378-a1d0-52d8-8b5d-5a9946f0d502",
+   "w": 768,
+   "h": 960
+  },
+  {
+   "name": "Signal: declined in the wallet — 768 — dark",
+   "id": "b3dc7404-9328-5cf2-9b96-bea4c7d02047",
+   "w": 768,
+   "h": 960
+  },
+  {
+   "name": "Signal: declined in the wallet — 1280 — light",
+   "id": "a622624f-abc1-504d-803e-6a5a47db6615",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: declined in the wallet — 1280 — dark",
+   "id": "16b612fa-05e6-53cd-8e2a-c0b61c5d490b",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "name": "Signal: declined in the wallet — 1536 — light",
+   "id": "e3893d3e-a6a1-5db1-a2ad-e9a82ea641b5",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: declined in the wallet — 1536 — dark",
+   "id": "90a86ffa-a8c1-5a0d-890b-8a0f54d3ab1d",
+   "w": 1536,
+   "h": 960
+  },
+  {
+   "name": "Signal: could not be signed — 375 — light",
+   "id": "b4f4ffac-1530-5240-bd5c-43d2b1aa57bc",
+   "w": 375,
+   "h": 1164
+  },
+  {
+   "name": "Signal: could not be signed — 375 — dark",
+   "id": "1c6e6679-4d37-586b-ad1d-b7ca5aea2dc4",
+   "w": 375,
+   "h": 1164
+  },
+  {
+   "name": "Signal: could not be signed — 768 — light",
+   "id": "f4e9a350-fc2b-5d7c-b379-d3833e709a93",
+   "w": 768,
+   "h": 980
+  },
+  {
+   "name": "Signal: could not be signed — 768 — dark",
+   "id": "e488a243-f07a-520e-9779-7d30717f0eb0",
+   "w": 768,
+   "h": 980
+  },
+  {
+   "name": "Signal: could not be signed — 1280 — light",
+   "id": "81467bb6-d903-5180-9e29-7bb8d1d3d892",
+   "w": 1280,
+   "h": 980
+  },
+  {
+   "name": "Signal: could not be signed — 1280 — dark",
+   "id": "9d349b9a-6777-5ddb-8b68-f93ac3dde57c",
+   "w": 1280,
+   "h": 980
+  },
+  {
+   "name": "Signal: could not be signed — 1536 — light",
+   "id": "cc5e4533-ce78-572f-9fb2-30c75c69b08f",
+   "w": 1536,
+   "h": 980
+  },
+  {
+   "name": "Signal: could not be signed — 1536 — dark",
+   "id": "cadd56af-de24-5bdd-9598-36eab516e8aa",
+   "w": 1536,
+   "h": 980
+  },
+  {
+   "name": "Signal: not accepted by the network — 375 — light",
+   "id": "2be442ef-1394-5fa4-828a-b49d34b4c8b1",
+   "w": 375,
+   "h": 1184
+  },
+  {
+   "name": "Signal: not accepted by the network — 375 — dark",
+   "id": "7cab3f10-c2aa-588e-8afd-3f47ff62f3a2",
+   "w": 375,
+   "h": 1184
+  },
+  {
+   "name": "Signal: not accepted by the network — 768 — light",
+   "id": "ea7bd7ad-07f8-5952-96fb-7e18887303ae",
+   "w": 768,
+   "h": 980
+  },
+  {
+   "name": "Signal: not accepted by the network — 768 — dark",
+   "id": "1eb63450-269d-5d05-8bac-7790bb663b5b",
+   "w": 768,
+   "h": 980
+  },
+  {
+   "name": "Signal: not accepted by the network — 1280 — light",
+   "id": "99d09ddd-e89d-5e08-b120-702916e16d09",
+   "w": 1280,
+   "h": 980
+  },
+  {
+   "name": "Signal: not accepted by the network — 1280 — dark",
+   "id": "ba3a8e55-be3b-5183-8d82-79abc3bd1758",
+   "w": 1280,
+   "h": 980
+  },
+  {
+   "name": "Signal: not accepted by the network — 1536 — light",
+   "id": "b36755d5-d20a-56d7-9286-3724a8473e37",
+   "w": 1536,
+   "h": 980
+  },
+  {
+   "name": "Signal: not accepted by the network — 1536 — dark",
+   "id": "63bdbe71-31ff-565b-ae32-449ef97ab5a6",
+   "w": 1536,
+   "h": 980
+  },
+  {
+   "name": "Signal: survey closed while reviewing — 375 — light",
+   "id": "72ecb57d-8b66-58f9-ace3-3d1886e49975",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: survey closed while reviewing — 375 — dark",
+   "id": "660be55f-0e6b-5ada-b697-6effef5a303c",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: survey closed while reviewing — 768 — light",
+   "id": "b9075c72-99a2-5236-b05c-c8761bc38316",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: survey closed while reviewing — 768 — dark",
+   "id": "37c93088-4d20-5614-88b4-bc5004ea48bd",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: survey closed while reviewing — 1280 — light",
+   "id": "0aae4729-56ce-5e84-9a54-8c6b6b45e300",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: survey closed while reviewing — 1280 — dark",
+   "id": "4bdc733b-25b2-53e6-a7e0-ec35a77a3cac",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: survey closed while reviewing — 1536 — light",
+   "id": "3cf7e7bf-7ae7-520d-bac8-5840cebdec90",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: survey closed while reviewing — 1536 — dark",
+   "id": "ca382155-d7a1-5fd0-8b19-8ae6bed46b79",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: wallet cannot sign with the stake key — 375 — light",
+   "id": "357ddbd1-5873-5bc6-ada3-4e2585b24fa9",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: wallet cannot sign with the stake key — 375 — dark",
+   "id": "930f5885-a12c-5274-b568-8f864bb115dd",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Signal: wallet cannot sign with the stake key — 768 — light",
+   "id": "7a222af4-5d31-5a57-86e2-c5c296bcdda3",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: wallet cannot sign with the stake key — 768 — dark",
+   "id": "06794888-5e6d-5961-94f3-2aeb54a8b094",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Signal: wallet cannot sign with the stake key — 1280 — light",
+   "id": "27c75078-c308-5376-a0ab-d9731a4d893e",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: wallet cannot sign with the stake key — 1280 — dark",
+   "id": "d8ac2c03-756e-5207-8978-ae9169cf6d9a",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: wallet cannot sign with the stake key — 1536 — light",
+   "id": "34417924-a84b-5de9-b726-b3bafa58c93b",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal: wallet cannot sign with the stake key — 1536 — dark",
+   "id": "acea26e9-4762-5868-951b-8f7e2ea472af",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up — 375 — light",
+   "id": "4f9d166e-25c0-57bc-9cd0-19c4e6de167e",
+   "w": 375,
+   "h": 872
+  },
+  {
+   "name": "Note key (delegator): set up — 375 — dark",
+   "id": "f677d891-c20c-5c0a-8cb2-1d0dd674b769",
+   "w": 375,
+   "h": 872
+  },
+  {
+   "name": "Note key (delegator): set up — 768 — light",
+   "id": "7b72e55d-c1e2-573f-b5fe-a006cdecdad5",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up — 768 — dark",
+   "id": "ceadf016-c8f4-57dc-937c-4126bafa8655",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up — 1280 — light",
+   "id": "015e3c1d-0366-5dfa-b614-3cebfbaad32d",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up — 1280 — dark",
+   "id": "8f7dd37e-3521-59dd-9e38-1ad2e08c685a",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up — 1536 — light",
+   "id": "43f619bf-3c23-5709-9cdd-10e002c57e2a",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up — 1536 — dark",
+   "id": "be5de2b5-b3b3-5703-bf03-13bf6ef0ca69",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): waiting for the wallet — 375 — light",
+   "id": "0b0f1c49-833d-57b5-b2af-805db94d4d92",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Note key (delegator): waiting for the wallet — 375 — dark",
+   "id": "b58eaae6-ceef-5c7c-98af-f50a989c15f6",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Note key (delegator): waiting for the wallet — 768 — light",
+   "id": "fe0899ad-a528-5365-9922-4cb0ed063d9a",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): waiting for the wallet — 768 — dark",
+   "id": "42927f00-ddf5-5062-a638-0aba19d48794",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): waiting for the wallet — 1280 — light",
+   "id": "d778b640-a18a-5af6-aa24-82b12414a4d7",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): waiting for the wallet — 1280 — dark",
+   "id": "b4b34e4d-a2de-5489-8d12-43b1854f090e",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): waiting for the wallet — 1536 — light",
+   "id": "2e5d63a2-4d4c-5f59-91b6-79abcfd732d5",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): waiting for the wallet — 1536 — dark",
+   "id": "3febf152-0d50-5a1f-881d-9bdc7b32d163",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): declined in the wallet — 375 — light",
+   "id": "c984dfe0-3317-5ef2-972d-23fdf682f2e4",
+   "w": 375,
+   "h": 1000
+  },
+  {
+   "name": "Note key (delegator): declined in the wallet — 375 — dark",
+   "id": "9ac3c36e-6a4c-5ba8-9718-625f19a30c1a",
+   "w": 375,
+   "h": 1000
+  },
+  {
+   "name": "Note key (delegator): declined in the wallet — 768 — light",
+   "id": "5eba19f0-6455-5a21-b261-514958e19c7b",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): declined in the wallet — 768 — dark",
+   "id": "fad8b5e7-21cb-58bf-86e7-5415ea8941d5",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): declined in the wallet — 1280 — light",
+   "id": "99245a32-b9d4-5aae-94bb-b6d87f12ee7e",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): declined in the wallet — 1280 — dark",
+   "id": "a67b0436-b6d5-53d8-b96a-1d046b4733f3",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): declined in the wallet — 1536 — light",
+   "id": "343b8dfb-8f4b-51c3-b1d5-0744f92ea5f9",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): declined in the wallet — 1536 — dark",
+   "id": "3a537c33-abb9-5862-9a04-065170e4d583",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): wallet cannot sign a message — 375 — light",
+   "id": "b220a09d-f152-515a-bf3b-84df395db45d",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Note key (delegator): wallet cannot sign a message — 375 — dark",
+   "id": "7f703fe7-f06d-548e-9346-141017e6f3c0",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Note key (delegator): wallet cannot sign a message — 768 — light",
+   "id": "06223ce3-47ca-5a24-a9bb-e5357d661fa5",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): wallet cannot sign a message — 768 — dark",
+   "id": "b73feafc-604b-526a-95dc-d1018fe44028",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): wallet cannot sign a message — 1280 — light",
+   "id": "b788aaf3-ba6b-5348-a576-89b3c99dda4e",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): wallet cannot sign a message — 1280 — dark",
+   "id": "b80905ce-4143-5cc9-8ca9-564c752c0067",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): wallet cannot sign a message — 1536 — light",
+   "id": "3f94eb7b-6c43-5eef-8a2e-c9f6fcb63e15",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): wallet cannot sign a message — 1536 — dark",
+   "id": "a2f970be-78c9-52a6-ad5c-aa2b1ab24e0d",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Resend: opening your notes — 375 — light",
+   "id": "0a1a497e-c514-5d3d-8c6e-04c8c7b9db50",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Resend: opening your notes — 375 — dark",
+   "id": "6b79af11-926d-5765-9969-5dc69797f07a",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Resend: opening your notes — 768 — light",
+   "id": "87fed1ef-2ffa-5881-8c94-8564a36855c7",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Resend: opening your notes — 768 — dark",
+   "id": "87c7cbf0-aef7-536d-8f4d-f07596aadd2f",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Resend: opening your notes — 1280 — light",
+   "id": "51eba685-33b5-52d0-ae5f-6936cb35def6",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Resend: opening your notes — 1280 — dark",
+   "id": "5e40b195-c1c1-5d9c-8c8e-4a338ef590d4",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Resend: opening your notes — 1536 — light",
+   "id": "19032bc0-fef0-5596-9604-cd3aba9de85b",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Resend: opening your notes — 1536 — dark",
+   "id": "c48ebfee-2a6a-5087-9088-eb0f2866f759",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Resend: could not open your notes — 375 — light",
+   "id": "0b941f58-4b11-569d-9353-570d589f7566",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Resend: could not open your notes — 375 — dark",
+   "id": "029e77fe-b3d3-5cd7-9809-fd9d1ea3c157",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Resend: could not open your notes — 768 — light",
+   "id": "67777fbb-c78d-5f1f-9d5c-a1940568203e",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Resend: could not open your notes — 768 — dark",
+   "id": "1b9bbcae-c90f-5bbb-b356-63810e0bcc9b",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Resend: could not open your notes — 1280 — light",
+   "id": "36a2a710-0022-5257-853c-01fb7d45549e",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Resend: could not open your notes — 1280 — dark",
+   "id": "bc4a1b72-fdbc-598b-b066-c510314c6d9e",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Resend: could not open your notes — 1536 — light",
+   "id": "5ff96327-5950-53a1-9468-89cbbd480db1",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Resend: could not open your notes — 1536 — dark",
+   "id": "b978a6ac-833f-5f69-912a-ccf390fb3f80",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Resend: review — 375 — light",
+   "id": "63737370-58b6-5e40-9a18-10cd03f8a449",
+   "w": 375,
+   "h": 920
+  },
+  {
+   "name": "Resend: review — 375 — dark",
+   "id": "5dad5a5f-07da-5177-b292-1585956e734f",
+   "w": 375,
+   "h": 920
+  },
+  {
+   "name": "Resend: review — 768 — light",
+   "id": "69e4c0b4-28e2-54a2-be90-52b07c41fe77",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Resend: review — 768 — dark",
+   "id": "12e1021b-be72-5881-ae6c-da78e55d1755",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Resend: review — 1280 — light",
+   "id": "4969e3e3-3541-5c73-a688-18ae13b7bfbf",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Resend: review — 1280 — dark",
+   "id": "b124c715-75dd-5e5d-b294-41bc300b8f18",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Resend: review — 1536 — light",
+   "id": "6e70d21c-fd9c-5ee9-919f-ec8de7572a44",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Resend: review — 1536 — dark",
+   "id": "73ccb424-c4e7-506b-8e4d-6993f5474181",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Resend: notes resent — 375 — light",
+   "id": "0ba52e6c-37ae-5bff-8758-a167febbef2c",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Resend: notes resent — 375 — dark",
+   "id": "5b59012b-3734-5cc7-b029-ce4ba5ef945a",
+   "w": 375,
+   "h": 868
+  },
+  {
+   "name": "Resend: notes resent — 768 — light",
+   "id": "8e213b6e-45c5-567a-8d2b-43ba677a7958",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Resend: notes resent — 768 — dark",
+   "id": "24b50ab8-0fe6-5c02-9c23-7080a74b825d",
+   "w": 768,
+   "h": 896
+  },
+  {
+   "name": "Resend: notes resent — 1280 — light",
+   "id": "1bdcc405-9572-5a79-93fa-54ca5a7ec16c",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Resend: notes resent — 1280 — dark",
+   "id": "dc0151ff-1755-5a34-81d1-d9ea18dbea77",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Resend: notes resent — 1536 — light",
+   "id": "6296b78c-9e24-561f-8274-1788ea67e817",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Resend: notes resent — 1536 — dark",
+   "id": "6e1a70b2-81ee-54b2-80d1-0e06e263f9f7",
+   "w": 1536,
+   "h": 896
+  },
+  {
+   "name": "Signal · de — 1280 — light",
+   "id": "54db28f4-b767-5e5c-a613-ae99cd4830ae",
+   "w": 1280,
+   "h": 2564
+  },
+  {
+   "name": "Signal · de — 375 — light",
+   "id": "c4bfca21-b98f-5148-9532-fbf66e4454c0",
+   "w": 375,
+   "h": 4122
+  },
+  {
+   "name": "Signal · ja — 1280 — light",
+   "id": "a9b7dbfa-018d-595a-9630-a50ff92d1de1",
+   "w": 1280,
+   "h": 2606
+  },
+  {
+   "name": "Signal · ja — 375 — light",
+   "id": "7e7aedfa-d5f5-5e5a-b09a-c1ace7723884",
+   "w": 375,
+   "h": 4318
+  },
+  {
+   "name": "Signal · sw — 1280 — light",
+   "id": "1fe1f068-0722-5c76-914a-5065333d2841",
+   "w": 1280,
+   "h": 2564
+  },
+  {
+   "name": "Signal · sw — 375 — light",
+   "id": "278deae0-ccf4-5393-9484-ffe2f0d04906",
+   "w": 375,
+   "h": 4190
+  },
+  {
+   "name": "Signal · vi — 1280 — light",
+   "id": "3e25fb1a-687a-5231-880a-28146dbadffa",
+   "w": 1280,
+   "h": 2528
+  },
+  {
+   "name": "Signal · vi — 375 — light",
+   "id": "accb1586-1347-5fb7-b668-b9117885acd7",
+   "w": 375,
+   "h": 4082
+  },
+  {
+   "name": "Signal · zh — 1280 — light",
+   "id": "e34ce25f-e23f-56f4-afc0-285179fa0412",
+   "w": 1280,
+   "h": 2539
+  },
+  {
+   "name": "Signal · zh — 375 — light",
+   "id": "0a5fbbe5-c136-553f-aa10-742311458f50",
+   "w": 375,
+   "h": 4159
+  },
+  {
+   "name": "Signal: writing a note · de — 1280 — light",
+   "id": "9b317eb5-888f-5716-8e2a-d58beb776524",
+   "w": 1280,
+   "h": 2895
+  },
+  {
+   "name": "Signal: writing a note · de — 375 — light",
+   "id": "48f51bb8-73fd-5abf-9f0a-959cd443136e",
+   "w": 375,
+   "h": 4559
+  },
+  {
+   "name": "Signal: writing a note · ja — 1280 — light",
+   "id": "892fe46f-3990-52ce-8e0f-6b2727b7346a",
+   "w": 1280,
+   "h": 2941
+  },
+  {
+   "name": "Signal: writing a note · ja — 375 — light",
+   "id": "3f898a15-a14b-5ab9-8b76-a590312e2498",
+   "w": 375,
+   "h": 4775
+  },
+  {
+   "name": "Signal: writing a note · sw — 1280 — light",
+   "id": "ee05f1e4-61b2-59ab-bdee-4683afbedfa0",
+   "w": 1280,
+   "h": 2911
+  },
+  {
+   "name": "Signal: writing a note · sw — 375 — light",
+   "id": "bce74923-838c-54d5-87a1-1ddaae23ca54",
+   "w": 375,
+   "h": 4621
+  },
+  {
+   "name": "Signal: writing a note · vi — 1280 — light",
+   "id": "1a8bad4f-9d51-5602-aaf9-adf533462d1c",
+   "w": 1280,
+   "h": 2859
+  },
+  {
+   "name": "Signal: writing a note · vi — 375 — light",
+   "id": "2b1e3a8f-6c38-5f56-a1df-c46a555c32de",
+   "w": 375,
+   "h": 4535
+  },
+  {
+   "name": "Signal: writing a note · zh — 1280 — light",
+   "id": "2450b197-a730-520e-8e67-d9f334566517",
+   "w": 1280,
+   "h": 2874
+  },
+  {
+   "name": "Signal: writing a note · zh — 375 — light",
+   "id": "86c4b8c7-8677-5beb-bb16-6a0642584af1",
+   "w": 375,
+   "h": 4578
+  },
+  {
+   "name": "Signal: public-forever warning · de — 1280 — light",
+   "id": "0aec76c4-42a4-5dbb-a037-eda3dd845936",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning · de — 375 — light",
+   "id": "fddf4bb1-714b-59d8-b037-ec2415052345",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: public-forever warning · ja — 1280 — light",
+   "id": "42a945a6-d678-576e-8cf4-7cad1945e19e",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning · ja — 375 — light",
+   "id": "6cf663c4-24c9-5b3a-aae7-e4591ce22271",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: public-forever warning · sw — 1280 — light",
+   "id": "d732a314-b2b9-58d2-b308-50fcc53e8334",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning · sw — 375 — light",
+   "id": "edcc01a4-be76-5d47-91e4-9332922300da",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: public-forever warning · vi — 1280 — light",
+   "id": "d9deae40-3b6b-57d7-bc47-3221e175af8b",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning · vi — 375 — light",
+   "id": "0dbda1c6-0a0f-561b-9a28-1aed2b181a32",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: public-forever warning · zh — 1280 — light",
+   "id": "03a2a3b7-036f-53b6-ab0d-d07290c0320f",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: public-forever warning · zh — 375 — light",
+   "id": "86570a74-0624-57b7-bd31-edd1884d78db",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: review · de — 1280 — light",
+   "id": "469e3f58-6518-568c-b3c8-42df5912ab6c",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: review · de — 375 — light",
+   "id": "cf46e194-669f-54f4-b0c2-a20a79c60185",
+   "w": 375,
+   "h": 1088
+  },
+  {
+   "name": "Signal: review · ja — 1280 — light",
+   "id": "c16107e0-c4e5-5366-9006-cb344189f93b",
+   "w": 1280,
+   "h": 916
+  },
+  {
+   "name": "Signal: review · ja — 375 — light",
+   "id": "15e74614-1bd9-5729-af5c-8c47ebeb82eb",
+   "w": 375,
+   "h": 1132
+  },
+  {
+   "name": "Signal: review · sw — 1280 — light",
+   "id": "b7f5bbfe-35ca-5d47-a786-1c3cde80369c",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: review · sw — 375 — light",
+   "id": "480615c7-7c50-54bb-8a5c-0c81a7417527",
+   "w": 375,
+   "h": 1088
+  },
+  {
+   "name": "Signal: review · vi — 1280 — light",
+   "id": "43ba7782-e630-56ed-bcd3-d4a093ba7bc4",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: review · vi — 375 — light",
+   "id": "a8ecb95c-6f9b-55ab-bf46-68ce1c69be53",
+   "w": 375,
+   "h": 1068
+  },
+  {
+   "name": "Signal: review · zh — 1280 — light",
+   "id": "f3e9a29d-268f-54c9-ad9c-f7a395810230",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: review · zh — 375 — light",
+   "id": "511223cb-bd32-55d1-b30c-cba785ab1555",
+   "w": 375,
+   "h": 1068
+  },
+  {
+   "name": "Signal: confirmed · de — 1280 — light",
+   "id": "49789073-a61d-55e9-a0bf-b5d3bbff2ed6",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed · de — 375 — light",
+   "id": "1d8c5d98-3b7c-5eec-9d1d-41822295e7fc",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: confirmed · ja — 1280 — light",
+   "id": "100f20cd-0bf2-53fc-866a-7829a2cfde68",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed · ja — 375 — light",
+   "id": "4133736f-ed77-5f2e-bbd8-916dc5b9c247",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: confirmed · sw — 1280 — light",
+   "id": "fe28372c-4f59-5af8-a49e-133a8095d446",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed · sw — 375 — light",
+   "id": "80053103-a2f7-5b38-961b-927e3ef394ed",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: confirmed · vi — 1280 — light",
+   "id": "0ca106c7-0f4d-53a1-9a64-d54c5c292567",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed · vi — 375 — light",
+   "id": "e47f9856-f35c-543a-92e5-cff5dcf6d420",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Signal: confirmed · zh — 1280 — light",
+   "id": "22bcaf6f-6eb2-5fb6-ad97-7d78ec6179eb",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Signal: confirmed · zh — 375 — light",
+   "id": "116459ad-afed-58ed-9914-a6ca4d3de8df",
+   "w": 375,
+   "h": 884
+  },
+  {
+   "name": "Note key (delegator): set up · de — 1280 — light",
+   "id": "d9fe23df-a082-5665-9aea-ab6ca736afd5",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up · de — 375 — light",
+   "id": "10372083-7bdf-5dd7-9c06-26866053e2d1",
+   "w": 375,
+   "h": 976
+  },
+  {
+   "name": "Note key (delegator): set up · ja — 1280 — light",
+   "id": "30d8a1e3-071a-5b46-b73d-e3ddd907589f",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up · ja — 375 — light",
+   "id": "fd9ec420-d819-5a4b-9427-00675e2316f7",
+   "w": 375,
+   "h": 1003
+  },
+  {
+   "name": "Note key (delegator): set up · sw — 1280 — light",
+   "id": "c3687c10-656b-58c1-af23-d52eeb032601",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up · sw — 375 — light",
+   "id": "f215be7d-7d9f-59ed-966b-173e27a48b74",
+   "w": 375,
+   "h": 976
+  },
+  {
+   "name": "Note key (delegator): set up · vi — 1280 — light",
+   "id": "fadf17d9-77fd-5ebb-820c-ed53760e5ba3",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up · vi — 375 — light",
+   "id": "f76eeacc-236c-5363-a81d-996ba9877a1b",
+   "w": 375,
+   "h": 936
+  },
+  {
+   "name": "Note key (delegator): set up · zh — 1280 — light",
+   "id": "787667fa-0c40-5efb-997e-8e6c25b82127",
+   "w": 1280,
+   "h": 896
+  },
+  {
+   "name": "Note key (delegator): set up · zh — 375 — light",
+   "id": "113e67bb-228f-5cd1-810f-533d14cae7d7",
+   "w": 375,
+   "h": 887
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · de — 1280 — light",
+   "id": "0db7571a-1aaf-5830-9322-94fe4e246b91",
+   "w": 1280,
+   "h": 2814
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · de — 375 — light",
+   "id": "9c672b7d-9b16-5125-8dd6-49129172df92",
+   "w": 375,
+   "h": 3966
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · ja — 1280 — light",
+   "id": "aea27446-7187-5df5-b605-a7f8631e9b6e",
+   "w": 1280,
+   "h": 2856
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · ja — 375 — light",
+   "id": "71d06e34-e9c8-50ea-a61c-bf7e4a91101f",
+   "w": 375,
+   "h": 4200
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · sw — 1280 — light",
+   "id": "d5a5b599-cbdb-517a-98b5-9d184e60cdc3",
+   "w": 1280,
+   "h": 2754
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · sw — 375 — light",
+   "id": "74676f81-b787-5db2-b97d-08f67034085f",
+   "w": 375,
+   "h": 4014
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · vi — 1280 — light",
+   "id": "c7d8ce70-f84c-5212-9ddd-7f22d401c7cb",
+   "w": 1280,
+   "h": 2738
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · vi — 375 — light",
+   "id": "3d16ebc3-632a-5daf-af26-3be66fa07a0b",
+   "w": 375,
+   "h": 3918
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · zh — 1280 — light",
+   "id": "a90e3df7-4259-5f7f-ae2c-17f789357054",
+   "w": 1280,
+   "h": 2765
+  },
+  {
+   "name": "Signal: notes to resend after redelegating · zh — 375 — light",
+   "id": "b49236df-1526-5313-b0ec-4c074243801b",
+   "w": 375,
+   "h": 3994
+  }
+ ],
+ "decisions": {
+  "answered": "2026-12-06",
+  "by": "Darlington",
+  "changed": {
+   "3": "note limit 5,000 characters, was 1,000"
+  }
+ }
+}
