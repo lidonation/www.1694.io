@@ -7,6 +7,10 @@ import { mboDirectoryFixture } from '../../../scripts/mbo-directory-fixture.mjs'
 import { detail, recipientDetail } from './mboDetailFixtures';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
+vi.mock('@/components/mbos/MboCycleFigures', () => ({
+  MboCycleFigures: () => null,
+  MboCycleSources: () => null,
+}));
 const nav = vi.hoisted(() => ({
   current: '',
   path: '/en/cardano-mbos-groups/intersect',

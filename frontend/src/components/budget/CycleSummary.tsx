@@ -4,6 +4,7 @@ import { useId, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useNow } from 'next-intl';
 import { useCycleSummary } from '@/hooks/useCycleSummary';
+import { cx } from '@/components/ui/classes';
 import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import { DateValue } from '@/components/formatting/Values';
@@ -60,7 +61,7 @@ type Card = {
 // Spec 09: Cardano Builder DAO's award and distribution cards name the round.
 const ROUND_LABELLED_GROUPS = new Set([BUILDER_DAO_GROUP]);
 
-function hasFailure(value: unknown): boolean {
+export function hasFailure(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;
   return (
     ('state' in value && value.state === 'failed') ||
@@ -106,13 +107,6 @@ export function SummaryFigure({
   groupName: string;
 }) {
   const t = useSummaryTranslations();
-  if (figure.state === 'failed')
-    return (
-      <>
-        <span className="type-title-lg">—</span>
-        <p>{t('failed')}</p>
-      </>
-    );
   const reports =
     comparison?.reports.map(({ figure: report }) => ({
       id: `${report.source.url}|${report.source.readAt}|${report.source.name}|${report.value}`,
@@ -123,15 +117,26 @@ export function SummaryFigure({
   if (!('value' in figure))
     return (
       <>
-        <FigureStub
-          metric={metric}
-          entity={entity}
-          destination="profile"
-          state={
-            figure.state === 'not published' ? 'not-published' : 'not-imported'
-          }
-        />
-        <p className="type-caption text-text-secondary">{figure.reason}</p>
+        {figure.state === 'failed' ? (
+          <>
+            <span className="type-title-lg">—</span>
+            <p>{t('failed')}</p>
+          </>
+        ) : (
+          <>
+            <FigureStub
+              metric={metric}
+              entity={entity}
+              destination="profile"
+              state={
+                figure.state === 'not published'
+                  ? 'not-published'
+                  : 'not-imported'
+              }
+            />
+            <p className="type-caption text-text-secondary">{figure.reason}</p>
+          </>
+        )}
         {comparison && (
           <FigureBySource
             metric={metric}
@@ -226,7 +231,13 @@ export function CycleSummaryCards({
   fallbackKind,
   steps = [],
   stepsFailed = false,
-}: Context & { data?: CycleSummary; loading?: boolean; error?: boolean }) {
+  embedded = false,
+}: Context & {
+  data?: CycleSummary;
+  loading?: boolean;
+  error?: boolean;
+  embedded?: boolean;
+}) {
   const t = useSummaryTranslations();
   const locale = useLocale();
   const now = useNow({ updateInterval: 60_000 }).getTime();
@@ -698,15 +709,17 @@ export function CycleSummaryCards({
       </>
     );
   };
+  const Heading = embedded ? 'h3' : 'h2';
+  const CardHeading = embedded ? 'h4' : 'h3';
   return (
     <section
       aria-labelledby={`${id}-title`}
       aria-busy={loading}
       className="min-w-0"
     >
-      <h2 id={`${id}-title`} className="sr-only">
+      <Heading id={`${id}-title`} className="sr-only">
         {t('region')}
-      </h2>
+      </Heading>
       {loading && (
         <p role="status" className="sr-only">
           {t('loading')}
@@ -714,14 +727,19 @@ export function CycleSummaryCards({
       )}
       <div
         data-cycle-summary-grid=""
-        className="gap-space-4 desktop:grid-cols-4 tablet:grid-cols-2 grid min-w-0 grid-cols-1"
+        className={cx(
+          'gap-space-4 tablet:grid-cols-2 grid min-w-0 grid-cols-1',
+          !embedded && 'desktop:grid-cols-4',
+        )}
       >
         {cards.map((card) => (
           <article
             key={card.key}
             className="border-border-subtle bg-surface-raised p-space-4 gap-space-3 rounded-medium flex min-w-0 flex-col border wrap-anywhere"
           >
-            <h3 className="type-title-sm text-text-secondary">{card.label}</h3>
+            <CardHeading className="type-title-sm text-text-secondary">
+              {card.label}
+            </CardHeading>
             {renderContent(card)}
           </article>
         ))}

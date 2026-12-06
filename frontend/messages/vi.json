@@ -2700,6 +2700,7 @@
     "noProgrammeAwards": "{group} chưa công bố khoản trao nào."
   },
   "cycleFigures": {
+    "chartsTitle": "Biểu đồ của chu kỳ",
     "title": "Số liệu chu kỳ",
     "show": "Hiện số liệu chu kỳ",
     "hide": "Ẩn số liệu chu kỳ",
@@ -3936,6 +3937,16 @@
     }
   },
   "mboDetail": {
+    "cycleSummaryUnavailable": "Không thể tải bản tóm tắt chu kỳ. Số liệu bị thiếu không có nghĩa là bằng 0.",
+    "cycleSummaryPartial": "Không thể tải một số nguồn. Số liệu từ các nguồn khác vẫn có sẵn.",
+    "cycleDetailsUnavailable": "Không thể tải chi tiết chu kỳ, bao gồm cả hành động ủy quyền nếu có.",
+    "retryCycleSummary": "Tải lại bản tóm tắt chu kỳ",
+    "sourceComparison": "So sánh nguồn",
+    "showComparison": "Hiện phần so sánh nguồn",
+    "hideComparison": "Ẩn phần so sánh nguồn",
+    "comparisonUnavailable": "Không thể tải phần so sánh nguồn. Hãy tải lại bản tóm tắt chu kỳ.",
+    "comparisonScope": "Các nguồn có thể bao quát những hồ sơ hoặc khoảng thời gian khác nhau. Số liệu được báo cáo không phải là số tiền đã xác minh trên chuỗi.",
+    "noComparison": "Chưa có nội dung so sánh nguồn nào được công bố cho chu kỳ này.",
     "ownWork": "Tài trợ cho công việc của chính nhóm",
     "ownWorkLead": "Theo dõi đề xuất, khoản tài trợ được duyệt, thanh toán và triển khai. Đây không phải là tiền được quản lý cho các nhóm khác.",
     "noRecords": "Chưa tải hồ sơ tài trợ đã xác minh nào",
