@@ -104,6 +104,7 @@ test('requires a decline reason, keeps it on failure and reads the decided claim
     await screen.findByText('Enter your reason before saving.'),
   ).toBeVisible();
   expect(fetch).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('textbox', { name: 'Reason' })).toHaveFocus();
   fireEvent.input(screen.getByRole('textbox', { name: 'Reason' }), {
     target: { value: 'Reason as written.' },
   });
@@ -130,6 +131,40 @@ test('requires a decline reason, keeps it on failure and reads the decided claim
       }),
     }),
   );
+});
+
+test('refreshes a stale dispute without resubmitting its outcome', async () => {
+  session.isAuthenticated = true;
+  const reference = 'dsp_e3ea8a39-9267-4727-8cb3-d5d74a95fbaa';
+  const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') return new Response(null, { status: 409 });
+    const closed = fetch.mock.calls.length > 1;
+    return Response.json({
+      reference,
+      entityId: claim.entityId,
+      submittedAt: claim.submittedAt,
+      state: closed ? 'closed' : 'open',
+      subject: 'wrong_wallet',
+      text: 'Wallet &lt;name&gt;',
+      email: 'reporter@example.test',
+      account: null,
+      outcome: closed ? 'Already resolved.' : null,
+    });
+  });
+  vi.stubGlobal('fetch', fetch);
+  mount('disputes', reference);
+  const input = await screen.findByRole('textbox', { name: 'Outcome' });
+  expect(screen.getByText('Wallet <name>')).toBeVisible();
+  fireEvent.input(input, { target: { value: 'My draft outcome.' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Close dispute' }));
+  const reload = await screen.findByRole('button', { name: 'Reload item' });
+  expect(input).toHaveValue('My draft outcome.');
+  expect(screen.getByRole('button', { name: 'Close dispute' })).toBeDisabled();
+  fireEvent.click(reload);
+  expect(await screen.findByText('Already resolved.')).toBeVisible();
+  expect(
+    fetch.mock.calls.filter(([, init]) => init?.method === 'POST'),
+  ).toHaveLength(1);
 });
 
 test('shows the signed-in evidence but no decision controls for an unconfirmed claim', async () => {

@@ -137,7 +137,7 @@ function AuthorisedArea({
     return <SiteNotFound pathname={pathname} />;
   if (query.isPending || (query.isFetching && !query.data))
     return <ReviewLoading />;
-  if (query.isError || !query.data)
+  if (!query.data)
     return (
       <StatePanel
         headingLevel={1}
@@ -150,11 +150,9 @@ function AuthorisedArea({
       </StatePanel>
     );
   return (
-    <div
-      lang="en"
-      className="base_container text-text-primary py-space-6 gap-space-6 grid min-w-0 wrap-anywhere lg:grid-cols-[15rem_minmax(0,1fr)]"
-    >
+    <div className="base_container text-text-primary py-space-6 gap-space-6 grid min-w-0 wrap-anywhere lg:grid-cols-[15rem_minmax(0,1fr)]">
       <nav
+        lang="en"
         aria-label="Review queues"
         className="gap-space-2 hidden content-start lg:flex lg:flex-col"
       >
@@ -169,7 +167,7 @@ function AuthorisedArea({
           </Link>
         ))}
       </nav>
-      <div className="lg:hidden">
+      <div className="lg:hidden" lang="en">
         <SelectButton
           label="Choose a review queue"
           value={queue}
@@ -180,6 +178,7 @@ function AuthorisedArea({
       <section
         className="gap-space-4 flex min-w-0 flex-col"
         aria-label={labels[queue]}
+        lang={queue === 'changes' ? undefined : 'en'}
       >
         {queue === 'changes' ? (
           <EntityDetailQueue />
@@ -196,7 +195,7 @@ function AuthorisedArea({
                 queue={queue}
                 onDenied={() => setDenied(true)}
                 refresh={async () => {
-                  await query.refetch();
+                  await query.refetch({ throwOnError: true });
                 }}
               />
             ) : query.data.list ? (
@@ -381,8 +380,12 @@ function DecisionPanel({
   const [invalid, setInvalid] = useState(false);
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [needsReload, setNeedsReload] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const current = useRef<AbortController | null>(null);
   const notice = useRef<HTMLDivElement>(null);
+  const reasonField = useRef<HTMLTextAreaElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(
     () => () => {
       current.current?.abort();
@@ -390,8 +393,9 @@ function DecisionPanel({
     [],
   );
   useEffect(() => {
-    if (error || saved) notice.current?.focus();
-  }, [error, saved]);
+    if (invalid) reasonField.current?.focus();
+    else if (error || saved) notice.current?.focus();
+  }, [error, invalid, saved]);
   const dispute = 'reference' in item;
   const canDecide = dispute
     ? item.state === 'open'
@@ -401,18 +405,44 @@ function DecisionPanel({
       );
   const needsReason = dispute || choice === 'decline';
   const textLimit = dispute ? 10000 : 5000;
+  const startsReview = !dispute && item.state === 'submitted';
+  let submitLabel = 'Save decision';
+  if (pending) submitLabel = 'Saving…';
+  else if (startsReview) submitLabel = 'Start review';
+  else if (dispute) submitLabel = 'Close dispute';
+  let decidedText = '';
+  if (dispute) decidedText = disputeText(item.outcome ?? '');
+  else if (item.reason) decidedText = item.reason;
+  else if (!item.emailConfirmedAt)
+    decidedText = 'Wait for the claimant to confirm their email.';
+
+  async function reloadItem() {
+    setReloading(true);
+    try {
+      await refresh();
+      setNeedsReload(false);
+      setError('');
+      heading.current?.focus();
+    } catch (failure) {
+      if (reviewNotFound(failure)) onDenied();
+      else setError('Could not reload this item. Try reloading again.');
+    } finally {
+      setReloading(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canDecide || current.current) return;
+    if (!canDecide || needsReload || current.current) return;
     if (needsReason && (!reason.trim() || reason.length > textLimit)) {
       setInvalid(true);
       setError('Enter your reason before saving.');
-      notice.current?.focus();
+      reasonField.current?.focus();
       return;
     }
     let body: Decision;
     if (dispute) body = { outcome: reason };
-    else if (item.state === 'submitted') body = { decision: 'start_review' };
+    else if (startsReview) body = { decision: 'start_review' };
     else if (choice === 'approve') body = { decision: 'approve' };
     else if (choice === 'decline') body = { decision: 'decline', reason };
     else {
@@ -431,16 +461,26 @@ function DecisionPanel({
       setSaved(true);
       setChoice('');
       setReason('');
-      await refresh();
+      try {
+        await refresh();
+      } catch (failure) {
+        if (controller.signal.aborted) return;
+        if (reviewNotFound(failure)) onDenied();
+        else {
+          setNeedsReload(true);
+          setError('Decision saved, but the latest state could not be loaded.');
+        }
+      }
     } catch (failure) {
       if (controller.signal.aborted) return;
       if (reviewNotFound(failure)) onDenied();
-      else
+      else if (failure instanceof ReviewError && failure.status === 409) {
+        setNeedsReload(true);
         setError(
-          failure instanceof ReviewError && failure.status === 409
-            ? 'Someone else moved this item. Reload to see its current state.'
-            : 'Could not save your decision. Your words are still here.',
+          'Someone else moved this item. Reload to see its current state.',
         );
+      } else
+        setError('Could not save your decision. Your words are still here.');
     } finally {
       if (!controller.signal.aborted) {
         current.current = null;
@@ -453,29 +493,37 @@ function DecisionPanel({
       className="border-border-subtle bg-surface-raised rounded-medium gap-space-3 flex h-fit flex-col border p-4"
       aria-labelledby="review-decision"
     >
-      <h2 id="review-decision" className="type-title-lg" tabIndex={-1}>
+      <h2
+        ref={heading}
+        id="review-decision"
+        className="type-title-lg"
+        tabIndex={-1}
+      >
         Decision
       </h2>
-      {error || saved ? (
+      {!invalid && (error || saved) ? (
         <div ref={notice} tabIndex={-1}>
           <Alert
-            kind={saved ? 'success' : 'danger'}
-            title={saved ? 'Decision saved' : error}
+            kind={error ? 'danger' : 'success'}
+            title={error || 'Decision saved'}
           >
-            {invalid ? <a href="#review-reason">Go to the reason</a> : null}
+            {null}
           </Alert>
         </div>
       ) : null}
+      {needsReload && (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={reloading}
+          onClick={() => void reloadItem()}
+        >
+          Reload item
+        </Button>
+      )}
       <p className="type-label">{states[item.state]}</p>
       {!canDecide ? (
-        <p className="type-body whitespace-pre-wrap">
-          {dispute
-            ? disputeText(item.outcome ?? '')
-            : (item.reason ??
-              (!item.emailConfirmedAt
-                ? 'Wait for the claimant to confirm their email.'
-                : ''))}
-        </p>
+        <p className="type-body whitespace-pre-wrap">{decidedText}</p>
       ) : (
         <form
           className="gap-space-3 flex flex-col"
@@ -488,7 +536,7 @@ function DecisionPanel({
               value={choice}
               onValueChange={(value) => {
                 setChoice(value);
-                setError('');
+                if (!needsReload) setError('');
                 setInvalid(false);
                 setSaved(false);
               }}
@@ -507,13 +555,15 @@ function DecisionPanel({
             >
               <FieldLabel>{dispute ? 'Outcome' : 'Reason'}</FieldLabel>
               <Textarea
-                id="review-reason"
+                ref={reasonField}
                 className={`${inputBase} min-h-28 p-3`}
+                aria-invalid={invalid}
                 required
                 maxLength={textLimit}
                 value={reason}
                 onChange={(event) => {
                   setReason(event.target.value);
+                  if (invalid) setError('');
                   setInvalid(false);
                 }}
               />
@@ -524,7 +574,7 @@ function DecisionPanel({
               </FieldDescription>
               {invalid && (
                 <FieldError match className="text-status-danger">
-                  A reason is required.
+                  {error}
                 </FieldError>
               )}
             </Field>
@@ -537,14 +587,8 @@ function DecisionPanel({
                 : 'Nothing is added to the public Record.'}
             </p>
           </div>
-          <Button type="submit" disabled={pending}>
-            {pending
-              ? 'Saving…'
-              : !dispute && item.state === 'submitted'
-                ? 'Start review'
-                : dispute
-                  ? 'Close dispute'
-                  : 'Save decision'}
+          <Button type="submit" disabled={pending || needsReload}>
+            {submitLabel}
           </Button>
         </form>
       )}
