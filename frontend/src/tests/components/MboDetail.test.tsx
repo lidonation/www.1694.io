@@ -212,6 +212,10 @@ describe('group page (#531)', () => {
       }),
     ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities/amaru');
     expect(within(identity).getByText('Open-source project')).toBeVisible();
+    expect(
+      identity.querySelector('[data-link-block="entity"]'),
+    ).toBeInTheDocument();
+    expect(identity).not.toHaveTextContent('Funding role:');
     expect(identity.querySelector('img, [data-logo-placeholder]')).toBeNull();
     expect(
       within(identity).queryByRole('link', { name: /Official website/ }),

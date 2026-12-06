@@ -3577,7 +3577,7 @@
     "linkBlock": {
       "group": {
         "title": "Gruppenseite",
-        "text": "{name} betreibt auch einen Finanzierungsprozess. Zyklen, Vorschläge und Zahlen stehen auf der Gruppenseite.",
+        "text": "Die Finanzierungsunterlagen von {name} stehen auf der Gruppenseite.",
         "link": "Zur Gruppenseite",
         "linkName": "Zur Gruppenseite von {name}"
       },
@@ -3718,9 +3718,7 @@
       "none": "Mit dieser Organisation ist kein Off-Chain-Vorschlag verbunden."
     },
     "group": {
-      "title": "Off-Chain-Vorschläge · Mittel",
-      "lead": "{name} betreibt auch ein Förderverfahren",
-      "body": "Seine Zyklen, Vorschläge und die vier Zahlen (erhalten, bewilligt, ausgezahlt, zurückgegeben) stehen auf seiner Gruppenseite, und nur dort."
+      "title": "Off-Chain-Vorschläge · Mittel"
     },
     "funds": {
       "title": "Mittel",
