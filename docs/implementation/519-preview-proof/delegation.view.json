@@ -1,0 +1,92 @@
+{
+    "auxiliary scripts": null,
+    "certificates": [
+        {
+            "Stake address delegation": {
+                "delegatee": {
+                    "DRep": "drep-alwaysAbstain",
+                    "delegatee type": "vote"
+                },
+                "stake credential": {
+                    "scriptHash": "3a8edb124c9b0288b884abfe970473dcaf9e240883cdb367623e5dc6"
+                }
+            }
+        }
+    ],
+    "collateral inputs": [],
+    "currentTreasuryValue": null,
+    "datums": [],
+    "era": "Conway",
+    "fee": "181253 Lovelace",
+    "governance actions": [],
+    "inputs": [
+        "c32be88d5cd6e6b4d15991900d7885d7c1e81460a93d049edc9d2d6fee14bcd9#0"
+    ],
+    "metadata": {
+        "1694": [
+            [
+                "nonce",
+                "004b9c535d5365d4a34964ccf3f1f62f"
+            ],
+            [
+                "action",
+                [
+                    "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+                    0
+                ]
+            ],
+            [
+                "entity",
+                "ent_preview519"
+            ]
+        ]
+    },
+    "mint": null,
+    "outputs": [
+        {
+            "address": "addr_test1qrsxnj5fjuklej322m03z6dcx8k79jztyff3jr9g0rh093ge7jj9shw4kaq299d8uc7wtp287nt8e96p3kn0jtkekhqqul0ma4",
+            "address era": "Shelley",
+            "amount": {
+                "lovelace": 103106364895
+            },
+            "datum": null,
+            "network": "Testnet",
+            "payment credential key hash": "e069ca89972dfcca2a56df1169b831ede2c84b2253190ca878eef2c5",
+            "reference script": null,
+            "stake reference": {
+                "stake credential key hash": "19f4a4585dd5b740a295a7e63ce58547f4d67c97418da6f92ed9b5c0"
+            }
+        }
+    ],
+    "redeemers": [],
+    "reference inputs": [],
+    "required signers (payment key hashes needed for scripts)": null,
+    "return collateral": null,
+    "scripts": [
+        {
+            "script data": {
+                "script": "(Signature KeyHash {unKeyHash = \"5039b61c427b6aea6140ea9be405e661cb22f570ab9291fdbdc80ca5\"})",
+                "type": "native"
+            },
+            "script hash": "3a8edb124c9b0288b884abfe970473dcaf9e240883cdb367623e5dc6"
+        }
+    ],
+    "total collateral": null,
+    "treasuryDonation": 0,
+    "validity range": {
+        "lower bound": null,
+        "upper bound": null
+    },
+    "voters": {},
+    "withdrawals": null,
+    "witnesses": [
+        {
+            "key": "VKey (VerKeyEd25519DSIGN \"194e1be4d57d11c0f47755f4c1bdd066e03ae3c8f52418f9389d94cf63abdc52\")",
+            "signature": "SignedDSIGN (SigEd25519DSIGN \"9899db8651d4b60289797cd5fbeea52bbf9fc1a70617b18c43f4642c10384860cf2e83ee6611100d54290185bebb0921a2194cfdb7ffa0cc7d2b8a3ce582b10a\")"
+        },
+        {
+            "key": "VKey (VerKeyEd25519DSIGN \"9adcf9c23163bdd0295c9277714aad5e8b467ecde3f435fd650707b911094ec2\")",
+            "signature": "SignedDSIGN (SigEd25519DSIGN \"697646dba0a34a01704a23e5d116cfb788f655f47340bf9759feed7473c6a17fe12c6fd574e54d502df275c5788c3c921039ca4995e8e2e02361e2cf45929d01\")"
+        }
+    ]
+}

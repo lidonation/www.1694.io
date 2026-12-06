@@ -1,0 +1,14 @@
+{
+  "jsonrpc": "2.0",
+  "method": "submitTransaction",
+  "error": {
+    "code": 3103,
+    "message": "The transaction contains failing phase-1 monetary scripts (a.k.a. native scripts). This can be due to either a missing or invalid signature, or because of a time validity issue. The field 'data.failingNativeScripts' contains a list of hash digests of all failing native scripts found in the transaction.",
+    "data": {
+      "failingNativeScripts": [
+        "3a8edb124c9b0288b884abfe970473dcaf9e240883cdb367623e5dc6"
+      ]
+    }
+  },
+  "id": "submitTransaction"
+}

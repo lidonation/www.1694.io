@@ -1,0 +1,52 @@
+{
+    "auxiliary scripts": null,
+    "certificates": null,
+    "collateral inputs": [],
+    "currentTreasuryValue": null,
+    "datums": [],
+    "era": "Conway",
+    "fee": "168801 Lovelace",
+    "governance actions": [],
+    "inputs": [
+        "05cdabf9d894b938dcae22c1845662d8279c100230d821107ed5f305c6007d83#0"
+    ],
+    "metadata": {
+        "1694": "004b9c535d5365d4a34964ccf3f1f62f"
+    },
+    "mint": null,
+    "outputs": [
+        {
+            "address": "addr_test1qrsxnj5fjuklej322m03z6dcx8k79jztyff3jr9g0rh093ge7jj9shw4kaq299d8uc7wtp287nt8e96p3kn0jtkekhqqul0ma4",
+            "address era": "Shelley",
+            "amount": {
+                "lovelace": 103105301973
+            },
+            "datum": null,
+            "network": "Testnet",
+            "payment credential key hash": "e069ca89972dfcca2a56df1169b831ede2c84b2253190ca878eef2c5",
+            "reference script": null,
+            "stake reference": {
+                "stake credential key hash": "19f4a4585dd5b740a295a7e63ce58547f4d67c97418da6f92ed9b5c0"
+            }
+        }
+    ],
+    "redeemers": [],
+    "reference inputs": [],
+    "required signers (payment key hashes needed for scripts)": null,
+    "return collateral": null,
+    "scripts": [],
+    "total collateral": null,
+    "treasuryDonation": 0,
+    "validity range": {
+        "lower bound": null,
+        "upper bound": null
+    },
+    "voters": {},
+    "withdrawals": null,
+    "witnesses": [
+        {
+            "key": "VKey (VerKeyEd25519DSIGN \"9adcf9c23163bdd0295c9277714aad5e8b467ecde3f435fd650707b911094ec2\")",
+            "signature": "SignedDSIGN (SigEd25519DSIGN \"04b9fe42fdc1fb5b77a23889db72f760471517f9b7e763d4a665fbbb33ff970db63554f58f389e82249230b933779e4652012203b7f55d7a0a19eb484331b40b\")"
+        }
+    ]
+}
