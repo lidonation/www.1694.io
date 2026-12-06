@@ -94,11 +94,13 @@ export class GovernanceService {
           type,
         );
     const keyForId = gateway?.keyForId ?? ((id: string) => id);
+    const pinned = gateway?.pinnedFreshness;
 
-    // 2. Fetch raw data for accurate deduplication
-    const votesQuery = await this.governanceDataSource.query(
-      `SELECT voter, proposal_id FROM proposal_votes`,
-    );
+    const votesQuery = pinned
+      ? []
+      : await this.governanceDataSource.query<
+          { voter: string; proposal_id: string }[]
+        >(`SELECT voter, proposal_id FROM proposal_votes`);
 
     const votesMap = new Map<string, Set<string>>();
     for (const row of votesQuery) {
@@ -133,7 +135,7 @@ export class GovernanceService {
     const groups = new Map<string, Drep[]>();
 
     for (const drep of allDreps) {
-      const suffix = drepAliasKey(drep);
+      const suffix = pinned ? keyForId(drep.drepId) : drepAliasKey(drep);
 
       if (!groups.has(suffix)) {
         groups.set(suffix, []);
@@ -175,12 +177,20 @@ export class GovernanceService {
 
       const indexed = !gateway || gateway.hasIndexedDRep(primary.drepId);
       const hasDelegatorData = indexed || uniqueDelegators.size > 0;
-      const hasVoteData = indexed || uniqueVotes.size > 0;
+      const localDelegatorCount = hasDelegatorData
+        ? uniqueDelegators.size
+        : null;
+      const localVoteCount =
+        indexed || uniqueVotes.size > 0 ? uniqueVotes.size : null;
       return {
         drep: {
           ...primary,
-          delegationVoteCount: hasDelegatorData ? uniqueDelegators.size : null,
-          governanceVoteCount: hasVoteData ? uniqueVotes.size : null,
+          delegationVoteCount: pinned
+            ? primary.delegationVoteCount
+            : localDelegatorCount,
+          governanceVoteCount: pinned
+            ? primary.governanceVoteCount
+            : localVoteCount,
         },
         liveStakeAda: hasDelegatorData
           ? sumLovelaceAsAda(
@@ -240,12 +250,17 @@ export class GovernanceService {
 
     const [freshness, chainEpoch] = await Promise.all([
       getDRepFreshness(this.governanceDataSource),
-      this.getCurrentEpoch(false),
+      pinned?.chainEpoch ?? this.getCurrentEpoch(false),
     ]);
+    // The rows include local live stake. Do not give it a fresher timestamp than its index.
+    const updatedAt =
+      pinned && freshness.updatedAt && pinned.updatedAt < freshness.updatedAt
+        ? pinned.updatedAt
+        : freshness.updatedAt;
     return {
-      ...freshness,
-      // v0 does not attest to the voting-power epoch across these pages.
-      epoch: gateway ? null : freshness.epoch,
+      updatedAt,
+      // Only the native route attests to the voting-power epoch across pages.
+      epoch: pinned?.epoch ?? (gateway ? null : freshness.epoch),
       chainEpoch,
       data: paginated.map(({ drep, liveStakeAda }) =>
         this.formatDRepForAPI(drep, liveStakeAda),

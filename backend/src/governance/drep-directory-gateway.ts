@@ -12,6 +12,12 @@ import {
   formatLovelaceAsAda,
   isVotingOption,
 } from './drep-stake.util';
+import { snapshotDrepAlias } from './delegator-stake.sql';
+import {
+  gatewayDrepRow,
+  getPinnedDRepDirectory,
+  pinnedDirectoryKey,
+} from './pinned-drep-directory';
 
 const DIRECTORY_MAX_PAGES = 50;
 const DIRECTORY_READ_TIMEOUT_MS = 3_000;
@@ -19,29 +25,7 @@ const DIRECTORY_CACHE_MS = 5 * 60_000;
 const DIRECTORY_RETRY_MS = 60_000;
 
 // These fields are from the enriched db-sync list, not its plain v0 fallback.
-const gatewayPage = z
-  .array(
-    z.object({
-      drep_id: z
-        .string()
-        .regex(
-          /^drep(?:_script)?1[a-z0-9]{1,80}$|^drep_always_(?:abstain|no_confidence)$/,
-        ),
-      hex: z.string().regex(/^(?:[a-f\d]{56}|2[23][a-f\d]{56})?$/),
-      has_script: z.boolean(),
-      amount: z.string().regex(/^\d{1,20}$/),
-      retired: z.boolean(),
-      metadata: z
-        .object({
-          url: z.string().min(1),
-          hash: z.string().regex(/^[a-f\d]{64}$/),
-          json_metadata: z.unknown(),
-          error: z.unknown().optional(),
-        })
-        .nullable(),
-    }),
-  )
-  .max(DREP_DIRECTORY_PAGE_SIZE);
+const gatewayPage = z.array(gatewayDrepRow).max(DREP_DIRECTORY_PAGE_SIZE);
 
 type GatewayDrep = z.infer<typeof gatewayPage>[number];
 const logger = new Logger('GatewayDRepDirectory');
@@ -128,13 +112,21 @@ export async function loadGatewayDirectoryRows(
   db: DataSource,
   search: string,
 ) {
-  const snapshot = await cachedDirectory(gateway);
+  const pinned = await getPinnedDRepDirectory(gateway);
+  // A failed native walk falls straight back to the index rather than starting
+  // a second network walk within the public directory request's deadline.
+  const snapshot = gateway.gatewayDrepDirectorySnapshotNetwork
+    ? pinned?.rows
+    : await cachedDirectory(gateway);
   if (!snapshot) return null;
+  const nativeRows = new Map(pinned?.rows.map((row) => [row.drep_id, row]));
+  const joinKey = pinned ? pinnedDirectoryKey : drepAliasKey;
 
   const indexed = await db.getRepository(Drep).find({
     select: {
       drepId: true,
       hex: true,
+      hasScript: true,
       isClaimed: true,
       voltaireDrepId: true,
       updatedAt: true,
@@ -147,7 +139,8 @@ export async function loadGatewayDirectoryRows(
   const campaignByKey = new Map<string, Drep>();
   const latestByKey = new Map<string, Drep>();
   for (const row of indexed) {
-    const key = drepAliasKey(row);
+    const key = joinKey(row);
+    if (pinned && snapshotDrepAlias(row.drepId) !== key) continue;
     aliases.set(row.drepId, key);
     if (!idsByKey.has(key)) idsByKey.set(key, []);
     idsByKey.get(key).push(row.drepId);
@@ -155,16 +148,24 @@ export async function loadGatewayDirectoryRows(
     if (row.isClaimed && !campaignByKey.has(key)) campaignByKey.set(key, row);
   }
   const rows = snapshot.map((row): Drep => {
-    const key = drepAliasKey({ drepId: row.drep_id, hex: row.hex });
+    const credential = {
+      drepId: row.drep_id,
+      hex: row.hex,
+      hasScript: row.has_script,
+    };
+    const key = joinKey(credential);
+    const native = nativeRows.get(row.drep_id);
     aliases.set(row.drep_id, key);
     const campaign = campaignByKey.get(key);
     const local = latestByKey.get(key);
     return Object.assign(new Drep(), {
       drepId: row.drep_id,
       hex: row.hex,
-      active: !row.retired,
+      active: native?.active ?? !row.retired,
       retired: row.retired,
       hasScript: row.has_script,
+      delegationVoteCount: native?.delegating_addresses,
+      governanceVoteCount: native?.voted_actions,
       votingPowerAda: formatLovelaceAsAda(BigInt(row.amount)),
       metadata: row.metadata,
       isClaimed: !!campaign,
@@ -176,13 +177,21 @@ export async function loadGatewayDirectoryRows(
   const keyForId = (id: string) => {
     let key = aliases.get(id);
     if (key === undefined) {
-      key = drepIdAliasKey(id);
+      key = pinned ? snapshotDrepAlias(id) : drepIdAliasKey(id);
       aliases.set(id, key);
     }
     return key;
   };
   const hasIndexedDRep = (id: string) => latestByKey.has(keyForId(id));
-  if (!search) return { rows, keyForId, hasIndexedDRep };
+  const pinnedFreshness = pinned
+    ? {
+        updatedAt: pinned.figures.updatedAt,
+        epoch: pinned.figures.epoch,
+        chainEpoch: pinned.figures.chainEpoch,
+      }
+    : null;
+  const source = { keyForId, hasIndexedDRep, pinnedFreshness };
+  if (!search) return { rows, ...source };
 
   // Keep Postgres's ILIKE and pg_trgm semantics when the metadata is not local.
   const searchRows = rows.map((row) => ({
@@ -206,7 +215,6 @@ export async function loadGatewayDirectoryRows(
   const matched = new Set(matches.map(({ drep_id }) => drep_id));
   return {
     rows: rows.filter((row) => matched.has(row.drepId)),
-    keyForId,
-    hasIndexedDRep,
+    ...source,
   };
 }

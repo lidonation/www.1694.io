@@ -25,7 +25,7 @@ const metrics = {
 };
 function stub() {
   cy.intercept('GET', '**/api/voters/*/governance-actions*', impactPage());
-  cy.intercept('GET', '**/api/misc/metrics', metrics);
+  cy.intercept({ method: 'GET', pathname: '**/api/misc/metrics' }, metrics);
   cy.intercept('GET', '**/api/dreps/vote-rationale*', {
     body: { comment: 'Because public accountability matters. '.repeat(30) },
   });

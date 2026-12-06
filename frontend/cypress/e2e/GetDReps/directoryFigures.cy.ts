@@ -26,7 +26,7 @@ const box = (name: string) =>
     .then(($figure) => $figure[0].getBoundingClientRect());
 
 function open(width: number, path = '/en/dreps/list', theme = 'light') {
-  cy.intercept('GET', `${backend()}/misc/metrics`, {
+  cy.intercept('GET', `${backend()}/misc/metrics?scope=directory`, {
     ...metrics,
     updatedAt: new Date(Date.now() - 12 * 60_000).toISOString(),
   }).as('metrics');
@@ -191,9 +191,9 @@ describe('Directory governance figures', () => {
   }
 
   it('keeps every label and shows dashes when the metrics request fails', () => {
-    cy.intercept('GET', `${backend()}/misc/metrics`, { statusCode: 500 }).as(
-      'metrics',
-    );
+    cy.intercept('GET', `${backend()}/misc/metrics?scope=directory`, {
+      statusCode: 500,
+    }).as('metrics');
     cy.viewport(1280, 1000);
     cy.visit('/en/dreps/list');
     cy.get(figures)

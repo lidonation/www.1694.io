@@ -1,4 +1,5 @@
 import { getDRepFreshness } from 'src/governance/drep-freshness';
+import { getPinnedDRepDirectory } from 'src/governance/pinned-drep-directory';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -276,6 +277,19 @@ export class MiscellaneousService {
       throw new HttpException('Invalid URL format: no protocol specified', 400);
     }
     return protocolMatch[1].toLowerCase();
+  }
+
+  async getDirectoryMetrics() {
+    const pinned = await getPinnedDRepDirectory(this.blockfrostService);
+    if (!pinned) return this.getMetrics();
+    const [stake] =
+      await this.voltaireDb.query<{ total_lovelace: string }[]>(
+        TOTAL_LIVE_STAKE_SQL,
+      );
+    return {
+      ...pinned.figures,
+      totalLiveStake: sumLovelaceAsAda([stake?.total_lovelace]),
+    };
   }
 
   async getMetrics(): Promise<Metrics> {

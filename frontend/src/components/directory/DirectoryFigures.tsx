@@ -105,7 +105,7 @@ export function DirectoryFigures() {
     metrics,
     isMetricsLoading: loading,
     isMetricsError: error,
-  } = useGetMetricsQuery();
+  } = useGetMetricsQuery('directory');
   const now = useNow({ updateInterval: 60000 }).getTime();
   const [open, setOpen] = useState(false);
   const data = error || loading ? undefined : metrics;
