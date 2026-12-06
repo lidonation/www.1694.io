@@ -70,6 +70,22 @@ test('reads every wallet-link change, with the reason a link ending carries (#51
     ['Wallet link revoked', 'We moved the deposit address'],
   ]);
 });
+test("reads a link made by a script address's own transaction (#520)", () => {
+  const parsed = entityRecordSchema.parse({
+    ...page,
+    data: [
+      {
+        ...entry,
+        change: 'Wallet linked by transaction',
+        author: 'The entity',
+      },
+    ],
+    totalItems: 1,
+  });
+  expect(parsed.data[0]).toMatchObject({
+    change: 'Wallet linked by transaction',
+  });
+});
 test('malformed dates, changes and inconsistent paging fail closed, not empty', () => {
   for (const data of [
     [{ ...entry, recordedAt: 'not a date' }],

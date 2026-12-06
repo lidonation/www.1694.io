@@ -21,6 +21,7 @@ export const entityRecordChanges = {
   'Proposal tie removed': 'proposalUntied',
   'Wallet linked by signed message': 'walletLinked',
   'Wallet linked by signed message, signed offline': 'walletLinkedOffline',
+  'Wallet linked by transaction': 'walletLinkedTransaction',
   'Wallet link withdrawn': 'walletWithdrawn',
   'Wallet link revoked': 'walletRevoked',
 } as const;

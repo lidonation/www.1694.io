@@ -3806,6 +3806,7 @@
       "proposalUntied": "Proposal tie removed",
       "walletLinked": "Wallet linked by signed message",
       "walletLinkedOffline": "Wallet linked by signed message, signed offline",
+      "walletLinkedTransaction": "Wallet linked by transaction",
       "walletWithdrawn": "Wallet link withdrawn",
       "walletRevoked": "Wallet link revoked"
     }
@@ -4428,7 +4429,13 @@
     "failures": {
       "another_address_signed": "Another address signed. No link was made.",
       "challenge_expired": "The challenge expired. No link was made.",
-      "challenge_used": "This challenge has already been used."
+      "challenge_used": "This challenge has already been used.",
+      "not_authorised": "The return address did not have to authorise that transaction. No link was made.",
+      "before_challenge": "That transaction is older than the challenge. No link was made.",
+      "after_expiry": "That transaction was included after the challenge expired. No link was made.",
+      "rolled_back": "That transaction was rolled back. No link was made.",
+      "metadata_differs": "The transaction’s metadata is not exactly the challenge. No link was made.",
+      "refused_by_reviewer": "A person at Lido Nation refused this proof. No link was made."
     },
     "personReason": "A person must read the script before any link can be published.",
     "ended": "It left the public list; the Record keeps when and why.",

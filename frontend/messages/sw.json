@@ -3806,6 +3806,7 @@
       "proposalUntied": "Uhusiano wa pendekezo umeondolewa",
       "walletLinked": "Pochi imeunganishwa kwa ujumbe uliotiwa saini",
       "walletLinkedOffline": "Pochi imeunganishwa kwa ujumbe uliotiwa saini nje ya mtandao",
+      "walletLinkedTransaction": "Pochi imeunganishwa kwa muamala",
       "walletWithdrawn": "Muunganisho wa pochi umeondolewa",
       "walletRevoked": "Muunganisho wa pochi umebatilishwa"
     }
@@ -4283,7 +4284,13 @@
     "failures": {
       "another_address_signed": "Anwani nyingine ilitia saini. Hakuna kiungo kilichoundwa.",
       "challenge_expired": "Changamoto imeisha muda. Hakuna kiungo kilichoundwa.",
-      "challenge_used": "Changamoto hii imeshatumika."
+      "challenge_used": "Changamoto hii imeshatumika.",
+      "not_authorised": "Anwani ya kurejeshewa haikulazimika kuidhinisha muamala huo. Hakuna kiungo kilichoundwa.",
+      "before_challenge": "Muamala huo ni wa zamani kuliko changamoto. Hakuna kiungo kilichoundwa.",
+      "after_expiry": "Muamala huo uliingizwa baada ya changamoto kuisha muda. Hakuna kiungo kilichoundwa.",
+      "rolled_back": "Muamala huo ulirudishwa nyuma. Hakuna kiungo kilichoundwa.",
+      "metadata_differs": "Metadata ya muamala si sawa kabisa na changamoto. Hakuna kiungo kilichoundwa.",
+      "refused_by_reviewer": "Mtu wa Lido Nation alikataa uthibitisho huu. Hakuna kiungo kilichoundwa."
     },
     "personReason": "Mtu lazima asome hati kabla ya kiungo chochote kuchapishwa.",
     "ended": "Imeondoka kwenye orodha ya umma; Rekodi inahifadhi lini na kwa nini.",

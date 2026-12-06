@@ -81,6 +81,40 @@ test('invalid/incomplete rows and impossible action routes fail closed', async (
       .success,
   ).toBe(false);
 });
+test("reads the states of a script address's transaction proof (#520)", () => {
+  expect(
+    managedWalletLinkSchema.safeParse({
+      ...walletRow,
+      kind: 'native_script',
+      method: 'transaction',
+    }).success,
+  ).toBe(true);
+  for (const failure of [
+    'not_authorised',
+    'before_challenge',
+    'after_expiry',
+    'rolled_back',
+    'metadata_differs',
+    'refused_by_reviewer',
+  ])
+    expect(
+      managedWalletLinkSchema.safeParse({
+        ...walletRow,
+        kind: 'native_script',
+        state: 'proof_failed',
+        method: null,
+        provedAt: null,
+        failure,
+      }).success,
+    ).toBe(true);
+  expect(
+    managedWalletLinkSchema.safeParse({
+      ...walletRow,
+      state: 'proof_failed',
+      failure: 'guessed',
+    }).success,
+  ).toBe(false);
+});
 test('withdrawal validates reason and identity, sends only reason, and checks receipt', async () => {
   const ended = {
     ...walletRow,
