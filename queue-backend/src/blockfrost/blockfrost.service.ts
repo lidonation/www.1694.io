@@ -448,6 +448,41 @@ export class BlockfrostService {
     });
   }
 
+  /** Transactions carrying a metadata label, newest first: the wallet-link watcher's search (#520). */
+  async getTransactionsByMetadataLabel(
+    label: string,
+    page = 1,
+    count = 100,
+  ): Promise<{ tx_hash: string; json_metadata: unknown }[]> {
+    const rows = await this.executeWithFallback<unknown>({
+      method: 'GET',
+      endpoint: `/metadata/txs/labels/${encodeURIComponent(label)}?page=${page}&count=${count}&order=desc`,
+      live: true,
+    });
+    if (!Array.isArray(rows))
+      throw new HttpException('Invalid Cardano list response', 503);
+    return rows;
+  }
+
+  /** Script type and size for a hash seen on chain. */
+  async getScriptInfo(
+    hash: string,
+  ): Promise<{ type?: string; serialised_size?: number | null }> {
+    return this.executeWithFallback({
+      method: 'GET',
+      endpoint: `/scripts/${encodeURIComponent(hash)}`,
+      live: true,
+    });
+  }
+
+  async getScriptCbor(hash: string): Promise<{ cbor?: string }> {
+    return this.executeWithFallback({
+      method: 'GET',
+      endpoint: `/scripts/${encodeURIComponent(hash)}/cbor`,
+      live: true,
+    });
+  }
+
   async getTransactionCbor(txHash: string): Promise<{ cbor: string }> {
     return this.executeWithFallback({
       method: 'GET',

@@ -23,6 +23,7 @@ import { Queues } from '../queue.types';
     BullModule.registerQueue({
       name: Queues.TIMELINE_WATCHER,
     }),
+    BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
   ],
   providers: [JobSchedulerService],
 })

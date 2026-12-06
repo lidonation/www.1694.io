@@ -11,6 +11,7 @@ export enum Queues {
   TIMELINE_WATCHER = 'timeline-watcher',
   TREASURY_HISTORY = 'treasury-history',
   DELEGATION_STAKE_HISTORY = 'delegation-stake-history',
+  WALLET_LINK_PROOF = 'wallet-link-proof',
 }
 
 export enum JobTypes {

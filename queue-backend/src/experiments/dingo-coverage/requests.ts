@@ -208,4 +208,26 @@ export const REQUESTS: {
     path: '/txs/tx/cbor',
     response: { cbor: 'a100' },
   },
+  {
+    method: 'getTransactionsByMetadataLabel',
+    args: ['1694', 2, 50],
+    path: '/metadata/txs/labels/1694?page=2&count=50&order=desc',
+    response: [{ tx_hash: 'a'.repeat(64), json_metadata: { nonce: 'n' } }],
+  },
+  {
+    method: 'getScriptInfo',
+    args: ['script'],
+    path: '/scripts/script',
+    response: {
+      script_hash: 'script',
+      type: 'timelock',
+      serialised_size: null,
+    },
+  },
+  {
+    method: 'getScriptCbor',
+    args: ['script'],
+    path: '/scripts/script/cbor',
+    response: { cbor: '8200' },
+  },
 ];
