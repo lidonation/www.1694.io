@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "method": "submitTransaction",
+  "result": {
+    "transaction": {
+      "id": "ef4b8b6656a5247f730aeb75ca6fc2185c3378d336e653a4081183c8ec777f4f"
+    }
+  },
+  "id": "submitTransaction"
+}
