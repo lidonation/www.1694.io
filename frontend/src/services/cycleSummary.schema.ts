@@ -128,3 +128,14 @@ export const summaryPath = (group: string, cycle: string) =>
 export function parseCycleSummary(value: unknown): CycleSummary {
   return { ...response.parse(value), series: {} } as CycleSummary;
 }
+
+/** Rejects a summary response read for another group or cycle. */
+export function assertCycleScope<T extends { group: string; cycle: string }>(
+  data: T,
+  group: string,
+  cycle: string,
+): T {
+  if (data.group !== group || data.cycle !== cycle)
+    throw new Error('Cycle summary scope mismatch');
+  return data;
+}

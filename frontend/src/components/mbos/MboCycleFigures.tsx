@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import {
@@ -20,7 +20,10 @@ import { cx, outlinedControl } from '@/components/ui/classes';
 import { cycleSummaryResponseQuery } from '@/hooks/useCycleSummary';
 import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { cycleFiguresSchema } from '@/services/cycleFigures.schema';
-import { parseCycleSummary } from '@/services/cycleSummary.schema';
+import {
+  assertCycleScope,
+  parseCycleSummary,
+} from '@/services/cycleSummary.schema';
 import { fundingCycleSchema } from '@/lib/fundingGroups';
 import type { MboGroup } from '@/lib/mboGroups';
 import { MboSourceLine } from './MboSourceLine';
@@ -33,13 +36,24 @@ const cycleQuery = ({ group, cycle }: Scope) => ({
   refetchOnWindowFocus: false,
 });
 
-function checkScope<T extends { group: string; cycle: string }>(
-  data: T,
-  { group, cycle }: Scope,
-) {
-  if (data.group !== group.slug || data.cycle !== cycle.slug)
-    throw new Error('Cycle figures scope mismatch');
-  return data;
+/**
+ * Stable, validated projections of the shared response. Inline selectors
+ * would re-run the schema parse on every render of each observer.
+ */
+function useScopedSelects({ group, cycle }: Scope) {
+  return useMemo(
+    () => ({
+      summary: (data: unknown) =>
+        assertCycleScope(parseCycleSummary(data), group.slug, cycle.slug),
+      charts: (data: unknown) =>
+        assertCycleScope(
+          cycleFiguresSchema.parse(data),
+          group.slug,
+          cycle.slug,
+        ),
+    }),
+    [group.slug, cycle.slug],
+  );
 }
 
 const cycleMetadata = fundingCycleSchema.pick({
@@ -51,25 +65,29 @@ export function MboCycleFigures({ group, cycle }: Scope) {
   const t = useTranslations('mboDetail');
   const figures = useTranslations('cycleFigures');
   const id = useId();
-  const metadata = useQuery({
-    ...fundingCycleQuery(group.slug, cycle.slug),
-    retry: false,
-    select: (data) => {
+  const selectMetadata = useCallback(
+    (data: { group?: { slug: string } | null }) => {
       const parsed = cycleMetadata.parse(data);
       if (parsed.cycle.slug !== cycle.slug || data.group?.slug !== group.slug)
         throw new Error('Cycle metadata scope mismatch');
       return parsed;
     },
+    [group.slug, cycle.slug],
+  );
+  const metadata = useQuery({
+    ...fundingCycleQuery(group.slug, cycle.slug),
+    retry: false,
+    select: selectMetadata,
   });
-  const scope = { group, cycle };
+  const select = useScopedSelects({ group, cycle });
   // Two validated projections: an invalid chart does not hide usable cards.
   const summary = useQuery({
-    ...cycleQuery(scope),
-    select: (data) => checkScope(parseCycleSummary(data), scope),
+    ...cycleQuery({ group, cycle }),
+    select: select.summary,
   });
   const charts = useQuery({
-    ...cycleQuery(scope),
-    select: (data) => checkScope(cycleFiguresSchema.parse(data), scope),
+    ...cycleQuery({ group, cycle }),
+    select: select.charts,
   });
   const kind = summary.data?.kind;
   const steps = metadata.isError ? undefined : metadata.data?.cycle.steps;
@@ -163,10 +181,10 @@ export function MboCycleSources({ group, cycle }: Scope) {
   const t = useTranslations('mboDetail');
   const summaryCopy = useTranslations('cycleSummary');
   const figures = useTranslations('cycleFigures');
-  const scope = { group, cycle };
+  const select = useScopedSelects({ group, cycle });
   const query = useQuery({
-    ...cycleQuery(scope),
-    select: (data) => checkScope(parseCycleSummary(data), scope),
+    ...cycleQuery({ group, cycle }),
+    select: select.summary,
   });
   const [expanded, setExpanded] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);

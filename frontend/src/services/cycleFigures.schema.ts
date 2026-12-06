@@ -3,6 +3,7 @@ import { BUILDER_DAO_GROUP, BUILDER_DAO_ROUNDS } from '@/lib/fundingGroups';
 import type { CycleSummaryBase } from './cycleSummary.types';
 import {
   amount,
+  assertCycleScope,
   available,
   comparison,
   count,
@@ -68,9 +69,7 @@ export async function readCycleFigures(
 ): Promise<CycleFiguresSeed> {
   const scoped = async (slug: string) => {
     const result = cycleFiguresSchema.parse(await read(group, slug));
-    if (result.group !== group || result.cycle !== slug)
-      throw new Error('Cycle figures scope mismatch');
-    return result;
+    return assertCycleScope(result, group, slug);
   };
   const reads = new Map<string, Promise<CycleFigures>>();
   const once = (slug: string) => {

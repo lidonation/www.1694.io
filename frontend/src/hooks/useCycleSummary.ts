@@ -2,7 +2,11 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/services/axiosInstance';
-import { parseCycleSummary, summaryPath } from '@/services/cycleSummary.schema';
+import {
+  assertCycleScope,
+  parseCycleSummary,
+  summaryPath,
+} from '@/services/cycleSummary.schema';
 
 /**
  * Shared read of a cycle's public summary response. The cards and the chart
@@ -32,9 +36,7 @@ export function useCycleSummary(group?: string, cycle?: string) {
       const data = parseCycleSummary(
         await client.fetchQuery(cycleSummaryResponseQuery(group!, cycle!)),
       );
-      if (data.group !== group || data.cycle !== cycle)
-        throw new Error('Summary scope does not match the selected cycle');
-      return data;
+      return assertCycleScope(data, group!, cycle!);
     },
     retry: false,
     staleTime: 60_000,
