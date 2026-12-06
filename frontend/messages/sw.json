@@ -2700,6 +2700,7 @@
     "noProgrammeAwards": "{group} haijachapisha ruzuku zozote."
   },
   "cycleFigures": {
+    "chartsTitle": "Chati za mzunguko",
     "title": "Takwimu za mzunguko",
     "show": "Onyesha takwimu za mzunguko",
     "hide": "Ficha takwimu za mzunguko",
@@ -3936,6 +3937,16 @@
     }
   },
   "mboDetail": {
+    "cycleSummaryUnavailable": "Muhtasari wa mzunguko haukuweza kupakiwa. Takwimu ambazo hazikupatikana si sifuri.",
+    "cycleSummaryPartial": "Baadhi ya vyanzo havikuweza kupakiwa. Takwimu kutoka vyanzo vingine bado zinapatikana.",
+    "cycleDetailsUnavailable": "Maelezo ya mzunguko, ikiwemo hatua yoyote ya mamlaka, hayakuweza kupakiwa.",
+    "retryCycleSummary": "Jaribu kupakia muhtasari wa mzunguko tena",
+    "sourceComparison": "Ulinganisho wa vyanzo",
+    "showComparison": "Onyesha ulinganisho wa vyanzo",
+    "hideComparison": "Ficha ulinganisho wa vyanzo",
+    "comparisonUnavailable": "Ulinganisho wa vyanzo haukuweza kupakiwa. Jaribu kupakia muhtasari wa mzunguko tena.",
+    "comparisonScope": "Vyanzo vinaweza kujumuisha rekodi au vipindi tofauti. Takwimu iliyoripotiwa si kiasi kilichothibitishwa kwenye mnyororo.",
+    "noComparison": "Hakuna ulinganisho wa vyanzo uliochapishwa kwa mzunguko huu.",
     "ownWork": "Ufadhili wa kazi zake yenyewe",
     "ownWorkLead": "Fuatilia mapendekezo, fedha zilizoidhinishwa, malipo na utekelezaji. Hizi si fedha zinazosimamiwa kwa ajili ya timu nyingine.",
     "noRecords": "Hakuna rekodi za ruzuku zilizothibitishwa zilizopakiwa",

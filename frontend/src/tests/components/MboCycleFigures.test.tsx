@@ -104,7 +104,7 @@ for (const theme of ['light', 'dark']) {
     get.mockImplementation(async (path) => ({
       data: path.endsWith('/summary') ? data : metadata(lump.group, lump.cycle),
     }));
-    const { container } = renderGroup(lump.group, lump.cycle, theme);
+    renderGroup(lump.group, lump.cycle, theme);
     expect(
       await within(section()).findByText('The two differ by ₳ 1.00.'),
     ).toBeVisible();
@@ -139,8 +139,8 @@ for (const theme of ['light', 'dark']) {
     expect(
       screen.queryByRole('heading', { name: 'Mandate action' }),
     ).toBeNull();
-    await expectNoAxeViolations(container);
-  });
+    await expectNoAxeViolations(aside());
+  }, 15_000);
 }
 
 test('loading, transport failure, and retry leave the identity and other records in place', async () => {

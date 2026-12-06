@@ -2700,6 +2700,7 @@
     "noProgrammeAwards": "{group} は交付を公開していません。"
   },
   "cycleFigures": {
+    "chartsTitle": "サイクルのグラフ",
     "title": "サイクルの数値",
     "show": "サイクルの数値を表示",
     "hide": "サイクルの数値を非表示",
@@ -3936,6 +3937,16 @@
     }
   },
   "mboDetail": {
+    "cycleSummaryUnavailable": "サイクルの概要を読み込めませんでした。取得できなかった数値はゼロではありません。",
+    "cycleSummaryPartial": "一部の情報源を読み込めませんでした。他の情報源の数値は引き続き表示されます。",
+    "cycleDetailsUnavailable": "マンデートに関するアクションを含むサイクルの詳細を読み込めませんでした。",
+    "retryCycleSummary": "サイクルの概要を再読み込み",
+    "sourceComparison": "情報源の比較",
+    "showComparison": "情報源の比較を表示",
+    "hideComparison": "情報源の比較を非表示",
+    "comparisonUnavailable": "情報源の比較を読み込めませんでした。サイクルの概要を再読み込みしてください。",
+    "comparisonScope": "情報源によって対象の記録や期間が異なる場合があります。報告された数値は、オンチェーンで検証された金額ではありません。",
+    "noComparison": "このサイクルの情報源の比較は公開されていません。",
     "ownWork": "自らの活動のための資金",
     "ownWorkLead": "提案、承認済み助成金、支払い、実施状況を確認します。他のチームのために管理する資金ではありません。",
     "noRecords": "検証済みの助成記録が読み込まれていません",

@@ -2700,6 +2700,7 @@
     "noProgrammeAwards": "{group} hat keine Bewilligungen veröffentlicht."
   },
   "cycleFigures": {
+    "chartsTitle": "Diagramme zum Zyklus",
     "title": "Zykluszahlen",
     "show": "Zykluszahlen anzeigen",
     "hide": "Zykluszahlen ausblenden",
@@ -3936,6 +3937,16 @@
     }
   },
   "mboDetail": {
+    "cycleSummaryUnavailable": "Die Zyklusübersicht konnte nicht geladen werden. Fehlende Werte sind keine Nullwerte.",
+    "cycleSummaryPartial": "Einige Quellen konnten nicht geladen werden. Zahlen aus anderen Quellen sind weiterhin verfügbar.",
+    "cycleDetailsUnavailable": "Die Zyklusdetails einschließlich einer etwaigen Mandatsaktion konnten nicht geladen werden.",
+    "retryCycleSummary": "Zyklusübersicht erneut laden",
+    "sourceComparison": "Quellenvergleich",
+    "showComparison": "Quellenvergleich anzeigen",
+    "hideComparison": "Quellenvergleich ausblenden",
+    "comparisonUnavailable": "Der Quellenvergleich konnte nicht geladen werden. Laden Sie die Zyklusübersicht erneut.",
+    "comparisonScope": "Quellen können unterschiedliche Datensätze oder Zeiträume abdecken. Ein gemeldeter Betrag ist kein verifizierter On-Chain-Betrag.",
+    "noComparison": "Für diesen Zyklus wurde kein Quellenvergleich veröffentlicht.",
     "ownWork": "Finanzierung eigener Arbeit",
     "ownWorkLead": "Anträge, zugesagte Mittel, Zahlungen und Umsetzung verfolgen. Dies sind keine für andere Teams verwalteten Mittel.",
     "noRecords": "Keine überprüften Fördernachweise geladen",
