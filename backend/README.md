@@ -235,3 +235,30 @@ whole-app database. Use the existing e2e service variables and fixture URLs, a
 local Redis, and disposable JWT/session-encryption keys. Its chain-tip response
 is a fixture; it is not live chain acceptance. Match the require-based TypeORM
 entity loader when adding whole-app repository-backed assertions.
+
+### Constitution version history
+
+`GET /constitution` returns `{ network, ledgerStatus, inForceVersionId,
+ledgerConstitution, versions }`. `versions` contains every indexed
+`new_constitution` action newest first, followed by the network's Conway genesis
+Interim Constitution. `leftForceEpoch` is inclusive. A missing optional script,
+a missing indexed anchor, and the Interim's lack of a governance action use
+`null`. Anchor URLs are raw on-chain metadata: the API does not follow them.
+
+The queue saves the Blockfrost-compatible `governance_description` unchanged;
+the document anchor and optional script are in `NewConstitution.contents[1]`,
+not in the proposal's rationale metadata. The Interim constants come from the
+[official network configurations](https://book.world.dev.cardano.org/environments.html).
+Mainnet enters Conway at epoch 507 and Preview at 646. Only mainnet uses the
+friendly action aliases in spec 13 §12.1.
+
+The chain gateway (or direct Blockfrost host) selects the network. The backend
+calls the corresponding Koios Ogmios `queryLedgerState/constitution` with a
+bounded timeout and a short per-network cache. No new secret or migration is
+needed. `unavailable` means no usable ledger response; `unmatched` means the
+ledger responded but its document and guardrails script did not both match a
+known effective or pending version. Neither case marks a version in force. `unknown` is used when an
+indexed enactment is not known to have been replaced and the ledger does not
+confirm it is current. Do not select the newest enacted row as a fallback.
+
+Run `pnpm test src/constitution` and `pnpm test:e2e test/constitution.e2e-spec.ts`.
