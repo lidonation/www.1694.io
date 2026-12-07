@@ -11,7 +11,6 @@ import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { cx, focusRing } from '@/components/ui/classes';
 import { entityPath } from '@/lib/entityRoutes';
-import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { kindLabel, longDate } from '@/lib/reviewCopy';
 import { reviewEntityMergePath, reviewPath } from '@/lib/reviewRoutes';
 import { readReviewEntity } from '@/services/requests/reviewEntities';
@@ -30,14 +29,16 @@ import {
   ReviewLoading,
   useReviewTitle,
 } from './ReviewChrome';
-import { ReviewEntitiesList } from './ReviewEntities';
+import {
+  actionHref,
+  publicEntityCache,
+  ReviewEntitiesList,
+} from './ReviewEntities';
 import { NoticeBox, WhatThisWrites } from './ReviewParts';
 import { reviewKey, useReviewSession } from './useReview';
 
 const quantity = (n: number, label: string) =>
   `${n} ${label}${n === 1 ? '' : 's'}`;
-const actionHref = (id: string) =>
-  `${governanceActionPath}/${encodeURIComponent(id)}`;
 const grid = 'grid min-w-0 gap-4 md:grid-cols-2';
 
 export function ReviewEntityMerge({
@@ -103,6 +104,7 @@ export function ReviewEntityMerge({
           comparison={comparison.data}
           back={back}
           picker={reviewEntityMergePath(slug)}
+          onCompareAgain={() => void comparison.refetch()}
         />
       ) : source.data ? (
         <>
@@ -127,10 +129,12 @@ function MergeChoice({
   comparison,
   back,
   picker,
+  onCompareAgain,
 }: {
   comparison: MergeComparison;
   back: string;
   picker: string;
+  onCompareAgain: () => void;
 }) {
   const { identity } = useReviewSession();
   const client = useQueryClient();
@@ -151,7 +155,7 @@ function MergeChoice({
     void client.invalidateQueries({
       predicate: ({ queryKey: [root, account, section] }) =>
         (root === 'review' && account === identity && section !== 'merge') ||
-        (typeof root === 'string' && /^entit(y|ies)-/.test(root)),
+        publicEntityCache(root),
     });
   };
   const boxes = [first, second].map((entry) => {
@@ -284,6 +288,10 @@ function MergeChoice({
           finalFocus={() => trigger.current}
           onClose={() => setOpen(false)}
           onMerged={onMerged}
+          onCompareAgain={() => {
+            setOpen(false);
+            onCompareAgain();
+          }}
         />
       )}
     </>
@@ -385,22 +393,32 @@ function Blockers({ blockers }: { blockers: MergeBlocker[] }) {
   );
 }
 
+const failures = {
+  conflict:
+    'The entries changed or need a decision before they can be merged. Compare them again before retrying.',
+  gone: 'The entries are no longer available to merge. Check the entries and your review access.',
+  unknown: 'Your choice is kept. Check the entries before trying again.',
+};
+
 function ConfirmMerge({
   stays,
   goes,
   finalFocus,
   onClose,
   onMerged,
+  onCompareAgain,
 }: {
   stays: MergeEntry;
   goes: MergeEntry;
   finalFocus: () => HTMLElement | null;
   onClose: () => void;
   onMerged: (result: MergeResult) => void;
+  /** After a 409 the comparison is stale: read it again (new blockers, or an entry already merged). */
+  onCompareAgain: () => void;
 }) {
   const active = useRef<AbortController | null>(null);
   const [pending, setPending] = useState(false);
-  const [failure, setFailure] = useState('');
+  const [failure, setFailure] = useState<keyof typeof failures | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   const keep = stays.entity;
   const remove = goes.entity;
@@ -409,20 +427,16 @@ function ConfirmMerge({
     const controller = new AbortController();
     active.current = controller;
     setPending(true);
-    setFailure('');
+    setFailure(null);
     try {
       onMerged(
         await mergeReviewEntities(remove.slug, keep.slug, controller.signal),
       );
     } catch (error) {
       if (controller.signal.aborted) return;
-      setFailure(
-        reviewConflict(error)
-          ? 'The entries changed or need a decision before they can be merged. Compare them again before retrying.'
-          : reviewNotFound(error)
-            ? 'The entries are no longer available to merge. Check the entries and your review access.'
-            : 'Your choice is kept. Check the entries before trying again.',
-      );
+      if (reviewConflict(error)) setFailure('conflict');
+      else if (reviewNotFound(error)) setFailure('gone');
+      else setFailure('unknown');
     } finally {
       active.current = null;
       if (!controller.signal.aborted) setPending(false);
@@ -465,8 +479,15 @@ function ConfirmMerge({
         </p>
         {failure && (
           <Alert kind="danger" title="The merge was not confirmed">
-            {failure}
+            {failures[failure]}
           </Alert>
+        )}
+        {failure === 'conflict' && (
+          <div>
+            <Button variant="secondary" onClick={onCompareAgain}>
+              Compare again
+            </Button>
+          </div>
         )}
         <WhatThisWrites
           writes={{

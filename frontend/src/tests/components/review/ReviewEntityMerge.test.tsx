@@ -52,7 +52,7 @@ function mount(
     detail?: boolean;
     proposed?: string;
     decision?: () => Promise<Response>;
-    blocked?: boolean;
+    blocked?: boolean | (() => boolean);
     denied?: boolean;
   } = {},
 ) {
@@ -84,7 +84,9 @@ function mount(
       return Response.json({
         entries,
         proposedToStay: opts.proposed ?? source.slug,
-        blockers: opts.blocked
+        blockers: (
+          typeof opts.blocked === 'function' ? opts.blocked() : opts.blocked
+        )
           ? [
               {
                 kind: 'untied_action',
@@ -224,4 +226,38 @@ test('does not request the comparison when review access is denied', async () =>
   expect(
     fetch.mock.calls.every(([url]) => url.endsWith('/entity-review/queues')),
   ).toBe(true);
+});
+test('a conflicting write offers a fresh comparison that shows the new blockers', async () => {
+  let posted = false;
+  const fetch = mount({
+    blocked: () => posted,
+    decision: async () => {
+      posted = true;
+      return new Response(null, { status: 409 });
+    },
+  });
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Merge the entries…' }),
+  );
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Merge entries' }),
+  );
+  expect(
+    await within(dialog).findByText(/Compare them again before retrying/),
+  ).toBeVisible();
+  expect(
+    within(dialog).getByRole('button', { name: 'Merge entries' }),
+  ).toBeDisabled();
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Compare again' }),
+  );
+  expect(await screen.findByText('Settle these before merging')).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Merge the entries…' }),
+  ).toBeDisabled();
+  expect(
+    fetch.mock.calls.filter(([url]) => url.includes('/merge?with=')),
+  ).toHaveLength(2);
 });
