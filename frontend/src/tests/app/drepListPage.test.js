@@ -2,9 +2,14 @@ import { beforeEach, test, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider, createTranslator } from 'next-intl';
 import DRepListPage, { generateMetadata } from '@/app/[locale]/dreps/list/page';
+import DirectoryLayout from '@/app/[locale]/dreps/list/layout';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
 
+vi.mock('next/navigation', async (original) => ({
+  ...(await original()),
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('@/components/votingCenter/useVotingCenter', () => ({
   useGovernanceSession: () => ({ data: null, isPending: false }),
 }));
@@ -46,10 +51,14 @@ vi.mock('@/components/directory/DirectoryResults', () => ({
   ),
 }));
 async function page(locale = 'en', search = {}) {
-  return await DRepListPage({
-    params: Promise.resolve({ locale }),
-    searchParams: Promise.resolve(search),
-  });
+  return (
+    <DirectoryLayout>
+      {await DRepListPage({
+        params: Promise.resolve({ locale }),
+        searchParams: Promise.resolve(search),
+      })}
+    </DirectoryLayout>
+  );
 }
 beforeEach(() => vi.clearAllMocks());
 test('localized frame has one H1, exact board lead, overview link, shared breadcrumbs and ordered named slots', async () => {

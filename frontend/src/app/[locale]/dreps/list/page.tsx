@@ -1,5 +1,3 @@
-import { DirectoryMatchProvider } from '@/components/directory/DirectoryMatchProvider';
-import { DirectoryFrame } from '@/components/directory/DirectoryFrame';
 import { Suspense } from 'react';
 import { DirectoryLoading } from '@/components/directory/DirectoryLoading';
 import { DirectoryResults } from '@/components/directory/DirectoryResults';
@@ -41,14 +39,9 @@ export default async function DRepListPage({
   if (!isLocale(locale)) notFound();
   const search = await searchParams;
   const state = parseDirectoryState(search);
-  const requested = parseDirectoryState(search, true);
   return (
-    <DirectoryMatchProvider state={requested}>
-      <DirectoryFrame>
-        <Suspense fallback={<DirectoryLoading page={state.page} />}>
-          <DirectoryResults state={state} />
-        </Suspense>
-      </DirectoryFrame>
-    </DirectoryMatchProvider>
+    <Suspense fallback={<DirectoryLoading page={state.page} />}>
+      <DirectoryResults state={state} />
+    </Suspense>
   );
 }

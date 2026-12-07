@@ -7,6 +7,10 @@ const choose = (current: string, option: string) => {
 };
 
 describe('Directory search, filters and sort (#293)', () => {
+  beforeEach(() => {
+    cy.intercept('GET', '**/auth/governance/session', { statusCode: 401 });
+  });
+
   it('filters, sorts and clears from the row at 1280 px without adding history', () => {
     cy.viewport(1280, 900);
     cy.visit('/en/dreps');
@@ -51,6 +55,40 @@ describe('Directory search, filters and sort (#293)', () => {
     cy.get('[role="listbox"]').should('not.be.visible');
     cy.focused().should('contain.text', 'Status: Any');
     cy.location('search').should('eq', '');
+  });
+
+  it('keeps the submitted Home search visible until the directory results arrive', () => {
+    const query = 'directory-state-slow';
+    cy.visit('/en');
+    cy.intercept({ pathname: '/en/dreps/list', query: { s: query } }, (req) => {
+      req.continue((res) => res.setDelay(400));
+    });
+    cy.get('form[role="search"] input').type(query);
+    let lostQuery = false;
+    let frameId: number;
+    cy.window().then((win) => {
+      const sample = () => {
+        const inputs = win.document.querySelectorAll<HTMLInputElement>(
+          'main input[type="search"]',
+        );
+        if (
+          ![...inputs].some(
+            (input) => input.getClientRects().length && input.value === query,
+          )
+        )
+          lostQuery = true;
+        frameId = win.requestAnimationFrame(sample);
+      };
+      sample();
+    });
+    cy.get('form[role="search"] button[type="submit"]').click();
+    frame().find('.dreps-table-wrapper').should('contain.text', 'Ada Lovelace');
+    cy.window().then((win) => {
+      win.cancelAnimationFrame(frameId);
+      expect(lostQuery, 'search stayed visible throughout navigation').to.eq(
+        false,
+      );
+    });
   });
 
   it('searches after a pause and clears with the button', () => {
