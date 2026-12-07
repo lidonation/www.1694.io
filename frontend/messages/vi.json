@@ -4859,7 +4859,56 @@
       "signals": "Nhiều tín hiệu nhất"
     },
     "voteOnSeveral": "Bỏ phiếu cho nhiều hành động",
-    "voteOnSeveralLater": "Chưa thể bỏ phiếu cho nhiều hành động cùng lúc.",
+    "batch": {
+      "choose": "Chọn các hành động có phiếu đã lưu theo thứ tự hạn chót.",
+      "selected": "Đã chọn {count, number} hành động",
+      "saved": "{title} — {choice}",
+      "anchored": "Có kèm lý do đã công bố",
+      "unpublished": "Không kèm lý do chưa công bố",
+      "noAnchor": "Không có liên kết lý do",
+      "includeSurvey": "Kèm câu trả lời khảo sát nếu có",
+      "wallet": "Ví",
+      "noWallet": "Kết nối ví CIP-95 để xem lại lô phiếu.",
+      "payment": "Thanh toán phí",
+      "review": "Xem lại giao dịch",
+      "preparing": "Đang chuẩn bị giao dịch…",
+      "empty": "Không có phiếu đã lưu sẵn sàng để bỏ theo lô.",
+      "signatures": "Còn {count, number} chữ ký",
+      "independent": "Các giao dịch độc lập. Nếu giao dịch sau bị từ chối hoặc thất bại, phiếu đã xác nhận vẫn được tính.",
+      "transaction": "Giao dịch {index, number}",
+      "size": "{size, number} trên {limit, number} byte",
+      "fee": "Phí ước tính: {fee}",
+      "surveyAnswer": "Câu trả lời khảo sát: {choice} ({source})",
+      "noSurvey": "Không có câu trả lời khảo sát",
+      "anchor": "Liên kết lý do: {url}",
+      "sign": "Ký giao dịch {index, number}",
+      "retry": "Ký lại giao dịch {index, number}",
+      "reviewUnsent": "Xem lại phiếu chưa gửi",
+      "mode": {
+        "sponsored": "1694.io tài trợ",
+        "self-pay": "Thanh toán từ ví"
+      },
+      "source": {
+        "linked": "Do hành động liên kết",
+        "pinned": "Do 1694.io ghim",
+        "platform": "Do 1694.io công bố"
+      },
+      "outcome": {
+        "ready": "Chưa gửi",
+        "signing": "Đang chờ chữ ký từ ví…",
+        "pending": "Đang chờ xác nhận…",
+        "confirmed": "Đã xác nhận",
+        "declined": "Đã từ chối — chưa gửi",
+        "rejected": "Bị mạng từ chối",
+        "failed": "Chưa gửi — thử lại"
+      },
+      "problem": {
+        "wallet": "Dùng ví CIP-95 khớp với DRep đã đăng nhập.",
+        "selfPay": "Lô này không được tài trợ. Xem lại phiếu chưa gửi và chọn thanh toán từ ví.",
+        "changed": "Khảo sát hoặc kích thước giao dịch đã thay đổi. Hãy xem lại phiếu chưa gửi.",
+        "failed": "Không thể chuẩn bị hoặc gửi giao dịch. Hãy thử lại."
+      }
+    },
     "summary": "{live, number} hành động đang diễn ra · {closing, number} kết thúc trong kỷ nguyên này · {open, number} chưa bỏ phiếu · {changed, number} đã thay đổi kể từ khi bạn bỏ phiếu",
     "caption": "Các hành động đang diễn ra mà bạn có thể bỏ phiếu",
     "columns": {

@@ -8,6 +8,7 @@ import { VotingCenterFeesModule } from '../voting-center-fees/voting-center-fees
 import { DrepReplyController } from './drep-reply.controller';
 import { DrepReplyService } from './drep-reply.service';
 import { DrepVoteController } from './drep-vote.controller';
+import { DrepBatchController } from './drep-batch.controller';
 import { NoteKeyAnnouncementController } from './note-key-announcement.controller';
 import { RationaleController } from './rationale.controller';
 import { DrepQueueController } from './drep-queue.controller';
@@ -27,6 +28,7 @@ import { DrepQueueService } from './drep-queue.service';
     RationaleController,
     NoteKeyAnnouncementController,
     DrepVoteController,
+    DrepBatchController,
     DrepReplyController,
   ],
   providers: [DrepQueueService, DrepReplyService],

@@ -4859,7 +4859,56 @@
       "signals": "シグナルが多い順"
     },
     "voteOnSeveral": "複数に投票",
-    "voteOnSeveralLater": "複数のアクションにまとめて投票する機能はまだ利用できません。",
+    "batch": {
+      "choose": "保存した票があるアクションを締切順に選択します。",
+      "selected": "{count, number} 件を選択中",
+      "saved": "{title} — {choice}",
+      "anchored": "公開済みの理由を含めます",
+      "unpublished": "未公開の理由は含まれません",
+      "noAnchor": "理由アンカーなし",
+      "includeSurvey": "利用可能な場合はアンケート回答を含める",
+      "wallet": "ウォレット",
+      "noWallet": "確認するには CIP-95 ウォレットを接続してください。",
+      "payment": "手数料の支払い",
+      "review": "トランザクションを確認",
+      "preparing": "トランザクションを準備中…",
+      "empty": "一括投票できる保存済みの票がありません。",
+      "signatures": "残り {count, number} 件の署名",
+      "independent": "各トランザクションは独立しています。後続の取引を拒否したり失敗したりしても、確定済みの票は有効です。",
+      "transaction": "トランザクション {index, number}",
+      "size": "{size, number} / {limit, number} バイト",
+      "fee": "推定手数料：{fee}",
+      "surveyAnswer": "アンケート回答：{choice}（{source}）",
+      "noSurvey": "アンケート回答なし",
+      "anchor": "理由アンカー：{url}",
+      "sign": "トランザクション {index, number} に署名",
+      "retry": "トランザクション {index, number} に再署名",
+      "reviewUnsent": "未送信の票を確認",
+      "mode": {
+        "sponsored": "1694.io が負担",
+        "self-pay": "ウォレットから支払う"
+      },
+      "source": {
+        "linked": "アクションにリンク",
+        "pinned": "1694.io が固定",
+        "platform": "1694.io が公開"
+      },
+      "outcome": {
+        "ready": "未送信",
+        "signing": "ウォレットの署名を待機中…",
+        "pending": "確定を待機中…",
+        "confirmed": "確定済み",
+        "declined": "拒否 — 未送信",
+        "rejected": "ネットワークに拒否されました",
+        "failed": "未送信 — 再試行"
+      },
+      "problem": {
+        "wallet": "ログイン中の DRep に対応する CIP-95 ウォレットを使用してください。",
+        "selfPay": "この一括投票には手数料補助を利用できません。ウォレット支払いで未送信の票を確認してください。",
+        "changed": "アンケートまたはトランザクションのサイズが変わりました。未送信の票を再確認してください。",
+        "failed": "準備または送信に失敗しました。再試行してください。"
+      }
+    },
     "summary": "有効なアクション{live, number}件 · 今エポックで締め切り{closing, number}件 · まだ投票していません{open, number}件 · 投票後に変更{changed, number}件",
     "caption": "投票できる受付中のアクション",
     "columns": {

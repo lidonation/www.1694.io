@@ -56,15 +56,16 @@ export const drepQueue = z.object({
 });
 export type DrepQueue = z.infer<typeof drepQueue>;
 
+/** The survey reference a vote answers; the server rejects a vote whose reference changed. */
+export const surveyRef = z.object({
+  txHash: hash,
+  index: count,
+  source: z.enum(['linked', 'pinned', 'platform']),
+});
+
 export const actionReview = queueAction.extend({
-  survey: z
-    .object({
-      txHash: hash,
-      index: count,
-      source: z.enum(['linked', 'pinned', 'platform']),
-      title: z.string().nullable(),
-      endEpoch: count,
-    })
+  survey: surveyRef
+    .extend({ title: z.string().nullable(), endEpoch: count })
     .nullable(),
   treasury: z
     .object({

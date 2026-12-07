@@ -14,6 +14,7 @@ changes.
 
 - DReps can post, edit or remove a private 500-character reply after voting. The Voting Center prompts when their vote differs from a clear headcount lead and shows replies in Your record only to current delegators (#588; notifications tracked in #587).
 - Define and test the browser envelope for DRep-only notes (#579): two-recipient, key-committed sealing and exact-byte anchor verification. Not yet wired to publishing or reading.
+- Voting Center: review and sign saved DRep votes in deadline-ordered transactions packed against the live chain size limit; confirmed groups remain final if a later signature is declined.
 - Read-only Entities Preview smoke checks for German and Japanese directory reflow and text contrast, plus signed-out access checks. The [acceptance record](docs/implementation/524-entities-preview-verification.md) lists the evidence still needed before claiming can be enabled (#524).
 - Voting Center note-key foundations (#578): browser-only versioned DRep and stake key derivation; a disabled-by-default sponsored DRep announcement builder for metadata label 16941. Not enabled pending Preview wallet certification and private-note integration.
 - Build the private “Ask us to tie an action” dialog and Ties review queue, with chain evidence, reasoned decisions and live Record/message previews (#619).

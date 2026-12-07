@@ -4896,7 +4896,56 @@
       "signals": "Most signals"
     },
     "voteOnSeveral": "Vote on several",
-    "voteOnSeveralLater": "Voting on several actions at once is not available yet.",
+    "batch": {
+      "choose": "Choose actions with saved votes, in closing order.",
+      "selected": "{count, plural, one {# action selected} other {# actions selected}}",
+      "saved": "{title} — {choice}",
+      "anchored": "Published rationale included",
+      "unpublished": "Unpublished rationale will not be included",
+      "noAnchor": "No rationale anchor",
+      "includeSurvey": "Include the survey answer if available",
+      "wallet": "Wallet",
+      "noWallet": "Connect a CIP-95 wallet to review your batch.",
+      "payment": "Fee payment",
+      "review": "Review transactions",
+      "preparing": "Preparing transactions…",
+      "empty": "There are no saved votes ready to batch.",
+      "signatures": "{count, plural, =0 {No signatures left} one {# signature left} other {# signatures left}}",
+      "independent": "Each transaction stands on its own. If a later one is declined or fails, confirmed votes still count.",
+      "transaction": "Transaction {index, number}",
+      "size": "{size, number} of {limit, number} bytes",
+      "fee": "Estimated fee: {fee}",
+      "surveyAnswer": "Survey answer: {choice} ({source})",
+      "noSurvey": "No survey answer",
+      "anchor": "Rationale anchor: {url}",
+      "sign": "Sign transaction {index, number}",
+      "retry": "Sign transaction {index, number} again",
+      "reviewUnsent": "Review unsent votes",
+      "mode": {
+        "sponsored": "Sponsored by 1694.io",
+        "self-pay": "Pay from wallet"
+      },
+      "source": {
+        "linked": "Linked by action",
+        "pinned": "Pinned by 1694.io",
+        "platform": "Published by 1694.io"
+      },
+      "outcome": {
+        "ready": "Not sent",
+        "signing": "Waiting for wallet signature…",
+        "pending": "Waiting for confirmation…",
+        "confirmed": "Confirmed",
+        "declined": "Declined — not sent",
+        "rejected": "Rejected by the network",
+        "failed": "Not sent — try again"
+      },
+      "problem": {
+        "wallet": "Use a CIP-95 wallet that matches your signed-in DRep.",
+        "selfPay": "Sponsorship is unavailable for this batch. Review the unsent votes with wallet payment.",
+        "changed": "A survey or the transaction size changed. Review the unsent votes again.",
+        "failed": "Could not prepare or send the transaction. Try again."
+      }
+    },
     "summary": "{live, plural, one {# live action} other {# live actions}} · {closing, number} close in this epoch · {open, number} not voted yet · {changed, number} changed since you voted",
     "caption": "Live actions you can vote on",
     "columns": {

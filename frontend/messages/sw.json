@@ -4859,7 +4859,56 @@
       "signals": "Ishara nyingi zaidi"
     },
     "voteOnSeveral": "Piga kura kwa kadhaa",
-    "voteOnSeveralLater": "Kupiga kura kwa hatua kadhaa kwa pamoja bado hakupatikani.",
+    "batch": {
+      "choose": "Chagua hatua zenye kura zilizohifadhiwa kwa mpangilio wa tarehe za mwisho.",
+      "selected": "Hatua {count, number} zimechaguliwa",
+      "saved": "{title} — {choice}",
+      "anchored": "Sababu iliyochapishwa itajumuishwa",
+      "unpublished": "Sababu ambayo haijachapishwa haitajumuishwa",
+      "noAnchor": "Hakuna kiungo cha sababu",
+      "includeSurvey": "Jumuisha jibu la utafiti likipatikana",
+      "wallet": "Pochi",
+      "noWallet": "Unganisha pochi ya CIP-95 ili kukagua kundi lako.",
+      "payment": "Malipo ya ada",
+      "review": "Kagua miamala",
+      "preparing": "Inaandaa miamala…",
+      "empty": "Hakuna kura zilizohifadhiwa zilizo tayari kupigwa kwa pamoja.",
+      "signatures": "Sahihi {count, number} zimebaki",
+      "independent": "Kila muamala unajitegemea. Muamala wa baadaye ukikataliwa au ukishindwa, kura zilizothibitishwa bado zinahesabiwa.",
+      "transaction": "Muamala {index, number}",
+      "size": "Baiti {size, number} kati ya {limit, number}",
+      "fee": "Makadirio ya ada: {fee}",
+      "surveyAnswer": "Jibu la utafiti: {choice} ({source})",
+      "noSurvey": "Hakuna jibu la utafiti",
+      "anchor": "Kiungo cha sababu: {url}",
+      "sign": "Saini muamala {index, number}",
+      "retry": "Saini muamala {index, number} tena",
+      "reviewUnsent": "Kagua kura ambazo hazijatumwa",
+      "mode": {
+        "sponsored": "Ada inalipwa na 1694.io",
+        "self-pay": "Lipa kupitia pochi"
+      },
+      "source": {
+        "linked": "Umeunganishwa na hatua",
+        "pinned": "Umebandikwa na 1694.io",
+        "platform": "Umechapishwa na 1694.io"
+      },
+      "outcome": {
+        "ready": "Haujatumwa",
+        "signing": "Inasubiri sahihi ya pochi…",
+        "pending": "Inasubiri uthibitisho…",
+        "confirmed": "Umethibitishwa",
+        "declined": "Umekataliwa — haujatumwa",
+        "rejected": "Umekataliwa na mtandao",
+        "failed": "Haujatumwa — jaribu tena"
+      },
+      "problem": {
+        "wallet": "Tumia pochi ya CIP-95 inayolingana na DRep aliyeingia.",
+        "selfPay": "Hakuna ruzuku ya ada kwa kundi hili. Kagua kura ambazo hazijatumwa ili ulipe kwa pochi.",
+        "changed": "Utafiti au ukubwa wa muamala umebadilika. Kagua tena kura ambazo hazijatumwa.",
+        "failed": "Imeshindwa kuandaa au kutuma muamala. Jaribu tena."
+      }
+    },
     "summary": "{live, plural, one {Hatua # inayoendelea} other {Hatua # zinazoendelea}} · {closing, number} zinafungwa katika epoki hii · {open, number} bado hujapiga kura · {changed, number} zimebadilika tangu ulipopiga kura",
     "caption": "Hatua zinazoendelea unazoweza kupigia kura",
     "columns": {

@@ -4859,7 +4859,56 @@
       "signals": "表态最多"
     },
     "voteOnSeveral": "对多个提案投票",
-    "voteOnSeveralLater": "暂不支持一次对多个提案投票。",
+    "batch": {
+      "choose": "按截止时间顺序选择已保存投票的行动。",
+      "selected": "已选择 {count, number} 项行动",
+      "saved": "{title} — {choice}",
+      "anchored": "包含已发布的理由",
+      "unpublished": "未发布的理由不会包含在内",
+      "noAnchor": "无理由锚点",
+      "includeSurvey": "如有调查则附上答案",
+      "wallet": "钱包",
+      "noWallet": "请连接 CIP-95 钱包以核对批量投票。",
+      "payment": "支付手续费",
+      "review": "核对交易",
+      "preparing": "正在准备交易…",
+      "empty": "没有可用于批量投票的已保存选项。",
+      "signatures": "还需签名 {count, number} 次",
+      "independent": "每笔交易相互独立。即使后续交易被拒绝或失败，已确认的投票仍然有效。",
+      "transaction": "交易 {index, number}",
+      "size": "{size, number} / {limit, number} 字节",
+      "fee": "预估手续费：{fee}",
+      "surveyAnswer": "调查答案：{choice}（{source}）",
+      "noSurvey": "无调查答案",
+      "anchor": "理由锚点：{url}",
+      "sign": "签署交易 {index, number}",
+      "retry": "重新签署交易 {index, number}",
+      "reviewUnsent": "核对未发送的投票",
+      "mode": {
+        "sponsored": "由 1694.io 赞助",
+        "self-pay": "用钱包支付"
+      },
+      "source": {
+        "linked": "由行动关联",
+        "pinned": "由 1694.io 置顶",
+        "platform": "由 1694.io 发布"
+      },
+      "outcome": {
+        "ready": "未发送",
+        "signing": "正在等待钱包签名…",
+        "pending": "正在等待确认…",
+        "confirmed": "已确认",
+        "declined": "已拒绝 — 未发送",
+        "rejected": "网络拒绝了交易",
+        "failed": "未发送 — 请重试"
+      },
+      "problem": {
+        "wallet": "请使用与已登录 DRep 匹配的 CIP-95 钱包。",
+        "selfPay": "这批交易无法获得赞助。请核对未发送的投票并选择钱包支付。",
+        "changed": "调查或交易大小已变化。请重新核对未发送的投票。",
+        "failed": "无法准备或发送交易。请重试。"
+      }
+    },
     "summary": "{live, number} 个进行中的提案 · {closing, number} 个在本纪元截止 · {open, number} 个尚未投票 · {changed, number} 个在你投票后有变化",
     "caption": "你可以投票的进行中提案",
     "columns": {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { usePreferences } from '@/hooks/usePreferences';
@@ -38,6 +38,7 @@ import {
   type QueueAction,
 } from '@/services/requests/votingCenter';
 import { QueueStatusBadge } from './statusBadge';
+import { DrepBatch } from './DrepBatch';
 import { votingCenterKey } from './useVotingCenter';
 
 /** When an action closes, as the reader's date preference shows dates. */
@@ -77,7 +78,6 @@ export function DrepQueue({
   const ada = useAdaFormatter();
   const format = useFormatter();
   const closesIn = useClosesIn();
-  const laterId = useId();
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [order, setOrder] = useState<QueueOrder>('soonest');
   const query = useQuery({
@@ -204,13 +204,12 @@ export function DrepQueue({
               label: t(`orders.${value}`),
             }))}
           />
-          <div className="flex flex-col gap-1 md:ms-auto md:items-end">
-            <Button variant="secondary" disabled aria-describedby={laterId}>
-              {t('voteOnSeveral')}
-            </Button>
-            <span id={laterId} className="type-caption text-text-secondary">
-              {t('voteOnSeveralLater')}
-            </span>
+          <div className="md:ms-auto">
+            <DrepBatch
+              key={session.credential}
+              credential={session.credential}
+              actions={rows}
+            />
           </div>
         </div>
         <p className="type-body-small text-text-secondary" role="status">

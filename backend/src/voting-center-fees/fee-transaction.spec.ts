@@ -1,7 +1,16 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { describe, expect, it } from 'vitest';
-import { buildFeeTransaction, verifyWalletWitnesses } from './fee-transaction';
+import {
+  BATCH_TX_SIZE_MARGIN,
+  buildFeeTransaction,
+  verifyWalletWitnesses,
+} from './fee-transaction';
 import { drepVoteIntent } from '../voting-center/drep-vote-intent';
+import {
+  drepBatchIntent,
+  type ResolvedBatchVote,
+} from '../voting-center/drep-batch-intent';
+import { packDrepVotes } from '../voting-center/drep-batch-packing';
 
 const platform = C.PrivateKey.generate_ed25519();
 const role = C.PrivateKey.generate_ed25519();
@@ -236,4 +245,67 @@ describe('DRep vote with survey response', () => {
       ).toThrow();
     },
   );
+});
+
+it('packs and measures actual signed CBOR with individual vote anchors and CIP-179 answers', () => {
+  const key = role.to_public().hash();
+  const hash = (n: number) => n.toString(16).padStart(64, '0');
+  const votes: ResolvedBatchVote[] = Array.from({ length: 20 }, (_, i) => ({
+    action: `${hash(i + 100)}#0`,
+    choice: i % 2 ? 'no' : 'yes',
+    rationale:
+      i % 2 ? { url: `ipfs://Qm${'a'.repeat(44)}`, hash: hash(i + 400) } : null,
+    includeSurvey: true,
+    survey: {
+      txHash: hash(i + 300),
+      index: 0,
+      question: 0,
+      options: { yes: 0, no: 1, abstain: 2 },
+      source: i % 2 ? 'pinned' : 'linked',
+    },
+  }));
+  const maxTxSize = 1200;
+  const groups = packDrepVotes(votes, (group) =>
+    buildFeeTransaction({
+      ...options,
+      intent: drepBatchIntent(key, group),
+      protocol: { ...options.protocol, max_tx_size: maxTxSize },
+      sizeMargin: BATCH_TX_SIZE_MARGIN,
+    }),
+  );
+  expect(groups.length).toBeGreaterThan(1);
+  expect(groups.flatMap((group) => group.votes)).toEqual(votes);
+  for (const group of groups) {
+    const tx = C.FixedTransaction.from_hex(group.unsignedTx);
+    tx.sign_and_add_vkey_signature(role);
+    tx.sign_and_add_vkey_signature(platform);
+    expect(tx.to_bytes().length).toBe(group.size);
+    expect(group.size + BATCH_TX_SIZE_MARGIN).toBeLessThanOrEqual(maxTxSize);
+    const procedure = tx.body().voting_procedures();
+    const voter = procedure.get_voters().get(0);
+    expect(procedure.get_governance_action_ids_by_voter(voter).len()).toBe(
+      group.votes.length,
+    );
+    for (const { action, choice, rationale } of group.votes) {
+      const id = C.GovernanceActionId.new(
+        C.TransactionHash.from_hex(action.split('#')[0]),
+        0,
+      );
+      const vote = procedure.get(voter, id);
+      expect(vote.vote_kind()).toBe(
+        choice === 'yes' ? C.VoteKind.Yes : C.VoteKind.No,
+      );
+      expect(vote.anchor()?.anchor_data_hash().to_hex()).toBe(rationale?.hash);
+    }
+    const label = tx
+      .auxiliary_data()
+      ?.metadata()
+      ?.get(C.BigNum.from_str('17'))
+      ?.as_list();
+    expect(label?.get(1).as_list().len()).toBe(group.votes.length);
+    if (group.votes.some((vote) => vote.survey?.source === 'pinned'))
+      expect(tx.body().required_signers()?.to_js_value()).toEqual([
+        key.to_hex(),
+      ]);
+  }
 });
