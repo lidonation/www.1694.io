@@ -922,3 +922,84 @@ test('declining group two preserves five confirmed votes and retries only the fi
     vi.unstubAllGlobals();
   }
 });
+
+test('a vote sent elsewhere after review drops out of the unsent batch instead of blocking it', async () => {
+  const credential = drep;
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential });
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Fixture', enable: async () => ({ signTx: vi.fn() }) },
+  });
+  api.session = { role: 'drep', credential };
+  const actions = [1, 2].map((i) => action(i, { closesAt: null }));
+  actions.forEach(({ action }) => saveDraft(credential, action, 'yes'));
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url.endsWith('/queue')
+      ? Promise.resolve({ data: { ...queue, actions } })
+      : get(url),
+  );
+  const planned: string[][] = [];
+  api.post.mockImplementation(async (url, body) => {
+    if (url.endsWith('/plan')) {
+      planned.push(body.votes.map(({ action }: { action: string }) => action));
+      return {
+        data: {
+          groups: [
+            {
+              votes: body.votes.map((vote: object) => ({
+                ...vote,
+                survey: null,
+              })),
+              size: 900,
+              maxTxSize: 16384,
+              feeLovelace: '200000',
+            },
+          ],
+        },
+      };
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+  try {
+    renderPage(<VotingCenter />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Vote on several' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    await screen.findByRole('button', { name: 'Sign transaction 1' });
+    writeVoteReceipt(
+      {
+        credential,
+        actionRef: actions[0].action,
+        network: CONFIGURED_NETWORK_ID,
+      },
+      {
+        hash: hash(77),
+        choice: 'yes',
+        survey: false,
+        accepted: false,
+        signedAt: Date.now(),
+      },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Sign transaction 1' }));
+    expect(await screen.findByRole('alert')).toBeVisible();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Review unsent votes' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    await screen.findByRole('button', { name: 'Sign transaction 1' });
+    expect(planned).toEqual([
+      actions.map(({ action }) => action),
+      [actions[1].action],
+    ]);
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});

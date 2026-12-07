@@ -296,7 +296,11 @@ export function DrepBatch({
   const canEdit = !busy && !pending;
   const replan = () => {
     setGroups((old) => old.filter(({ outcome }) => outcome === 'confirmed'));
-    const remaining = groups.slice(current).flatMap(({ votes }) => votes);
+    // A vote with a receipt was sent outside this batch; planning it again would block every retry.
+    const remaining = groups
+      .slice(current)
+      .flatMap(({ votes }) => votes)
+      .filter(({ action }) => !readVoteReceipt(scopeFor(credential, action)));
     setCandidates((old) =>
       old.filter(({ action }) =>
         remaining.some((vote) => vote.action === action),
