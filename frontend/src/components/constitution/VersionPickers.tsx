@@ -34,7 +34,7 @@ function VersionSummary({ option }: { option: VersionOption }) {
   );
 }
 
-function VersionPicker({
+export function VersionPicker({
   label,
   options,
   value,
@@ -45,7 +45,7 @@ function VersionPicker({
   options: VersionOption[];
   value: string | null;
   onValueChange: (value: string) => void;
-  triggerRef: RefObject<HTMLButtonElement | null>;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
 }) {
   const t = useConstitutionReaderTranslations();
   const chosen = options.find(({ id }) => id === value);

@@ -148,6 +148,27 @@ function pickerLine(line: HistoryLine | null) {
   return { key: 'pickProposed', values: { a: line.a } } as const;
 }
 
+export function comparisonVersionOptions(
+  history: ConstitutionHistory,
+  view: ConstitutionView,
+  t: ReturnType<typeof useConstitutionReaderTranslations>,
+) {
+  const items = view.rows.flatMap((row) => {
+    const version = history.versions.find(({ id }) => id === row.id);
+    return version ? [{ row, version }] : [];
+  });
+  return items.map(({ row, version }) => {
+    const badge = versionBadge(version, row.status);
+    const line = pickerLine(historyLine(version, row.status));
+    return {
+      id: version.id,
+      name: version.name,
+      badge: { kind: badge.kind, label: t(badge.key) },
+      line: line ? t(line.key, line.values) : null,
+    };
+  });
+}
+
 export function VersionHistory({
   history,
   view,
@@ -162,16 +183,7 @@ export function VersionHistory({
     const version = history.versions.find(({ id }) => id === row.id);
     return version ? [{ row, version }] : [];
   });
-  const options = items.map(({ row, version }) => {
-    const badge = versionBadge(version, row.status);
-    const line = pickerLine(historyLine(version, row.status));
-    return {
-      id: version.id,
-      name: version.name,
-      badge: { kind: badge.kind, label: t(badge.key) },
-      line: line ? t(line.key, line.values) : null,
-    };
-  });
+  const options = comparisonVersionOptions(history, view, t);
   const defaults = compareDefaults(history, view);
   return (
     <section aria-labelledby={constitutionHistoryId}>

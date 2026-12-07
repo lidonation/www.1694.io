@@ -14,12 +14,16 @@ import { getLocaleMessages } from '@/i18n/messages';
 import history from '../../../cypress/fixtures/constitution/mainnet-matched.json';
 import Page from '@/app/[locale]/learn/cardano-governance-constitution/page';
 import { getConstitutionHistory } from '@/services/requests/getConstitutionHistory';
+import { getConstitutionComparison } from '@/services/requests/getConstitutionComparison';
 import { getConstitutionText } from '@/services/requests/getConstitutionText';
 import { constitutionHistorySchema } from '@/lib/constitutionHistory';
 import { expectNoAxeViolations } from '../components/ui/helpers';
 
 vi.mock('@/services/requests/getConstitutionHistory', () => ({
   getConstitutionHistory: vi.fn(),
+}));
+vi.mock('@/services/requests/getConstitutionComparison', () => ({
+  getConstitutionComparison: vi.fn(),
 }));
 vi.mock('@/services/requests/getConstitutionText', () => ({
   getConstitutionText: vi.fn(),
@@ -31,7 +35,8 @@ vi.mock('@/hooks/usePreferences', () => ({
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   usePathname: () => '/en/learn/cardano-governance-constitution',
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const document = {
@@ -707,4 +712,49 @@ test('Guardrails is left out while the ledger is unconfirmed and no version is c
   expect(
     screen.queryByRole('heading', { name: 'Guardrails' }),
   ).not.toBeInTheDocument();
+});
+
+test('loads the ordered pair instead of reading a single constitution', async () => {
+  vi.mocked(getConstitutionText).mockClear();
+  const from = {
+    ...constitutionHistorySchema.parse(history).versions[3],
+    textCheck: 'match' as const,
+    textSource: null,
+  };
+  const to = {
+    ...constitutionHistorySchema.parse(history).versions[0],
+    textCheck: 'match' as const,
+    textSource: null,
+  };
+  vi.mocked(getConstitutionComparison).mockResolvedValueOnce({
+    from,
+    to,
+    state: 'no_differences',
+    sections: [],
+    unavailable: [],
+    changeCount: 0,
+    counts: { changed: 0, added: 0, removed: 0, moved: 0 },
+  });
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={await getLocaleMessages('en')}
+    >
+      {await Page({
+        searchParams: Promise.resolve({
+          from: '1.0',
+          to: '2.4',
+          version: '2.3',
+        }),
+      })}
+    </NextIntlClientProvider>,
+  );
+  expect(getConstitutionComparison).toHaveBeenCalledWith('1.0', '2.4');
+  expect(getConstitutionText).not.toHaveBeenCalled();
+  expect(
+    screen.getByText('These two versions have the same text'),
+  ).toBeVisible();
+  expect(screen.getByText(from.anchor.hash)).toBeVisible();
+  expect(screen.getByText(to.anchor.hash)).toBeVisible();
 });

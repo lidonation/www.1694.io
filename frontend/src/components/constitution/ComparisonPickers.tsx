@@ -1,0 +1,63 @@
+'use client';
+
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/navigation';
+import { Button } from '@/components/ui/Button';
+import { useConstitutionReaderTranslations } from '@/lib/constitutionReaderMessages';
+import { constitutionPath } from '@/lib/constitutionReader';
+import { VersionPicker, type VersionOption } from './VersionPickers';
+
+export type ComparisonPair = { from: string | null; to: string | null };
+
+export function ComparisonPickers({
+  options,
+  pair,
+}: {
+  options: VersionOption[];
+  pair: ComparisonPair;
+}) {
+  const t = useConstitutionReaderTranslations();
+  const router = useRouter();
+  const search = useSearchParams();
+  const choose = ({ from, to }: ComparisonPair) => {
+    if (from === pair.from && to === pair.to) return;
+    const query = new URLSearchParams();
+    if (from) query.set('from', from);
+    if (to) query.set('to', to);
+    if (search.get('view') === 'side') query.set('view', 'side');
+    router.push(`${constitutionPath}?${query}`, { scroll: false });
+  };
+  const valid = (value: string | null) =>
+    options.some(({ id }) => id === value) ? value : null;
+  return (
+    <div
+      role="group"
+      aria-label={t('compareBox')}
+      className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+    >
+      <VersionPicker
+        label={t('from')}
+        options={options}
+        value={valid(pair.from)}
+        onValueChange={(from) => choose({ ...pair, from })}
+      />
+      <div className="justify-self-start md:mb-2">
+        <Button
+          variant="secondary"
+          disabled={
+            !valid(pair.from) || !valid(pair.to) || pair.from === pair.to
+          }
+          onClick={() => choose({ from: pair.to, to: pair.from })}
+        >
+          {t('swap')}
+        </Button>
+      </div>
+      <VersionPicker
+        label={t('to')}
+        options={options}
+        value={valid(pair.to)}
+        onValueChange={(to) => choose({ ...pair, to })}
+      />
+    </div>
+  );
+}

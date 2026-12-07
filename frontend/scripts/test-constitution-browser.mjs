@@ -4,6 +4,7 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
+import { compareFixture } from './constitution-comparison-fixture.mjs';
 import { runProductionCypress } from './run-production-cypress.mjs';
 
 const history = JSON.parse(
@@ -30,21 +31,24 @@ const text = {
   ],
 };
 const api = createServer((request, response) => {
-  const path = request.url?.replace(/^\/api\//, '/');
+  const url = new URL(request.url, 'http://localhost');
+  const path = url.pathname.replace(/^\/api\//, '/');
   const version = history.versions.find(
     ({ id }) => path === `/constitution/versions/${id}`,
   );
   const data =
     path === '/constitution'
       ? history
-      : version
-        ? {
-            ...version,
-            text,
-            textSource: 'ipfs.2lovelaces.com',
-            textCheck: 'match',
-          }
-        : undefined;
+      : path === '/constitution/compare'
+        ? compareFixture(history.versions, url.searchParams)
+        : version
+          ? {
+              ...version,
+              text,
+              textSource: 'ipfs.2lovelaces.com',
+              textCheck: 'match',
+            }
+          : undefined;
   response.writeHead(data ? 200 : 404, { 'Content-Type': 'application/json' });
   response.end(JSON.stringify(data ?? {}));
 });
@@ -59,7 +63,10 @@ try {
     backendUrl,
     readyPath: route,
     env: { NEXT_PUBLIC_BASE_URL_API: backendUrl },
-    specs: ['cypress/fixturesBrowser/constitution-reader.cy.ts'],
+    specs: [
+      'cypress/fixturesBrowser/constitution-reader.cy.ts',
+      'cypress/fixturesBrowser/constitution-comparison.cy.ts',
+    ],
     async verify(base) {
       const html = await (await fetch(`${base}${route}`)).text();
       if (!html.includes('<h3 id="article-i"'))
