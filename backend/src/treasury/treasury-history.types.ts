@@ -1,5 +1,3 @@
-export const TREASURY_HISTORY_QUEUE = 'treasury-history';
-export const TREASURY_HISTORY_JOB = 'treasury-history-job';
 
 export type TreasuryNetwork = 'mainnet' | 'preview';
 export type TreasuryIssue =

@@ -12,20 +12,12 @@ import {
 } from './queue.constants';
 import { DRepClaimQueueEvents } from './listeners/queue.events';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
-import { GovernanceModule } from '../governance/governance.module';
 import { redisConnectionOptions } from '../common/redis-connection';
-import { DELEGATION_STAKE_HISTORY_QUEUE } from '../analytics/delegation-stake-history';
-import { DelegationStakeHistoryWorker } from '../analytics/delegation-stake-history.worker';
-import { TREASURY_HISTORY_QUEUE } from '../treasury/treasury-history.types';
-import { TreasuryHistoryWorker } from '../treasury/treasury-history.worker';
-import { VoterModule } from '../voter/voter.module';
 
 @Global()
 @Module({
   imports: [
     BlockfrostModule,
-    GovernanceModule,
-    VoterModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
@@ -43,19 +35,10 @@ import { VoterModule } from '../voter/voter.module';
         },
       }),
     }),
-    BullModule.registerQueue(
-      { name: Queues.DREP_CLAIM },
-      { name: TREASURY_HISTORY_QUEUE },
-      { name: DELEGATION_STAKE_HISTORY_QUEUE },
-    ),
+    BullModule.registerQueue({ name: Queues.DREP_CLAIM }),
   ],
   controllers: [],
-  providers: [
-    QueueService,
-    DRepClaimQueueEvents,
-    TreasuryHistoryWorker,
-    DelegationStakeHistoryWorker,
-  ],
+  providers: [QueueService, DRepClaimQueueEvents],
   exports: [QueueService],
 })
 export class QueueModule {}
