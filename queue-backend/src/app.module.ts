@@ -23,6 +23,7 @@ import { GovernanceSyncWorker } from './workers/governance-sync.worker';
 import { DrepVotesSyncWorker } from './workers/drep-votes-sync.worker';
 import { ProposalsSyncWorker } from './workers/proposals-sync.worker';
 import { TimelineWatcherWorker } from './workers/timeline-watcher.worker';
+import { WalletLinkProofWorker } from './wallet-link-proof/wallet-link-proof.worker';
 import { JobSchedulerModule } from './scheduler/job-scheduler.module';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
@@ -85,6 +86,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
     BullModule.registerQueue({
       name: Queues.TIMELINE_WATCHER,
     }),
+    BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
     BullBoardModule.forRoot({
       route: '/queues',
       adapter: ExpressAdapter,
@@ -122,6 +124,10 @@ import { SyncTriggerController } from './sync-trigger.controller';
       name: Queues.TIMELINE_WATCHER,
       adapter: BullMQAdapter,
     }),
+    BullBoardModule.forFeature({
+      name: Queues.WALLET_LINK_PROOF,
+      adapter: BullMQAdapter,
+    }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -153,6 +159,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
     DrepVotesSyncWorker,
     ProposalsSyncWorker,
     TimelineWatcherWorker,
+    WalletLinkProofWorker,
   ],
 })
 export class AppModule {}

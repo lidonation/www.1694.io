@@ -3806,6 +3806,7 @@
       "proposalUntied": "Đã gỡ liên kết đề xuất",
       "walletLinked": "Đã liên kết ví bằng tin nhắn đã ký",
       "walletLinkedOffline": "Đã liên kết ví bằng tin nhắn đã ký, ký ngoại tuyến",
+      "walletLinkedTransaction": "Đã liên kết ví bằng giao dịch",
       "walletWithdrawn": "Đã rút liên kết ví",
       "walletRevoked": "Đã thu hồi liên kết ví"
     }
@@ -4244,7 +4245,13 @@
     "failures": {
       "another_address_signed": "Một địa chỉ khác đã ký. Không có liên kết nào được tạo.",
       "challenge_expired": "Thử thách đã hết hạn. Không có liên kết nào được tạo.",
-      "challenge_used": "Thử thách này đã được sử dụng."
+      "challenge_used": "Thử thách này đã được sử dụng.",
+      "not_authorised": "Địa chỉ hoàn trả không bắt buộc phải ủy quyền giao dịch đó. Không có liên kết nào được tạo.",
+      "before_challenge": "Giao dịch đó cũ hơn thử thách. Không có liên kết nào được tạo.",
+      "after_expiry": "Giao dịch đó được đưa vào sau khi thử thách hết hạn. Không có liên kết nào được tạo.",
+      "rolled_back": "Giao dịch đó đã bị hoàn tác. Không có liên kết nào được tạo.",
+      "metadata_differs": "Siêu dữ liệu của giao dịch không khớp chính xác với thử thách. Không có liên kết nào được tạo.",
+      "refused_by_reviewer": "Một người của Lido Nation đã từ chối bằng chứng này. Không có liên kết nào được tạo."
     },
     "personReason": "Người phụ trách phải đọc tập lệnh trước khi công bố liên kết.",
     "ended": "Đã xóa khỏi danh sách công khai; Nhật ký giữ lại thời điểm và lý do.",

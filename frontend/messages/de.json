@@ -3806,6 +3806,7 @@
       "proposalUntied": "Zuordnung des Vorschlags entfernt",
       "walletLinked": "Wallet per signierter Nachricht verknüpft",
       "walletLinkedOffline": "Wallet per signierter Nachricht verknüpft, offline signiert",
+      "walletLinkedTransaction": "Wallet per Transaktion verknüpft",
       "walletWithdrawn": "Wallet-Verknüpfung zurückgezogen",
       "walletRevoked": "Wallet-Verknüpfung widerrufen"
     }
@@ -4244,7 +4245,13 @@
     "failures": {
       "another_address_signed": "Eine andere Adresse hat signiert. Es wurde nichts verknüpft.",
       "challenge_expired": "Die Aufforderung ist abgelaufen. Es wurde nichts verknüpft.",
-      "challenge_used": "Diese Aufforderung wurde bereits verwendet."
+      "challenge_used": "Diese Aufforderung wurde bereits verwendet.",
+      "not_authorised": "Die Rückzahlungsadresse musste diese Transaktion nicht autorisieren. Es wurde nichts verknüpft.",
+      "before_challenge": "Diese Transaktion ist älter als die Aufforderung. Es wurde nichts verknüpft.",
+      "after_expiry": "Diese Transaktion wurde nach Ablauf der Aufforderung aufgenommen. Es wurde nichts verknüpft.",
+      "rolled_back": "Diese Transaktion wurde zurückgerollt. Es wurde nichts verknüpft.",
+      "metadata_differs": "Die Metadaten der Transaktion entsprechen nicht genau der Aufforderung. Es wurde nichts verknüpft.",
+      "refused_by_reviewer": "Eine Person bei Lido Nation hat diesen Nachweis abgelehnt. Es wurde nichts verknüpft."
     },
     "personReason": "Eine Person muss das Skript prüfen, bevor eine Verknüpfung veröffentlicht werden kann.",
     "ended": "Aus der öffentlichen Liste entfernt; der Verlauf bewahrt Zeitpunkt und Grund.",

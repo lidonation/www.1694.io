@@ -107,7 +107,12 @@ const linkedWallet = z
       id: z.string().regex(/^gov_action1[a-z0-9]+$/),
       title: z.string().nullable(),
     }),
-    method: z.enum(['signed_message', 'signed_message_offline']),
+    method: z.enum([
+      'signed_message',
+      'signed_message_offline',
+      'transaction',
+      'transaction_reviewed',
+    ]),
     provedAt: day,
     sharedWithActions: z.number().int().nonnegative(),
   })
@@ -117,7 +122,9 @@ const linkedWallet = z
       title: wallet.action.title ?? wallet.action.id,
       href: `${governanceActionPath}/${encodeURIComponent(wallet.action.id)}`,
     },
-    method: 'signed-message',
+    method: wallet.method.startsWith('transaction')
+      ? 'transaction'
+      : 'signed-message',
     provedAt: wallet.provedAt,
     otherActions: wallet.sharedWithActions,
   }));

@@ -3806,6 +3806,7 @@
       "proposalUntied": "已移除提案关联",
       "walletLinked": "已通过签名消息关联钱包",
       "walletLinkedOffline": "已通过签名消息关联钱包（离线签名）",
+      "walletLinkedTransaction": "已通过交易关联钱包",
       "walletWithdrawn": "已撤回钱包关联",
       "walletRevoked": "已撤销钱包关联"
     }
@@ -4244,7 +4245,13 @@
     "failures": {
       "another_address_signed": "另一个地址进行了签名。未建立关联。",
       "challenge_expired": "验证请求已过期。未建立关联。",
-      "challenge_used": "此验证请求已被使用。"
+      "challenge_used": "此验证请求已被使用。",
+      "not_authorised": "返还地址并不需要授权该交易。未建立关联。",
+      "before_challenge": "该交易早于验证请求。未建立关联。",
+      "after_expiry": "该交易在验证请求过期后才被打包。未建立关联。",
+      "rolled_back": "该交易已被回滚。未建立关联。",
+      "metadata_differs": "交易的元数据与验证请求不完全一致。未建立关联。",
+      "refused_by_reviewer": "Lido Nation 的工作人员拒绝了此证明。未建立关联。"
     },
     "personReason": "发布任何关联之前，必须由工作人员审阅脚本。",
     "ended": "已从公开列表移除；记录将保留时间和原因。",

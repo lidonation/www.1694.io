@@ -188,9 +188,21 @@ describe('linked wallets from the wallet-link API (#516)', () => {
       },
     ]);
   });
+  test('shows a link proved by a transaction, checked by the chain or by a person (#520)', () => {
+    for (const method of ['transaction', 'transaction_reviewed']) {
+      const found = entityProfileFromBody({
+        ...kijani,
+        linkedWallets: [{ ...wallet, method }],
+      });
+      expect(found.status).toBe('found');
+      if (found.status !== 'found') return;
+      expect(found.value.linkedWallets[0].method).toBe('transaction');
+    }
+  });
+
   test('a link it cannot read fails the profile instead of guessing', () => {
     for (const bad of [
-      { ...wallet, method: 'transaction' },
+      { ...wallet, method: 'transfer' },
       { ...wallet, sharedWithActions: -1 },
       { ...wallet, action: { ...wallet.action, id: 'javascript:alert(1)' } },
     ])

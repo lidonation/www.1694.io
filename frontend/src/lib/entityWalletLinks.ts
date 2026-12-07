@@ -28,12 +28,30 @@ export const managedWalletLinkSchema = z
       'withdrawn',
       'revoked',
     ]),
-    method: z.enum(['signed_message', 'signed_message_offline']).nullable(),
+    method: z
+      .enum([
+        'signed_message',
+        'signed_message_offline',
+        'transaction',
+        'transaction_reviewed',
+      ])
+      .nullable(),
     provedAt: date.nullable(),
     issuedAt: date.nullable(),
     expiresAt: date.nullable(),
+    // #520 adds the refusals of a script address's transaction.
     failure: z
-      .enum(['another_address_signed', 'challenge_expired', 'challenge_used'])
+      .enum([
+        'another_address_signed',
+        'challenge_expired',
+        'challenge_used',
+        'not_authorised',
+        'before_challenge',
+        'after_expiry',
+        'rolled_back',
+        'metadata_differs',
+        'refused_by_reviewer',
+      ])
       .nullable(),
     endedAt: date.nullable(),
     reason: z.string().nullable(),

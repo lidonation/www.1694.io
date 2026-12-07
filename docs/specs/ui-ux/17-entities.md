@@ -276,7 +276,17 @@ The action is given as its transaction hash and index, not as the `gov_action1�
 
 3. It must be included in a block after the challenge was issued and before it expires, 7 days later.
 
-1694.io shows what to include and does not build, sign or submit the transaction. **Not verified:** a ₳ 0 withdrawal or a certificate carrying this metadata has not been submitted on any network; the build proves it on Preview before this route ships (spec 09 section 10.1).
+1694.io shows what to include and does not build, sign or submit the transaction.
+
+**Verified on Preview, 6 December 2026** ([#519](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/519), evidence in [`docs/implementation/519-preview-proof`](../../implementation/519-preview-proof/README.md)). Four transactions carrying this metadata were accepted, and the ledger refused each one when the script's witness was removed: a ₳ 0 withdrawal from the registered reward account (fees 180,945 to 181,385 lovelace), a vote delegation (certificate tag 9), a deregistration with its refund (tag 8, −₳ 2 deposit) and a registration carrying its deposit (tag 7, +₳ 2). The authenticated internal gateway (`GET /txs/{hash}`, `/txs/{hash}/cbor`, `/txs/{hash}/metadata`, `/blocks/latest`, `/metadata/txs/labels/1694`) returns enough to check all four, and to refuse the three on-chain lookalikes: a plain payment carrying the same map (and a native script only in its auxiliary data), the legacy registration that needs no witness (tag 0), and the DRep claim's text value under label `1694`. A metadata match alone is never proof. Pool delegation, legacy deregistration and the combined certificates were not tried and are not accepted.
+
+**How the build checks it** ([#520](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/520)): a job in the queue backend reads label `1694` newest first every two minutes while a challenge is open, and checks each candidate against the full transaction CBOR, never the metadata alone:
+
+1. **Found in a block** after the challenge was issued and before it expired; the metadata is exactly the map above, with these three keys and no other.
+2. **Authorised by the return address:** the body carries one of the four operations on the return credential, the transaction is valid (a failed Plutus phase applies no body), and a native script's own witness is in the witness set.
+3. **Deep enough:** at least **432 canonical successor blocks on Preview**, not counting the block that included it (Preview's security parameter k; approved by Darlington on 6 December 2026). Mainnet has no number yet, so the route is not offered there until one is set (`WALLET_LINK_MAINNET_CONFIRMATIONS`).
+
+The cost stated first is the largest fee measured, **181,385 lovelace**, plus the refundable **₳ 2** deposit where the reward account is not registered; 1694.io charges nothing. A refused transaction says why: `not_authorised` (the credential did not have to authorise it), `before_challenge`, `after_expiry`, `rolled_back` (after expiry), `metadata_differs`. A transaction rolled back while the challenge lives returns the link to Proof pending; nothing was ever public, because a link is published only after the depth check. Chain evidence that is missing or unavailable decides nothing. A Plutus script's transaction that passes all three steps waits for a person (spec 18 section 5.4) and is never linked automatically.
 
 ### 8.5 A linked wallet, in public and for the manager
 
@@ -433,7 +443,7 @@ Drawn on `Reference: who can do what`. Identity and permissions are decided **on
 ### 15.3 Open
 
 - **The reviewer's screens** (claims, disputes, changes waiting, Plutus scripts, revoking a link, tying an action to an entity) are drawn in [spec 18](18-review.md) (UI/UX 24, [#494](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/494)), waiting for Darlington's review. Who may use them is decided: an allow-list (section 15.1).
-- **"Deep enough not to be rolled back"**: the number of blocks is the build's to set and to state on the board `transaction found`.
+- ~~**"Deep enough not to be rolled back"**~~ Settled 6 December 2026: 432 successor blocks on Preview (section 8.4); mainnet is set before the route is offered there.
 - **A merge of two entities** (the same organisation listed twice): proposed in [spec 18 section 6.1](18-review.md#61-merging-two-entries), for Darlington's decision.
 - **How a second manager is added.** That there may be one is decided (section 15.1). Where a second person starts their claim, what the first manager is told, and how a manager leaves or is removed are drawn in [spec 18 section 7](18-review.md#7-more-than-one-manager-the-public-side), for Darlington's decision.
 - **#490** (naming the donor of a treasury donation) reuses section 8; it should start from this spec once the defaults above are settled.

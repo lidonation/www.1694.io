@@ -56,5 +56,7 @@ export type ReviewQueueCounts = {
   disputes: number;
   /** Entities with changes waiting: one item is one entity's changes. */
   changes: number;
+  /** Plutus links waiting for a person (#520); the same filter as `GET /entity-review/plutus`. */
+  plutus: number;
   total: number;
 };

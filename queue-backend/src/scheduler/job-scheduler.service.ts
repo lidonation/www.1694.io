@@ -25,6 +25,8 @@ export class JobSchedulerService implements OnModuleInit {
     private treasuryHistoryQueue: Queue,
     @InjectQueue(Queues.DELEGATION_STAKE_HISTORY)
     private delegationStakeHistoryQueue: Queue,
+    @InjectQueue(Queues.WALLET_LINK_PROOF)
+    private walletLinkProofQueue: Queue,
   ) {}
 
   async onModuleInit() {
@@ -42,6 +44,7 @@ export class JobSchedulerService implements OnModuleInit {
         [Queues.TIMELINE_WATCHER]: this.timelineWatcherQueue,
         [Queues.TREASURY_HISTORY]: this.treasuryHistoryQueue,
         [Queues.DELEGATION_STAKE_HISTORY]: this.delegationStakeHistoryQueue,
+        [Queues.WALLET_LINK_PROOF]: this.walletLinkProofQueue,
       };
       for (const job of schedules) {
         const queue = queues[job.queue];

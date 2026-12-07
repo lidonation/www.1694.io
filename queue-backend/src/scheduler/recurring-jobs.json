@@ -62,5 +62,13 @@
     "pattern": "7,22,37,52 * * * *",
     "data": {},
     "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
+  },
+  {
+    "queue": "wallet-link-proof",
+    "id": "wallet-link-proof-recurring",
+    "name": "wallet-link-proof-job",
+    "pattern": "*/2 * * * *",
+    "data": {},
+    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
   }
 ]
