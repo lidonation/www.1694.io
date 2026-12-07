@@ -6,10 +6,8 @@ import {
   TIMELINE_NOTE_PREVIEW_SQL,
 } from '../governance/timeline.queries';
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
-import {
-  HOME_DELEGATION_MIN_ADA,
-  ACTIVITY_EPOCH_DURATION_MS,
-} from './activity.types';
+import { epochAtSql } from '../common/epoch-calendar';
+import { HOME_DELEGATION_MIN_ADA } from './activity.types';
 
 /** How many rows of each source a non-head page needs on each side of its position. */
 export interface ActivityWindow {
@@ -30,8 +28,7 @@ const minimum = (alias: string) =>
   `($2::numeric IS NULL OR ${amount(alias)} >= $2::numeric)`;
 const small = (alias: string) => `${amount(alias)} < ${SMALL_LOVELACE}`;
 /** Epoch of a timestamp from the configured anchor ($1); one expression for feed, counts and members. */
-const epochAt = (column: string) =>
-  `floor((extract(epoch FROM ${column})*1000 - $1::numeric)/${ACTIVITY_EPOCH_DURATION_MS})::integer`;
+const epochAt = (column: string) => epochAtSql(column, '$1');
 const delegationEpoch = (alias: string) =>
   `COALESCE(${alias}.epoch,${epochAt(`${alias}.timestamp`)})`;
 /**
@@ -54,7 +51,7 @@ const kindEnabled = (kind: string) =>
   `($9::text[] IS NULL OR '${kind}' = ANY($9::text[]))`;
 /** DRep votes read from the gateway ($13): each voter's latest vote per action, already filtered and windowed. */
 const feedVotes = `jsonb_to_recordset($13::jsonb) AS v(id text,voter text,proposal_id text,vote text,
-  block_time timestamptz,anchor_url text,anchor_hash text,governance_type text,title text,expiration_epoch integer,
+  epoch integer,block_time timestamptz,anchor_url text,anchor_hash text,governance_type text,title text,expiration_epoch integer,
   ratified_epoch integer,enacted_epoch integer,dropped_epoch integer,expired_epoch integer)`;
 const votePredicate = `v.block_time IS NOT NULL AND ${kindEnabled('va')}`;
 const notePredicate = `n.visibility = 'everyone' AND n."deletedAt" IS NULL AND ${kindEnabled('n')} AND $10::text IS NULL AND $12::text IS NULL
@@ -117,7 +114,7 @@ function bounds(source: DataSource, position: boolean, drepFiltered: boolean) {
           ? ''
           : older
             ? ` AND e.timestamp < ${utcDay(from)}`
-            : ` AND e.timestamp >= ${utcDay(from)} + interval '1 day'`
+            : ` AND e.timestamp >= ${utcDay(from)} + interval '24 hours'`
       } ORDER BY e.timestamp ${order} LIMIT 1)`;
     rows.push(`(WITH RECURSIVE days(t, n) AS (
         SELECT ${next(position ? since : null)}, 1
@@ -162,7 +159,7 @@ export function activitySourceSql(
         ? `GREATEST(${[...anchor, highs[index]].join(',')})`
         : 'NULL::timestamptz';
       return `${whole ? utcDay(low) : low} AS ${name}_low,
-        ${whole ? `${utcDay(high)} + interval '1 day'` : `${high} + interval '1 microsecond'`} AS ${name}_high`;
+        ${whole ? `${utcDay(high)} + interval '24 hours'` : `${high} + interval '1 microsecond'`} AS ${name}_high`;
     });
     windowSql = `activity_window AS (SELECT ${columns.join(',\n')}), `;
     range = (name, column) =>
@@ -197,7 +194,7 @@ export function activitySourceSql(
   raw_events AS (
     SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time,
       'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id, v.block_time AS timestamp,
-      ${epochAt('v.block_time')} AS epoch,
+      v.epoch AS epoch,
       v.voter AS drep_id,
       jsonb_build_object('vote',lower(v.vote),${timelineVoteReferenceSql('$8::integer')}) AS payload,
       NULL::numeric AS amount
@@ -265,14 +262,14 @@ export const activityRowSql = `jsonb_build_object('time',r.time::text,'kind',r.k
 export function activityEpochCountSql(source: DataSource): string {
   const events = eventsTable(source);
   const epoch = 'requested.epoch';
-  const epochStart = `('epoch'::timestamptz + (($1::numeric + ${epoch}::numeric * ${ACTIVITY_EPOCH_DURATION_MS})/1000) * interval '1 second')`;
-  const epochEnd = `(${epochStart} + ${ACTIVITY_EPOCH_DURATION_MS / 1000} * interval '1 second')`;
+  const epochStart = `('epoch'::timestamptz + ((($1::numeric[])[1] + ${epoch}::numeric * ($1::numeric[])[2])/1000) * interval '1 second')`;
+  const epochEnd = `(${epochStart} + (($1::numeric[])[2]/1000) * interval '1 second')`;
   const count = `WITH parameter_types AS (SELECT $4::bigint,$5::text,$6::text,$7::integer,$8::integer), members AS MATERIALIZED (
     SELECT e.* FROM ${events} e WHERE ${delegationPredicate('e')}
       AND (e.epoch=${epoch} OR (e.epoch IS NULL AND e.timestamp>=${epochStart} AND e.timestamp<${epochEnd}))
   ), days AS (SELECT DISTINCT ${utcDay('timestamp')} AS day FROM members WHERE ${small('members')}),
   groups AS (SELECT day, (SELECT ${delegationEpoch('e')} FROM ${events} e
-    WHERE ${delegationPredicate('e')} AND ${small('e')} AND e.timestamp>=day AND e.timestamp<day+interval '1 day'
+    WHERE ${delegationPredicate('e')} AND ${small('e')} AND e.timestamp>=day AND e.timestamp<day+interval '24 hours'
     ORDER BY e.timestamp,e.id::text COLLATE "C" LIMIT 1) AS epoch FROM days)
   SELECT (
     (SELECT count(*) FROM note n WHERE ${notePredicate} AND n."createdAt">=${epochStart} AND n."createdAt"<${epochEnd}
@@ -295,7 +292,7 @@ export function activityGroupMembersSql(source: DataSource): string {
     (${amount('e')}/1000000)::numeric(30,6)::text AS "amountAda"
     FROM ${events} e LEFT JOIN dreps d ON d.drep_id=e.drep_id
     WHERE ${delegationPredicate('e')} AND ${small('e')}
-      AND e.timestamp >= $13::date AT TIME ZONE 'UTC' AND e.timestamp < ($13::date + 1) AT TIME ZONE 'UTC'
+      AND e.timestamp >= $13::date::timestamp AT TIME ZONE 'UTC' AND e.timestamp < ($13::date + 1)::timestamp AT TIME ZONE 'UTC'
       AND ($4::bigint IS NULL OR (e.timestamp,e.id::text COLLATE "C") < (${since},$6::text COLLATE "C"))
     ORDER BY e.timestamp DESC,e.id::text COLLATE "C" DESC LIMIT ($7+1)`;
 }

@@ -15,6 +15,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { Drep } from '../entities/governance/drep.entity';
+import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import {
@@ -40,21 +41,12 @@ interface DelegatedAmount {
 
 @Injectable()
 export class GovernanceService {
-  private readonly EPOCH_ANCHOR_MS: number;
-
   constructor(
     @InjectDataSource('default')
     private governanceDataSource: DataSource,
     private configService: ConfigService,
     private blockfrostService: BlockfrostService,
-  ) {
-    this.EPOCH_ANCHOR_MS = Number(
-      this.configService.get<string>(
-        'CARDANO_EPOCH_ANCHOR_MS',
-        '1506203091000',
-      ),
-    );
-  }
+  ) {}
 
   async getAllDReps(
     search: string = '',
@@ -261,7 +253,7 @@ export class GovernanceService {
       this.blockfrostService,
       voterId,
       epoch,
-      this.EPOCH_ANCHOR_MS,
+      epochCalendar(this.configService),
       options,
       epoch,
     );

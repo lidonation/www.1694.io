@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
@@ -34,7 +35,6 @@ import type {
 import {
   ACTIVITY_CACHE_MS,
   ACTIVITY_CACHE_ENTRIES,
-  ACTIVITY_EPOCH_DURATION_MS,
   ACTIVITY_EPOCH_CACHE_MS,
   ACTIVITY_EPOCH_CACHE_ENTRIES,
 } from './activity.types';
@@ -107,28 +107,25 @@ export class ActivityService {
     private readonly gateway: GatewayActions,
   ) {}
 
-  private epochAnchor() {
-    return this.config.get<string>('CARDANO_EPOCH_ANCHOR_MS', '1506203091000');
+  private calendar() {
+    return epochCalendar(this.config);
   }
 
   /** The configured epoch clock rolls over even while the indexer or chain provider is behind. */
   private currentEpoch() {
-    const anchor = Number(this.epochAnchor());
-    const epoch = Math.max(
-      0,
-      Math.floor((Date.now() - anchor) / ACTIVITY_EPOCH_DURATION_MS),
-    );
-    return { epoch, start: anchor + epoch * ACTIVITY_EPOCH_DURATION_MS };
+    const [anchor, duration] = this.calendar();
+    const epoch = Math.max(0, Math.floor((Date.now() - anchor) / duration));
+    return { epoch, start: anchor + epoch * duration, duration };
   }
 
   async getFigures(): Promise<ActivityFigures> {
-    const { epoch, start } = this.currentEpoch();
+    const { epoch, start, duration } = this.currentEpoch();
     const cached = this.figuresCache;
     if (cached?.value.epoch === epoch && cached.expires > Date.now())
       return structuredClone(cached.value);
     if (this.pendingFigures?.epoch === epoch)
       return structuredClone(await this.pendingFigures.value);
-    const end = start + ACTIVITY_EPOCH_DURATION_MS;
+    const end = start + duration;
     const value = this.votes
       .drepVotes()
       .then((log) =>
@@ -140,7 +137,7 @@ export class ActivityService {
             epoch,
             JSON.stringify(
               latestVotes(log)
-                .filter((v) => v.time >= start * 1000 && v.time < end * 1000)
+                .filter((v) => v.epoch === epoch)
                 .map(({ vote, block_time }) => ({ vote, block_time })),
             ),
           ],
@@ -152,10 +149,7 @@ export class ActivityService {
         if (this.currentEpoch().epoch === epoch) {
           this.figuresCache = {
             value: figures,
-            expires: Math.min(
-              Date.now() + ACTIVITY_CACHE_MS,
-              start + ACTIVITY_EPOCH_DURATION_MS,
-            ),
+            expires: Math.min(Date.now() + ACTIVITY_CACHE_MS, start + duration),
           };
         }
         return figures;
@@ -309,7 +303,7 @@ export class ActivityService {
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
         (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source, !!query.drep)}) latest`}) AS head`;
     const parameters = [
-      this.epochAnchor(),
+      this.calendar(),
       query.minDelegationAda ?? null,
       query.groupSmallDelegations,
       position?.time ?? null,
@@ -393,6 +387,7 @@ export class ActivityService {
         proposal_id: v.proposal_id,
         vote: v.vote,
         block_time: v.block_time,
+        epoch: v.epoch,
         anchor_url: v.anchor_url,
         anchor_hash: v.anchor_hash,
         governance_type: action?.governanceType ?? null,
@@ -413,8 +408,8 @@ export class ActivityService {
     chainEpoch: number | null,
     votes: FeedVote[],
   ): Promise<ActivityEpoch[]> {
-    const anchor = Number(parameters[0]);
-    const voteCounts = votesPerEpoch(votes, anchor, ACTIVITY_EPOCH_DURATION_MS);
+    const [anchor, duration] = this.calendar();
+    const voteCounts = votesPerEpoch(votes);
     const { epoch: current } = this.currentEpoch();
     const closed = (epoch: number) => epoch < (chainEpoch ?? current);
     const summaries = new Map<number, ActivityEpoch>();
@@ -438,11 +433,11 @@ export class ActivityService {
           .finally(() => this.pendingEpochs.delete(key));
       this.pendingEpochs.set(key, load);
       for (const row of await load) {
-        const start = anchor + row.epoch * ACTIVITY_EPOCH_DURATION_MS;
+        const start = anchor + row.epoch * duration;
         const value: ActivityEpoch = {
           epoch: row.epoch,
           start: new Date(start).toISOString(),
-          end: new Date(start + ACTIVITY_EPOCH_DURATION_MS).toISOString(),
+          end: new Date(start + duration).toISOString(),
           count: Number(row.count) + (voteCounts.get(row.epoch) ?? 0),
         };
         summaries.set(row.epoch, value);
@@ -480,7 +475,7 @@ export class ActivityService {
     const rows = await this.source.query<Omit<ActivityItem, 'cursor'>[]>(
       activityGroupMembersSql(this.source),
       [
-        this.epochAnchor(),
+        this.calendar(),
         query.minDelegationAda ?? null,
         true,
         position?.time ?? null,

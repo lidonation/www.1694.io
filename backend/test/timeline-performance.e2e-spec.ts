@@ -63,7 +63,7 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
   @Controller('benchmark')
   class BenchmarkController {
     @Get('list') list() {
-      return loadDRepTimeline(db, chain, 'drep', 609, 0);
+      return loadDRepTimeline(db, chain, 'drep', 609, [0, 432_000_000]);
     }
     @Get('figures') figures() {
       return loadTimelineFigures(db, 'preview', 'drep', 609);
@@ -95,7 +95,7 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
       };
       metrics.hot = [];
       metrics.capture = true;
-      await loadDRepTimeline(db, chain, 'drep', 609, 0);
+      await loadDRepTimeline(db, chain, 'drep', 609, [0, 432_000_000]);
       metrics.capture = false;
       for (const [index, query] of metrics.hot.entries())
         plans[index === 0 ? 'record' : 'page'] = await db.query<unknown[]>(

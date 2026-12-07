@@ -1,5 +1,5 @@
 import { STAKE_CHANGE_SOURCE_SQL } from './delegator-stake.sql';
-import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
+import { epochAtSql } from '../common/epoch-calendar';
 import {
   timelineVotesSql,
   timelineNotesSql,
@@ -37,10 +37,10 @@ export function timelineRecordSql(): string {
     SELECT DISTINCT ON (proposal_id) * FROM vote_source
      ORDER BY proposal_id,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,block_time DESC,id DESC
   ), source_events AS NOT MATERIALIZED (
-    SELECT 'vote-'||v.id AS id,COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer) AS epoch,
+    SELECT 'vote-'||v.id AS id,COALESCE(v.vote_epoch,${epochAtSql('v.block_time', '$5')}) AS epoch,
       v.block_time AS timestamp,'voting_activity'::text AS filter,
       jsonb_build_object('id','vote-'||v.id,'type','voting_activity','eventType','vote','origin','chain',
-        'timestamp',v.block_time,'epochNo',COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer),
+        'timestamp',v.block_time,'epochNo',COALESCE(v.vote_epoch,${epochAtSql('v.block_time', '$5')}),
         'epoch',v.vote_epoch,'txHash',v.tx_hash,'time_voted',v.block_time,'vote',INITCAP(v.vote),
         'gov_action_proposal_id',v.proposal_id,'governance_type',v.governance_type,
         ${timelineVoteReferenceSql('$4::integer')},
@@ -72,15 +72,15 @@ export function timelineRecordSql(): string {
     UNION ALL
     ${STAKE_CHANGE_SOURCE_SQL}
     UNION ALL
-    SELECT 'site-'||s.id,FLOOR((EXTRACT(EPOCH FROM s.occurred_at)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,s.occurred_at,'profile',
+    SELECT 'site-'||s.id,${epochAtSql('s.occurred_at', '$5')},s.occurred_at,'profile',
       jsonb_build_object('id','site-'||s.id,'type','profile_claim','eventType','profile_claim','origin','1694.io',
-        'timestamp',s.occurred_at,'epochNo',FLOOR((EXTRACT(EPOCH FROM s.occurred_at)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,
-        'epoch',FLOOR((EXTRACT(EPOCH FROM s.occurred_at)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,'txHash',NULL,'tx_hash',NULL)
+        'timestamp',s.occurred_at,'epochNo',${epochAtSql('s.occurred_at', '$5')},
+        'epoch',${epochAtSql('s.occurred_at', '$5')},'txHash',NULL,'tx_hash',NULL)
       FROM drep_site_event s WHERE s.drep_id=ANY($1::text[]) AND NOT $6::boolean
     UNION ALL
-    SELECT 'note-'||n.id,FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,n."createdAt",'note',
+    SELECT 'note-'||n.id,${epochAtSql('n."createdAt"', '$5')},n."createdAt",'note',
       jsonb_build_object('id','note-'||n.id,'type','note','eventType','note','origin','1694.io','txHash',NULL,
-        'timestamp',n."createdAt",'date',n."createdAt",'epochNo',FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,
+        'timestamp',n."createdAt",'date',n."createdAt",'epochNo',${epochAtSql('n."createdAt"', '$5')},
         'title',n.title,'preview',n.preview,'visibility',n.visibility)
       FROM (${notes}) n WHERE NOT $6::boolean
   ), canonical AS NOT MATERIALIZED (

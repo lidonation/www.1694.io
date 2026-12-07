@@ -14,7 +14,6 @@ export function activityFiguresSql(source: DataSource): string {
   const events = source.getMetadata(DrepTimelineEvent).tableName;
   return `/* activity figures */ WITH votes AS MATERIALIZED (
     SELECT v.vote,v.block_time FROM jsonb_to_recordset($4::jsonb) AS v(vote text,block_time timestamptz)
-    WHERE v.block_time >= $1::timestamptz AND v.block_time < $2::timestamptz
   ), delegations AS MATERIALIZED (
     SELECT e.drep_id,e.timestamp,
       ${activityDelegationAmountSql('e')} AS lovelace

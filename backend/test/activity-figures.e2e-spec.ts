@@ -31,13 +31,12 @@ import {
 import { encodeActivityCursor } from '../src/activity/activity.cursor';
 import type { BlockfrostService } from '../src/blockfrost/blockfrost.service';
 import { DrepTimelineEvent } from '../src/entities/governance/drep-timeline-event.entity';
-import {
-  ACTIVITY_CACHE_MS,
-  ACTIVITY_EPOCH_DURATION_MS,
-} from '../src/activity/activity.types';
+import { ACTIVITY_CACHE_MS } from '../src/activity/activity.types';
+import { MAINNET_CALENDAR } from '../src/common/epoch-calendar';
 import { createValidationTestApp } from './helpers/validation-test-app';
 
 const start = Date.parse('2026-11-25T00:00:00Z');
+const [, ACTIVITY_EPOCH_DURATION_MS] = MAINNET_CALENDAR;
 const anchor = start - 650 * ACTIVITY_EPOCH_DURATION_MS;
 
 describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
@@ -103,11 +102,14 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     `);
     service = new ActivityService(
       db,
-      new ConfigService({ CARDANO_EPOCH_ANCHOR_MS: String(anchor) }),
+      new ConfigService({
+        CARDANO_NETWORK: 'mainnet',
+        CARDANO_EPOCH_ANCHOR_MS: String(anchor),
+      }),
       {
         getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
       } as unknown as BlockfrostService,
-      fakeVotes(seededDrepVotes(db)),
+      fakeVotes(seededDrepVotes(db, anchor)),
       seededGateway(db),
     );
     app = await createValidationTestApp(ActivityController, [

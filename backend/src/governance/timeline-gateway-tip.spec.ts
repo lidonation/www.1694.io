@@ -99,6 +99,11 @@ describe('DRep Timeline chain tip', () => {
       firstEpoch: 1502,
       coverage: { state: 'unknown', updatedAt: null },
     });
+    expect(list.epochs[0]).toMatchObject({
+      epochNo: 1502,
+      startTime: '2026-12-05T00:00:00.000Z',
+      endTime: '2026-12-06T00:00:00.000Z',
+    });
     expect(figures).toMatchObject({
       network: 'preview',
       epoch: 1502,

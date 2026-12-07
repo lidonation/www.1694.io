@@ -11,7 +11,7 @@ import {
 import { VOTE_FRESHNESS_SQL } from '../governance/vote-freshness';
 import { activityHeadSchema, activityQuerySchema } from './activity.schemas';
 import { ActivityService } from './activity.service';
-import { ACTIVITY_EPOCH_DURATION_MS } from './activity.types';
+import { PREVIEW_CALENDAR } from '../common/epoch-calendar';
 
 const now = Date.parse('2026-12-06T12:00:00.000Z');
 const clockEpoch = 655;
@@ -78,9 +78,7 @@ function setup() {
     getLatestEpoch: latestEpoch,
   } as unknown as BlockfrostService;
   const config = new ConfigService({
-    CARDANO_EPOCH_ANCHOR_MS: String(
-      now - clockEpoch * ACTIVITY_EPOCH_DURATION_MS,
-    ),
+    CARDANO_EPOCH_ANCHOR_MS: String(now - clockEpoch * PREVIEW_CALENDAR[1]),
   });
   return {
     service: new ActivityService(

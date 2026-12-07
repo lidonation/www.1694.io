@@ -33,7 +33,7 @@ it('list resolves without touching a deliberately stalled figures aggregate', as
       chain,
       'drep_always_abstain',
       609,
-      0,
+      [0, 432_000_000],
     ),
     new Promise((_, reject) =>
       setTimeout(() => reject(Error('list waited for figures')), 100),

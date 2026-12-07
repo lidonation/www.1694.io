@@ -126,11 +126,24 @@ describe('DRep votes in the activity feed', () => {
     ).toEqual([2, 2, 3, 4, 5, 6, 9]);
   });
 
-  it('counts votes per activity epoch from the configured anchor', () => {
-    const counts = votesPerEpoch(at([1, 2, 11]), 0, 10_000);
+  it('keeps the three verified Preview block epochs instead of deriving them from time', () => {
+    const rows = [
+      ['2026-12-06T00:00:19Z', 1503],
+      ['2026-12-06T09:35:32Z', 1503],
+      ['2026-12-07T09:01:49Z', 1504],
+    ] as const;
+    const votes = latestVotes(
+      rows.map(([voted_at, epoch], i) => ({
+        ...cast('drep' + i, A, 0, i),
+        voted_at,
+        epoch,
+      })),
+    );
+    expect(votes.map((v) => v.epoch)).toEqual([1503, 1503, 1504]);
+    const counts = votesPerEpoch(votes);
     expect([...counts]).toEqual([
-      [0, 2],
-      [1, 1],
+      [1503, 2],
+      [1504, 1],
     ]);
   });
 });

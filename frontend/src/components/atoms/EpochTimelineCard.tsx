@@ -1,4 +1,6 @@
 'use client';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { analyticsCalendar } from '@/lib/analyticsEpochs';
 import { DateValue } from '@/components/formatting/Values';
 import React, { useState } from 'react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -15,14 +17,13 @@ const EpochTimelineCard = ({
   minimal = false,
   hasEvents = true,
 }: EpochTimelineCardProps) => {
-  const EPOCH_DURATION_MS = 432000 * 1000;
   const startTimeMs = epoch?.start_time
     ? new Date(epoch.start_time).getTime()
     : 0;
   const endTimeMs = epoch?.end_time
     ? new Date(epoch.end_time).getTime()
     : startTimeMs
-      ? startTimeMs + EPOCH_DURATION_MS
+      ? startTimeMs + analyticsCalendar[CONFIGURED_NETWORK].length
       : 0;
   const duration = endTimeMs - startTimeMs;
 
@@ -39,10 +40,10 @@ const EpochTimelineCard = ({
 
   // Captured once per mount: render stays pure and the card does not re-tick.
   const [now] = useState(() => Date.now());
-  const isCurrent = dates && now >= dates.startTimeMs && now <= dates.endTimeMs;
+  const isCurrent = dates && now >= dates.startTimeMs && now < dates.endTimeMs;
   const progress = isCurrent
     ? ((now - dates.startTimeMs) / dates.duration) * 100
-    : dates && now > dates.endTimeMs
+    : dates && now >= dates.endTimeMs
       ? 100
       : 0;
 
