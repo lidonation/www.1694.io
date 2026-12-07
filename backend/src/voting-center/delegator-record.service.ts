@@ -8,6 +8,7 @@ import { bech32 } from 'bech32';
 import { DataSource } from 'typeorm';
 import { STAKEHOLDER } from '../action-surveys/action-surveys.contract';
 import { candidates, matching } from '../action-surveys/action-survey.store';
+import { GatewayActions } from '../governance/gateway-actions';
 import {
   ChainHistorySource,
   HISTORY_MAX_CERTIFICATES,
@@ -25,7 +26,6 @@ import type {
 import { RECORD_ANSWERS_SQL, RECORD_VOTES_SQL } from './delegator-record.sql';
 
 type AnswerRow = {
-  id: string;
   action: string;
   expiry: number;
   hash: string;
@@ -104,12 +104,13 @@ export class DelegatorRecordService {
   constructor(
     private readonly db: DataSource,
     private readonly chain: ChainHistorySource,
+    private readonly gateway: GatewayActions,
   ) {}
 
   async read(address: string, delegatedTo: string): Promise<DelegatorRecord> {
     try {
       const stake = Buffer.from(bech32.fromWords(bech32.decode(address).words));
-      const { answers, facts, cursor } = await this.db.transaction(
+      const { answers, cursor } = await this.db.transaction(
         'REPEATABLE READ',
         async (db) => {
           const [cursor]: { slot: string; block_hash: string }[] =
@@ -138,17 +139,7 @@ export class DelegatorRecordService {
             const choice = choices.find((c) => survey.options[c] === option);
             if (choice) selected.set(row.action, { ...row, choice });
           }
-          const answers = [...selected.values()];
-          return {
-            answers,
-            cursor,
-            facts: answers.length
-              ? await actionFacts(
-                  db,
-                  answers.map((a) => a.id),
-                )
-              : new Map<string, ActionFacts>(),
-          };
+          return { answers: [...selected.values()], cursor };
         },
       );
       return await this.chain
@@ -247,14 +238,10 @@ export class DelegatorRecordService {
                 ? 'waiting'
                 : 'didNotVote';
             summaries.get(period).counts[status]++;
-            const fact = facts.get(answer.id);
             return [
               {
                 action: answer.action,
                 period,
-                title: fact?.title ?? null,
-                type: fact?.type ?? null,
-                closesAt: fact?.closes_at ?? null,
                 answer: answer.choice,
                 vote: result.vote,
                 status,
@@ -267,9 +254,10 @@ export class DelegatorRecordService {
             currentPeriod: current.id,
             periods: [...summaries.values()],
             actions,
+            epoch,
           };
         })
-        .then(async (record) => {
+        .then(async ({ epoch, ...record }) => {
           const ids = [...new Set(record.periods.map((p) => p.drep))];
           const aliases = ids.flatMap((id) => [
             id,
@@ -288,7 +276,25 @@ export class DelegatorRecordService {
           );
           for (const period of record.periods)
             period.name = byDrep.get(period.drep) ?? null;
-          return record;
+          const facts = record.actions.length
+            ? await actionFacts(
+                this.gateway,
+                record.actions.map(({ action }) => action),
+                epoch,
+              )
+            : new Map<string, ActionFacts>();
+          return {
+            ...record,
+            actions: record.actions.map((action) => {
+              const fact = facts.get(action.action);
+              return {
+                ...action,
+                title: fact?.title ?? null,
+                type: fact?.type ?? null,
+                closesAt: fact?.closesAt ?? null,
+              };
+            }),
+          };
         });
     } catch (error) {
       this.logger.warn(
