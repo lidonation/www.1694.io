@@ -136,13 +136,6 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     });
   }
 
-  async checkDRepClaimStatus(stakeKey: string) {
-    return this.createQueryBuilder('drep')
-      .leftJoinAndSelect('drep.signatures', 'signature')
-      .where('signature.stakeKey = :stakeKey', { stakeKey })
-      .getOne();
-  }
-
   async getClaimedProfiles(voterId: string) {
     const claimedProfiles = await this.voltaireDb
       .getRepository(Signature)

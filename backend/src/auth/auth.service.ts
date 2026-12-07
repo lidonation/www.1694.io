@@ -1,12 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { CardanoSignerService } from './cardano-signer.service';
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import { JwtPayload, LoginMethod, UnifiedLoginDto } from './auth.dto';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
-import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
-import { QueueService } from 'src/queue/queue.service';
-import { DRepClaimJobData, Queues, JobTypes } from 'src/queue/queue.types';
 import {
   REMEMBERED_SESSION_LIFETIME_SECONDS,
   SESSION_LIFETIME_SECONDS,
@@ -17,8 +14,6 @@ export class AuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly signatureRepository: SignatureRepository,
-    private readonly drepRepository: DRepRepository,
-    private readonly queueService: QueueService,
     private readonly cardanoSigner: CardanoSignerService,
   ) {}
 
@@ -83,16 +78,7 @@ export class AuthService {
           type: loginDto.method,
         });
       }
-      // Check DRep claim status (deliberately fire-and-forget). The promise is
-      // explicitly voided and its rejection handled so a failure here can never
-      // surface as an unhandled rejection and take the process down.
-      void this.checkDRepClaimStatus(
-        loginDto.stakeKey,
-        loginDto.signature,
-        loginDto.signatureKey,
-      ).catch((error) => {
-        Logger.error('Background DRep claim status check failed', error);
-      });
+      // A stake-key login never claims a DRep profile; that takes a DRep-key proof (ClaimService).
       return await this.createJWTSession(loginDto);
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -119,52 +105,6 @@ export class AuthService {
       access_token: accessToken,
       expiresIn: '24h',
     };
-  }
-
-  private async checkDRepClaimStatus(
-    stakeKey: string,
-    signature: string,
-    key: string,
-  ) {
-    try {
-      if (!stakeKey) {
-        return {
-          claimed: false,
-          message: 'Stake key is required to check DRep claim status.',
-        };
-      }
-
-      const dRep = await this.drepRepository.checkDRepClaimStatus(stakeKey);
-
-      if (dRep) {
-        return {
-          claimed: true,
-          drepId: dRep.id,
-          drepBech32: dRep.signatures[0].drep_bech32,
-          voterId: dRep.signatures[0].voterId,
-        };
-      }
-
-      await this.queueService.addToQueue<DRepClaimJobData>(Queues.DREP_CLAIM, {
-        name: JobTypes.DREP_CLAIM,
-        data: {
-          stakeKey,
-          signature,
-          signatureKey: key,
-        },
-      });
-
-      return {
-        claimed: false,
-        message: 'DRep claim job has been queued successfully.',
-      };
-    } catch (error) {
-      console.error('Error checking DRep claim status:', error);
-      throw new HttpException(
-        error instanceof Error ? error.message : 'Internal Server Error',
-        error?.status || HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
   }
 
   /**

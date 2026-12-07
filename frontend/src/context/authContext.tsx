@@ -22,7 +22,6 @@ import React, {
 import { authService, AuthenticationService } from '../auth/authService';
 import { AuthMethod, AccountInfo, AuthResult } from '../../types/auth';
 import { CardanoApiWallet } from '@/models/wallet';
-import { postAutoClaimProfile } from '@/services/requests/postAutoClaimProfile';
 
 interface AuthContextType {
   returnFocus: () => HTMLElement | null;
@@ -266,7 +265,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
           setWalletApi(result.walletApi);
         }
         setWalletBeingConnected(null);
-        //atempt to auto-claim profile if applicable
         return result;
       } else {
         clearSession();
@@ -298,29 +296,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
       };
     } finally {
       if (attempt === authenticationAttempt.current) setIsAuthenticating(false);
-    }
-  };
-
-  const autoClaimProfile = async (
-    stakeKey: string,
-    signature: string,
-    signatureKey: string,
-  ) => {
-    try {
-      const result = await postAutoClaimProfile({
-        stakeKey,
-        signature,
-        signatureKey,
-      });
-      if (result.success) {
-        return { success: true };
-      } else {
-        return { success: false, error: result.error || 'Auto claim failed' };
-      }
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      return { success: false, error: errorMessage };
     }
   };
 

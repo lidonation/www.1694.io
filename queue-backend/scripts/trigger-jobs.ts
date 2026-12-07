@@ -16,8 +16,6 @@ interface QueueJob<T> {
 @Injectable()
 export class QueueService {
   constructor(
-    @InjectQueue(Queues.DREP_CLAIM)
-    private drepClaimQueue: Queue,
     @InjectQueue(Queues.STAKE_SYNC)
     private stakeSyncQueue: Queue,
     @InjectQueue(Queues.GOVERNANCE_SYNC)
@@ -35,13 +33,6 @@ export class QueueService {
   ) {
     let job;
     switch (queue) {
-      case Queues.DREP_CLAIM:
-        job = await this.drepClaimQueue.add(
-          jobPayload.name,
-          jobPayload.data,
-          options,
-        );
-        break;
       case Queues.STAKE_SYNC:
         job = await this.stakeSyncQueue.add(jobPayload.name, jobPayload.data, {
           // repeat: { pattern: '0 * * * *' }, // Hourly default removed for manual trigger script
@@ -97,9 +88,6 @@ export class QueueService {
           password: process.env.REDIS_PASSWORD,
         },
       }),
-    }),
-    BullModule.registerQueue({
-      name: Queues.DREP_CLAIM,
     }),
     BullModule.registerQueue({
       name: Queues.GOVERNANCE_SYNC,
