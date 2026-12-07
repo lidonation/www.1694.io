@@ -152,3 +152,39 @@ For the HTTP command, set `ENTITIES_TEST_DATABASE_URL` (or `QUOTA_TEST_DB_URL`) 
 a disposable local PostgreSQL database. Never point it at a deployment database.
 The append-only `EntityClaims1796422000000` migration creates only claim tables
 and indexes; its `down()` removes those tables without changing entity records.
+
+## Governance-action tie requests (#617)
+
+These routes are private and send `Cache-Control: no-store`. The API reads
+indexed actions from the deployment's Cardano network. It does not open or
+fetch submitted evidence links.
+
+| Method and route | Input and response |
+| --- | --- |
+| `POST /entities/:slug/tie-requests` | An approved manager sends `{actionId, statement, evidenceUrl?}`. `actionId` is a CIP-129 ID or a transaction-hash reference; the UI can extract it from a 1694.io URL. Evidence is optional and must be an `https://` URL without credentials. Returns `201 {id, submittedAt, action: {ref, id, title}}`. |
+| `GET /entities/:slug/tie-requests` | An approved manager gets the entity's open requests, with the same fields as the submission receipt, oldest first (up to 100). |
+| `GET /entity-review/ties` | The first 100 open requests on the reviewer's network, oldest first. Each row has the receipt fields, `entity`, `statement`, `evidenceUrl`, `action.kind`, `action.submittedAt`, `action.authors`, `action.tiedEntities` and `chain: {returnAddress, linkInForce}`. |
+| `GET /entity-review/ties/:id` | Reads one open item with the same fields. `action.tiedEntities` is empty if no live tie exists. A linked return address identifies who receives the deposit, not the action's author. |
+| `POST /entity-review/ties/:id/decision` | `{decision: 'tie' \| 'refuse', reason?}`. Returns `200 {recordId}`: a Record ID after tying, or `null` after refusal. A refusal needs a nonblank reason (`422`). |
+| `POST /entity-review/entities/:entityId/actions/:actionRef/untie` | `{reason}`. Pass a CIP-129 ID or an encoded `hash%23index`. Returns `200 {recordId}`. A missing/blank reason is `422`; a missing live tie is `404`. |
+
+Submitting an action not indexed on this network gives `404`. Submitting an
+already tied action or one with an open request on this entity gives `409`.
+Submissions have the same five-attempt, one-minute budget as claims, with a
+separate counter per account. Reviewer routes answer `404` to anyone off the
+allowlist. `GET /entity-review/queues` and the Entities look-up's `waiting`
+object both include `ties`.
+
+Tie approval and untie write the public Record, the private reviewer audit and
+the outbox in one transaction. Refusal writes only the private audit and
+outbox; the statement and evidence never enter the public Record. The outbox
+uses the current managers; sending continues to follow the existing template
+approval gate.
+
+Untie stores an `entity_untied_actions` row for the entity, network and action.
+The database stops ordinary writes from restoring it. Only approving a new
+request clears the row and restores the tie in the same transaction. The
+reviewer look-up returns `untiedActions` with `ref`, `id`, `title`, `untiedAt`
+and `reason`. A proved wallet link remains public and unchanged; the untied
+action is no longer offered for a new link. The existing generic reviewer tie
+writes accept proposal targets only; the generic read still shows live ties.

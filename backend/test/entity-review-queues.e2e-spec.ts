@@ -1,3 +1,4 @@
+import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -121,6 +122,7 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
         EntityMessages1796424300000,
         EntityReviewQueues1796424400000,
         EntityClaimEnded1796424600000,
+        EntityActionTies1796424700000,
       ])
         await new migration().up(m as never);
     });
@@ -199,7 +201,14 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
       .expect(200)
       .expect('Cache-Control', 'no-store');
     const counts = response.body as ReviewQueueCounts;
-    expect(counts).toEqual({ claims: 3, disputes: 2, changes: 2, total: 7 });
+    expect(counts).toEqual({
+      claims: 3,
+      disputes: 2,
+      changes: 2,
+      plutus: 0,
+      ties: 0,
+      total: 7,
+    });
     const claims = (await get('/entity-review/claims').expect(200)).body as {
       totalItems: number;
     };

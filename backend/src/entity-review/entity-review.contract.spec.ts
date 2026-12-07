@@ -3,16 +3,17 @@ import { reviewTieSchema } from './entity-review.contract';
 
 it('requires a bounded basis and a valid target, never a caller-selected reviewer or network', () => {
   const tie = {
-    kind: 'action',
-    actionRef: `${'a'.repeat(64)}#0`,
+    kind: 'proposal',
+    proposalSource: 'group/test',
+    proposalId: 'p',
     basis: 'Public announcement',
   };
   expect(reviewTieSchema.parse(tie)).toEqual(tie);
   for (const input of [
     { ...tie, basis: '  ' },
     { ...tie, basis: 'x'.repeat(20001) },
-    { ...tie, actionRef: `${'a'.repeat(64)}#2147483648` },
-    { ...tie, actionRef: `${'a'.repeat(64)}#01` },
+    { ...tie, proposalSource: ' ' },
+    { kind: 'action', actionRef: `${'a'.repeat(64)}#0`, basis: 'No bypass' },
     { kind: 'proposal', proposalId: 'p', basis: 'Reason' },
   ])
     expect(reviewTieSchema.safeParse(input).success).toBe(false);

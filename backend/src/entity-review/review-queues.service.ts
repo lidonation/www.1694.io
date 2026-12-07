@@ -1,3 +1,4 @@
+import { OPEN_TIES_SQL } from './action-ties.sql';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -16,12 +17,18 @@ export class ReviewQueuesService {
         (SELECT count(*)::int FROM entity_claims WHERE ${CLAIM_QUEUE_SQL}) AS claims,
         (SELECT count(*)::int FROM entity_disputes WHERE network=$1 AND state='open') AS disputes,
         (SELECT count(DISTINCT entity_id)::int FROM entity_detail_changes WHERE ${DETAIL_QUEUE_SQL}) AS changes,
-        (SELECT count(*)::int FROM entity_wallet_link_attempts WHERE network=$1 AND state='review') AS plutus`,
+        (SELECT count(*)::int FROM entity_wallet_link_attempts WHERE network=$1 AND state='review') AS plutus,
+        (SELECT count(*)::int FROM entity_tie_requests WHERE network=$1 AND ${OPEN_TIES_SQL}) AS ties`,
       [reviewer.network],
     );
     return {
       ...counts,
-      total: counts.claims + counts.disputes + counts.changes + counts.plutus,
+      total:
+        counts.claims +
+        counts.disputes +
+        counts.changes +
+        counts.plutus +
+        counts.ties,
     };
   }
 }

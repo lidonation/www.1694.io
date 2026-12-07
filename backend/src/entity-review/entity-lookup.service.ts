@@ -18,6 +18,7 @@ import type {
   ReviewEntityRow,
   ReviewManager,
   ReviewTiedAction,
+  ReviewUntiedAction,
 } from './entity-lookup.contract';
 import {
   ENDED_LINKS_SQL,
@@ -25,6 +26,7 @@ import {
   REVIEW_ENTITIES_SQL,
   REVIEW_ENTITY_HEAD_SQL,
   TIED_ACTIONS_SQL,
+  UNTIED_ACTIONS_SQL,
 } from './entity-lookup.sql';
 import { reviewEntity, type StoredReviewEntity } from './review-entity';
 
@@ -77,10 +79,10 @@ export class EntityLookupService {
           status: ReviewEntityDetail['status'];
           waiting: ReviewEntityDetail['waiting'];
         }[]
-      >(REVIEW_ENTITY_HEAD_SQL, [slug]);
+      >(REVIEW_ENTITY_HEAD_SQL, [slug, reviewer.network]);
       if (!head) throw new NotFoundException();
       const id = head.entity.id;
-      const [linksInForce, ended, managers, actions] = [
+      const [linksInForce, ended, managers, actions, untiedActions] = [
         await readPublicLinks(m, id, reviewer.network),
         await m.query<EndedRow[]>(ENDED_LINKS_SQL, [id, reviewer.network]),
         await m.query<
@@ -90,6 +92,9 @@ export class EntityLookupService {
           id,
           reviewer.network,
         ]),
+        await m.query<
+          (Omit<ReviewUntiedAction, 'id' | 'untiedAt'> & { untiedAt: Date })[]
+        >(UNTIED_ACTIONS_SQL, [id, reviewer.network]),
       ];
       return {
         entity: reviewEntity(head.entity),
@@ -116,6 +121,11 @@ export class EntityLookupService {
           title: row.title,
           basis: row.basis,
           recordedOn: row.recordedOn,
+        })),
+        untiedActions: untiedActions.map((row) => ({
+          ...actionSummary(row),
+          untiedAt: row.untiedAt.toISOString(),
+          reason: row.reason,
         })),
         waiting: head.waiting,
       };

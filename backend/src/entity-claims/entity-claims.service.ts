@@ -1,3 +1,7 @@
+import {
+  consumeEntityClaimRate,
+  type EntityClaimRateKind,
+} from './entity-claim-rate';
 import { EntityMessages } from '../entity-messages/entity-messages';
 import { siteOrigin } from '../common/site-origin';
 import { ENTITY_NAME_SQL } from '../entity-registry/entities.sql';
@@ -5,7 +9,6 @@ import type { MessageLocale } from '../entity-messages/entity-message.contract';
 import {
   BadRequestException,
   ConflictException,
-  HttpException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -102,30 +105,12 @@ export class EntityClaimsService {
   }
 
   /** A committed counter survives a rejected request or SMTP failure. */
-  private async rate(stakeKey: string, kind: 'code' | 'submit' | 'email') {
+  private async rate(
+    stakeKey: string,
+    kind: Exclude<EntityClaimRateKind, 'tie_request'>,
+  ) {
     this.actor(stakeKey);
-    await this.db.transaction(async (m) => {
-      await m.query('SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))', [
-        stakeKey,
-        `entity-claim-${kind}`,
-      ]);
-      await m.query(
-        `DELETE FROM entity_claim_rate_event WHERE created_at<=clock_timestamp()-interval '60 seconds'`,
-      );
-      const [{ count }] = await m.query<{ count: number }[]>(
-        `SELECT count(*)::int AS count FROM entity_claim_rate_event WHERE stake_key=$1 AND kind=$2`,
-        [stakeKey, kind],
-      );
-      if (count >= (kind === 'email' ? 1 : 5))
-        throw new HttpException(
-          'You are doing that too quickly. Wait a minute and try again.',
-          429,
-        );
-      await m.query(
-        'INSERT INTO entity_claim_rate_event(stake_key,kind) VALUES($1,$2)',
-        [stakeKey, kind],
-      );
-    });
+    await consumeEntityClaimRate(this.db, stakeKey, kind);
   }
 
   private async mayStart(

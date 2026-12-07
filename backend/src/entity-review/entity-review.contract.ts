@@ -7,38 +7,24 @@ export const reviewEntityParamsSchema = z.object({
     .regex(/^ent_[a-z0-9]+(?:[_-][a-z0-9]+)*$/)
     .max(200),
 });
-export const reviewTieSchema = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('action'),
-    actionRef: z
-      .string()
-      .regex(/^[a-f0-9]{64}#(?:0|[1-9][0-9]{0,9})$/)
-      .refine((v) => Number(v.split('#')[1]) <= 2147483647),
-    basis: z
-      .string()
-      .min(1)
-      .max(20000)
-      .refine((v) => v.trim().length > 0),
-  }),
-  z.object({
-    kind: z.literal('proposal'),
-    proposalSource: z
-      .string()
-      .min(1)
-      .max(500)
-      .refine((v) => v.trim().length > 0),
-    proposalId: z
-      .string()
-      .min(1)
-      .max(500)
-      .refine((v) => v.trim().length > 0),
-    basis: z
-      .string()
-      .min(1)
-      .max(20000)
-      .refine((v) => v.trim().length > 0),
-  }),
-]);
+export const reviewTieSchema = z.object({
+  kind: z.literal('proposal'),
+  proposalSource: z
+    .string()
+    .min(1)
+    .max(500)
+    .refine((v) => v.trim().length > 0),
+  proposalId: z
+    .string()
+    .min(1)
+    .max(500)
+    .refine((v) => v.trim().length > 0),
+  basis: z
+    .string()
+    .min(1)
+    .max(20000)
+    .refine((v) => v.trim().length > 0),
+});
 export type ReviewTie = z.infer<typeof reviewTieSchema>;
 export type ReviewNetwork = z.infer<typeof entityNetworkSchema>;
 export const reviewChanges = {
@@ -58,5 +44,6 @@ export type ReviewQueueCounts = {
   changes: number;
   /** Plutus links waiting for a person (#520); the same filter as `GET /entity-review/plutus`. */
   plutus: number;
+  ties: number;
   total: number;
 };
