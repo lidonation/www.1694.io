@@ -141,7 +141,8 @@ export function buildFeeTransaction(options: BuildOptions) {
   const walletSigners = new Set([signer.to_hex()]);
   const builder = C.TransactionBuilder.new(config);
   builder.set_ttl_bignum(bn(ttl));
-  builder.add_required_signer(signer);
+  if (!intent.votes || intent.requireExplicitSigner !== false)
+    builder.add_required_signer(signer);
   if (intent.metadata) builder.set_metadata(intent.metadata);
   if (intent.votes) builder.set_voting_builder(intent.votes);
   if (donation !== undefined)

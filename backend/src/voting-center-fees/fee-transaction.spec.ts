@@ -1,6 +1,7 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { describe, expect, it } from 'vitest';
 import { buildFeeTransaction, verifyWalletWitnesses } from './fee-transaction';
+import { drepVoteIntent } from '../voting-center/drep-vote-intent';
 
 const platform = C.PrivateKey.generate_ed25519();
 const role = C.PrivateKey.generate_ed25519();
@@ -137,4 +138,102 @@ describe('Voting Center fee transactions', () => {
       }),
     ).toThrow();
   });
+});
+
+describe('DRep vote with survey response', () => {
+  const action = `${'ab'.repeat(32)}#3`;
+  const rationale = { url: `ipfs://b${'a'.repeat(65)}`, hash: 'cd'.repeat(32) };
+  it.each(['linked', 'pinned', 'platform', null] as const)(
+    'encodes the vote, identical rationale and correct signer proof (%s)',
+    (source) => {
+      const survey = source && {
+        source,
+        txHash: 'ef'.repeat(32),
+        index: 4,
+        question: 2,
+        options: { yes: 2, no: 0, abstain: 1 },
+      };
+      const intent = drepVoteIntent(
+        options.signer,
+        action,
+        'yes',
+        rationale,
+        survey,
+      );
+      const draft = buildFeeTransaction({ ...options, intent });
+      const tx = C.FixedTransaction.from_hex(draft.unsignedTx);
+      const body = tx.body();
+      const voters = body.voting_procedures();
+      const voter = C.Voter.new_drep_credential(
+        C.Credential.from_keyhash(options.signer),
+      );
+      const id = C.GovernanceActionId.new(
+        C.TransactionHash.from_hex('ab'.repeat(32)),
+        3,
+      );
+      const vote = voters.get(voter, id);
+      expect(vote.vote_kind()).toBe(C.VoteKind.Yes);
+      expect(vote.anchor()?.url().url()).toBe(rationale.url);
+      expect(vote.anchor()?.anchor_data_hash().to_hex()).toBe(rationale.hash);
+      expect(body.required_signers()?.to_js_value() ?? []).toEqual(
+        source && source !== 'linked' ? [options.signer.to_hex()] : [],
+      );
+      const metadata = tx
+        .auxiliary_data()
+        ?.metadata()
+        ?.get(C.BigNum.from_str('17'));
+      if (source) {
+        const response = metadata.as_list().get(1).as_list().get(0).as_map();
+        expect(response.get_i32(2).as_int().as_i32()).toBe(0);
+        expect(response.get_i32(1).as_list().get(0).as_bytes()).toEqual(
+          Uint8Array.from(Buffer.from('ef'.repeat(32), 'hex')),
+        );
+        expect(response.get_i32(3).as_list().get(1).as_bytes()).toEqual(
+          options.signer.to_bytes(),
+        );
+        expect(
+          response
+            .get_i32(4)
+            .as_list()
+            .get(0)
+            .as_list()
+            .get(1)
+            .as_int()
+            .as_i32(),
+        ).toBe(2);
+        expect(
+          response
+            .get_i32(4)
+            .as_list()
+            .get(0)
+            .as_list()
+            .get(2)
+            .as_int()
+            .as_i32(),
+        ).toBe(2);
+        const anchor = response.get_i32(5).as_list();
+        expect(
+          anchor.get(0).as_list().get(0).as_text() +
+            anchor.get(0).as_list().get(1).as_text(),
+        ).toBe(rationale.url);
+        expect(Buffer.from(anchor.get(1).as_bytes()).toString('hex')).toBe(
+          rationale.hash,
+        );
+      } else expect(metadata).toBeUndefined();
+      expect(
+        verifyWalletWitnesses(
+          tx,
+          draft.walletSigners,
+          sign(tx.transaction_hash(), role),
+        ),
+      ).toHaveLength(1);
+      expect(() =>
+        verifyWalletWitnesses(
+          tx,
+          draft.walletSigners,
+          sign(tx.transaction_hash(), payer),
+        ),
+      ).toThrow();
+    },
+  );
 });

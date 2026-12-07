@@ -1,7 +1,7 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { useAdaFormatter } from '@/components/formatting/Values';
@@ -38,6 +38,8 @@ import { useClosesIn, VotingCenterCrumbs } from './DrepQueue';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { readRationaleDraft } from '@/lib/votingCenterRationale';
 import { RationaleDraftPage } from './RationaleDraftPage';
+import { DrepVoteDialog } from './DrepVoteDialog';
+import type { VoteReceipt } from '@/lib/votingCenterVoteReceipt';
 import { votingCenterKey } from './useVotingCenter';
 
 type Detail = Awaited<ReturnType<typeof getGovernanceActionDetail>>;
@@ -55,6 +57,9 @@ export function ActionReview({
   rationale?: boolean;
 }) {
   const t = useTranslations('votingCenter');
+  const client = useQueryClient();
+  const [revoting, setRevoting] = useState(false);
+  const [confirmed, setConfirmed] = useState<VoteReceipt>();
   const types = useTranslations('governanceReference.type');
   const closesIn = useClosesIn();
   const voteHeading = useRef<HTMLHeadingElement>(null);
@@ -74,6 +79,12 @@ export function ActionReview({
     refetchOnWindowFocus: false,
     enabled: !rationale,
   });
+
+  const scope = {
+    credential: session.credential,
+    actionRef,
+    network: CONFIGURED_NETWORK_ID,
+  };
 
   if (review.isPending)
     return (
@@ -97,6 +108,17 @@ export function ActionReview({
             {t(closed ? 'review.closed.body' : 'review.failed.body')}
           </Alert>
           <div className="flex flex-wrap gap-3">
+            {closed && !rationale && (
+              <DrepVoteDialog
+                scope={scope}
+                title={t('title')}
+                choice={null}
+                rationale={null}
+                label={t('review.reviewAndVote')}
+                hidden
+                onConfirmed={setConfirmed}
+              />
+            )}
             {closed ? (
               <Button
                 variant="secondary"
@@ -121,11 +143,6 @@ export function ActionReview({
   const data = review.data;
   const type = data.type ? types(actionTypeKeys[data.type]) : null;
   const actionHref = `/voting-center/actions/${id}`;
-  const scope = {
-    credential: session.credential,
-    actionRef,
-    network: CONFIGURED_NETWORK_ID,
-  };
   if (rationale)
     return (
       <Frame current={t('rationale.title')}>
@@ -133,7 +150,18 @@ export function ActionReview({
       </Frame>
     );
   const savedRationale = readRationaleDraft(scope);
-  const status = queueStatus(data.status, draft);
+  const vote = confirmed
+    ? {
+        choice: confirmed.choice,
+        txHash: confirmed.hash,
+        castAt: null,
+        epoch: null,
+      }
+    : data.vote;
+  const status = queueStatus(
+    confirmed ? { kind: 'voted', vote: confirmed.choice } : data.status,
+    draft,
+  );
   const choose = (value: string) => {
     const parsed = choiceSchema.safeParse(value);
     if (!parsed.success) return;
@@ -185,11 +213,34 @@ export function ActionReview({
           >
             {t('review.voteHeading')}
           </h2>
-          {data.vote ? (
-            <Voted vote={data.vote} status={status} />
-          ) : (
-            <NotVoted draft={draft} onChoose={choose} />
+          {vote && <Voted vote={vote} status={status} />}
+          {(!vote || revoting) && <NotVoted draft={draft} onChoose={choose} />}
+          {vote && !revoting && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                choose(vote.choice);
+                setRevoting(true);
+              }}
+            >
+              {t('review.changeVote')}
+            </Button>
           )}
+          <DrepVoteDialog
+            scope={scope}
+            title={data.title ?? t('review.untitled')}
+            choice={draft}
+            rationale={savedRationale?.publication ?? null}
+            label={t('review.reviewAndVote')}
+            hidden={!!vote && !revoting}
+            onConfirmed={(receipt) => {
+              setConfirmed(receipt);
+              setRevoting(false);
+              void client.invalidateQueries({
+                queryKey: votingCenterKey(session.credential, 'queue'),
+              });
+            }}
+          />
           {savedRationale?.publication && (
             <p className="type-caption text-text-secondary">
               {t('rationale.readyForVote')}
@@ -362,7 +413,6 @@ function NotVoted({
   onChoose: (value: string) => void;
 }) {
   const t = useTranslations('votingCenter');
-  const later = useId();
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -384,12 +434,6 @@ function NotVoted({
       <p className="type-caption text-text-secondary" role="status">
         {draft ? t('review.draftSaved') : ''}
       </p>
-      <Button fullWidth disabled aria-describedby={later}>
-        {t('review.reviewAndVote')}
-      </Button>
-      <p id={later} className="type-caption text-text-secondary">
-        {t('review.votingLater')}
-      </p>
     </>
   );
 }
@@ -403,7 +447,6 @@ function Voted({
 }) {
   const t = useTranslations('votingCenter');
   const locale = useLocale();
-  const later = useId();
   const date = vote.castAt && longDateValue(vote.castAt, locale);
   return (
     <>
@@ -419,12 +462,6 @@ function Voted({
       <Link href={transactionExplorerUrl(vote.txHash)} external>
         {t('review.viewTransaction')}
       </Link>
-      <Button variant="secondary" disabled aria-describedby={later}>
-        {t('review.changeVote')}
-      </Button>
-      <p id={later} className="type-caption text-text-secondary">
-        {t('review.votingLater')}
-      </p>
     </>
   );
 }

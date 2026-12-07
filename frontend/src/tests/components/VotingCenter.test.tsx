@@ -1,12 +1,16 @@
+import * as governanceSession from '@/auth/governanceSession';
+import { writeVoteReceipt } from '@/lib/votingCenterVoteReceipt';
+import { readDraft } from '@/lib/votingCenter';
 import { drepKeyHashToBech32 } from '@/lib/cardano/address';
 import { blake2bHex } from 'blakejs';
 import { drepVote } from '@/lib/cardano/governance';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import {
   readPublishedRationaleAnchor,
+  readRationaleDraft,
   saveRationaleDraft,
 } from '@/lib/votingCenterRationale';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
@@ -331,9 +335,7 @@ test('the review shows the action, its survey source and a sticky vote card that
   expect(
     localStorage.getItem(`1694.votingCenter.choice.v1:${drep}:${hash(1)}#0`),
   ).toBe('"no"');
-  expect(
-    screen.getByRole('button', { name: 'Review and vote' }),
-  ).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Review and vote' })).toBeEnabled();
   await expectNoAxeViolations(container);
 });
 
@@ -586,4 +588,149 @@ test('a blank device draft still offers Add rationale', async () => {
   expect(
     await screen.findByRole('link', { name: 'Add rationale' }),
   ).toBeInTheDocument();
+});
+
+test('a declined vote preserves the reviewed rationale and does not send', async () => {
+  const credential = drep;
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential });
+  api.session = { role: 'drep', credential };
+  const actionRef = `${hash(1)}#0`;
+  const scope = { credential, actionRef, network: CONFIGURED_NETWORK_ID };
+  const publication = { url: `ipfs://bafy${'a'.repeat(55)}`, hash: hash(4) };
+  saveRationaleDraft(scope, {
+    text: 'Already published',
+    privateSource: false,
+    publication,
+  });
+  const get = api.get.getMockImplementation()!;
+  const survey = { txHash: hash(7), index: 0, source: 'linked' };
+  api.get.mockImplementation((url) =>
+    url.endsWith('/vote')
+      ? Promise.resolve({
+          data: {
+            survey,
+            sponsorship: { available: true, used: 3, limit: 10 },
+          },
+        })
+      : get(url),
+  );
+  const signTx = vi.fn().mockRejectedValue({ code: 2 });
+  vi.stubGlobal('cardano', {
+    fixture: {
+      name: 'Fixture',
+      enable: vi.fn().mockResolvedValue({
+        getNetworkId: async () => CONFIGURED_NETWORK_ID,
+        cip95: {
+          getPubDRepKey: async () => '23'.repeat(32),
+          signData: vi.fn(),
+        },
+        signTx,
+      }),
+    },
+  });
+  api.post.mockResolvedValue({
+    data: {
+      mode: 'sponsored',
+      txHash: hash(8),
+      unsignedTx: 'cafe',
+      feeLovelace: '173123',
+    },
+  });
+  try {
+    renderPage(
+      <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+    );
+    fireEvent.click(await screen.findByRole('radio', { name: 'Yes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and vote' }));
+    expect(
+      await screen.findByRole('checkbox', { name: /also answer/i }),
+    ).toBeChecked();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Prepare transaction' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign and submit' }),
+    );
+    expect(
+      await screen.findByText('You declined in your wallet'),
+    ).toBeVisible();
+    expect(signTx).toHaveBeenCalledExactlyOnceWith('cafe', true);
+    expect(api.post).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/\/vote$/),
+      {
+        credential,
+        choice: 'yes',
+        rationale: publication,
+        survey,
+        fee: { mode: 'sponsored' },
+      },
+    );
+    expect(readRationaleDraft(scope)?.publication).toEqual(publication);
+    expect(readDraft(credential, actionRef)).toBe('yes');
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('an uncertain submission survives reopening, checks only its original hash, and unlocks re-voting after confirmation', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const actionRef = `${hash(1)}#0`;
+  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
+  const original = hash(8);
+  writeVoteReceipt(scope, {
+    hash: original,
+    survey: true,
+    choice: 'yes',
+    accepted: false,
+  });
+  const get = api.get.getMockImplementation()!;
+  let resolveLookup!: (value: {
+    data: { txHash: string; state: string };
+  }) => void;
+  const lookup = vi
+    .fn()
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLookup = resolve;
+        }),
+    )
+    .mockResolvedValue({ data: { txHash: original, state: 'confirmed' } });
+  api.get.mockImplementation((url) =>
+    url.startsWith('/voting-center/fees/') ? lookup(url) : get(url),
+  );
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'View vote submission' }),
+  );
+  expect(
+    await screen.findByText('Checking whether your vote was submitted'),
+  ).toBeVisible();
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 46_000);
+  try {
+    await act(async () =>
+      resolveLookup({ data: { txHash: original, state: 'pending' } }),
+    );
+  } finally {
+    clock.mockRestore();
+  }
+  fireEvent.click(await screen.findByRole('button', { name: 'Check again' }));
+  expect(
+    await screen.findByText('Recorded vote and survey answer: Yes.'),
+  ).toBeVisible();
+  expect(lookup.mock.calls).toEqual([
+    [`/voting-center/fees/${original}`],
+    [`/voting-center/fees/${original}`],
+  ]);
+  expect(api.post).not.toHaveBeenCalled();
+  const dialog = screen.getByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Change your vote' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+  expect(screen.getByRole('button', { name: 'Review and vote' })).toBeEnabled();
 });

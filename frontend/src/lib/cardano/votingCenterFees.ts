@@ -76,7 +76,10 @@ export async function prepareVotingFees(
   }
 }
 
-async function submitFees(payload: { txHash: string; walletCbor: string }) {
+export async function submitFees(payload: {
+  txHash: string;
+  walletCbor: string;
+}) {
   const { data } = await axiosInstance.post<FeeState>(
     '/voting-center/fees/submit',
     payload,
