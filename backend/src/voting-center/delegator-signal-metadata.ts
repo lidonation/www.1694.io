@@ -85,15 +85,20 @@ export function stakeholderResponseMetadata(
   return cip179ResponseMetadata(STAKEHOLDER, stakeKeyHash, signals);
 }
 
-/** CIP-179 v5, label 17: single-choice responses for one key-hash credential in `role`. */
+/** CIP-179 v5, label 17: single-choice responses for one credential in `role`. */
 export function cip179ResponseMetadata(
   role: typeof DREP | typeof STAKEHOLDER,
-  keyHash: C.Ed25519KeyHash,
+  keyHash: C.Ed25519KeyHash | { scriptHash: C.ScriptHash },
   signals: readonly ResolvedStakeholderSignal[],
 ): C.GeneralTransactionMetadata {
   if (signals.length === 0) throw new RangeError('No responses to encode');
   const seen = new Set<string>();
-  const credential = list(uint(0), hexBytes(keyHash.to_hex(), 28));
+  if ('scriptHash' in keyHash && role !== DREP)
+    throw new TypeError('Script responses require the DRep role');
+  const credential =
+    'scriptHash' in keyHash
+      ? list(uint(1), hexBytes(keyHash.scriptHash.to_hex(), 28))
+      : list(uint(0), hexBytes(keyHash.to_hex(), 28));
   const responses = signals.map(({ txHash, index, question, option, note }) => {
     const ref = `${txHash}#${index}`;
     if (seen.has(ref)) throw new TypeError('Duplicate survey reference');
