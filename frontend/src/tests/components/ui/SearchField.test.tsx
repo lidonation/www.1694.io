@@ -78,9 +78,15 @@ describe('SearchField clear button', () => {
       />,
     );
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+    expect(screen.getByRole('searchbox')).toHaveClass(
+      '[&::-webkit-search-cancel-button]:hidden',
+    );
     empty.unmount();
     renderUi(<SearchField {...props} value="ada" onChange={() => {}} />);
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+    expect(screen.getByRole('searchbox')).not.toHaveClass(
+      '[&::-webkit-search-cancel-button]:hidden',
+    );
   });
 
   test('clears and hands focus back to the field', async () => {

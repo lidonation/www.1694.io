@@ -216,6 +216,14 @@ export function PulseFeed({
     </>
   );
 }
+function scrollToNewest(feed: HTMLDivElement | null) {
+  feed?.querySelector('[data-pulse-cursor]')?.scrollIntoView({
+    block: 'start',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
+      : 'smooth',
+  });
+}
 function PulseSession({
   opening,
   filters,
@@ -254,14 +262,24 @@ function PulseSession({
     if (announcement) announce(announcement);
   }, [announcement, announce]);
   const [now, setNow] = useState(opening.updatedAt ?? 0);
-  const anchor = useRef<{ element: Element; top: number } | null>(null);
-  const preserve = useCallback(() => {
-    const element = [
-      ...(feed.current?.querySelectorAll('[data-pulse-cursor]') ?? []),
-    ].find((el) => el.getBoundingClientRect().bottom > barHeight + 64);
-    if (element)
-      anchor.current = { element, top: element.getBoundingClientRect().top };
-  }, [barHeight]);
+  const anchor = useRef<{
+    element?: Element;
+    top: number;
+    liveUpdate: boolean;
+  } | null>(null);
+  const preserve = useCallback(
+    (liveUpdate = false) => {
+      const element = [
+        ...(feed.current?.querySelectorAll('[data-pulse-cursor]') ?? []),
+      ].find((el) => el.getBoundingClientRect().bottom > barHeight + 64);
+      anchor.current = {
+        element,
+        top: element?.getBoundingClientRect().top ?? 0,
+        liveUpdate,
+      };
+    },
+    [barHeight],
+  );
   const s = usePulseFeed(
     filters,
     opening,
@@ -285,7 +303,9 @@ function PulseSession({
 
   const opened = useRef(false);
   const lastEpoch = useRef(s.page?.chainEpoch);
-  const recent = useRef(new Set(opening.page?.items.map(pulseItemKey)));
+  const previousHead = useRef(opening.page?.items[0]);
+  const [latestRevision, setLatestRevision] = useState(0);
+  const scrolledRevision = useRef(0);
   const [fresh, setFresh] = useState<string[]>([]);
   const stale =
     s.failures >= 3 || (!!s.updatedAt && now - s.updatedAt > 60_000);
@@ -318,13 +338,45 @@ function PulseSession({
   }, []);
   useLayoutEffect(() => {
     const saved = anchor.current;
-    if (saved?.element.isConnected)
-      window.scrollBy({
-        top: saved.element.getBoundingClientRect().top - saved.top,
-        behavior: 'instant',
-      });
     anchor.current = null;
-  }, [s.items]);
+    const oldHead = previousHead.current;
+    previousHead.current = s.items[0];
+    const prependCount = oldHead
+      ? s.items.findIndex(
+          (item) => pulseItemKey(item) === pulseItemKey(oldHead),
+        )
+      : s.items.length;
+    const arriving = saved?.liveUpdate && atTop && !paused && prependCount > 0;
+    // While the live bar is pinned, correct for the insertion before paint so
+    // smooth scrolling starts from the same visible row, not a shifted layout.
+    if (
+      saved?.element?.isConnected &&
+      (!arriving || (bar.current?.getBoundingClientRect().top ?? 0) <= 0)
+    ) {
+      const delta = saved.element.getBoundingClientRect().top - saved.top;
+      if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
+    }
+    if (!arriving) return;
+    setFresh(s.items.slice(0, prependCount).map(pulseItemKey));
+    scrollToNewest(feed.current);
+    const epoch = s.page?.chainEpoch;
+    if (epoch != null && lastEpoch.current != null && epoch > lastEpoch.current)
+      setAnnouncement(t('epochBegan', { epoch }));
+    else setAnnouncement(t('newEvents', { count: prependCount }));
+    lastEpoch.current = epoch;
+  }, [s.items, s.page?.chainEpoch, atTop, paused, t]);
+  useEffect(() => {
+    if (!fresh.length) return;
+    const timer = window.setTimeout(() => setFresh([]), 2000);
+    return () => clearTimeout(timer);
+  }, [fresh]);
+  useLayoutEffect(() => {
+    if (latestRevision === scrolledRevision.current) return;
+    scrolledRevision.current = latestRevision;
+    if (s.error) return;
+    scrollToNewest(feed.current);
+    title.current?.focus({ preventScroll: true });
+  }, [latestRevision, s.error]);
   useLayoutEffect(() => {
     if (paused && document.activeElement?.tagName === 'FOOTER')
       document.activeElement.scrollIntoView({
@@ -360,21 +412,6 @@ function PulseSession({
       replaceAt(jump.cursor);
     }
   }, [jump]);
-  useEffect(() => {
-    const previous = recent.current;
-    const added = s.items.filter((item) => !previous.has(pulseItemKey(item)));
-    recent.current = new Set(s.items.map(pulseItemKey));
-    // The first rows of an unseeded reader are the list itself, not arrivals.
-    if (!previous.size || !added.length || !atTop || paused) return;
-    setFresh(added.map(pulseItemKey));
-    const epoch = s.page?.chainEpoch;
-    if (epoch != null && lastEpoch.current != null && epoch > lastEpoch.current)
-      setAnnouncement(t('epochBegan', { epoch }));
-    else setAnnouncement(t('newEvents', { count: added.length }));
-    lastEpoch.current = epoch;
-    const timer = window.setTimeout(() => setFresh([]), 2000);
-    return () => clearTimeout(timer);
-  }, [s.items, s.page?.chainEpoch, atTop, paused, t]);
   useEffect(() => {
     if (!s.items.length || typeof IntersectionObserver === 'undefined') return;
     const update = () => {
@@ -449,16 +486,9 @@ function PulseSession({
   const start = Math.max(0, visibleIndex - PULSE_MOUNTED_LIMIT / 2);
   const filtered = Object.keys(filters).length > 0;
   const latest = async () => {
-    setPaused(false);
-    setAtTop(true);
     await request('latest', true);
-    title.current?.scrollIntoView({
-      block: 'start',
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth',
-    });
-    title.current?.focus({ preventScroll: true });
+    setPaused(false);
+    setLatestRevision((revision) => revision + 1);
   };
   const skip = () => {
     setPaused(true);

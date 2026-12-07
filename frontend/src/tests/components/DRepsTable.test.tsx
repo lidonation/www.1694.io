@@ -30,7 +30,7 @@ import {
   shortenDRepId,
 } from '@/lib/drepListIdentity';
 import { expectNoAxeViolations } from './ui/helpers';
-import { parseDirectoryState } from '@/lib/directory';
+import { directoryPageSize, parseDirectoryState } from '@/lib/directory';
 
 const render = (element: React.ReactNode) =>
   rtlRender(element, {
@@ -384,7 +384,16 @@ test('paging preserves the URL and waits for the new response before focusing th
     <DRepsTable resultCountState={parseDirectoryState({})} />,
   );
   try {
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    const previous = screen.getByRole('table');
+    const next = screen.getByRole('button', { name: 'Next' });
+    fireEvent.click(next);
+    expect(screen.getByRole('table')).toBe(previous);
+    expect(screen.getByText('Loading page 2…')).toHaveAttribute(
+      'role',
+      'status',
+    );
+    fireEvent.click(next);
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(navigation.replace).toHaveBeenCalledWith(
       '/en/dreps/list?s=ada&sort=votes&order=asc&page=2',
       { scroll: false },
@@ -413,8 +422,16 @@ test('paging preserves the URL and waits for the new response before focusing th
 test('loading, empty and failed responses stay usable without pagination', () => {
   const original = mockDReps.data;
   queryResult.loading = true;
-  const { rerender } = render(<DRepsTable />);
-  expect(screen.getByRole('status')).toBeInTheDocument();
+  const { container, rerender } = render(<DRepsTable />);
+  expect(screen.getByRole('status')).toHaveClass('sr-only');
+  const loaderRows = container.querySelectorAll(
+    '[data-directory-loader-row="table"]',
+  );
+  expect(loaderRows).toHaveLength(directoryPageSize);
+  expect(loaderRows[0]).toHaveClass('h-[92px]', 'lg:h-[68px]');
+  expect(
+    container.querySelectorAll('[data-directory-loader-row="card"]'),
+  ).toHaveLength(directoryPageSize);
   queryResult.loading = false;
   mockDReps.data = [];
   rerender(<DRepsTable />);

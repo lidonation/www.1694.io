@@ -66,7 +66,7 @@ export function SearchField({
             inputBase,
             'rounded-pill ps-10',
             // The field draws its own clear button in place of the browser's.
-            onClear && '[&::-webkit-search-cancel-button]:appearance-none',
+            onClear && '[&::-webkit-search-cancel-button]:hidden',
             clearable ? 'pe-11' : 'pe-4',
           )}
         />

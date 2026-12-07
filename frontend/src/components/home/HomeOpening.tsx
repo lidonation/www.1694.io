@@ -132,20 +132,18 @@ export function GovernanceOutlook({
           now={now}
         />
         {stale ? (
-          <>
-            <p className="type-body-small text-text-secondary">
-              {t('staleDescription')}
-            </p>
-            {error ? null : (
-              <RefetchButton
-                label={t('checkAgain')}
-                fetching={isMetricsFetching}
-                onRefetch={refetchMetrics}
-              />
-            )}
-          </>
+          <p className="type-body-small text-text-secondary">
+            {t('staleDescription')}
+          </p>
         ) : null}
-        <div className="mt-space-3">
+        <div className="mt-space-3 flex flex-wrap items-center gap-3">
+          {stale && !error ? (
+            <RefetchButton
+              label={t('checkAgain')}
+              fetching={isMetricsFetching}
+              onRefetch={refetchMetrics}
+            />
+          ) : null}
           <Button variant="secondary" href={routes.analytics}>
             {t('analytics')}
           </Button>

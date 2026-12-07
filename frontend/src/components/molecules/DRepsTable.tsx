@@ -1,4 +1,5 @@
 'use client';
+import '../directory/directory-results.css';
 import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
 import { drepLinkPath } from '@/lib/profileTabs';
 import {
@@ -233,7 +234,7 @@ export default function DRepsTable(props: DRepsTableProps) {
   const isError = !ranked && publicError;
   const waitingForPage = pagePending?.from === currentQuery;
   const loadingPage = waitingForPage ? pagePending.page : (page ?? 1);
-  const busy = isDRepsLoading || waitingForPage;
+  const busy = isDRepsLoading;
   const rows: DirectoryDRep[] = DReps?.data ?? [];
   // Standalone figures can refresh before the list at an epoch boundary.
   const shareTotal =
@@ -568,7 +569,6 @@ export default function DRepsTable(props: DRepsTableProps) {
           </StatePanel>
         </div>
       );
-    if (busy) return <DirectoryLoading page={loadingPage} />;
     if (rows.length)
       return (
         <Table
@@ -619,6 +619,13 @@ export default function DRepsTable(props: DRepsTableProps) {
     );
   }
 
+  if (busy && !(isError || serverUnavailable)) {
+    return (
+      <div ref={listRef} className="dreps-table-wrapper min-w-0 scroll-mt-24">
+        <DirectoryLoading page={loadingPage} />
+      </div>
+    );
+  }
   return (
     <div ref={listRef} className="dreps-table-wrapper min-w-0 scroll-mt-24">
       <div className={resultCountState ? undefined : 'sr-only'}>
@@ -734,7 +741,17 @@ export default function DRepsTable(props: DRepsTableProps) {
           {matchText('noScores')}
         </p>
       )}
-      {renderResults()}
+      {waitingForPage && !busy && (
+        <p role="status" className="sr-only">
+          {t('loadingPage', { page: loadingPage })}
+        </p>
+      )}
+      <div
+        className="directory-results-reveal"
+        aria-busy={waitingForPage || undefined}
+      >
+        {renderResults()}
+      </div>
       {!busy && rows.length > 0 && (
         <div className="mt-6">
           <Pagination
@@ -743,6 +760,7 @@ export default function DRepsTable(props: DRepsTableProps) {
             pageSize={directoryPageSize}
             compactOnMobile
             onPageChange={(next) => {
+              if (waitingForPage) return;
               const params = new URLSearchParams(currentQuery);
               params.set('page', String(next));
               setPagePending({ page: next, from: currentQuery });

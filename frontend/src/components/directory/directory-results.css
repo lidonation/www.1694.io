@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .directory-results-reveal {
+    transition: opacity 180ms ease-out;
+  }
+  @starting-style {
+    .directory-results-reveal:not(:focus-within) {
+      opacity: 0.6;
+    }
+  }
+}

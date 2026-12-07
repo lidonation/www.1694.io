@@ -128,7 +128,11 @@ test.each(['loading', 'error', 'stale', 'unknown', 'fresh'] as const)(
     }
     if (mode === 'stale' || mode === 'unknown') {
       expect(screen.getByText('Data may be stale')).toBeVisible();
-      fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+      const retry = screen.getByRole('button', { name: 'Check again' });
+      const analytics = screen.getByRole('link', { name: 'View analytics' });
+      expect(retry.parentElement).toBe(analytics.parentElement);
+      expect(retry.parentElement).toHaveClass('flex', 'flex-wrap');
+      fireEvent.click(retry);
       expect(state.refetch).toHaveBeenCalledOnce();
     }
     if (mode !== 'fresh')

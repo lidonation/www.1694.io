@@ -114,7 +114,7 @@ export function DirectoryFigures() {
   return (
     <div className="flex min-w-0 flex-col">
       {loading ? (
-        <p role="status" className="type-body-small text-text-secondary mb-3">
+        <p role="status" className="sr-only">
           {t('figuresLoading')}
         </p>
       ) : null}
@@ -199,6 +199,11 @@ export function DirectoryFigures() {
       </div>
       <div className="mt-space-3 flex flex-col items-start gap-x-3 gap-y-2 md:flex-row md:flex-wrap md:items-center">
         <MetricsSource metrics={data} loading={loading} now={now} />
+        {loading && (
+          <div className="flex h-4 items-center" aria-hidden="true">
+            <Skeleton className="h-3 w-40" />
+          </div>
+        )}
       </div>
     </div>
   );

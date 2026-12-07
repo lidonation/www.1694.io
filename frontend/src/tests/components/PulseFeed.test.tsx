@@ -195,10 +195,21 @@ test('first new-epoch arrival moves Current epoch and announces it once without 
     '[data-entry-id="note:1"]',
   )!;
   original.focus();
+  const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
   await act(async () => {
     await vi.advanceTimersByTimeAsync(15000);
   });
   expect(document.activeElement).toBe(original);
+  expect(scroll).toHaveBeenCalledExactlyOnceWith({
+    block: 'start',
+    behavior: 'smooth',
+  });
+  const newest = container.querySelector('[data-pulse-cursor="cursor-2"]');
+  expect(scroll.mock.instances[0]).toBe(newest);
+  expect(newest).toHaveAttribute('data-fresh');
+  expect(original.closest('[data-pulse-cursor]')).not.toHaveAttribute(
+    'data-fresh',
+  );
   expect(
     within(screen.getByText('Current epoch').closest('section')!).getByRole(
       'heading',
@@ -212,6 +223,34 @@ test('first new-epoch arrival moves Current epoch and announces it once without 
     await vi.advanceTimersByTimeAsync(15000);
   });
   expect(screen.getAllByRole('heading', { name: 'Epoch 595' })).toHaveLength(1);
+  expect(scroll).toHaveBeenCalledTimes(1);
+});
+test('held events do not scroll; showing them targets the newest event and respects reduced motion', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  const media = window.matchMedia.bind(window);
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...media(query),
+    matches: query === '(prefers-reduced-motion: reduce)',
+  }));
+  const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+  s.get.mockResolvedValue(page([row('2')]));
+  const { container } = show(page([row('1')]));
+  fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(scroll).not.toHaveBeenCalled();
+  expect(screen.queryByText('Note 2')).not.toBeInTheDocument();
+  await act(async () => {
+    fireEvent.click(screen.getAllByRole('button', { name: /1 new event/i })[0]);
+  });
+  expect(scroll).toHaveBeenCalledExactlyOnceWith({
+    block: 'start',
+    behavior: 'instant',
+  });
+  expect(scroll.mock.instances[0]).toBe(
+    container.querySelector('[data-pulse-cursor="cursor-2"]'),
+  );
 });
 test('repeated head failure retains the list, marks stale, suppresses Current epoch and Refresh recovers', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });

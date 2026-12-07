@@ -28,7 +28,7 @@ export function usePulseFeed(
   filters: PulseFilters,
   opening: PulseOpening,
   live: boolean,
-  preserve: () => void,
+  preserve: (liveUpdate?: boolean) => void,
   onFigures?: (figures: ActivityFigures) => void,
 ) {
   const [state, setState] = useState({
@@ -165,7 +165,7 @@ export function usePulseFeed(
             }));
             return;
           }
-          preserveRef.current();
+          preserveRef.current(true);
           const incoming = pending.current;
           const epochs = pendingEpochs.current;
           pending.current = [];
@@ -257,7 +257,7 @@ export function usePulseFeed(
   }, [request, invalidate]);
   useEffect(() => {
     if (!live || state.prevCursor || !pending.current.length) return;
-    preserveRef.current();
+    preserveRef.current(true);
     const incoming = pending.current;
     const epochs = pendingEpochs.current;
     pending.current = [];

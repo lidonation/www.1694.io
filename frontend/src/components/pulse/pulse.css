@@ -4,6 +4,7 @@
 .pulse-page [data-epoch-header] {
   top: var(--pulse-bar-height);
 }
+.pulse-page [data-pulse-cursor],
 .pulse-page [data-entry-id],
 .pulse-page h2[tabindex],
 .pulse-page [data-epoch-header] h3 {
@@ -53,19 +54,41 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+/* Tint only the activity body, not the date, rail or keyboard focus outline. */
+.pulse-entry[data-fresh] > [data-entry-id] > :last-child:not(.relative),
+.pulse-entry[data-fresh] > [data-entry-id] > :last-child.relative > div {
+  --pulse-card-surface: var(--color-surface-page);
+  background-color: color-mix(
+    in srgb,
+    var(--pulse-card-surface),
+    var(--color-action-primary) 9%
+  );
+  border-radius: var(--radius-small);
+}
+.pulse-entry[data-fresh] [data-entry-id] .bg-status-info-bg {
+  --pulse-card-surface: var(--color-status-info-bg);
+}
+.pulse-entry[data-fresh] [data-entry-id] .bg-surface-sunken {
+  --pulse-card-surface: var(--color-surface-sunken);
+}
 @media (prefers-reduced-motion: no-preference) {
   .pulse-entry[data-fresh] > [data-entry-id] {
-    animation: pulse-arrival 2s ease-out;
+    animation: pulse-entry-in 240ms ease-out;
   }
-  @keyframes pulse-arrival {
-    from {
-      outline: 2px solid var(--color-focus-ring);
-      outline-offset: 2px;
-    }
-    to {
-      outline: 2px solid transparent;
-      outline-offset: 2px;
-    }
+  .pulse-entry[data-fresh] > [data-entry-id] > :last-child:not(.relative),
+  .pulse-entry[data-fresh] > [data-entry-id] > :last-child.relative > div {
+    animation: pulse-tint 1.8s ease-out forwards;
+  }
+}
+@keyframes pulse-entry-in {
+  from {
+    opacity: 0.65;
+    translate: 0 -6px;
+  }
+}
+@keyframes pulse-tint {
+  to {
+    background-color: var(--pulse-card-surface);
   }
 }
 .pulse-selection button {
