@@ -132,11 +132,39 @@ describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
         return next;
       },
     } as unknown as DataSource;
-    dreps = new DRepAnalyticsService(
-      local,
-      chain as unknown as BlockfrostService,
-      config,
-    );
+    // DRep analytics read the gateway; this fixture stands in for its turnout.
+    const series = {
+      source: 'fixture',
+      status: 'complete' as const,
+      onRecordFromEpoch: 99,
+      latestEpoch: 99,
+      updatedAt: null,
+      points: [],
+    };
+    dreps = {
+      getDReps: () =>
+        Promise.resolve({
+          period: { from: 99, to: 99 },
+          chainEpoch: 99,
+          votingPower: series,
+          concentration: series,
+          activeDReps: series,
+          registeredDReps: series,
+          delegatingAddresses: series,
+          turnout: {
+            ...series,
+            rollingAverage: [],
+            points: [
+              {
+                actionId: 'info',
+                closedEpoch: 99,
+                percentage: 50,
+                denominator: 'epoch_snapshot' as const,
+              },
+            ],
+          },
+        }),
+    } as unknown as DRepAnalyticsService;
     service = new VotingBodiesAnalyticsService(
       local,
       chain as unknown as BlockfrostService,

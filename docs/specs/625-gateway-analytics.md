@@ -63,3 +63,30 @@ alone is not database statement time. Do not infer this from mocked tests.
 - The application-wide schema-absence test, remaining chart checks, and
   mainnet/preview timings and total request budget remain release gates. Leave
   the work item open and do not drop the synced tables.
+
+## DRep analytics slice
+
+`GET /analytics/dreps` no longer reads `governance_stake_epochs`,
+`drep_epoch_stake`, `drep_analytics_epoch`, `proposals` or
+`cardano_sync_completion`; `drep-analytics.sql.ts` is removed.
+
+- `GatewayDRepDistribution` reads `drep-distribution/{epoch}` for voting power
+  (exact lovelace strings: `active_lovelace` as delegated-to-DReps, the two
+  always-options, and their total), registered (`dreps`) and active
+  (`active_dreps`) counts. Concentration pages
+  `drep-distribution/{epoch}/dreps` (active `drep1…` rows, at most 50 pages)
+  and is accepted only when the pages sum to the summary's `active_lovelace`.
+- Keys `analytics:drep-distribution:v1:{epoch}`; epochs at least two behind
+  the gateway tip are permanent once concentration is complete, otherwise a
+  60-second TTL. Reads are coalesced, failed epochs back off for 60 seconds,
+  and the window starts at epoch 507 like the actions slice. Missing epochs are
+  omitted with reason `gateway_epoch_gap`; when no epoch is available the route
+  returns 503.
+- Cost: 1 + ceil(DReps/100) requests per uncached epoch (about 12 on mainnet
+  today), so a cold 73-epoch window is roughly 900 requests once; afterwards
+  only the two near-tip epochs refresh, at most once a minute per process.
+- `delegatingAddresses` is `unavailable` (`no_gateway_source`): the gateway has
+  per-DRep delegator lists only, no per-epoch network-wide distinct count.
+- `turnout` is `unavailable` (`not_migrated`): it needs per-action votes and
+  closing-epoch per-DRep stake, which this slice does not read. Voting-bodies
+  analytics therefore no longer receives DRep turnout cross-references.
