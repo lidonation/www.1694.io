@@ -4,6 +4,8 @@ import { AuthModule } from '../auth/auth.module';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { IpfsModule } from '../ipfs/ipfs.module';
 import { VotingCenterFeesModule } from '../voting-center-fees/voting-center-fees.module';
+import { DrepReplyController } from './drep-reply.controller';
+import { DrepReplyService } from './drep-reply.service';
 import { DrepVoteController } from './drep-vote.controller';
 import { NoteKeyAnnouncementController } from './note-key-announcement.controller';
 import { RationaleController } from './rationale.controller';
@@ -23,7 +25,8 @@ import { DrepQueueService } from './drep-queue.service';
     RationaleController,
     NoteKeyAnnouncementController,
     DrepVoteController,
+    DrepReplyController,
   ],
-  providers: [DrepQueueService],
+  providers: [DrepQueueService, DrepReplyService],
 })
 export class VotingCenterModule {}
