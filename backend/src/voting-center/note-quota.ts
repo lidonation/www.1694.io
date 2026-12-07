@@ -68,13 +68,11 @@ export const withVotingCenterQuota: WithVotingCenterQuota = async (
       if (retry !== null) actionRetry = Math.max(actionRetry ?? retry, retry);
     }
     if (actionRetry !== null || dailyRetry !== null) {
+      let code: VotingCenterQuotaRefusal['code'] = 'NOTE_LIMIT_DAY';
+      if (kind === 'report') code = 'REPORT_LIMIT_DAY';
+      else if (actionRetry !== null) code = 'NOTE_LIMIT_ACTION';
       const refusal: VotingCenterQuotaRefusal = {
-        code:
-          kind === 'report'
-            ? 'REPORT_LIMIT_DAY'
-            : actionRetry !== null
-              ? 'NOTE_LIMIT_ACTION'
-              : 'NOTE_LIMIT_DAY',
+        code,
         retryAt: new Date(
           Math.max(actionRetry ?? -Infinity, dailyRetry ?? -Infinity),
         ).toISOString(),
