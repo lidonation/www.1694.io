@@ -260,7 +260,7 @@
     "errorDetail": "数据源没有响应。",
     "retry": "重试",
     "empty": "已查看所有通知",
-    "emptyDetail": "您委托的 DRep 的新投票和笔记将在此显示。",
+    "emptyDetail": "投票中心中的新行动、投票和回复，以及你所委托的 DRep 的备注，都会显示在这里。",
     "unread": "未读",
     "markAll": "全部标为已读",
     "markRead": "标为已读",

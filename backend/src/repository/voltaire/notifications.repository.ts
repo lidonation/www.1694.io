@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Notification } from 'src/entities/notification.entity';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Repository } from 'typeorm';
 
 @Injectable()
 export class NotificationRepository extends Repository<Notification> {
@@ -24,7 +24,7 @@ export class NotificationRepository extends Repository<Notification> {
   }
 
   async findById(id: string) {
-    return this.findOne({ where: { id: Number(id) } });
+    return this.findOne({ where: { id: Number(id), dedupeKey: IsNull() } });
   }
 
   async findByIds(ids: string[]) {
@@ -49,6 +49,7 @@ export class NotificationRepository extends Repository<Notification> {
 
     return this.createQueryBuilder('notification')
       .where('notification.createdAt < :cutoffDate', { cutoffDate })
+      .andWhere('notification.dedupeKey IS NULL')
       .getMany();
   }
 }

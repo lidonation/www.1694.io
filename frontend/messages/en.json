@@ -260,7 +260,7 @@
     "errorDetail": "The data source did not respond.",
     "retry": "Try again",
     "empty": "You’re all caught up",
-    "emptyDetail": "New votes and notes from the DRep you delegate to appear here.",
+    "emptyDetail": "New actions, votes and replies in the Voting Center, and notes from the DRep you delegate to, appear here.",
     "unread": "Unread",
     "markAll": "Mark all read",
     "markRead": "Mark as read",

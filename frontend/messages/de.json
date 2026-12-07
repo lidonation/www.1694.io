@@ -260,7 +260,7 @@
     "errorDetail": "Die Datenquelle hat nicht geantwortet.",
     "retry": "Erneut versuchen",
     "empty": "Du bist auf dem neuesten Stand",
-    "emptyDetail": "Neue Stimmen und Notizen deines DReps erscheinen hier.",
+    "emptyDetail": "Neue Aktionen, Stimmen und Antworten im Abstimmungszentrum sowie Notizen des DReps, an den du delegierst, erscheinen hier.",
     "unread": "Ungelesen",
     "markAll": "Alle als gelesen markieren",
     "markRead": "Als gelesen markieren",

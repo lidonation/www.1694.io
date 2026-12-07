@@ -50,6 +50,7 @@ export type Notification = {
   message: string;
   type: NotificationType;
   createdAt: Date;
+  epoch?: number | null;
   isRead: boolean;
   isArchived: boolean;
   deletedAt: Date;

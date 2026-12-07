@@ -2,6 +2,12 @@
 import { DateValue } from '@/components/formatting/Values';
 
 import { useState } from 'react';
+import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
+import {
+  markVotingCenterNotification,
+  useVotingCenterNotifications,
+} from '@/hooks/useVotingCenterNotifications';
+import type { GovernanceSession } from '@/auth/governanceSession';
 import { useTranslations } from 'next-intl';
 import ReactMarkdown from 'react-markdown';
 import {
@@ -32,11 +38,14 @@ export default function NotificationDrawer() {
     },
   } = useWallet();
   const recipientId = isConnected ? currentSignatureId || '' : '';
+  const { data: session, isError } = useGovernanceSession();
+  const governance = isError ? null : session;
   return (
     <NotificationDropdown
-      key={`${isConnected}:${recipientId}`}
+      key={`${isConnected}:${recipientId}:${governance?.role}:${governance?.credential}:${governance?.delegatedTo}`}
       recipientId={recipientId}
-      signedIn={isConnected}
+      signedIn={isConnected || Boolean(governance)}
+      governance={governance}
     />
   );
 }
@@ -44,9 +53,11 @@ export default function NotificationDrawer() {
 function NotificationDropdown({
   recipientId,
   signedIn,
+  governance,
 }: {
   recipientId: string;
   signedIn: boolean;
+  governance?: GovernanceSession | null;
 }) {
   const t = useTranslations('notificationMenu');
   const { openModal } = useModals();
@@ -59,16 +70,32 @@ function NotificationDropdown({
     isError,
     refetch,
   } = useGetUserNotificationQuery({ recipientId });
-  const items = notifications.filter((n) => !n.isArchived);
+  const voting = useVotingCenterNotifications(governance);
+  // Keep the last good inbox on screen while a background refetch runs; only the first load waits.
+  const votingItems = voting.isError ? [] : (voting.data ?? []);
+  const votingIds = new Set(votingItems.map((item) => item.id));
+  const items = [...(recipientId ? notifications : []), ...votingItems]
+    .filter((item) => !item.isArchived)
+    .sort(
+      (a, b) =>
+        Number(a.isRead) - Number(b.isRead) ||
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+  const waiting = loading || (Boolean(governance) && voting.isPending);
+  const failed = isError || voting.isError;
+
+  function refresh() {
+    return Promise.all([
+      ...(recipientId ? [refetch()] : []),
+      ...(governance ? [voting.refetch()] : []),
+    ]);
+  }
   const unread = items.filter((n) => !n.isRead);
-  const count =
-    signedIn && Boolean(recipientId) && !loading && !isError
-      ? unread.length
-      : 0;
+  const count = signedIn && !waiting && !failed ? unread.length : 0;
   const label = count ? t('triggerUnread', { count }) : t('title');
 
   async function mark(ids: number[], read: boolean) {
-    if (pending || !signedIn || !recipientId) return;
+    if (pending || !signedIn || (!recipientId && !governance)) return;
     setPending(true);
     setUpdateError(false);
     try {
@@ -76,9 +103,13 @@ function NotificationDropdown({
         ? postMarkNotificationAsRead
         : postMarkNotificationAsUnread;
       const results = await Promise.allSettled(
-        ids.map((id) => request({ notificationId: String(id) })),
+        ids.map((id) =>
+          votingIds.has(id)
+            ? markVotingCenterNotification(id, read)
+            : request({ notificationId: String(id) }),
+        ),
       );
-      await refetch();
+      await refresh();
       if (results.some((result) => result.status === 'rejected'))
         throw new Error('Notification update failed');
     } catch {
@@ -102,7 +133,15 @@ function NotificationDropdown({
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <span className="type-caption text-text-secondary">
-            {!Number.isNaN(date.getTime()) && <DateValue value={date} />}
+            {!Number.isNaN(date.getTime()) && (
+              <DateValue
+                value={date}
+                epoch={item.epoch}
+                hideEpoch={
+                  votingIds.has(item.id) && (item.epoch ?? null) === null
+                }
+              />
+            )}
             {!item.isRead && <> · {t('unread')}</>}
           </span>
           <Button
@@ -145,19 +184,19 @@ function NotificationDropdown({
           </PopoverClose>
         </div>
       );
-    if (!recipientId)
+    if (!recipientId && !governance)
       return (
         <p role="alert" className="type-body px-4 py-6">
           {t('sessionUnavailable')}
         </p>
       );
-    if (loading)
+    if (waiting)
       return (
         <p role="status" className="type-body px-4 py-6">
           {t('loading')}
         </p>
       );
-    if (isError)
+    if (failed)
       return (
         <div className="px-4 py-6">
           <p role="alert" className="type-body-strong">
@@ -169,7 +208,7 @@ function NotificationDropdown({
           <Button
             variant="secondary"
             onClick={() => {
-              void refetch();
+              void refresh();
             }}
           >
             {t('retry')}
@@ -209,7 +248,11 @@ function NotificationDropdown({
   }
 
   return (
-    <Popover>
+    <Popover
+      onOpenChange={(open) => {
+        if (open && governance) void voting.refetch();
+      }}
+    >
       <Tooltip type="label">
         <TooltipTrigger
           render={

@@ -1,0 +1,70 @@
+import type { GovernanceIdentity } from '../auth/governance-session.contract';
+
+export type Choice = 'Yes' | 'No' | 'Abstain';
+export type CountedAnswer = { choice: Choice; responseId: string };
+export type Action = {
+  id: string;
+  title: string;
+  type: string;
+  expiry: number;
+};
+type ActionEvent = { action: Action };
+type Delegator = GovernanceIdentity & { role: 'delegator' };
+
+// Trusted producers resolve ledger facts at the event's chain point, not at delivery time.
+export type VotingCenterNoticeEvent = { at: Date; epoch?: number } & (
+  | ({
+      kind: 'GovActionIndexed';
+      recipients: GovernanceIdentity[];
+    } & ActionEvent)
+  | ({ kind: 'SurveySettled'; recipients: GovernanceIdentity[] } & ActionEvent)
+  | {
+      kind: 'EpochStarted';
+      epoch: number;
+      actions: (ActionEvent & {
+        participants: { recipient: GovernanceIdentity; completed: boolean }[];
+      })[];
+    }
+  | ({
+      kind: 'DRepVoteSeen';
+      txId: string;
+      slot: number;
+      drepName: string;
+      vote: Choice;
+      rationale?: string;
+      delegators: { recipient: Delegator; answer?: CountedAnswer }[];
+    } & ActionEvent)
+  | ({
+      kind: 'DRepReplyPosted';
+      replyId: string;
+      drepId: string;
+      drepName: string;
+      text: string;
+      delegators: { recipient: Delegator; answer: CountedAnswer }[];
+    } & ActionEvent)
+  | {
+      kind: 'SponsoredTxConfirmed';
+      wallet: GovernanceIdentity;
+      count: number;
+      feeLovelace?: string;
+    }
+  | ({
+      kind: 'NoteHidden';
+      noteId: string;
+      decisionId: string;
+      author: GovernanceIdentity;
+    } & ActionEvent)
+  | ({
+      kind: 'ReportDecided';
+      reportId: string;
+      reporter: GovernanceIdentity;
+      decision: 'keep' | 'hide';
+    } & ActionEvent)
+);
+
+export type NoticeRollback =
+  | { kind: 'VoteRolledBack'; txId: string; actionId: string }
+  | { kind: 'ResponseRolledBack'; responseId: string };
+
+export const noticeRecipient = ({ role, credential }: GovernanceIdentity) =>
+  `voting-center:${role}:${credential}`;

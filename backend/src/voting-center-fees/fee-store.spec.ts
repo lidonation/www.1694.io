@@ -1,8 +1,10 @@
+import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
+import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { FeeStore } from './fee-store';
 
 const databaseUrl =
@@ -16,7 +18,10 @@ const db = new DataSource({
 });
 const migration = new VotingCenterFees1796425300000();
 const surveys = new ActionSurveys1796425400000();
-const store = new FeeStore(db);
+const store = new FeeStore(
+  db,
+  new VotingCenterNotices(db, new ConfigService()),
+);
 const identity = { role: 'delegator' as const, credential: 'fixture' };
 const cleanup = async () => {
   const runner = db.createQueryRunner();

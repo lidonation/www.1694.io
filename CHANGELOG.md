@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Show a Voting Center bell notice after the tenth sponsored transaction is confirmed. Chain and moderation notices have replay-safe rules but still need live event sources (#587).
+
 - Add the private DRep match directory API and stable agreement sorting (#590); live use is gated on the maintained CIP-179 signal reader.
 
 - Draft DRep profile scorecard (#589): since-registration participation and hash-verified rationale counts; historical delegator alignment is not yet available.
