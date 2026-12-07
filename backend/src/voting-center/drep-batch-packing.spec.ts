@@ -37,3 +37,28 @@ it('rejects a single oversized vote and propagates unrelated failures', () => {
     ),
   ).toThrow('wallet_funding_insufficient');
 });
+
+it('finds each group boundary with a logarithmic number of builds', () => {
+  const votes = Array.from({ length: 120 }, (_, i) => i);
+  let builds = 0;
+  const groups = packDrepVotes(votes, (group) => {
+    builds += 1;
+    if (group.length > 37) feeError('voting_transaction_too_large', 422);
+    return { size: group.length };
+  });
+  expect(groups.map((group) => group.votes.length)).toEqual([37, 37, 37, 9]);
+  expect(groups.flatMap((group) => group.votes)).toEqual(votes);
+  expect(builds).toBeLessThan(50);
+});
+
+it('splits before a second response to the same survey', () => {
+  const groups = packDrepVotes(['a', 'b', 'a', 'c'], (group) => {
+    if (new Set(group).size !== group.length)
+      feeError('batch_duplicate_survey', 422);
+    return {};
+  });
+  expect(groups.map((group) => group.votes)).toEqual([
+    ['a', 'b'],
+    ['a', 'c'],
+  ]);
+});

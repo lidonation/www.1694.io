@@ -1,34 +1,58 @@
 import { HttpException } from '@nestjs/common';
 
-function batchErrorCode(error: unknown) {
-  if (!(error instanceof HttpException)) return;
+const SPLIT_CODES = new Set([
+  'voting_transaction_too_large',
+  'batch_duplicate_survey',
+]);
+
+function splits(error: unknown) {
+  if (!(error instanceof HttpException)) return false;
   const response = error.getResponse();
-  if (typeof response === 'object' && 'code' in response) return response.code;
+  return (
+    typeof response === 'object' &&
+    'code' in response &&
+    SPLIT_CODES.has(response.code as string)
+  );
 }
 
-/** A prefix stays together until the next complete vote cannot be encoded in it. */
+/**
+ * Each group is the longest prefix of the remaining votes that can still be
+ * encoded; growing a prefix only adds bytes and survey responses, so the
+ * boundary is found by doubling then bisecting instead of one build per vote.
+ */
 export function packDrepVotes<T, M>(
   votes: readonly T[],
   measure: (votes: T[]) => M,
 ) {
-  const groups: { votes: T[]; measured: M }[] = [];
-  let current: (typeof groups)[number] | undefined;
-  for (const vote of votes) {
-    const next: T[] = [...(current?.votes ?? []), vote];
-    try {
-      current = { votes: next, measured: measure(next) };
-    } catch (error) {
-      const code = batchErrorCode(error);
-      if (
-        !current ||
-        (code !== 'voting_transaction_too_large' &&
-          code !== 'batch_duplicate_survey')
-      )
+  const groups: ({ votes: T[] } & M)[] = [];
+  let start = 0;
+  while (start < votes.length) {
+    const left = votes.length - start;
+    const attempt = (count: number) => {
+      try {
+        return measure(votes.slice(start, start + count));
+      } catch (error) {
+        if (splits(error)) return undefined;
         throw error;
-      groups.push(current);
-      current = { votes: [vote], measured: measure([vote]) };
+      }
+    };
+    let fits = 1;
+    let best = measure(votes.slice(start, start + 1));
+    let fails = left + 1;
+    while (fits < left && fails > left) {
+      const count = Math.min(left, fits * 2);
+      const measured = attempt(count);
+      if (measured === undefined) fails = count;
+      else [fits, best] = [count, measured];
     }
+    while (fails - fits > 1 && fails <= left) {
+      const count = Math.floor((fits + fails) / 2);
+      const measured = attempt(count);
+      if (measured === undefined) fails = count;
+      else [fits, best] = [count, measured];
+    }
+    groups.push({ ...best, votes: votes.slice(start, start + fits) });
+    start += fits;
   }
-  if (current) groups.push(current);
-  return groups.map(({ votes, measured }) => ({ votes, ...measured }));
+  return groups;
 }
