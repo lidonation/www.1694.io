@@ -1,4 +1,14 @@
 {
+  "votingFees": {
+    "title": "Transaction fee",
+    "sponsored": "1694.io pays the fee",
+    "selfPay": "I’ll pay the fee",
+    "donate": "Add a donation to 1694.io",
+    "amount": "Donation amount (ada)",
+    "invalidDonation": "Enter at least 2 ada, with no more than six decimal places.",
+    "sponsorship_limit_reached": "You’ve used your 10 sponsored transactions. Choose to pay the fee yourself to continue.",
+    "sponsorship_unavailable": "1694.io can’t pay this fee right now. Choose to pay the fee yourself to continue. If donations are unavailable, turn off the donation."
+  },
   "governanceSignIn": {
     "title": "Voting Center",
     "intro": "Choose the role you want to use. Your wallet signs a fresh request with the key for that role.",

@@ -1,4 +1,14 @@
 {
+  "votingFees": {
+    "title": "交易费用",
+    "sponsored": "由 1694.io 支付费用",
+    "selfPay": "我自行支付费用",
+    "donate": "向 1694.io 添加捐赠",
+    "amount": "捐赠金额（ADA）",
+    "invalidDonation": "请输入至少 2 ADA，最多保留六位小数。",
+    "sponsorship_limit_reached": "你已用完 10 次交易费用补贴。请选择自行支付费用以继续。",
+    "sponsorship_unavailable": "1694.io 目前无法支付此费用。请选择自行支付以继续。如果暂不支持捐赠，请关闭捐赠选项。"
+  },
   "Index": {
     "title": "1694.io"
   },

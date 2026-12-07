@@ -402,6 +402,7 @@ test_deploy_config:
     - sh ci/tests/chart-ipfs.test.sh
     - sh ci/tests/chart-cardano-api.test.sh
     - sh ci/tests/chart-claim-mail.test.sh
+    - sh ci/tests/chart-voting-center-wallet.test.sh
     - sh ci/tests/check-cardano-settings.test.sh
     - sh ci/tests/backup-exclusions.test.sh
     - sh ci/tests/ci-config-ipfs.test.sh

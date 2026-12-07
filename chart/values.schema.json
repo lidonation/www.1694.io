@@ -208,6 +208,17 @@
         "page"
       ],
       "description": "noindex excludes Preview responses; page preserves upstream indexing directives."
+    },
+    "backend": {
+      "type": "object",
+      "properties": {
+        "votingCenterWalletSecret": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
+          "description": "Existing Secret with a payment-key entry for sponsored Voting Center fees; empty disables sponsorship."
+        }
+      }
     }
   },
   "required": [

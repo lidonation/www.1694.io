@@ -11,6 +11,8 @@ import { RequestBudget, ProviderDeferred } from './request-budget';
 import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
 
 export const DREP_DIRECTORY_PAGE_SIZE = 100;
+/** Blockfrost's default page size for address UTxOs. */
+export const ADDRESS_UTXO_PAGE_SIZE = 100;
 
 interface BlockfrostConfig {
   url: string;
@@ -387,10 +389,10 @@ export class BlockfrostService {
     });
   }
 
-  async getAddressUtxos(address: string): Promise<BlockfrostUTXO[]> {
+  async getAddressUtxos(address: string, page = 1): Promise<BlockfrostUTXO[]> {
     return await this.executeWithFallback<BlockfrostUTXO[]>({
       method: 'GET',
-      endpoint: `/addresses/${address}/utxos`,
+      endpoint: `/addresses/${address}/utxos${page > 1 ? `?page=${page}` : ''}`,
     });
   }
 

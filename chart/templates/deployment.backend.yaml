@@ -65,6 +65,13 @@ spec:
             {{- include "www-1694.databaseEnv" . | nindent 12 }}
             - name: DATABASE_URL
               value: "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@www-1694-cnpg-pooler:5432/$(DATABASE_NAME)"
+            {{- with .Values.backend.votingCenterWalletSecret }}
+            - name: VOTING_CENTER_PLATFORM_PAYMENT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: payment-key
+            {{- end }}
             - name: REDIS_HOST
               value: www-1694-redis-cluster
             - name: REDIS_PORT
