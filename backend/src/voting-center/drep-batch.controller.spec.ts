@@ -72,6 +72,7 @@ function setup(remaining: number | undefined = 10, perGroup = 2) {
   });
   const save = vi.fn().mockResolvedValue({ txHash: 'draft' });
   const prepareBuild = vi.fn().mockResolvedValue({ measure, save, remaining });
+  const gateway = {} as never;
   const controller = new DrepBatchController(
     { require } as never,
     { currentEpoch: () => Promise.resolve(10) } as never,
@@ -79,13 +80,15 @@ function setup(remaining: number | undefined = 10, perGroup = 2) {
       transaction: (_: string, run: (db: unknown) => unknown) => run({}),
     } as never,
     { prepareBuild } as never,
+    gateway,
   );
-  return { controller, require, measure, save, prepareBuild };
+  return { controller, gateway, require, measure, save, prepareBuild };
 }
 
 test('plans ordered groups with the reviewed survey snapshot and the batch size margin', async () => {
-  const { controller, prepareBuild } = setup();
+  const { controller, gateway, prepareBuild } = setup();
   const { groups } = await controller.plan(plan, req);
+  expect(activeActions).toHaveBeenCalledWith({}, gateway, 10);
   expect(prepareBuild).toHaveBeenCalledWith(req, 'drep', plan.fee, true);
   expect(
     groups.map((group) => group.votes.map(({ action }) => action)),

@@ -5130,6 +5130,75 @@
       "signalCount": "{count, number} signalled",
       "number": "{count, number}",
       "draftLabel": "Rationale draft"
+    },
+    "sentiment": {
+      "heading": "Delegator sentiment",
+      "unavailable": {
+        "title": "Sentiment unavailable",
+        "body": "You can still vote on this action."
+      },
+      "participation": "{signals, number} of {delegators, number} delegators signalled ({share}).",
+      "stake": "{signalled} of {delegated} delegated ({share}).",
+      "confidence": {
+        "high": {
+          "label": "High confidence",
+          "rule": "At least 30% of delegators and at least 30 signals."
+        },
+        "medium": {
+          "label": "Medium confidence",
+          "rule": "At least 10% of delegators and at least 10 signals, below the High threshold."
+        },
+        "low": {
+          "label": "Low confidence",
+          "rule": "Under 10% of delegators or fewer than 10 signals."
+        }
+      },
+      "disagreement": {
+        "title": "Large holders and headcount disagree",
+        "body": "{headcount} leads by headcount; {stake} leads by stake."
+      },
+      "closeLead": "The headcount lead is {points, number} percentage points.",
+      "closeLeadUnderFive": "The headcount lead is under 5 percentage points.",
+      "differs": {
+        "title": "Your vote differs from your delegators",
+        "body": "You voted {vote}; {headcount} leads by headcount."
+      },
+      "byChoice": "Signals by choice",
+      "columns": {
+        "choice": "Choice",
+        "headcount": "Headcount",
+        "stake": "Stake"
+      },
+      "valueShare": "{value} ({share})",
+      "headcountValue": "Headcount: {value} ({share})",
+      "stakeValue": "Stake: {value} ({share})",
+      "weighting": "By stake: 1694.io weighting, stake at epoch {epoch, number}. It is our own figure, not a result of the survey.",
+      "others": "Other respondents: {count, number}",
+      "trend": {
+        "heading": "Trend",
+        "summary": "Each column shows the delegators’ signals by headcount in that epoch.",
+        "signals": "{count, plural, one {# signal} other {# signals}}",
+        "show": "Show the trend as a table",
+        "table": "Signals by epoch",
+        "epoch": "Epoch",
+        "total": "Total"
+      },
+      "notes": {
+        "heading": "Notes",
+        "counts": "{public, number} public · {private, number} DRep-only",
+        "search": "Filter notes by keyword",
+        "placeholder": "Search note text",
+        "choice": "Filter notes by choice",
+        "allChoices": "All choices",
+        "order": "Order: {order, select, stake {Largest stake} other {Newest first}}",
+        "byStake": "Sort by stake",
+        "byNewest": "Sort by newest",
+        "noMatch": "No notes match.",
+        "public": "Public",
+        "private": "For you only",
+        "locked": "Note locked.",
+        "more": "Show more notes"
+      }
     }
   },
   "entityTies": {

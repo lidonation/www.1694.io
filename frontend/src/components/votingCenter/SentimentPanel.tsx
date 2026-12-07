@@ -1,0 +1,290 @@
+'use client';
+
+import { useId } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { z } from 'zod';
+import { useAdaFormatter } from '@/components/formatting/Values';
+import { Alert } from '@/components/ui/Alert';
+import { lovelaceAsAda } from '@/lib/votingCenter';
+import { choice, type Choice } from '@/services/requests/votingCenter';
+
+const count = z.number().int().nonnegative();
+const lovelace = z.string().regex(/^\d+$/);
+const counts = z.object({ yes: count, no: count, abstain: count });
+export const sentimentPanelData = z.object({
+  epoch: count,
+  delegators: count,
+  signals: count,
+  counts,
+  stakeLovelace: z.object({ yes: lovelace, no: lovelace, abstain: lovelace }),
+  signalledLovelace: lovelace,
+  delegatedLovelace: lovelace,
+  otherRespondents: count,
+  confidence: z.enum(['high', 'medium', 'low']).nullable(),
+  flags: z.object({
+    disagreement: z.object({ headcount: choice, stake: choice }).nullable(),
+    closeLeadPoints: z.number().min(0).lt(5).nullable(),
+    differs: z.object({ vote: choice, headcount: choice }).nullable(),
+  }),
+  trend: z.array(z.object({ epoch: count, counts })),
+});
+type Data = z.infer<typeof sentimentPanelData>;
+const choices = choice.options;
+
+function share(part: bigint | number, total: bigint | number) {
+  const n = BigInt(total);
+  return n === BigInt(0)
+    ? 0
+    : Number((BigInt(part) * BigInt(2000) + n) / (n * BigInt(2))) / 1000;
+}
+
+export function SentimentPanel({ data }: { data: Data | null }) {
+  const heading = useId();
+  const t = useTranslations('votingCenter.sentiment');
+  const label = useTranslations('votingCenter.choice');
+  const format = useFormatter();
+  const countText = (value: number | bigint) => format.number(value);
+  const formatAda = useAdaFormatter();
+  const ada = (value: string) => formatAda(lovelaceAsAda(value), 'headline');
+  const percent = (value: number) =>
+    format.number(value, {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  const flagged = data?.flags;
+  const shared = useTranslations('votingCenter');
+  // Shares are of the signals counted (spec 20, section 7.1).
+  const headcount = ({ counts, signals }: Data, key: Choice) => ({
+    value: countText(counts[key]),
+    share: percent(share(counts[key], signals)),
+  });
+  const stake = ({ stakeLovelace, signalledLovelace }: Data, key: Choice) => ({
+    value: ada(stakeLovelace[key]),
+    share: percent(
+      share(BigInt(stakeLovelace[key]), BigInt(signalledLovelace)),
+    ),
+  });
+  return (
+    <section
+      aria-labelledby={heading}
+      className="@container flex min-w-0 flex-col gap-4"
+    >
+      <h2 id={heading} className="type-title-md">
+        {t('heading')}
+      </h2>
+      {!data ? (
+        <Alert kind="warning" title={t('unavailable.title')}>
+          {t('unavailable.body')}
+        </Alert>
+      ) : (
+        <>
+          {data.signals === 0 && <p>{shared('noSignals')}</p>}
+          <p>
+            {t('participation', {
+              signals: data.signals,
+              delegators: data.delegators,
+              share: percent(share(data.signals, data.delegators)),
+            })}
+          </p>
+          <p>
+            {t('stake', {
+              signalled: ada(data.signalledLovelace),
+              delegated: ada(data.delegatedLovelace),
+              share: percent(
+                share(
+                  BigInt(data.signalledLovelace),
+                  BigInt(data.delegatedLovelace),
+                ),
+              ),
+            })}
+          </p>
+          {data.signals > 0 && (
+            <>
+              {data.confidence && (
+                <div>
+                  <p className="font-semibold">
+                    {t(`confidence.${data.confidence}.label`)}
+                  </p>
+                  <p>{t(`confidence.${data.confidence}.rule`)}</p>
+                </div>
+              )}
+              {flagged?.disagreement && (
+                <Alert
+                  kind="warning"
+                  title={t('disagreement.title')}
+                  announce={false}
+                >
+                  {t('disagreement.body', {
+                    headcount: label(flagged.disagreement.headcount),
+                    stake: label(flagged.disagreement.stake),
+                  })}
+                </Alert>
+              )}
+              {flagged && flagged.closeLeadPoints !== null && (
+                <Alert
+                  kind="warning"
+                  title={shared('tooClose')}
+                  announce={false}
+                >
+                  {/* One decimal would round 4.95 or more up to 5, which is not close. */}
+                  {flagged.closeLeadPoints >= 4.95
+                    ? t('closeLeadUnderFive')
+                    : t('closeLead', {
+                        points: Math.round(flagged.closeLeadPoints * 10) / 10,
+                      })}
+                </Alert>
+              )}
+              {flagged?.differs && (
+                <Alert
+                  kind="warning"
+                  title={t('differs.title')}
+                  announce={false}
+                >
+                  {t('differs.body', {
+                    vote: label(flagged.differs.vote),
+                    headcount: label(flagged.differs.headcount),
+                  })}
+                </Alert>
+              )}
+              <table
+                className="hidden w-full text-start @min-[600px]:table"
+                aria-label={t('byChoice')}
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">{t('columns.choice')}</th>
+                    <th scope="col">{t('columns.headcount')}</th>
+                    <th scope="col">{t('columns.stake')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {choices.map((key) => (
+                    <tr key={key} className="border-border-subtle border-t">
+                      <th scope="row" className="py-2 text-start">
+                        {label(key)}
+                      </th>
+                      <td>{t('valueShare', headcount(data, key))}</td>
+                      <td>{t('valueShare', stake(data, key))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <dl
+                className="flex flex-col gap-3 @min-[600px]:hidden"
+                aria-label={t('byChoice')}
+              >
+                {choices.map((key) => (
+                  <div
+                    key={key}
+                    className="border-border-subtle rounded-lg border p-3"
+                  >
+                    <dt className="font-semibold">{label(key)}</dt>
+                    <dd>{t('headcountValue', headcount(data, key))}</dd>
+                    <dd>{t('stakeValue', stake(data, key))}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+          <p className="type-caption text-text-secondary">
+            {t('weighting', { epoch: data.epoch })}
+          </p>
+          <p>{t('others', { count: data.otherRespondents })}</p>
+          {data.signals > 0 && data.trend.length > 0 && (
+            <Trend points={data.trend} />
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+const fill = {
+  yes: 'fill-emerald-500',
+  no: 'fill-rose-500',
+  abstain: 'fill-slate-400',
+};
+function Trend({ points }: { points: Data['trend'] }) {
+  const t = useTranslations('votingCenter.sentiment.trend');
+  const label = useTranslations('votingCenter.choice');
+  const format = useFormatter();
+  const total = (point: Data['trend'][number]) =>
+    choices.reduce((sum, key) => sum + point.counts[key], 0);
+  const max = points.reduce((top, point) => Math.max(top, total(point)), 1);
+  return (
+    <section className="flex min-w-0 flex-col gap-2">
+      <h3 className="type-title-sm">{t('heading')}</h3>
+      <p>{t('summary')}</p>
+      <ul className="flex flex-wrap gap-3" aria-hidden="true">
+        {choices.map((key) => (
+          <li key={key} className="flex items-center gap-1">
+            <svg className="size-3" viewBox="0 0 1 1" focusable="false">
+              <rect width="1" height="1" className={fill[key]} />
+            </svg>
+            {label(key)}
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap gap-3" aria-hidden="true">
+        {points.map((point) => (
+          <div key={point.epoch} className="flex flex-col items-center">
+            <svg
+              className="h-24 w-8"
+              viewBox={`0 0 1 ${max}`}
+              preserveAspectRatio="none"
+              focusable="false"
+            >
+              {choices.map((key, index) => (
+                <rect
+                  key={key}
+                  width="1"
+                  y={
+                    max -
+                    choices
+                      .slice(0, index + 1)
+                      .reduce(
+                        (sum, previous) => sum + point.counts[previous],
+                        0,
+                      )
+                  }
+                  height={point.counts[key]}
+                  className={fill[key]}
+                />
+              ))}
+            </svg>
+            <span>{format.number(point.epoch)}</span>
+            <span>{t('signals', { count: total(point) })}</span>
+          </div>
+        ))}
+      </div>
+      <details>
+        <summary className="cursor-pointer">{t('show')}</summary>
+        <table className="w-full text-start" aria-label={t('table')}>
+          <thead>
+            <tr>
+              <th scope="col">{t('epoch')}</th>
+              {choices.map((key) => (
+                <th key={key} scope="col">
+                  {label(key)}
+                </th>
+              ))}
+              <th scope="col">{t('total')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {points.map((point) => (
+              <tr key={point.epoch}>
+                <th scope="row">{format.number(point.epoch)}</th>
+                {choices.map((key) => (
+                  <td key={key}>{format.number(point.counts[key])}</td>
+                ))}
+                <td>{format.number(total(point))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+  );
+}
