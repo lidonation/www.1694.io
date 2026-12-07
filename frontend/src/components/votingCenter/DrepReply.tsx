@@ -93,7 +93,8 @@ export function DrepReply({
     setWorking(true);
     setError(undefined);
     try {
-      if (dialog.mode === 'remove' && dialog.id) {
+      if (dialog.mode === 'remove') {
+        if (!dialog.id) return;
         await removeDrepReply(action, credential, dialog.id);
         client.setQueryData(key, { reply: null });
       } else {
@@ -117,6 +118,8 @@ export function DrepReply({
     }
   };
 
+  // Closed actions pass no vote: without a reply there is nothing to show or do.
+  if (query.isSuccess && !reply && !vote && !done && !stale) return null;
   const mode = dialog?.mode ?? 'post';
   const showError = error && error !== 'failed';
   return (

@@ -112,6 +112,15 @@ test('an aligned vote can reply without the differing-vote prompt', async () => 
   expect(screen.queryByText(/Your vote differs/)).not.toBeInTheDocument();
 });
 
+test('renders nothing on a closed action without a reply or vote', async () => {
+  const { container } = renderPage(
+    <DrepReply action={action} credential={credential} />,
+  );
+  await vi.waitFor(() => expect(api.get).toHaveBeenCalled());
+  await vi.waitFor(() => expect(container).toBeEmptyDOMElement());
+  expect(screen.queryByText('Reply to delegators')).not.toBeInTheDocument();
+});
+
 test('edits by reply ID and requires confirmation before removal', async () => {
   api.get.mockResolvedValue({ data: { reply } });
   api.patch.mockResolvedValue({ data: { ...reply, text: 'New reasons' } });
