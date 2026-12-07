@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add backend rules for team draft review, script DRep survey proof, and native vote witness collection (#598). The team workflow is not yet exposed.
+
 - Add a private Match column and agreement sorting to the DRep directory for eligible delegators (#592).
 
 - Define the Voting Center CSV formats and note-privacy rules (#594). The downloads are not exposed until their data sources are ready.
