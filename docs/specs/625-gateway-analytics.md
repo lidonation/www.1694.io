@@ -49,13 +49,61 @@ Gateway timing is unverified. Record plan/elapsed evidence for `tip`,
 epochs) on both networks against the 350 ms statement cap. HTTP elapsed time
 alone is not database statement time. Do not infer this from mocked tests.
 
+## Voting bodies (`GET /analytics/voting-bodies`)
+
+No synced table is read. `BODY_ACTIONS_SQL` (proposals +
+`cardano_sync_completion`), `TALLY_VOTES_SQL`, the `governance_stake_epochs`
+distributions and `BODY_POOL_COVERAGE_SQL` are gone from this route, and so is
+its dependency on the DRep analytics service.
+
+- Closed actions come from the shared `GatewayActions` snapshot. The closing
+  epoch is the earliest of ratified/dropped/expired/enacted, as
+  `CLOSED_EPOCH_SQL` defined it; actions closing after the tip are ignored.
+  The series' `latestEpoch`/`updatedAt` are the snapshot's indexed point.
+- Per-body counts and lovelace come from `GatewayVotes.tallies`, i.e.
+  `/proposals/{tx}/{idx}/tally` weighed at `power_epoch` and passed through the
+  canonical `calculateTally` (thresholds, bootstrap, SPO default votes from
+  `/spo-distribution/{epoch}`, committee seats from `/committee` and the
+  action's committee `/votes`). A closed action's tally, votes and pool
+  distribution are final, so they sit in the network-scoped Redis cache
+  permanently; no extra request is made for the raw lovelace.
+- DRep and SPO turnout = cast lovelace / (cast + `not_voted`). That is the
+  active stake of the body at `power_epoch`; inactive DReps and the
+  `always_*` options are outside it, matching the directory turnout
+  definition. Committee turnout stays seat-based.
+- Gaps are not zeroed: an action whose tally cannot be read is omitted from
+  the points (its type still counts in `closedActions`) and both series turn
+  `partial`. A body with `lovelace: null` keeps cast shares unavailable and
+  turnout `null` with `drep_turnout_unavailable` or
+  `complete_pool_snapshot_unavailable`.
+- Committee seats and terms use `/committee?epoch` per period epoch as
+  before; they no longer depend on proposals, so they survive a proposals
+  outage. The route returns 503 only when neither the tip nor proposals can
+  be read, or when neither tallies nor committee are available.
+
+Unavailable or changed:
+
+- `coverage.poolSnapshotsFromEpoch` is now the earliest `power_epoch` with SPO
+  lovelace among the tallies of this response, not a network-wide
+  "pool snapshots complete from" epoch. The gateway has no route for that
+  claim without probing `/spo-distribution` epoch by epoch; it is `null`
+  when no tally in the period carries SPO lovelace.
+- `cast_power_exceeds_snapshot` can no longer occur (the denominator includes
+  the cast stake) and `current_stake_denominator` / `drep_turnout_source_partial`
+  are no longer emitted: there is no current-stake fallback.
+- Cost: on a cold cache, about four reads per closed action in the window
+  (tally, committee votes, and for pool-voted types the SPO votes plus a
+  paged `/spo-distribution` per power epoch) plus one `/committee` per epoch;
+  afterwards closed actions cost nothing. Timings against the 350 ms cap are
+  unmeasured.
+
 ## Not migrated
 
 - Delegation analytics needs historical network-wide stake-address membership
   and movements. The gateway catalogue provides per-address history and
   current per-DRep delegators; neither is an equivalent population snapshot.
   The existing readers and display remain unchanged.
-- The remaining DRep and voting body aggregates, treasury dashboard and voting
+- The remaining DRep aggregates, treasury dashboard and voting
   power history, stake/freshness helpers, directory/profile metrics and
   governance outlook have not been migrated or verified schema-free. The pots
   route alone is not a replacement for the treasury movement reconciliation,
