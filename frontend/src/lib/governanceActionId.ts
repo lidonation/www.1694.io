@@ -23,3 +23,15 @@ export function canonicalGovernanceActionId(input: string): string | null {
     return null;
   }
 }
+
+/** A gov_action id (or `<tx hash>#<index>`) as `<tx hash>#<index>`, or null when it is not one. */
+export function governanceActionRef(input: string): string | null {
+  const id = canonicalGovernanceActionId(input);
+  if (!id) return null;
+  const bytes = bech32.fromWords(bech32.decode(id, 128).words);
+  const hash = bytes
+    .slice(0, 32)
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+  return `${hash}#${bytes[32]}`;
+}

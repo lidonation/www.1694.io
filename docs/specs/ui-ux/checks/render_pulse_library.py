@@ -2,6 +2,8 @@
 Usage: python3 render_pulse_library.py manifest.json output-dir start end [baseline-dir]
 Python Playwright + Chromium and PENPOT_API_TOKEN required; Pillow for comparison.
 At most three render pages run concurrently; this never opens the authoring editor.
+PENPOT_RENDERER=svg renders without the WASM canvas, which did not finish boards 7,600 px
+tall or more (#608); compare a board only with a render from the same renderer.
 """
 
 import asyncio
@@ -13,6 +15,12 @@ import sys
 import urllib.request
 
 HOST = "https://penpot.2lovelaces.io"
+RENDERERS = ("wasm", "svg")
+if os.environ.get("PENPOT_RENDERER", "wasm") not in RENDERERS:
+    raise SystemExit("PENPOT_RENDERER must be one of: " + ", ".join(RENDERERS))
+SVG = os.environ.get("PENPOT_RENDERER") == "svg"
+WASM = "" if SVG else "&wasm=true"
+RENDERER = "Penpot native SVG renderer" if SVG else "Penpot native WASM canvas"
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
@@ -87,14 +95,18 @@ async def main(manifest_path, output_path, start, end, baseline_path=None):
                 )
                 try:
                     await page.goto(
-                        f"{HOST}/render.html?route=objects&file-id={board['file']}&page-id={board['page']}&wasm=true&object-id={board['id']}",
+                        f"{HOST}/render.html?route=objects&file-id={board['file']}&page-id={board['page']}{WASM}&object-id={board['id']}",
                         wait_until="networkidle",
-                        timeout=120000,
+                        timeout=240000,
                     )
                     node = page.locator("#screenshot-" + board["id"])
-                    await node.wait_for(timeout=90000)
-                    # The native canvas receives this ID only after WASM has drawn its bitmap.
-                    result["renderer"] = "Penpot native WASM canvas"
+                    # The WASM canvas receives this ID only after it has drawn its bitmap.
+                    await node.wait_for(timeout=180000)
+                    if not WASM:
+                        # The SVG renderer lays text out with web fonts still loading.
+                        await page.evaluate("document.fonts.ready")
+                        await page.wait_for_timeout(2500)
+                    result["renderer"] = RENDERER
                     result["textFit"] = board.get("textFit", {})
                     result["texts"] = result["textFit"].get("texts", 0)
                     result["overflow"] = result["textFit"].get("overflow", [])

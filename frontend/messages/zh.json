@@ -9,6 +9,32 @@
     "sponsorship_limit_reached": "你已用完 10 次交易费用补贴。请选择自行支付费用以继续。",
     "sponsorship_unavailable": "1694.io 目前无法支付此费用。请选择自行支付以继续。如果暂不支持捐赠，请关闭捐赠选项。"
   },
+  "governanceSignIn": {
+    "title": "投票中心",
+    "intro": "选择你要使用的角色。你的钱包会用该角色的密钥签署一个新请求。",
+    "wallet": "浏览器钱包",
+    "chooseWallet": "选择钱包",
+    "connect": "连接钱包",
+    "disconnect": "退出登录 / 切换钱包",
+    "drep": "以 DRep 身份登录",
+    "delegator": "以委托人身份登录",
+    "drepSession": "已以 DRep 身份登录",
+    "delegatorSession": "已以委托人身份登录",
+    "waiting": "正在等待你的钱包或服务器…",
+    "findDrep": "查找 DRep",
+    "not_delegated": "以委托人身份登录前，请先将你的权益委托给已注册的 DRep。",
+    "always_abstain": "你委托给了“始终弃权”。请选择一位已注册的 DRep 以委托人身份参与。",
+    "always_no_confidence": "你委托给了“始终不信任”。请选择一位已注册的 DRep 以委托人身份参与。",
+    "drep_retired": "此 DRep 已退出。请选择一位已注册的 DRep 进行委托，或使用已注册的 DRep 密钥登录。",
+    "drep_not_registered": "此 DRep 未注册。请使用已注册的 DRep 密钥，或委托给已注册的 DRep。",
+    "wrong_network": "请将你的钱包切换到本站使用的 Cardano 网络后重试。",
+    "account_changed": "你的钱包账户已更改。请重新连接以继续。",
+    "wallet_credential_missing": "此钱包没有该角色的密钥。",
+    "chain_unavailable": "我们无法查询当前的 Cardano 账本。请稍后重试。",
+    "cip95_required": "此钱包不支持签署治理消息。请尝试支持 CIP-95 的钱包。",
+    "challenge_expired": "登录请求已过期。请重新开始。",
+    "failed": "无法登录。请检查你的钱包后重试。"
+  },
   "Index": {
     "title": "1694.io"
   },
@@ -4617,5 +4643,129 @@
       "chooseHint": "历史中的任意版本",
       "chooseBoth": "请在“从”和“到”中各选择一个版本。"
     }
+  },
+  "votingCenter": {
+    "title": "投票中心",
+    "home": "首页",
+    "lead": "{name} · {delegators, number} 位委托人 · 已向你委托 {stake}",
+    "unnamed": "你的 DRep",
+    "statusLabel": "状态",
+    "orderLabel": "排序",
+    "filters": {
+      "all": "所有进行中的提案（{count, number}）",
+      "todo": "待处理（{count, number}）",
+      "voted": "已投票（{count, number}）",
+      "changed": "有变化（{count, number}）"
+    },
+    "orders": {
+      "soonest": "最先截止",
+      "newest": "最新",
+      "signals": "表态最多"
+    },
+    "voteOnSeveral": "对多个提案投票",
+    "voteOnSeveralLater": "暂不支持一次对多个提案投票。",
+    "summary": "{live, number} 个进行中的提案 · {closing, number} 个在本纪元截止 · {open, number} 个尚未投票 · {changed, number} 个在你投票后有变化",
+    "caption": "你可以投票的进行中提案",
+    "columns": {
+      "action": "提案",
+      "closes": "截止",
+      "delegators": "你的委托人",
+      "status": "你的状态"
+    },
+    "closesIn": "{when}关闭",
+    "epoch": "第 {epoch, number} 纪元",
+    "signalled": "{total, number} 人中 {count, number} 人已表态",
+    "leads": "{choice}领先，按人数占 {share}",
+    "tooClose": "差距太小，难以判断",
+    "noSignals": "暂无表态",
+    "choice": {
+      "yes": "赞成",
+      "no": "反对",
+      "abstain": "弃权"
+    },
+    "status": {
+      "notStarted": "未开始",
+      "drafting": "起草中",
+      "voted": "已投{choice}票",
+      "changed": "已更改",
+      "changedLine": "你投了{vote}票。你的委托人现在倾向{lean}。"
+    },
+    "legend": "未开始：你尚未保存选择。起草中：你已在此设备上保存选择，尚未投票。已投票：你的投票已上链。已更改：在你投票后，委托人的领先选择转向了另一个选择。",
+    "filteredEmpty": "没有处于此状态的进行中提案。",
+    "loading": "正在加载进行中的提案…",
+    "empty": {
+      "title": "没有进行中的提案",
+      "body": "目前没有开放投票的治理提案。新提案上链后会立即显示在这里。你过去的投票在个人资料的投票标签页中。",
+      "action": "打开我的 DRep 资料"
+    },
+    "failed": {
+      "title": "无法加载进行中的提案",
+      "body": "没有任何更改。你的草稿已保留。请重试；如果持续失败，服务可能暂时不可用。",
+      "retry": "重试"
+    },
+    "refused": {
+      "delegatorTitle": "此钱包不是已注册的 DRep",
+      "delegatorBody": "投票中心的 DRep 页面供 DRep 查看委托人的表态并投票。你是用质押密钥登录的，因此这里没有可显示的内容。",
+      "signedOutTitle": "使用 DRep 密钥登录",
+      "signedOutBody": "此页面供 DRep 使用。请使用你的 DRep 密钥登录投票中心以审阅此提案。",
+      "signIn": "使用 DRep 密钥登录",
+      "delegatorLink": "若要以委托人身份对提案表态，请前往投票中心。"
+    },
+    "review": {
+      "untitled": "无标题的治理提案",
+      "closes": "{when}关闭，于第 {epoch, number} 纪元结束时",
+      "goToVote": "前往你的投票",
+      "actionHeading": "提案",
+      "type": "类型",
+      "threshold": "门槛",
+      "thresholdPart": "{body} {value}",
+      "noSpo": "质押池不对此类提案投票。",
+      "infoThreshold": "信息类提案没有门槛，也永远不会生效。",
+      "thresholdUnknown": "不可用",
+      "liveTally": "实时计票",
+      "needs": "赞成需达到 DRep 活跃投票权益的 {threshold} 才能通过。条上的标记为门槛。",
+      "treasury": "国库影响",
+      "treasuryShare": "{amount} 将从国库支出：占 {treasury} 的 {share}。",
+      "treasuryAmount": "{amount} 将从国库支出。",
+      "treasuryNone": "无。此提案不转移任何 ada。",
+      "survey": "此提案使用的问卷",
+      "source": {
+        "linked": "由提案关联",
+        "pinned": "由 1694.io 置顶",
+        "platform": "由 1694.io 发布"
+      },
+      "surveyId": "CIP-179 问卷 {id}",
+      "why": {
+        "linked": "提案在自身元数据中关联了此问卷。问卷与提案同时结束，于第 {epoch, number} 纪元结束时。",
+        "pinned": "提案未关联问卷，因此 1694.io 在提案的前六小时内置顶了此问卷。问卷与提案同时结束，于第 {epoch, number} 纪元结束时。",
+        "platform": "提案未关联问卷，也没有置顶问卷，因此 1694.io 发布了一份。问卷与提案同时结束，于第 {epoch, number} 纪元结束时。"
+      },
+      "noSurvey": "此提案尚无可用问卷，因此你的委托人还不能表态。",
+      "fullAction": "阅读完整提案",
+      "voteHeading": "你的投票",
+      "rationale": "理由",
+      "noRationale": "暂不支持在此撰写理由。",
+      "yourChoice": "你的选择",
+      "draftSaved": "选择已保存在此设备上，不会同步到其他设备。",
+      "reviewAndVote": "核对并投票",
+      "votingLater": "暂不支持从此页面投票。在钱包中签名之前不会发送任何内容，投票是公开的，并会保留在链上。",
+      "confirmed": "{date}确认，第 {epoch, number} 纪元",
+      "transaction": "交易 {hash}",
+      "viewTransaction": "查看交易",
+      "changeVote": "更改你的投票",
+      "failed": {
+        "title": "无法加载此提案",
+        "body": "没有任何更改。你的草稿仍保留在此设备上。请重试；如果持续失败，服务可能暂时不可用。",
+        "retry": "重试",
+        "back": "返回列表"
+      },
+      "closed": {
+        "title": "此提案已关闭",
+        "body": "它已不再开放投票，因此不在你的列表中。你仍可在其公开页面上阅读。",
+        "back": "返回列表"
+      },
+      "loading": "正在加载提案…"
+    },
+    "signOut": "退出登录 / 切换钱包"
   }
 }
