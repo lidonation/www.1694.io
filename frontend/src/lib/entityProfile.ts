@@ -118,7 +118,7 @@ const linkedWallet = z
       'transaction_reviewed',
     ]),
     provedAt: day,
-    sharedWithActions: z.number().int().nonnegative(),
+    sharedWithActions: z.number().int().nonnegative().nullable(),
   })
   .transform((wallet): LinkedWalletProps => ({
     stakeAddress: wallet.stakeAddress,

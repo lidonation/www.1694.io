@@ -3633,6 +3633,7 @@
       "proved": "{date} 证明",
       "lastConfirmed": "最后确认于 {date}",
       "shared": "{count, plural, other {该地址也是另外 # 个治理行动的退回地址。}}",
+      "sharedUnavailable": "目前无法检查是否有其他治理行动将押金退还到此地址。",
       "disclaimer": "这并不表明是谁撰写或提交了该行动。",
       "rowName": "质押地址 {address}。{statement}：{action}。{method} · {date}。",
       "copyAddress": "复制质押地址 {address}",

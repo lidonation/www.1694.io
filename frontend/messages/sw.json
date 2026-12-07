@@ -3633,6 +3633,7 @@
       "proved": "Uthibitisho wa udhibiti: {date}",
       "lastConfirmed": "Udhibiti ulithibitishwa mara ya mwisho {date}",
       "shared": "{count, plural, one {Anwani hii pia ni anwani ya kurudishiwa ya hatua # nyingine ya utawala.} other {Anwani hii pia ni anwani ya kurudishiwa ya hatua # nyingine za utawala.}}",
+      "sharedUnavailable": "Haikuwezekana kukagua sasa hivi ikiwa hatua nyingine za utawala zinarejesha amana kwenye anwani hii.",
       "disclaimer": "Hii haionyeshi nani aliandika au aliwasilisha hatua hii.",
       "rowName": "Anwani ya stake {address}. {statement}: {action}. {method} · {date}.",
       "copyAddress": "Nakili anwani ya stake {address}",

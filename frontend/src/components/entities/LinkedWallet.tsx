@@ -50,7 +50,11 @@ export function LinkedWallet({
   const statement = t('wallet.statement');
   const disclaimer = t('wallet.disclaimer');
   const shared =
-    otherActions > 0 ? t('wallet.shared', { count: otherActions }) : null;
+    otherActions === null
+      ? t('wallet.sharedUnavailable')
+      : otherActions > 0
+        ? t('wallet.shared', { count: otherActions })
+        : null;
   const when = stale
     ? t('wallet.lastConfirmed', { date })
     : t('wallet.proved', { date });

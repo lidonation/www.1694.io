@@ -3,6 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { AuthModule } from '../auth/auth.module';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { EntityReviewModule } from '../entity-review/entity-review.module';
+import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import {
   EntityWalletLinkReviewController,
   EntityWalletLinksController,
@@ -13,7 +14,12 @@ import { EntityWalletLinksService } from './entity-wallet-links.service';
 import { WalletLinkChain } from './wallet-link-chain';
 
 @Module({
-  imports: [AuthModule, BlockfrostModule, EntityReviewModule],
+  imports: [
+    AuthModule,
+    BlockfrostModule,
+    EntityReviewModule,
+    GatewayActionsModule,
+  ],
   controllers: [
     EntityWalletLinksController,
     EntityWalletLinkReviewController,

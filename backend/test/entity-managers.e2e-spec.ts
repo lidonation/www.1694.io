@@ -16,6 +16,12 @@ import { EntityDetailsModule } from '../src/entity-details/entity-details.module
 import { EntityReviewModule } from '../src/entity-review/entity-review.module';
 import { ClaimMailService } from '../src/entity-claims/claim-mail.service';
 import { PrivateUploadStore } from '../src/attachment/private-upload.store';
+import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+import {
+  chainAction,
+  fakeGateway,
+  fakeGatewayModule,
+} from './gateway-actions.fake';
 import { EntityReviewerPolicy } from '../src/auth/entity-reviewer.policy';
 import { JwtStrategy } from '../src/auth/strategies/jwt.strategy';
 import {
@@ -56,6 +62,9 @@ const accounts = [reviewer, ama, ben, stranger, cleo];
 const origin = 'https://preview.1694.io';
 const kijani = 'ent_kijani_labs';
 const ref = (n: number) => `${String(n).repeat(64).slice(0, 64)}#0`;
+const gateway = fakeGateway([chainAction(ref(1))], {
+  [ref(1)]: { body: { title: 'Fund the Kijani node' } },
+});
 
 describe.skipIf(!databaseUrl)(
   'ending a manager, and the Entities look-up',
@@ -246,9 +255,7 @@ describe.skipIf(!databaseUrl)(
       await r.connect();
       try {
         await r.query(`CREATE TABLE drep (id serial PRIMARY KEY,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
-        CREATE TABLE signature (id serial PRIMARY KEY,"drepId" int REFERENCES drep(id),"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);
-        CREATE TABLE proposals(id text PRIMARY KEY,tx_hash text,cert_index integer,return_stake_address text);
-        CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);`);
+        CREATE TABLE signature (id serial PRIMARY KEY,"drepId" int REFERENCES drep(id),"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);`);
         await new FundingGroups1796175000000().up(r);
         await r.startTransaction();
         await new EntityRegistry1796400000000().up(r);
@@ -293,12 +300,6 @@ describe.skipIf(!databaseUrl)(
          ($1,'mainnet',$2,'public_record','2026-11-03','Other network')`,
           [kijani, ref(1), ref(2)],
         );
-        await r.query(`INSERT INTO proposals VALUES('p1',$1,0,NULL)`, [
-          ref(1).split('#')[0],
-        ]);
-        await r.query(
-          `INSERT INTO proposal_metadata VALUES('p1','{"body":{"title":"Fund the Kijani node"}}'::jsonb,NULL,NULL)`,
-        );
         await r.commitTransaction();
       } finally {
         await r.release();
@@ -314,6 +315,8 @@ describe.skipIf(!databaseUrl)(
         imports: [EntityClaimsModule, EntityDetailsModule, EntityReviewModule],
         providers: [JwtStrategy, ConfigService],
       })
+        .overrideModule(GatewayActionsModule)
+        .useModule(fakeGatewayModule(gateway))
         .overrideProvider(ClaimMailService)
         .useValue({ send: () => Promise.resolve() })
         .overrideProvider(PrivateUploadStore)
@@ -525,7 +528,7 @@ describe.skipIf(!databaseUrl)(
             `INSERT INTO entity_detail_changes(id,entity_id,field,old_value,new_value,submitted_by) VALUES($1,$2,'name','"Kijani Labs"','"Kijani"',$3)`,
             [randomUUID(), kijani, ama],
           );
-          const before = await readPublicLinks(db, kijani, 'preview');
+          const before = await readPublicLinks(db, kijani, 'preview', gateway);
           expect(before).toHaveLength(1);
           await leave(ama)
             .expect(200)
@@ -537,7 +540,9 @@ describe.skipIf(!databaseUrl)(
               }),
             );
           expect(await entity()).toEqual({ count: 0, status: 'unclaimed' });
-          expect(await readPublicLinks(db, kijani, 'preview')).toEqual(before);
+          expect(await readPublicLinks(db, kijani, 'preview', gateway)).toEqual(
+            before,
+          );
           expect(await liveDonorNames()).toBe(0);
           const [entry] = await record();
           expect(entry).toMatchObject({
@@ -591,7 +596,9 @@ describe.skipIf(!databaseUrl)(
               }),
             );
           expect(await entity()).toEqual({ count: 0, status: 'unclaimed' });
-          expect(await readPublicLinks(db, kijani, 'preview')).toHaveLength(1);
+          expect(
+            await readPublicLinks(db, kijani, 'preview', gateway),
+          ).toHaveLength(1);
           expect(await liveDonorNames()).toBe(0);
           const [entry] = await record();
           expect(entry).toMatchObject({
@@ -879,7 +886,9 @@ describe.skipIf(!databaseUrl)(
           expect(detail.status).toBe('claimed_wallet_linked');
           expect(detail.linksInForce).toEqual(
             JSON.parse(
-              JSON.stringify(await readPublicLinks(db, kijani, 'preview')),
+              JSON.stringify(
+                await readPublicLinks(db, kijani, 'preview', gateway),
+              ),
             ),
           );
           expect(detail.linksInForce.map((l) => l.id)).toEqual([live]);

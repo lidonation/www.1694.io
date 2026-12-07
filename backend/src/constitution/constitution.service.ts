@@ -1,13 +1,14 @@
 import {
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { GatewayActions, mapBounded } from '../governance/gateway-actions';
+import { gatewayFailureReason } from '../governance/gateway-failure';
 import {
   compareOnce,
   ComparisonBudgetExceeded,
@@ -27,14 +28,12 @@ import type {
   ConstitutionVersionWithText,
 } from './constitution.types';
 
-const constitutionActionsSql = `SELECT tx_hash, cert_index, submission_epoch, block_time,
-  ratified_epoch, enacted_epoch, expiration_epoch, expired_epoch, dropped_epoch, governance_description
-  FROM proposals WHERE governance_type = 'new_constitution'`;
-
 @Injectable()
 export class ConstitutionService {
+  private readonly logger = new Logger(ConstitutionService.name);
+
   constructor(
-    @InjectDataSource('default') private readonly db: DataSource,
+    @Inject(GatewayActions) private readonly gateway: GatewayActions,
     @Inject(ConfigService) private readonly config: ConfigService,
     @Inject(ConstitutionLedgerService)
     private readonly ledger: ConstitutionLedgerService,
@@ -51,10 +50,38 @@ export class ConstitutionService {
         'Constitution network is not configured',
       );
     const [rows, ledger] = await Promise.all([
-      this.db.query<IndexedConstitutionAction[]>(constitutionActionsSql),
+      this.constitutionActions(),
       this.ledger.read(network),
     ]);
     return buildConstitutionHistory(network, rows, ledger);
+  }
+
+  /** Every `new_constitution` action with its on-chain body; the history needs them all. */
+  private async constitutionActions(): Promise<IndexedConstitutionAction[]> {
+    const { actions } = await this.gateway.snapshot();
+    const proposed = actions.filter(
+      (a) => a.governance_type === 'new_constitution',
+    );
+    try {
+      return await mapBounded(proposed, async (a) => ({
+        tx_hash: a.tx_hash,
+        cert_index: a.cert_index,
+        submission_epoch: a.submitted_epoch,
+        block_time: a.submitted_at === null ? null : new Date(a.submitted_at),
+        ratified_epoch: a.ratified_epoch,
+        enacted_epoch: a.enacted_epoch,
+        expiration_epoch: a.expiration,
+        expired_epoch: a.expired_epoch,
+        dropped_epoch: a.dropped_epoch,
+        governance_description: await this.gateway.description(a),
+      }));
+    } catch (error) {
+      const reason = gatewayFailureReason(error);
+      this.logger.warn(`Constitution action bodies unavailable (${reason})`);
+      throw new ServiceUnavailableException(
+        'Constitution actions are unavailable',
+      );
+    }
   }
 
   /** One version with its kept text and the result of its hash check. */

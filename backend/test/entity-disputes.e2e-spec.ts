@@ -50,6 +50,8 @@ import {
 import { configureInteractionBodies } from '../src/interactions/interaction-bodies';
 import { GovernanceModule } from '../src/governance/governance.module';
 import { GovernanceService } from '../src/governance/governance.service';
+import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+import { fakeGateway, fakeGatewayModule } from './gateway-actions.fake';
 @Module({
   providers: [
     {
@@ -128,10 +130,6 @@ describe.skipIf(!url)(
         await new EntityMerges1796425500000().up(m as never);
         await new EntityProfileProvenance1796412000000().up(m as never);
         await new EntityDisputes1796422000000().up(m as never);
-        await m.query(`CREATE TABLE proposals(id text,tx_hash text,cert_index integer,governance_type text,expiration_epoch integer,enacted_epoch integer,ratified_epoch integer,expired_epoch integer,dropped_epoch integer,return_stake_address text);
-    CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);
-    CREATE TABLE cardano_sync_completion(scope text PRIMARY KEY,epoch integer,finished_at timestamptz);
-    INSERT INTO cardano_sync_completion VALUES('proposals-sync:all',701,'2026-12-01');`);
         await new EntityWalletLinks1796424000000().up(m as never);
         await new EntityReviewAudit1796421000000().up(m as never);
         await new EntityRecordTemplates1796424200000().up(m as never);
@@ -155,6 +153,8 @@ describe.skipIf(!url)(
       })
         .overrideModule(GovernanceModule)
         .useModule(TestGovernanceModule)
+        .overrideModule(GatewayActionsModule)
+        .useModule(fakeGatewayModule(fakeGateway()))
         .overrideProvider(EntityFundsService)
         .useValue({
           read: (ids: string[]) =>

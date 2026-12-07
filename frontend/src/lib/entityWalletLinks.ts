@@ -19,7 +19,7 @@ const kind = z.enum([
   'plutus_script',
   'unknown_script',
 ]);
-const shared = z.number().int().nonnegative();
+const shared = z.number().int().nonnegative().nullable();
 const lovelace = z.string().regex(/^(?:0|[1-9][0-9]*)$/);
 /** Exactly what the transaction carries under label 1694 (spec 17 section 8.4). */
 export const walletLinkMetadataSchema = z.strictObject({

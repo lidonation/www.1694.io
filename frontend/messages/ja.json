@@ -3633,6 +3633,7 @@
       "proved": "{date} に証明",
       "lastConfirmed": "最終確認 {date}",
       "shared": "{count, plural, other {このアドレスは他の # 件のガバナンスアクションの返却先アドレスでもあります。}}",
+      "sharedUnavailable": "他のガバナンスアクションがこのアドレスにデポジットを返却するかどうかは、現在確認できません。",
       "disclaimer": "これは、誰がアクションを作成または提出したかを示すものではありません。",
       "rowName": "ステークアドレス {address}。{statement}: {action}。{method} · {date}。",
       "copyAddress": "ステークアドレス {address} をコピー",

@@ -1,10 +1,12 @@
 import 'reflect-metadata';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ServiceUnavailableException } from '@nestjs/common';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { EntitySuppliedFigures1796410000000 } from '../migrations/1796410000000-EntitySuppliedFigures';
+import type { GatewayAction } from 'src/governance/gateway-actions';
 import { readEntityFunds } from './entity-funds.service';
 
 const databaseUrl =
@@ -26,6 +28,62 @@ const enacted = `${'a'.repeat(64)}#0`;
 const info = `${'b'.repeat(64)}#0`;
 const sharedAction = `${'d'.repeat(64)}#0`;
 const unindexed = `${'c'.repeat(64)}#0`;
+const chainAction = (
+  hash: string,
+  governance_type: string,
+  enacted_epoch: number | null,
+): GatewayAction => ({
+  id: `gov_action_${hash}`,
+  tx_hash: hash.repeat(64),
+  cert_index: 0,
+  governance_type,
+  status: enacted_epoch === null ? 'voting_open' : 'enacted',
+  deposit: '100000000000',
+  return_address: null,
+  submitted_epoch: 500,
+  submitted_at: '2026-01-01T00:00:00Z',
+  expiration: 700,
+  ratified_epoch: enacted_epoch === null ? null : enacted_epoch - 1,
+  enacted_epoch,
+  dropped_epoch: null,
+  expired_epoch: null,
+  anchor_url: null,
+  anchor_hash: null,
+});
+const chain = [
+  chainAction('a', 'treasury_withdrawals', 510),
+  chainAction('b', 'info_action', null),
+  chainAction('d', 'treasury_withdrawals', 510),
+];
+const withdrawn: Record<string, string> = {
+  [enacted]: '5000000000',
+  [sharedAction]: '7000000',
+};
+const gateway = {
+  snapshot: vi.fn(() =>
+    Promise.resolve({
+      actions: chain,
+      byRef: new Map(chain.map((a) => [`${a.tx_hash}#0`, a])),
+      updatedAt: '2026-12-03T10:00:00.000Z',
+      epoch: 600,
+    }),
+  ),
+  find: vi.fn((ref: string) =>
+    Promise.resolve(chain.find((a) => `${a.tx_hash}#0` === ref) ?? null),
+  ),
+  anchor: vi.fn(() => Promise.resolve({ state: null, document: null })),
+  withdrawals: vi.fn((a: GatewayAction) =>
+    Promise.resolve([
+      {
+        address: 'stake1uxfixture',
+        amountLovelace: withdrawn[`${a.tx_hash}#0`],
+        isScript: false,
+      },
+    ]),
+  ),
+  epochBounds: vi.fn(() => Promise.resolve(new Map())),
+};
+
 const row = (id: string, over: Record<string, unknown> = {}) => ({
   id,
   kind: 'proposal',
@@ -50,7 +108,7 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
   const schema = `entity_funds_${randomUUID().replaceAll('-', '')}`;
   const migration = new EntitySuppliedFigures1796410000000();
   const read = (ids: string[], network: 'mainnet' | 'preview' = 'mainnet') =>
-    readEntityFunds(db, ids, network, 600);
+    readEntityFunds(db, gateway as never, ids, network, 600);
   const entity = async (id: string) => {
     const r = db.createQueryRunner();
     await r.connect();
@@ -178,20 +236,6 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     await migration.up(r);
     await r.commitTransaction();
     await r.release();
-    await db.query(`
-      CREATE TABLE proposal_metadata (proposal_id text,url text,hash text,json_metadata jsonb,error jsonb,anchor_check text);
-      CREATE TABLE proposals (id text,tx_hash text,cert_index integer,governance_type text,deposit_lovelace bigint,
-        return_stake_address text,block_time timestamptz,submission_epoch integer,expiration_epoch integer,ratified_epoch integer,
-        enacted_epoch integer,expired_epoch integer,dropped_epoch integer,withdrawal_total_lovelace bigint,facts_version integer);
-      CREATE TABLE proposal_withdrawals (proposal_id text,stake_address text,amount_lovelace bigint,is_script boolean);
-      CREATE TABLE governance_epochs (epoch_no integer,start_time timestamptz,end_time timestamptz);
-      CREATE TABLE cardano_sync_completion (scope text,finished_at timestamptz,epoch integer);
-      INSERT INTO cardano_sync_completion VALUES('proposals-sync:all','2026-12-03T10:00:00Z',600);
-      INSERT INTO proposals(id,tx_hash,cert_index,governance_type,submission_epoch,enacted_epoch,withdrawal_total_lovelace,facts_version)
-        VALUES('1','${'a'.repeat(64)}',0,'treasury_withdrawals',500,510,5000000000,1),
-              ('2','${'b'.repeat(64)}',0,'info_action',500,NULL,NULL,1),
-              ('3','${'d'.repeat(64)}',0,'treasury_withdrawals',500,510,7000000,1);
-      `);
   });
   afterAll(async () => {
     await db?.destroy();
@@ -320,20 +364,32 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     });
   });
 
-  it('a non-treasury action never hides a total, even before the first chain sync', async () => {
+  it('a non-treasury action never hides a total, and its record is never read', async () => {
     await entity('ent_info');
     await tieAction('ent_info', info);
     await tieProposal('ent_info', await groupOf('ent_info'), 'p-chain');
-    await db.query(`DELETE FROM cardano_sync_completion`);
-    try {
-      expect((await read(['ent_info'])).get('ent_info')).toMatchObject({
-        awarded: { kind: 'amount', amount: '100000000' },
-      });
-    } finally {
-      await db.query(
-        `INSERT INTO cardano_sync_completion VALUES('proposals-sync:all','2026-12-03T10:00:00Z',600)`,
-      );
-    }
+    gateway.anchor.mockClear();
+    gateway.withdrawals.mockClear();
+    expect((await read(['ent_info'])).get('ent_info')).toMatchObject({
+      awarded: { kind: 'amount', amount: '100000000' },
+    });
+    expect(gateway.anchor).not.toHaveBeenCalled();
+    expect(gateway.withdrawals).not.toHaveBeenCalled();
+  });
+
+  it('fails the read when the gateway cannot answer, instead of guessing a total', async () => {
+    await entity('ent_down');
+    await tieAction('ent_down', enacted);
+    gateway.find.mockRejectedValueOnce(
+      new ServiceUnavailableException('Governance actions are unavailable.'),
+    );
+    await expect(read(['ent_down'])).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    gateway.withdrawals.mockRejectedValueOnce(new Error('socket hang up'));
+    await expect(read(['ent_down'])).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 
   it('a proposal carried by a tied non-treasury action keeps its own figures', async () => {

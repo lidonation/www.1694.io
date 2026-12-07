@@ -13,6 +13,8 @@ changes.
 ### Added
 
 - Voting Center **Your record** for delegators: compare counted answers with DRep votes and IPFS rationales by delegation period, with an alignment percentage and its count (#585).
+- DReps can post, edit or remove a private 500-character reply after voting. The Voting Center prompts when their vote differs from a clear headcount lead and shows replies in Your record only to current delegators (#588; notifications tracked in #587).
+- Define and test the browser envelope for DRep-only notes (#579): two-recipient, key-committed sealing and exact-byte anchor verification. Not yet wired to publishing or reading.
 - Read-only Entities Preview smoke checks for German and Japanese directory reflow and text contrast, plus signed-out access checks. The [acceptance record](docs/implementation/524-entities-preview-verification.md) lists the evidence still needed before claiming can be enabled (#524).
 - Voting Center note-key foundations (#578): browser-only versioned DRep and stake key derivation; a disabled-by-default sponsored DRep announcement builder for metadata label 16941. Not enabled pending Preview wallet certification and private-note integration.
 - Build the private “Ask us to tie an action” dialog and Ties review queue, with chain evidence, reasoned decisions and live Record/message previews (#619).
@@ -77,6 +79,8 @@ changes.
 ### Changed
 
 - Governance actions, `/proposals/:id`, `/proposals?query=` and cycle mandate cards read from the Cardano gateway instead of the synced proposal tables (remove-chain-sync R4 slice 1). The action list is held in memory per backend process (open actions every 60 s, everything every 15 min); anchors, withdrawals and descriptions are cached in Redis under `chain:<network>:`. Searches match only titles already cached, so a search never fans out to one gateway request per action. A gateway failure marks only that mandate or linked action unavailable, and an action without a tally row reports `tallyState: 'unknown'`. See `docs/specs/remove-chain-sync.md`.
+
+- Entity pages, wallet links, entity review, action surveys, the constitution history and the Voting Center DRep queue read governance actions from the Cardano gateway instead of the synced `proposals`, `proposal_metadata`, `governance_epochs` and `cardano_sync_completion` tables (remove-chain-sync R4 slice 2). Checks that need the action (wallet-link challenges and proofs, tie requests and decisions, Plutus publishing, survey reads and pins, the DRep queue, constitution history, entity funding and the entity action list) answer 503 when the gateway cannot; display-only lists still load with titles unknown. `sharedWithActions` is now `number | null`, and the wallet card says the count could not be checked. The survey grace window counts from the action's on-chain submission, and the survey publisher defers its paid batch when it cannot read an action's anchor. Migration `SurveyActionsOffChainTables` drops the survey pin and definition foreign keys to `proposals`.
 
 ### Fixed
 

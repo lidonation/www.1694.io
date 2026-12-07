@@ -22,6 +22,58 @@ import { GovernanceService } from '../src/governance/governance.service';
   exports: [GovernanceService],
 })
 class TestGovernanceModule {}
+import {
+  GatewayActions,
+  type GatewayAction,
+} from '../src/governance/gateway-actions';
+import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+const chainActions: GatewayAction[] = [];
+const chainRead = { updatedAt: new Date().toISOString(), epoch: 700 };
+const infoAction = (
+  ref: string,
+  returnAddress: string | null = null,
+): GatewayAction => ({
+  id: ref,
+  tx_hash: ref.split('#')[0],
+  cert_index: 0,
+  governance_type: 'info_action',
+  status: 'voting_open',
+  deposit: '100000000000',
+  return_address: returnAddress,
+  submitted_epoch: 690,
+  submitted_at: '2026-11-01T00:00:00Z',
+  expiration: 999,
+  ratified_epoch: null,
+  enacted_epoch: null,
+  dropped_epoch: null,
+  expired_epoch: null,
+  anchor_url: 'https://example.org/action.jsonld',
+  anchor_hash: 'anchorhash',
+});
+const chainSnapshot = () =>
+  Promise.resolve({
+    actions: chainActions,
+    byRef: new Map(
+      chainActions.map((a) => [`${a.tx_hash}#${a.cert_index}`, a]),
+    ),
+    ...chainRead,
+  });
+const gateway = {
+  snapshot: chainSnapshot,
+  find: async (ref: string) => (await chainSnapshot()).byRef.get(ref) ?? null,
+  anchor: () =>
+    Promise.resolve({
+      state: 'match',
+      document: { body: { title: 'An action' } },
+    }),
+  withdrawals: () => Promise.resolve([]),
+  epochBounds: () => Promise.resolve(new Map()),
+} as unknown as GatewayActions;
+@Module({
+  providers: [{ provide: GatewayActions, useValue: gateway }],
+  exports: [GatewayActions],
+})
+class TestGatewayModule {}
 import { EntityProfileService } from '../src/entity-registry/entity-profile.service';
 import { EntitySuppliedFigures1796410000000 } from '../src/migrations/1796410000000-EntitySuppliedFigures';
 import { EntityFundsService } from '../src/entity-registry/entity-funds.service';
@@ -73,13 +125,7 @@ beforeAll(async () => {
   } finally {
     await r.release();
   }
-  await db.query(`CREATE TABLE proposals(id text PRIMARY KEY,tx_hash text,cert_index integer,governance_type text,expiration_epoch integer,enacted_epoch integer,ratified_epoch integer,expired_epoch integer,dropped_epoch integer,deposit_lovelace bigint,return_stake_address text,block_time timestamptz,submission_epoch integer,withdrawal_total_lovelace bigint,facts_version integer);
-    CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text,url text,hash text);
-    CREATE TABLE proposal_withdrawals(proposal_id text,stake_address text,amount_lovelace bigint,is_script boolean);
-    CREATE TABLE governance_epochs(epoch_no integer,start_time timestamptz,end_time timestamptz);
-    CREATE TABLE cardano_sync_completion(scope text PRIMARY KEY,epoch integer,finished_at timestamptz);
-    INSERT INTO cardano_sync_completion VALUES('proposals-sync:all',700,now());
-    INSERT INTO entities(id,slug,kind) VALUES('ent_solo','solo','organisation'),('ent_empty','empty','person');
+  await db.query(`INSERT INTO entities(id,slug,kind) VALUES('ent_solo','solo','organisation'),('ent_empty','empty','person');
     INSERT INTO entity_slugs VALUES('solo','ent_solo'),('empty','ent_empty'),('old-solo','ent_solo');
     INSERT INTO entity_details VALUES('ent_solo','name','"Solo"','public_record','2026-12-01','public source'),('ent_solo','description','"Published description"','entity','2026-12-02','private evidence must not leak'),('ent_solo','website','"https://solo.example"','entity','2026-12-02','public link'),('ent_empty','name','"Empty"','public_record','2026-12-01','public source');
     INSERT INTO entity_dreps VALUES('ent_solo','mainnet','drep1public');
@@ -102,9 +148,9 @@ beforeAll(async () => {
   }
   await db.query(`INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
     SELECT 'ent_solo','mainnet',lpad(i::text,64,'a')||'#0','public_record','2026-12-02','evidence' FROM generate_series(1,5)i;
-    INSERT INTO entity_governance_actions VALUES('ent_solo','preview',repeat('b',64)||'#0','lido_nation','2026-12-02','preview only');
-    INSERT INTO proposals(id,tx_hash,cert_index,governance_type,expiration_epoch,enacted_epoch,ratified_epoch,expired_epoch,dropped_epoch) SELECT lpad(i::text,64,'a')||'#0',lpad(i::text,64,'a'),0,'info_action',999,NULL,NULL,NULL,NULL FROM generate_series(1,5)i;
-    INSERT INTO proposal_metadata(proposal_id,json_metadata,error,anchor_check) SELECT id,'{"body":{"title":"An action"}}',NULL,'match' FROM proposals;`);
+    INSERT INTO entity_governance_actions VALUES('ent_solo','preview',repeat('b',64)||'#0','lido_nation','2026-12-02','preview only');`);
+  for (let i = 1; i <= 5; i++)
+    chainActions.push(infoAction(`${String(i).padStart(64, 'a')}#0`));
   const group = await db.query<Array<{ record: { name: string } }>>(
     `SELECT record FROM funding_groups WHERE slug='intersect'`,
   );
@@ -172,6 +218,8 @@ beforeAll(async () => {
   })
     .overrideModule(GovernanceModule)
     .useModule(TestGovernanceModule)
+    .overrideModule(GatewayActionsModule)
+    .useModule(TestGatewayModule)
     .overrideProvider(getDataSourceToken())
     .useValue(db)
     .overrideProvider(ConfigService)
@@ -384,9 +432,12 @@ it('R2 R6 isolates network-specific ties and does not invent an unindexed action
     db,
     new ConfigService({ CARDANO_NETWORK: 'preview' }),
     { getChainEpoch: () => Promise.resolve(701) } as GovernanceService,
-    new EntityFundsService(db, {
-      getChainEpoch: () => Promise.resolve(701),
-    } as GovernanceService),
+    new EntityFundsService(
+      db,
+      { getChainEpoch: () => Promise.resolve(701) } as GovernanceService,
+      gateway,
+    ),
+    gateway,
   );
   const p = (await svc.read('solo')) as EntityProfile;
   expect(p.governanceActions.totalItems).toBe(1);
@@ -406,18 +457,26 @@ it('R2 R7 unavailable chain freshness is stale, and invalid network configuratio
     {
       getChainEpoch: () => Promise.resolve(null),
     } as unknown as GovernanceService,
-    new EntityFundsService(db, {
-      getChainEpoch: () => Promise.resolve(null),
-    } as unknown as GovernanceService),
+    new EntityFundsService(
+      db,
+      {
+        getChainEpoch: () => Promise.resolve(null),
+      } as unknown as GovernanceService,
+      gateway,
+    ),
+    gateway,
   );
   expect(((await noTip.read('solo')) as EntityProfile).stale).toBe(true);
   const unknown = new EntityProfileService(
     db,
     new ConfigService({ CARDANO_NETWORK: 'wrong' }),
     {} as GovernanceService,
-    new EntityFundsService(db, {
-      getChainEpoch: () => Promise.resolve(701),
-    } as GovernanceService),
+    new EntityFundsService(
+      db,
+      { getChainEpoch: () => Promise.resolve(701) } as GovernanceService,
+      gateway,
+    ),
+    gateway,
   );
   await expect(unknown.read('solo')).rejects.toThrow(
     'network cannot be established',
@@ -509,7 +568,8 @@ it('R4 reads funds on the profile connection even with a one-connection pool', a
       single,
       new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
       governance,
-      new EntityFundsService(single, governance),
+      new EntityFundsService(single, governance, gateway),
+      gateway,
     );
     const body = (await service.read('solo')) as EntityProfile;
     expect(body.funds?.awarded.kind).toBe('amount');
@@ -550,24 +610,17 @@ it('R7 includes kind and status provenance in the oldest source date and stalene
   }
 });
 
-it('R7 dates indexed action fields by the source read, not only the editorial tie', async () => {
-  const [before] = await db.query<Array<{ finished_at: Date }>>(
-    `SELECT finished_at FROM cardano_sync_completion WHERE scope='proposals-sync:all'`,
-  );
+it('R7 dates indexed action fields by the gateway read, not only the editorial tie', async () => {
+  const before = chainRead.updatedAt;
   try {
-    await db.query(
-      `UPDATE cardano_sync_completion SET finished_at='2020-01-02' WHERE scope='proposals-sync:all'`,
-    );
+    chainRead.updatedAt = '2020-01-02T00:00:00.000Z';
     const response = await get('solo').expect(200);
     expect((response.body as EntityProfile).readAt).toBe(
       '2020-01-02T00:00:00.000Z',
     );
     expect((response.body as EntityProfile).stale).toBe(true);
   } finally {
-    await db.query(
-      `UPDATE cardano_sync_completion SET finished_at=$1 WHERE scope='proposals-sync:all'`,
-      [before.finished_at],
-    );
+    chainRead.updatedAt = before;
   }
 });
 
@@ -582,10 +635,7 @@ it('#516 publishes links in force with the shared count and Last confirmed; endi
   );
   // 67 actions return to one address: each link to it names 66 others.
   for (let i = 1; i <= 68; i++)
-    await db.query(
-      `INSERT INTO proposals(id,tx_hash,cert_index,governance_type,expiration_epoch,return_stake_address) VALUES($1,$2,0,'info_action',999,$3)`,
-      [ref(i), ref(i).split('#')[0], i <= 67 ? shared : once],
-    );
+    chainActions.push(infoAction(ref(i), i <= 67 ? shared : once));
   for (const [i, state, provedAgo] of [
     [1, 'linked', '1 day'],
     [68, 'linked', '12 months 1 day'],

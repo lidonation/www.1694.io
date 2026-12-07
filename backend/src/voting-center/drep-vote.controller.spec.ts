@@ -59,6 +59,7 @@ function setup() {
       ) => Promise<unknown>
     >()
     .mockResolvedValue({ txHash: 'draft' });
+  const gateway = {} as never;
   const controller = new DrepVoteController(
     { require } as never,
     { currentEpoch: () => Promise.resolve(10) } as never,
@@ -66,6 +67,7 @@ function setup() {
       transaction: (_: string, run: (db: unknown) => unknown) => run({}),
     } as never,
     { sponsorship, build } as never,
+    gateway,
   );
   return { controller, require, build };
 }
