@@ -4824,7 +4824,7 @@
       "you": "あなた: {choice}",
       "theirVote": "{drep}: {choice}",
       "notYet": "まだ投票していません",
-      "noVote": "投票しませんでした",
+      "noVote": "未投票",
       "rationale": "IPFSで投票理由を読む",
       "noRationale": "投票理由は公開されていません",
       "more": "さらに10件表示",
