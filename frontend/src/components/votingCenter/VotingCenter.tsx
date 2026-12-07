@@ -54,6 +54,7 @@ function SessionFailed({
 
 /** `/[locale]/voting-center`: one address for both roles (spec 21, decision 1). */
 export function VotingCenter() {
+  const t = useTranslations('votingCenter');
   const session = useGovernanceSession();
   const setSession = useSetGovernanceSession();
   if (session.isPending) return <Settling />;
@@ -74,7 +75,18 @@ export function VotingCenter() {
         }
       />
     );
-  return <GovernanceSignIn onSession={(next) => setSession(next ?? null)} />;
+  return (
+    <>
+      {session.data?.role === 'delegator' && (
+        <div className="base_container pt-space-4">
+          <Button variant="secondary" href="/voting-center/record">
+            {t('reply.record')}
+          </Button>
+        </div>
+      )}
+      <GovernanceSignIn onSession={(next) => setSession(next ?? null)} />
+    </>
+  );
 }
 
 /** A DRep-only address: the API refuses any other session too. */

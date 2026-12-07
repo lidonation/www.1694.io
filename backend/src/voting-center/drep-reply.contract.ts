@@ -4,7 +4,10 @@ export const replyInput = z
   .object({
     text: z
       .string()
-      .max(500)
+      .refine(
+        (text) => text.length <= 500,
+        'Reply cannot exceed 500 characters',
+      )
       .refine((text) => /\S/.test(text) && !text.includes('\0')),
   })
   .strict();
