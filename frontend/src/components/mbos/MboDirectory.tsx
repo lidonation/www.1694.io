@@ -270,6 +270,7 @@ export function MboDirectory({
             role="list"
             aria-label={directory('results')}
             data-mbo-grid
+            data-content-reveal
             className={grid}
           >
             {results.map((group) => (

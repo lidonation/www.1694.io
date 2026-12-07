@@ -1,4 +1,5 @@
 'use client';
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
@@ -78,8 +79,16 @@ export function VoterFrame({
   else if (query.isVoterDataLoading || !query.voterData)
     content = (
       <LoadingPlaceholder label={t('loading')}>
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-60 w-full" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <PlaceholderPanel />
+          <PlaceholderPanel />
+          <PlaceholderPanel />
+        </div>
+        <div className="flex gap-3">
+          <Skeleton className="rounded-pill h-10 w-28" />
+          <Skeleton className="rounded-pill h-10 w-28" />
+        </div>
+        <PlaceholderPanel className="min-h-48" />
       </LoadingPlaceholder>
     );
   else
@@ -93,7 +102,9 @@ export function VoterFrame({
       >
         <VoterWalletStats voterData={query.voterData} />
         <VoterDashboardTabs voterId={voterId} />
-        {children}
+        <div data-content-reveal className="min-w-0">
+          {children}
+        </div>
       </VoterContext.Provider>
     );
   return (

@@ -1,5 +1,6 @@
 'use client';
 
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
@@ -93,7 +94,10 @@ export function ActionReview({
       <Frame>
         <LoadingPlaceholder label={t('review.loading')}>
           <Skeleton className="h-10 w-80" />
-          <Skeleton className="h-64" />
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <PlaceholderPanel className="min-h-64" />
+            <PlaceholderPanel className="min-h-44" />
+          </div>
         </LoadingPlaceholder>
       </Frame>
     );

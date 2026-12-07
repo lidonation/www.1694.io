@@ -1,4 +1,5 @@
 // Server component: the document is parsed and rendered on the server only.
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import type { ReactNode } from 'react';
 import { OriginalLanguageNote } from '@/components/learn/OriginalLanguageNote';
 import { WORKSTREAMS_ID } from '@/lib/workstreams/schema.mjs';
@@ -133,7 +134,8 @@ export default function CipReader({
         <LoadingPlaceholder label={t('loading')}>
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="h-80 w-full" />
+          <PlaceholderPanel className="min-h-40" />
+          <PlaceholderPanel className="min-h-40" />
         </LoadingPlaceholder>
       ) : null}
       {state.kind === 'error' ? (
@@ -158,10 +160,12 @@ export default function CipReader({
               </Alert>
             </div>
           ) : null}
-          <CipMarkdown
-            markdown={state.document.markdown}
-            commit={state.document.commit}
-          />
+          <div data-content-reveal>
+            <CipMarkdown
+              markdown={state.document.markdown}
+              commit={state.document.commit}
+            />
+          </div>
         </>
       ) : null}
       {workstreams}

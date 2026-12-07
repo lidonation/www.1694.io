@@ -660,3 +660,14 @@ table.dreps-table .drep_always_no_confidence > td {
     grid-column: auto;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-content-reveal] {
+    transition: opacity 180ms ease-out;
+  }
+  @starting-style {
+    [data-content-reveal]:not(:focus-within) {
+      opacity: 0.65;
+    }
+  }
+}

@@ -5,7 +5,6 @@ import type {
   TallyContext,
   TallyVote,
 } from '../common/governance-tally.types';
-import { actionTurnout } from '../miscellaneous/directory-metrics';
 import {
   bodyPoint,
   bodyAverages,
@@ -57,17 +56,12 @@ const vote = (
 function points(
   a = action(),
   votes: TallyVote[] = [],
-  turnout: number | null = 50,
+  notVoted: string | null = '18014398509481986',
   ctx = context,
 ) {
   const tally = calculateTally(a, votes, ctx, true);
   return tally.tallies.map((t) =>
-    bodyPoint(a, t, tally.committeeDidNotVote ?? null, ctx.poolDistribution, {
-      actionId: a.id,
-      closedEpoch: a.closed_epoch,
-      percentage: turnout,
-      denominator: 'epoch_snapshot',
-    }),
+    bodyPoint(a, t, tally.committeeDidNotVote ?? null, notVoted),
   );
 }
 
@@ -131,51 +125,34 @@ describe('voting bodies arithmetic', () => {
     expect(p).toMatchObject({ yes: 50, no: 0, abstain: 50, turnout: 50 });
     expect(points(action(), [vote('one', 'yes', 'drep')])[0].yes).toBeNull();
   });
-  it('passes through the exact shared DRep turnout result', () => {
-    const [drep] = actionTurnout(
-      [{ id: 'a', closed_epoch: 100 }],
-      [
-        {
-          proposal_id: 'a',
-          voter: 'one',
-          hex: null,
-          voting_power_lovelace: '25',
-        },
-      ],
-      [
-        {
-          drep_id: 'one',
-          hex: null,
-          amount_lovelace: '100',
-          active: true,
-          snapshot_epoch_no: 100,
-          snapshotted_at: null,
-        },
-      ],
-      [],
-      95,
-    );
-    expect(
-      bodyPoint(
-        action(),
-        calculateTally(action(), [], context).tallies[0],
-        null,
-        null,
-        drep,
-      ).turnout,
-    ).toBe(25);
-  });
-  it('requires complete pool snapshots; zero turnout is only known with a denominator', () => {
-    const t = calculateTally(action(), [], context).tallies[1];
-    expect(bodyPoint(action(), t, null, null, undefined)).toMatchObject({
-      turnout: null,
+  it('weighs stake turnout by the gateway tally: cast over cast plus not voted', () => {
+    const [drep, spo] = calculateTally(
+      action(),
+      [vote('one', 'yes', 'drep', '25'), vote('pool', 'no', 'spo', '10')],
+      context,
+    ).tallies;
+    expect(bodyPoint(action(), drep, null, '75')).toMatchObject({
+      turnout: 25,
+      denominator: 'epoch_snapshot',
     });
-    expect(bodyPoint(action(), t, null, null, undefined).reasons).toContain(
+    expect(bodyPoint(action(), spo, null, '30').turnout).toBe(25);
+  });
+  it('leaves turnout unavailable, with a reason, when the gateway holds no stake snapshot', () => {
+    const [drep, spo] = calculateTally(action(), [], context).tallies;
+    expect(bodyPoint(action(), drep, null, null)).toMatchObject({
+      turnout: null,
+      denominator: 'unavailable',
+    });
+    expect(bodyPoint(action(), drep, null, null).reasons).toContain(
+      'drep_turnout_unavailable',
+    );
+    expect(bodyPoint(action(), spo, null, null).reasons).toContain(
       'complete_pool_snapshot_unavailable',
     );
-    expect(
-      bodyPoint(action(), t, null, context.poolDistribution, undefined).turnout,
-    ).toBe(0);
+  });
+  it('knows true zero turnout only with a denominator', () => {
+    const t = calculateTally(action(), [], context).tallies[1];
+    expect(bodyPoint(action(), t, null, '1000').turnout).toBe(0);
   });
   it('averages each action once, not its voting power; counts eligible, voted and closed separately', () => {
     const a = action('parameter_change', 'a');

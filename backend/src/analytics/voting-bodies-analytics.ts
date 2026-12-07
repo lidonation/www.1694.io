@@ -1,6 +1,5 @@
 import type {
   BodyTally,
-  StakeMember,
   TallyAction,
   TallyContext,
 } from '../common/governance-tally.types';
@@ -15,7 +14,6 @@ import {
   lovelaceAmount,
   sharePercentage,
 } from '../governance/governance-tally';
-import type { ActionTurnoutPoint } from './drep-analytics.types';
 import type {
   BodyActionPoint,
   BodyTypeAverage,
@@ -32,13 +30,17 @@ function wholeNumber(value: unknown): number | null {
   return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
 
-/** Cast shares intentionally do not use the ledger's effective yes/no percentages. */
+/**
+ * Cast shares intentionally do not use the ledger's effective yes/no percentages.
+ * Stake turnout is cast stake over cast plus the gateway tally's `not_voted`
+ * stake at the action's power epoch: the active stake of the body. Inactive
+ * DReps and the automatic DRep options are outside that denominator.
+ */
 export function bodyPoint(
   action: ClosedBodyAction,
   tally: BodyTally,
   committeeDidNotVote: number | null,
-  pools: StakeMember[] | null,
-  drep: ActionTurnoutPoint | undefined,
+  notVoted: string | null,
 ): BodyActionPoint {
   const reasons: string[] = tally.availability.filter(
     (r) => r === 'parameter_update_unavailable',
@@ -68,23 +70,15 @@ export function bodyPoint(
       tally.noStakeLovelace,
       tally.abstainStakeLovelace,
     ].map(lovelaceAmount);
-    if (tally.body === 'drep') {
-      turnout = drep?.percentage ?? null;
-      denominator = drep?.denominator ?? 'unavailable';
-      if (turnout === null) reasons.push('drep_turnout_unavailable');
-      if (denominator === 'current') reasons.push('current_stake_denominator');
-    } else if (pools !== null) {
-      const total = pools
-        .filter((m) => m.active)
-        .reduce((n, m) => n + BigInt(m.stakeLovelace), 0n);
-      if (weights.every((w) => w !== null)) {
-        const cast = weights.reduce((n, w) => n + w, 0n);
-        if (cast <= total) turnout = percent(cast, total);
-        else reasons.push('cast_power_exceeds_snapshot');
-      }
+    const absent = lovelaceAmount(notVoted);
+    if (absent !== null && weights.every((w) => w !== null)) {
+      turnout = percent(
+        weights.reduce((n, w) => n + w, 0n),
+        weights.reduce((n, w) => n + w, absent),
+      );
       denominator = 'epoch_snapshot';
-      if (turnout === null) reasons.push('pool_turnout_unavailable');
-    } else reasons.push('complete_pool_snapshot_unavailable');
+    } else if (tally.body === 'drep') reasons.push('drep_turnout_unavailable');
+    else reasons.push('complete_pool_snapshot_unavailable');
   }
   const cast = weights.every((w) => w !== null)
     ? weights.reduce((n, w) => n + w, 0n)

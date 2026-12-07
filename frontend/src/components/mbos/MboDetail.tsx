@@ -274,7 +274,7 @@ export function MboDetail({
     <div className={mboDetailFrame}>
       <Breadcrumbs items={frame.breadcrumbs} />
       {/* One page: below 1024 px the sources follow the content. */}
-      <div className={mboDetailGrid}>
+      <div className={mboDetailGrid} data-content-reveal>
         <div data-slot="main" className="gap-space-6 flex min-w-0 flex-col">
           <Identity detail={detail} headingId={headingId} />
           <Relationships detail={detail} groups={groups} />

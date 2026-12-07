@@ -272,7 +272,7 @@ export function EntityDirectory({
               </StatePanel>
             )}
             {data.totalItems > 0 && (
-              <div className={grid} data-entity-grid>
+              <div className={grid} data-entity-grid data-content-reveal>
                 {data.data.map((row) => (
                   <EntityCard
                     key={row.slug}

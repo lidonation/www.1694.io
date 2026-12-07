@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionListLoading } from '@/components/governance/ActionListLoading';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
@@ -12,10 +13,6 @@ import { actionTypeKeys } from '@/components/governance/actionPresentation';
 import { QueueTable } from '@/components/review/QueueTable';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
-import {
-  LoadingPlaceholder,
-  Skeleton,
-} from '@/components/ui/LoadingPlaceholder';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { Alert } from '@/components/ui/Alert';
@@ -147,13 +144,7 @@ export function DrepQueue({
   };
 
   const renderBody = (): ReactNode => {
-    if (query.isPending)
-      return (
-        <LoadingPlaceholder label={t('loading')}>
-          <Skeleton className="h-10 w-72" />
-          <Skeleton className="h-64" />
-        </LoadingPlaceholder>
-      );
+    if (query.isPending) return <ActionListLoading label={t('loading')} />;
     if (query.isError)
       return (
         <div className="flex max-w-[40rem] flex-col items-start gap-4">
