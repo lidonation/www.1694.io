@@ -98,6 +98,7 @@ export function DrepVoteDialog({
   const [confirmed, setConfirmed] = useState(false);
   const [nextAction, setNextAction] = useState<string>();
   const [timedOut, setTimedOut] = useState(false);
+  const [acceptedHash, setAcceptedHash] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const onConfirmedRef = useRef(onConfirmed);
   useEffect(() => {
@@ -142,6 +143,9 @@ export function DrepVoteDialog({
             })
             .catch(() => undefined);
           return;
+        }
+        if (status.txHash === hash && status.state === 'submitted') {
+          setAcceptedHash(hash);
         }
         if (status.txHash === hash && status.state === 'rejected') {
           writeVoteReceipt({ credential, actionRef, network }, null);
@@ -332,6 +336,63 @@ export function DrepVoteDialog({
     (review.isError
       ? { kind: isClosedAction(review.error) ? 'closed' : 'failed' }
       : undefined);
+  const accepted = receipt?.accepted || (!!hash && acceptedHash === hash);
+  let buttonLabel: 'preparing' | 'signing' | 'sign' | 'prepare' = 'prepare';
+  if (busy === 'prepare') buttonLabel = 'preparing';
+  else if (busy === 'sign') buttonLabel = 'signing';
+  else if (draft) buttonLabel = 'sign';
+  let actions;
+  if (confirmed) {
+    actions = (
+      <>
+        <Button
+          href={
+            nextAction
+              ? `/voting-center/actions/${nextAction}`
+              : '/voting-center'
+          }
+        >
+          {t(nextAction ? 'vote.next' : 'vote.queue')}
+        </Button>
+        <Button variant="secondary" onClick={() => changeOpen(false)}>
+          {tx('close')}
+        </Button>
+      </>
+    );
+  } else if (receipt) {
+    if (timedOut)
+      actions = (
+        <Button
+          onClick={() => {
+            setTimedOut(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          {tx('checkAgain')}
+        </Button>
+      );
+  } else if (failure?.kind !== 'closed') {
+    actions = review.isError ? (
+      <Button onClick={() => void review.refetch()}>
+        {result('tryAgain')}
+      </Button>
+    ) : (
+      <Button
+        disabled={!review.data || !!busy || !validDonation || !selectedWallet}
+        onClick={() => void run()}
+      >
+        {t(`vote.${buttonLabel}`)}
+      </Button>
+    );
+  }
+  let outcomeTitle = t(accepted ? 'vote.submitted' : 'vote.uncertain');
+  if (timedOut) outcomeTitle = tx('timedOutAlert');
+  const failureTitle = () => {
+    if (!failure) return '';
+    if (failure.kind === 'declined') return result('declinedAlert');
+    if (failure.kind === 'rejected') return result('rejectedAlert');
+    return t(`vote.${failure.kind}`);
+  };
   return (
     <Modal
       open={open}
@@ -348,56 +409,7 @@ export function DrepVoteDialog({
           </Button>
         )
       }
-      actions={
-        receipt ? (
-          confirmed ? (
-            <>
-              <Button
-                href={
-                  nextAction
-                    ? `/voting-center/actions/${nextAction}`
-                    : '/voting-center'
-                }
-              >
-                {t(nextAction ? 'vote.next' : 'vote.queue')}
-              </Button>
-              <Button variant="secondary" onClick={() => changeOpen(false)}>
-                {tx('close')}
-              </Button>
-            </>
-          ) : timedOut ? (
-            <Button
-              onClick={() => {
-                setTimedOut(false);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              {tx('checkAgain')}
-            </Button>
-          ) : undefined
-        ) : failure?.kind === 'closed' ? undefined : review.isError ? (
-          <Button onClick={() => void review.refetch()}>
-            {result('tryAgain')}
-          </Button>
-        ) : (
-          <Button
-            disabled={
-              !review.data || !!busy || !validDonation || !selectedWallet
-            }
-            onClick={() => void run()}
-          >
-            {t(
-              busy === 'prepare'
-                ? 'vote.preparing'
-                : busy === 'sign'
-                  ? 'vote.signing'
-                  : draft
-                    ? 'vote.sign'
-                    : 'vote.prepare',
-            )}
-          </Button>
-        )
-      }
+      actions={actions}
     >
       {receipt && !busy ? (
         <div className="flex flex-col items-start gap-3" aria-live="polite">
@@ -408,21 +420,14 @@ export function DrepVoteDialog({
               })}
             </p>
           ) : (
-            <Alert
-              kind={timedOut ? 'warning' : 'info'}
-              title={
-                timedOut
-                  ? tx('timedOutAlert')
-                  : t(receipt.accepted ? 'vote.submitted' : 'vote.uncertain')
-              }
-            >
+            <Alert kind={timedOut ? 'warning' : 'info'} title={outcomeTitle}>
               {timedOut ? tx('timedOutBody') : tx('waiting')}
             </Alert>
           )}
           {!confirmed && !timedOut && (
             <ol aria-label={tx('progress')}>
               <li>{tx('signed')}</li>
-              {receipt.accepted && <li>{tx('sent')}</li>}
+              {accepted && <li>{tx('sent')}</li>}
             </ol>
           )}
           <p className="font-mono break-all">
@@ -563,13 +568,7 @@ export function DrepVoteDialog({
           {failure && (
             <Alert
               kind={failure.kind === 'declined' ? 'warning' : 'danger'}
-              title={
-                failure.kind === 'declined'
-                  ? result('declinedAlert')
-                  : failure.kind === 'rejected'
-                    ? result('rejectedAlert')
-                    : t(`vote.${failure.kind}`)
-              }
+              title={failureTitle()}
             >
               {failure.kind !== 'rejected' && t('vote.nothingSent')}
               {(failure.kind === 'failed' || failure.kind === 'rejected') && (
