@@ -100,11 +100,17 @@ build_frontend:
       echo "Building frontend image $IMAGE:$CI_APPLICATION_TAG"
 
       # Each job gets a fresh dind daemon, so layers (notably pnpm install)
-      # are reused through a registry cache: this ref first, then the
-      # release branch's. Requires the docker-container buildx driver.
+      # are reused through the release branch's registry cache. Requires the
+      # docker-container buildx driver.
       docker buildx create --use --driver docker-container --driver-opt network=host \
         --buildkitd-flags "--allow-insecure-entitlement network.host"
       TAGS="-t $IMAGE:$CI_APPLICATION_TAG"
+      # Only release/2.0.0 writes the layer cache (exporting it costs ~3 min);
+      # every other build just reads it.
+      CACHE_TO=""
+      if [ "${CI_COMMIT_BRANCH:-}" = "release/2.0.0" ]; then
+        CACHE_TO="--cache-to=type=registry,ref=$IMAGE:buildcache-release-2-0-0,mode=max,ignore-error=true"
+      fi
       # Feature pipelines publish only their pipeline-specific tag.
       if [ "${PUBLISH_LATEST:-false}" = "true" ]; then
         TAGS="$TAGS -t $IMAGE:latest"
@@ -112,9 +118,7 @@ build_frontend:
       # Keep --allow joined: the runner docker wrapper only knows separated
       # values for the options it lists, and would treat network.host as a context.
       docker buildx build --network host --allow=network.host -f frontend/Dockerfile $TAGS \
-        --cache-from "type=registry,ref=$IMAGE:buildcache-$CI_COMMIT_REF_SLUG" \
-        --cache-from "type=registry,ref=$IMAGE:buildcache-release-2-0-0" \
-        --cache-to "type=registry,ref=$IMAGE:buildcache-$CI_COMMIT_REF_SLUG,mode=max,ignore-error=true" \
+        --cache-from "type=registry,ref=$IMAGE:buildcache-release-2-0-0" $CACHE_TO \
         --push .
   rules: &image_build_rules
     # Shared tags are published only by non-interruptible canonical branch jobs.
