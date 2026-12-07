@@ -29,6 +29,7 @@ import type {
   ComparisonResult,
   ComparisonSection,
 } from '@/services/requests/getConstitutionComparison';
+import { englishText } from './englishText';
 import { ComparisonPickers, type ComparisonPair } from './ComparisonPickers';
 import {
   ComparisonBadges,
@@ -84,8 +85,8 @@ function ChangedSections({
                 t.rich('diffRemovedAt', {
                   name: locationName(section, t),
                   versionName: fromName,
-                  location: (children) => <span lang="en">{children}</span>,
-                  version: (children) => <span lang="en">{children}</span>,
+                  location: englishText,
+                  version: englishText,
                 })
               ) : (
                 <span lang="en">{locationName(section, t)}</span>
@@ -168,7 +169,9 @@ function ComparisonState({
         {[result.from, result.to].map((version) => (
           <span key={version.id} className="mt-2 block">
             <span lang="en">{version.name}</span> — {t('diffHash')}
-            <code className="block">{version.anchor?.hash ?? '—'}</code>
+            <code lang="en" className="block">
+              {version.anchor?.hash ?? '—'}
+            </code>
           </span>
         ))}
       </Alert>
@@ -187,7 +190,7 @@ function ComparisonState({
               <span key={side} className="block">
                 {t.rich('diffUnavailableBody', {
                   name: result[side].name,
-                  version: (children) => <span lang="en">{children}</span>,
+                  version: englishText,
                 })}
               </span>
             ))
@@ -434,7 +437,7 @@ export function ConstitutionComparisonPage({
                 current: active,
                 total,
                 section: locationName(current, t),
-                location: (children) => <span lang="en">{children}</span>,
+                location: englishText,
               })}
           </div>
           <ComparisonText

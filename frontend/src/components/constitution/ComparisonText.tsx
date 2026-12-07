@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import {
   Collapsible,
@@ -16,6 +17,7 @@ import type {
   ComparisonRun,
   ComparisonSection,
 } from '@/services/requests/getConstitutionComparison';
+import { englishText } from './englishText';
 
 type Translate = ReturnType<typeof useConstitutionReaderTranslations>;
 
@@ -101,6 +103,7 @@ function MarkedRun({
   active: number;
 }) {
   const t = useConstitutionReaderTranslations();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   if (run.kind === 'equal') return run.text;
   const words = [...run.text.matchAll(/\S+/g)];
@@ -111,7 +114,9 @@ function MarkedRun({
   const highlight = active === run.changeNumber;
   const mark = (text: string) => (
     <Tag className="comparison-mark">
-      <span className="sr-only">{cue}</span>
+      <span className="sr-only" lang={locale}>
+        {cue}
+      </span>
       {text}
     </Tag>
   );
@@ -129,6 +134,7 @@ function MarkedRun({
             {mark(run.text.slice(cutoff))}
           </CollapsiblePanel>{' '}
           <CollapsibleTrigger
+            lang={locale}
             className={disclosure}
             onKeyDown={toggleOnActivationKey(setOpen)}
           >
@@ -173,6 +179,7 @@ function Block({
   active: number;
 }) {
   const t = useConstitutionReaderTranslations();
+  const locale = useLocale();
   const leg = (column?: 'before' | 'after') => {
     const source = column ? block[column] : (block.after ?? block.before);
     if (!source)
@@ -203,7 +210,7 @@ function Block({
         className={source.type === 'heading' ? 'type-body-strong' : undefined}
       >
         {column ? (
-          <span className="sr-only">
+          <span className="sr-only" lang={locale}>
             {t(column === 'before' ? 'diffBefore' : 'diffAfter')}:{' '}
           </span>
         ) : null}
@@ -262,7 +269,7 @@ function Section({
   ) =>
     t.rich(key, {
       name: locationName(location, t),
-      location: (children) => <span lang="en">{children}</span>,
+      location: englishText,
     });
   return (
     <section

@@ -28,16 +28,12 @@ function fixture() {
   let expired = false;
   const db = {
     getRepository: () => ({
-      findOne: ({ select }: { select: { metadata?: boolean } }) =>
-        Promise.resolve(
-          select.metadata
-            ? {
-                metadata: {
-                  body: { givenName: { '@value': 'Verified DRep' } },
-                },
-              }
-            : { votingPowerAda: '42.123456' },
-        ),
+      findOne: () =>
+        Promise.resolve({
+          metadata: {
+            body: { givenName: { '@value': 'Verified DRep' } },
+          },
+        }),
     }),
   };
   const http = { get: vi.fn(), post: vi.fn() };
@@ -74,6 +70,9 @@ function fixture() {
           async () => {},
         ),
     },
+    undefined,
+    undefined,
+    { getDRepInfo: () => Promise.resolve({ amount: '42123456' }) } as never,
   );
   return {
     service,
