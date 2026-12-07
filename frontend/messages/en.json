@@ -4643,5 +4643,129 @@
       "chooseHint": "Any version in the history",
       "chooseBoth": "Choose a version in From and in To."
     }
+  },
+  "votingCenter": {
+    "title": "Voting Center",
+    "home": "Home",
+    "lead": "{name} · {delegators, plural, one {# delegator} other {# delegators}} · {stake} delegated to you",
+    "unnamed": "Your DRep",
+    "statusLabel": "Status",
+    "orderLabel": "Order",
+    "filters": {
+      "all": "All live actions ({count, number})",
+      "todo": "To do ({count, number})",
+      "voted": "Voted ({count, number})",
+      "changed": "Changed ({count, number})"
+    },
+    "orders": {
+      "soonest": "Closing soonest",
+      "newest": "Newest",
+      "signals": "Most signals"
+    },
+    "voteOnSeveral": "Vote on several",
+    "voteOnSeveralLater": "Voting on several actions at once is not available yet.",
+    "summary": "{live, plural, one {# live action} other {# live actions}} · {closing, number} close in this epoch · {open, number} not voted yet · {changed, number} changed since you voted",
+    "caption": "Live actions you can vote on",
+    "columns": {
+      "action": "Action",
+      "closes": "Closes",
+      "delegators": "Your delegators",
+      "status": "Your status"
+    },
+    "closesIn": "Closes {when}",
+    "epoch": "Epoch {epoch, number}",
+    "signalled": "{count, number} of {total, number} signalled",
+    "leads": "{choice} leads, {share} by headcount",
+    "tooClose": "Too close to call",
+    "noSignals": "No signals yet",
+    "choice": {
+      "yes": "Yes",
+      "no": "No",
+      "abstain": "Abstain"
+    },
+    "status": {
+      "notStarted": "Not started",
+      "drafting": "Drafting",
+      "voted": "Voted {choice}",
+      "changed": "Changed",
+      "changedLine": "You voted {vote}. Your delegators now lean {lean}."
+    },
+    "legend": "Not started: you have not saved a choice. Drafting: you saved a choice on this device and have not voted. Voted: your vote is on chain. Changed: your delegators’ leading choice moved to another choice after you voted.",
+    "filteredEmpty": "No live action matches this status.",
+    "loading": "Loading the live actions…",
+    "empty": {
+      "title": "No live actions",
+      "body": "There is no governance action open for voting now. A new action appears here as soon as it is on chain. Your past votes are on the Votes tab of your profile.",
+      "action": "Open my DRep profile"
+    },
+    "failed": {
+      "title": "We could not load the live actions",
+      "body": "Nothing was changed. Your drafts are kept. Try again; if it keeps failing, the service may be down.",
+      "retry": "Try again"
+    },
+    "refused": {
+      "delegatorTitle": "This wallet is not a registered DRep",
+      "delegatorBody": "The Voting Center’s DRep pages are where a DRep reads what their delegators signalled and votes. You are signed in with a stake key, so there is nothing to show here.",
+      "signedOutTitle": "Sign in with a DRep key",
+      "signedOutBody": "This page is for DReps. Sign in to the Voting Center with your DRep key to review this action.",
+      "signIn": "Sign in with a DRep key",
+      "delegatorLink": "To signal on actions as a delegator, go to the Voting Center."
+    },
+    "review": {
+      "untitled": "Untitled governance action",
+      "closes": "Closes {when}, at the end of epoch {epoch, number}",
+      "goToVote": "Go to your vote",
+      "actionHeading": "The action",
+      "type": "Type",
+      "threshold": "Threshold",
+      "thresholdPart": "{body} {value}",
+      "noSpo": "Stake pools do not vote on this type.",
+      "infoThreshold": "Info actions have no threshold; they are never enacted.",
+      "thresholdUnknown": "Not available",
+      "liveTally": "Live tally",
+      "needs": "Yes needs {threshold} of the DReps’ active voting stake to pass. The mark on the bar is the threshold.",
+      "treasury": "Treasury effect",
+      "treasuryShare": "{amount} leaves the treasury: {share} of {treasury}.",
+      "treasuryAmount": "{amount} leaves the treasury.",
+      "treasuryNone": "None. This action moves no ada.",
+      "survey": "Survey this action uses",
+      "source": {
+        "linked": "Linked by the action",
+        "pinned": "Pinned by 1694.io",
+        "platform": "Published by 1694.io"
+      },
+      "surveyId": "CIP-179 survey {id}",
+      "why": {
+        "linked": "The action links this survey in its own metadata. It ends with the action, at the end of epoch {epoch, number}.",
+        "pinned": "The action links no survey, so 1694.io pinned this one in the action’s first six hours. It ends with the action, at the end of epoch {epoch, number}.",
+        "platform": "The action links no survey and none was pinned, so 1694.io published one. It ends with the action, at the end of epoch {epoch, number}."
+      },
+      "noSurvey": "No survey is ready for this action yet, so your delegators cannot signal on it.",
+      "fullAction": "Read the full action",
+      "voteHeading": "Your vote",
+      "rationale": "Rationale",
+      "noRationale": "Writing a rationale here is not available yet.",
+      "yourChoice": "Your choice",
+      "draftSaved": "Choice saved on this device. It does not follow you to another device.",
+      "reviewAndVote": "Review and vote",
+      "votingLater": "Voting from this page is not available yet. Nothing is sent until you sign in your wallet, and a vote is public and stays on chain.",
+      "confirmed": "Confirmed {date}, epoch {epoch, number}",
+      "transaction": "Transaction {hash}",
+      "viewTransaction": "View transaction",
+      "changeVote": "Change your vote",
+      "failed": {
+        "title": "We could not load this action",
+        "body": "Nothing was changed. Your draft is kept on this device. Try again; if it keeps failing, the service may be down.",
+        "retry": "Try again",
+        "back": "Back to the queue"
+      },
+      "closed": {
+        "title": "This action is closed",
+        "body": "It is no longer open for voting, so it is not in your queue. You can still read it on its public page.",
+        "back": "Back to the queue"
+      },
+      "loading": "Loading the action…"
+    },
+    "signOut": "Sign out / switch wallet"
   }
 }

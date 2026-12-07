@@ -9,6 +9,32 @@
     "sponsorship_limit_reached": "Bạn đã dùng hết 10 giao dịch được tài trợ. Hãy chọn tự trả phí để tiếp tục.",
     "sponsorship_unavailable": "Hiện tại 1694.io không thể trả khoản phí này. Hãy chọn tự trả phí để tiếp tục. Nếu không thể đóng góp, hãy tắt tùy chọn đóng góp."
   },
+  "governanceSignIn": {
+    "title": "Trung tâm bỏ phiếu",
+    "intro": "Chọn vai trò bạn muốn dùng. Ví của bạn ký một yêu cầu mới bằng khóa của vai trò đó.",
+    "wallet": "Ví trình duyệt",
+    "chooseWallet": "Chọn ví",
+    "connect": "Kết nối ví",
+    "disconnect": "Đăng xuất / đổi ví",
+    "drep": "Đăng nhập với tư cách DRep",
+    "delegator": "Đăng nhập với tư cách người ủy quyền",
+    "drepSession": "Đã đăng nhập với tư cách DRep",
+    "delegatorSession": "Đã đăng nhập với tư cách người ủy quyền",
+    "waiting": "Đang chờ ví hoặc máy chủ…",
+    "findDrep": "Tìm DRep",
+    "not_delegated": "Hãy ủy quyền stake cho một DRep đã đăng ký trước khi đăng nhập với tư cách người ủy quyền.",
+    "always_abstain": "Bạn đang ủy quyền cho Luôn bỏ phiếu trắng. Hãy chọn một DRep đã đăng ký để tham gia với tư cách người ủy quyền.",
+    "always_no_confidence": "Bạn đang ủy quyền cho Luôn bất tín nhiệm. Hãy chọn một DRep đã đăng ký để tham gia với tư cách người ủy quyền.",
+    "drep_retired": "DRep này đã nghỉ. Hãy chọn một DRep đã đăng ký để ủy quyền, hoặc đăng nhập bằng khóa DRep đã đăng ký.",
+    "drep_not_registered": "DRep này chưa đăng ký. Hãy dùng khóa DRep đã đăng ký hoặc ủy quyền cho một DRep đã đăng ký.",
+    "wrong_network": "Hãy chuyển ví sang mạng Cardano của trang này và thử lại.",
+    "account_changed": "Tài khoản ví của bạn đã thay đổi. Hãy kết nối lại để tiếp tục.",
+    "wallet_credential_missing": "Ví này không có khóa cho vai trò đó.",
+    "chain_unavailable": "Chúng tôi không kiểm tra được sổ cái Cardano hiện tại. Hãy thử lại sau ít phút.",
+    "cip95_required": "Ví này không hỗ trợ ký thông điệp quản trị. Hãy thử ví có hỗ trợ CIP-95.",
+    "challenge_expired": "Yêu cầu đăng nhập đã hết hạn. Vui lòng bắt đầu lại.",
+    "failed": "Không đăng nhập được. Hãy kiểm tra ví và thử lại."
+  },
   "Index": {
     "title": "1694.io"
   },
@@ -4617,5 +4643,129 @@
       "chooseHint": "Bất kỳ phiên bản nào trong lịch sử",
       "chooseBoth": "Chọn một phiên bản ở mục Từ và ở mục Đến."
     }
+  },
+  "votingCenter": {
+    "title": "Trung tâm bỏ phiếu",
+    "home": "Trang chủ",
+    "lead": "{name} · {delegators, number} người ủy quyền · {stake} đã ủy quyền cho bạn",
+    "unnamed": "DRep của bạn",
+    "statusLabel": "Trạng thái",
+    "orderLabel": "Thứ tự",
+    "filters": {
+      "all": "Tất cả hành động đang diễn ra ({count, number})",
+      "todo": "Cần làm ({count, number})",
+      "voted": "Đã bỏ phiếu ({count, number})",
+      "changed": "Đã thay đổi ({count, number})"
+    },
+    "orders": {
+      "soonest": "Sắp kết thúc nhất",
+      "newest": "Mới nhất",
+      "signals": "Nhiều tín hiệu nhất"
+    },
+    "voteOnSeveral": "Bỏ phiếu cho nhiều hành động",
+    "voteOnSeveralLater": "Chưa thể bỏ phiếu cho nhiều hành động cùng lúc.",
+    "summary": "{live, number} hành động đang diễn ra · {closing, number} kết thúc trong kỷ nguyên này · {open, number} chưa bỏ phiếu · {changed, number} đã thay đổi kể từ khi bạn bỏ phiếu",
+    "caption": "Các hành động đang diễn ra mà bạn có thể bỏ phiếu",
+    "columns": {
+      "action": "Hành động",
+      "closes": "Kết thúc",
+      "delegators": "Người ủy quyền của bạn",
+      "status": "Trạng thái của bạn"
+    },
+    "closesIn": "Kết thúc {when}",
+    "epoch": "Kỷ nguyên {epoch, number}",
+    "signalled": "{count, number} trên {total, number} đã báo hiệu",
+    "leads": "{choice} dẫn đầu, {share} theo số người",
+    "tooClose": "Quá sát để kết luận",
+    "noSignals": "Chưa có tín hiệu",
+    "choice": {
+      "yes": "Có",
+      "no": "Không",
+      "abstain": "Bỏ phiếu trắng"
+    },
+    "status": {
+      "notStarted": "Chưa bắt đầu",
+      "drafting": "Đang soạn thảo",
+      "voted": "Bỏ phiếu {choice}",
+      "changed": "Đã thay đổi",
+      "changedLine": "Bạn đã bỏ phiếu {vote}. Người ủy quyền của bạn hiện nghiêng về {lean}."
+    },
+    "legend": "Chưa bắt đầu: bạn chưa lưu lựa chọn nào. Đang soạn thảo: bạn đã lưu một lựa chọn trên thiết bị này và chưa bỏ phiếu. Đã bỏ phiếu: phiếu của bạn đã ở trên chuỗi. Đã thay đổi: lựa chọn dẫn đầu của người ủy quyền đã chuyển sang lựa chọn khác sau khi bạn bỏ phiếu.",
+    "filteredEmpty": "Không có hành động đang diễn ra nào có trạng thái này.",
+    "loading": "Đang tải các hành động đang diễn ra…",
+    "empty": {
+      "title": "Không có hành động đang diễn ra",
+      "body": "Hiện không có hành động quản trị nào đang mở để bỏ phiếu. Hành động mới sẽ xuất hiện ở đây ngay khi có trên chuỗi. Các phiếu trước đây của bạn nằm ở tab Phiếu bầu trong hồ sơ.",
+      "action": "Mở hồ sơ DRep của tôi"
+    },
+    "failed": {
+      "title": "Chúng tôi không tải được các hành động đang diễn ra",
+      "body": "Không có gì bị thay đổi. Bản nháp của bạn vẫn được giữ. Hãy thử lại; nếu vẫn lỗi, dịch vụ có thể đang gián đoạn.",
+      "retry": "Thử lại"
+    },
+    "refused": {
+      "delegatorTitle": "Ví này không phải là DRep đã đăng ký",
+      "delegatorBody": "Các trang DRep của Trung tâm bỏ phiếu là nơi DRep đọc tín hiệu của người ủy quyền và bỏ phiếu. Bạn đang đăng nhập bằng khóa stake, nên không có gì để hiển thị ở đây.",
+      "signedOutTitle": "Đăng nhập bằng khóa DRep",
+      "signedOutBody": "Trang này dành cho DRep. Hãy đăng nhập vào Trung tâm bỏ phiếu bằng khóa DRep để xem hành động này.",
+      "signIn": "Đăng nhập bằng khóa DRep",
+      "delegatorLink": "Để báo hiệu về các hành động với tư cách người ủy quyền, hãy đến Trung tâm bỏ phiếu."
+    },
+    "review": {
+      "untitled": "Hành động quản trị không có tiêu đề",
+      "closes": "Kết thúc {when}, vào cuối kỷ nguyên {epoch, number}",
+      "goToVote": "Đến phiếu bầu của bạn",
+      "actionHeading": "Hành động",
+      "type": "Loại",
+      "threshold": "Ngưỡng",
+      "thresholdPart": "{body} {value}",
+      "noSpo": "Các stake pool không bỏ phiếu cho loại này.",
+      "infoThreshold": "Hành động thông tin không có ngưỡng; chúng không bao giờ được thực thi.",
+      "thresholdUnknown": "Không có sẵn",
+      "liveTally": "Kết quả trực tiếp",
+      "needs": "Phiếu Có cần {threshold} cổ phần bỏ phiếu đang hoạt động của các DRep để được thông qua. Vạch trên thanh là ngưỡng.",
+      "treasury": "Ảnh hưởng đến ngân quỹ",
+      "treasuryShare": "{amount} rời khỏi ngân quỹ: {share} của {treasury}.",
+      "treasuryAmount": "{amount} rời khỏi ngân quỹ.",
+      "treasuryNone": "Không có. Hành động này không chuyển ada.",
+      "survey": "Khảo sát mà hành động này dùng",
+      "source": {
+        "linked": "Do hành động liên kết",
+        "pinned": "Do 1694.io ghim",
+        "platform": "Do 1694.io công bố"
+      },
+      "surveyId": "Khảo sát CIP-179 {id}",
+      "why": {
+        "linked": "Hành động liên kết khảo sát này trong siêu dữ liệu của chính nó. Khảo sát kết thúc cùng hành động, vào cuối kỷ nguyên {epoch, number}.",
+        "pinned": "Hành động không liên kết khảo sát nào, nên 1694.io đã ghim khảo sát này trong sáu giờ đầu của hành động. Khảo sát kết thúc cùng hành động, vào cuối kỷ nguyên {epoch, number}.",
+        "platform": "Hành động không liên kết khảo sát và không có khảo sát nào được ghim, nên 1694.io đã công bố một khảo sát. Khảo sát kết thúc cùng hành động, vào cuối kỷ nguyên {epoch, number}."
+      },
+      "noSurvey": "Chưa có khảo sát nào sẵn sàng cho hành động này, nên người ủy quyền của bạn chưa thể báo hiệu.",
+      "fullAction": "Đọc toàn bộ hành động",
+      "voteHeading": "Phiếu bầu của bạn",
+      "rationale": "Lý do",
+      "noRationale": "Chưa thể viết lý do tại đây.",
+      "yourChoice": "Lựa chọn của bạn",
+      "draftSaved": "Đã lưu lựa chọn trên thiết bị này. Lựa chọn không đi theo bạn sang thiết bị khác.",
+      "reviewAndVote": "Xem lại và bỏ phiếu",
+      "votingLater": "Chưa thể bỏ phiếu từ trang này. Không có gì được gửi cho đến khi bạn ký trong ví, và phiếu bầu là công khai và được lưu lại trên chuỗi.",
+      "confirmed": "Đã xác nhận {date}, kỷ nguyên {epoch, number}",
+      "transaction": "Giao dịch {hash}",
+      "viewTransaction": "Xem giao dịch",
+      "changeVote": "Thay đổi phiếu bầu của bạn",
+      "failed": {
+        "title": "Chúng tôi không tải được hành động này",
+        "body": "Không có gì bị thay đổi. Bản nháp của bạn vẫn được giữ trên thiết bị này. Hãy thử lại; nếu vẫn lỗi, dịch vụ có thể đang gián đoạn.",
+        "retry": "Thử lại",
+        "back": "Quay lại danh sách"
+      },
+      "closed": {
+        "title": "Hành động này đã đóng",
+        "body": "Hành động không còn mở để bỏ phiếu nên không có trong danh sách của bạn. Bạn vẫn có thể đọc nó trên trang công khai.",
+        "back": "Quay lại danh sách"
+      },
+      "loading": "Đang tải hành động…"
+    },
+    "signOut": "Đăng xuất / đổi ví"
   }
 }
