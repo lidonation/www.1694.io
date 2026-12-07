@@ -2,6 +2,7 @@ import type {
   ChangesItem,
   Claim,
   Dispute,
+  PlutusItem,
   ReviewEntity,
 } from '@/services/requests/reviewer';
 
@@ -122,4 +123,48 @@ export const changes: ChangesItem = {
     },
   ],
 };
-export const counts = { claims: 4, disputes: 2, changes: 1, total: 7 };
+export const counts = {
+  claims: 4,
+  disputes: 2,
+  changes: 1,
+  plutus: 1,
+  total: 8,
+};
+export const plutusId = '7d2b6c1e-5a3f-4e8b-9c0d-1f2e3a4b5c6d';
+export const otherPlutusId = '2f8e4a6c-1b3d-4f5a-8e7c-9d0b1a2c3e4f';
+const actionHash =
+  '5a1f0c3e9b7d2a4f6e8c1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0de2c9';
+/** The boards' Plutus item: Open Ledger Tools, waiting since 3 December 2026. */
+export const plutus: PlutusItem = {
+  id: plutusId,
+  entity: { id: openLedger.id, name: openLedger.name, slug: openLedger.slug },
+  action: {
+    ref: `${actionHash}#0`,
+    id: 'gov_action1q8wl0vexamplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxa7tfz',
+    title: 'Treasury withdrawal: Open Ledger Tools, 2027 maintenance',
+    stakeAddress: 'stake17q9xk3dexamplexxxxxxxxxxxxxxxxxxxxxxxxxxpl0m4c2',
+  },
+  transaction: {
+    hash: '9c41e2a7d3f5b8c0e2a4f6b8d0c2e4a6f8b0d2c4e6a8f0b2d4c6e8a0f2b4b07d',
+    index: 3,
+    blockHeight: 11482906,
+    blockTime: '2026-12-03T14:08:00Z',
+    metadata: {
+      '1694': {
+        entity: openLedger.id,
+        action: [actionHash, 0],
+        nonce: '041608b12596a19178d9434cf1a2c4bc',
+      },
+    },
+  },
+  script: {
+    hash: 'a3f9c0d2e4b6a8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b441be77',
+    version: 'plutusV3',
+    size: 2184,
+    cbor: '5908850100003232323232323223225333004323232323253330093370e90011',
+    explorerUrl:
+      'https://preview.cardanoscan.io/transaction/9c41e2a7d3f5b8c0e2a4f6b8d0c2e4a6f8b0d2c4e6a8f0b2d4c6e8a0f2b4b07d',
+  },
+  issuedAt: '2026-12-02T18:40:00Z',
+  foundAt: '2026-12-03T14:08:00Z',
+};

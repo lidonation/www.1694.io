@@ -15,7 +15,7 @@ function parse(parts: string[]) {
   if (!isReviewSection(section) || parts.length > 2) return null;
   if (id === undefined) return { section };
   const valid =
-    section === 'claims' || section === 'disputes'
+    section === 'claims' || section === 'disputes' || section === 'plutus'
       ? isReviewId(section, id)
       : (section === 'changes' || section === 'entities') && isEntitySlug(id);
   return valid ? { section, id } : null;

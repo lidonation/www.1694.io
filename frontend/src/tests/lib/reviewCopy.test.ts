@@ -12,6 +12,8 @@ import {
   entityStatus,
   logoLine,
   longDate,
+  plutusWrites,
+  scriptLine,
   shortDate,
   shortDateTime,
 } from '@/lib/reviewCopy';
@@ -21,6 +23,7 @@ import {
   dispute,
   inReview,
   openLedger,
+  plutus,
   reviewer,
   unconfirmed,
 } from '../fixtures/review';
@@ -243,4 +246,56 @@ test('a logo’s line reads its type, pixels and size', () => {
       height: 1024,
     }),
   ).toBe('WEBP, 2048 × 1024 px, 1.5 MB');
+});
+
+describe('what a Plutus decision writes (spec 18 section 8)', () => {
+  test('publishing adds the exact Record entry, By The entity, and tells the manager the API’s words', () => {
+    const writes = plutusWrites(plutus, 'publish', '', today);
+    const template = en.entityRecord.templates.plutus_link_published
+      .replace(/<\/?value>/g, '')
+      .replace('{address}', plutus.action.stakeAddress)
+      .replace('{action}', plutus.action.title!);
+    expect(writes.record.map(plain)).toEqual([
+      plain(`5 December 2026 · ${template} · By The entity`),
+    ]);
+    expect(writes.told).toEqual([
+      {
+        who: 'The manager is told',
+        words: told('link_published', { date: '5 December 2026' }),
+      },
+    ]);
+  });
+
+  test('an action with no title is named by its id', () => {
+    const writes = plutusWrites(
+      { ...plutus, action: { ...plutus.action, title: null } },
+      'publish',
+      '',
+      today,
+    );
+    expect(writes.record[0]).toContain(`“${plutus.action.id}”`);
+  });
+
+  test('refusing adds nothing public and gives the manager the reason as written', () => {
+    const writes = plutusWrites(
+      plutus,
+      'refuse',
+      '  Two keys can spend. ',
+      today,
+    );
+    expect(writes.record).toEqual([]);
+    expect(writes.recordNote).toBe('Nothing. A refused link is never public.');
+    expect(writes.told.map(({ words }) => plain(words))).toEqual([
+      told('link_refused', { reason: 'Two keys can spend.' }),
+    ]);
+  });
+
+  test('the script line: hash, version and size in bytes', () => {
+    expect(scriptLine(plutus.script)).toBe(
+      `${plutus.script.hash} · Plutus V3 · 2,184 bytes`,
+    );
+    expect(scriptLine({ ...plutus.script, size: null })).toBe(
+      `${plutus.script.hash} · Plutus V3`,
+    );
+  });
 });

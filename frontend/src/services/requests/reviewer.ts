@@ -2,6 +2,11 @@ import { z } from 'zod';
 import { urls } from '@/constants/urls';
 import { entityDetailChangeSchema } from '@/lib/entityDetails';
 import { isEntitySlug } from '@/lib/entityRoutes';
+import {
+  actionRefSchema,
+  txHashSchema,
+  walletLinkMetadataSchema,
+} from '@/lib/entityWalletLinks';
 
 export {
   reviewQueues,
@@ -11,7 +16,12 @@ export {
 } from '@/lib/reviewRoutes';
 
 /** Queues the review API counts and lists today. */
-export const countedQueues = ['claims', 'disputes', 'changes'] as const;
+export const countedQueues = [
+  'claims',
+  'disputes',
+  'changes',
+  'plutus',
+] as const;
 export type CountedQueue = (typeof countedQueues)[number];
 export const isCountedQueue = (queue: string): queue is CountedQueue =>
   (countedQueues as readonly string[]).includes(queue);
@@ -48,6 +58,7 @@ const counts = z.object({
   claims: z.number().int().nonnegative(),
   disputes: z.number().int().nonnegative(),
   changes: z.number().int().nonnegative(),
+  plutus: z.number().int().nonnegative(),
   total: z.number().int().nonnegative(),
 });
 export type ReviewCounts = z.infer<typeof counts>;
@@ -115,6 +126,43 @@ const changesItem = z.object({
 /** One item of Changes waiting: one entity's pending changes (spec 18 section 5.3). */
 export type ChangesItem = z.infer<typeof changesItem>;
 
+const plutusId = z.uuid();
+const plutusItem = z.object({
+  id: plutusId,
+  entity: z.object({
+    id: z.string(),
+    name: z.string(),
+    slug: slug.nullable(),
+  }),
+  action: z.object({
+    ref: actionRefSchema,
+    id: z.string().regex(/^gov_action1[a-z0-9]+$/),
+    title: z.string().nullable(),
+    stakeAddress: z.string().min(1),
+  }),
+  transaction: z.object({
+    hash: txHashSchema,
+    index: z.number().int().nonnegative().nullable(),
+    blockHeight: z.number().int().nonnegative(),
+    blockTime: z.string(),
+    metadata: walletLinkMetadataSchema,
+  }),
+  script: z.object({
+    hash: z.string().regex(/^[a-f0-9]{56}$/),
+    version: z.enum(['plutusV1', 'plutusV2', 'plutusV3']),
+    size: z.number().int().positive().nullable(),
+    cbor: z
+      .string()
+      .min(2)
+      .regex(/^(?:[a-f0-9]{2})+$/i),
+    explorerUrl: z.url({ protocol: /^https$/ }),
+  }),
+  issuedAt: z.string(),
+  foundAt: z.string(),
+});
+/** One item of Plutus scripts: a link proved by a Plutus script's transaction (spec 18 section 5.4). */
+export type PlutusItem = z.infer<typeof plutusItem>;
+
 const entityPage = <T extends z.ZodType>(row: T) =>
   z.object({
     data: z.array(row),
@@ -124,13 +172,19 @@ const entityPage = <T extends z.ZodType>(row: T) =>
 export type ClaimDecision =
   | { decision: 'start_review' | 'approve' }
   | { decision: 'decline'; reason: string };
+export type PlutusDecision =
+  { decision: 'publish' } | { decision: 'refuse'; reason: string };
 export type DisputeDecision = { changed: boolean; words: string };
 export type ChangeDecision =
   | { id: string; decision: 'approve' }
   | { id: string; decision: 'refuse'; reason: string };
 
-export function isReviewId(queue: 'claims' | 'disputes', id: string) {
-  return (queue === 'claims' ? claimId : reference).safeParse(id).success;
+export function isReviewId(
+  queue: 'claims' | 'disputes' | 'plutus',
+  id: string,
+) {
+  const schema = { claims: claimId, disputes: reference, plutus: plutusId };
+  return schema[queue].safeParse(id).success;
 }
 
 export class ReviewError extends Error {
@@ -256,6 +310,25 @@ export async function saveChanges(
     signal,
     { changes },
   );
+}
+
+/** Plutus links waiting, oldest first; the API answers at most 100 and does not page. */
+export const listPlutus = (signal?: AbortSignal) =>
+  read('plutus', z.array(plutusItem), signal);
+export async function readPlutus(id: string, signal?: AbortSignal) {
+  if (!isReviewId('plutus', id)) throw new ReviewError(404);
+  const item = await read(`plutus/${id}`, plutusItem, signal);
+  if (item.id !== id) throw new Error('Review response does not match');
+  return item;
+}
+/** Publish the link, or refuse it with the reason the manager reads (422 without one). */
+export async function decidePlutus(
+  id: string,
+  decision: PlutusDecision,
+  signal?: AbortSignal,
+) {
+  if (!isReviewId('plutus', id)) throw new ReviewError(404);
+  await request(`plutus/${id}/decision`, signal, decision);
 }
 
 // The disputes API escapes these five characters. Decode once, then render as React text.
