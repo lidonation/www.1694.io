@@ -3690,7 +3690,8 @@
     "statusLine": {
       "unclaimed": "Built from the public record. Nobody from {name} has claimed this profile.",
       "claimed": "Claimed on {date}. A person at Lido Nation checked the claim.",
-      "walletLinked": "Claimed on {date}. {count, plural, one {# wallet linked.} other {# wallets linked.}}"
+      "walletLinked": "Claimed on {date}. {count, plural, one {# wallet linked.} other {# wallets linked.}}",
+      "notClaimedLinked": "Not claimed since {date}: no account manages it. {count, plural, one {# wallet linked.} other {# wallets linked.}}"
     },
     "tabs": {
       "label": "Entity sections",
@@ -3894,7 +3895,7 @@
     },
     "not-manager": {
       "title": "You do not manage this profile",
-      "body": "You are signed in as {address}. Another account’s claim was approved. You can still read this profile."
+      "body": "You are signed in as {address}. {name} is managed by accounts whose claims a person at Lido Nation approved. If you also work for {name}, you can ask to manage it too: your claim is checked the same way, and no one loses access."
     },
     "unavailable": {
       "title": "Could not check who manages this profile",
@@ -3921,10 +3922,23 @@
     "newClaim": "Start a new claim",
     "anotherLook": "Ask for another look",
     "viewClaim": "View your claim",
+    "askToManage": "Ask to manage this profile",
     "retry": "Try again",
     "edit": "Edit details",
     "wallets": "Linked wallets",
-    "linkWallet": "Link a wallet"
+    "linkWallet": "Link a wallet",
+    "asked": {
+      "title": "Someone asked to manage this profile too",
+      "body": "On {date} another account sent a claim on {name}. A person at Lido Nation checks it as they checked yours, and you are told who it is only if it is approved. If you think it is wrong, <dispute>raise a dispute</dispute>."
+    },
+    "secondManager": {
+      "title": "A second manager was approved",
+      "body": "<verbatim>{manager}</verbatim>, <verbatim>{role}</verbatim>, manages {name} with you from {date}. Each manager can do everything you can. To have a manager removed, <dispute>raise a dispute</dispute>: a person at Lido Nation decides."
+    },
+    "removed": {
+      "title": "You no longer manage this profile",
+      "body": "Removed by Lido Nation on {date}. The reason, in the reviewer’s words: “<verbatim>{reason}</verbatim>” If this is wrong, <dispute>raise a dispute</dispute>."
+    }
   },
   "mboDirectory": {
     "lead": "Explore teams that receive funding and groups that administer it.",
@@ -4179,7 +4193,33 @@
     "loading": "Loading your details…",
     "loadFailedTitle": "Could not load your details",
     "loadFailedBody": "Nothing was changed. Try again in a moment.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "managers": {
+      "title": "Who manages this profile",
+      "body": "Each manager is an account with its own approved claim, and can do everything on these tabs. A visitor never sees who manages the profile.",
+      "you": "<verbatim>{name}</verbatim> (you)",
+      "since": "<verbatim>{role}</verbatim> · since {date}",
+      "only": "You are the only manager. If you stop, the profile is not claimed.",
+      "stop": "Stop managing this profile",
+      "disputeBody": "To have another manager removed, raise a dispute. A person at Lido Nation decides; you cannot remove another manager yourself.",
+      "dispute": "Raise a dispute",
+      "dialogTitle": "Stop managing {name}?",
+      "loses": "You lose Edit details and Linked wallets at once. {count, plural, one {<verbatim>{others}</verbatim> still manages {name}.} other {<verbatim>{others}</verbatim> still manage {name}.}} Your links stay until a manager withdraws them.",
+      "lastTitle": "{name} will have no manager",
+      "lastBody": "You are its only manager. The profile becomes Not claimed. {count, plural, =0 {Anyone, you too, can claim it again.} one {Its # wallet link stays in force until revoked, and anyone, you too, can claim it again.} other {Its # wallet links stay in force until revoked, and anyone, you too, can claim it again.}}",
+      "writes": "What this writes",
+      "inRecord": "In the public Record",
+      "recordLine": "{date} · {entry} · By {by}",
+      "othersTold": "{count, plural, one {The other manager is told} other {The other managers are told}}",
+      "othersWords": "{count, plural, one {<verbatim>{others}</verbatim> is told:} other {<verbatim>{others}</verbatim> are told:}} “A manager of {name} stopped managing it on {date}.”",
+      "youTold": "You are told",
+      "youWords": "You stopped managing {name} on {date}. The profile is not claimed now; you can claim it again.",
+      "confirm": "Stop managing",
+      "stopping": "Stopping…",
+      "keep": "Keep managing",
+      "failedTitle": "Could not stop managing",
+      "failedBody": "Nothing changed: you still manage {name}. Try again."
+    }
   },
   "entityClaim": {
     "title": "Claim this profile",
@@ -4229,7 +4269,6 @@
     "readFailed": "Your private claim could not be loaded. No claim details are shown until access is checked.",
     "retry": "Try again",
     "newClaim": "Start a new claim",
-    "managed": "This profile already has a manager. Starting another manager’s claim is not available here.",
     "checkTitle": "What we check",
     "checkBody": "A person at Lido Nation checks your organisation email address and the published code. A display name, logo, ADA Handle or wallet proof is not evidence that you represent the organisation. No review time is promised.",
     "states": {
@@ -4254,7 +4293,11 @@
     "confirmationBody": "Confirming your email lets a person at Lido Nation review your claim. It does not give you permission to manage the profile.",
     "confirm": "Confirm email",
     "signInResend": "Sign in to request a new link",
-    "directory": "Back to Cardano Entities"
+    "directory": "Back to Cardano Entities",
+    "askTitle": "Ask to manage {name} too",
+    "askCrumb": "Ask to manage",
+    "managedTitle": "{name} already has a manager",
+    "managedBody": "Approving your claim adds you as a second manager and removes no one. A person at Lido Nation checks it the same way. The manager is told that someone asked, not who; if your claim is approved, they are told your name and role."
   },
   "myDonations": {
     "title": "My donations",

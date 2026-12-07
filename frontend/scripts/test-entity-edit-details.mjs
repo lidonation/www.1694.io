@@ -78,10 +78,16 @@ async function startEditDetailsFixture({ port, profilePort, archivePort }) {
       return send(request, response, 200, profile);
     }
     if (url.pathname === '/entities/kijani-labs/me')
+      // The full manager answer (#620): without managers it fails closed.
       return send(request, response, 200, {
         state: 'manager',
         claimPending: false,
         claim,
+        managers: [
+          { name: 'Ama', role: 'Director', since: claim.decidedAt, you: true },
+        ],
+        claimWaitingSince: null,
+        secondManager: null,
       });
     if (url.pathname === '/entities/kijani-labs/details') {
       if (request.method === 'PATCH') {

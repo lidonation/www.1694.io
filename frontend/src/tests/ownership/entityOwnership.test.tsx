@@ -35,6 +35,7 @@ const auth = vi.hoisted(() => ({
 }));
 const generation = vi.hoisted(() => ({ value: 1 }));
 vi.mock('@/context/authContext', () => ({ useAuth: () => auth }));
+vi.mock('@/lib/entityClaimFeature', () => ({ entityClaimsEnabled: true }));
 vi.mock('@/auth/sessionState', () => ({
   sessionGeneration: () => generation.value,
   endSession: vi.fn(),
@@ -170,17 +171,112 @@ test.each([
   },
 );
 
-test('a removed manager reads the visitor band until the no-longer-a-manager board is built (#620)', async () => {
-  reply({
-    state: 'no_longer_manager',
-    claimPending: false,
-    removedAt: '2026-12-04T00:00:00+00:00',
-    reason: 'Left the company.',
+const removal = {
+  state: 'no_longer_manager',
+  claimPending: false,
+  removedAt: '2026-12-04T00:00:00+00:00',
+  reason: 'Raised in a dispute: <b>left</b> in November.',
+};
+function claimedProfile(claimed = true) {
+  return render(
+    <EntityOwnershipProvider slug="kijani-labs" claimed={claimed}>
+      <EntityProfile
+        slug="kijani-labs"
+        result={{ status: 'found', value: fixture as Profile }}
+        onRetry={() => {}}
+      />
+    </EntityOwnershipProvider>,
+    { wrapper: Wrapper },
+  );
+}
+const alert = (name: string) =>
+  document.querySelector(`[data-entity-manager-alert="${name}"]`);
+test('a signed-in account on a managed profile may ask to manage it too, never claim it', async () => {
+  reply({ state: 'managed_by_another', claimPending: false });
+  const { container } = claimedProfile();
+  await screen.findByRole('heading', {
+    name: 'You do not manage this profile',
   });
+  expect(
+    screen.getByText(
+      'You are signed in as addr_alice. Kijani Labs is managed by accounts whose claims a person at Lido Nation approved. If you also work for Kijani Labs, you can ask to manage it too: your claim is checked the same way, and no one loses access.',
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Ask to manage this profile' }),
+  ).toHaveAttribute('href', expect.stringMatching(/\/kijani-labs\/claim$/));
+  expect(screen.queryByRole('link', { name: 'Claim this profile' })).toBeNull();
+  expect(tabs()).toHaveLength(2);
+  await expectNoAxeViolations(container);
+});
+test('a removed manager reads the warning alert with the reason in place of the band', async () => {
+  reply(removal);
+  const { container } = claimedProfile();
+  await waitFor(() => expect(alert('removed')).not.toBeNull());
+  expect(alert('removed')).toHaveTextContent(
+    'You no longer manage this profileRemoved by Lido Nation on 4 December 2026. The reason, in the reviewer’s words: “Raised in a dispute: <b>left</b> in November.” If this is wrong, raise a dispute.',
+  );
+  expect(container.querySelector('[data-entity-manager-alert] b')).toBeNull();
+  expect(
+    within(alert('removed') as HTMLElement).getByRole('link', {
+      name: 'raise a dispute',
+    }),
+  ).toHaveAttribute(
+    'href',
+    expect.stringContaining('/dispute?subject=wrong_managers'),
+  );
+  expect(
+    screen.queryByRole('heading', { name: 'You do not manage this profile' }),
+  ).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Is this you?' })).toBeNull();
+  expect(tabs()).toHaveLength(2);
+  await expectNoAxeViolations(container);
+});
+test('a removed last manager also gets the visitor band with Claim this profile', async () => {
+  reply(removal);
   profile();
   await screen.findByRole('heading', { name: 'Is this you?' });
+  expect(alert('removed')).not.toBeNull();
+  expect(
+    screen.getByRole('link', { name: 'Claim this profile' }),
+  ).toBeVisible();
   expect(screen.queryByRole('form')).toBeNull();
   expect(tabs()).toHaveLength(2);
+});
+test('a manager is told the date another account asked, never who, and who was approved with them', async () => {
+  reply({
+    ...manager,
+    claimWaitingSince: '2026-12-04T09:30:00.000Z',
+    secondManager: {
+      name: 'Joseph Mwangi',
+      role: 'CTO',
+      since: '2026-12-05T00:00:00+00:00',
+    },
+  });
+  const { container } = claimedProfile();
+  await screen.findByRole('heading', { name: 'Your claim was approved' });
+  expect(alert('asked')).toHaveTextContent(
+    'Someone asked to manage this profile tooOn 4 December 2026 another account sent a claim on Kijani Labs. A person at Lido Nation checks it as they checked yours, and you are told who it is only if it is approved. If you think it is wrong, raise a dispute.',
+  );
+  expect(alert('second')).toHaveTextContent(
+    'A second manager was approvedJoseph Mwangi, CTO, manages Kijani Labs with you from 5 December 2026. Each manager can do everything you can. To have a manager removed, raise a dispute: a person at Lido Nation decides.',
+  );
+  // The alerts come before the manager's band.
+  const band = screen.getByRole('heading', { name: 'Your claim was approved' });
+  for (const name of ['asked', 'second'])
+    expect(
+      alert(name)!.compareDocumentPosition(band) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  expect(tabs()).toHaveLength(4);
+  await expectNoAxeViolations(container);
+});
+test('a manager with no waiting claim and no later manager sees neither alert', async () => {
+  reply(manager);
+  claimedProfile();
+  await screen.findByRole('heading', { name: 'Your claim was approved' });
+  expect(alert('asked')).toBeNull();
+  expect(alert('second')).toBeNull();
 });
 test('approved server answer alone mounts owner children', async () => {
   reply(manager);
@@ -300,6 +396,74 @@ test('malformed or inconsistent server answers fail closed', async () => {
   );
   await waitFor(() => expect(result.current.state).toBe('unavailable'));
   expect(result.current.isManager).toBe(false);
+});
+
+test.each([
+  ['a manager without the managers', { ...manager, managers: undefined }],
+  [
+    'a manager who is not among the managers',
+    { ...manager, managers: [{ ...manager.managers[0], you: false }] },
+  ],
+  [
+    'a manager without the waiting claim answer',
+    { ...manager, claimWaitingSince: undefined },
+  ],
+  [
+    'a removal without its reason',
+    {
+      state: 'no_longer_manager',
+      claimPending: false,
+      removedAt: '2026-12-04T00:00:00+00:00',
+      reason: ' ',
+    },
+  ],
+])('%s fails closed', async (_, body) => {
+  reply(body);
+  const { result } = renderHook(
+    () => useEntityOwnership('kijani-labs', false),
+    { wrapper: Wrapper },
+  );
+  await waitFor(() => expect(result.current.state).toBe('unavailable'));
+  expect(result.current.isManager).toBe(false);
+  expect(result.current.management).toBeUndefined();
+});
+test('the managers and the removal reach the page only with their own answer', async () => {
+  const waiting = {
+    ...manager,
+    claimWaitingSince: '2026-12-04T09:00:00.000Z',
+    secondManager: {
+      name: 'Jo',
+      role: 'CTO',
+      since: '2026-12-05T00:00:00+00:00',
+    },
+  };
+  reply(waiting);
+  const { result, rerender } = renderHook(
+    () => useEntityOwnership('kijani-labs', true),
+    { wrapper: Wrapper },
+  );
+  await waitFor(() => expect(result.current.isManager).toBe(true));
+  expect(result.current.management).toEqual({
+    managers: manager.managers,
+    claimWaitingSince: waiting.claimWaitingSince,
+    secondManager: waiting.secondManager,
+  });
+  expect(result.current.removed).toBeUndefined();
+  reply({
+    state: 'no_longer_manager',
+    claimPending: false,
+    removedAt: '2026-12-04T00:00:00+00:00',
+    reason: 'Left the company.',
+  });
+  generation.value = 2;
+  rerender();
+  await waitFor(() => expect(result.current.state).toBe('hidden'));
+  expect(result.current.isManager).toBe(false);
+  expect(result.current.management).toBeUndefined();
+  expect(result.current.removed).toEqual({
+    at: '2026-12-04T00:00:00+00:00',
+    reason: 'Left the company.',
+  });
 });
 
 test('a failed manager recheck removes authorization immediately and never falls back to cached approval', async () => {

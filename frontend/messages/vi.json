@@ -3664,7 +3664,8 @@
     "statusLine": {
       "unclaimed": "Được dựng từ hồ sơ công khai. Chưa ai từ {name} nhận hồ sơ này.",
       "claimed": "Được nhận vào {date}. Một người tại Lido Nation đã kiểm tra yêu cầu.",
-      "walletLinked": "Được nhận vào {date}. {count, plural, other {Đã liên kết # ví.}}"
+      "walletLinked": "Được nhận vào {date}. {count, plural, other {Đã liên kết # ví.}}",
+      "notClaimedLinked": "Chưa được nhận từ {date}: không tài khoản nào quản lý. {count, plural, other {Đã liên kết # ví.}}"
     },
     "tabs": {
       "label": "Các phần của tổ chức",
@@ -3868,7 +3869,7 @@
     },
     "not-manager": {
       "title": "Bạn không quản lý hồ sơ này",
-      "body": "Bạn đã đăng nhập bằng {address}. Yêu cầu của tài khoản khác đã được phê duyệt. Bạn vẫn có thể đọc hồ sơ này."
+      "body": "Bạn đã đăng nhập bằng {address}. {name} được quản lý bởi các tài khoản có yêu cầu đã được một người tại Lido Nation phê duyệt. Nếu bạn cũng làm việc cho {name}, bạn có thể yêu cầu cùng quản lý: yêu cầu của bạn được kiểm tra theo cùng cách, và không ai mất quyền truy cập."
     },
     "unavailable": {
       "title": "Không thể kiểm tra ai quản lý hồ sơ này",
@@ -3895,10 +3896,23 @@
     "newClaim": "Bắt đầu yêu cầu mới",
     "anotherLook": "Yêu cầu xem xét lại",
     "viewClaim": "Xem yêu cầu của bạn",
+    "askToManage": "Yêu cầu cùng quản lý hồ sơ này",
     "retry": "Thử lại",
     "edit": "Chỉnh sửa thông tin",
     "wallets": "Ví đã liên kết",
-    "linkWallet": "Liên kết ví"
+    "linkWallet": "Liên kết ví",
+    "asked": {
+      "title": "Có người khác cũng yêu cầu quản lý hồ sơ này",
+      "body": "Vào {date}, một tài khoản khác đã gửi yêu cầu quản lý {name}. Một người tại Lido Nation kiểm tra yêu cầu đó như đã kiểm tra yêu cầu của bạn, và bạn chỉ được biết đó là ai nếu yêu cầu được phê duyệt. Nếu bạn cho rằng việc này sai, hãy <dispute>gửi phản đối</dispute>."
+    },
+    "secondManager": {
+      "title": "Một người quản lý thứ hai đã được phê duyệt",
+      "body": "<verbatim>{manager}</verbatim>, <verbatim>{role}</verbatim>, cùng bạn quản lý {name} từ {date}. Mỗi người quản lý đều có thể làm mọi việc bạn làm được. Để gỡ một người quản lý, hãy <dispute>gửi phản đối</dispute>: một người tại Lido Nation sẽ quyết định."
+    },
+    "removed": {
+      "title": "Bạn không còn quản lý hồ sơ này",
+      "body": "Lido Nation đã gỡ bạn vào {date}. Lý do, theo lời người xem xét: “<verbatim>{reason}</verbatim>” Nếu việc này sai, hãy <dispute>gửi phản đối</dispute>."
+    }
   },
   "mboDirectory": {
     "lead": "Khám phá các nhóm nhận tài trợ và các nhóm quản lý tài trợ.",
@@ -4153,7 +4167,33 @@
     "loading": "Đang tải thông tin của bạn…",
     "loadFailedTitle": "Không thể tải thông tin của bạn",
     "loadFailedBody": "Không có gì thay đổi. Hãy thử lại sau giây lát.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "managers": {
+      "title": "Ai quản lý hồ sơ này",
+      "body": "Mỗi người quản lý là một tài khoản có yêu cầu riêng đã được phê duyệt, và có thể làm mọi việc trên các thẻ này. Khách truy cập không bao giờ thấy ai quản lý hồ sơ.",
+      "you": "<verbatim>{name}</verbatim> (bạn)",
+      "since": "<verbatim>{role}</verbatim> · từ {date}",
+      "only": "Bạn là người quản lý duy nhất. Nếu bạn dừng, hồ sơ sẽ không còn được nhận.",
+      "stop": "Dừng quản lý hồ sơ này",
+      "disputeBody": "Để gỡ một người quản lý khác, hãy gửi phản đối. Một người tại Lido Nation sẽ quyết định; bạn không thể tự gỡ người quản lý khác.",
+      "dispute": "Gửi phản đối",
+      "dialogTitle": "Dừng quản lý {name}?",
+      "loses": "Bạn mất quyền Chỉnh sửa thông tin và Ví đã liên kết ngay lập tức. {count, plural, other {<verbatim>{others}</verbatim> vẫn quản lý {name}.}} Các liên kết của bạn vẫn còn cho đến khi một người quản lý rút chúng.",
+      "lastTitle": "{name} sẽ không còn người quản lý",
+      "lastBody": "Bạn là người quản lý duy nhất. Hồ sơ trở thành Chưa được nhận. {count, plural, =0 {Bất kỳ ai, kể cả bạn, đều có thể nhận lại hồ sơ.} other {# liên kết ví của hồ sơ vẫn có hiệu lực cho đến khi bị thu hồi, và bất kỳ ai, kể cả bạn, đều có thể nhận lại hồ sơ.}}",
+      "writes": "Nội dung được ghi",
+      "inRecord": "Trong Hồ sơ công khai",
+      "recordLine": "{date} · {entry} · Bởi {by}",
+      "othersTold": "{count, plural, other {Thông báo cho người quản lý khác}}",
+      "othersWords": "{count, plural, other {<verbatim>{others}</verbatim> nhận được:}} “Một người quản lý của {name} đã dừng quản lý vào {date}.”",
+      "youTold": "Thông báo cho bạn",
+      "youWords": "Bạn đã dừng quản lý {name} vào {date}. Hồ sơ hiện chưa được nhận; bạn có thể nhận lại.",
+      "confirm": "Dừng quản lý",
+      "stopping": "Đang dừng…",
+      "keep": "Tiếp tục quản lý",
+      "failedTitle": "Không thể dừng quản lý",
+      "failedBody": "Không có gì thay đổi: bạn vẫn quản lý {name}. Hãy thử lại."
+    }
   },
   "entityClaim": {
     "title": "Yêu cầu quản lý hồ sơ này",
@@ -4203,7 +4243,6 @@
     "readFailed": "Không thể tải yêu cầu riêng tư của bạn. Chi tiết yêu cầu sẽ không hiển thị cho đến khi quyền truy cập được kiểm tra.",
     "retry": "Thử lại",
     "newClaim": "Tạo yêu cầu mới",
-    "managed": "Hồ sơ này đã có người quản lý. Bạn không thể tạo yêu cầu cho một người quản lý khác tại đây.",
     "checkTitle": "Những gì chúng tôi kiểm tra",
     "checkBody": "Một người tại Lido Nation sẽ kiểm tra địa chỉ email của tổ chức và mã đã công bố. Tên hiển thị, logo, ADA Handle hay bằng chứng nắm giữ ví không chứng minh rằng bạn đại diện cho tổ chức. Không có cam kết về thời gian xét duyệt.",
     "states": {
@@ -4228,7 +4267,11 @@
     "confirmationBody": "Việc xác nhận email cho phép một người tại Lido Nation xét duyệt yêu cầu của bạn. Điều này không cấp cho bạn quyền quản lý hồ sơ.",
     "confirm": "Xác nhận email",
     "signInResend": "Đăng nhập để yêu cầu liên kết mới",
-    "directory": "Quay lại danh sách các tổ chức Cardano"
+    "directory": "Quay lại danh sách các tổ chức Cardano",
+    "askTitle": "Yêu cầu cùng quản lý {name}",
+    "askCrumb": "Yêu cầu cùng quản lý",
+    "managedTitle": "{name} đã có người quản lý",
+    "managedBody": "Nếu yêu cầu của bạn được phê duyệt, bạn trở thành người quản lý thứ hai và không ai bị gỡ. Một người tại Lido Nation kiểm tra yêu cầu theo cùng cách. Người quản lý được báo rằng có người đã yêu cầu, nhưng không biết là ai; nếu yêu cầu của bạn được phê duyệt, họ được biết tên và vai trò của bạn."
   },
   "entityWallets": {
     "title": "Ví đã liên kết",

@@ -57,6 +57,16 @@ const claim = {
   decidedAt: '2026-12-03T00:00:00+00:00',
   reason: null,
 };
+const manager = {
+  state: 'manager',
+  claimPending: false,
+  claim,
+  managers: [
+    { name: 'Ama', role: 'Director', since: claim.decidedAt, you: true },
+  ],
+  claimWaitingSince: null,
+  secondManager: null,
+};
 function serve(me: unknown) {
   const fetch = vi.fn(async (url: string) => {
     const body = String(url).endsWith('/me')
@@ -100,7 +110,7 @@ const view = () =>
 afterEach(() => vi.unstubAllGlobals());
 
 test('the manager, decided by the server, gets the Edit details form', async () => {
-  const fetch = serve({ state: 'manager', claimPending: false, claim });
+  const fetch = serve(manager);
   view();
   expect(
     await screen.findByRole('region', { name: 'Checked before it shows' }),
@@ -127,7 +137,7 @@ test('another signed-in account keeps the public profile and never reads the det
 });
 
 test('network reconnect keeps the manager form and unsaved edits mounted', async () => {
-  const fetch = serve({ state: 'manager', claimPending: false, claim });
+  const fetch = serve(manager);
   view();
   const description = await screen.findByLabelText('Description');
   fireEvent.input(description, { target: { value: 'Keep my draft.' } });

@@ -3664,7 +3664,8 @@
     "statusLine": {
       "unclaimed": "Aus dem öffentlichen Bestand erstellt. Niemand von {name} hat dieses Profil beansprucht.",
       "claimed": "Beansprucht am {date}. Eine Person bei Lido Nation hat den Anspruch geprüft.",
-      "walletLinked": "Beansprucht am {date}. {count, plural, one {# Wallet verknüpft.} other {# Wallets verknüpft.}}"
+      "walletLinked": "Beansprucht am {date}. {count, plural, one {# Wallet verknüpft.} other {# Wallets verknüpft.}}",
+      "notClaimedLinked": "Nicht beansprucht seit {date}: Kein Konto verwaltet es. {count, plural, one {# Wallet verknüpft.} other {# Wallets verknüpft.}}"
     },
     "tabs": {
       "label": "Bereiche der Organisation",
@@ -3868,7 +3869,7 @@
     },
     "not-manager": {
       "title": "Du verwaltest dieses Profil nicht",
-      "body": "Du bist als {address} angemeldet. Der Anspruch eines anderen Kontos wurde genehmigt. Du kannst dieses Profil weiterhin lesen."
+      "body": "Du bist als {address} angemeldet. {name} wird von Konten verwaltet, deren Anspruch eine Person bei Lido Nation genehmigt hat. Wenn du auch für {name} arbeitest, kannst du ebenfalls die Verwaltung beantragen: Dein Anspruch wird genauso geprüft, und niemand verliert den Zugang."
     },
     "unavailable": {
       "title": "Es konnte nicht geprüft werden, wer dieses Profil verwaltet",
@@ -3895,10 +3896,23 @@
     "newClaim": "Neuen Anspruch stellen",
     "anotherLook": "Um erneute Prüfung bitten",
     "viewClaim": "Deinen Anspruch ansehen",
+    "askToManage": "Verwaltung dieses Profils beantragen",
     "retry": "Erneut versuchen",
     "edit": "Angaben bearbeiten",
     "wallets": "Verknüpfte Wallets",
-    "linkWallet": "Wallet verknüpfen"
+    "linkWallet": "Wallet verknüpfen",
+    "asked": {
+      "title": "Jemand hat ebenfalls die Verwaltung dieses Profils beantragt",
+      "body": "Am {date} hat ein anderes Konto einen Anspruch auf {name} gesendet. Eine Person bei Lido Nation prüft ihn so, wie sie deinen geprüft hat, und du erfährst nur dann, wer es ist, wenn er genehmigt wird. Wenn du ihn für falsch hältst, <dispute>melde einen Einwand</dispute>."
+    },
+    "secondManager": {
+      "title": "Eine zweite verwaltende Person wurde genehmigt",
+      "body": "<verbatim>{manager}</verbatim>, <verbatim>{role}</verbatim>, verwaltet {name} seit {date} mit dir. Jede verwaltende Person kann alles, was du kannst. Um eine verwaltende Person entfernen zu lassen, <dispute>melde einen Einwand</dispute>: Eine Person bei Lido Nation entscheidet."
+    },
+    "removed": {
+      "title": "Du verwaltest dieses Profil nicht mehr",
+      "body": "Am {date} von Lido Nation entfernt. Die Begründung in den Worten der prüfenden Person: „<verbatim>{reason}</verbatim>“ Wenn das falsch ist, <dispute>melde einen Einwand</dispute>."
+    }
   },
   "mboDirectory": {
     "lead": "Entdecken Sie Teams, die Fördermittel erhalten, und Gruppen, die sie verwalten.",
@@ -4153,7 +4167,33 @@
     "loading": "Ihre Angaben werden geladen…",
     "loadFailedTitle": "Ihre Angaben konnten nicht geladen werden",
     "loadFailedBody": "Es wurde nichts geändert. Versuchen Sie es gleich noch einmal.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "managers": {
+      "title": "Wer dieses Profil verwaltet",
+      "body": "Jede verwaltende Person ist ein Konto mit eigenem genehmigtem Anspruch und kann auf diesen Tabs alles tun. Besuchende sehen nie, wer das Profil verwaltet.",
+      "you": "<verbatim>{name}</verbatim> (du)",
+      "since": "<verbatim>{role}</verbatim> · seit {date}",
+      "only": "Du bist die einzige verwaltende Person. Wenn du aufhörst, ist das Profil nicht mehr beansprucht.",
+      "stop": "Verwaltung dieses Profils beenden",
+      "disputeBody": "Um eine andere verwaltende Person entfernen zu lassen, melde einen Einwand. Eine Person bei Lido Nation entscheidet; du kannst keine andere verwaltende Person selbst entfernen.",
+      "dispute": "Einen Einwand melden",
+      "dialogTitle": "Verwaltung von {name} beenden?",
+      "loses": "Du verlierst sofort „Angaben bearbeiten“ und „Verknüpfte Wallets“. {count, plural, one {<verbatim>{others}</verbatim> verwaltet {name} weiterhin.} other {<verbatim>{others}</verbatim> verwalten {name} weiterhin.}} Deine Verknüpfungen bleiben, bis eine verwaltende Person sie zurückzieht.",
+      "lastTitle": "{name} hat dann keine verwaltende Person",
+      "lastBody": "Du bist die einzige verwaltende Person. Das Profil wird „Nicht beansprucht“. {count, plural, =0 {Jede Person, auch du, kann es erneut beanspruchen.} one {Seine # Wallet-Verknüpfung bleibt gültig, bis sie widerrufen wird, und jede Person, auch du, kann es erneut beanspruchen.} other {Seine # Wallet-Verknüpfungen bleiben gültig, bis sie widerrufen werden, und jede Person, auch du, kann es erneut beanspruchen.}}",
+      "writes": "Was das einträgt",
+      "inRecord": "Im öffentlichen Verlauf",
+      "recordLine": "{date} · {entry} · Von {by}",
+      "othersTold": "{count, plural, one {Die andere verwaltende Person erfährt} other {Die anderen verwaltenden Personen erfahren}}",
+      "othersWords": "{count, plural, one {<verbatim>{others}</verbatim> erfährt:} other {<verbatim>{others}</verbatim> erfahren:}} „Eine verwaltende Person von {name} hat die Verwaltung am {date} beendet.“",
+      "youTold": "Du erfährst",
+      "youWords": "Du hast die Verwaltung von {name} am {date} beendet. Das Profil ist jetzt nicht beansprucht; du kannst es erneut beanspruchen.",
+      "confirm": "Verwaltung beenden",
+      "stopping": "Wird beendet…",
+      "keep": "Weiter verwalten",
+      "failedTitle": "Die Verwaltung konnte nicht beendet werden",
+      "failedBody": "Nichts wurde geändert: Du verwaltest {name} weiterhin. Versuche es erneut."
+    }
   },
   "entityClaim": {
     "title": "Verwaltung dieses Profils beantragen",
@@ -4203,7 +4243,6 @@
     "readFailed": "Dein vertraulicher Antrag konnte nicht geladen werden. Bis die Zugriffsberechtigung geprüft ist, werden keine Antragsdetails angezeigt.",
     "retry": "Erneut versuchen",
     "newClaim": "Neuen Antrag starten",
-    "managed": "Dieses Profil wird bereits verwaltet. Ein Antrag für eine weitere verwaltende Person ist hier nicht möglich.",
     "checkTitle": "Was wir prüfen",
     "checkBody": "Eine Person bei Lido Nation prüft deine Organisations-E-Mail-Adresse und den veröffentlichten Code. Ein Anzeigename, Logo, ADA Handle oder Wallet-Nachweis belegt nicht, dass du die Organisation vertrittst. Es wird keine Bearbeitungsdauer zugesichert.",
     "states": {
@@ -4228,7 +4267,11 @@
     "confirmationBody": "Durch die Bestätigung deiner E-Mail-Adresse kann eine Person bei Lido Nation deinen Antrag prüfen. Du erhältst dadurch keine Berechtigung, das Profil zu verwalten.",
     "confirm": "E-Mail-Adresse bestätigen",
     "signInResend": "Anmelden, um einen neuen Link anzufordern",
-    "directory": "Zurück zu Cardano Entities"
+    "directory": "Zurück zu Cardano Entities",
+    "askTitle": "Verwaltung von {name} ebenfalls beantragen",
+    "askCrumb": "Verwaltung beantragen",
+    "managedTitle": "{name} wird bereits verwaltet",
+    "managedBody": "Wird dein Anspruch genehmigt, kommst du als zweite verwaltende Person hinzu, und niemand wird entfernt. Eine Person bei Lido Nation prüft ihn genauso. Die verwaltende Person erfährt, dass jemand angefragt hat, aber nicht wer; wird dein Anspruch genehmigt, erfährt sie deinen Namen und deine Rolle."
   },
   "entityWallets": {
     "title": "Verknüpfte Wallets",

@@ -3664,7 +3664,8 @@
     "statusLine": {
       "unclaimed": "公開記録から作成されています。{name} の誰もこのプロフィールを申請していません。",
       "claimed": "{date} に申請されました。Lido Nation の担当者が申請を確認しました。",
-      "walletLinked": "{date} に申請されました。{count, plural, other {# 個のウォレットが連携済みです。}}"
+      "walletLinked": "{date} に申請されました。{count, plural, other {# 個のウォレットが連携済みです。}}",
+      "notClaimedLinked": "{date} から未申請：管理しているアカウントはありません。{count, plural, other {# 個のウォレットが連携済みです。}}"
     },
     "tabs": {
       "label": "エンティティのセクション",
@@ -3868,7 +3869,7 @@
     },
     "not-manager": {
       "title": "あなたはこのプロフィールの管理者ではありません",
-      "body": "{address}としてサインインしています。別のアカウントの申請が承認されています。このプロフィールは引き続き閲覧できます。"
+      "body": "{address}としてサインインしています。{name}は、Lido Nationの担当者が申請を承認したアカウントによって管理されています。あなたも{name}で働いている場合は、管理を申請できます。申請は同じ方法で確認され、誰もアクセスを失いません。"
     },
     "unavailable": {
       "title": "このプロフィールの管理者を確認できませんでした",
@@ -3895,10 +3896,23 @@
     "newClaim": "新たに申請する",
     "anotherLook": "再確認を依頼",
     "viewClaim": "申請を表示",
+    "askToManage": "このプロフィールの管理を申請",
     "retry": "再試行",
     "edit": "情報を編集",
     "wallets": "リンクされたウォレット",
-    "linkWallet": "ウォレットをリンク"
+    "linkWallet": "ウォレットをリンク",
+    "asked": {
+      "title": "別の人がこのプロフィールの管理を申請しました",
+      "body": "{date}に別のアカウントが{name}の管理を申請しました。Lido Nationの担当者があなたの申請と同じように確認します。誰が申請したかは、承認された場合にのみ通知されます。誤りだと思う場合は、<dispute>異議を申し立ててください</dispute>。"
+    },
+    "secondManager": {
+      "title": "2人目の管理者が承認されました",
+      "body": "<verbatim>{manager}</verbatim>（<verbatim>{role}</verbatim>）が{date}からあなたと一緒に{name}を管理しています。どの管理者もあなたと同じ操作ができます。管理者を外すには、<dispute>異議を申し立ててください</dispute>。Lido Nationの担当者が判断します。"
+    },
+    "removed": {
+      "title": "あなたはこのプロフィールの管理者ではなくなりました",
+      "body": "{date}にLido Nationによって外されました。担当者が記した理由:「<verbatim>{reason}</verbatim>」 誤りだと思う場合は、<dispute>異議を申し立ててください</dispute>。"
+    }
   },
   "mboDirectory": {
     "lead": "資金を受け取るチームと資金を管理するグループを調べます。",
@@ -4153,7 +4167,33 @@
     "loading": "情報を読み込んでいます…",
     "loadFailedTitle": "情報を読み込めませんでした",
     "loadFailedBody": "何も変更されていません。少ししてからもう一度お試しください。",
-    "retry": "もう一度試す"
+    "retry": "もう一度試す",
+    "managers": {
+      "title": "このプロフィールの管理者",
+      "body": "各管理者は、それぞれ承認された申請を持つアカウントで、これらのタブのすべての操作ができます。訪問者には、誰がプロフィールを管理しているかは表示されません。",
+      "you": "<verbatim>{name}</verbatim>（あなた）",
+      "since": "<verbatim>{role}</verbatim> · {date}から",
+      "only": "管理者はあなただけです。あなたがやめると、このプロフィールは未申請になります。",
+      "stop": "このプロフィールの管理をやめる",
+      "disputeBody": "他の管理者を外すには、異議を申し立ててください。Lido Nationの担当者が判断します。あなた自身が他の管理者を外すことはできません。",
+      "dispute": "異議を申し立てる",
+      "dialogTitle": "{name}の管理をやめますか？",
+      "loses": "「情報を編集」と「リンクされたウォレット」はすぐに使えなくなります。{count, plural, other {<verbatim>{others}</verbatim>は引き続き{name}を管理します。}}あなたのリンクは、管理者が取り下げるまで残ります。",
+      "lastTitle": "{name}の管理者がいなくなります",
+      "lastBody": "管理者はあなただけです。このプロフィールは未申請になります。{count, plural, =0 {あなたを含め誰でも、再び管理を申請できます。} other {# 件のウォレットリンクは取り消されるまで有効のままで、あなたを含め誰でも、再び管理を申請できます。}}",
+      "writes": "記録される内容",
+      "inRecord": "公開記録",
+      "recordLine": "{date} · {entry} · {by}",
+      "othersTold": "{count, plural, other {他の管理者への通知}}",
+      "othersWords": "{count, plural, other {<verbatim>{others}</verbatim>への通知:}}「{name}の管理者の1人が{date}に管理をやめました。」",
+      "youTold": "あなたへの通知",
+      "youWords": "あなたは{date}に{name}の管理をやめました。このプロフィールは現在未申請です。再び管理を申請できます。",
+      "confirm": "管理をやめる",
+      "stopping": "処理中…",
+      "keep": "管理を続ける",
+      "failedTitle": "管理をやめられませんでした",
+      "failedBody": "何も変更されていません。あなたは引き続き{name}を管理しています。もう一度お試しください。"
+    }
   },
   "entityClaim": {
     "title": "このプロフィールの管理を申請",
@@ -4203,7 +4243,6 @@
     "readFailed": "非公開の申請内容を読み込めませんでした。アクセス権が確認されるまで、申請の詳細は表示されません。",
     "retry": "再試行",
     "newClaim": "新しい申請を開始",
-    "managed": "このプロフィールにはすでに管理者がいます。ここでは別の管理者として申請を開始できません。",
     "checkTitle": "確認する内容",
     "checkBody": "Lido Nationの担当者が、組織のメールアドレスと公開されたコードを確認します。表示名、ロゴ、ADA Handle、ウォレットの保有証明は、組織を代表していることの証拠にはなりません。審査にかかる時間はお約束できません。",
     "states": {
@@ -4228,7 +4267,11 @@
     "confirmationBody": "メールアドレスを確認すると、Lido Nationの担当者が申請を審査できるようになります。プロフィールを管理する権限が付与されるわけではありません。",
     "confirm": "メールアドレスを確認",
     "signInResend": "サインインして新しいリンクをリクエスト",
-    "directory": "Cardano Entitiesに戻る"
+    "directory": "Cardano Entitiesに戻る",
+    "askTitle": "{name}の管理を追加で申請",
+    "askCrumb": "管理を申請",
+    "managedTitle": "{name}にはすでに管理者がいます",
+    "managedBody": "申請が承認されると、あなたは2人目の管理者として追加され、誰も外されません。Lido Nationの担当者が同じ方法で確認します。管理者には誰かが申請したことだけが伝えられ、誰が申請したかは伝えられません。申請が承認されると、あなたの名前と役職が管理者に伝えられます。"
   },
   "entityWallets": {
     "title": "リンク済みウォレット",

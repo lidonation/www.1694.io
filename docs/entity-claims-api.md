@@ -51,6 +51,11 @@ name, role and `since`, or null). A manager Lido Nation removed gets
 account starts a new claim; a manager who stopped reads the profile as any
 other account (`no_claim` or `managed_by_another`).
 
+The profile page (#620) fails closed on a `manager` answer without exactly one
+`you` among `managers`, or a `no_longer_manager` answer without its reason. After
+`POST /entities/:slug/managers/me/leave` it re-reads `/me` and the public profile
+and shows whatever the server answers next; it never keeps the old manager answer.
+
 Only an approved claim grants management. Approval increments the entity's
 manager count, changes its generated status, and adds a public `Claim approved`
 Record signed `Lido Nation`, never a person's name. Start-review and decline

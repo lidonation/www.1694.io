@@ -1,6 +1,11 @@
 import 'cypress-axe';
 import { wcagAaScan } from '../../support/axe';
 import { headingViolations } from '../../support/headingHierarchy';
+import {
+  setThemePreference,
+  stubAccountReads,
+  stubDRepSession,
+} from '../../support/accountFixtures';
 
 const profile = '/en/cardano-treasury-funded-entities/kijani-labs';
 const order = [
@@ -81,4 +86,265 @@ describe('entity profile (#504)', () => {
     cy.location('pathname').should('equal', profile);
     cy.get('main h1').should('have.text', 'Kijani Labs');
   });
+});
+
+// kijani-managed is the fixture API's claimed copy with two links in force.
+const managedPath = '/en/cardano-treasury-funded-entities/kijani-managed';
+const approved = {
+  id: '550e8400-e29b-41d4-a716-446655440000',
+  state: 'approved',
+  email: 'amina@kijanilabs.example',
+  submittedAt: '2026-11-10T00:00:00+00:00',
+  reviewStartedAt: '2026-11-11T00:00:00+00:00',
+  decidedAt: '2026-11-14T00:00:00+00:00',
+  reason: null,
+};
+const amina = {
+  name: 'Amina Otieno',
+  role: 'Operations lead',
+  since: approved.decidedAt,
+  you: true,
+};
+const joseph = {
+  name: 'Joseph Mwangi',
+  role: 'CTO',
+  since: '2026-12-05T08:00:00+00:00',
+  you: false,
+};
+const managerAnswer = (managers: object[], extra: object = {}) => ({
+  state: 'manager',
+  claimPending: false,
+  claim: approved,
+  managers,
+  claimWaitingSince: null,
+  secondManager: null,
+  ...extra,
+});
+const sectionLinks = () => cy.get('nav[aria-label="Entity sections"] a');
+const fitsAt = (width: number) =>
+  cy
+    .document()
+    .then((doc) =>
+      expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+    );
+/** Signs in and answers /me, the details and Stop managing from `state`. */
+function managedSession(state: { me: object; profile?: object }) {
+  stubAccountReads();
+  cy.intercept('GET', '**/auth/oauth/providers*', []);
+  stubDRepSession();
+  // The account menu asks whether this session reviews; it does not.
+  cy.intercept('GET', '**/entity-review/queues', { statusCode: 404, body: {} });
+  cy.intercept('GET', '**/donor-names/mine', []);
+  cy.intercept('GET', '**/entities/kijani-managed/me', (req) =>
+    req.reply({ statusCode: 200, body: state.me }),
+  ).as('me');
+  cy.intercept('GET', '**/entities/kijani-managed/details', {
+    published: [],
+    changes: [],
+  });
+  // The client re-reads the public profile after Stop managing.
+  cy.intercept('GET', /\/entities\/kijani-managed$/, (req) =>
+    state.profile ? req.reply(state.profile) : req.continue(),
+  );
+}
+
+describe('more than one manager (#620)', () => {
+  for (const width of [375, 1280])
+    for (const theme of ['light', 'dark'])
+      it(`${width}px ${theme}: someone else manages it, someone asked, a second manager, and removed`, () => {
+        cy.viewport(width, 900);
+        const state = {
+          me: { state: 'managed_by_another', claimPending: false } as object,
+        };
+        managedSession(state);
+        cy.visit(managedPath, {
+          onBeforeLoad: (win) => setThemePreference(win, theme),
+        });
+        cy.contains('h2', 'You do not manage this profile').should(
+          'be.visible',
+        );
+        cy.get('main').should(
+          'contain.text',
+          'Kijani Labs is managed by accounts whose claims a person at Lido Nation approved. If you also work for Kijani Labs, you can ask to manage it too: your claim is checked the same way, and no one loses access.',
+        );
+        cy.contains('main a', 'Claim this profile').should('not.exist');
+        sectionLinks().should('have.length', 2);
+        cy.injectAxe();
+        cy.checkA11y('main', wcagAaScan);
+        fitsAt(width);
+
+        cy.then(() => {
+          state.me = managerAnswer([amina, joseph], {
+            claimWaitingSince: '2026-12-04T09:30:00.000Z',
+            secondManager: {
+              name: joseph.name,
+              role: joseph.role,
+              since: joseph.since,
+            },
+          });
+        });
+        cy.reload();
+        cy.get('[data-entity-manager-alert="asked"]')
+          .should('be.visible')
+          .and(
+            'contain.text',
+            'On 4 December 2026 another account sent a claim on Kijani Labs.',
+          );
+        cy.get('[data-entity-manager-alert="second"]')
+          .should('be.visible')
+          .and(
+            'contain.text',
+            'Joseph Mwangi, CTO, manages Kijani Labs with you from 5 December 2026.',
+          );
+        cy.contains('h2', 'Your claim was approved').should('be.visible');
+        sectionLinks().should('have.length', 4);
+        cy.injectAxe();
+        cy.checkA11y('main', wcagAaScan);
+        fitsAt(width);
+        cy.screenshot(`entity-managers-alerts-${width}-${theme}`, {
+          capture: 'viewport',
+        });
+
+        cy.then(() => {
+          state.me = {
+            state: 'no_longer_manager',
+            claimPending: false,
+            removedAt: '2026-12-05T10:00:00+00:00',
+            reason: 'Raised in a dispute: Amina left Kijani Labs in November.',
+          };
+        });
+        cy.reload();
+        cy.get('[data-entity-manager-alert="removed"]')
+          .should('be.visible')
+          .and(
+            'contain.text',
+            'Removed by Lido Nation on 5 December 2026. The reason, in the reviewer’s words: “Raised in a dispute: Amina left Kijani Labs in November.”',
+          );
+        cy.contains('h2', 'You do not manage this profile').should('not.exist');
+        sectionLinks().should('have.length', 2);
+        cy.injectAxe();
+        cy.checkA11y('main', wcagAaScan);
+        fitsAt(width);
+      });
+
+  for (const width of [375, 1280])
+    it(`${width}px: with a second manager, Stop managing removes Edit details and Linked wallets without a reload`, () => {
+      cy.viewport(width, 900);
+      const state = { me: managerAnswer([amina, joseph]) as object };
+      managedSession(state);
+      cy.intercept(
+        'POST',
+        '**/entities/kijani-managed/managers/me/leave',
+        (req) => {
+          state.me = { state: 'managed_by_another', claimPending: false };
+          req.reply({ claimId: approved.id, lastManager: false, managers: 1 });
+        },
+      ).as('leave');
+      cy.visit(`${managedPath}/edit`);
+      cy.contains('h2', 'Who manages this profile').should('be.visible');
+      cy.get('[data-entity-managers] li')
+        .should('have.length', 2)
+        .first()
+        .should('contain.text', 'Amina Otieno (you)');
+      cy.get('[data-entity-managers]').should(
+        'not.contain.text',
+        'You are the only manager',
+      );
+      cy.injectAxe();
+      cy.checkA11y('main', wcagAaScan);
+      fitsAt(width);
+      cy.contains('button', 'Stop managing this profile').click();
+      cy.get('[role="dialog"]')
+        .should('be.visible')
+        .and(
+          'contain.text',
+          'You lose Edit details and Linked wallets at once. Joseph Mwangi still manages Kijani Labs.',
+        )
+        .and(
+          'contain.text',
+          'A manager stopped managing the profile · By The entity',
+        );
+      cy.checkA11y('[role="dialog"]', wcagAaScan);
+      cy.screenshot(`entity-managers-stop-${width}`, { capture: 'viewport' });
+      cy.window().then((win) => {
+        (win as unknown as { stillHere: boolean }).stillHere = true;
+      });
+      cy.get('[role="dialog"]').contains('button', 'Stop managing').click();
+      cy.wait('@leave');
+      cy.location('pathname').should('equal', managedPath);
+      cy.contains('h2', 'You do not manage this profile').should('be.visible');
+      sectionLinks().should('have.length', 2);
+      cy.get('main form').should('not.exist');
+      cy.contains('main', 'Claimed · wallet linked').should('be.visible');
+      // No full page load happened.
+      cy.window().its('stillHere').should('equal', true);
+    });
+
+  for (const width of [375, 1280])
+    it(`${width}px: the last manager is warned; after it the profile is Not claimed, keeps its links and Is this you? returns`, () => {
+      cy.viewport(width, 900);
+      const state: { me: object; profile?: object } = {
+        me: managerAnswer([amina]),
+      };
+      let notClaimed: object;
+      managedSession(state);
+      cy.request(
+        `${Cypress.expose('backendUrl')}/entities/kijani-managed`,
+      ).then(({ body }) => {
+        notClaimed = {
+          ...body,
+          identity: {
+            ...body.identity,
+            status: {
+              value: 'unclaimed',
+              source: 'public_record',
+              recordedOn: '2026-12-05',
+            },
+          },
+        };
+      });
+      cy.intercept(
+        'POST',
+        '**/entities/kijani-managed/managers/me/leave',
+        (req) => {
+          state.me = { state: 'no_claim', claimPending: false };
+          state.profile = notClaimed;
+          req.reply({ claimId: approved.id, lastManager: true, managers: 0 });
+        },
+      ).as('leave');
+      cy.visit(`${managedPath}/edit`);
+      cy.get('[data-entity-managers]').should(
+        'contain.text',
+        'You are the only manager. If you stop, the profile is not claimed.',
+      );
+      cy.contains('button', 'Stop managing this profile').click();
+      cy.get('[role="dialog"]')
+        .should('contain.text', 'Kijani Labs will have no manager')
+        .and(
+          'contain.text',
+          'Its 2 wallet links stay in force until revoked, and anyone, you too, can claim it again.',
+        )
+        .and(
+          'contain.text',
+          'The last manager stopped managing the profile: it is not claimed · By The entity',
+        );
+      cy.injectAxe();
+      cy.checkA11y('[role="dialog"]', wcagAaScan);
+      cy.screenshot(`entity-managers-last-${width}`, { capture: 'viewport' });
+      cy.get('[role="dialog"]').contains('button', 'Stop managing').click();
+      cy.wait('@leave');
+      cy.location('pathname').should('equal', managedPath);
+      cy.contains('h2', 'Is this you?').should('be.visible');
+      cy.contains(
+        'main',
+        'Not claimed since 5 December 2026: no account manages it. 2 wallets linked.',
+      ).should('be.visible');
+      cy.get('[data-entity-section="linked-wallets"] li').should(
+        'have.length',
+        2,
+      );
+      sectionLinks().should('have.length', 2);
+      cy.checkA11y('main', wcagAaScan);
+      fitsAt(width);
+    });
 });

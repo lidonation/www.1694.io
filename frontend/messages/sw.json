@@ -3664,7 +3664,8 @@
     "statusLine": {
       "unclaimed": "Imejengwa kutoka kwenye rekodi ya umma. Hakuna mtu kutoka {name} aliyedai wasifu huu.",
       "claimed": "Imedaiwa tarehe {date}. Mtu wa Lido Nation alikagua dai hilo.",
-      "walletLinked": "Imedaiwa tarehe {date}. {count, plural, one {Pochi # imeunganishwa.} other {Pochi # zimeunganishwa.}}"
+      "walletLinked": "Imedaiwa tarehe {date}. {count, plural, one {Pochi # imeunganishwa.} other {Pochi # zimeunganishwa.}}",
+      "notClaimedLinked": "Haijadaiwa tangu {date}: hakuna akaunti inayoisimamia. {count, plural, one {Pochi # imeunganishwa.} other {Pochi # zimeunganishwa.}}"
     },
     "tabs": {
       "label": "Sehemu za taasisi",
@@ -3868,7 +3869,7 @@
     },
     "not-manager": {
       "title": "Husimamii wasifu huu",
-      "body": "Umeingia kama {address}. Ombi la akaunti nyingine limeidhinishwa. Bado unaweza kusoma wasifu huu."
+      "body": "Umeingia kama {address}. {name} inasimamiwa na akaunti ambazo maombi yao yaliidhinishwa na mtu wa Lido Nation. Ikiwa wewe pia unafanya kazi na {name}, unaweza kuomba kuisimamia pia: ombi lako hukaguliwa kwa njia ileile, na hakuna anayepoteza ufikiaji."
     },
     "unavailable": {
       "title": "Haikuweza kukagua anayesimamia wasifu huu",
@@ -3895,10 +3896,23 @@
     "newClaim": "Anza ombi jipya",
     "anotherLook": "Omba ukaguzi mwingine",
     "viewClaim": "Angalia ombi lako",
+    "askToManage": "Omba kusimamia wasifu huu",
     "retry": "Jaribu tena",
     "edit": "Hariri taarifa",
     "wallets": "Pochi zilizounganishwa",
-    "linkWallet": "Unganisha pochi"
+    "linkWallet": "Unganisha pochi",
+    "asked": {
+      "title": "Mtu mwingine ameomba kusimamia wasifu huu pia",
+      "body": "Tarehe {date} akaunti nyingine ilituma ombi la kusimamia {name}. Mtu wa Lido Nation analikagua kama alivyokagua lako, na utaambiwa ni nani tu likiidhinishwa. Ukidhani si sahihi, <dispute>wasilisha pingamizi</dispute>."
+    },
+    "secondManager": {
+      "title": "Msimamizi wa pili ameidhinishwa",
+      "body": "<verbatim>{manager}</verbatim>, <verbatim>{role}</verbatim>, anasimamia {name} pamoja nawe kuanzia {date}. Kila msimamizi anaweza kufanya kila kitu unachoweza kufanya. Ili msimamizi aondolewe, <dispute>wasilisha pingamizi</dispute>: mtu wa Lido Nation ndiye huamua."
+    },
+    "removed": {
+      "title": "Husimamii wasifu huu tena",
+      "body": "Uliondolewa na Lido Nation tarehe {date}. Sababu, kwa maneno ya mkaguzi: “<verbatim>{reason}</verbatim>” Ikiwa si sahihi, <dispute>wasilisha pingamizi</dispute>."
+    }
   },
   "mboDirectory": {
     "lead": "Chunguza timu zinazopokea ufadhili na vikundi vinavyousimamia.",
@@ -4153,7 +4167,33 @@
     "loading": "Inapakia taarifa zako…",
     "loadFailedTitle": "Haikuweza kupakia taarifa zako",
     "loadFailedBody": "Hakuna kilichobadilika. Jaribu tena baada ya muda mfupi.",
-    "retry": "Jaribu tena"
+    "retry": "Jaribu tena",
+    "managers": {
+      "title": "Nani anasimamia wasifu huu",
+      "body": "Kila msimamizi ni akaunti yenye ombi lake lililoidhinishwa, na anaweza kufanya kila kitu kwenye vichupo hivi. Mgeni haoni kamwe ni nani anasimamia wasifu.",
+      "you": "<verbatim>{name}</verbatim> (wewe)",
+      "since": "<verbatim>{role}</verbatim> · tangu {date}",
+      "only": "Wewe ndiye msimamizi pekee. Ukiacha, wasifu hautakuwa umedaiwa.",
+      "stop": "Acha kusimamia wasifu huu",
+      "disputeBody": "Ili msimamizi mwingine aondolewe, wasilisha pingamizi. Mtu wa Lido Nation ndiye huamua; huwezi kumwondoa msimamizi mwingine mwenyewe.",
+      "dispute": "Wasilisha pingamizi",
+      "dialogTitle": "Uache kusimamia {name}?",
+      "loses": "Unapoteza Hariri taarifa na Pochi zilizounganishwa mara moja. {count, plural, one {<verbatim>{others}</verbatim> bado anasimamia {name}.} other {<verbatim>{others}</verbatim> bado wanasimamia {name}.}} Viungo vyako vinabaki hadi msimamizi avitoe.",
+      "lastTitle": "{name} haitakuwa na msimamizi",
+      "lastBody": "Wewe ndiye msimamizi wake pekee. Wasifu unakuwa Haujadaiwa. {count, plural, =0 {Mtu yeyote, hata wewe, anaweza kuudai tena.} one {Kiungo chake # cha pochi kinabaki kutumika hadi kibatilishwe, na mtu yeyote, hata wewe, anaweza kuudai tena.} other {Viungo vyake # vya pochi vinabaki kutumika hadi vibatilishwe, na mtu yeyote, hata wewe, anaweza kuudai tena.}}",
+      "writes": "Kinachoandikwa",
+      "inRecord": "Katika Rekodi ya umma",
+      "recordLine": "{date} · {entry} · Na {by}",
+      "othersTold": "{count, plural, one {Msimamizi mwingine anaambiwa} other {Wasimamizi wengine wanaambiwa}}",
+      "othersWords": "{count, plural, one {<verbatim>{others}</verbatim> anaambiwa:} other {<verbatim>{others}</verbatim> wanaambiwa:}} “Msimamizi wa {name} aliacha kuisimamia tarehe {date}.”",
+      "youTold": "Unaambiwa",
+      "youWords": "Uliacha kusimamia {name} tarehe {date}. Wasifu haujadaiwa sasa; unaweza kuudai tena.",
+      "confirm": "Acha kusimamia",
+      "stopping": "Inaacha…",
+      "keep": "Endelea kusimamia",
+      "failedTitle": "Imeshindikana kuacha kusimamia",
+      "failedBody": "Hakuna kilichobadilika: bado unasimamia {name}. Jaribu tena."
+    }
   },
   "entityClaim": {
     "title": "Omba kusimamia wasifu huu",
@@ -4203,7 +4243,6 @@
     "readFailed": "Ombi lako la faragha halikuweza kupakiwa. Hakuna maelezo ya ombi yatakayoonyeshwa hadi ruhusa ya kufikia ihakikiwe.",
     "retry": "Jaribu tena",
     "newClaim": "Anza ombi jipya",
-    "managed": "Wasifu huu tayari una msimamizi. Haiwezekani kuanzisha ombi la msimamizi mwingine hapa.",
     "checkTitle": "Tunachokagua",
     "checkBody": "Mtu kutoka Lido Nation hukagua anwani yako ya barua pepe ya shirika na msimbo uliochapishwa. Jina linaloonyeshwa, nembo, ADA Handle au uthibitisho wa pochi si ushahidi kwamba unawakilisha shirika. Hakuna muda wa ukaguzi unaoahidiwa.",
     "states": {
@@ -4228,7 +4267,11 @@
     "confirmationBody": "Kuthibitisha barua pepe yako humwezesha mtu kutoka Lido Nation kukagua ombi lako. Hakukupi ruhusa ya kusimamia wasifu.",
     "confirm": "Thibitisha barua pepe",
     "signInResend": "Ingia ili kuomba kiungo kipya",
-    "directory": "Rudi kwenye Mashirika ya Cardano"
+    "directory": "Rudi kwenye Mashirika ya Cardano",
+    "askTitle": "Omba kusimamia {name} pia",
+    "askCrumb": "Omba kusimamia",
+    "managedTitle": "{name} tayari ina msimamizi",
+    "managedBody": "Ombi lako likiidhinishwa, utaongezwa kama msimamizi wa pili na hakuna atakayeondolewa. Mtu wa Lido Nation hulikagua kwa njia ileile. Msimamizi huambiwa kwamba mtu ameomba, si nani; ombi lako likiidhinishwa, huambiwa jina na wadhifa wako."
   },
   "entityWallets": {
     "title": "Pochi zilizounganishwa",

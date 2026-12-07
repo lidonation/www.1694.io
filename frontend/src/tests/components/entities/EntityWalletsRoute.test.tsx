@@ -47,6 +47,11 @@ const manager = {
     decidedAt: '2026-12-03T00:00:00Z',
     reason: null,
   },
+  managers: [
+    { name: 'Ama', role: 'Director', since: '2026-12-03T00:00:00Z', you: true },
+  ],
+  claimWaitingSince: null,
+  secondManager: null,
 };
 const profile = fixture as EntityProfile;
 const response = (body: unknown) => new Response(JSON.stringify(body));
