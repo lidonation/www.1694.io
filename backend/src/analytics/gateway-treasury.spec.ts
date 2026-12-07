@@ -20,7 +20,17 @@ function setup() {
     async (_route: string, { from }: { from: number; to: number }) => ({
       epoch: 515,
       updated_at: '2026-12-03T10:00:00Z',
-      data: [{ epoch: from, deposits_proposal: '9876543210123456' }],
+      data: [
+        {
+          epoch: from,
+          treasury: '1500000000003500',
+          reserves: '6999999999990000',
+          fees: '60',
+          deposits_stake: '50',
+          deposits_drep: '70',
+          deposits_proposal: '9876543210123456',
+        },
+      ],
     }),
   );
   const reader = new GatewayTreasury(
