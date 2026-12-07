@@ -38,7 +38,6 @@ describe('production site claim writer (PostgreSQL)', () => {
     }).initialize();
     await db.query(`CREATE TEMP TABLE drep (id serial PRIMARY KEY,"createdAt" timestamptz DEFAULT now(),"updatedAt" timestamptz DEFAULT now(),"deletedAt" timestamptz);
       CREATE TEMP TABLE signature (id serial PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,"signatureKey" text,signature text,type text,"lastSignedIn" timestamptz);
-      CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY);
       CREATE SCHEMA ${schema};
       SET search_path TO pg_temp,${schema},public;`);
     await new AddSiteEventHistory1795991400000().up({
@@ -47,7 +46,7 @@ describe('production site claim writer (PostgreSQL)', () => {
   });
   beforeEach(async () => {
     await db.query(
-      'TRUNCATE drep,signature,dreps,drep_site_event RESTART IDENTITY',
+      'TRUNCATE drep,signature,drep_site_event RESTART IDENTITY',
     );
   });
   afterAll(async () => {
@@ -114,7 +113,6 @@ describe('production site claim writer (PostgreSQL)', () => {
     await db.query(`CREATE SCHEMA ${raceSchema};
       CREATE TABLE ${raceSchema}.drep (id serial PRIMARY KEY,"deletedAt" timestamptz);
       CREATE TABLE ${raceSchema}.signature (id serial PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,"signatureKey" text,signature text,type text,"lastSignedIn" timestamptz);
-      CREATE TABLE ${raceSchema}.dreps (drep_id text PRIMARY KEY);
       CREATE TABLE ${raceSchema}.drep_site_event (event_key text UNIQUE,event_type text,profile_id int,drep_id text,actor_signature_id int,actor_stake_key text,controller_id text,occurred_at timestamptz,source text,evidence_ref text)`);
     const race = await new DataSource({
       type: 'postgres',
@@ -158,11 +156,10 @@ describe('production site claim writer (PostgreSQL)', () => {
     expect(await db.query('SELECT id FROM drep')).toHaveLength(1);
     expect(await db.query('SELECT * FROM drep_site_event')).toHaveLength(1);
   });
-  it('records the claim under the chain form of the DRep ID, keeping the submitted controller', async () => {
+  it('records the claim under the CIP-129 chain form of the DRep ID, keeping the submitted controller, without reading chain tables', async () => {
     const drep = ChainDRep.new_key_hash(
       Ed25519KeyHash.from_hex('ef'.repeat(28)),
     );
-    await db.query('INSERT INTO dreps VALUES ($1)', [drep.to_bech32(true)]);
     await claimSiteProfile(db, {
       ...input,
       voter_id: drep.to_bech32(false),
