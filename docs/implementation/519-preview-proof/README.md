@@ -1,6 +1,6 @@
 # #519: real Preview native-script credential proof
 
-**Status: chain proof recorded; gateway check passed and 432-block Preview depth approved on 6 December 2026 (see below); #520 implements acceptance.** Four positive kinds and three negative controls are included in Preview blocks. No authenticated incumbent-gateway evidence or Darlington depth approval has been obtained. Do not equate Ogmios acceptance or Koios observations with gateway support.
+**Status: chain proof recorded; gateway check passed and 432-block Preview depth approved on 6 December 2026 (see below); #520 implements acceptance.** Four positive kinds and three negative controls are included in Preview blocks. When this proof was merged, no authenticated incumbent-gateway evidence or depth approval had been obtained. Do not equate Ogmios acceptance or Koios observations with gateway support.
 
 Run date: 6 December 2026. `cardano-cli 11.2.3.0`, current protocol version 11.0, Preview genesis magic 2, testnet.
 

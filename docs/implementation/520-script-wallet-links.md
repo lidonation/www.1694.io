@@ -42,7 +42,9 @@ nonce it reads `GET /txs/{hash}` and the full CBOR, and checks:
 
 A Plutus or not-yet-seen script takes its type from the gateway's `/scripts/{hash}`;
 the reviewer's CBOR comes from `/scripts/{hash}/cbor`. If any read fails, nothing is
-decided and the run is retried. A found attempt is read again each run: gone while the
+decided for that challenge and it is read again next run; a gateway without a
+transaction's CBOR (404) is missing evidence. Every other challenge is still settled
+in the same run, which then fails so the job shows the error. A found attempt is read again each run: gone while the
 challenge lives returns it to `pending`; gone after expiry is `rolled_back`; moved to
 another block re-checks the window and restarts the depth. At **432** successor blocks
 on Preview (not counting the including block) a native script is linked; a Plutus
@@ -78,5 +80,6 @@ row a Plutus script with its CBOR.
 `entity-wallet-links.spec.ts`. `queue-backend`: `wallet-link-proof.spec.ts` checks the
 recorded #519 Preview transactions (four accepted, three lookalikes refused) and runs
 the watcher against PostgreSQL: depth 431 not linked and 432 linked, two concurrent
-runs and a restart make one link, rollback before and after expiry, unavailable evidence,
-and a Plutus script sent to review with no link.
+runs and a restart make one link, rollback before and after expiry, unavailable evidence
+(one unreadable transaction never holds up another challenge), and a Plutus script sent
+to review with no link.
