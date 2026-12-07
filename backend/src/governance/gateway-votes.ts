@@ -42,6 +42,8 @@ export const OPEN_VOTES_MS = 60_000;
 const OPEN_DISTRIBUTION_MS = 15 * 60_000;
 /** Without any DRep vote log yet, a failed read is retried after this. */
 const LOG_RETRY_MS = 5_000;
+/** Full-page retention is bounded, not a chain-finality assertion. */
+export const VOTE_LOG_MAX_AGE_MS = 15 * 60_000;
 const PAGE = 100;
 const MAX_MEMO = 4096;
 
@@ -109,11 +111,12 @@ type Pool = z.infer<typeof poolRow>;
 type Held = { until: number; value: Promise<unknown> };
 interface VoteLog {
   rows: GatewayVote[];
-  /** Rows on full pages, which never change. */
+  /** Rows retained until this log generation expires. */
   settled: number;
   /** The cursor after the last full page. */
   cursor: string | null;
   at: number;
+  expiresAt: number;
 }
 
 const POOL_TYPES = new Set([
@@ -230,9 +233,10 @@ export class GatewayVotes implements OnApplicationBootstrap {
   }
 
   /**
-   * Every DRep vote, in chain order. Full pages never change and are shared
-   * through the cache; the tail is re-read at most once a minute. A failed
-   * refresh keeps serving the last log.
+   * Every DRep vote, in chain order. Full pages are shared within a fixed
+   * 15-minute generation; the tail is re-read at most once a minute. A failed
+   * refresh may serve the previous log only until its generation expires.
+   * This bounds rollback staleness; it does not establish canonical finality.
    *
    * A row's `counted` flag is as of the page's first read: a later vote on the
    * same action replaces it on chain but not in a cached page. Derive the
@@ -240,6 +244,7 @@ export class GatewayVotes implements OnApplicationBootstrap {
    */
   async drepVotes(): Promise<GatewayVote[]> {
     const now = Date.now();
+    if (this.log && now >= this.log.expiresAt) this.log = undefined;
     if (
       this.log &&
       (now - this.log.at < OPEN_VOTES_MS || now < this.logRetryAt)
@@ -255,6 +260,8 @@ export class GatewayVotes implements OnApplicationBootstrap {
 
   private async refreshLog(): Promise<GatewayVote[]> {
     const previous = this.log;
+    const generation = Math.floor(Date.now() / VOTE_LOG_MAX_AGE_MS);
+    const expiresAt = (generation + 1) * VOTE_LOG_MAX_AGE_MS;
     try {
       const rows = previous ? previous.rows.slice(0, previous.settled) : [];
       let settled = rows.length;
@@ -263,13 +270,13 @@ export class GatewayVotes implements OnApplicationBootstrap {
       let settling = true;
       const seen = new Set<string>();
       for (;;) {
-        const key = `votes:drep:after:${after ?? 'start'}`;
+        const key = `votes:drep:v2:${generation}:after:${after ?? 'start'}`;
         const page =
           (settling &&
             (await this.cached<{ rows: GatewayVote[]; next: string | null }>(
               key,
             ))) ||
-          (await this.readLogPage(after, key));
+          (await this.readLogPage(after, key, expiresAt));
         rows.push(...page.rows);
         if (settling && page.rows.length === PAGE && page.next) {
           settled = rows.length;
@@ -280,19 +287,27 @@ export class GatewayVotes implements OnApplicationBootstrap {
         seen.add(page.next);
         after = page.next;
       }
-      this.log = { rows, settled, cursor, at: Date.now() };
+      if (Date.now() >= expiresAt)
+        throw new Error('Vote log generation expired during refresh');
+      this.log = { rows, settled, cursor, at: Date.now(), expiresAt };
       return rows;
     } catch (error) {
       this.logger.warn(
         `DRep votes unavailable (${gatewayFailureReason(error)})`,
       );
-      this.logRetryAt = Date.now() + (previous ? OPEN_VOTES_MS : LOG_RETRY_MS);
-      if (previous) return previous.rows;
+      const usable = previous && Date.now() < previous.expiresAt;
+      this.logRetryAt = Date.now() + (usable ? OPEN_VOTES_MS : LOG_RETRY_MS);
+      if (usable) return previous.rows;
+      this.log = undefined;
       throw new ServiceUnavailableException('DRep votes are unavailable.');
     }
   }
 
-  private async readLogPage(after: string | null, key: string) {
+  private async readLogPage(
+    after: string | null,
+    key: string,
+    expiresAt: number,
+  ) {
     const answer = await this.chain.readGatewayGovernance<unknown>('votes', {
       voter_role: 'drep',
       limit: PAGE,
@@ -302,7 +317,9 @@ export class GatewayVotes implements OnApplicationBootstrap {
       rows: z.array(voteRow).parse(answer.data),
       next: answer.next_cursor ?? null,
     };
-    if (page.rows.length === PAGE && page.next) await this.store(key, page);
+    const ttl = Math.ceil((expiresAt - Date.now()) / 1000);
+    if (page.rows.length === PAGE && page.next && ttl > 0)
+      await this.store(key, page, ttl);
     return page;
   }
 
@@ -518,9 +535,13 @@ export class GatewayVotes implements OnApplicationBootstrap {
     }
   }
 
-  private async store(key: string, value: unknown): Promise<void> {
+  private async store(
+    key: string,
+    value: unknown,
+    ttlSeconds?: number,
+  ): Promise<void> {
     try {
-      await this.cache.set(key, value);
+      await this.cache.set(key, value, ttlSeconds);
     } catch {
       return;
     }

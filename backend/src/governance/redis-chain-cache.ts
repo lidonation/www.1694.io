@@ -4,7 +4,7 @@ import Redis from 'ioredis';
 import { redisConnectionOptions } from 'src/common/redis-connection';
 import type { ChainCache } from './gateway-actions';
 
-/** Gateway answers that never change, shared by every API replica. Keys are per network. */
+/** Shared gateway answers, with optional expiry. Keys are per network. */
 @Injectable()
 export class RedisChainCache implements ChainCache, OnModuleDestroy {
   private readonly redis: Redis;
@@ -28,8 +28,17 @@ export class RedisChainCache implements ChainCache, OnModuleDestroy {
     return raw === null ? null : (JSON.parse(raw) as T);
   }
 
-  async set(key: string, value: unknown): Promise<void> {
-    await this.redis.set(this.prefix + key, JSON.stringify(value));
+  async set(key: string, value: unknown, ttlSeconds?: number): Promise<void> {
+    if (ttlSeconds !== undefined) {
+      if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds <= 0)
+        throw new Error('Chain cache TTL must be a positive integer');
+      await this.redis.set(
+        this.prefix + key,
+        JSON.stringify(value),
+        'EX',
+        ttlSeconds,
+      );
+    } else await this.redis.set(this.prefix + key, JSON.stringify(value));
   }
 
   onModuleDestroy() {
