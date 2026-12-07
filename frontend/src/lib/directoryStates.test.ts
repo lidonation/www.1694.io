@@ -1,3 +1,4 @@
+import { directoryRouteCanonical, parseDirectoryState } from './directory';
 import { expect, test } from 'vitest';
 import {
   hasUnavailableNames,
@@ -21,3 +22,23 @@ test.each([
     expect(hasUnavailableNames(rows)).toBe(expected);
   },
 );
+
+test('Match sort parses only for eligible viewers; both variants are noindex', () => {
+  for (const order of ['asc', 'desc']) {
+    const params = { sort: 'match', order, page: '2', on_chain: 'active' };
+    expect(parseDirectoryState(params)).toMatchObject({
+      sort: 'voting_power',
+      order: 'desc',
+      page: 2,
+      onChainStatus: 'active',
+    });
+    expect(parseDirectoryState(params, true)).toMatchObject({
+      sort: 'match',
+      order,
+    });
+    expect(directoryRouteCanonical(params)).toEqual({
+      indexable: false,
+      query: `on_chain=active&sort=match&order=${order}&page=2`,
+    });
+  }
+});

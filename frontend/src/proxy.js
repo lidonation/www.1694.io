@@ -17,7 +17,7 @@ import {
 } from '@/lib/publicMetadata';
 import { actionListCanonical } from '@/lib/onChainActionList';
 import { parseActionListParams } from '@/lib/governanceActionParams';
-import { directoryCanonical, parseDirectoryState } from '@/lib/directory';
+import { directoryRouteCanonical } from '@/lib/directory';
 import { headerDestinations } from '@/components/layout/header.types';
 import {
   governanceActionPath,
@@ -87,7 +87,7 @@ function qualifyAlternates(response, request, parts) {
     for (const [key, value] of request.nextUrl.searchParams) {
       if (!(key in params)) params[key] = value;
     }
-    variant = directoryCanonical(parseDirectoryState(params));
+    variant = directoryRouteCanonical(params);
   }
   const metadata = publicRouteMetadata(parts[0], path, variant);
   const languages = metadata.alternates?.languages;

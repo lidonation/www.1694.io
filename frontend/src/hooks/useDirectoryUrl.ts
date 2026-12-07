@@ -9,7 +9,7 @@ import {
 } from '@/lib/directory';
 
 // `replace`, so Back leaves the directory instead of undoing one filter.
-export function useDirectoryUrl() {
+export function useDirectoryUrl(matchEligible = false) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
@@ -42,6 +42,7 @@ export function useDirectoryUrl() {
     Object.fromEntries(
       [...new Set(effective.keys())].map((key) => [key, effective.getAll(key)]),
     ),
+    matchEligible,
   );
   const write = (
     changes: Partial<Record<DirectoryParam, string | undefined>>,

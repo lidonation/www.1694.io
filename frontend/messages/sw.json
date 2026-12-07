@@ -669,6 +669,17 @@
     "signInFirst": "Ingia kwanza"
   },
   "directory": {
+    "match": {
+      "label": "Ulinganifu",
+      "count": "{matched} kati ya {shared}",
+      "tooFew": "{shared} za pamoja, hazitoshi",
+      "accessibleScore": "Ulinganifu {percent}, {matched} kati ya hatua {shared} za pamoja",
+      "signIn": "Ingia na utoe ishara kuhusu hatua ili kuona jinsi kila DRep anavyolingana nawe.",
+      "signal": "Toa ishara kuhusu hatua katika Kituo cha Upigaji Kura ili kuona jinsi kila DRep anavyolingana nawe.",
+      "loading": "Inapakia ulinganifu…",
+      "failed": "Imeshindwa kupakia ulinganifu",
+      "noScores": "Asilimia ya ulinganifu inahitaji angalau hatua tano za pamoja."
+    },
     "title": "DReps",
     "lead": "Wawakilishi waliokabidhiwa (DReps) hupigia kura hatua za utawala kwa nguvu ya kura waliyokabidhiwa. Walinganishe hapa, fungua wasifu kusoma rekodi yao, kisha kabidhi kutoka kwenye wasifu.",
     "what": "DRep ni nini?",
@@ -713,7 +724,9 @@
         "delegators-desc": "Wakabidhi, wengi kwanza",
         "delegators-asc": "Wakabidhi, wachache kwanza",
         "votes-desc": "Kura, nyingi kwanza",
-        "votes-asc": "Kura, chache kwanza"
+        "votes-asc": "Kura, chache kwanza",
+        "match-desc": "Ulinganifu nami, mkubwa zaidi kwanza",
+        "match-asc": "Ulinganifu nami, mdogo zaidi kwanza"
       },
       "groups": {
         "onChainStatus": "Hali",

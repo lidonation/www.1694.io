@@ -1095,6 +1095,17 @@
     "signInFirst": "Sign in first"
   },
   "directory": {
+    "match": {
+      "label": "Match",
+      "count": "{matched} of {shared}",
+      "tooFew": "{shared} shared, too few",
+      "accessibleScore": "Match {percent}, {matched} of {shared} shared actions",
+      "signIn": "Sign in and signal on actions to see how each DRep matches you.",
+      "signal": "Signal on actions in the Voting Center to see how each DRep matches you.",
+      "loading": "Loading Match…",
+      "failed": "Match could not load",
+      "noScores": "A Match percentage needs at least five shared actions."
+    },
     "home": "Home",
     "metaTitle": "DReps — compare Cardano representatives",
     "figures": "Governance figures",
@@ -1139,7 +1150,9 @@
         "delegators-desc": "Delegators, most first",
         "delegators-asc": "Delegators, fewest first",
         "votes-desc": "Votes, most first",
-        "votes-asc": "Votes, fewest first"
+        "votes-asc": "Votes, fewest first",
+        "match-desc": "Match with me, best first",
+        "match-asc": "Match with me, lowest first"
       },
       "groups": {
         "onChainStatus": "Status",

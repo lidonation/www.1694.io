@@ -669,6 +669,17 @@
     "signInFirst": "Đăng nhập trước"
   },
   "directory": {
+    "match": {
+      "label": "Mức tương đồng",
+      "count": "{matched} trên {shared}",
+      "tooFew": "{shared} hành động chung, chưa đủ",
+      "accessibleScore": "Mức tương đồng {percent}, {matched} trên {shared} hành động chung",
+      "signIn": "Đăng nhập và bày tỏ ý kiến về các hành động để xem mức tương đồng với từng DRep.",
+      "signal": "Bày tỏ ý kiến về các hành động trong Trung tâm bỏ phiếu để xem mức tương đồng với từng DRep.",
+      "loading": "Đang tải mức tương đồng…",
+      "failed": "Không thể tải mức tương đồng",
+      "noScores": "Cần ít nhất năm hành động chung để tính tỷ lệ tương đồng."
+    },
     "title": "DRep",
     "lead": "Đại diện được ủy quyền (DRep) bỏ phiếu cho các hành động quản trị bằng quyền biểu quyết được ủy quyền cho họ. So sánh họ tại đây, mở hồ sơ để xem thành tích, rồi ủy quyền từ hồ sơ.",
     "what": "DRep là gì?",
@@ -713,7 +724,9 @@
         "delegators-desc": "Người ủy quyền, nhiều nhất trước",
         "delegators-asc": "Người ủy quyền, ít nhất trước",
         "votes-desc": "Phiếu bầu, nhiều nhất trước",
-        "votes-asc": "Phiếu bầu, ít nhất trước"
+        "votes-asc": "Phiếu bầu, ít nhất trước",
+        "match-desc": "Tương đồng với tôi, cao nhất trước",
+        "match-asc": "Tương đồng với tôi, thấp nhất trước"
       },
       "groups": {
         "onChainStatus": "Trạng thái",

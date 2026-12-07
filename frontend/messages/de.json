@@ -669,6 +669,17 @@
     "signInFirst": "Zuerst anmelden"
   },
   "directory": {
+    "match": {
+      "label": "Übereinstimmung",
+      "count": "{matched} von {shared}",
+      "tooFew": "{shared} gemeinsam, zu wenige",
+      "accessibleScore": "Übereinstimmung {percent}, {matched} von {shared} gemeinsamen Aktionen",
+      "signIn": "Melde dich an und gib Signale zu Aktionen ab, um deine Übereinstimmung mit jedem DRep zu sehen.",
+      "signal": "Gib im Abstimmungszentrum Signale zu Aktionen ab, um deine Übereinstimmung mit jedem DRep zu sehen.",
+      "loading": "Übereinstimmung wird geladen …",
+      "failed": "Übereinstimmung konnte nicht geladen werden",
+      "noScores": "Für einen Prozentwert sind mindestens fünf gemeinsame Aktionen nötig."
+    },
     "home": "Startseite",
     "metaTitle": "DReps — Cardano-Vertreter vergleichen",
     "figures": "Governance-Kennzahlen",
@@ -713,7 +724,9 @@
         "delegators-desc": "Delegatoren, meiste zuerst",
         "delegators-asc": "Delegatoren, wenigste zuerst",
         "votes-desc": "Stimmen, meiste zuerst",
-        "votes-asc": "Stimmen, wenigste zuerst"
+        "votes-asc": "Stimmen, wenigste zuerst",
+        "match-desc": "Übereinstimmung mit mir, höchste zuerst",
+        "match-asc": "Übereinstimmung mit mir, niedrigste zuerst"
       },
       "groups": {
         "onChainStatus": "Status",
