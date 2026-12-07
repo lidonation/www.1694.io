@@ -23,12 +23,12 @@ export function epochCalendar(config: ConfigService): EpochCalendar {
   if (!base)
     throw new ServiceUnavailableException('Unknown Cardano epoch calendar');
   const override = config.get<string>('CARDANO_EPOCH_ANCHOR_MS');
-  if (override == null) return base;
+  if (!override) return base;
   if (!/^\d+$/.test(override) || !Number.isSafeInteger(Number(override)))
     throw new ServiceUnavailableException('Invalid epoch anchor');
   return [Number(override), base[1]];
 }
 
 /** For events with only a timestamp. Always prefer a chain-provided block epoch. */
-export const epochAtSql = (timestamp: string, calendar: '$1' | '$5') =>
+export const epochAtSql = (timestamp: string, calendar: `$${number}`) =>
   `floor((extract(epoch FROM ${timestamp})*1000 - (${calendar}::numeric[])[1])/(${calendar}::numeric[])[2])::integer`;

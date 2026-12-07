@@ -71,6 +71,13 @@ const envFields = z.looseObject({
   CARDANO_API_URL: z.url({ protocol: /^https?$/ }),
   CARDANO_API_PROJECT_ID: z.string().trim().min(1),
   CARDANO_NETWORK: z.enum(['mainnet', 'preview']),
+  /** Test-only epoch-zero override in milliseconds; checked at boot so a typo cannot 503 every timeline. */
+  CARDANO_EPOCH_ANCHOR_MS: unsetIfEmpty(
+    z
+      .string()
+      .regex(/^\d+$/)
+      .refine((v) => Number.isSafeInteger(Number(v))),
+  ),
   KOIOS_TREASURY_URL: z.url({ protocol: /^https$/ }),
   GOVERNANCE_STAKE_TALLIES_ENABLED: unsetIfEmpty(z.enum(['true', 'false'])),
   IPFS_GATEWAY_URL: url,
