@@ -6,12 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { SiteNotFound } from '@/app/[locale]/not-found';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
-import { StatePanel } from '@/components/ui/StatePanel';
 import {
   disputeSubjects,
   disputeWrites,
-  emptyQueues,
-  loadFailed,
   longDate,
   shortDate,
   type Writes,
@@ -25,8 +22,9 @@ import {
   reviewNotFound,
   type Dispute,
 } from '@/services/requests/reviewer';
+import { reviewPath } from '@/lib/reviewRoutes';
 import {
-  ListStates,
+  ItemLoadFailed,
   ReviewCrumbs,
   ReviewLoading,
   useReviewTitle,
@@ -41,7 +39,7 @@ import {
   ReasonField,
   type Notice,
 } from './ReviewParts';
-import { Pages, QueueTable } from './QueueTable';
+import { QueueList } from './QueueTable';
 import { reviewKey, useReviewRefresh, useReviewSession } from './useReview';
 
 const disputeTitle = (dispute: Dispute) =>
@@ -49,72 +47,40 @@ const disputeTitle = (dispute: Dispute) =>
 const wordsId = 'review-dispute-words';
 
 export function DisputesList() {
-  const pathname = usePathname();
-  const { identity } = useReviewSession();
-  const [page, setPage] = useState(1);
-  const query = useQuery({
-    queryKey: reviewKey(identity, 'disputes', page),
-    queryFn: ({ signal }) => listDisputes(page, signal),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-  if (reviewNotFound(query.error)) return <SiteNotFound pathname={pathname} />;
   return (
-    <ListStates
-      loading={query.isPending}
-      failed={query.isError}
-      onRetry={() => void query.refetch()}
-      failedCopy={loadFailed('disputes')}
-    >
-      {query.data && !query.data.data.length && page === 1 ? (
-        <StatePanel headingLevel={2} title={emptyQueues.disputes.title}>
-          {emptyQueues.disputes.body}
-        </StatePanel>
-      ) : (
-        <>
-          <QueueTable
-            caption="Disputes, oldest first"
-            rows={query.data?.data ?? []}
-            getRowKey={(dispute) => dispute.reference}
-            href={(dispute) => `/review/disputes/${dispute.reference}`}
-            title={(dispute) => disputeSubjects[dispute.subject]}
-            columns={[
-              { key: 'about', header: 'About', cell: () => null },
-              {
-                key: 'entity',
-                header: 'Entity',
-                cell: (dispute) => (
-                  <span translate="no">{dispute.entity.name}</span>
-                ),
-              },
-              {
-                key: 'by',
-                header: 'Raised by',
-                cell: (dispute) => (
-                  <span translate="no">{disputeText(dispute.email)}</span>
-                ),
-              },
-              {
-                key: 'sent',
-                header: 'Sent',
-                cell: (dispute) => shortDate(dispute.submittedAt),
-              },
-              {
-                key: 'state',
-                header: 'State',
-                cell: (dispute) =>
-                  dispute.state === 'open' ? 'New' : 'Closed',
-              },
-            ]}
-          />
-          <Pages
-            page={page}
-            next={Boolean(query.data?.next)}
-            onPage={setPage}
-          />
-        </>
-      )}
-    </ListStates>
+    <QueueList
+      queue="disputes"
+      load={listDisputes}
+      caption="Disputes, oldest first"
+      getRowKey={(dispute) => dispute.reference}
+      href={(dispute) => reviewPath('disputes', dispute.reference)}
+      title={(dispute) => disputeSubjects[dispute.subject]}
+      columns={[
+        { key: 'about', header: 'About', cell: () => null },
+        {
+          key: 'entity',
+          header: 'Entity',
+          cell: (dispute) => <span translate="no">{dispute.entity.name}</span>,
+        },
+        {
+          key: 'by',
+          header: 'Raised by',
+          cell: (dispute) => (
+            <span translate="no">{disputeText(dispute.email)}</span>
+          ),
+        },
+        {
+          key: 'sent',
+          header: 'Sent',
+          cell: (dispute) => shortDate(dispute.submittedAt),
+        },
+        {
+          key: 'state',
+          header: 'State',
+          cell: (dispute) => (dispute.state === 'open' ? 'New' : 'Closed'),
+        },
+      ]}
+    />
   );
 }
 
@@ -132,23 +98,12 @@ export function DisputeItem({ id }: { id: string }) {
   if (query.isPending) return <ReviewLoading />;
   if (!query.data)
     return (
-      <>
-        <ReviewCrumbs section="disputes" item="Dispute" />
-        <StatePanel
-          headingLevel={1}
-          title="We could not load this dispute"
-          actions={[
-            {
-              variant: 'secondary',
-              onClick: () => void query.refetch(),
-              children: 'Try again',
-            },
-          ]}
-        >
-          Nothing was changed. Try again; if it keeps failing, the service may
-          be down.
-        </StatePanel>
-      </>
+      <ItemLoadFailed
+        section="disputes"
+        crumb="Dispute"
+        title="We could not load this dispute"
+        onRetry={() => void query.refetch()}
+      />
     );
   return (
     <DisputePage
@@ -161,6 +116,12 @@ export function DisputeItem({ id }: { id: string }) {
 }
 
 type Saved = { changed: boolean; writes: Writes; on: Date };
+
+/** How a closed dispute was closed; older closes may not say. */
+function closedHow(changed: boolean | null) {
+  if (changed === null) return 'Closed';
+  return changed ? 'Closed with a change' : 'Closed with no change';
+}
 
 function DisputePage({
   dispute,
@@ -226,11 +187,12 @@ function DisputePage({
       });
     }
     const changed = choice === 'changed';
+    const sent = words.trim();
     const on = new Date();
     setPending(true);
     setNotice(null);
     try {
-      await closeDispute(dispute.reference, { changed, words });
+      await closeDispute(dispute.reference, { changed, words: sent });
     } catch (error) {
       setPending(false);
       if (reviewNotFound(error)) return setDenied(true);
@@ -251,7 +213,7 @@ function DisputePage({
     setPending(false);
     setSaved({
       changed,
-      writes: disputeWrites(dispute, changed, words, on),
+      writes: disputeWrites(dispute, changed, sent, on),
       on,
     });
     setPageNotice({
@@ -272,13 +234,7 @@ function DisputePage({
     <DecisionPanel
       title="Decision"
       state={state}
-      stateLine={`${
-        (saved?.changed ?? dispute.changed) === null
-          ? 'Closed'
-          : (saved?.changed ?? dispute.changed)
-            ? 'Closed with a change'
-            : 'Closed with no change'
-      }${saved ? ' by you' : ''}, ${longDate(dispute.closedAt ?? saved?.on ?? new Date())}`}
+      stateLine={`${closedHow(saved?.changed ?? dispute.changed)}${saved ? ' by you' : ''}, ${longDate(dispute.closedAt ?? saved?.on ?? new Date())}`}
       intro={
         !saved && dispute.outcome ? (
           <p className="whitespace-pre-wrap">
@@ -289,11 +245,11 @@ function DisputePage({
       writes={saved ? saved.writes : undefined}
       footer={
         nextDispute ? (
-          <Link href={`/review/disputes/${nextDispute.reference}`}>
+          <Link href={reviewPath('disputes', nextDispute.reference)}>
             {`Next dispute: ${disputeSubjects[nextDispute.subject]}`}
           </Link>
         ) : (
-          <Link href="/review/disputes">Back to the queue</Link>
+          <Link href={reviewPath('disputes')}>Back to the queue</Link>
         )
       }
     />
@@ -330,7 +286,7 @@ function DisputePage({
         pending,
         disabled: stale,
         onSave: () => void save(),
-        cancelHref: '/review/disputes',
+        cancelHref: reviewPath('disputes'),
       }}
       footer={
         stale ? (
@@ -407,7 +363,7 @@ function DisputePage({
                 Closing a dispute changes nothing by itself. Revoke the link,
                 remove a manager or untie an action where it lives:
               </p>
-              <Link href={`/review/entities/${entity.slug}`}>
+              <Link href={reviewPath('entities', entity.slug)}>
                 {`Open ${entity.name} in Entities`}
               </Link>
             </ReadingSection>

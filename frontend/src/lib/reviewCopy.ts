@@ -93,10 +93,18 @@ export const emptyQueues: Record<
     body: 'A change to a name, logo or website appears here when a manager saves it. Description and social links show at once and never wait here.',
   },
 };
+/** Under every "We could not load …" title. */
+export const loadFailedBody =
+  'Nothing was changed. Try again; if it keeps failing, the service may be down.';
 export const loadFailed = (section: 'claims' | 'disputes' | 'changes') => ({
   title: `We could not load the ${section === 'changes' ? 'changes waiting' : section}`,
-  body: 'Nothing was changed. Try again; if it keeps failing, the service may be down.',
+  body: loadFailedBody,
 });
+/** A later page that came back empty: the queue moved on while it was read. */
+export const pastTheEnd = {
+  title: 'Nothing more is waiting',
+  body: 'Everything waiting is on the earlier pages.',
+};
 export const menuCopy = {
   item: 'Review',
   waiting: (count: number) => `${count} waiting`,
@@ -165,6 +173,12 @@ export type Writes = {
   recordNote?: string;
   told: { who: string; words: string }[];
 };
+/** "Name, website and logo". */
+export function joinAnd(items: string[]) {
+  if (items.length < 2) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
 const quoted = (value: string) => `“${value.trim() || '…'}”`;
 const nothing = 'Nothing.';
 

@@ -1,10 +1,75 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import { Link as LocaleLink } from '@/navigation';
+import { SiteNotFound } from '@/app/[locale]/not-found';
 import { Button } from '@/components/ui/Button';
+import { StatePanel } from '@/components/ui/StatePanel';
 import { Table, type TableColumn } from '@/components/ui/Table';
 import { cx, focusRing } from '@/components/ui/classes';
+import { emptyQueues, loadFailed, pastTheEnd } from '@/lib/reviewCopy';
+import {
+  reviewNotFound,
+  type CountedQueue,
+} from '@/services/requests/reviewer';
+import { ListStates } from './ReviewChrome';
+import { reviewKey, useReviewSession } from './useReview';
+
+type QueueTableProps<Row> = {
+  caption: string;
+  getRowKey: (row: Row) => string;
+  href: (row: Row) => string;
+  title: (row: Row) => ReactNode;
+  columns: { key: string; header: string; cell: (row: Row) => ReactNode }[];
+};
+
+/**
+ * One counted queue read page by page: not found for anyone off the list, then
+ * loading, could not load, nothing waiting, or the table with Previous and Next.
+ */
+export function QueueList<Row>({
+  queue,
+  load,
+  ...table
+}: QueueTableProps<Row> & {
+  queue: CountedQueue;
+  load: (
+    page: number,
+    signal: AbortSignal,
+  ) => Promise<{ data: Row[]; next: boolean }>;
+}) {
+  const pathname = usePathname();
+  const { identity } = useReviewSession();
+  const [page, setPage] = useState(1);
+  const query = useQuery({
+    queryKey: reviewKey(identity, queue, page),
+    queryFn: ({ signal }) => load(page, signal),
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  if (reviewNotFound(query.error)) return <SiteNotFound pathname={pathname} />;
+  const rows = query.data?.data ?? [];
+  const empty = page === 1 ? emptyQueues[queue] : pastTheEnd;
+  return (
+    <ListStates
+      loading={query.isPending}
+      failed={query.isError}
+      onRetry={() => void query.refetch()}
+      failedCopy={loadFailed(queue)}
+    >
+      {rows.length ? (
+        <QueueTable {...table} rows={rows} />
+      ) : (
+        <StatePanel headingLevel={2} title={empty.title}>
+          {empty.body}
+        </StatePanel>
+      )}
+      <Pages page={page} next={Boolean(query.data?.next)} onPage={setPage} />
+    </ListStates>
+  );
+}
 
 /**
  * A queue's table from 1024 px and one card per item below it. The first cell
@@ -18,14 +83,7 @@ export function QueueTable<Row>({
   href,
   title,
   columns,
-}: {
-  caption: string;
-  rows: Row[];
-  getRowKey: (row: Row) => string;
-  href: (row: Row) => string;
-  title: (row: Row) => ReactNode;
-  columns: { key: string; header: string; cell: (row: Row) => ReactNode }[];
-}) {
+}: QueueTableProps<Row> & { rows: Row[] }) {
   const link = (row: Row) => (
     <LocaleLink
       href={href(row)}

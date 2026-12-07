@@ -94,6 +94,9 @@ export async function saveEntityDetails(
   }
 }
 
+/** A logo a manager uploaded, which the API serves; curated logos are site assets. */
+export const isUploadedLogo = (path: string) =>
+  path.startsWith('/entity-logos/');
 /** Where the API serves an uploaded logo; curated logos are site assets. */
 export const entityLogoSource = (path: string) =>
-  path.startsWith('/entity-logos/') ? api(path) : path;
+  isUploadedLogo(path) ? api(path) : path;

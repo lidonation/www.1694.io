@@ -13,12 +13,11 @@ import { EntityTile } from '@/components/entities/EntityTile';
 import {
   changesTotals,
   changesWrites,
-  emptyQueues,
   fieldNames,
+  joinAnd,
   kindLabel,
   logoLine,
   type LogoMeasure,
-  loadFailed,
   longDate,
   shortDate,
   websiteDomain,
@@ -26,7 +25,10 @@ import {
   type Writes,
 } from '@/lib/reviewCopy';
 import { detailLogo, detailText } from '@/lib/entityDetails';
-import { entityLogoSource } from '@/services/requests/entityDetails';
+import {
+  entityLogoSource,
+  isUploadedLogo,
+} from '@/services/requests/entityDetails';
 import {
   listChanges,
   readChanges,
@@ -36,8 +38,9 @@ import {
   type ChangesItem,
   type ReviewChange,
 } from '@/services/requests/reviewer';
+import { reviewPath } from '@/lib/reviewRoutes';
 import {
-  ListStates,
+  ItemLoadFailed,
   ReviewCrumbs,
   ReviewLoading,
   useReviewTitle,
@@ -49,83 +52,64 @@ import {
   ReasonField,
   type Notice,
 } from './ReviewParts';
-import { Pages, QueueTable } from './QueueTable';
+import { QueueList } from './QueueTable';
 import { reviewKey, useReviewRefresh, useReviewSession } from './useReview';
 
 const changesTitle = (item: ChangesItem) => `Changes to ${item.entity.name}`;
 const reasonId = (change: ReviewChange) => `review-change-${change.id}`;
 const order = ['name', 'website', 'logo'] as const;
-/** "Name, website and logo". */
-const whatChanged = (item: ChangesItem) => {
-  const names = order
-    .filter((field) => item.changes.some((c) => c.field === field))
-    .map((field, index) =>
+/** "Name, website and logo": field names as one sentence's start. */
+const fieldList = (fields: ReviewChange['field'][]) =>
+  joinAnd(
+    fields.map((field, index) =>
       index ? fieldNames[field].toLowerCase() : fieldNames[field],
-    );
-  return names.length > 1
-    ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-    : names[0];
-};
+    ),
+  );
+const whatChanged = (item: ChangesItem) =>
+  fieldList(
+    order.filter((field) => item.changes.some((c) => c.field === field)),
+  );
+/** What the page says once the decisions are saved. */
+function savedBody(approved: ReviewChange['field'][], total: number) {
+  const told = `The manager was told about ${total === 1 ? 'it' : `all ${total}`}.`;
+  if (!approved.length) return `Nothing changed on the profile. ${told}`;
+  const shown =
+    approved.length === 1
+      ? `${fieldList(approved)} shows on the profile now and is in the Record.`
+      : `${fieldList(approved)} show on the profile now and are in the Record.`;
+  return `${shown} ${told}`;
+}
 const rightsStatement = 'I have the right to use this logo';
 
 export function ChangesList() {
-  const pathname = usePathname();
-  const { identity } = useReviewSession();
-  const [page, setPage] = useState(1);
-  const query = useQuery({
-    queryKey: reviewKey(identity, 'changes', page),
-    queryFn: ({ signal }) => listChanges(page, signal),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-  if (reviewNotFound(query.error)) return <SiteNotFound pathname={pathname} />;
   return (
-    <ListStates
-      loading={query.isPending}
-      failed={query.isError}
-      onRetry={() => void query.refetch()}
-      failedCopy={loadFailed('changes')}
-    >
-      {query.data && !query.data.data.length && page === 1 ? (
-        <StatePanel headingLevel={2} title={emptyQueues.changes.title}>
-          {emptyQueues.changes.body}
-        </StatePanel>
-      ) : (
-        <>
-          <QueueTable
-            caption="Changes waiting, oldest first"
-            rows={query.data?.data ?? []}
-            getRowKey={(item) => item.entity.id}
-            href={(item) => `/review/changes/${item.entity.slug}`}
-            title={(item) => <span translate="no">{item.entity.name}</span>}
-            columns={[
-              {
-                key: 'entity',
-                header: 'Entity',
-                cell: (item) => (
-                  <span className="type-body-small text-text-secondary">
-                    {kindLabel(item.entity.kind)}
-                  </span>
-                ),
-              },
-              { key: 'what', header: 'What changed', cell: whatChanged },
-              { key: 'by', header: 'Asked by', cell: () => 'A manager' },
-              {
-                key: 'sent',
-                header: 'Sent',
-                cell: (item) => shortDate(item.submittedAt),
-              },
-              { key: 'state', header: 'State', cell: () => 'Waiting' },
-            ]}
-          />
-          <Pages
-            page={page}
-            next={Boolean(query.data?.next)}
-            onPage={setPage}
-          />
-        </>
-      )}
-    </ListStates>
+    <QueueList
+      queue="changes"
+      load={listChanges}
+      caption="Changes waiting, oldest first"
+      getRowKey={(item) => item.entity.id}
+      href={(item) => reviewPath('changes', item.entity.slug)}
+      title={(item) => <span translate="no">{item.entity.name}</span>}
+      columns={[
+        {
+          key: 'entity',
+          header: 'Entity',
+          cell: (item) => (
+            <span className="type-body-small text-text-secondary">
+              {kindLabel(item.entity.kind)}
+            </span>
+          ),
+        },
+        { key: 'what', header: 'What changed', cell: whatChanged },
+        { key: 'by', header: 'Asked by', cell: () => 'A manager' },
+        {
+          key: 'sent',
+          header: 'Sent',
+          cell: (item) => shortDate(item.submittedAt),
+        },
+        { key: 'state', header: 'State', cell: () => 'Waiting' },
+      ]}
+    />
   );
 }
 export function ChangesItemPage({ slug }: { slug: string }) {
@@ -145,23 +129,12 @@ export function ChangesItemPage({ slug }: { slug: string }) {
   if (query.isPending && !decided) return <ReviewLoading />;
   if (query.isError && !decided)
     return (
-      <>
-        <ReviewCrumbs section="changes" item={slug} />
-        <StatePanel
-          headingLevel={1}
-          title="We could not load these changes"
-          actions={[
-            {
-              variant: 'secondary',
-              onClick: () => void query.refetch(),
-              children: 'Try again',
-            },
-          ]}
-        >
-          Nothing was changed. Try again; if it keeps failing, the service may
-          be down.
-        </StatePanel>
-      </>
+      <ItemLoadFailed
+        section="changes"
+        crumb={slug}
+        title="We could not load these changes"
+        onRetry={() => void query.refetch()}
+      />
     );
   if (!item)
     return (
@@ -173,7 +146,7 @@ export function ChangesItemPage({ slug }: { slug: string }) {
           actions={[
             {
               variant: 'secondary',
-              href: '/review/changes',
+              href: reviewPath('changes'),
               children: 'Back to Changes waiting',
             },
           ]}
@@ -283,7 +256,11 @@ function ChangesPage({
           const choice = choices[change.id] as ChangeChoice;
           return choice.decision === 'approve'
             ? { id: change.id, decision: 'approve' }
-            : { id: change.id, decision: 'refuse', reason: choice.reason };
+            : {
+                id: change.id,
+                decision: 'refuse',
+                reason: choice.reason.trim(),
+              };
         }),
       );
     } catch (error) {
@@ -304,9 +281,9 @@ function ChangesPage({
       });
     }
     setPending(false);
-    const approved = changes.filter(
-      (change) => choices[change.id]?.decision === 'approve',
-    );
+    const approved = changes
+      .filter((change) => choices[change.id]?.decision === 'approve')
+      .map((change) => change.field);
     setSaved({ writes: changesWrites(changes, choices, on), on });
     onSaved({
       ...item,
@@ -318,21 +295,14 @@ function ChangesPage({
               ...change,
               state: 'declined',
               decidedAt: on.toISOString(),
-              reason: choice.reason,
+              reason: choice.reason.trim(),
             };
       }),
     });
-    const names = approved.map((change, index) =>
-      index ? fieldNames[change.field].toLowerCase() : fieldNames[change.field],
-    );
     setPageNotice({
       kind: 'success',
       title: 'Decisions saved',
-      body: `${
-        names.length
-          ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} show` : `${names[0]} shows`} on the profile now and ${names.length > 1 ? 'are' : 'is'} in the Record.`
-          : 'Nothing changed on the profile.'
-      } The manager was told about ${changes.length === 1 ? 'it' : `all ${changes.length}`}.`,
+      body: savedBody(approved, changes.length),
     });
     void refresh();
   }
@@ -347,11 +317,11 @@ function ChangesPage({
       writes={saved ? saved.writes : undefined}
       footer={
         nextItem ? (
-          <Link href={`/review/changes/${nextItem.entity.slug}`}>
+          <Link href={reviewPath('changes', nextItem.entity.slug)}>
             {`Next: changes to ${nextItem.entity.name}`}
           </Link>
         ) : (
-          <Link href="/review/changes">Back to the queue</Link>
+          <Link href={reviewPath('changes')}>Back to the queue</Link>
         )
       }
     />
@@ -368,7 +338,7 @@ function ChangesPage({
         pending,
         disabled: stale,
         onSave: () => void save(),
-        cancelHref: '/review/changes',
+        cancelHref: reviewPath('changes'),
       }}
       footer={
         stale ? (
@@ -563,7 +533,7 @@ function Value({
       );
     return (
       <LogoPreview
-        src={entityLogoSource(logo.light)}
+        path={logo.light}
         alt={asked ? 'Logo asked for' : 'Logo shown now'}
         rights={
           asked &&
@@ -585,15 +555,26 @@ function Value({
 
 type LogoFacts = LogoMeasure & { url: string };
 
+/** What the line under a logo says while it is read, once read, or if it cannot be. */
+function logoFactsText(facts: LogoFacts | null | 'failed') {
+  if (facts === 'failed') return 'Its type and size could not be read.';
+  return facts ? logoLine(facts) : 'Reading its type and size…';
+}
+
+/**
+ * A logo read once, as a file: the image shows that file and the line says its
+ * type, pixels and size. Only the API's own logo paths are sent the session.
+ */
 function LogoPreview({
-  src,
+  path,
   alt,
   rights,
 }: {
-  src: string;
+  path: string;
   alt: string;
   rights: boolean;
 }) {
+  const src = entityLogoSource(path);
   const [facts, setFacts] = useState<LogoFacts | null | 'failed'>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -602,7 +583,7 @@ function LogoPreview({
       try {
         // The API serves a waiting logo only to a reviewer, with the session cookie.
         const response = await fetch(src, {
-          credentials: 'include',
+          credentials: isUploadedLogo(path) ? 'include' : 'same-origin',
           signal: controller.signal,
         });
         if (!response.ok) throw new Error('Logo unavailable');
@@ -627,25 +608,28 @@ function LogoPreview({
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [src]);
-  const measured = facts && facts !== 'failed' ? facts : null;
+  }, [path, src]);
+  const frame =
+    'border-border-subtle bg-surface-page rounded-medium size-24 border object-contain';
+  let image = <span aria-hidden="true" className={`${frame} block`} />;
+  if (facts === 'failed')
+    image = (
+      // eslint-disable-next-line @next/next/no-img-element -- A logo waiting for review is served privately by the API, which the image optimizer cannot read.
+      <img src={src} alt={alt} className={frame} />
+    );
+  else if (facts)
+    image = (
+      // eslint-disable-next-line @next/next/no-img-element -- The file already read above, shown from memory.
+      <img src={facts.url} alt={alt} className={frame} />
+    );
   return (
     <span className="flex flex-col items-start gap-2">
-      {/* eslint-disable-next-line @next/next/no-img-element -- A logo waiting for review is served privately by the API, which the image optimizer cannot read. */}
-      <img
-        src={measured?.url ?? src}
-        alt={alt}
-        className="border-border-subtle bg-surface-page rounded-medium size-24 border object-contain"
-      />
+      {image}
       <span
         className="type-body-small text-text-secondary"
         data-review-logo-facts
       >
-        {measured
-          ? logoLine(measured)
-          : facts === 'failed'
-            ? 'Its type and size could not be read.'
-            : 'Reading its type and size…'}
+        {logoFactsText(facts)}
         {rights ? ` · “${rightsStatement}” ticked` : ''}
       </span>
     </span>

@@ -11,17 +11,23 @@ import { SelectButton } from '@/components/ui/SelectButton';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { cx, focusRing } from '@/components/ui/classes';
 import {
+  loadFailedBody,
   queueName,
   sectionIntros,
   sectionLabels,
   unbuiltSections,
 } from '@/lib/reviewCopy';
 import {
+  isReviewSection,
+  reviewPath,
+  reviewQueues,
+  reviewSections,
+  type ReviewSection,
+} from '@/lib/reviewRoutes';
+import {
   countedQueues,
   isCountedQueue,
-  reviewQueues,
   type ReviewCounts,
-  type ReviewSection,
 } from '@/services/requests/reviewer';
 import { ChangesItemPage, ChangesList } from './ChangesQueue';
 import { ClaimItem, ClaimsList } from './ClaimsQueue';
@@ -51,8 +57,7 @@ export function ReviewArea({
             { onClick: () => void counts.refetch(), children: 'Try again' },
           ]}
         >
-          Nothing was changed. Try again; if it keeps failing, the service may
-          be down.
+          {loadFailedBody}
         </StatePanel>
       </div>
     );
@@ -76,7 +81,7 @@ export function ReviewArea({
 function FirstQueue({ counts }: { counts: ReviewCounts }) {
   const router = useRouter();
   const queue = countedQueues.find((q) => counts[q] > 0) ?? 'claims';
-  useEffect(() => router.replace(`/review/${queue}`), [queue, router]);
+  useEffect(() => router.replace(reviewPath(queue)), [queue, router]);
   return <ReviewLoading />;
 }
 
@@ -131,7 +136,7 @@ function QueueColumn({
     return (
       <li key={q}>
         <LocaleLink
-          href={`/review/${q}`}
+          href={reviewPath(q)}
           aria-current={current ? 'page' : undefined}
           aria-label={queueName(q, waiting)}
           className={cx(
@@ -167,11 +172,13 @@ function QueueColumn({
           label="Choose a queue"
           labelAboveOnMobile
           value={section}
-          options={[...reviewQueues, 'entities' as const].map((q) => ({
+          options={reviewSections.map((q) => ({
             value: q,
             label: queueName(q, count(q)),
           }))}
-          onValueChange={(q) => router.push(`/review/${q}`)}
+          onValueChange={(q) => {
+            if (isReviewSection(q)) router.push(reviewPath(q));
+          }}
         />
       </div>
     </>
@@ -200,7 +207,7 @@ function ReviewItem({ section, id }: { section: ReviewSection; id: string }) {
         {id}
       </h1>
       <Unbuilt section={section} />
-      <Button variant="secondary" href={`/review/${section}`}>
+      <Button variant="secondary" href={reviewPath(section)}>
         Back to {sectionLabels[section]}
       </Button>
     </>

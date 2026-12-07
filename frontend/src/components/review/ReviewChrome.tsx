@@ -7,8 +7,8 @@ import {
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { sectionLabels } from '@/lib/reviewCopy';
-import type { ReviewSection } from '@/services/requests/reviewer';
+import { loadFailedBody, sectionLabels } from '@/lib/reviewCopy';
+import { reviewPath, type ReviewSection } from '@/lib/reviewRoutes';
 
 export const reviewTitle = (title: string) => `${title} · Review · 1694.io`;
 
@@ -32,9 +32,9 @@ export function ReviewCrumbs({
   item?: string;
 }) {
   const rest: BreadcrumbItem[] = [
-    { label: 'Review', href: '/review' },
+    { label: 'Review', href: reviewPath() },
     item
-      ? { label: sectionLabels[section], href: `/review/${section}` }
+      ? { label: sectionLabels[section], href: reviewPath(section) }
       : { label: sectionLabels[section] },
     ...(item ? [{ label: item, sourceLanguage: 'und' }] : []),
   ];
@@ -87,4 +87,32 @@ export function ListStates({
       </StatePanel>
     );
   return <>{children}</>;
+}
+
+/** An item that could not be read: its crumbs, then Try again. */
+export function ItemLoadFailed({
+  section,
+  crumb,
+  title,
+  onRetry,
+}: {
+  section: ReviewSection;
+  crumb: string;
+  title: string;
+  onRetry: () => void;
+}) {
+  return (
+    <>
+      <ReviewCrumbs section={section} item={crumb} />
+      <StatePanel
+        headingLevel={1}
+        title={title}
+        actions={[
+          { variant: 'secondary', onClick: onRetry, children: 'Try again' },
+        ]}
+      >
+        {loadFailedBody}
+      </StatePanel>
+    </>
+  );
 }

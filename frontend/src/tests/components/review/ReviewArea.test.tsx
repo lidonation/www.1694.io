@@ -314,6 +314,37 @@ describe('Claims (spec 18 section 5.1)', () => {
     ).toBeVisible();
   });
 
+  test('Start review stays busy until the claim is read back, so it is sent once', async () => {
+    let current = claim;
+    let readBack: (() => void) | undefined;
+    const fetch = api({
+      '/entity-review/queues': counts,
+      [`/entity-review/claims/${claimId}`]: () =>
+        current === claim
+          ? Response.json(current)
+          : new Promise<Response>((resolve) => {
+              readBack = () => resolve(Response.json(current));
+            }),
+      [`POST /entity-review/claims/${claimId}/decide`]: () => {
+        current = inReview;
+        return Response.json({});
+      },
+    });
+    mount('claims', claimId);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Start review' }),
+    );
+    expect(await screen.findByText('Review started')).toBeVisible();
+    await waitFor(() => expect(readBack).toBeDefined());
+    fireEvent.click(within(panel()).getByRole('button', { name: /Saving…/ }));
+    expect(posts(fetch)).toHaveLength(1);
+    readBack?.();
+    expect(
+      await screen.findByRole('radiogroup', { name: 'Your decision' }),
+    ).toBeVisible();
+    expect(posts(fetch)).toHaveLength(1);
+  });
+
   test('declining with no reason sends nothing, moves to the alert and marks the field', async () => {
     const fetch = api({
       '/entity-review/queues': counts,
@@ -515,6 +546,27 @@ describe('Disputes (spec 18 section 5.2)', () => {
     expect(row).toHaveTextContent('New');
   });
 
+  test('a later page that comes back empty says nothing more is waiting', async () => {
+    const full = Array.from({ length: 24 }, (_, n) => ({
+      ...dispute,
+      reference: `dsp_e3ea8a39-9267-4727-8cb3-d5d74a95fb${n.toString(16).padStart(2, '0')}`,
+    }));
+    let read = 0;
+    api({
+      '/entity-review/queues': counts,
+      '/entity-review/disputes': () =>
+        Response.json({ data: read++ ? [] : full, page: read, pageSize: 24 }),
+    });
+    mount('disputes');
+    await screen.findByRole('table', { name: 'Disputes, oldest first' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Nothing more is waiting' }),
+    ).toBeVisible();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
+  });
+
   test('no words, then could not save keeping them, then closed with a change', async () => {
     let attempt = 0;
     let current = dispute;
@@ -556,7 +608,7 @@ describe('Disputes (spec 18 section 5.2)', () => {
     const words = screen.getByRole('textbox', {
       name: 'What you changed, or why not (the person who raised it reads it)',
     });
-    fireEvent.input(words, { target: { value: 'We revoked the link.' } });
+    fireEvent.input(words, { target: { value: '  We revoked the link.\n' } });
     expect(
       writes().getByText(
         'Your dispute about Kijani Labs was closed on 5 December 2026. What changed: “We revoked the link.”.',
@@ -566,7 +618,7 @@ describe('Disputes (spec 18 section 5.2)', () => {
     expect(
       await screen.findByText('Your decision was not saved'),
     ).toBeVisible();
-    expect(words).toHaveValue('We revoked the link.');
+    expect(words).toHaveValue('  We revoked the link.\n');
     fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
     expect(await screen.findByText('Dispute closed')).toBeVisible();
     expect(
@@ -715,6 +767,25 @@ describe('Changes waiting (spec 18 section 5.3)', () => {
     expect(
       screen.getByText('Reason: “Write to us from kijanilabs.example.”'),
     ).toBeVisible();
+  });
+
+  test('a logo is read once, as a file, and shown from that file', async () => {
+    const fetch = api({
+      '/entity-review/queues': counts,
+      '/entity-review/details': () => Response.json(page([changes])),
+      '/entity-logos/9f1d': () => new Promise<Response>(() => {}),
+    });
+    mount('changes', 'kijani-labs');
+    const card = await screen.findByRole('article', { name: 'Logo' });
+    expect(
+      within(card).getByText('Reading its type and size…', { exact: false }),
+    ).toBeVisible();
+    expect(within(card).queryByRole('img')).toBeNull();
+    const logoReads = fetch.mock.calls.filter(([url]) =>
+      String(url).endsWith('/entity-logos/9f1d'),
+    );
+    expect(logoReads).toHaveLength(1);
+    expect(logoReads[0][1]).toMatchObject({ credentials: 'include' });
   });
 
   test('an entity with nothing waiting says so', async () => {

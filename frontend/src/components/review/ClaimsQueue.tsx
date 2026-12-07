@@ -8,13 +8,11 @@ import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
-import { StatePanel } from '@/components/ui/StatePanel';
+import type { StatusKind } from '@/components/ui/feedback.types';
 import {
   claimState,
   claimWrites,
-  emptyQueues,
   entityStatus,
-  loadFailed,
   longDate,
   shortDate,
   shortDateTime,
@@ -31,8 +29,9 @@ import {
   reviewNotFound,
   type Claim,
 } from '@/services/requests/reviewer';
+import { reviewPath } from '@/lib/reviewRoutes';
 import {
-  ListStates,
+  ItemLoadFailed,
   ReviewCrumbs,
   ReviewLoading,
   useReviewTitle,
@@ -47,101 +46,73 @@ import {
   ReasonField,
   type Notice,
 } from './ReviewParts';
-import { Pages, QueueTable } from './QueueTable';
+import { QueueList } from './QueueTable';
 import { reviewKey, useReviewRefresh, useReviewSession } from './useReview';
 
 const claimTitle = (claim: Claim) => `Claim on ${claim.entity.name}`;
 const reasonId = 'review-claim-reason';
 
 export function ClaimsList() {
-  const pathname = usePathname();
-  const { identity, stake } = useReviewSession();
-  const [page, setPage] = useState(1);
-  const query = useQuery({
-    queryKey: reviewKey(identity, 'claims', page),
-    queryFn: ({ signal }) => listClaims(page, signal),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-  if (reviewNotFound(query.error)) return <SiteNotFound pathname={pathname} />;
+  const { stake } = useReviewSession();
   return (
-    <ListStates
-      loading={query.isPending}
-      failed={query.isError}
-      onRetry={() => void query.refetch()}
-      failedCopy={loadFailed('claims')}
-    >
-      {query.data && !query.data.data.length && page === 1 ? (
-        <StatePanel headingLevel={2} title={emptyQueues.claims.title}>
-          {emptyQueues.claims.body}
-        </StatePanel>
-      ) : (
-        <>
-          <QueueTable
-            caption="Claims, oldest first"
-            rows={query.data?.data ?? []}
-            getRowKey={(claim) => claim.id}
-            href={(claim) => `/review/claims/${claim.id}`}
-            title={(claim) => <span translate="no">{claim.entity.name}</span>}
-            columns={[
-              {
-                key: 'entity',
-                header: 'Entity',
-                cell: (claim) => (
-                  <span className="type-body-small text-text-secondary">
-                    {entityStatus(claim.entity)}
-                  </span>
-                ),
-              },
-              {
-                key: 'claimant',
-                header: 'Claimant',
-                cell: (claim) => (
-                  <span className="flex flex-col">
-                    <span translate="no">{claim.name}</span>
-                    <span className="text-text-secondary" translate="no">
-                      {claim.role}
-                    </span>
-                  </span>
-                ),
-              },
-              {
-                key: 'email',
-                header: 'Email address',
-                cell: (claim) =>
-                  claim.emailConfirmedAt ? (
-                    <Badge kind="success">Confirmed</Badge>
-                  ) : (
-                    <Badge kind="warning">Not confirmed</Badge>
-                  ),
-              },
-              {
-                key: 'sent',
-                header: 'Sent',
-                cell: (claim) => shortDate(claim.submittedAt),
-              },
-              {
-                key: 'state',
-                header: 'State',
-                cell: (claim) => (
-                  <span className="flex flex-wrap items-center gap-1">
-                    <span>{claimState(claim, stake)}</span>
-                    {claim.entity.managers ? (
-                      <Badge kind="warning">Already managed</Badge>
-                    ) : null}
-                  </span>
-                ),
-              },
-            ]}
-          />
-          <Pages
-            page={page}
-            next={Boolean(query.data?.next)}
-            onPage={setPage}
-          />
-        </>
-      )}
-    </ListStates>
+    <QueueList
+      queue="claims"
+      load={listClaims}
+      caption="Claims, oldest first"
+      getRowKey={(claim) => claim.id}
+      href={(claim) => reviewPath('claims', claim.id)}
+      title={(claim) => <span translate="no">{claim.entity.name}</span>}
+      columns={[
+        {
+          key: 'entity',
+          header: 'Entity',
+          cell: (claim) => (
+            <span className="type-body-small text-text-secondary">
+              {entityStatus(claim.entity)}
+            </span>
+          ),
+        },
+        {
+          key: 'claimant',
+          header: 'Claimant',
+          cell: (claim) => (
+            <span className="flex flex-col">
+              <span translate="no">{claim.name}</span>
+              <span className="text-text-secondary" translate="no">
+                {claim.role}
+              </span>
+            </span>
+          ),
+        },
+        {
+          key: 'email',
+          header: 'Email address',
+          cell: (claim) =>
+            claim.emailConfirmedAt ? (
+              <Badge kind="success">Confirmed</Badge>
+            ) : (
+              <Badge kind="warning">Not confirmed</Badge>
+            ),
+        },
+        {
+          key: 'sent',
+          header: 'Sent',
+          cell: (claim) => shortDate(claim.submittedAt),
+        },
+        {
+          key: 'state',
+          header: 'State',
+          cell: (claim) => (
+            <span className="flex flex-wrap items-center gap-1">
+              <span>{claimState(claim, stake)}</span>
+              {claim.entity.managers ? (
+                <Badge kind="warning">Already managed</Badge>
+              ) : null}
+            </span>
+          ),
+        },
+      ]}
+    />
   );
 }
 
@@ -159,23 +130,12 @@ export function ClaimItem({ id }: { id: string }) {
   if (query.isPending) return <ReviewLoading />;
   if (!query.data)
     return (
-      <>
-        <ReviewCrumbs section="claims" item="Claim" />
-        <StatePanel
-          headingLevel={1}
-          title="We could not load this claim"
-          actions={[
-            {
-              variant: 'secondary',
-              onClick: () => void query.refetch(),
-              children: 'Try again',
-            },
-          ]}
-        >
-          Nothing was changed. Try again; if it keeps failing, the service may
-          be down.
-        </StatePanel>
-      </>
+      <ItemLoadFailed
+        section="claims"
+        crumb="Claim"
+        title="We could not load this claim"
+        onRetry={() => void query.refetch()}
+      />
     );
   return (
     <ClaimPage
@@ -187,7 +147,23 @@ export function ClaimItem({ id }: { id: string }) {
   );
 }
 
-type Saved = { choice: ClaimChoice; writes: Writes; on: Date };
+type Saved = { choice: 'approve' | 'decline'; writes: Writes; on: Date };
+
+/** The claim's badge: a decision saved here, else the claim as read. */
+function claimBadge(
+  claim: Claim,
+  saved: Saved | null,
+  stake: string | null,
+): { kind: StatusKind; label: string } {
+  if (saved)
+    return saved.choice === 'approve'
+      ? { kind: 'success', label: 'Approved' }
+      : { kind: 'neutral', label: 'Declined' };
+  const label = claimState(claim, stake);
+  if (claim.state === 'approved') return { kind: 'success', label };
+  if (claim.state === 'declined') return { kind: 'neutral', label };
+  return { kind: claim.emailConfirmedAt ? 'info' : 'warning', label };
+}
 
 function ClaimPage({
   claim,
@@ -232,21 +208,7 @@ function ClaimPage({
   const action: ClaimChoice | '' =
     claim.state === 'submitted' ? 'start_review' : choice;
   const writes = action ? claimWrites(claim, action, reason, today) : null;
-  const state = {
-    kind:
-      saved?.choice === 'approve' || claim.state === 'approved'
-        ? ('success' as const)
-        : saved || claim.state === 'declined'
-          ? ('neutral' as const)
-          : confirmed
-            ? ('info' as const)
-            : ('warning' as const),
-    label: saved
-      ? saved.choice === 'approve'
-        ? 'Approved'
-        : 'Declined'
-      : claimState(claim, stake),
-  };
+  const state = claimBadge(claim, saved, stake);
   const startedLine =
     claim.state === 'in_review' && claim.reviewStartedAt
       ? `In review · started by ${
@@ -288,7 +250,7 @@ function ClaimPage({
       await decideClaim(
         claim.id,
         action === 'decline'
-          ? { decision: 'decline', reason }
+          ? { decision: 'decline', reason: reason.trim() }
           : { decision: action },
       );
     } catch (error) {
@@ -308,7 +270,6 @@ function ClaimPage({
         body: 'Nothing changed on the profile and the claimant was not told. Your choice and your reason are kept here. Try again.',
       });
     }
-    setPending(false);
     void refresh();
     if (action === 'start_review')
       setPageNotice({
@@ -334,10 +295,13 @@ function ClaimPage({
     }
     setChoice('');
     setReason('');
+    // Save stays busy until the claim is read back, so Start review is not sent twice.
     try {
       await reload();
     } catch (error) {
       if (reviewNotFound(error)) setDenied(true);
+    } finally {
+      setPending(false);
     }
   }
 
@@ -367,11 +331,11 @@ function ClaimPage({
               </p>
             ) : null}
             {nextClaim ? (
-              <Link href={`/review/claims/${nextClaim.id}`}>
+              <Link href={reviewPath('claims', nextClaim.id)}>
                 {`Next claim: ${nextClaim.entity.name}`}
               </Link>
             ) : (
-              <Link href="/review/claims">Back to the queue</Link>
+              <Link href={reviewPath('claims')}>Back to the queue</Link>
             )}
           </div>
         }
@@ -444,7 +408,7 @@ function ClaimPage({
           pending,
           disabled: stale,
           onSave: () => void save(),
-          cancelHref: '/review/claims',
+          cancelHref: reviewPath('claims'),
         }}
         footer={
           stale ? (
