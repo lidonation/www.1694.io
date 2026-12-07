@@ -287,9 +287,11 @@ From the index ([UI Build 15.1](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 [`Download: preparing`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0e286fefda67&page-id=0f4ce17c-3081-51e4-9d85-1686a5623c9d&board-id=2923cf85-b347-533c-8bdb-93b59f37bf51) (the button is pending, "It downloads when it is ready."), [`Download: could not prepare`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0e286fefda67&page-id=0f4ce17c-3081-51e4-9d85-1686a5623c9d&board-id=e4c6d593-3c36-58fe-b45b-250114181514) (nothing downloaded, Try again), [`Download: no answers yet`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0e286fefda67&page-id=0f4ce17c-3081-51e4-9d85-1686a5623c9d&board-id=4156f7db-facb-52f0-b7c1-9d3b0969c58b) (Your answers disabled with "Nothing to download yet: you have not answered an action."; the DRep's votes still download). For the survey: [`Action review: preparing the responses file`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0e286fefda67&page-id=0f4ce17c-3081-51e4-9d85-1686a5623c9d&board-id=755a2005-97c1-5595-9d60-06c8b5b53238), [`Action review: responses file could not be prepared`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0e286fefda67&page-id=0f4ce17c-3081-51e4-9d85-1686a5623c9d&board-id=ef32b63d-75c3-5557-bbc2-c13215d7093b), [`Action review: no responses yet`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=99b60ddb-ec88-812e-8009-0e286fefda67&page-id=0f4ce17c-3081-51e4-9d85-1686a5623c9d&board-id=3dc98a07-2fa1-57f6-9cf0-328555c066b6). Spec 22's [`Record: not signed in`] is the refusal, unchanged.
 
-## 7. Decisions taken as defaults, for Darlington
+## 7. Decisions
 
-| # | Question | Default taken |
+Taken as defaults for this design and **approved by Darlington on 7 December 2026**. They are the decisions for the build:
+
+| # | Question | Decision |
 |---|---|---|
 | 1 | Who can report a note | Anyone 1694.io shows the note to; today that is the DRep it was sent to. Other delegators do not read each other's notes |
 | 2 | The five reasons | Spam or advertising; Insults, threats or harassment; Someone’s personal information; Illegal content; Something else (details required) |
