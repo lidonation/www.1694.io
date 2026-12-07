@@ -37,8 +37,11 @@ existing `{slug, redirected: true}` answer covers the old address. The merge
 routes alone read slugs as stored, so they refuse an entry that was merged
 instead of acting on the one that replaced it. A merged entry can no longer gain
 a Record entry, a manager or a link (`entity_records_not_merged`,
-`entity_merged_unclaimed`): a decision that read the entry before the merge fails
-instead of writing against it.
+`entity_merged_unclaimed`), nor a row in any table a merge moves (the
+`<table>_not_merged` triggers of `1796425600000-EntityMergeMoves`): a write that
+read the entry before the merge fails instead of writing against it. The guard
+takes a key-share lock on the entity first, so a write that arrives while a merge
+holds the entry waits for it and then sees it.
 
 Migration `1796425600000-EntityMergeMoves` lets the two append-only tables a
 merge moves change their entity only along a recorded merge: entity-supplied
