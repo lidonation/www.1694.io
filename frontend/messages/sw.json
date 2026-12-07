@@ -4803,6 +4803,53 @@
     }
   },
   "votingCenter": {
+    "record": {
+      "navigation": "Sehemu za Kituo cha Kura",
+      "live": "Hatua zilizo wazi",
+      "title": "Rekodi yako",
+      "alignment": "Ulinganifu na {drep}",
+      "share": "{share} · hatua {matched, number} kati ya {total, number} ulizojibu na DRep akapiga kura",
+      "noComparison": "Bado hakuna hatua za kulinganisha",
+      "rule": "Hatua ulizojibu ambazo DRep wako alizipigia kura alipokuwa mwakilishi wako ndizo zinazohesabiwa.",
+      "earlier": "Awali: {drep}, enzi za {from, number} hadi {to, number}",
+      "answers": "Hatua ulizojibu",
+      "filter": "Chuja majibu",
+      "all": "Majibu yote",
+      "shown": "Majibu {shown, number} kati ya {total, number} yanaonyeshwa",
+      "since": "Kwa {drep} · tangu enzi ya {from, number}",
+      "period": "Kwa {drep} · enzi za {from, number} hadi {to, number}",
+      "closes": "Inafungwa {date}",
+      "deadline": "Mwisho wa kupiga kura: {date}",
+      "you": "Wewe: {choice}",
+      "theirVote": "{drep}: {choice}",
+      "notYet": "Bado hajapiga kura",
+      "noVote": "Hakupiga kura",
+      "rationale": "Soma sababu kwenye IPFS",
+      "noRationale": "Hakuna sababu iliyochapishwa",
+      "more": "Onyesha nyingine 10",
+      "empty": "Bado hakuna majibu",
+      "loading": "Inapakia rekodi yako…",
+      "signIn": "Ingia kama mkaimishaji ili uone rekodi yako.",
+      "signInLink": "Ingia",
+      "noDelegation": "Hujamkabidhi DRep yeyote uwakilishi kwa sasa.",
+      "findDrep": "Tafuta DRep",
+      "failed": "Rekodi yako haikuweza kupakiwa",
+      "retry": "Jaribu tena",
+      "wrongRole": "Rekodi yako inapatikana ukiingia kama mkaimishaji.",
+      "signedIn": "Umeingia kama {address}",
+      "status": {
+        "matched": "Zililingana",
+        "different": "Hazikulingana",
+        "didNotVote": "{drep} hakupiga kura",
+        "waiting": "Inasubiri kura yake"
+      },
+      "badge": {
+        "matched": "Zililingana",
+        "different": "Hazikulingana",
+        "didNotVote": "DRep hakupiga kura",
+        "waiting": "Bado hajapiga kura"
+      }
+    },
     "vote": {
       "title": "Kagua kura yako",
       "public": "Kura ni ya umma na itabaki kwenye mnyororo. Unaweza kuibadilisha kabla ya hatua kufungwa.",

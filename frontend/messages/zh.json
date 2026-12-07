@@ -4803,6 +4803,53 @@
     }
   },
   "votingCenter": {
+    "record": {
+      "navigation": "投票中心视图",
+      "live": "进行中的行动",
+      "title": "你的记录",
+      "alignment": "与 {drep} 的一致性",
+      "share": "{share} · 在你已回答且 DRep 已投票的 {total, number} 个行动中，有 {matched, number} 个一致",
+      "noComparison": "暂无可比较的行动",
+      "rule": "只有你已回答且 DRep 在你委托给该代表期间投票的行动才计入一致性。",
+      "earlier": "先前：{drep}，第 {from, number} 至 {to, number} 周期",
+      "answers": "你已回答的行动",
+      "filter": "筛选回答",
+      "all": "所有已回答行动",
+      "shown": "显示 {total, number} 条回答中的 {shown, number} 条",
+      "since": "委托给 {drep} · 自第 {from, number} 周期起",
+      "period": "委托给 {drep} · 第 {from, number} 至 {to, number} 周期",
+      "closes": "{date} 截止",
+      "deadline": "投票截止日期：{date}",
+      "you": "你：{choice}",
+      "theirVote": "{drep}：{choice}",
+      "notYet": "尚未投票",
+      "noVote": "未投票",
+      "rationale": "在 IPFS 上阅读投票理由",
+      "noRationale": "未发布投票理由",
+      "more": "再显示 10 条",
+      "empty": "暂无回答",
+      "loading": "正在加载你的记录…",
+      "signIn": "以委托人身份登录后查看你的记录。",
+      "signInLink": "登录",
+      "noDelegation": "你没有生效中的 DRep 委托。",
+      "findDrep": "查找 DRep",
+      "failed": "无法加载你的记录",
+      "retry": "重试",
+      "wrongRole": "仅在委托人会话中可以查看你的记录。",
+      "signedIn": "已使用 {address} 登录",
+      "status": {
+        "matched": "一致",
+        "different": "不一致",
+        "didNotVote": "{drep} 未投票",
+        "waiting": "等待 DRep 投票"
+      },
+      "badge": {
+        "matched": "一致",
+        "different": "不一致",
+        "didNotVote": "DRep 未投票",
+        "waiting": "尚未投票"
+      }
+    },
     "vote": {
       "title": "检查你的投票",
       "public": "投票公开并永久记录在链上。你可以在治理行动结束前修改投票。",

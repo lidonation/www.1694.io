@@ -4803,6 +4803,53 @@
     }
   },
   "votingCenter": {
+    "record": {
+      "navigation": "投票センターの表示",
+      "live": "受付中のアクション",
+      "title": "あなたの記録",
+      "alignment": "{drep}との一致度",
+      "share": "{share} · あなたが回答し、DRepが投票した{total, number}件のうち{matched, number}件",
+      "noComparison": "比較できるアクションはまだありません",
+      "rule": "あなたが回答し、委任期間中にDRepが投票したアクションだけが一致度の対象です。",
+      "earlier": "以前: {drep}、エポック{from, number}〜{to, number}",
+      "answers": "回答したアクション",
+      "filter": "回答を絞り込む",
+      "all": "すべての回答",
+      "shown": "{total, number}件中{shown, number}件を表示",
+      "since": "{drep}に委任 · エポック{from, number}から",
+      "period": "{drep}に委任 · エポック{from, number}〜{to, number}",
+      "closes": "{date}に終了",
+      "deadline": "投票期限: {date}",
+      "you": "あなた: {choice}",
+      "theirVote": "{drep}: {choice}",
+      "notYet": "まだ投票していません",
+      "noVote": "投票しませんでした",
+      "rationale": "IPFSで投票理由を読む",
+      "noRationale": "投票理由は公開されていません",
+      "more": "さらに10件表示",
+      "empty": "まだ回答がありません",
+      "loading": "記録を読み込み中…",
+      "signIn": "記録を見るには委任者としてサインインしてください。",
+      "signInLink": "サインイン",
+      "noDelegation": "有効なDRepへの委任がありません。",
+      "findDrep": "DRepを探す",
+      "failed": "記録を読み込めませんでした",
+      "retry": "再試行",
+      "wrongRole": "記録を見るには委任者としてのセッションが必要です。",
+      "signedIn": "{address}としてサインイン中",
+      "status": {
+        "matched": "一致",
+        "different": "不一致",
+        "didNotVote": "{drep}は投票しませんでした",
+        "waiting": "DRepの投票待ち"
+      },
+      "badge": {
+        "matched": "一致",
+        "different": "不一致",
+        "didNotVote": "DRepは投票しませんでした",
+        "waiting": "まだ投票していません"
+      }
+    },
     "vote": {
       "title": "投票内容を確認",
       "public": "投票は公開され、ブロックチェーンに残ります。アクションの終了までは変更できます。",

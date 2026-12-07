@@ -4803,6 +4803,53 @@
     }
   },
   "votingCenter": {
+    "record": {
+      "navigation": "Các mục của Trung tâm bỏ phiếu",
+      "live": "Hành động đang mở",
+      "title": "Hồ sơ của bạn",
+      "alignment": "Mức độ đồng thuận với {drep}",
+      "share": "{share} · {matched, number} trên {total, number} hành động bạn đã trả lời và DRep đã bỏ phiếu",
+      "noComparison": "Chưa có hành động nào để so sánh",
+      "rule": "Chỉ tính các hành động bạn đã trả lời và DRep đã bỏ phiếu trong thời gian bạn ủy quyền cho họ.",
+      "earlier": "Trước đây: {drep}, epoch {from, number} đến {to, number}",
+      "answers": "Hành động bạn đã trả lời",
+      "filter": "Lọc câu trả lời",
+      "all": "Tất cả đã trả lời",
+      "shown": "Hiển thị {shown, number} trên {total, number} câu trả lời",
+      "since": "Với {drep} · từ epoch {from, number}",
+      "period": "Với {drep} · epoch {from, number} đến {to, number}",
+      "closes": "Đóng vào {date}",
+      "deadline": "Hạn bỏ phiếu: {date}",
+      "you": "Bạn: {choice}",
+      "theirVote": "{drep}: {choice}",
+      "notYet": "Chưa bỏ phiếu",
+      "noVote": "Không bỏ phiếu",
+      "rationale": "Đọc lý do trên IPFS",
+      "noRationale": "Chưa công bố lý do",
+      "more": "Hiện thêm 10",
+      "empty": "Chưa có câu trả lời",
+      "loading": "Đang tải hồ sơ của bạn…",
+      "signIn": "Đăng nhập với vai trò người ủy quyền để xem hồ sơ.",
+      "signInLink": "Đăng nhập",
+      "noDelegation": "Bạn chưa có ủy quyền DRep đang hoạt động.",
+      "findDrep": "Tìm DRep",
+      "failed": "Không thể tải hồ sơ của bạn",
+      "retry": "Thử lại",
+      "wrongRole": "Hồ sơ chỉ có trong phiên của người ủy quyền.",
+      "signedIn": "Đã đăng nhập với địa chỉ {address}",
+      "status": {
+        "matched": "Trùng khớp",
+        "different": "Không trùng khớp",
+        "didNotVote": "{drep} không bỏ phiếu",
+        "waiting": "Đang chờ DRep bỏ phiếu"
+      },
+      "badge": {
+        "matched": "Trùng khớp",
+        "different": "Không trùng khớp",
+        "didNotVote": "DRep không bỏ phiếu",
+        "waiting": "Chưa bỏ phiếu"
+      }
+    },
     "vote": {
       "title": "Xem lại phiếu bầu",
       "public": "Phiếu bầu được công khai và lưu trên chuỗi. Bạn có thể thay đổi phiếu cho đến khi hành động đóng.",

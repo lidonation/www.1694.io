@@ -12,6 +12,7 @@ import {
 import { governanceActionRef } from '@/lib/governanceActionId';
 import { ActionReview } from './ActionReview';
 import { DrepQueue } from './DrepQueue';
+import { DelegatorTabs } from './DelegatorTabs';
 import { NotADrep } from './NotADrep';
 import {
   useGovernanceSession,
@@ -74,7 +75,16 @@ export function VotingCenter() {
         }
       />
     );
-  return <GovernanceSignIn onSession={(next) => setSession(next ?? null)} />;
+  return (
+    <>
+      {session.data?.role === 'delegator' && (
+        <div className="base_container pt-space-6">
+          <DelegatorTabs />
+        </div>
+      )}
+      <GovernanceSignIn onSession={(next) => setSession(next ?? null)} />
+    </>
+  );
 }
 
 /** A DRep-only address: the API refuses any other session too. */
