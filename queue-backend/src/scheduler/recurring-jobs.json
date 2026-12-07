@@ -1,45 +1,5 @@
 [
   {
-    "queue": "stake-sync",
-    "id": "stake-sync-recurring",
-    "name": "stake-sync-job",
-    "pattern": "0 * * * *",
-    "data": {},
-    "opts": {}
-  },
-  {
-    "queue": "governance-sync",
-    "id": "governance-sync-recurring",
-    "name": "governance-sync-job",
-    "pattern": "0 0 * * *",
-    "data": {},
-    "opts": {}
-  },
-  {
-    "queue": "proposals-sync",
-    "id": "proposals-sync-recurring",
-    "name": "proposals-sync-job",
-    "pattern": "0 */6 * * *",
-    "data": { "forceRefresh": false },
-    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
-  },
-  {
-    "queue": "drep-votes-sync",
-    "id": "drep-votes-sync-recurring",
-    "name": "drep-votes-sync-job",
-    "pattern": "0 0 * * 0",
-    "data": { "forceRefresh": false },
-    "opts": {}
-  },
-  {
-    "queue": "timeline-watcher",
-    "id": "timeline-watcher-recurring",
-    "name": "timeline-watcher-job",
-    "pattern": "*/1 * * * *",
-    "data": {},
-    "opts": {}
-  },
-  {
     "queue": "budget-snapshots",
     "id": "budget-snapshots-recurring",
     "name": "budget-snapshots-job",
@@ -52,14 +12,6 @@
     "id": "wallet-link-proof-recurring",
     "name": "wallet-link-proof-job",
     "pattern": "*/2 * * * *",
-    "data": {},
-    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
-  },
-  {
-    "queue": "cip179-index",
-    "id": "cip179-index-recurring",
-    "name": "cip179-index-job",
-    "pattern": "*/1 * * * *",
     "data": {},
     "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
   }

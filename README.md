@@ -83,7 +83,7 @@ Follow these steps:
 
 ### Database configuration
 
-1. **Nothing to do** as both postgres instances, one for the app and one for dbsync is already configure in the docker-compose file.
+1. **Nothing to do**: the app's PostgreSQL instance is already configured in the docker-compose file. Chain data comes from the Cardano gateway, not a local db-sync.
 
 ### Frontend setup
 
@@ -108,15 +108,13 @@ or run `make logs`.
 
 - **Backend service:** runs Nest.js on port `8000` and connects to the PostgreSQL database.
 
-- **Queue backend service:** runs the BullMQ sync workers on port `9999`, backed by Redis.
+- **Queue backend service:** runs the app's BullMQ jobs (wallet-link proofs, budget snapshots) on port `9999`, backed by Redis.
 
 - **Database service:** runs PostgreSQL, mapped to port `5432` on the host machine.
 
 - **Redis service:** backs the job queues, mapped to port `6379`.
 
 - **Frontend service:** serves the Next.js application on port `3000`, calling the Nest.js backend for content and data.
-
-- **Governance indexer:** indexes Cardano governance data into the shared database.
 
 ## Project documentation
 

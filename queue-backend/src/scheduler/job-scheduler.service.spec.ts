@@ -1,105 +1,96 @@
-import { describe, it, expect, vi } from 'vitest';
-import { Test } from '@nestjs/testing';
-import { getQueueToken } from '@nestjs/bullmq';
-import { JobSchedulerService } from './job-scheduler.service';
-import { JobTypes, Queues } from '../queue.types';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  JobSchedulerService,
+  type RetiredQueueOpener,
+} from './job-scheduler.service';
+import { Queues, RETIRED_QUEUES } from '../queue.types';
 
-describe('recurring scheduler compatibility', () => {
-  it('upserts stable scheduler IDs with the existing schedule/data instead of legacy repeat jobs', async () => {
-    const queues = [
-      Queues.STAKE_SYNC,
-      Queues.GOVERNANCE_SYNC,
-      Queues.PROPOSALS_SYNC,
-      Queues.DREP_VOTES_SYNC,
-      Queues.TIMELINE_WATCHER,
-      Queues.BUDGET_SNAPSHOTS,
-      Queues.WALLET_LINK_PROOF,
-      Queues.CIP179_INDEX,
-    ];
-    const mocks = queues.map(() => ({
-      add: vi.fn(),
-      upsertJobScheduler: vi.fn().mockResolvedValue({ id: 'fixture' }),
-    }));
-    const retired = [Queues.TREASURY_HISTORY, Queues.DELEGATION_STAKE_HISTORY];
-    const retiredMocks = retired.map(() => ({
-      upsertJobScheduler: vi.fn(),
-      removeJobScheduler: vi.fn().mockResolvedValue(true),
-    }));
-    const module = await Test.createTestingModule({
-      providers: [
-        JobSchedulerService,
-        ...queues.map((queue, index) => ({
-          provide: getQueueToken(queue),
-          useValue: mocks[index],
-        })),
-        ...retired.map((queue, index) => ({
-          provide: getQueueToken(queue),
-          useValue: retiredMocks[index],
-        })),
-      ],
-    }).compile();
-    const service = module.get(JobSchedulerService);
+const queue = () => ({
+  upsertJobScheduler: vi.fn().mockResolvedValue({ id: 'fixture' }),
+  removeJobScheduler: vi.fn().mockResolvedValue(true),
+  close: vi.fn().mockResolvedValue(undefined),
+});
+
+const opener = (
+  make: (name: string) => ReturnType<typeof queue> = () => queue(),
+) => {
+  const opened = new Map<string, ReturnType<typeof queue>>();
+  const open: RetiredQueueOpener = (name) => {
+    const q = make(name);
+    opened.set(name, q);
+    return q;
+  };
+  return { open, opened };
+};
+
+describe('recurring jobs', () => {
+  it('upserts only the app-owned schedulers, idempotently', async () => {
+    const budgetSnapshots = queue();
+    const walletLinkProof = queue();
+    const service = new JobSchedulerService(
+      budgetSnapshots,
+      walletLinkProof,
+      opener().open,
+    );
     await service.scheduleRecurringJobs();
     await service.scheduleRecurringJobs();
-    const expected = [
-      ['stake-sync-recurring', '0 * * * *', JobTypes.STAKE_SYNC, {}],
-      ['governance-sync-recurring', '0 0 * * *', JobTypes.GOVERNANCE_SYNC, {}],
+    for (const [mock, id, pattern, name] of [
       [
-        'proposals-sync-recurring',
-        '0 */6 * * *',
-        JobTypes.PROPOSALS_SYNC,
-        { forceRefresh: false },
-      ],
-      [
-        'drep-votes-sync-recurring',
-        '0 0 * * 0',
-        JobTypes.DREP_VOTES_SYNC,
-        { forceRefresh: false },
-      ],
-      [
-        'timeline-watcher-recurring',
+        budgetSnapshots,
+        'budget-snapshots-recurring',
         '*/1 * * * *',
-        JobTypes.TIMELINE_WATCHER,
-        {},
+        'budget-snapshots-job',
       ],
-    ];
-    expected.push([
-      'budget-snapshots-recurring',
-      '*/1 * * * *',
-      JobTypes.BUDGET_SNAPSHOTS,
-      {},
-    ]);
-    expected.push([
-      'wallet-link-proof-recurring',
-      '*/2 * * * *',
-      'wallet-link-proof-job',
-      {},
-    ]);
-    expected.push([
-      'cip179-index-recurring',
-      '*/1 * * * *',
-      'cip179-index-job',
-      {},
-    ]);
-    mocks.forEach((queue, index) => {
-      const [id, pattern, name, data] = expected[index];
-      expect(queue.add).not.toHaveBeenCalled();
-      expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(2);
-      expect(queue.upsertJobScheduler).toHaveBeenCalledWith(
+      [
+        walletLinkProof,
+        'wallet-link-proof-recurring',
+        '*/2 * * * *',
+        'wallet-link-proof-job',
+      ],
+    ] as const) {
+      expect(mock.upsertJobScheduler).toHaveBeenCalledTimes(2);
+      expect(mock.upsertJobScheduler).toHaveBeenCalledWith(
         id,
         { pattern },
-        expect.objectContaining({ name, data }),
+        expect.objectContaining({ name, data: {} }),
       );
+    }
+  });
+
+  it('registers no chain-sync queue', () => {
+    const names: string[] = Object.values(Queues);
+    for (const retired of RETIRED_QUEUES) expect(names).not.toContain(retired);
+  });
+
+  it('removes the scheduler of every retired chain-sync queue and closes it', async () => {
+    const { open, opened } = opener();
+    const service = new JobSchedulerService(queue(), queue(), open);
+    await service.retireChainSyncSchedulers();
+    expect([...opened.keys()]).toEqual([...RETIRED_QUEUES]);
+    for (const [name, q] of opened) {
+      expect(q.removeJobScheduler).toHaveBeenCalledWith(`${name}-recurring`);
+      expect(q.close).toHaveBeenCalled();
+    }
+  });
+
+  it('schedules the app jobs and keeps retiring the rest when one retired queue fails', async () => {
+    const budgetSnapshots = queue();
+    const walletLinkProof = queue();
+    const { open, opened } = opener((name) => {
+      const q = queue();
+      if (name === RETIRED_QUEUES[0])
+        q.removeJobScheduler.mockRejectedValue(new Error('redis down'));
+      return q;
     });
-    // Their consumers were removed, so boot deletes the Redis schedulers instead.
-    expect(retiredMocks[0].upsertJobScheduler).not.toHaveBeenCalled();
-    expect(retiredMocks[0].removeJobScheduler).toHaveBeenCalledWith(
-      'treasury-history-recurring',
+    const service = new JobSchedulerService(
+      budgetSnapshots,
+      walletLinkProof,
+      open,
     );
-    expect(retiredMocks[1].upsertJobScheduler).not.toHaveBeenCalled();
-    expect(retiredMocks[1].removeJobScheduler).toHaveBeenCalledWith(
-      'delegation-stake-history-recurring',
-    );
-    await module.close();
+    await service.onModuleInit();
+    expect(budgetSnapshots.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(walletLinkProof.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect([...opened.keys()]).toEqual([...RETIRED_QUEUES]);
+    for (const q of opened.values()) expect(q.close).toHaveBeenCalled();
   });
 });

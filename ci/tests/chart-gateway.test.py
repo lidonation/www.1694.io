@@ -41,7 +41,7 @@ class SharedGateway(unittest.TestCase):
             pass
         ConfigLoader.add_constructor('!reference', lambda loader, node: loader.construct_sequence(node))
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=ConfigLoader)
-        for job in ['app-preview', 'production', 'deploy-indexer-preview', 'deploy-indexer-production']:
+        for job in ['app-preview', 'production']:
             with self.subTest(job=job):
                 script = '\n'.join(s for s in config[job]['script'] if isinstance(s, str))
                 lines = script.splitlines()

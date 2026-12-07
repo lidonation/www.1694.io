@@ -236,11 +236,12 @@ key to any of these tables.
 
   The queue deployment, secret and service stay.
 - Remove from CI:
-  - `test_cardano_quota`;
-  - `GOVERNANCE_INDEXER_*`;
-  - the sync settings in `queue_env` checks.
+  - the `deploy-indexer-preview` and `deploy-indexer-production` jobs;
+  - `GOVERNANCE_INDEXER_*`, `INDEXER_TAG` and `DEPLOY_CARDANO_DBSYNC`;
+  - the indexer jobs from the deploy-config tests.
 
-  `build_queue_backend` stays.
+  `build_queue_backend` and `test_cardano_quota` stay: the quota tests cover
+  the gateway client `queue-backend` still uses.
 - Remove from the Makefile: `sync-*`, `clean-db-and-sync`, `quick-sync`,
   `db-clean-governance`, `governance-indexer-*`, `build-governance-indexer` and
   `governance-db-shell`. Keep `db-stats`, limited to app tables, and the

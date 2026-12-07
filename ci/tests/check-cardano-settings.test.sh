@@ -84,7 +84,7 @@ awk '
   /sh ci\/check-cardano-settings.sh "\$ENV_FILE_BACKEND" "\$ENV_FILE_QUEUE"$/ { guard[job]=NR }
   /sh ci\/select-kube-context.sh/ { selection[job]=NR }
   END {
-    n=split("app-preview production deploy-indexer-preview deploy-indexer-production", jobs, " ")
+    n=split("app-preview production", jobs, " ")
     for (i=1;i<=n;i++) {
       j=jobs[i]
       if (!guard[j] || !selection[j] || guard[j]>=selection[j]) {
