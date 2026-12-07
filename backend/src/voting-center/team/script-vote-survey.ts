@@ -6,7 +6,7 @@ import {
 import { cip179ResponseMetadata } from '../delegator-signal-metadata';
 import type { VoteDraftRequest } from '../drep-vote.contract';
 
-type ScriptVoteSurvey =
+export type ScriptVoteSurvey =
   | { proof: 'none' | 'unavailable'; metadata?: never }
   | {
       proof: 'vote-binding' | 'required-signers';

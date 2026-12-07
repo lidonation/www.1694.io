@@ -30,19 +30,19 @@ export type TeamDraft = DraftSnapshot &
     | { state: 'signing'; signingTxId: string }
   );
 
-type DraftCommand = { baseRevision: number } & (
+export type DraftCommand = { baseRevision: number } & (
   | ({ type: 'save'; confirmReset?: boolean } & DraftContent)
   | { type: 'request-approval' | 'approve' }
   | { type: 'request-changes'; comment: string }
 );
 
-interface DraftPolicy {
+export interface DraftPolicy {
   /** Current, authenticated membership and team-wide threshold. */
   roles: ReadonlyMap<string, readonly TeamRole[]>;
   approvalsRequired: number;
 }
 
-type DraftUpdate =
+export type DraftUpdate =
   | { ok: true; draft: TeamDraft; discardedTxId?: string }
   | {
       ok: false;
