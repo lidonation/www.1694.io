@@ -7,6 +7,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { EntityReviewerPolicy } from '../auth/entity-reviewer.policy';
 import { EntityReviewerGuard } from '../auth/guards/entity-reviewer.guard';
+import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { EntityLookupController } from './entity-lookup.controller';
 import { EntityLookupService } from './entity-lookup.service';
 import { EntityMergeController } from './entity-merge.controller';
@@ -18,7 +19,7 @@ import { ReviewQueuesController } from './review-queues.controller';
 import { ReviewQueuesService } from './review-queues.service';
 
 @Module({
-  imports: [ConfigModule],
+  imports: [ConfigModule, GatewayActionsModule],
   controllers: [
     EntityTieRequestsController,
     ReviewActionTiesController,

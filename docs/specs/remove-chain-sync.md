@@ -306,6 +306,11 @@ triggers and indexes:
 The migration's `down` recreates the tables without their data. The release
 notes state that the drop is irreversible.
 
+App tables must not reference these tables. The survey pin and definition
+foreign keys to `proposals` are dropped with slice 2 of R4, because a pin for an
+action the sync never stored would otherwise fail. `donation_donor_names`
+still references `treasury_movements`; that key goes with the treasury slice.
+
 Before the drop, the migration fails if an app-owned table still has a foreign
 key to any of these tables.
 

@@ -1,12 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
-import { Logger, NotFoundException } from '@nestjs/common';
+import {
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Cip179Surveys1796425200000 } from '../migrations/1796425200000-Cip179Surveys';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
-import { activeActions } from './action-survey.store';
+import type {
+  ActionAnchor,
+  GatewayAction,
+  GatewayActions,
+} from '../governance/gateway-actions';
+import { activeActions, savePin } from './action-survey.store';
 import { ActionSurveysService } from './action-surveys.service';
 import { SurveyPublisher } from './survey-publisher';
 
@@ -18,14 +27,88 @@ const db = new DataSource({
   extra: { options: `-c search_path=${schema}` },
 });
 const hash = (n: number) => n.toString(16).padStart(64, '0');
+const HOUR = 3_600_000;
+
+const actions = new Map<string, GatewayAction>();
+const anchors = new Map<string, ActionAnchor>();
+let gatewayDown = false;
+let anchorsDown = false;
+const outage = () =>
+  Promise.reject(
+    new ServiceUnavailableException(
+      'Governance actions are unavailable (timed out).',
+    ),
+  );
+const gateway = {
+  snapshot: () =>
+    gatewayDown
+      ? outage()
+      : Promise.resolve({
+          actions: [...actions.values()],
+          byRef: new Map(actions),
+          updatedAt: new Date().toISOString(),
+          epoch: 5,
+        }),
+  find: (ref: string) =>
+    gatewayDown ? outage() : Promise.resolve(actions.get(ref) ?? null),
+  anchor: (a: GatewayAction) =>
+    Promise.resolve(
+      anchorsDown
+        ? { state: null, document: null }
+        : (anchors.get(`${a.tx_hash}#${a.cert_index}`) ?? {
+            state: null,
+            document: null,
+          }),
+    ),
+  anchorOrThrow: (a: GatewayAction) =>
+    anchorsDown
+      ? outage()
+      : Promise.resolve(
+          anchors.get(`${a.tx_hash}#${a.cert_index}`) ?? {
+            state: null,
+            document: null,
+          },
+        ),
+} as unknown as GatewayActions;
+
+/** An action the gateway lists; the app tables still key their rows by its id. */
+async function listAction(
+  n: number,
+  submittedAt: Date,
+  overrides: Partial<GatewayAction> = {},
+) {
+  const action: GatewayAction = {
+    id: String(n),
+    tx_hash: hash(n),
+    cert_index: 0,
+    governance_type: 'info_action',
+    status: 'voting_open',
+    deposit: '100000000000',
+    return_address: null,
+    submitted_epoch: 4,
+    submitted_at: submittedAt.toISOString(),
+    expiration: 10,
+    ratified_epoch: null,
+    enacted_epoch: null,
+    dropped_epoch: null,
+    expired_epoch: null,
+    anchor_url: `https://example.org/${n}.json`,
+    anchor_hash: hash(1000 + n),
+    ...overrides,
+  };
+  actions.set(`${action.tx_hash}#0`, action);
+  await db.query(
+    'INSERT INTO proposals (id) VALUES ($1) ON CONFLICT DO NOTHING',
+    [action.id],
+  );
+}
 
 beforeAll(async () => {
   if (!url) return;
   await db.initialize();
   await db.query(`CREATE SCHEMA ${schema}`);
-  await db.query(`CREATE TABLE proposals (id text PRIMARY KEY, tx_hash text, cert_index integer, created_at timestamptz,
-    expiration_epoch integer, enacted_epoch integer, dropped_epoch integer, expired_epoch integer, ratified_epoch integer);
-    CREATE TABLE proposal_metadata (proposal_id text PRIMARY KEY, anchor_check text, json_metadata jsonb)`);
+  // Only the survey tables' foreign keys still name it; nothing reads it.
+  await db.query(`CREATE TABLE proposals (id text PRIMARY KEY)`);
   const runner = db.createQueryRunner();
   try {
     await new Cip179Surveys1796425200000().up(runner);
@@ -91,7 +174,7 @@ test.skipIf(!url)(
       getTransaction: () => Promise.reject(new NotFoundException()),
       submitTransaction: submit,
     } as unknown as ConstructorParameters<typeof SurveyPublisher>[3];
-    const service = new ActionSurveysService(db, chain);
+    const service = new ActionSurveysService(db, chain, gateway);
     const publisher = new SurveyPublisher(
       db,
       {
@@ -105,12 +188,10 @@ test.skipIf(!url)(
       { uploadAttachmentToIPFS: uploads } as unknown as ConstructorParameters<
         typeof SurveyPublisher
       >[4],
+      gateway,
     );
-    for (const i of [1, 2, 3, 4])
-      await db.query(
-        `INSERT INTO proposals (id,tx_hash,cert_index,created_at,expiration_epoch) VALUES ($1,$2,0,now(),10)`,
-        [String(i), hash(i)],
-      );
+    const submittedAt = new Date();
+    for (const i of [1, 2, 3, 4]) await listAction(i, submittedAt);
     await db.query(
       `INSERT INTO cip179_index_state VALUES (1,1,9999,$1,now())`,
       [hash(901)],
@@ -138,9 +219,8 @@ test.skipIf(!url)(
     });
     await publisher.publish();
     expect(submit).not.toHaveBeenCalled();
-    await db.query(
-      `UPDATE proposals SET created_at=now()-interval '7 hours' WHERE id <> '4'`,
-    );
+    for (const i of [1, 2, 3])
+      await listAction(i, new Date(submittedAt.getTime() - 7 * HOUR));
     await expect(service.pin(pin, 'reviewer')).rejects.toMatchObject({
       status: 409,
     });
@@ -191,16 +271,155 @@ test.skipIf(!url)(
 );
 
 test.skipIf(!url)(
-  'an anchor body that is not an object never holds the action for a linked survey',
+  'holds an action whose matching anchor declares a CIP-179 link, never one whose anchor is unverified or not an object',
   async () => {
-    await db.query(
-      `INSERT INTO proposals (id,tx_hash,cert_index,created_at,expiration_epoch) VALUES ('9',$1,0,now(),10)`,
-      [hash(9)],
+    const at = new Date(Date.now() - HOUR);
+    for (const n of [9, 10, 11, 12]) await listAction(n, at);
+    anchors.set(`${hash(9)}#0`, {
+      state: 'match',
+      document: { body: 'cip179' },
+    });
+    anchors.set(`${hash(10)}#0`, {
+      state: 'match',
+      document: { body: { cip179: { survey: hash(500) } } },
+    });
+    anchors.set(`${hash(11)}#0`, { state: 'mismatch', document: null });
+    const pending = async (n: number) =>
+      (await activeActions(db.manager, gateway, 5, `${hash(n)}#0`))[0]
+        .anchor_pending;
+    expect(await pending(9)).toBe(false);
+    expect(await pending(10)).toBe(true);
+    expect(await pending(11)).toBe(false);
+    expect(await pending(12)).toBe(false);
+  },
+);
+
+test.skipIf(!url)(
+  'an anchor the gateway cannot read fails a strict listing instead of counting as no CIP-179 link',
+  async () => {
+    await listAction(13, new Date(Date.now() - 7 * HOUR));
+    anchors.set(`${hash(13)}#0`, {
+      state: 'match',
+      document: { body: { cip179: { survey: hash(501) } } },
+    });
+    const ref = `${hash(13)}#0`;
+    anchorsDown = true;
+    try {
+      expect(
+        (await activeActions(db.manager, gateway, 5, ref))[0].anchor_pending,
+      ).toBe(false);
+      await expect(
+        activeActions(db.manager, gateway, 5, ref, { strictAnchors: true }),
+      ).rejects.toMatchObject({ status: 503 });
+    } finally {
+      anchorsDown = false;
+    }
+    expect(
+      (
+        await activeActions(db.manager, gateway, 5, ref, {
+          strictAnchors: true,
+        })
+      )[0].anchor_pending,
+    ).toBe(true);
+  },
+);
+
+test.skipIf(!url)(
+  'lists open actions by on-chain submission and leaves closed or expired ones out',
+  async () => {
+    const at = Date.now() - 2 * HOUR;
+    await listAction(20, new Date(at + 60_000));
+    await listAction(21, new Date(at));
+    await listAction(22, new Date(at), { ratified_epoch: 5 });
+    await listAction(23, new Date(at), { expiration: 4 });
+    await listAction(24, new Date(at), { expired_epoch: 5 });
+    const listed = (await activeActions(db.manager, gateway, 5)).map(
+      (a) => a.ref,
     );
-    await db.query(
-      `INSERT INTO proposal_metadata VALUES ('9','match','{"body":"cip179"}')`,
+    expect(listed).toEqual(
+      expect.arrayContaining([`${hash(21)}#0`, `${hash(20)}#0`]),
     );
-    const [action] = await activeActions(db.manager, 5, `${hash(9)}#0`);
-    expect(action.anchor_pending).toBe(false);
+    expect(listed.indexOf(`${hash(21)}#0`)).toBeLessThan(
+      listed.indexOf(`${hash(20)}#0`),
+    );
+    for (const n of [22, 23, 24]) expect(listed).not.toContain(`${hash(n)}#0`);
+    const [action] = await activeActions(
+      db.manager,
+      gateway,
+      5,
+      `${hash(20)}#0`,
+    );
+    expect(action).toMatchObject({ id: '20', expiry: 10, grace_open: true });
+  },
+);
+
+test.skipIf(!url)(
+  'a gateway outage fails the read and the pin with 503 and stores no pin',
+  async () => {
+    await listAction(30, new Date());
+    const service = new ActionSurveysService(
+      db,
+      {
+        getLatestBlock: () => Promise.resolve({ slot: 10000, epoch: 5 }),
+      } as unknown as ConstructorParameters<typeof ActionSurveysService>[1],
+      gateway,
+    );
+    gatewayDown = true;
+    try {
+      await expect(service.read(`${hash(30)}#0`)).rejects.toMatchObject({
+        status: 503,
+      });
+      await expect(
+        service.pin(
+          { action: `${hash(30)}#0`, survey: { txHash: hash(100), index: 0 } },
+          'reviewer',
+        ),
+      ).rejects.toMatchObject({ status: 503 });
+    } finally {
+      gatewayDown = false;
+    }
+    expect(
+      await db.query(
+        `SELECT 1 FROM voting_center_survey_pin WHERE proposal_id = '30'`,
+      ),
+    ).toEqual([]);
+  },
+);
+
+test.skipIf(!url)(
+  'a pin re-reads the action from the gateway, so a window that closed since the check stores nothing',
+  async () => {
+    await listAction(40, new Date());
+    const [action] = await activeActions(
+      db.manager,
+      gateway,
+      5,
+      `${hash(40)}#0`,
+    );
+    const pin = {
+      action: action.ref,
+      survey: { txHash: hash(100), index: 0 },
+    };
+    await listAction(40, new Date(Date.now() - 7 * HOUR));
+    expect(await savePin(db.manager, gateway, action, pin, 'reviewer')).toBe(
+      false,
+    );
+    await listAction(40, new Date());
+    gatewayDown = true;
+    try {
+      await expect(
+        savePin(db.manager, gateway, action, pin, 'reviewer'),
+      ).rejects.toMatchObject({ status: 503 });
+    } finally {
+      gatewayDown = false;
+    }
+    expect(
+      await db.query(
+        `SELECT 1 FROM voting_center_survey_pin WHERE proposal_id = '40'`,
+      ),
+    ).toEqual([]);
+    expect(await savePin(db.manager, gateway, action, pin, 'reviewer')).toBe(
+      true,
+    );
   },
 );

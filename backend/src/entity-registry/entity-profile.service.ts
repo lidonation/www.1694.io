@@ -12,6 +12,11 @@ import { readPublicLinks } from '../entity-wallet-links/entity-wallet-links.publ
 import { entityNetwork } from './entity-network';
 import { publicEntityLogoSchema } from './entity-registry.schema';
 import { actionFreshness } from '../governance-actions/governance-action-freshness';
+import {
+  readActionSummaries,
+  type ActionSummary,
+} from '../governance-actions/action-summaries';
+import { GatewayActions } from '../governance/gateway-actions';
 import { GovernanceService } from '../governance/governance.service';
 import {
   ENTITY_ACTIONS_SQL,
@@ -39,6 +44,7 @@ type Identity = {
   kind_recorded_on: Date;
   status_recorded_on: Date;
 };
+type ActionTie = Pick<EntityAction, 'id' | 'basis' | 'recordedOn'>;
 type Detail = {
   field: string;
   value: unknown;
@@ -69,6 +75,7 @@ export class EntityProfileService {
     private readonly config: ConfigService,
     private readonly governance: GovernanceService,
     private readonly funds: EntityFundsService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   private network() {
@@ -91,11 +98,29 @@ export class EntityProfileService {
     q: EntityPageQuery,
     chainEpoch: number | null,
   ) {
-    const [row] = await m.query<Array<{ total: string; data: EntityAction[] }>>(
+    const [row] = await m.query<Array<{ total: string; data: ActionTie[] }>>(
       ENTITY_ACTIONS_SQL,
-      [id, this.network(), q.pageSize, (q.page - 1) * q.pageSize, chainEpoch],
+      [id, this.network(), q.pageSize, (q.page - 1) * q.pageSize],
     );
-    return entityPage(row.data, Number(row.total), q);
+    const summaries = row.data.length
+      ? await readActionSummaries(
+          this.gateway,
+          row.data.map((tie) => tie.id),
+          chainEpoch,
+        )
+      : new Map<string, ActionSummary>();
+    const data = row.data.map(({ id, basis, recordedOn }): EntityAction => {
+      const action = summaries.get(id.toLowerCase());
+      return {
+        id,
+        type: action?.type ?? null,
+        status: action?.status ?? null,
+        title: action?.title ?? null,
+        basis,
+        recordedOn,
+      };
+    });
+    return entityPage(data, Number(row.total), q);
   }
 
   private async proposalPage(m: EntityManager, id: string, q: EntityPageQuery) {
@@ -224,21 +249,19 @@ export class EntityProfileService {
         );
         if (proposalReadAt) dates.push(proposalReadAt);
       }
-      const [{ finished_at, epoch }] = await m.query<
-        Array<{ finished_at: Date | null; epoch: number | null }>
-      >(
-        `SELECT (SELECT finished_at FROM cardano_sync_completion WHERE scope='proposals-sync:all') AS finished_at, (SELECT epoch FROM cardano_sync_completion WHERE scope='proposals-sync:all') AS epoch`,
-      );
-      if (governanceActions.totalItems > 0 && finished_at)
-        dates.push(finished_at.toISOString());
+      const chain =
+        governanceActions.totalItems > 0 ? await this.gateway.snapshot() : null;
+      if (chain) dates.push(chain.updatedAt);
       const stale =
         dates.some(
           (date) =>
             read_at.getTime() - new Date(date).getTime() > EDITORIAL_MAX_AGE_MS,
         ) ||
-        (governanceActions.totalItems > 0 &&
-          actionFreshness({ updated_at: finished_at, epoch }, chainEpoch)
-            .stale !== false);
+        (chain !== null &&
+          actionFreshness(
+            { updated_at: chain.updatedAt, epoch: chain.epoch },
+            chainEpoch,
+          ).stale !== false);
       const rawLogo = get<unknown>('logo');
       const parsedLogo = rawLogo
         ? publicEntityLogoSchema.safeParse(rawLogo.value)
@@ -279,7 +302,12 @@ export class EntityProfileService {
         governanceActions,
         ...(proposals ? { proposals } : {}),
         ...(funds?.kind === 'figures' ? { funds } : {}),
-        linkedWallets: await readPublicLinks(m, e.id, this.network()),
+        linkedWallets: await readPublicLinks(
+          m,
+          e.id,
+          this.network(),
+          this.gateway,
+        ),
         alsoOn1694: { groups, dreps },
         readAt: new Date(
           Math.min(...dates.map((d) => new Date(d).getTime())),

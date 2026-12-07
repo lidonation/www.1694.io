@@ -234,6 +234,14 @@ export class GatewayActions implements OnApplicationBootstrap {
   }
 
   /**
+   * The anchor document, throwing when the gateway cannot answer, for a decision
+   * that must not read an outage as "no document" (an irreversible publish).
+   */
+  anchorOrThrow(action: GatewayAction): Promise<ActionAnchor> {
+    return this.readAnchor(action);
+  }
+
+  /**
    * The anchor as already known, without asking the gateway: searches read every
    * action, so they must never turn into one gateway request per action.
    */

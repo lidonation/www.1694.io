@@ -37,7 +37,7 @@ export const reviewEntityDetailSchema = z.object({
       method,
       state: z.enum(['linked', 'last_confirmed']),
       provedAt: date,
-      sharedWithActions: count,
+      sharedWithActions: count.nullable(),
     }),
   ),
   endedLinks: z.array(

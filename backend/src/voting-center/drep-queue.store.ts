@@ -1,9 +1,9 @@
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import {
-  TITLE_SQL,
-  TYPE_SQL,
-} from '../governance-actions/governance-actions.sql';
 import { STAKEHOLDER } from '../action-surveys/action-surveys.contract';
+import { readActionSummaries } from '../governance-actions/action-summaries';
+import { gatewayFailureReason } from '../governance/gateway-failure';
+import { mapBounded, type GatewayActions } from '../governance/gateway-actions';
 import type { Choice } from './drep-queue.contract';
 
 type Db = Pick<EntityManager, 'query'>;
@@ -49,27 +49,78 @@ export async function delegatedOf(
   return new Set(rows.map((row) => row.stake_address));
 }
 
+const logger = new Logger('DrepQueue');
+
 export interface ActionFacts {
-  id: string;
   title: string | null;
   type: string | null;
-  submitted_at: string | null;
-  closes_at: string | null;
-  withdrawal_lovelace: string | null;
+  submittedAt: string | null;
+  closesAt: string | null;
+  withdrawalLovelace: string | null;
 }
 
-export async function actionFacts(db: Db, ids: string[]) {
-  const rows: ActionFacts[] = await db.query(
-    `SELECT p.id, ${TITLE_SQL} AS title, ${TYPE_SQL} AS type,
-      to_char(p.block_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS submitted_at,
-      to_char(e.end_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS closes_at,
-      CASE WHEN p.governance_type='treasury_withdrawals' THEN p.withdrawal_total_lovelace::text END AS withdrawal_lovelace
-    FROM proposals p LEFT JOIN proposal_metadata m ON m.proposal_id=p.id
-    LEFT JOIN governance_epochs e ON e.epoch_no=p.expiration_epoch
-    WHERE p.id = ANY($1)`,
-    [ids],
+/** ISO time to the second, as the queue has always served it. */
+const toSecond = (iso: string) => iso.replace(/\.\d{3}Z$/, 'Z');
+
+/**
+ * Title, type, submission and closing time of each action, keyed by reference.
+ * Closing times are left out when the epoch length cannot be read; the total a
+ * treasury withdrawal asks for is read only when `withdrawals` is set.
+ */
+export async function actionFacts(
+  gateway: GatewayActions,
+  refs: string[],
+  epoch: number,
+  { withdrawals = false }: { withdrawals?: boolean } = {},
+): Promise<Map<string, ActionFacts>> {
+  const summaries = await readActionSummaries(gateway, refs, epoch);
+  const expiries = [...summaries.values()].flatMap((s) =>
+    s.expirationEpoch === null ? [] : [s.expirationEpoch],
   );
-  return new Map(rows.map((row) => [row.id, row]));
+  const bounds = await gateway.epochBounds(expiries).catch((error) => {
+    logger.warn(
+      `Action closing times unavailable (${gatewayFailureReason(error)})`,
+    );
+    return new Map<number, { end: string }>();
+  });
+  const totals = new Map<string, string>();
+  if (withdrawals) {
+    const treasury = [...summaries.values()].filter(
+      (s) => s.governanceType === 'treasury_withdrawals',
+    );
+    const sums = await mapBounded(treasury, async (s) => {
+      try {
+        const action = await gateway.find(s.ref);
+        if (!action) throw new Error('action not listed');
+        const rows = await gateway.withdrawals(action);
+        return rows.reduce((sum, w) => sum + BigInt(w.amountLovelace), 0n);
+      } catch (error) {
+        logger.warn(
+          `Treasury withdrawal unavailable (${gatewayFailureReason(error)})`,
+        );
+        throw new ServiceUnavailableException(
+          'Treasury withdrawal is unavailable',
+        );
+      }
+    });
+    treasury.forEach((s, i) => totals.set(s.ref, sums[i].toString()));
+  }
+  return new Map(
+    [...summaries.values()].map((s) => {
+      const end =
+        s.expirationEpoch === null ? undefined : bounds.get(s.expirationEpoch);
+      return [
+        s.ref,
+        {
+          title: s.title,
+          type: s.type,
+          submittedAt: s.submittedAt && toSecond(s.submittedAt),
+          closesAt: end ? toSecond(end.end) : null,
+          withdrawalLovelace: totals.get(s.ref) ?? null,
+        },
+      ];
+    }),
+  );
 }
 
 export interface VoteRow {

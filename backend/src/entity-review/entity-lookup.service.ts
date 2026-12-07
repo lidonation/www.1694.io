@@ -7,8 +7,11 @@ import type { LinkMethod } from '../entity-wallet-links/entity-wallet-links.cont
 import {
   actionSummary,
   iso,
-  readPublicLinks,
+  publicLinks,
+  readActionDisplayOrUnknown,
+  readPublicLinkRows,
 } from '../entity-wallet-links/entity-wallet-links.public';
+import { GatewayActions } from '../governance/gateway-actions';
 import type { Reviewer } from './entity-review.contract';
 import type {
   ReviewEndedLink,
@@ -37,7 +40,6 @@ type EndedRow = {
   id: string;
   stakeAddress: string;
   ref: string;
-  title: string | null;
   method: LinkMethod | null;
   provedAt: Date | null;
   state: ReviewEndedLink['state'];
@@ -49,7 +51,10 @@ type EndedRow = {
 /** Spec 18 section 6: a reviewer finds an entity and reads its links, managers and ties in one answer. */
 @Injectable()
 export class EntityLookupService {
-  constructor(@InjectDataSource() private readonly db: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly gateway: GatewayActions,
+  ) {}
 
   async search(
     reviewer: Reviewer,
@@ -70,9 +75,9 @@ export class EntityLookupService {
     );
   }
 
-  /** One snapshot, so the counts and the lists agree. */
+  /** One snapshot, so the counts and the lists agree; titles come from the gateway after it. */
   async read(reviewer: Reviewer, slug: string): Promise<ReviewEntityDetail> {
-    return this.db.transaction('REPEATABLE READ', async (m) => {
+    const read = await this.db.transaction('REPEATABLE READ', async (m) => {
       const [head] = await m.query<
         {
           entity: StoredReviewEntity;
@@ -82,53 +87,62 @@ export class EntityLookupService {
       >(REVIEW_ENTITY_HEAD_SQL, [slug, reviewer.network]);
       if (!head) throw new NotFoundException();
       const id = head.entity.id;
-      const [linksInForce, ended, managers, actions, untiedActions] = [
-        await readPublicLinks(m, id, reviewer.network),
-        await m.query<EndedRow[]>(ENDED_LINKS_SQL, [id, reviewer.network]),
-        await m.query<
-          (Omit<ReviewManager, 'approvedAt'> & { approvedAt: Date })[]
-        >(MANAGERS_SQL, [id]),
-        await m.query<Omit<ReviewTiedAction, 'id'>[]>(TIED_ACTIONS_SQL, [
+      return {
+        head,
+        links: await readPublicLinkRows(m, id, reviewer.network),
+        ended: await m.query<EndedRow[]>(ENDED_LINKS_SQL, [
           id,
           reviewer.network,
         ]),
-        await m.query<
-          (Omit<ReviewUntiedAction, 'id' | 'untiedAt'> & { untiedAt: Date })[]
+        managers: await m.query<
+          (Omit<ReviewManager, 'approvedAt'> & { approvedAt: Date })[]
+        >(MANAGERS_SQL, [id]),
+        actions: await m.query<Omit<ReviewTiedAction, 'id' | 'title'>[]>(
+          TIED_ACTIONS_SQL,
+          [id, reviewer.network],
+        ),
+        untied: await m.query<
+          (Pick<ReviewUntiedAction, 'ref' | 'reason'> & { untiedAt: Date })[]
         >(UNTIED_ACTIONS_SQL, [id, reviewer.network]),
-      ];
-      return {
-        entity: reviewEntity(head.entity),
-        status: head.status,
-        linksInForce,
-        endedLinks: ended.map((row) => ({
-          id: row.id,
-          stakeAddress: row.stakeAddress,
-          action: actionSummary(row),
-          method: row.method,
-          provedAt: iso(row.provedAt),
-          state: row.state,
-          endedBy: row.endedBy,
-          endedAt: iso(row.endedAt),
-          reason: row.reason,
-        })),
-        managers: managers.map((row) => ({
-          ...row,
-          approvedAt: iso(row.approvedAt),
-        })),
-        actions: actions.map((row) => ({
-          ref: row.ref,
-          id: actionSummary(row).id,
-          title: row.title,
-          basis: row.basis,
-          recordedOn: row.recordedOn,
-        })),
-        untiedActions: untiedActions.map((row) => ({
-          ...actionSummary(row),
-          untiedAt: row.untiedAt.toISOString(),
-          reason: row.reason,
-        })),
-        waiting: head.waiting,
       };
     });
+    const { head, links, ended, managers, actions, untied } = read;
+    const titles = await readActionDisplayOrUnknown(
+      this.gateway,
+      [...links, ...ended, ...actions, ...untied].map((row) => row.ref),
+    );
+    const action = (ref: string) =>
+      actionSummary({ ref, title: titles.title(ref) });
+    return {
+      entity: reviewEntity(head.entity),
+      status: head.status,
+      linksInForce: publicLinks(links, titles),
+      endedLinks: ended.map((row) => ({
+        id: row.id,
+        stakeAddress: row.stakeAddress,
+        action: action(row.ref),
+        method: row.method,
+        provedAt: iso(row.provedAt),
+        state: row.state,
+        endedBy: row.endedBy,
+        endedAt: iso(row.endedAt),
+        reason: row.reason,
+      })),
+      managers: managers.map((row) => ({
+        ...row,
+        approvedAt: iso(row.approvedAt),
+      })),
+      actions: actions.map((row) => ({
+        ...action(row.ref),
+        basis: row.basis,
+        recordedOn: row.recordedOn,
+      })),
+      untiedActions: untied.map((row) => ({
+        ...action(row.ref),
+        untiedAt: row.untiedAt.toISOString(),
+        reason: row.reason,
+      })),
+      waiting: head.waiting,
+    };
   }
 }

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ActionSurveysModule } from '../action-surveys/action-surveys.module';
 import { AuthModule } from '../auth/auth.module';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { IpfsModule } from '../ipfs/ipfs.module';
 import { VotingCenterFeesModule } from '../voting-center-fees/voting-center-fees.module';
 import { DrepReplyController } from './drep-reply.controller';
@@ -19,6 +20,7 @@ import { DrepQueueService } from './drep-queue.service';
     IpfsModule,
     BlockfrostModule,
     VotingCenterFeesModule,
+    GatewayActionsModule,
   ],
   controllers: [
     DrepQueueController,

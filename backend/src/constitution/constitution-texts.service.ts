@@ -11,6 +11,8 @@ import { blake2bHex } from 'blakejs';
 import { DataSource } from 'typeorm';
 import { METADATA_URL_MAX_BYTES } from '../common/metadata-limits';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
+import { GatewayActions, mapBounded } from '../governance/gateway-actions';
+import { gatewayFailureReason } from '../governance/gateway-failure';
 import { interimConstitution } from './constitution-history';
 import { indexedConstitution } from './constitution-source';
 import {
@@ -93,11 +95,13 @@ export class ConstitutionTexts implements OnApplicationBootstrap {
   private readonly reading = new Map<string, Promise<ConstitutionTextResult>>();
   /** The last failure logged, so a lasting outage is logged once, not every minute. */
   private failure: string | null = null;
+  private gatewayFailure: string | null = null;
 
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     @Inject(ConfigService) private readonly config: ConfigService,
     @Inject(MetadataFetcher) private readonly fetcher: MetadataFetcher,
+    @Inject(GatewayActions) private readonly gateway: GatewayActions,
   ) {}
 
   read(anchor: ConstitutionAnchor | null): Promise<ConstitutionTextResult> {
@@ -153,12 +157,7 @@ export class ConstitutionTexts implements OnApplicationBootstrap {
   @Cron('0 * * * * *', { waitForCompletion: true })
   async refresh(): Promise<void> {
     try {
-      const rows = await this.db.query<{ governance_description: unknown }[]>(
-        `SELECT governance_description FROM proposals WHERE governance_type = 'new_constitution'`,
-      );
-      const anchors = constitutionAnchors(
-        rows.map((row) => row.governance_description),
-      );
+      const anchors = constitutionAnchors(await this.descriptions());
       await this.db.query(
         `INSERT INTO constitution_texts (anchor_hash, anchor_url)
          SELECT * FROM unnest($1::text[], $2::text[])
@@ -187,6 +186,27 @@ export class ConstitutionTexts implements OnApplicationBootstrap {
       if (message !== this.failure)
         this.logger.warn(`Constitution texts not refreshed: ${message}`);
       this.failure = message;
+    }
+  }
+
+  /** On-chain bodies of `new_constitution` actions; none while the gateway cannot answer. */
+  private async descriptions(): Promise<unknown[]> {
+    try {
+      const { actions } = await this.gateway.snapshot();
+      const bodies = await mapBounded(
+        actions.filter((a) => a.governance_type === 'new_constitution'),
+        (a) => this.gateway.description(a),
+      );
+      this.gatewayFailure = null;
+      return bodies;
+    } catch (error) {
+      const reason = gatewayFailureReason(error);
+      if (reason !== this.gatewayFailure)
+        this.logger.warn(
+          `Constitution actions unavailable (${reason}); kept anchors still refresh`,
+        );
+      this.gatewayFailure = reason;
+      return [];
     }
   }
 

@@ -138,7 +138,7 @@ export interface WalletLinkActionOption {
   /** Null when the chain could not be read; the page then omits the line. */
   rewardAccount: RewardAccount | null;
   /** Other governance actions that return to the same address. */
-  sharedWithActions: number;
+  sharedWithActions: number | null;
 }
 export interface WalletLinkChallenge {
   challengeId: string;
@@ -201,7 +201,7 @@ export interface PublicLinkedWallet {
   method: LinkMethod;
   state: 'linked' | 'last_confirmed';
   provedAt: string;
-  sharedWithActions: number;
+  sharedWithActions: number | null;
 }
 /** A row of the manager's Linked wallets tab, in any of the seven states. */
 export interface ManagedWalletLink {
@@ -217,7 +217,7 @@ export interface ManagedWalletLink {
   failure: ProofFailure | null;
   endedAt: string | null;
   reason: string | null;
-  sharedWithActions: number;
+  sharedWithActions: number | null;
   /** Null for a signed message. */
   transaction: WalletLinkTransactionProgress | null;
 }
