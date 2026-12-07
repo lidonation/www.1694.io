@@ -39,20 +39,27 @@ export function DirectoryMatchProvider({
       return directoryMatchResponse.parse(data);
     },
   });
-  const failed = !!identity && (session.isError || result.isError);
-  const loading = !!identity && !failed && result.isPending;
+  const failed =
+    session.isError || (!!identity && result.isError && !result.isFetching);
+  const loading =
+    !!identity &&
+    !failed &&
+    (result.isPending || (result.isError && result.isFetching));
   const data =
-    identity && !failed && result.data?.matchEligible ? result.data : undefined;
+    identity && !failed && !loading && result.data?.matchEligible
+      ? result.data
+      : undefined;
   const knownEligible = identity !== null && lastEligible === identity;
-  const eligibility = data
-    ? identity
-    : loading || failed
-      ? knownEligible
-        ? identity
-        : null
-      : null;
-  if (eligibility !== lastEligible) setLastEligible(eligibility);
-  const ineligible = !!identity && !loading && !failed && !data;
+  const showPendingColumn = loading && knownEligible;
+  if (data && !knownEligible) setLastEligible(identity);
+  else if (lastEligible && (!knownEligible || (!data && !loading && !failed))) {
+    setLastEligible(null);
+  }
+  let prompt: MatchPrompt = null;
+  if (!session.isPending && !failed) {
+    if (!viewer) prompt = 'signIn';
+    else if (!loading && !data) prompt = 'signal';
+  }
   return (
     <DirectoryMatchContext.Provider
       value={{
@@ -61,18 +68,14 @@ export function DirectoryMatchProvider({
           state.sort === 'match' && data
             ? { data, order: state.order }
             : undefined,
-        canSort: !!data || (loading && knownEligible),
-        showColumn: !!data || failed || (loading && knownEligible),
+        canSort: !!data || showPendingColumn,
+        showColumn:
+          !!data ||
+          showPendingColumn ||
+          (!!identity && (failed || result.isError)),
         loading,
-        failed: failed || session.isError,
-        prompt:
-          session.isError || session.isPending
-            ? null
-            : !viewer
-              ? 'signIn'
-              : ineligible
-                ? 'signal'
-                : null,
+        failed,
+        prompt,
         retry: () =>
           void (session.isError ? session.refetch() : result.refetch()),
       }}
@@ -82,6 +85,7 @@ export function DirectoryMatchProvider({
   );
 }
 
+type MatchPrompt = 'signIn' | 'signal' | null;
 type MatchPage = ReturnType<typeof directoryMatchResponse.parse>;
 const DirectoryMatchContext = createContext<{
   data?: MatchPage;
@@ -90,7 +94,7 @@ const DirectoryMatchContext = createContext<{
   showColumn: boolean;
   loading: boolean;
   failed: boolean;
-  prompt: 'signIn' | 'signal' | null;
+  prompt: MatchPrompt;
   retry: () => void;
 } | null>(null);
 

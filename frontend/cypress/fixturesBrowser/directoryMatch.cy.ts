@@ -163,3 +163,5 @@ it('shows a different prompt when the delegator has no signals', () => {
   );
   results().find('th').last().should('contain.text', 'Votes');
 });
+
+export {};
