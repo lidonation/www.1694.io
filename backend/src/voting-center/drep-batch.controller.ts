@@ -17,6 +17,7 @@ import type { SurveyAssignment } from '../action-surveys/action-surveys.contract
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
+import { GatewayActions } from '../governance/gateway-actions';
 import { feeError } from '../voting-center-fees/fees.contract';
 import { VotingCenterFeesService } from '../voting-center-fees/voting-center-fees.service';
 import {
@@ -35,6 +36,7 @@ export class DrepBatchController {
     private readonly surveys: ActionSurveysService,
     private readonly db: DataSource,
     private readonly fees: VotingCenterFeesService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   private async resolve(
@@ -54,8 +56,8 @@ export class DrepBatchController {
     const surveys = await this.db.transaction(
       'REPEATABLE READ',
       async (db): Promise<Map<string, SurveyAssignment | null>> => {
-        const actions = (await activeActions(db, epoch)).filter(({ ref }) =>
-          wanted.has(ref),
+        const actions = (await activeActions(db, this.gateway, epoch)).filter(
+          ({ ref }) => wanted.has(ref),
         );
         const picked = await assignments(db, actions);
         return new Map(actions.map(({ ref }, i) => [ref, picked[i].drep]));

@@ -1,4 +1,3 @@
-import { GatewayActions } from '../governance/gateway-actions';
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import {
   Injectable,
@@ -6,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { GatewayActions } from '../governance/gateway-actions';
 import {
   ChainHistorySource,
   HISTORY_MAX_CERTIFICATES,
@@ -13,7 +13,7 @@ import {
   parseCertificates,
 } from '../voter/chain-history-source';
 import type { ChainCertificate } from '../voter/chain-history.types';
-import { actionFacts, drepNameSql } from './drep-queue.store';
+import { actionFacts, drepNameSql, type ActionFacts } from './drep-queue.store';
 import type { Choice } from './drep-queue.contract';
 import type {
   DelegatorRecord,
@@ -151,16 +151,6 @@ export class DelegatorRecordService {
               },
             ]),
           );
-          return { current, summaries, votes, periods, epoch };
-        })
-        .then(async ({ current, summaries, votes, periods, epoch }) => {
-          const facts = answers.length
-            ? await actionFacts(
-                this.gateway,
-                answers.map((answer) => answer.action),
-                epoch,
-              )
-            : undefined;
           const actions = answers.flatMap((answer) => {
             const result = votes.get(answer.action);
             if (!result)
@@ -192,14 +182,10 @@ export class DelegatorRecordService {
                 ? 'waiting'
                 : 'didNotVote';
             summaries.get(period).counts[status]++;
-            const fact = facts?.get(answer.action);
             return [
               {
                 action: answer.action,
                 period,
-                title: fact?.title ?? null,
-                type: fact?.type ?? null,
-                closesAt: fact?.closesAt ?? null,
                 answer: answer.choice,
                 vote: result.vote,
                 status,
@@ -212,9 +198,10 @@ export class DelegatorRecordService {
             currentPeriod: current.id,
             periods: [...summaries.values()],
             actions,
+            epoch,
           };
         })
-        .then(async (record) => {
+        .then(async ({ epoch, ...record }) => {
           const ids = [...new Set(record.periods.map((p) => p.drep))];
           const aliases = ids.flatMap((id) => [
             id,
@@ -233,7 +220,25 @@ export class DelegatorRecordService {
           );
           for (const period of record.periods)
             period.name = byDrep.get(period.drep) ?? null;
-          return record;
+          const facts = record.actions.length
+            ? await actionFacts(
+                this.gateway,
+                record.actions.map(({ action }) => action),
+                epoch,
+              )
+            : new Map<string, ActionFacts>();
+          return {
+            ...record,
+            actions: record.actions.map((action) => {
+              const fact = facts.get(action.action);
+              return {
+                ...action,
+                title: fact?.title ?? null,
+                type: fact?.type ?? null,
+                closesAt: fact?.closesAt ?? null,
+              };
+            }),
+          };
         });
     } catch (error) {
       this.logger.warn(

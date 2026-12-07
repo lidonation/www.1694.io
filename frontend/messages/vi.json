@@ -5093,6 +5093,75 @@
       "signalCount": "{count, number} người đã gửi tín hiệu",
       "number": "{count, number}",
       "draftLabel": "Bản nháp lý do"
+    },
+    "sentiment": {
+      "heading": "Xu hướng của người ủy quyền",
+      "unavailable": {
+        "title": "Không có dữ liệu xu hướng",
+        "body": "Bạn vẫn có thể bỏ phiếu cho đề xuất này."
+      },
+      "participation": "{signals, number} trên {delegators, number} người ủy quyền đã báo hiệu ({share}).",
+      "stake": "{signalled} trên {delegated} đã ủy quyền ({share}).",
+      "confidence": {
+        "high": {
+          "label": "Độ tin cậy cao",
+          "rule": "Ít nhất 30% người ủy quyền và ít nhất 30 tín hiệu."
+        },
+        "medium": {
+          "label": "Độ tin cậy trung bình",
+          "rule": "Ít nhất 10% người ủy quyền và ít nhất 10 tín hiệu, dưới ngưỡng Cao."
+        },
+        "low": {
+          "label": "Độ tin cậy thấp",
+          "rule": "Dưới 10% người ủy quyền hoặc ít hơn 10 tín hiệu."
+        }
+      },
+      "disagreement": {
+        "title": "Người nắm giữ lớn và số người không thống nhất",
+        "body": "{headcount} dẫn đầu theo số người; {stake} dẫn đầu theo cổ phần."
+      },
+      "closeLead": "Mức dẫn đầu theo số người là {points, number} điểm phần trăm.",
+      "closeLeadUnderFive": "Mức dẫn đầu theo số người dưới 5 điểm phần trăm.",
+      "differs": {
+        "title": "Phiếu của bạn khác với người ủy quyền",
+        "body": "Bạn đã bỏ phiếu {vote}; {headcount} dẫn đầu theo số người."
+      },
+      "byChoice": "Tín hiệu theo lựa chọn",
+      "columns": {
+        "choice": "Lựa chọn",
+        "headcount": "Số người",
+        "stake": "Cổ phần"
+      },
+      "valueShare": "{value} ({share})",
+      "headcountValue": "Số người: {value} ({share})",
+      "stakeValue": "Cổ phần: {value} ({share})",
+      "weighting": "Theo cổ phần: trọng số của 1694.io, cổ phần tại kỷ nguyên {epoch, number}. Đây là số liệu của riêng chúng tôi, không phải kết quả khảo sát.",
+      "others": "Người trả lời khác: {count, number}",
+      "trend": {
+        "heading": "Xu hướng",
+        "summary": "Mỗi cột cho thấy tín hiệu của người ủy quyền theo số người trong kỷ nguyên đó.",
+        "signals": "{count, number} tín hiệu",
+        "show": "Hiển thị xu hướng dạng bảng",
+        "table": "Tín hiệu theo kỷ nguyên",
+        "epoch": "Kỷ nguyên",
+        "total": "Tổng"
+      },
+      "notes": {
+        "heading": "Ghi chú",
+        "counts": "{public, number} công khai · {private, number} chỉ dành cho DRep",
+        "search": "Lọc ghi chú theo từ khóa",
+        "placeholder": "Tìm trong nội dung ghi chú",
+        "choice": "Lọc ghi chú theo lựa chọn",
+        "allChoices": "Tất cả lựa chọn",
+        "order": "Thứ tự: {order, select, stake {Cổ phần lớn nhất} other {Mới nhất trước}}",
+        "byStake": "Sắp xếp theo cổ phần",
+        "byNewest": "Sắp xếp theo mới nhất",
+        "noMatch": "Không có ghi chú phù hợp.",
+        "public": "Công khai",
+        "private": "Chỉ mình bạn",
+        "locked": "Ghi chú đã khóa.",
+        "more": "Hiển thị thêm ghi chú"
+      }
     }
   },
   "entityTies": {
