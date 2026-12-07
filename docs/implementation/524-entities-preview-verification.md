@@ -19,8 +19,11 @@ profile responded 200 in `en`, `de`, `ja`; its Record and dispute responded
 route, not the value of the configuration switch.
 
 ```sh
-pnpm --dir frontend exec cypress run --config-file cypress.entities-preview.config.ts --browser electron
+pnpm --dir frontend test:entities-preview
 ```
+
+Set `CYPRESS_BASE_URL` and `CYPRESS_BACKEND_URL` to check another deployment;
+Preview is the default for both.
 
 The Cypress suite is a public smoke check. On Cypress 16.3.0/Electron 150,
 **12 of 12 checks passed**: eight directory locale × viewport × theme cases
