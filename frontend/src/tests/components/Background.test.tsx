@@ -1,15 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 import { Background } from '@/components/atoms/Background';
-
-const viewport = vi.hoisted(() => ({ isMobile: false }));
-vi.mock('@/hooks', () => ({ useScreenDimension: () => viewport }));
-
-afterEach(() => {
-  viewport.isMobile = false;
-});
 
 it('delivers responsive modern artwork without requesting the original PNGs', () => {
   const { container } = render(<Background>Page content</Background>);
@@ -32,38 +25,31 @@ it('delivers responsive modern artwork without requesting the original PNGs', ()
   expect(container.innerHTML).not.toContain('.png');
 });
 
-it.each([false, true])(
-  'preserves placement and opacity (mobile=%s)',
-  (isMobile) => {
-    viewport.isMobile = isMobile;
-    const { container } = render(
-      <Background isReverted opacity={0.4}>
-        Page content
-      </Background>,
-    );
-    const [orange, blue] = Array.from(container.querySelectorAll('img'));
-    expect(orange).toHaveStyle({
-      bottom: isMobile ? '-150px' : '200px',
-      right: isMobile ? '-250px' : '450px',
+it('keeps server markup stable and puts mobile placement in CSS variables', () => {
+  const { container } = render(
+    <Background isReverted opacity={0.4}>
+      Page content
+    </Background>,
+  );
+  const [orange, blue] = Array.from(container.querySelectorAll('img'));
+  expect(orange).toHaveStyle({ bottom: '200px', right: '450px' });
+  expect(blue).toHaveStyle({ top: '400px', left: '400px' });
+  expect(orange.style.getPropertyValue('--art-mobile-bottom')).toBe('-150px');
+  expect(blue.style.getPropertyValue('--art-mobile-top')).toBe('-150px');
+  for (const [image, width, height] of [
+    [orange, 1295, 1317],
+    [blue, 1218, 882],
+  ] as const) {
+    expect(image).toHaveClass('shell-background-art');
+    expect(image).toHaveStyle({
+      opacity: '0.4',
+      position: 'fixed',
+      zIndex: '-10',
     });
-    expect(blue).toHaveStyle({
-      top: isMobile ? '-150px' : '400px',
-      left: isMobile ? '-250px' : '400px',
-    });
-    for (const [image, width, height] of [
-      [orange, 1295, 1317],
-      [blue, 1218, 882],
-    ] as const) {
-      expect(image).toHaveStyle({
-        opacity: '0.4',
-        position: 'fixed',
-        zIndex: '-10',
-      });
-      expect(image).toHaveAttribute('width', String(isMobile ? 600 : width));
-      expect(image).toHaveAttribute('height', String(isMobile ? 600 : height));
-    }
-  },
-);
+    expect(image).toHaveAttribute('width', String(width));
+    expect(image).toHaveAttribute('height', String(height));
+  }
+});
 
 it('keeps even the largest fallback pair below half the original transfer', () => {
   for (const extension of ['avif', 'webp']) {

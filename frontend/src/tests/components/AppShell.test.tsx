@@ -7,12 +7,16 @@ import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { Container } from '@/components/layout/Container';
 
+const headerState = vi.hoisted(() => ({ suspended: false }));
 vi.mock('@/components/atoms/Header', () => ({
-  Header: () => (
-    <header>
-      <a href="https://example.test">Home</a>
-    </header>
-  ),
+  Header: () => {
+    if (headerState.suspended) throw new Promise(() => {});
+    return (
+      <header>
+        <a href="https://example.test">Home</a>
+      </header>
+    );
+  },
 }));
 vi.mock('@/components/atoms/Footer', () => ({
   default: () => <footer>Footer</footer>,
@@ -83,4 +87,21 @@ test('a profile tab fallback inside the frame does not add another h1', async ()
   );
   expect(screen.getByRole('status')).toHaveTextContent('Loading page…');
   expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+});
+
+test('reserves the normal header bar while navigation suspends', () => {
+  headerState.suspended = true;
+  try {
+    const { container } = render(
+      <AppShell>
+        <h1>Home</h1>
+      </AppShell>,
+    );
+    const fallback = container.querySelector('[data-shell-header-loading]');
+    expect(fallback).toHaveAttribute('aria-hidden', 'true');
+    expect(fallback).toHaveClass('border-b');
+    expect(fallback?.querySelector('.header-bar')).toBeInTheDocument();
+  } finally {
+    headerState.suspended = false;
+  }
 });

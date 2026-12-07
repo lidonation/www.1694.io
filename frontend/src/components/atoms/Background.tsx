@@ -1,6 +1,6 @@
 'use client';
-import { useScreenDimension } from '@/hooks';
 import { CSSProperties, ReactNode, Suspense } from 'react';
+import './background.css';
 
 // Native dimensions of the regenerated artwork (see scripts/encode-shell-backgrounds.py).
 // Mobile keeps the original 600x600 box; the browser picks the 600w file there.
@@ -17,11 +17,9 @@ const srcSet = ({ name, width }: Artwork, extension: 'avif' | 'webp') =>
 
 const DecorativeArt = ({
   artwork,
-  isMobile,
   style,
 }: {
   artwork: Artwork;
-  isMobile: boolean;
   style: CSSProperties;
 }) => {
   const sizes = `(max-width: 767px) ${MOBILE_SIZE}px, ${artwork.width}px`;
@@ -33,15 +31,16 @@ const DecorativeArt = ({
         sizes={sizes}
       />
       <img
+        className="shell-background-art"
         alt=""
-        height={isMobile ? MOBILE_SIZE : artwork.height}
+        height={artwork.height}
         src={`/img/${artwork.name}.webp`}
         srcSet={srcSet(artwork, 'webp')}
         sizes={sizes}
         decoding="async"
         fetchPriority="low"
         style={{ ...style, position: 'fixed', zIndex: -10 }}
-        width={isMobile ? MOBILE_SIZE : artwork.width}
+        width={artwork.width}
       />
     </picture>
   );
@@ -56,35 +55,35 @@ export const Background = ({
   isReverted?: boolean;
   opacity?: number;
 }) => {
-  const { isMobile } = useScreenDimension();
-
   const content = (
     <>
       <DecorativeArt
         artwork={ARTWORK.orange}
-        isMobile={isMobile}
-        style={{
-          bottom: isMobile ? -150 : isReverted ? 200 : -650,
-          opacity: opacity,
-          right: isMobile ? -250 : isReverted ? 450 : -650,
-        }}
+        style={
+          {
+            bottom: isReverted ? 200 : -650,
+            '--art-mobile-bottom': '-150px',
+            opacity: opacity,
+            right: isReverted ? 450 : -650,
+            '--art-mobile-right': '-250px',
+          } as CSSProperties
+        }
       />
       {children}
       <DecorativeArt
         artwork={ARTWORK.blue}
-        isMobile={isMobile}
-        style={{
-          left: isMobile ? -250 : isReverted ? 400 : -400,
-          opacity: opacity,
-          top: isMobile ? -150 : isReverted ? 400 : -500,
-        }}
+        style={
+          {
+            left: isReverted ? 400 : -400,
+            '--art-mobile-left': '-250px',
+            opacity: opacity,
+            top: isReverted ? 400 : -500,
+            '--art-mobile-top': '-150px',
+          } as CSSProperties
+        }
       />
     </>
   );
 
-  return (
-    <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
-      {content}
-    </Suspense>
-  );
+  return <Suspense fallback={null}>{content}</Suspense>;
 };

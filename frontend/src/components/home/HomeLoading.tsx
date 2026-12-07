@@ -1,3 +1,12 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import {
+  ActiveDRepsFigure,
+  VotingPowerFigure,
+  MetricRow,
+  MetricsSource,
+} from '@/components/metrics/GovernanceFigures';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import {
   PlaceholderPanel,
@@ -6,6 +15,7 @@ import {
 import './panels.css';
 
 export function HomeLoading({ label }: { label: string }) {
+  const t = useTranslations('homeOpening');
   return (
     <div className="py-space-8" data-route-skeleton="home">
       <h1 className="sr-only">{label}</h1>
@@ -14,17 +24,67 @@ export function HomeLoading({ label }: { label: string }) {
       </p>
       <div aria-hidden="true" aria-busy="true">
         <div className="home-opening gap-space-6 grid min-w-0 lg:grid-cols-12">
-          <div className="gap-space-4 flex min-w-0 flex-col lg:col-span-7">
-            <Skeleton className="h-28 w-full max-w-[676px]" />
-            <Skeleton className="h-12 w-4/5" />
-            <div className="flex gap-3">
-              <Skeleton className="rounded-pill h-11 w-full max-w-[460px]" />
-              <Skeleton className="rounded-pill h-11 w-24" />
+          <div className="min-w-0 lg:col-span-7">
+            {/* Reserve hero blocks while fonts download; invisible copy must not reflow them. */}
+            <div
+              className="type-title-2xl bg-border-subtle h-30 max-w-[676px] overflow-hidden rounded wrap-anywhere lg:h-42"
+              data-loading-slot="home-title"
+            >
+              <span className="invisible">{t('title')}</span>
             </div>
-            <Skeleton className="h-5 w-56" />
+            <div className="type-body-large mt-space-4 bg-border-subtle h-14 max-w-[620px] overflow-hidden rounded">
+              <span className="invisible">{t('sentence')}</span>
+            </div>
+            <div
+              className="mt-space-5 flex min-w-0 flex-col gap-3 sm:flex-row"
+              data-loading-slot="home-search"
+            >
+              <Skeleton className="rounded-pill h-10 w-full max-w-[460px]" />
+              <Skeleton className="rounded-pill h-10 w-full sm:w-24" />
+            </div>
+            <div className="mt-space-4 gap-x-space-6 flex flex-wrap gap-y-3">
+              {[t('browse'), t('about')].map((text) => (
+                <div key={text} className="type-label bg-border-subtle rounded">
+                  <span className="invisible">{text}</span>
+                </div>
+              ))}
+            </div>
           </div>
           <div className="min-w-0 lg:col-span-5">
-            <PlaceholderPanel className="min-h-[28rem]" />
+            <div
+              className="bg-surface-raised border-border-subtle rounded-large p-space-5 min-w-0 border [&_.items-baseline]:items-center [&_dd>.h-7]:h-[26px]"
+              data-loading-slot="home-outlook"
+            >
+              <div className="type-title-sm mb-space-4 bg-border-subtle rounded">
+                <span className="invisible">{t('outlook')}</span>
+              </div>
+              <div className="divide-border-subtle [&>div]:py-space-4 flex flex-col divide-y [&>div:first-child]:pt-0">
+                <div>
+                  <ActiveDRepsFigure loading />
+                  <Skeleton className="mt-2 h-4 w-12" />
+                </div>
+                <VotingPowerFigure loading />
+                <div>
+                  <dl>
+                    <MetricRow label={t('actions')} loading>
+                      —
+                    </MetricRow>
+                  </dl>
+                </div>
+                <div>
+                  <dl>
+                    <MetricRow label={t('treasury')} loading>
+                      —
+                    </MetricRow>
+                  </dl>
+                </div>
+              </div>
+              <div className="mt-space-4 flex flex-col items-start gap-2">
+                <MetricsSource loading now={0} />
+                <Skeleton className="h-4 w-56 max-w-full" />
+                <Skeleton className="mt-space-3 rounded-pill h-10 w-36" />
+              </div>
+            </div>
           </div>
         </div>
         <div className="home-panels">

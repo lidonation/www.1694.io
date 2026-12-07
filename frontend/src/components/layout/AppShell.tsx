@@ -13,7 +13,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <Background />
       <div className="flex min-h-screen flex-col">
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div
+              className="border-border-subtle bg-surface-raised border-b"
+              aria-hidden="true"
+              data-shell-header-loading
+            >
+              <div className="header-bar" />
+            </div>
+          }
+        >
           <Header />
         </Suspense>
         <main id="content" tabIndex={-1} className="min-w-0 flex-1">

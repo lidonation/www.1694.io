@@ -95,3 +95,23 @@ test('loading names the section and hides decorative placeholders', async () => 
   expect(container.querySelector('.h-screen')).toBeNull();
   await expectNoAxeViolations(container);
 });
+
+test('Home fallback mirrors translated hero wrapping, stacked mobile search and four outlook rows', () => {
+  state.path = '/en';
+  const { container } = show(<RouteLoading />);
+  expect(
+    container.querySelector('[data-route-skeleton="home"]'),
+  ).toBeInTheDocument();
+  expect(container.querySelectorAll('[data-loading-card]')).toHaveLength(0);
+  expect(
+    container.querySelector('[data-loading-slot="home-title"]'),
+  ).toHaveTextContent(en.homeOpening.title);
+  expect(
+    container.querySelector('[data-loading-slot="home-search"]'),
+  ).toHaveClass('flex-col', 'sm:flex-row');
+  expect(
+    container.querySelectorAll('[data-loading-slot="home-outlook"] dl'),
+  ).toHaveLength(5);
+  expect(screen.getAllByRole('status')).toHaveLength(1);
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
