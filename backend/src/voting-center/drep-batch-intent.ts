@@ -10,9 +10,9 @@ import {
 import { cip179ResponseMetadata } from './delegator-signal-metadata';
 import type { BatchBuildRequest } from './drep-batch.contract';
 
-export type ResolvedBatchVote = Omit<
+export type ResolvedBatchVote = Pick<
   BatchBuildRequest['votes'][number],
-  'survey'
+  'action' | 'choice' | 'rationale'
 > & {
   survey: SurveyAssignment | null;
 };

@@ -203,7 +203,7 @@ export function buildFeeTransaction(options: BuildOptions) {
     // A failed change calculation can update fee state; clear it before adding another input.
     try {
       builder.add_change_if_needed(changeAddress);
-    } catch (error) {
+    } catch {
       builder.set_min_fee(bn(0));
       continue;
     }
