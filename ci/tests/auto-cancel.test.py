@@ -167,6 +167,9 @@ class AutoCancelTests(unittest.TestCase):
                         self.assertIn(f'-t {image}:2.0.0-12345', build[0])
                         self.assertIn('--push', build[0].split())
                         self.assertEqual(f'-t {image}:latest' in build[0], publish == 'true')
+                        # Only the release branch exports the layer cache.
+                        self.assertNotIn('--cache-to', build[0])
+                        self.assertIn('buildcache-release-2-0-0', build[0])
                         continue
                     self.assertIn(f'push {image}:2.0.0-12345', commands)
                     if publish == 'true':
