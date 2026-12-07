@@ -11,8 +11,8 @@ changes.
 ## [UNRELEASED] — 2.0.0
 
 ### Added
-- Draft DRep profile scorecard (#589): since-registration participation and hash-verified rationale counts; historical delegator alignment is not yet available.
 
+- Draft DRep profile scorecard (#589): since-registration participation and hash-verified rationale counts; historical delegator alignment is not yet available.
 - Voting Center **Your record** for delegators: compare counted answers with DRep votes and IPFS rationales by delegation period, with an alignment percentage and its count (#585).
 - DReps can post, edit or remove a private 500-character reply after voting. The Voting Center prompts when their vote differs from a clear headcount lead and shows replies in Your record only to current delegators (#588; notifications tracked in #587).
 - Define and test the browser envelope for DRep-only notes (#579): two-recipient, key-committed sealing and exact-byte anchor verification. Not yet wired to publishing or reading.
@@ -98,6 +98,7 @@ changes.
 - Include the v2 proposal catalogue in the frontend Docker builder so its contract tests pass the production TypeScript check.
 
 ### Added
+
 - Show an opt-in Preview DRep profile chart and table of voting power over the last 30 completed epochs, read through the authenticated Cardano gateway. Answers are cached per API instance and gateway reads are capped hourly (`DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT`) so anonymous profile views cannot exhaust the shared Cardano request budget.
 - Keep entity profile funds on the same database snapshot and include identity/index provenance in freshness (#498).
 
@@ -251,6 +252,7 @@ changes.
 - Suppress duplicate feature-branch push pipelines when an MR is open; superseded feature image builds are interruptible and publish only pipeline-specific tags, while canonical shared-tag publishing and active deployments stay protected.
 
 ### Added
+
 - Rebuild the DRep Timeline as a responsive, reusable epoch feed with bidirectional automatic loading, shareable server-rendered positions, session-isolated note visibility, URL-only filters, exact delegation bundles and independent activity figures (#329). Merge the independent-figures dependency before this UI; translation and live acceptance remain separate.
 
 - Retain a fixture-driven endless Timeline design prototype with two-way epoch loading, stable prepending, shared positions, retry and reachable-footer checks (#454). Design only; no production paging is enabled. The three position rules (nearest later epoch, Show resets position, Back to latest) were approved on 30 November 2026.
@@ -407,6 +409,7 @@ process are formalised, and establishes the baseline that subsequent semantic
 versions are measured against.
 
 ### Added
+
 - **DRep profiles.** Registration, claiming and verification of a DRep profile
   by wallet signature, CIP-119 metadata authoring and on-chain metadata anchor
   submission, and profile pages for both technical and non-technical DReps.
