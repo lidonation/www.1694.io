@@ -4919,6 +4919,41 @@
       },
       "loading": "Die Aktion wird geladen…"
     },
-    "signOut": "Abmelden / Wallet wechseln"
+    "signOut": "Abmelden / Wallet wechseln",
+    "rationale": {
+      "title": "Begründung entwerfen",
+      "reviewTitle": "Begründung prüfen",
+      "publishedTitle": "Begründung auf IPFS veröffentlicht",
+      "add": "Begründung hinzufügen",
+      "edit": "Begründung bearbeiten",
+      "back": "Zurück zur Maßnahme",
+      "saved": "Entwurf auf diesem Gerät gespeichert.",
+      "notSaved": "Speichern auf diesem Gerät fehlgeschlagen. Lass diese Seite geöffnet, damit Text und Adresse erhalten bleiben.",
+      "localOnly": "Entwürfe bleiben auf diesem Gerät.",
+      "review": "Prüfen",
+      "file": "CIP-100-Datei",
+      "hash": "BLAKE2b-256-Hash",
+      "permanence": "Die Datei bleibt auf IPFS öffentlich, auch wenn du nicht abstimmst. Beim Veröffentlichen wird keine Stimme abgegeben.",
+      "privateCopy": "Dieser Text stammt aus einer nicht öffentlichen Notiz. Die Notiz bleibt nur für ihre Leser sichtbar.",
+      "publish": "Auf IPFS veröffentlichen",
+      "publishing": "Wird auf IPFS veröffentlicht …",
+      "published": "Es wurde keine Stimme abgegeben. Erst eine separate Abstimmung mit Adresse und Hash verankert die Begründung auf der Blockchain.",
+      "address": "IPFS-Adresse",
+      "readyForVote": "Die Begründung ist veröffentlicht und kann einer Stimme hinzugefügt werden.",
+      "notesSignIn": "Melde dich mit dieser DRep-Wallet an deinem Profil an, um deine Notizen zu verwenden.",
+      "empty": "Schreibe zuerst eine Begründung.",
+      "tooLong": "Kürze deine Begründung auf höchstens 10.000 Zeichen.",
+      "fileFailed": "Die Datei konnte nicht vorbereitet werden. Dein Text ist unverändert.",
+      "uploadFailed": "Datei konnte nicht veröffentlicht werden. Dein Text bleibt erhalten. Versuche es erneut.",
+      "closed": "Diese Maßnahme ist geschlossen. Dein Entwurf bleibt auf diesem Gerät.",
+      "session": "Deine Sitzung im Abstimmungszentrum wurde geändert oder ist abgelaufen. Melde dich erneut mit diesem DRep-Schlüssel an.",
+      "noteFailed": "Notiz konnte nicht kopiert werden. Dein Entwurf ist unverändert.",
+      "signals": "Signale der Delegierenden",
+      "counts": "{words, number} Wörter · {characters, number} von {limit, number} Zeichen",
+      "fileSize": "{bytes, number} Byte",
+      "signalCount": "{count, number} haben ein Signal gegeben",
+      "number": "{count, number}",
+      "draftLabel": "Begründungsentwurf"
+    }
   }
 }

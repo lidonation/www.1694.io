@@ -1,3 +1,11 @@
+import { drepKeyHashToBech32 } from '@/lib/cardano/address';
+import { blake2bHex } from 'blakejs';
+import { drepVote } from '@/lib/cardano/governance';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
+import {
+  readPublishedRationaleAnchor,
+  saveRationaleDraft,
+} from '@/lib/votingCenterRationale';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
@@ -16,9 +24,34 @@ const api = vi.hoisted(() => ({
   session: null as null | { role: string; credential: string },
   get: vi.fn(),
   delete: vi.fn(),
+  post: vi.fn(),
+  owner: null as string | null,
+  getNote: vi.fn(),
 }));
 vi.mock('@/services/axiosInstance', () => ({
-  default: { get: api.get, delete: api.delete },
+  default: { get: api.get, delete: api.delete, post: api.post },
+}));
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({
+    isAuthenticated: Boolean(api.owner),
+    isAuthenticating: false,
+    accountInfo: { dRepInfo: { dRepIdBech32: api.owner } },
+    requestSignIn: vi.fn(),
+  }),
+}));
+vi.mock('@/services/requests/getRationaleNotes', () => ({
+  getRationaleNote: api.getNote,
+  getRationaleNotes: vi.fn().mockResolvedValue({
+    notes: [
+      {
+        id: 8,
+        title: 'Private note',
+        sharing: 'myself',
+        createdAt: '2026-12-01T00:00:00Z',
+      },
+    ],
+    nextCursor: null,
+  }),
 }));
 /** A failed API call as axios rejects it. */
 const failed = (status: number) => ({
@@ -161,6 +194,9 @@ beforeEach(() => {
 afterEach(() => {
   localStorage.clear();
   api.session = null;
+  api.owner = null;
+  api.getNote.mockReset();
+  api.post.mockReset();
   vi.clearAllMocks();
 });
 
@@ -402,4 +438,152 @@ test('signing out shows the sign-in; a failed sign-out keeps what the server sti
     screen.getByRole('button', { name: 'Sign out / switch wallet' }),
   );
   expect(await screen.findByLabelText('Browser wallet')).toBeInTheDocument();
+});
+
+test('reopens the draft from the queue and uploads only the reviewed bytes before the separate vote', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  const id = canonicalGovernanceActionId(ref)!;
+  const page = <VotingCenterAction id={id} rationale />;
+  const text = '**Yes**, because the benefits are clear. 日本語';
+  const first = renderPage(page);
+  fireEvent.input(await screen.findByRole('textbox', { name: 'Rationale' }), {
+    target: { value: text },
+  });
+  expect(screen.getByText('Draft saved on this device.')).toBeInTheDocument();
+  first.unmount();
+  const queuePage = renderPage(<VotingCenter />);
+  expect(await screen.findAllByText('Rationale draft')).not.toHaveLength(0);
+  queuePage.unmount();
+  const review = renderPage(<VotingCenterAction id={id} />);
+  expect(
+    await screen.findByRole('link', { name: 'Edit rationale' }),
+  ).toHaveAttribute('href', `/en/voting-center/actions/${id}/rationale`);
+  review.unmount();
+  const reopened = renderPage(page);
+  expect(await screen.findByRole('textbox', { name: 'Rationale' })).toHaveValue(
+    text,
+  );
+  expect(
+    reopened.container.querySelector('[data-constitutionality-checklist-slot]'),
+  ).not.toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Review rationale' }),
+  ).toHaveFocus();
+  expect(
+    screen.getByText('A rationale is public and cannot be withdrawn'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Yes', { selector: 'strong' })).toBeVisible();
+  expect(api.post).not.toHaveBeenCalled();
+  await expectNoAxeViolations(reopened.container);
+  const ipfs = `ipfs://bafy${'a'.repeat(55)}`;
+  api.post
+    .mockRejectedValueOnce(failed(502))
+    .mockResolvedValueOnce({ data: { url: ipfs } });
+  fireEvent.click(screen.getByRole('button', { name: 'Publish to IPFS' }));
+  expect(await screen.findByText(/Could not publish the file/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit rationale' }));
+  expect(screen.getByRole('textbox', { name: 'Rationale' })).toHaveValue(text);
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Publish to IPFS' }),
+  );
+  expect(
+    await screen.findByRole('heading', { name: 'Rationale published to IPFS' }),
+  ).toBeVisible();
+  const bytes = api.post.mock.calls[0][1].metadataText as string;
+  const digest = blake2bHex(bytes, undefined, 32);
+  expect(JSON.parse(bytes).body.comment).toBe(text);
+  expect(screen.getByText(digest)).toBeVisible();
+  expect(api.post).toHaveBeenCalledTimes(2);
+  for (const [url, body] of api.post.mock.calls) {
+    expect(url).toBe(
+      `/voting-center/actions/${encodeURIComponent(ref)}/rationale`,
+    );
+    expect(body).toEqual({ credential: drep, metadataText: bytes });
+  }
+  const scope = {
+    credential: drep,
+    actionRef: ref,
+    network: CONFIGURED_NETWORK_ID,
+  };
+  const anchor = readPublishedRationaleAnchor(scope);
+  expect(anchor).not.toBeNull();
+  const nextVote = drepVote({
+    drepKeyHashHex: 'a'.repeat(56),
+    govActionTxHash: hash(1),
+    govActionIndex: 0,
+    choice: 'yes',
+    anchor: anchor!,
+  });
+  expect(nextVote.votingProcedure.anchor).toEqual({
+    anchorUrl: ipfs,
+    anchorDataHash: digest,
+  });
+  reopened.unmount();
+  renderPage(page);
+  expect(await screen.findByText(ipfs)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit rationale' }));
+  fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
+    target: { value: text + '!' },
+  });
+  expect(readPublishedRationaleAnchor(scope)).toBeNull();
+});
+
+test('a private note copy stays local and requires acknowledgement after reopening', async () => {
+  const owner = drepKeyHashToBech32('7'.repeat(56));
+  api.owner = owner;
+  api.session = { role: 'drep', credential: owner };
+  const id = canonicalGovernanceActionId(`${hash(1)}#0`)!;
+  api.getNote.mockResolvedValue({
+    id: 8,
+    title: 'Private note',
+    sharing: 'myself',
+    text: 'Private Markdown',
+    imagesRemoved: 1,
+  });
+  const first = renderPage(<VotingCenterAction id={id} rationale />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Use one of your notes' }),
+  );
+  const privateNote = await screen.findByRole('radio', {
+    name: /Private note/,
+  });
+  expect(privateNote).toHaveAccessibleName(/Only you can see it/);
+  fireEvent.click(privateNote);
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(
+    await screen.findByText(/One image in the note is not included/),
+  ).toBeVisible();
+  expect(screen.getByRole('textbox')).toHaveValue('Private Markdown');
+  expect(api.post).not.toHaveBeenCalled();
+  expect(Object.values(localStorage).join('')).not.toContain('Private note');
+  first.unmount();
+  renderPage(<VotingCenterAction id={id} rationale />);
+  expect(await screen.findByRole('textbox')).toHaveValue('Private Markdown');
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const publish = await screen.findByRole('button', {
+    name: 'Publish to IPFS',
+  });
+  expect(publish).toBeDisabled();
+  fireEvent.click(
+    screen.getByRole('checkbox', {
+      name: 'I understand that this text will be public.',
+    }),
+  );
+  expect(publish).toBeEnabled();
+});
+
+test('a blank device draft still offers Add rationale', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  saveRationaleDraft(
+    { credential: drep, actionRef: ref, network: CONFIGURED_NETWORK_ID },
+    { text: '  \n ', privateSource: false, publication: null },
+  );
+  renderPage(<VotingCenterAction id={canonicalGovernanceActionId(ref)!} />);
+  expect(
+    await screen.findByRole('link', { name: 'Add rationale' }),
+  ).toBeInTheDocument();
 });

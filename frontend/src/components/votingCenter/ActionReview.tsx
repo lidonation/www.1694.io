@@ -35,6 +35,9 @@ import {
 } from '@/services/requests/votingCenter';
 import { QueueStatusBadge } from './statusBadge';
 import { useClosesIn, VotingCenterCrumbs } from './DrepQueue';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { readRationaleDraft } from '@/lib/votingCenterRationale';
+import { RationaleDraftPage } from './RationaleDraftPage';
 import { votingCenterKey } from './useVotingCenter';
 
 type Detail = Awaited<ReturnType<typeof getGovernanceActionDetail>>;
@@ -44,10 +47,12 @@ export function ActionReview({
   id,
   actionRef,
   session,
+  rationale = false,
 }: {
   id: string;
   actionRef: string;
   session: GovernanceSession;
+  rationale?: boolean;
 }) {
   const t = useTranslations('votingCenter');
   const types = useTranslations('governanceReference.type');
@@ -67,6 +72,7 @@ export function ActionReview({
     queryFn: () => getGovernanceActionDetail(id),
     retry: false,
     refetchOnWindowFocus: false,
+    enabled: !rationale,
   });
 
   if (review.isPending)
@@ -114,6 +120,19 @@ export function ActionReview({
 
   const data = review.data;
   const type = data.type ? types(actionTypeKeys[data.type]) : null;
+  const actionHref = `/voting-center/actions/${id}`;
+  const scope = {
+    credential: session.credential,
+    actionRef,
+    network: CONFIGURED_NETWORK_ID,
+  };
+  if (rationale)
+    return (
+      <Frame current={t('rationale.title')}>
+        <RationaleDraftPage scope={scope} action={data} backHref={actionHref} />
+      </Frame>
+    );
+  const savedRationale = readRationaleDraft(scope);
   const status = queueStatus(data.status, draft);
   const choose = (value: string) => {
     const parsed = choiceSchema.safeParse(value);
@@ -171,6 +190,16 @@ export function ActionReview({
           ) : (
             <NotVoted draft={draft} onChoose={choose} />
           )}
+          {savedRationale?.publication && (
+            <p className="type-caption text-text-secondary">
+              {t('rationale.readyForVote')}
+            </p>
+          )}
+          <Button variant="secondary" href={`${actionHref}/rationale`}>
+            {t(
+              savedRationale?.text.trim() ? 'rationale.edit' : 'rationale.add',
+            )}
+          </Button>
         </section>
       </div>
     </Frame>

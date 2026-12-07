@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { usePreferences } from '@/hooks/usePreferences';
 import { dateValue } from '@/lib/valueFormatters';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
@@ -31,6 +32,7 @@ import {
   type QueueOrder,
   type StatusFilter,
 } from '@/lib/votingCenter';
+import { readRationaleDraft } from '@/lib/votingCenterRationale';
 import {
   getDrepQueue,
   type QueueAction,
@@ -92,6 +94,13 @@ export function DrepQueue({
         queueStatus: queueStatus(
           action.status,
           readDraft(session.credential, action.action),
+        ),
+        hasRationale: Boolean(
+          readRationaleDraft({
+            network: CONFIGURED_NETWORK_ID,
+            credential: session.credential,
+            actionRef: action.action,
+          })?.text.trim(),
         ),
       })),
     [query.data, session.credential],
@@ -261,7 +270,16 @@ export function DrepQueue({
               {
                 key: 'status',
                 header: t('columns.status'),
-                cell: (row) => <QueueStatusBadge status={row.queueStatus} />,
+                cell: (row) => (
+                  <div className="flex flex-col gap-1">
+                    <QueueStatusBadge status={row.queueStatus} />
+                    {row.hasRationale && (
+                      <span className="type-caption text-text-secondary">
+                        {t('rationale.draftLabel')}
+                      </span>
+                    )}
+                  </div>
+                ),
               },
             ]}
           />

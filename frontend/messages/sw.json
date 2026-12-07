@@ -4919,6 +4919,41 @@
       },
       "loading": "Inapakia hatua…"
     },
-    "signOut": "Ondoka / badilisha pochi"
+    "signOut": "Ondoka / badilisha pochi",
+    "rationale": {
+      "title": "Andika rasimu ya sababu",
+      "reviewTitle": "Kagua sababu",
+      "publishedTitle": "Sababu imechapishwa kwenye IPFS",
+      "add": "Ongeza sababu",
+      "edit": "Hariri sababu",
+      "back": "Rudi kwenye hatua",
+      "saved": "Rasimu imehifadhiwa kwenye kifaa hiki.",
+      "notSaved": "Imeshindwa kuhifadhi kwenye kifaa hiki. Acha ukurasa huu wazi ili kuhifadhi maandishi na anwani yako.",
+      "localOnly": "Rasimu huhifadhiwa kwenye kifaa hiki.",
+      "review": "Kagua",
+      "file": "Faili la CIP-100",
+      "hash": "Hashi ya BLAKE2b-256",
+      "permanence": "Faili litaendelea kuwa la umma kwenye IPFS hata usipopiga kura. Kuchapisha hakutumi kura.",
+      "privateCopy": "Maandishi haya yamenakiliwa kutoka kwenye dokezo lisilo la umma. Dokezo lenyewe linabaki wazi kwa wasomaji wake tu.",
+      "publish": "Chapisha kwenye IPFS",
+      "publishing": "Inachapisha kwenye IPFS…",
+      "published": "Hakuna kura iliyotumwa. Faili linakuwa sababu yako kwenye mnyororo pale kura tofauti inapobeba anwani na hashi yake.",
+      "address": "Anwani ya IPFS",
+      "readyForVote": "Sababu imechapishwa na iko tayari kuambatishwa kwa kura.",
+      "notesSignIn": "Ingia kwenye wasifu wako kwa pochi hii ya DRep ili utumie madokezo yako.",
+      "empty": "Andika sababu kabla ya kuikagua.",
+      "tooLong": "Fupisha sababu iwe na vibambo 10,000 au vichache.",
+      "fileFailed": "Imeshindwa kuandaa faili. Maandishi yako hayajabadilika.",
+      "uploadFailed": "Imeshindwa kuchapisha faili. Maandishi yako bado yapo; unaweza kujaribu tena.",
+      "closed": "Hatua hii imefungwa. Rasimu yako bado ipo kwenye kifaa hiki.",
+      "session": "Kipindi chako cha Kituo cha Kura kimebadilika au kimeisha. Ingia tena kwa ufunguo huu wa DRep.",
+      "noteFailed": "Imeshindwa kunakili dokezo. Rasimu yako haijabadilika.",
+      "signals": "Ishara za wakabidhi",
+      "counts": "Maneno {words, number} · vibambo {characters, number} kati ya {limit, number}",
+      "fileSize": "Baiti {bytes, number}",
+      "signalCount": "Watu {count, number} wametoa ishara",
+      "number": "{count, number}",
+      "draftLabel": "Rasimu ya sababu"
+    }
   }
 }

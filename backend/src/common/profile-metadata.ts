@@ -115,7 +115,7 @@ const profileDocumentSchema = z.looseObject({
 
 // The existing save route also pins vote rationales. Keep that narrow caller
 // without allowing profile properties to opt out of profile validation.
-const voteRationaleSchema = z.looseObject({
+export const voteRationaleSchema = z.looseObject({
   '@context': z.looseObject({
     CIP100: z.literal(
       'https://github.com/cardano-foundation/CIPs/blob/master/CIP-0100/README.md#',

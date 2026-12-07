@@ -53,5 +53,6 @@
   "voters/[voterId]/impact/page.tsx",
   "voters/[voterId]/page.tsx",
   "voting-center/actions/[id]/page.tsx",
+  "voting-center/actions/[id]/rationale/page.tsx",
   "voting-center/page.tsx"
 ]
