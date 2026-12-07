@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { FeeChoice, FeeDraft } from '@/lib/cardano/votingCenterFees';
 import axiosInstance from '@/services/axiosInstance';
-import { choice } from './votingCenter';
+import { choice, surveyRef } from './votingCenter';
 
 const hash = z.string().regex(/^[0-9a-f]{64}$/);
 const vote = z.object({
@@ -9,13 +9,7 @@ const vote = z.object({
   choice,
   rationale: z.object({ url: z.string(), hash }).nullable(),
   includeSurvey: z.boolean(),
-  survey: z
-    .object({
-      txHash: hash,
-      index: z.number().int().nonnegative(),
-      source: z.enum(['linked', 'pinned', 'platform']),
-    })
-    .nullable(),
+  survey: surveyRef.nullable(),
 });
 const plan = z.object({
   groups: z
