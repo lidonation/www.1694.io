@@ -5103,6 +5103,75 @@
       "signalCount": "Watu {count, number} wametoa ishara",
       "number": "{count, number}",
       "draftLabel": "Rasimu ya sababu"
+    },
+    "sentiment": {
+      "heading": "Maoni ya wanaokabidhi",
+      "unavailable": {
+        "title": "Maoni hayapatikani",
+        "body": "Bado unaweza kupiga kura kuhusu hatua hii."
+      },
+      "participation": "Wanaokabidhi {signals, number} kati ya {delegators, number} wameashiria ({share}).",
+      "stake": "{signalled} kati ya {delegated} iliyokabidhiwa ({share}).",
+      "confidence": {
+        "high": {
+          "label": "Uhakika wa juu",
+          "rule": "Angalau 30% ya wanaokabidhi na angalau ishara 30."
+        },
+        "medium": {
+          "label": "Uhakika wa wastani",
+          "rule": "Angalau 10% ya wanaokabidhi na angalau ishara 10, chini ya kiwango cha Juu."
+        },
+        "low": {
+          "label": "Uhakika mdogo",
+          "rule": "Chini ya 10% ya wanaokabidhi au ishara chini ya 10."
+        }
+      },
+      "disagreement": {
+        "title": "Wamiliki wakubwa na idadi ya watu hawakubaliani",
+        "body": "{headcount} inaongoza kwa idadi ya watu; {stake} inaongoza kwa stake."
+      },
+      "closeLead": "Uongozi kwa idadi ya watu ni pointi {points, number} za asilimia.",
+      "closeLeadUnderFive": "Uongozi kwa idadi ya watu ni chini ya pointi 5 za asilimia.",
+      "differs": {
+        "title": "Kura yako inatofautiana na wanaokukabidhi",
+        "body": "Ulipiga kura {vote}; {headcount} inaongoza kwa idadi ya watu."
+      },
+      "byChoice": "Ishara kwa chaguo",
+      "columns": {
+        "choice": "Chaguo",
+        "headcount": "Idadi ya watu",
+        "stake": "Kiasi cha stake"
+      },
+      "valueShare": "{value} ({share})",
+      "headcountValue": "Idadi ya watu: {value} ({share})",
+      "stakeValue": "Kiasi cha stake: {value} ({share})",
+      "weighting": "Kwa stake: uzani wa 1694.io, stake katika epoki {epoch, number}. Ni takwimu yetu wenyewe, si matokeo ya utafiti.",
+      "others": "Waliojibu wengine: {count, number}",
+      "trend": {
+        "heading": "Mwenendo",
+        "summary": "Kila safu inaonyesha ishara za wanaokabidhi kwa idadi ya watu katika epoki hiyo.",
+        "signals": "{count, plural, one {ishara #} other {ishara #}}",
+        "show": "Onyesha mwenendo kama jedwali",
+        "table": "Ishara kwa epoki",
+        "epoch": "Epoki",
+        "total": "Jumla"
+      },
+      "notes": {
+        "heading": "Maelezo",
+        "counts": "{public, number} ya umma · {private, number} kwa DRep pekee",
+        "search": "Chuja maelezo kwa neno",
+        "placeholder": "Tafuta maandishi ya maelezo",
+        "choice": "Chuja maelezo kwa chaguo",
+        "allChoices": "Chaguo zote",
+        "order": "Mpangilio: {order, select, stake {Stake kubwa zaidi} other {Mapya kwanza}}",
+        "byStake": "Panga kwa stake",
+        "byNewest": "Panga kwa mapya",
+        "noMatch": "Hakuna maelezo yanayolingana.",
+        "public": "Ya umma",
+        "private": "Kwako pekee",
+        "locked": "Dokezo limefungwa.",
+        "more": "Onyesha maelezo zaidi"
+      }
     }
   },
   "entityTies": {

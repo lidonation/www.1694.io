@@ -5103,6 +5103,75 @@
       "signalCount": "{count, number}人が意向を表明",
       "number": "{count, number}",
       "draftLabel": "投票理由の下書き"
+    },
+    "sentiment": {
+      "heading": "委任者のセンチメント",
+      "unavailable": {
+        "title": "センチメントを表示できません",
+        "body": "このアクションへの投票は引き続き可能です。"
+      },
+      "participation": "{delegators, number}人の委任者中{signals, number}人がシグナル済み（{share}）。",
+      "stake": "委任された{delegated}のうち{signalled}（{share}）。",
+      "confidence": {
+        "high": {
+          "label": "信頼度：高",
+          "rule": "委任者の30%以上、かつシグナル30件以上。"
+        },
+        "medium": {
+          "label": "信頼度：中",
+          "rule": "委任者の10%以上、かつシグナル10件以上で、「高」の基準未満。"
+        },
+        "low": {
+          "label": "信頼度：低",
+          "rule": "委任者の10%未満、またはシグナル10件未満。"
+        }
+      },
+      "disagreement": {
+        "title": "大口保有者と人数の結果が一致しません",
+        "body": "人数では{headcount}、ステークでは{stake}がリードしています。"
+      },
+      "closeLead": "人数でのリードは{points, number}ポイントです。",
+      "closeLeadUnderFive": "人数でのリードは5ポイント未満です。",
+      "differs": {
+        "title": "あなたの投票は委任者と異なります",
+        "body": "あなたは{vote}に投票しました。人数では{headcount}がリードしています。"
+      },
+      "byChoice": "選択肢別のシグナル",
+      "columns": {
+        "choice": "選択肢",
+        "headcount": "人数",
+        "stake": "ステーク"
+      },
+      "valueShare": "{value}（{share}）",
+      "headcountValue": "人数：{value}（{share}）",
+      "stakeValue": "ステーク：{value}（{share}）",
+      "weighting": "ステーク別：1694.ioによる重み付け、エポック{epoch, number}時点のステーク。これは当サイト独自の数値で、調査の結果ではありません。",
+      "others": "その他の回答者：{count, number}",
+      "trend": {
+        "heading": "推移",
+        "summary": "各列は、そのエポックにおける委任者のシグナルを人数で示します。",
+        "signals": "シグナル{count, number}件",
+        "show": "推移を表で表示",
+        "table": "エポック別のシグナル",
+        "epoch": "エポック",
+        "total": "合計"
+      },
+      "notes": {
+        "heading": "ノート",
+        "counts": "公開 {public, number}件 · DRep限定 {private, number}件",
+        "search": "キーワードでノートを絞り込む",
+        "placeholder": "ノートの本文を検索",
+        "choice": "選択肢でノートを絞り込む",
+        "allChoices": "すべての選択肢",
+        "order": "並び順：{order, select, stake {ステークの大きい順} other {新しい順}}",
+        "byStake": "ステーク順に並べ替え",
+        "byNewest": "新しい順に並べ替え",
+        "noMatch": "一致するノートはありません。",
+        "public": "公開",
+        "private": "あなたのみ",
+        "locked": "ノートはロックされています。",
+        "more": "さらにノートを表示"
+      }
     }
   },
   "entityTies": {

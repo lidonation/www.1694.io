@@ -5103,6 +5103,75 @@
       "signalCount": "{count, number} haben ein Signal gegeben",
       "number": "{count, number}",
       "draftLabel": "Begründungsentwurf"
+    },
+    "sentiment": {
+      "heading": "Stimmung der Delegierenden",
+      "unavailable": {
+        "title": "Stimmung nicht verfügbar",
+        "body": "Sie können trotzdem über diese Maßnahme abstimmen."
+      },
+      "participation": "{signals, number} von {delegators, number} Delegierenden haben signalisiert ({share}).",
+      "stake": "{signalled} von {delegated} delegiert ({share}).",
+      "confidence": {
+        "high": {
+          "label": "Hohe Aussagekraft",
+          "rule": "Mindestens 30 % der Delegierenden und mindestens 30 Signale."
+        },
+        "medium": {
+          "label": "Mittlere Aussagekraft",
+          "rule": "Mindestens 10 % der Delegierenden und mindestens 10 Signale, unter der Schwelle für Hoch."
+        },
+        "low": {
+          "label": "Geringe Aussagekraft",
+          "rule": "Unter 10 % der Delegierenden oder weniger als 10 Signale."
+        }
+      },
+      "disagreement": {
+        "title": "Große Halter und Kopfzahl sind uneinig",
+        "body": "{headcount} liegt nach Köpfen vorn; {stake} liegt nach Stake vorn."
+      },
+      "closeLead": "Der Vorsprung nach Köpfen beträgt {points, number} Prozentpunkte.",
+      "closeLeadUnderFive": "Der Vorsprung nach Köpfen liegt unter 5 Prozentpunkten.",
+      "differs": {
+        "title": "Ihre Stimme weicht von Ihren Delegierenden ab",
+        "body": "Sie haben mit {vote} gestimmt; {headcount} liegt nach Köpfen vorn."
+      },
+      "byChoice": "Signale nach Wahl",
+      "columns": {
+        "choice": "Wahl",
+        "headcount": "Kopfzahl",
+        "stake": "Stake (Anteil)"
+      },
+      "valueShare": "{value} ({share})",
+      "headcountValue": "Kopfzahl: {value} ({share})",
+      "stakeValue": "Stake (Anteil): {value} ({share})",
+      "weighting": "Nach Stake: Gewichtung von 1694.io, Stake in Epoche {epoch, number}. Dies ist unsere eigene Zahl, kein Ergebnis der Umfrage.",
+      "others": "Weitere Antwortende: {count, number}",
+      "trend": {
+        "heading": "Verlauf",
+        "summary": "Jede Säule zeigt die Signale der Delegierenden nach Köpfen in dieser Epoche.",
+        "signals": "{count, plural, one {# Signal} other {# Signale}}",
+        "show": "Verlauf als Tabelle anzeigen",
+        "table": "Signale nach Epoche",
+        "epoch": "Epoche",
+        "total": "Gesamt"
+      },
+      "notes": {
+        "heading": "Notizen",
+        "counts": "{public, number} öffentlich · {private, number} nur für die DRep",
+        "search": "Notizen nach Stichwort filtern",
+        "placeholder": "Notiztext durchsuchen",
+        "choice": "Notizen nach Wahl filtern",
+        "allChoices": "Alle Wahlen",
+        "order": "Reihenfolge: {order, select, stake {Größter Stake} other {Neueste zuerst}}",
+        "byStake": "Nach Stake sortieren",
+        "byNewest": "Nach Datum sortieren",
+        "noMatch": "Keine Notizen passen.",
+        "public": "Öffentlich",
+        "private": "Nur für Sie",
+        "locked": "Notiz gesperrt.",
+        "more": "Weitere Notizen anzeigen"
+      }
     }
   },
   "entityTies": {
