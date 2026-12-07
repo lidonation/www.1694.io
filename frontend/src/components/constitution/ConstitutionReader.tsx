@@ -20,6 +20,7 @@ import {
   constitutionGuardrailsId,
   constitutionHistoryId,
   constitutionTextId,
+  replacedVersion,
 } from '@/lib/constitutionReader';
 import { actionAnchorLink } from '@/lib/governanceActionAnchor';
 import type { ConstitutionTextResult } from '@/services/requests/getConstitutionText';
@@ -45,14 +46,7 @@ export function ConstitutionReader({
   const selected = history?.versions.find(({ id }) => id === view?.selectedId);
   const current = history?.versions.find(({ id }) => id === view?.currentId);
   const status = view?.rows.find(({ id }) => id === selected?.id)?.status;
-  const currentEpoch = current?.enteredForceEpoch;
-  const previous =
-    currentEpoch == null
-      ? undefined
-      : history?.versions.find(
-          ({ status, leftForceEpoch }) =>
-            status === 'replaced' && leftForceEpoch === currentEpoch - 1,
-        );
+  const previous = history ? replacedVersion(history, current) : undefined;
   const original = actionAnchorLink(selected?.anchor?.url ?? null)?.href;
   const headings = [
     ...(selected
