@@ -13,13 +13,18 @@ import Loading from '@/app/[locale]/learn/cardano-governance-constitution/loadin
 import { getLocaleMessages } from '@/i18n/messages';
 import history from '../../../cypress/fixtures/constitution/mainnet-matched.json';
 import Page from '@/app/[locale]/learn/cardano-governance-constitution/page';
+import { ConstitutionComparisonPage } from '@/components/constitution/ConstitutionComparisonPage';
 import { getConstitutionHistory } from '@/services/requests/getConstitutionHistory';
+import { getConstitutionComparison } from '@/services/requests/getConstitutionComparison';
 import { getConstitutionText } from '@/services/requests/getConstitutionText';
 import { constitutionHistorySchema } from '@/lib/constitutionHistory';
 import { expectNoAxeViolations } from '../components/ui/helpers';
 
 vi.mock('@/services/requests/getConstitutionHistory', () => ({
   getConstitutionHistory: vi.fn(),
+}));
+vi.mock('@/services/requests/getConstitutionComparison', () => ({
+  getConstitutionComparison: vi.fn(),
 }));
 vi.mock('@/services/requests/getConstitutionText', () => ({
   getConstitutionText: vi.fn(),
@@ -31,7 +36,8 @@ vi.mock('@/hooks/usePreferences', () => ({
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   usePathname: () => '/en/learn/cardano-governance-constitution',
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const document = {
@@ -708,3 +714,136 @@ test('Guardrails is left out while the ledger is unconfirmed and no version is c
     screen.queryByRole('heading', { name: 'Guardrails' }),
   ).not.toBeInTheDocument();
 });
+
+test('loads the ordered pair instead of reading a single constitution', async () => {
+  vi.mocked(getConstitutionText).mockClear();
+  const from = {
+    ...constitutionHistorySchema.parse(history).versions[3],
+    textCheck: 'match' as const,
+    textSource: null,
+  };
+  const to = {
+    ...constitutionHistorySchema.parse(history).versions[0],
+    textCheck: 'match' as const,
+    textSource: null,
+  };
+  vi.mocked(getConstitutionComparison).mockResolvedValueOnce({
+    from,
+    to,
+    state: 'no_differences',
+    sections: [],
+    unavailable: [],
+    changeCount: 0,
+    counts: { changed: 0, added: 0, removed: 0, moved: 0 },
+  });
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={await getLocaleMessages('en')}
+    >
+      {await Page({
+        searchParams: Promise.resolve({
+          from: '1.0',
+          to: '2.4',
+          version: '2.3',
+        }),
+      })}
+    </NextIntlClientProvider>,
+  );
+  expect(getConstitutionComparison).toHaveBeenCalledWith('1.0', '2.4');
+  expect(getConstitutionText).not.toHaveBeenCalled();
+  expect(
+    screen.getByText('These two versions have the same text'),
+  ).toBeVisible();
+  expect(screen.getByText(from.anchor.hash)).toBeVisible();
+  expect(screen.getByText(to.anchor.hash)).toBeVisible();
+});
+
+test('an incomplete comparison explains how to choose versions with a titled notice', async () => {
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={await getLocaleMessages('en')}
+    >
+      <ConstitutionComparisonPage pair={{ from: null, to: null }} />
+    </NextIntlClientProvider>,
+  );
+  const notice = screen
+    .getByText('Choose a From and a To version to start the comparison.')
+    .closest('[role="status"]');
+  expect(notice).toHaveTextContent('Choose versions to compare');
+});
+
+test('a compared hash mismatch keeps both the notice title and original-check instruction', async () => {
+  const versions = constitutionHistorySchema.parse(history).versions;
+  const result = {
+    from: { ...versions[3], textCheck: 'mismatch' as const, textSource: null },
+    to: { ...versions[0], textCheck: 'match' as const, textSource: null },
+    state: 'compared' as const,
+    sections: [],
+    unavailable: [],
+    changeCount: 0,
+    counts: { changed: 0, added: 0, removed: 0, moved: 0 },
+  };
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={await getLocaleMessages('en')}
+    >
+      <ConstitutionComparisonPage
+        pair={{ from: '1.0', to: '2.4' }}
+        result={result}
+      />
+    </NextIntlClientProvider>,
+  );
+  const notice = screen
+    .getByText(
+      'At least one text does not match its on-chain anchor hash. Check the original before relying on this comparison.',
+    )
+    .closest('[role="status"]');
+  expect(notice).toHaveTextContent('Text does not match its anchor');
+});
+
+test.each([
+  ['an unfetchable side', 'unavailable', 'We cannot compare these versions'],
+  ['the same text', 'no_differences', 'These two versions have the same text'],
+] as const)(
+  'keeps the comparison notice for %s valid HTML, so the server markup hydrates',
+  async (_, state, title) => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const versions = constitutionHistorySchema.parse(history).versions;
+    const side = (index: number, textCheck: 'match' | 'unreachable') => ({
+      ...versions[index],
+      textCheck,
+      textSource: null,
+    });
+    vi.mocked(getConstitutionComparison).mockResolvedValueOnce({
+      from: side(3, state === 'unavailable' ? 'unreachable' : 'match'),
+      to: side(0, 'match'),
+      state,
+      sections: [],
+      unavailable: state === 'unavailable' ? ['from'] : [],
+      changeCount: 0,
+      counts: { changed: 0, added: 0, removed: 0, moved: 0 },
+    });
+    render(
+      <NextIntlClientProvider
+        locale="en"
+        timeZone="UTC"
+        messages={await getLocaleMessages('en')}
+      >
+        {await Page({
+          searchParams: Promise.resolve({ from: '1.0', to: '2.4' }),
+        })}
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText(title)).toBeVisible();
+    expect(errors.mock.calls.flat().join(' ')).not.toMatch(
+      /cannot (contain|be a descendant)/,
+    );
+    errors.mockRestore();
+  },
+);

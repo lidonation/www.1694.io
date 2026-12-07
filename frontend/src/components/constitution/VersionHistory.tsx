@@ -141,16 +141,19 @@ function pickerLine(line: HistoryLine | null) {
   return { key: 'pickProposed', values: { a: line.a } } as const;
 }
 
+function historyItems(history: ConstitutionHistory, view: ConstitutionView) {
+  return view.rows.flatMap((row) => {
+    const version = history.versions.find(({ id }) => id === row.id);
+    return version ? [{ row, version }] : [];
+  });
+}
+
 export function comparisonVersionOptions(
   history: ConstitutionHistory,
   view: ConstitutionView,
   t: ReturnType<typeof useConstitutionReaderTranslations>,
 ) {
-  const items = view.rows.flatMap((row) => {
-    const version = history.versions.find(({ id }) => id === row.id);
-    return version ? [{ row, version }] : [];
-  });
-  return items.map(({ row, version }) => {
+  return historyItems(history, view).map(({ row, version }) => {
     const badge = versionBadge(version, row.status);
     const line = pickerLine(historyLine(version, row.status));
     return {
@@ -172,10 +175,7 @@ export function VersionHistory({
   textUnavailableId?: string;
 }) {
   const t = useConstitutionReaderTranslations();
-  const items = view.rows.flatMap((row) => {
-    const version = history.versions.find(({ id }) => id === row.id);
-    return version ? [{ row, version }] : [];
-  });
+  const items = historyItems(history, view);
   const options = comparisonVersionOptions(history, view, t);
   const defaults = compareDefaults(history, view);
   return (
