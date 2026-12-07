@@ -1,0 +1,134 @@
+import { REVIEW_ENTITY_SQL } from './review-entity';
+
+/**
+ * $1 a slug as stored, without following merges: the merge routes refuse an entry that was
+ * already merged rather than act on the one that replaced it.
+ */
+export const MERGE_ENTRY_SQL = `SELECT ${REVIEW_ENTITY_SQL} AS entity,e.status,
+    EXISTS(SELECT 1 FROM entity_merges m WHERE m.entity_id=e.id) AS merged,
+    first.recorded_at AS "createdAt",first.author AS "createdBy",first.change AS "createdChange"
+  FROM entity_slugs s JOIN entities e ON e.id=s.entity_id
+  LEFT JOIN LATERAL (SELECT recorded_at,author,change FROM entity_records
+    WHERE entity_id=e.id ORDER BY recorded_at,id LIMIT 1) first ON true
+  WHERE s.slug=$1`;
+
+/** $1 entity, $2 network: the curated proposals tied to the entity, with the title the snapshot gives. */
+export const MERGE_PROPOSALS_SQL = `SELECT ep.proposal_source AS source,ep.proposal_id AS id,ep.recorded_on::text AS "recordedOn",
+    (SELECT row->>'title' FROM funding_cycles c,
+      jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) row
+      WHERE c.group_slug=ep.proposal_source
+        AND (row->>'id'=ep.proposal_id OR COALESCE(row->'detail'->'legacyIds','[]'::jsonb) ? ep.proposal_id)
+      ORDER BY c.slug LIMIT 1) AS title
+  FROM entity_proposals ep WHERE ep.entity_id=$1 AND ep.network=$2
+  ORDER BY ep.recorded_on DESC,ep.proposal_source,ep.proposal_id`;
+
+/** $1 entity: the funding groups it is paired with. */
+export const MERGE_GROUPS_SQL = `SELECT g.slug,g.record->>'name' AS name
+  FROM entity_groups eg JOIN funding_groups g ON g.slug=eg.group_slug
+  WHERE eg.entity_id=$1 ORDER BY g.position,g.slug`;
+
+const OPEN_CLAIM = `state IN ('submitted','in_review')`;
+const HELD_CLAIM = `state IN ('submitted','in_review','approved')`;
+
+/**
+ * $1 and $2 the two entries, in either order: what needs a reviewer's decision before they
+ * can be one entry. One account may manage both (the merge keeps one approval); any other
+ * pair of its claims, two links in force or two open requests for one action, and a tie on
+ * one entry of an action the other untied, are left to the reviewer.
+ */
+export const MERGE_BLOCKERS_SQL = `
+  SELECT 'claims' AS kind,NULL AS network,NULL AS "actionRef",
+    ARRAY[a.id::text,b.id::text] AS "claimIds"
+  FROM entity_claims a JOIN entity_claims b ON b.stake_key=a.stake_key AND b.entity_id=$2
+  WHERE a.entity_id=$1 AND a.${HELD_CLAIM} AND b.${HELD_CLAIM}
+    AND (a.${OPEN_CLAIM} OR b.${OPEN_CLAIM})
+UNION ALL
+  SELECT 'wallet_links',a.network,a.action_ref,NULL
+  FROM entity_wallet_links a JOIN entity_wallet_links b
+    ON b.entity_id=$2 AND b.network=a.network AND b.action_ref=a.action_ref
+  WHERE a.entity_id=$1 AND a.state IN ('linked','waiting_for_person') AND b.state IN ('linked','waiting_for_person')
+UNION ALL
+  SELECT 'untied_action',t.network,t.action_ref,NULL
+  FROM entity_governance_actions t JOIN entity_untied_actions u
+    ON u.network=t.network AND u.action_ref=t.action_ref
+  WHERE (t.entity_id=$1 AND u.entity_id=$2) OR (t.entity_id=$2 AND u.entity_id=$1)
+UNION ALL
+  SELECT 'tie_requests',a.network,a.action_ref,NULL
+  FROM entity_tie_requests a JOIN entity_tie_requests b
+    ON b.entity_id=$2 AND b.network=a.network AND b.action_ref=a.action_ref AND b.state='open'
+  WHERE a.entity_id=$1 AND a.state='open'
+ORDER BY 1,2,3,4`;
+
+/**
+ * Each statement moves one table's rows from $1, the entry that goes, to $2, the entry that
+ * stays. A tie both entries have is kept once, on the entry that stays.
+ */
+const moveKeyed = (table: string, keys: string[]) => [
+  `UPDATE ${table} t SET entity_id=$2 WHERE t.entity_id=$1 AND NOT EXISTS (
+    SELECT 1 FROM ${table} x WHERE x.entity_id=$2 AND ${keys.map((k) => `x.${k}=t.${k}`).join(' AND ')})`,
+  // What is left on the entry that goes is a tie the entry that stays already has.
+  `DELETE FROM ${table} WHERE entity_id=$1 AND entity_id<>$2`,
+];
+
+export const MERGE_TIES_SQL = [
+  ...moveKeyed('entity_untied_actions', ['network', 'action_ref']),
+  ...moveKeyed('entity_governance_actions', ['network', 'action_ref']),
+  ...moveKeyed('entity_proposals', [
+    'network',
+    'proposal_source',
+    'proposal_id',
+  ]),
+  ...moveKeyed('entity_groups', ['group_slug']),
+  ...moveKeyed('entity_dreps', ['network', 'drep_id']),
+];
+
+/**
+ * $1 goes, $2 stays, $3 the reason: when one account manages both entries, the later of its
+ * two approvals ends, so the account keeps the date it first managed the organisation.
+ */
+export const MERGE_END_DUPLICATE_MANAGERS_SQL = `WITH pairs AS (
+  SELECT a.id AS a,a.decided_at AS ad,b.id AS b,b.decided_at AS bd
+  FROM entity_claims a JOIN entity_claims b ON b.stake_key=a.stake_key AND b.entity_id=$2 AND b.state='approved'
+  WHERE a.entity_id=$1 AND a.state='approved'
+), later AS (
+  SELECT CASE WHEN (ad,a::text) < (bd,b::text) THEN b ELSE a END AS id FROM pairs
+), ended AS (
+  UPDATE entity_claims SET state='ended',ended_at=clock_timestamp(),ended_by='Lido Nation',end_reason=$3
+  WHERE id IN (SELECT id FROM later) RETURNING id::text
+) SELECT id FROM ended ORDER BY id`;
+
+/** $1 goes, $2 stays: of two changes waiting on one field, the older is superseded, as a newer change does. */
+export const MERGE_SUPERSEDE_CHANGES_SQL = `WITH pairs AS (
+  SELECT a.id AS a,a.submitted_at AS at_a,b.id AS b,b.submitted_at AS at_b
+  FROM entity_detail_changes a JOIN entity_detail_changes b
+    ON b.entity_id=$2 AND b.field=a.field AND b.state='pending'
+  WHERE a.entity_id=$1 AND a.state='pending'
+), older AS (
+  SELECT CASE WHEN (at_a,a::text) < (at_b,b::text) THEN a ELSE b END AS id FROM pairs
+), superseded AS (
+  UPDATE entity_detail_changes SET state='superseded',decided_at=clock_timestamp()
+  WHERE id IN (SELECT id FROM older) RETURNING id::text
+) SELECT id FROM superseded ORDER BY id`;
+
+/** $1 goes, $2 stays: everything else the entry owns, with its own dates and states. */
+export const MERGE_MOVES_SQL = [
+  // A claim code is short-lived; the one the account has on the entry that stays is kept.
+  `DELETE FROM entity_claim_codes c WHERE c.entity_id=$1
+    AND EXISTS (SELECT 1 FROM entity_claim_codes x WHERE x.entity_id=$2 AND x.stake_key=c.stake_key)`,
+  'UPDATE entity_claim_codes SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE entity_claims SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE entity_tie_requests SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE entity_wallet_link_attempts SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE entity_wallet_links SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE entity_detail_changes SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE entity_logos SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE entity_disputes SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE entity_figures SET entity_id=$2 WHERE entity_id=$1',
+  'UPDATE donation_donor_names SET entity_id=$2 WHERE entity_id=$1',
+];
+
+/** $1 both entries: the two counters the status is drawn from, from the rows themselves. */
+export const MERGE_RECOUNT_SQL = `UPDATE entities e SET
+  approved_claim_count=(SELECT count(*) FROM entity_claims c WHERE c.entity_id=e.id AND c.state='approved'),
+  active_wallet_link_count=(SELECT count(*) FROM entity_wallet_links l WHERE l.entity_id=e.id AND l.state='linked')
+  WHERE e.id=ANY($1::text[])`;
