@@ -2,6 +2,7 @@ import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { GatewayTreasury } from './gateway-treasury';
+import { GatewayDRepDistribution } from './gateway-drep-distribution';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
 import { AnalyticsController } from './analytics.controller';
@@ -18,6 +19,7 @@ import { DRepVotingPowerHistoryService } from './drep-voting-power-history.servi
   providers: [
     AnalyticsService,
     GatewayTreasury,
+    GatewayDRepDistribution,
     DelegationAnalyticsService,
     DRepAnalyticsService,
     DRepVotingPowerHistoryService,

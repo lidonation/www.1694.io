@@ -12,6 +12,8 @@ export interface AnalyticsSeries<Point> {
   latestEpoch: number | null;
   updatedAt: string | null;
   points: Point[];
+  /** Why the series is unavailable or partial, when known. */
+  reason?: string;
 }
 
 export interface DRepVotingPowerLovelace {
