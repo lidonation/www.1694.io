@@ -457,7 +457,8 @@ export function storable(value: unknown): unknown {
 export function pgText(value: string): string;
 export function pgText(value: string | null | undefined): string | null;
 export function pgText(value: string | null | undefined): string | null {
-  return value == null ? null : value.replaceAll('\u0000', '\uFFFD');
+  if (value === null || value === undefined) return null;
+  return value.replaceAll('\u0000', '\uFFFD');
 }
 
 /** Note-key announcement format version this indexer reads (#578). */

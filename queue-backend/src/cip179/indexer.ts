@@ -1,4 +1,4 @@
-import { CborError, decodeCbor } from './cbor';
+import { Cbor, CborError, decodeCbor } from './cbor';
 import { Cip179Chain, MetadataRow, NOTE_KEY_LABEL } from './chain-source';
 import { satisfies } from './native-script';
 import {
@@ -25,7 +25,7 @@ import {
   newestCounted,
 } from './validate';
 
-type Query = <T = any>(sql: string, params?: unknown[]) => Promise<T[]>;
+type Query = <T = unknown>(sql: string, params?: unknown[]) => Promise<T[]>;
 
 export interface Cip179IndexOptions {
   /** db-sync transaction ids read per query. */
@@ -89,6 +89,17 @@ const TABLES = [
   'cip179_payloads',
 ] as const;
 
+/** Why a cancellation does not count, in the order they are checked. */
+function cancellationProblem(
+  c: { owner_proven: boolean; epoch: number },
+  survey: { owner_hash: string | null; end_epoch: number } | undefined,
+): 'survey_not_found' | 'owner_not_proven' | 'after_end_epoch' | null {
+  if (!survey?.owner_hash) return 'survey_not_found';
+  if (!c.owner_proven) return 'owner_not_proven';
+  if (c.epoch > survey.end_epoch) return 'after_end_epoch';
+  return null;
+}
+
 /**
  * Indexes every CIP-179 survey, response and cancellation from db-sync and
  * decides each response (implementation guide steps 1 to 13). Rows are
@@ -130,6 +141,7 @@ export class Cip179Indexer {
 
     let rows = 0;
     let from = after.txId;
+    const read = new Set<string>();
     for (let w = 0; w < this.options.maxWindows && from < tip.maxTxId; w++) {
       const upTo =
         from + this.options.windowTxIds < tip.maxTxId
@@ -137,14 +149,25 @@ export class Cip179Indexer {
           : tip.maxTxId;
       for (const row of await this.chain.metadata(from, upTo)) {
         await this.ingest(row);
+        read.add(row.blockHash);
         rows++;
       }
       from = upTo;
     }
 
+    // The cursor point is taken before the blocks just read are checked, so a
+    // rollback after the check also removes the cursor's block and the next
+    // run finds it.
+    const point = await this.chain.pointAtOrBefore(from);
+    const existing = await this.chain.existingBlocks([...read]);
+    const vanished = [...read].filter((h) => !existing.has(h));
+    await this.removeBlocks(vanished);
+    rolledBackBlocks += vanished.length;
+
     await this.refreshLinks();
-    const finalized = await this.snapshot(tip.epoch);
-    await this.fetchContents();
+    // Only surveys whose end epoch the index has read past are re-checked, so
+    // a backfill never finalizes a survey before its responses are stored.
+    const finalized = point ? await this.snapshot(point.epoch) : 0;
     const recomputed = this.touched.size;
     for (const key of this.touched) await this.recompute(key);
     for (const credential of this.touchedKeys)
@@ -152,13 +175,12 @@ export class Cip179Indexer {
     this.touched.clear();
     this.touchedKeys.clear();
 
-    const point = await this.chain.pointAtOrBefore(from);
     if (point)
       await this.db(
         `INSERT INTO cip179_index_state (id, slot, block_hash, tx_id) VALUES (1, $1, $2, $3)
          ON CONFLICT (id) DO UPDATE SET slot = EXCLUDED.slot, block_hash = EXCLUDED.block_hash,
            tx_id = EXCLUDED.tx_id, updated_at = now()`,
-        [point.slot.toString(), point.blockHash, from.toString()],
+        [point.slot.toString(), point.blockHash, point.txId.toString()],
       );
     return {
       status: 'indexed',
@@ -210,6 +232,30 @@ export class Cip179Indexer {
     const gone = stored
       .map((r) => r.block_hash)
       .filter((h) => !existing.has(h));
+    await this.removeBlocks(gone);
+    // A rollback near an epoch boundary can change an end-epoch snapshot.
+    // (UPDATE ... RETURNING comes back wrapped by the driver, so select first.)
+    const reopened = await this.db<{ key: string }>(
+      `SELECT tx_hash || '#' || survey_index AS key FROM cip179_surveys WHERE final AND valid AND end_epoch >= $1`,
+      [tipEpoch - 2],
+    );
+    reopened.forEach((r) => this.touched.add(r.key));
+    if (reopened.length) {
+      await this.db(
+        `UPDATE cip179_responses r SET role_held_end_epoch = NULL FROM cip179_surveys s
+         WHERE s.final AND s.valid AND s.end_epoch >= $1 AND r.survey_tx_hash = s.tx_hash AND r.survey_index = s.survey_index`,
+        [tipEpoch - 2],
+      );
+      await this.db(
+        'UPDATE cip179_surveys SET final = false, updated_at = now() WHERE final AND valid AND end_epoch >= $1',
+        [tipEpoch - 2],
+      );
+    }
+    return gone.length;
+  }
+
+  /** Deletes the rows read from blocks db-sync no longer has, and marks what they touched. */
+  private async removeBlocks(gone: string[]) {
     if (gone.length) {
       const refs = await this.db<{ key: string }>(
         `SELECT survey_tx_hash || '#' || survey_index AS key FROM cip179_responses
@@ -230,25 +276,6 @@ export class Cip179Indexer {
           gone,
         ]);
     }
-    // A rollback near an epoch boundary can change an end-epoch snapshot.
-    // (UPDATE ... RETURNING comes back wrapped by the driver, so select first.)
-    const reopened = await this.db<{ key: string }>(
-      `SELECT tx_hash || '#' || survey_index AS key FROM cip179_surveys WHERE final AND valid AND end_epoch >= $1`,
-      [tipEpoch - 2],
-    );
-    reopened.forEach((r) => this.touched.add(r.key));
-    if (reopened.length) {
-      await this.db(
-        `UPDATE cip179_responses r SET role_held_end_epoch = NULL FROM cip179_surveys s
-         WHERE s.final AND s.valid AND s.end_epoch >= $1 AND r.survey_tx_hash = s.tx_hash AND r.survey_index = s.survey_index`,
-        [tipEpoch - 2],
-      );
-      await this.db(
-        'UPDATE cip179_surveys SET final = false, updated_at = now() WHERE final AND valid AND end_epoch >= $1',
-        [tipEpoch - 2],
-      );
-    }
-    return gone.length;
   }
 
   /** Mechanism A: the credential is a required signer, or a native script they satisfy. */
@@ -278,12 +305,12 @@ export class Cip179Indexer {
       row.txIndex,
       row.epoch,
     ];
-    let decoded: unknown;
+    let decoded: Cbor | null = null;
     let reason: string | null = null;
     let payload: ReturnType<typeof decodePayload> | null = null;
     try {
       decoded = decodeCbor(row.bytes);
-      if (row.label === CIP179_LABEL) payload = decodePayload(decoded as never);
+      if (row.label === CIP179_LABEL) payload = decodePayload(decoded);
     } catch (e) {
       if (!(e instanceof CborError || e instanceof PayloadError)) throw e;
       reason = e.message;
@@ -308,9 +335,9 @@ export class Cip179Indexer {
         Buffer.from(row.bytes).toString('hex'),
       ],
     );
-    if (reason) return;
+    if (reason || decoded === null) return;
     if (row.label === NOTE_KEY_LABEL)
-      return this.ingestNoteKey(row, decodeNoteKey(decoded as never), position);
+      return this.ingestNoteKey(row, decodeNoteKey(decoded), position);
     const signers = await this.chain.signers(row.txId);
     if (payload.tag === 0)
       for (const [i, item] of payload.items.entries())
@@ -509,7 +536,8 @@ export class Cip179Indexer {
         row.txId + 1n,
         row.epoch,
       );
-      reason = !signerProof ? 'no_proof' : !drep ? 'not_a_drep' : null;
+      if (!signerProof) reason = 'no_proof';
+      else if (!drep) reason = 'not_a_drep';
       this.touchedKeys.add(a.credential.hash);
     }
     await this.db(
@@ -640,8 +668,8 @@ export class Cip179Indexer {
       }
   }
 
-  /** Step 10: once the chain has passed a survey's end epoch, roles are checked again as of its last block. */
-  private async snapshot(tipEpoch: number): Promise<number> {
+  /** Step 10: once the index has read past a survey's end epoch, roles are checked again as of its last block. */
+  private async snapshot(indexedEpoch: number): Promise<number> {
     const due = await this.db<{
       tx_hash: string;
       survey_index: number;
@@ -650,7 +678,7 @@ export class Cip179Indexer {
     }>(
       `SELECT tx_hash, survey_index, end_epoch, valid FROM cip179_surveys
        WHERE NOT final AND (NOT valid OR end_epoch < $1) ORDER BY end_epoch LIMIT 50`,
-      [tipEpoch],
+      [indexedEpoch],
     );
     let finalized = 0;
     for (const s of due) {
@@ -697,9 +725,13 @@ export class Cip179Indexer {
     return finalized;
   }
 
-  /** Step 13: the external presentation document, hash-checked; tallies never depend on it. */
-  private async fetchContents() {
-    if (!this.fetchContent || this.options.contentFetchLimit <= 0) return;
+  /**
+   * Step 13: the external presentation document, hash-checked; tallies never
+   * depend on it. Called after the run commits, so slow fetches never hold the
+   * run's transaction open. Returns the surveys checked.
+   */
+  async fetchContents(): Promise<number> {
+    if (!this.fetchContent || this.options.contentFetchLimit <= 0) return 0;
     const due = await this.db<{
       tx_hash: string;
       survey_index: number;
@@ -712,6 +744,7 @@ export class Cip179Indexer {
        ORDER BY slot LIMIT $1`,
       [this.options.contentFetchLimit],
     );
+    let checked = 0;
     for (const s of due) {
       // A deferred or failed fetch leaves the survey unchecked for the next run.
       const result: Awaited<ReturnType<ContentFetch>> | null =
@@ -732,7 +765,9 @@ export class Cip179Indexer {
             : null,
         ],
       );
+      checked++;
     }
+    return checked;
   }
 
   /** Steps 2, 5 to 11 for one survey, from stored facts. */
@@ -765,13 +800,7 @@ export class Cip179Indexer {
     );
     let cancelledBy: { tx_hash: string; slot: string } | null = null;
     for (const c of cancellations) {
-      const reason = !survey?.owner_hash
-        ? 'survey_not_found'
-        : !c.owner_proven
-          ? 'owner_not_proven'
-          : c.epoch > survey.end_epoch
-            ? 'after_end_epoch'
-            : null;
+      const reason = cancellationProblem(c, survey);
       if (!reason && !cancelledBy) cancelledBy = c;
       await this.db(
         'UPDATE cip179_cancellations SET valid = $3, invalid_reason = $4 WHERE tx_hash = $1 AND cancel_index = $2',

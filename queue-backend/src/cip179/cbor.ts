@@ -34,7 +34,8 @@ export class CborError extends Error {}
 
 const MAX_DEPTH = 64;
 const BREAK = 0xff;
-const utf8 = new TextDecoder('utf-8', { fatal: true });
+// ignoreBOM keeps a leading U+FEFF, so stored text matches the on-chain bytes.
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 export function decodeCbor(input: Uint8Array): Cbor {
   const reader = new Reader(input);

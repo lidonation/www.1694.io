@@ -31,6 +31,7 @@ export interface TxPoint {
   txId: bigint;
   blockHash: string;
   slot: bigint;
+  epoch: number;
 }
 export interface ChainVote {
   action: string;
@@ -82,11 +83,11 @@ export const METADATA_SQL = `SELECT t.id::text AS tx_id, encode(t.hash,'hex') AS
     AND t.valid_contract IS NOT false
   ORDER BY m.tx_id, m.key`;
 
-export const POINT_SQL = `SELECT t.id::text AS tx_id, encode(b.hash,'hex') AS block_hash, b.slot_no::text AS slot
-  FROM tx t JOIN block b ON b.id = t.block_id WHERE t.id <= $1 ORDER BY t.id DESC LIMIT 1`;
+export const POINT_SQL = `SELECT t.id::text AS tx_id, encode(b.hash,'hex') AS block_hash, b.slot_no::text AS slot,
+  b.epoch_no AS epoch FROM tx t JOIN block b ON b.id = t.block_id WHERE t.id <= $1 ORDER BY t.id DESC LIMIT 1`;
 
-export const SLOT_POINT_SQL = `SELECT t.id::text AS tx_id, encode(b.hash,'hex') AS block_hash, b.slot_no::text AS slot
-  FROM tx t JOIN block b ON b.id = t.block_id
+export const SLOT_POINT_SQL = `SELECT t.id::text AS tx_id, encode(b.hash,'hex') AS block_hash, b.slot_no::text AS slot,
+  b.epoch_no AS epoch FROM tx t JOIN block b ON b.id = t.block_id
   WHERE t.block_id <= (SELECT id FROM block WHERE slot_no <= $1 ORDER BY slot_no DESC LIMIT 1)
   ORDER BY t.block_id DESC, t.id DESC LIMIT 1`;
 
@@ -158,6 +159,18 @@ export function stakeAddressHex(network: Network, c: Credential): string {
 
 type Query = <T>(sql: string, params?: unknown[]) => Promise<T[]>;
 const big = (v: string | null) => (v === null ? null : BigInt(v));
+interface PointRow {
+  tx_id: string;
+  block_hash: string;
+  slot: string;
+  epoch: number;
+}
+const txPoint = (row: PointRow): TxPoint => ({
+  txId: BigInt(row.tx_id),
+  blockHash: row.block_hash,
+  slot: BigInt(row.slot),
+  epoch: row.epoch,
+});
 
 /** db-sync reads over a plain query function, so tests can use any PostgreSQL. */
 export function dbSyncChain(query: Query, network: Network): Cip179Chain {
@@ -191,32 +204,12 @@ export function dbSyncChain(query: Query, network: Network): Cip179Chain {
       return new Set(rows.map((r) => r.hash));
     },
     async pointAtOrBefore(txId) {
-      const [row] = await query<{
-        tx_id: string;
-        block_hash: string;
-        slot: string;
-      }>(POINT_SQL, [txId.toString()]);
-      return row
-        ? {
-            txId: BigInt(row.tx_id),
-            blockHash: row.block_hash,
-            slot: BigInt(row.slot),
-          }
-        : null;
+      const [row] = await query<PointRow>(POINT_SQL, [txId.toString()]);
+      return row ? txPoint(row) : null;
     },
     async pointAtSlot(slot) {
-      const [row] = await query<{
-        tx_id: string;
-        block_hash: string;
-        slot: string;
-      }>(SLOT_POINT_SQL, [slot.toString()]);
-      return row
-        ? {
-            txId: BigInt(row.tx_id),
-            blockHash: row.block_hash,
-            slot: BigInt(row.slot),
-          }
-        : null;
+      const [row] = await query<PointRow>(SLOT_POINT_SQL, [slot.toString()]);
+      return row ? txPoint(row) : null;
     },
     async metadata(afterTxId, upToTxId) {
       const rows = await query<{
