@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Logger } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -448,6 +448,10 @@ describe('action tallies from the Cardano gateway', () => {
 });
 
 describe('DRep vote log', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+  });
   const a = action(0);
   const rows = Array.from({ length: 250 }, (_, i) =>
     vote(a, 'drep', `drep${i}`, 'yes', 15, i + 1),
@@ -489,6 +493,86 @@ describe('DRep vote log', () => {
     await expect(empty.service.drepVotes()).rejects.toMatchObject({
       status: 503,
     });
+  });
+
+  it('rebuilds the whole log after 15 minutes instead of retaining a rolled-back full page', async () => {
+    const live = [...rows];
+    const f = setup([a], live);
+    await f.service.drepVotes();
+    const removed = live[150].tx_hash;
+    live.splice(
+      150,
+      100,
+      ...rows.slice(150).map((v) => ({
+        ...v,
+        tx_hash: `ff${v.tx_hash.slice(2)}`,
+      })),
+    );
+    // Tail refreshes must not extend the lifetime of the retained prefix.
+    vi.setSystemTime(Date.now() + 14 * 60_000);
+    await f.service.drepVotes();
+    vi.setSystemTime(Date.now() + 60_000);
+    const refreshed = await f.service.drepVotes();
+    expect(refreshed.some((v) => v.tx_hash === removed)).toBe(false);
+    expect(drepPages(f).slice(-3)).toEqual(['start', '100', '200']);
+  });
+
+  it('does not resurrect expired shared pages after a restart', async () => {
+    const f = setup([a], rows);
+    await f.service.drepVotes();
+    vi.setSystemTime(Date.now() + 15 * 60_000);
+    const again = setup([a], rows.slice(0, 150), { cache: f.cache });
+    expect(await again.service.drepVotes()).toHaveLength(150);
+    expect(drepPages(again)).toEqual(['start', '100']);
+  });
+
+  it('refuses an expired log during an outage and retries after a bounded cooldown', async () => {
+    const f = setup([a], rows);
+    await f.service.drepVotes();
+    const read = f.read.getMockImplementation();
+    f.read.mockRejectedValue(new Error('503'));
+    vi.setSystemTime(Date.now() + 15 * 60_000);
+    await expect(f.service.drepVotes()).rejects.toMatchObject({ status: 503 });
+    const calls = f.read.mock.calls.length;
+    await expect(f.service.drepVotes()).rejects.toMatchObject({ status: 503 });
+    expect(f.read).toHaveBeenCalledTimes(calls);
+    f.read.mockImplementation(read);
+    vi.setSystemTime(Date.now() + 5_000);
+    expect(await f.service.drepVotes()).toHaveLength(250);
+  });
+
+  it('does not publish a refresh that crosses its generation boundary', async () => {
+    const f = setup([a], rows);
+    const read = f.read.getMockImplementation();
+    f.read.mockImplementation((route, q) => {
+      if (route === 'votes' && q?.after === '200')
+        vi.setSystemTime(new Date('2026-01-01T00:15:00Z'));
+      return read(route, q);
+    });
+    await expect(f.service.drepVotes()).rejects.toMatchObject({ status: 503 });
+    f.read.mockImplementation(read);
+    vi.setSystemTime(Date.now() + 5_000);
+    expect(await f.service.drepVotes()).toHaveLength(250);
+    expect(drepPages(f).slice(-3)).toEqual(['start', '100', '200']);
+  });
+
+  it('ignores legacy immortal cache entries and expires new full pages', async () => {
+    const values = new Map<string, unknown>([
+      ['votes:drep:after:start', { rows, next: '200' }],
+    ]);
+    const cache: ChainCache = {
+      get: <T>(key: string) => Promise.resolve((values.get(key) as T) ?? null),
+      set: vi.fn(() => Promise.resolve()),
+    };
+    const f = setup([a], rows, { cache });
+    expect(await f.service.drepVotes()).toHaveLength(250);
+    expect(drepPages(f)).toEqual(['start', '100', '200']);
+    expect(cache.set).toHaveBeenCalledTimes(2);
+    expect(cache.set).toHaveBeenCalledWith(
+      expect.stringContaining('votes:drep:v2:'),
+      expect.any(Object),
+      900,
+    );
   });
 
   it('warms the log in the background on boot, and a request during warm-up shares that load', async () => {

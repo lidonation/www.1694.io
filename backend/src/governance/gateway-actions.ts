@@ -79,10 +79,10 @@ export interface ActionSnapshot {
   epoch: number;
 }
 
-/** Shared cache for gateway answers that never change; a miss always reads the gateway. */
+/** Shared gateway cache. Mutable answers must supply a bounded TTL. */
 export interface ChainCache {
   get<T>(key: string): Promise<T | null>;
-  set(key: string, value: unknown): Promise<void>;
+  set(key: string, value: unknown, ttlSeconds?: number): Promise<void>;
 }
 export const CHAIN_CACHE = Symbol('CHAIN_CACHE');
 

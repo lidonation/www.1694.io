@@ -208,15 +208,28 @@ cached as follows:
   process memory, so sorting by withdrawal size does not re-read them.
 - **Unknown lookups** wait for the failed-refresh retry like every other read.
 
-**DRep vote log** (`GatewayVotes`). The activity feed and voter pages read
-every DRep vote, which is about 400 gateway pages on mainnet.
+**DRep vote log** (`GatewayVotes`). The activity feed reads every DRep vote,
+which is about 400 gateway pages on mainnet.
 
-- Full pages never change and are kept in Redis; only the tail is re-read, at
-  most once a minute. A failed refresh keeps serving the last log.
-- On boot, a background warm-up loads the log. It never blocks boot and stops
-  with a single warning at the first gateway failure.
-- Requests that arrive while a load is running share it rather than start a
-  second one. With no log held, a failed load answers `503`.
+- Full pages are shared only within fixed 15-minute generations. The tail is
+  refreshed at most once a minute. Restarted replicas use the same generation;
+  legacy permanent page keys are ignored. New page keys expire in Redis.
+- Every new generation rebuilds from the first page. Tail refreshes and failed
+  reads cannot extend a generation. During an outage an unexpired log may be
+  served; after expiry the reader returns 503, with a five-second retry cooldown.
+  A load crossing its generation boundary is discarded rather than published.
+- This bounds cache retention, not finality. A rollback can remain visible until
+  the next generation, and live pages are not an atomic chain snapshot. Immediate
+  canonical recovery still requires a gateway checkpoint/rollback-aware cursor.
+  The native activity route has that cursor, but both networks currently have
+  `governanceActivity` and `activityHistoryComplete` disabled; this change does
+  not enable them or silently substitute another provider.
+- Capacity trade-off: roughly 400 cold reads per 15 minutes (about 27/minute
+  amortized per independently warming replica), plus tail reads. Shared Redis
+  pages reduce duplication, but simultaneous cold loads are not distributed-lock
+  coalesced. Verify capacity before making this mitigation ready for release.
+- `counted` on a retained row is only the value when that page was read. Consumers
+  derive the latest vote from chain order, never from that cached flag.
 
 **Survey, note-key and pool routes.** These were added on 2026-12-07
 (2lovelaces/infrastructure #83–#85, MRs !476, !477, !479):
