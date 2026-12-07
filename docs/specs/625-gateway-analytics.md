@@ -101,11 +101,11 @@ Unavailable or changed:
 
 - Delegation analytics: see "Delegation" below. Its service no longer reads
   synced tables; three of its four series have no exact gateway source.
-- The remaining DRep aggregates, treasury dashboard and voting
+- The remaining DRep aggregates, voting
   power history, stake/freshness helpers, directory/profile metrics and
   governance outlook have not been migrated or verified schema-free. The pots
-  route alone is not a replacement for the treasury movement reconciliation,
-  or for the distinct delegator totals used on profiles.
+  route alone is not a replacement for the distinct delegator totals used on
+  profiles.
 - The application-wide schema-absence test, remaining chart checks, and
   mainnet/preview timings and total request budget remain release gates. Leave
   the work item open and do not drop the synced tables.
@@ -127,3 +127,54 @@ points, and the existing per-chart unavailable state renders them.
 
 The response stays `200` while the chain epoch is known, so the delegator
 chart is unaffected; a missing chain epoch is still `503`.
+
+## Treasury slice
+
+`GET /analytics/treasury` no longer reads `treasury_epochs`,
+`treasury_movements`, `treasury_history_sync`, `proposals`,
+`proposal_withdrawals` or `cardano_sync_completion`; their writers were removed
+with chain sync, so those rows are frozen.
+
+- **Horizon.** The shared cached tip. Without it the route returns 503; there
+  is no fallback to the frozen checkpoint, so `horizonSource` is always
+  `chain`.
+- **Pots** come from `GatewayTreasury`, which now caches the whole pot row
+  (`treasury`, `reserves`, `fees` and the three deposit pots) under
+  `analytics:treasury-pots:v1:<epoch>`, with the same permanence, 60-second
+  near-tip TTL, coalescing, eight-read limit and failure backoff as before.
+  The governance-actions deposit series reads the same entries, so the two
+  routes share one request per epoch. Missing epochs are omitted with
+  `history_gap`.
+- **Withdrawals, Net Change Limit and groups** use treasury withdrawal actions
+  from the shared `GatewayActions` snapshot, with each action's exact total
+  summed from its cached recipients (already warmed at boot and permanent).
+  Lifecycle buckets are as of the period end. An amount that cannot be read
+  drops that action and adds `withdrawal_amount_gap:<count>`; the Net Change
+  Limit sum is then `null` rather than an understatement.
+  `/treasury/withdrawals` lists only enacted actions, so it cannot supply
+  requested, in-voting or expired totals and is not used.
+- **Groups** (`funding_groups`, `funding_cycle_actions`) are app-owned and stay
+  in Postgres.
+- 503 when the tip is unavailable or when both the pots and the proposals
+  snapshot are.
+
+### Unavailable from this slice
+
+These parts return `status: unavailable`, `data: null` and a fixed reason. The
+existing chart lists them as unavailable sources.
+
+| Part        | Reason                                     | Why                                                                                                                                                         |
+| ----------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `income`    | `income_breakdown_not_served_by_gateway`   | The split of treasury growth into fees and reserves shares was derived by the removed sync. Pots alone cannot separate them from donations and withdrawals. |
+| `donations` | `treasury_movements_not_served_by_gateway` | No gateway route lists donation transactions, unreturned deposits or pot transfers. Donor names stay in Postgres but have nothing to attach to.             |
+| `out`       | `withdrawal_payouts_not_served_by_gateway` | Paid, unpaid and legacy treasury reward payouts per epoch have no native route. Enacted withdrawals are still served under `withdrawals`.                   |
+
+The Koios treasury client (`KOIOS_TREASURY_URL`) returns only the balance for
+an epoch, which the pots already include, so it does not cover any of these.
+Restoring them needs new gateway routes over db-sync's `tx.treasury_donation`,
+`reward_rest` and `instant_reward`.
+
+Request cost: for a cached period this route adds no pots requests beyond the
+governance-actions slice. A new arbitrary range costs one `treasury` call per
+missing epoch. A withdrawal action not yet in the cache costs one paginated
+recipient read, once.
