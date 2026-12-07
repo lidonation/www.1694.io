@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { HttpService } from '@nestjs/axios';
+import type { DataSource } from 'typeorm';
 import { HttpException } from '@nestjs/common';
 import { RequestBudget, ProviderDeferred } from './request-budget';
 import { ConfigService } from '@nestjs/config';
@@ -35,6 +36,50 @@ function setup(overrides: Record<string, string> = {}) {
 }
 
 describe('Cardano gateway routing', () => {
+  it('defers the failing gateway request but still dispatches the next local read', async () => {
+    const config = new ConfigService({
+      ...settings,
+      CARDANO_NETWORK: 'preview',
+      CARDANO_QUOTA_ACCOUNTING: 'gateway-egress',
+      CARDANO_DAILY_LIMIT: '1',
+      CARDANO_BATCH_DAILY_LIMIT: '1',
+      CARDANO_QUOTA_RESET_UTC_HOUR: '0',
+    });
+    // A legacy ledger that cannot admit any more requests must be irrelevant.
+    const db = {
+      transaction: vi
+        .fn()
+        .mockRejectedValue(
+          new ProviderDeferred('shared', 'budget', Date.now() + 60000),
+        ),
+      query: vi.fn(),
+    };
+    const budget = new RequestBudget(config, db as unknown as DataSource);
+    const http = {
+      get: vi
+        .fn()
+        .mockReturnValueOnce(
+          throwError(() => ({
+            response: { status: 429, headers: { 'retry-after': '120' } },
+          })),
+        )
+        .mockReturnValueOnce(of({ data: { epoch: 1504 } })),
+    };
+    const service = new BlockfrostService(
+      config,
+      http as unknown as HttpService,
+      budget,
+    );
+    await expect(service.getLatestEpoch()).rejects.toMatchObject({
+      reason: 'throttle',
+      status: 429,
+    });
+    await expect(service.getLatestBlock()).resolves.toEqual({ epoch: 1504 });
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(db.query).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['getLatestBlock', [], '/blocks/latest'],
     ['getLatestEpoch', [], '/epochs/latest'],

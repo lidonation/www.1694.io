@@ -69,6 +69,31 @@ async function main() {
       budget.acquire('independent-route', true),
       ProviderDeferred,
     );
+    // A rolling cutover must not reset, spend or copy exhausted legacy rows.
+    const snapshot = () =>
+      db.query('SELECT * FROM cardano_request_budget ORDER BY scope');
+    const before = await snapshot();
+    const gateway = new RequestBudget(
+      new ConfigService({
+        CARDANO_API_URL:
+          'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0',
+        CARDANO_NETWORK: 'preview',
+        CARDANO_QUOTA_ACCOUNTING: 'gateway-egress',
+        CARDANO_DAILY_LIMIT: '7',
+        CARDANO_BATCH_DAILY_LIMIT: '7',
+        CARDANO_QUOTA_RESET_UTC_HOUR: '0',
+      }),
+      db,
+    );
+    await gateway.acquire('race', true);
+    assert(
+      (await gateway.failure('race', { response: { status: 402 } })) instanceof
+        ProviderDeferred,
+    );
+    await gateway.acquire('race', false);
+    assert.deepEqual(await snapshot(), before);
+    await assert.rejects(secondClient.acquire('race', false), ProviderDeferred);
+
     await db.query(
       "DELETE FROM cardano_request_budget WHERE scope='@application'",
     );

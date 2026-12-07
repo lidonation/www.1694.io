@@ -57,6 +57,8 @@ ipfs:
 # CARDANO_API_PROJECT_ID (not in these values or a frontend env file).
 cardanoApi:
   network: preview
+  # Enable only after verifying the private gateway's provider-side limits.
+  gatewayEgressNetworks: [preview]
 
 analytics:
   # Shared app release setting (Preview and production). The network's

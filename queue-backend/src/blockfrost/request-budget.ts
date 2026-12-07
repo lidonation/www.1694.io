@@ -40,6 +40,7 @@ export function retryAfter(value: unknown, now: number): number | undefined {
 @Injectable()
 export class RequestBudget {
   private readonly logger = new Logger(RequestBudget.name);
+  private readonly gatewayEgress: boolean;
   private readonly daily: number;
   private readonly batch: number;
   private readonly resetHour: number;
@@ -47,6 +48,26 @@ export class RequestBudget {
     private readonly config: ConfigService,
     @InjectDataSource('default') private readonly db: DataSource,
   ) {
+    const accounting =
+      this.config.get<string>('CARDANO_QUOTA_ACCOUNTING') ?? 'application';
+    if (accounting !== 'application' && accounting !== 'gateway-egress')
+      throw new Error('Invalid CARDANO_QUOTA_ACCOUNTING');
+    this.gatewayEgress = accounting === 'gateway-egress';
+    if (this.gatewayEgress) {
+      const network = this.config.get<string>('CARDANO_NETWORK');
+      const url = this.config
+        .get<string>('CARDANO_API_URL')
+        ?.trim()
+        .replace(/\/+$/, '');
+      if (
+        (network !== 'preview' && network !== 'mainnet') ||
+        url !==
+          `http://koios-gateway-${network}-koios-gateway.koios-gateway.svc.cluster.local/api/v0`
+      )
+        throw new Error(
+          'Gateway egress accounting requires the configured network’s private Cardano gateway',
+        );
+    }
     this.daily = this.integer('CARDANO_DAILY_LIMIT', 0, 80000);
     this.batch = this.integer('CARDANO_BATCH_DAILY_LIMIT', 0, this.daily);
     this.resetHour = this.integer('CARDANO_QUOTA_RESET_UTC_HOUR', 0, 23);
@@ -61,7 +82,7 @@ export class RequestBudget {
       throw new Error(`Invalid ${key}`);
     return Number(raw);
   }
-  /** The quota scope every Cardano gateway request is metered under. */
+  /** Legacy ledger scope and queue deferral context; not a provider attribution. */
   scope(): string {
     const scope =
       this.config.get<string>('CARDANO_QUOTA_PRIMARY_SCOPE') || 'shared';
@@ -72,6 +93,9 @@ export class RequestBudget {
   async acquire(scope: string, batch: boolean): Promise<void> {
     if (!this.daily || (batch && !this.batch))
       throw new ProviderDeferred(scope, 'configuration', Date.now() + 3600000);
+    // Keep the explicit zero kill switches. Positive limits do not count ingress
+    // when the gateway owns provider admission at the point of dispatch.
+    if (this.gatewayEgress) return;
     try {
       await this.db.transaction(async (manager) => {
         for (const bucket of ['@application', scope]) {
@@ -151,6 +175,10 @@ export class RequestBudget {
       Date.now() + delay,
       retryAfter(error?.response?.headers?.['retry-after'], Date.now()) || 0,
     );
+    // Defer this caller/job, not all unrelated db-sync or cache reads. The
+    // gateway enforces provider limits; we cannot tell which upstream answered.
+    if (this.gatewayEgress)
+      return new ProviderDeferred(scope, reason, at, status);
     try {
       const changed = await this.db.query(
         `UPDATE cardano_request_budget SET blocked_until=GREATEST(blocked_until,$2), reason=$3 WHERE scope=$1 AND blocked_until < $2 RETURNING scope`,
