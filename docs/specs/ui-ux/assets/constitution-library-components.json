@@ -1,0 +1,787 @@
+{
+ "ticket": 608,
+ "library": {
+  "file": "ab3a8046-4d50-817c-8009-01b72e8ab66c",
+  "page": "09091fbb-95a1-5b67-971f-70374b67c868",
+  "pageName": "11 Library — Constitution",
+  "path": "Constitution",
+  "revision": 41
+ },
+ "constitution": {
+  "file": "e2695525-2faf-80c4-8009-0c87d8d85c76",
+  "page": "1e9ef4a0-42a4-5d9d-95fb-a2d8af39c0c1",
+  "revision": 70
+ },
+ "prototype": {
+  "file": "567e025f-9099-812e-8008-f346ae1e37b3",
+  "page": "6777a122-d2ec-582c-86e2-35ba65969e18",
+  "boards": [
+   "faff53ad-edb3-53ab-b2f8-ae59e6b25ea6",
+   "cfe1d89a-3a1b-5985-b790-72c0eb5458f4"
+  ],
+  "revision": 3395
+ },
+ "families": {
+  "Version picker": {
+   "properties": [
+    "theme",
+    "state",
+    "status"
+   ],
+   "values": {
+    "theme": [
+     "light",
+     "dark"
+    ],
+    "state": [
+     "closed",
+     "open"
+    ],
+    "status": [
+     "in force",
+     "not ratified",
+     "neutral",
+     "not chosen",
+     "all versions"
+    ]
+   }
+  },
+  "Version list item": {
+   "properties": [
+    "theme",
+    "state",
+    "status"
+   ],
+   "values": {
+    "theme": [
+     "light",
+     "dark"
+    ],
+    "state": [
+     "default",
+     "current",
+     "text unavailable"
+    ],
+    "status": [
+     "in force",
+     "not ratified",
+     "neutral"
+    ]
+   }
+  },
+  "Change bar": {
+   "properties": [
+    "theme",
+    "form"
+   ],
+   "values": {
+    "theme": [
+     "light",
+     "dark"
+    ],
+    "form": [
+     "with side by side",
+     "without side by side",
+     "narrow"
+    ]
+   }
+  },
+  "Fold control": {
+   "properties": [
+    "theme",
+    "state"
+   ],
+   "values": {
+    "theme": [
+     "light",
+     "dark"
+    ],
+    "state": [
+     "paragraphs",
+     "sections",
+     "opened"
+    ]
+   }
+  },
+  "Comparison section": {
+   "properties": [
+    "theme",
+    "state"
+   ],
+   "values": {
+    "theme": [
+     "light",
+     "dark"
+    ],
+    "state": [
+     "added",
+     "removed",
+     "changed",
+     "moved",
+     "changed and moved"
+    ]
+   }
+  }
+ },
+ "copies": 587,
+ "hiddenSlots": 578,
+ "byFamily": {
+  "Version picker": 194,
+  "Version list item": 218,
+  "Change bar": 42,
+  "Fold control": 43,
+  "Comparison section": 90
+ },
+ "components": [
+  {
+   "id": "3766023f-1ce7-5be2-954e-58b6a03045b8",
+   "family": "Change bar",
+   "variant": {
+    "theme": "dark",
+    "form": "narrow"
+   },
+   "main": "e4f448da-cdf1-5f2a-a80d-4da46a93dda5",
+   "copies": 5,
+   "boards": 5,
+   "source": {
+    "board": "Constitution: compare — 375 — dark",
+    "boardId": "f70b7d31-226f-538e-95f6-0002ab795407",
+    "part": "41428c1a-00a5-58b3-8f6e-a2a9b9804cb9"
+   }
+  },
+  {
+   "id": "e461c22b-9d7e-5ad8-9dba-62a6504bdecd",
+   "family": "Change bar",
+   "variant": {
+    "theme": "dark",
+    "form": "with side by side"
+   },
+   "main": "56c3a8c0-b489-5dbf-be34-73337952e4fc",
+   "copies": 8,
+   "boards": 8,
+   "source": {
+    "board": "Constitution: compare — 1280 — dark",
+    "boardId": "47252b02-1e79-54ed-a534-0660cb1110a6",
+    "part": "61bddd61-f2fd-5193-8c91-e4818cf3c108"
+   }
+  },
+  {
+   "id": "91072569-0e33-593c-bfcb-f49b76034417",
+   "family": "Change bar",
+   "variant": {
+    "theme": "dark",
+    "form": "without side by side"
+   },
+   "main": "fece18f6-416b-52f2-9323-245262a3930e",
+   "copies": 6,
+   "boards": 6,
+   "source": {
+    "board": "Constitution: compare — 768 — dark",
+    "boardId": "f1f1c0bd-e762-54bf-8373-deef10004bb1",
+    "part": "ff1d0078-7e54-5614-bb28-e47f8422f85f"
+   }
+  },
+  {
+   "id": "22c3408b-6102-5f1b-90de-6baedae7f7e3",
+   "family": "Change bar",
+   "variant": {
+    "theme": "light",
+    "form": "narrow"
+   },
+   "main": "671829a4-ed5b-5613-9bb1-c2c6f4224b27",
+   "copies": 6,
+   "boards": 6,
+   "source": {
+    "board": "Constitution: compare — 375 — light",
+    "boardId": "060fd335-d65e-5cf0-900a-be237a15a723",
+    "part": "bb12c436-014d-5213-9e3b-9b1321bb0a9c"
+   }
+  },
+  {
+   "id": "ec173052-3ffa-58fa-aea8-ab7e5dba8e15",
+   "family": "Change bar",
+   "variant": {
+    "theme": "light",
+    "form": "with side by side"
+   },
+   "main": "44744273-3243-52e3-8ed8-613bc256a838",
+   "copies": 11,
+   "boards": 11,
+   "source": {
+    "board": "Constitution: compare",
+    "boardId": "cfe1d89a-3a1b-5985-b790-72c0eb5458f4",
+    "part": "f572e298-c63f-5e1e-bda2-c317eec067f9"
+   }
+  },
+  {
+   "id": "45358140-17f9-5a7d-bcdc-57ca99afe954",
+   "family": "Change bar",
+   "variant": {
+    "theme": "light",
+    "form": "without side by side"
+   },
+   "main": "471e5d08-a3c7-5438-91ee-429846c8685b",
+   "copies": 6,
+   "boards": 6,
+   "source": {
+    "board": "Constitution: compare — 768 — light",
+    "boardId": "2ecf2d42-44fb-537d-adaf-d13ed2aeafb6",
+    "part": "571536ad-cb77-50e5-b193-653c1fc8251e"
+   }
+  },
+  {
+   "id": "de3d994e-8d68-5823-bbc2-9c892076dc0a",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "dark",
+    "state": "added"
+   },
+   "main": "348588f9-56be-584c-88d0-6b94ddd953ae",
+   "copies": 10,
+   "boards": 10,
+   "source": {
+    "board": "Constitution: compare — 1280 — dark",
+    "boardId": "47252b02-1e79-54ed-a534-0660cb1110a6",
+    "part": "583d6880-8352-5e05-8d95-6c4b2e90f520"
+   }
+  },
+  {
+   "id": "8846742f-66cb-51f3-ae57-73a359860a27",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "dark",
+    "state": "changed"
+   },
+   "main": "5f1799e1-d8e3-5b0a-8ff5-fa83b38cd60a",
+   "copies": 22,
+   "boards": 13,
+   "source": {
+    "board": "Constitution: compare — 1280 — dark",
+    "boardId": "47252b02-1e79-54ed-a534-0660cb1110a6",
+    "part": "bf2b3132-01ec-5b36-9887-7205d005c36b"
+   }
+  },
+  {
+   "id": "751ae178-5ff8-549d-b3a9-935c3f24e575",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "dark",
+    "state": "changed and moved"
+   },
+   "main": "08d3152e-86a7-5105-928d-a05d987f5526",
+   "copies": 3,
+   "boards": 3,
+   "source": {
+    "board": "Constitution: compare — 1280 — dark — removed and moved sections",
+    "boardId": "4697d80f-0c0c-5d65-8789-0cc02481eaba",
+    "part": "33b94f14-b99f-505b-8388-ade556a09090"
+   }
+  },
+  {
+   "id": "31b4d051-5b5a-5f80-8735-9b52b8ab188b",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "dark",
+    "state": "removed"
+   },
+   "main": "ebe64f7d-3b87-5405-8629-3d287de07fae",
+   "copies": 3,
+   "boards": 3,
+   "source": {
+    "board": "Constitution: compare — 1280 — dark — removed and moved sections",
+    "boardId": "4697d80f-0c0c-5d65-8789-0cc02481eaba",
+    "part": "389a85f5-677b-582f-a578-caa400417b71"
+   }
+  },
+  {
+   "id": "b19101ad-ab5f-53ba-9f4d-aa8ffeb49106",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "light",
+    "state": "added"
+   },
+   "main": "cafcf448-eb03-5e95-b143-f8c46bbd9afb",
+   "copies": 14,
+   "boards": 14,
+   "source": {
+    "board": "Constitution: compare",
+    "boardId": "cfe1d89a-3a1b-5985-b790-72c0eb5458f4",
+    "part": "1d5e0cf3-36c8-514b-bec1-6cad3da1a79c"
+   }
+  },
+  {
+   "id": "e4cfe75a-ffa7-557e-8ce2-dcf226f72031",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "light",
+    "state": "changed"
+   },
+   "main": "8a268338-1201-5d1b-8699-40f1f192965c",
+   "copies": 32,
+   "boards": 17,
+   "source": {
+    "board": "Constitution: compare",
+    "boardId": "cfe1d89a-3a1b-5985-b790-72c0eb5458f4",
+    "part": "249baa45-9980-5574-9414-5035239ac7cf"
+   }
+  },
+  {
+   "id": "3c3d3f27-cf20-5f99-9a72-3e74bb3d5718",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "light",
+    "state": "changed and moved"
+   },
+   "main": "f94c516a-697e-550b-a83d-f3177b090c83",
+   "copies": 3,
+   "boards": 3,
+   "source": {
+    "board": "Constitution: compare — 1280 — light — removed and moved sections",
+    "boardId": "73bd144e-de10-5757-985a-b2f5e74ace4a",
+    "part": "208905fe-fe5d-591e-88cf-2e722767e3a7"
+   }
+  },
+  {
+   "id": "6630427c-85ba-5297-b0f9-5898e2ba7f3d",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "light",
+    "state": "removed"
+   },
+   "main": "02a183d0-e43a-5c2b-bb66-6533a91ca1d4",
+   "copies": 3,
+   "boards": 3,
+   "source": {
+    "board": "Constitution: compare — 1280 — light — removed and moved sections",
+    "boardId": "73bd144e-de10-5757-985a-b2f5e74ace4a",
+    "part": "0aa38c98-52ff-5904-9b3e-66bc3a3a074d"
+   }
+  },
+  {
+   "id": "f4b9663c-8d21-5d12-afc7-a9a2da549b66",
+   "family": "Fold control",
+   "variant": {
+    "theme": "dark",
+    "state": "paragraphs"
+   },
+   "main": "cc75ac87-3fc2-5f4b-bab8-3baefecc4062",
+   "copies": 17,
+   "boards": 10,
+   "source": {
+    "board": "Constitution: compare — 1280 — dark",
+    "boardId": "47252b02-1e79-54ed-a534-0660cb1110a6",
+    "part": "062e83ac-1bff-55f8-b2f5-0c9d54766331"
+   }
+  },
+  {
+   "id": "62948775-ac91-5a75-8ca8-7c260436307c",
+   "family": "Fold control",
+   "variant": {
+    "theme": "light",
+    "state": "paragraphs"
+   },
+   "main": "609d7acc-6303-5ff3-8f4c-c29f28e376fc",
+   "copies": 26,
+   "boards": 14,
+   "source": {
+    "board": "Constitution: compare",
+    "boardId": "cfe1d89a-3a1b-5985-b790-72c0eb5458f4",
+    "part": "59b4b742-d29a-5b39-a6ac-a11089d239b3"
+   }
+  },
+  {
+   "id": "7c598f37-d589-5268-bcf6-897828238d5c",
+   "family": "Version list item",
+   "variant": {
+    "theme": "dark",
+    "state": "current",
+    "status": "in force"
+   },
+   "main": "ceefb466-7325-557e-a016-8408c8cc7202",
+   "copies": 8,
+   "boards": 8,
+   "source": {
+    "board": "Constitution — 1280 — dark",
+    "boardId": "a261fdf0-24f6-5c78-a915-b2f918b6be39",
+    "part": "2630ecc9-92ac-5c30-88d3-43432239db58"
+   }
+  },
+  {
+   "id": "72c1e304-9839-55c6-9d6c-eb2a372e09cc",
+   "family": "Version list item",
+   "variant": {
+    "theme": "dark",
+    "state": "default",
+    "status": "neutral"
+   },
+   "main": "5556bd0d-5ed3-56c9-b0e8-ad195bf18726",
+   "copies": 34,
+   "boards": 15,
+   "source": {
+    "board": "Constitution — 1280 — dark",
+    "boardId": "a261fdf0-24f6-5c78-a915-b2f918b6be39",
+    "part": "61515eb5-2d0b-5c27-b6ed-23ea8f537630"
+   }
+  },
+  {
+   "id": "f53e18a5-27b2-5e38-b853-b5d2b49d31c6",
+   "family": "Version list item",
+   "variant": {
+    "theme": "dark",
+    "state": "default",
+    "status": "not ratified"
+   },
+   "main": "bb63b380-bac5-58ae-8139-8ade46d3d714",
+   "copies": 31,
+   "boards": 16,
+   "source": {
+    "board": "Constitution — 1280 — dark",
+    "boardId": "a261fdf0-24f6-5c78-a915-b2f918b6be39",
+    "part": "7aba4513-913f-5f99-a5cf-f1adc52fe4d6"
+   }
+  },
+  {
+   "id": "0bd4d483-58ce-5f2b-99bd-028ab653a083",
+   "family": "Version list item",
+   "variant": {
+    "theme": "light",
+    "state": "current",
+    "status": "in force"
+   },
+   "main": "3a30534d-c593-5eab-95f7-f02be422d9c3",
+   "copies": 19,
+   "boards": 19,
+   "source": {
+    "board": "Constitution",
+    "boardId": "faff53ad-edb3-53ab-b2f8-ae59e6b25ea6",
+    "part": "40078757-4d49-51d2-a5aa-f83c7e061919"
+   }
+  },
+  {
+   "id": "5f4dbdfa-7cca-5633-9ea7-6381e18d5a4c",
+   "family": "Version list item",
+   "variant": {
+    "theme": "light",
+    "state": "default",
+    "status": "neutral"
+   },
+   "main": "91c02a26-5477-5685-ad25-ebfa7edcdd5f",
+   "copies": 66,
+   "boards": 29,
+   "source": {
+    "board": "Constitution",
+    "boardId": "faff53ad-edb3-53ab-b2f8-ae59e6b25ea6",
+    "part": "fd6534e6-2d02-52ec-9c11-31227a3d3962"
+   }
+  },
+  {
+   "id": "10001bef-51d1-5a7c-8847-bde2c51715e6",
+   "family": "Version list item",
+   "variant": {
+    "theme": "light",
+    "state": "default",
+    "status": "not ratified"
+   },
+   "main": "baadbe22-8f5c-5648-bd00-1c7ea8d46d3a",
+   "copies": 60,
+   "boards": 31,
+   "source": {
+    "board": "Constitution",
+    "boardId": "faff53ad-edb3-53ab-b2f8-ae59e6b25ea6",
+    "part": "e5ff9718-2a47-569d-a029-d6e1a8cb605b"
+   }
+  },
+  {
+   "id": "dd41a9a8-9ed5-59fc-9a9a-ae0759ae2c51",
+   "family": "Version picker",
+   "variant": {
+    "theme": "dark",
+    "state": "closed",
+    "status": "in force"
+   },
+   "main": "ad617280-bbae-57a6-9ea6-4cb7be04c65a",
+   "copies": 30,
+   "boards": 27,
+   "source": {
+    "board": "Constitution — 1280 — dark",
+    "boardId": "a261fdf0-24f6-5c78-a915-b2f918b6be39",
+    "part": "41999842-735a-5752-a70e-5af5b8594d13"
+   }
+  },
+  {
+   "id": "f280f160-4d81-5a17-b818-12db80e6df35",
+   "family": "Version picker",
+   "variant": {
+    "theme": "dark",
+    "state": "closed",
+    "status": "neutral"
+   },
+   "main": "8cbb303b-c9b8-5a37-9169-7226c8d0d0eb",
+   "copies": 18,
+   "boards": 18,
+   "source": {
+    "board": "Constitution — 1280 — dark",
+    "boardId": "a261fdf0-24f6-5c78-a915-b2f918b6be39",
+    "part": "50b41024-40c7-5586-99ab-6521b6d1762d"
+   }
+  },
+  {
+   "id": "52613059-35b5-5a6f-8b92-115b76eed718",
+   "family": "Version picker",
+   "variant": {
+    "theme": "dark",
+    "state": "closed",
+    "status": "not chosen"
+   },
+   "main": "06a483dc-d03b-5de0-82a2-62b9c0453da1",
+   "copies": 20,
+   "boards": 10,
+   "source": {
+    "board": "Constitution — 1280 — dark — an older version, current not verified, version history",
+    "boardId": "cd45fdc0-8e60-5e45-a50b-a85b54e7f5d0",
+    "part": "c360382b-f58b-578e-ac47-1b7e79533eba"
+   }
+  },
+  {
+   "id": "acc5128c-1fc0-568a-ac4a-72301e1a1b8c",
+   "family": "Version picker",
+   "variant": {
+    "theme": "dark",
+    "state": "closed",
+    "status": "not ratified"
+   },
+   "main": "3bda17a4-b003-5ffd-a050-43640a89e7d8",
+   "copies": 6,
+   "boards": 6,
+   "source": {
+    "board": "Constitution: compare — 1280 — dark — no differences",
+    "boardId": "42e26c39-ea38-5143-be34-c8314c9fbcb7",
+    "part": "a80a6aff-cca5-5b04-b581-9fe529944a48"
+   }
+  },
+  {
+   "id": "6b5b1edb-ac88-5e1a-b51e-5fe1ddbd754d",
+   "family": "Version picker",
+   "variant": {
+    "theme": "dark",
+    "state": "open",
+    "status": "all versions"
+   },
+   "main": "6a46e299-3d33-545a-a632-2dc7ff87cb5f",
+   "copies": 3,
+   "boards": 3,
+   "source": {
+    "board": "Constitution: compare — 1280 — dark — choosing versions",
+    "boardId": "ff4e901a-2a5c-536e-a077-f57f789ad179",
+    "part": "13b07f7e-7d9d-544f-980a-ff8bb2f46d2a"
+   }
+  },
+  {
+   "id": "2a64fcb2-747e-5f83-817c-3c1fe9c696fe",
+   "family": "Version picker",
+   "variant": {
+    "theme": "light",
+    "state": "closed",
+    "status": "in force"
+   },
+   "main": "d4c5a56f-690a-5dc5-8b10-b45180aba8d8",
+   "copies": 46,
+   "boards": 43,
+   "source": {
+    "board": "Constitution",
+    "boardId": "faff53ad-edb3-53ab-b2f8-ae59e6b25ea6",
+    "part": "ac20bf61-1320-5ee0-abae-dc27f7bd0475"
+   }
+  },
+  {
+   "id": "7d07381b-b730-578e-bf5e-ed926aadffa1",
+   "family": "Version picker",
+   "variant": {
+    "theme": "light",
+    "state": "closed",
+    "status": "neutral"
+   },
+   "main": "b66240bf-931c-580e-b9d7-d4a64b0e5eb9",
+   "copies": 34,
+   "boards": 34,
+   "source": {
+    "board": "Constitution",
+    "boardId": "faff53ad-edb3-53ab-b2f8-ae59e6b25ea6",
+    "part": "08c768db-7653-5179-a7ee-4d614064b0dd"
+   }
+  },
+  {
+   "id": "bc0cd704-6fb2-5d11-bebc-88bf1c5c7130",
+   "family": "Version picker",
+   "variant": {
+    "theme": "light",
+    "state": "closed",
+    "status": "not chosen"
+   },
+   "main": "c5b09896-64b2-5df6-897d-d33b290ecdf5",
+   "copies": 28,
+   "boards": 14,
+   "source": {
+    "board": "Constitution — 1280 — light — an older version, current not verified, version history",
+    "boardId": "1828d903-b11e-5e43-bcd8-27a4e243d628",
+    "part": "2b42a488-7c0f-516e-92fa-830eff4e136a"
+   }
+  },
+  {
+   "id": "955deee0-e272-54d3-ad33-3637345e6176",
+   "family": "Version picker",
+   "variant": {
+    "theme": "light",
+    "state": "closed",
+    "status": "not ratified"
+   },
+   "main": "62e39590-b75e-5c98-a588-1c1f3b0e531a",
+   "copies": 6,
+   "boards": 6,
+   "source": {
+    "board": "Constitution: compare — 1280 — light — no differences",
+    "boardId": "bb8d019d-42cb-59b3-8a97-390cf99b1f84",
+    "part": "b3907f52-c3cc-5846-ba69-9c4de3669504"
+   }
+  },
+  {
+   "id": "5427b073-1929-571b-a92a-68867cecccde",
+   "family": "Version picker",
+   "variant": {
+    "theme": "light",
+    "state": "open",
+    "status": "all versions"
+   },
+   "main": "40cc03a1-8434-5bb0-9a43-baf6fdc81dc8",
+   "copies": 3,
+   "boards": 3,
+   "source": {
+    "board": "Constitution: compare — 1280 — light — choosing versions",
+    "boardId": "2a4d122a-911c-55d7-8c2d-9cba59e8ac05",
+    "part": "efc9fdf5-52d7-51d2-a073-3c899144ad28"
+   }
+  },
+  {
+   "id": "57eed637-ba37-51a4-b6f5-9e2ac0a7669f",
+   "family": "Fold control",
+   "variant": {
+    "theme": "light",
+    "state": "sections"
+   },
+   "main": "fa950ff1-f2b1-5381-b797-ec85fe64d612",
+   "copies": 0,
+   "boards": 0,
+   "source": {
+    "derived": "Fold control, paragraphs",
+    "text": "4 unchanged sections"
+   }
+  },
+  {
+   "id": "3f17ec0d-c907-57d5-ac41-47bf2dac864a",
+   "family": "Fold control",
+   "variant": {
+    "theme": "light",
+    "state": "opened"
+   },
+   "main": "8acf8dc6-4e92-5c5f-b526-9b2fa1b07aed",
+   "copies": 0,
+   "boards": 0,
+   "source": {
+    "derived": "Fold control, paragraphs",
+    "text": "Hide"
+   }
+  },
+  {
+   "id": "2958f5c8-e3fa-5ed4-9c17-89322f3dc85b",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "light",
+    "state": "moved"
+   },
+   "main": "12a241f4-46da-5529-8a9b-2aa7105477c2",
+   "copies": 0,
+   "boards": 0,
+   "source": {
+    "derived": "Comparison section, changed and moved",
+    "without": "Changed badge"
+   }
+  },
+  {
+   "id": "21197110-b06f-5f0c-a45c-a534b86ff932",
+   "family": "Version list item",
+   "variant": {
+    "theme": "light",
+    "state": "text unavailable",
+    "status": "not ratified"
+   },
+   "main": "c82bd203-a8b5-5afc-8d09-a94f40824480",
+   "copies": 0,
+   "boards": 0,
+   "source": {
+    "derived": "Version list item, default, not ratified",
+    "added": "Text unavailable badge"
+   }
+  },
+  {
+   "id": "6a7c36b5-113f-51d6-969a-ff7208bf784b",
+   "family": "Fold control",
+   "variant": {
+    "theme": "dark",
+    "state": "sections"
+   },
+   "main": "67e09003-0fd2-57bc-ae8c-f15feb04b9eb",
+   "copies": 0,
+   "boards": 0,
+   "source": {
+    "derived": "Fold control, paragraphs",
+    "text": "4 unchanged sections"
+   }
+  },
+  {
+   "id": "7a061692-b2eb-5bc6-ae93-cea95c27dc48",
+   "family": "Fold control",
+   "variant": {
+    "theme": "dark",
+    "state": "opened"
+   },
+   "main": "3801a178-71c3-5623-ad71-dff9100892af",
+   "copies": 0,
+   "boards": 0,
+   "source": {
+    "derived": "Fold control, paragraphs",
+    "text": "Hide"
+   }
+  },
+  {
+   "id": "d4882e06-db43-5193-a9bd-28eae5c0649e",
+   "family": "Comparison section",
+   "variant": {
+    "theme": "dark",
+    "state": "moved"
+   },
+   "main": "489df788-aa58-5460-a643-991bca22c088",
+   "copies": 0,
+   "boards": 0,
+   "source": {
+    "derived": "Comparison section, changed and moved",
+    "without": "Changed badge"
+   }
+  },
+  {
+   "id": "13a24959-b481-5fb9-b621-7d6566e24745",
+   "family": "Version list item",
+   "variant": {
+    "theme": "dark",
+    "state": "text unavailable",
+    "status": "not ratified"
+   },
+   "main": "c95d9168-7047-53a9-9618-99dec269bd98",
+   "copies": 0,
+   "boards": 0,
+   "source": {
+    "derived": "Version list item, default, not ratified",
+    "added": "Text unavailable badge"
+   }
+  }
+ ]
+}

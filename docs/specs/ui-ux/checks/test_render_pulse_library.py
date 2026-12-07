@@ -1,5 +1,6 @@
 """Input and comparison contracts for the #551 native render evidence script."""
 
+import importlib
 import os
 import unittest
 from unittest import mock
@@ -23,6 +24,27 @@ class Inputs(unittest.TestCase):
         ]:
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
                 render.require_board(dict(BOARD, **{key: value}))
+
+    def test_renderer_is_the_wasm_canvas_unless_svg_is_asked_for(self):
+        try:
+            with mock.patch.dict(os.environ, {"PENPOT_RENDERER": "svg"}):
+                svg = importlib.reload(render)
+                self.assertEqual(
+                    (svg.WASM, svg.RENDERER), ("", "Penpot native SVG renderer")
+                )
+            with mock.patch.dict(os.environ, {}, clear=True):
+                wasm = importlib.reload(render)
+                self.assertEqual(wasm.WASM, "&wasm=true")
+        finally:
+            importlib.reload(render)
+
+    def test_an_unknown_renderer_stops_before_any_render(self):
+        try:
+            with mock.patch.dict(os.environ, {"PENPOT_RENDERER": "SVG"}):
+                with self.assertRaisesRegex(SystemExit, "PENPOT_RENDERER"):
+                    importlib.reload(render)
+        finally:
+            importlib.reload(render)
 
     def test_missing_token_fails_before_any_render(self):
         with mock.patch.dict(os.environ, {}, clear=True):
