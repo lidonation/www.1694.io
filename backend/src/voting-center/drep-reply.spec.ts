@@ -82,7 +82,15 @@ afterAll(async () => {
 test('enforces the textarea boundary and rejects blank or non-text payloads', () => {
   expect(replyInput.parse({ text: 'a'.repeat(500) }).text).toHaveLength(500);
   expect(replyInput.safeParse({ text: 'a'.repeat(501) }).success).toBe(false);
-  expect(replyInput.safeParse({ text: '  \n' }).success).toBe(false);
+  expect(replyInput.safeParse({ text: '  \n' }).error?.issues[0].message).toBe(
+    'Reply cannot be blank',
+  );
+  expect(
+    replyInput.safeParse({ text: 'a'.repeat(501) }).error?.issues[0].message,
+  ).toBe('Reply cannot exceed 500 characters');
+  expect(
+    replyInput.safeParse({ text: 'x\u0000' }).error?.issues[0].message,
+  ).toBe('Reply cannot contain null characters');
   expect(replyInput.safeParse({ text: 10 }).success).toBe(false);
   expect(replyInput.safeParse({ text: 'invalid\u0000' }).success).toBe(false);
   expect(replyInput.safeParse({ text: '😀'.repeat(250) }).success).toBe(true);

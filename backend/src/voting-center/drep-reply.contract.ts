@@ -6,11 +6,16 @@ export const replyInput = z
   .object({
     text: z
       .string()
+      // UTF-16 code units, matching the textarea's maxLength; z.max counts differently.
       .refine(
         (text) => text.length <= DREP_REPLY_LIMIT,
-        'Reply cannot exceed 500 characters',
+        `Reply cannot exceed ${DREP_REPLY_LIMIT} characters`,
       )
-      .refine((text) => /\S/.test(text) && !text.includes('\0')),
+      .regex(/\S/, 'Reply cannot be blank')
+      .refine(
+        (text) => !text.includes('\0'),
+        'Reply cannot contain null characters',
+      ),
   })
   .strict();
 export type ReplyInput = z.infer<typeof replyInput>;
