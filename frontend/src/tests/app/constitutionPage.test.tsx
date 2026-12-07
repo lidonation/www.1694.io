@@ -13,6 +13,7 @@ import Loading from '@/app/[locale]/learn/cardano-governance-constitution/loadin
 import { getLocaleMessages } from '@/i18n/messages';
 import history from '../../../cypress/fixtures/constitution/mainnet-matched.json';
 import Page from '@/app/[locale]/learn/cardano-governance-constitution/page';
+import { ConstitutionComparisonPage } from '@/components/constitution/ConstitutionComparisonPage';
 import { getConstitutionHistory } from '@/services/requests/getConstitutionHistory';
 import { getConstitutionComparison } from '@/services/requests/getConstitutionComparison';
 import { getConstitutionText } from '@/services/requests/getConstitutionText';
@@ -757,4 +758,51 @@ test('loads the ordered pair instead of reading a single constitution', async ()
   ).toBeVisible();
   expect(screen.getByText(from.anchor.hash)).toBeVisible();
   expect(screen.getByText(to.anchor.hash)).toBeVisible();
+});
+
+test('an incomplete comparison explains how to choose versions with a titled notice', async () => {
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={await getLocaleMessages('en')}
+    >
+      <ConstitutionComparisonPage pair={{ from: null, to: null }} />
+    </NextIntlClientProvider>,
+  );
+  const notice = screen
+    .getByText('Choose a From and a To version to start the comparison.')
+    .closest('[role="status"]');
+  expect(notice).toHaveTextContent('Choose versions to compare');
+});
+
+test('a compared hash mismatch keeps both the notice title and original-check instruction', async () => {
+  const versions = constitutionHistorySchema.parse(history).versions;
+  const result = {
+    from: { ...versions[3], textCheck: 'mismatch' as const, textSource: null },
+    to: { ...versions[0], textCheck: 'match' as const, textSource: null },
+    state: 'compared' as const,
+    sections: [],
+    unavailable: [],
+    changeCount: 0,
+    counts: { changed: 0, added: 0, removed: 0, moved: 0 },
+  };
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={await getLocaleMessages('en')}
+    >
+      <ConstitutionComparisonPage
+        pair={{ from: '1.0', to: '2.4' }}
+        result={result}
+      />
+    </NextIntlClientProvider>,
+  );
+  const notice = screen
+    .getByText(
+      'At least one text does not match its on-chain anchor hash. Check the original before relying on this comparison.',
+    )
+    .closest('[role="status"]');
+  expect(notice).toHaveTextContent('Text does not match its anchor');
 });

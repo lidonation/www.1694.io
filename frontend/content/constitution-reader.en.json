@@ -143,6 +143,8 @@
   "diffError": "The comparison could not be loaded. Try again or choose a different pair.",
   "diffOriginal": "Open the original",
   "diffHash": "Anchor hash",
+  "diffChooseTitle": "Choose versions to compare",
   "diffChoose": "Choose a From and a To version to start the comparison.",
+  "diffMismatchTitle": "Text does not match its anchor",
   "diffMismatch": "At least one text does not match its on-chain anchor hash. Check the original before relying on this comparison."
 }

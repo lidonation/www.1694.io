@@ -180,7 +180,11 @@ function ComparisonState({
       </Alert>
     );
   if (!pair.from || !pair.to)
-    return <Alert kind="info">{t('diffChoose')}</Alert>;
+    return (
+      <Alert kind="info" title={t('diffChooseTitle')}>
+        {t('diffChoose')}
+      </Alert>
+    );
   return (
     <div className="space-y-3">
       <Alert kind="danger" title={t('diffUnavailableTitle')}>
@@ -353,7 +357,9 @@ export function ConstitutionComparisonPage({
         <>
           {(result.from.textCheck === 'mismatch' ||
             result.to.textCheck === 'mismatch') && (
-            <Alert kind="warning">{t('diffMismatch')}</Alert>
+            <Alert kind="warning" title={t('diffMismatchTitle')}>
+              {t('diffMismatch')}
+            </Alert>
           )}
           <div
             ref={toolbar}
