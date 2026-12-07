@@ -16,6 +16,7 @@ describe('recurring scheduler compatibility', () => {
       Queues.TREASURY_HISTORY,
       Queues.DELEGATION_STAKE_HISTORY,
       Queues.WALLET_LINK_PROOF,
+      Queues.CIP179_INDEX,
     ];
     const mocks = queues.map(() => ({
       add: vi.fn(),
@@ -77,6 +78,12 @@ describe('recurring scheduler compatibility', () => {
       'wallet-link-proof-recurring',
       '*/2 * * * *',
       'wallet-link-proof-job',
+      {},
+    ]);
+    expected.push([
+      'cip179-index-recurring',
+      '*/1 * * * *',
+      'cip179-index-job',
       {},
     ]);
     mocks.forEach((queue, index) => {

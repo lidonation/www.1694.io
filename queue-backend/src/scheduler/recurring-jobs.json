@@ -70,5 +70,13 @@
     "pattern": "*/2 * * * *",
     "data": {},
     "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
+  },
+  {
+    "queue": "cip179-index",
+    "id": "cip179-index-recurring",
+    "name": "cip179-index-job",
+    "pattern": "*/1 * * * *",
+    "data": {},
+    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
   }
 ]

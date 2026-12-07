@@ -12,6 +12,7 @@ export enum Queues {
   TREASURY_HISTORY = 'treasury-history',
   DELEGATION_STAKE_HISTORY = 'delegation-stake-history',
   WALLET_LINK_PROOF = 'wallet-link-proof',
+  CIP179_INDEX = 'cip179-index',
 }
 
 export enum JobTypes {
