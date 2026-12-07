@@ -186,3 +186,6 @@
     grid-template-columns: 256px minmax(0, 720px);
   }
 }
+.constitution-history-links a {
+  min-height: 44px;
+}
