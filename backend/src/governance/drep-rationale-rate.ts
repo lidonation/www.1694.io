@@ -33,10 +33,37 @@ const anchorRows = z
   )
   .max(20);
 
+/** Gateway reads one API instance may spend on rationale rates per hour. */
+export const RATIONALE_HOURLY_READS = 600;
+const HOUR_MS = 60 * 60_000;
+
+/**
+ * A public profile can cost one read per vote page plus one per distinct
+ * anchor, all from the daily Cardano budget shared with live reads. Reads are
+ * reserved before they start, so an exhausted hour fails without spending any.
+ */
+export function hourlyReadBudget(
+  limit = RATIONALE_HOURLY_READS,
+  now: () => number = Date.now,
+): (reads: number) => boolean {
+  let window = { start: -Infinity, used: 0 };
+  return (reads) => {
+    const time = now();
+    if (time - window.start >= HOUR_MS) window = { start: time, used: 0 };
+    if (window.used + reads > limit) return false;
+    window.used += reads;
+    return true;
+  };
+}
+
 export async function readDRepRationaleRate(
   chain: BlockfrostService,
   voter: string,
+  reserve: (reads: number) => boolean = () => true,
 ): Promise<DRepRationaleRate> {
+  const spend = (reads: number) => {
+    if (!reserve(reads)) throw new Error('DRep rationale read budget spent');
+  };
   const signal = AbortSignal.timeout(8_000);
   const votes = new Set<string>();
   const anchors = new Map<string, Map<string, number>>();
@@ -44,6 +71,7 @@ export async function readDRepRationaleRate(
   let after: string | null = null;
   let epoch: number | undefined;
   for (let i = 0; i < maxPages; i++) {
+    spend(1);
     const page = await chain.readGatewayGovernance<unknown>(
       'votes',
       {
@@ -78,6 +106,7 @@ export async function readDRepRationaleRate(
   }
   if (after !== null || anchors.size > maxAnchors || epoch === undefined)
     throw new Error('DRep rationale read exceeded its budget');
+  spend(anchors.size);
 
   const verified = await mapBounded([...anchors], async ([hash, urls]) => {
     const page = await chain.readGatewayGovernance<unknown>(

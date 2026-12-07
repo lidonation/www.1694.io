@@ -1,7 +1,7 @@
 import { blake2bHex } from 'blakejs';
 import { expect, test, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { readDRepRationaleRate } from './drep-rationale-rate';
+import { hourlyReadBudget, readDRepRationaleRate } from './drep-rationale-rate';
 
 const voter = 'drep1fixture';
 const bytes = Buffer.from('{"body":{}}');
@@ -103,4 +103,28 @@ test('does not use anchor evidence from a replica behind the vote snapshot', asy
   await expect(readDRepRationaleRate(chain, voter)).rejects.toThrow(
     'anchor snapshot',
   );
+});
+
+test('reserves every gateway read and stops before spending past the hourly budget', async () => {
+  const reserve = vi
+    .fn<(reads: number) => boolean>()
+    .mockReturnValueOnce(true)
+    .mockReturnValue(false);
+  const { chain, read } = fixtures(page([vote(1)]), page([anchor]));
+  await expect(readDRepRationaleRate(chain, voter, reserve)).rejects.toThrow(
+    'read budget',
+  );
+  expect(reserve.mock.calls).toEqual([[1], [1]]);
+  expect(read).toHaveBeenCalledTimes(1);
+});
+
+test('the hourly read budget refuses a reservation that would pass the limit and resets after an hour', () => {
+  let now = 0;
+  const reserve = hourlyReadBudget(3, () => now);
+  expect(reserve(2)).toBe(true);
+  expect(reserve(2)).toBe(false);
+  expect(reserve(1)).toBe(true);
+  expect(reserve(1)).toBe(false);
+  now = 60 * 60_000;
+  expect(reserve(3)).toBe(true);
 });

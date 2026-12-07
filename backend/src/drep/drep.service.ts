@@ -1,4 +1,7 @@
-import { readDRepRationaleRate } from '../governance/drep-rationale-rate';
+import {
+  hourlyReadBudget,
+  readDRepRationaleRate,
+} from '../governance/drep-rationale-rate';
 import type { DRepRationaleRate } from '../common/drep-scorecard.types';
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import type { TimelineOptions } from '../common/drep-timeline.types';
@@ -1005,6 +1008,7 @@ export class DrepService {
     { expires: number; read: Promise<DRepRationaleRate> }
   >();
   private activeRationaleReads = 0;
+  private readonly reserveRationaleReads = hourlyReadBudget();
 
   getRationaleRate(voterId: string): Promise<DRepRationaleRate> {
     if (!/^drep(?:_script)?1[a-z0-9]{51,53}$/.test(voterId))
@@ -1034,14 +1038,22 @@ export class DrepService {
     this.activeRationaleReads++;
     const entry = {
       expires: Infinity,
-      read: readDRepRationaleRate(this.blockfrostService, voter)
+      read: readDRepRationaleRate(
+        this.blockfrostService,
+        voter,
+        this.reserveRationaleReads,
+      )
         .then(
           (result) => {
-            entry.expires = Date.now() + 10 * 60_000;
+            entry.expires = Date.now() + 60 * 60_000;
             return result;
           },
-          () => {
+          (error: unknown) => {
             entry.expires = Date.now() + 30_000;
+            Logger.warn(
+              `DRep rationale rate unavailable (${error instanceof Error ? error.message : 'unknown error'})`,
+              DrepService.name,
+            );
             throw new ServiceUnavailableException(
               'DRep rationale rate unavailable',
             );
