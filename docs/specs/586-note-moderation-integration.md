@@ -8,4 +8,6 @@ For reports, validate the note and the reporter's audience first. Use the authen
 
 The refusal is `429` with `code` and an ISO UTC `retryAt`. Render it in the reader's time zone. If more than one limit is crossed, prefer the action code and return the time at which the whole batch fits the current window. Quotas only cover writes through 1694.io, not other tools or direct on-chain responses.
 
+Apply `1796425900000-VotingCenterNoteQuota` before attaching callers. Accepted writes remove expired rows for that actor; add scheduled cleanup for inactive actors before turning on production callers. The table stores actor identifiers, timestamps and action references only.
+
 Wait for a maintained, verified CIP-179 response source and the [DRep-only note integration](579-sealed-notes.md) before exposing note reports, reviewer decisions, appeals or a private-note share. Do not authorize those actions using stale local index tables. The response itself must keep counting even when its note text and anchor are withheld by 1694.io.

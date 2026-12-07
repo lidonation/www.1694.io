@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add the PostgreSQL rate-limit foundation for Voting Center notes and reports (#586). The signal and reporting routes are not yet wired to it.
+
 - Voting Center **Your record** for delegators: compare counted answers with DRep votes and IPFS rationales by delegation period, with an alignment percentage and its count (#585).
 - DReps can post, edit or remove a private 500-character reply after voting. The Voting Center prompts when their vote differs from a clear headcount lead and shows replies in Your record only to current delegators (#588; notifications tracked in #587).
 - Define and test the browser envelope for DRep-only notes (#579): two-recipient, key-committed sealing and exact-byte anchor verification. Not yet wired to publishing or reading.
