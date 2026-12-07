@@ -44,16 +44,17 @@ function HistoryLineText({
   const format = useFormatter();
   const line = historyLine(version, row.status);
   if (!line) return null;
+  const { key, ...values } = line;
   const text =
-    'e' in line
-      ? t(line.key, {
-          e: line.e,
-          d: format.dateTime(constitutionEpochDate(network, line.e), {
+    'e' in values
+      ? t(key, {
+          e: values.e,
+          d: format.dateTime(constitutionEpochDate(network, values.e), {
             dateStyle: 'long',
             timeZone: 'UTC',
           }),
         })
-      : t(line.key, line);
+      : t(key, values);
   return <p className="type-body-small text-text-secondary">{text}</p>;
 }
 
