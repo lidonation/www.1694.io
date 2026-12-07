@@ -4,11 +4,6 @@ const placeholders = [
     'Pulse',
     'The full activity feed: votes, notes and delegations.',
   ],
-  [
-    'learn/cardano-governance-constitution',
-    'Constitution',
-    'The constitution in force, its history and its guardrails.',
-  ],
 ];
 
 describe('reader and coming-later routes', () => {
@@ -90,7 +85,7 @@ describe('reader and coming-later routes', () => {
       'eq',
       '/en/learn/cardano-governance-constitution',
     );
-    cy.get('main h1').should('have.text', 'Constitution');
+    cy.get('main h1').should('have.text', 'Cardano Constitution');
     cy.request({ url: '/en/learn/constitution', failOnStatusCode: false })
       .its('status')
       .should('eq', 404);

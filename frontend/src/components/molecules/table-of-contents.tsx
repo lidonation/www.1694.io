@@ -1,4 +1,11 @@
 'use client';
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from '@ui-sdk/react/accordion';
 import { useState, useEffect } from 'react';
 import type { CipHeading } from '@/lib/cip1694/types';
 import { focusRing } from '@/components/ui/classes';
@@ -15,6 +22,7 @@ function ContentsLink({
   return (
     <a
       href={`#${heading.id}`}
+      lang={heading.lang}
       onClick={() => onSelect(heading.id)}
       aria-current={activeId === heading.id ? 'location' : undefined}
       className={`type-body-small text-text-secondary hover:text-action-primary aria-[current=location]:text-action-primary block rounded px-2 py-1.5 wrap-anywhere ${focusRing}`}
@@ -28,9 +36,11 @@ function ContentsLink({
 export default function TableOfContents({
   headings,
   label,
+  mobileDisclosure = false,
 }: {
   headings: CipHeading[];
   label: string;
+  mobileDisclosure?: boolean;
 }) {
   const groups: { heading: CipHeading; children: CipHeading[] }[] = [];
   for (const heading of headings) {
@@ -68,36 +78,56 @@ export default function TableOfContents({
       cancelAnimationFrame(frame);
     };
   }, [headings]);
+  const items = (
+    <ul className="flex flex-col gap-1">
+      {groups.map(({ heading, children }) => (
+        <li key={heading.id}>
+          <ContentsLink
+            heading={heading}
+            activeId={activeId}
+            onSelect={setActiveId}
+          />
+          {children.length ? (
+            <ul className="ms-4 flex flex-col gap-1">
+              {children.map((child) => (
+                <li key={child.id}>
+                  <ContentsLink
+                    heading={child}
+                    activeId={activeId}
+                    onSelect={setActiveId}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <nav
       aria-label={label}
       className="cip-contents rounded-medium border-border-subtle bg-surface-raised border p-4"
     >
-      <p className="type-label text-text-primary mb-3">{label}</p>
-      <ul className="flex flex-col gap-1">
-        {groups.map(({ heading, children }) => (
-          <li key={heading.id}>
-            <ContentsLink
-              heading={heading}
-              activeId={activeId}
-              onSelect={setActiveId}
-            />
-            {children.length ? (
-              <ul className="ms-4 flex flex-col gap-1">
-                {children.map((child) => (
-                  <li key={child.id}>
-                    <ContentsLink
-                      heading={child}
-                      activeId={activeId}
-                      onSelect={setActiveId}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <div className={mobileDisclosure ? 'hidden lg:block' : undefined}>
+        <p className="type-label text-text-primary mb-3">{label}</p>
+        {items}
+      </div>
+      {mobileDisclosure ? (
+        <Accordion className="lg:hidden">
+          <AccordionItem value="contents">
+            <AccordionHeader render={<h2 />}>
+              <AccordionTrigger
+                className={`type-label text-text-primary flex min-h-11 w-full items-center justify-between ${focusRing}`}
+              >
+                {label}
+                <span aria-hidden="true">⌄</span>
+              </AccordionTrigger>
+            </AccordionHeader>
+            <AccordionPanel>{items}</AccordionPanel>
+          </AccordionItem>
+        </Accordion>
+      ) : null}
     </nav>
   );
 }

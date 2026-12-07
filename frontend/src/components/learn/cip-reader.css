@@ -158,3 +158,31 @@
     grid-row: 2;
   }
 }
+
+.constitution-reader .cip-body {
+  overflow-wrap: anywhere;
+}
+.constitution-reader .constitution-list {
+  list-style: none;
+}
+.constitution-card dt {
+  color: var(--color-text-secondary);
+}
+.constitution-card a,
+.constitution-notice-actions a {
+  min-height: 44px;
+}
+@media (width < 768px) {
+  .constitution-reader .constitution-card dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .constitution-card dd:not(:last-child) {
+    margin-block-end: 8px;
+  }
+}
+@media (1024px <= width < 1536px) {
+  .constitution-reader {
+    grid-template-columns: 256px minmax(0, 720px);
+  }
+}
