@@ -1026,6 +1026,19 @@
     "noSnapshots": "Für diesen Zeitraum sind keine Snapshots des Stimmgewichts verfügbar.",
     "coverage": "Letzte 30 abgeschlossene Preview-Epochen. Eine Lücke bedeutet, dass für diese Epoche kein Snapshot vorliegt, nicht dass das Stimmgewicht null war."
   },
+  "profileScorecard": {
+    "title": "Bilanz",
+    "automatic": "Für diese automatische Option gibt es keine Bilanz.",
+    "participationCount": "Seit der Registrierung bei {voted} von {total} Governance-Maßnahmen abgestimmt",
+    "rationale": "Anteil begründeter Stimmen",
+    "loading": "Anteil begründeter Stimmen wird geladen",
+    "failed": "Anteil begründeter Stimmen konnte nicht geladen werden",
+    "rationaleCount": "{verified} von {total} Stimmen wurden begründet",
+    "noVotes": "Keine Stimmen in dieser Momentaufnahme",
+    "epoch": "Bis zum Ende von Epoche {epoch}",
+    "alignment": "Übereinstimmung mit Delegierenden",
+    "alignmentUnavailable": "Übereinstimmung konnte nicht berechnet werden"
+  },
   "profilePublic": {
     "objectives": "Ziele",
     "motivations": "Motivation",
@@ -1068,9 +1081,6 @@
     "withdrawals": "{count, plural, one {# Auszahlung} other {# Auszahlungen}}",
     "noName": "Kein Name angegeben",
     "description": "Öffentliches DRep-Profil von {name}. {summary}",
-    "votingRecord": "Abstimmungsbilanz",
-    "votingRecordSummary": "Bei {voted} von {total} Governance-Aktionen abgestimmt",
-    "voted": "Abgestimmt",
     "didNotVote": "Nicht abgestimmt",
     "seeVotes": "Alle Stimmen ansehen",
     "treasuryExplanationTitle": "Was diese Beträge bedeuten",

@@ -1394,6 +1394,19 @@
     "imageSize": "Image must be at most {max} MB",
     "invalidValue": "Check this value"
   },
+  "profileScorecard": {
+    "title": "Scorecard",
+    "automatic": "This automatic option has no scorecard.",
+    "participationCount": "Voted on {voted} of {total} governance actions since registration",
+    "rationale": "Rationale rate",
+    "loading": "Loading rationale rate",
+    "failed": "Rationale rate could not load",
+    "rationaleCount": "Published a rationale with {verified} of {total} votes",
+    "noVotes": "No votes in this snapshot",
+    "epoch": "Through the end of epoch {epoch}",
+    "alignment": "Alignment with their delegators",
+    "alignmentUnavailable": "Alignment could not be calculated"
+  },
   "profilePublic": {
     "objectives": "Objectives",
     "motivations": "Motivations",
@@ -1436,9 +1449,6 @@
     "withdrawals": "{count, plural, one {# withdrawal} other {# withdrawals}}",
     "noName": "No name provided",
     "description": "Public DRep profile for {name}. {summary}",
-    "votingRecord": "Voting record",
-    "votingRecordSummary": "Voted on {voted} of {total} governance actions",
-    "voted": "Voted",
     "didNotVote": "Did not vote",
     "seeVotes": "See all votes",
     "treasuryExplanationTitle": "What these amounts mean",

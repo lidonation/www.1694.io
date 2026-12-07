@@ -324,6 +324,14 @@ export class DrepController {
     return this.drepService.getClaimedProfiles(voterId);
   }
 
+  @Get(':voterId/rationale-rate')
+  @Header('Cache-Control', 'no-store')
+  getRationaleRate(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
+    return this.drepService.getRationaleRate(voterId);
+  }
+
   @Get(':voterId/governance-participation')
   getGovernanceParticipation(
     @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,

@@ -7,6 +7,9 @@ import { afterEach } from 'vitest';
 import { within } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import type { SignInIntent } from '@/auth/sessionState';
+vi.mock('@/hooks/useDRepRationaleRate', () => ({
+  useDRepRationaleRate: () => ({ kind: 'unavailable' }),
+}));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   useRouter: () => ({ push: m.push }),
