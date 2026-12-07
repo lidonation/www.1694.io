@@ -9,6 +9,7 @@ import {
   type OpenChallenge,
   type Refusal,
   type TransactionDetail,
+  type Verdict,
 } from './proof-evidence';
 import type {
   FoundAttempt,
@@ -25,6 +26,9 @@ type Chain = Pick<
   | 'getScriptCbor'
 >;
 type Open = Awaited<ReturnType<WalletLinkProofRepository['open']>>[number];
+type Evidence = NonNullable<Awaited<ReturnType<WalletLinkProof['evidence']>>>;
+type Passed = Evidence & { verdict: Extract<Verdict, { found: unknown }> };
+const passed = (e: Evidence): e is Passed => 'found' in e.verdict;
 
 /** Pages of 100 read newest first; label 1694 carries only 1694.io's own proofs. */
 export const SCAN_PAGES = 5;
@@ -100,17 +104,38 @@ export class WalletLinkProof {
     if (!Number.isSafeInteger(tip?.height))
       throw new HttpException('Invalid Cardano tip', 503);
     const height = tip.height as number;
-    const pending = open.filter((row) => row.state === 'pending');
-    if (pending.length) {
-      const candidates = await this.scan(new Set(pending.map((r) => r.nonce)));
-      for (const attempt of pending) {
-        const hashes = candidates.get(attempt.nonce);
-        if (hashes?.length)
-          await this.answer(attempt, hashes, height, confirmations, result);
+    // One challenge's unreadable evidence never holds up another's: each is
+    // settled on its own, and the run fails afterwards so the job shows it.
+    const errors: unknown[] = [];
+    const settle = async (work: () => Promise<void>) => {
+      try {
+        await work();
+      } catch (error) {
+        errors.push(error);
       }
-    }
+    };
+    const pending = open.filter((row) => row.state === 'pending');
+    if (pending.length)
+      await settle(async () => {
+        const candidates = await this.scan(
+          new Set(pending.map((r) => r.nonce)),
+        );
+        for (const attempt of pending) {
+          const hashes = candidates.get(attempt.nonce);
+          if (hashes?.length)
+            await settle(() =>
+              this.answer(attempt, hashes, height, confirmations, result),
+            );
+        }
+      });
     for (const attempt of open.filter((row) => row.state === 'found'))
-      await this.recheck(attempt, height, confirmations, result);
+      await settle(() => this.recheck(attempt, height, confirmations, result));
+    if (errors.length === 1) throw errors[0];
+    if (errors.length)
+      throw new AggregateError(
+        errors,
+        `${errors.length} wallet-link challenges could not be read`,
+      );
     return result;
   }
 
@@ -159,7 +184,13 @@ export class WalletLinkProof {
     if (!scriptHash) return null;
     const detail = await this.detail(hash);
     if (!detail || detail === 'missing' || detail.hash !== hash) return null;
-    const { cbor } = await this.chain.getTransactionCbor(hash);
+    let cbor: unknown = null;
+    try {
+      cbor = (await this.chain.getTransactionCbor(hash))?.cbor;
+    } catch (error) {
+      // A gateway without this transaction's CBOR is missing evidence: nothing is decided.
+      if (!missing(error)) throw error;
+    }
     if (typeof cbor !== 'string' || !/^([a-f0-9]{2})+$/.test(cbor)) return null;
     const inspection = inspect(cbor, hash, scriptHash);
     if (!inspection) return null;
@@ -195,16 +226,14 @@ export class WalletLinkProof {
     confirmations: number,
     result: ProofRun,
   ) {
-    const seen: NonNullable<
-      Awaited<ReturnType<WalletLinkProof['evidence']>>
-    >[] = [];
+    const seen: Evidence[] = [];
     for (const hash of hashes) {
       const evidence = await this.evidence(attempt, hash);
       if (evidence) seen.push(evidence);
     }
     // The earliest that passes; otherwise the newest refusal says why.
     const ok = seen
-      .filter((e) => 'found' in e.verdict)
+      .filter(passed)
       .sort((a, b) => a.detail.blockHeight - b.detail.blockHeight)[0];
     if (!ok) {
       const refused = seen.find((e) => 'refused' in e.verdict);
@@ -223,7 +252,6 @@ export class WalletLinkProof {
       }
       return;
     }
-    if (!('found' in ok.verdict)) return;
     const scriptType = ok.verdict.found.scriptType;
     let scriptCbor: string | null = null;
     if (scriptType !== 'timelock') {
@@ -302,8 +330,10 @@ export class WalletLinkProof {
             ? 'after_expiry'
             : null;
       if (window) {
-        if (await this.repo.refuse(attempt.id, window, 'found'))
+        if (await this.repo.refuse(attempt.id, window, 'found')) {
           result.refused++;
+          this.log('refused', attempt, attempt.txHash, window);
+        }
         return;
       }
       await this.repo.moved(attempt.id, detail);

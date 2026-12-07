@@ -285,6 +285,8 @@ describe.skipIf(!url)('#520 chain watcher with PostgreSQL', () => {
   let tip = 0;
   let labelled: { tx_hash: string; json_metadata: unknown }[] = [];
   let outage = false;
+  // Per-transaction gateway faults: 'missing' answers 404, 'down' answers 503.
+  const cborFaults = new Map<string, 'missing' | 'down'>();
   const notFound = () =>
     Promise.reject(new HttpException('Cardano record not found', 404));
   const chain = {
@@ -306,6 +308,10 @@ describe.skipIf(!url)('#520 chain watcher with PostgreSQL', () => {
     }),
     getTransactionCbor: vi.fn(async (hash: string) => {
       if (outage) throw new HttpException('Cardano request rejected', 503);
+      const fault = cborFaults.get(hash);
+      if (fault === 'down')
+        throw new HttpException('Cardano request rejected', 503);
+      if (fault === 'missing') return notFound();
       const tx = txs.get(hash);
       return tx ? { cbor: tx.cbor } : notFound();
     }),
@@ -326,6 +332,7 @@ describe.skipIf(!url)('#520 chain watcher with PostgreSQL', () => {
       stakeAddress?: string;
       issuedAt?: string;
       expiresAt?: string;
+      nonce?: string;
     } = {},
   ) => {
     const id = randomUUID();
@@ -340,7 +347,7 @@ describe.skipIf(!url)('#520 chain watcher with PostgreSQL', () => {
         over.issuedAt ?? '2026-12-06T12:00:00Z',
         over.expiresAt ?? new Date(Date.now() + 86400000).toISOString(),
         over.kind ?? 'native_script',
-        journal.nonce,
+        over.nonce ?? journal.nonce,
       ],
     );
     return id;
@@ -405,6 +412,7 @@ describe.skipIf(!url)('#520 chain watcher with PostgreSQL', () => {
     scripts.clear();
     labelled = [];
     outage = false;
+    cborFaults.clear();
     vi.clearAllMocks();
   });
   afterAll(async () => {
@@ -547,5 +555,61 @@ describe.skipIf(!url)('#520 chain watcher with PostgreSQL', () => {
     });
     expect(await links()).toEqual([]);
     expect(await records()).toEqual([]);
+  });
+  /** A native challenge found at depth 10, and a second challenge answered by a Plutus withdrawal. */
+  const twoChallenges = async () => {
+    const native = recorded('withdrawal');
+    offer(native);
+    const nativeId = await attempt();
+    tip = native.height + 10;
+    await watcher().run('preview', 432);
+    expect(await state(nativeId)).toMatchObject({ state: 'found' });
+    const nonce = 'f'.repeat(32);
+    const plutus = plutusTransaction(nonce);
+    const hash = FixedTransaction.from_hex(plutus.cbor)
+      .transaction_hash()
+      .to_hex();
+    txs.set(hash, {
+      hash,
+      cbor: plutus.cbor,
+      block: 'cd'.repeat(32),
+      height: native.height + 5,
+      time: Math.floor(Date.now() / 1000) - 600,
+    });
+    labelled = [
+      ...labelled,
+      { tx_hash: hash, json_metadata: { nonce, entity: ENTITY } },
+    ];
+    const plutusId = await attempt({
+      kind: 'plutus_script',
+      stakeAddress: plutus.stakeAddress,
+      nonce,
+    });
+    tip = native.height + 432;
+    return { nativeId, plutusId, hash };
+  };
+
+  it('decides nothing on a transaction whose CBOR the gateway lacks, and still settles the others', async () => {
+    const { nativeId, plutusId, hash } = await twoChallenges();
+    cborFaults.set(hash, 'missing');
+    await expect(watcher().run('preview', 432)).resolves.toMatchObject({
+      linked: 1,
+    });
+    expect(await state(plutusId)).toMatchObject({
+      state: 'pending',
+      txHash: null,
+    });
+    expect(await state(nativeId)).toMatchObject({ state: 'proved' });
+  });
+
+  it('lets one unreadable transaction fail the run only after every other challenge is settled', async () => {
+    const { nativeId, plutusId, hash } = await twoChallenges();
+    cborFaults.set(hash, 'down');
+    await expect(watcher().run('preview', 432)).rejects.toThrow(
+      'Cardano request rejected',
+    );
+    expect(await state(plutusId)).toMatchObject({ state: 'pending' });
+    expect(await state(nativeId)).toMatchObject({ state: 'proved' });
+    expect(await links()).toHaveLength(1);
   });
 });
