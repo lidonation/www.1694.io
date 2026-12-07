@@ -4,10 +4,7 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { bech32 } from 'bech32';
 import { DataSource } from 'typeorm';
-import { STAKEHOLDER } from '../action-surveys/action-surveys.contract';
-import { candidates, matching } from '../action-surveys/action-survey.store';
 import { GatewayActions } from '../governance/gateway-actions';
 import {
   ChainHistorySource,
@@ -23,17 +20,9 @@ import type {
   RecordPeriod,
   RecordStatus,
 } from './delegator-record.contract';
-import { RECORD_ANSWERS_SQL, RECORD_VOTES_SQL } from './delegator-record.sql';
+import { RECORD_VOTES_SQL } from './delegator-record.sql';
+import { readIndexedSignals, verifySignalSnapshot } from './delegator-signals';
 
-type AnswerRow = {
-  action: string;
-  expiry: number;
-  hash: string;
-  index: number;
-  slot: string;
-  tx_index: number;
-  answers: { tag: number; question: number; option?: number }[] | null;
-};
 type VoteRow = {
   action: string;
   period: string | null;
@@ -41,9 +30,6 @@ type VoteRow = {
   rationale: string | null;
   open: boolean;
 };
-const choices = ['yes', 'no', 'abstain'] as const;
-/** About 20 minutes of Cardano slots: older CIP-179 cursors are stale. */
-const MAX_INDEX_LAG_SLOTS = 1200n;
 const canonicalDrep = (id: string) => DRep.from_bech32(id).to_bech32(true);
 const compare = (
   slot: string,
@@ -109,55 +95,13 @@ export class DelegatorRecordService {
 
   async read(address: string, delegatedTo: string): Promise<DelegatorRecord> {
     try {
-      const stake = Buffer.from(bech32.fromWords(bech32.decode(address).words));
       const { answers, cursor } = await this.db.transaction(
         'REPEATABLE READ',
-        async (db) => {
-          const [cursor]: { slot: string; block_hash: string }[] =
-            await db.query(
-              'SELECT slot::text, block_hash FROM cip179_index_state WHERE id = 1',
-            );
-          if (!cursor)
-            throw new Error('CIP-179 index has not been initialized');
-          const rows: AnswerRow[] = await db.query(RECORD_ANSWERS_SQL, [
-            stake.subarray(1).toString('hex'),
-            stake[0] >> 4 === 0xe ? 0 : 1,
-            STAKEHOLDER,
-          ]);
-          const lookup = await candidates(
-            db,
-            rows.map(({ hash, index }) => ({ txHash: hash, index })),
-          );
-          const selected = new Map<string, AnswerRow & { choice: Choice }>();
-          for (const row of rows) {
-            if (selected.has(row.action)) continue;
-            const survey = matching(lookup, row.hash, row.index, row.expiry);
-            if (!survey?.roles.includes(STAKEHOLDER)) continue;
-            const option = row.answers?.find(
-              (a) => a.tag === 1 && a.question === survey.question,
-            )?.option;
-            const choice = choices.find((c) => survey.options[c] === option);
-            if (choice) selected.set(row.action, { ...row, choice });
-          }
-          return { answers: [...selected.values()], cursor };
-        },
+        (db) => readIndexedSignals(db, address),
       );
       return await this.chain
         .readSnapshot(async (query, tip) => {
-          const lag = BigInt(tip.slot) - BigInt(cursor.slot);
-          if (
-            lag < 0n ||
-            lag > MAX_INDEX_LAG_SLOTS ||
-            !(
-              await query(
-                `SELECT 1 FROM block WHERE hash=decode($1,'hex') AND slot_no=$2`,
-                [cursor.block_hash, cursor.slot],
-              )
-            ).length
-          )
-            throw new Error(
-              'CIP-179 index is stale or no longer on the canonical chain',
-            );
+          await verifySignalSnapshot(query, tip, cursor, answers);
           const periods = delegationPeriods(
             parseCertificates(
               await query(HISTORY_PAGE_SQL, [
@@ -209,7 +153,7 @@ export class DelegatorRecordService {
           );
           const actions = answers.flatMap((answer) => {
             const result = votes.get(answer.action);
-            if (!result || BigInt(answer.slot) > BigInt(tip.slot))
+            if (!result)
               throw new Error('Answer is ahead of the history snapshot');
             const period =
               result.period ??

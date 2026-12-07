@@ -1,3 +1,4 @@
+import type { DrepMatches } from '../governance/drep-match.contract';
 import {
   hourlyReadBudget,
   readDRepRationaleRate,
@@ -98,6 +99,7 @@ export class DrepService {
     campaignStatus?: 'claimed' | 'unclaimed',
     includeRetired?: true | false,
     type?: 'has_script',
+    matches?: DrepMatches,
   ) {
     const result = await this.governanceService.getAllDReps(
       query || '',
@@ -109,6 +111,7 @@ export class DrepService {
       campaignStatus,
       includeRetired ?? false,
       type,
+      matches,
     );
 
     return {

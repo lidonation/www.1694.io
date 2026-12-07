@@ -1,3 +1,5 @@
+import { GovernanceSessionService } from 'src/auth/governance-session.service';
+import { DrepMatchService } from 'src/drep/drep-match.service';
 import { ClaimService } from 'src/drep/claim.service';
 import request from 'supertest';
 import type { Server } from 'node:http';
@@ -99,6 +101,8 @@ describe('since-registration participation', () => {
     const app = await createValidationTestApp(DrepController, [
       { provide: DrepService, useValue: service },
       { provide: ClaimService, useValue: {} },
+      { provide: GovernanceSessionService, useValue: {} },
+      { provide: DrepMatchService, useValue: {} },
       { provide: VoterService, useValue: {} },
       { provide: MiscellaneousService, useValue: {} },
     ]);

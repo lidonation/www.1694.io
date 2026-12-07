@@ -1,3 +1,5 @@
+import { GovernanceSessionService } from 'src/auth/governance-session.service';
+import { DrepMatchService } from 'src/drep/drep-match.service';
 import { ClaimService } from '../src/drep/claim.service';
 import { TimelineFiguresRevision1796013000000 } from '../src/migrations/1796013000000-TimelineFiguresRevision';
 import { loadTimelineFigures } from '../src/governance/timeline-figures';
@@ -145,6 +147,8 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       providers: [
         { provide: DrepService, useValue: service },
         { provide: ClaimService, useValue: {} },
+        { provide: GovernanceSessionService, useValue: {} },
+        { provide: DrepMatchService, useValue: {} },
         { provide: VoterService, useValue: {} },
         { provide: MiscellaneousService, useValue: {} },
         { provide: ConfigService, useValue: config },
