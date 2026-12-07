@@ -252,6 +252,20 @@ export function ActionReview({
               });
             }}
           />
+          {confirmed && !data.vote && (
+            <div className="flex flex-col items-start gap-2">
+              <p role="status" className="type-caption text-text-secondary">
+                {t('reply.waitingForVote')}
+              </p>
+              <Button
+                variant="text"
+                pending={review.isFetching}
+                onClick={() => void review.refetch()}
+              >
+                {t('reply.refreshVote')}
+              </Button>
+            </div>
+          )}
           {data.vote && (
             <DrepReply
               action={actionRef}

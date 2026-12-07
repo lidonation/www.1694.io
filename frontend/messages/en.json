@@ -4805,6 +4805,8 @@
   "votingCenter": {
     "reply": {
       "heading": "Reply to delegators",
+      "waitingForVote": "Your vote is confirmed. Refresh once it has been indexed to reply.",
+      "refreshVote": "Refresh vote",
       "write": "Reply to your delegators",
       "edit": "Edit reply",
       "remove": "Remove reply",
