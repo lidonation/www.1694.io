@@ -9,6 +9,7 @@ import {
   DREP_DIRECTORY_NAME_SQL,
   loadGatewayDirectoryRows,
 } from './drep-directory-gateway';
+import { MAX_NUMBERED_PAGE } from './pinned-drep-directory';
 import type { DRepMetadataStatus } from 'src/common/types';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -74,25 +75,49 @@ export class GovernanceService {
     includeRetired: boolean = false,
     type?: 'has_script',
   ) {
+    const sortCol = this.getSortColumn(sort);
+    const sortOrder = String(order ?? 'DESC').toUpperCase();
+    const useNumberedPage =
+      page <= MAX_NUMBERED_PAGE &&
+      !search &&
+      !campaignStatus &&
+      sortCol === 'votingPowerAda' &&
+      sortOrder === 'DESC' &&
+      (!onChainStatus ||
+        onChainStatus === 'active' ||
+        onChainStatus === 'inactive');
     const gateway = await loadGatewayDirectoryRows(
       this.blockfrostService,
       this.governanceDataSource,
       search,
+      useNumberedPage
+        ? {
+            page,
+            limit: perPage,
+            ...(onChainStatus ? { status: onChainStatus } : {}),
+            ...(type === 'has_script' ? { credential: 'script' } : {}),
+          }
+        : undefined,
     );
-    const allDreps = gateway
-      ? gateway.rows.filter(
-          (row) =>
-            (!onChainStatus || row.active === (onChainStatus === 'active')) &&
-            (!campaignStatus ||
-              row.isClaimed === (campaignStatus === 'claimed')) &&
-            (type !== 'has_script' || row.hasScript),
-        )
-      : await this.getIndexedDirectoryRows(
-          search,
-          onChainStatus,
-          campaignStatus,
-          type,
-        );
+    let allDreps: Drep[];
+    if (!gateway) {
+      allDreps = await this.getIndexedDirectoryRows(
+        search,
+        onChainStatus,
+        campaignStatus,
+        type,
+      );
+    } else if (gateway.pagination) {
+      allDreps = gateway.rows;
+    } else {
+      allDreps = gateway.rows.filter(
+        (row) =>
+          (!onChainStatus || row.active === (onChainStatus === 'active')) &&
+          (!campaignStatus ||
+            row.isClaimed === (campaignStatus === 'claimed')) &&
+          (type !== 'has_script' || row.hasScript),
+      );
+    }
     const keyForId = gateway?.keyForId ?? ((id: string) => id);
     const pinned = gateway?.pinnedFreshness;
 
@@ -109,10 +134,19 @@ export class GovernanceService {
       votesMap.get(key).add(row.proposal_id);
     }
 
-    const delegatorsQuery: DelegatorRow[] =
-      await this.governanceDataSource.query(
-        'SELECT drep_id, stake_address, amount_lovelace, updated_at FROM drep_delegators',
+    const delegatorSql =
+      'SELECT drep_id, stake_address, amount_lovelace, updated_at FROM drep_delegators';
+    const localIds = gateway?.localIds;
+    let delegatorsQuery: DelegatorRow[] = [];
+    if (localIds?.length) {
+      delegatorsQuery = await this.governanceDataSource.query<DelegatorRow[]>(
+        `${delegatorSql} WHERE drep_id=ANY($1::text[])`,
+        [localIds],
       );
+    } else if (!localIds) {
+      delegatorsQuery =
+        await this.governanceDataSource.query<DelegatorRow[]>(delegatorSql);
+    }
 
     // drep_id -> (stake_address -> currently delegated lovelace)
     const delegatorsMap = new Map<string, Map<string, DelegatedAmount>>();
@@ -200,53 +234,17 @@ export class GovernanceService {
       };
     });
 
-    // 4. Sort
-    const sortCol = this.getSortColumn(sort);
-    const sortOrder = String(order ?? 'DESC').toUpperCase();
-    consolidatedDReps.sort((rowA, rowB) => {
-      const a = rowA.drep;
-      const b = rowB.drep;
-      let valA: any, valB: any;
-
-      if (sortCol === 'delegationVoteCount') {
-        valA = a.delegationVoteCount;
-        valB = b.delegationVoteCount;
-      } else if (sortCol === 'governanceVoteCount') {
-        valA = a.governanceVoteCount;
-        valB = b.governanceVoteCount;
-      } else if (sortCol === 'liveStakeAda') {
-        valA = rowA.liveStakeAda;
-        valB = rowB.liveStakeAda;
-      } else if (sortCol === 'votingPowerAda') {
-        valA = parseFloat(a.votingPowerAda || '0');
-        valB = parseFloat(b.votingPowerAda || '0');
-      } else if (sortCol === 'givenName') {
-        valA = (
-          this.cipValue(a.metadata?.json_metadata?.body?.givenName) || ''
-        ).toLowerCase();
-        valB = (
-          this.cipValue(b.metadata?.json_metadata?.body?.givenName) || ''
-        ).toLowerCase();
-      } else {
-        valA = (a as any)[sortCol];
-        valB = (b as any)[sortCol];
-      }
-
-      // New gateway credentials might not yet have locally indexed figures.
-      if (valA === null && valB === null) return 0;
-      if (valA === null) return 1;
-      if (valB === null) return -1;
-      if (valA < valB) return sortOrder === 'ASC' ? -1 : 1;
-      if (valA > valB) return sortOrder === 'ASC' ? 1 : -1;
-      return 0;
-    });
+    // Numbered gateway pages already have their order and count.
+    if (!gateway?.pagination)
+      consolidatedDReps.sort((a, b) =>
+        this.compareDirectoryRows(a, b, sortCol, sortOrder),
+      );
 
     // 5. Paginate
     const total = consolidatedDReps.length;
-    const paginated = consolidatedDReps.slice(
-      (page - 1) * perPage,
-      page * perPage,
-    );
+    const paginated = gateway?.pagination
+      ? consolidatedDReps
+      : consolidatedDReps.slice((page - 1) * perPage, page * perPage);
 
     const [freshness, chainEpoch] = await Promise.all([
       getDRepFreshness(this.governanceDataSource),
@@ -265,7 +263,7 @@ export class GovernanceService {
       data: paginated.map(({ drep, liveStakeAda }) =>
         this.formatDRepForAPI(drep, liveStakeAda),
       ),
-      pagination: {
+      pagination: gateway?.pagination ?? {
         page,
         perPage,
         total,
@@ -409,6 +407,49 @@ export class GovernanceService {
       [drepId, hex ?? ''],
     );
     return sumLovelaceAsAda([rows?.[0]?.live_stake_lovelace]);
+  }
+
+  private compareDirectoryRows(
+    rowA: { drep: Drep; liveStakeAda: number | null },
+    rowB: { drep: Drep; liveStakeAda: number | null },
+    sortCol: string,
+    sortOrder: string,
+  ): number {
+    const a = rowA.drep;
+    const b = rowB.drep;
+    let valA: any, valB: any;
+
+    if (sortCol === 'delegationVoteCount') {
+      valA = a.delegationVoteCount;
+      valB = b.delegationVoteCount;
+    } else if (sortCol === 'governanceVoteCount') {
+      valA = a.governanceVoteCount;
+      valB = b.governanceVoteCount;
+    } else if (sortCol === 'liveStakeAda') {
+      valA = rowA.liveStakeAda;
+      valB = rowB.liveStakeAda;
+    } else if (sortCol === 'votingPowerAda') {
+      valA = parseFloat(a.votingPowerAda || '0');
+      valB = parseFloat(b.votingPowerAda || '0');
+    } else if (sortCol === 'givenName') {
+      valA = (
+        this.cipValue(a.metadata?.json_metadata?.body?.givenName) || ''
+      ).toLowerCase();
+      valB = (
+        this.cipValue(b.metadata?.json_metadata?.body?.givenName) || ''
+      ).toLowerCase();
+    } else {
+      valA = (a as any)[sortCol];
+      valB = (b as any)[sortCol];
+    }
+
+    // New gateway credentials might not yet have locally indexed figures.
+    if (valA === null && valB === null) return 0;
+    if (valA === null) return 1;
+    if (valB === null) return -1;
+    if (valA < valB) return sortOrder === 'ASC' ? -1 : 1;
+    if (valA > valB) return sortOrder === 'ASC' ? 1 : -1;
+    return 0;
   }
 
   private getSortColumn(sort?: string): string {

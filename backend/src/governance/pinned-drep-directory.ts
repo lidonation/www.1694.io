@@ -16,6 +16,8 @@ const readTimeoutMs = 3_500;
 const cacheMs = 5 * 60_000;
 const retryMs = 60_000;
 const route = 'drep-directory';
+/** The gateway reads `page` as an unsigned 32-bit number and refuses larger ones. */
+export const MAX_NUMBERED_PAGE = 0xffff_ffff;
 const logger = new Logger('PinnedDRepDirectory');
 
 export const gatewayDrepRow = z.object({
@@ -68,6 +70,15 @@ const page = capture.extend({
   data: z.array(pinnedRow).max(DREP_DIRECTORY_PAGE_SIZE),
   next_cursor: token.nullable(),
 });
+const numberedPage = capture.extend({
+  data: z.array(pinnedRow).max(DREP_DIRECTORY_PAGE_SIZE),
+  pagination: z.object({
+    page: count,
+    limit: count,
+    total: count,
+    total_pages: count,
+  }),
+});
 const figures = capture.extend({
   data: z.object({
     registered_dreps: count,
@@ -115,14 +126,48 @@ type DirectoryFigures = Pick<
   | 'updatedAt'
 >;
 type Directory = { rows: Row[]; figures: DirectoryFigures };
-const cache = new WeakMap<
-  BlockfrostService,
-  {
-    value?: Directory | null;
-    expiresAt: number;
-    inFlight?: Promise<Directory | null>;
+type Cached<T> = {
+  value?: T | null;
+  expiresAt: number;
+  inFlight?: Promise<T | null>;
+};
+const cache = new WeakMap<BlockfrostService, Cached<Directory>>();
+const figuresCache = new WeakMap<BlockfrostService, Cached<DirectoryFigures>>();
+
+/**
+ * Five-minute cache per backend process with a one-minute retry after a
+ * failure. The last good value keeps serving while it refreshes, so only a
+ * cold or failed load makes a request wait on the gateway.
+ */
+async function cachedRead<T>(
+  entries: WeakMap<BlockfrostService, Cached<T>>,
+  gateway: BlockfrostService,
+  load: () => Promise<T>,
+  unavailable: (reason: string) => string,
+): Promise<T | null> {
+  let entry = entries.get(gateway);
+  if (!entry) {
+    entry = { expiresAt: 0 };
+    entries.set(gateway, entry);
   }
->();
+  if (Date.now() < entry.expiresAt) return entry.value;
+  const current = entry;
+  current.inFlight ??= load()
+    .catch((error: unknown) => {
+      if (current.value !== null)
+        logger.warn(unavailable(gatewayFailureReason(error)));
+      return null;
+    })
+    .then((value: T | null) => {
+      current.value = value;
+      current.expiresAt = Date.now() + (value ? cacheMs : retryMs);
+      return value;
+    })
+    .finally(() => {
+      current.inFlight = undefined;
+    });
+  return current.value ?? current.inFlight;
+}
 
 /** A legacy bare hash needs its stored credential type to join a CIP-129 row. */
 export function pinnedDirectoryKey({
@@ -151,22 +196,26 @@ function sameCapture(a: Capture, b: Capture) {
 
 function presentFigures(
   value: z.infer<typeof figures>,
-  rows: Row[],
+  rows?: Row[],
 ): DirectoryFigures {
   const data = value.data;
   const power = data.voting_power;
   const turnout = data.drep_turnout;
-  const countable = rows.filter((row) => !isVotingOption(row.drep_id));
+  const countable = rows?.filter((row) => !isVotingOption(row.drep_id));
   if (
     BigInt(power.total) !==
       BigInt(power.delegated_to_dreps) +
         BigInt(power.always_abstain) +
         BigInt(power.always_no_confidence) ||
-    data.registered_dreps !==
-      countable.filter(({ registered }) => registered).length ||
-    data.active_dreps !== countable.filter(({ active }) => active).length ||
-    data.delegating_addresses !==
-      rows.reduce((total, row) => total + row.delegating_addresses, 0) ||
+    data.active_dreps > data.registered_dreps ||
+    (countable !== undefined &&
+      (data.registered_dreps !==
+        countable.filter(({ registered }) => registered).length ||
+        data.active_dreps !==
+          countable.filter(({ active }) => active).length)) ||
+    (rows !== undefined &&
+      data.delegating_addresses !==
+        rows.reduce((total, row) => total + row.delegating_addresses, 0)) ||
     turnout.historical_action_count > turnout.action_count ||
     turnout.missing_power_vote_count + turnout.stored_power_vote_count >
       turnout.vote_count
@@ -199,6 +248,127 @@ function presentFigures(
   };
 }
 
+function validateRows(rows: Row[], ids: Set<string>) {
+  for (const row of rows) {
+    const id = pinnedDirectoryKey({
+      drepId: row.drep_id,
+      hex: row.hex,
+      hasScript: row.has_script,
+    });
+    const validHex = isVotingOption(id)
+      ? row.hex === '' && !row.has_script
+      : row.hex.length === 58 &&
+        row.hex.startsWith(row.has_script ? '23' : '22');
+    if (
+      ids.has(id) ||
+      row.drep_id !== id ||
+      !validHex ||
+      (row.active && !row.registered) ||
+      (row.retired && row.registered)
+    ) {
+      throw new Error('Invalid or duplicate gateway directory credential');
+    }
+    ids.add(id);
+  }
+}
+
+export type PinnedPageQuery = {
+  page: number;
+  limit: number;
+  status?: 'active' | 'inactive';
+  credential?: 'script';
+};
+
+const pageRetryAt = new WeakMap<BlockfrostService, number>();
+
+export async function getPinnedDRepPage(
+  gateway: BlockfrostService,
+  query: PinnedPageQuery,
+) {
+  const network = gateway.gatewayDrepDirectorySnapshotNetwork;
+  if (!network || Date.now() < (pageRetryAt.get(gateway) ?? 0)) return null;
+  try {
+    const value = numberedPage.parse(
+      await gateway.readGatewayGovernance(
+        route,
+        query,
+        AbortSignal.timeout(readTimeoutMs),
+      ),
+    );
+    const { page, limit, total, total_pages } = value.pagination;
+    if (
+      value.network !== network ||
+      value.voting_power_epoch > value.epoch ||
+      page !== query.page ||
+      limit !== query.limit ||
+      total_pages !== Math.ceil(total / limit) ||
+      value.data.length !==
+        Math.min(limit, Math.max(0, total - (page - 1) * limit))
+    )
+      throw new Error('Inconsistent gateway directory page');
+    validateRows(value.data, new Set());
+    for (const [index, row] of value.data.entries()) {
+      const prior = value.data[index - 1];
+      if (
+        (query.status && row.active !== (query.status === 'active')) ||
+        (query.credential === 'script' && !row.has_script) ||
+        (prior &&
+          (BigInt(prior.amount) < BigInt(row.amount) ||
+            (BigInt(prior.amount) === BigInt(row.amount) &&
+              prior.drep_id > row.drep_id)))
+      )
+        throw new Error('Unexpected filter or order in gateway directory page');
+    }
+    return {
+      rows: value.data,
+      pagination: { page, perPage: limit, total, totalPages: total_pages },
+      freshness: {
+        epoch: value.voting_power_epoch,
+        chainEpoch: value.epoch,
+        updatedAt: new Date(value.updated_at).toISOString(),
+      },
+    };
+  } catch (error) {
+    if (Date.now() >= (pageRetryAt.get(gateway) ?? 0)) {
+      pageRetryAt.set(gateway, Date.now() + retryMs);
+      logger.warn(
+        `Pinned DRep page unavailable (${gatewayFailureReason(error)}); using the indexed directory`,
+      );
+    }
+    return null;
+  }
+}
+
+async function loadFigures(
+  gateway: BlockfrostService,
+  network: 'preview' | 'mainnet',
+): Promise<DirectoryFigures> {
+  const parsed = figures.parse(
+    await gateway.readGatewayGovernance(
+      `${route}/figures`,
+      {},
+      AbortSignal.timeout(readTimeoutMs),
+    ),
+  );
+  if (parsed.network !== network || parsed.voting_power_epoch > parsed.epoch)
+    throw new Error('Inconsistent gateway directory figures capture');
+  return presentFigures(parsed);
+}
+
+export async function getStandaloneDRepFigures(
+  gateway: BlockfrostService,
+): Promise<DirectoryFigures | null> {
+  const network = gateway.gatewayDrepDirectorySnapshotNetwork;
+  if (!network) return null;
+  return cachedRead(
+    figuresCache,
+    gateway,
+    () => loadFigures(gateway, network),
+    (reason) =>
+      `Standalone DRep figures unavailable (${reason}); using indexed figures`,
+  );
+}
+
 async function load(
   gateway: BlockfrostService,
   network: 'preview' | 'mainnet',
@@ -228,28 +398,8 @@ async function load(
     bytes += Buffer.byteLength(JSON.stringify(next.data));
     if (bytes > maxCaptureBytes)
       throw new Error('Oversized gateway directory capture');
-    for (const row of next.data) {
-      const id = pinnedDirectoryKey({
-        drepId: row.drep_id,
-        hex: row.hex,
-        hasScript: row.has_script,
-      });
-      const validHex = isVotingOption(id)
-        ? row.hex === '' && !row.has_script
-        : row.hex.length === 58 &&
-          row.hex.startsWith(row.has_script ? '23' : '22');
-      if (
-        ids.has(id) ||
-        row.drep_id !== id ||
-        !validHex ||
-        (row.active && !row.registered) ||
-        (row.retired && row.registered)
-      ) {
-        throw new Error('Invalid or duplicate gateway directory credential');
-      }
-      ids.add(id);
-      rows.push(row);
-    }
+    validateRows(next.data, ids);
+    rows.push(...next.data);
     after = next.next_cursor;
     if (after === null) {
       const totals = figures.parse(
@@ -275,30 +425,11 @@ export async function getPinnedDRepDirectory(
 ): Promise<Directory | null> {
   const network = gateway.gatewayDrepDirectorySnapshotNetwork;
   if (!network) return null;
-  let entry = cache.get(gateway);
-  if (!entry) {
-    entry = { expiresAt: 0 };
-    cache.set(gateway, entry);
-  }
-  if (Date.now() < entry.expiresAt) return entry.value;
-  const current = entry;
-  current.inFlight ??= load(gateway, network)
-    .catch((error: unknown) => {
-      if (current.value !== null)
-        logger.warn(
-          `Pinned DRep directory unavailable (${gatewayFailureReason(error)}); using the existing directory readers`,
-        );
-      return null;
-    })
-    .then((value: Directory | null) => {
-      current.value = value;
-      current.expiresAt = Date.now() + (value ? cacheMs : retryMs);
-      return value;
-    })
-    .finally(() => {
-      current.inFlight = undefined;
-    });
-  // Like the v0 directory, keep serving the last complete capture while it
-  // refreshes, so only a cold or failed load waits on the gateway walk.
-  return current.value ?? current.inFlight;
+  return cachedRead(
+    cache,
+    gateway,
+    () => load(gateway, network),
+    (reason) =>
+      `Pinned DRep directory unavailable (${reason}); using the existing directory readers`,
+  );
 }

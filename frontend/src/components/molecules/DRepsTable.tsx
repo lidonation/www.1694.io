@@ -220,6 +220,13 @@ export default function DRepsTable(props: DRepsTableProps) {
   const loadingPage = waitingForPage ? pagePending.page : (page ?? 1);
   const busy = isDRepsLoading || waitingForPage;
   const rows: DirectoryDRep[] = DReps?.data ?? [];
+  // Standalone figures can refresh before the list at an epoch boundary.
+  const shareTotal =
+    typeof DReps?.epoch === 'number' &&
+    typeof metrics?.epoch === 'number' &&
+    DReps.epoch !== metrics.epoch
+      ? undefined
+      : metrics?.votingPower?.total;
   const stale = !!DReps && (isError || isMetricsStale(DReps, now));
   const updatedAt = DReps?.updatedAt ? Date.parse(DReps.updatedAt) : NaN;
   const clearFilters = () => {
@@ -424,12 +431,7 @@ export default function DRepsTable(props: DRepsTableProps) {
       align: 'end',
       className: 'hidden wide:table-cell wide:w-[10%]',
       cell: (drep) =>
-        votingPowerShare(
-          drep.voting_power,
-          metrics?.votingPower?.total,
-          locale,
-          'directory',
-        ),
+        votingPowerShare(drep.voting_power, shareTotal, locale, 'directory'),
     },
     numeric(
       'live_stake',

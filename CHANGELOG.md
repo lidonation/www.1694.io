@@ -65,6 +65,7 @@ changes.
 
 ### Fixed
 
+- DRep directory and Home figures read faster from the db-sync gateway: the default voting-power order (optionally active, inactive or script only) reads one numbered gateway page and joins only that page's local claims and live stake, and Directory and Home figures read the standalone figures route instead of walking the whole list. Search, claim filters and other sorts keep the existing path, and every failed or inconsistent gateway read falls back to the indexed directory. Uses the existing `DREP_DIRECTORY_SNAPSHOT_GATEWAY` flag; needs the gateway from [infrastructure !469](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/469).
 - The Treasury DRep turnout switch reaches the API and frontend pods from a chart-owned ConfigMap via `envFrom`, ignores stale copies in env files and preserved Secrets, never reaches the queue, and rolls both pods when only the switch changes (#601).
 - DRep profile Delegate button now recognises the wallet's own delegation: the current-delegation lookup accepts the CIP-30 hex reward address and reads the chain first, falling back to the index. DReps the index has not reached show live stake and delegators from a complete chain delegator list instead of "Not available".
 - Remove the unused legacy POST session request while preserving cookie-session lookup (#404).

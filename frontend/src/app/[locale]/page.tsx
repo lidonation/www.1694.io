@@ -4,7 +4,7 @@ import {
   QueryClient,
 } from '@tanstack/react-query';
 import { getPublicHomeMetrics } from '@/services/requests/getPublicHomeMetrics';
-import { metricsQueryKey } from '../../../types/metrics';
+import { metricsQueryKeyFor } from '../../../types/metrics';
 import { getPublicHomeActivity } from '@/services/requests/getPublicHomeActivity';
 import { homeActivityQueryKey } from '../../../types/activity';
 import type { Metadata } from 'next';
@@ -31,7 +31,7 @@ export default async function Page() {
     getPublicHomeMetrics(),
     getPublicHomeActivity(),
   ]);
-  if (metrics) client.setQueryData(metricsQueryKey, metrics);
+  if (metrics) client.setQueryData(metricsQueryKeyFor('home'), metrics);
   if (page) client.setQueryData(homeActivityQueryKey, page);
   return (
     <div className="py-space-8">

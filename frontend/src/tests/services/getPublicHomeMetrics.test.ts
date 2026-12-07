@@ -25,7 +25,7 @@ test('loads only allowlisted public figures without forwarding a session or cach
   });
   expect(await getPublicHomeMetrics()).toEqual(metrics);
   const [url, options] = fetcher.mock.calls[0];
-  expect(String(url)).toBe('https://api.example/base/misc/metrics');
+  expect(String(url)).toBe('https://api.example/base/misc/metrics?scope=home');
   expect(options).toMatchObject({
     cache: 'no-store',
     redirect: 'error',

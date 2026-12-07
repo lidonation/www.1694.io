@@ -36,9 +36,9 @@ export class MiscellaneousController {
   }
   @Get('/metrics')
   getMetrics(@Query('scope') scope?: string) {
-    return scope === 'directory'
-      ? this.miscService.getDirectoryMetrics()
-      : this.miscService.getMetrics();
+    if (scope === 'directory') return this.miscService.getDirectoryMetrics();
+    if (scope === 'home') return this.miscService.getHomeMetrics();
+    return this.miscService.getMetrics();
   }
 
   @Get('/proposal/:hash/metadata')
