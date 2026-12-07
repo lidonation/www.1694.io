@@ -8,6 +8,7 @@ import {
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import type { SurveyAssignment } from '../action-surveys/action-surveys.contract';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
+import { GatewayActions } from '../governance/gateway-actions';
 import { resolveTimelineAliases } from '../governance/timeline-aliases';
 import {
   CHOICES,
@@ -54,6 +55,7 @@ export class DrepQueueService {
     private readonly db: DataSource,
     private readonly surveys: ActionSurveysService,
     private readonly signer: CardanoSignerService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   /** CIP-19 reward address: header 0xe0 (key) or 0xf0 (script) with the network id, then the hash. */
@@ -136,11 +138,16 @@ export class DrepQueueService {
     ref?: string,
   ) {
     const aliases = await resolveTimelineAliases(db, credential);
-    const actions = await activeActions(db, epoch, ref);
+    const actions = await activeActions(db, this.gateway, epoch, ref);
     const picked = (await assignments(db, actions)).map((a) => a.stakeholder);
     const ids = actions.map((action) => action.id);
     const [facts, votes, answers] = await Promise.all([
-      actionFacts(db, ids),
+      actionFacts(
+        this.gateway,
+        actions.map((action) => action.ref),
+        epoch,
+        { withdrawals: ref !== undefined },
+      ),
       drepVotes(db, aliases, ids),
       this.delegatorAnswers(
         db,
@@ -151,7 +158,7 @@ export class DrepQueueService {
     const rows = actions.map((action, i) => {
       const survey = picked[i] ?? null;
       const vote = votes.get(action.id);
-      const fact = facts.get(action.id);
+      const fact = facts.get(action.ref);
       const { now, status } = this.signals(
         survey,
         survey ? (answers.get(`${survey.txHash}#${survey.index}`) ?? []) : [],
@@ -161,9 +168,9 @@ export class DrepQueueService {
         action: action.ref,
         title: fact?.title ?? null,
         type: fact?.type ?? null,
-        submittedAt: fact?.submitted_at ?? null,
+        submittedAt: fact?.submittedAt ?? null,
         expiryEpoch: action.expiry,
-        closesAt: fact?.closes_at ?? null,
+        closesAt: fact?.closesAt ?? null,
         signals: now,
         vote: vote
           ? {
@@ -175,7 +182,7 @@ export class DrepQueueService {
           : null,
         status,
       };
-      return { row, survey, withdrawal: fact?.withdrawal_lovelace ?? null };
+      return { row, survey, withdrawal: fact?.withdrawalLovelace ?? null };
     });
     rows.sort(
       (a, b) =>

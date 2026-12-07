@@ -43,7 +43,14 @@ import {
 } from './entity-wallet-links.contract';
 import { MANAGED_LINKS_SQL, TIED_ACTIONS_SQL } from './entity-wallet-links.sql';
 import { upsertLiveLink } from './entity-wallet-links.writes';
-import { actionSummary, iso } from './entity-wallet-links.public';
+import {
+  actionSummary,
+  iso,
+  readActionDisplay,
+  readActionDisplayOrUnknown,
+  type ActionDisplay,
+} from './entity-wallet-links.public';
+import { GatewayActions } from '../governance/gateway-actions';
 import { WalletLinkChain } from './wallet-link-chain';
 
 type Db = Pick<EntityManager, 'query'>;
@@ -52,14 +59,12 @@ type Tied = {
   ref: string;
   stakeAddress: string;
   title: string | null;
-  sharedWithActions: number;
+  sharedWithActions: number | null;
 };
 type LinkRow = {
   id: string;
   ref: string;
   stakeAddress: string;
-  title: string | null;
-  sharedWithActions: number;
   method: LinkMethod | null;
   provedAt: Date | null;
   old: boolean | null;
@@ -150,6 +155,7 @@ export class EntityWalletLinksService {
     private readonly config: ConfigService,
     private readonly signer: CardanoSignerService,
     private readonly chain: WalletLinkChain,
+    private readonly gateway: GatewayActions,
   ) {}
 
   private network(): WalletLinkContext['network'] {
@@ -200,8 +206,42 @@ export class EntityWalletLinksService {
     return entity;
   }
 
-  private tied(m: Db, entityId: string, ref: string | null = null) {
-    return m.query<Tied[]>(TIED_ACTIONS_SQL, [entityId, this.network(), ref]);
+  /**
+   * Tied actions the ledger has with a return address; 503 when the gateway cannot say.
+   * Pass `actions` read beforehand when `m` holds row locks, so no gateway call waits under them.
+   */
+  private async tied(
+    m: Db,
+    entityId: string,
+    ref: string | null = null,
+    {
+      anchors = true,
+      actions,
+    }: { anchors?: boolean; actions?: ActionDisplay } = {},
+  ): Promise<Tied[]> {
+    const rows = await m.query<{ ref: string }[]>(TIED_ACTIONS_SQL, [
+      entityId,
+      this.network(),
+      ref,
+    ]);
+    actions ??= await readActionDisplay(
+      this.gateway,
+      rows.map((row) => row.ref),
+      { anchors },
+    );
+    return rows.flatMap((row) => {
+      const stakeAddress = actions.summary(row.ref)?.returnAddress;
+      return stakeAddress
+        ? [
+            {
+              ref: row.ref,
+              stakeAddress,
+              title: actions.title(row.ref),
+              sharedWithActions: actions.shared(row.ref),
+            },
+          ]
+        : [];
+    });
   }
 
   async actions(
@@ -247,8 +287,16 @@ export class EntityWalletLinksService {
     });
   }
 
-  private async keyAction(entityId: string, ref: string, m: Db = this.db) {
-    const [row] = await this.tied(m, entityId, ref);
+  private async keyAction(
+    entityId: string,
+    ref: string,
+    m: Db = this.db,
+    actions?: ActionDisplay,
+  ) {
+    const [row] = await this.tied(m, entityId, ref, {
+      anchors: false,
+      actions,
+    });
     if (!row) throw new NotFoundException();
     const kind = await this.chain.kind(row.stakeAddress, this.networkId());
     if (!kind) return fail('invalid_address');
@@ -270,7 +318,9 @@ export class EntityWalletLinksService {
       [slug],
     );
     const [tied] = slugged
-      ? await this.tied(this.db, slugged.entityId, input.action)
+      ? await this.tied(this.db, slugged.entityId, input.action, {
+          anchors: false,
+        })
       : [];
     if (!tied) throw new NotFoundException();
     const target = {
@@ -472,12 +522,16 @@ export class EntityWalletLinksService {
     const context = challenge.context;
     if (context.network !== this.network()) return fail('wrong_network');
     if (context.action !== input.action) return fail('wrong_action');
+    // Read the action before the entity lock is taken; its return address never changes.
+    const actions = await readActionDisplay(this.gateway, [context.action], {
+      anchors: false,
+    });
     let id: string;
     try {
       id = await this.db.transaction(async (m) => {
         const entity = await this.managed(m, slug, session.stakeKey, true);
         if (entity.id !== context.entityId) return fail('wrong_entity');
-        const row = await this.keyAction(entity.id, context.action, m);
+        const row = await this.keyAction(entity.id, context.action, m, actions);
         if (row.stakeAddress !== challenge.stakeAddress)
           return fail('another_address_signed', 401);
         const attempt = await m.query<unknown[]>(
@@ -561,10 +615,14 @@ export class EntityWalletLinksService {
       entity.id,
       this.network(),
     ]);
+    const actions = await readActionDisplayOrUnknown(
+      this.gateway,
+      rows.map((row) => row.ref),
+    );
     return rows.map((row) => ({
       id: row.id,
       stakeAddress: row.stakeAddress,
-      action: actionSummary(row),
+      action: actionSummary({ ref: row.ref, title: actions.title(row.ref) }),
       kind: row.kind,
       state:
         row.state === 'linked'
@@ -583,7 +641,7 @@ export class EntityWalletLinksService {
       failure: row.failure,
       endedAt: iso(row.endedAt),
       reason: row.reason,
-      sharedWithActions: row.sharedWithActions,
+      sharedWithActions: actions.shared(row.ref),
       transaction: this.progress(entity.id, row),
     }));
   }

@@ -22,6 +22,10 @@ import type {
   ConstitutionVersionWithText,
 } from '../src/constitution/constitution.types';
 import { MetadataFetcher } from '../src/drep/metadata-fetcher';
+import {
+  GatewayActions,
+  type GatewayAction,
+} from '../src/governance/gateway-actions';
 import { canonicalActionId } from '../src/proposals/proposal-votes.service';
 
 let app: INestApplication | undefined;
@@ -38,21 +42,30 @@ const proposal = (
   hash: string,
   epoch: number,
   enactedEpoch: number | null,
-) => ({
+): ChainAction => ({
+  id: `${hash}#0`,
   tx_hash: hash,
   cert_index: 0,
-  submission_epoch: epoch,
-  block_time: new Date('2026-01-01'),
+  governance_type: 'new_constitution',
+  status: null,
+  deposit: '100000000000',
+  return_address: null,
+  submitted_epoch: epoch,
+  submitted_at: '2026-01-01T00:00:00.000Z',
+  expiration: epoch + 7,
   ratified_epoch: null,
   enacted_epoch: enactedEpoch,
-  expiration_epoch: epoch + 7,
-  expired_epoch: null,
   dropped_epoch: null,
-  governance_description: {
+  expired_epoch: null,
+  anchor_url: 'ipfs://document',
+  anchor_hash: hash,
+  description: {
     tag: 'NewConstitution',
     contents: [null, { anchor: { url: 'ipfs://document', dataHash: hash } }],
   },
 });
+
+type ChainAction = GatewayAction & { description: unknown };
 
 type StoredText = {
   text_check: string;
@@ -62,7 +75,7 @@ type StoredText = {
 };
 
 async function startApp(
-  rows: unknown[],
+  actions: ChainAction[],
   hash: string | null,
   texts: Record<string, StoredText> = {},
 ) {
@@ -83,8 +96,19 @@ async function startApp(
       );
       return Promise.resolve([]);
     }
-    return Promise.resolve(rows);
+    return Promise.resolve([]);
   });
+  const gateway = {
+    snapshot: vi.fn(() =>
+      Promise.resolve({
+        actions,
+        byRef: new Map(actions.map((a) => [a.id, a])),
+        updatedAt: new Date().toISOString(),
+        epoch: 1510,
+      }),
+    ),
+    description: vi.fn((a: ChainAction) => Promise.resolve(a.description)),
+  };
   const fetch = vi.fn();
   const post = hash
     ? vi.fn().mockResolvedValue({
@@ -107,6 +131,7 @@ async function startApp(
       ConstitutionLedgerService,
       ConstitutionTexts,
       { provide: MetadataFetcher, useValue: { fetch } },
+      { provide: GatewayActions, useValue: gateway },
       {
         provide: getDataSourceToken(),
         useValue: {
@@ -136,20 +161,21 @@ async function startApp(
   return {
     server: app.getHttpServer() as Server,
     query,
+    gateway,
     post,
     fetch,
     comparisons,
   };
 }
 
-async function start(rows: unknown[], hash: string | null) {
-  const { server, query, post } = await startApp(rows, hash);
+async function start(actions: ChainAction[], hash: string | null) {
+  const { server, query, gateway, post } = await startApp(actions, hash);
   const response = await request(server).get('/constitution').expect(200);
-  return { body: response.body as ConstitutionHistory, query, post };
+  return { body: response.body as ConstitutionHistory, query, gateway, post };
 }
 
 it('serves the Preview interim version when the index is empty', async () => {
-  const { body, query, post } = await start([], genesis);
+  const { body, query, gateway, post } = await start([], genesis);
   expect(body).toMatchObject({
     network: 'preview',
     ledgerStatus: 'matched',
@@ -163,10 +189,9 @@ it('serves the Preview interim version when the index is empty', async () => {
       },
     ],
   });
-  expect(query).toHaveBeenCalledOnce();
-  expect(query).toHaveBeenCalledWith(
-    expect.stringContaining("WHERE governance_type = 'new_constitution'"),
-  );
+  expect(gateway.snapshot).toHaveBeenCalledOnce();
+  expect(gateway.description).not.toHaveBeenCalled();
+  expect(query).not.toHaveBeenCalled();
   expect(post).toHaveBeenCalledWith(
     'https://preview.koios.rest/api/v1/ogmios',
     expect.objectContaining({ method: 'queryLedgerState/constitution' }),

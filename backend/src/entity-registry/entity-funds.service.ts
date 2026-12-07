@@ -1,16 +1,24 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  HttpException,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { proposalListSchema } from 'src/actions-proposals/proposal-list.contract';
+import { GatewayActions } from 'src/governance/gateway-actions';
+import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { GovernanceService } from 'src/governance/governance.service';
 import {
   actionTreasury,
   readActionFunding,
 } from 'src/governance-actions/governance-action-funding';
 import {
-  ACTION_RECORD_SQL,
-  type IndexedAction,
-} from 'src/governance-actions/governance-action-record.sql';
+  publicActionType,
+  readActionRecord,
+} from 'src/governance-actions/action-record';
+import type { IndexedAction } from 'src/governance-actions/governance-action-record.sql';
 import type { EntityFunds } from './entity-funds.contract';
 import {
   actionPart,
@@ -30,6 +38,8 @@ export function entityNetwork(
   return value === 'preview' || value === 'preprod' ? value : 'mainnet';
 }
 
+const logger = new Logger('EntityFunds');
+
 const unknownPart: FundsPart = {
   awarded: { availability: 'not published' },
   distributed: { availability: 'not published' },
@@ -39,6 +49,7 @@ const unknownPart: FundsPart = {
 /** Reads Awarded, Distributed and Returned for each entity; unknown ids are absent. */
 export async function readEntityFunds(
   db: Pick<DataSource, 'query'>,
+  gateway: GatewayActions,
   entityIds: string[],
   network: EntityNetwork,
   chainEpoch: number | null,
@@ -125,13 +136,13 @@ export async function readEntityFunds(
     const parts = await Promise.all(
       refs.map(
         async (ref) =>
-          [ref, await readActionPart(db, ref, chainEpoch)] as const,
+          [ref, await readActionPart(db, gateway, ref, chainEpoch)] as const,
       ),
     );
     for (const [ref, part] of parts) actionParts.set(ref, part);
   } else {
     for (const ref of refs)
-      actionParts.set(ref, await readActionPart(db, ref, chainEpoch));
+      actionParts.set(ref, await readActionPart(db, gateway, ref, chainEpoch));
   }
   const actionTiesOf = groupBy(actionTies);
   const proposalTiesOf = groupBy(proposalTies);
@@ -202,21 +213,29 @@ function groupBy<T extends { entity_id: string }>(rows: T[]) {
   return byEntity;
 }
 
-/** Null for an action that moves no treasury money; unknown when it is not indexed yet. */
+/** Null for an action that moves no treasury money; unknown when the ledger does not have it. */
 async function readActionPart(
   db: Pick<DataSource, 'query'>,
+  gateway: GatewayActions,
   ref: string,
   chainEpoch: number | null,
 ): Promise<FundsPart | null> {
-  const [hash, index] = ref.split('#');
-  const [action] = await db.query<IndexedAction[]>(ACTION_RECORD_SQL, [
-    chainEpoch,
-    hash,
-    Number(index),
-  ]);
-  if (!action) return unknownPart;
-  if (action.type !== 'treasury-withdrawal') return null;
-  if (!action.updated_at) return unknownPart;
+  const normalised = ref.toLowerCase();
+  let action: IndexedAction | null;
+  try {
+    const found = await gateway.find(normalised);
+    if (!found) return unknownPart;
+    if (publicActionType.get(found.governance_type) !== 'treasury-withdrawal')
+      return null;
+    action = await readActionRecord(gateway, normalised, chainEpoch);
+  } catch (error) {
+    if (error instanceof HttpException) throw error;
+    logger.warn(
+      `Entity funding action unavailable (${gatewayFailureReason(error)})`,
+    );
+    throw new ServiceUnavailableException('Entity funding is unavailable.');
+  }
+  if (!action?.updated_at) return unknownPart;
   const { proposals } = await readActionFunding(db, ref);
   const treasury = actionTreasury(action, proposals);
   return (
@@ -230,6 +249,7 @@ export class EntityFundsService {
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly governance: GovernanceService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   async read(
@@ -239,6 +259,7 @@ export class EntityFundsService {
   ): Promise<Map<string, EntityFunds>> {
     return readEntityFunds(
       snapshot?.db ?? this.db,
+      this.gateway,
       entityIds,
       network,
       snapshot ? snapshot.chainEpoch : await this.governance.getChainEpoch(),

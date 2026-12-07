@@ -15,6 +15,10 @@ import {
   vi,
 } from 'vitest';
 import type { MetadataFetcher } from '../drep/metadata-fetcher';
+import type {
+  GatewayAction,
+  GatewayActions,
+} from '../governance/gateway-actions';
 import { ConstitutionTexts1796425000000 } from '../migrations/1796425000000-ConstitutionTexts';
 import { interimConstitution } from './constitution-history';
 import { ConstitutionTexts } from './constitution-texts.service';
@@ -32,11 +36,36 @@ const description = (anchor: { url: string; hash: string }) => ({
   contents: [null, { anchor: { url: anchor.url, dataHash: anchor.hash } }],
 });
 
+const proposal = (n: number, governance_type: string) =>
+  ({
+    tx_hash: n.toString(16).padStart(64, '0'),
+    cert_index: 0,
+    governance_type,
+  }) as GatewayAction;
+const listed = [
+  proposal(1, 'new_constitution'),
+  proposal(2, 'new_constitution'),
+  proposal(3, 'info_action'),
+  proposal(4, 'new_constitution'),
+];
+const bodies = new Map<string, unknown>([
+  [listed[0].tx_hash, description(v24)],
+  [listed[1].tx_hash, description(v24)],
+  [listed[2].tx_hash, description({ url: 'ipfs://x', hash: 'a'.repeat(64) })],
+  [listed[3].tx_hash, { tag: 'other' }],
+]);
+
 describe.skipIf(!url)('constitution texts kept in Postgres', () => {
   const schema = `constitution_${randomUUID().replaceAll('-', '')}`;
   let admin: DataSource;
   let db: DataSource;
   const fetch = vi.fn<(url: string) => Promise<Buffer>>();
+  const gateway = {
+    snapshot: vi.fn(() => Promise.resolve({ actions: listed })),
+    description: vi.fn((a: GatewayAction) =>
+      Promise.resolve(bodies.get(a.tx_hash)),
+    ),
+  };
   const texts = () =>
     new ConstitutionTexts(
       db,
@@ -44,6 +73,7 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
         IPFS_GATEWAY_URL: 'https://ipfs.2lovelaces.com/cid',
       }),
       { fetch } as unknown as MetadataFetcher,
+      gateway as unknown as GatewayActions,
     );
   const row = async (hash: string) =>
     (
@@ -74,9 +104,6 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
       url,
       extra: { options: `-c search_path=${schema}` },
     }).initialize();
-    await db.query(
-      `CREATE TABLE proposals (governance_type text, governance_description jsonb)`,
-    );
     const runner = db.createQueryRunner();
     await new ConstitutionTexts1796425000000().up(runner);
     await runner.release();
@@ -88,15 +115,8 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
   });
   beforeEach(async () => {
     fetch.mockReset();
-    await db.query('TRUNCATE constitution_texts, proposals');
-    await db.query(
-      `INSERT INTO proposals VALUES ('new_constitution', $1), ('new_constitution', $1),
-        ('info_action', $2), ('new_constitution', '{"tag":"other"}')`,
-      [
-        JSON.stringify(description(v24)),
-        JSON.stringify(description({ url: 'ipfs://x', hash: 'a'.repeat(64) })),
-      ],
-    );
+    gateway.description.mockClear();
+    await db.query('TRUNCATE constitution_texts');
   });
 
   it('fetches each anchor once, keeps the checked bytes and never fetches a match again', async () => {
@@ -284,6 +304,7 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
       } as unknown as DataSource,
       new ConfigService({}),
       { fetch } as unknown as MetadataFetcher,
+      gateway as unknown as GatewayActions,
     );
     const warn = vi
       .spyOn(Logger.prototype, 'warn')
@@ -296,6 +317,51 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
     );
     warn.mockRestore();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('reads the bodies of new-constitution actions only', async () => {
+    fetch.mockImplementation((address) =>
+      Promise.resolve(fixture(address === v24.url ? '2.4' : 'interim')),
+    );
+    await texts().refresh();
+    expect(
+      gateway.description.mock.calls.map(([a]) => a.governance_type),
+    ).toEqual(['new_constitution', 'new_constitution', 'new_constitution']);
+  });
+
+  it('still refreshes kept anchors when the gateway cannot list actions, logging the outage once', async () => {
+    fetch.mockImplementation((address) =>
+      Promise.resolve(fixture(address === v24.url ? '2.4' : 'interim')),
+    );
+    await db.query(
+      `INSERT INTO constitution_texts (anchor_hash, anchor_url) VALUES ($1, $2)`,
+      [v24.hash, v24.url],
+    );
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    gateway.snapshot.mockRejectedValue(
+      new Error('Governance actions are unavailable (timed out).'),
+    );
+    try {
+      const service = texts();
+      await service.refresh();
+      await service.refresh();
+    } finally {
+      gateway.snapshot.mockReset();
+      gateway.snapshot.mockImplementation(() =>
+        Promise.resolve({ actions: listed }),
+      );
+    }
+    expect(fetch.mock.calls.map(([address]) => address).sort()).toEqual(
+      [interim.url, v24.url].sort(),
+    );
+    expect(await row(v24.hash)).toMatchObject({ text_check: 'match' });
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Constitution actions unavailable'),
+    );
+    warn.mockRestore();
   });
 
   it('rolls the table back and forward', async () => {

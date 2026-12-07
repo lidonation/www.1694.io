@@ -9,7 +9,14 @@ import type {
   PlutusReviewItem,
   WalletLinkMetadata,
 } from './entity-wallet-links.contract';
-import { actionSummary } from './entity-wallet-links.public';
+import { GatewayActions } from '../governance/gateway-actions';
+import { canonicalActionId } from '../proposals/proposal-votes.service';
+import {
+  actionSummary,
+  readActionDisplay,
+  readActionDisplayOrUnknown,
+  type ActionDisplay,
+} from './entity-wallet-links.public';
 import { PLUTUS_QUEUE_SQL, PLUTUS_REVIEW_SQL } from './entity-wallet-links.sql';
 import { upsertLiveLink } from './entity-wallet-links.writes';
 
@@ -20,7 +27,6 @@ type QueueRow = {
   slug: string | null;
   ref: string;
   stakeAddress: string;
-  title: string | null;
   txHash: string;
   txIndex: number | null;
   blockHeight: string;
@@ -45,13 +51,34 @@ const EXPLORER = {
  */
 @Injectable()
 export class PlutusLinkReviewService {
-  constructor(@InjectDataSource() private readonly db: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly gateway: GatewayActions,
+  ) {}
 
-  private item(row: QueueRow, network: Reviewer['network']): PlutusReviewItem {
+  private async items(
+    rows: QueueRow[],
+    network: Reviewer['network'],
+  ): Promise<PlutusReviewItem[]> {
+    const actions = await readActionDisplayOrUnknown(
+      this.gateway,
+      rows.map((row) => row.ref),
+    );
+    return rows.map((row) => this.item(row, network, actions));
+  }
+
+  private item(
+    row: QueueRow,
+    network: Reviewer['network'],
+    actions: ActionDisplay,
+  ): PlutusReviewItem {
     return {
       id: row.id,
       entity: { id: row.entityId, name: row.entityName, slug: row.slug },
-      action: { ...actionSummary(row), stakeAddress: row.stakeAddress },
+      action: {
+        ...actionSummary({ ref: row.ref, title: actions.title(row.ref) }),
+        stakeAddress: row.stakeAddress,
+      },
       transaction: {
         hash: row.txHash,
         index: row.txIndex,
@@ -78,7 +105,7 @@ export class PlutusLinkReviewService {
       reviewer.network,
       null,
     ]);
-    return rows.map((row) => this.item(row, reviewer.network));
+    return this.items(rows, reviewer.network);
   }
 
   async read(reviewer: Reviewer, id: string): Promise<PlutusReviewItem> {
@@ -87,7 +114,8 @@ export class PlutusLinkReviewService {
       id,
     ]);
     if (!row) throw new NotFoundException();
-    return this.item(row, reviewer.network);
+    const [item] = await this.items([row], reviewer.network);
+    return item;
   }
 
   /**
@@ -95,12 +123,17 @@ export class PlutusLinkReviewService {
    * in one transaction. Refuse: nothing public; the manager sees Proof failed with the reason.
    */
   async decide(reviewer: Reviewer, id: string, input: PlutusDecisionInput) {
+    const [found] = await this.db.query<{ entityId: string; ref: string }[]>(
+      `SELECT entity_id AS "entityId",action_ref AS ref FROM entity_wallet_link_attempts WHERE id=$1 AND network=$2`,
+      [id, reviewer.network],
+    );
+    if (!found) throw new NotFoundException();
+    // The Record names the action for good, so a publish waits for the gateway rather than guess.
+    const title =
+      input.decision === 'refuse'
+        ? null
+        : (await readActionDisplay(this.gateway, [found.ref])).title(found.ref);
     return this.db.transaction(async (m) => {
-      const [found] = await m.query<{ entityId: string }[]>(
-        `SELECT entity_id AS "entityId" FROM entity_wallet_link_attempts WHERE id=$1 AND network=$2`,
-        [id, reviewer.network],
-      );
-      if (!found) throw new NotFoundException();
       // Entity before attempt, as every other wallet-link writer locks them.
       await m.query('SELECT id FROM entities WHERE id=$1 FOR UPDATE', [
         found.entityId,
@@ -145,7 +178,7 @@ export class PlutusLinkReviewService {
           key: 'plutus_link_published',
           params: {
             address: row.stakeAddress,
-            action: row.title ?? actionSummary(row).id,
+            action: title ?? canonicalActionId(row.ref),
           },
         },
       );

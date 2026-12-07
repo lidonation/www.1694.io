@@ -5,6 +5,7 @@ import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { GatewayActions } from '../governance/gateway-actions';
 import { IpfsService } from '../ipfs/ipfs.service';
 import {
   platformWallet,
@@ -49,6 +50,7 @@ export class SurveyPublisher {
     private readonly network: CardanoSignerService,
     private readonly chain: BlockfrostService,
     private readonly ipfs: IpfsService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   @Cron('0 * * * * *', { waitForCompletion: true })
@@ -103,9 +105,12 @@ export class SurveyPublisher {
       );
       // Retry the same signed bytes. A lagging index is not evidence that a replacement is safe.
       if (pending) return Number(pending.expires_slot) > slot ? pending : null;
-      const actions = (await activeActions(db, epoch)).filter(
-        (a) => !a.grace_open && !a.anchor_pending && a.expiry > epoch,
-      );
+      // A gateway outage must defer the paid batch, not read as "no CIP-179 link declared".
+      const actions = (
+        await activeActions(db, this.gateway, epoch, undefined, {
+          strictAnchors: true,
+        })
+      ).filter((a) => !a.grace_open && !a.anchor_pending && a.expiry > epoch);
       const selected = await assignments(db, actions);
       const unserved = actions.filter(
         (_, i) => selected[i].stakeholder === null,

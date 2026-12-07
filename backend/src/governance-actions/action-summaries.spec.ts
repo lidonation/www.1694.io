@@ -1,0 +1,119 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { GatewayAction } from 'src/governance/gateway-actions';
+import { readActionSummaries, sharedReturnCounts } from './action-summaries';
+
+const TX = (n: number) => n.toString(16).padStart(64, '0');
+const action = (n: number, overrides: Partial<GatewayAction> = {}) =>
+  ({
+    id: `gov_action${n}`,
+    tx_hash: TX(n),
+    cert_index: 0,
+    governance_type: 'treasury_withdrawals',
+    status: 'voting_open',
+    deposit: '100000000000',
+    return_address: n === 3 ? 'stake_other' : 'stake_shared',
+    submitted_epoch: 90,
+    submitted_at: '2026-01-01T12:00:00Z',
+    expiration: 96,
+    ratified_epoch: null,
+    enacted_epoch: null,
+    dropped_epoch: null,
+    expired_epoch: null,
+    anchor_url: `ipfs://${n}`,
+    anchor_hash: `hash${n}`,
+    ...overrides,
+  }) as GatewayAction;
+
+function gateway(actions: GatewayAction[], late?: GatewayAction) {
+  return {
+    snapshot: vi.fn(() =>
+      Promise.resolve({
+        actions,
+        byRef: new Map(actions.map((a) => [`${a.tx_hash}#0`, a])),
+        updatedAt: '2026-01-20T00:00:00.000Z',
+        epoch: 99,
+      }),
+    ),
+    find: vi.fn((ref: string) =>
+      Promise.resolve(late && ref === `${late.tx_hash}#0` ? late : null),
+    ),
+    anchor: vi.fn((a: GatewayAction) =>
+      Promise.resolve({
+        state: 'match',
+        document: {
+          body: { title: `Title ${a.id}` },
+          authors: [{ name: 'Ada' }, { name: ' ' }],
+        },
+      }),
+    ),
+  };
+}
+
+describe('readActionSummaries', () => {
+  it('summarises known references, finds a newly submitted one, and leaves unknown ones out', async () => {
+    const g = gateway(
+      [action(1), action(2, { ratified_epoch: 95 })],
+      action(5),
+    );
+    const summaries = await readActionSummaries(
+      g as never,
+      [`${TX(1)}#0`, `${TX(2).toUpperCase()}#0`, `${TX(5)}#0`, `${TX(9)}#0`],
+      95,
+    );
+    expect([...summaries.keys()]).toEqual([
+      `${TX(1)}#0`,
+      `${TX(2)}#0`,
+      `${TX(5)}#0`,
+    ]);
+    expect(summaries.get(`${TX(1)}#0`)).toMatchObject({
+      ref: `${TX(1)}#0`,
+      id: 'gov_action1',
+      txHash: TX(1),
+      certIndex: 0,
+      governanceType: 'treasury_withdrawals',
+      type: 'treasury-withdrawal',
+      status: 'voting',
+      title: 'Title gov_action1',
+      authors: ['Ada'],
+      anchorState: 'match',
+      returnAddress: 'stake_shared',
+      submittedAt: '2026-01-01T12:00:00.000Z',
+    });
+    expect(summaries.get(`${TX(2)}#0`)?.status).toBe('ratified');
+    expect(g.find).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips anchor reads when only lifecycle is needed', async () => {
+    const g = gateway([action(1)]);
+    const summaries = await readActionSummaries(
+      g as never,
+      [`${TX(1)}#0`],
+      95,
+      {
+        anchors: false,
+      },
+    );
+    expect(summaries.get(`${TX(1)}#0`)).toMatchObject({
+      title: null,
+      authors: [],
+      anchorState: null,
+    });
+    expect(g.anchor).not.toHaveBeenCalled();
+  });
+});
+
+describe('sharedReturnCounts', () => {
+  it('counts every action returning its deposit to each address', async () => {
+    const g = gateway([action(1), action(2), action(3)]);
+    const counts = await sharedReturnCounts(g as never, [
+      'stake_shared',
+      'stake_other',
+      'stake_none',
+    ]);
+    expect(Object.fromEntries(counts)).toEqual({
+      stake_shared: 2,
+      stake_other: 1,
+      stake_none: 0,
+    });
+  });
+});

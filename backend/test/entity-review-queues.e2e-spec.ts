@@ -19,6 +19,8 @@ import { EntityDisputesModule } from '../src/entity-disputes/entity-disputes.mod
 import { EntityDetailsModule } from '../src/entity-details/entity-details.module';
 import { ClaimMailService } from '../src/entity-claims/claim-mail.service';
 import { PrivateUploadStore } from '../src/attachment/private-upload.store';
+import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+import { fakeGateway, fakeGatewayModule } from './gateway-actions.fake';
 import { EntityReviewerPolicy } from '../src/auth/entity-reviewer.policy';
 import { JwtStrategy } from '../src/auth/strategies/jwt.strategy';
 import {
@@ -142,6 +144,8 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
       ],
       providers: [JwtStrategy, ConfigService],
     })
+      .overrideModule(GatewayActionsModule)
+      .useModule(fakeGatewayModule(fakeGateway()))
       .overrideProvider(ClaimMailService)
       .useValue({ send: () => Promise.resolve() })
       .overrideProvider(PrivateUploadStore)

@@ -450,6 +450,16 @@ describe('linked wallet', () => {
       screen.queryByText(/also the return address/),
     ).not.toBeInTheDocument();
   });
+  test('an address whose other actions could not be counted says so, never zero', () => {
+    view(<LinkedWallet {...wallet} otherActions={null} />);
+    expect(
+      screen.getByText(/could not be checked right now/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/also the return address/),
+    ).not.toBeInTheDocument();
+  });
+
   test('a proof older than 12 months reads "Last confirmed" in an outline badge, with no "Proved" date', () => {
     const { container } = view(
       <LinkedWallet {...wallet} provedAt="2025-11-14" />,

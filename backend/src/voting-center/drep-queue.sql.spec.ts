@@ -1,12 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { DataSource } from 'typeorm';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Cip179Surveys1796425200000 } from '../migrations/1796425200000-Cip179Surveys';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
 import type { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import type { CardanoSignerService } from '../auth/cardano-signer.service';
+import type {
+  ActionWithdrawal,
+  GatewayAction,
+  GatewayActions,
+} from '../governance/gateway-actions';
 import { DrepQueueService } from './drep-queue.service';
 
 const url = process.env.VOTING_FEE_TEST_DATABASE_URL;
@@ -33,10 +39,56 @@ const session = drep.to_bech32(true);
 const other = C.DRep.new_key_hash(
   C.Ed25519KeyHash.from_hex(keyHash(901)),
 ).to_bech32(true);
+const DAY = 86_400_000;
+const actions = new Map<string, GatewayAction>();
+const withdrawals = new Map<string, ActionWithdrawal[]>();
+const outage = () =>
+  Promise.reject(
+    new ServiceUnavailableException(
+      'Governance actions are unavailable (timed out).',
+    ),
+  );
+const gateway = {
+  snapshot: () =>
+    Promise.resolve({
+      actions: [...actions.values()],
+      byRef: new Map(actions),
+      updatedAt: new Date().toISOString(),
+      epoch: 9,
+    }),
+  find: (ref: string) => Promise.resolve(actions.get(ref) ?? null),
+  anchor: (a: GatewayAction) =>
+    Promise.resolve(
+      a.id === 'p2'
+        ? { state: 'match', document: { body: { title: 'Fund the tooling' } } }
+        : { state: null, document: null },
+    ),
+  withdrawals: vi.fn((a: GatewayAction) =>
+    Promise.resolve(withdrawals.get(a.id) ?? []),
+  ),
+  epochBounds: vi.fn((epochs: number[]) =>
+    Promise.resolve(
+      new Map(
+        epochs.map((e) => [
+          e,
+          {
+            start: new Date(
+              Date.UTC(2026, 11, 1) + (e - 9) * 5 * DAY,
+            ).toISOString(),
+            end: new Date(
+              Date.UTC(2026, 11, 6) + (e - 9) * 5 * DAY,
+            ).toISOString(),
+          },
+        ]),
+      ),
+    ),
+  ),
+};
 const service = new DrepQueueService(
   db,
   { currentEpoch: () => Promise.resolve(9) } as ActionSurveysService,
   { configuredNetworkId: () => 0 } as CardanoSignerService,
+  gateway as unknown as GatewayActions,
 );
 const ref = (n: number) => `${hash(n)}#0`;
 let response = 0;
@@ -74,11 +126,7 @@ beforeAll(async () => {
   await db.initialize();
   await db.query(`CREATE SCHEMA ${schema}`);
   await db.query(`
-    CREATE TABLE proposals (id text PRIMARY KEY, tx_hash text, cert_index integer, created_at timestamptz,
-      block_time timestamptz, governance_type text, withdrawal_total_lovelace bigint,
-      expiration_epoch integer, enacted_epoch integer, dropped_epoch integer, expired_epoch integer, ratified_epoch integer);
-    CREATE TABLE proposal_metadata (proposal_id text PRIMARY KEY, anchor_check text, error text, json_metadata jsonb);
-    CREATE TABLE governance_epochs (epoch_no integer PRIMARY KEY, start_time timestamptz, end_time timestamptz);
+    CREATE TABLE proposals (id text PRIMARY KEY);
     CREATE TABLE dreps (drep_id text PRIMARY KEY, hex text, metadata jsonb, updated_at timestamptz DEFAULT now());
     CREATE TABLE drep_delegators (drep_id text, stake_address text, amount_lovelace bigint, updated_at timestamptz,
       PRIMARY KEY (drep_id, stake_address));
@@ -93,24 +141,37 @@ beforeAll(async () => {
   } finally {
     await runner.release();
   }
-  for (const [n, expiry, type, withdrawal] of [
-    [1, 12, 'info_action', null],
-    [2, 10, 'treasury_withdrawals', '5000000000'],
-    [3, 11, 'info_action', null],
-    [4, 8, 'info_action', null],
-  ] as const)
-    await db.query(
-      `INSERT INTO proposals (id,tx_hash,cert_index,created_at,block_time,governance_type,withdrawal_total_lovelace,expiration_epoch)
-      VALUES ($1,$2,0,now(),now() - make_interval(days => $3),$4,$5,$6)`,
-      [`p${n}`, hash(n), n, type, withdrawal, expiry],
-    );
-  await db.query(
-    `INSERT INTO proposal_metadata VALUES ('p2',NULL,NULL,'{"body":{"title":"Fund the tooling"}}')`,
-  );
-  await db.query(
-    `INSERT INTO governance_epochs SELECT n, timestamptz '2026-12-01' + (n - 9) * interval '5 days',
-      timestamptz '2026-12-06' + (n - 9) * interval '5 days' FROM generate_series(8, 13) n`,
-  );
+  for (const [n, expiry, type] of [
+    [1, 12, 'info_action'],
+    [2, 10, 'treasury_withdrawals'],
+    [3, 11, 'info_action'],
+    [4, 8, 'info_action'],
+  ] as const) {
+    actions.set(ref(n), {
+      id: `p${n}`,
+      tx_hash: hash(n),
+      cert_index: 0,
+      governance_type: type,
+      status: 'voting_open',
+      deposit: '100000000000',
+      return_address: null,
+      submitted_epoch: 8,
+      submitted_at: new Date(Date.now() - n * DAY).toISOString(),
+      expiration: expiry,
+      ratified_epoch: null,
+      enacted_epoch: null,
+      dropped_epoch: null,
+      expired_epoch: null,
+      anchor_url: `https://example.org/${n}.json`,
+      anchor_hash: hash(3000 + n),
+    });
+    // Only the survey tables' foreign keys still name it; nothing reads it.
+    await db.query('INSERT INTO proposals VALUES ($1)', [`p${n}`]);
+  }
+  withdrawals.set('p2', [
+    { address: stake(20), amountLovelace: '3000000000', isScript: false },
+    { address: stake(21), amountLovelace: '2000000000', isScript: false },
+  ]);
   await db.query(
     `INSERT INTO dreps VALUES ($1,$2,'{"json_metadata":{"body":{"givenName":"Ada Drep"}}}'), ($3,'','{}')`,
     [legacy, keyHash(900), other],
@@ -200,6 +261,7 @@ test.skipIf(!url)(
       ref(1),
     ]);
     const [soon, voted, late] = queue.actions;
+    expect(soon.submittedAt).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
     expect(soon).toMatchObject({
       title: 'Fund the tooling',
       type: 'treasury-withdrawal',
@@ -267,5 +329,26 @@ test.skipIf(!url)(
     const review = await service.review(session, ref(3));
     expect(review.vote).toMatchObject({ choice: 'abstain', txHash: hash(701) });
     expect(review.status).toEqual({ kind: 'voted', vote: 'abstain' });
+  },
+);
+
+test.skipIf(!url)(
+  'an unreadable epoch length leaves closing times out; an unreadable withdrawal fails the review',
+  async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    gateway.epochBounds.mockImplementationOnce(outage);
+    const queue = await service.queue(session);
+    expect(queue.actions.map((a) => a.closesAt)).toEqual([null, null, null]);
+    expect(queue.actions[0].title).toBe('Fund the tooling');
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Action closing times unavailable'),
+    );
+    warn.mockRestore();
+    gateway.withdrawals.mockImplementationOnce(outage);
+    await expect(service.review(session, ref(2))).rejects.toMatchObject({
+      status: 503,
+    });
   },
 );

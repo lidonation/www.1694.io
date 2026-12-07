@@ -18,6 +18,7 @@ import {
 } from '../action-surveys/action-survey.store';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import { GovernanceSessionService } from '../auth/governance-session.service';
+import { GatewayActions } from '../governance/gateway-actions';
 import { ZodValidationPipe } from '../common/validation';
 import { VotingCenterFeesService } from '../voting-center-fees/voting-center-fees.service';
 import { feeError } from '../voting-center-fees/fees.contract';
@@ -31,12 +32,13 @@ export class DrepVoteController {
     private readonly surveys: ActionSurveysService,
     private readonly db: DataSource,
     private readonly fees: VotingCenterFeesService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   private async surveyFor(action: string) {
     const epoch = await this.surveys.currentEpoch();
     return this.db.transaction('REPEATABLE READ', async (db) => {
-      const [found] = await activeActions(db, epoch, action);
+      const [found] = await activeActions(db, this.gateway, epoch, action);
       if (!found) throw new NotFoundException('Action is not open for voting');
       const [picked] = await assignments(db, [found]);
       return picked.drep;

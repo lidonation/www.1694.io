@@ -3633,6 +3633,7 @@
       "proved": "Nachgewiesen am {date}",
       "lastConfirmed": "Zuletzt bestätigt am {date}",
       "shared": "{count, plural, one {Diese Adresse ist auch die Rückgabeadresse von # weiteren Governance-Aktion.} other {Diese Adresse ist auch die Rückgabeadresse von # weiteren Governance-Aktionen.}}",
+      "sharedUnavailable": "Ob andere Governance-Aktionen Einlagen an diese Adresse zurückzahlen, konnte gerade nicht geprüft werden.",
       "disclaimer": "Das zeigt nicht, wer die Aktion verfasst oder eingereicht hat.",
       "rowName": "Stake-Adresse {address}. {statement}: {action}. {method} · {date}.",
       "copyAddress": "Stake-Adresse {address} kopieren",

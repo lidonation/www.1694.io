@@ -28,7 +28,7 @@ const receiptSchema = z.object({
   method: z.enum(['signed_message', 'signed_message_offline']),
   state: z.literal('linked'),
   provedAt: z.iso.datetime(),
-  sharedWithActions: z.number().int().nonnegative(),
+  sharedWithActions: z.number().int().nonnegative().nullable(),
 });
 export type WalletLinkReceipt = z.infer<typeof receiptSchema>;
 export type ProofMethod = WalletLinkReceipt['method'];

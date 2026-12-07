@@ -3633,6 +3633,7 @@
       "proved": "Đã chứng minh ngày {date}",
       "lastConfirmed": "Xác nhận lần cuối ngày {date}",
       "shared": "{count, plural, other {Địa chỉ này cũng là địa chỉ hoàn trả của # hành động quản trị khác.}}",
+      "sharedUnavailable": "Hiện không thể kiểm tra liệu các hành động quản trị khác có hoàn trả tiền đặt cọc về địa chỉ này hay không.",
       "disclaimer": "Điều này không cho biết ai đã viết hoặc gửi hành động.",
       "rowName": "Địa chỉ stake {address}. {statement}: {action}. {method} · {date}.",
       "copyAddress": "Sao chép địa chỉ stake {address}",

@@ -1,29 +1,15 @@
 import { ENTITY_NAME_SQL } from '../entity-registry/entities.sql';
-import {
-  TITLE_SQL,
-  actionByRefJoin,
-} from '../governance-actions/governance-actions.sql';
 
-/** `p` is the action's proposal row; counts the other actions returning to its address. */
-const SHARED_SQL = `(SELECT count(*)::int FROM proposals o
-  WHERE o.return_stake_address=p.return_stake_address
-    AND NOT (o.tx_hash=p.tx_hash AND o.cert_index=p.cert_index))`;
-const ACTION_JOIN = actionByRefJoin('x.action_ref');
+/** Every governance action the public record ties to the entity, or the one `$3`. */
+export const TIED_ACTIONS_SQL = `SELECT action_ref AS ref FROM entity_governance_actions
+  WHERE entity_id=$1 AND network=$2 AND ($3::text IS NULL OR action_ref=$3)
+  ORDER BY recorded_on DESC,action_ref`;
 
-/** Governance actions the public record ties to the entity, with a known return address. */
-export const TIED_ACTIONS_SQL = `SELECT x.action_ref AS ref,p.return_stake_address AS "stakeAddress",
-    ${TITLE_SQL} AS title,${SHARED_SQL} AS "sharedWithActions"
-  FROM entity_governance_actions x ${ACTION_JOIN}
-  WHERE x.entity_id=$1 AND x.network=$2 AND p.return_stake_address IS NOT NULL
-    AND ($3::text IS NULL OR x.action_ref=$3)
-  ORDER BY x.recorded_on DESC,x.action_ref`;
-
-export const PUBLIC_LINKS_SQL = `SELECT x.id::text,x.stake_address AS "stakeAddress",x.action_ref AS ref,${TITLE_SQL} AS title,
-    x.method,x.proved_at AS "provedAt",x.proved_at<clock_timestamp()-interval '12 months' AS old,
-    COALESCE(${SHARED_SQL},0) AS "sharedWithActions"
-  FROM entity_wallet_links x ${ACTION_JOIN}
-  WHERE x.entity_id=$1 AND x.network=$2 AND x.state='linked'
-  ORDER BY x.proved_at DESC,x.id`;
+export const PUBLIC_LINKS_SQL = `SELECT id::text,stake_address AS "stakeAddress",action_ref AS ref,
+    method,proved_at AS "provedAt",proved_at<clock_timestamp()-interval '12 months' AS old
+  FROM entity_wallet_links
+  WHERE entity_id=$1 AND network=$2 AND state='linked'
+  ORDER BY proved_at DESC,id`;
 
 /**
  * Every link, plus each action's latest attempt when it has not been proved.
@@ -56,18 +42,17 @@ export const MANAGED_LINKS_SQL = `WITH attempts AS (
     x.proved_at AS "provedAt",x.proved_at<clock_timestamp()-interval '12 months' AS old,
     x.issued_at AS "issuedAt",x.expires_at AS "expiresAt",x.failure,x.ended_at AS "endedAt",x.reason,
     x.route,x.nonce,x.tx_hash AS "txHash",x.block_height::text AS "blockHeight",x.block_time AS "blockTime",
-    x.depth,x.attempt_state AS "attemptState",
-    ${TITLE_SQL} AS title,COALESCE(${SHARED_SQL},0) AS "sharedWithActions"
-  FROM rows x ${ACTION_JOIN}
+    x.depth,x.attempt_state AS "attemptState"
+  FROM rows x
   ORDER BY x.at DESC,x.id`;
 
 /** Plutus links waiting for a person, oldest first (spec 18 section 5.4); no limit, so it can be locked. */
 export const PLUTUS_REVIEW_SQL = `SELECT a.id::text,a.entity_id AS "entityId",${ENTITY_NAME_SQL} AS "entityName",e.slug,
-    a.action_ref AS ref,a.stake_address AS "stakeAddress",${TITLE_SQL} AS title,a.tx_hash AS "txHash",
+    a.action_ref AS ref,a.stake_address AS "stakeAddress",a.tx_hash AS "txHash",
     a.tx_index AS "txIndex",a.block_height::text AS "blockHeight",a.block_time AS "blockTime",a.metadata,
     a.script_hash AS "scriptHash",a.script_type AS "scriptType",a.script_size AS "scriptSize",
     a.script_cbor AS "scriptCbor",a.issued_at AS "issuedAt",a.found_at AS "foundAt"
-  FROM entity_wallet_link_attempts a JOIN entities e ON e.id=a.entity_id ${actionByRefJoin('a.action_ref')}
+  FROM entity_wallet_link_attempts a JOIN entities e ON e.id=a.entity_id
   WHERE a.state='review' AND a.network=$1 AND ($2::uuid IS NULL OR a.id=$2)
   ORDER BY a.found_at,a.id`;
 /** The queue page: at most 100. */
