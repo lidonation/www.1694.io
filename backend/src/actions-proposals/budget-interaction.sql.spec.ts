@@ -17,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import type { HttpService } from '@nestjs/axios';
 import type { ConfigService } from '@nestjs/config';
 import { of, throwError } from 'rxjs';
+import { HttpException } from '@nestjs/common';
 import { BudgetInteractionService } from './budget-interaction.service';
 import { BudgetResponseWeights1796156001000 } from '../migrations/1796156001000-BudgetResponseWeights';
 import { Drep } from '../entities/governance/drep.entity';
@@ -27,6 +28,17 @@ import type {
 } from './budget-interaction.contract';
 import type { BudgetRecord } from './budget-upstream';
 
+let gatewayDreps = new Set<string>();
+let gatewayDown = false;
+const chain = {
+  getDRepInfo: vi.fn((id: string) =>
+    gatewayDown
+      ? Promise.reject(new HttpException('Cardano gateway unavailable', 503))
+      : gatewayDreps.has(id)
+        ? Promise.resolve({ drep_id: id, amount: '12500001' })
+        : Promise.reject(new HttpException('Cardano record not found', 404)),
+  ),
+};
 describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
   'budget interactions on PostgreSQL',
   () => {
@@ -162,9 +174,14 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         { isOpen: async () => cycleOpen },
         { read: async () => snapshot },
         registry,
+        undefined,
+        undefined,
+        chain as never,
       );
     });
     beforeEach(async () => {
+      gatewayDreps = new Set(['drepA', 'raw']);
+      gatewayDown = false;
       rows = [];
       cycleOpen = true;
       pollOpen = true;
@@ -174,7 +191,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       snapshot = null;
       vi.clearAllMocks();
       await db.query(
-        "TRUNCATE budget_poll_registry_response,budget_poll_registry,budget_response_weight,dreps; INSERT INTO dreps(drep_id,hex,voting_power_ada) VALUES ('drepA','raw','12.500001'); INSERT INTO budget_poll_registry VALUES('1','2','fixture',true,true)",
+        "TRUNCATE budget_poll_registry_response,budget_poll_registry,budget_response_weight,dreps; INSERT INTO dreps(drep_id,hex,voting_power_ada) VALUES ('drepA','raw','0.000001'); INSERT INTO budget_poll_registry VALUES('1','2','fixture',true,true)",
       );
     });
     afterAll(async () => {
@@ -183,6 +200,21 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
         await admin.destroy();
       }
+    });
+    it('weights a vote with the gateway DRep power, never the synced dreps table', async () => {
+      await create();
+      expect(chain.getDRepInfo).toHaveBeenCalledWith('drepA');
+      expect(http.post.mock.calls[0][1].data.drep_voting_power).toBe(
+        '12.500001',
+      );
+    });
+    it('refuses a vote when the gateway cannot read the DRep power, recording nothing', async () => {
+      gatewayDown = true;
+      await expect(create()).rejects.toMatchObject({ status: 503 });
+      expect(http.post).not.toHaveBeenCalled();
+      expect(await db.query('SELECT * FROM budget_response_weight')).toEqual(
+        [],
+      );
     });
     const create = () =>
       service.createVote(
@@ -494,7 +526,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       const raw = '11'.repeat(28);
       drep = bech32.encode('drep', bech32.toWords(Buffer.from(raw, 'hex')));
       bindingDrep = raw;
-      await db.query('UPDATE dreps SET drep_id=$1,hex=$2', [drep, raw]);
+      gatewayDreps = new Set([drep, raw]);
       await create();
       rows[0].attributes.drep_id = raw;
       expect((await service.tally('1')).yes.powerAda).toBe('12.500001');

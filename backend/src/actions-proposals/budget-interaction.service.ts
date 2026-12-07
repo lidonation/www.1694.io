@@ -18,6 +18,7 @@ import {
   Inject,
   Injectable,
   Optional,
+  HttpException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
@@ -27,6 +28,7 @@ import { firstValueFrom } from 'rxjs';
 import { budgetDrepKey as identityKey } from './budget-identity';
 import { Drep } from '../entities/governance/drep.entity';
 import { formatLovelaceAsAda } from '../governance/drep-stake.util';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { Signature } from '../entities/signatures.entity';
 import {
   BUDGET_SESSION_CONTEXT,
@@ -115,6 +117,8 @@ export class BudgetInteractionService {
     private readonly registry?: BudgetPollRegistry,
     @Optional() private readonly commentUploads?: BudgetCommentUploads,
     @Optional() private readonly uploads?: GuardedUploadsService,
+    @Optional()
+    private readonly chain?: BlockfrostService,
   ) {
     this.base = config.get<string>('PDF_BASE_URL') ?? '';
     this.apiOrigin =
@@ -257,13 +261,27 @@ export class BudgetInteractionService {
         );
     }
   }
+  /** Live DRep voting power from the Cardano gateway; an unregistered DRep has none. */
   private async power(drepId: string | null) {
     if (!drepId) return null;
-    const d = await this.db.getRepository(Drep).findOne({
-      where: [{ drepId }, { hex: drepId }],
-      select: { votingPowerAda: true },
-    });
-    return decimal(d?.votingPowerAda);
+    if (!this.chain)
+      throw new ServiceUnavailableException(
+        'DRep voting power needs the Cardano gateway.',
+      );
+    try {
+      const { amount } = (await this.chain.getDRepInfo(drepId)) as {
+        amount?: unknown;
+      };
+      if (typeof amount !== 'string' || !/^\d+$/.test(amount))
+        throw new ServiceUnavailableException(
+          'The Cardano gateway returned no DRep voting power.',
+        );
+      return formatLovelaceAsAda(BigInt(amount));
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === 404)
+        return null;
+      throw error;
+    }
   }
   private async remember(
     pollId: string,
