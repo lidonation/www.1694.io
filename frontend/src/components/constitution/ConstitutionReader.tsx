@@ -1,3 +1,4 @@
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { useTranslations } from 'next-intl';
 import { useConstitutionReaderTranslations } from '@/lib/constitutionReaderMessages';
 import { CipRetryButton } from '@/components/1694.io/CipRetryButton';
@@ -126,10 +127,11 @@ export function ConstitutionReader({
       {loading ? (
         <LoadingPlaceholder label={t('loading')}>
           <Skeleton className="h-8 w-2/3" />
-          <Skeleton className="h-80 w-full" />
+          <PlaceholderPanel className="min-h-40" />
+          <PlaceholderPanel className="min-h-40" />
         </LoadingPlaceholder>
       ) : (
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-10" data-content-reveal>
           {selected ? (
             <section aria-labelledby={constitutionTextId}>
               <h2

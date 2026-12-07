@@ -1,4 +1,5 @@
 'use client';
+import { TimelineSkeleton } from '@/components/ui/ShapedLoader';
 import {
   useCallback,
   useEffect,
@@ -20,10 +21,6 @@ import {
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Link } from '@/components/ui/Link';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
-import {
-  LoadingPlaceholder,
-  Skeleton,
-} from '@/components/ui/LoadingPlaceholder';
 import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 import { TimelineEpochGroup } from '@/components/timeline/TimelineEpochGroup';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
@@ -658,12 +655,7 @@ function PulseSession({
             </p>
           ) : null}
           {s.loading && !s.items.length ? (
-            <LoadingPlaceholder label={t('loading')}>
-              <Skeleton className="h-16 w-full" />
-              {[0, 1, 2].map((n) => (
-                <Skeleton key={n} className="my-4 h-32 w-full" />
-              ))}
-            </LoadingPlaceholder>
+            <TimelineSkeleton label={t('loading')} />
           ) : null}
           {s.error ? (
             <div className="bg-surface-sunken rounded-large p-5">
@@ -694,7 +686,11 @@ function PulseSession({
           <div className="pulse-mobile-waiting md:hidden">
             {s.waiting || s.prevCursor ? waiting : null}
           </div>
-          <div ref={feed} className="min-w-0">
+          <div
+            ref={feed}
+            data-content-reveal={s.items.length ? '' : undefined}
+            className="min-w-0"
+          >
             {epochs.map((epoch, i) => {
               const items = groups.get(epoch)!;
               const meta = epoch === null ? undefined : summary.get(epoch);

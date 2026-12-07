@@ -1,4 +1,5 @@
 'use client';
+import { ProposalGridSkeleton } from '@/components/ui/ShapedLoader';
 import { CycleFiguresRegion } from '@/components/budget/CycleFigures';
 import type { CycleFiguresSeed } from '@/services/cycleFigures.schema';
 import { useProposalUrl } from '@/hooks/useProposalUrl';
@@ -473,13 +474,7 @@ function ProposalsPage({
             )}
             {!unavailable && loading && (
               <LoadingPlaceholder label={tt('loading')}>
-                <div className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
-                  {Array.from({ length: 12 }, (_, index) => (
-                    <div key={index} data-proposal-skeleton>
-                      <Skeleton className="h-80 w-full" />
-                    </div>
-                  ))}
-                </div>
+                <ProposalGridSkeleton />
               </LoadingPlaceholder>
             )}
             {!unavailable &&
@@ -520,7 +515,7 @@ function ProposalsPage({
               !loading &&
               result &&
               (programme || Boolean(result.data.length)) && (
-                <section aria-label={cardT('records')}>
+                <section data-content-reveal aria-label={cardT('records')}>
                   <ProposalCardList
                     proposals={result.data}
                     context={cardContext}

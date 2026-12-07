@@ -98,11 +98,11 @@ test('first load announces loading and uses shaped, hidden placeholders', () => 
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
 });
 
-test('page navigation immediately hides old rows before the new server props arrive', () => {
+test('page navigation retains old rows until the new server props arrive', () => {
   render(view());
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-  expect(screen.getByRole('status')).toHaveTextContent('Loading page 2…');
-  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  expect(screen.getByText('Loading page 2…')).toHaveAttribute('role', 'status');
+  expect(screen.getByRole('table')).toBeInTheDocument();
   expect(nav.replace).toHaveBeenCalledWith(
     '/en/dreps/list?s=ada&on_chain=active&page=2&sort=votes&order=asc',
     { scroll: false },
@@ -267,7 +267,7 @@ test.each(['loading', 'empty', 'error', 'stale', 'names'])(
 test('a newer URL change while a page is pending ends the page wait instead of loading forever', () => {
   const { rerender } = render(view());
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-  expect(screen.getByRole('status')).toHaveTextContent('Loading page 2…');
+  expect(screen.getByText('Loading page 2…')).toHaveAttribute('role', 'status');
   // The toolbar writes a new search before page 2 arrives; that navigation
   // supersedes the page request and lands on page 1 of the new result.
   nav.params = 's=babbage&on_chain=active&page=1&sort=votes&order=asc';

@@ -34,7 +34,7 @@ export default async function Page() {
   if (metrics) client.setQueryData(metricsQueryKeyFor('home'), metrics);
   if (page) client.setQueryData(homeActivityQueryKey, page);
   return (
-    <div className="py-space-8">
+    <div className="py-space-8" data-content-reveal>
       <LegacyCipRedirect />
       <HydrationBoundary state={dehydrate(client)}>
         <HomeOpening initialUnavailable={!metrics} />

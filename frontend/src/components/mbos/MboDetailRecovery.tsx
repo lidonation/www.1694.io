@@ -1,8 +1,8 @@
 'use client';
 
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { useTranslations } from 'next-intl';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { mboPageFrame } from '@/lib/mboRoutes';
 
@@ -39,10 +39,10 @@ export function MboDetailLoading({ slug }: { slug: string }) {
               className="bg-border-subtle block h-[1lh] w-72 max-w-full rounded"
             />
           </h1>
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-36 w-full" />
+          <PlaceholderPanel className="min-h-24" />
+          <PlaceholderPanel className="min-h-36" />
         </div>
-        <Skeleton className="h-52 w-full" />
+        <PlaceholderPanel className="min-h-52" />
       </div>
     </div>
   );

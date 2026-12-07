@@ -347,13 +347,15 @@ test('a record the server resolved is shown at once, without a loading state', (
   m.request.mockReturnValue(new Promise(() => {}));
   view();
   expect(screen.getByText('Tab content')).toBeVisible();
-  expect(document.querySelector('[data-system-page="loading"]')).toBeNull();
+  expect(document.querySelector('[data-route-skeleton="profile"]')).toBeNull();
 });
 
 test('when the server could not resolve the record the browser asks, and a 404 shows the unknown-DRep page', async () => {
   m.request.mockRejectedValue({ response: { status: 404 } });
   view({ drep: null });
-  expect(document.querySelector('[data-system-page="loading"]')).not.toBeNull();
+  expect(
+    document.querySelector('[data-route-skeleton="profile"]'),
+  ).not.toBeNull();
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   await settle();
   expect(
