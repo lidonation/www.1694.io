@@ -1,3 +1,4 @@
+import { constitutionEpochDate } from '@/lib/constitutionReader';
 import {
   act,
   fireEvent,
@@ -85,7 +86,7 @@ async function show(version?: string, locale: Locale = 'en') {
 test.each([undefined, 'nope'])(
   'renders the confirmed version for %s',
   async (version) => {
-    await show(version, 'de');
+    await show(version);
     expect(
       screen.getByRole('heading', { name: 'Version in force' }),
     ).toBeVisible();
@@ -111,12 +112,55 @@ test.each([undefined, 'nope'])(
 );
 
 test.each([
+  ['en', 'Cardano Constitution', 'Read this version: Interim Constitution'],
+  ['de', 'Cardano-Verfassung', 'Diese Version lesen: Interim Constitution'],
+  ['sw', 'Katiba ya Cardano', 'Soma toleo hili: Interim Constitution'],
+  ['vi', 'Hiến pháp Cardano', 'Đọc phiên bản này: Interim Constitution'],
+  ['ja', 'Cardano憲法', 'このバージョンを読む：Interim Constitution'],
+  ['zh', 'Cardano 宪法', '阅读此版本：Interim Constitution'],
+] as const)(
+  'renders %s chrome while keeping original content English',
+  async (locale, title, readName) => {
+    await show(undefined, locale);
+    expect(
+      screen.getByRole('heading', { name: title, level: 1 }),
+    ).toBeVisible();
+    for (const text of ['Original words', 'ARTICLE I', 'Section 1']) {
+      expect(screen.getByText(text).closest('[lang]')).toHaveAttribute(
+        'lang',
+        'en',
+      );
+    }
+    const name = within(screen.getByRole('link', { name: readName })).getByText(
+      'Interim Constitution',
+    );
+    expect(name).toHaveAttribute('lang', 'en');
+    const epochStart = constitutionEpochDate('mainnet', 609);
+    const date = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'long',
+      timeZone: 'UTC',
+    }).format(epochStart);
+    expect(
+      screen.getAllByText((text) => text.includes(date)).length,
+    ).toBeGreaterThan(0);
+  },
+);
+
+test.each([
   ['2.3', 'This version was not ratified'],
   ['interim', 'You are reading the Interim Constitution'],
   ['1.0', 'You are reading a replaced version'],
 ])('shows the notice for %s', async (version, notice) => {
   await show(version);
-  expect(screen.getByText(notice)).toBeVisible();
+  if (version === 'interim') {
+    const name = within(screen.getByText('You are reading the')).getByText(
+      'Interim Constitution',
+    );
+    expect(name).toHaveAttribute('lang', 'en');
+    expect(name.parentElement).toHaveTextContent(notice);
+  } else {
+    expect(screen.getByText(notice)).toBeVisible();
+  }
   expect(screen.getByRole('heading', { name: 'This version' })).toBeVisible();
   expect(
     screen.getByRole('link', { name: 'Compare with the version in force' }),

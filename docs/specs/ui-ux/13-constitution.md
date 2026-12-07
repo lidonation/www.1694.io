@@ -188,7 +188,7 @@ Boards `Constitution — 1536 — light` and `— dark`, `Constitution: compare 
 
 ## 10. Languages
 
-The chrome is in the six languages from the translation files (`frontend/messages/<locale>.json`); the constitution's text, the versions' names and the document's headings are in English in every locale and marked `lang="en"`. The draft strings for German, Swahili, Vietnamese, Japanese and Simplified Chinese are in the prototype; a person who speaks each language must review them before they go into the files. The strings of section 7.1 (#611) are already in the files as drafts under `constitution.ledger`, because the catalog check requires every locale to carry every key; they need the same review ([UI Build 3.29](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/609)).
+The chrome is in the six languages from the translation files (`frontend/messages/<locale>.json`); the constitution's text, the versions' names and the document's headings are in English in every locale and marked `lang="en"`. The draft strings for German, Swahili, Vietnamese, Japanese and Simplified Chinese are in the files under `constitution.reader` (#609); a person who speaks each language must review them before they are released, using the [review checklist](../609-constitution-localization.md). The strings of section 7.1 (#611) are already in the files as drafts under `constitution.ledger`, because the catalog check requires every locale to carry every key; they need the same review ([UI Build 3.29](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/609)).
 
 ## 11. Data: what exists and what is owed
 

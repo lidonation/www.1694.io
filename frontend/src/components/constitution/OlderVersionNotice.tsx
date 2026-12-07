@@ -6,6 +6,7 @@ import {
   constitutionPath,
 } from '@/lib/constitutionReader';
 import type { ConstitutionVersion } from '@/lib/constitutionHistory';
+import { englishText } from './englishText';
 
 function noticeKeys(interim: boolean, expired: boolean) {
   if (interim) return ['interimBannerT', 'interimBannerB'] as const;
@@ -34,14 +35,17 @@ export function OlderVersionNotice({
         v: version.name,
         a: start,
         b: end,
-        name: (chunks) => <span lang="en">{chunks}</span>,
+        name: englishText,
       })
     ) : (
       <span lang="en">{version.name}</span>
     );
   return (
     <div className="flex flex-col gap-2">
-      <Alert kind={expired ? 'warning' : 'info'} title={t(titleKey)}>
+      <Alert
+        kind={expired ? 'warning' : 'info'}
+        title={t.rich(titleKey, { v: version.name, name: englishText })}
+      >
         {description}
       </Alert>
       {current ? (

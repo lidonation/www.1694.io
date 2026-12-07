@@ -24,6 +24,7 @@ import {
 } from '@/lib/constitutionReader';
 import { actionAnchorLink } from '@/lib/governanceActionAnchor';
 import type { ConstitutionTextResult } from '@/services/requests/getConstitutionText';
+import { englishText } from './englishText';
 import { ConstitutionDocument } from './ConstitutionDocument';
 import { Guardrails } from './Guardrails';
 import { OlderVersionNotice } from './OlderVersionNotice';
@@ -142,7 +143,7 @@ export function ConstitutionReader({
                   <p className="text-text-secondary mb-1">
                     {t.rich('textSub', {
                       v: selected.name,
-                      name: (chunks) => <span lang="en">{chunks}</span>,
+                      name: englishText,
                     })}
                   </p>
                   <p className="text-text-secondary mb-5">{t('origLang')}</p>

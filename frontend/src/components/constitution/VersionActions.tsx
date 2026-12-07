@@ -16,7 +16,11 @@ export function GovernanceActionLink({
   children?: ReactNode;
 }) {
   const [link] = useExternalLinks().governance(id, { single: true });
-  const label = children ?? <code title={id}>{shortIdentifier(id)}</code>;
+  const label = children ?? (
+    <code lang="en" title={id}>
+      {shortIdentifier(id)}
+    </code>
+  );
   return link ? (
     <Link href={link.href} external={link.external}>
       {label}

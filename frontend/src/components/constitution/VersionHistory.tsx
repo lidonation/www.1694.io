@@ -17,18 +17,11 @@ import {
   shortHash,
   type HistoryLine,
 } from '@/lib/constitutionReader';
+import { englishText } from './englishText';
 import { useConstitutionDates } from './useConstitutionDates';
 import { GovernanceActionLink } from './VersionActions';
 import { VersionPickers } from './VersionPickers';
 import { versionBadge } from './versionStatus';
-
-function VersionName({ name }: { name: string }) {
-  return (
-    <span className="sr-only">
-      : <span lang="en">{name}</span>
-    </span>
-  );
-}
 
 function HistoryLineText({
   version,
@@ -66,6 +59,10 @@ function HistoryItem({
 }) {
   const t = useConstitutionReaderTranslations();
   const badge = versionBadge(version, row.status);
+  const nameValues = {
+    v: version.name,
+    name: englishText,
+  };
   return (
     <li
       aria-current={row.reading ? 'true' : undefined}
@@ -88,6 +85,7 @@ function HistoryItem({
         <p className="type-caption text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{t('fHash')}</span>
           <code
+            lang="en"
             className="type-mono-small text-text-primary"
             title={version.anchor.hash}
           >
@@ -104,14 +102,18 @@ function HistoryItem({
           <Link
             href={`${constitutionPath}${row.readHref === '?' ? '' : row.readHref}`}
           >
-            {t('readThis')}
-            <VersionName name={version.name} />
+            <span aria-hidden="true">{t('readThis')}</span>
+            <span className="sr-only">
+              {t.rich('readThisNamed', nameValues)}
+            </span>
           </Link>
         )}
         {version.actionId ? (
           <GovernanceActionLink id={version.actionId}>
-            {t('actionLink')}
-            <VersionName name={version.name} />
+            <span aria-hidden="true">{t('actionLink')}</span>
+            <span className="sr-only">
+              {t.rich('actionLinkNamed', nameValues)}
+            </span>
           </GovernanceActionLink>
         ) : (
           <span className="type-body-small text-text-secondary inline-flex min-h-11 items-center">
@@ -120,8 +122,10 @@ function HistoryItem({
         )}
         {row.compareWithCurrent && currentId ? (
           <Link href={constitutionCompareHref(version.id, currentId)}>
-            {t('compareWithInForce')}
-            <VersionName name={version.name} />
+            <span aria-hidden="true">{t('compareWithInForce')}</span>
+            <span className="sr-only">
+              {t.rich('compareWithInForceNamed', nameValues)}
+            </span>
           </Link>
         ) : null}
       </div>

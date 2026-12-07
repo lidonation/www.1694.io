@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/constants/locales';
-import { constitutionReaderCopy } from './constitutionReaderMessages';
 import { siteTitle } from './brandMetadata';
 import { publicRouteMetadata } from './publicMetadata';
 
@@ -19,7 +18,8 @@ const pages = {
   },
   constitution: {
     path: '/learn/cardano-governance-constitution',
-    copy: constitutionReaderCopy,
+    title: 'constitution.reader.title',
+    description: 'constitution.reader.lead',
   },
   cip1694: {
     path: '/learn/cip-1694',
@@ -35,13 +35,9 @@ export async function editorialMetadata(
   if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale });
   const content = pages[page];
-  const copy =
-    'copy' in content
-      ? content.copy
-      : { title: t(content.title), description: t(content.description) };
   return {
-    title: { absolute: siteTitle(copy.title) },
-    description: copy.description,
+    title: { absolute: siteTitle(t(content.title)) },
+    description: t(content.description),
     ...publicRouteMetadata(locale, content.path),
   };
 }

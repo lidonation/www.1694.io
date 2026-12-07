@@ -75,7 +75,9 @@ export function Guardrails({
           <h3 className="type-title-sm">{t('scriptHead')}</h3>
           <p className="type-body-small">{t('scriptBody')}</p>
           <div className="flex flex-col items-start gap-2">
-            <code className="type-mono-small wrap-anywhere">{hash}</code>
+            <code lang="en" className="type-mono-small wrap-anywhere">
+              {hash}
+            </code>
             <CopyHash
               key={hash}
               hash={hash}
