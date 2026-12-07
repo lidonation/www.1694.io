@@ -22,8 +22,12 @@ export const reviewEntitiesQuerySchema = z
 export type ReviewEntitiesQuery = z.infer<typeof reviewEntitiesQuerySchema>;
 export const reviewEntitySlugSchema = entitySlugSchema.max(200);
 
-/** What waits on one entity in the queues. Ties waiting are added with their queue (#617). */
-export type ReviewEntityWaiting = { claims: number; changes: number };
+/** What waits on one entity in the queues. */
+export type ReviewEntityWaiting = {
+  claims: number;
+  changes: number;
+  ties: number;
+};
 
 /** One row of `/review/entities`: Entity, Kind, Managers, Links in force, Waiting. */
 export type ReviewEntityRow = {
@@ -62,7 +66,12 @@ export type ReviewTiedAction = {
   recordedOn: string;
 };
 
-/** One entity's page in the look-up. Untied actions are added by #617. */
+export type ReviewUntiedAction = Omit<
+  ReviewTiedAction,
+  'basis' | 'recordedOn'
+> & { untiedAt: string; reason: string };
+
+/** One entity's page in the look-up. */
 export type ReviewEntityDetail = {
   entity: ReviewEntity;
   status: 'unclaimed' | 'claimed' | 'claimed_wallet_linked';
@@ -70,5 +79,6 @@ export type ReviewEntityDetail = {
   endedLinks: ReviewEndedLink[];
   managers: ReviewManager[];
   actions: ReviewTiedAction[];
+  untiedActions: ReviewUntiedAction[];
   waiting: ReviewEntityWaiting;
 };

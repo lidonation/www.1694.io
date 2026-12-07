@@ -15,17 +15,24 @@ const ordering: Record<GovernanceActionsQuery['sort'], string> = {
 /** Trusted title: a JSON string or CIP `@value` string from a matching, readable anchor. */
 const READABLE_ANCHOR =
   "m.error IS NULL AND (m.anchor_check IS NULL OR m.anchor_check = 'match')";
-const anchorText = (
-  field: 'title' | 'abstract' | 'motivation' | 'rationale',
-) => `CASE WHEN ${READABLE_ANCHOR} THEN
-  CASE WHEN jsonb_typeof(m.json_metadata->'body'->'${field}') = 'string' THEN m.json_metadata->'body'->>'${field}'
-       WHEN jsonb_typeof(m.json_metadata->'body'->'${field}'->'@value') = 'string' THEN m.json_metadata->'body'->'${field}'->>'@value'
-  END END`;
+/** A JSON string, or a CIP `@value` string, at `parent->'key'`. */
+const jsonText = (parent: string, key: string) =>
+  `CASE WHEN jsonb_typeof(${parent}->'${key}') = 'string' THEN ${parent}->>'${key}'
+       WHEN jsonb_typeof(${parent}->'${key}'->'@value') = 'string' THEN ${parent}->'${key}'->>'@value'
+  END`;
+const anchorText = (field: 'title' | 'abstract' | 'motivation' | 'rationale') =>
+  `CASE WHEN ${READABLE_ANCHOR} THEN ${jsonText("m.json_metadata->'body'", field)} END`;
 export const TITLE_SQL = anchorText('title');
 /** Joins an action reference (`<tx hash>#<index>`) to its proposal `p` and metadata `m`, as the fragments above read them. */
 export const actionByRefJoin = (ref: string) =>
   `LEFT JOIN proposals p ON p.tx_hash=split_part(${ref},'#',1) AND p.cert_index=split_part(${ref},'#',2)::integer
   LEFT JOIN proposal_metadata m ON m.proposal_id=p.id`;
+/** Author names from a readable anchor's `authors`, in order; blank or non-string names are left out. */
+export const AUTHORS_SQL = `COALESCE((SELECT jsonb_agg(a.name ORDER BY a.position) FROM (
+    SELECT ${jsonText('author.value', 'name')} AS name,author.position
+    FROM jsonb_array_elements(CASE WHEN ${READABLE_ANCHOR} AND jsonb_typeof(m.json_metadata->'authors')='array'
+      THEN m.json_metadata->'authors' ELSE '[]'::jsonb END) WITH ORDINALITY AS author(value,position)
+  ) a WHERE NULLIF(btrim(a.name),'') IS NOT NULL),'[]'::jsonb)`;
 export const ABSTRACT_SQL = anchorText('abstract');
 export const MOTIVATION_SQL = anchorText('motivation');
 export const RATIONALE_SQL = anchorText('rationale');

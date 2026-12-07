@@ -55,6 +55,7 @@ import { EntityWalletLinks1796424000000 } from '../migrations/1796424000000-Enti
 import { EntityDisputes1796422000000 } from '../migrations/1796422000000-EntityDisputes';
 import { EntityMessages1796424300000 } from '../migrations/1796424300000-EntityMessages';
 import { EntityClaimEnded1796424600000 } from '../migrations/1796424600000-EntityClaimEnded';
+import { EntityActionTies1796424700000 } from '../migrations/1796424700000-EntityActionTies';
 import { ProposalReturnAddressIndex1796424100000 } from '../migrations/1796424100000-ProposalReturnAddressIndex';
 import { EntityDetails1796423000000 } from '../migrations/1796423000000-EntityDetails';
 import { EntityReviewQueues1796424400000 } from '../migrations/1796424400000-EntityReviewQueues';
@@ -269,6 +270,7 @@ describe.skipIf(!url || !redisUrl)(
         await new EntityReviewQueues1796424400000().up(r);
         await new EntityWalletLinkTransactions1796424500000().up(r);
         await new EntityClaimEnded1796424600000().up(r);
+        await new EntityActionTies1796424700000().up(r);
       } finally {
         await r.release();
       }

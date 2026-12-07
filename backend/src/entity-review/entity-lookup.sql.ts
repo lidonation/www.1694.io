@@ -1,3 +1,4 @@
+import { OPEN_TIES_SQL } from './action-ties.sql';
 import { CLAIM_QUEUE_SQL } from '../entity-claims/entity-claims.service';
 import { DETAIL_QUEUE_SQL } from '../entity-details/entity-details.service';
 import {
@@ -7,9 +8,10 @@ import {
 import { REVIEW_ENTITY_SQL } from './review-entity';
 
 /** What waits on entity `e`, with each queue's own filter so the look-up and the queues agree. */
-const WAITING_SQL = `jsonb_build_object(
+const waitingSql = (network: '$1' | '$2') => `jsonb_build_object(
   'claims',(SELECT count(*)::int FROM entity_claims WHERE entity_id=e.id AND ${CLAIM_QUEUE_SQL}),
-  'changes',(SELECT count(*)::int FROM entity_detail_changes WHERE entity_id=e.id AND ${DETAIL_QUEUE_SQL}))`;
+  'changes',(SELECT count(*)::int FROM entity_detail_changes WHERE entity_id=e.id AND ${DETAIL_QUEUE_SQL}),
+  'ties',(SELECT count(*)::int FROM entity_tie_requests WHERE entity_id=e.id AND network=${network} AND ${OPEN_TIES_SQL}))`;
 
 /** $1 network, $2 the escaped ILIKE pattern or '', $3 limit, $4 offset. As the directory: named entities only, by name. */
 export const REVIEW_ENTITIES_SQL = `WITH named AS MATERIALIZED (
@@ -23,11 +25,11 @@ SELECT (SELECT count(*)::int FROM named) AS total,
   COALESCE((SELECT jsonb_agg(jsonb_build_object(
     'entity',${REVIEW_ENTITY_SQL},
     'linksInForce',(SELECT count(*)::int FROM entity_wallet_links WHERE entity_id=e.id AND network=$1 AND state='linked'),
-    'waiting',${WAITING_SQL}
+    'waiting',${waitingSql('$1')}
   ) ORDER BY lower(e.name) COLLATE "C",e.id COLLATE "C") FROM page e),'[]'::jsonb) AS data`;
 
-/** $1 a current or earlier slug. */
-export const REVIEW_ENTITY_HEAD_SQL = `SELECT ${REVIEW_ENTITY_SQL} AS entity,e.status,${WAITING_SQL} AS waiting
+/** $1 a current or earlier slug, $2 network. */
+export const REVIEW_ENTITY_HEAD_SQL = `SELECT ${REVIEW_ENTITY_SQL} AS entity,e.status,${waitingSql('$2')} AS waiting
   FROM entity_slugs s JOIN entities e ON e.id=s.entity_id WHERE s.slug=$1`;
 
 /** $1 entity, $2 network: links withdrawn or revoked, newest first. */
@@ -46,3 +48,8 @@ export const TIED_ACTIONS_SQL = `SELECT x.action_ref AS ref,${TITLE_SQL} AS titl
   FROM entity_governance_actions x ${actionByRefJoin('x.action_ref')}
   WHERE x.entity_id=$1 AND x.network=$2
   ORDER BY x.recorded_on DESC,x.action_ref`;
+
+/** $1 entity, $2 network: sticky unties, newest first. */
+export const UNTIED_ACTIONS_SQL = `SELECT x.action_ref AS ref,${TITLE_SQL} AS title,x.untied_at AS "untiedAt",x.reason
+  FROM entity_untied_actions x ${actionByRefJoin('x.action_ref')}
+  WHERE x.entity_id=$1 AND x.network=$2 ORDER BY x.untied_at DESC,x.action_ref`;

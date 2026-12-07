@@ -1,3 +1,4 @@
+import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Test } from '@nestjs/testing';
@@ -263,6 +264,7 @@ describe.skipIf(!databaseUrl)(
           EntityMessages1796424300000,
           EntityReviewQueues1796424400000,
           EntityClaimEnded1796424600000,
+          EntityActionTies1796424700000,
         ])
           await new migration().up(r);
         await r.query(`INSERT INTO treasury_epochs(network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,withdrawals_paid,withdrawals_unpaid,incomplete_reason,read_at)
@@ -822,7 +824,7 @@ describe.skipIf(!databaseUrl)(
                 domain: 'kijani.example',
               }),
               linksInForce: 1,
-              waiting: { claims: 2, changes: 1 },
+              waiting: { claims: 2, changes: 1, ties: 0 },
             },
           ]);
           // The pattern is literal: `%` and `_` match nothing here.
@@ -928,7 +930,7 @@ describe.skipIf(!databaseUrl)(
               recordedOn: '2026-11-01',
             },
           ]);
-          expect(detail.waiting).toEqual({ claims: 0, changes: 0 });
+          expect(detail.waiting).toEqual({ claims: 0, changes: 0, ties: 0 });
           await get('/entity-review/entities/no-such-entity', reviewer).expect(
             404,
           );

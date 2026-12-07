@@ -1,3 +1,8 @@
+import {
+  EntityTieRequestsController,
+  ReviewActionTiesController,
+} from './action-ties.controller';
+import { ActionTiesService } from './action-ties.service';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { EntityReviewerPolicy } from '../auth/entity-reviewer.policy';
@@ -13,11 +18,14 @@ import { ReviewQueuesService } from './review-queues.service';
 @Module({
   imports: [ConfigModule],
   controllers: [
+    EntityTieRequestsController,
+    ReviewActionTiesController,
     EntityReviewController,
     EntityLookupController,
     ReviewQueuesController,
   ],
   providers: [
+    ActionTiesService,
     EntityReviewerPolicy,
     EntityReviewerGuard,
     EntityReviewService,

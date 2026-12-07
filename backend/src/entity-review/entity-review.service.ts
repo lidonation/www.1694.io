@@ -1,59 +1,13 @@
 import {
-  TITLE_SQL,
-  actionByRefJoin,
-} from '../governance-actions/governance-actions.sql';
-import { canonicalActionId } from '../proposals/proposal-votes.service';
-import {
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, type EntityManager } from 'typeorm';
-import { EntityMessages } from '../entity-messages/entity-messages';
+import { DataSource } from 'typeorm';
 import type { Reviewer, ReviewTie } from './entity-review.contract';
 import { EntityReviewWriter } from './entity-review.writer';
 import type { EntityPageQuery } from '../entity-registry/entity-profile.contract';
-
-/** Audit details name the target only; the free-text basis is stored once, as the reason. */
-function auditTarget(tie: ReviewTie) {
-  return tie.kind === 'action'
-    ? { kind: tie.kind, actionRef: tie.actionRef }
-    : {
-        kind: tie.kind,
-        proposalSource: tie.proposalSource,
-        proposalId: tie.proposalId,
-      };
-}
-
-function target(tie: ReviewTie, entityId: string, reviewer: Reviewer) {
-  return tie.kind === 'action'
-    ? {
-        table: 'entity_governance_actions',
-        columns: 'action_ref',
-        where: 'action_ref=$3',
-        values: [entityId, reviewer.network, tie.actionRef],
-      }
-    : {
-        table: 'entity_proposals',
-        columns: 'proposal_source,proposal_id',
-        where: 'proposal_source=$3 AND proposal_id=$4',
-        values: [
-          entityId,
-          reviewer.network,
-          tie.proposalSource,
-          tie.proposalId,
-        ],
-      };
-}
-
-async function actionTitle(m: EntityManager, actionRef: string) {
-  const [action] = await m.query<{ title: string | null }[]>(
-    `SELECT ${TITLE_SQL} AS title FROM (SELECT $1::text AS action_ref) a ${actionByRefJoin('a.action_ref')}`,
-    [actionRef],
-  );
-  return action?.title?.trim() || canonicalActionId(actionRef);
-}
 
 @Injectable()
 export class EntityReviewService {
@@ -97,58 +51,51 @@ export class EntityReviewService {
   }
 
   add(entityId: string, tie: ReviewTie, reviewer: Reviewer) {
-    const t = target(tie, entityId, reviewer);
-    const placeholders = t.values.map((_, i) => `$${i + 1}`).join(',');
     return this.writer.decide(
       entityId,
       reviewer,
-      tie.kind === 'action' ? 'action_tied' : 'proposal_tied',
+      'proposal_tied',
       tie.basis,
-      auditTarget(tie),
+      {
+        kind: 'proposal',
+        proposalSource: tie.proposalSource,
+        proposalId: tie.proposalId,
+      },
       async (m) => {
-        const rows: unknown[] = await m.query(
-          `INSERT INTO ${t.table}(entity_id,network,${t.columns},basis,recorded_on,evidence)
-          VALUES(${placeholders},'lido_nation',CURRENT_DATE,$${t.values.length + 1}) ON CONFLICT DO NOTHING RETURNING entity_id`,
-          [...t.values, tie.basis],
+        const rows = await m.query<unknown[]>(
+          `INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
+        VALUES($1,$2,$3,$4,'lido_nation',CURRENT_DATE,$5) ON CONFLICT DO NOTHING RETURNING entity_id`,
+          [
+            entityId,
+            reviewer.network,
+            tie.proposalSource,
+            tie.proposalId,
+            tie.basis,
+          ],
         );
         if (!rows.length)
           throw new ConflictException('This tie already exists');
-        if (tie.kind === 'action') {
-          const title = await actionTitle(m, tie.actionRef);
-          await EntityMessages.queue(
-            m,
-            'action_tied',
-            await EntityMessages.managers(m, [entityId]),
-            { title },
-          );
-          return { key: 'action_tied', params: { title } };
-        }
       },
     );
   }
 
   remove(entityId: string, tie: ReviewTie, reviewer: Reviewer) {
-    const t = target(tie, entityId, reviewer);
     return this.writer.decide(
       entityId,
       reviewer,
-      tie.kind === 'action' ? 'action_untied' : 'proposal_untied',
+      'proposal_untied',
       tie.basis,
-      auditTarget(tie),
+      {
+        kind: 'proposal',
+        proposalSource: tie.proposalSource,
+        proposalId: tie.proposalId,
+      },
       async (m) => {
-        const rows: unknown[] = await m.query(
-          `WITH removed AS (DELETE FROM ${t.table} WHERE entity_id=$1 AND network=$2 AND ${t.where} RETURNING entity_id) SELECT entity_id FROM removed`,
-          t.values,
+        const rows = await m.query<unknown[]>(
+          `WITH removed AS (DELETE FROM entity_proposals WHERE entity_id=$1 AND network=$2 AND proposal_source=$3 AND proposal_id=$4 RETURNING entity_id) SELECT entity_id FROM removed`,
+          [entityId, reviewer.network, tie.proposalSource, tie.proposalId],
         );
         if (!rows.length) throw new NotFoundException();
-        if (tie.kind !== 'action') return;
-        const recipients = await EntityMessages.managers(m, [entityId]);
-        if (recipients.length)
-          await EntityMessages.queue(m, 'action_untied', recipients, {
-            title: await actionTitle(m, tie.actionRef),
-            date: await EntityMessages.today(m),
-            reason: tie.basis,
-          });
       },
     );
   }

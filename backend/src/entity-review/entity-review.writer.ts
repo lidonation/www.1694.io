@@ -17,7 +17,7 @@ export class EntityReviewWriter {
   async decide(
     entityId: string,
     reviewer: Reviewer,
-    decision: ReviewDecision,
+    decision: ReviewDecision | 'tie_refused',
     reason: string,
     details: Record<string, unknown>,
     apply: (manager: EntityManager) => Promise<EntityRecordTemplate | void>,
@@ -29,14 +29,18 @@ export class EntityReviewWriter {
       );
       if (!entity.length) throw new NotFoundException();
       const template = await apply(m);
-      const records = new EntityRecordsRepository(m);
-      const record = template
-        ? await records.appendTemplate(entityId, template)
-        : await records.append({
-            entityId,
-            change: reviewChanges[decision],
-            author: 'Lido Nation',
-          });
+      let recordId: string | null = null;
+      if (decision !== 'tie_refused') {
+        const records = new EntityRecordsRepository(m);
+        const record = template
+          ? await records.appendTemplate(entityId, template)
+          : await records.append({
+              entityId,
+              change: reviewChanges[decision],
+              author: 'Lido Nation',
+            });
+        recordId = record.id;
+      }
       await m.query(
         `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id)
         VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)`,
@@ -47,10 +51,10 @@ export class EntityReviewWriter {
           decision,
           reason,
           JSON.stringify(details),
-          record.id,
+          recordId,
         ],
       );
-      return { recordId: record.id };
+      return { recordId };
     });
   }
 }
