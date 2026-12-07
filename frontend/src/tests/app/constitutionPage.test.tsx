@@ -592,3 +592,119 @@ test('the page has no automated accessibility violations with a picker open', as
       .closest('section')!,
   );
 });
+
+function guardrails() {
+  return screen
+    .getByRole('heading', { name: 'Guardrails', level: 2 })
+    .closest('section')!;
+}
+
+test('Guardrails shows the script in full, what it checks and what it leaves to people (spec 13 §5)', async () => {
+  vi.mocked(getConstitutionText).mockResolvedValue({
+    textCheck: 'match',
+    textSource: 'ipfs.2lovelaces.com',
+    text: {
+      ...document,
+      parts: [
+        ...document.parts,
+        {
+          slug: 'appendix-i',
+          title: 'APPENDIX I: CARDANO BLOCKCHAIN GUARDRAILS',
+          label: 'Appendix I',
+          sections: [],
+        },
+      ],
+    },
+  });
+  await show();
+  const section = within(guardrails());
+  expect(
+    section.getByText(/^Guardrails are limits that the constitution sets/),
+  ).toBeVisible();
+  expect(
+    section.getByRole('heading', { name: 'The guardrails script', level: 3 }),
+  ).toBeVisible();
+  expect(
+    section.getByText(history.versions[0].guardrailsScriptHash),
+  ).toBeVisible();
+  expect(
+    section.getByText(
+      'The same script since epoch 507. Every version of the constitution has kept it.',
+    ),
+  ).toBeVisible();
+  for (const [name, items] of [
+    ['Checked by the script', 2],
+    ['Left to voters and the Constitutional Committee', 3],
+  ] as const) {
+    const heading = section.getByRole('heading', { name, level: 3 });
+    expect(heading.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(
+      within(heading.parentElement!).getAllByRole('listitem'),
+    ).toHaveLength(items);
+  }
+  expect(
+    section.getByText(
+      'Treasury withdrawals: the script lets them through without checks',
+    ),
+  ).toBeVisible();
+  expect(
+    section.getByRole('link', { name: 'Read Appendix I' }),
+  ).toHaveAttribute('href', '#appendix-i');
+  const source = section.getByRole('link', { name: /^Script on GitHub/ });
+  expect(source).toHaveAttribute(
+    'href',
+    'https://github.com/IntersectMBO/cardano-constitution/tree/3d4c0d9cc76ee4a4b02cc9742bd4d92bc408ffe2/cardano-constitution-1',
+  );
+  expect(source).toHaveAttribute('target', '_blank');
+});
+
+test('copies the guardrails script hash and announces it', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+  try {
+    await show();
+    const section = within(guardrails());
+    fireEvent.click(
+      section.getByRole('button', { name: 'Copy the script hash' }),
+    );
+    expect(
+      await section.findByText('Copied', { selector: '[role=status]' }),
+    ).toBeVisible();
+    expect(writeText).toHaveBeenCalledWith(
+      history.versions[0].guardrailsScriptHash,
+    );
+  } finally {
+    if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
+});
+
+test('without Appendix I in the text, Guardrails links only to the script', async () => {
+  await show('interim');
+  const section = within(guardrails());
+  expect(
+    section.queryByRole('link', { name: 'Read Appendix I' }),
+  ).not.toBeInTheDocument();
+  expect(
+    section.getByRole('link', { name: /^Script on GitHub/ }),
+  ).toBeVisible();
+});
+
+test('Guardrails is left out while the ledger is unconfirmed and no version is chosen (spec 13 §7.1 item 1)', async () => {
+  vi.mocked(getConstitutionHistory).mockResolvedValue(
+    constitutionHistorySchema.parse({
+      ...history,
+      ledgerStatus: 'unavailable',
+      ledgerConstitution: null,
+      inForceVersionId: null,
+    }),
+  );
+  await show();
+  expect(
+    screen.queryByRole('heading', { name: 'Guardrails' }),
+  ).not.toBeInTheDocument();
+});

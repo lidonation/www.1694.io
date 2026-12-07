@@ -26,23 +26,33 @@ export function GovernanceActionLink({
   );
 }
 
-export function CopyDocumentHash({ hash }: { hash: string }) {
+export function CopyHash({
+  hash,
+  label,
+  failedLabel,
+}: {
+  hash: string;
+  label: string;
+  failedLabel: string;
+}) {
   const t = useConstitutionReaderTranslations();
-  const [result, setResult] = useState<'copied' | 'copyFailed' | null>(null);
+  const [result, setResult] = useState<'copied' | 'failed' | null>(null);
   async function copy() {
     try {
       await navigator.clipboard.writeText(hash);
       setResult('copied');
     } catch {
-      setResult('copyFailed');
+      setResult('failed');
     }
   }
   return (
     <div className="flex flex-wrap items-center gap-x-2">
-      <Button variant="secondary" aria-label={t('copyHash')} onClick={copy}>
+      <Button variant="secondary" aria-label={label} onClick={copy}>
         {t('copy')}
       </Button>
-      <span role="status">{result ? t(result) : null}</span>
+      <span role="status">
+        {result === 'copied' ? t('copied') : result ? failedLabel : null}
+      </span>
     </div>
   );
 }

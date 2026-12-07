@@ -13,7 +13,7 @@ import type {
   ConstitutionRowStatus,
 } from '@/lib/constitutionHistory';
 import type { ConstitutionTextResult } from '@/services/requests/getConstitutionText';
-import { CopyDocumentHash, GovernanceActionLink } from './VersionActions';
+import { CopyHash, GovernanceActionLink } from './VersionActions';
 import { versionBadge } from './versionStatus';
 
 /** When the version was in force, or when it was proposed and expired. */
@@ -125,9 +125,11 @@ export function VersionCard({
           {version.anchor ? (
             <>
               <code className="type-mono-small">{version.anchor.hash}</code>
-              <CopyDocumentHash
+              <CopyHash
                 key={version.anchor.hash}
                 hash={version.anchor.hash}
+                label={t('copyHash')}
+                failedLabel={t('copyFailed')}
               />
             </>
           ) : (

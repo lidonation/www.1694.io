@@ -25,6 +25,7 @@ import {
 import { actionAnchorLink } from '@/lib/governanceActionAnchor';
 import type { ConstitutionTextResult } from '@/services/requests/getConstitutionText';
 import { ConstitutionDocument } from './ConstitutionDocument';
+import { Guardrails } from './Guardrails';
 import { OlderVersionNotice } from './OlderVersionNotice';
 import { VersionCard } from './VersionCard';
 import { VersionHistory } from './VersionHistory';
@@ -201,14 +202,11 @@ export function ConstitutionReader({
             </section>
           )}
           {selected || unavailable ? (
-            <section aria-labelledby={constitutionGuardrailsId}>
-              <h2
-                id={constitutionGuardrailsId}
-                className="cip-anchor type-title-lg"
-              >
-                {t('guardHead')}
-              </h2>
-            </section>
+            <Guardrails
+              history={history}
+              version={selected}
+              document={result?.text}
+            />
           ) : null}
         </div>
       )}
