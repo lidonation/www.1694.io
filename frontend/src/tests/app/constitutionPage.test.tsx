@@ -806,3 +806,44 @@ test('a compared hash mismatch keeps both the notice title and original-check in
     .closest('[role="status"]');
   expect(notice).toHaveTextContent('Text does not match its anchor');
 });
+
+test.each([
+  ['an unfetchable side', 'unavailable', 'We cannot compare these versions'],
+  ['the same text', 'no_differences', 'These two versions have the same text'],
+] as const)(
+  'keeps the comparison notice for %s valid HTML, so the server markup hydrates',
+  async (_, state, title) => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const versions = constitutionHistorySchema.parse(history).versions;
+    const side = (index: number, textCheck: 'match' | 'unreachable') => ({
+      ...versions[index],
+      textCheck,
+      textSource: null,
+    });
+    vi.mocked(getConstitutionComparison).mockResolvedValueOnce({
+      from: side(3, state === 'unavailable' ? 'unreachable' : 'match'),
+      to: side(0, 'match'),
+      state,
+      sections: [],
+      unavailable: state === 'unavailable' ? ['from'] : [],
+      changeCount: 0,
+      counts: { changed: 0, added: 0, removed: 0, moved: 0 },
+    });
+    render(
+      <NextIntlClientProvider
+        locale="en"
+        timeZone="UTC"
+        messages={await getLocaleMessages('en')}
+      >
+        {await Page({
+          searchParams: Promise.resolve({ from: '1.0', to: '2.4' }),
+        })}
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText(title)).toBeVisible();
+    expect(errors.mock.calls.flat().join(' ')).not.toMatch(
+      /cannot (contain|be a descendant)/,
+    );
+    errors.mockRestore();
+  },
+);

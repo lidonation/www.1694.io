@@ -165,18 +165,12 @@ function ComparisonState({
   if (result?.state === 'no_differences')
     return (
       <Alert kind="info" title={t('diffNoneTitle')}>
-        <dl className="space-y-3">
-          {[result.from, result.to].map((version) => (
-            <div key={version.id}>
-              <dt>
-                <span lang="en">{version.name}</span> — {t('diffHash')}
-              </dt>
-              <dd>
-                <code>{version.anchor?.hash ?? '—'}</code>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {[result.from, result.to].map((version) => (
+          <span key={version.id} className="mt-2 block">
+            <span lang="en">{version.name}</span> — {t('diffHash')}
+            <code className="block">{version.anchor?.hash ?? '—'}</code>
+          </span>
+        ))}
       </Alert>
     );
   if (!pair.from || !pair.to)
@@ -190,12 +184,12 @@ function ComparisonState({
       <Alert kind="danger" title={t('diffUnavailableTitle')}>
         {result?.unavailable.length
           ? result.unavailable.map((side) => (
-              <p key={side}>
+              <span key={side} className="block">
                 {t.rich('diffUnavailableBody', {
                   name: result[side].name,
                   version: (children) => <span lang="en">{children}</span>,
                 })}
-              </p>
+              </span>
             ))
           : t('diffError')}
       </Alert>
