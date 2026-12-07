@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { FieldError, FieldLabel, Field as UiField } from '@ui-sdk/react/field';
 import {
   Radio,
@@ -22,6 +23,7 @@ export function RadioGroup({
   name,
   disabled,
 }: RadioGroupProps) {
+  const id = useId();
   return (
     <UiField
       invalid={error ? true : undefined}
@@ -40,23 +42,35 @@ export function RadioGroup({
         className="flex flex-col"
       >
         {options.map((option) => (
-          <label
-            key={option.value}
-            data-slot="label"
-            className="type-body text-text-primary has-data-disabled:text-text-secondary flex min-h-11 cursor-pointer items-center gap-3 has-data-disabled:cursor-not-allowed"
-          >
-            <Radio
-              value={option.value}
-              className={cx(
-                'border-border-control bg-surface-raised flex size-5 shrink-0 items-center justify-center rounded-full border',
-                'data-checked:border-action-primary',
-                focusRing,
-              )}
+          <div key={option.value} className="flex flex-col">
+            <label
+              data-slot="label"
+              className="type-body text-text-primary has-data-disabled:text-text-secondary flex min-h-11 cursor-pointer items-center gap-3 has-data-disabled:cursor-not-allowed"
             >
-              <RadioIndicator className="bg-action-primary size-2.5 rounded-full" />
-            </Radio>
-            {option.label}
-          </label>
+              <Radio
+                value={option.value}
+                aria-describedby={
+                  option.description ? `${id}-${option.value}` : undefined
+                }
+                className={cx(
+                  'border-border-control bg-surface-raised flex size-5 shrink-0 items-center justify-center rounded-full border',
+                  'data-checked:border-action-primary',
+                  focusRing,
+                )}
+              >
+                <RadioIndicator className="bg-action-primary size-2.5 rounded-full" />
+              </Radio>
+              {option.label}
+            </label>
+            {option.description ? (
+              <span
+                id={`${id}-${option.value}`}
+                className="type-body-small text-text-secondary -mt-2 ps-8 pb-2"
+              >
+                {option.description}
+              </span>
+            ) : null}
+          </div>
         ))}
       </UiRadioGroup>
       {error ? (

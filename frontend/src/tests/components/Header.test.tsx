@@ -7,6 +7,12 @@ import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { Header } from '@/components/atoms/Header';
 import messages from '../../../messages/en.json';
 
+// Rendered without a query client, like the donations row above: no Review item.
+vi.mock('@/components/review/ReviewMenuEntry', async (original) => ({
+  ...(await original<object>()),
+  useReviewMenu: () => null,
+}));
+
 vi.mock('@/hooks/useMyDonations', () => ({
   useMyDonations: () => ({ query: {} }),
 }));

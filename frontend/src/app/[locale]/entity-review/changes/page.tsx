@@ -1,12 +1,11 @@
-import type { Metadata } from 'next';
-import { EntityDetailQueue } from '@/components/entities/EntityDetailQueue';
+import { permanentRedirect } from 'next/navigation';
 
-// Reached by address only: never linked from the header, footer or menus.
-export const metadata: Metadata = {
-  title: { absolute: 'Changes waiting · Cardano Entities · 1694.io' },
-  robots: { index: false, follow: false },
-};
-
-export default function Page() {
-  return <EntityDetailQueue />;
+/** The queue moved into the review area (spec 18 section 3). */
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  permanentRedirect(`/${locale}/review/changes`);
 }

@@ -53,6 +53,11 @@ describe('bare page route contract', () => {
     '/review/claims',
     '/review/disputes/dsp_e3ea8a39-9267-4727-8cb3-d5d74a95fbaa',
     '/review/changes',
+    '/review/changes/kijani-labs',
+    '/review/plutus',
+    '/review/ties',
+    '/review/entities',
+    '/review/entities/kijani-labs',
     '/dreps/workflow/profile/update/step1',
   ])('recognizes %s', (path) => {
     expect(isBarePagePath(path)).toBe(true);
@@ -69,7 +74,10 @@ describe('bare page route contract', () => {
     '/dreps/id/unknown',
     '/dev/components',
     '/review/unavailable',
-    '/review/changes/extra',
+    '/review/changes/kijani-labs/extra',
+    '/review/plutus/item',
+    '/review/ties/item',
+    '/review/entities/kijani-labs/merge',
     '/review/claims/id/extra',
     '/learn/cip-1694/extra',
   ])('rejects unknown path %s', (path) => {

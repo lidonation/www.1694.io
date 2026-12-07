@@ -104,11 +104,14 @@ export type CheckboxProps = {
   disabled?: boolean;
 };
 
+/** A choice; its description is read after its name. */
+export type RadioOption = SelectOption & { description?: string };
+
 export type RadioGroupProps = {
   label: string;
   error?: ReactNode;
   required?: boolean;
-  options: SelectOption[];
+  options: RadioOption[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;

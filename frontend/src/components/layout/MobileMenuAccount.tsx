@@ -15,6 +15,11 @@ import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { accountDestinations as routes } from './header.types';
 import { AccountProfileChoices } from './AccountProfileChoices';
 import { useAccountMenu } from '@/context/accountMenuContext';
+import { useAuth } from '@/context/authContext';
+import {
+  ReviewMenuText,
+  useReviewMenu,
+} from '@/components/review/ReviewMenuEntry';
 
 export function MobileMenuNotifications() {
   const t = useTranslations('shell');
@@ -105,6 +110,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
       : address;
 
   const startProfileEdit = useStartProfileEdit(profileId);
+  const reviewWaiting = useReviewMenu(useAuth().isAuthenticated);
   function editProfile(event: React.MouseEvent<HTMLAnchorElement>) {
     if (
       event.defaultPrevented ||
@@ -136,6 +142,11 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
         <NetworkLabel network={CONFIGURED_NETWORK} />
       </div>
       <AccountProfileChoices mobile />
+      {reviewWaiting !== null && (
+        <Link className="mobile-menu-row" href="/review" onClick={onNavigate}>
+          <ReviewMenuText waiting={reviewWaiting} />
+        </Link>
+      )}
       {ownership.state === 'owner-claimed' && profileId && (
         <>
           <Link

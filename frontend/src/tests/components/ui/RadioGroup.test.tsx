@@ -53,3 +53,26 @@ test('an optional error is associated with its group and does not change ordinar
   expect(group).toHaveAttribute('aria-required', 'true');
   expect(group).toHaveAccessibleDescription('Choose one subject.');
 });
+
+test('a choice’s description is read after its name and stays out of it', () => {
+  renderUi(
+    <RadioGroup
+      label="Your decision"
+      options={[
+        {
+          value: 'approve',
+          label: 'Approve',
+          description: 'Amina Otieno manages the profile from now on.',
+        },
+        { value: 'decline', label: 'Decline' },
+      ]}
+    />,
+  );
+  const approve = screen.getByRole('radio', { name: 'Approve' });
+  expect(approve).toHaveAccessibleDescription(
+    'Amina Otieno manages the profile from now on.',
+  );
+  expect(screen.getByRole('radio', { name: 'Decline' })).not.toHaveAttribute(
+    'aria-describedby',
+  );
+});

@@ -72,3 +72,22 @@ describe('Breadcrumbs', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+test('a crumb hidden on a phone takes the separator after it along', () => {
+  renderUi(
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: '/', hideOnPhone: true },
+        { label: 'Review', href: '/review' },
+        { label: 'Claims' },
+      ]}
+    />,
+  );
+  const [home, review, claims] = screen.getAllByRole('listitem');
+  expect(home).toHaveClass('max-md:hidden');
+  expect(review.querySelector('[data-separator]')).toHaveClass('max-md:hidden');
+  expect(claims.querySelector('[data-separator]')).not.toHaveClass(
+    'max-md:hidden',
+  );
+  expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
+});

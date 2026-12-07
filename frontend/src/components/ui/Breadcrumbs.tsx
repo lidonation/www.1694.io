@@ -58,13 +58,20 @@ export function Breadcrumbs({ items, label }: BreadcrumbsProps) {
               className={cx(
                 'flex items-center gap-1.5',
                 current && 'min-w-0 flex-1 basis-40',
+                item.hideOnPhone && 'max-md:hidden',
               )}
             >
               {index > 0 ? (
                 <span
                   data-separator
                   aria-hidden="true"
-                  className="text-text-secondary"
+                  className={cx(
+                    'text-text-secondary',
+                    items
+                      .slice(0, index)
+                      .every((previous) => previous.hideOnPhone) &&
+                      'max-md:hidden',
+                  )}
                 >
                   /
                 </span>

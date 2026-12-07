@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   editEntityDetailsSchema,
-  decideEntityDetailSchema,
   decideEntityDetailsSchema,
 } from './entity-details.contract';
 
@@ -57,16 +56,17 @@ describe('entity detail edit contract', () => {
     ).toBe(true);
   });
   it('requires a refusal reason, preserving the manager-facing text', () => {
+    const id = '00000000-0000-4000-8000-00000000000a';
     expect(
-      decideEntityDetailSchema.safeParse({ decision: 'decline', reason: '  ' })
-        .success,
+      decideEntityDetailsSchema.safeParse({
+        changes: [{ id, decision: 'refuse', reason: '  ' }],
+      }).success,
     ).toBe(false);
     expect(
-      decideEntityDetailSchema.parse({
-        decision: 'decline',
-        reason: 'Use the official name',
-      }),
-    ).toEqual({ decision: 'decline', reason: 'Use the official name' });
+      decideEntityDetailsSchema.parse({
+        changes: [{ id, decision: 'refuse', reason: 'Use the official name' }],
+      }).changes,
+    ).toEqual([{ id, decision: 'refuse', reason: 'Use the official name' }]);
   });
   it('takes every decision on an entity once, with a reason for each refusal', () => {
     const [a, b, c] = [

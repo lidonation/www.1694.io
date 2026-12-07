@@ -151,20 +151,34 @@ async function startEditDetailsFixture({ port, profilePort, archivePort }) {
         totalPages: data.length ? 1 : 0,
       });
     }
-    const decide = /^\/entity-review\/details\/([^/]+)\/decide$/.exec(
-      url.pathname,
-    );
-    if (decide && request.method === 'POST') {
+    if (url.pathname === '/entity-review/queues') {
+      const waiting = changes.some((c) => c.state === 'pending') ? 1 : 0;
+      return send(request, response, 200, {
+        claims: 0,
+        disputes: 0,
+        changes: waiting,
+        total: waiting,
+      });
+    }
+    // Every decision on the entity's changes, together or not at all.
+    if (
+      url.pathname === '/entity-review/details/entities/ent_kijani/decisions' &&
+      request.method === 'POST'
+    ) {
       const input = await read(request);
-      const change = changes.find((c) => c.id === decide[1]);
-      if (!change || change.state !== 'pending')
+      const decided = input.changes.map((d) => [
+        d,
+        changes.find((c) => c.id === d.id && c.state === 'pending'),
+      ]);
+      if (decided.some(([, change]) => !change))
         return send(request, response, 409, {});
-      change.state = input.decision === 'approve' ? 'approved' : 'declined';
-      change.decidedAt = new Date().toISOString();
-      if (input.decision === 'approve')
-        published[change.field] = change.newValue;
-      else change.reason = input.reason;
-      return send(request, response, 200, { decided: true });
+      for (const [d, change] of decided) {
+        change.state = d.decision === 'approve' ? 'approved' : 'declined';
+        change.decidedAt = new Date().toISOString();
+        if (d.decision === 'approve') published[change.field] = change.newValue;
+        else change.reason = d.reason;
+      }
+      return send(request, response, 200, { decided: decided.length });
     }
     const upstream = await fetch(base.origin + url.pathname + url.search, {
       method: request.method,

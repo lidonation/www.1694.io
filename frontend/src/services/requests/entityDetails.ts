@@ -1,12 +1,9 @@
 import { urls } from '@/constants/urls';
 import { isEntitySlug } from '@/lib/entityRoutes';
 import {
-  detailGroupsSchema,
-  detailQueueFromGroups,
   entityDetailFields,
   entityDetailsSchema,
   type DetailErrors,
-  type DetailQueue,
   type DetailsPatch,
   type EntityDetailField,
   type EntityDetails,
@@ -97,59 +94,9 @@ export async function saveEntityDetails(
   }
 }
 
-export type DetailQueueResult =
-  | { status: 'found'; queue: DetailQueue }
-  | { status: 'not-found' }
-  | { status: 'failed' };
-
-/** Changes waiting for a person at Lido Nation; anyone else gets not found. */
-export async function getDetailQueue(
-  page: number,
-  signal?: AbortSignal,
-): Promise<DetailQueueResult> {
-  try {
-    const response = await request(
-      `/entity-review/details?page=${page}&pageSize=24`,
-      { signal },
-    );
-    if (response.status === 404 || response.status === 401)
-      return { status: 'not-found' };
-    if (!response.ok) return { status: 'failed' };
-    const parsed = detailGroupsSchema.safeParse(await response.json());
-    return parsed.success
-      ? { status: 'found', queue: detailQueueFromGroups(parsed.data) }
-      : { status: 'failed' };
-  } catch {
-    return { status: 'failed' };
-  }
-}
-
-export type DetailDecision =
-  { decision: 'approve' } | { decision: 'decline'; reason: string };
-export type DecideResult = 'decided' | 'gone' | 'not-found' | 'failed';
-
-export async function decideDetailChange(
-  id: string,
-  input: DetailDecision,
-): Promise<DecideResult> {
-  try {
-    const response = await request(
-      `/entity-review/details/${encodeURIComponent(id)}/decide`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
-      },
-    );
-    if (response.ok) return 'decided';
-    if (response.status === 409) return 'gone';
-    if (response.status === 404 || response.status === 401) return 'not-found';
-    return 'failed';
-  } catch {
-    return 'failed';
-  }
-}
-
+/** A logo a manager uploaded, which the API serves; curated logos are site assets. */
+export const isUploadedLogo = (path: string) =>
+  path.startsWith('/entity-logos/');
 /** Where the API serves an uploaded logo; curated logos are site assets. */
 export const entityLogoSource = (path: string) =>
-  path.startsWith('/entity-logos/') ? api(path) : path;
+  isUploadedLogo(path) ? api(path) : path;
