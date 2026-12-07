@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { describe, expect, it } from 'vitest';
-import { epochCalendar } from './epoch-calendar';
+import { PREVIEW_CALENDAR, epochCalendar } from './epoch-calendar';
 
 describe('configured Cardano epoch calendar', () => {
   it.each([
@@ -21,5 +21,15 @@ describe('configured Cardano epoch calendar', () => {
     expect(() =>
       epochCalendar(new ConfigService({ CARDANO_NETWORK: 'other' })),
     ).toThrow('Unknown Cardano epoch calendar');
+  });
+  it('treats an empty anchor override as unset, as boot validation does', () => {
+    expect(
+      epochCalendar(
+        new ConfigService({
+          CARDANO_NETWORK: 'preview',
+          CARDANO_EPOCH_ANCHOR_MS: '',
+        }),
+      ),
+    ).toEqual(PREVIEW_CALENDAR);
   });
 });

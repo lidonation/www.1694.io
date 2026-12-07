@@ -76,4 +76,12 @@ describe('validateEnv', () => {
       new RegExp(`Invalid environment configuration: ${key}:`),
     );
   });
+  it('rejects a malformed epoch anchor at boot, not on first timeline request', () => {
+    expect(() =>
+      validateEnv({ ...gateway, CARDANO_EPOCH_ANCHOR_MS: '1.5e12' }),
+    ).toThrow('CARDANO_EPOCH_ANCHOR_MS');
+    expect(() =>
+      validateEnv({ ...gateway, CARDANO_EPOCH_ANCHOR_MS: '' }),
+    ).not.toThrow();
+  });
 });
