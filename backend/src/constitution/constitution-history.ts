@@ -22,7 +22,7 @@ export interface IndexedConstitutionAction {
 }
 
 // Both official Conway genesis files currently contain the same constitution.
-const interim: LedgerConstitution = {
+export const interimConstitution: LedgerConstitution = {
   anchor: {
     url: 'ipfs://bafkreifnwj6zpu3ixa4siz2lndqybyc5wnnt3jkwyutci4e2tmbnj3xrdm',
     hash: 'ca41a91f399259bcefe57f9858e91f6d00e1a38d6d9c63d4052914ea7bd70cb2',
@@ -136,7 +136,7 @@ export function buildConstitutionHistory(
     }
   }
   versions.push({
-    ...interim,
+    ...interimConstitution,
     id: 'interim',
     name: 'Interim Constitution',
     status: 'unknown',
