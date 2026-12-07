@@ -123,6 +123,20 @@ describe('the guardrails script (spec 13 §5 item 2)', () => {
       }),
     ).toBeNull();
   });
+
+  test('a version without a script does not count as having kept it', () => {
+    const withoutScript = {
+      ...mainnet,
+      versions: mainnet.versions.map((version) =>
+        version.id === '2.0'
+          ? { ...version, guardrailsScriptHash: null }
+          : version,
+      ),
+    };
+    expect(
+      guardrailsScriptSince(withoutScript, byId(withoutScript, '2.4')),
+    ).toEqual({ epoch: 507, keptByAll: false });
+  });
 });
 
 test('hashes are shortened to their first ten and last six characters', () => {

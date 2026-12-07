@@ -10,12 +10,10 @@ import {
   appendixOneSlug,
   constitutionGuardrailsId,
   guardrailsScriptSince,
+  guardrailsScriptSource,
 } from '@/lib/constitutionReader';
 import type { ConstitutionDocument } from '@/services/requests/getConstitutionText';
 import { CopyHash } from './VersionActions';
-
-export const guardrailsScriptSource =
-  'https://github.com/IntersectMBO/cardano-constitution/tree/3d4c0d9cc76ee4a4b02cc9742bd4d92bc408ffe2/cardano-constitution-1';
 
 const card =
   'rounded-medium border-border-subtle bg-surface-raised flex flex-col gap-3 border p-5';

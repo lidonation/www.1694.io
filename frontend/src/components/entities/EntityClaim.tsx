@@ -100,15 +100,22 @@ function EntityClaimSession({
     return (
       <>
         <EntityClaimReceipt claim={(sent ?? own)!} slug={slug} />
-        {own?.state === 'declined' && !claimed && (
+        {own?.state === 'declined' && (
           <Button onClick={() => setNewClaim(true)}>{t('newClaim')}</Button>
         )}
       </>
     );
   if (id && !own) return <p>{t('checking')}</p>;
-  if (claimed || access.state === 'not-manager') return <p>{t('managed')}</p>;
+  const managed = claimed || access.state === 'not-manager';
   return (
     <div className="gap-space-8 grid items-start lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      {managed && (
+        <div className="max-w-2xl lg:col-span-2" data-entity-claim-managed>
+          <Alert kind="warning" title={t('managedTitle', { name })}>
+            {t('managedBody')}
+          </Alert>
+        </div>
+      )}
       <EntityClaimForm
         slug={slug}
         name={name}

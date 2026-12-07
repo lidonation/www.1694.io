@@ -48,15 +48,12 @@ npm run migration:show
 
 ## Kubernetes Usage Examples
 
-```bash
-kubectl exec -it <backend-pod-name> -- npm run job:trigger:governance
-kubectl exec -it <backend-pod-name> -- npm run job:trigger:all-force
-kubectl exec -it <backend-pod-name> -- npm run migrate:up
-```
+The `job:trigger*` scripts live in `queue-backend`; migrations run from `backend`.
 
 ```bash
-kubectl exec -it $(kubectl get pods -l app=backend -o jsonpath='{.items[0].metadata.name}') -- npm run job:trigger:governance
-kubectl exec -it $(kubectl get pods -l app=backend -o jsonpath='{.items[0].metadata.name}') -- npm run job:trigger:all-force
+kubectl exec -it -n <namespace> deploy/www-1694-queue-backend -- npm run job:trigger:governance
+kubectl exec -it -n <namespace> deploy/www-1694-queue-backend -- npm run job:trigger:all-force
+kubectl exec -it -n <namespace> deploy/www-1694-backend -- npm run migrate:up
 ```
 
 ## Job Sequence

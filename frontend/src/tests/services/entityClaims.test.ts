@@ -3,6 +3,7 @@ import {
   issueClaimCode,
   confirmClaim,
   readClaim,
+  stopManaging,
   ClaimRequestError,
 } from '@/services/requests/entityClaims';
 const fetcher = vi.fn();
@@ -48,4 +49,31 @@ test('unsafe paths and invalid confirmation tokens never reach fetch', async () 
   expect(() => confirmClaim(id, 'invalid')).toThrow();
   expect(fetcher).not.toHaveBeenCalled();
   expect(new ClaimRequestError(403).message).not.toContain(id);
+});
+test('stopping managing is a credentialed POST that reads back whether the profile has a manager left', async () => {
+  vi.stubGlobal('fetch', fetcher);
+  fetcher.mockResolvedValue(
+    new Response(
+      JSON.stringify({ claimId: id, lastManager: true, managers: 0 }),
+      { status: 200 },
+    ),
+  );
+  await expect(stopManaging('kijani-labs')).resolves.toEqual({
+    claimId: id,
+    lastManager: true,
+    managers: 0,
+  });
+  expect(String(fetcher.mock.calls[0][0])).toMatch(
+    /\/entities\/kijani-labs\/managers\/me\/leave$/,
+  );
+  expect(fetcher.mock.calls[0][1]).toMatchObject({
+    method: 'POST',
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  fetcher.mockResolvedValue(new Response('{}', { status: 404 }));
+  await expect(stopManaging('kijani-labs')).rejects.toMatchObject({
+    status: 404,
+  });
+  expect(() => stopManaging('../other')).toThrow();
 });

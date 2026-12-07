@@ -48,6 +48,8 @@ export function useEntityOwnership(
   let state: EntityOwnershipState;
   const answer = query.data;
   let claim: EntityOwnership['claim'];
+  let management: EntityOwnership['management'];
+  let removed: EntityOwnership['removed'];
   let visitorState: EntityOwnershipState = 'visitor';
   if (claimed) visitorState = 'hidden';
   else if (answer?.claimPending) visitorState = 'pending';
@@ -65,16 +67,28 @@ export function useEntityOwnership(
   } else if (answer.state === 'manager') {
     state = 'approved';
     claim = answer.claim;
+    management = {
+      managers: answer.managers ?? [],
+      claimWaitingSince: answer.claimWaitingSince ?? null,
+      secondManager: answer.secondManager ?? null,
+    };
   } else if (answer.state === 'claim' && answer.claim) {
     state = answer.claim.state;
     claim = answer.claim;
   } else if (answer.state === 'managed_by_another') state = 'not-manager';
-  else state = visitorState;
+  else {
+    // A removed manager reads the visitor's profile, with the removal above it.
+    state = visitorState;
+    if (answer.state === 'no_longer_manager' && answer.removedAt)
+      removed = { at: answer.removedAt, reason: answer.reason ?? '' };
+  }
   return {
     state,
     isManager: state === 'approved',
     address,
     claim,
+    management,
+    removed,
     retry: () => query.refetch(),
   };
 }

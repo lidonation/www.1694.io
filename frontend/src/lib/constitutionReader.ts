@@ -12,6 +12,10 @@ export const constitutionTextId = 'the-constitution';
 export const constitutionHistoryId = 'version-history';
 export const constitutionGuardrailsId = 'guardrails';
 
+/** Guardrails' Script on GitHub: the source of the script every version has used, pinned to a commit. */
+export const guardrailsScriptSource =
+  'https://github.com/IntersectMBO/cardano-constitution/tree/3d4c0d9cc76ee4a4b02cc9742bd4d92bc408ffe2/cardano-constitution-1';
+
 export function constitutionCompareHref(from: string, to: string) {
   return `${constitutionPath}?${new URLSearchParams({ from, to })}`;
 }
@@ -60,8 +64,7 @@ export function compareDefaults(
 
 export type HistoryLine =
   | { key: 'hInForce' | 'hEntered'; e: number }
-  | { key: 'hReplaced' | 'hInterim'; a: number; b: number }
-  | { key: 'hNotRatified'; a: number; b: number }
+  | { key: 'hReplaced' | 'hInterim' | 'hNotRatified'; a: number; b: number }
   | { key: 'hProposed'; a: number };
 
 /** The one line of epochs under a version in Version history and in the pickers. */
@@ -115,10 +118,9 @@ export function guardrailsScriptSince(
   while (end > 0 && enacted[end - 1].guardrailsScriptHash === hash) end -= 1;
   return {
     epoch: enacted[end].enteredForceEpoch,
+    // A version without a script did not keep it, so it breaks "every version".
     keptByAll: history.versions.every(
-      (item) =>
-        item.guardrailsScriptHash === null ||
-        item.guardrailsScriptHash === hash,
+      (item) => item.guardrailsScriptHash === hash,
     ),
   };
 }

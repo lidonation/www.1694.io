@@ -3664,7 +3664,8 @@
     "statusLine": {
       "unclaimed": "根据公开记录建立。{name} 尚无人认领此资料。",
       "claimed": "于 {date} 认领。Lido Nation 的工作人员已核查该认领。",
-      "walletLinked": "于 {date} 认领。{count, plural, other {已关联 # 个钱包。}}"
+      "walletLinked": "于 {date} 认领。{count, plural, other {已关联 # 个钱包。}}",
+      "notClaimedLinked": "自 {date} 起未被认领：没有账户管理它。{count, plural, other {已关联 # 个钱包。}}"
     },
     "tabs": {
       "label": "实体栏目",
@@ -3868,7 +3869,7 @@
     },
     "not-manager": {
       "title": "你不是此资料的管理者",
-      "body": "你已以{address}登录。另一个账户的申请已获批准。你仍然可以阅读此资料。"
+      "body": "你已以{address}登录。{name}由申请经Lido Nation工作人员批准的账户管理。如果你也为{name}工作，可以申请共同管理：你的申请会以同样方式审核，且没有人会失去访问权限。"
     },
     "unavailable": {
       "title": "无法检查谁管理此资料",
@@ -3895,10 +3896,23 @@
     "newClaim": "开始新申请",
     "anotherLook": "请求重新审核",
     "viewClaim": "查看你的申请",
+    "askToManage": "申请共同管理此资料",
     "retry": "重试",
     "edit": "编辑信息",
     "wallets": "已关联的钱包",
-    "linkWallet": "关联钱包"
+    "linkWallet": "关联钱包",
+    "asked": {
+      "title": "有人也申请管理此资料",
+      "body": "{date}，另一个账户提交了管理{name}的申请。Lido Nation的工作人员会像审核你的申请一样审核它；只有在获批后，你才会得知申请人是谁。如果你认为有误，请<dispute>提出异议</dispute>。"
+    },
+    "secondManager": {
+      "title": "第二位管理者已获批准",
+      "body": "<verbatim>{manager}</verbatim>（<verbatim>{role}</verbatim>）自{date}起与你共同管理{name}。每位管理者都能做你能做的一切。如需移除某位管理者，请<dispute>提出异议</dispute>：由Lido Nation的工作人员决定。"
+    },
+    "removed": {
+      "title": "你已不再管理此资料",
+      "body": "于{date}被Lido Nation移除。审核人员给出的理由：“<verbatim>{reason}</verbatim>” 如果有误，请<dispute>提出异议</dispute>。"
+    }
   },
   "mboDirectory": {
     "lead": "探索获得资助的团队以及管理资助的团体。",
@@ -4153,7 +4167,33 @@
     "loading": "正在加载您的信息…",
     "loadFailedTitle": "无法加载您的信息",
     "loadFailedBody": "没有任何更改。请稍后重试。",
-    "retry": "重试"
+    "retry": "重试",
+    "managers": {
+      "title": "谁管理此资料",
+      "body": "每位管理者都是拥有自己获批申请的账户，可以在这些标签页上做所有操作。访客永远看不到谁在管理此资料。",
+      "you": "<verbatim>{name}</verbatim>（你）",
+      "since": "<verbatim>{role}</verbatim> · 自{date}起",
+      "only": "你是唯一的管理者。如果你停止管理，此资料将变为未被认领。",
+      "stop": "停止管理此资料",
+      "disputeBody": "如需移除另一位管理者，请提出异议。由Lido Nation的工作人员决定；你不能自行移除其他管理者。",
+      "dispute": "提出异议",
+      "dialogTitle": "停止管理{name}？",
+      "loses": "你将立即失去“编辑信息”和“已关联的钱包”。{count, plural, other {<verbatim>{others}</verbatim>仍在管理{name}。}}你的关联会保留，直到某位管理者撤回。",
+      "lastTitle": "{name}将没有管理者",
+      "lastBody": "你是它唯一的管理者。此资料将变为未被认领。{count, plural, =0 {任何人（包括你）都可以重新认领。} other {它的 # 个钱包关联在被撤销前仍然有效，任何人（包括你）都可以重新认领。}}",
+      "writes": "将记录的内容",
+      "inRecord": "公开记录中",
+      "recordLine": "{date} · {entry} · 由{by}",
+      "othersTold": "{count, plural, other {通知其他管理者}}",
+      "othersWords": "{count, plural, other {<verbatim>{others}</verbatim>收到：}}“{name}的一位管理者已于{date}停止管理。”",
+      "youTold": "通知你",
+      "youWords": "你已于{date}停止管理{name}。此资料现在未被认领；你可以重新认领。",
+      "confirm": "停止管理",
+      "stopping": "正在停止…",
+      "keep": "继续管理",
+      "failedTitle": "无法停止管理",
+      "failedBody": "没有任何更改：你仍在管理{name}。请重试。"
+    }
   },
   "entityClaim": {
     "title": "认领此档案",
@@ -4203,7 +4243,6 @@
     "readFailed": "无法加载你的私密认领申请。在完成访问权限核查前，不会显示任何申请详情。",
     "retry": "重试",
     "newClaim": "发起新的认领申请",
-    "managed": "此档案已有管理员。此处不支持发起另一位管理员的认领申请。",
     "checkTitle": "我们核查什么",
     "checkBody": "Lido Nation 的工作人员会核查你的组织邮箱地址和已发布的认领码。显示名称、标志、ADA Handle 或钱包证明均不能证明你代表该组织。我们不承诺审核所需时间。",
     "states": {
@@ -4228,7 +4267,11 @@
     "confirmationBody": "确认邮箱后，Lido Nation 的工作人员才能审核你的认领申请。这并不授予你管理此档案的权限。",
     "confirm": "确认邮箱",
     "signInResend": "登录以申请新链接",
-    "directory": "返回 Cardano 实体目录"
+    "directory": "返回 Cardano 实体目录",
+    "askTitle": "申请共同管理{name}",
+    "askCrumb": "申请共同管理",
+    "managedTitle": "{name}已有管理者",
+    "managedBody": "你的申请获批后，你将成为第二位管理者，不会移除任何人。Lido Nation的工作人员会以同样方式审核。现有管理者只会得知有人提出了申请，不会得知是谁；如果你的申请获批，他们会得知你的姓名和职务。"
   },
   "entityWallets": {
     "title": "已关联钱包",

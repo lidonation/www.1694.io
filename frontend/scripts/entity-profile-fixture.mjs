@@ -10,8 +10,8 @@ const read = (name) =>
 
 /**
  * The entity API the profile reads (#504), on a loopback port: kijani-labs is
- * the profile, old-kijani a retired alias, broken a failed read, anything else
- * unknown. Every other path goes to the shared archive fixture, so "View the
+ * the profile, kijani-managed its claimed copy with links in force, old-kijani
+ * a retired alias, broken a failed read, anything else unknown. Every other path goes to the shared archive fixture, so "View the
  * action" opens a real governance action page.
  */
 export async function startEntityProfileFixture({
@@ -30,6 +30,8 @@ export async function startEntityProfileFixture({
     type: 'info',
     status: 'voting',
   };
+  // A claimed copy with two links in force, for the manager states of #620.
+  const managed = managedEntityProfile(profile);
   const json = (response, status, body) =>
     response
       .writeHead(status, { 'Content-Type': 'application/json' })
@@ -46,6 +48,7 @@ export async function startEntityProfileFixture({
       });
     if (entity) {
       if (entity[1] === profile.slug) return json(response, 200, profile);
+      if (entity[1] === managed.slug) return json(response, 200, managed);
       if (entity[1] === 'old-kijani')
         return json(response, 200, { slug: profile.slug, redirected: true });
       if (entity[1] === 'broken') return json(response, 500, {});
@@ -76,5 +79,35 @@ export async function startEntityProfileFixture({
       });
       await archive.close();
     },
+  };
+}
+
+/** kijani-labs claimed, with two wallet links in force (spec 18 section 7). */
+export function managedEntityProfile(
+  profile = read('entity-profile.json'),
+  status = 'claimed_wallet_linked',
+) {
+  const wallet = (n) => ({
+    stakeAddress: `stake_test1uq${String(n).repeat(50)}`,
+    action: {
+      id: `gov_action1${'q'.repeat(50)}${n}`,
+      title: `Work plan ${n}`,
+    },
+    method: 'signed_message',
+    provedAt: '2026-11-20',
+    sharedWithActions: 0,
+  });
+  return {
+    ...profile,
+    slug: 'kijani-managed',
+    identity: {
+      ...profile.identity,
+      status: {
+        value: status,
+        source: 'public_record',
+        recordedOn: status === 'unclaimed' ? '2026-12-05' : '2026-11-14',
+      },
+    },
+    linkedWallets: [wallet(1), wallet(2)],
   };
 }

@@ -7,6 +7,7 @@ import {
   type ClaimInput,
 } from '@/lib/entityClaim';
 import { endSession, sessionGeneration } from '@/auth/sessionState';
+import { endedManagerSchema } from '@/hooks/entityOwnership.types';
 
 export class ClaimRequestError extends Error {
   constructor(
@@ -77,3 +78,8 @@ export const confirmClaim = (id: string, token: string) =>
     },
     false,
   );
+/** The signed-in manager stops managing; the server decides who may. */
+export const stopManaging = (slug: string) => {
+  if (!isEntitySlug(slug)) throw new Error('Invalid entity');
+  return request(`/entities/${slug}/managers/me/leave`, endedManagerSchema, {});
+};

@@ -1,9 +1,7 @@
-import { useFormatter } from 'next-intl';
 import { useConstitutionReaderTranslations } from '@/lib/constitutionReaderMessages';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
 import {
-  constitutionEpochDate,
   constitutionGuardrailsId,
   shortIdentifier,
 } from '@/lib/constitutionReader';
@@ -14,6 +12,7 @@ import type {
 } from '@/lib/constitutionHistory';
 import type { ConstitutionTextResult } from '@/services/requests/getConstitutionText';
 import { CopyHash, GovernanceActionLink } from './VersionActions';
+import { useConstitutionDates } from './useConstitutionDates';
 import { versionBadge } from './versionStatus';
 
 /** When the version was in force, or when it was proposed and expired. */
@@ -27,11 +26,7 @@ function LifecycleFacts({
   status: ConstitutionRowStatus;
 }) {
   const t = useConstitutionReaderTranslations();
-  const format = useFormatter();
-  const formatDate = (date: Date) =>
-    format.dateTime(date, { dateStyle: 'long', timeZone: 'UTC' });
-  const date = (epoch: number) =>
-    formatDate(constitutionEpochDate(network, epoch));
+  const { long: formatDate, epoch: date } = useConstitutionDates(network);
   const start = version.enteredForceEpoch;
   const end = version.leftForceEpoch;
   if (start !== null) {

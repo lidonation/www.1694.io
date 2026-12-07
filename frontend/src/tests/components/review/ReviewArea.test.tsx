@@ -1080,3 +1080,56 @@ test('a queue and an item have no axe violations, with one h1 each', async () =>
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   await expectNoAxeViolations(script.container);
 });
+
+test('pins the supplied survey and reports mapping rejection', async () => {
+  const fetch = api({
+    '/entity-review/queues': counts,
+    'POST /entity-review/action-surveys/pin': new Response(null, {
+      status: 422,
+    }),
+  });
+  mount('action-surveys');
+  fireEvent.change(
+    await screen.findByRole('textbox', { name: 'Governance action reference' }),
+    { target: { value: `${'a'.repeat(64)}#0` } },
+  );
+  fireEvent.change(screen.getByRole('textbox', { name: 'Survey reference' }), {
+    target: { value: `${'b'.repeat(64)}#2` },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Pin survey' }));
+  await screen.findByText(/This survey cannot be pinned/);
+  expect(posts(fetch)).toEqual([
+    [
+      '/entity-review/action-surveys/pin',
+      {
+        action: `${'a'.repeat(64)}#0`,
+        survey: { txHash: 'b'.repeat(64), index: 2 },
+      },
+    ],
+  ]);
+});
+
+test('confirms a saved pin and reports a closed window', async () => {
+  let saved = false;
+  const fetch = api({
+    '/entity-review/queues': counts,
+    'POST /entity-review/action-surveys/pin': () => {
+      if (saved) return new Response(null, { status: 409 });
+      saved = true;
+      return Response.json({ pinned: { txHash: 'b'.repeat(64), index: 2 } });
+    },
+  });
+  mount('action-surveys');
+  fireEvent.change(
+    await screen.findByRole('textbox', { name: 'Governance action reference' }),
+    { target: { value: ` ${'A'.repeat(64)}#0 ` } },
+  );
+  fireEvent.change(screen.getByRole('textbox', { name: 'Survey reference' }), {
+    target: { value: `${'b'.repeat(64)}#2` },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Pin survey' }));
+  await screen.findByText(/Fallback survey pinned/);
+  expect(posts(fetch)[0]?.[1]).toMatchObject({ action: `${'a'.repeat(64)}#0` });
+  fireEvent.click(screen.getByRole('button', { name: 'Pin survey' }));
+  await screen.findByText('The six-hour pin window has closed.');
+});

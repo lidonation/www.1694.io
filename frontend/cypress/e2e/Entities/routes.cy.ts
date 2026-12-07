@@ -175,6 +175,16 @@ describe('entity ownership band (#511)', () => {
           state: 'manager',
           claimPending: false,
           claim: ownClaim,
+          managers: [
+            {
+              name: 'Amina Otieno',
+              role: 'Operations lead',
+              since: ownClaim.decidedAt,
+              you: true,
+            },
+          ],
+          claimWaitingSince: null,
+          secondManager: null,
         };
         let failed = false;
         cy.intercept('GET', '**/entities/kijani-labs/me', (req) =>

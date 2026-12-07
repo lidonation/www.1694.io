@@ -29,13 +29,10 @@ describe('Queue application (e2e)', () => {
       .expect(200);
   });
 
-  it('registers the treasury scheduler on the live BullMQ connection', async () => {
+  it('removes the retired treasury scheduler from the live BullMQ connection', async () => {
     const queue = app.get<Queue>(getQueueToken(Queues.TREASURY_HISTORY));
     expect(
       await queue.getJobScheduler('treasury-history-recurring'),
-    ).toMatchObject({
-      name: 'treasury-history-job',
-      pattern: '*/15 * * * *',
-    });
+    ).toBeUndefined();
   });
 });

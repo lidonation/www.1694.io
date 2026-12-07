@@ -3,9 +3,11 @@ import { entityClaimsEnabled } from '@/lib/entityClaimFeature';
 
 import { createContext, useContext, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link as LocaleLink } from '@/navigation';
 import { OwnershipBand } from '@/components/ownership/OwnershipBand';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
+import { focusRing } from '@/components/ui/classes';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { useEntityOwnership } from '@/hooks/useEntityOwnership';
 import type { ProfileOwnershipState } from '@/hooks/profileOwnership.types';
@@ -36,7 +38,94 @@ export function EntityOwnerAccess({
 }) {
   return useEntityAccess()?.isManager ? children : fallback;
 }
-export function EntityOwnershipBand({ slug }: { slug: string }) {
+/** A dispute about who manages the profile: the only way to have a manager removed. */
+export const managersDisputePath = (slug: string) =>
+  `${entityPath(slug, 'dispute')}?subject=wrong_managers`;
+/** User-entered words (a name, a role, a reason) inside translated text: never machine-translated. */
+export const verbatim = (chunks: ReactNode) => (
+  <span className="whitespace-pre-wrap" translate="no" lang="und">
+    {chunks}
+  </span>
+);
+function DisputeLink({
+  slug,
+  children,
+}: {
+  slug: string;
+  children: ReactNode;
+}) {
+  return (
+    <LocaleLink
+      href={managersDisputePath(slug)}
+      className={`rounded-small underline underline-offset-4 ${focusRing}`}
+    >
+      {children}
+    </LocaleLink>
+  );
+}
+
+/** What a manager, or a manager Lido Nation removed, is told above the band (spec 18 section 7). */
+function ManagerAlerts({ slug, name }: { slug: string; name: string }) {
+  const access = useEntityAccess();
+  const t = useTranslations('entityOwnership');
+  const date = useEntityDate();
+  const dispute = (chunks: ReactNode) => (
+    <DisputeLink slug={slug}>{chunks}</DisputeLink>
+  );
+  if (access?.removed)
+    return (
+      <div data-entity-manager-alert="removed">
+        <Alert kind="warning" title={t('removed.title')}>
+          {t.rich('removed.body', {
+            date: date(access.removed.at),
+            reason: access.removed.reason,
+            verbatim,
+            dispute,
+          })}
+        </Alert>
+      </div>
+    );
+  const management = access?.isManager ? access.management : undefined;
+  if (!management) return null;
+  const second = management.secondManager;
+  return (
+    <>
+      {management.claimWaitingSince && (
+        <div data-entity-manager-alert="asked">
+          <Alert kind="warning" title={t('asked.title')}>
+            {t.rich('asked.body', {
+              date: date(management.claimWaitingSince),
+              name,
+              dispute,
+            })}
+          </Alert>
+        </div>
+      )}
+      {second && (
+        <div data-entity-manager-alert="second">
+          <Alert kind="success" title={t('secondManager.title')}>
+            {t.rich('secondManager.body', {
+              manager: second.name,
+              role: second.role,
+              name,
+              date: date(second.since),
+              verbatim,
+              dispute,
+            })}
+          </Alert>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function EntityOwnershipBand({
+  slug,
+  name,
+}: {
+  slug: string;
+  name: string;
+}) {
   const access = useEntityAccess();
   const t = useTranslations('entityOwnership');
   const date = useEntityDate();
@@ -49,6 +138,7 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
   else if (claim?.state === 'in_review') claimDate = claim.reviewStartedAt;
   const params = {
     address,
+    name,
     email: claim?.email ?? '',
     date: claimDate ? date(claimDate) : '',
   };
@@ -103,6 +193,12 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
         )}
       </>
     );
+  else if (state === 'not-manager')
+    actions = entityClaimsEnabled && (
+      <Button variant="secondary" href={entityPath(slug, 'claim')}>
+        {t('askToManage')}
+      </Button>
+    );
   else if (state === 'submitted' || state === 'in_review')
     actions = entityClaimsEnabled && (
       <Button variant="secondary" href={entityPath(slug, 'claim')}>
@@ -128,6 +224,7 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
       >
         {state !== 'checking' ? title : ''}
       </p>
+      <ManagerAlerts slug={slug} name={name} />
       {!hidden && (
         <OwnershipBand
           state={bandState}

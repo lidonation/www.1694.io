@@ -1,128 +1,90 @@
-import { claimSiteProfile, SiteClaimRejectedError } from '../common/site-claim';
 import { Logger } from '@nestjs/common';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Job, UnrecoverableError } from 'bullmq';
-import {
-  createDrepDto,
-  DRepClaimJobData,
-  DRepClaimJobResponse,
-  Queues,
-} from '../queue.types';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { Job, UnrecoverableError } from 'bullmq';
 import { DataSource } from 'typeorm';
-import { Drep } from '../entities/drep.entity';
+import {
+  BlockfrostService,
+  nullIfNotFound,
+} from '../blockfrost/blockfrost.service';
+import { ProviderDeferred } from '../blockfrost/request-budget';
+import { delayBatch } from '../blockfrost/sync-run';
+import {
+  claimSiteProfile,
+  SiteClaimRejectedError,
+  type SiteClaimInput,
+} from '../common/site-claim';
+import { DRepClaimJobData, DRepClaimJobResponse, Queues } from '../queue.types';
 
 @Processor(Queues.DREP_CLAIM, { concurrency: 10 })
 export class DrepClaimWorker extends WorkerHost {
   private readonly logger = new Logger(DrepClaimWorker.name);
 
   constructor(
-    @InjectDataSource('default')
-    private voltaireService: DataSource,
+    @InjectDataSource('default') private readonly db: DataSource,
+    private readonly chain: BlockfrostService,
   ) {
     super();
   }
 
-  async process(job: Job<DRepClaimJobData, DRepClaimJobResponse>) {
-    try {
-      const { stakeKey } = job.data;
-      const registeredDrep = await this.voltaireService
-        .getRepository(Drep)
-        .createQueryBuilder('d')
-        .leftJoin('drep_delegators', 'del', 'del.drepId = d.drepId')
-        .where('del.stakeAddress = :stakeKey OR d.paymentAddress = :stakeKey', {
-          stakeKey,
-        })
-        .andWhere('d.active = true AND d.retired = false')
-        .getOne();
+  /** The active DRep the stake address delegates to, read from the gateway. */
+  private async activeDrep(stakeKey: string): Promise<string | null> {
+    const account = (await nullIfNotFound(
+      this.chain.getStakeAddressInfo(stakeKey),
+    )) as { drep_id?: string | null } | null;
+    const drepId = account?.drep_id;
+    if (!drepId || drepId.startsWith('drep_always_')) return null;
+    const drep = (await nullIfNotFound(this.chain.getDRepInfo(drepId))) as {
+      active?: boolean;
+      retired?: boolean;
+    } | null;
+    return drep?.active && !drep.retired ? drepId : null;
+  }
 
-      if (!registeredDrep)
+  async process(
+    job: Job<DRepClaimJobData, DRepClaimJobResponse>,
+    token?: string,
+  ): Promise<DRepClaimJobResponse> {
+    const { stakeKey, signature, signatureKey } = job.data;
+    try {
+      const drepId = await this.activeDrep(stakeKey);
+      if (!drepId)
         return {
           success: true,
           message: `No active DRep for ${stakeKey}`,
           isRegistered: false,
         };
-
-      const claimDto: DRepClaimJobResponse = {
-        success: true,
-        message: `Data for ${stakeKey} processed`,
-        isRegistered: true,
-        stakeKey,
-        signature: job.data.signature,
-        signatureKey: job.data.signatureKey,
-        view: registeredDrep.drepId,
-        retired: registeredDrep.retired,
-      };
-
-      const response = await this.autoClaimDRep(claimDto);
-      if (!response.success) throw new Error('DRep claim was not completed');
+      const { insertedDrep, insertedSig } = await this.registerDrep({
+        voter_id: drepId,
+        drep_bech32: drepId,
+        stake_addr: stakeKey,
+        signatures: [{ key: signatureKey, signature, type: 'drep' }],
+      });
       return {
         success: true,
         message: 'DRep claimed',
         isRegistered: true,
         stakeKey,
-        view: response.view,
-        drepId: response.drepId,
+        view: insertedSig.drep_bech32,
+        drepId: insertedDrep.id,
       };
-    } catch (e: any) {
-      this.logger.error(`Job ${job.id} failed: ${e.message}`);
-      throw e;
-    }
-  }
-
-  async autoClaimDRep(claim: DRepClaimJobResponse) {
-    const { stakeKey, isRegistered, retired, view } = claim;
-    if (!isRegistered)
-      return {
-        success: false,
-        message: 'Not registered',
-        isRegistered: false,
-        stakeKey,
-        view,
-      };
-    if (retired)
-      return {
-        success: false,
-        message: 'Retired',
-        isRegistered: true,
-        stakeKey,
-        view,
-      };
-
-    const dto: createDrepDto = {
-      voter_id: view,
-      drep_bech32: view,
-      stake_addr: stakeKey,
-      signatures: [
-        {
-          key: claim.signatureKey,
-          signature: claim.signature,
-          type: 'drep',
-        },
-      ],
-    };
-
-    try {
-      const { insertedDrep, insertedSig } = await this.registerDrep(dto);
-      return {
-        success: true,
-        message: 'Auto-claimed',
-        isRegistered: true,
-        view: insertedSig?.drep_bech32,
-        stakeKey: insertedSig?.stakeKey,
-        drepId: insertedDrep?.id,
-      };
-    } catch (e: any) {
-      this.logger.error(`Registration failed: ${e.message}`);
+    } catch (error) {
+      // A throttled, over-quota or unreachable gateway waits for its retry time
+      // instead of spending the job's attempts back to back.
+      if (error instanceof ProviderDeferred)
+        return delayBatch(job, token, error);
+      this.logger.error(
+        `Job ${job.id} failed: ${error instanceof Error ? error.message : error}`,
+      );
       // A rejected proof or another owner's claim fails the same way on every retry.
-      if (e instanceof SiteClaimRejectedError)
-        throw new UnrecoverableError(e.message);
-      throw e;
+      if (error instanceof SiteClaimRejectedError)
+        throw new UnrecoverableError(error.message);
+      throw error;
     }
   }
 
-  async registerDrep(dto: createDrepDto) {
-    const result = await claimSiteProfile(this.voltaireService, dto);
+  async registerDrep(input: SiteClaimInput) {
+    const result = await claimSiteProfile(this.db, input);
     return {
       insertedDrep: { id: result.profileId },
       insertedSig: result.signature,

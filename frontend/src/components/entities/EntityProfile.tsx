@@ -443,6 +443,9 @@ function Head({ profile }: { profile: Profile }) {
   // Linked wallets are not published yet (#516): never say "0 wallets linked".
   if (status === 'claimed' || (status === 'wallet-linked' && !wallets))
     line = t('statusLine.claimed', { date: since });
+  // Only a profile whose last manager went can be not claimed with links in force.
+  else if (status === 'unclaimed' && wallets)
+    line = t('statusLine.notClaimedLinked', { date: since, count: wallets });
   else if (status === 'wallet-linked')
     line = t('statusLine.walletLinked', {
       date: since,
@@ -483,7 +486,10 @@ export function EntityProfileHeader({ profile }: { profile: Profile }) {
           {t('stale.body', { date: date(profile.readAt) })}
         </Alert>
       )}
-      <EntityOwnershipBand slug={profile.slug} />
+      <EntityOwnershipBand
+        slug={profile.slug}
+        name={profile.identity.name.value}
+      />
       <RouteNavigation
         label={t('tabs.label')}
         items={[

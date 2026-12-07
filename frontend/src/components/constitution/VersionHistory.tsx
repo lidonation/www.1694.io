@@ -1,4 +1,3 @@
-import { useFormatter } from 'next-intl';
 import { useConstitutionReaderTranslations } from '@/lib/constitutionReaderMessages';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
@@ -11,7 +10,6 @@ import type {
 } from '@/lib/constitutionHistory';
 import {
   constitutionCompareHref,
-  constitutionEpochDate,
   constitutionHistoryId,
   constitutionPath,
   compareDefaults,
@@ -19,6 +17,7 @@ import {
   shortHash,
   type HistoryLine,
 } from '@/lib/constitutionReader';
+import { useConstitutionDates } from './useConstitutionDates';
 import { GovernanceActionLink } from './VersionActions';
 import { VersionPickers } from './VersionPickers';
 import { versionBadge } from './versionStatus';
@@ -41,19 +40,13 @@ function HistoryLineText({
   network: ConstitutionHistory['network'];
 }) {
   const t = useConstitutionReaderTranslations();
-  const format = useFormatter();
+  const dates = useConstitutionDates(network);
   const line = historyLine(version, row.status);
   if (!line) return null;
   const { key, ...values } = line;
   const text =
     'e' in values
-      ? t(key, {
-          e: values.e,
-          d: format.dateTime(constitutionEpochDate(network, values.e), {
-            dateStyle: 'long',
-            timeZone: 'UTC',
-          }),
-        })
+      ? t(key, { e: values.e, d: dates.epoch(values.e) })
       : t(key, values);
   return <p className="type-body-small text-text-secondary">{text}</p>;
 }

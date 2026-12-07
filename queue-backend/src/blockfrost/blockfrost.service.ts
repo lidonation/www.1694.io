@@ -23,6 +23,17 @@ interface RequestOptions {
 // Byte ceiling for governance anchor files from any IPFS or public gateway.
 export const MAX_ANCHOR_BYTES = 2 * 1024 * 1024;
 
+/** A ledger 404 becomes `null`; a deferral or any other failure still throws. */
+export async function nullIfNotFound<T>(read: Promise<T>): Promise<T | null> {
+  try {
+    return await read;
+  } catch (error) {
+    if (error instanceof HttpException && error.getStatus() === 404)
+      return null;
+    throw error;
+  }
+}
+
 @Injectable()
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
@@ -310,7 +321,7 @@ export class BlockfrostService {
   async getStakeAddressInfo(stakeAddress: string) {
     return this.executeWithFallback({
       method: 'GET',
-      endpoint: `/accounts/${stakeAddress}`,
+      endpoint: `/accounts/${encodeURIComponent(stakeAddress)}`,
     });
   }
 
@@ -346,7 +357,7 @@ export class BlockfrostService {
   async getDRepInfo(drepId: string) {
     return this.executeWithFallback<any>({
       method: 'GET',
-      endpoint: `/governance/dreps/${drepId}`,
+      endpoint: `/governance/dreps/${encodeURIComponent(drepId)}`,
     });
   }
 
@@ -415,16 +426,12 @@ export class BlockfrostService {
   async getPoolMetadata(
     poolId: string,
   ): Promise<{ name?: string; ticker?: string } | null> {
-    try {
-      return await this.executeWithFallback({
+    return nullIfNotFound(
+      this.executeWithFallback({
         method: 'GET',
         endpoint: `/pools/${encodeURIComponent(poolId)}/metadata`,
-      });
-    } catch (error) {
-      if (error instanceof HttpException && error.getStatus() === 404)
-        return null;
-      throw error;
-    }
+      }),
+    );
   }
 
   async getAllDRepsWithPagination(page = 1, count = 100, order = 'asc') {

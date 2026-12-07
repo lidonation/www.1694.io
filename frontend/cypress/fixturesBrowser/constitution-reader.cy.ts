@@ -99,7 +99,7 @@ describe('Constitution reader', () => {
         'Checked by the script',
         'Left to voters and the Constitutional Committee',
       ].map((name) =>
-        [...doc.querySelectorAll('#guardrails ~ * h3, section h3')]
+        [...doc.querySelectorAll('section[aria-labelledby=guardrails] h3')]
           .find((heading) => heading.textContent === name)!
           .getBoundingClientRect(),
       );

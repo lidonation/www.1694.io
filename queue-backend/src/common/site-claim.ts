@@ -28,6 +28,15 @@ function drepAliases(id: string): string[] {
   }
 }
 
+/** Claim forms submit CIP-105; Timeline readers match the gateway's CIP-129 form. */
+function chainDrepId(id: string): string {
+  try {
+    return DRep.from_bech32(id).to_bech32(true);
+  } catch {
+    return id;
+  }
+}
+
 /**
  * Mirrored in backend and queue; equality is tested across the image boundary.
  * `authorize` runs under the claim lock before any read or write, so a proof
@@ -84,11 +93,6 @@ export async function claimSiteProfile(
       };
     }
 
-    // Claim forms submit CIP-105; Timeline readers match the chain's own form.
-    const [chain] = await manager.query<{ drep_id: string }[]>(
-      'SELECT drep_id FROM dreps WHERE drep_id=ANY($1::text[]) ORDER BY drep_id LIMIT 1',
-      [profileAliases],
-    );
     const [profile] = await manager.query<{ id: number }[]>(
       'INSERT INTO drep DEFAULT VALUES RETURNING id',
     );
@@ -123,7 +127,7 @@ export async function claimSiteProfile(
       [
         `profile-claim:${profile.id}`,
         profile.id,
-        chain?.drep_id ?? input.drep_bech32,
+        chainDrepId(input.drep_bech32),
         actor.id,
         input.stake_addr,
         input.voter_id,

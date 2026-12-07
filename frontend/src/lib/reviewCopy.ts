@@ -44,6 +44,7 @@ export const sectionLabels: Record<ReviewSection, string> = {
   changes: 'Changes waiting',
   plutus: 'Plutus scripts',
   ties: 'Ties',
+  'action-surveys': 'Action surveys',
   entities: 'Entities',
 };
 /** The sentence under each queue's name: what to check (spec 18 section 4). */
@@ -57,6 +58,8 @@ export const sectionIntros: Record<ReviewSection, string> = {
   plutus:
     'The deposit of these actions returns to a script address. The transaction was found on chain, but only a person can tell whether the script lets the entity, and only the entity, spend from it. Publish the link or refuse it.',
   ties: 'A manager asks here to tie a governance action that is not listed to their entity. A person checks it before anything is published.',
+  'action-surveys':
+    'Pin an existing CIP-179 survey before the action has been indexed for six hours. A qualifying linked survey takes priority.',
   entities:
     'Look up an entity to see its wallet links in force, its managers and the actions tied to it.',
 };

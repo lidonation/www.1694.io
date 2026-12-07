@@ -34,25 +34,11 @@ export type DRepClaimJobData = {
 export type DRepClaimJobResponse = {
   success: boolean;
   message: string;
-  isRegistered?: boolean;
+  isRegistered: boolean;
   stakeKey?: string;
-  signature?: string;
-  signatureKey?: string;
   view?: string;
-  deposit?: string;
-  retired?: boolean;
+  drepId?: number;
 };
-
-export class createDrepDto {
-  stake_addr?: string;
-  voter_id?: string;
-  drep_bech32?: string;
-  signatures: {
-    signature: string;
-    key: string;
-    type: 'drep' | 'signer';
-  }[];
-}
 
 export type StakeSyncJobData = {
   epochNo?: number;
