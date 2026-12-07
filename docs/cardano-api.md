@@ -51,6 +51,8 @@ Chain data comes only from the Cardano gateway (`CARDANO_API_URL`,
 [remove chain sync](specs/remove-chain-sync.md), R3. Both services refuse to
 start without the gateway pair, and the backend also requires
 `CARDANO_NETWORK` (`preview` or `mainnet`) and an https `KOIOS_TREASURY_URL`.
+For the Preview API/queue quota mode and rollback, see [Cardano quota rollout](blockfrost-quota-rollout.md#current-routing-charge-the-provider-not-the-gateway-request).
+
 The Helm chart sets `CARDANO_API_URL` and `CARDANO_NETWORK` from
 `cardanoApi.network`. Outside Helm, set them yourself. The clients trim
 surrounding whitespace and trailing URL slashes. The URL must be an absolute

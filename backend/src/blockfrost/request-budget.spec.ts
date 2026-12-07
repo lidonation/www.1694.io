@@ -63,6 +63,37 @@ describe('provider error classification and safe configuration', () => {
   ])('rejects unsafe configuration %j', (settings) => {
     expect(() => setup(settings)).toThrow();
   });
+  it.each([
+    'https://cardano-preview.blockfrost.io/api/v0',
+    'http://koios-gateway-mainnet-koios-gateway.koios-gateway.svc.cluster.local/api/v0',
+    'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local.example/api/v0',
+  ])(
+    'refuses egress mode outside the configured private gateway: %s',
+    (url) => {
+      expect(() =>
+        setup({
+          CARDANO_NETWORK: 'preview',
+          CARDANO_API_URL: url,
+          CARDANO_QUOTA_ACCOUNTING: 'gateway-egress',
+        }),
+      ).toThrow('private Cardano gateway');
+    },
+  );
+  it('keeps the explicit batch stop switch in gateway mode', async () => {
+    const { budget } = setup({
+      CARDANO_QUOTA_ACCOUNTING: 'gateway-egress',
+      CARDANO_NETWORK: 'preview',
+      CARDANO_API_URL:
+        'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0',
+      CARDANO_DAILY_LIMIT: '100',
+      CARDANO_BATCH_DAILY_LIMIT: '0',
+      CARDANO_QUOTA_RESET_UTC_HOUR: '0',
+    });
+    await expect(budget.acquire('shared', true)).rejects.toMatchObject({
+      reason: 'configuration',
+    });
+    await expect(budget.acquire('shared', false)).resolves.toBeUndefined();
+  });
   it('does not circuit-break an authoritative 404', async () => {
     const { budget, db } = setup();
     await expect(

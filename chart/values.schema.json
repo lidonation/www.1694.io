@@ -5,6 +5,16 @@
     "preserveExistingAppEnv": {
       "type": "boolean"
     },
+    "cardanoApi": {
+      "type": "object",
+      "properties": {
+        "gatewayEgressNetworks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["preview", "mainnet"] }
+        }
+      }
+    },
     "analytics": {
       "type": "object",
       "properties": {
