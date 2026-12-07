@@ -51,10 +51,8 @@ alone is not database statement time. Do not infer this from mocked tests.
 
 ## Not migrated
 
-- Delegation analytics needs historical network-wide stake-address membership
-  and movements. The gateway catalogue provides per-address history and
-  current per-DRep delegators; neither is an equivalent population snapshot.
-  The existing readers and display remain unchanged.
+- Delegation analytics: see "Delegation" below. Its service no longer reads
+  synced tables; three of its four series have no exact gateway source.
 - The remaining DRep and voting body aggregates, treasury dashboard and voting
   power history, stake/freshness helpers, directory/profile metrics and
   governance outlook have not been migrated or verified schema-free. The pots
@@ -63,3 +61,21 @@ alone is not database statement time. Do not infer this from mocked tests.
 - The application-wide schema-absence test, remaining chart checks, and
   mainnet/preview timings and total request budget remain release gates. Leave
   the work item open and do not drop the synced tables.
+
+## Delegation
+
+`/analytics/delegation` no longer reads `delegation_stake_epochs`,
+`drep_timeline_event` or `delegation_size_epochs`. Each series was checked
+against the gateway catalogue; none below is approximated. Unavailable series
+keep their shape with `status: "unavailable"`, a bounded `reason` and no
+points, and the existing per-chart unavailable state renders them.
+
+| Series                       | Gateway candidate                                                   | Outcome                         | Reason                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stakedAda`                  | `drep-distribution/{epoch}` totals, `spo-distribution/{epoch}` sums | Unavailable                     | `gateway_stake_split_not_equivalent`: the series is each address's `epoch_stake` classified by its latest vote delegation before the epoch. `drep_distr` is voting power (stake plus rewards, whether or not pool-delegated), so DRep plus automatic totals cannot be subtracted from pool stake to give "no governance delegation".                      |
+| `changes`, `changedInPeriod` | `activity/events?category=delegation`, `activity/epochs/{epoch}`    | Unavailable                     | `gateway_delegation_movements_not_reproducible`: events carry no stake amounts, no stake deregistrations (removed), and no previous target; resolving first/changed needs one `stake/{address}/delegations` read per event, outside the request budget. Epoch counts are certificates, not addresses. History is also gated by `activityHistoryComplete`. |
+| `sizes`, `latestSize`        | none                                                                | Unavailable                     | `gateway_size_bands_not_available`: no per-address stake list for the network.                                                                                                                                                                                                                                                                            |
+| `delegators`                 | unchanged                                                           | From the DRep analytics service | Migrated with that service, not here.                                                                                                                                                                                                                                                                                                                     |
+
+The response stays `200` while the chain epoch is known, so the delegator
+chart is unaffected; a missing chain epoch is still `503`.
