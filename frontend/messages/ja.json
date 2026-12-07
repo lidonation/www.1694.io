@@ -2874,6 +2874,7 @@
     "dao-contract": "DAOコントラクト",
     "mixed": "オンチェーンとオフチェーン",
     "unavailable": "未取り込み",
+    "actionUnavailable": "現在チェーンを読み取れません。数分後にもう一度お試しください。",
     "notPublished": "未公開",
     "actionId": "トランザクションハッシュとインデックス",
     "cip129": "CIP-129 アクションID",

@@ -1,12 +1,29 @@
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { Proposal } from 'src/entities/governance/proposal.entity';
+import {
+  GatewayActions,
+  actionRef,
+  mapBounded,
+  type GatewayAction,
+} from 'src/governance/gateway-actions';
+import { anchorText } from 'src/governance-actions/action-text';
+import { resolveActionId } from './proposal-votes.service';
 
 /** Indexed governance action reference: `<tx hash>#<index>`. */
 export const ACTION_REFERENCE = /^([a-f0-9]{64})#(\d+)$/;
+
+const SEARCH_LIMIT = 20;
+const date = (raw: string | null | undefined) =>
+  raw && Number.isFinite(new Date(raw).getTime())
+    ? new Date(raw).toISOString()
+    : null;
 
 @Injectable()
 export class ProposalsService {
@@ -14,163 +31,136 @@ export class ProposalsService {
     @InjectDataSource('default')
     private readonly dataSource: DataSource,
     private readonly blockfrostService: BlockfrostService,
+    private readonly gateway: GatewayActions,
   ) {}
 
+  /** Actions whose id, transaction, type or trusted title contains `query`, newest first. */
   async getProposalByQuery(query: string) {
-    const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
-    const proposals = await this.dataSource
-      .getRepository(Proposal)
-      .createQueryBuilder('proposal')
-      .leftJoin('proposal.metadata', 'metadata')
-      .addSelect([
-        'metadata.proposalId',
-        'metadata.jsonMetadata',
-        'metadata.error',
-        'metadata.anchorCheck',
-      ])
-      .where('proposal.id ILIKE :query', { query: pattern })
-      .orWhere('proposal.txHash ILIKE :query', { query: pattern })
-      .orWhere('proposal.governanceType ILIKE :query', { query: pattern })
-      // Match only the title proposalContent() would return, never an untrusted anchor's.
-      .orWhere(
-        `COALESCE(metadata.anchor_check,'match')='match'
-          AND COALESCE(jsonb_typeof(metadata.error),'null')='null'
-          AND COALESCE(metadata.json_metadata->'body'->'title'->>'@value',
-            CASE WHEN jsonb_typeof(metadata.json_metadata->'body'->'title')='string'
-              THEN metadata.json_metadata->'body'->>'title' END) ILIKE :query`,
-        { query: pattern },
+    const needle = query.toLowerCase();
+    const { actions, updatedAt } = await this.gateway.snapshot();
+    // Only titles already known are searched, so a search never fans out to the gateway.
+    const matches = await mapBounded(actions, async (action) => {
+      const title = anchorText(await this.gateway.knownAnchor(action), 'title');
+      return [
+        action.id,
+        action.tx_hash,
+        action.governance_type,
+        title ?? '',
+      ].some((text) => text.toLowerCase().includes(needle))
+        ? { action, title }
+        : null;
+    });
+    const found = matches
+      .filter((m): m is { action: GatewayAction; title: string | null } => !!m)
+      .sort(
+        (a, b) =>
+          (date(b.action.submitted_at) ?? '').localeCompare(
+            date(a.action.submitted_at) ?? '',
+          ) || a.action.id.localeCompare(b.action.id),
       )
-      .orderBy('proposal.createdAt', 'DESC')
-      .limit(20)
-      .getMany();
-
-    return proposals.map((p) => ({
-      ...this.serializeProposal(p),
-      title: this.proposalContent(p).title,
+      .slice(0, SEARCH_LIMIT);
+    return mapBounded(found, async ({ action, title }) => ({
+      ...(await this.serializeProposal(action, updatedAt)),
+      // The few returned results may read a title the search could not see yet.
+      title: title ?? anchorText(await this.gateway.anchor(action), 'title'),
     }));
   }
 
   async getProposalById(id: string) {
-    const reference = ACTION_REFERENCE.exec(id);
-    if (
-      reference &&
-      (!Number.isSafeInteger(Number(reference[2])) ||
-        Number(reference[2]) > 65535)
-    )
-      throw new NotFoundException('Action index is out of range');
-    const builder = this.dataSource
-      .getRepository(Proposal)
-      .createQueryBuilder('proposal')
-      .leftJoinAndSelect('proposal.metadata', 'metadata');
-    const proposal = await (
-      reference
-        ? builder.where(
-            'proposal.txHash = :txHash AND proposal.certIndex = :certIndex',
-            { txHash: reference[1], certIndex: Number(reference[2]) },
-          )
-        : builder.where('proposal.id = :id', { id })
-    ).getOne();
+    let ref: string;
+    try {
+      ref = resolveActionId(id);
+    } catch (error) {
+      if (error instanceof BadRequestException)
+        throw new NotFoundException(`Proposal ${id} not found`);
+      throw error;
+    }
+    const action = await this.gateway.find(ref);
+    if (!action) throw new NotFoundException(`Proposal ${id} not found`);
 
-    if (!proposal) throw new NotFoundException(`Proposal ${id} not found`);
-
-    const tallies = await loadGovernanceTallies(
-      this.dataSource,
-      this.blockfrostService,
-      [proposal.id],
-    );
-    const tally = tallies.get(proposal.id);
-    const [facts] = await this.dataSource.query<
-      Array<{
-        withdrawals: {
-          address: string;
-          amountLovelace: string;
-          isScript: boolean;
-        }[];
-        epochs: { epoch: number; start: string; end: string }[];
-      }>
-    >(
-      `SELECT
-      (SELECT COALESCE(jsonb_agg(jsonb_build_object('address',stake_address,'amountLovelace',amount_lovelace::text,'isScript',is_script) ORDER BY stake_address),'[]'::jsonb) FROM proposal_withdrawals WHERE proposal_id=$1) AS withdrawals,
-      (SELECT COALESCE(jsonb_agg(jsonb_build_object('epoch',epoch_no,'start',start_time,'end',end_time)),'[]'::jsonb) FROM governance_epochs WHERE epoch_no=ANY($2::integer[])) AS epochs`,
-      [
-        proposal.id,
-        [
-          proposal.submissionEpoch,
-          proposal.ratifiedEpoch,
-          proposal.enactedEpoch,
-          proposal.expiredEpoch,
-          proposal.droppedEpoch,
-          proposal.expirationEpoch,
-        ].filter((e) => typeof e === 'number'),
-      ],
-    );
-    const date = (raw: Date | string | null | undefined) =>
-      raw && Number.isFinite(new Date(raw).getTime())
-        ? new Date(raw).toISOString()
-        : null;
-    const point = (epoch: number | null | undefined, end = false) => ({
-      epoch: epoch ?? null,
-      date: date(
-        facts?.epochs?.find((e) => e.epoch === epoch)?.[end ? 'end' : 'start'],
-      ),
+    const treasury = action.governance_type === 'treasury_withdrawals';
+    const epochs = [
+      action.ratified_epoch,
+      action.enacted_epoch,
+      action.expired_epoch,
+      action.dropped_epoch,
+      action.expiration,
+    ].filter((e): e is number => e !== null);
+    const [snapshot, anchor, withdrawals, bounds, tallies, base] =
+      await Promise.all([
+        this.gateway.snapshot(),
+        this.gateway.anchor(action),
+        treasury ? this.gateway.withdrawals(action) : Promise.resolve([]),
+        this.gateway.epochBounds(epochs),
+        loadGovernanceTallies(this.dataSource, this.blockfrostService, [
+          action.id,
+        ]),
+        this.serializeProposal(action),
+      ]);
+    const tally = tallies.get(action.id);
+    const point = (epoch: number | null, end = false) => ({
+      epoch,
+      date:
+        epoch === null
+          ? null
+          : (bounds.get(epoch)?.[end ? 'end' : 'start'] ?? null),
     });
     const terminal = [
-      ['enacted', proposal.enactedEpoch],
-      ['ratified', proposal.ratifiedEpoch],
-      ['expired', proposal.expiredEpoch],
-      ['dropped', proposal.droppedEpoch],
+      ['enacted', action.enacted_epoch],
+      ['ratified', action.ratified_epoch],
+      ['expired', action.expired_epoch],
+      ['dropped', action.dropped_epoch],
     ] as const;
-    const reached = terminal.find(([, epoch]) => typeof epoch === 'number');
+    const reached = terminal.find(([, epoch]) => epoch !== null);
     let status: string = reached?.[0] ?? 'unknown';
     if (!reached && tally?.tallyState === 'open') status = 'voting';
-    const { title, body } = this.proposalContent(proposal);
+    const withdrawalTotal = treasury
+      ? withdrawals
+          .reduce((sum, w) => sum + BigInt(w.amountLovelace), 0n)
+          .toString()
+      : null;
     const endEpoch =
-      proposal.enactedEpoch ??
-      proposal.ratifiedEpoch ??
-      proposal.expiredEpoch ??
-      proposal.droppedEpoch;
+      action.enacted_epoch ??
+      action.ratified_epoch ??
+      action.expired_epoch ??
+      action.dropped_epoch;
     let meaning = 'No enactment recorded.';
-    if (proposal.governanceType === 'info_action')
+    if (action.governance_type === 'info_action')
       meaning = 'An info action is not enacted. The vote is a signal.';
-    else if (typeof proposal.enactedEpoch === 'number') {
-      meaning = `Enacted in epoch ${proposal.enactedEpoch}`;
-      if (
-        proposal.withdrawalTotalLovelace !== null &&
-        proposal.withdrawalTotalLovelace !== undefined
-      )
-        meaning += ` · ${proposal.withdrawalTotalLovelace} lovelace withdrawn`;
+    else if (action.enacted_epoch !== null) {
+      meaning = `Enacted in epoch ${action.enacted_epoch}`;
+      if (withdrawalTotal !== null)
+        meaning += ` · ${withdrawalTotal} lovelace withdrawn`;
     }
 
     return {
-      ...this.serializeProposal(proposal),
-      actionRef: `${proposal.txHash}#${proposal.certIndex}`,
-      readAt: date(proposal.updatedAt),
-      title,
+      ...base,
+      updatedAt: snapshot.updatedAt,
+      actionRef: actionRef(action),
+      readAt: snapshot.updatedAt,
+      title: anchorText(anchor, 'title'),
       status,
       meaning,
-      submissionEpoch: proposal.submissionEpoch ?? null,
-      withdrawalTotalLovelace: proposal.withdrawalTotalLovelace ?? null,
-      withdrawals: facts?.withdrawals ?? [],
-      withdrawalsAvailability:
-        proposal.factsVersion > 0 ? 'measured' : 'not imported',
+      submissionEpoch: action.submitted_epoch,
+      withdrawalTotalLovelace: withdrawalTotal,
+      withdrawals,
+      withdrawalsAvailability: 'measured',
       lifecycle: {
         submission: {
-          epoch: proposal.submissionEpoch ?? null,
-          date: date(proposal.blockTime),
+          epoch: action.submitted_epoch,
+          date: date(action.submitted_at),
         },
-        ratification: point(proposal.ratifiedEpoch),
-        enactment: point(proposal.enactedEpoch),
+        ratification: point(action.ratified_epoch),
+        enactment: point(action.enacted_epoch),
         end:
-          typeof endEpoch === 'number'
-            ? point(endEpoch)
-            : point(proposal.expirationEpoch, true),
+          endEpoch !== null ? point(endEpoch) : point(action.expiration, true),
       },
-      metadata: proposal.metadata
+      metadata: action.anchor_url
         ? {
-            url: proposal.metadata.url,
-            hash: proposal.metadata.hash,
-            body,
-            state: proposal.metadata.anchorCheck ?? null,
+            url: action.anchor_url,
+            hash: action.anchor_hash,
+            body: anchor.state === 'match' ? anchor.document : null,
+            state: anchor.state,
           }
         : null,
       votes: tally?.voteCounts ?? {},
@@ -178,44 +168,23 @@ export class ProposalsService {
     };
   }
 
-  private proposalContent(proposal: Proposal) {
-    const metadata = proposal.metadata;
-    const trusted =
-      metadata &&
-      !metadata.error &&
-      (metadata.anchorCheck === 'match' ||
-        metadata.anchorCheck === null ||
-        metadata.anchorCheck === undefined);
-    const body: unknown = trusted ? metadata.jsonMetadata : null;
-    const object = (value: unknown): Record<string, unknown> =>
-      value && typeof value === 'object' && !Array.isArray(value)
-        ? (value as Record<string, unknown>)
-        : {};
-    const rawTitle = object(object(body).body).title;
-    let title: string | null = null;
-    if (typeof rawTitle === 'string') title = rawTitle;
-    else if (typeof object(rawTitle)['@value'] === 'string')
-      title = object(rawTitle)['@value'] as string;
-    return { title, body };
-  }
-
-  private serializeProposal(proposal: Proposal) {
+  private async serializeProposal(action: GatewayAction, readAt?: string) {
     return {
-      id: proposal.id,
-      txHash: proposal.txHash,
-      certIndex: proposal.certIndex,
-      governanceType: proposal.governanceType,
-      governanceDescription: proposal.governanceDescription as unknown,
-      depositLovelace: proposal.depositLovelace,
-      returnStakeAddress: proposal.returnStakeAddress,
-      ratifiedEpoch: proposal.ratifiedEpoch,
-      enactedEpoch: proposal.enactedEpoch,
-      droppedEpoch: proposal.droppedEpoch,
-      expiredEpoch: proposal.expiredEpoch,
-      expirationEpoch: proposal.expirationEpoch,
-      blockTime: proposal.blockTime,
-      createdAt: proposal.createdAt,
-      updatedAt: proposal.updatedAt,
+      id: action.id,
+      txHash: action.tx_hash,
+      certIndex: action.cert_index,
+      governanceType: action.governance_type,
+      governanceDescription: await this.gateway.description(action),
+      depositLovelace: action.deposit,
+      returnStakeAddress: action.return_address,
+      ratifiedEpoch: action.ratified_epoch,
+      enactedEpoch: action.enacted_epoch,
+      droppedEpoch: action.dropped_epoch,
+      expiredEpoch: action.expired_epoch,
+      expirationEpoch: action.expiration,
+      blockTime: date(action.submitted_at),
+      createdAt: date(action.submitted_at),
+      updatedAt: readAt ?? null,
     };
   }
 }

@@ -73,6 +73,10 @@ changes.
 - Entity profile (#504): the public page of an entity at `/cardano-treasury-funded-entities/<slug>`: head with the status in words and mark, Profile and Record tabs, and Identity (every detail with its source and date), Governance actions, Off-chain proposals, Funds, Linked wallets, Also on 1694.io and Raise a dispute, with the side column from 1024 px. A group-entity shows one block in place of its proposals and figures. Loading, could not load (503), stale and unknown address (404) states; retired aliases redirect with 308. Published profiles join the sitemap.
 - Shared Entities parts (#502): entity status (Not claimed / Claimed / Claimed · wallet linked, told apart by word and mark), initials tile, entity card, entity line, link block and the public linked-wallet row. The figure stub gains the entity's claim and link-a-wallet calls to action, a badge-only form for cards, and Not attributable beside it; an on-chain zero can say "The chain shows none."
 
+### Changed
+
+- Governance actions, `/proposals/:id`, `/proposals?query=` and cycle mandate cards read from the Cardano gateway instead of the synced proposal tables (remove-chain-sync R4 slice 1). The action list is held in memory per backend process (open actions every 60 s, everything every 15 min); anchors, withdrawals and descriptions are cached in Redis under `chain:<network>:`. Searches match only titles already cached, so a search never fans out to one gateway request per action. A gateway failure marks only that mandate or linked action unavailable, and an action without a tally row reports `tallyState: 'unknown'`. See `docs/specs/remove-chain-sync.md`.
+
 ### Fixed
 
 - Signing in no longer claims a DRep profile. The old login path linked a profile from a stake-key signature alone, which does not prove control of the DRep key; a profile is now claimed only with a DRep-key proof. Existing claims are unchanged.

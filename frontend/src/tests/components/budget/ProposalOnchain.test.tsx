@@ -219,3 +219,23 @@ test('measured withdrawals with no rows show the recipient as unavailable', () =
     0,
   );
 });
+test('a linked action the gateway could not read keeps its id and says so, never "Not imported"', () => {
+  const input = onchainEnvelope();
+  const record = input.record as unknown as Record<string, unknown>;
+  record.action = {
+    availability: 'unavailable',
+    id: 'gov_action1x',
+    reason: 'The Cardano gateway could not read this action.',
+  };
+  page(input);
+  const identity = screen
+    .getByRole('heading', { name: 'On-chain identity' })
+    .closest('section')!;
+  expect(identity.textContent).toContain('gov_action1x');
+  expect(
+    within(identity).getByText(
+      'The chain could not be read just now. Try again in a few minutes.',
+    ),
+  ).toBeInTheDocument();
+  expect(within(identity).queryByText('Not imported')).not.toBeInTheDocument();
+});

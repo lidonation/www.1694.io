@@ -149,8 +149,8 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
   const lumpSumId = () => {
     if (chain?.lumpSumAction?.availability === 'imported')
       return chain.lumpSumAction.action.id;
-    if (chain?.lumpSumAction?.availability === 'not imported')
-      return chain.lumpSumAction.id;
+    if (chain?.lumpSumAction && 'id' in chain.lumpSumAction)
+      return chain.lumpSumAction.id || null;
     return null;
   };
   const lifecycleDate = (
@@ -274,7 +274,13 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
         {chain?.action && 'id' in chain.action && chain.action.id && (
           <dl>{identity(t('actionId'), chain.action.id)}</dl>
         )}
-        {missing()}
+        {chain?.action?.availability === 'unavailable' ? (
+          <p className="type-body-small text-text-secondary">
+            {t('actionUnavailable')}
+          </p>
+        ) : (
+          missing()
+        )}
       </>
     );
   };

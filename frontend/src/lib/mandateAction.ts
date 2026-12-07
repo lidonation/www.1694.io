@@ -10,6 +10,11 @@ export const mandateActionSchema = z.discriminatedUnion('availability', [
     reason: z.string(),
   }),
   z.object({
+    availability: z.literal('unavailable'),
+    id: z.string().min(1),
+    reason: z.string(),
+  }),
+  z.object({
     availability: z.literal('imported'),
     action: z.object({
       id: z.string().min(1),

@@ -2874,6 +2874,7 @@
     "dao-contract": "DAO-Vertrag",
     "mixed": "On- und Off-Chain",
     "unavailable": "Nicht importiert",
+    "actionUnavailable": "Die Chain konnte gerade nicht gelesen werden. Versuchen Sie es in einigen Minuten erneut.",
     "notPublished": "Nicht veröffentlicht",
     "actionId": "Transaktions-Hash und Index",
     "cip129": "CIP-129-Aktions-ID",

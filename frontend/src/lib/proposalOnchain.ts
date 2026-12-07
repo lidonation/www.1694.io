@@ -71,7 +71,13 @@ const actionField = z.unknown().transform((value) => {
   const parsed = proposalAction.safeParse(candidate);
   if (parsed.success)
     return { availability: 'imported' as const, action: parsed.data };
-  const unavailable = missing.extend({ id: z.string() }).safeParse(value);
+  // `unavailable`: the gateway could not read the action just now; keep its id.
+  const unavailable = missing
+    .extend({
+      availability: z.enum(['not published', 'not imported', 'unavailable']),
+      id: z.string(),
+    })
+    .safeParse(value);
   return unavailable.success
     ? unavailable.data
     : { availability: 'not imported' as const, reason: '', id: '' };

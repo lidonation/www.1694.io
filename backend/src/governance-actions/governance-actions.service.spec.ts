@@ -1,0 +1,268 @@
+import { ServiceUnavailableException } from '@nestjs/common';
+import { describe, expect, it, vi } from 'vitest';
+import type { GatewayAction } from 'src/governance/gateway-actions';
+import { governanceActionsQuerySchema } from './governance-actions.schemas';
+import { GovernanceActionsService } from './governance-actions.service';
+
+const TX = (n: number) => n.toString(16).padStart(64, '0');
+const action = (
+  n: number,
+  overrides: Partial<GatewayAction> = {},
+): GatewayAction => ({
+  id: `gov_action${n}`,
+  tx_hash: TX(n),
+  cert_index: 0,
+  governance_type: 'info_action',
+  status: 'voting_open',
+  deposit: '100000000000',
+  return_address: 'stake_test1uqret',
+  submitted_epoch: 1190 + n,
+  submitted_at: `2026-01-${String(10 + n).padStart(2, '0')}T00:00:00Z`,
+  expiration: 1206,
+  ratified_epoch: null,
+  enacted_epoch: null,
+  dropped_epoch: null,
+  expired_epoch: null,
+  anchor_url: `https://example.org/${n}.jsonld`,
+  anchor_hash: `hash${n}`,
+  ...overrides,
+});
+
+const titles: Record<string, string> = {
+  hash1: 'Fund the explorer',
+  hash2: 'Raise the fee',
+  hash3: 'Hard fork',
+  hash4: 'Treasury for tooling',
+};
+const totals: Record<string, string> = { hash1: '50', hash4: '900' };
+
+function setup(actions: GatewayAction[]) {
+  const gateway = {
+    snapshot: vi.fn(() =>
+      Promise.resolve({
+        actions,
+        byRef: new Map(actions.map((a) => [`${a.tx_hash}#0`, a])),
+        updatedAt: '2026-02-07T00:00:00.000Z',
+        epoch: 1201,
+      }),
+    ),
+    anchor: vi.fn((a: GatewayAction) =>
+      Promise.resolve(
+        titles[a.anchor_hash ?? '']
+          ? {
+              state: 'match',
+              document: { body: { title: titles[a.anchor_hash ?? ''] } },
+            }
+          : { state: null, document: null },
+      ),
+    ),
+    knownAnchor: vi.fn((a: GatewayAction) =>
+      Promise.resolve(
+        titles[a.anchor_hash ?? '']
+          ? {
+              state: 'match',
+              document: { body: { title: titles[a.anchor_hash ?? ''] } },
+            }
+          : { state: null, document: null },
+      ),
+    ),
+    withdrawals: vi.fn((a: GatewayAction) =>
+      Promise.resolve(
+        a.governance_type === 'treasury_withdrawals'
+          ? [
+              {
+                address: 'a',
+                amountLovelace: totals[a.anchor_hash ?? ''] ?? '1',
+                isScript: false,
+              },
+              { address: 'b', amountLovelace: '1', isScript: false },
+            ]
+          : [],
+      ),
+    ),
+    epochBounds: vi.fn((epochs: number[]) =>
+      Promise.resolve(
+        new Map(
+          epochs.map((e) => [
+            e,
+            {
+              start: new Date(
+                (e - 1200) * 86400_000 + 1770249600_000,
+              ).toISOString(),
+              end: new Date(
+                (e - 1199) * 86400_000 + 1770249600_000,
+              ).toISOString(),
+            },
+          ]),
+        ),
+      ),
+    ),
+  };
+  const db = {
+    query: vi.fn(() =>
+      Promise.resolve([
+        {
+          action_id: `${TX(1)}#0`,
+          link: {
+            group: { slug: 'intersect', name: 'Intersect' },
+            cycle: { slug: '2025', label: '2025 budget' },
+            isMandate: true,
+          },
+        },
+      ]),
+    ),
+  };
+  const governance = { getChainEpoch: vi.fn(() => Promise.resolve(1200)) };
+  return {
+    service: new GovernanceActionsService(
+      db as never,
+      governance as never,
+      gateway as never,
+    ),
+    gateway,
+    db,
+  };
+}
+
+const query = (input: Record<string, unknown> = {}) =>
+  governanceActionsQuerySchema.parse(input);
+
+const four = () => [
+  action(1, { governance_type: 'treasury_withdrawals' }),
+  action(2, { governance_type: 'parameter_change', expiration: 1203 }),
+  action(3, {
+    governance_type: 'hard_fork_initiation',
+    status: 'enacted',
+    ratified_epoch: 1196,
+    enacted_epoch: 1197,
+  }),
+  action(4, { governance_type: 'treasury_withdrawals', expiration: 1199 }),
+];
+
+describe('GovernanceActionsService.list', () => {
+  it('lists newest first with lifecycle status, dates and freshness from the gateway', async () => {
+    const { service, gateway } = setup(four());
+    const page = await service.list(query());
+    expect(page.data.map((r) => [r.id, r.status])).toEqual([
+      ['gov_action4', 'expired'],
+      ['gov_action3', 'enacted'],
+      ['gov_action2', 'voting'],
+      ['gov_action1', 'voting'],
+    ]);
+    expect(page.data[2]).toMatchObject({
+      txHash: TX(2),
+      certIndex: 0,
+      title: 'Raise the fee',
+      type: 'parameter-change',
+      statusEpoch: 1203,
+      statusDate: '2026-02-09T00:00:00.000Z',
+      expirationEpoch: 1203,
+      expirationDate: '2026-02-09T00:00:00.000Z',
+      submissionEpoch: 1192,
+      submissionDate: '2026-01-12T00:00:00.000Z',
+      withdrawalTotalLovelace: null,
+    });
+    expect(page.data[1]).toMatchObject({
+      statusEpoch: 1197,
+      statusDate: '2026-02-02T00:00:00.000Z',
+      expirationEpoch: null,
+      expirationDate: null,
+    });
+    expect(page.data[0].withdrawalTotalLovelace).toBe('901');
+    expect(page).toMatchObject({
+      totalItems: 4,
+      currentPage: 1,
+      itemsPerPage: 10,
+      totalPages: 1,
+      updatedAt: '2026-02-07T00:00:00.000Z',
+      epoch: 1201,
+      chainEpoch: 1200,
+    });
+    expect(gateway.withdrawals).toHaveBeenCalledTimes(2);
+  });
+
+  it('filters by type and status, and searches id, transaction and title', async () => {
+    const { service } = setup(four());
+    const ids = async (q: Record<string, unknown>) =>
+      (await service.list(query(q))).data.map((r) => r.id);
+    expect(await ids({ type: 'treasury-withdrawal' })).toEqual([
+      'gov_action4',
+      'gov_action1',
+    ]);
+    expect(await ids({ status: 'voting' })).toEqual([
+      'gov_action2',
+      'gov_action1',
+    ]);
+    expect(await ids({ q: 'EXPLORER' })).toEqual(['gov_action1']);
+    expect(await ids({ q: 'gov_action3' })).toEqual(['gov_action3']);
+    expect(await ids({ q: TX(2).slice(-6) })).toEqual(['gov_action2']);
+    expect(await ids({ q: '%' })).toEqual([]);
+  });
+
+  it('searches only titles already known, asking the gateway for the returned page alone', async () => {
+    const { service, gateway } = setup(four());
+    await service.list(query({ q: 'gov_action', pageSize: 2 }));
+    expect(gateway.knownAnchor).toHaveBeenCalledTimes(4);
+    expect(gateway.anchor).toHaveBeenCalledTimes(0);
+  });
+
+  it('sorts oldest, by voting end, and by withdrawal size', async () => {
+    const { service } = setup(four());
+    const ids = async (sort: string) =>
+      (await service.list(query({ sort }))).data.map((r) => r.id);
+    expect(await ids('oldest')).toEqual([
+      'gov_action1',
+      'gov_action2',
+      'gov_action3',
+      'gov_action4',
+    ]);
+    expect(await ids('ending')).toEqual([
+      'gov_action2',
+      'gov_action1',
+      'gov_action4',
+      'gov_action3',
+    ]);
+    expect(await ids('withdrawal')).toEqual([
+      'gov_action4',
+      'gov_action1',
+      'gov_action3',
+      'gov_action2',
+    ]);
+  });
+
+  it('pages, and reads titles only for the returned page when not searching', async () => {
+    const { service, gateway } = setup(four());
+    const page = await service.list(query({ page: 2, pageSize: 3 }));
+    expect(page.data.map((r) => r.id)).toEqual(['gov_action1']);
+    expect(page).toMatchObject({ totalItems: 4, totalPages: 2 });
+    expect(gateway.anchor).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds the single curated funding link of each row from the app tables', async () => {
+    const { service, db } = setup(four());
+    const page = await service.list(query({ sort: 'oldest', pageSize: 2 }));
+    expect(db.query).toHaveBeenCalledWith(expect.any(String), [
+      [`${TX(1)}#0`, `${TX(2)}#0`],
+    ]);
+    expect(page.data[0]).toMatchObject({
+      group: { slug: 'intersect', name: 'Intersect' },
+      cycle: { slug: '2025', label: '2025 budget' },
+      isMandate: true,
+    });
+    expect(page.data[1]).toMatchObject({
+      group: null,
+      cycle: null,
+      isMandate: null,
+    });
+  });
+
+  it('fails with 503 when the gateway cannot list actions', async () => {
+    const { service, gateway } = setup([]);
+    gateway.snapshot.mockRejectedValueOnce(
+      new ServiceUnavailableException('down'),
+    );
+    await expect(service.list(query())).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { CycleMandateService } from './cycle-mandate.service';
 import { CycleProposalsService } from '../actions-proposals/cycle-proposals.service';
 import { FundingGroupsController } from './funding-groups.controller';
@@ -7,7 +7,7 @@ import catalogue from './data/catalogue.json';
 import lists from './data/proposal-lists-2026-11-19.json';
 
 describe('one mandate reader on list, cycle and proposal records (#372)', () => {
-  it('distinguishes no mandate, unindexed mandate and failed read', async () => {
+  it('distinguishes no mandate, a mandate not on chain, an unreachable gateway and a failed read', async () => {
     const actions = { getProposalById: vi.fn() };
     const service = new CycleMandateService(actions as never);
     expect(await service.read({ mandateActionId: null })).toBeNull();
@@ -17,9 +17,16 @@ describe('one mandate reader on list, cycle and proposal records (#372)', () => 
       availability: 'not imported',
       id: 'ref',
     });
-    actions.getProposalById.mockRejectedValue(new Error('database offline'));
+    actions.getProposalById.mockRejectedValue(
+      new ServiceUnavailableException('gateway down'),
+    );
+    expect(await service.read({ mandateActionId: 'ref' })).toMatchObject({
+      availability: 'unavailable',
+      id: 'ref',
+    });
+    actions.getProposalById.mockRejectedValue(new Error('programming error'));
     await expect(service.read({ mandateActionId: 'ref' })).rejects.toThrow(
-      'database offline',
+      'programming error',
     );
   });
   it('list and cycle expose the identical canonical Info tally with stake pools, not a local recomputation', async () => {

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { mandateActionField } from '@/lib/mandateAction';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { mandate } from '../fixtures/mandate';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
@@ -148,6 +149,22 @@ test('a boundary-marked unreadable mandate shows the isolated warning', () => {
   expect(
     screen.getByText(/mandate action record could not be read/),
   ).toBeInTheDocument();
+});
+
+test('a mandate the gateway could not read shows the same isolated warning, never zero figures', () => {
+  renderUi(
+    <MandateActionCard
+      mandate={mandateActionField.parse({
+        availability: 'unavailable',
+        id: 'gov_action1x',
+        reason: 'The Cardano gateway could not read this action.',
+      })}
+    />,
+  );
+  expect(
+    screen.getByText(/mandate action record could not be read/),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/₳\s*0\b/)).not.toBeInTheDocument();
 });
 
 test('gate off preserves builder external stand-ins, with no dead internal link', () => {
