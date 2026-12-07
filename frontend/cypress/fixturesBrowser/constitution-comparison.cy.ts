@@ -5,8 +5,10 @@ const pair = '?from=1.0&to=2.4';
 const visit = (query = pair, locale = 'en') =>
   cy.visit(`/${locale}${route}${query}`);
 const root = '.constitution-comparison';
-const activate = (name: string) =>
-  cy.get(`button[aria-label="${name}"]`).focus().type('{enter}');
+const activate = (name: string) => {
+  cy.get(`button[aria-label="${name}"]`).focus();
+  cy.press(Cypress.Keyboard.Keys.ENTER);
+};
 
 describe('Constitution comparison', () => {
   it('uses the API summary, ordered sections, text cues and keyboard change targets', () => {
@@ -67,7 +69,7 @@ describe('Constitution comparison', () => {
     cy.contains('button', '2 unchanged paragraphs').should('be.visible');
     cy.contains('button', '2 unchanged paragraphs').focus().type('{enter}');
     cy.contains('Unchanged first paragraph.').should('be.visible');
-    cy.get('[role=switch]').click();
+    cy.get('[role=switch]').filter(':visible').should('have.length', 1).click();
     cy.get('.comparison-text [data-slot=collapsible-trigger]').should(
       'not.contain.text',
       'unchanged',
@@ -103,8 +105,10 @@ describe('Constitution comparison', () => {
     visit();
     cy.get(`${root} [role=combobox]`).first().focus();
     cy.press(Cypress.Keyboard.Keys.DOWN);
+    cy.get('[role=option][aria-selected=true]').should('have.focus');
     cy.press(Cypress.Keyboard.Keys.UP);
-    cy.focused().should('contain.text', 'Constitution v2.0').type('{enter}');
+    cy.focused().should('contain.text', 'Constitution v2.0');
+    cy.press(Cypress.Keyboard.Keys.ENTER);
     cy.location('search').should('equal', '?from=2.0&to=2.4');
     cy.get(`${root} [role=combobox]`)
       .first()
