@@ -23,6 +23,7 @@ for (const script of [
   'test-action-locales-browser',
   'test-proposal-locales-browser',
   'test-mbo-directory',
+  'test-entities-directory-browser',
 ]) {
   const suite = script.replace(/^test-|-browser$/g, '');
   child = spawn(process.execPath, [`scripts/${script}.mjs`], {

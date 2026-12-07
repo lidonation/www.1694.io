@@ -12,6 +12,7 @@ import {
 import { urls } from '@/constants/urls';
 import fixture from '../../../../cypress/fixtures/entity-profile.json';
 import en from '../../../../messages/en.json';
+import de from '../../../../messages/de.json';
 import { expectNoAxeViolations } from '../ui/helpers';
 
 vi.mock('@/services/requests/getEntityMe', () => ({
@@ -58,7 +59,7 @@ const withStatus = (
   })),
 });
 
-function view(ui: ReactNode) {
+function view(ui: ReactNode, locale: 'en' | 'de' = 'en') {
   return render(
     <QueryClientProvider
       client={
@@ -66,8 +67,8 @@ function view(ui: ReactNode) {
       }
     >
       <NextIntlClientProvider
-        locale="en"
-        messages={en}
+        locale={locale}
+        messages={locale === 'de' ? de : en}
         now={new Date('2026-12-04T12:00:00Z')}
         timeZone="UTC"
       >
@@ -92,6 +93,37 @@ const sections = () =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe('entity profile', () => {
+  test('translates sample funding outcomes, not a group step with the same key and label', () => {
+    const proposals = kijani.proposals!;
+    const custom = {
+      ...proposals.data[1],
+      id: '12345',
+      title: 'Group-authored title',
+      status: { key: 'funded', label: 'Funded' },
+    };
+    const value = {
+      ...kijani,
+      proposals: { ...proposals, data: [custom, ...proposals.data.slice(1)] },
+    };
+    view(
+      <EntityProfile
+        slug={value.slug}
+        result={{ status: 'found', value }}
+        onRetry={() => {}}
+      />,
+      'de',
+    );
+    expect(screen.getByText('Finanziert')).toBeVisible();
+    expect(screen.getByText('Nicht finanziert')).toBeVisible();
+    expect(screen.getByText('Funded').closest('[translate]')).toHaveAttribute(
+      'translate',
+      'no',
+    );
+    expect(
+      screen.getByRole('link', { name: 'Group-authored title' }),
+    ).toBeVisible();
+  });
+
   test('one h1, h2 sections in the order of spec 17 section 6.1, and the head', async () => {
     const { container } = profile(kijani);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);

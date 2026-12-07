@@ -3749,6 +3749,10 @@
       "failed": "We could not load the full list. The first three are still shown."
     },
     "proposals": {
+      "fundingStatus": {
+        "funded": "Funded",
+        "not-funded": "Not funded"
+      },
       "title": "Off-chain proposals ({count})",
       "all": "All {count} proposals",
       "none": "No off-chain proposal is tied to this entity."

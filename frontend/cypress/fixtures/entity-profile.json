@@ -98,7 +98,8 @@
         },
         "status": {
           "key": "funded",
-          "label": "Funded"
+          "label": "Funded",
+          "interfaceLabel": "funded"
         }
       },
       {
@@ -114,7 +115,8 @@
         },
         "status": {
           "key": "not-funded",
-          "label": "Not funded"
+          "label": "Not funded",
+          "interfaceLabel": "not-funded"
         }
       }
     ],

@@ -20,6 +20,7 @@ import ja from '../../../../messages/ja.json';
 import sw from '../../../../messages/sw.json';
 import viMessages from '../../../../messages/vi.json';
 import zh from '../../../../messages/zh.json';
+import walletLinkForbiddenTerms from '../../i18n/walletLinkForbiddenTerms.json';
 import { expectNoAxeViolations } from '../ui/helpers';
 
 vi.mock('@/hooks/usePreferences', () => ({
@@ -380,6 +381,37 @@ describe('link block', () => {
 });
 
 describe('linked wallet', () => {
+  test.each(Object.keys(catalogs) as (keyof typeof catalogs)[])(
+    '%s renders the link without implying ownership, authorship, submission or verification',
+    (locale) => {
+      const forbidden = Object.values(walletLinkForbiddenTerms[locale]).flat();
+      view(<LinkedWallet {...wallet} otherActions={1} />, locale);
+      view(
+        <LinkedWallet {...wallet} method="transaction" provedAt="2025-01-01" />,
+        locale,
+      );
+      for (const row of screen.getAllByRole('article')) {
+        expect(
+          within(row).getByText(catalogs[locale].entityParts.wallet.statement),
+        ).toBeVisible();
+        expect(
+          within(row).getByText(catalogs[locale].entityParts.wallet.disclaimer),
+        ).toBeVisible();
+        const rendered =
+          `${row.textContent} ${row.getAttribute('aria-label')}`.normalize(
+            'NFC',
+          );
+        for (const word of forbidden) {
+          const literal = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const pattern =
+            locale === 'ja' || locale === 'zh'
+              ? literal
+              : `(?<![\\p{L}\\p{M}])${literal}(?![\\p{L}\\p{M}])`;
+          expect(rendered).not.toMatch(new RegExp(pattern, 'iu'));
+        }
+      }
+    },
+  );
   test('the row and its accessible name hold the statement, the method, the date and the disclaimer', () => {
     view(<LinkedWallet {...wallet} />);
     const row = screen.getByRole('article');

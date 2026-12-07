@@ -3641,7 +3641,7 @@
     }
   },
   "entityDirectory": {
-    "title": "Cardano实体",
+    "title": "Cardano 实体",
     "lead": "了解Cardano治理行动和资助提案背后的个人与组织：他们是谁、提交了什么，以及资金的去向。",
     "home": "首页",
     "filters": "查找实体",
@@ -3749,6 +3749,10 @@
       "failed": "无法加载完整列表。前三项仍会显示。"
     },
     "proposals": {
+      "fundingStatus": {
+        "funded": "已获资助",
+        "not-funded": "未获资助"
+      },
       "title": "链下提案（{count}）",
       "all": "全部 {count} 项提案",
       "none": "没有与此实体关联的链下提案。"

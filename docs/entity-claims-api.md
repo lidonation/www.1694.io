@@ -113,11 +113,15 @@ retry. The service never claims that an unacknowledged message was sent.
 ## Delivery gate and handoff
 
 No mail is enabled by this change. A human must approve the exact v1 text in
-`backend/src/entity-claims/claim-mail.service.ts`, resolve the sender discrepancy
+`backend/src/entity-claims/claim-mail-copy.ts`, resolve the sender discrepancy
 with #495, and provide these nonsecret backend runtime settings:
 
 - `CLAIM_MAIL_ENABLED=true`
-- `CLAIM_MAIL_TEXT_APPROVED=v1`
+- `CLAIM_MAIL_TEXT_APPROVED=v1` approves English. Append `de:v1`, `ja:v1`,
+  `sw:v1`, `vi:v1` or `zh:v1` as comma-separated entries only after the
+  exact subject and body for that locale have been approved. The locale is
+  saved at claim submission and reused on resend. If its wording is not
+  approved, the service uses the approved English copy.
 - `CLAIM_MAIL_CONFIRM_URL`: an HTTPS frontend page URL, no query or fragment
 
 The existing SMTP Secret supplies `CLAIM_MAIL_FROM_ADDRESS`, `CLAIM_MAIL_SMTP_HOST`,
