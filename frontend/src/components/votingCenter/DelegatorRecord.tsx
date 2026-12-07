@@ -1,38 +1,357 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useFormatter, useTranslations } from 'next-intl';
+import {
+  endGovernanceSession,
+  getGovernanceSession,
+} from '@/auth/governanceSession';
+import { actionTypeKeys } from '@/components/governance/actionPresentation';
 import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Link } from '@/components/ui/Link';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
+import { SelectButton } from '@/components/ui/SelectButton';
+import { ipfsRationaleUrl } from '@/lib/votingCenterRationale';
+import { rationaleFileUrl } from '@/lib/governanceReference';
+import { Link as TextLink } from '@/components/ui/Link';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
+import { Link } from '@/navigation';
+import {
+  getDelegatorRecord,
+  recordStatuses,
+  type DelegatorRecord as RecordData,
+  type RecordStatus,
+} from '@/services/requests/delegatorRecord';
+import { responseStatus } from '@/services/requests/votingCenter';
 import { getRecordReplies } from '@/services/requests/votingCenterReplies';
-import { useGovernanceSession, votingCenterKey } from './useVotingCenter';
+import { DelegatorTabs } from './DelegatorTabs';
+import { VotingCenterCrumbs } from './DrepQueue';
+import { useSetGovernanceSession, votingCenterKey } from './useVotingCenter';
+
+type Period = RecordData['periods'][number];
+const drepName = (period: Period) => period.name ?? period.drep;
+const card =
+  'rounded-large border border-border-subtle bg-surface-raised p-4 sm:p-6';
+
+function Alignment({ period }: { period: Period }) {
+  const t = useTranslations('votingCenter.record');
+  const format = useFormatter();
+  const { matched, different } = period.counts;
+  const total = matched + different;
+  return total
+    ? t('share', {
+        share: format.number(matched / total, {
+          style: 'percent',
+          maximumFractionDigits: 0,
+        }),
+        matched,
+        total,
+      })
+    : t('noComparison');
+}
+
+export function RecordContents({ data }: { data: RecordData }) {
+  const t = useTranslations('votingCenter.record');
+  const center = useTranslations('votingCenter');
+  const types = useTranslations('governanceReference.type');
+  const format = useFormatter();
+  const [filter, setFilter] = useState<'all' | RecordStatus>('all');
+  const [limit, setLimit] = useState(8);
+  const current = data.periods.find((p) => p.id === data.currentPeriod)!;
+  const nowName = drepName(current);
+  const earlier = data.periods.filter((p) => p.id !== current.id);
+  const filtered = data.actions.filter(
+    (a) => filter === 'all' || a.status === filter,
+  );
+  const groups = new Map<string, RecordData['actions']>();
+  for (const action of filtered.slice(0, limit)) {
+    const group = groups.get(action.period) ?? [];
+    if (!groups.has(action.period)) groups.set(action.period, group);
+    group.push(action);
+  }
+  return (
+    <>
+      <section className={`${card} grid gap-4 break-words`}>
+        <h2 className="type-title-m">{t('alignment', { drep: nowName })}</h2>
+        <p className="type-title-s">
+          <Alignment period={current} />
+        </p>
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {recordStatuses.map((status) => (
+            <div key={status} className="rounded-medium bg-surface-sunken p-3">
+              <dt>{t(`status.${status}`, { drep: nowName })}</dt>
+              <dd className="type-title-s">
+                {format.number(current.counts[status])}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p>{t('rule')}</p>
+        {earlier.length > 0 && (
+          <ul className="list-disc ps-5">
+            {earlier.map((p) => (
+              <li key={p.id}>
+                {t('earlier', {
+                  drep: drepName(p),
+                  from: p.fromEpoch,
+                  to: p.toEpoch ?? p.fromEpoch,
+                })}
+                {' · '}
+                <Alignment period={p} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {data.actions.length === 0 ? (
+        <p>{t('empty')}</p>
+      ) : (
+        <section className="grid gap-4">
+          <h2 className="type-title-m">{t('answers')}</h2>
+          <div className="justify-self-start">
+            <SelectButton
+              label={t('filter')}
+              value={filter}
+              onValueChange={(value) => {
+                setFilter(value as 'all' | RecordStatus);
+                setLimit(8);
+              }}
+              options={['all', ...recordStatuses].map((value) => ({
+                value,
+                label: value === 'all' ? t('all') : t(`badge.${value}`),
+              }))}
+            />
+          </div>
+          <p role="status" className={filtered.length ? 'sr-only' : undefined}>
+            {filtered.length
+              ? t('shown', {
+                  shown: Math.min(limit, filtered.length),
+                  total: filtered.length,
+                })
+              : t('noMatch')}
+          </p>
+          {data.periods.map((period) => {
+            const actions = groups.get(period.id);
+            if (!actions) return null;
+            const drep = drepName(period);
+            return (
+              <section key={period.id} className="grid gap-3 break-words">
+                <h3 className="type-title-s">
+                  {period.toEpoch === null
+                    ? t('since', { drep, from: period.fromEpoch })
+                    : t('period', {
+                        drep,
+                        from: period.fromEpoch,
+                        to: period.toEpoch,
+                      })}
+                </h3>
+                <ul role="list" className="grid gap-3">
+                  {actions.map((action) => {
+                    const anchor = ipfsRationaleUrl.safeParse(action.rationale);
+                    const rationale = anchor.success
+                      ? rationaleFileUrl(anchor.data)
+                      : null;
+                    return (
+                      <li key={action.action} className={`${card} grid gap-2`}>
+                        <h4 className="type-title-s">
+                          {action.title ?? center('review.untitled')}
+                        </h4>
+                        {action.type && (
+                          <p>{types(actionTypeKeys[action.type])}</p>
+                        )}
+                        {action.closesAt && (
+                          <p>
+                            {t(
+                              action.status === 'waiting'
+                                ? 'closes'
+                                : 'deadline',
+                              {
+                                date: format.dateTime(
+                                  new Date(action.closesAt),
+                                  { dateStyle: 'medium', timeZone: 'UTC' },
+                                ),
+                              },
+                            )}
+                          </p>
+                        )}
+                        <p>
+                          {t('you', {
+                            choice: center(`choice.${action.answer}`),
+                          })}
+                        </p>
+                        <p>
+                          {t('theirVote', {
+                            drep,
+                            choice: action.vote
+                              ? center(`choice.${action.vote}`)
+                              : t(
+                                  action.status === 'waiting'
+                                    ? 'notYet'
+                                    : 'noVote',
+                                ),
+                          })}
+                        </p>
+                        <div>
+                          <Badge
+                            kind={
+                              action.status === 'matched'
+                                ? 'success'
+                                : action.status === 'different'
+                                  ? 'warning'
+                                  : 'neutral'
+                            }
+                          >
+                            {t(`badge.${action.status}`)}
+                          </Badge>
+                        </div>
+                        {rationale ? (
+                          <a className="underline" href={rationale}>
+                            {t('rationale')}
+                          </a>
+                        ) : (
+                          <p>{t('noRationale')}</p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+          {filtered.length > limit && (
+            <div>
+              <Button
+                variant="secondary"
+                onClick={() => setLimit((size) => size + 10)}
+              >
+                {t('more')}
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
+function RecordState({ error, retry }: { error: unknown; retry: () => void }) {
+  const t = useTranslations('votingCenter.record');
+  const status = responseStatus(error);
+  if (status === 401)
+    return (
+      <p>
+        {t('signIn')}{' '}
+        <Link className="underline" href="/voting-center">
+          {t('signInLink')}
+        </Link>
+      </p>
+    );
+  if (status === 403)
+    return (
+      <p>
+        {t('noDelegation')}{' '}
+        <Link className="underline" href="/dreps/list">
+          {t('findDrep')}
+        </Link>
+      </p>
+    );
+  return (
+    <Alert kind="danger" title={t('failed')}>
+      <Button variant="secondary" onClick={retry}>
+        {t('retry')}
+      </Button>
+    </Alert>
+  );
+}
 
 export function DelegatorRecord() {
-  const t = useTranslations('votingCenter.reply');
-  const session = useGovernanceSession();
-  const delegator = session.data?.role === 'delegator' ? session.data : null;
+  const t = useTranslations('votingCenter.record');
+  const center = useTranslations('governanceSignIn');
+  const setSession = useSetGovernanceSession();
+  const [leaving, setLeaving] = useState(false);
+  const session = useQuery({
+    queryKey: ['voting-center', 'record-session'],
+    queryFn: getGovernanceSession,
+    gcTime: 0,
+    retry: false,
+  });
+  const identity = session.data?.role === 'delegator' ? session.data : null;
+  const record = useQuery({
+    queryKey: votingCenterKey(
+      identity?.credential ?? '',
+      'record',
+      identity?.delegatedTo,
+    ),
+    queryFn: ({ signal }) => getDelegatorRecord(identity!.credential, signal),
+    enabled: !!identity && !session.isFetching && !leaving,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
   return (
-    <div className="base_container py-space-6 flex min-w-0 flex-col items-start gap-4">
-      <Link href="/voting-center">{t('back')}</Link>
-      <h1 className="type-title-xl">{t('record')}</h1>
-      {session.isPending && <p role="status">{t('loading')}</p>}
-      {session.isError && (
+    <div className="base_container py-space-6 grid gap-5">
+      <VotingCenterCrumbs current={t('title')} />
+      <h1 className="type-title-xl">{t('title')}</h1>
+      {session.data?.role !== 'drep' && <DelegatorTabs record />}
+      {session.isFetching || leaving ? (
+        <LoadingPlaceholder label={t('loading')}>
+          <Skeleton className="h-40" />
+        </LoadingPlaceholder>
+      ) : session.isError ? (
+        <RecordState
+          error={session.error}
+          retry={() => void session.refetch()}
+        />
+      ) : session.data?.role === 'drep' ? (
+        <p>
+          {t('wrongRole')}{' '}
+          <Link className="underline" href="/voting-center">
+            {t('live')}
+          </Link>
+        </p>
+      ) : record.isError ? (
+        <RecordState error={record.error} retry={() => void record.refetch()} />
+      ) : record.data && identity ? (
         <>
-          <p role="alert">{t('loadError')}</p>
-          <Button variant="secondary" onClick={() => void session.refetch()}>
-            {t('retry')}
-          </Button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="break-all">
+              {t('signedIn', { address: identity.credential })}
+            </p>
+            <Button
+              variant="text"
+              onClick={async () => {
+                setLeaving(true);
+                try {
+                  await endGovernanceSession();
+                  setSession(null);
+                } catch {
+                  // The session recheck below determines what is still authorized.
+                } finally {
+                  await session.refetch();
+                  setLeaving(false);
+                }
+              }}
+            >
+              {center('disconnect')}
+            </Button>
+          </div>
+          <RecordContents key={identity.credential} data={record.data} />
         </>
+      ) : (
+        <LoadingPlaceholder label={t('loading')}>
+          <Skeleton className="h-40" />
+        </LoadingPlaceholder>
       )}
-      {session.isSuccess && !delegator && <p>{t('delegatorsOnly')}</p>}
-      {session.isSuccess && delegator && (
+      {identity && !session.isFetching && !leaving && (
         <Replies
-          key={`${delegator.credential}:${delegator.delegatedTo ?? ''}`}
-          credential={delegator.credential}
+          key={`${identity.credential}:${identity.delegatedTo ?? ''}`}
+          credential={identity.credential}
         />
       )}
     </div>
@@ -76,9 +395,9 @@ function Replies({ credential }: { credential: string }) {
                   >
                     <h3 className="type-title-sm">
                       {id ? (
-                        <Link href={`${governanceActionPath}/${id}`}>
+                        <TextLink href={`${governanceActionPath}/${id}`}>
                           {reply.title ?? id}
-                        </Link>
+                        </TextLink>
                       ) : (
                         (reply.title ?? reply.action)
                       )}

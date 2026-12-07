@@ -12,6 +12,7 @@ import {
 import { governanceActionRef } from '@/lib/governanceActionId';
 import { ActionReview } from './ActionReview';
 import { DrepQueue } from './DrepQueue';
+import { DelegatorTabs } from './DelegatorTabs';
 import { NotADrep } from './NotADrep';
 import {
   useGovernanceSession,
@@ -54,7 +55,6 @@ function SessionFailed({
 
 /** `/[locale]/voting-center`: one address for both roles (spec 21, decision 1). */
 export function VotingCenter() {
-  const t = useTranslations('votingCenter');
   const session = useGovernanceSession();
   const setSession = useSetGovernanceSession();
   if (session.isPending) return <Settling />;
@@ -78,10 +78,8 @@ export function VotingCenter() {
   return (
     <>
       {session.data?.role === 'delegator' && (
-        <div className="base_container pt-space-4">
-          <Button variant="secondary" href="/voting-center/record">
-            {t('reply.record')}
-          </Button>
+        <div className="base_container pt-space-6">
+          <DelegatorTabs />
         </div>
       )}
       <GovernanceSignIn onSession={(next) => setSession(next ?? null)} />

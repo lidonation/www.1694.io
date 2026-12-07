@@ -3,8 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import { DelegatorRecord } from '@/components/votingCenter/DelegatorRecord';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('votingCenter.reply');
-  return { title: t('record'), robots: { index: false, follow: false } };
+  const t = await getTranslations('votingCenter.record');
+  return { title: t('title'), robots: { index: false, follow: false } };
 }
 
 export default function Page() {

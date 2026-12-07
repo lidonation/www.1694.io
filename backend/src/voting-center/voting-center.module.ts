@@ -13,10 +13,14 @@ import { NoteKeyAnnouncementController } from './note-key-announcement.controlle
 import { RationaleController } from './rationale.controller';
 import { DrepQueueController } from './drep-queue.controller';
 import { DrepQueueService } from './drep-queue.service';
+import { VoterModule } from '../voter/voter.module';
+import { DelegatorRecordController } from './delegator-record.controller';
+import { DelegatorRecordService } from './delegator-record.service';
 
 @Module({
   imports: [
     AuthModule,
+    VoterModule,
     ActionSurveysModule,
     IpfsModule,
     BlockfrostModule,
@@ -25,12 +29,13 @@ import { DrepQueueService } from './drep-queue.service';
   ],
   controllers: [
     DrepQueueController,
+    DelegatorRecordController,
     RationaleController,
     NoteKeyAnnouncementController,
     DrepVoteController,
     DrepBatchController,
     DrepReplyController,
   ],
-  providers: [DrepQueueService, DrepReplyService],
+  providers: [DrepQueueService, DelegatorRecordService, DrepReplyService],
 })
 export class VotingCenterModule {}
