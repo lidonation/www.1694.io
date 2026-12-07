@@ -258,7 +258,6 @@ export function ActionReview({
                 {t('reply.waitingForVote')}
               </p>
               <Button
-                variant="text"
                 pending={review.isFetching}
                 onClick={() => void review.refetch()}
               >
