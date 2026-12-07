@@ -40,3 +40,8 @@ export function reviewPath(section?: ReviewSection, item?: string) {
     ? `/review/${section}/${encodeURIComponent(item)}`
     : `/review/${section}`;
 }
+
+export function reviewEntityMergePath(slug: string, other?: string) {
+  const path = `${reviewPath('entities', slug)}/merge`;
+  return other ? `${path}?${new URLSearchParams({ with: other })}` : path;
+}

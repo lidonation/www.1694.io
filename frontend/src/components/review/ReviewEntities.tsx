@@ -23,7 +23,7 @@ import {
   entityUndoIntros,
   entityWaitingLabel,
 } from '@/lib/reviewEntityCopy';
-import { reviewPath } from '@/lib/reviewRoutes';
+import { reviewEntityMergePath, reviewPath } from '@/lib/reviewRoutes';
 import { reviewNotFound, reviewConflict } from '@/services/requests/reviewer';
 import {
   listReviewEntities,
@@ -50,7 +50,7 @@ import {
 import { QueueTable, Pages } from './QueueTable';
 import { reviewKey, useReviewRefresh, useReviewSession } from './useReview';
 
-export function ReviewEntitiesList() {
+export function ReviewEntitiesList({ mergeFrom }: { mergeFrom?: string } = {}) {
   const { identity } = useReviewSession();
   const pathname = usePathname();
   const [input, setInput] = useState('');
@@ -63,6 +63,8 @@ export function ReviewEntitiesList() {
     refetchOnWindowFocus: false,
   });
   if (reviewNotFound(query.error)) return <SiteNotFound pathname={pathname} />;
+  const rows =
+    query.data?.data.filter(({ entity }) => entity.slug !== mergeFrom) ?? [];
   return (
     <>
       <form
@@ -97,12 +99,16 @@ export function ReviewEntitiesList() {
           body: 'Nothing has changed. Try again.',
         }}
       >
-        {query.data?.data.length ? (
+        {rows.length ? (
           <QueueTable
             caption="Entities"
-            rows={query.data.data}
+            rows={rows}
             getRowKey={(row) => row.entity.id}
-            href={(row) => reviewPath('entities', row.entity.slug)}
+            href={(row) =>
+              mergeFrom
+                ? reviewEntityMergePath(mergeFrom, row.entity.slug)
+                : reviewPath('entities', row.entity.slug)
+            }
             title={(row) => <span translate="no">{row.entity.name}</span>}
             columns={[
               { key: 'entity', header: 'Entity', cell: () => null },
@@ -382,6 +388,13 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
           ))}
         </ReadingSection>
       )}
+      <ReadingSection title="The same organisation listed twice?">
+        <div>
+          <Button variant="secondary" href={reviewEntityMergePath(slug)}>
+            Merge with another entry
+          </Button>
+        </div>
+      </ReadingSection>
       <Button variant="secondary" href={reviewPath('entities')}>
         Back to Entities
       </Button>
