@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { bech32 } from 'bech32';
-import { readFileSync } from 'node:fs';
 import { validateDRepEpoch, type DRepEpochSnapshot } from './drep-epoch';
 const credential = Buffer.alloc(28, 1);
 const legacy = bech32.encode('drep', bech32.toWords(credential));
@@ -89,13 +88,5 @@ describe('complete DRep epoch contract', () => {
   it('requires an explicit matching network', () => {
     for (const network of [undefined, 'mainnet', 'preprod'])
       expect(() => validateDRepEpoch(snapshot(), network)).toThrow();
-  });
-  it('keeps writer and reader contracts identical', () => {
-    expect(readFileSync(`${__dirname}/drep-epoch.ts`, 'utf8')).toBe(
-      readFileSync(
-        `${__dirname}/../../../queue-backend/src/governance/drep-epoch.ts`,
-        'utf8',
-      ),
-    );
   });
 });

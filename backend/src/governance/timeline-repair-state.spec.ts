@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DataSource, QueryRunner } from 'typeorm';
 import { AddTimelineRepairState1795990000000 } from '../migrations/1795990000000-AddTimelineRepairState';
@@ -54,36 +52,6 @@ describe.skipIf(!url)('timeline repair migration on PostgreSQL', () => {
     );
     await runner.query('DELETE FROM drep_timeline_event WHERE id=2');
     expect(await runner.query('SELECT * FROM timeline_event_gap')).toEqual([]);
-  });
-  it('exports unverified source diagnostics without claiming canonical completeness', async () => {
-    await runner.query(`CREATE TABLE proposal_votes(voter text,voter_role text,block_time timestamptz,vote_epoch int,block_slot bigint);
-      INSERT INTO proposal_votes VALUES('drep','drep',NULL,NULL,NULL);
-      CREATE TABLE sync_state(key text,last_processed_id bigint,updated_at timestamptz);
-      INSERT INTO sync_state VALUES('timeline_watcher_last_id',1,now())`);
-    const sql = readFileSync(
-      resolve(
-        __dirname,
-        '../../../queue-backend/scripts/timeline-chain-audit.sql',
-      ),
-      'utf8',
-    )
-      .replace(/^\\set.*$/gm, '')
-      .replace(
-        'BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;',
-        '',
-      )
-      .replace('COMMIT;', '')
-      .replaceAll(":'network'", "'mainnet'")
-      .replaceAll(":'source_revision'", "'test-revision'")
-      .replaceAll(":'aliases'", `'["drep"]'`);
-    const [result] = await runner.query(sql);
-    const receipt = Object.values(result)[0];
-    expect(receipt).toMatchObject({
-      network: 'mainnet',
-      coverage: 'unverified',
-      votes: { stored: 1, unplaced: 1 },
-      consumerCheckpoint: { last_processed_id: 1 },
-    });
   });
   it('reverts cleanly after new observations and pending gaps are exported', async () => {
     await runner.query(

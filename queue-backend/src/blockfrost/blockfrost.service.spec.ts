@@ -64,7 +64,6 @@ describe('Cardano gateway routing', () => {
     ['getTransaction', ['hash'], '/txs/hash'],
     ['getTransactionCbor', ['hash'], '/txs/hash/cbor'],
     ['getBlock', ['block'], '/blocks/block'],
-    ['getPoolMetadata', ['pool1'], '/pools/pool1/metadata'],
   ] as const)(
     'routes %s through the authenticated gateway without changing its response',
     async (method, args, endpoint) => {
@@ -312,95 +311,6 @@ describe('Gateway indexing safeguards', () => {
     });
     expect(http.get).toHaveBeenCalledTimes(1);
   });
-
-  it('denies stale gateway epochs using only the gateway block tip', async () => {
-    const { service, http } = setup();
-    http.get
-      .mockReturnValueOnce(of({ data: { epoch: 499 } }))
-      .mockReturnValueOnce(of({ data: { epoch: 500 } }));
-    await expect(service.assertGovernanceSourceFresh()).resolves.toMatchObject({
-      ok: false,
-      epoch: 499,
-    });
-    expect(http.get.mock.calls.map(([url]) => url as string)).toEqual([
-      `${gateway}/epochs/latest`,
-      `${gateway}/blocks/latest`,
-    ]);
-  });
-
-  it('retains legacy same-network freshness comparison', async () => {
-    const { service, http } = setup({
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-      BLOCKFROST_NETWORK_URL_FALLBACK: 'https://legacy-tip.test/api/v0',
-    });
-    http.get
-      .mockReturnValueOnce(of({ data: { epoch: 499 } }))
-      .mockReturnValueOnce(of({ data: { epoch: 500 } }));
-    await expect(service.assertGovernanceSourceFresh()).resolves.toMatchObject({
-      ok: false,
-      epoch: 499,
-    });
-    expect(http.get.mock.calls.map(([url]) => url as string)).toEqual([
-      'https://legacy.test/api/v0/epochs/latest',
-      'https://legacy-tip.test/api/v0/epochs/latest',
-    ]);
-  });
-
-  it.each([undefined, -1, NaN, 1.5])(
-    'denies an invalid primary epoch %s',
-    async (epoch) => {
-      const { service, http } = setup();
-      http.get.mockReturnValue(of({ data: { epoch } }));
-      await expect(
-        service.assertGovernanceSourceFresh(),
-      ).resolves.toMatchObject({
-        ok: false,
-      });
-      expect(http.get).toHaveBeenCalledTimes(1);
-    },
-  );
-
-  it.each([402, 429, 403])(
-    'propagates gateway comparison deferral %s instead of masking an exhausted scope',
-    async (status) => {
-      const { service, http } = setup({}, true);
-      http.get
-        .mockReturnValueOnce(of({ data: { epoch: 500 } }))
-        .mockReturnValueOnce(throwError(() => ({ response: { status } })));
-      await expect(service.assertGovernanceSourceFresh()).rejects.toMatchObject(
-        { status, scope: 'primary' },
-      );
-      expect(http.get.mock.calls.map(([url]) => url)).toEqual([
-        `${gateway}/epochs/latest`,
-        `${gateway}/blocks/latest`,
-      ]);
-    },
-  );
-
-  it('propagates primary quota deferral without probing another route', async () => {
-    const { service, http } = setup({}, true);
-    http.get.mockReturnValue(throwError(() => ({ response: { status: 402 } })));
-    await expect(service.assertGovernanceSourceFresh()).rejects.toMatchObject({
-      reason: 'quota',
-    });
-    expect(http.get).toHaveBeenCalledTimes(1);
-  });
-
-  it('allows a fresh primary when the comparison source is transiently unavailable', async () => {
-    vi.useFakeTimers();
-    try {
-      const { service, http } = setup();
-      http.get
-        .mockReturnValueOnce(of({ data: { epoch: 500 } }))
-        .mockReturnValue(throwError(() => ({ response: { status: 503 } })));
-      const result = service.assertGovernanceSourceFresh();
-      await vi.runAllTimersAsync();
-      await expect(result).resolves.toEqual({ ok: true, epoch: 500 });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
 });
 
 describe('Cluster IPFS gateway', () => {
@@ -466,26 +376,6 @@ describe('Cluster IPFS gateway', () => {
       );
     },
   );
-});
-
-describe('pool metadata absence', () => {
-  it('returns null for a genuine 404, never for a provider deferral', async () => {
-    const { service, http } = setup();
-    http.get.mockReturnValueOnce(
-      throwError(() => ({
-        response: { status: 404, data: { message: 'not found' } },
-      })),
-    );
-    await expect(service.getPoolMetadata('pool')).resolves.toBeNull();
-    http.get.mockReturnValue(
-      throwError(() => ({
-        response: { status: 429, data: { message: 'limited' } },
-      })),
-    );
-    await expect(service.getPoolMetadata('pool')).rejects.toBeInstanceOf(
-      ProviderDeferred,
-    );
-  });
 });
 
 describe('claim lookups stay on their own gateway route', () => {

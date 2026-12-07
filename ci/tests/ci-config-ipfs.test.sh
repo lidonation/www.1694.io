@@ -41,7 +41,7 @@ report=$(awk '
 
 failures=0
 count=0
-for job in app-preview production deploy-indexer-preview deploy-indexer-production; do
+for job in app-preview production; do
   count=$((count + 1))
   if ! printf '%s\n' "$report" | grep -q "^$job "; then
     echo "FAIL $job: no helm upgrade found in $ci_file"

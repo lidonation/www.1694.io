@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
-import { getQueueToken } from '@nestjs/bullmq';
 import type { Queue } from 'bullmq';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
-import { Queues } from '../src/queue.types';
+import { RETIRED_QUEUES } from '../src/queue.types';
+import { RETIRED_QUEUE_OPENER } from '../src/scheduler/job-scheduler.service';
 
 describe('Queue application (e2e)', () => {
   let app: INestApplication<App>;
@@ -29,10 +29,18 @@ describe('Queue application (e2e)', () => {
       .expect(200);
   });
 
-  it('removes the retired treasury scheduler from the live BullMQ connection', async () => {
-    const queue = app.get<Queue>(getQueueToken(Queues.TREASURY_HISTORY));
-    expect(
-      await queue.getJobScheduler('treasury-history-recurring'),
-    ).toBeUndefined();
+  it('removes every retired chain-sync scheduler from the live BullMQ connection', async () => {
+    // The same opener the scheduler retires them with.
+    const open = app.get<(name: string) => Queue>(RETIRED_QUEUE_OPENER);
+    for (const name of RETIRED_QUEUES) {
+      const queue = open(name);
+      try {
+        expect(
+          await queue.getJobScheduler(`${name}-recurring`),
+        ).toBeUndefined();
+      } finally {
+        await queue.close();
+      }
+    }
   });
 });

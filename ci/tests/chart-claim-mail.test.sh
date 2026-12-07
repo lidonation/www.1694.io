@@ -73,8 +73,8 @@ if grep -q 'www-1694-claim-mail-secrets' "$scratch/other"; then
   exit 1
 fi
 
-# Indexer-only deploys (preserveExistingAppEnv) keep the stored credentials
-# as-is and still route by mode. Mock only the Kubernetes lookup.
+# Upgrades with preserveExistingAppEnv keep the stored credentials as-is and
+# still route by mode. Mock only the Kubernetes lookup.
 helper="$chart_dir/templates/_preserved-env.tpl"
 lookup='lookup "v1" "Secret" .root.Values.namespace (printf "%s-%s-secrets" .root.Chart.Name .suffix)'
 [ "$(grep -cF "$lookup" "$helper")" = 1 ] || fail 'preservedEnv lookup changed; update this test'

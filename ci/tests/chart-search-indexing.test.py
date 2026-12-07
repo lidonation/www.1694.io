@@ -2,10 +2,7 @@
 """Offline deployment contracts for #428; no live infrastructure access."""
 
 import importlib.util
-import re
-import shutil
 import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -196,54 +193,6 @@ class SearchIndexing(unittest.TestCase):
                 },
             ],
         )
-
-    def indexer_job(self, name):
-        text = (ROOT / ".gitlab-ci.yml").read_text()
-        match = re.search(rf"^{name}:\n(.*?)(?=^\S)", text, re.DOTALL | re.MULTILINE)
-        self.assertIsNotNone(match, name)
-        return match.group(1)
-
-    def test_indexer_only_deploys_pin_environment_policy(self):
-        # --reuse-values replaces the new chart's defaults with the old release's
-        # values, so a release deployed before searchIndexing existed fails the
-        # required-property schema unless the job states the policy itself.
-        values = (ROOT / "chart/values.yaml").read_text()
-        legacy = re.sub(r"(?m)^searchIndexing:.*\n", "", values)
-        self.assertNotIn("searchIndexing:", legacy)
-        with tempfile.TemporaryDirectory() as tmp:
-            chart = Path(tmp) / "chart"
-            shutil.copytree(ROOT / "chart", chart)
-            (chart / "values.yaml").write_text(legacy)
-            for name, policy in (
-                ("deploy-indexer-preview", "noindex"),
-                ("deploy-indexer-production", "page"),
-            ):
-                with self.subTest(job=name):
-                    job = self.indexer_job(name)
-                    self.assertIn("--reuse-values", job)
-                    self.assertEqual(
-                        re.findall(r"--set searchIndexing=(\S+)", job), [policy]
-                    )
-                    command = ["helm", "template", "t", str(chart)]
-                    command += ["-f", str(chart / "values.contabo.yaml")]
-                    for key in (
-                        "clusterApiUrl",
-                        "clusterApiUser",
-                        "clusterApiPassword",
-                        "gatewayUrl",
-                    ):
-                        command += ["--set-string", f"ipfs.{key}=dummy"]
-                    missing = subprocess.run(
-                        command, capture_output=True, text=True, check=False
-                    )
-                    self.assertIn("searchIndexing", missing.stderr)
-                    pinned = subprocess.run(
-                        command + ["--set", f"searchIndexing={policy}"],
-                        capture_output=True,
-                        text=True,
-                        check=False,
-                    )
-                    self.assertEqual(pinned.returncode, 0, pinned.stderr)
 
     def test_middleware_is_not_created_for_gateway_mode(self):
         self.assertFalse(

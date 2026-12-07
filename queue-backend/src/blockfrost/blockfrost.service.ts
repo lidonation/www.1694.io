@@ -23,17 +23,6 @@ interface RequestOptions {
 // Byte ceiling for governance anchor files from any IPFS or public gateway.
 export const MAX_ANCHOR_BYTES = 2 * 1024 * 1024;
 
-/** A ledger 404 becomes `null`; a deferral or any other failure still throws. */
-export async function nullIfNotFound<T>(read: Promise<T>): Promise<T | null> {
-  try {
-    return await read;
-  } catch (error) {
-    if (error instanceof HttpException && error.getStatus() === 404)
-      return null;
-    throw error;
-  }
-}
-
 @Injectable()
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
@@ -233,77 +222,6 @@ export class BlockfrostService {
     });
   }
 
-  /**
-   * Confirms the configured primary Blockfrost serves live governance data
-   * before a stake sync overwrites voting power. Guards the two failure modes
-   * that otherwise corrupt every DRep at once:
-   *   - primary points at a minibf/stub that does not implement governance
-   *     (/epochs/latest 404s, while /governance/dreps returns placeholder amounts)
-   *   - primary's db-sync backend lags chain tip, so its stake distribution is stale
-   * Probes the primary directly (no fallback) and compares its epoch against the
-   * hosted tip; the fallback being unreachable is tolerated, not fatal.
-   */
-  async assertGovernanceSourceFresh(): Promise<{
-    ok: boolean;
-    reason?: string;
-    epoch?: number;
-  }> {
-    let primaryEpoch: number;
-    try {
-      const res = await this.makeRequest<{ epoch: number }>(
-        this.primaryConfig,
-        {
-          method: 'GET',
-          endpoint: '/epochs/latest',
-          live: true,
-        },
-      );
-      if (!Number.isSafeInteger(res?.epoch) || res.epoch < 0) {
-        return {
-          ok: false,
-          reason:
-            'primary /epochs/latest returned no epoch — source is not governance-capable',
-        };
-      }
-      primaryEpoch = res.epoch;
-    } catch (e) {
-      if (e instanceof ProviderDeferred) throw e;
-      const status = e?.status || e?.response?.status || e?.message;
-      return {
-        ok: false,
-        reason: `primary /epochs/latest failed (${status}) — source is not governance-capable`,
-      };
-    }
-
-    let tipEpoch: number | undefined;
-    const comparison = this.fallbackConfig || this.primaryConfig;
-    const endpoint = this.fallbackConfig ? '/epochs/latest' : '/blocks/latest';
-    if (comparison.url) {
-      try {
-        const res = await this.makeRequest<{ epoch: number }>(comparison, {
-          method: 'GET',
-          endpoint,
-          live: true,
-        });
-        if (Number.isSafeInteger(res?.epoch) && res.epoch >= 0)
-          tipEpoch = res.epoch;
-      } catch (e) {
-        if (e instanceof ProviderDeferred && e.reason !== 'transient') throw e;
-        // A transient comparison outage retains the primary-only policy.
-      }
-    }
-
-    if (typeof tipEpoch === 'number' && primaryEpoch < tipEpoch) {
-      return {
-        ok: false,
-        epoch: primaryEpoch,
-        reason: `primary db-sync is behind chain tip (epoch ${primaryEpoch} < ${tipEpoch}); skipping to avoid overwriting voting power with stale stake`,
-      };
-    }
-
-    return { ok: true, epoch: primaryEpoch };
-  }
-
   async getAddressUtxos(address: string): Promise<BlockfrostUTXO[]> {
     return await this.executeWithFallback<BlockfrostUTXO[]>({
       method: 'GET',
@@ -325,13 +243,6 @@ export class BlockfrostService {
     });
   }
 
-  async getAddressesRelatedToStakeAddress(stakeAddress: string) {
-    return this.executeWithFallback({
-      method: 'GET',
-      endpoint: `/accounts/${stakeAddress}/addresses`,
-    });
-  }
-
   async submitTransaction(transactionCbor: string) {
     if (!transactionCbor) {
       throw new HttpException('Transaction CBOR is required', 400);
@@ -347,24 +258,10 @@ export class BlockfrostService {
     });
   }
 
-  async getAllDReps() {
-    return this.executeWithFallback({
-      method: 'GET',
-      endpoint: '/governance/dreps',
-    });
-  }
-
   async getDRepInfo(drepId: string) {
     return this.executeWithFallback<any>({
       method: 'GET',
       endpoint: `/governance/dreps/${encodeURIComponent(drepId)}`,
-    });
-  }
-
-  async getDRepMetadata(drepId: string) {
-    return this.executeWithFallback<any>({
-      method: 'GET',
-      endpoint: `/governance/dreps/${drepId}/metadata`,
     });
   }
 
@@ -380,33 +277,12 @@ export class BlockfrostService {
     });
   }
 
-  async getAllProposals(page = 1, count = 100, order = 'asc') {
-    return this.executeWithFallback<any>({
-      method: 'GET',
-      endpoint: `/governance/proposals?page=${page}&count=${count}&order=${order}`,
-    });
-  }
-
-  async getProposal(txHash: string, certIndex: number) {
-    return this.executeWithFallback<any>({
-      method: 'GET',
-      endpoint: `/governance/proposals/${txHash}/${certIndex}`,
-    });
-  }
-
   async getProposalWithdrawals(txHash: string, certIndex: number, page = 1) {
     return this.executeWithFallback<
       Array<{ stake_address: string; amount: string }>
     >({
       method: 'GET',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=100&order=asc`,
-    });
-  }
-
-  async getProposalMetadata(txHash: string, certIndex: number) {
-    return this.executeWithFallback<any>({
-      method: 'GET',
-      endpoint: `/governance/proposals/${txHash}/${certIndex}/metadata`,
     });
   }
 
@@ -423,28 +299,10 @@ export class BlockfrostService {
     });
   }
 
-  async getPoolMetadata(
-    poolId: string,
-  ): Promise<{ name?: string; ticker?: string } | null> {
-    return nullIfNotFound(
-      this.executeWithFallback({
-        method: 'GET',
-        endpoint: `/pools/${encodeURIComponent(poolId)}/metadata`,
-      }),
-    );
-  }
-
   async getAllDRepsWithPagination(page = 1, count = 100, order = 'asc') {
     return this.executeWithFallback<any>({
       method: 'GET',
       endpoint: `/governance/dreps?page=${page}&count=${count}&order=${order}`,
-    });
-  }
-
-  async getDRepVotes(drepId: string, page = 1, count = 100, order = 'asc') {
-    return this.executeWithFallback<any>({
-      method: 'GET',
-      endpoint: `/governance/dreps/${drepId}/votes?page=${page}&count=${count}&order=${order}`,
     });
   }
 
@@ -503,13 +361,6 @@ export class BlockfrostService {
     return this.executeWithFallback({
       method: 'GET',
       endpoint: `/blocks/${hash}`,
-    });
-  }
-
-  async getEpoch(epochNumber: number | 'latest') {
-    return this.executeWithFallback({
-      method: 'GET',
-      endpoint: `/epochs/${epochNumber}`,
     });
   }
 

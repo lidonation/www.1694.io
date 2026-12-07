@@ -1,31 +1,27 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
-import { JobSchedulerService } from './job-scheduler.service';
+import { ConfigService } from '@nestjs/config';
+import { Queue } from 'bullmq';
+import { redisConnection } from '../common/redis-connection';
 import { Queues } from '../queue.types';
+import {
+  JobSchedulerService,
+  RETIRED_QUEUE_OPENER,
+} from './job-scheduler.service';
 
 @Module({
   imports: [
     BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
-    BullModule.registerQueue({ name: Queues.TREASURY_HISTORY }),
-    BullModule.registerQueue({ name: Queues.DELEGATION_STAKE_HISTORY }),
-    BullModule.registerQueue({
-      name: Queues.STAKE_SYNC,
-    }),
-    BullModule.registerQueue({
-      name: Queues.GOVERNANCE_SYNC,
-    }),
-    BullModule.registerQueue({
-      name: Queues.PROPOSALS_SYNC,
-    }),
-    BullModule.registerQueue({
-      name: Queues.DREP_VOTES_SYNC,
-    }),
-    BullModule.registerQueue({
-      name: Queues.TIMELINE_WATCHER,
-    }),
     BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
-    BullModule.registerQueue({ name: Queues.CIP179_INDEX }),
   ],
-  providers: [JobSchedulerService],
+  providers: [
+    JobSchedulerService,
+    {
+      provide: RETIRED_QUEUE_OPENER,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => (name: string) =>
+        new Queue(name, { connection: redisConnection(config) }),
+    },
+  ],
 })
 export class JobSchedulerModule {}

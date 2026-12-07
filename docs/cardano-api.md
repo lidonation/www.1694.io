@@ -90,8 +90,9 @@ There is no active direct db-sync connection in the current `dev` branch.
 `CardanoRepository` uses the default application data source and local indexed
 governance entities; those cache queries must remain local. The old
 `DbSyncUTXO` interface and unused `transformDbSyncUtxos` converter are not live
-queries. The legacy CI `DEPLOY_CARDANO_DBSYNC` switch is unrelated deployment
-history. This MR does not delete infrastructure or change the local schema.
+queries. The legacy CI `DEPLOY_CARDANO_DBSYNC` switch and the governance
+indexer were removed later (`docs/specs/remove-chain-sync.md` R7). This MR does
+not delete infrastructure or change the local schema.
 
 ## Verification and rollout gate
 

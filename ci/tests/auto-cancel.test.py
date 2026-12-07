@@ -17,10 +17,6 @@ ORIGINAL_JOB_RULES = {'build_frontend': [{'if': '$DEPLOY_WEBSITE == "true"'}],
  'app-preview': [{'if': "$DEPLOY_WEBSITE == 'true'", 'when': 'manual'}],
  'production': [{'if': '$CI_COMMIT_BRANCH == "main" && ($DEPLOY_WEBSITE == "true")',
                  'when': 'manual'}],
- 'deploy-indexer-preview': [{'if': '$CI_PIPELINE_SOURCE == "pipeline" && $INDEXER_TAG && '
-                                   '$INDEXER_SHA'}],
- 'deploy-indexer-production': [{'if': '$CI_PIPELINE_SOURCE == "pipeline" && $INDEXER_TAG && '
-                                      '$INDEXER_SHA && $INDEXER_TAG == "latest"'}],
  'test_deploy_config': [{'if': '$CI_PIPELINE_SOURCE == "merge_request_event"'},
                         {'if': '$CI_COMMIT_BRANCH'}],
  'mirror_to_github': [{'if': '($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev") && '
@@ -95,11 +91,11 @@ class AutoCancelTests(unittest.TestCase):
                          'interruptible')
 
     def test_job_safety_and_unchanged_job_rules(self):
-        unsafe = {'app-preview', 'production', 'deploy-indexer-preview',
-                  'deploy-indexer-production', 'mirror_to_github', 'weblate_screenshots'}
+        unsafe = {'app-preview', 'production', 'mirror_to_github',
+                  'weblate_screenshots'}
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
-        self.assertEqual(len(jobs), 15)
+        self.assertEqual(len(jobs), 13)
         self.assertIs(self.config['default']['interruptible'], True)
         for name, job in jobs.items():
             with self.subTest(job=name):

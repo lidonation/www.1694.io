@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { committeeReadNetwork, committeeContext } from './committee-epoch';
 import type { CommitteeEpochSnapshot } from '../common/committee-epoch.types';
@@ -45,27 +43,6 @@ const snapshot = (): CommitteeEpochSnapshot => ({
 });
 afterEach(() => vi.unstubAllEnvs());
 describe('committee epoch read boundary', () => {
-  it('keeps independently built API/queue contracts and entities identical', () => {
-    for (const [api, queue] of [
-      [
-        '../common/committee-epoch.types.ts',
-        '../../../queue-backend/src/governance/committee-epoch.types.ts',
-      ],
-      [
-        '../entities/governance/committee-epoch-state.entity.ts',
-        '../../../queue-backend/src/entities/governance/committee-epoch-state.entity.ts',
-      ],
-      [
-        '../entities/governance/committee-epoch-member.entity.ts',
-        '../../../queue-backend/src/entities/governance/committee-epoch-member.entity.ts',
-      ],
-    ])
-      expect(
-        readFileSync(resolve(process.cwd(), 'src/governance', api), 'utf8'),
-      ).toBe(
-        readFileSync(resolve(process.cwd(), 'src/governance', queue), 'utf8'),
-      );
-  });
   it('keeps term-boundary members eligible, excluding expiry/resignation/unregistered', () => {
     expect(committeeContext(snapshot(), 'preview', 12)).toMatchObject({
       committeeThreshold: 2 / 3,

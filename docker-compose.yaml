@@ -123,18 +123,6 @@ services:
     - NODE_ENV=development
 
 
-  governance-indexer:
-    image: registry.2lovelaces.io/voltaire/governance-indexer
-    container_name: governance-indexer
-    environment:
-      DATABASE_URL: postgres://voltaire:postgres@web_db:5432/1694
-      RUST_LOG: info
-    depends_on:
-      web_db:
-        condition: service_healthy
-    networks:
-      - io-1694
-    restart: unless-stopped
 
   adminer:
     image: adminer
@@ -147,10 +135,6 @@ services:
 
 volumes:
   db-data:
-  db-sync-data:
-  dbsync-db-data:
-  node-db:
-  node-ipc:
   redis-data:
 
 
