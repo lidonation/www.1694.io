@@ -123,3 +123,14 @@ test('does not accept client-authored metadata or an arbitrary anchor URL in the
     }).success,
   ).toBe(false);
 });
+
+test('accepts only rationale CIDs the CIP-179 response anchor can encode', () => {
+  const parse = (cid: string) =>
+    voteDraftRequest.safeParse({
+      ...input,
+      rationale: { url: `ipfs://${cid}`, hash: 'c'.repeat(64) },
+    }).success;
+  expect(parse(`b${'a'.repeat(58)}`)).toBe(true);
+  // The shared CIP-179 response builder refuses longer CIDs; the request must get a 400, not a 500.
+  expect(parse(`b${'a'.repeat(105)}`)).toBe(false);
+});

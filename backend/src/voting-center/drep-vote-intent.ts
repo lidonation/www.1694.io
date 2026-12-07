@@ -3,14 +3,8 @@ import {
   DREP,
   type SurveyAssignment,
 } from '../action-surveys/action-surveys.contract';
-import {
-  anchor,
-  bytes,
-  CIP179_LABEL,
-  int,
-  list,
-} from '../action-surveys/cip179-metadata';
 import type { VotingIntent } from '../voting-center-fees/fees.contract';
+import { cip179ResponseMetadata } from './delegator-signal-metadata';
 import type { VoteDraftRequest } from './drep-vote.contract';
 
 const kinds = {
@@ -51,20 +45,16 @@ export function drepVoteIntent(
     requireExplicitSigner: !!survey && survey.source !== 'linked',
   };
   if (!survey) return intent;
-  const fields = C.MetadataMap.new();
-  fields.insert_i32(0, int(5));
-  fields.insert_i32(1, list(bytes(survey.txHash), int(survey.index)));
-  fields.insert_i32(2, int(DREP));
-  fields.insert_i32(3, list(int(0), bytes(key.to_hex())));
-  fields.insert_i32(
-    4,
-    list(list(int(1), int(survey.question), int(survey.options[choice]))),
-  );
-  if (rationale) fields.insert_i32(5, anchor(rationale.url, rationale.hash));
-  intent.metadata = C.GeneralTransactionMetadata.new();
-  intent.metadata.insert(
-    CIP179_LABEL,
-    list(int(1), list(C.TransactionMetadatum.new_map(fields))),
-  );
+  intent.metadata = cip179ResponseMetadata(DREP, key, [
+    {
+      txHash: survey.txHash,
+      index: survey.index,
+      question: survey.question,
+      option: survey.options[choice],
+      note: rationale
+        ? { uri: rationale.url, hash: rationale.hash }
+        : undefined,
+    },
+  ]);
   return intent;
 }

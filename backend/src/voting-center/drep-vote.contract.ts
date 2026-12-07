@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { feeChoiceSchema } from '../voting-center-fees/fees.contract';
+import { IPFS_ANCHOR_URI } from './delegator-signal-metadata';
 import { CHOICES } from './drep-queue.contract';
 
 const hash = z.string().regex(/^[0-9a-f]{64}$/);
@@ -14,9 +15,7 @@ export const voteDraftRequest = z.strictObject({
   survey: voteSurvey.nullable(),
   rationale: z
     .strictObject({
-      url: z
-        .string()
-        .regex(/^ipfs:\/\/(?:b[a-z2-7]{20,110}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/),
+      url: z.string().regex(IPFS_ANCHOR_URI),
       hash,
     })
     .nullable(),
