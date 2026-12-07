@@ -10,7 +10,13 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { consumeEntityClaimRate } from '../entity-claims/entity-claim-rate';
 import { EntityMessages } from '../entity-messages/entity-messages';
 import { entityNetworkSchema } from '../entity-registry/entity-registry.schema';
-import { actionSummary } from '../entity-wallet-links/entity-wallet-links.public';
+import {
+  actionSummary,
+  readActionDisplay,
+  readActionDisplayOrUnknown,
+  type ActionDisplay,
+} from '../entity-wallet-links/entity-wallet-links.public';
+import { GatewayActions } from '../governance/gateway-actions';
 import {
   canonicalActionId,
   resolveActionId,
@@ -22,7 +28,6 @@ import type {
   SubmitTieRequest,
 } from './action-ties.contract';
 import {
-  ACTION_SQL,
   OPEN_TIES_SQL,
   PENDING_TIES_SQL,
   REVIEW_TIES_SQL,
@@ -34,37 +39,21 @@ import { reviewEntity, type StoredReviewEntity } from './review-entity';
 type PendingRow = {
   id: string;
   ref: string;
-  title: string | null;
   submittedAt: Date;
 };
-type QueueRow = PendingRow &
-  ReviewActionTie['chain'] & {
-    entity: StoredReviewEntity;
-    kind: string | null;
-    actionSubmittedAt: Date | null;
-    authors: string[];
-    tiedEntities: ReviewActionTie['action']['tiedEntities'];
-    statement: string;
-    evidenceUrl: string | null;
-  };
+type QueueRow = PendingRow & {
+  entity: StoredReviewEntity;
+  linkedAddresses: string[];
+  tiedEntities: ReviewActionTie['action']['tiedEntities'];
+  statement: string;
+  evidenceUrl: string | null;
+};
 
-/** The indexed action and the title a Record or message names: its trimmed title, else its CIP-129 ID. */
-async function readAction(m: Pick<EntityManager, 'query'>, ref: string) {
-  const [action] = await m.query<{ title: string | null; indexed: boolean }[]>(
-    ACTION_SQL,
-    [ref],
-  );
-  return {
-    ...action,
-    recordTitle: action.title?.trim() || canonicalActionId(ref),
-  };
-}
-
-function pending(row: PendingRow): PendingActionTie {
+function pending(row: PendingRow, actions: ActionDisplay): PendingActionTie {
   return {
     id: row.id,
     submittedAt: row.submittedAt.toISOString(),
-    action: actionSummary(row),
+    action: actionSummary({ ref: row.ref, title: actions.title(row.ref) }),
   };
 }
 
@@ -74,7 +63,18 @@ export class ActionTiesService {
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
     private readonly writer: EntityReviewWriter,
+    private readonly gateway: GatewayActions,
   ) {}
+
+  /** Whether the ledger has the action, and the title a Record or message names: its trimmed title, else its CIP-129 ID. */
+  private async readAction(ref: string) {
+    const actions = await readActionDisplay(this.gateway, [ref]);
+    return {
+      known: actions.summary(ref) !== null,
+      actions,
+      recordTitle: actions.title(ref)?.trim() || canonicalActionId(ref),
+    };
+  }
 
   private network() {
     const parsed = entityNetworkSchema.safeParse(
@@ -111,13 +111,13 @@ export class ActionTiesService {
     const network = this.network();
     await consumeEntityClaimRate(this.db, stakeKey, 'tie_request');
     const ref = resolveActionId(input.actionId);
+    const action = await this.readAction(ref);
+    if (!action.known)
+      throw new NotFoundException(
+        'Governance action not found on this network',
+      );
     return this.db.transaction(async (m) => {
       const { entityId, claimId } = await this.managed(m, slug, stakeKey, true);
-      const action = await readAction(m, ref);
-      if (!action.indexed)
-        throw new NotFoundException(
-          'Governance action not found on this network',
-        );
       const [row] = await m.query<{ id: string; submittedAt: Date }[]>(
         `INSERT INTO entity_tie_requests(entity_id,claim_id,network,action_ref,statement,evidence_url)
         SELECT $1,$2,$3,$4,$5,$6 WHERE NOT EXISTS (SELECT 1 FROM entity_governance_actions WHERE entity_id=$1 AND network=$3 AND action_ref=$4)
@@ -135,19 +135,23 @@ export class ActionTiesService {
         throw new ConflictException(
           'This action is already tied or has an open request',
         );
-      return pending({ ...row, ref, title: action.title });
+      return pending({ ...row, ref }, action.actions);
     });
   }
 
   async openForManager(slug: string, stakeKey: string) {
-    return this.db.transaction('REPEATABLE READ', async (m) => {
+    const rows = await this.db.transaction('REPEATABLE READ', async (m) => {
       const { entityId } = await this.managed(m, slug, stakeKey);
-      const rows = await m.query<PendingRow[]>(PENDING_TIES_SQL, [
+      return m.query<PendingRow[]>(PENDING_TIES_SQL, [
         this.network(),
         entityId,
       ]);
-      return rows.map(pending);
     });
+    const actions = await readActionDisplayOrUnknown(
+      this.gateway,
+      rows.map((row) => row.ref),
+    );
+    return rows.map((row) => pending(row, actions));
   }
 
   async list(
@@ -158,23 +162,32 @@ export class ActionTiesService {
       reviewer.network,
       id,
     ]);
+    // The return address and link in force decide a tie, so the queue waits for the gateway.
+    const actions = await readActionDisplay(
+      this.gateway,
+      rows.map((row) => row.ref),
+    );
     return rows.map((row) => {
-      const summary = pending(row);
+      const summary = pending(row, actions);
+      const chain = actions.summary(row.ref);
+      const returnAddress = chain?.returnAddress ?? null;
       return {
         ...summary,
         entity: reviewEntity(row.entity),
         action: {
           ...summary.action,
-          kind: row.kind,
-          submittedAt: row.actionSubmittedAt?.toISOString() ?? null,
-          authors: row.authors,
+          kind: chain?.type ?? null,
+          submittedAt: chain?.submittedAt ?? null,
+          authors: chain?.authors ?? [],
           tiedEntities: row.tiedEntities,
         },
         statement: row.statement,
         evidenceUrl: row.evidenceUrl,
         chain: {
-          returnAddress: row.returnAddress,
-          linkInForce: row.linkInForce,
+          returnAddress,
+          linkInForce:
+            returnAddress !== null &&
+            row.linkedAddresses.includes(returnAddress),
         },
       };
     });
@@ -197,6 +210,12 @@ export class ActionTiesService {
     const { entityId, ref } = request;
     const tying = input.decision === 'tie';
     const reason = input.reason ?? 'Tie request approved';
+    const action = await this.readAction(ref);
+    if (tying && !action.known)
+      throw new NotFoundException(
+        'Governance action not found on this network',
+      );
+    const title = action.recordTitle;
     return this.writer.decide(
       entityId,
       reviewer,
@@ -211,8 +230,6 @@ export class ActionTiesService {
           [...args, entityId, ref, tying ? 'tied' : 'refused'],
         );
         if (!changed) throw new NotFoundException();
-        const action = await readAction(m, ref);
-        const title = action.recordTitle;
         const recipients = await EntityMessages.managers(m, [entityId]);
         if (!tying) {
           await EntityMessages.queue(m, 'tie_refused', recipients, {
@@ -221,10 +238,6 @@ export class ActionTiesService {
           });
           return;
         }
-        if (!action.indexed)
-          throw new NotFoundException(
-            'Governance action not found on this network',
-          );
         await m.query(
           'DELETE FROM entity_untied_actions WHERE entity_id=$1 AND network=$2 AND action_ref=$3',
           [entityId, reviewer.network, ref],
@@ -248,7 +261,7 @@ export class ActionTiesService {
     );
   }
 
-  untie(
+  async untie(
     entityId: string,
     actionId: string,
     reason: string,
@@ -256,6 +269,7 @@ export class ActionTiesService {
   ) {
     const ref = resolveActionId(actionId);
     const args = [entityId, reviewer.network, ref];
+    const { recordTitle: title } = await this.readAction(ref);
     return this.writer.decide(
       entityId,
       reviewer,
@@ -278,7 +292,6 @@ export class ActionTiesService {
           'INSERT INTO entity_untied_actions(entity_id,network,action_ref,reason) VALUES($1,$2,$3,$4)',
           [...args, reason],
         );
-        const { recordTitle: title } = await readAction(m, ref);
         await EntityMessages.queue(
           m,
           'action_untied',

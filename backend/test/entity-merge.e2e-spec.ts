@@ -16,6 +16,12 @@ import { EntityReviewModule } from '../src/entity-review/entity-review.module';
 import { EntityProfileModule } from '../src/entity-registry/entity-profile.module';
 import { GovernanceModule } from '../src/governance/governance.module';
 import { GovernanceService } from '../src/governance/governance.service';
+import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+import {
+  chainAction,
+  fakeGateway,
+  fakeGatewayModule,
+} from './gateway-actions.fake';
 import { ClaimMailService } from '../src/entity-claims/claim-mail.service';
 import { PrivateUploadStore } from '../src/attachment/private-upload.store';
 import { EntityReviewerPolicy } from '../src/auth/entity-reviewer.policy';
@@ -78,6 +84,9 @@ const accounts = [reviewer, ama, ben, stranger, cleo, dina];
 const origin = 'https://preview.1694.io';
 const ref = (n: number) => `${String(n).repeat(64).slice(0, 64)}#0`;
 const day = 24 * 60 * 60 * 1000;
+const gateway = fakeGateway([chainAction(ref(1))], {
+  [ref(1)]: { body: { title: 'Fund the node' } },
+});
 
 /** Every table a merge reads or moves, as rows, so a refused or failed merge can be compared whole. */
 const SNAPSHOT_TABLES = [
@@ -280,9 +289,7 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
     await r.connect();
     try {
       await r.query(`CREATE TABLE drep (id serial PRIMARY KEY,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
-      CREATE TABLE signature (id serial PRIMARY KEY,"drepId" int REFERENCES drep(id),"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);
-      CREATE TABLE proposals(id text PRIMARY KEY,tx_hash text,cert_index integer,return_stake_address text);
-      CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);`);
+      CREATE TABLE signature (id serial PRIMARY KEY,"drepId" int REFERENCES drep(id),"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);`);
       await new FundingGroups1796175000000().up(r);
       await r.startTransaction();
       await new EntityRegistry1796400000000().up(r);
@@ -322,12 +329,6 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
           }),
         ],
       );
-      await r.query(`INSERT INTO proposals VALUES('p1',$1,0,NULL)`, [
-        ref(1).split('#')[0],
-      ]);
-      await r.query(
-        `INSERT INTO proposal_metadata VALUES('p1','{"body":{"title":"Fund the node"}}'::jsonb,NULL,NULL)`,
-      );
     } finally {
       await r.release();
     }
@@ -349,6 +350,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
     })
       .overrideModule(GovernanceModule)
       .useModule(TestGovernanceModule)
+      .overrideModule(GatewayActionsModule)
+      .useModule(fakeGatewayModule(gateway))
       .overrideProvider(ClaimMailService)
       .useValue({ send: () => Promise.resolve() })
       .overrideProvider(PrivateUploadStore)

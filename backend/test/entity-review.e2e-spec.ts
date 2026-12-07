@@ -38,6 +38,12 @@ import {
 } from '../src/entity-registry/entity-profile.sql';
 import { publicEntityChanges } from '../src/entity-registry/entity-profile.contract';
 import { canonicalActionId } from '../src/proposals/proposal-votes.service';
+import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+import {
+  chainAction,
+  fakeGateway,
+  fakeGatewayModule,
+} from './gateway-actions.fake';
 
 const databaseUrl =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -58,6 +64,21 @@ const tie = {
   actionRef: `${'a'.repeat(64)}#0`,
   basis: 'Checked announcement',
 };
+const gateway = fakeGateway(
+  [
+    chainAction(tie.actionRef, {
+      governance_type: 'treasury_withdrawals',
+      submitted_at: '2026-11-02T00:00:00Z',
+      return_address: manager,
+    }),
+  ],
+  {
+    [tie.actionRef]: {
+      body: { title: ' Snapshot title ' },
+      authors: [{ name: { '@value': 'Ada' } }, { name: 'Bob' }, { name: 24 }],
+    },
+  },
+);
 const proposal = {
   kind: 'proposal' as const,
   proposalSource: 'group/test/cycle/one',
@@ -115,26 +136,6 @@ describe.skipIf(!databaseUrl)(
         extra: { options: `-c search_path=${schema}` },
       }).initialize();
       await db.transaction(async (m) => {
-        await m.query(`CREATE TABLE proposals(id text,tx_hash text,cert_index integer, governance_type text,block_time timestamptz,return_stake_address text,enacted_epoch integer,ratified_epoch integer,expired_epoch integer,dropped_epoch integer,expiration_epoch integer);
-          CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);`);
-        await m.query(
-          `INSERT INTO proposals(id,tx_hash,cert_index,governance_type,block_time,return_stake_address) VALUES ($1,$2,0,'treasury_withdrawals','2026-11-02T00:00:00Z',$3)`,
-          ['action', tie.actionRef.split('#')[0], manager],
-        );
-        await m.query(
-          'INSERT INTO proposal_metadata(proposal_id,json_metadata) VALUES ($1,$2::jsonb)',
-          [
-            'action',
-            JSON.stringify({
-              body: { title: ' Snapshot title ' },
-              authors: [
-                { name: { '@value': 'Ada' } },
-                { name: 'Bob' },
-                { name: 24 },
-              ],
-            }),
-          ],
-        );
         await m.query('CREATE TABLE funding_groups(slug text PRIMARY KEY)');
         for (const slug of new Set(
           catalogue.entities.flatMap((e) => e.groups),
@@ -176,6 +177,8 @@ describe.skipIf(!databaseUrl)(
         imports: [EntityReviewModule],
         providers: [JwtStrategy, ConfigService],
       })
+        .overrideModule(GatewayActionsModule)
+        .useModule(fakeGatewayModule(gateway))
         .overrideProvider(EntityReviewerPolicy)
         .useValue(
           new EntityReviewerPolicy(
@@ -514,7 +517,7 @@ describe.skipIf(!databaseUrl)(
       const readProfileActions = async () => {
         const [row] = await db.query<{ data: unknown[] }[]>(
           ENTITY_ACTIONS_SQL,
-          [id, 'preview', 100, 0, 100],
+          [id, 'preview', 100, 0],
         );
         return row.data;
       };
@@ -593,7 +596,7 @@ describe.skipIf(!databaseUrl)(
       expect(
         await db.query(TIED_ACTIONS_SQL, [id, 'preview', tie.actionRef]),
       ).toEqual([]);
-      expect(await readPublicLinks(db, id, 'preview')).toHaveLength(1);
+      expect(await readPublicLinks(db, id, 'preview', gateway)).toHaveLength(1);
       const lookup = await http()
         .get('/entity-review/entities/intersect')
         .set('Cookie', cookie(reviewer))

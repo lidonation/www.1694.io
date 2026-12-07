@@ -1,4 +1,11 @@
 import type { EntityManager } from 'typeorm';
+import {
+  actionRef,
+  mapBounded,
+  type ActionAnchor,
+  type GatewayAction,
+  type GatewayActions,
+} from '../governance/gateway-actions';
 import type { Pin } from './action-surveys.contract';
 import { choose, mapChoices, type Candidate } from './selection';
 
@@ -17,47 +24,104 @@ export interface Action {
   published: boolean;
 }
 
+/** A pin or a CIP-179 link may still change the survey this long after submission. */
+const GRACE_MS = 6 * 60 * 60_000;
+
+const graceOpen = (action: GatewayAction, now = Date.now()) =>
+  action.submitted_at !== null &&
+  new Date(action.submitted_at).getTime() + GRACE_MS > now;
+
+const isOpen = (action: GatewayAction, epoch: number) =>
+  action.expiration !== null &&
+  action.expiration >= epoch &&
+  action.ratified_epoch === null &&
+  action.enacted_epoch === null &&
+  action.dropped_epoch === null &&
+  action.expired_epoch === null;
+
+const submittedTime = (action: GatewayAction) =>
+  action.submitted_at === null
+    ? Infinity
+    : new Date(action.submitted_at).getTime();
+
+/** A verified anchor whose body declares a CIP-179 survey link. */
+function declaresSurvey({ state, document }: ActionAnchor) {
+  if (state !== 'match' || !document || typeof document !== 'object')
+    return false;
+  const body = (document as Record<string, unknown>).body;
+  return (
+    !!body &&
+    typeof body === 'object' &&
+    !Array.isArray(body) &&
+    'cip179' in body
+  );
+}
+
+/**
+ * Actions open for voting at `epoch`, from the gateway, oldest submission first.
+ * `strictAnchors` makes an anchor the gateway cannot read fail the call instead
+ * of counting as "declares no survey", for callers that act irreversibly on it.
+ */
 export async function activeActions(
   db: EntityManager,
+  gateway: GatewayActions,
   epoch: number,
   ref?: string,
+  { strictAnchors = false }: { strictAnchors?: boolean } = {},
 ): Promise<Action[]> {
-  const [hash, index] = ref?.split('#') ?? [];
-  return db.query(
+  const listed = ref
+    ? [await gateway.find(ref)]
+    : (await gateway.snapshot()).actions;
+  const open = listed
+    .filter((a): a is GatewayAction => a !== null && isOpen(a, epoch))
+    .sort(
+      (a, b) =>
+        submittedTime(a) - submittedTime(b) ||
+        a.tx_hash.localeCompare(b.tx_hash) ||
+        a.cert_index - b.cert_index,
+    );
+  if (!open.length) return [];
+  const declared = await mapBounded(open, async (a) =>
+    declaresSurvey(
+      await (strictAnchors ? gateway.anchorOrThrow(a) : gateway.anchor(a)),
+    ),
+  );
+  const rows: Omit<Action, 'ref' | 'expiry' | 'grace_open'>[] = await db.query(
     `
-    SELECT p.id, p.tx_hash || '#' || p.cert_index AS ref, p.expiration_epoch AS expiry,
-      p.created_at + interval '6 hours' > clock_timestamp() AS grace_open,
-      COALESCE(m.anchor_check = 'match' AND jsonb_typeof(m.json_metadata->'body') = 'object'
-        AND (m.json_metadata->'body' ? 'cip179') AND (l.proposal_id IS NULL OR EXISTS (
+    SELECT a.id,
+      a.declared AND (l.proposal_id IS NULL OR EXISTS (
         SELECT 1 FROM cip179_surveys ls JOIN cip179_questions lq
           ON (ls.tx_hash, ls.survey_index) = (lq.survey_tx_hash, lq.survey_index)
         WHERE (ls.tx_hash, ls.survey_index) = (l.survey_tx_hash, l.survey_index)
           AND l.valid AND ls.content_anchor_url IS NOT NULL AND ls.content_check IS NULL
-          AND lq.type_tag = 1 AND lq.option_count = 3 AND lq.options IS NULL)), false) AS anchor_pending,
+          AND lq.type_tag = 1 AND lq.option_count = 3 AND lq.options IS NULL)) AS anchor_pending,
       CASE WHEN l.valid THEN l.survey_tx_hash END AS linked_hash,
       CASE WHEN l.valid THEN l.survey_index END AS linked_index,
       pin.survey_tx_hash AS pinned_hash, pin.survey_index AS pinned_index,
       own.tx_hash AS platform_hash, own.survey_index AS platform_index,
       EXISTS (SELECT 1 FROM voting_center_survey_definition d
         JOIN cip179_payloads cp ON cp.tx_hash = d.tx_hash AND cp.label = 17
-        WHERE d.proposal_id = p.id) AS published
-    FROM proposals p
-    LEFT JOIN proposal_metadata m ON m.proposal_id = p.id
-    LEFT JOIN cip179_action_links l ON l.proposal_id = p.id
-    LEFT JOIN voting_center_survey_pin pin ON pin.proposal_id = p.id
+        WHERE d.proposal_id = a.id) AS published
+    FROM unnest($1::text[], $2::integer[], $3::boolean[]) WITH ORDINALITY a(id, expiry, declared, position)
+    LEFT JOIN cip179_action_links l ON l.proposal_id = a.id
+    LEFT JOIN voting_center_survey_pin pin ON pin.proposal_id = a.id
     LEFT JOIN LATERAL (
       SELECT d.tx_hash, d.survey_index FROM voting_center_survey_definition d
       JOIN cip179_surveys s ON (s.tx_hash, s.survey_index) = (d.tx_hash, d.survey_index)
-      WHERE d.proposal_id = p.id AND s.valid AND s.cancelled_tx_hash IS NULL
-        AND s.end_epoch = p.expiration_epoch
+      WHERE d.proposal_id = a.id AND s.valid AND s.cancelled_tx_hash IS NULL
+        AND s.end_epoch = a.expiry
       ORDER BY s.slot, d.tx_hash LIMIT 1
     ) own ON true
-    WHERE p.expiration_epoch >= $1 AND p.enacted_epoch IS NULL AND p.dropped_epoch IS NULL
-      AND p.expired_epoch IS NULL AND p.ratified_epoch IS NULL
-      AND ($2::text IS NULL OR (p.tx_hash = $2 AND p.cert_index = $3))
-    ORDER BY p.created_at, p.tx_hash, p.cert_index`,
-    [epoch, hash ?? null, index ?? null],
+    ORDER BY a.position`,
+    [open.map((a) => a.id), open.map((a) => a.expiration), declared],
   );
+  const now = Date.now();
+  return rows.map((row, i) => ({
+    ...row,
+    ref: actionRef(open[i]),
+    expiry: open[i].expiration,
+    grace_open: graceOpen(open[i], now),
+  }));
 }
 
 interface QuestionRow {
@@ -156,17 +220,21 @@ export async function assignments(db: EntityManager, actions: Action[]) {
   );
 }
 
+/** Pins while the gateway still has the action inside its six-hour window. */
 export async function savePin(
   db: EntityManager,
+  gateway: GatewayActions,
   action: Action,
   pin: Pin,
   reviewer: string,
 ) {
-  const rows: { proposal_id: string }[] = await db.query(
+  const current = await gateway.find(action.ref);
+  if (!current || current.id !== action.id || !graceOpen(current)) return false;
+  await db.query(
     `INSERT INTO voting_center_survey_pin (proposal_id, survey_tx_hash, survey_index, pinned_by)
-    SELECT id, $2, $3, $4 FROM proposals WHERE id = $1 AND created_at + interval '6 hours' > clock_timestamp() ON CONFLICT (proposal_id) DO UPDATE SET survey_tx_hash = EXCLUDED.survey_tx_hash,
-    survey_index = EXCLUDED.survey_index, pinned_by = EXCLUDED.pinned_by, pinned_at = clock_timestamp() RETURNING proposal_id`,
+    VALUES ($1, $2, $3, $4) ON CONFLICT (proposal_id) DO UPDATE SET survey_tx_hash = EXCLUDED.survey_tx_hash,
+    survey_index = EXCLUDED.survey_index, pinned_by = EXCLUDED.pinned_by, pinned_at = clock_timestamp()`,
     [action.id, pin.survey.txHash, pin.survey.index, reviewer],
   );
-  return rows.length === 1;
+  return true;
 }

@@ -40,6 +40,8 @@ import catalogue from '../src/entity-registry/data/public-record-2026-11-19.json
 import type { OwnEntityClaim } from '../src/entity-claims/entity-claims.contract';
 import { ENTITY_RECORD_SQL } from '../src/entity-registry/entity-profile.sql';
 import { publicEntityChanges } from '../src/entity-registry/entity-profile.contract';
+import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+import { fakeGateway, fakeGatewayModule } from './gateway-actions.fake';
 
 const databaseUrl =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -174,6 +176,8 @@ describe.skipIf(!databaseUrl)(
         imports: [EntityClaimsModule],
         providers: [JwtStrategy, ConfigService],
       })
+        .overrideModule(GatewayActionsModule)
+        .useModule(fakeGatewayModule(fakeGateway()))
         .overrideProvider(ClaimMailService)
         .useValue({ send })
         .overrideProvider(ConfigService)

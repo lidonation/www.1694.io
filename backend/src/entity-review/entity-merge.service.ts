@@ -11,8 +11,13 @@ import { EntityRecordsRepository } from '../entity-registry/entity-records.repos
 import {
   actionSummary,
   iso,
-  readPublicLinks,
+  publicLinks,
+  readActionDisplayOrUnknown,
+  readPublicLinkRows,
+  type ActionDisplay,
+  type PublicLinkRow,
 } from '../entity-wallet-links/entity-wallet-links.public';
+import { GatewayActions } from '../governance/gateway-actions';
 import type { Reviewer } from './entity-review.contract';
 import type { ReviewManager, ReviewTiedAction } from './entity-lookup.contract';
 import { MANAGERS_SQL, TIED_ACTIONS_SQL } from './entity-lookup.sql';
@@ -88,10 +93,33 @@ function proposedToStay([a, b]: [Head, Head]) {
   return a.entity.id < b.entity.id ? a : b;
 }
 
+type UntitledEntry = Omit<MergeEntry, 'actions' | 'linksInForce'> & {
+  actions: Omit<ReviewTiedAction, 'id' | 'title'>[];
+  links: PublicLinkRow[];
+};
+
+function titled(
+  { actions, links, ...entry }: UntitledEntry,
+  titles: ActionDisplay,
+): MergeEntry {
+  return {
+    ...entry,
+    actions: actions.map((row) => ({
+      ...actionSummary({ ref: row.ref, title: titles.title(row.ref) }),
+      basis: row.basis,
+      recordedOn: row.recordedOn,
+    })),
+    linksInForce: publicLinks(links, titles),
+  };
+}
+
 /** Spec 18 section 6.1 and decision 11: two entries of one organisation become one. */
 @Injectable()
 export class EntityMergeService {
-  constructor(@InjectDataSource() private readonly db: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly gateway: GatewayActions,
+  ) {}
 
   /** `Review: Merge entries`: both entries in one snapshot, side by side. */
   async compare(
@@ -99,30 +127,44 @@ export class EntityMergeService {
     slug: string,
     other: string,
   ): Promise<MergeComparison> {
-    return this.db.transaction('REPEATABLE READ', async (m) => {
+    const read = await this.db.transaction('REPEATABLE READ', async (m) => {
       const heads = await pair(m, slug, other);
-      const entries: [MergeEntry, MergeEntry] = [
-        await this.entry(m, heads[0], reviewer.network),
-        await this.entry(m, heads[1], reviewer.network),
-      ];
       return {
-        entries,
-        proposedToStay: proposedToStay(heads).entity.slug,
+        heads,
+        entries: [
+          await this.entry(m, heads[0], reviewer.network),
+          await this.entry(m, heads[1], reviewer.network),
+        ],
         blockers: await blockers(m, heads[0].entity.id, heads[1].entity.id),
       };
     });
+    const titles = await readActionDisplayOrUnknown(
+      this.gateway,
+      read.entries.flatMap((entry) => [
+        ...entry.actions.map((row) => row.ref),
+        ...entry.links.map((row) => row.ref),
+      ]),
+    );
+    return {
+      entries: [
+        titled(read.entries[0], titles),
+        titled(read.entries[1], titles),
+      ],
+      proposedToStay: proposedToStay(read.heads).entity.slug,
+      blockers: read.blockers,
+    };
   }
 
   private async entry(
     m: EntityManager,
     head: Head,
     network: Reviewer['network'],
-  ): Promise<MergeEntry> {
+  ): Promise<UntitledEntry> {
     const id = head.entity.id;
     const managers = await m.query<
       (Omit<ReviewManager, 'approvedAt'> & { approvedAt: Date })[]
     >(MANAGERS_SQL, [id]);
-    const actions = await m.query<Omit<ReviewTiedAction, 'id'>[]>(
+    const actions = await m.query<Omit<ReviewTiedAction, 'id' | 'title'>[]>(
       TIED_ACTIONS_SQL,
       [id, network],
     );
@@ -138,10 +180,7 @@ export class EntityMergeService {
         ...row,
         approvedAt: iso(row.approvedAt),
       })),
-      actions: actions.map((row) => ({
-        ...row,
-        id: actionSummary(row).id,
-      })),
+      actions,
       proposals: await m.query<MergeProposal[]>(MERGE_PROPOSALS_SQL, [
         id,
         network,
@@ -150,7 +189,7 @@ export class EntityMergeService {
         MERGE_GROUPS_SQL,
         [id],
       ),
-      linksInForce: await readPublicLinks(m, id, network),
+      links: await readPublicLinkRows(m, id, network),
     };
   }
 

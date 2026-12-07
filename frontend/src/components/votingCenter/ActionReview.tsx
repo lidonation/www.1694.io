@@ -39,6 +39,7 @@ import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { readRationaleDraft } from '@/lib/votingCenterRationale';
 import { RationaleDraftPage } from './RationaleDraftPage';
 import { DrepVoteDialog } from './DrepVoteDialog';
+import { DrepReply } from './DrepReply';
 import type { VoteReceipt } from '@/lib/votingCenterVoteReceipt';
 import { votingCenterKey } from './useVotingCenter';
 
@@ -135,6 +136,9 @@ export function ActionReview({
               {t(closed ? 'review.closed.back' : 'review.failed.back')}
             </Button>
           </div>
+          {closed && !rationale && (
+            <DrepReply action={actionRef} credential={session.credential} />
+          )}
         </div>
       </Frame>
     );
@@ -239,8 +243,36 @@ export function ActionReview({
               void client.invalidateQueries({
                 queryKey: votingCenterKey(session.credential, 'queue'),
               });
+              void client.invalidateQueries({
+                queryKey: votingCenterKey(
+                  session.credential,
+                  'review',
+                  actionRef,
+                ),
+              });
             }}
           />
+          {confirmed && !data.vote && (
+            <div className="flex flex-col items-start gap-2">
+              <p role="status" className="type-caption text-text-secondary">
+                {t('reply.waitingForVote')}
+              </p>
+              <Button
+                pending={review.isFetching}
+                onClick={() => void review.refetch()}
+              >
+                {t('reply.refreshVote')}
+              </Button>
+            </div>
+          )}
+          {data.vote && (
+            <DrepReply
+              action={actionRef}
+              credential={session.credential}
+              signals={data.signals}
+              vote={vote?.choice}
+            />
+          )}
           {savedRationale?.publication && (
             <p className="type-caption text-text-secondary">
               {t('rationale.readyForVote')}

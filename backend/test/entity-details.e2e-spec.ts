@@ -28,6 +28,9 @@ import { EntityProfileController } from '../src/entity-registry/entity-profile.c
 import { EntityProfileService } from '../src/entity-registry/entity-profile.service';
 import { EntityFundsService } from '../src/entity-registry/entity-funds.service';
 import { GovernanceService } from '../src/governance/governance.service';
+import { GatewayActions } from '../src/governance/gateway-actions';
+import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+import { fakeGateway, fakeGatewayModule } from './gateway-actions.fake';
 import { EntityReviewerPolicy } from '../src/auth/entity-reviewer.policy';
 import { JwtStrategy } from '../src/auth/strategies/jwt.strategy';
 import {
@@ -65,6 +68,7 @@ const store = {
   },
 };
 const origin = 'https://preview.1694.io';
+const gateway = fakeGateway();
 
 describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
   let db: DataSource, admin: DataSource, app: INestApplication;
@@ -143,8 +147,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
         INSERT INTO entity_slugs VALUES('detail-test','ent_detail_test');
         INSERT INTO entity_details VALUES('ent_detail_test','name','"Original"','public_record',CURRENT_DATE,'Public record');
         INSERT INTO entity_groups SELECT 'ent_detail_test',slug FROM funding_groups LIMIT 1;
-        CREATE TABLE proposals(id text,tx_hash text,cert_index integer,governance_type text,expiration_epoch integer,enacted_epoch integer,ratified_epoch integer,expired_epoch integer,dropped_epoch integer,deposit_lovelace bigint,return_stake_address text,block_time timestamptz,submission_epoch integer,withdrawal_total_lovelace bigint,facts_version integer);
-        CREATE TABLE upload_object_delete(object_key text PRIMARY KEY,created_at timestamptz NOT NULL); CREATE TABLE cardano_sync_completion(scope text PRIMARY KEY,epoch integer,finished_at timestamptz); CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text,url text,hash text);`);
+        CREATE TABLE upload_object_delete(object_key text PRIMARY KEY,created_at timestamptz NOT NULL);`);
       for (const i of [1, 3])
         await m.query(
           `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,authorised,state,email_confirmed_at,decided_at,checked_domain) VALUES($1,'ent_detail_test',$2,$3,'Private Person','Director','secret@example.org','https://example.org/code',true,'approved',now()-$4*interval '1 day',now()-$4*interval '1 day',$5)`,
@@ -173,8 +176,11 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
         EntityProfileService,
         { provide: GovernanceService, useValue: { getChainEpoch: () => 700 } },
         { provide: EntityFundsService, useValue: {} },
+        { provide: GatewayActions, useValue: gateway },
       ],
     })
+      .overrideModule(GatewayActionsModule)
+      .useModule(fakeGatewayModule(gateway))
       .overrideProvider(PrivateUploadStore)
       .useValue(store)
       .overrideProvider(ConfigService)

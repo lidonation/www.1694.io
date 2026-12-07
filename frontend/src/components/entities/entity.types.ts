@@ -55,5 +55,6 @@ export type LinkedWalletProps = {
   /** ISO instant or calendar date of the last proof. */
   provedAt: string;
   /** How many other governance actions return their deposit to this address. */
-  otherActions: number;
+  /** Null when the gateway could not count them. */
+  otherActions: number | null;
 };

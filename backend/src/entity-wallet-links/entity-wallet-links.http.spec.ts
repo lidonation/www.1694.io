@@ -18,6 +18,7 @@ import {
   HttpException,
   Logger,
   Module,
+  ServiceUnavailableException,
   type INestApplication,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -57,12 +58,16 @@ import { EntityDisputes1796422000000 } from '../migrations/1796422000000-EntityD
 import { EntityMessages1796424300000 } from '../migrations/1796424300000-EntityMessages';
 import { EntityClaimEnded1796424600000 } from '../migrations/1796424600000-EntityClaimEnded';
 import { EntityActionTies1796424700000 } from '../migrations/1796424700000-EntityActionTies';
-import { ProposalReturnAddressIndex1796424100000 } from '../migrations/1796424100000-ProposalReturnAddressIndex';
 import { EntityDetails1796423000000 } from '../migrations/1796423000000-EntityDetails';
 import { EntityReviewQueues1796424400000 } from '../migrations/1796424400000-EntityReviewQueues';
 import { EntityWalletLinkTransactions1796424500000 } from '../migrations/1796424500000-EntityWalletLinkTransactions';
 import { ReviewQueuesService } from '../entity-review/review-queues.service';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
+import {
+  CHAIN_CACHE,
+  GatewayActions,
+  type GatewayAction,
+} from '../governance/gateway-actions';
 import { readPublicLinks } from './entity-wallet-links.public';
 import type {
   ManagedWalletLink,
@@ -189,6 +194,36 @@ describe.skipIf(!url || !redisUrl)(
         Promise.resolve({ active: true, withdrawable_amount: '0' }),
       ),
     };
+    let onChain: GatewayAction[] = [];
+    let gatewayDown = false;
+    const down = () =>
+      Promise.reject(
+        new ServiceUnavailableException(
+          'Governance actions are unavailable (test).',
+        ),
+      );
+    const gateway = {
+      snapshot: vi.fn(() =>
+        gatewayDown
+          ? down()
+          : Promise.resolve({
+              actions: onChain,
+              byRef: new Map(
+                onChain.map((a) => [`${a.tx_hash}#${a.cert_index}`, a]),
+              ),
+              updatedAt: '2026-12-02T00:00:00Z',
+              epoch: 600,
+            }),
+      ),
+      find: vi.fn(() => (gatewayDown ? down() : Promise.resolve(null))),
+      anchor: vi.fn((a: GatewayAction) =>
+        Promise.resolve({
+          state: 'match' as const,
+          document: { body: { title: `Action ${a.tx_hash[0]}` } },
+        }),
+      ),
+    };
+    const gatewayActions = gateway as unknown as GatewayActions;
     const http = () => request(app.getHttpServer() as Server);
     const logs = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
     const issue = async (
@@ -261,11 +296,8 @@ describe.skipIf(!url || !redisUrl)(
         await new EntityProfileProvenance1796412000000().up(r);
         await new EntityReviewAudit1796421000000().up(r);
         await new EntityClaims1796422000000().up(r);
-        await r.query(`CREATE TABLE proposals(id text PRIMARY KEY,tx_hash text,cert_index integer,return_stake_address text);
-          CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text);`);
         await new EntityWalletLinks1796424000000().up(r);
         await new EntityRecordTemplates1796424200000().up(r);
-        await new ProposalReturnAddressIndex1796424100000().up(r);
         await new EntityDisputes1796422000000().up(r);
         await new EntityDetails1796423000000().up(r);
         await new EntityMessages1796424300000().up(r);
@@ -321,6 +353,10 @@ describe.skipIf(!url || !redisUrl)(
                   ? config
                   : undefined,
         )
+        .overrideProvider(GatewayActions)
+        .useValue(gateway)
+        .overrideProvider(CHAIN_CACHE)
+        .useValue({})
         .overrideProvider(EntityReviewerPolicy)
         .useValue(
           new EntityReviewerPolicy(config, {
@@ -339,7 +375,7 @@ describe.skipIf(!url || !redisUrl)(
       const stored = await redis.keys(`${prefix}:*`);
       if (stored.length) await redis.del(...stored);
       logs.mockClear();
-      await db.query(`TRUNCATE entity_wallet_links,entity_wallet_link_attempts,entity_claims,proposals,proposal_metadata,entity_messages CASCADE;
+      await db.query(`TRUNCATE entity_wallet_links,entity_wallet_link_attempts,entity_claims,entity_messages CASCADE;
         DELETE FROM entity_governance_actions WHERE entity_id IN ('ent_kijani','ent_other');
         INSERT INTO entities(id,slug,kind) VALUES('ent_kijani','kijani','organisation'),('ent_other','other','organisation') ON CONFLICT DO NOTHING;
         INSERT INTO entity_slugs VALUES('kijani','ent_kijani'),('other','ent_other'),('old-kijani','ent_kijani') ON CONFLICT DO NOTHING;
@@ -352,18 +388,29 @@ describe.skipIf(!url || !redisUrl)(
         [otherAction, returnAddress, 'ent_other'],
         [untiedAction, returnAddress, null],
       ] as const;
-      for (const [ref, stake, entity] of actions) {
+      gatewayDown = false;
+      onChain = actions.map(([ref, stake]) => {
         const [hash, index] = ref.split('#');
-        await db.query(`INSERT INTO proposals VALUES($1,$2,$3,$4)`, [
-          ref,
-          hash,
-          Number(index),
-          stake,
-        ]);
-        await db.query(
-          `INSERT INTO proposal_metadata VALUES($1,'{"body":{"title":"Action ${hash[0]}"}}',NULL,'match')`,
-          [ref],
-        );
+        return {
+          id: `gov_action_${hash[0]}`,
+          tx_hash: hash,
+          cert_index: Number(index),
+          governance_type: 'info_action',
+          status: null,
+          deposit: '100000000000',
+          return_address: stake,
+          submitted_epoch: 590,
+          submitted_at: '2026-11-02T00:00:00Z',
+          expiration: 596,
+          ratified_epoch: null,
+          enacted_epoch: null,
+          dropped_epoch: null,
+          expired_epoch: null,
+          anchor_url: null,
+          anchor_hash: null,
+        };
+      });
+      for (const [ref, , entity] of actions) {
         if (entity)
           await db.query(
             `INSERT INTO entity_governance_actions VALUES($1,'preview',$2,'public_record','2026-12-02','fixture')`,
@@ -465,23 +512,58 @@ describe.skipIf(!url || !redisUrl)(
         .expect(200);
     });
 
-    it('builds the shared-address index concurrently, outside a transaction, and can rebuild it', async () => {
-      const migration = new ProposalReturnAddressIndex1796424100000();
-      expect(migration.transaction).toBe(false);
-      const r = db.createQueryRunner();
-      try {
-        // A retry after a failed concurrent build must replace the index, not trip on it.
-        await migration.up(r);
-      } finally {
-        await r.release();
-      }
+    it('answers 503 when the gateway cannot say where a tied action returns its deposit, and issues nothing', async () => {
+      gatewayDown = true;
+      await http()
+        .get('/entities/kijani/wallet-links/actions')
+        .set('Cookie', cookies[0])
+        .expect(503);
+      await http()
+        .post('/entities/kijani/wallet-links/challenge')
+        .set('Origin', origin)
+        .set('Cookie', cookies[0])
+        .send({ action: keyAction })
+        .expect(503);
       expect(
-        await db.query(
-          `SELECT i.indisvalid AS valid FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
-          WHERE c.relname='idx_proposal_return_stake_address' AND c.relnamespace=to_regnamespace($1)`,
-          [schema],
-        ),
-      ).toEqual([{ valid: true }]);
+        await db.query('SELECT 1 FROM entity_wallet_link_attempts'),
+      ).toEqual([]);
+    });
+
+    it('does not offer a tied action the ledger does not have', async () => {
+      onChain = onChain.filter(
+        (a) => `${a.tx_hash}#${a.cert_index}` !== scriptAction,
+      );
+      const r = await http()
+        .get('/entities/kijani/wallet-links/actions')
+        .set('Cookie', cookies[0])
+        .expect(200);
+      expect(
+        (r.body as WalletLinkActionOption[]).map((o) => o.action.ref).sort(),
+      ).toEqual([keyAction, unseenAction].sort());
+    });
+
+    it('still lists links while the gateway is down, with the title and shared count unavailable', async () => {
+      await prove(await sign(await issue())).expect(201);
+      gatewayDown = true;
+      const logs = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => {});
+      expect(await managed()).toMatchObject([
+        { state: 'linked', action: { ref: keyAction, title: null } },
+      ]);
+      expect(
+        await readPublicLinks(db, 'ent_kijani', 'preview', gatewayActions),
+      ).toMatchObject([
+        {
+          state: 'linked',
+          action: { ref: keyAction, title: null },
+          sharedWithActions: null,
+        },
+      ]);
+      expect(logs).toHaveBeenCalledWith(
+        expect.stringContaining('Action titles unavailable'),
+      );
+      logs.mockRestore();
     });
 
     it('offers only tied actions, with the address kind, the one route, the reward account and the shared count', async () => {
@@ -586,6 +668,30 @@ describe.skipIf(!url || !redisUrl)(
       ).toHaveLength(1);
     });
 
+    it('reads the action from the gateway before it locks the entity for a proof', async () => {
+      const c = await issue();
+      const proof = await sign(c);
+      const locked: number[] = [];
+      const read = gateway.snapshot.getMockImplementation();
+      gateway.snapshot.mockImplementation(async () => {
+        const [{ n }] = await db.query<{ n: number }[]>(
+          `SELECT count(*)::int AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid
+          JOIN pg_class c ON c.oid=l.relation
+          WHERE a.application_name=$1 AND c.relname='entities' AND l.mode='RowShareLock'`,
+          [schema],
+        );
+        locked.push(n);
+        return read();
+      });
+      try {
+        await prove(proof).expect(201);
+      } finally {
+        gateway.snapshot.mockImplementation(read);
+      }
+      expect(locked.length).toBeGreaterThan(0);
+      expect(locked.every((n) => n === 0)).toBe(true);
+    });
+
     it('links with a signed message, publishes the statement data and records the method', async () => {
       const before = await records();
       const c = await issue();
@@ -608,7 +714,12 @@ describe.skipIf(!url || !redisUrl)(
           reason: null,
         },
       ]);
-      const [link] = await readPublicLinks(db, 'ent_kijani', 'preview');
+      const [link] = await readPublicLinks(
+        db,
+        'ent_kijani',
+        'preview',
+        gatewayActions,
+      );
       expect(link).toMatchObject({
         state: 'linked',
         method: 'signed_message',
@@ -728,7 +839,12 @@ describe.skipIf(!url || !redisUrl)(
         `UPDATE entity_wallet_links SET proved_at=clock_timestamp()-interval '12 months'-interval '1 day'`,
       );
       expect((await managed())[0]).toMatchObject({ state: 'last_confirmed' });
-      const [link] = await readPublicLinks(db, 'ent_kijani', 'preview');
+      const [link] = await readPublicLinks(
+        db,
+        'ent_kijani',
+        'preview',
+        gatewayActions,
+      );
       expect(link.state).toBe('last_confirmed');
       expect(Date.parse(link.provedAt)).toBeLessThan(
         Date.now() - 365 * 86400000,
@@ -755,7 +871,9 @@ describe.skipIf(!url || !redisUrl)(
         state: 'withdrawn',
         reason: 'We moved the deposit address',
       });
-      expect(await readPublicLinks(db, 'ent_kijani', 'preview')).toEqual([]);
+      expect(
+        await readPublicLinks(db, 'ent_kijani', 'preview', gatewayActions),
+      ).toEqual([]);
       expect(await status()).toEqual({ status: 'claimed', count: 0 });
       await withdraw(first.id).expect(404);
 
@@ -816,7 +934,9 @@ describe.skipIf(!url || !redisUrl)(
           template_values: told[0].template_values,
         },
       ]);
-      expect(await readPublicLinks(db, 'ent_kijani', 'preview')).toEqual([]);
+      expect(
+        await readPublicLinks(db, 'ent_kijani', 'preview', gatewayActions),
+      ).toEqual([]);
       expect(await status()).toEqual({ status: 'claimed', count: 0 });
       expect((await records()).filter((x) => x.reason !== null)).toEqual([
         {
@@ -1106,6 +1226,12 @@ describe.skipIf(!url || !redisUrl)(
             stakeKey: stakes[2],
           }),
         ).toMatchObject({ plutus: 1 });
+        gatewayDown = true;
+        await decide(c.challengeId, { decision: 'publish' }).expect(503);
+        expect((await plutusQueue().expect(200)).body).toMatchObject([
+          { id: c.challengeId, action: { ref: unseenAction, title: null } },
+        ]);
+        gatewayDown = false;
         const published = await decide(c.challengeId, {
           decision: 'publish',
         }).expect(200);

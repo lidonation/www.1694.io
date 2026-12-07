@@ -1,23 +1,12 @@
 import { entityRecordTemplates } from './entity-record-templates';
-import {
-  TITLE_SQL,
-  actionByRefJoin,
-  TYPE_SQL,
-  governanceActionStatusSql,
-} from '../governance-actions/governance-actions.sql';
 
+/** $1 entity, $2 network: one page of tied action references, newest first; the gateway supplies the rest. */
 export const ENTITY_ACTIONS_SQL = `WITH tied AS MATERIALIZED (
-  SELECT * FROM entity_governance_actions WHERE entity_id=$1 AND network=$2
-), paged AS (
-  SELECT * FROM tied ORDER BY recorded_on DESC,action_ref LIMIT $3 OFFSET $4
-), resolved AS (
-  SELECT a.action_ref AS id,${TYPE_SQL} AS type,
-    CASE WHEN p.id IS NOT NULL THEN ${governanceActionStatusSql('$5::integer')} END AS status,
-    ${TITLE_SQL} AS title,a.basis,a.recorded_on::text AS "recordedOn"
-  FROM paged a
-  ${actionByRefJoin('a.action_ref')}
+  SELECT action_ref,basis,recorded_on FROM entity_governance_actions WHERE entity_id=$1 AND network=$2
 ) SELECT (SELECT count(*)::text FROM tied) AS total,
-  COALESCE((SELECT jsonb_agg(to_jsonb(t) ORDER BY t."recordedOn" DESC,t.id) FROM resolved t),'[]'::jsonb) AS data`;
+  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.action_ref,'basis',t.basis,'recordedOn',t.recorded_on::text)
+    ORDER BY t.recorded_on DESC,t.action_ref)
+    FROM (SELECT * FROM tied ORDER BY recorded_on DESC,action_ref LIMIT $3 OFFSET $4) t),'[]'::jsonb) AS data`;
 
 // A tie must resolve to exactly one curated proposal; ambiguity is an import error, not a random match.
 export const ENTITY_PROPOSALS_SQL = `WITH tied AS MATERIALIZED (

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { GatewayActions } from '../governance/gateway-actions';
 import {
   LOCK_ACTION_SURVEYS,
   STAKEHOLDER,
@@ -34,6 +35,7 @@ export class ActionSurveysService {
   constructor(
     private readonly db: DataSource,
     private readonly chain: BlockfrostService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   /** The chain tip's epoch, shared by every Voting Center read for TIP_TTL_MS. */
@@ -60,7 +62,7 @@ export class ActionSurveysService {
   async read(ref: string) {
     const epoch = await this.currentEpoch();
     return this.db.transaction('REPEATABLE READ', async (db) => {
-      const actions = await activeActions(db, epoch, ref);
+      const actions = await activeActions(db, this.gateway, epoch, ref);
       if (!actions.length)
         throw new NotFoundException('Action is not open for voting');
       const [selected] = await assignments(db, actions);
@@ -72,7 +74,7 @@ export class ActionSurveysService {
     const epoch = await this.currentEpoch();
     return this.db.transaction(async (db) => {
       await db.query(LOCK_ACTION_SURVEYS);
-      const [action] = await activeActions(db, epoch, pin.action);
+      const [action] = await activeActions(db, this.gateway, epoch, pin.action);
       if (!action) throw new NotFoundException('Action is not open for voting');
       if (!action.grace_open)
         throw new ConflictException('The six-hour pin window has closed');
@@ -86,7 +88,7 @@ export class ActionSurveysService {
         throw new UnprocessableEntityException(
           'Survey must be valid and public, admit Stakeholders, end at the action expiry and map to Yes, No and Abstain',
         );
-      if (!(await savePin(db, action, pin, reviewer)))
+      if (!(await savePin(db, this.gateway, action, pin, reviewer)))
         throw new ConflictException('The six-hour pin window has closed');
       return { pinned: pin.survey };
     });
