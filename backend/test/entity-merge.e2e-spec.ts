@@ -518,6 +518,12 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
       await get(`/entity-review/entities/${a.slug}/merge`, reviewer).expect(
         400,
       );
+      // Like the look-up, the comparison ignores query parameters it does not read.
+      const other = await entry('Solo Organisation', 20);
+      await get(
+        `/entity-review/entities/${a.slug}/merge?with=${other.slug}&_=1`,
+        reviewer,
+      ).expect(200);
     });
   });
 
@@ -728,6 +734,9 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         ).toEqual(goesRecords);
 
         // Each manager of either entry is told, once; the audit names the reviewer.
+        const [{ today }] = await db.query<{ today: string }[]>(
+          `SELECT to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD') AS today`,
+        );
         const messages = await db.query<
           {
             template_key: string;
@@ -741,7 +750,7 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         expect(messages[0].template_values).toEqual({
           source: goes.name,
           target: stays.name,
-          date: new Date().toISOString().slice(0, 10),
+          date: today,
         });
         const [audit] = await db.query<
           {
@@ -996,6 +1005,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
       const before = await snapshot();
       const refused = await merge(a.slug, b.slug).expect(409);
       expect(refused.body).toEqual({
+        statusCode: 409,
+        error: 'Conflict',
         message: 'Settle these before the entries can be merged.',
         blockers: expected,
       });

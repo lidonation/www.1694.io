@@ -8,7 +8,7 @@ import {
 import type { ReviewEntity } from './review-entity';
 
 /** `GET /entity-review/entities/:slug/merge?with=<slug>`: the other entry. */
-export const mergeComparisonQuerySchema = z.strictObject({
+export const mergeComparisonQuerySchema = z.object({
   with: reviewEntitySlugSchema,
 });
 export type MergeComparisonQuery = z.infer<typeof mergeComparisonQuerySchema>;

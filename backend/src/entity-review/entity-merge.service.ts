@@ -173,6 +173,8 @@ export class EntityMergeService {
       const blocking = await blockers(m, goes.id, stays.id);
       if (blocking.length)
         throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
           message: 'Settle these before the entries can be merged.',
           blockers: blocking,
         });
