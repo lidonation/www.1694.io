@@ -3,6 +3,8 @@ import type { VoterData } from '../../../types/api';
 
 export type VoterHistoryRow = VoterData['delegationHistory'][number];
 
+export const voterQueryKey = (address: string) => ['voters', address] as const;
+
 export function shortenVoterId(id: string) {
   return id.length > 24 ? `${id.slice(0, 10)}…${id.slice(-6)}` : id;
 }
