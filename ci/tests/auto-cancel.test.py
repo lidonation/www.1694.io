@@ -158,9 +158,17 @@ class AutoCancelTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     commands = (work / 'docker.log').read_text().splitlines()
                     image = f'registry.test/app/1694.io-{component}'
-                    self.assertIn(f'push {image}:2.0.0-12345', commands)
                     self.assertEqual(any(':latest' in command for command in commands),
                                      publish == 'true')
+                    if job == 'build_frontend':
+                        # buildx tags and pushes in one command (registry layer cache).
+                        build = [c for c in commands if c.startswith('buildx build ')]
+                        self.assertEqual(len(build), 1, commands)
+                        self.assertIn(f'-t {image}:2.0.0-12345', build[0])
+                        self.assertIn('--push', build[0].split())
+                        self.assertEqual(f'-t {image}:latest' in build[0], publish == 'true')
+                        continue
+                    self.assertIn(f'push {image}:2.0.0-12345', commands)
                     if publish == 'true':
                         self.assertIn(f'tag {image}:2.0.0-12345 {image}:latest', commands)
                         self.assertIn(f'push {image}:latest', commands)
