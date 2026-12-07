@@ -9,6 +9,11 @@ import {
   OwnEntityClaimsController,
 } from './entity-claims.controller';
 import { EntityClaimsService } from './entity-claims.service';
+import {
+  EntityManagerReviewController,
+  EntityManagersController,
+} from './entity-managers.controller';
+import { EntityManagersService } from './entity-managers.service';
 
 @Module({
   imports: [ConfigModule, EntityReviewModule],
@@ -16,8 +21,10 @@ import { EntityClaimsService } from './entity-claims.service';
     EntityClaimsController,
     OwnEntityClaimsController,
     EntityClaimReviewController,
+    EntityManagersController,
+    EntityManagerReviewController,
   ],
-  providers: [EntityClaimsService, ClaimMailService],
+  providers: [EntityClaimsService, EntityManagersService, ClaimMailService],
   exports: [EntityClaimsService],
 })
 export class EntityClaimsModule implements NestModule {
@@ -32,6 +39,8 @@ export class EntityClaimsModule implements NestModule {
         EntityClaimsController,
         OwnEntityClaimsController,
         EntityClaimReviewController,
+        EntityManagersController,
+        EntityManagerReviewController,
       );
   }
 }

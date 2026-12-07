@@ -6,6 +6,9 @@ import type {
 import { PUBLIC_LINKS_SQL } from './entity-wallet-links.sql';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
 
+/** A stored timestamp as the API returns it, or null when it is not set. */
+export const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);
+
 /** An action as every wallet-link response names it. */
 export const actionSummary = (row: { ref: string; title: string | null }) => ({
   ref: row.ref,

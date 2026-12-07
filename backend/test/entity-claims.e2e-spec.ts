@@ -1,3 +1,4 @@
+import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
 import { EntityReviewQueues1796424400000 } from '../src/migrations/1796424400000-EntityReviewQueues';
 import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
@@ -139,6 +140,7 @@ describe.skipIf(!databaseUrl)(
         await new EntityDisputes1796422000000().up(m as never);
         await new EntityMessages1796424300000().up(m as never);
         await new EntityReviewQueues1796424400000().up(m as never);
+        await new EntityClaimEnded1796424600000().up(m as never);
         for (const [id, slug] of [
           [entityId, 'claim-test'],
           ['ent_no_domain', 'no-domain'],
@@ -818,6 +820,7 @@ describe.skipIf(!databaseUrl)(
       const before = await db.query(
         'SELECT * FROM entity_details ORDER BY entity_id,field',
       );
+      await new EntityClaimEnded1796424600000().down(db as never);
       await new EntityReviewQueues1796424400000().down(db as never);
       await new EntityMessages1796424300000().down(db as never);
       await new EntityClaims1796422000000().down(db as never);
@@ -828,6 +831,7 @@ describe.skipIf(!databaseUrl)(
       await new EntityClaims1796422000000().up(db as never);
       await new EntityMessages1796424300000().up(db as never);
       await new EntityReviewQueues1796424400000().up(db as never);
+      await new EntityClaimEnded1796424600000().up(db as never);
       expect(
         await db.query('SELECT * FROM entity_details ORDER BY entity_id,field'),
       ).toEqual(before);

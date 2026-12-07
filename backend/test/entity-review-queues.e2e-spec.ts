@@ -1,3 +1,4 @@
+import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Test } from '@nestjs/testing';
@@ -119,6 +120,7 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
         EntityRecordTemplates1796424200000,
         EntityMessages1796424300000,
         EntityReviewQueues1796424400000,
+        EntityClaimEnded1796424600000,
       ])
         await new migration().up(m as never);
     });

@@ -27,7 +27,9 @@ import {
 } from '../entity-registry/entity-profile.contract';
 import type {
   DecideEntityClaim,
+  EntityManagerSummary,
   EntityMe,
+  EntitySecondManager,
   OwnEntityClaim,
   ReviewClaim,
   SubmitEntityClaim,
@@ -37,7 +39,8 @@ import { ClaimMailService } from './claim-mail.service';
 const columns = `id::text, entity_id AS "entityId", code, name, role, email,
   published_code_url AS "publishedCodeUrl", note, authorised, state,
   submitted_at AS "submittedAt", email_confirmed_at AS "emailConfirmedAt",
-  review_started_at AS "reviewStartedAt", decided_at AS "decidedAt", reason`;
+  review_started_at AS "reviewStartedAt", decided_at AS "decidedAt", reason,
+  ended_at AS "endedAt", ended_by AS "endedBy", end_reason AS "endReason"`;
 /** Every claim still waiting for a reviewer, including one waiting for its email (spec 18 decision 4). */
 export const CLAIM_QUEUE_SQL = `state IN ('submitted','in_review')`;
 /** How long a confirmation link stays valid; the reviewer's "link sent" is derived from it. */
@@ -321,31 +324,80 @@ export class EntityClaimsService {
 
   async me(slug: string, stakeKey?: string): Promise<EntityMe> {
     const entity = await this.entity(this.db, slug);
-    const [row] = await this.db.query<
+    // One snapshot: a manager removed between two reads must not be listed as one.
+    return this.db.transaction('REPEATABLE READ', async (m) => {
+      const [row] = await m.query<
+        {
+          own: OwnEntityClaim | null;
+          claimed: boolean;
+          pending: boolean;
+        }[]
+      >(
+        `SELECT
+        (SELECT row_to_json(own_claim) FROM (SELECT ${columns} FROM entity_claims
+          WHERE entity_id=$1 AND stake_key=$2
+          ORDER BY (state='approved') DESC,submitted_at DESC,id DESC LIMIT 1) own_claim) AS own,
+        EXISTS(SELECT 1 FROM entity_claims WHERE entity_id=$1 AND state='approved') AS claimed,
+        EXISTS(SELECT 1 FROM entity_claims WHERE entity_id=$1 AND state IN ('submitted','in_review') AND email_confirmed_at IS NOT NULL) AS pending`,
+        [entity.id, stakeKey ?? null],
+      );
+      const claimPending = row.pending;
+      if (!stakeKey) return { state: 'not_signed_in', claimPending };
+      const own = row.own;
+      if (own?.state === 'approved')
+        return {
+          state: 'manager',
+          claimPending,
+          claim: own,
+          ...(await this.managedWith(m, entity.id, stakeKey)),
+        };
+      if (own?.state === 'ended' && own.endedBy === 'Lido Nation')
+        return {
+          state: 'no_longer_manager',
+          claimPending,
+          removedAt: own.endedAt,
+          reason: own.endReason,
+        };
+      // A manager who stopped reads the profile as any other account.
+      if (own && own.state !== 'ended')
+        return { state: 'claim', claimPending, claim: own };
+      return {
+        state: row.claimed ? 'managed_by_another' : 'no_claim',
+        claimPending,
+      };
+    });
+  }
+
+  /** What one manager is told of the others (spec 18 section 7): never an email, a stake address, or who else asked. */
+  private async managedWith(
+    m: Pick<EntityManager, 'query'>,
+    entityId: string,
+    stakeKey: string,
+  ) {
+    const [row] = await m.query<
       {
-        own: OwnEntityClaim | null;
-        claimed: boolean;
-        pending: boolean;
+        managers: EntityManagerSummary[];
+        claimWaitingSince: Date | null;
+        secondManager: EntitySecondManager | null;
       }[]
     >(
-      `SELECT
-      (SELECT row_to_json(own_claim) FROM (SELECT ${columns} FROM entity_claims
-        WHERE entity_id=$1 AND stake_key=$2
-        ORDER BY (state='approved') DESC,submitted_at DESC,id DESC LIMIT 1) own_claim) AS own,
-      EXISTS(SELECT 1 FROM entity_claims WHERE entity_id=$1 AND state='approved') AS claimed,
-      EXISTS(SELECT 1 FROM entity_claims WHERE entity_id=$1 AND state IN ('submitted','in_review') AND email_confirmed_at IS NOT NULL) AS pending`,
-      [entity.id, stakeKey ?? null],
+      `WITH managers AS (SELECT * FROM entity_claims WHERE entity_id=$1 AND state='approved')
+      SELECT
+      (SELECT jsonb_agg(jsonb_build_object('name',name,'role',role,'since',decided_at,'you',stake_key=$2) ORDER BY decided_at,id)
+        FROM managers) AS managers,
+      (SELECT max(submitted_at) FROM entity_claims WHERE entity_id=$1 AND stake_key<>$2
+        AND state IN ('submitted','in_review') AND email_confirmed_at IS NOT NULL) AS "claimWaitingSince",
+      (SELECT jsonb_build_object('name',name,'role',role,'since',decided_at) FROM managers
+        WHERE stake_key<>$2 AND decided_at>(SELECT decided_at FROM managers WHERE stake_key=$2)
+        ORDER BY decided_at DESC,id DESC LIMIT 1) AS "secondManager"`,
+      [entityId, stakeKey],
     );
-    if (!stakeKey) return { state: 'not_signed_in', claimPending: row.pending };
-    if (row.own)
-      return {
-        state: row.own.state === 'approved' ? 'manager' : 'claim',
-        claimPending: row.pending,
-        claim: row.own,
-      };
     return {
-      state: row.claimed ? 'managed_by_another' : 'no_claim',
-      claimPending: row.pending,
+      managers: row.managers,
+      claimWaitingSince: row.claimWaitingSince
+        ? new Date(row.claimWaitingSince).toISOString()
+        : null,
+      secondManager: row.secondManager,
     };
   }
 

@@ -10,17 +10,21 @@ can hold an approved claim on the same entity.
 Every response, including private-route errors, is `Cache-Control: no-store`.
 Writes use the existing exact-Origin session protection.
 
-| Method | Route                              | Access and result                                                                                                                                                                           |
-| ------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/entities/:slug/claims/code`      | Session. Stable code for this account/entity, expires after 24 hours.                                                                                                                       |
-| POST   | `/entities/:slug/claims`           | Session. Submit the code and the private form below.                                                                                                                                        |
-| GET    | `/entity-claims/:id`               | Claimant only. Other accounts receive 404.                                                                                                                                                  |
-| POST   | `/entity-claims/:id/resend`        | Claimant only, unconfirmed submitted claims only. Invalidates the previous link on successful delivery.                                                                                     |
-| POST   | `/entity-claims/:id/confirm`       | Bearer email link. `{token}`; no wallet/session required. Single use and claim-bound, expires after 24 hours.                                                                               |
-| GET    | `/entities/:slug/me`               | Optional session. See the response below.                                                                                                                                                   |
-| GET    | `/entity-review/claims`            | Existing reviewer allow-list. Confirmed open claims only, bounded `page`/`pageSize`, returned as the entity page shape (`data`, `totalItems`, `currentPage`, `itemsPerPage`, `totalPages`). |
-| GET    | `/entity-review/claims/:id`        | Reviewer. Confirmed claims only, including completed claims.                                                                                                                                |
-| POST   | `/entity-review/claims/:id/decide` | Reviewer. `{decision: "start_review"}`, `{decision: "approve"}` or `{decision: "decline", reason}`.                                                                                         |
+| Method | Route                                                        | Access and result                                                                                                                                                                           |
+| ------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/entities/:slug/claims/code`                                | Session. Stable code for this account/entity, expires after 24 hours.                                                                                                                       |
+| POST   | `/entities/:slug/claims`                                     | Session. Submit the code and the private form below.                                                                                                                                        |
+| GET    | `/entity-claims/:id`                                         | Claimant only. Other accounts receive 404.                                                                                                                                                  |
+| POST   | `/entity-claims/:id/resend`                                  | Claimant only, unconfirmed submitted claims only. Invalidates the previous link on successful delivery.                                                                                     |
+| POST   | `/entity-claims/:id/confirm`                                 | Bearer email link. `{token}`; no wallet/session required. Single use and claim-bound, expires after 24 hours.                                                                               |
+| GET    | `/entities/:slug/me`                                         | Optional session. See the response below.                                                                                                                                                   |
+| GET    | `/entity-review/claims`                                      | Existing reviewer allow-list. Confirmed open claims only, bounded `page`/`pageSize`, returned as the entity page shape (`data`, `totalItems`, `currentPage`, `itemsPerPage`, `totalPages`). |
+| GET    | `/entity-review/claims/:id`                                  | Reviewer. Confirmed claims only, including completed claims.                                                                                                                                |
+| POST   | `/entity-review/claims/:id/decide`                           | Reviewer. `{decision: "start_review"}`, `{decision: "approve"}` or `{decision: "decline", reason}`.                                                                                         |
+| POST   | `/entities/:slug/managers/me/leave`                          | Session, approved claim on this entity. Stops managing (#616). Anyone else receives 404.                                                                                                    |
+| POST   | `/entity-review/entities/:entityId/managers/:claimId/remove` | Reviewer. `{reason}`, required (422 without it). Removes a manager (#616).                                                                                                                  |
+| GET    | `/entity-review/entities?q=&page=&pageSize=`                 | Reviewer. The Entities look-up: the directory's name search, each row the entity, links in force and what waits (`claims`, `changes`) (#616).                                               |
+| GET    | `/entity-review/entities/:slug`                              | Reviewer. One entity: links in force (the public row, with its id), ended links, managers by claim id, governance actions tied on this network with their basis (#616).                     |
 
 The private form is `code`, `name`, `role`, `email`, `publishedCodeUrl`, optional
 `note`, and `authorised: true`. Unknown properties are discarded. Text is bounded,
@@ -30,13 +34,22 @@ silently treated as the same domain. Without a website, a nonblank note is
 required and a reviewer must decide how the organisation can be checked. The
 server never fetches a claimant's evidence URL or treats the code as approval.
 
-`/me` returns `{state, claimPending, claim?}`. State is `not_signed_in`,
-`no_claim`, `claim`, `manager`, or `managed_by_another`. An own `claim` includes
-its four-state status (`submitted`, `in_review`, `approved`, `declined`), private
-form, submission/confirmation/review/decision dates and decline reason. An
-approved claim takes precedence over any older declined attempt. Other people's
-claims never appear. The `claimPending` flag means at least one confirmed open
-claim; unconfirmed email does not tell visitors that a person is checking it.
+`/me` returns `{state, claimPending, ...}`. State is `not_signed_in`,
+`no_claim`, `claim`, `manager`, `managed_by_another` or `no_longer_manager`. An
+own `claim` includes its status (`submitted`, `in_review`, `approved`,
+`declined`), private form, submission/confirmation/review/decision dates and
+decline reason. An approved claim takes precedence over any older attempt.
+Other people's claims never appear. The `claimPending` flag means at least one
+confirmed open claim; unconfirmed email does not tell visitors that a person is
+checking it.
+
+A `manager` also gets `managers` (each with name, role, `since` and `you`),
+`claimWaitingSince` (when another account's confirmed claim was sent, never who
+sent it) and `secondManager` (the newest manager approved after this one, with
+name, role and `since`, or null). A manager Lido Nation removed gets
+`no_longer_manager` with `removedAt` and the reviewer's `reason` until the
+account starts a new claim; a manager who stopped reads the profile as any
+other account (`no_claim` or `managed_by_another`).
 
 Only an approved claim grants management. Approval increments the entity's
 manager count, changes its generated status, and adds a public `Claim approved`
@@ -45,6 +58,31 @@ records are excluded by the existing public Record allow-list. Each transition
 and its private reviewer audit commit atomically. Duplicate/final decisions
 return 409; a decline requires the reviewer's nonblank reason. No review ETA is
 stored or returned.
+
+## Ending a manager (#616)
+
+An approved claim ends (`state: ended`, with `ended_at`, `ended_by` and, for a
+removal only, `end_reason`) when its manager stops (`The entity`) or a reviewer
+removes them (`Lido Nation`). One transaction locks the entity before the
+claim, as approval does, ends the claim, decrements the manager count, writes
+the Record entry and queues the messages; if the message cannot be queued,
+nothing changes. The ended account loses Edit details and Linked wallets on its
+next request and may claim again.
+
+| Ending                   | Record entry (By)                    | Who is told                                                                                            |
+| ------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Removed, others remain   | `manager_removed` (Lido Nation)      | The removed manager (`manager_removed`, with the reason); each other manager (`manager_removed_other`) |
+| Stopped, others remain   | `manager_stopped` (The entity)       | Each other manager (`manager_stopped_other`)                                                           |
+| The last manager removed | `last_manager_removed` (Lido Nation) | The removed manager (`manager_removed`)                                                                |
+| The last manager stopped | `last_manager_stopped` (The entity)  | The manager who stopped (`last_manager_stopped`)                                                       |
+
+The Record never names who; the reviewer is kept in the private review audit
+(`manager_removed` or `last_manager_removed`, with the reason and the claim id).
+When the count reaches 0 the profile is Not claimed: wallet links stay in force
+and public until withdrawn or revoked, the `donation_donor_entity_ended`
+trigger removes the entity's donor names, changes waiting are declined with
+"No one manages this profile now" (spec 18 section 6.3), claims waiting stay in
+the queue, and anyone may claim again.
 
 ## Limits and failure behaviour
 

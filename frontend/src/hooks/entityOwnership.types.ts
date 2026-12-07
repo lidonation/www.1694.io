@@ -18,6 +18,8 @@ export const entityMeSchema = z
       'claim',
       'manager',
       'managed_by_another',
+      // A manager Lido Nation removed; read as a visitor until #620 draws its band.
+      'no_longer_manager',
     ]),
     claimPending: z.boolean(),
     claim: claimSchema.optional(),

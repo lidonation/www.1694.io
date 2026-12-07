@@ -31,7 +31,12 @@ export const decideEntityClaimSchema = z.discriminatedUnion('decision', [
 ]);
 export type DecideEntityClaim = z.infer<typeof decideEntityClaimSchema>;
 export type EntityClaimState =
-  'submitted' | 'in_review' | 'approved' | 'declined';
+  'submitted' | 'in_review' | 'approved' | 'declined' | 'ended';
+/** Who ended an approved claim: the manager who stopped, or a reviewer who removed them. */
+export type EntityClaimEndedBy = 'The entity' | 'Lido Nation';
+/** A reviewer removes a manager with a reason the removed manager reads (spec 18 decision 12). */
+export const removeManagerSchema = z.strictObject({ reason: text(5000) });
+export type RemoveManager = z.infer<typeof removeManagerSchema>;
 export type OwnEntityClaim = {
   id: string;
   entityId: string;
@@ -48,6 +53,10 @@ export type OwnEntityClaim = {
   reviewStartedAt: string | null;
   decidedAt: string | null;
   reason: string | null;
+  endedAt: string | null;
+  endedBy: EntityClaimEndedBy | null;
+  /** The reviewer's reason when Lido Nation removed the manager; null when they stopped. */
+  endReason: string | null;
 };
 /** Where a claim stands in the reviewer's queue; `submitted` claims wait for the email first. */
 export type ClaimQueueState = 'waiting_for_email' | 'submitted' | 'in_review';
@@ -63,9 +72,41 @@ export type ReviewClaim = OwnEntityClaim & {
   reviewStartedBy: string | null;
   entity: ReviewEntity;
 };
-export type EntityMe = {
-  state:
-    'not_signed_in' | 'no_claim' | 'claim' | 'manager' | 'managed_by_another';
+/** One manager as the other managers see them (spec 18 section 7): never an email or stake address. */
+export type EntityManagerSummary = {
+  name: string;
+  role: string;
+  since: string;
+  you: boolean;
+};
+/** The latest manager approved after the reader, for the "manages … with you" alert. */
+export type EntitySecondManager = Omit<EntityManagerSummary, 'you'>;
+type MeBase = {
+  /** Another account's confirmed claim waits for a reviewer. */
   claimPending: boolean;
-  claim?: OwnEntityClaim;
+};
+export type EntityMe =
+  | (MeBase & {
+      state: 'not_signed_in' | 'no_claim' | 'managed_by_another';
+    })
+  | (MeBase & { state: 'claim'; claim: OwnEntityClaim })
+  | (MeBase & {
+      state: 'manager';
+      claim: OwnEntityClaim;
+      managers: EntityManagerSummary[];
+      /** When another account's confirmed claim was sent, if one waits; never who sent it. */
+      claimWaitingSince: string | null;
+      secondManager: EntitySecondManager | null;
+    })
+  | (MeBase & {
+      state: 'no_longer_manager';
+      /** When Lido Nation removed this account, and the reviewer's reason. */
+      removedAt: string;
+      reason: string;
+    });
+/** What ending a manager's claim did: whether the profile is now not claimed. */
+export type EndedManager = {
+  claimId: string;
+  lastManager: boolean;
+  managers: number;
 };

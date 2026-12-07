@@ -1,3 +1,4 @@
+import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import { EntityMessages } from '../src/entity-messages/entity-messages';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
 import { EntityReviewQueues1796424400000 } from '../src/migrations/1796424400000-EntityReviewQueues';
@@ -135,6 +136,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       await new EntityDisputes1796422000000().up(m as never);
       await new EntityMessages1796424300000().up(m as never);
       await new EntityReviewQueues1796424400000().up(m as never);
+      await new EntityClaimEnded1796424600000().up(m as never);
       await m.query(`INSERT INTO entities(id,slug,kind,approved_claim_count) VALUES('ent_detail_test','detail-test','company',2);
         INSERT INTO entity_slugs VALUES('detail-test','ent_detail_test');
         INSERT INTO entity_details VALUES('ent_detail_test','name','"Original"','public_record',CURRENT_DATE,'Public record');
