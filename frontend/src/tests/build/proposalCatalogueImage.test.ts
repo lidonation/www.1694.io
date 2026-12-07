@@ -16,7 +16,7 @@ test.each(catalogues)(
       'utf8',
     );
     const builder = dockerfile
-      .split('FROM pnpm AS builder')[1]
+      .split('FROM dependencies AS builder')[1]
       .split('FROM base AS runner')[0];
     const copy = `COPY ${catalogue} /${catalogue}`;
     expect(builder).toContain(copy);
