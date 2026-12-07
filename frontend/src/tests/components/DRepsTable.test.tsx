@@ -1,6 +1,9 @@
+const metricsMock = vi.hoisted(() => ({
+  epoch: undefined as number | undefined,
+}));
 vi.mock('@/hooks/useGetMetricsQuery', () => ({
   useGetMetricsQuery: () => ({
-    metrics: { votingPower: { total: 1000000000 } },
+    metrics: { votingPower: { total: 1000000000 }, epoch: metricsMock.epoch },
   }),
 }));
 import { beforeEach, describe, test, expect, vi } from 'vitest';
@@ -90,7 +93,11 @@ beforeEach(() => {
   delegationState.lookup.mockClear();
 });
 
-const queryResult = vi.hoisted(() => ({ loading: false, error: false }));
+const queryResult = vi.hoisted(() => ({
+  loading: false,
+  error: false,
+  epoch: undefined as number | undefined,
+}));
 const navigation = vi.hoisted(() => ({ params: '', replace: vi.fn() }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
@@ -101,6 +108,8 @@ vi.mock('next/navigation', async (original) => ({
 beforeEach(() => {
   navigation.params = '';
   navigation.replace.mockClear();
+  metricsMock.epoch = undefined;
+  queryResult.epoch = undefined;
 });
 
 const mockDReps = {
@@ -147,7 +156,7 @@ const mockDReps = {
 
 vi.mock('@/hooks/useGetDRepsQuery', () => ({
   useGetDRepsQuery: () => ({
-    DReps: mockDReps,
+    DReps: { ...mockDReps, epoch: queryResult.epoch },
     isDRepsLoading: queryResult.loading,
     isError: queryResult.error,
   }),
@@ -183,6 +192,20 @@ describe('DRepsTable listing polish (cardano.org review)', () => {
     );
     expect(within(unnamed).getAllByText(/drep1ytfwp/)).toHaveLength(1);
     expect(within(unnamed).getByText('0')).toBeInTheDocument();
+  });
+
+  test('does not show a voting-power share against figures from another epoch', () => {
+    queryResult.epoch = 1200;
+    metricsMock.epoch = 1199;
+    const view = render(<DRepsTable />);
+    expect(
+      within(screen.getByRole('table')).queryByText('<0.01%'),
+    ).not.toBeInTheDocument();
+    metricsMock.epoch = 1200;
+    view.rerender(<DRepsTable />);
+    expect(
+      within(screen.getByRole('table')).getAllByText('<0.01%').length,
+    ).toBeGreaterThan(0);
   });
 
   test('no 0% suffix when live stake matches voting power; real change shown', () => {

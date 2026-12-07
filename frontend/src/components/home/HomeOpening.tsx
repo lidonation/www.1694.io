@@ -53,7 +53,7 @@ export function GovernanceOutlook({
     isMetricsError: queryError,
     isMetricsFetching,
     refetchMetrics,
-  } = useGetMetricsQuery();
+  } = useGetMetricsQuery('home');
   const now = useNow({ updateInterval: 60000 }).getTime();
   const data = metrics;
   // A server failure stays an error until a real client response arrives.

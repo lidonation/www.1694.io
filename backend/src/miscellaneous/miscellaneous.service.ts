@@ -1,5 +1,5 @@
 import { getDRepFreshness } from 'src/governance/drep-freshness';
-import { getPinnedDRepDirectory } from 'src/governance/pinned-drep-directory';
+import { getStandaloneDRepFigures } from 'src/governance/pinned-drep-directory';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -281,9 +281,27 @@ export class MiscellaneousService {
   }
 
   async getDirectoryMetrics() {
-    const pinned = await getPinnedDRepDirectory(this.blockfrostService);
+    const pinned = await getStandaloneDRepFigures(this.blockfrostService);
     if (!pinned) return this.getMetrics();
-    return { ...pinned.figures, totalLiveStake: await this.getLiveStake() };
+    return { ...pinned, totalLiveStake: await this.getLiveStake() };
+  }
+
+  async getHomeMetrics(): Promise<Metrics> {
+    const [local, pinned] = await Promise.all([
+      this.getMetrics(),
+      getStandaloneDRepFigures(this.blockfrostService),
+    ]);
+    if (!pinned) return local;
+    return {
+      ...local,
+      totalActiveDReps: pinned.totalActiveDReps,
+      totalRegisteredDReps: pinned.totalRegisteredDReps,
+      totalVotingPower: pinned.totalVotingPower,
+      votingPower: pinned.votingPower,
+      epoch: pinned.epoch,
+      chainEpoch: pinned.chainEpoch,
+      updatedAt: pinned.updatedAt,
+    };
   }
 
   /** Same five-minute cache as the default metrics; failures are not cached. */

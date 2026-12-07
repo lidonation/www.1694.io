@@ -102,6 +102,7 @@ function setup(
     figuresUnavailable?: boolean;
     figuresOnAnotherCapture?: boolean;
     wrongNetwork?: boolean;
+    badPage?: boolean;
     gate?: Promise<void>;
   } = {},
 ) {
@@ -120,10 +121,11 @@ function setup(
       ]);
     return Promise.resolve([]);
   });
+  const find = vi.fn().mockResolvedValue([local]);
   const db = {
     query,
     getRepository: () => ({
-      find: vi.fn().mockResolvedValue([local]),
+      find,
       createQueryBuilder: () => ({
         getMany: vi.fn().mockResolvedValue([local]),
       }),
@@ -139,9 +141,27 @@ function setup(
     await opts.gate;
     if (route.endsWith('/figures')) {
       if (opts.figuresUnavailable) throw new Error('unavailable');
+      if (opts.wrongNetwork) return { ...figures, network: 'mainnet' };
       return opts.figuresOnAnotherCapture
         ? { ...figures, snapshot: 'different-capture' }
         : figures;
+    }
+    if (params.page) {
+      const page = Number(params.page);
+      const limit = Number(params.limit);
+      // The gateway reads the page as an unsigned 32-bit number.
+      if (page > 0xffff_ffff) throw new Error('Request failed with status 400');
+      return {
+        ...envelope,
+        network: opts.wrongNetwork ? 'mainnet' : 'preview',
+        data: page <= 6 ? [params.credential === 'script' ? script : row] : [],
+        pagination: {
+          page: opts.badPage ? page + 1 : page,
+          limit,
+          total: 6,
+          total_pages: Math.ceil(6 / limit),
+        },
+      };
     }
     if (params.after)
       return {
@@ -171,7 +191,14 @@ function setup(
     undefined,
     undefined,
   );
-  const indexedMetrics = { totalActiveDReps: 10 } as Metrics;
+  const indexedMetrics = {
+    totalActiveDReps: 10,
+    totalLiveStake: 13,
+    totalRegisteredStakeAddresses: 30,
+    totalProposals: 51,
+    liveProposals: 3,
+    treasury: { balance: 150, withdrawn: 12, epoch: 1198 },
+  } as Metrics;
   const existingMetrics = vi
     .spyOn(misc, 'getMetrics')
     .mockResolvedValue(indexedMetrics);
@@ -182,11 +209,132 @@ function setup(
     existingMetrics,
     read,
     query,
+    find,
   };
 }
 
 describe('pinned gateway directory', () => {
-  it('uses the same capture for rows and scoped figures; joins only the matching local credential', async () => {
+  it('reads one arbitrary numbered page and joins only its credential aliases, not gateway balances', async () => {
+    const { service, read, query, find } = setup();
+    const list = await service.getAllDReps(
+      '',
+      4,
+      1,
+      'voting_power',
+      'desc',
+      'active',
+    );
+    expect(list).toMatchObject({
+      epoch: 1199,
+      chainEpoch: 1200,
+      updatedAt: new Date(localTime).toISOString(),
+      pagination: { page: 4, perPage: 1, total: 6, totalPages: 6 },
+      data: [
+        {
+          view: keyId,
+          live_stake: 13,
+          voting_power: 4,
+          isClaimed: true,
+          governance_vote_count: 5,
+        },
+      ],
+    });
+    expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
+      ['drep-directory', { page: 4, limit: 1, status: 'active' }],
+    ]);
+    expect(find).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { drepId: expect.anything() } }),
+    );
+    expect(query.mock.calls).toContainEqual([
+      expect.stringContaining('WHERE drep_id=ANY'),
+      [expect.arrayContaining([keyId, legacyKey])],
+    ]);
+    expect(
+      query.mock.calls.some(([sql]) => sql.includes('FROM proposal_votes')),
+    ).toBe(false);
+  });
+
+  it('pushes the script filter down without merging it with a same-hash key, and preserves an empty page', async () => {
+    const { service, read } = setup();
+    const result = await service.getAllDReps(
+      '',
+      1,
+      1,
+      undefined,
+      'DESC',
+      'inactive',
+      undefined,
+      false,
+      'has_script',
+    );
+    expect(result.data).toMatchObject([
+      { view: scriptId, live_stake: null, isClaimed: false },
+    ]);
+    expect(read.mock.calls[0]?.[1]).toEqual({
+      page: 1,
+      limit: 1,
+      status: 'inactive',
+      credential: 'script',
+    });
+    const beyond = await service.getAllDReps('', 7, 1);
+    expect(beyond).toMatchObject({
+      data: [],
+      pagination: { page: 7, total: 6, totalPages: 6 },
+    });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([{ badPage: true }, { wrongNetwork: true }])(
+    'falls straight back to the index for invalid numbered data: %j',
+    async (options) => {
+      const { service, read } = setup(options);
+      expect(
+        (await service.getAllDReps('', 1, 1)).data.map(({ view }) => view),
+      ).toEqual([legacyKey]);
+      expect(read).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('uses a standalone figures read for Home and Directory, keeping Home-only context local', async () => {
+    const { controller, read, indexedMetrics } = setup();
+    const [home, directory, general] = await Promise.all([
+      controller.getMetrics('home'),
+      controller.getMetrics('directory'),
+      controller.getMetrics(),
+    ]);
+    expect(home).toMatchObject({
+      totalActiveDReps: 1,
+      totalRegisteredDReps: 2,
+      totalVotingPower: 11,
+      totalLiveStake: 13,
+      liveProposals: 3,
+      treasury: indexedMetrics.treasury,
+      epoch: 1199,
+    });
+    expect(directory).toMatchObject({
+      totalActiveDReps: 1,
+      totalLiveStake: 13,
+      totalRegisteredStakeAddresses: 12,
+    });
+    expect(general).toBe(indexedMetrics);
+    expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
+      ['drep-directory/figures', {}],
+    ]);
+  });
+
+  it.each([{ figuresUnavailable: true }, { wrongNetwork: true }])(
+    'uses local figures on both scopes without fetching rows: %j',
+    async (options) => {
+      const { controller, indexedMetrics, read } = setup(options);
+      expect(await controller.getMetrics('directory')).toBe(indexedMetrics);
+      expect(await controller.getMetrics('home')).toBe(indexedMetrics);
+      expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual(
+        [['drep-directory/figures', {}]],
+      );
+    },
+  );
+
+  it('keeps the verified cursor walk for unsupported sorts and preserves scoped figures', async () => {
     const {
       service,
       controller,
@@ -244,6 +392,7 @@ describe('pinned gateway directory', () => {
     expect(await controller.getMetrics()).toBe(indexedMetrics);
     expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
       ['drep-directory', { limit: 100 }],
+      ['drep-directory/figures', {}],
       ['drep-directory', { after: 'cursor-with-original-capture', limit: 100 }],
       ['drep-directory/figures', { snapshot: 'capture-token' }],
     ]);
@@ -260,15 +409,11 @@ describe('pinned gateway directory', () => {
   ])(
     'discards the whole capture and uses the indexed path on %j',
     async (options) => {
-      const { service, controller, indexedMetrics, read } = setup(options);
-      const [list, metrics] = await Promise.all([
-        service.getAllDReps(),
-        controller.getMetrics('directory'),
-      ]);
+      const { service, read } = setup(options);
+      const list = await service.getAllDReps('', 1, 24, 'live_stake');
       expect(list.data.map(({ view }) => view)).toEqual([legacyKey]);
-      expect(metrics).toBe(indexedMetrics);
       const completed = read.mock.calls.length;
-      await service.getAllDReps();
+      await service.getAllDReps('', 1, 24, 'live_stake');
       expect(read).toHaveBeenCalledTimes(completed);
     },
   );
@@ -278,10 +423,14 @@ describe('pinned gateway directory', () => {
     try {
       const options = { changedBlock: true };
       const { service, read } = setup(options);
-      expect((await service.getAllDReps()).data[0].view).toBe(legacyKey);
+      expect(
+        (await service.getAllDReps('', 1, 24, 'live_stake')).data[0].view,
+      ).toBe(legacyKey);
       options.changedBlock = false;
       vi.setSystemTime(Date.now() + 60_001);
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
+      expect(
+        (await service.getAllDReps('', 1, 24, 'live_stake')).pagination.total,
+      ).toBe(2);
       expect(read.mock.calls[2]?.slice(0, 2)).toEqual([
         'drep-directory',
         { limit: 100 },
@@ -296,12 +445,49 @@ describe('pinned gateway directory', () => {
     try {
       const options: { gate?: Promise<void> } = {};
       const { service, read } = setup(options);
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
+      expect(
+        (await service.getAllDReps('', 1, 24, 'live_stake')).pagination.total,
+      ).toBe(2);
       let release = () => {};
       options.gate = new Promise((resolve) => (release = resolve));
       vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
+      expect(
+        (await service.getAllDReps('', 1, 24, 'live_stake')).pagination.total,
+      ).toBe(2);
       expect(read).toHaveBeenCalledTimes(4);
+      release();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('never sends the gateway a page number it would refuse, so one request cannot back off the native page', async () => {
+    const { service, read } = setup();
+    const beyond = await service.getAllDReps('', 2 ** 32, 1);
+    expect(beyond).toMatchObject({ data: [], pagination: { page: 2 ** 32 } });
+    expect(read.mock.calls.some(([, params]) => 'page' in params)).toBe(false);
+    read.mockClear();
+    await service.getAllDReps('', 1, 1);
+    expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
+      ['drep-directory', { page: 1, limit: 1 }],
+    ]);
+  });
+
+  it('serves the last standalone figures while expired ones refresh', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const options: { gate?: Promise<void> } = {};
+      const { controller, read } = setup(options);
+      expect(await controller.getMetrics('directory')).toMatchObject({
+        totalActiveDReps: 1,
+      });
+      let release = () => {};
+      options.gate = new Promise((resolve) => (release = resolve));
+      vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
+      expect(await controller.getMetrics('home')).toMatchObject({
+        totalActiveDReps: 1,
+      });
+      expect(read).toHaveBeenCalledTimes(2);
       release();
     } finally {
       vi.useRealTimers();
@@ -314,7 +500,7 @@ describe('pinned gateway directory', () => {
       .mockImplementation(() => {});
     try {
       const { service } = setup({ changedBlock: true });
-      await service.getAllDReps();
+      await service.getAllDReps('', 1, 24, 'live_stake');
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining('(Inconsistent gateway directory capture)'),
       );
@@ -338,6 +524,7 @@ describe('pinned gateway directory', () => {
     });
     expect((await service.getAllDReps()).data[0].view).toBe(legacyKey);
     expect(await controller.getMetrics('directory')).toBe(indexedMetrics);
+    expect(await controller.getMetrics('home')).toBe(indexedMetrics);
     expect(read).not.toHaveBeenCalled();
   });
 });

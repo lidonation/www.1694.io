@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
+import { bech32 } from 'bech32';
 import { z } from 'zod';
-import type { DataSource } from 'typeorm';
+import { In, type DataSource } from 'typeorm';
 import {
   DREP_DIRECTORY_PAGE_SIZE,
   type BlockfrostService,
@@ -17,8 +18,10 @@ import { gatewayFailureReason } from './gateway-failure';
 import {
   gatewayDrepRow,
   getPinnedDRepDirectory,
+  getPinnedDRepPage,
   pinnedDirectoryKey,
   type PinnedDRepRow,
+  type PinnedPageQuery,
 } from './pinned-drep-directory';
 
 const DIRECTORY_MAX_PAGES = 50;
@@ -96,40 +99,60 @@ async function cachedDirectory(gateway: BlockfrostService) {
 
 export const DREP_DIRECTORY_NAME_SQL = `COALESCE(drep.metadata->'json_metadata'->'body'->'givenName'->>'@value', drep.metadata->'json_metadata'->'body'->>'givenName', '')`;
 
+function pageAliases(rows: PinnedDRepRow[]): string[] {
+  return rows.flatMap((row) => {
+    if (isVotingOption(row.drep_id)) return [row.drep_id];
+    const words = bech32.toWords(Buffer.from(row.hex.slice(2), 'hex'));
+    const legacy = row.has_script ? ['drep_script'] : ['drep_vkh', 'drep'];
+    return [
+      row.drep_id,
+      ...legacy.map((prefix) => bech32.encode(prefix, words)),
+    ];
+  });
+}
+
 export async function loadGatewayDirectoryRows(
   gateway: BlockfrostService,
   db: DataSource,
   search: string,
+  query?: PinnedPageQuery,
 ) {
-  const pinned = await getPinnedDRepDirectory(gateway);
-  // A failed native walk falls straight back to the index rather than starting
-  // a second network walk within the public directory request's deadline.
-  const snapshot: (GatewayDrep | PinnedDRepRow)[] | null | undefined =
-    gateway.gatewayDrepDirectorySnapshotNetwork
-      ? pinned?.rows
-      : await cachedDirectory(gateway);
+  const network = gateway.gatewayDrepDirectorySnapshotNetwork;
+  const page =
+    query && network ? await getPinnedDRepPage(gateway, query) : null;
+  const pinned =
+    !query && network ? await getPinnedDRepDirectory(gateway) : null;
+  // A failed native request goes to the index, never to a second gateway read.
+  const snapshot: (GatewayDrep | PinnedDRepRow)[] | null | undefined = network
+    ? (page?.rows ?? pinned?.rows)
+    : await cachedDirectory(gateway);
   if (!snapshot) return null;
-  const joinKey = pinned ? pinnedDirectoryKey : drepAliasKey;
+  const joinKey = network ? pinnedDirectoryKey : drepAliasKey;
+  const localIds = page ? pageAliases(page.rows) : null;
 
-  const indexed = await db.getRepository(Drep).find({
-    select: {
-      drepId: true,
-      hex: true,
-      hasScript: true,
-      isClaimed: true,
-      voltaireDrepId: true,
-      updatedAt: true,
-      createdAt: true,
-    },
-    order: { updatedAt: 'DESC', drepId: 'ASC' },
-  });
+  const indexed =
+    localIds?.length === 0
+      ? []
+      : await db.getRepository(Drep).find({
+          ...(localIds ? { where: { drepId: In(localIds) } } : {}),
+          select: {
+            drepId: true,
+            hex: true,
+            hasScript: true,
+            isClaimed: true,
+            voltaireDrepId: true,
+            updatedAt: true,
+            createdAt: true,
+          },
+          order: { updatedAt: 'DESC', drepId: 'ASC' },
+        });
   const aliases = new Map<string, string>();
   const idsByKey = new Map<string, string[]>();
   const campaignByKey = new Map<string, Drep>();
   const latestByKey = new Map<string, Drep>();
   for (const row of indexed) {
     const key = joinKey(row);
-    if (pinned && snapshotDrepAlias(row.drepId) !== key) continue;
+    if (network && snapshotDrepAlias(row.drepId) !== key) continue;
     aliases.set(row.drepId, key);
     if (!idsByKey.has(key)) idsByKey.set(key, []);
     idsByKey.get(key).push(row.drepId);
@@ -166,20 +189,28 @@ export async function loadGatewayDirectoryRows(
   const keyForId = (id: string) => {
     let key = aliases.get(id);
     if (key === undefined) {
-      key = pinned ? snapshotDrepAlias(id) : drepIdAliasKey(id);
+      key = network ? snapshotDrepAlias(id) : drepIdAliasKey(id);
       aliases.set(id, key);
     }
     return key;
   };
   const hasIndexedDRep = (id: string) => latestByKey.has(keyForId(id));
-  const pinnedFreshness = pinned
-    ? {
-        updatedAt: pinned.figures.updatedAt,
-        epoch: pinned.figures.epoch,
-        chainEpoch: pinned.figures.chainEpoch,
-      }
-    : null;
-  const source = { keyForId, hasIndexedDRep, pinnedFreshness };
+  const pinnedFreshness =
+    page?.freshness ??
+    (pinned
+      ? {
+          updatedAt: pinned.figures.updatedAt,
+          epoch: pinned.figures.epoch,
+          chainEpoch: pinned.figures.chainEpoch,
+        }
+      : null);
+  const source = {
+    keyForId,
+    hasIndexedDRep,
+    pinnedFreshness,
+    pagination: page?.pagination,
+    localIds,
+  };
   if (!search) return { rows, ...source };
 
   // Keep Postgres's ILIKE and pg_trgm semantics when the metadata is not local.

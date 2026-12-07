@@ -27,7 +27,7 @@ export function HomeActivity({
   const t = useTranslations('homePanels');
   const timeline = useTranslations('timeline');
   const now = useNow({ updateInterval: 60000 });
-  const { metrics, isMetricsError } = useGetMetricsQuery();
+  const { metrics, isMetricsError } = useGetMetricsQuery('home');
   const heading = useRef<HTMLHeadingElement>(null);
   const {
     data,

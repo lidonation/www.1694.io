@@ -8,7 +8,7 @@ import {
 import { expect, test, vi } from 'vitest';
 import { HomeOpening } from '@/components/home/HomeOpening';
 import { homeMetricsFixture } from '../fixtures/homeMetrics';
-import { metricsQueryKey } from '../../../types/metrics';
+import { metricsQueryKeyFor } from '../../../types/metrics';
 import { renderUi } from './ui/helpers';
 const request = vi.hoisted(() => vi.fn());
 vi.mock('@/services/requests/getGeneralMetrics', () => ({
@@ -26,7 +26,7 @@ test.each(['outage', 'malformed'] as const)(
   async (failure) => {
     request.mockReset();
     const seed = new QueryClient();
-    seed.setQueryData(metricsQueryKey, {
+    seed.setQueryData(metricsQueryKeyFor('home'), {
       ...homeMetricsFixture,
       updatedAt: '2020-01-01T00:00:00Z',
     });
@@ -61,6 +61,7 @@ test.each(['outage', 'malformed'] as const)(
     });
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(screen.getByText('813 / 1,204')).toBeVisible());
+    expect(request).toHaveBeenCalledWith('home');
     expect(screen.queryByRole('alert')).toBeNull();
     unmount();
     client.clear();
