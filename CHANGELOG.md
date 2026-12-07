@@ -13,7 +13,6 @@ changes.
 ### Added
 
 - Read-only Entities Preview smoke checks for German and Japanese directory reflow and text contrast, plus signed-out access checks. The [acceptance record](docs/implementation/524-entities-preview-verification.md) lists the evidence still needed before claiming can be enabled (#524).
-
 - Build the private “Ask us to tie an action” dialog and Ties review queue, with chain evidence, reasoned decisions and live Record/message previews (#619).
 - Reviewers can find duplicate entity entries, compare them, choose which stays, and confirm the permanent merge (#622). The merge writes through the reviewer API from #621.
 - Merging two entries of the same organisation (#621): `GET /entity-review/entities/:slug/merge?with=` shows both side by side with the entry to keep (claimed, else older) and what blocks the merge; `POST /entity-review/entities/:slug/merge` `{into}` redirects the address that goes, moves its ties, managers, claims, links, changes waiting, disputes, figures and donor names, joins both Records with "Merged with …", tells every manager and audits the reviewer, in one transaction. New `entity_merges` table and merge-aware slug look-ups (migrations). See `docs/implementation/621-merge-entries.md`.
