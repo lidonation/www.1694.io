@@ -3,13 +3,20 @@ import type { INestApplication } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
+import { readFileSync } from 'node:fs';
 import type { Server } from 'node:http';
+import { join } from 'node:path';
 import request from 'supertest';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConstitutionController } from '../src/constitution/constitution.controller';
 import { ConstitutionService } from '../src/constitution/constitution.service';
 import { ConstitutionLedgerService } from '../src/constitution/constitution-ledger.service';
-import type { ConstitutionHistory } from '../src/constitution/constitution.types';
+import { ConstitutionTexts } from '../src/constitution/constitution-texts.service';
+import type {
+  ConstitutionHistory,
+  ConstitutionVersionWithText,
+} from '../src/constitution/constitution.types';
+import { MetadataFetcher } from '../src/drep/metadata-fetcher';
 
 let app: INestApplication | undefined;
 afterEach(async () => {
@@ -41,8 +48,26 @@ const proposal = (
   },
 });
 
-async function start(rows: unknown[], hash: string | null) {
-  const query = vi.fn().mockResolvedValue(rows);
+type StoredText = {
+  text_check: string;
+  fetched_at: string | null;
+  body: Buffer | null;
+  source_host: string | null;
+};
+
+async function startApp(
+  rows: unknown[],
+  hash: string | null,
+  texts: Record<string, StoredText> = {},
+) {
+  const query = vi.fn((sql: string, params?: unknown[]) =>
+    Promise.resolve(
+      sql.startsWith('SELECT text_check')
+        ? [texts[params?.[0] as string]].filter(Boolean)
+        : rows,
+    ),
+  );
+  const fetch = vi.fn();
   const post = hash
     ? vi.fn().mockResolvedValue({
         data: {
@@ -61,6 +86,8 @@ async function start(rows: unknown[], hash: string | null) {
     providers: [
       ConstitutionService,
       ConstitutionLedgerService,
+      ConstitutionTexts,
+      { provide: MetadataFetcher, useValue: { fetch } },
       { provide: getDataSourceToken(), useValue: { query } },
     ],
   })
@@ -75,11 +102,16 @@ async function start(rows: unknown[], hash: string | null) {
     .overrideProvider(HttpService)
     .useValue({ axiosRef: { post } })
     .compile();
+  // The text job's own runs are covered by its SQL tests; the route only reads.
+  vi.spyOn(module.get(ConstitutionTexts), 'refresh').mockResolvedValue();
   app = module.createNestApplication();
   await app.init();
-  const response = await request(app.getHttpServer() as Server)
-    .get('/constitution')
-    .expect(200);
+  return { server: app.getHttpServer() as Server, query, post, fetch };
+}
+
+async function start(rows: unknown[], hash: string | null) {
+  const { server, query, post } = await startApp(rows, hash);
+  const response = await request(server).get('/constitution').expect(200);
   return { body: response.body as ConstitutionHistory, query, post };
 }
 
@@ -129,4 +161,106 @@ it('returns newest first without inventing a current version during a ledger out
     'replaced',
   ]);
   expect(body.versions[0].submittedEpoch).toBe(1502);
+});
+
+describe('GET /constitution/versions/:id', () => {
+  const interim = readFileSync(
+    join(__dirname, '../src/constitution/fixtures/constitution-interim.md'),
+  );
+
+  it('returns the version with its checked text in parts, sections and blocks', async () => {
+    const { server, fetch } = await startApp([], genesis, {
+      [genesis]: {
+        text_check: 'match',
+        fetched_at: '2026-12-06 10:00:00.123456+00',
+        body: interim,
+        source_host: 'ipfs.2lovelaces.com',
+      },
+    });
+    const response = await request(server)
+      .get('/constitution/versions/interim')
+      .expect(200);
+    const version = response.body as ConstitutionVersionWithText;
+    expect(version).toMatchObject({
+      id: 'interim',
+      name: 'Interim Constitution',
+      status: 'in_force',
+      anchor: { hash: genesis },
+      guardrailsScriptHash: guardrails,
+      textCheck: 'match',
+      textSource: 'ipfs.2lovelaces.com',
+      text: { title: 'CARDANO BLOCKCHAIN ECOSYSTEM INTERIM CONSTITUTION' },
+    });
+    expect(version.text?.parts.map((p) => p.label)).toEqual([
+      'Introductory notes',
+      'Preamble',
+      ...['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'].map(
+        (n) => `Article ${n}`,
+      ),
+      'Appendix I',
+      'Appendix II',
+    ]);
+    expect(version.text?.parts[2].sections[0]).toMatchObject({
+      slug: 'article-i-section-1',
+      title: 'Section 1',
+      blocks: [{ type: 'paragraph' }],
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('still returns a mismatched text with that check', async () => {
+    const tampered = Buffer.from(interim);
+    tampered[0] ^= 1;
+    const { server } = await startApp([], genesis, {
+      [genesis]: {
+        text_check: 'mismatch',
+        fetched_at: '2026-12-06 10:00:00.123456+00',
+        body: tampered,
+        source_host: 'ipfs.2lovelaces.com',
+      },
+    });
+    const response = await request(server)
+      .get('/constitution/versions/interim')
+      .expect(200);
+    expect(response.body as ConstitutionVersionWithText).toMatchObject({
+      textCheck: 'mismatch',
+      text: { parts: expect.any(Array) },
+    });
+  });
+
+  it('answers 200 with no text when the text could not be fetched', async () => {
+    const { server, fetch } = await startApp(
+      [proposal(previewDocument, 1499, 1501)],
+      null,
+      {
+        [genesis]: {
+          text_check: 'unreachable',
+          fetched_at: null,
+          body: null,
+          source_host: null,
+        },
+      },
+    );
+    const history = await request(server).get('/constitution').expect(200);
+    const ids = (history.body as ConstitutionHistory).versions.map((v) => v.id);
+    expect(ids).toHaveLength(2);
+    for (const id of ids) {
+      const response = await request(server)
+        .get(`/constitution/versions/${encodeURIComponent(id)}`)
+        .expect(200);
+      expect(response.body as ConstitutionVersionWithText).toMatchObject({
+        id,
+        textCheck: 'unreachable',
+        textSource: null,
+        text: null,
+      });
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 for an unknown version', async () => {
+    const { server } = await startApp([], genesis);
+    await request(server).get('/constitution/versions/9.9').expect(404);
+    await request(server).get('/constitution/versions/').expect(404);
+  });
 });

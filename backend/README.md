@@ -243,7 +243,8 @@ ledgerConstitution, versions }`. `versions` contains every indexed
 `new_constitution` action newest first, followed by the network's Conway genesis
 Interim Constitution. `leftForceEpoch` is inclusive. A missing optional script,
 a missing indexed anchor, and the Interim's lack of a governance action use
-`null`. Anchor URLs are raw on-chain metadata: the API does not follow them.
+`null`. Anchor URLs are raw on-chain metadata: this route does not follow them
+(the text job below does).
 
 The queue saves the Blockfrost-compatible `governance_description` unchanged;
 the document anchor and optional script are in `NewConstitution.contents[1]`,
@@ -261,4 +262,42 @@ known effective or pending version. Neither case marks a version in force. `unkn
 indexed enactment is not known to have been replaced and the ledger does not
 confirm it is current. Do not select the newest enacted row as a fallback.
 
+### Constitution texts
+
+`GET /constitution/versions/:id` returns one version from `GET /constitution`
+(an unknown ID is a 404) with `textCheck` (`match`, `mismatch` or
+`unreachable`, as governance action anchors), `textSource` (the host the kept
+text was fetched from) and `text`: `{ title, parts }`, each part
+`{ slug, label, title, sections }` and each section `{ slug, title, blocks }`.
+Blocks are `heading` (`level` 1 is the first level below a section),
+`paragraph`, `item` (`marker` as written, `depth`) and `row` (`header`,
+`cells`), as plain English text. A part's text before its first section is a
+section with a `null` title and the slug `<part>-intro`. Slugs come from the
+part name and section number (`article-ii-section-1`, `appendix-i-2-1`), so
+the same section keeps its slug across versions. The texts use two heading
+styles, and the Interim mixes them, so a part is found by its name (Preamble,
+Defined terms, Introductory notes, Article, Appendix) at whatever level.
+
+The route only reads the `constitution_texts` table (one row per anchor hash).
+Each kept text is parsed once per process and fetch: a match is then served from
+memory without a query, a mismatch is parsed again only when the job stores new
+bytes, and concurrent readers of one anchor share one read. The
+`ConstitutionTexts` job runs at startup and every minute: it records every
+anchor of an indexed `new_constitution` action plus the Interim, then fetches
+up to five that are due through `MetadataFetcher` (`ipfs://` through
+`IPFS_GATEWAY_URL`, with its address, size, redirect and time limits),
+checks blake2b-256 against the anchor hash and stores the bytes. A `match` is
+final and is never fetched again. `unreachable` and `mismatch` are retried with
+backoff from one minute, doubling to six hours; a mismatch keeps its bytes so
+the page can show the text under its danger notice, and a later failure does
+not discard them. Runs on several replicas share the work through a
+`FOR UPDATE SKIP LOCKED` lease. Text that is not UTF-8 is checked and kept but
+returned with `text: null`. Each failed fetch is logged with its anchor hash.
+
+The five mainnet texts are test fixtures in `src/constitution/fixtures/`,
+byte-exact; never reformat them (they are excluded from Prettier and from line
+ending conversion), because the tests check their hashes against the chain.
+
 Run `pnpm test src/constitution` and `pnpm test:e2e test/constitution.e2e-spec.ts`.
+`src/constitution/constitution-texts.sql.spec.ts` needs
+`CONSTITUTION_TEST_DATABASE_URL` (a Postgres it can create a schema in).
