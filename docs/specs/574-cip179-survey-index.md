@@ -50,9 +50,11 @@ A response is excluded for the first reason that applies, in this order:
   and delegated to a pool or a DRep since; Keyholder needs only the proof.
   1694.io's own rule that a signal counts only for wallets delegated to a real
   DRep stays in the Voting Center tickets.
-- **End epoch.** Once db-sync has a block in `end_epoch + 1`, every response's
-  role is checked again as of the last transaction of the end epoch, and the
-  survey is marked `final`. Before that, decisions are `provisional`.
+- **End epoch.** Once the index has read into `end_epoch + 1` (its cursor, not
+  db-sync's tip, so a backfill never finalizes a survey before its responses
+  are stored), every response's role is checked again as of the last
+  transaction of the end epoch, and the survey is marked `final`. Before that,
+  decisions are `provisional`.
 - **Sealed surveys.** Timelock ciphertexts are stored and checked for proof and
   role, then excluded as `sealed_not_revealed`. Decrypting them is later work.
 - **Newest wins.** Among counted responses per survey, role and credential, the
@@ -64,8 +66,10 @@ A response is excluded for the first reason that applies, in this order:
   0 to 4, with impossible question constraints (an option count without the
   external document), an end epoch not after the definition's epoch, or no owner
   proof.
-- **External document** (step 13): fetched through the API's safe anchor fetcher,
-  hash-checked and stored in `content_json`; tallies never depend on it.
+- **External document** (step 13): fetched through the API's safe anchor fetcher
+  after the run's transaction commits (at most 5 per run; an unreachable one is
+  retried after an hour), hash-checked and stored in `content_json`; tallies
+  never depend on it.
 
 ## Rollbacks and cursor
 
@@ -73,9 +77,11 @@ The cursor is the last db-sync transaction id read, with its block hash. If that
 block is gone, rows from blocks db-sync no longer has (searched 129,600 slots
 back, mainnet's 3k/f) are deleted, the surveys they touched are recomputed, and
 reading restarts from that depth. Surveys finalised in the last two epochs are
-re-checked. Each run is one database transaction under an advisory lock, so a
-failed run leaves nothing half-applied. Each run reads at most 25 windows of 200,000 transaction ids, so a
-backfill spreads over runs.
+re-checked. Rows read from a block that db-sync drops while the run is still
+reading are deleted before the run ends, and the cursor stays on a block db-sync
+still has. Each run is one database transaction under an advisory lock, so a
+failed run leaves nothing half-applied. Each run reads at most 25 windows of
+200,000 transaction ids, so a backfill spreads over runs.
 
 ## Note-key announcements (for #578)
 

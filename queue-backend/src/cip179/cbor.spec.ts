@@ -120,6 +120,10 @@ describe('CBOR metadata reader', () => {
     }
   });
 
+  it('keeps a leading byte order mark in text', () => {
+    expect(decodeCbor(encodeCbor('\uFEFFTitle'))).toBe('\uFEFFTitle');
+  });
+
   it('stores a metadatum in the detailed JSON schema', () => {
     expect(
       metadatumJson(

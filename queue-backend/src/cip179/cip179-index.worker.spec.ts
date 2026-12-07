@@ -1,7 +1,9 @@
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Cip179ChainSource } from './chain-source';
 import { Cip179IndexWorker } from './cip179-index.worker';
+import { Cip179Indexer } from './indexer';
 
 function worker(env: Record<string, string>, query = vi.fn()) {
   const runner = {
@@ -32,6 +34,8 @@ const source = {
 };
 
 describe('CIP-179 index worker', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('does nothing until enabled', async () => {
     const { w, runner } = worker({});
     expect(await w.process()).toEqual({ status: 'disabled' });
@@ -57,7 +61,9 @@ describe('CIP-179 index worker', () => {
       .fn()
       .mockResolvedValueOnce([{ locked: true }])
       .mockRejectedValueOnce(
-        new Error('connect ECONNREFUSED postgres://secret'),
+        Object.assign(new Error('permission denied postgres://secret'), {
+          code: '42501',
+        }),
       )
       .mockResolvedValue([]);
     const { w, runner } = worker(source, query);
@@ -71,12 +77,39 @@ describe('CIP-179 index worker', () => {
           maxTxId: 1n,
         }),
     } as never);
+    const logged = vi.spyOn(Logger.prototype, 'error').mockReturnValue();
     await expect(w.process()).rejects.toThrow(/^CIP-179 index run failed$/);
+    expect(logged).toHaveBeenCalledWith('CIP-179 index run failed (42501)');
     expect(runner.rollbackTransaction).toHaveBeenCalled();
     expect(runner.commitTransaction).not.toHaveBeenCalled();
     expect(query).toHaveBeenLastCalledWith(
       "SELECT pg_advisory_unlock(hashtext('cip179-index'))",
     );
     expect(runner.release).toHaveBeenCalled();
+  });
+
+  it('fetches external survey documents only after the run commits', async () => {
+    const { w, runner } = worker(
+      source,
+      vi.fn().mockResolvedValue([{ locked: true }]),
+    );
+    vi.spyOn(Cip179ChainSource.prototype, 'chain').mockReturnValue({} as never);
+    const run = vi.spyOn(Cip179Indexer.prototype, 'run').mockResolvedValue({
+      status: 'indexed',
+      rows: 0,
+      rolledBackBlocks: 0,
+      recomputed: 0,
+      finalized: 0,
+      caughtUp: true,
+    });
+    const fetch = vi
+      .spyOn(Cip179Indexer.prototype, 'fetchContents')
+      .mockResolvedValue(0);
+    await w.process();
+    expect(run).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(runner.commitTransaction.mock.invocationCallOrder[0]).toBeLessThan(
+      fetch.mock.invocationCallOrder[0],
+    );
   });
 });

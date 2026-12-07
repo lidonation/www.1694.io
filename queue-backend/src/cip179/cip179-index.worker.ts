@@ -13,6 +13,15 @@ import { Cip179Indexer, DEFAULT_OPTIONS } from './indexer';
 
 const LOCK = "hashtext('cip179-index')";
 
+/** A driver error's code (SQLSTATE or errno) is safe to log; its message may hold connection details. */
+const errorCode = (error: unknown): string => {
+  const code =
+    error && typeof error === 'object' && 'code' in error ? error.code : null;
+  return typeof code === 'string' && /^[A-Z0-9_]{1,32}$/.test(code)
+    ? ` (${code})`
+    : '';
+};
+
 /** Recurring: indexes CIP-179 surveys and 1694.io note keys from db-sync (UI Build 15.1, #574). */
 @Injectable()
 @Processor(Queues.CIP179_INDEX, { lockDuration: LOCK_DURATION_MEDIUM })
@@ -77,17 +86,26 @@ export class Cip179IndexWorker extends WorkerHost {
           await runner.rollbackTransaction();
           throw error;
         }
-        if (result.rows || result.rolledBackBlocks || result.finalized)
+        // Outside the run's transaction: anchor fetches can take seconds each.
+        const contents = await indexer.fetchContents();
+        const summary = { ...result, contents };
+        if (
+          result.rows ||
+          result.rolledBackBlocks ||
+          result.finalized ||
+          contents
+        )
           this.logger.log(
-            JSON.stringify({ action: 'cip179_index_run', ...result }),
+            JSON.stringify({ action: 'cip179_index_run', ...summary }),
           );
-        return result;
+        return summary;
       } finally {
         await runner.query(`SELECT pg_advisory_unlock(${LOCK})`);
       }
-    } catch {
+    } catch (error) {
       // Never put connection strings, SQL parameters or driver details in BullMQ.
-      this.logger.error('CIP-179 index run failed');
+      this.logger.error(`CIP-179 index run failed${errorCode(error)}`);
+      // eslint-disable-next-line preserve-caught-error -- the cause can carry connection details
       throw new Error('CIP-179 index run failed');
     } finally {
       await runner.release();

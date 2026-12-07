@@ -540,6 +540,149 @@ describe.skipIf(!url)('CIP-179 index on PostgreSQL', () => {
     ]);
   });
 
+  it('re-checks roles at the end epoch when a backfill reads the survey and its answers in different runs', async () => {
+    const survey = await surveyed();
+    const b2 = await block(200, 11);
+    await tx(b2, 0, {
+      label17: responses(answer(survey.hash, ALICE, 0)),
+      signers: [ALICE],
+    });
+    await tx(b2, 1, {
+      label17: responses(answer(survey.hash, BOB, 1)),
+      signers: [BOB],
+    });
+    const b3 = await block(300, 12);
+    const leave = await tx(b3, 0);
+    await q(
+      'INSERT INTO stake_deregistration(addr_id, cert_index, tx_id) VALUES (2,0,$1)',
+      [leave.id],
+    );
+    const b4 = await block(400, 13);
+    await tx(b4, 0);
+
+    const backfill = indexer({ windowTxIds: 2n, maxWindows: 1 });
+    expect(await backfill.run()).toMatchObject({ finalized: 0 });
+    expect(await rows('SELECT final FROM cip179_surveys')).toEqual([
+      { final: false },
+    ]);
+    await backfill.run();
+    expect(await backfill.run()).toMatchObject({
+      finalized: 1,
+      caughtUp: true,
+    });
+    expect(
+      (await decisions()).map((d) => [d.counted, d.reason, d.phase]),
+    ).toEqual([
+      [true, null, 'final'],
+      [false, 'role_lost_at_end_epoch', 'final'],
+    ]);
+  });
+
+  it('drops rows from a block db-sync rolls back while the run is reading', async () => {
+    const survey = await surveyed();
+    const b2 = await block(200, 11);
+    await tx(b2, 0, {
+      label17: responses(answer(survey.hash, ALICE, 0)),
+      signers: [ALICE],
+    });
+    const b3 = await block(210, 11, filled('77', 32));
+    await tx(b3, 0, {
+      label17: responses(answer(survey.hash, ALICE, 1)),
+      signers: [ALICE],
+    });
+    const chain = dbSyncChain(q as never, 'preview');
+    let rolledBack = false;
+    const racing = {
+      ...chain,
+      async metadata(after: bigint, upTo: bigint) {
+        const read = await chain.metadata(after, upTo);
+        if (!rolledBack && read.some((r) => r.blockHash === '77'.repeat(32))) {
+          rolledBack = true;
+          await q('DELETE FROM block WHERE id = $1', [b3]);
+        }
+        return read;
+      },
+    };
+    await new Cip179Indexer(q, racing, {
+      ...DEFAULT_OPTIONS,
+      windowTxIds: 100n,
+    }).run();
+
+    expect(rolledBack).toBe(true);
+    expect((await decisions()).map((d) => [d.tx, d.latest])).toEqual([
+      ['0003', true],
+    ]);
+    expect(
+      await rows(
+        'SELECT count(*)::int AS n FROM cip179_payloads WHERE block_hash = $1',
+        ['77'.repeat(32)],
+      ),
+    ).toEqual([{ n: 0 }]);
+    expect(
+      await rows(
+        'SELECT tx_id::int AS tx, block_hash = $1 AS kept FROM cip179_index_state',
+        ['03'.repeat(32)],
+      ),
+    ).toEqual([{ tx: 3, kept: true }]);
+  });
+
+  it('fetches the external survey document outside the run, and retries a failed fetch', async () => {
+    const b1 = await block(100, 10);
+    await tx(b1, 0, {
+      label17: encodeCbor([
+        0,
+        [
+          new Map<number, Encodable>([
+            [0, 5],
+            [1, [0, hex(OWNER)]],
+            [2, ''],
+            [3, ''],
+            [4, [0]],
+            [5, 12],
+            [6, [0]],
+            [7, [[1, '', 3]]],
+            [8, ['https://example.org/survey.json', filled('ab', 32)]],
+          ]),
+        ],
+      ]),
+      signers: [OWNER],
+    });
+    const fetched: string[] = [];
+    let fail = true;
+    const index = new Cip179Indexer(
+      q,
+      dbSyncChain(q as never, 'preview'),
+      DEFAULT_OPTIONS,
+      (url, hash) => {
+        fetched.push(`${url} ${hash}`);
+        return fail
+          ? Promise.reject(new Error('deferred'))
+          : Promise.resolve({
+              check: 'match' as const,
+              json: { title: 'Budget\u0000' },
+            });
+      },
+    );
+    await index.run();
+    expect(fetched).toEqual([]);
+
+    expect(await index.fetchContents()).toBe(0);
+    expect(await rows('SELECT content_check FROM cip179_surveys')).toEqual([
+      { content_check: null },
+    ]);
+    fail = false;
+    expect(await index.fetchContents()).toBe(1);
+    expect(fetched).toEqual([
+      `https://example.org/survey.json ${'ab'.repeat(32)}`,
+      `https://example.org/survey.json ${'ab'.repeat(32)}`,
+    ]);
+    expect(
+      await rows('SELECT content_check, content_json FROM cip179_surveys'),
+    ).toEqual([
+      { content_check: 'match', content_json: { title: 'Budget\uFFFD' } },
+    ]);
+  });
+
   it('removes rows from rolled-back blocks and recomputes the survey', async () => {
     const survey = await surveyed();
     const b2 = await block(200, 11);
