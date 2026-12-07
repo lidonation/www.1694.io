@@ -90,18 +90,55 @@ Each job keeps running in `queue-backend`:
 
 ### R3. The gateway is mandatory
 
-- `CARDANO_API_URL` and `CARDANO_API_PROJECT_ID` are required at startup. Legacy
-  Blockfrost mode (`BLOCKFROST_NETWORK_*`, `*_FALLBACK`) is removed.
-- `KOIOS_TREASURY_URL` is required at startup.
-- These flags are removed, and their gateway paths become unconditional:
-  `COMMITTEE_GATEWAY`, `DREP_VOTES_GATEWAY`, `DREP_DIRECTORY_GATEWAY`,
-  `DREP_DIRECTORY_SNAPSHOT_GATEWAY`, `DREP_PROFILE_GATEWAY`,
-  `GOVERNANCE_TIP_GATEWAY` and `DREP_VOTING_POWER_HISTORY_ENABLED`.
-- Every catch that logs and continues with indexed data, `null`, or an
-  "unavailable" object is removed. This covers the DRep directory, the pinned
-  directory, the DRep profile and metadata, committee, the governance tip retry
-  and the treasury metrics. Gateway errors reach the client as `503`. A gateway
-  `404` reaches the client as `404`.
+- **Required settings.**
+  - `CARDANO_API_URL` and `CARDANO_API_PROJECT_ID` are required at startup in
+    both services.
+  - The backend also requires `CARDANO_NETWORK` (`preview` or `mainnet`) and an
+    https `KOIOS_TREASURY_URL`.
+  - The chart sets `CARDANO_NETWORK` from `cardanoApi.network`.
+  - The deploy check (`ci/check-cardano-settings.sh`) fails without
+    `KOIOS_TREASURY_URL`.
+- **Removed settings.**
+  - Legacy Blockfrost mode (`BLOCKFROST_NETWORK_*`, `*_FALLBACK`, the fallback
+    failover and the fallback and IPFS quota scopes) is removed.
+  - The CI preparation script and the chart strip these keys if a stored env
+    file still has them.
+- **Removed flags.** These flags are removed, and their gateway paths become
+  unconditional:
+  - `COMMITTEE_GATEWAY`, `DREP_VOTES_GATEWAY`, `DREP_DIRECTORY_GATEWAY`,
+    `DREP_DIRECTORY_SNAPSHOT_GATEWAY`, `DREP_PROFILE_GATEWAY`,
+    `GOVERNANCE_TIP_GATEWAY`;
+  - `DREP_VOTING_POWER_HISTORY_ENABLED` and
+    `DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED`, in the backend and the
+    frontend. The history cards still show on Preview only, because they use
+    the Preview epoch calendar.
+- **Kept flag.** `TREASURY_DREP_TURNOUT_ENABLED` stays. It switches a Preview
+  pilot feature on and has no fallback.
+- **Chain epoch.** It always comes from the gateway tip, and `data.network` must
+  equal `CARDANO_NETWORK`.
+- **Network id.** CardanoSigner and profile addresses take their network id
+  from `CARDANO_NETWORK`, not the Blockfrost host.
+- **No silent fallbacks.** Every catch that logs and continues with indexed
+  data, `null`, or an "unavailable" object is removed. This covers:
+  - the DRep directory, the pinned directory and the DRep figures;
+  - the DRep profile and metadata;
+  - DRep votes, which lose their DB vote SQL;
+  - committee reads, which lose their DB committee SQL;
+  - the governance tip retry;
+  - the treasury metrics.
+
+  An in-memory cache may keep serving the last list it read from the gateway.
+  Gateway errors reach the client as `503`, and a gateway `404` as `404`.
+- **Parts degrade loudly; whole answers fail.** Decided 2026-12-07.
+  - A response made of several independent parts may mark one part
+    `unavailable` when its gateway read fails. One example is a tally's DRep,
+    SPO and committee bodies. The other parts are still served. The failure is
+    logged, retried after a short hold, and never replaced by stored data.
+  - An endpoint whose whole purpose is the failed data returns `503` instead,
+    for example a committee-only read.
+  - The UI shows the part as unavailable. It never shows zero, an empty list or
+    "none", and it never decides an outcome (such as an action passing) that
+    depends on the missing part.
 
 ### R4. Every chain read maps to a gateway route
 
@@ -138,11 +175,16 @@ Redis with a TTL. Results for the current epoch or open actions use a short
 TTL. A cache entry is never written to Postgres, and a cache miss always goes
 to the gateway.
 
-**Not yet routed.** CIP-179 surveys and responses, note-key announcements
-(label 16941) and pool metadata have no catalogue route. They need new gateway
-routes, filed in the infra repo as part of this work. Until those routes ship,
-their endpoints throw
-`ServiceUnavailableException('<feature> is unavailable: no Cardano gateway route')`.
+**Survey, note-key and pool routes.** These were added on 2026-12-07
+(2lovelaces/infrastructure #83–#85, MRs !476, !477, !479):
+
+| Feature | Gateway route |
+| --- | --- |
+| CIP-179 surveys, questions, responses, cancellations | `GET /api/v2/governance/surveys`, `…/surveys/{tx}/{index}`, `…/surveys/{tx}/{index}/responses`, `…/surveys/cancellations`, `…/surveys/malformed` |
+| Note-key announcements (label 16941) | `GET /api/v2/governance/dreps/{id}/note-keys`, `GET /api/v2/governance/note-keys` (paths as proposed in #84; confirm against the catalogue when R4 is built) |
+| Stake pool metadata | `GET /api/v0/pools/{id}/metadata`, `GET /api/v2/governance/pools/metadata?ids=` (as proposed in #85; confirm likewise) |
+
+Every chain read now has a route, so no endpoint is left without a gateway.
 
 **Errors.** A gateway `503`, an unknown route (`404 Query not Found!`) or a
 timeout reaches the client as `503` naming the feature. A ledger `404` reaches
@@ -303,8 +345,14 @@ table.
     open-epoch aggregate expires and is read again.
   - An unknown route (`404 Query not Found!`), a gateway `503` or a timeout
     returns `503` with the feature name. A ledger `404` returns `404`.
-  - Unrouted features (CIP-179, note keys, pool metadata) return `503`.
+  - CIP-179 surveys, note keys and pool metadata come from their gateway routes.
   - The frontend renders the error state, not an empty state.
+- **R3, partial failures.**
+  - When the gateway cannot answer for the committee, a tally marks the
+    committee unavailable, keeps the DRep and SPO bodies, and leaves the
+    outcome undecided.
+  - A committee-only endpoint returns `503`.
+  - The frontend renders "unavailable", never zero or an empty list.
 - **R4a.**
   - The deploy check fails when any R4 route answers anything but `200`.
 - **R5.**

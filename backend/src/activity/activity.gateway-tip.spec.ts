@@ -2,7 +2,10 @@ import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { resetProfileMetricsCache } from '../governance/profile-metrics';
+import {
+  FAILED_TIP_MS,
+  resetProfileMetricsCache,
+} from '../governance/profile-metrics';
 import { VOTE_FRESHNESS_SQL } from '../governance/vote-freshness';
 import { activityHeadSchema, activityQuerySchema } from './activity.schemas';
 import { ActivityService } from './activity.service';
@@ -65,7 +68,7 @@ function setup() {
     epoch: chainEpoch,
     data: { network: 'preview', stake_snapshot_epoch: 651 },
   });
-  const latest = vi.fn().mockResolvedValue({ epoch: 629 });
+  const latest = vi.fn();
   const latestEpoch = vi.fn();
   const chain = {
     readGatewayGovernance: read,
@@ -93,7 +96,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(now);
   vi.stubEnv('CARDANO_NETWORK', 'preview');
-  vi.stubEnv('GOVERNANCE_TIP_GATEWAY', 'true');
   resetProfileMetricsCache();
 });
 afterEach(() => {
@@ -141,7 +143,7 @@ describe('Home and Pulse gateway freshness', () => {
   });
 
   it.each(['wrong network', 'unavailable'])(
-    'keeps serving indexed activity with an unknown tip when the gateway is %s',
+    'serves indexed activity with an unknown tip, held before a retry, never a legacy epoch, when the gateway is %s',
     async (failure) => {
       const { service, read, latest, latestEpoch, query } = setup();
       if (failure === 'unavailable')
@@ -155,41 +157,36 @@ describe('Home and Pulse gateway freshness', () => {
         chainEpoch: null,
         items: [note],
       });
-      vi.setSystemTime(now + 59_999);
-      expect(await service.getActivity(pulse)).toMatchObject({
-        chainEpoch: null,
-        items: [note],
-      });
-      expect(read).toHaveBeenCalledTimes(1);
       expect(latest).not.toHaveBeenCalled();
       expect(latestEpoch).not.toHaveBeenCalled();
       expect(
         query.mock.calls
           .filter(([sql]) => !sql.startsWith('/* activity figures */'))
           .map(([, params]) => params?.[7]),
-      ).toEqual([null, null]);
-      vi.setSystemTime(now + 60_001);
-      await expect(service.getActivity(home)).resolves.toMatchObject({
+      ).toEqual([null]);
+      await expect(service.getActivity(pulse)).resolves.toMatchObject({
+        chainEpoch: null,
+      });
+      expect(read).toHaveBeenCalledTimes(1);
+      vi.setSystemTime(Date.now() + FAILED_TIP_MS);
+      await expect(service.getActivity(pulse)).resolves.toMatchObject({
         chainEpoch,
       });
       expect(read).toHaveBeenCalledTimes(2);
     },
   );
 
-  it.each([
-    ['preview', 'false'],
-    ['mainnet', 'true'],
-  ])(
-    'keeps the compatibility tip on %s with the switch %s',
-    async (network, enabled) => {
+  it.each(['preview', 'mainnet'])(
+    'checks the tip against the configured %s network',
+    async (network) => {
       vi.stubEnv('CARDANO_NETWORK', network);
-      vi.stubEnv('GOVERNANCE_TIP_GATEWAY', enabled);
-      const { service, read, latest } = setup();
+      const { service, read, latestEpoch } = setup();
+      read.mockResolvedValue({ epoch: chainEpoch, data: { network } });
       await expect(service.getActivity(home)).resolves.toMatchObject({
-        chainEpoch: 629,
+        chainEpoch,
       });
-      expect(latest).toHaveBeenCalledOnce();
-      expect(read).not.toHaveBeenCalled();
+      expect(read).toHaveBeenCalledExactlyOnceWith('tip');
+      expect(latestEpoch).not.toHaveBeenCalled();
     },
   );
 });

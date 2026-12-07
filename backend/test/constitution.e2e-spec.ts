@@ -124,7 +124,6 @@ async function startApp(
       new ConfigService({
         CARDANO_API_URL:
           'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0',
-        BLOCKFROST_NETWORK_URL: 'https://cardano-mainnet.blockfrost.io/api/v0',
       }),
     )
     .overrideProvider(HttpService)

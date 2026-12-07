@@ -8,17 +8,14 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { TallyContext, TallyVote } from '../common/governance-tally.types';
-import { currentChainEpoch } from '../governance/profile-metrics';
+import { cachedChainEpoch } from '../governance/profile-metrics';
 import {
   committeeContext,
   committeeReadNetwork,
   unavailableCommittee,
 } from '../governance/committee-epoch';
 import { calculateTally } from '../governance/governance-tally';
-import {
-  committeeGatewayEnabled,
-  loadGatewayCommittees,
-} from '../governance/committee-gateway';
+import { loadGatewayCommittees } from '../governance/committee-gateway';
 import type { SnapshotNetwork } from '../governance/snapshot-network';
 import { inBatches } from '../common/in-batches';
 import {
@@ -42,7 +39,6 @@ import {
 } from './voting-bodies-analytics';
 import {
   BODY_ACTIONS_SQL,
-  BODY_COMMITTEE_SQL,
   BODY_POOL_COVERAGE_SQL,
 } from './voting-bodies-analytics.sql';
 import type {
@@ -99,7 +95,7 @@ export class VotingBodiesAnalyticsService {
     from?: number,
     to?: number,
   ): Promise<VotingBodiesAnalytics> {
-    const chainEpoch = await currentChainEpoch(this.chain);
+    const chainEpoch = await cachedChainEpoch(this.chain);
     if (chainEpoch === null)
       throw new ServiceUnavailableException(
         'The current chain epoch is unavailable.',
@@ -112,14 +108,7 @@ export class VotingBodiesAnalyticsService {
     const network = this.config.get<string>('CARDANO_NETWORK');
     const readNetwork = committeeReadNetwork();
     const committeeNetwork = readNetwork === network ? network : null;
-    // COMMITTEE_GATEWAY: committee epochs come from the gateway once the votes are known.
-    const gatewayNetwork =
-      readNetwork !== undefined &&
-      committeeNetwork !== null &&
-      committeeGatewayEnabled(this.chain)
-        ? readNetwork
-        : null;
-    const [actions, storedCommittee, dreps, poolCoverage] = await Promise.all([
+    const [actions, dreps, poolCoverage] = await Promise.all([
       this.read(
         'closed actions',
         async () =>
@@ -131,19 +120,6 @@ export class VotingBodiesAnalyticsService {
             ])
           )[0],
       ),
-      committeeNetwork && !gatewayNetwork
-        ? this.read(
-            'committee epochs',
-            async () =>
-              (
-                await this.db.query<CommitteeRead[]>(BODY_COMMITTEE_SQL, [
-                  chainEpoch,
-                  epochs,
-                  committeeNetwork,
-                ])
-              )[0],
-          )
-        : null,
       this.read('DRep turnout', () =>
         this.dreps.getDReps(period.from, period.to),
       ),
@@ -179,11 +155,11 @@ export class VotingBodiesAnalyticsService {
         ]),
       ),
     ]);
-    const committee = gatewayNetwork
+    const committee = committeeNetwork
       ? await this.read('committee epochs', () =>
-          this.gatewayCommittee(gatewayNetwork, epochs, votes ?? []),
+          this.gatewayCommittee(committeeNetwork, epochs, votes ?? []),
         )
-      : storedCommittee;
+      : null;
     const snapshots = new Map<number, unknown>();
     const duplicate = new Set<number>();
     for (const s of committee?.snapshots ?? []) {

@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
@@ -27,7 +28,7 @@ const drep = (overrides: Record<string, any>): Record<string, any> => ({
 const allDreps = [
   drep({ drepId: 'drep1a', hex: HEX_A, votingPowerAda: '100' }),
   // Legacy alias of drep1a: same 56-char suffix, shorter hex.
-  drep({ drepId: 'drep1a_legacy', hex: HEX_A_LEGACY, votingPowerAda: '100' }),
+  drep({ drepId: 'drep1alegacy', hex: HEX_A_LEGACY, votingPowerAda: '100' }),
   drep({ drepId: 'drep1b', hex: HEX_B, votingPowerAda: '50' }),
   // The voting options are stored with an empty hex in production.
   drep({
@@ -46,7 +47,7 @@ const delegators = [
   { drep_id: 'drep1a', stake_address: 'stake1', amount_lovelace: '60000000' },
   // stake1 also listed under the legacy alias: must count once.
   {
-    drep_id: 'drep1a_legacy',
+    drep_id: 'drep1alegacy',
     stake_address: 'stake1',
     amount_lovelace: '60000000',
   },
@@ -64,9 +65,28 @@ const delegators = [
   },
 ];
 
+type IndexedDRep = {
+  drepId: string;
+  hex: string;
+  hasScript: boolean;
+  votingPowerAda: string;
+  retired: boolean;
+};
+const gatewayRows = () =>
+  (allDreps as IndexedDRep[]).map((d) => ({
+    drep_id: d.drepId,
+    hex: d.hex,
+    has_script: d.hasScript,
+    amount: `${d.votingPowerAda}000000`,
+    retired: d.retired,
+    metadata: null,
+  }));
+
 describe('GovernanceService DRep list', () => {
   let service: GovernanceService;
   let query: Mock;
+  let find: Mock;
+  let readPage: Mock;
 
   beforeEach(async () => {
     query = vi.fn(async (sql: string) => {
@@ -76,10 +96,10 @@ describe('GovernanceService DRep list', () => {
       if (sql.includes('$1')) return [{ live_stake_lovelace: '110000000' }];
       return [];
     });
-    const qb = {
-      andWhere: vi.fn().mockReturnThis(),
-      getMany: vi.fn().mockResolvedValue(allDreps),
-    };
+    find = vi.fn().mockResolvedValue(allDreps);
+    readPage = vi.fn((page: number) =>
+      Promise.resolve(page === 1 ? gatewayRows() : []),
+    );
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GovernanceService,
@@ -88,7 +108,7 @@ describe('GovernanceService DRep list', () => {
           provide: getDataSourceToken('default'),
           useValue: {
             getRepository: vi.fn().mockReturnValue({
-              createQueryBuilder: vi.fn().mockReturnValue(qb),
+              find,
               findOne: vi.fn(async ({ where }) =>
                 allDreps.find((d) => d.drepId === where.drepId),
               ),
@@ -100,18 +120,30 @@ describe('GovernanceService DRep list', () => {
           provide: ConfigService,
           useValue: { get: vi.fn((_key: string, def?: string) => def) },
         },
-        { provide: BlockfrostService, useValue: {} },
+        {
+          provide: BlockfrostService,
+          useValue: {
+            gatewayDrepDirectorySnapshotNetwork: null,
+            readGatewayDrepDirectoryPage: readPage,
+          },
+        },
       ],
     }).compile();
 
     service = module.get(GovernanceService);
   });
 
-  it('exposes global stored provenance and provider chain epoch even on an empty page', async () => {
-    // Spy on the private provider boundary; other service behavior remains real.
-    const epoch = vi
-      .spyOn(service as any, 'getCurrentEpoch')
-      .mockResolvedValue(602);
+  it('answers 503 when the gateway list is unavailable and never serves indexed rows', async () => {
+    readPage.mockRejectedValue(new Error('timeout'));
+    await expect(service.getAllDReps()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it('exposes stored provenance and provider chain epoch, not the indexed epoch, even on an empty page', async () => {
+    // Spy on the chain-epoch boundary; other service behavior remains real.
+    const epoch = vi.spyOn(service, 'getChainEpoch').mockResolvedValue(602);
     query.mockImplementation(async (sql: string) => {
       if (sql.includes('sync_state'))
         return [{ updated_at: '2026-11-20T10:00:00Z', epoch: 600 }];
@@ -121,10 +153,10 @@ describe('GovernanceService DRep list', () => {
     expect(result).toMatchObject({
       data: [],
       updatedAt: '2026-11-20T10:00:00.000Z',
-      epoch: 600,
+      epoch: null,
       chainEpoch: 602,
     });
-    expect(epoch).toHaveBeenCalledWith(false);
+    expect(epoch).toHaveBeenCalled();
     await service.getAllDReps();
     expect(
       query.mock.calls.filter(([sql]) => sql.includes('sync_state')),
@@ -154,7 +186,7 @@ describe('GovernanceService DRep list', () => {
               updated_at: new Date('2026-02-02T00:00:00Z'),
             },
             {
-              drep_id: 'drep1a_legacy',
+              drep_id: 'drep1alegacy',
               stake_address: 'stake1',
               amount_lovelace: '60000000',
               updated_at: new Date('2026-01-01T00:00:00Z'),

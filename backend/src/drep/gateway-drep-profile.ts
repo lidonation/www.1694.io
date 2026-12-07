@@ -158,12 +158,11 @@ async function loadProfile(
   }
 }
 
-/** Undefined means the public read is still in legacy/indexed mode. */
+/** A DRep's on-chain profile, read from the Cardano gateway. */
 export function gatewayDrepProfile(
   chain: BlockfrostService,
   voterId: string,
-): Promise<Profile> | undefined {
-  if (!chain.gatewayDrepProfileEnabled) return undefined;
+): Promise<Profile> {
   const id = profileCredential(voterId);
   if (!id) return Promise.resolve({ status: 'not-found' });
   const now = Date.now();

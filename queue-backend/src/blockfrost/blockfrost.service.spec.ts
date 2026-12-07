@@ -11,21 +11,16 @@ const gateway =
 const settings = {
   CARDANO_API_URL: `${gateway}/`,
   CARDANO_API_PROJECT_ID: 'gateway-key',
-  BLOCKFROST_NETWORK_URL: 'https://legacy.test/api/v0',
-  BLOCKFROST_NETWORK_PROJECT_ID: 'legacy-key',
-  BLOCKFROST_NETWORK_URL_FALLBACK:
-    'https://cardano-mainnet.blockfrost.io/api/v0',
-  BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK: 'fallback-key',
 };
 
-function setup(overrides: Record<string, string> = {}, independent = false) {
+function setup(overrides: Record<string, string> = {}) {
   const config = new ConfigService({ ...settings, ...overrides });
   const http = { get: vi.fn(), post: vi.fn() };
   const classifier = new RequestBudget(config, {
     query: vi.fn().mockResolvedValue([]),
   } as any);
   const budget = {
-    scope: vi.fn((route: string) => (independent ? route : 'shared')),
+    scope: vi.fn(() => 'shared'),
     acquire: vi.fn(async () => undefined),
     failure: vi.fn((scope: string, error: unknown) =>
       classifier.failure(scope, error),
@@ -102,27 +97,6 @@ describe('Cardano gateway routing', () => {
     );
   });
 
-  it('keeps legacy fallback credentials separate without gateway mode', async () => {
-    const { service, http } = setup(
-      {
-        CARDANO_API_URL: '',
-        CARDANO_API_PROJECT_ID: '',
-      },
-      true,
-    );
-    http.get
-      .mockReturnValueOnce(
-        throwError(() => ({ response: { status: 403, data: 'denied' } })),
-      )
-      .mockReturnValueOnce(of({ data: { epoch: 500 } }));
-    await expect(service.getLatestEpoch()).resolves.toEqual({ epoch: 500 });
-    expect(http.get).toHaveBeenNthCalledWith(
-      2,
-      'https://cardano-mainnet.blockfrost.io/api/v0/epochs/latest',
-      expect.objectContaining({ headers: { project_id: 'fallback-key' } }),
-    );
-  });
-
   it.each([
     [
       'quota',
@@ -167,16 +141,12 @@ describe('Cardano gateway routing', () => {
       1,
     ],
   ] as const)(
-    'keeps gateway %s failures within the gateway even with independent legacy scopes',
+    'classifies a gateway %s failure without leaking its payload',
     async (_name, error, status, reason, attempts) => {
       vi.useFakeTimers();
       try {
-        const { service, http, budget } = setup({}, true);
-        http.get.mockImplementation((url: string) =>
-          url.startsWith(gateway)
-            ? throwError(() => error)
-            : of({ data: { epoch: 999 } }),
-        );
+        const { service, http, budget } = setup();
+        http.get.mockReturnValue(throwError(() => error));
         const result = service.getLatestEpoch().catch((e: unknown) => e);
         await vi.runAllTimersAsync();
         const failure = await result;
@@ -184,7 +154,7 @@ describe('Cardano gateway routing', () => {
         expect(failure).toMatchObject({ status });
         if (reason) {
           expect(failure).toBeInstanceOf(ProviderDeferred);
-          expect(failure).toMatchObject({ reason, scope: 'primary' });
+          expect(failure).toMatchObject({ reason, scope: 'shared' });
         }
         expect(JSON.stringify(failure)).not.toContain('sensitive');
         expect(http.get).toHaveBeenCalledTimes(attempts);
@@ -194,26 +164,17 @@ describe('Cardano gateway routing', () => {
           ),
         ).toBe(true);
         expect(budget.acquire).toHaveBeenCalledTimes(attempts);
-        expect(
-          budget.scope.mock.calls.every(([route]) => route === 'primary'),
-        ).toBe(true);
+        expect(budget.acquire).toHaveBeenCalledWith('shared', false);
       } finally {
         vi.useRealTimers();
       }
     },
   );
 
-  it('does not consult stale fallback quota configuration in gateway mode', () => {
-    const { budget } = setup({}, true);
-    expect(
-      budget.scope.mock.calls.some(([route]) => route === 'fallback'),
-    ).toBe(false);
-  });
-
   it.each([402, 429, 503, 'timeout'] as const)(
     'does not retry or fail over a CBOR submission after %s',
     async (status) => {
-      const { service, http, budget } = setup({}, true);
+      const { service, http, budget } = setup();
       http.post.mockReturnValue(
         throwError(() => ({
           code: 'ETIMEDOUT',
@@ -237,10 +198,10 @@ describe('Cardano gateway routing', () => {
   );
 
   it.each(['CARDANO_API_URL', 'CARDANO_API_PROJECT_ID'])(
-    'rejects an incomplete gateway pair missing %s',
+    'refuses to start without %s',
     (key) => {
       expect(() => setup({ [key]: '' })).toThrow(
-        'CARDANO_API_URL and CARDANO_API_PROJECT_ID must be configured together',
+        'CARDANO_API_URL and CARDANO_API_PROJECT_ID are required: chain data comes only from the Cardano gateway',
       );
     },
   );
@@ -270,40 +231,22 @@ describe('Cardano gateway routing', () => {
       expect.objectContaining({ headers: { project_id: 'gateway-key' } }),
     );
   });
-
-  it('retains legacy primary configuration outside the chart', async () => {
-    const { service, http } = setup({
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-    });
-    http.get.mockReturnValue(of({ data: { epoch: 500 } }));
-    await service.getLatestEpoch();
-    expect(http.get).toHaveBeenCalledWith(
-      'https://legacy.test/api/v0/epochs/latest',
-      expect.objectContaining({ headers: { project_id: 'legacy-key' } }),
-    );
-  });
 });
 
 describe('Gateway indexing safeguards', () => {
-  it.each([true, false])(
-    'does not turn an authoritative 404 into fallback data (gateway: %s)',
-    async (gatewayMode) => {
-      const { service, http } = setup(
-        gatewayMode ? {} : { CARDANO_API_URL: '', CARDANO_API_PROJECT_ID: '' },
-      );
-      http.get.mockReturnValue(
-        throwError(() => ({ response: { status: 404, data: 'missing' } })),
-      );
-      await expect(service.getDRepInfo('missing')).rejects.toMatchObject({
-        status: 404,
-      });
-      expect(http.get).toHaveBeenCalledTimes(1);
-    },
-  );
+  it('does not turn an authoritative 404 into other data', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      throwError(() => ({ response: { status: 404, data: 'missing' } })),
+    );
+    await expect(service.getDRepInfo('missing')).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(http.get).toHaveBeenCalledTimes(1);
+  });
 
   it('defers throttling instead of immediately retrying the gateway', async () => {
-    const { service, http } = setup({}, true);
+    const { service, http } = setup();
     http.get.mockReturnValue(throwError(() => ({ response: { status: 429 } })));
     await expect(service.getLatestEpoch()).rejects.toMatchObject({
       reason: 'throttle',

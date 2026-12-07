@@ -9,8 +9,13 @@ import { VOTE_FRESHNESS_SQL } from './vote-freshness';
 
 const drep = 'drep_always_abstain';
 const tip = {
+  source: 'dbsync',
   epoch: 1502,
+  block_height: 1,
+  slot: 1,
+  updated_at: '2026-12-05T00:00:00Z',
   data: { network: 'preview', stake_snapshot_epoch: 1503 },
+  next_cursor: null,
 };
 
 function setup(receiptEpoch?: number) {
@@ -29,8 +34,6 @@ function setup(receiptEpoch?: number) {
         }));
   const chain = {
     readGatewayGovernance: vi.fn().mockResolvedValue(tip),
-    getLatestBlock: vi.fn().mockResolvedValue({ epoch: 1490 }),
-    getLatestEpoch: vi.fn().mockResolvedValue({ epoch: 1489 }),
   };
   const query = vi.fn((sql: string): Promise<unknown> => {
     if (sql === TIMELINE_FIGURES_SQL) return Promise.resolve([{ summary: {} }]);
@@ -78,7 +81,6 @@ function setup(receiptEpoch?: number) {
 beforeEach(() => {
   resetProfileMetricsCache();
   vi.stubEnv('CARDANO_NETWORK', 'preview');
-  vi.stubEnv('GOVERNANCE_TIP_GATEWAY', 'true');
 });
 afterEach(() => {
   resetProfileMetricsCache();
@@ -106,8 +108,6 @@ describe('DRep Timeline chain tip', () => {
       service.getDRepTimeline(drep, { cursor: '1503' }),
     ).rejects.toMatchObject({ status: 400 });
     expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('tip');
-    expect(chain.getLatestBlock).not.toHaveBeenCalled();
-    expect(chain.getLatestEpoch).not.toHaveBeenCalled();
     expect(query.mock.calls.some(([sql]) => sql === VOTE_FRESHNESS_SQL)).toBe(
       false,
     );
@@ -131,7 +131,7 @@ describe('DRep Timeline chain tip', () => {
   );
 
   it.each(['wrong network', 'unavailable'])(
-    'does not invent pagination or check a compatibility provider when the native tip is %s',
+    'answers 503 without inventing pagination when the gateway tip is %s',
     async (failure) => {
       const { service, chain, query } = setup();
       if (failure === 'unavailable')
@@ -149,29 +149,25 @@ describe('DRep Timeline chain tip', () => {
         expect(list).rejects.toMatchObject({ status: 503 }),
         expect(figures).rejects.toMatchObject({ status: 503 }),
       ]);
-      expect(chain.getLatestBlock).not.toHaveBeenCalled();
-      expect(chain.getLatestEpoch).not.toHaveBeenCalled();
       expect(query).not.toHaveBeenCalled();
     },
   );
 
-  it.each([
-    ['preview', 'false'],
-    ['mainnet', 'true'],
-  ])(
-    'preserves the compatibility Timeline source on %s with the switch %s',
-    async (network, enabled) => {
-      vi.stubEnv('CARDANO_NETWORK', network);
-      vi.stubEnv('GOVERNANCE_TIP_GATEWAY', enabled);
-      const { service, chain } = setup();
-      expect(await service.getDRepTimeline(drep)).toMatchObject({
-        chainEpoch: 1490,
-        firstEpoch: 1490,
-      });
-      expect(await service.getDRepTimelineFigures(drep)).toMatchObject({
-        epoch: 1490,
-      });
-      expect(chain.readGatewayGovernance).not.toHaveBeenCalled();
-    },
-  );
+  it('reads the gateway tip on mainnet too', async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'mainnet');
+    const { service, chain } = setup();
+    chain.readGatewayGovernance.mockResolvedValue({
+      ...tip,
+      data: { network: 'mainnet' },
+    });
+    expect(await service.getDRepTimeline(drep)).toMatchObject({
+      chainEpoch: 1502,
+      firstEpoch: 1502,
+    });
+    expect(await service.getDRepTimelineFigures(drep)).toMatchObject({
+      network: 'mainnet',
+      epoch: 1502,
+    });
+    expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('tip');
+  });
 });

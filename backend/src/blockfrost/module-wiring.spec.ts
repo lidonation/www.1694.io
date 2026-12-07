@@ -32,7 +32,16 @@ describe('Cardano consumer module wiring', () => {
     async (consumer) => {
       const module = await Test.createTestingModule({
         imports: [
-          ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
+          ConfigModule.forRoot({
+            isGlobal: true,
+            ignoreEnvFile: true,
+            load: [
+              () => ({
+                CARDANO_API_URL: 'http://gateway.test/api/v0',
+                CARDANO_API_PROJECT_ID: 'gateway-key',
+              }),
+            ],
+          }),
           HttpModule.register({ global: true }),
           TestDatabaseModule,
           BlockfrostModule,

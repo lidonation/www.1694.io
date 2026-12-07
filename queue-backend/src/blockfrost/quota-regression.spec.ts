@@ -8,14 +8,12 @@ import { ProviderDeferred, retryAfter } from './request-budget';
 const settings = {
   CARDANO_API_URL: 'http://gateway.test/api/v0',
   CARDANO_API_PROJECT_ID: 'primary-secret',
-  BLOCKFROST_NETWORK_URL_FALLBACK: 'https://hosted.test/api/v0',
-  BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK: 'fallback-secret',
 };
-function setup(independent = false, gatewayMode = true) {
+function setup() {
   const http = { get: vi.fn(), post: vi.fn() };
   const blocked = new Map<string, ProviderDeferred>();
   const budget = {
-    scope: (route: string) => (independent ? route : 'shared'),
+    scope: () => 'shared',
     acquire: vi.fn(async (scope: string) => {
       if (blocked.has(scope)) throw blocked.get(scope);
     }),
@@ -40,17 +38,7 @@ function setup(independent = false, gatewayMode = true) {
     }),
   };
   const service = new BlockfrostService(
-    new ConfigService({
-      ...settings,
-      ...(gatewayMode
-        ? {}
-        : {
-            CARDANO_API_URL: '',
-            CARDANO_API_PROJECT_ID: '',
-            BLOCKFROST_NETWORK_URL: 'https://legacy.test/api/v0',
-            BLOCKFROST_NETWORK_PROJECT_ID: 'primary-secret',
-          }),
-    }),
+    new ConfigService(settings),
     http as unknown as HttpService,
     budget as any,
   );
@@ -58,7 +46,7 @@ function setup(independent = false, gatewayMode = true) {
 }
 describe('quota-aware physical dispatch', () => {
   it.each([402, 429, 401, 403, 418])(
-    'stops shared fallback and later entities after HTTP %i',
+    'stops later entities after HTTP %i',
     async (status) => {
       const { service, http } = setup();
       http.get.mockReturnValue(
@@ -75,18 +63,10 @@ describe('quota-aware physical dispatch', () => {
       expect(http.get).toHaveBeenCalledTimes(1);
     },
   );
-  it('uses a verified independent fallback after legacy primary quota exhaustion', async () => {
-    const { service, http } = setup(true, false);
-    http.get
-      .mockReturnValueOnce(throwError(() => ({ response: { status: 402 } })))
-      .mockReturnValueOnce(of({ data: { epoch: 600 } }));
-    await expect(service.getLatestEpoch()).resolves.toEqual({ epoch: 600 });
-    expect(http.get).toHaveBeenCalledTimes(2);
-  });
   it.each([402, 429, 503, 'timeout'])(
     'dispatches a transaction only once on %s',
     async (status) => {
-      const { service, http } = setup(true);
+      const { service, http } = setup();
       http.post.mockReturnValue(
         throwError(() => ({
           code: 'ETIMEDOUT',

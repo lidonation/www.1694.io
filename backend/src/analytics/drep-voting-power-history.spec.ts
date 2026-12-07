@@ -24,12 +24,7 @@ const route = (id: string, search = 'from=1199&to=1201') =>
   `/analytics/dreps/${id}/voting-power?${search}`;
 
 let app: INestApplication<Parameters<typeof request>[0]> | undefined;
-async function setup(
-  enabled = true,
-  gateway = true,
-  network = false,
-  extra: Record<string, string> = {},
-) {
+async function setup(extra: Record<string, string> = {}, gateway = true) {
   const get = vi.fn().mockReturnValue(of({ data: source }));
   const budget = {
     scope: vi.fn().mockReturnValue('shared'),
@@ -45,18 +40,13 @@ async function setup(
       {
         provide: ConfigService,
         useValue: new ConfigService({
-          DREP_VOTING_POWER_HISTORY_ENABLED: enabled ? 'true' : 'false',
-          DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED: network ? 'true' : 'false',
           ...extra,
           ...(gateway
             ? {
                 CARDANO_API_URL: `http://${extra.CARDANO_NETWORK ?? 'preview'}.example.test/api/v0`,
                 CARDANO_API_PROJECT_ID: 'test-project-id',
               }
-            : {
-                BLOCKFROST_NETWORK_URL: 'https://legacy.example.test/api/v0',
-                BLOCKFROST_NETWORK_PROJECT_ID: 'legacy-key',
-              }),
+            : {}),
         }),
       },
     ],
@@ -118,7 +108,7 @@ describe('Expired Treasury DRep turnout API', () => {
   ])(
     'is off unless flagged for the configured Preview or Mainnet network (%j)',
     async (extra) => {
-      const { api, get } = await setup(false, true, false, extra);
+      const { api, get } = await setup(extra);
       await api.get(path).query({ action: canonical }).expect(404);
       expect(get).not.toHaveBeenCalled();
     },
@@ -127,7 +117,7 @@ describe('Expired Treasury DRep turnout API', () => {
   it.each(['preview', 'mainnet'])(
     'uses one cached authenticated exact-action read on %s and keeps zero and null distinct',
     async (network) => {
-      const { api, get, budget } = await setup(false, true, false, {
+      const { api, get, budget } = await setup({
         ...flags,
         CARDANO_NETWORK: network,
       });
@@ -153,7 +143,7 @@ describe('Expired Treasury DRep turnout API', () => {
   );
 
   it('rejects invalid IDs without gateway reads and normalizes bad or unavailable results to 503', async () => {
-    const { api, get, budget } = await setup(false, true, false, flags);
+    const { api, get, budget } = await setup(flags);
     await api
       .get(path)
       .query({ action: `${hash}#256` })
@@ -187,7 +177,7 @@ describe('Expired Treasury DRep turnout API', () => {
 
 describe('Network DRep gateway history API', () => {
   it('uses one authenticated aggregate request and preserves gaps, zero, null and exact amounts', async () => {
-    const { api, get } = await setup(false, true, true);
+    const { api, get } = await setup();
     get.mockReturnValueOnce(of({ data: networkSource }));
     await api
       .get(networkRoute)
@@ -206,15 +196,10 @@ describe('Network DRep gateway history API', () => {
       .get(networkRoute)
       .expect(200, { ...networkSource, from: 1199, to: 1201 });
     expect(get).toHaveBeenCalledTimes(1);
-    await api.get(route(legacy)).expect(404);
   });
 
-  it('is independently off and rejects invalid ranges and malformed data', async () => {
-    const disabled = await setup();
-    await disabled.api.get(networkRoute).expect(404);
-    expect(disabled.get).not.toHaveBeenCalled();
-    await app?.close();
-    const { get, api, budget } = await setup(true, true, true);
+  it('rejects invalid ranges and malformed data', async () => {
+    const { get, api, budget } = await setup();
     await api
       .get('/analytics/dreps/voting-power-history?from=1&to=31')
       .expect(400);
@@ -250,19 +235,17 @@ describe('DRep gateway history API', () => {
         headers: { project_id: 'test-project-id' },
       }),
     );
+    expect(budget.scope).toHaveBeenCalledWith();
     expect(budget.acquire).toHaveBeenCalledWith('shared', false);
     await api.get(route(typed(0x23))).expect(200);
     expect(get.mock.lastCall?.[0]).toContain(typed(0x23));
   });
 
-  it('does not call any provider when disabled or configured only for legacy access', async () => {
-    const { get, api } = await setup(false);
-    await api.get(route(legacy)).expect(404);
+  it('does not call any provider without the Cardano gateway configuration', async () => {
+    const { get, api } = await setup({}, false);
+    await api.get(route(legacy)).expect(503);
+    await api.get(networkRoute).expect(503);
     expect(get).not.toHaveBeenCalled();
-    await app?.close();
-    const legacyOnly = await setup(true, false);
-    await legacyOnly.api.get(route(legacy)).expect(503);
-    expect(legacyOnly.get).not.toHaveBeenCalled();
   });
 
   it('rejects invalid DReps, automatic options, duplicate parameters and oversized periods', async () => {
@@ -334,7 +317,7 @@ describe('DRep gateway history API', () => {
   });
 
   it('stops spending the shared budget once the hourly history limit is reached', async () => {
-    const { get, budget, api } = await setup(true, true, false, {
+    const { get, budget, api } = await setup({
       DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: '2',
     });
     await api.get(route(legacy, 'from=1199&to=1201')).expect(200);
@@ -347,7 +330,7 @@ describe('DRep gateway history API', () => {
 
   it('refuses to start with an invalid hourly history limit', async () => {
     await expect(
-      setup(true, true, false, {
+      setup({
         DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: 'lots',
       }),
     ).rejects.toThrow('DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT');

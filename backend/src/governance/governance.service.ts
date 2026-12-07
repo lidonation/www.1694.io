@@ -5,10 +5,7 @@ import { cachedChainEpoch } from './profile-metrics';
 import { timelineCoverageNetwork } from './timeline-coverage';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { getDRepFreshness } from './drep-freshness';
-import {
-  DREP_DIRECTORY_NAME_SQL,
-  loadGatewayDirectoryRows,
-} from './drep-directory-gateway';
+import { loadGatewayDirectoryRows } from './drep-directory-gateway';
 import { MAX_NUMBERED_PAGE } from './pinned-drep-directory';
 import type { DRepMetadataStatus } from 'src/common/types';
 import { Injectable } from '@nestjs/common';
@@ -40,14 +37,7 @@ interface DelegatedAmount {
 
 @Injectable()
 export class GovernanceService {
-  private currentEpochCached: number | null = null;
-  private lastEpochFetchTime: number = 0;
-  private epochRetryAt = 0;
-  private epochInFlight?: Promise<number | null>;
-  private readonly PUBLIC_EPOCH_CACHE_MS = 60_000;
-  private readonly CACHE_DURATION = 3600000; // 1 hour
   private readonly EPOCH_ANCHOR_MS: number;
-  private readonly EPOCH_DURATION_MS = 432000000; // 5 days
 
   constructor(
     @InjectDataSource('default')
@@ -99,27 +89,17 @@ export class GovernanceService {
           }
         : undefined,
     );
-    let allDreps: Drep[];
-    if (!gateway) {
-      allDreps = await this.getIndexedDirectoryRows(
-        search,
-        onChainStatus,
-        campaignStatus,
-        type,
-      );
-    } else if (gateway.pagination) {
-      allDreps = gateway.rows;
-    } else {
-      allDreps = gateway.rows.filter(
-        (row) =>
-          (!onChainStatus || row.active === (onChainStatus === 'active')) &&
-          (!campaignStatus ||
-            row.isClaimed === (campaignStatus === 'claimed')) &&
-          (type !== 'has_script' || row.hasScript),
-      );
-    }
-    const keyForId = gateway?.keyForId ?? ((id: string) => id);
-    const pinned = gateway?.pinnedFreshness;
+    const allDreps = gateway.pagination
+      ? gateway.rows
+      : gateway.rows.filter(
+          (row) =>
+            (!onChainStatus || row.active === (onChainStatus === 'active')) &&
+            (!campaignStatus ||
+              row.isClaimed === (campaignStatus === 'claimed')) &&
+            (type !== 'has_script' || row.hasScript),
+        );
+    const { keyForId } = gateway;
+    const pinned = gateway.pinnedFreshness;
 
     const votesQuery = pinned
       ? []
@@ -136,7 +116,7 @@ export class GovernanceService {
 
     const delegatorSql =
       'SELECT drep_id, stake_address, amount_lovelace, updated_at FROM drep_delegators';
-    const localIds = gateway?.localIds;
+    const localIds = gateway.localIds;
     let delegatorsQuery: DelegatorRow[] = [];
     if (localIds?.length) {
       delegatorsQuery = await this.governanceDataSource.query<DelegatorRow[]>(
@@ -209,7 +189,7 @@ export class GovernanceService {
         }
       }
 
-      const indexed = !gateway || gateway.hasIndexedDRep(primary.drepId);
+      const indexed = gateway.hasIndexedDRep(primary.drepId);
       const hasDelegatorData = indexed || uniqueDelegators.size > 0;
       const localDelegatorCount = hasDelegatorData
         ? uniqueDelegators.size
@@ -235,20 +215,20 @@ export class GovernanceService {
     });
 
     // Numbered gateway pages already have their order and count.
-    if (!gateway?.pagination)
+    if (!gateway.pagination)
       consolidatedDReps.sort((a, b) =>
         this.compareDirectoryRows(a, b, sortCol, sortOrder),
       );
 
     // 5. Paginate
     const total = consolidatedDReps.length;
-    const paginated = gateway?.pagination
+    const paginated = gateway.pagination
       ? consolidatedDReps
       : consolidatedDReps.slice((page - 1) * perPage, page * perPage);
 
     const [freshness, chainEpoch] = await Promise.all([
       getDRepFreshness(this.governanceDataSource),
-      pinned?.chainEpoch ?? this.getCurrentEpoch(false),
+      pinned?.chainEpoch ?? this.getChainEpoch(),
     ]);
     // The rows include local live stake. Do not give it a fresher timestamp than its index.
     const updatedAt =
@@ -258,12 +238,12 @@ export class GovernanceService {
     return {
       updatedAt,
       // Only the native route attests to the voting-power epoch across pages.
-      epoch: pinned?.epoch ?? (gateway ? null : freshness.epoch),
+      epoch: pinned?.epoch ?? null,
       chainEpoch,
       data: paginated.map(({ drep, liveStakeAda }) =>
         this.formatDRepForAPI(drep, liveStakeAda),
       ),
-      pagination: gateway?.pagination ?? {
+      pagination: gateway.pagination ?? {
         page,
         perPage,
         total,
@@ -272,99 +252,33 @@ export class GovernanceService {
     };
   }
 
-  private async getIndexedDirectoryRows(
-    search: string,
-    onChainStatus?: 'active' | 'inactive',
-    campaignStatus?: 'claimed' | 'unclaimed',
-    type?: 'has_script',
-  ) {
-    const query = this.governanceDataSource
-      .getRepository(Drep)
-      .createQueryBuilder('drep');
-    if (search) {
-      query.andWhere(
-        `(drep.drepId ILIKE :search OR drep.hex ILIKE :search OR ${DREP_DIRECTORY_NAME_SQL} ILIKE :search OR ${DREP_DIRECTORY_NAME_SQL} % :q)`,
-        { search: `%${search}%`, q: search },
-      );
-    }
-    if (onChainStatus) {
-      query.andWhere('drep.active = :active', {
-        active: onChainStatus === 'active',
-      });
-    }
-    if (campaignStatus) {
-      query.andWhere('drep.isClaimed = :claimed', {
-        claimed: campaignStatus === 'claimed',
-      });
-    }
-    if (type === 'has_script') query.andWhere('drep.hasScript = true');
-    return query.getMany();
-  }
-
   async getDRepTimeline(voterId: string, options: TimelineOptions = {}) {
-    const gatewayEpoch = await this.getTimelineGatewayEpoch();
+    const epoch = await this.gatewayEpoch();
     return loadDRepTimeline(
       this.governanceDataSource,
       this.blockfrostService,
       voterId,
-      gatewayEpoch ?? (await this.getCurrentEpoch()),
+      epoch,
       this.EPOCH_ANCHOR_MS,
       options,
-      gatewayEpoch ?? undefined,
-    );
-  }
-
-  async getDRepTimelineFigures(voterId: string) {
-    const gatewayEpoch = await this.getTimelineGatewayEpoch();
-    if (gatewayEpoch !== null) {
-      return loadTimelineFigures(
-        this.governanceDataSource,
-        'preview',
-        voterId,
-        gatewayEpoch,
-      );
-    }
-    const epoch = await this.getCurrentEpoch(false);
-    if (epoch === null)
-      throw new ServiceUnavailableException('Chain epoch is unavailable');
-    const configured = this.configService.get<string>(
-      'BLOCKFROST_NETWORK_URL',
-      '',
-    );
-    let network = 'unknown';
-    try {
-      const hostname = new URL(configured).hostname;
-      network =
-        ['mainnet', 'preview', 'preprod'].find((name) =>
-          hostname.includes(name),
-        ) ?? hostname;
-    } catch {
-      /* Missing configuration is an explicit unknown network. */
-    }
-    return loadTimelineFigures(
-      this.governanceDataSource,
-      network,
-      voterId,
       epoch,
     );
   }
 
-  private async getTimelineGatewayEpoch(): Promise<number | null> {
-    if (
-      process.env.GOVERNANCE_TIP_GATEWAY !== 'true' ||
-      timelineCoverageNetwork() !== 'preview'
-    )
-      return null;
+  async getDRepTimelineFigures(voterId: string) {
+    return loadTimelineFigures(
+      this.governanceDataSource,
+      timelineCoverageNetwork() ?? 'unknown',
+      voterId,
+      await this.gatewayEpoch(),
+    );
+  }
+
+  private async gatewayEpoch(): Promise<number> {
     const epoch = await cachedChainEpoch(this.blockfrostService);
     if (epoch === null)
       throw new ServiceUnavailableException('Chain epoch is unavailable');
     return epoch;
-  }
-
-  private getEpochNo(timestamp: number): number {
-    return Math.floor(
-      (timestamp - this.EPOCH_ANCHOR_MS) / this.EPOCH_DURATION_MS,
-    );
   }
 
   async getDRepStats(voterId: string) {
@@ -547,52 +461,8 @@ export class GovernanceService {
       : 'unavailable';
   }
 
-  /** Public provenance must use an observed network epoch, never a clock estimate. */
+  /** Public provenance must use the observed gateway tip, never a clock estimate. */
   getChainEpoch(): Promise<number | null> {
-    return this.getCurrentEpoch(false);
-  }
-
-  private async getCurrentEpoch(): Promise<number>;
-  private async getCurrentEpoch(allowEstimate: false): Promise<number | null>;
-  private async getCurrentEpoch(allowEstimate = true): Promise<number | null> {
-    const now = Date.now();
-    if (
-      this.currentEpochCached !== null &&
-      now - this.lastEpochFetchTime <
-        (allowEstimate ? this.CACHE_DURATION : this.PUBLIC_EPOCH_CACHE_MS)
-    ) {
-      return this.currentEpochCached;
-    }
-
-    if (now < this.epochRetryAt)
-      return allowEstimate ? this.getEpochNo(now) : null;
-
-    if (this.epochInFlight === undefined) {
-      this.epochInFlight = this.fetchCurrentEpoch().finally(() => {
-        this.epochInFlight = undefined;
-      });
-    }
-    const epoch = await this.epochInFlight;
-    if (epoch !== null) return epoch;
-    return allowEstimate ? this.getEpochNo(now) : null;
-  }
-
-  private async fetchCurrentEpoch(): Promise<number | null> {
-    try {
-      const latestBlock = await this.blockfrostService.getLatestBlock();
-      if (
-        typeof latestBlock?.epoch === 'number' &&
-        Number.isSafeInteger(latestBlock.epoch) &&
-        latestBlock.epoch >= 0
-      ) {
-        this.currentEpochCached = latestBlock.epoch;
-        this.lastEpochFetchTime = Date.now();
-        return this.currentEpochCached;
-      }
-    } catch {
-      // Provider failures remain unknown; public traffic must not amplify retries.
-    }
-    this.epochRetryAt = Date.now() + this.PUBLIC_EPOCH_CACHE_MS;
-    return null;
+    return cachedChainEpoch(this.blockfrostService);
   }
 }

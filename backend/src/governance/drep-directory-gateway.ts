@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
 import { In, type DataSource } from 'typeorm';
@@ -16,6 +16,7 @@ import {
 import { snapshotDrepAlias } from './delegator-stake.sql';
 import { gatewayFailureReason } from './gateway-failure';
 import {
+  DIRECTORY_UNAVAILABLE,
   gatewayDrepRow,
   getPinnedDRepDirectory,
   getPinnedDRepPage,
@@ -37,9 +38,9 @@ const logger = new Logger('GatewayDRepDirectory');
 const cache = new WeakMap<
   BlockfrostService,
   {
-    value?: GatewayDrep[] | null;
+    value?: GatewayDrep[];
     expiresAt: number;
-    inFlight?: Promise<GatewayDrep[] | null>;
+    inFlight?: Promise<GatewayDrep[]>;
   }
 >();
 
@@ -65,35 +66,45 @@ async function readDirectory(
   throw new Error('Gateway DRep list is empty or exceeds the directory limit');
 }
 
-async function cachedDirectory(gateway: BlockfrostService) {
-  if (!gateway.gatewayDrepDirectoryEnabled) return null;
+const directoryUnavailable = () =>
+  new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
+
+/**
+ * The gateway's DRep list, cached in memory. A failed refresh keeps serving the
+ * last list it read; with none, the directory is unavailable.
+ */
+async function cachedDirectory(
+  gateway: BlockfrostService,
+): Promise<GatewayDrep[]> {
   let entry = cache.get(gateway);
   if (!entry) {
     entry = { expiresAt: 0 };
     cache.set(gateway, entry);
   }
-  if (entry.expiresAt > Date.now()) return entry.value;
+  if (entry.expiresAt > Date.now()) {
+    if (entry.value) return entry.value;
+    throw directoryUnavailable();
+  }
   const current = entry;
   current.inFlight ??= readDirectory(gateway)
-    .catch((error: unknown) => {
-      if (current.value !== null) {
-        logger.warn(
-          `Enriched DRep list unavailable (${gatewayFailureReason(error)}); using the indexed directory`,
-        );
-      }
-      return null;
-    })
-    .then((value: GatewayDrep[] | null) => {
+    .then((value) => {
       current.value = value;
-      current.expiresAt =
-        Date.now() + (value ? DIRECTORY_CACHE_MS : DIRECTORY_RETRY_MS);
+      current.expiresAt = Date.now() + DIRECTORY_CACHE_MS;
       return value;
+    })
+    .catch((error: unknown) => {
+      current.expiresAt = Date.now() + DIRECTORY_RETRY_MS;
+      logger.warn(
+        `Enriched DRep list unavailable (${gatewayFailureReason(error)})`,
+      );
+      if (current.value) return current.value;
+      throw directoryUnavailable();
     })
     .finally(() => {
       current.inFlight = undefined;
     });
-  // An expired snapshot keeps serving until its refresh settles, so only a
-  // cold or failed load makes a directory request wait on the gateway.
+  // An expired list keeps serving until its refresh settles, so only a cold or
+  // failed load makes a directory request wait on the gateway.
   return current.value ?? current.inFlight;
 }
 
@@ -122,11 +133,10 @@ export async function loadGatewayDirectoryRows(
     query && network ? await getPinnedDRepPage(gateway, query) : null;
   const pinned =
     !query && network ? await getPinnedDRepDirectory(gateway) : null;
-  // A failed native request goes to the index, never to a second gateway read.
   const snapshot: (GatewayDrep | PinnedDRepRow)[] | null | undefined = network
     ? (page?.rows ?? pinned?.rows)
     : await cachedDirectory(gateway);
-  if (!snapshot) return null;
+  if (!snapshot) throw directoryUnavailable();
   const joinKey = network ? pinnedDirectoryKey : drepAliasKey;
   const localIds = page ? pageAliases(page.rows) : null;
 

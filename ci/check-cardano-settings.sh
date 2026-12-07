@@ -22,6 +22,10 @@ awk '
     if (count["ENV_FILE_BACKEND", "CARDANO_API_PROJECT_ID"]!=1 || length(id)<32 || id ~ /[^A-Za-z0-9_-]/)
       error("ENV_FILE_BACKEND must contain exactly one unquoted CARDANO_API_PROJECT_ID with at least 32 letters, digits, underscores or hyphens. Use the environment gateway client key; internal DNS still requires authentication.")
 
+    koios=value["ENV_FILE_BACKEND", "KOIOS_TREASURY_URL"]
+    if (count["ENV_FILE_BACKEND", "KOIOS_TREASURY_URL"]!=1 || koios !~ /^https:\/\/[^ ?#@"]+$/)
+      error("ENV_FILE_BACKEND must contain exactly one unquoted https KOIOS_TREASURY_URL without credentials, query or fragment. The backend reads the treasury from Koios and refuses to start without it.")
+
     origins=(count["ENV_FILE_BACKEND", "AUTH_ALLOWED_ORIGINS"]==1)
     total=split(value["ENV_FILE_BACKEND", "AUTH_ALLOWED_ORIGINS"], origin, ",")
     for (i=1; i<=total; i++)

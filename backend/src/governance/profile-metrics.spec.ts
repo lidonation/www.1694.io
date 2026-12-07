@@ -1,11 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cachedChainEpoch,
-  currentChainEpoch,
   getProfileMetrics,
+  FAILED_TIP_MS,
   resetProfileMetricsCache,
 } from './profile-metrics';
 import { DrepService } from 'src/drep/drep.service';
+
+const tip = (epoch: number | null, network = 'preview') => ({
+  source: 'dbsync',
+  epoch,
+  block_height: 1,
+  slot: 1,
+  updated_at: '2026-12-05T00:00:00Z',
+  data: { network, stake_snapshot_epoch: 1503 },
+  next_cursor: null,
+});
+const offline = () => ({
+  readGatewayGovernance: vi.fn().mockRejectedValue(new Error('offline')),
+});
 
 function fixture(previous: string | null = '0', epoch: number | null = 20) {
   const db = {
@@ -32,11 +45,22 @@ function fixture(previous: string | null = '0', epoch: number | null = 20) {
       ]);
     }),
   };
-  const chain = { getLatestEpoch: vi.fn().mockResolvedValue({ epoch }) };
+  const chain = {
+    readGatewayGovernance: vi.fn().mockResolvedValue(tip(epoch)),
+  };
   return { db, chain };
 }
+beforeEach(() => {
+  resetProfileMetricsCache();
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
+});
+afterEach(() => {
+  resetProfileMetricsCache();
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
+
 describe('profile share and previous boundary metrics', () => {
-  beforeEach(() => resetProfileMetricsCache());
   it('shares network totals and the chain epoch between profile views', async () => {
     const { db, chain } = fixture();
     await getProfileMetrics(db as never, chain as never, ['drep']);
@@ -48,20 +72,20 @@ describe('profile share and previous boundary metrics', () => {
       total_voting_power: 15,
       total_delegators: 3,
     });
-    expect(chain.getLatestEpoch).toHaveBeenCalledTimes(1);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('tip');
     const network = db.query.mock.calls.filter(
       ([sql]) => !sql.includes('epoch_no = $2'),
     );
     expect(network).toHaveLength(2);
   });
   it('retries figures that could not be computed instead of caching the gap', async () => {
+    vi.useFakeTimers();
     const db = { query: vi.fn().mockRejectedValue(new Error('offline')) };
-    const chain = {
-      getLatestEpoch: vi.fn().mockRejectedValue(new Error('offline')),
-    };
+    const chain = offline();
     await getProfileMetrics(db as never, chain as never, ['drep']);
+    await vi.advanceTimersByTimeAsync(FAILED_TIP_MS);
     await getProfileMetrics(db as never, chain as never, ['drep']);
-    expect(chain.getLatestEpoch).toHaveBeenCalledTimes(2);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(2);
     expect(db.query).toHaveBeenCalledTimes(4);
   });
   it('includes automatic options in the total, de-duplicates aliases, and preserves previous zero', async () => {
@@ -88,9 +112,7 @@ describe('profile share and previous boundary metrics', () => {
   });
   it('keeps the profile usable when figures cannot be computed, without inventing totals', async () => {
     const db = { query: vi.fn().mockRejectedValue(new Error('offline')) };
-    const chain = {
-      getLatestEpoch: vi.fn().mockRejectedValue(new Error('offline')),
-    };
+    const chain = offline();
     const metrics = await getProfileMetrics(db as never, chain as never, [
       'drep',
     ]);
@@ -115,7 +137,7 @@ describe('profile share and previous boundary metrics', () => {
           .mockResolvedValue({ data: [] }),
       },
       blockfrostService: {
-        getLatestEpoch: vi.fn().mockResolvedValue({ epoch: 20 }),
+        readGatewayGovernance: vi.fn().mockResolvedValue(tip(20)),
       },
     }) as DrepService;
     expect(
@@ -124,62 +146,61 @@ describe('profile share and previous boundary metrics', () => {
   });
 });
 
-describe('Preview governance tip source', () => {
-  beforeEach(() => {
-    resetProfileMetricsCache();
-    vi.stubEnv('CARDANO_NETWORK', 'preview');
-    vi.stubEnv('GOVERNANCE_TIP_GATEWAY', 'true');
-  });
-  afterEach(() => {
-    resetProfileMetricsCache();
-    vi.unstubAllEnvs();
-    vi.useRealTimers();
-  });
+describe('gateway governance tip source', () => {
   const makeChain = () => ({
-    readGatewayGovernance: vi.fn().mockResolvedValue({
-      epoch: 1502,
-      data: { network: 'preview', stake_snapshot_epoch: 1503 },
-    }),
-    getLatestEpoch: vi.fn().mockResolvedValue({ epoch: 42 }),
+    readGatewayGovernance: vi.fn().mockResolvedValue(tip(1502)),
   });
 
-  it('uses the indexed epoch, coalesces requests and refreshes after a minute', async () => {
+  it('uses the envelope epoch, coalesces requests and refreshes after a minute', async () => {
     vi.useFakeTimers();
     const chain = makeChain();
     const read = () => cachedChainEpoch(chain as never);
     expect(
-      await Promise.all([read(), currentChainEpoch(chain as never)]),
+      await Promise.all([read(), cachedChainEpoch(chain as never)]),
     ).toEqual([1502, 1502]);
-    await expect(currentChainEpoch(chain as never)).resolves.toBe(1502);
+    await expect(cachedChainEpoch(chain as never)).resolves.toBe(1502);
     expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('tip');
-    expect(chain.getLatestEpoch).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(60_000);
     await expect(read()).resolves.toBe(1502);
     expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(2);
   });
 
-  it('returns unknown on wrong network, invalid epoch or 503, retries and never falls back', async () => {
+  it('returns unknown on wrong network, invalid epoch or 503, holding each failure before a retry', async () => {
+    vi.useFakeTimers();
     const chain = makeChain();
     chain.readGatewayGovernance
-      .mockResolvedValueOnce({ epoch: 1502, data: { network: 'mainnet' } })
-      .mockResolvedValueOnce({ epoch: -1, data: { network: 'preview' } })
+      .mockResolvedValueOnce(tip(1502, 'mainnet'))
+      .mockResolvedValueOnce(tip(-1))
       .mockRejectedValueOnce(new Error('503'));
     const read = () => cachedChainEpoch(chain as never);
-    for (let i = 0; i < 3; i++) await expect(read()).resolves.toBeNull();
+    for (let i = 0; i < 3; i++) {
+      await expect(read()).resolves.toBeNull();
+      await expect(read()).resolves.toBeNull();
+      await vi.advanceTimersByTimeAsync(FAILED_TIP_MS);
+    }
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(3);
     await expect(read()).resolves.toBe(1502);
-    expect(chain.getLatestEpoch).not.toHaveBeenCalled();
+  });
+
+  it('refuses a tip when CARDANO_NETWORK is not preview or mainnet', async () => {
+    vi.stubEnv('CARDANO_NETWORK', '');
+    const chain = makeChain();
+    chain.readGatewayGovernance.mockResolvedValue(tip(1502));
+    const onError = vi.fn();
+    await expect(cachedChainEpoch(chain as never, onError)).resolves.toBeNull();
+    expect(chain.readGatewayGovernance).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'CARDANO_NETWORK must be preview or mainnet',
+      }),
+    );
   });
 
   it('names the network a mismatched tip came from', async () => {
     const chain = makeChain();
-    chain.readGatewayGovernance.mockResolvedValueOnce({
-      epoch: 1502,
-      data: { network: 'mainnet' },
-    });
+    chain.readGatewayGovernance.mockResolvedValueOnce(tip(1502, 'mainnet'));
     const onError = vi.fn();
-    await expect(
-      currentChainEpoch(chain as never, onError),
-    ).resolves.toBeNull();
+    await expect(cachedChainEpoch(chain as never, onError)).resolves.toBeNull();
     expect(onError).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         message: 'Governance tip network "mainnet" is not preview',
@@ -187,7 +208,8 @@ describe('Preview governance tip source', () => {
     );
   });
 
-  it('reports a shared gateway error to direct callers and retries after failure', async () => {
+  it('reports a shared gateway error to direct callers and retries after the hold', async () => {
+    vi.useFakeTimers();
     const chain = makeChain();
     const failure = new Error('503');
     const onError = vi.fn();
@@ -195,28 +217,20 @@ describe('Preview governance tip source', () => {
     expect(
       await Promise.all([
         cachedChainEpoch(chain as never),
-        currentChainEpoch(chain as never, onError),
+        cachedChainEpoch(chain as never, onError),
       ]),
     ).toEqual([null, null]);
     expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
     expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(FAILED_TIP_MS);
     await expect(cachedChainEpoch(chain as never)).resolves.toBe(1502);
-    expect(chain.getLatestEpoch).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['preview', 'false'],
-    ['mainnet', 'true'],
-  ])(
-    'keeps the existing source on %s with switch %s',
-    async (network, enabled) => {
-      vi.stubEnv('CARDANO_NETWORK', network);
-      vi.stubEnv('GOVERNANCE_TIP_GATEWAY', enabled);
-      const chain = makeChain();
-      await expect(currentChainEpoch(chain as never)).resolves.toBe(42);
-      await expect(currentChainEpoch(chain as never)).resolves.toBe(42);
-      expect(chain.getLatestEpoch).toHaveBeenCalledTimes(2);
-      expect(chain.readGatewayGovernance).not.toHaveBeenCalled();
-    },
-  );
+  it('reads the gateway tip on mainnet too', async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'mainnet');
+    const chain = makeChain();
+    chain.readGatewayGovernance.mockResolvedValue(tip(1502, 'mainnet'));
+    await expect(cachedChainEpoch(chain as never)).resolves.toBe(1502);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('tip');
+  });
 });

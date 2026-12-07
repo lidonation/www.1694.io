@@ -61,23 +61,12 @@ export class RequestBudget {
       throw new Error(`Invalid ${key}`);
     return Number(raw);
   }
-  scope(route: 'primary' | 'fallback' | 'ipfs', projectId: string): string {
+  /** The quota scope every Cardano gateway request is metered under. */
+  scope(): string {
     const scope =
-      this.config.get<string>(`CARDANO_QUOTA_${route.toUpperCase()}_SCOPE`) ||
-      'shared';
+      this.config.get<string>('CARDANO_QUOTA_PRIMARY_SCOPE') || 'shared';
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(scope))
       throw new Error('Invalid Cardano quota scope');
-    // A single credential cannot become independent just by giving it two names.
-    const primary =
-      this.config.get<string>('CARDANO_API_PROJECT_ID')?.trim() ||
-      this.config.get<string>('BLOCKFROST_NETWORK_PROJECT_ID');
-    if (route !== 'primary' && projectId && projectId === primary)
-      return this.scope('primary', primary);
-    const fallback = this.config.get<string>(
-      'BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK',
-    );
-    if (route === 'ipfs' && projectId && projectId === fallback)
-      return this.scope('fallback', fallback);
     return scope;
   }
   async acquire(scope: string, batch: boolean): Promise<void> {
