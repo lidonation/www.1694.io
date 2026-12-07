@@ -2,6 +2,7 @@ import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { blake2bHex } from 'blakejs';
 import {
   CHOICES,
+  DREP,
   STAKEHOLDER,
   type SurveyAssignment,
 } from '../action-surveys/action-surveys.contract';
@@ -31,7 +32,8 @@ export type ResolvedStakeholderSignal = Pick<
 
 const cidPattern = '(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,99})';
 const cidFormat = new RegExp(`^${cidPattern}$`);
-const uriFormat = new RegExp(`^ipfs://${cidPattern}$`);
+/** The IPFS anchor URI every CIP-179 response content anchor must match. */
+export const IPFS_ANCHOR_URI = new RegExp(`^ipfs://${cidPattern}$`);
 
 /** These are the exact bytes to upload and hash. Do not fetch and reserialize them. */
 export function publicSignalNote(note: string): Buffer {
@@ -68,7 +70,8 @@ function hexBytes(hex: string, length: number) {
 }
 
 function contentAnchor({ uri, hash }: NoteAnchor) {
-  if (!uriFormat.test(uri)) throw new TypeError('Invalid public note URI');
+  if (!IPFS_ANCHOR_URI.test(uri))
+    throw new TypeError('Invalid public note URI');
   if (!/^[0-9a-f]{64}$/.test(hash))
     throw new TypeError('Invalid public note hash');
   return anchor(uri, hash);
@@ -79,9 +82,18 @@ export function stakeholderResponseMetadata(
   stakeKeyHash: C.Ed25519KeyHash,
   signals: readonly ResolvedStakeholderSignal[],
 ): C.GeneralTransactionMetadata {
+  return cip179ResponseMetadata(STAKEHOLDER, stakeKeyHash, signals);
+}
+
+/** CIP-179 v5, label 17: single-choice responses for one key-hash credential in `role`. */
+export function cip179ResponseMetadata(
+  role: typeof DREP | typeof STAKEHOLDER,
+  keyHash: C.Ed25519KeyHash,
+  signals: readonly ResolvedStakeholderSignal[],
+): C.GeneralTransactionMetadata {
   if (signals.length === 0) throw new RangeError('No responses to encode');
   const seen = new Set<string>();
-  const credential = list(uint(0), hexBytes(stakeKeyHash.to_hex(), 28));
+  const credential = list(uint(0), hexBytes(keyHash.to_hex(), 28));
   const responses = signals.map(({ txHash, index, question, option, note }) => {
     const ref = `${txHash}#${index}`;
     if (seen.has(ref)) throw new TypeError('Duplicate survey reference');
@@ -89,7 +101,7 @@ export function stakeholderResponseMetadata(
     const fields = C.MetadataMap.new();
     fields.insert_i32(0, uint(5));
     fields.insert_i32(1, list(hexBytes(txHash, 32), uint(index, 65535)));
-    fields.insert_i32(2, uint(STAKEHOLDER));
+    fields.insert_i32(2, uint(role));
     fields.insert_i32(3, credential);
     fields.insert_i32(
       4,

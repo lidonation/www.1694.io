@@ -13,6 +13,7 @@ test('the server serves a valid Ties item, rejects invalid IDs, and keeps noinde
     params: Promise.resolve({
       parts: ['ties', '12345678-1234-4234-8234-123456789012'],
     }),
+    searchParams: Promise.resolve({}),
   };
   expect(await Page(props)).toBeTruthy();
   expect((await generateMetadata(props)).robots).toEqual({
@@ -20,6 +21,9 @@ test('the server serves a valid Ties item, rejects invalid IDs, and keeps noinde
     follow: false,
   });
   await expect(
-    Page({ params: Promise.resolve({ parts: ['ties', 'not-a-uuid'] }) }),
+    Page({
+      params: Promise.resolve({ parts: ['ties', 'not-a-uuid'] }),
+      searchParams: Promise.resolve({}),
+    }),
   ).rejects.toThrow('not-found');
 });

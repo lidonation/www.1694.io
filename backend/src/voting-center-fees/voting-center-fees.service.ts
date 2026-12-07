@@ -56,6 +56,17 @@ export class VotingCenterFeesService {
     return parsed.data.slot;
   }
 
+  async sponsorship(request: Request, role: VotingIntent['role']) {
+    const identity = await this.sessions.require(request, role);
+    const used = await this.store.quota(identity);
+    return {
+      used: Math.min(used, SPONSORED_LIMIT),
+      limit: SPONSORED_LIMIT,
+      available:
+        used < SPONSORED_LIMIT && !!platformWallet(this.config, this.network),
+    };
+  }
+
   /** Called by Voting Center action services with server-authored metadata/votes. */
   async build(
     request: Request,
