@@ -58,7 +58,8 @@ describe('treasury snapshots', () => {
     ]);
   });
 
-  it('does not cache a failed epoch or replace it with a zero', async () => {
+  it('backs off failed epochs without replacing gaps with zero, then retries', async () => {
+    vi.useFakeTimers();
     const warn = vi
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => {});
@@ -74,7 +75,30 @@ describe('treasury snapshots', () => {
     expect(set).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledTimes(1);
     expect((await reader.read(513, 514)).map((row) => row.epoch)).toEqual([
+      514,
+    ]);
+    expect(read).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(TREASURY_CURRENT_TTL * 1000);
+    expect((await reader.read(513, 514)).map((row) => row.epoch)).toEqual([
       513, 514,
     ]);
+  });
+
+  it('coalesces retries after an upstream failure and keeps the recovered value', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    const { reader, read } = setup();
+    read.mockRejectedValueOnce(new Error('gateway unavailable'));
+    expect(await reader.read(513, 513)).toEqual([]);
+    await Promise.all(Array.from({ length: 10 }, () => reader.read(513, 513)));
+    expect(read).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(TREASURY_CURRENT_TTL * 1000);
+    const responses = await Promise.all(
+      Array.from({ length: 10 }, () => reader.read(513, 513)),
+    );
+    expect(responses.every((rows) => rows.length === 1)).toBe(true);
+    expect(read).toHaveBeenCalledTimes(2);
+    await reader.read(513, 513);
+    expect(read).toHaveBeenCalledTimes(2);
   });
 });
