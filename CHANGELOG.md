@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Reviewers can find duplicate entity entries, compare them, choose which stays, and confirm the permanent merge (#622). The merge writes through the reviewer API from #621.
+
 - Constitution reader and comparison in six languages (#609): the page chrome, metadata, link names and hidden change cues come from the shared locale catalogs under `constitution.reader`, while the constitution text, version names, headings, hashes and IDs stay in English and are marked `lang="en"`. The German, Swahili, Vietnamese, Japanese and Chinese strings are drafts awaiting native review ([checklist](docs/specs/609-constitution-localization.md)).
 - Compare two Cardano Constitution versions with keyboard change navigation, folded unchanged text, and a shareable side-by-side layout (#607).
 - CIP-179 survey index (#574): a queue job reads every label 17 survey, response and cancellation from db-sync's raw CBOR, the action links in verified CIP-108 anchors (`body.cip179`) and 1694.io note-key announcements (label 16941). Each response keeps its proof (required signer, native script or a vote on a linked action), the role check at inclusion and again after the end epoch, counted or excluded with the reason, and whether it is the newest for its role and credential. Rollbacks remove their rows and recompute the surveys they touched. Off until `CIP179_INDEX_ENABLED=true`; new `cip179_*` and `note_key_announcements` tables (migration). See `docs/specs/574-cip179-survey-index.md`.

@@ -1,0 +1,7 @@
+# Review: merge two entries (#622)
+
+[Spec 18 §6.1 and §10](../specs/ui-ux/18-review.md) and its three Penpot boards define the comparison, confirmation and result. The reviewer entity page links to `/review/entities/<slug>/merge`. Name search uses the existing reviewer lookup, excludes that slug and opens the comparison with `?with=<second-slug>`.
+
+The comparison is an authenticated GET to `/entity-review/entities/<slug>/merge?with=<second-slug>`. Its recommendation is authoritative: claimed beats unclaimed, otherwise the older entry stays. The page shows the exact merge direction before asking for confirmation. Confirming sends `POST /entity-review/entities/<going-slug>/merge` with `{ "into": "<staying-slug>" }`. The service owns conflict checks, reparenting, notifications, redirects, and audit/Record writes. The UI neither moves data optimistically nor automatically retries a write. If the result is uncertain, check the entries before confirming again.
+
+The result keeps the pre-merge comparison as a snapshot and links back to the reviewer page of the entry that stayed. The release needs the merge API in [!979](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/979) before the UI can be used. The dev Cypress spec exercises each board at 375 and 1280 pixels with stubbed responses; a Preview smoke test should additionally confirm the actual redirect and joined Record with disposable entries.
