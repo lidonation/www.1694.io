@@ -53,3 +53,51 @@ test('private submission and pending read use the manager route; evidence is HTT
     ).rejects.toThrow();
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+test('reviewer reads and writes stay private, validate IDs, and check the returned identity', async () => {
+  const { listTies, readTie, decideTie } =
+    await import('@/services/requests/actionTies');
+  const { kijani } = await import('../fixtures/review');
+  const requestId = '12345678-1234-4234-8234-123456789012';
+  const row = {
+    id: requestId,
+    submittedAt: '2026-12-07T10:00:00Z',
+    entity: kijani,
+    action: {
+      ref: 'a'.repeat(64) + '#1',
+      id,
+      title: 'Training',
+      kind: null,
+      submittedAt: null,
+      authors: [],
+      tiedEntities: [],
+    },
+    statement: 'Our work',
+    evidenceUrl: null,
+    chain: { returnAddress: null, linkInForce: false },
+  };
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json([row]))
+    .mockResolvedValueOnce(Response.json(row))
+    .mockResolvedValueOnce(Response.json({}))
+    .mockResolvedValueOnce(
+      Response.json({ ...row, id: '23456789-1234-4234-8234-123456789012' }),
+    );
+  vi.stubGlobal('fetch', fetch);
+  expect(await listTies()).toEqual([row]);
+  expect(await readTie(requestId)).toEqual(row);
+  await decideTie(requestId, {
+    decision: 'refuse',
+    reason: ' Not their work ',
+  });
+  expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({
+    decision: 'refuse',
+    reason: 'Not their work',
+  });
+  await expect(readTie(requestId)).rejects.toThrow(
+    'Review response does not match',
+  );
+  await expect(readTie('../x')).rejects.toThrow();
+  expect(fetch).toHaveBeenCalledTimes(4);
+});

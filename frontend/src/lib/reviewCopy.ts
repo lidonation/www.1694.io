@@ -63,23 +63,23 @@ export const sectionIntros: Record<ReviewSection, string> = {
   entities:
     'Look up an entity to see its wallet links in force, its managers and the actions tied to it.',
 };
-/** Ties and Entities have no review API yet (#619, #618). */
+/** Reserved placeholders for sections not yet implemented. */
 export const unbuiltSections: Partial<
   Record<ReviewSection, { title: string; body: string }>
 > = {
-  ties: {
-    title: 'Ties are not reviewed here yet',
-    body: 'Asking to tie an action that is not listed opens here once it is built. This page lists nothing and decides nothing.',
-  },
   entities: {
     title: 'The Entities look-up is not built yet',
     body: 'Revoking a link, removing a manager and untying an action open here once the look-up is built. Nothing was changed on this page.',
   },
 };
 export const emptyQueues: Record<
-  'claims' | 'disputes' | 'changes' | 'plutus',
+  'claims' | 'disputes' | 'changes' | 'plutus' | 'ties',
   { title: string; body: string }
 > = {
+  ties: {
+    title: 'No tie is waiting',
+    body: 'A request appears here when a manager asks to tie an action that is not listed. Nothing was refused or tied by leaving this page.',
+  },
   claims: {
     title: 'No claim is waiting',
     body: 'A claim appears here when someone sends one from a profile. Nothing was declined or approved by leaving this page.',
@@ -101,6 +101,7 @@ export const emptyQueues: Record<
 export const loadFailedBody =
   'Nothing was changed. Try again; if it keeps failing, the service may be down.';
 const listNames = {
+  ties: 'Ties',
   claims: 'claims',
   disputes: 'disputes',
   changes: 'changes waiting',

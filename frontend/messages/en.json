@@ -4643,5 +4643,38 @@
       "chooseHint": "Any version in the history",
       "chooseBoth": "Choose a version in From and in To."
     }
+  },
+  "entityTies": {
+    "title": "Ask us to tie an action",
+    "intro": "The public record does not tie this action to {entity}. Tell us why it should: a person at Lido Nation checks it before anything is published.",
+    "actionId": "The action: its id or its 1694.io address",
+    "statement": "Why it should be tied to {entity}",
+    "evidenceUrl": "A page that shows it (optional)",
+    "actionIdError": "We could not find this action. Paste its id, which starts with gov_action1, or its address on 1694.io.",
+    "statementError": "Write why this action should be tied to the entity.",
+    "evidenceUrlError": "Use an https:// address without a username or password.",
+    "writes": "What this writes",
+    "record": "In the public Record",
+    "recordBody": "Nothing until a person ties it. Then: “Governance action “title” tied to this entity” · By Lido Nation.",
+    "told": "You are told",
+    "toldBody": "When a person at Lido Nation ties the action or refuses, with the reason. A refusal is never public.",
+    "send": "Send",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "done": "Done",
+    "sent": "Request sent",
+    "sentBody": "A person at Lido Nation checks it. Nothing is published until they tie the action to {entity}, and you are told either way.",
+    "failedTitle": "We could not send your request",
+    "failedBody": "Nothing was sent. What you wrote is kept here. Try again.",
+    "notFoundTitle": "Action not found",
+    "conflictTitle": "This action already has a tie or a request",
+    "conflictBody": "Nothing was sent. Check the profile and your requests before trying again.",
+    "checkTitle": "Check the fields",
+    "checkBody": "Nothing was sent. Check the fields below.",
+    "pendingTitle": "Requests to tie an action",
+    "waiting": "Waiting for a person at Lido Nation",
+    "loading": "Loading requests…",
+    "loadFailed": "We could not load your requests",
+    "retry": "Try again"
   }
 }

@@ -21,6 +21,7 @@ export const countedQueues = [
   'disputes',
   'changes',
   'plutus',
+  'ties',
 ] as const;
 export type CountedQueue = (typeof countedQueues)[number];
 export const isCountedQueue = (queue: string): queue is CountedQueue =>
@@ -59,6 +60,7 @@ const counts = z.object({
   disputes: z.number().int().nonnegative(),
   changes: z.number().int().nonnegative(),
   plutus: z.number().int().nonnegative(),
+  ties: z.number().int().nonnegative().default(0),
   total: z.number().int().nonnegative(),
 });
 export type ReviewCounts = z.infer<typeof counts>;
@@ -180,10 +182,15 @@ export type ChangeDecision =
   | { id: string; decision: 'refuse'; reason: string };
 
 export function isReviewId(
-  queue: 'claims' | 'disputes' | 'plutus',
+  queue: 'claims' | 'disputes' | 'plutus' | 'ties',
   id: string,
 ) {
-  const schema = { claims: claimId, disputes: reference, plutus: plutusId };
+  const schema = {
+    claims: claimId,
+    disputes: reference,
+    plutus: plutusId,
+    ties: z.uuid(),
+  };
   return schema[queue].safeParse(id).success;
 }
 

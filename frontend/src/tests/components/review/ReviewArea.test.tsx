@@ -175,7 +175,7 @@ describe('who may see the review area (spec 18 section 3)', () => {
       'Disputes, 2 waiting',
       'Changes waiting, 1 waiting',
       'Plutus scripts, 1 waiting',
-      'Ties',
+      'Ties, 0 waiting',
       'Entities',
     ])
       expect(within(nav).getByRole('link', { name })).not.toHaveAttribute(
@@ -193,20 +193,16 @@ describe('who may see the review area (spec 18 section 3)', () => {
     ).toBeVisible();
   });
 
-  test.each(['ties'] as const)(
-    '%s opens with a plain panel, claiming nothing waits',
-    async (section) => {
-      api({ '/entity-review/queues': counts });
-      mount(section);
-      expect(
-        await screen.findByRole('heading', {
-          level: 2,
-          name: /not (reviewed here|built) yet/,
-        }),
-      ).toBeVisible();
-      expect(screen.queryByText(/is waiting/)).toBeNull();
-    },
-  );
+  test('Ties opens the live empty queue', async () => {
+    api({ '/entity-review/queues': counts, '/entity-review/ties': [] });
+    mount('ties');
+    expect(
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'No tie is waiting',
+      }),
+    ).toBeVisible();
+  });
 });
 
 describe.each([

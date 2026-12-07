@@ -44,6 +44,9 @@ import {
 } from './EntityWalletTransaction';
 import { LinkedWallet } from './LinkedWallet';
 import { useEntityDate } from './useEntityDate';
+import { EntityTieRequest } from './EntityTieRequest';
+import { EntityPendingTies } from './EntityPendingTies';
+import type { PendingTie } from '@/services/requests/actionTies';
 
 type SigningTarget = {
   action: string;
@@ -237,11 +240,13 @@ function ChooseAction({
   cacheScope,
   onSign,
   onTransaction,
+  onTie,
 }: {
   slug: string;
   cacheScope: string;
   onSign: (target: SigningTarget) => void;
   onTransaction: (target: SigningTarget) => void;
+  onTie: () => void;
 }) {
   const t = useTranslations('entityWallets');
   const query = useQuery({
@@ -304,10 +309,7 @@ function ChooseAction({
         </ul>
       )}
       <div className="border-border-subtle border-t pt-4">
-        <Button
-          variant="secondary"
-          href={`${entityPath(slug, 'dispute')}?subject=wrong_attribution`}
-        >
+        <Button variant="secondary" onClick={onTie}>
           {t('unlisted')}
         </Button>
         <p className="type-body-small mt-space-2">{t('unlistedBody')}</p>
@@ -319,16 +321,19 @@ function ChooseAction({
 export function EntityWalletsContent({
   slug,
   cacheScope = 'verification',
+  name = slug,
   onWithdraw,
 }: {
   slug: string;
   cacheScope?: string;
+  name?: string;
   onWithdraw?: () => void;
 }) {
   const t = useTranslations('entityWallets');
   const transactionCopy = useTranslations('entityWalletTransaction');
   const client = useQueryClient();
   const [choosing, setChoosing] = useState(false);
+  const [askingTie, setAskingTie] = useState(false);
   const [signing, setSigning] = useState<SigningTarget | null>(null);
   const [transaction, setTransaction] = useState<TransactionStart | null>(null);
   const enteringSigning = useRef(false);
@@ -502,6 +507,25 @@ export function EntityWalletsContent({
           ))}
         </>
       )}
+      <EntityPendingTies slug={slug} cacheScope={cacheScope} />
+      {askingTie && (
+        <EntityTieRequest
+          slug={slug}
+          name={name}
+          onClose={() => setAskingTie(false)}
+          finalFocus={() => newLinkButton.current}
+          onSent={(receipt) => {
+            const queryKey = ['entity-pending-ties', slug, cacheScope];
+            void client.cancelQueries({ queryKey, exact: true }).then(() => {
+              client.setQueryData<PendingTie[]>(queryKey, (old) => [
+                ...(old ?? []).filter((row) => row.id !== receipt.id),
+                receipt,
+              ]);
+              void client.invalidateQueries({ queryKey });
+            });
+          }}
+        />
+      )}
       <Modal
         open={choosing}
         onOpenChange={(open) => {
@@ -522,6 +546,11 @@ export function EntityWalletsContent({
           <ChooseAction
             slug={slug}
             cacheScope={cacheScope}
+            onTie={() => {
+              enteringSigning.current = true;
+              setChoosing(false);
+              setAskingTie(true);
+            }}
             onSign={(target) => {
               enteringSigning.current = true;
               setChoosing(false);
@@ -647,7 +676,7 @@ export function EntityWalletsContent({
   );
 }
 
-function PrivateWallets({ slug }: { slug: string }) {
+function PrivateWallets({ slug, name }: { slug: string; name: string }) {
   const router = useRouter();
   const { accountInfo } = useAuth();
   const identity =
@@ -656,6 +685,7 @@ function PrivateWallets({ slug }: { slug: string }) {
   return (
     <EntityWalletsContent
       cacheScope={cacheScope}
+      name={name}
       onWithdraw={() => router.refresh()}
       key={`${slug}:${identity}:${sessionGeneration()}`}
       slug={slug}
@@ -675,7 +705,10 @@ export function EntityWallets({ profile }: { profile: EntityProfile }) {
       />
       <EntityProfileHeader profile={profile} />
       <EntityOwnerAccess fallback={null}>
-        <PrivateWallets slug={profile.slug} />
+        <PrivateWallets
+          slug={profile.slug}
+          name={profile.identity.name.value}
+        />
       </EntityOwnerAccess>
     </article>
   );

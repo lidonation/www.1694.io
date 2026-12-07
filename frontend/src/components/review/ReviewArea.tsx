@@ -34,6 +34,7 @@ import { ClaimItem, ClaimsList } from './ClaimsQueue';
 import { DisputeItem, DisputesList } from './DisputesQueue';
 import { PlutusItemPage, PlutusList } from './PlutusQueue';
 import { ReviewEntitiesList, ReviewEntityPage } from './ReviewEntities';
+import { TiesList, TieItemPage } from './TiesQueue';
 import { ActionSurveyPin } from './ActionSurveyPin';
 import { useReviewCounts, useReviewSession } from './useReview';
 
@@ -100,6 +101,7 @@ function QueuePage({
   else if (section === 'disputes') content = <DisputesList />;
   else if (section === 'changes') content = <ChangesList />;
   else if (section === 'plutus') content = <PlutusList />;
+  else if (section === 'ties') content = <TiesList />;
   else if (section === 'entities') content = <ReviewEntitiesList />;
   else if (section === 'action-surveys') content = <ActionSurveyPin />;
   else content = <Unbuilt section={section} />;
@@ -209,6 +211,7 @@ function ReviewItem({ section, id }: { section: ReviewSection; id: string }) {
   if (section === 'disputes') return <DisputeItem id={id} />;
   if (section === 'changes') return <ChangesItemPage slug={id} />;
   if (section === 'plutus') return <PlutusItemPage id={id} />;
+  if (section === 'ties') return <TieItemPage key={id} id={id} />;
   // The look-up of one entity (#618), also reached from a dispute's "Change it".
   if (section === 'entities') return <ReviewEntityPage key={id} slug={id} />;
   return (

@@ -10,6 +10,8 @@ changes.
 
 ## [UNRELEASED] — 2.0.0
 
+- Build the private “Ask us to tie an action” dialog and Ties review queue, with chain evidence, reasoned decisions and live Record/message previews (#619).
+
 ### Added
 
 - Compare two Cardano Constitution versions with keyboard change navigation, folded unchanged text, and a shareable side-by-side layout (#607).

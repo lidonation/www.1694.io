@@ -82,5 +82,6 @@
   "Entities/record.cy.ts": 12,
   "Groups/detail.cy.ts": 10,
   "Entities/dispute.cy.ts": 12,
-  "Entities/editDetails.cy.ts": 12
+  "Entities/editDetails.cy.ts": 12,
+  "Entities/ties.cy.ts": 20
 }

@@ -4617,5 +4617,38 @@
       "chooseHint": "Toleo lolote katika historia",
       "chooseBoth": "Chagua toleo katika Kutoka na katika Hadi."
     }
+  },
+  "entityTies": {
+    "title": "Tuombe tuhusishe hatua",
+    "intro": "Rekodi ya umma haihusishi hatua hii na {entity}. Tuambie kwa nini inapaswa: mtu wa Lido Nation anakagua kabla ya kitu chochote kuchapishwa.",
+    "actionId": "Hatua: kitambulisho chake au anwani yake kwenye 1694.io",
+    "statement": "Kwa nini inapaswa kuhusishwa na {entity}",
+    "evidenceUrl": "Ukurasa unaoonyesha hilo (si lazima)",
+    "actionIdError": "Hatukuweza kupata hatua hii. Bandika kitambulisho chake kinachoanza na gov_action1, au anwani yake kwenye 1694.io.",
+    "statementError": "Andika kwa nini hatua hii inapaswa kuhusishwa na taasisi.",
+    "evidenceUrlError": "Tumia anwani ya https:// bila jina la mtumiaji au nenosiri.",
+    "writes": "Hili linaandika nini",
+    "record": "Katika Rekodi ya umma",
+    "recordBody": "Hakuna hadi mtu aihusishe. Kisha: “Hatua ya utawala ‘kichwa’ imehusishwa na taasisi hii” · Na Lido Nation.",
+    "told": "Unaarifiwa",
+    "toldBody": "Mtu wa Lido Nation anapohusisha hatua au kuikataa, pamoja na sababu. Kukataliwa hakuonyeshwi hadharani.",
+    "send": "Tuma",
+    "sending": "Inatuma…",
+    "cancel": "Ghairi",
+    "done": "Nimemaliza",
+    "sent": "Ombi limetumwa",
+    "sentBody": "Mtu wa Lido Nation anakagua. Hakuna kinachochapishwa hadi ahusishe hatua na {entity}, na unaarifiwa kwa vyovyote.",
+    "failedTitle": "Hatukuweza kutuma ombi lako",
+    "failedBody": "Hakuna kilichotumwa. Ulichoandika kimehifadhiwa hapa. Jaribu tena.",
+    "notFoundTitle": "Hatua haijapatikana",
+    "conflictTitle": "Hatua hii tayari ina uhusiano au ombi",
+    "conflictBody": "Hakuna kilichotumwa. Angalia wasifu na maombi yako kabla ya kujaribu tena.",
+    "checkTitle": "Angalia sehemu za fomu",
+    "checkBody": "Hakuna kilichotumwa. Angalia sehemu zilizo hapa chini.",
+    "pendingTitle": "Maombi ya kuhusisha hatua",
+    "waiting": "Inasubiri mtu wa Lido Nation",
+    "loading": "Inapakia maombi…",
+    "loadFailed": "Hatukuweza kupakia maombi yako",
+    "retry": "Jaribu tena"
   }
 }

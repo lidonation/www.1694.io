@@ -17,6 +17,10 @@ import en from '../../../../messages/en.json';
 import profile from '../../../../cypress/fixtures/entity-profile.json';
 import { expectNoAxeViolations } from '../ui/helpers';
 
+vi.mock('@/services/requests/actionTies', async (original) => ({
+  ...(await original<typeof import('@/services/requests/actionTies')>()),
+  listPendingTies: vi.fn(async () => []),
+}));
 const respond = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 function view(
@@ -122,11 +126,10 @@ test('chooser shows address kinds and only their method; every address continues
     within(dialog).queryByRole('button', { name: /Sign|Issue|Choose Action/ }),
   ).toBeNull();
   expect(
-    within(dialog).getByRole('link', { name: 'An action that is not listed' }),
-  ).toHaveAttribute(
-    'href',
-    expect.stringContaining('/dispute?subject=wrong_attribution'),
-  );
+    within(dialog).getByRole('button', {
+      name: 'An action that is not listed',
+    }),
+  ).not.toHaveAttribute('href');
   // Each address has its one method: a key signs, a script answers with its own transaction.
   expect(
     within(dialog).getAllByRole('button', { name: 'Continue' }),

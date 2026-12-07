@@ -19,12 +19,13 @@ export const reviewSections = [
   'action-surveys',
 ] as const;
 export type ReviewSection = (typeof reviewSections)[number];
-/** Sections with a page per item; Ties have none until #619. */
+/** Sections with a page per item. */
 export const reviewItemSections = [
   'claims',
   'disputes',
   'changes',
   'plutus',
+  'ties',
   'entities',
 ] as const satisfies readonly ReviewSection[];
 
