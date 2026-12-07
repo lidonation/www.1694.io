@@ -96,5 +96,9 @@
   "judged2": "Hard forks, committee changes, new constitutions, no-confidence motions and info actions",
   "judged3": "Guardrails that need judgement, such as benchmarks and reasons for a change",
   "readAppendix": "Read Appendix I",
-  "scriptSource": "Script on GitHub"
+  "scriptSource": "Script on GitHub",
+  "pickSince": "Since epoch {e}",
+  "pickEntered": "Entered force in epoch {e}",
+  "pickRange": "Epochs {a} to {b}",
+  "pickProposed": "Proposed in epoch {a}"
 }

@@ -8,6 +8,7 @@ import {
   Sun,
   Wallet,
   ArrowDown,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
@@ -32,6 +33,7 @@ import {
   ThumbsUp,
   Settings,
   TriangleAlert,
+  Users,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -49,6 +51,7 @@ const icons = {
   sun: Sun,
   wallet: Wallet,
   'arrow-down': ArrowDown,
+  'arrow-left-right': ArrowLeftRight,
   'arrow-right': ArrowRight,
   'arrow-up': ArrowUp,
   'arrow-up-right': ArrowUpRight,
@@ -73,6 +76,7 @@ const icons = {
   'thumbs-up': ThumbsUp,
   settings: Settings,
   'triangle-alert': TriangleAlert,
+  users: Users,
   x: X,
 } satisfies Record<IconName, LucideIcon>;
 

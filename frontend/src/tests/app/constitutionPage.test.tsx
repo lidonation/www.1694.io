@@ -1,4 +1,11 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { locales, type Locale } from '@/constants/locales';
@@ -9,6 +16,7 @@ import Page from '@/app/[locale]/learn/cardano-governance-constitution/page';
 import { getConstitutionHistory } from '@/services/requests/getConstitutionHistory';
 import { getConstitutionText } from '@/services/requests/getConstitutionText';
 import { constitutionHistorySchema } from '@/lib/constitutionHistory';
+import { expectNoAxeViolations } from '../components/ui/helpers';
 
 vi.mock('@/services/requests/getConstitutionHistory', () => ({
   getConstitutionHistory: vi.fn(),
@@ -434,3 +442,153 @@ test.each(['unavailable', 'unmatched'] as const)(
     ).not.toBeInTheDocument();
   },
 );
+
+const picker = (name: 'From' | 'To') =>
+  screen.getByRole('combobox', { name: new RegExp(`^${name}`) });
+const compareLink = () => screen.getByRole('link', { name: 'Compare' });
+function press(element: Element, key: string) {
+  act(() => {
+    fireEvent.keyDown(element, { key });
+  });
+}
+// A browser turns Enter on a native button into a click; jsdom does not.
+function pressEnterOn(trigger: HTMLElement) {
+  act(() => {
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    fireEvent.click(trigger);
+  });
+}
+
+test('Compare two versions starts on the version in force against the one it replaced', async () => {
+  await show();
+  expect(picker('From')).toHaveTextContent('Cardano Constitution 1 (v1.0)');
+  expect(picker('From')).toHaveTextContent('Replaced');
+  expect(picker('From')).toHaveTextContent('Epochs 542 to 608');
+  expect(picker('To')).toHaveTextContent('Cardano Constitution 2 (v2.4)');
+  expect(picker('To')).toHaveTextContent('Since epoch 609');
+  expect(compareLink()).toHaveAttribute(
+    'href',
+    '/en/learn/cardano-governance-constitution?from=1.0&to=2.4',
+  );
+});
+
+test('a picker opens with Enter, moves with the arrows, chooses with Enter and returns focus', async () => {
+  await show();
+  const from = picker('From');
+  expect(from).toHaveAttribute('aria-haspopup', 'listbox');
+  expect(from).toHaveAttribute('aria-expanded', 'false');
+  from.focus();
+  pressEnterOn(from);
+  expect(from).toHaveAttribute('aria-expanded', 'true');
+  const list = screen.getByRole('listbox');
+  const options = within(list).getAllByRole('option');
+  expect(options.map((option) => option.textContent)).toEqual([
+    expect.stringContaining(
+      'Cardano Constitution 2 (v2.4)In forceSince epoch 609',
+    ),
+    expect.stringContaining('Constitution v2.3Not ratifiedEpochs 586 to 593'),
+    expect.stringContaining('Constitution v2.0Not ratifiedEpochs 574 to 581'),
+    expect.stringContaining(
+      'Cardano Constitution 1 (v1.0)ReplacedEpochs 542 to 608',
+    ),
+    expect.stringContaining(
+      'Interim ConstitutionInterim, replacedEpochs 507 to 541',
+    ),
+  ]);
+  expect(options[3]).toHaveAttribute('aria-selected', 'true');
+  await waitFor(() => expect(options[3]).toHaveFocus());
+  press(options[3], 'ArrowDown');
+  expect(options[4]).toHaveFocus();
+  press(options[4], 'Home');
+  expect(options[0]).toHaveFocus();
+  press(options[0], 'End');
+  expect(options[4]).toHaveFocus();
+  press(options[4], 'ArrowUp');
+  press(options[3], 'ArrowUp');
+  expect(options[2]).toHaveFocus();
+  press(options[2], 'Enter');
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  expect(from).toHaveFocus();
+  expect(from).toHaveTextContent('Constitution v2.0');
+  expect(compareLink()).toHaveAttribute(
+    'href',
+    '/en/learn/cardano-governance-constitution?from=2.0&to=2.4',
+  );
+});
+
+test('Escape closes a picker without choosing and focus returns to it', async () => {
+  await show();
+  const to = picker('To');
+  to.focus();
+  pressEnterOn(to);
+  const options = within(screen.getByRole('listbox')).getAllByRole('option');
+  await waitFor(() => expect(options[0]).toHaveFocus());
+  press(options[0], 'ArrowDown');
+  press(options[1], 'Escape');
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  expect(to).toHaveFocus();
+  expect(to).toHaveTextContent('Cardano Constitution 2 (v2.4)');
+});
+
+test('Swap exchanges From and To', async () => {
+  await show();
+  fireEvent.click(screen.getByRole('button', { name: 'Swap' }));
+  expect(picker('From')).toHaveTextContent('Cardano Constitution 2 (v2.4)');
+  expect(picker('To')).toHaveTextContent('Cardano Constitution 1 (v1.0)');
+  expect(compareLink()).toHaveAttribute(
+    'href',
+    '/en/learn/cardano-governance-constitution?from=2.4&to=1.0',
+  );
+});
+
+test('with the ledger unconfirmed, Compare asks for both versions and focuses the first unchosen picker (spec 13 §7.1 item 3)', async () => {
+  vi.mocked(getConstitutionHistory).mockResolvedValue(
+    constitutionHistorySchema.parse({
+      ...history,
+      ledgerStatus: 'unavailable',
+      ledgerConstitution: null,
+      inForceVersionId: null,
+    }),
+  );
+  await show();
+  for (const name of ['From', 'To'] as const) {
+    expect(picker(name)).toHaveTextContent('Choose a version');
+    expect(picker(name)).toHaveTextContent('Any version in the history');
+  }
+  const compare = screen.getByRole('button', { name: 'Compare' });
+  fireEvent.click(compare);
+  expect(picker('From')).toHaveFocus();
+  expect(compare).toHaveAccessibleDescription(
+    'Choose a version in From and in To.',
+  );
+  const from = picker('From');
+  pressEnterOn(from);
+  const options = within(screen.getByRole('listbox')).getAllByRole('option');
+  expect(options[0]).toHaveTextContent('Status not confirmed');
+  expect(options[0]).toHaveTextContent('Entered force in epoch 609');
+  await waitFor(() => expect(options[0]).toHaveFocus());
+  press(options[0], 'ArrowDown');
+  press(options[1], 'Enter');
+  fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+  expect(picker('To')).toHaveFocus();
+  pressEnterOn(picker('To'));
+  const second = within(screen.getByRole('listbox')).getAllByRole('option');
+  await waitFor(() => expect(second[0]).toHaveFocus());
+  press(second[0], 'Enter');
+  expect(compareLink()).toHaveAttribute(
+    'href',
+    '/en/learn/cardano-governance-constitution?from=2.3&to=2.4',
+  );
+});
+
+test('the page has no automated accessibility violations with a picker open', async () => {
+  await show();
+  pressEnterOn(picker('From'));
+  expect(screen.getByRole('listbox')).toBeVisible();
+  // The app shell's landmarks are not rendered here, so scan the section, itself a region.
+  await expectNoAxeViolations(
+    screen
+      .getByRole('heading', { name: 'Version history', level: 2 })
+      .closest('section')!,
+  );
+});

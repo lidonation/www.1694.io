@@ -185,8 +185,7 @@ export function ConstitutionReader({
           {history && view ? (
             <VersionHistory
               history={history}
-              rows={view.rows}
-              currentId={view.currentId}
+              view={view}
               textUnavailableId={
                 selected && !result?.text ? selected.id : undefined
               }

@@ -8,6 +8,7 @@ export type IconName =
   | 'sun'
   | 'wallet'
   | 'arrow-down'
+  | 'arrow-left-right'
   | 'arrow-right'
   | 'arrow-up'
   | 'arrow-up-right'
@@ -32,6 +33,7 @@ export type IconName =
   | 'thumbs-up'
   | 'settings'
   | 'triangle-alert'
+  | 'users'
   | 'x';
 
 export type IconSize = 16 | 20 | 24;

@@ -7,16 +7,20 @@ import type {
   ConstitutionHistory,
   ConstitutionHistoryRow,
   ConstitutionVersion,
+  ConstitutionView,
 } from '@/lib/constitutionHistory';
 import {
   constitutionCompareHref,
   constitutionEpochDate,
   constitutionHistoryId,
   constitutionPath,
+  compareDefaults,
   historyLine,
   shortHash,
+  type HistoryLine,
 } from '@/lib/constitutionReader';
 import { GovernanceActionLink } from './VersionActions';
+import { VersionPickers } from './VersionPickers';
 import { versionBadge } from './versionStatus';
 
 function VersionName({ name }: { name: string }) {
@@ -131,41 +135,65 @@ function HistoryItem({
   );
 }
 
+function pickerLine(line: HistoryLine | null) {
+  if (!line) return null;
+  if ('e' in line)
+    return {
+      key: line.key === 'hInForce' ? 'pickSince' : 'pickEntered',
+      values: { e: line.e },
+    } as const;
+  if ('b' in line)
+    return { key: 'pickRange', values: { a: line.a, b: line.b } } as const;
+  return { key: 'pickProposed', values: { a: line.a } } as const;
+}
+
 export function VersionHistory({
   history,
-  rows,
-  currentId,
+  view,
   textUnavailableId,
-  compare,
 }: {
   history: ConstitutionHistory;
-  rows: ConstitutionHistoryRow[];
-  currentId: string | null;
+  view: ConstitutionView;
   textUnavailableId?: string;
-  compare?: React.ReactNode;
 }) {
   const t = useConstitutionReaderTranslations();
+  const items = view.rows.flatMap((row) => {
+    const version = history.versions.find(({ id }) => id === row.id);
+    return version ? [{ row, version }] : [];
+  });
+  const options = items.map(({ row, version }) => {
+    const badge = versionBadge(version, row.status);
+    const line = pickerLine(historyLine(version, row.status));
+    return {
+      id: version.id,
+      name: version.name,
+      badge: { kind: badge.kind, label: t(badge.key) },
+      line: line ? t(line.key, line.values) : null,
+    };
+  });
+  const defaults = compareDefaults(history, view);
   return (
     <section aria-labelledby={constitutionHistoryId}>
       <h2 id={constitutionHistoryId} className="cip-anchor type-title-lg">
         {t('historyHead')}
       </h2>
       <p className="text-text-secondary mt-2 mb-5">{t('historyIntro')}</p>
-      {compare}
+      <VersionPickers
+        options={options}
+        defaultFrom={defaults.from}
+        defaultTo={defaults.to}
+      />
       <ol className="constitution-list rounded-medium border-border-subtle bg-surface-raised divide-border-subtle divide-y overflow-hidden border">
-        {rows.map((row) => {
-          const version = history.versions.find(({ id }) => id === row.id);
-          return version ? (
-            <HistoryItem
-              key={row.id}
-              version={version}
-              row={row}
-              network={history.network}
-              currentId={currentId}
-              textUnavailable={row.id === textUnavailableId}
-            />
-          ) : null;
-        })}
+        {items.map(({ row, version }) => (
+          <HistoryItem
+            key={row.id}
+            version={version}
+            row={row}
+            network={history.network}
+            currentId={view.currentId}
+            textUnavailable={row.id === textUnavailableId}
+          />
+        ))}
       </ol>
     </section>
   );
