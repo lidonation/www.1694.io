@@ -5093,6 +5093,75 @@
       "signalCount": "{count, number} 人已表达意向",
       "number": "{count, number}",
       "draftLabel": "投票理由草稿"
+    },
+    "sentiment": {
+      "heading": "委托人倾向",
+      "unavailable": {
+        "title": "倾向数据不可用",
+        "body": "你仍可以对此提案投票。"
+      },
+      "participation": "{delegators, number} 位委托人中 {signals, number} 位已表态（{share}）。",
+      "stake": "已委托 {delegated} 中的 {signalled}（{share}）。",
+      "confidence": {
+        "high": {
+          "label": "高可信度",
+          "rule": "至少 30% 的委托人表态，且至少 30 个表态。"
+        },
+        "medium": {
+          "label": "中等可信度",
+          "rule": "至少 10% 的委托人表态，且至少 10 个表态，低于“高”的门槛。"
+        },
+        "low": {
+          "label": "低可信度",
+          "rule": "不足 10% 的委托人表态，或表态少于 10 个。"
+        }
+      },
+      "disagreement": {
+        "title": "大户与人数结果不一致",
+        "body": "按人数{headcount}领先；按权益{stake}领先。"
+      },
+      "closeLead": "按人数的领先幅度为 {points, number} 个百分点。",
+      "closeLeadUnderFive": "按人数的领先幅度不足 5 个百分点。",
+      "differs": {
+        "title": "你的投票与委托人不同",
+        "body": "你投了{vote}；按人数{headcount}领先。"
+      },
+      "byChoice": "按选项划分的表态",
+      "columns": {
+        "choice": "选项",
+        "headcount": "人数",
+        "stake": "权益"
+      },
+      "valueShare": "{value}（{share}）",
+      "headcountValue": "人数：{value}（{share}）",
+      "stakeValue": "权益：{value}（{share}）",
+      "weighting": "按权益：1694.io 加权，权益取自第 {epoch, number} 纪元。这是我们自己的数据，不是调查结果。",
+      "others": "其他回应者：{count, number}",
+      "trend": {
+        "heading": "趋势",
+        "summary": "每一列显示该纪元中委托人按人数统计的表态。",
+        "signals": "{count, number} 个表态",
+        "show": "以表格显示趋势",
+        "table": "按纪元划分的表态",
+        "epoch": "纪元",
+        "total": "合计"
+      },
+      "notes": {
+        "heading": "笔记",
+        "counts": "{public, number} 条公开 · {private, number} 条仅限 DRep",
+        "search": "按关键词筛选笔记",
+        "placeholder": "搜索笔记内容",
+        "choice": "按选项筛选笔记",
+        "allChoices": "所有选项",
+        "order": "排序：{order, select, stake {权益最大} other {最新优先}}",
+        "byStake": "按权益排序",
+        "byNewest": "按最新排序",
+        "noMatch": "没有匹配的笔记。",
+        "public": "公开",
+        "private": "仅你可见",
+        "locked": "笔记已锁定。",
+        "more": "显示更多笔记"
+      }
     }
   },
   "entityTies": {
