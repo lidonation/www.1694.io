@@ -12,8 +12,13 @@ type Params = { params: Promise<{ parts?: string[] }> };
 function parse(parts: string[]) {
   const [section, id] = parts as [string | undefined, string?];
   if (!section) return parts.length ? null : { section: undefined };
-  if (!isReviewSection(section) || parts.length > 2) return null;
+  if (!isReviewSection(section) || parts.length > 3) return null;
   if (id === undefined) return { section };
+  if (parts.length === 3) {
+    return section === 'entities' && parts[2] === 'merge' && isEntitySlug(id)
+      ? { section, id, merge: true }
+      : null;
+  }
   const valid =
     section === 'claims' || section === 'disputes' || section === 'plutus'
       ? isReviewId(section, id)
@@ -36,9 +41,28 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function Page({ params }: Params) {
+export default async function Page({
+  params,
+  searchParams,
+}: Params & { searchParams: Promise<{ with?: string | string[] }> }) {
   const { parts = [] } = await params;
   const page = parse(parts);
   if (!page) notFound();
+  if (page.merge) {
+    const { with: other } = await searchParams;
+    if (
+      other !== undefined &&
+      (typeof other !== 'string' || !isEntitySlug(other) || other === page.id)
+    )
+      notFound();
+    return (
+      <ReviewArea
+        section={page.section}
+        id={page.id}
+        merge
+        mergeWith={typeof other === 'string' ? other : undefined}
+      />
+    );
+  }
   return <ReviewArea section={page.section} id={page.id} />;
 }

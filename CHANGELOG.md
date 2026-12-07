@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Reviewers can find duplicate entity entries, compare them, choose which stays, and confirm the permanent merge (#622). The merge writes through the reviewer API from #621.
 - Merging two entries of the same organisation (#621): `GET /entity-review/entities/:slug/merge?with=` shows both side by side with the entry to keep (claimed, else older) and what blocks the merge; `POST /entity-review/entities/:slug/merge` `{into}` redirects the address that goes, moves its ties, managers, claims, links, changes waiting, disputes, figures and donor names, joins both Records with "Merged with …", tells every manager and audits the reviewer, in one transaction. New `entity_merges` table and merge-aware slug look-ups (migrations). See `docs/implementation/621-merge-entries.md`.
 - Constitution reader and comparison in six languages (#609): the page chrome, metadata, link names and hidden change cues come from the shared locale catalogs under `constitution.reader`, while the constitution text, version names, headings, hashes and IDs stay in English and are marked `lang="en"`. The German, Swahili, Vietnamese, Japanese and Chinese strings are drafts awaiting native review ([checklist](docs/specs/609-constitution-localization.md)).
 - Compare two Cardano Constitution versions with keyboard change navigation, folded unchanged text, and a shareable side-by-side layout (#607).
