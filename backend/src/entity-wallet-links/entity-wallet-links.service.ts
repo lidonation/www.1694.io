@@ -183,7 +183,7 @@ export class EntityWalletLinksService {
   ): Promise<Entity> {
     const [entity] = await m.query<Entity[]>(
       `SELECT e.id,${ENTITY_NAME_SQL} AS name
-      FROM entity_slugs s JOIN entities e ON e.id=s.entity_id WHERE s.slug=$1`,
+      FROM entities e WHERE e.id=entity_by_slug($1)`,
       [slug],
     );
     if (!entity) throw new NotFoundException();
@@ -266,7 +266,7 @@ export class EntityWalletLinksService {
     const network = this.network();
     // Resolve the address before issuance; eligibility is checked again inside the charged issue.
     const [slugged] = await this.db.query<{ entityId: string }[]>(
-      'SELECT entity_id AS "entityId" FROM entity_slugs WHERE slug=$1',
+      'SELECT id AS "entityId" FROM entities WHERE id=entity_by_slug($1)',
       [slug],
     );
     const [tied] = slugged
