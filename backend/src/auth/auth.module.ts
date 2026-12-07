@@ -1,3 +1,6 @@
+import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { GovernanceSessionService } from './governance-session.service';
+import { GovernanceSessionController } from './governance-session.controller';
 import { GovtoolModule } from './govtool.module';
 import { BullModule } from '@nestjs/bullmq';
 import { Queues } from '../queue/queue.types';
@@ -11,11 +14,17 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 @Module({
   imports: [
     GovtoolModule,
+    BlockfrostModule,
     ClaimModule,
     BullModule.registerQueue({ name: Queues.DREP_CLAIM }),
   ],
-  controllers: [AuthController],
-  exports: [CardanoSignerService],
-  providers: [CardanoSignerService, AuthService, JwtStrategy],
+  controllers: [AuthController, GovernanceSessionController],
+  exports: [CardanoSignerService, GovernanceSessionService],
+  providers: [
+    CardanoSignerService,
+    AuthService,
+    JwtStrategy,
+    GovernanceSessionService,
+  ],
 })
 export class AuthModule {}

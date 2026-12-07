@@ -21,11 +21,6 @@ import { SignatureRepository } from 'src/repository/voltaire/signature.repositor
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { QueueService } from 'src/queue/queue.service';
 
-vi.mock('src/utils/cardano-utils', () => ({
-  isCBORFormat: () => true,
-  verifySignature: () => Promise.resolve({ payloadResultMatch: true }),
-  verifySignatureWithSignedMessage: () => ({ payloadResultMatch: true }),
-}));
 const stakeKey = 'stake_test1test';
 const origin = 'https://preview.1694.io';
 const identity = { id: 42, stakeKey };
@@ -67,7 +62,10 @@ beforeAll(async () => {
       { provide: ClaimService, useValue: {} },
       {
         provide: CardanoSignerService,
-        useValue: { verifyAndConsume: () => Promise.resolve(stakeKey) },
+        useValue: {
+          verifyAndConsume: () => Promise.resolve(stakeKey),
+          verifyBrowserWallet: () => Promise.resolve(stakeKey),
+        },
       },
     ],
   }).compile();
@@ -95,9 +93,7 @@ it.each(['hot_wallet', 'cardano_signer'])(
           signature: '84',
           signatureKey: 'a4',
           method,
-          ...(method === 'cardano_signer'
-            ? { challengeId: '21ad55eb-5d15-4ae3-a447-35451321e033' }
-            : {}),
+          challengeId: '21ad55eb-5d15-4ae3-a447-35451321e033',
           ...(rememberMe === undefined ? {} : { rememberMe }),
           expiresIn: '100y',
           duration: 999999999,

@@ -3,12 +3,6 @@ import { CardanoSignerService } from './cardano-signer.service';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import { JwtPayload, LoginMethod, UnifiedLoginDto } from './auth.dto';
-import {
-  convertKeyAndSignatureToCbor,
-  isCBORFormat,
-  verifySignature,
-  verifySignatureWithSignedMessage,
-} from 'src/utils/cardano-utils';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { QueueService } from 'src/queue/queue.service';
@@ -39,13 +33,22 @@ export class AuthService {
 
   async unifiedLogin(loginDto: UnifiedLoginDto) {
     try {
-      let verificationResult;
-
       switch (loginDto.method) {
         case LoginMethod.HOT_WALLET:
-          verificationResult = await this.verifyHotWalletSignature(loginDto);
+          if (!loginDto.challengeId) {
+            throw new HttpException(
+              {
+                code: 'login_method_retired',
+                message: 'Sign a fresh browser-wallet challenge',
+              },
+              HttpStatus.UNAUTHORIZED,
+            );
+          }
+          loginDto = {
+            ...loginDto,
+            stakeKey: await this.cardanoSigner.verifyBrowserWallet(loginDto),
+          };
           break;
-
         case LoginMethod.LOGIN_FILE:
           throw new HttpException(
             {
@@ -54,28 +57,12 @@ export class AuthService {
             },
             HttpStatus.UNAUTHORIZED,
           );
-
         case LoginMethod.CARDANO_SIGNER:
           loginDto = {
             ...loginDto,
             stakeKey: await this.cardanoSigner.verifyAndConsume(loginDto),
           };
-          verificationResult = { payloadResultMatch: true };
-          if (
-            !(await this.signatureRepository.findByStakeKeyAndSignatureKey(
-              loginDto.stakeKey,
-              loginDto.signatureKey,
-            ))
-          ) {
-            await this.signatureRepository.createSignature({
-              stakeKey: loginDto.stakeKey,
-              signatureKey: loginDto.signatureKey,
-              signature: loginDto.signature,
-              type: LoginMethod.CARDANO_SIGNER,
-            });
-          }
           break;
-
         default:
           throw new HttpException(
             'Invalid login method',
@@ -83,11 +70,18 @@ export class AuthService {
           );
       }
 
-      if (!verificationResult.payloadResultMatch) {
-        throw new HttpException(
-          'Signature verification failed',
-          HttpStatus.UNAUTHORIZED,
-        );
+      if (
+        !(await this.signatureRepository.findByStakeKeyAndSignatureKey(
+          loginDto.stakeKey,
+          loginDto.signatureKey,
+        ))
+      ) {
+        await this.signatureRepository.createSignature({
+          stakeKey: loginDto.stakeKey,
+          signatureKey: loginDto.signatureKey,
+          signature: loginDto.signature,
+          type: loginDto.method,
+        });
       }
       // Check DRep claim status (deliberately fire-and-forget). The promise is
       // explicitly voided and its rejection handled so a failure here can never
@@ -125,54 +119,6 @@ export class AuthService {
       access_token: accessToken,
       expiresIn: '24h',
     };
-  }
-
-  /**
-   * Verify signatures from hot wallets (CIP-30)
-   */
-  private async verifyHotWalletSignature(loginDto: UnifiedLoginDto) {
-    const { signature, signatureKey, stakeKey } = loginDto;
-
-    try {
-      let cborSignature = signature;
-      let cborKey = signatureKey;
-
-      if (!isCBORFormat(signature)) {
-        const converted = convertKeyAndSignatureToCbor(
-          signatureKey,
-          signature,
-          stakeKey, // Use stakeKey as address for hot wallet
-        );
-        cborSignature = converted.signature;
-        cborKey = converted.vkey;
-      }
-
-      const result = await verifySignature({
-        address: stakeKey,
-        signatures: {
-          vkey: cborKey,
-          signature: cborSignature,
-        },
-      });
-
-      const messageUsed = 'Please verify your identity';
-      // Verify payload
-      const messageResult = verifySignatureWithSignedMessage({
-        signatureCbor: loginDto.signature,
-        message: messageUsed,
-      });
-
-      return {
-        payloadResultMatch:
-          messageResult.payloadResultMatch && result.payloadResultMatch,
-      };
-    } catch (error) {
-      console.error('Hot wallet verification failed:', error);
-      throw new HttpException(
-        `Hot wallet signature verification failed: ${error.message}`,
-        HttpStatus.UNAUTHORIZED,
-      );
-    }
   }
 
   private async checkDRepClaimStatus(
@@ -236,6 +182,9 @@ export class AuthService {
       stakeKey: loginDto.stakeKey,
       signatureKey: loginDto.signatureKey,
       loginMethod: loginDto.method,
+      ...(loginDto.method === LoginMethod.HOT_WALLET
+        ? { browserWalletChallengeVerified: true }
+        : {}),
       iat: Math.floor(Date.now() / 1000),
     };
 

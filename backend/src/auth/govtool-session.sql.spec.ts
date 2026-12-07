@@ -439,7 +439,7 @@ describe.skipIf(!url)(
       );
       const s = session();
       const cookie = (sessionInfo = s, secret = 'cookie-test-secret') =>
-        `${SESSION_COOKIE}=${new JwtService({ secret }).sign({ sub: 1, stakeKey: sessionInfo.stakeKey, jti: sessionInfo.govtoolSessionId, loginMethod: 'hot_wallet', exp: Math.floor(Date.parse(sessionInfo.expiresAt) / 1000) })}`;
+        `${SESSION_COOKIE}=${new JwtService({ secret }).sign({ sub: 1, stakeKey: sessionInfo.stakeKey, jti: sessionInfo.govtoolSessionId, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true, exp: Math.floor(Date.parse(sessionInfo.expiresAt) / 1000) })}`;
       await db.query(
         'CREATE TABLE IF NOT EXISTS signature (id int, stake_key text)',
       );

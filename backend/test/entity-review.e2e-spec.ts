@@ -78,7 +78,7 @@ describe.skipIf(!databaseUrl)(
     );
     const jwt = new JwtService({ secret: config.JWT_SECRET });
     const cookie = (stakeKey: string, id = 1, expiresIn = '1h') =>
-      `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey, loginMethod: 'hot_wallet' }, { expiresIn: expiresIn as '1h' })}`;
+      `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: expiresIn as '1h' })}`;
     const http = () =>
       request
         .agent(app.getHttpServer() as Server)

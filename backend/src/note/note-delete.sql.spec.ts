@@ -75,7 +75,7 @@ describe.skipIf(!testDatabaseUrl)(
     };
     const jwt = new JwtService({ secret: 'delete-test-only' });
     const cookie = (id: number) =>
-      `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey: `stake${id}`, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+      `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey: `stake${id}`, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: '1h' })}`;
     const http = () => request(app.getHttpServer() as Server);
     const remove = (id = 1, actor?: number) => {
       const req = http().delete(`/notes/${id}`);
@@ -232,7 +232,7 @@ describe.skipIf(!testDatabaseUrl)(
         .delete('/notes/1')
         .set(
           'Cookie',
-          `${SESSION_COOKIE}=${jwt.sign({ sub: 1, stakeKey: 'stake1', loginMethod: 'hot_wallet' }, { expiresIn: -1 })}`,
+          `${SESSION_COOKIE}=${jwt.sign({ sub: 1, stakeKey: 'stake1', loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: -1 })}`,
         )
         .expect(404)
         .expect(unavailable);

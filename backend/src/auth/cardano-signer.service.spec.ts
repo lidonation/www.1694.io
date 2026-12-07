@@ -1,3 +1,4 @@
+import { canonicalClaimDrep } from 'src/drep/claim-proof';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
@@ -5,6 +6,8 @@ import * as cbor from 'cbor';
 import {
   Address,
   Credential,
+  DRep,
+  EnterpriseAddress,
   PrivateKey,
   RewardAddress,
   ScriptHash,
@@ -413,4 +416,56 @@ describe('shared bound stake proofs', () => {
       s.createChallenge({ stakeAddress: address }),
     ).resolves.toHaveProperty('dataHex');
   });
+});
+
+it('accepts a browser-wallet stake proof once and does not share it with CardanoSigner', async () => {
+  const signer = service();
+  const challenge = await signer.createChallenge(
+    { stakeAddress: address },
+    'browser_wallet',
+  );
+  const input = {
+    stakeKey: address,
+    challengeId: challenge.challengeId,
+    ...(await signed(challenge.dataHex)),
+  };
+  await expect(signer.verifyAndConsume(input)).rejects.toMatchObject({
+    response: { code: 'challenge_expired' },
+  });
+  await expect(signer.verifyBrowserWallet(input)).resolves.toBe(address);
+  await expect(signer.verifyBrowserWallet(input)).rejects.toMatchObject({
+    response: { code: 'challenge_expired' },
+  });
+});
+
+it('requires the real DRep key and consumes a role-bound challenge once', async () => {
+  const signer = service();
+  const hash = key.to_public().hash();
+  const credential = canonicalClaimDrep(
+    DRep.new_key_hash(hash).to_bech32(true),
+  );
+  const identity = { role: 'drep' as const, credential };
+  const challenge = await signer.createGovernanceChallenge(identity);
+  const input = { ...identity, challengeId: challenge.challengeId };
+  await expect(
+    signer.verifyGovernanceChallenge({
+      ...input,
+      ...(await signed(challenge.dataHex, otherKey)),
+    }),
+  ).rejects.toMatchObject({ response: { code: 'invalid_signature' } });
+  const enterprise = EnterpriseAddress.new(
+    0,
+    Credential.from_keyhash(hash),
+  ).to_address();
+  const signature = await signed(challenge.dataHex, key, enterprise);
+  const result = await Promise.allSettled([
+    signer.verifyGovernanceChallenge({ ...input, ...signature }),
+    signer.verifyGovernanceChallenge({ ...input, ...signature }),
+  ]);
+  expect(result.filter(({ status }) => status === 'fulfilled')).toEqual([
+    { status: 'fulfilled', value: { ...identity, networkId: 0 } },
+  ]);
+  await expect(
+    signer.verifyGovernanceChallenge({ ...input, ...signature }),
+  ).rejects.toMatchObject({ response: { code: 'challenge_expired' } });
 });

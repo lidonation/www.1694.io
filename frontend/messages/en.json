@@ -1,4 +1,30 @@
 {
+  "governanceSignIn": {
+    "title": "Voting Center",
+    "intro": "Choose the role you want to use. Your wallet signs a fresh request with the key for that role.",
+    "wallet": "Browser wallet",
+    "chooseWallet": "Choose a wallet",
+    "connect": "Connect wallet",
+    "disconnect": "Sign out / switch wallet",
+    "drep": "Sign in as a DRep",
+    "delegator": "Sign in as a delegator",
+    "drepSession": "Signed in as a DRep",
+    "delegatorSession": "Signed in as a delegator",
+    "waiting": "Waiting for your wallet or the server…",
+    "findDrep": "Find a DRep",
+    "not_delegated": "Delegate your stake to a registered DRep before signing in as a delegator.",
+    "always_abstain": "You delegate to Always Abstain. Choose a registered DRep to take part as a delegator.",
+    "always_no_confidence": "You delegate to Always No Confidence. Choose a registered DRep to take part as a delegator.",
+    "drep_retired": "This DRep has retired. Choose a registered DRep to delegate to, or sign in with a registered DRep key.",
+    "drep_not_registered": "This DRep is not registered. Use a registered DRep key or delegate to a registered DRep.",
+    "wrong_network": "Switch your wallet to the site's Cardano network and try again.",
+    "account_changed": "Your wallet account changed. Connect it again to continue.",
+    "wallet_credential_missing": "This wallet does not have a key for that role.",
+    "chain_unavailable": "We could not check the current Cardano ledger. Try again shortly.",
+    "cip95_required": "This wallet does not support governance message signing. Try a wallet with CIP-95 support.",
+    "challenge_expired": "The sign-in request expired. Please start again.",
+    "failed": "Could not sign in. Check your wallet and try again."
+  },
   "Index": {
     "title": "1694.io"
   },

@@ -64,7 +64,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     new Date(epoch * epochMs + offset).toISOString();
   const jwt = new JwtService({ secret: 'timeline-test-only-secret' });
   const cookie = (id: number, stakeKey: string) =>
-    `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+    `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: '1h' })}`;
   const http = () => request(app.getHttpServer() as Server);
   const get = (
     query: Record<string, unknown> = {},
@@ -211,7 +211,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     expect(JSON.stringify(older.body)).not.toContain('secret');
   });
   it('treats a stale or forged session cookie as an anonymous reader instead of failing the public read', async () => {
-    const forged = `${SESSION_COOKIE}=${new JwtService({ secret: 'other-secret' }).sign({ sub: 1, stakeKey: 'owner', loginMethod: 'hot_wallet' })}`;
+    const forged = `${SESSION_COOKIE}=${new JwtService({ secret: 'other-secret' }).sign({ sub: 1, stakeKey: 'owner', loginMethod: 'hot_wallet', browserWalletChallengeVerified: true })}`;
     for (const session of [
       cookie(99, 'removed'),
       cookie(1, 'not-owner'),

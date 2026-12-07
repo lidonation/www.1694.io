@@ -120,7 +120,7 @@ describe.skipIf(!url || !redisUrl)(
     const jwt = new JwtService({ secret: 'donor-test-only' });
     const cookies = stakes.map(
       (stakeKey, i) =>
-        `${SESSION_COOKIE}=${jwt.sign({ sub: i + 1, stakeKey, loginMethod: 'hot_wallet', jti: randomUUID() }, { expiresIn: '1h' })}`,
+        `${SESSION_COOKIE}=${jwt.sign({ sub: i + 1, stakeKey, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true, jti: randomUUID() }, { expiresIn: '1h' })}`,
     );
     let app: INestApplication,
       db: DataSource,
@@ -507,7 +507,7 @@ describe.skipIf(!url || !redisUrl)(
     it('refuses another session with the same stake key, sign-in proofs, wrong keys and tampering; a valid proof survives those attempts', async () => {
       const challenge = await issue();
       const proof = await sign(challenge);
-      const secondSession = `${SESSION_COOKIE}=${jwt.sign({ sub: 1, stakeKey: stakes[0], loginMethod: 'hot_wallet', jti: randomUUID() }, { expiresIn: '1h' })}`;
+      const secondSession = `${SESSION_COOKIE}=${jwt.sign({ sub: 1, stakeKey: stakes[0], loginMethod: 'hot_wallet', browserWalletChallengeVerified: true, jti: randomUUID() }, { expiresIn: '1h' })}`;
       await prove(proof, secondSession)
         .expect(401)
         .expect(({ body }: { body: { code: string } }) =>

@@ -74,7 +74,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
   });
   const http = () => request(app.getHttpServer() as Server);
   const cookie = (i: number) =>
-    `${SESSION_COOKIE}=${jwt.sign({ sub: i + 1, stakeKey: actors[i], loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+    `${SESSION_COOKIE}=${jwt.sign({ sub: i + 1, stakeKey: actors[i], loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: '1h' })}`;
   const patch = (i = 1, slug = 'detail-test') =>
     http()
       .patch(`/entities/${slug}/details`)

@@ -12,12 +12,16 @@ const mocks = vi.hoisted(() => ({
   login: vi.fn(),
   save: vi.fn(),
   signData: vi.fn(),
+  requestChallenge: vi.fn(),
   getNetworkId: vi.fn(),
 }));
 vi.mock('@meshsdk/core', () => ({ BrowserWallet: { enable: mocks.enable } }));
 vi.mock('@/services/requests/authSession', () => ({
   logoutSession: vi.fn(),
   getAuthSession: vi.fn(),
+}));
+vi.mock('@/services/requests/browserWalletChallenge', () => ({
+  requestBrowserWalletChallenge: mocks.requestChallenge,
 }));
 vi.mock('@/services/requests/userLogin', () => ({ userLogin: mocks.login }));
 vi.mock('@/services/requests/getDRepRegStatus', () => ({
@@ -38,6 +42,12 @@ vi.mock('@/lib', () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.getNetworkId.mockResolvedValue(1);
+  mocks.requestChallenge.mockResolvedValue({
+    challengeId: 'fresh',
+    dataHex: 'aabb',
+    stakeAddress: 'stake1test',
+    networkId: 1,
+  });
   mocks.signData.mockResolvedValue({ signature: 'signature', key: 'key' });
   mocks.enable.mockResolvedValue({
     getNetworkId: mocks.getNetworkId,
@@ -56,7 +66,7 @@ beforeEach(() => {
   mocks.login.mockResolvedValue({ access_token: 'token' });
 });
 
-test('reports connection, then free-message signing with the actual stake address', async () => {
+test('reports connection, then challenge signing with the actual stake address', async () => {
   const onProgress = vi.fn();
   const result = await new CardanoMeshProvider().connect({
     walletName: 'eternl',
@@ -68,10 +78,7 @@ test('reports connection, then free-message signing with the actual stake addres
     { step: 'connecting' },
     { step: 'signing', stakeAddress: 'stake1test' },
   ]);
-  expect(mocks.signData).toHaveBeenCalledWith(
-    'rewardHex',
-    Buffer.from('Please verify your identity').toString('hex'),
-  );
+  expect(mocks.signData).toHaveBeenCalledWith('rewardHex', 'aabb');
 });
 
 test('wrong-network outcome retains wallet and expected network, without signing', async () => {

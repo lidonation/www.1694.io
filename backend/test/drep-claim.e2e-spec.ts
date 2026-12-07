@@ -52,7 +52,7 @@ describe('DRep claims through the whole app, real cookie guards, SQL and key pro
     );
     return {
       stake,
-      cookie: `${SESSION_COOKIE}=${jwt.sign({ sub: signature.id, stakeKey: stake, loginMethod: 'hot_wallet', jti: randomUUID() })}`,
+      cookie: `${SESSION_COOKIE}=${jwt.sign({ sub: signature.id, stakeKey: stake, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true, jti: randomUUID() })}`,
     };
   };
   const challenge = async (
