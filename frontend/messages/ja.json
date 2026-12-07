@@ -4827,6 +4827,32 @@
     }
   },
   "votingCenter": {
+    "match": {
+      "title": "あなたと投票傾向が似ているDRep",
+      "rule": "あなたの回答とDRepの投票を比較します。推奨ではなく、優遇もありません。",
+      "loading": "DRepの一致度を読み込み中…",
+      "error": "DRepの一致度を読み込めませんでした",
+      "retry": "再試行",
+      "retryHelp": "一致度をもう一度読み込んでください。",
+      "tooFew": "共通のアクションが足りません。終了した{count, number}件のアクションに回答しました。共通のアクションが5件以上のDRepを表示します。",
+      "score": "{percent}（共通の{total, number}件中{matched, number}件）",
+      "current": "あなたのDRep",
+      "redelegate": "再委任",
+      "redelegateTo": "{name}に再委任",
+      "compare": "ディレクトリですべてのDRepを比較",
+      "now": "現在",
+      "newDrep": "新しいDRep",
+      "scoreUnavailable": "一致度を取得できません",
+      "changes": "変わること",
+      "power": "投票権は次のエポックの開始時に移ります。それまでは現在のDRepが投票権を行使します。",
+      "answers": "回答は委任先に引き継がれ、引き続き集計されます。",
+      "notes": "現在のDRep向けに暗号化したメモは、再送しない限りそのDRep向けのままです。",
+      "record": "ADAはウォレットに残り、履歴には以前の委任期間が残ります。",
+      "transaction": "このトランザクション",
+      "certificate": "ステークキーで署名する投票委任証明書1件。ネットワーク手数料は署名前にウォレットに表示され、ご自身で支払います。",
+      "noDeposit": "ステークキーを登録済みの場合、デポジットは不要です。",
+      "delegationChanged": "この確認画面を開いてから現在の委任が変わりました。このダイアログを閉じて、もう一度やり直してください。"
+    },
     "record": {
       "navigation": "投票センターの表示",
       "live": "受付中のアクション",

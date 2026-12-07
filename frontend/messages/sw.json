@@ -4827,6 +4827,32 @@
     }
   },
   "votingCenter": {
+    "match": {
+      "title": "DRep wanaopiga kura kama wewe",
+      "rule": "Ulinganifu unalinganisha majibu yako na kura zao. Si ushauri, na hakuna anayepewa kipaumbele.",
+      "loading": "Inapakia ulinganifu wa DRep…",
+      "error": "Imeshindwa kupakia ulinganifu wa DRep",
+      "retry": "Jaribu tena",
+      "retryHelp": "Jaribu kupakia ulinganifu tena.",
+      "tooFew": "Shughuli chache za pamoja. Ulijibu shughuli {count, number} zilizofungwa. DRep huonekana baada ya angalau shughuli tano za pamoja.",
+      "score": "{percent}, {matched, number} kati ya shughuli {total, number} za pamoja",
+      "current": "DRep wako",
+      "redelegate": "Kabidhi upya",
+      "redelegateTo": "Kabidhi upya kwa {name}",
+      "compare": "Linganisha DRep wote kwenye orodha",
+      "now": "Sasa",
+      "newDrep": "DRep mpya",
+      "scoreUnavailable": "Alama ya ulinganifu haipatikani",
+      "changes": "Kinachobadilika",
+      "power": "Nguvu ya kupiga kura huhama mwanzoni mwa enzi inayofuata. Hadi wakati huo, DRep wako wa sasa huitumia.",
+      "answers": "Majibu yako yanafuata ukabidhi wako na yanaendelea kuhesabiwa.",
+      "notes": "Madokezo yaliyofungwa kwa DRep wako wa sasa yanabaki kwake hadi uyatume upya.",
+      "record": "ADA yako inabaki kwenye pochi yako, na rekodi yako inahifadhi kipindi cha awali cha ukabidhi.",
+      "transaction": "Muamala huu",
+      "certificate": "Cheti kimoja cha ukabidhi wa kura, kilichosainiwa kwa ufunguo wako wa dau. Unalipa ada ya mtandao inayoonyeshwa kwenye pochi kabla ya kusaini.",
+      "noDeposit": "Hakuna amana inayohitajika kwa ufunguo wa dau uliosajiliwa.",
+      "delegationChanged": "Ugawaji wako wa sasa umebadilika tangu ulipofungua ukaguzi huu. Funga kidirisha hiki na uanze tena."
+    },
     "record": {
       "navigation": "Sehemu za Kituo cha Kura",
       "live": "Hatua zilizo wazi",

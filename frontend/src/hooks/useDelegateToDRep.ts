@@ -10,7 +10,10 @@ import { useWallet, ModalType, useModals } from '@/context/globalContext';
 import { pollTransaction } from '@/lib';
 import { AuthMethod } from '../../types/auth';
 import { useTranslations } from 'next-intl';
-import type { TransactionReview } from '../../types/transactionReview';
+import type {
+  DelegationMatchContext,
+  TransactionReview,
+} from '../../types/transactionReview';
 import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
 import { transactionReason } from '@/lib/transactionOutcome';
 import { trackTransaction } from '@/lib/trackTransaction';
@@ -20,6 +23,7 @@ const pendingDelegations = new Map<string, { reopen: () => void }>();
 
 type DelegateOptions = {
   isRetired?: boolean;
+  match?: DelegationMatchContext;
 };
 
 export const useDelegateTodRep = () => {
@@ -55,6 +59,7 @@ export const useDelegateTodRep = () => {
     dRepId: string,
     review: TransactionReview,
     retirementDeposit: string | undefined,
+    options?: DelegateOptions,
   ) => {
     const targetName = review.delegation?.targetName ?? dRepId;
     const currentName = review.delegation?.currentName ?? null;
@@ -78,7 +83,7 @@ export const useDelegateTodRep = () => {
           retried = true;
           closeModal(ModalType.DELEGATION_RESULT);
           active.current = false;
-          void latestDelegate.current?.(dRepId);
+          void latestDelegate.current?.(dRepId, options);
         },
       });
     };
@@ -156,6 +161,15 @@ export const useDelegateTodRep = () => {
     options?: DelegateOptions,
   ) => {
     if (!dRepId) return;
+    if (
+      options?.match &&
+      (!isConnected ||
+        !stakeKey ||
+        stakeKeyBech32 !== options.match.stakeAddress)
+    ) {
+      addErrorAlert(t('walletMismatch'));
+      return;
+    }
     const pending = pendingDelegations.get(stakeKeyBech32);
     if (pending) {
       pending.reopen();
@@ -191,6 +205,7 @@ export const useDelegateTodRep = () => {
         ownDrepRetirement: { id: dRepIdBech32, deposit: retirementDeposit },
       }),
       isRetired: Boolean(options?.isRetired),
+      ...(options?.match && { match: options.match }),
       stakeKey,
       stakeAddress: stakeKeyBech32,
       registrationRequired: !registeredStakeKeysListState.length,
@@ -198,7 +213,7 @@ export const useDelegateTodRep = () => {
       onCancel: cancel,
       onContinue: (review) => {
         closeModal(ModalType.DELEGATION);
-        void processDelegation(dRepId, review, retirementDeposit);
+        void processDelegation(dRepId, review, retirementDeposit, options);
       },
     });
   };

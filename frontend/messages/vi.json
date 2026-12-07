@@ -4827,6 +4827,32 @@
     }
   },
   "votingCenter": {
+    "match": {
+      "title": "DRep bỏ phiếu giống bạn",
+      "rule": "Mức độ phù hợp so sánh câu trả lời của bạn với phiếu bầu của họ. Đây không phải lời khuyên và không ai được ưu tiên.",
+      "loading": "Đang tải mức độ phù hợp của DRep…",
+      "error": "Không thể tải mức độ phù hợp của DRep",
+      "retry": "Thử lại",
+      "retryHelp": "Hãy thử tải lại mức độ phù hợp.",
+      "tooFew": "Quá ít hành động chung. Bạn đã trả lời {count, number} hành động đã đóng. DRep xuất hiện khi có ít nhất năm hành động chung.",
+      "score": "{percent}, {matched, number} trên {total, number} hành động chung",
+      "current": "DRep của bạn",
+      "redelegate": "Ủy quyền lại",
+      "redelegateTo": "Ủy quyền lại cho {name}",
+      "compare": "So sánh mọi DRep trong danh bạ",
+      "now": "Hiện tại",
+      "newDrep": "DRep mới",
+      "scoreUnavailable": "Không có điểm phù hợp",
+      "changes": "Điều gì thay đổi",
+      "power": "Quyền biểu quyết chuyển vào đầu epoch tiếp theo. DRep hiện tại tiếp tục sử dụng quyền này cho đến lúc đó.",
+      "answers": "Câu trả lời đi theo ủy quyền của bạn và tiếp tục được tính.",
+      "notes": "Ghi chú được mã hóa cho DRep hiện tại vẫn dành cho họ trừ khi bạn gửi lại.",
+      "record": "ADA vẫn ở trong ví và hồ sơ của bạn giữ lại giai đoạn ủy quyền cũ.",
+      "transaction": "Giao dịch này",
+      "certificate": "Một chứng chỉ ủy quyền biểu quyết, ký bằng khóa stake của bạn. Bạn trả phí mạng được hiển thị trong ví trước khi ký.",
+      "noDeposit": "Không cần đặt cọc nếu khóa stake đã được đăng ký.",
+      "delegationChanged": "Ủy quyền hiện tại của bạn đã thay đổi kể từ khi bạn mở phần xem lại này. Hãy đóng hộp thoại này và bắt đầu lại."
+    },
     "record": {
       "navigation": "Các mục của Trung tâm bỏ phiếu",
       "live": "Hành động đang mở",

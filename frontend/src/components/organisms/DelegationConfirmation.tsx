@@ -9,6 +9,9 @@ import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCu
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import getEpochParams from '@/services/requests/getEpochParams';
 import { QUERY_KEYS } from '@/constants/queryKeys';
+import { dRepPhraseProcessor } from '@/lib/utils';
+import { getDrepMatches } from '@/services/requests/drepMatch';
+import { useMatchScoreText } from '@/components/votingCenter/DrepMatchPanel';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { Button } from '../ui/Button';
 import { Alert } from '../ui/Alert';
@@ -37,6 +40,8 @@ function readableName(
 
 export function DelegationConfirmation(props: DelegationConfirmationProps) {
   const t = useTranslations('delegationReview');
+  const matchText = useTranslations('votingCenter.match');
+  const score = useMatchScoreText();
   const [retiredAccepted, setRetiredAccepted] = useState(false);
   const continued = useRef(false);
   const {
@@ -44,12 +49,47 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
     isCurrentDelegationLoading,
     isCurrentDelegationError,
   } = useGetAdaHolderCurrentDelegationQuery(props.stakeKey);
-  const { dRep: target, isDRepLoading: isTargetLoading } =
-    useGetSingleDRepQuery(props.targetId);
+  const {
+    dRep: target,
+    isDRepLoading: isTargetLoading,
+    isDRepFetching: isTargetFetching,
+    fetchError: targetError,
+  } = useGetSingleDRepQuery(props.targetId);
+  const match = props.match;
+  const targetPending = isTargetLoading || (match && isTargetFetching);
+  const targetUnavailable = Boolean(
+    match && !targetPending && (targetError || !target),
+  );
   const warnRetired =
     !retiredAccepted && (props.isRetired || Boolean(target?.retired));
   const currentId = currentDelegation?.drep_view;
   const { dRep: current } = useGetSingleDRepQuery(currentId ?? undefined);
+  const currentKey = currentId ? dRepPhraseProcessor(currentId) : undefined;
+  const currentChanged =
+    !!match &&
+    !isCurrentDelegationLoading &&
+    currentDelegation !== undefined &&
+    currentKey !== dRepPhraseProcessor(match.currentId);
+  const currentMatch = useQuery({
+    queryKey: [
+      'voting-center',
+      match?.stakeAddress,
+      'current-drep-match',
+      currentKey,
+    ],
+    enabled: Boolean(
+      match && currentKey && !currentChanged && !match.currentScore,
+    ),
+    queryFn: ({ signal }) =>
+      getDrepMatches(match!.stakeAddress, signal, currentKey),
+    retry: false,
+    gcTime: 0,
+  });
+  const currentScore =
+    match?.currentScore ??
+    currentMatch.data?.find(
+      (row) => dRepPhraseProcessor(row.view) === currentKey,
+    )?.match;
   const protocol = useQuery<Protocol>({
     queryKey: [QUERY_KEYS.getEpochParamsKey, 'delegation-review'],
     queryFn: getEpochParams,
@@ -61,7 +101,9 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
     : t('nobody');
   // Wait for the target too, so a retired DRep always gets its warning.
   const ready =
-    !isTargetLoading &&
+    !targetPending &&
+    !targetUnavailable &&
+    !currentChanged &&
     !isCurrentDelegationLoading &&
     !isCurrentDelegationError &&
     currentDelegation !== undefined &&
@@ -74,18 +116,59 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
   if (isCurrentDelegationError) currentDisplay = t('unavailable');
   const summary = (
     <>
-      <p>{t(currentId ? 'replacing' : 'changes', { name: currentName })}</p>
+      {!match && (
+        <p>{t(currentId ? 'replacing' : 'changes', { name: currentName })}</p>
+      )}
       <dl className="grid min-w-0 gap-2">
         <dt className="type-caption text-text-secondary">{t('drepId')}</dt>
         <dd className="font-mono wrap-anywhere">{props.targetId}</dd>
-        <dt className="type-caption text-text-secondary">{t('current')}</dt>
+        <dt className="type-caption text-text-secondary">
+          {match ? matchText('now') : t('current')}
+        </dt>
         <dd className="wrap-anywhere">
           {currentDisplay}
+          {match &&
+            !currentChanged &&
+            (currentScore ? (
+              <p>{score(currentScore)}</p>
+            ) : (
+              <p>
+                {matchText(
+                  currentMatch.isFetching ? 'loading' : 'scoreUnavailable',
+                )}
+              </p>
+            ))}
           {currentId && currentName !== currentId && (
             <span className="mt-1 block font-mono">{currentId}</span>
           )}
         </dd>
+        {match && (
+          <>
+            <dt className="type-caption text-text-secondary">
+              {matchText('newDrep')}
+            </dt>
+            <dd className="wrap-anywhere">
+              {name}
+              <p>{score(match.targetScore)}</p>
+            </dd>
+          </>
+        )}
       </dl>
+      {match && (
+        <div className="grid gap-2">
+          <p className="type-title-s">{matchText('changes')}</p>
+          <ul className="list-disc space-y-1 ps-5">
+            <li>{matchText('power')}</li>
+            <li>{matchText('answers')}</li>
+            <li>{matchText('notes')}</li>
+            <li>{matchText('record')}</li>
+          </ul>
+          <p className="type-title-s">{matchText('transaction')}</p>
+          <p>{matchText('certificate')}</p>
+          {!props.registrationRequired && <p>{matchText('noDeposit')}</p>}
+          <p>{matchText('rule')}</p>
+        </div>
+      )}
       {props.registrationRequired && ready && (
         <Alert
           kind="info"
@@ -104,15 +187,25 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
       {!ready && (
         <Alert
           kind={
-            isCurrentDelegationError || protocol.isError ? 'danger' : 'info'
+            isCurrentDelegationError ||
+            protocol.isError ||
+            targetUnavailable ||
+            currentChanged
+              ? 'danger'
+              : 'info'
           }
           title={t(
-            isCurrentDelegationError || protocol.isError
+            isCurrentDelegationError ||
+              protocol.isError ||
+              targetUnavailable ||
+              currentChanged
               ? 'unavailable'
               : 'loading',
           )}
         >
-          {t('waitForDetails')}
+          {currentChanged
+            ? matchText('delegationChanged')
+            : t('waitForDetails')}
         </Alert>
       )}
       {props.ownDrepRetirement && (

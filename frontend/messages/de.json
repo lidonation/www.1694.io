@@ -4827,6 +4827,32 @@
     }
   },
   "votingCenter": {
+    "match": {
+      "title": "DReps, die wie du abstimmen",
+      "rule": "Der Abgleich vergleicht deine Antworten mit ihren Stimmen. Er ist keine Empfehlung; niemand wird bevorzugt.",
+      "loading": "DRep-Übereinstimmungen werden geladen…",
+      "error": "DRep-Übereinstimmungen konnten nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "retryHelp": "Lade die Übereinstimmungen erneut.",
+      "tooFew": "Zu wenige gemeinsame Aktionen. Du hast {count, plural, one {# abgeschlossene Aktion} other {# abgeschlossene Aktionen}} beantwortet. DReps erscheinen ab fünf gemeinsamen Aktionen.",
+      "score": "{percent}, {matched, number} von {total, number} gemeinsamen Aktionen",
+      "current": "Dein DRep",
+      "redelegate": "Neu delegieren",
+      "redelegateTo": "An {name} neu delegieren",
+      "compare": "Alle DReps im Verzeichnis vergleichen",
+      "now": "Aktuell",
+      "newDrep": "Neuer DRep",
+      "scoreUnavailable": "Übereinstimmung nicht verfügbar",
+      "changes": "Was sich ändert",
+      "power": "Die Stimmkraft wechselt zu Beginn der nächsten Epoche. Bis dahin stimmt dein aktueller DRep damit ab.",
+      "answers": "Deine Antworten folgen deiner Delegation und zählen weiterhin.",
+      "notes": "Für deinen aktuellen DRep verschlüsselte Notizen bleiben für ihn verschlüsselt, bis du sie erneut sendest.",
+      "record": "Deine ADA bleiben in deiner Wallet. Dein Verlauf behält den bisherigen Delegationszeitraum.",
+      "transaction": "Diese Transaktion",
+      "certificate": "Ein Stimmdelegationszertifikat, signiert mit deinem Stake-Schlüssel. Die Netzwerkgebühr zahlst du; sie wird vor der Signatur in deiner Wallet angezeigt.",
+      "noDeposit": "Für einen registrierten Stake-Schlüssel ist keine Einlage nötig.",
+      "delegationChanged": "Deine aktuelle Delegation hat sich geändert, seit du diese Prüfung geöffnet hast. Schließe diesen Dialog und beginne erneut."
+    },
     "record": {
       "navigation": "Abstimmungszentrale: Ansichten",
       "live": "Laufende Governance-Aktionen",

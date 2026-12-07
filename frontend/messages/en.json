@@ -4827,6 +4827,32 @@
     }
   },
   "votingCenter": {
+    "match": {
+      "title": "DReps who vote like you",
+      "rule": "A match compares your answers with their votes. It is not advice, and nothing here is promoted.",
+      "loading": "Loading DRep matches…",
+      "error": "Could not load DRep matches",
+      "retry": "Try again",
+      "retryHelp": "Try loading the matches again.",
+      "tooFew": "Too few shared actions. You answered {count, plural, one {# closed action} other {# closed actions}}. A DRep appears after you share at least five actions.",
+      "score": "{percent}, {matched, number} of {total, number} shared actions",
+      "current": "Your DRep",
+      "redelegate": "Redelegate",
+      "redelegateTo": "Redelegate to {name}",
+      "compare": "Compare every DRep in the directory",
+      "now": "Now",
+      "newDrep": "New DRep",
+      "scoreUnavailable": "Match score unavailable",
+      "changes": "What changes",
+      "power": "Voting power moves at the start of the next epoch. Your current DRep votes with it until then.",
+      "answers": "Your answers follow your delegation and keep counting.",
+      "notes": "Notes sealed to your current DRep stay sealed to them unless you resend them.",
+      "record": "Your ADA stays in your wallet, and Your record keeps the old delegation period.",
+      "transaction": "This transaction",
+      "certificate": "One vote delegation certificate, signed with your stake key. You pay the network fee, shown in your wallet before signing.",
+      "noDeposit": "No deposit is needed for a registered stake key.",
+      "delegationChanged": "Your current delegation has changed since you opened this review. Close this dialog and start again."
+    },
     "record": {
       "navigation": "Voting Center views",
       "live": "Live actions",
