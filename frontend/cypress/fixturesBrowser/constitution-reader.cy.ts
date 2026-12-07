@@ -1,3 +1,5 @@
+import 'cypress-axe';
+
 const route = '/en/learn/cardano-governance-constitution';
 
 describe('Constitution reader', () => {
@@ -39,5 +41,80 @@ describe('Constitution reader', () => {
           expect($body.getBoundingClientRect().width).to.be.closeTo(720, 1);
         });
       });
+  });
+
+  it('chooses versions from the keyboard in Version history and keeps the page in its width', () => {
+    const from = '#version-history ~ [role=group] [role=combobox]:first';
+    const compare = () =>
+      cy.contains('#version-history ~ [role=group] a', /^Compare$/);
+    cy.viewport(320, 900);
+    cy.visit(route);
+    cy.get(from)
+      .scrollIntoView()
+      .should('contain.text', 'Cardano Constitution 1 (v1.0)')
+      .and('have.attr', 'aria-haspopup', 'listbox')
+      .and('have.attr', 'aria-expanded', 'false');
+    compare().should('have.attr', 'href', `${route}?from=1.0&to=2.4`);
+    cy.contains('button', 'Swap').click();
+    compare().should('have.attr', 'href', `${route}?from=2.4&to=1.0`);
+    cy.contains('button', 'Swap').click();
+    compare().should('have.attr', 'href', `${route}?from=1.0&to=2.4`);
+    cy.get(from).focus();
+    cy.press(Cypress.Keyboard.Keys.DOWN);
+    cy.get(from).should('have.attr', 'aria-expanded', 'true');
+    cy.get('[role=listbox] [role=option][aria-selected=true]')
+      .should('contain.text', 'Cardano Constitution 1 (v1.0)')
+      .and('have.focus');
+    cy.document().then((doc) =>
+      expect(doc.documentElement.scrollWidth).to.be.at.most(320),
+    );
+    cy.injectAxe();
+    cy.checkA11y('#version-history ~ [role=group]');
+    cy.press(Cypress.Keyboard.Keys.DOWN);
+    cy.focused().should('contain.text', 'Interim Constitution');
+    // cy.press cannot send Enter or Escape in Electron; the option handles these keydowns itself.
+    cy.focused().type('{enter}');
+    cy.get(from).should('have.attr', 'aria-expanded', 'false');
+    cy.get('[role=listbox]').should('not.be.visible');
+    cy.get(from)
+      .should('have.focus')
+      .and('contain.text', 'Interim Constitution');
+    compare().should('have.attr', 'href', `${route}?from=interim&to=2.4`);
+    cy.press(Cypress.Keyboard.Keys.DOWN);
+    cy.get('[role=listbox]').should('be.visible');
+    cy.focused().type('{esc}');
+    cy.get(from).should('have.attr', 'aria-expanded', 'false');
+    cy.get('[role=listbox]').should('not.be.visible');
+    cy.get(from)
+      .should('have.focus')
+      .and('contain.text', 'Interim Constitution');
+    cy.get('.constitution-history-links a:visible').each(($link) =>
+      expect($link[0].getBoundingClientRect().height).to.be.at.least(44),
+    );
+  });
+
+  it('puts the guardrail cards side by side from 768px', () => {
+    const tops = (doc: Document) =>
+      [
+        'Checked by the script',
+        'Left to voters and the Constitutional Committee',
+      ].map((name) =>
+        [...doc.querySelectorAll('#guardrails ~ * h3, section h3')]
+          .find((heading) => heading.textContent === name)!
+          .getBoundingClientRect(),
+      );
+    cy.viewport(768, 900);
+    cy.visit(route);
+    cy.contains('h3', 'Checked by the script').scrollIntoView();
+    cy.document().should((doc) => {
+      const [checked, judged] = tops(doc);
+      expect(judged.top).to.be.closeTo(checked.top, 1);
+      expect(judged.left).to.be.greaterThan(checked.right);
+    });
+    cy.viewport(767, 900);
+    cy.document().should((doc) => {
+      const [checked, judged] = tops(doc);
+      expect(judged.top).to.be.greaterThan(checked.bottom);
+    });
   });
 });

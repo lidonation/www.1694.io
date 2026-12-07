@@ -13,23 +13,8 @@ import type {
   ConstitutionRowStatus,
 } from '@/lib/constitutionHistory';
 import type { ConstitutionTextResult } from '@/services/requests/getConstitutionText';
-import { CopyDocumentHash, GovernanceActionLink } from './VersionActions';
-
-const badgeKinds = {
-  in_force: 'success',
-  replaced: 'neutral',
-  not_ratified: 'danger',
-  proposed: 'neutral',
-  unconfirmed: 'neutral',
-} as const;
-
-const statusKeys = {
-  in_force: 'stInForce',
-  replaced: 'stReplaced',
-  not_ratified: 'stNotRatified',
-  proposed: 'stProposed',
-  unconfirmed: 'stUnconfirmed',
-} as const;
+import { CopyHash, GovernanceActionLink } from './VersionActions';
+import { versionBadge } from './versionStatus';
 
 /** When the version was in force, or when it was proposed and expired. */
 function LifecycleFacts({
@@ -108,6 +93,7 @@ export function VersionCard({
 }) {
   const t = useConstitutionReaderTranslations();
   const current = status === 'in_force';
+  const badge = versionBadge(version, status);
   const noAction = version.id === 'interim' ? t('fNoAction') : '—';
   const host =
     result?.textSource ?? (original ? new URL(original).hostname : null);
@@ -123,13 +109,7 @@ export function VersionCard({
         <dt>{t('fVersion')}</dt>
         <dd className="flex flex-wrap items-center gap-2">
           <span lang="en">{version.name}</span>
-          <Badge kind={badgeKinds[status]}>
-            {t(
-              version.id === 'interim' && status === 'replaced'
-                ? 'stInterim'
-                : statusKeys[status],
-            )}
-          </Badge>
+          <Badge kind={badge.kind}>{t(badge.key)}</Badge>
         </dd>
         <LifecycleFacts version={version} network={network} status={status} />
         <dt>{t('fAction')}</dt>
@@ -145,9 +125,11 @@ export function VersionCard({
           {version.anchor ? (
             <>
               <code className="type-mono-small">{version.anchor.hash}</code>
-              <CopyDocumentHash
+              <CopyHash
                 key={version.anchor.hash}
                 hash={version.anchor.hash}
+                label={t('copyHash')}
+                failedLabel={t('copyFailed')}
               />
             </>
           ) : (
