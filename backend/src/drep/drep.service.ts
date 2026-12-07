@@ -1,3 +1,6 @@
+import { readDRepRationaleRate } from '../governance/drep-rationale-rate';
+import type { DRepRationaleRate } from '../common/drep-scorecard.types';
+import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { fetchVoteRationale } from './vote-rationale';
 import type { DRepVotesFilters } from 'src/common/drep-votes.types';
@@ -995,6 +998,49 @@ export class DrepService {
 
   async getClaimedProfiles(voterId: string) {
     return this.drepRepository.getClaimedProfiles(voterId);
+  }
+
+  private readonly rationaleRates = new Map<
+    string,
+    { expires: number; read: Promise<DRepRationaleRate> }
+  >();
+  private activeRationaleReads = 0;
+
+  getRationaleRate(voterId: string): Promise<DRepRationaleRate> {
+    const voter = snapshotDrepAlias(voterId);
+    if (!/^drep1[a-z0-9]{53}$/.test(voter)) throw new NotFoundException();
+    const existing = this.rationaleRates.get(voter);
+    if (existing && existing.expires > Date.now()) return existing.read;
+    if (this.activeRationaleReads >= 2)
+      throw new ServiceUnavailableException('DRep rationale rate unavailable');
+    if (this.rationaleRates.size >= 128 && !existing) {
+      const first = [...this.rationaleRates].find(
+        ([, entry]) => entry.expires !== Infinity,
+      );
+      if (first) this.rationaleRates.delete(first[0]);
+    }
+    this.activeRationaleReads++;
+    const entry = {
+      expires: Infinity,
+      read: readDRepRationaleRate(this.blockfrostService, voter)
+        .then(
+          (result) => {
+            entry.expires = Date.now() + 10 * 60_000;
+            return result;
+          },
+          () => {
+            entry.expires = Date.now() + 30_000;
+            throw new ServiceUnavailableException(
+              'DRep rationale rate unavailable',
+            );
+          },
+        )
+        .finally(() => {
+          this.activeRationaleReads--;
+        }),
+    };
+    this.rationaleRates.set(voter, entry);
+    return entry.read;
   }
 
   async getGovernanceParticipation(voterId: string) {
