@@ -3,18 +3,13 @@ import { urls } from '@/constants/urls';
 import { entityDetailChangeSchema } from '@/lib/entityDetails';
 import { isEntitySlug } from '@/lib/entityRoutes';
 
-/** The queues with a screen, in the column's order (spec 18 section 4). */
-export const reviewQueues = [
-  'claims',
-  'disputes',
-  'changes',
-  'plutus',
-  'ties',
-] as const;
-export type ReviewQueue = (typeof reviewQueues)[number];
-/** Every first segment under /review: the queues, then the look-up. */
-export const reviewSections = [...reviewQueues, 'entities'] as const;
-export type ReviewSection = (typeof reviewSections)[number];
+export {
+  reviewQueues,
+  reviewSections,
+  type ReviewQueue,
+  type ReviewSection,
+} from '@/lib/reviewRoutes';
+
 /** Queues the review API counts and lists today. */
 export const countedQueues = ['claims', 'disputes', 'changes'] as const;
 export type CountedQueue = (typeof countedQueues)[number];

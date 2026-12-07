@@ -3,23 +3,16 @@ import { notFound } from 'next/navigation';
 import { ReviewArea } from '@/components/review/ReviewArea';
 import { isEntitySlug } from '@/lib/entityRoutes';
 import { sectionLabels } from '@/lib/reviewCopy';
-import {
-  isReviewId,
-  reviewSections,
-  type ReviewSection,
-} from '@/services/requests/reviewer';
+import { isReviewSection } from '@/lib/reviewRoutes';
+import { isReviewId } from '@/services/requests/reviewer';
 
 type Params = { params: Promise<{ parts?: string[] }> };
 
 /** An address this area has a page for; anything else is the site's not-found page. */
 function parse(parts: string[]) {
-  const [section, id] = parts as [ReviewSection | undefined, string?];
+  const [section, id] = parts as [string | undefined, string?];
   if (!section) return parts.length ? null : { section: undefined };
-  if (
-    !(reviewSections as readonly string[]).includes(section) ||
-    parts.length > 2
-  )
-    return null;
+  if (!isReviewSection(section) || parts.length > 2) return null;
   if (id === undefined) return { section };
   const valid =
     section === 'claims' || section === 'disputes'

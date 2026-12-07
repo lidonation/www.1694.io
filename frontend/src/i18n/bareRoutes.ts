@@ -1,3 +1,5 @@
+import { hasReviewItems, isReviewSection } from '@/lib/reviewRoutes';
+
 // Keep in step with production pages; bareRoutes.test.ts checks filesystem parity.
 export const bareRoutePatterns = [
   '/analytics',
@@ -72,13 +74,11 @@ export function isBarePagePath(pathname: string): boolean {
   if (segments[0] === 'review') {
     if (segments.length === 1) return true;
     const section = segments[1];
-    // Plutus scripts and Ties have no item pages until #521 and #619.
-    const items = ['claims', 'disputes', 'changes', 'entities'];
     return (
-      ['plutus', 'ties', ...items].includes(section) &&
+      isReviewSection(section) &&
       (segments.length === 2 ||
         (segments.length === 3 &&
-          items.includes(section) &&
+          hasReviewItems(section) &&
           Boolean(segments[2])))
     );
   }
