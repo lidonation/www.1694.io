@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen, within } from '@testing-library/react';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -36,6 +36,7 @@ vi.mock('@/services/requests/donorNames', async (original) => ({
   getMyDonations: state.mine,
 }));
 let client: QueryClient;
+const reviewApi = vi.fn();
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
@@ -139,7 +140,11 @@ beforeEach(() => {
   localStorage.setItem('wallet_data_name', JSON.stringify('eternl'));
   Object.assign(window, { cardano: { eternl: { name: 'Eternl' } } });
   state.disconnect.mockResolvedValue(undefined);
+  // The review API answers 404 to everyone off the reviewers' list.
+  reviewApi.mockResolvedValue(new Response(null, { status: 404 }));
+  vi.stubGlobal('fetch', reviewApi);
 });
+afterEach(() => vi.unstubAllGlobals());
 test('signed out shows one connect action and network, never wallet choices or owner links', async () => {
   renderUi(<WalletDropdown />);
   const menu = await open();
@@ -534,3 +539,66 @@ test('does not show a donations row for an empty wallet', async () => {
     within(menu).queryByRole('menuitem', { name: 'My donations' }),
   ).toBeNull();
 });
+
+test('a reviewer sees Review with the number waiting in both account menus; nobody else does', async () => {
+  Object.assign(state, { connected: true });
+  reviewApi.mockImplementation(async () =>
+    Response.json({ claims: 4, disputes: 2, changes: 3, total: 9 }),
+  );
+  const view = renderUi(
+    <MenuTestProviders>
+      <Dropdown />
+      <MobileMenuAccount onNavigate={vi.fn()} />
+    </MenuTestProviders>,
+  );
+  const mobile = await screen.findByRole('link', { name: /^Review 9 waiting/ });
+  expect(mobile).toHaveAttribute('href', '/en/review');
+  expect(mobile).toHaveTextContent(
+    'Only accounts on the reviewers’ list see this.',
+  );
+  const menu = await open();
+  const item = within(menu).getByRole('menuitem', {
+    name: /^Review 9 waiting/,
+  });
+  expect(item).toHaveAttribute('href', '/en/review');
+  expect(new URL(reviewApi.mock.calls[0][0], 'http://api.test').pathname).toBe(
+    '/entity-review/queues',
+  );
+  expect(reviewApi.mock.calls[0][1]).toMatchObject({ credentials: 'include' });
+  await expectNoAxeViolations(view.container);
+
+  // Signing out removes it without a reload.
+  Object.assign(state, { connected: false });
+  view.rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <MenuTestProviders>
+        <Dropdown />
+      </MenuTestProviders>
+    </NextIntlClientProvider>,
+  );
+  expect(screen.queryByRole('link', { name: /^Review/ })).toBeNull();
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+  expect(screen.queryByRole('menuitem', { name: /^Review/ })).toBeNull();
+});
+
+test.each([
+  ['404', () => new Response(null, { status: 404 })],
+  ['a failure', () => new Response(null, { status: 500 })],
+])(
+  'a counts answer of %s shows no Review item and no error',
+  async (_, answer) => {
+    Object.assign(state, { connected: true, owner: true });
+    reviewApi.mockImplementation(async () => answer());
+    renderUi(
+      <MenuTestProviders>
+        <MobileMenuAccount onNavigate={vi.fn()} />
+      </MenuTestProviders>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(reviewApi).toHaveBeenCalled();
+    expect(screen.queryByRole('link', { name: /^Review/ })).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  },
+);

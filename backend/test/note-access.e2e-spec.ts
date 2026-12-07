@@ -39,7 +39,7 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
   });
   const jwt = new JwtService({ secret: 'notes-test-only' });
   const cookie = (id: number, stakeKey: string, expiresIn = '1h') =>
-    `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey, loginMethod: 'hot_wallet' }, { expiresIn: expiresIn as '1h' })}`;
+    `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: expiresIn as '1h' })}`;
   const http = () => request(app.getHttpServer() as Server);
   const get = (path = '/notes/all', session?: string) => {
     const call = http().get(path);

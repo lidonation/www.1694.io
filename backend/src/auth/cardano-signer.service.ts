@@ -22,6 +22,20 @@ import type {
   StakeSignature,
 } from './bound-challenge.contract';
 
+import type {
+  GovernanceIdentity,
+  GovernanceLogin,
+} from './governance-session.contract';
+import { canonicalClaimDrep } from 'src/drep/claim-proof';
+import { verifyGovtoolProof } from './govtool-proof';
+
+type GovernanceChallenge = GovernanceIdentity & {
+  challengeId: string;
+  networkId: number;
+  dataHex: string;
+  expiresAt: string;
+};
+
 type RedisClient = Awaited<ReturnType<Queue['getBackend']>['client']>;
 
 const TEN_MINUTES = 600;
@@ -148,8 +162,21 @@ export class CardanoSignerService {
     }
   }
 
+  private signInPrefix(
+    networkId: number,
+    purpose: 'cardano_signer' | 'browser_wallet',
+  ) {
+    const prefix = this.prefix(networkId);
+    return purpose === 'browser_wallet' ? `${prefix}:browser-wallet` : prefix;
+  }
+
+  verifyBrowserWallet(input: StakeSignature) {
+    return this.verifyAndConsume(input, undefined, 'browser_wallet');
+  }
+
   async createChallenge(
     input: CardanoSignerChallengeInput,
+    purpose: 'cardano_signer' | 'browser_wallet' = 'cardano_signer',
   ): Promise<CardanoSignerChallenge> {
     const { address, canonical } = this.address(input.stakeAddress);
     const networkId = this.networkId();
@@ -158,7 +185,10 @@ export class CardanoSignerService {
     const expiresAt = new Date(Date.now() + TEN_MINUTES * 1000).toISOString();
     const dataHex = Buffer.from(
       JSON.stringify({
-        purpose: 'Sign in to 1694.io',
+        purpose:
+          purpose === 'browser_wallet'
+            ? 'Sign in to 1694.io with your browser wallet'
+            : 'Sign in to 1694.io',
         domain: this.domain(),
         networkId,
         stakeAddress: canonical,
@@ -173,7 +203,7 @@ export class CardanoSignerService {
       expiresAt,
       networkId,
     };
-    const prefix = this.prefix(networkId);
+    const prefix = this.signInPrefix(networkId, purpose);
     const addressHash = createHash('sha256').update(canonical).digest('hex');
     try {
       const client = await this.redis();
@@ -191,6 +221,112 @@ export class CardanoSignerService {
       if (error instanceof HttpException) throw error;
       return fail('service_unavailable', 503);
     }
+  }
+
+  private governanceIdentity(input: GovernanceIdentity): GovernanceIdentity {
+    if (input.role === 'drep') {
+      return {
+        role: input.role,
+        credential: canonicalClaimDrep(input.credential),
+      };
+    }
+    const { address, canonical } = this.address(input.credential, true);
+    if (address.network_id() !== this.networkId())
+      return fail('wrong_network', 400);
+    return { role: input.role, credential: canonical };
+  }
+
+  async createGovernanceChallenge(
+    input: GovernanceIdentity,
+  ): Promise<GovernanceChallenge> {
+    const identity = this.governanceIdentity(input);
+    const networkId = this.networkId();
+    const challengeId = randomUUID();
+    const expiresAt = new Date(Date.now() + TEN_MINUTES * 1000).toISOString();
+    const dataHex = Buffer.from(
+      JSON.stringify({
+        purpose: 'Sign in to the 1694.io Voting Center',
+        domain: this.domain(),
+        ...identity,
+        networkId,
+        challengeId,
+        expiresAt,
+      }),
+    ).toString('hex');
+    const challenge = {
+      ...identity,
+      networkId,
+      challengeId,
+      expiresAt,
+      dataHex,
+    };
+    const prefix = `${this.prefix(networkId)}:governance:${identity.role}`;
+    const fingerprint = createHash('sha256')
+      .update(identity.credential)
+      .digest('hex');
+    try {
+      const client = await this.redis();
+      const issued: unknown = await client.runCommand('authChallengeIssue', [
+        `${prefix}:issued:${fingerprint}`,
+        `${prefix}:challenge:`,
+        challengeId,
+        JSON.stringify(challenge),
+        String(ISSUE_WINDOW),
+        String(TEN_MINUTES),
+      ]);
+      if (typeof issued !== 'string') throw new Error('Not issued');
+      return JSON.parse(issued) as GovernanceChallenge;
+    } catch {
+      return fail('service_unavailable', 503);
+    }
+  }
+
+  async verifyGovernanceChallenge(
+    input: GovernanceLogin,
+  ): Promise<GovernanceIdentity & { networkId: number }> {
+    const identity = this.governanceIdentity(input);
+    const networkId = this.networkId();
+    const id = `${this.prefix(networkId)}:governance:${identity.role}:challenge:${input.challengeId}`;
+    const client = await this.redis();
+    let stored: string | null;
+    try {
+      stored = await client.get(id);
+    } catch {
+      return fail('service_unavailable', 503);
+    }
+    if (!stored) return fail('challenge_expired');
+    const challenge = JSON.parse(stored) as GovernanceChallenge;
+    if (Date.parse(challenge.expiresAt) <= Date.now())
+      return fail('challenge_expired');
+    if (
+      challenge.role !== identity.role ||
+      challenge.credential !== identity.credential ||
+      challenge.networkId !== networkId
+    )
+      return fail('invalid_signature');
+    try {
+      await verifyGovtoolProof({
+        identifier: identity.credential,
+        key: input.signatureKey,
+        signature: input.signature,
+        message: Buffer.from(challenge.dataHex, 'hex').toString('utf8'),
+        networkId,
+      });
+    } catch {
+      return fail('invalid_signature');
+    }
+    let consumed: unknown;
+    try {
+      consumed = await client.runCommand('authChallengeConsume', [id, stored]);
+    } catch {
+      return fail('service_unavailable', 503);
+    }
+    if (consumed !== 1) return fail('challenge_expired');
+    return { ...identity, networkId };
+  }
+
+  configuredNetworkId() {
+    return this.networkId();
   }
 
   /** Shared by donor naming and entity wallet links, never by sign-in. */
@@ -277,12 +413,13 @@ export class CardanoSignerService {
   async verifyAndConsume(
     input: StakeSignature,
     binding?: ProofBinding,
+    purpose: 'cardano_signer' | 'browser_wallet' = 'cardano_signer',
   ): Promise<string> {
     if (!input.challengeId) return fail('challenge_expired');
     const networkId = this.networkId();
     const prefix = binding
       ? `${this.prefix(networkId)}:proof:${binding.purpose}`
-      : this.prefix(networkId);
+      : this.signInPrefix(networkId, purpose);
     const id = `${prefix}:challenge:${input.challengeId}`;
     if (binding) await this.getBoundChallenge(input.challengeId, binding);
     const client = await this.redis();

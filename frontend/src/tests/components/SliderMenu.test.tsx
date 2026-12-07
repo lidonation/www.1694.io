@@ -8,6 +8,12 @@ import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { expectNoAxeViolations } from './ui/helpers';
 import messages from '../../../messages/en.json';
 
+// Rendered without a query client: no Review item.
+vi.mock('@/components/review/ReviewMenuEntry', async (original) => ({
+  ...(await original<object>()),
+  useReviewMenu: () => null,
+}));
+
 const state = vi.hoisted(() => ({
   path: '/de',
   connected: false,

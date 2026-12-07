@@ -1,3 +1,5 @@
+import { hasReviewItems, isReviewSection } from '@/lib/reviewRoutes';
+
 // Keep in step with production pages; bareRoutes.test.ts checks filesystem parity.
 export const bareRoutePatterns = [
   '/analytics',
@@ -71,11 +73,13 @@ export function isBarePagePath(pathname: string): boolean {
     return false;
   if (segments[0] === 'review') {
     if (segments.length === 1) return true;
-    const queue = segments[1];
-    if (queue === 'changes') return segments.length === 2;
+    const section = segments[1];
     return (
-      (queue === 'claims' || queue === 'disputes') &&
-      (segments.length === 2 || (segments.length === 3 && Boolean(segments[2])))
+      isReviewSection(section) &&
+      (segments.length === 2 ||
+        (segments.length === 3 &&
+          hasReviewItems(section) &&
+          Boolean(segments[2])))
     );
   }
   return bareRoutePatterns.some((pattern) => {

@@ -74,7 +74,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
   });
   const http = () => request(app.getHttpServer() as Server);
   const cookie = (i: number) =>
-    `${SESSION_COOKIE}=${jwt.sign({ sub: i + 1, stakeKey: actors[i], loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+    `${SESSION_COOKIE}=${jwt.sign({ sub: i + 1, stakeKey: actors[i], loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: '1h' })}`;
   const patch = (i = 1, slug = 'detail-test') =>
     http()
       .patch(`/entities/${slug}/details`)
@@ -96,12 +96,21 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
     );
     return { ...change, newValue: change.newValue as { light: string } };
   };
+  /** One change decided through the entity's batch route, the only reviewer write. */
   const decide = (id: string, decision = 'approve', extra = {}) =>
     http()
-      .post(`/entity-review/details/${id}/decide`)
+      .post('/entity-review/details/entities/ent_detail_test/decisions')
       .set('Origin', origin)
       .set('Cookie', cookie(0))
-      .send({ decision, ...extra });
+      .send({
+        changes: [
+          {
+            id,
+            decision: decision === 'decline' ? 'refuse' : decision,
+            ...extra,
+          },
+        ],
+      });
   beforeAll(async () => {
     admin = await new DataSource({ type: 'postgres', url }).initialize();
     await admin.query(`CREATE SCHEMA "${schema}"`);
@@ -291,6 +300,21 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       .get('/entity-review/details')
       .set('Cookie', cookie(1))
       .expect(404);
+  });
+  it('has no one-change route: the screens save an entity’s changes together', async () => {
+    const change = (await ownBody()).changes.find(
+      (c: { state: string }) => c.state === 'pending',
+    );
+    await http()
+      .post(`/entity-review/details/${change.id}/decide`)
+      .set('Origin', origin)
+      .set('Cookie', cookie(0))
+      .send({ decision: 'approve' })
+      .expect(404);
+    expect(
+      (await ownBody()).changes.find((c: { id: string }) => c.id === change.id)
+        .state,
+    ).toBe('pending');
   });
   it('supersedes each pending field, rejects stale/double decisions and publishes only approval', async () => {
     const before = (await ownBody()).changes.find(

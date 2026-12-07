@@ -105,7 +105,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
     };
     const jwt = new JwtService({ secret: 'upload-boundary-test' });
     const cookie = (actor = 1) =>
-      `__Host-session1694=${jwt.sign({ sub: actor, stakeKey: `stake${actor}`, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+      `__Host-session1694=${jwt.sign({ sub: actor, stakeKey: `stake${actor}`, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: '1h' })}`;
     const http = () => request(app.getHttpServer() as Server);
     const postFile = (path: string, actor = 1, bytes = png) =>
       http()

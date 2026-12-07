@@ -37,11 +37,9 @@ import {
 } from '../entity-registry/entity-profile.contract';
 import {
   detailChangeIdSchema,
-  decideEntityDetailSchema,
   decideEntityDetailsSchema,
   type DecideEntityDetails,
   editEntityDetailsSchema,
-  type DecideEntityDetail,
   type EditEntityDetails,
 } from './entity-details.contract';
 import { EntityDetailsService } from './entity-details.service';
@@ -101,19 +99,6 @@ export class EntityDetailReviewController {
   @Header('Cache-Control', 'no-store')
   queue(@Query(new ZodValidationPipe(entityPageSchema)) page: EntityPageQuery) {
     return this.details.queue(page);
-  }
-  @Post(':id/decide')
-  @HttpCode(200)
-  @Header('Cache-Control', 'no-store')
-  decide(
-    @Param('id', new ZodValidationPipe(detailChangeIdSchema)) id: string,
-    @Req() req: EntityReviewRequest,
-    @Body(
-      new ZodValidationPipe(decideEntityDetailSchema, { required: ['reason'] }),
-    )
-    input: DecideEntityDetail,
-  ) {
-    return this.details.decide(id, req.entityReviewer, input);
   }
   @Post('entities/:entityId/decisions')
   @HttpCode(200)

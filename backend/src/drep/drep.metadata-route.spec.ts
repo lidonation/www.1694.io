@@ -72,6 +72,7 @@ beforeAll(async () => {
     sub: 1,
     stakeKey: 'stake1test',
     loginMethod: 'hot_wallet',
+    browserWalletChallengeVerified: true,
     exp: Math.floor(Date.now() / 1000) + 600,
   });
   app = module.createNestApplication({ logger: false });
@@ -87,6 +88,7 @@ it('refuses an absent, invalid or expired session before the limiter or fetch', 
     sub: 1,
     stakeKey: 'stake1test',
     loginMethod: 'hot_wallet',
+    browserWalletChallengeVerified: true,
     exp: 1,
   });
   for (const cookie of [

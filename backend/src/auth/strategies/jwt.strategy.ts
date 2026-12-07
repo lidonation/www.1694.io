@@ -4,7 +4,7 @@ import { Strategy } from 'passport-jwt';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
-import { JwtPayload } from '../auth.dto';
+import { JwtPayload, LoginMethod } from '../auth.dto';
 import { Signature } from 'src/entities/signatures.entity';
 import { sessionCookieExtractor } from '../session-cookie';
 
@@ -29,6 +29,22 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
+    if (
+      payload.loginMethod === LoginMethod.HOT_WALLET &&
+      payload.browserWalletChallengeVerified !== true
+    ) {
+      throw new UnauthorizedException(
+        'Sign in again with a fresh browser-wallet challenge',
+      );
+    }
+    if (
+      !payload.loginMethod ||
+      !payload.exp ||
+      !payload.stakeKey ||
+      payload.sub === undefined
+    ) {
+      throw new UnauthorizedException('Invalid session');
+    }
     const signature = await this.voltaireService
       .getRepository<Signature>('Signature')
       .findOne({
@@ -42,9 +58,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Invalid token - signature not found');
     }
 
-    if (!payload.loginMethod || !payload.exp) {
-      throw new UnauthorizedException('Invalid session');
-    }
     return {
       ...signature,
       govtoolSessionId: payload.jti,

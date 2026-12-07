@@ -21,7 +21,7 @@ The details and ownership reads do not refetch on network reconnect, which would
 
 ## Changes waiting (reviewers)
 
-`/entity-review/changes` lists `GET /entity-review/details`: for each change, which profile (its public name and address, added to the queue response here), when it was asked for, and the value shown now beside the one asked for. Approve, or refuse with a reason that cannot be empty and is sent as written. A change decided elsewhere (409) says so.
+`/entity-review/changes` lists `GET /entity-review/details`: for each change, which profile (its public name and address, added to the queue response here), when it was asked for, and the value shown now beside the one asked for. Approve, or refuse with a reason that cannot be empty and is sent as written. A change decided elsewhere (409) says so. (Superseded by #615: the queue is now `/review/changes`, one item per entity saved together; `/entity-review/changes` redirects there.)
 
 The address is reached by typing it: no header, footer or menu link, `noindex, nofollow`, not in the sitemap. An account the server does not list as a reviewer (404/401) gets the site's not-found page; the page never decides this from the wallet. The full reviewer screens remain #510, waiting on design #494; this queue is the part #510 says #515 adds, and #510 can move it into its layout.
 

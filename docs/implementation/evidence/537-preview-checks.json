@@ -1,0 +1,660 @@
+{
+  "baseUrl": "https://preview.1694.io",
+  "recordedAt": "2026-12-06T17:43:44.002Z",
+  "browser": "Electron 150.0.7871.250",
+  "journeys": {
+    "J1-mouse": [
+      {
+        "start": "/en",
+        "action": "Footer link \"MBOs & Groups\"",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "a \"MBOs & Groups\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Kind → Member-based organisations",
+        "destination": "/en/cardano-mbos-groups?kind=mbo",
+        "focus": "combobox \"Kind: Member-based organisations\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?kind=mbo",
+        "action": "PRAGMA card link",
+        "destination": "/en/cardano-mbos-groups/pragma",
+        "focus": "h1 \"PRAGMA\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/pragma",
+        "action": "Related project: Amaru",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "View budget records",
+        "destination": "/en/cardano-governance-proposals?group=amaru",
+        "focus": "body",
+        "note": "Dates-unconfirmed panel shown: Amaru has no published cycle on this build."
+      }
+    ],
+    "J2-mouse": [
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Type \"Amaru\" in Search names",
+        "destination": "/en/cardano-mbos-groups?q=Amaru",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?q=Amaru",
+        "action": "Amaru card link",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "A project of: PRAGMA",
+        "destination": "/en/cardano-mbos-groups/pragma",
+        "focus": "h1 \"PRAGMA\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/pragma",
+        "action": "Browser Back",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "Browser Back",
+        "destination": "/en/cardano-mbos-groups?q=Amaru",
+        "focus": "body"
+      }
+    ],
+    "J3-mouse": [
+      {
+        "start": "/en/cardano-mbos-groups/intersect",
+        "action": "Cycle → 2025 Cardano Budget",
+        "destination": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "focus": "combobox \"Cycle: 2025 Cardano Budget · Closed\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "action": "View budget records",
+        "destination": "/en/cardano-governance-proposals?group=intersect&cycle=2025-cardano-budget",
+        "focus": "body"
+      },
+      {
+        "start": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "action": "Mandate: View the action (1694.io view)",
+        "destination": "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "focus": "body"
+      }
+    ],
+    "J4-mouse": [
+      {
+        "start": "/en/cardano-mbos-groups/cardano-builder-dao",
+        "action": "Source link \"Member Portal on www.clarity.vote, opens in a new tab\"",
+        "destination": "/en/cardano-mbos-groups/cardano-builder-dao",
+        "focus": "a \"Member Portal on www.clarity.vote, opens in a new tab\"",
+        "note": "Opens https://www.clarity.vote/organizations/cardano/CBDAORound2 in a new tab; not followed."
+      },
+      {
+        "start": "/en/cardano-mbos-groups/alphagrowth",
+        "action": "Source link \"Cardano PRIME on alphagrowth.io, opens in a new tab\"",
+        "destination": "/en/cardano-mbos-groups/alphagrowth",
+        "focus": "a \"Cardano PRIME on alphagrowth.io, opens in a new tab\"",
+        "note": "Opens https://alphagrowth.io/cardano-prime/ in a new tab; not followed."
+      }
+    ],
+    "J5-mouse": [
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Search with no match",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?q=zz-no-such-group",
+        "action": "Reset filters",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/not-a-group",
+        "action": "Not-found page link to MBOs & Groups",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "body"
+      }
+    ],
+    "J1-keyboard": [
+      {
+        "start": "/en",
+        "action": "Footer link \"MBOs & Groups\"",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "a \"MBOs & Groups\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Kind → Member-based organisations",
+        "destination": "/en/cardano-mbos-groups?kind=mbo",
+        "focus": "combobox \"Kind: Member-based organisations\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?kind=mbo",
+        "action": "PRAGMA card link",
+        "destination": "/en/cardano-mbos-groups/pragma",
+        "focus": "h1 \"PRAGMA\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/pragma",
+        "action": "Related project: Amaru",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "View budget records",
+        "destination": "/en/cardano-governance-proposals?group=amaru",
+        "focus": "body",
+        "note": "Dates-unconfirmed panel shown: Amaru has no published cycle on this build."
+      }
+    ],
+    "J2-keyboard": [
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Type \"Amaru\" in Search names",
+        "destination": "/en/cardano-mbos-groups?q=Amaru",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?q=Amaru",
+        "action": "Amaru card link",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "A project of: PRAGMA",
+        "destination": "/en/cardano-mbos-groups/pragma",
+        "focus": "h1 \"PRAGMA\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/pragma",
+        "action": "Browser Back",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "Browser Back",
+        "destination": "/en/cardano-mbos-groups?q=Amaru",
+        "focus": "body"
+      }
+    ],
+    "J3-keyboard": [
+      {
+        "start": "/en/cardano-mbos-groups/intersect",
+        "action": "Cycle → 2025 Cardano Budget",
+        "destination": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "focus": "combobox \"Cycle: 2025 Cardano Budget · Closed\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "action": "View budget records",
+        "destination": "/en/cardano-governance-proposals?group=intersect&cycle=2025-cardano-budget",
+        "focus": "body"
+      },
+      {
+        "start": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "action": "Mandate: View the action (1694.io view)",
+        "destination": "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "focus": "body"
+      }
+    ],
+    "J4-keyboard": [
+      {
+        "start": "/en/cardano-mbos-groups/cardano-builder-dao",
+        "action": "Source link \"Member Portal on www.clarity.vote, opens in a new tab\"",
+        "destination": "/en/cardano-mbos-groups/cardano-builder-dao",
+        "focus": "a \"Member Portal on www.clarity.vote, opens in a new tab\"",
+        "note": "Opens https://www.clarity.vote/organizations/cardano/CBDAORound2 in a new tab; not followed."
+      },
+      {
+        "start": "/en/cardano-mbos-groups/alphagrowth",
+        "action": "Source link \"Cardano PRIME on alphagrowth.io, opens in a new tab\"",
+        "destination": "/en/cardano-mbos-groups/alphagrowth",
+        "focus": "a \"Cardano PRIME on alphagrowth.io, opens in a new tab\"",
+        "note": "Opens https://alphagrowth.io/cardano-prime/ in a new tab; not followed."
+      }
+    ],
+    "J5-keyboard": [
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Search with no match",
+        "destination": "/en/cardano-mbos-groups?q=zz-no-such-group",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?q=zz-no-such-group",
+        "action": "Reset filters",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/not-a-group",
+        "action": "Not-found page link to MBOs & Groups",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "body"
+      }
+    ],
+    "J1-narrow": [
+      {
+        "start": "/en",
+        "action": "Footer link \"MBOs & Groups\"",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "a \"MBOs & Groups\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Kind → Member-based organisations",
+        "destination": "/en/cardano-mbos-groups?kind=mbo",
+        "focus": "combobox \"Kind: Member-based organisations\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?kind=mbo",
+        "action": "PRAGMA card link",
+        "destination": "/en/cardano-mbos-groups/pragma",
+        "focus": "h1 \"PRAGMA\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/pragma",
+        "action": "Related project: Amaru",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "View budget records",
+        "destination": "/en/cardano-governance-proposals?group=amaru",
+        "focus": "body",
+        "note": "Dates-unconfirmed panel shown: Amaru has no published cycle on this build."
+      }
+    ],
+    "J2-narrow": [
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Type \"Amaru\" in Search names",
+        "destination": "/en/cardano-mbos-groups?q=Amaru",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?q=Amaru",
+        "action": "Amaru card link",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "A project of: PRAGMA",
+        "destination": "/en/cardano-mbos-groups/pragma",
+        "focus": "h1 \"PRAGMA\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/pragma",
+        "action": "Browser Back",
+        "destination": "/en/cardano-mbos-groups/amaru",
+        "focus": "h1 \"Amaru\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/amaru",
+        "action": "Browser Back",
+        "destination": "/en/cardano-mbos-groups?q=Amaru",
+        "focus": "body"
+      }
+    ],
+    "J3-narrow": [
+      {
+        "start": "/en/cardano-mbos-groups/intersect",
+        "action": "Cycle → 2025 Cardano Budget",
+        "destination": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "focus": "combobox \"Cycle: 2025 Cardano Budget · Closed\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "action": "View budget records",
+        "destination": "/en/cardano-governance-proposals?group=intersect&cycle=2025-cardano-budget",
+        "focus": "body"
+      },
+      {
+        "start": "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget",
+        "action": "Mandate: View the action (1694.io view)",
+        "destination": "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "focus": "body"
+      }
+    ],
+    "J4-narrow": [
+      {
+        "start": "/en/cardano-mbos-groups/cardano-builder-dao",
+        "action": "Source link \"Member Portal on www.clarity.vote, opens in a new tab\"",
+        "destination": "/en/cardano-mbos-groups/cardano-builder-dao",
+        "focus": "a \"Member Portal on www.clarity.vote, opens in a new tab\"",
+        "note": "Opens https://www.clarity.vote/organizations/cardano/CBDAORound2 in a new tab; not followed."
+      },
+      {
+        "start": "/en/cardano-mbos-groups/alphagrowth",
+        "action": "Source link \"Cardano PRIME on alphagrowth.io, opens in a new tab\"",
+        "destination": "/en/cardano-mbos-groups/alphagrowth",
+        "focus": "a \"Cardano PRIME on alphagrowth.io, opens in a new tab\"",
+        "note": "Opens https://alphagrowth.io/cardano-prime/ in a new tab; not followed."
+      }
+    ],
+    "J5-narrow": [
+      {
+        "start": "/en/cardano-mbos-groups",
+        "action": "Search with no match",
+        "destination": "/en/cardano-mbos-groups?q=zz-no-such-group",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups?q=zz-no-such-group",
+        "action": "Reset filters",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "input \"Search names\""
+      },
+      {
+        "start": "/en/cardano-mbos-groups/not-a-group",
+        "action": "Not-found page link to MBOs & Groups",
+        "destination": "/en/cardano-mbos-groups",
+        "focus": "body"
+      }
+    ]
+  },
+  "observations": {
+    "J3-mouse-mandateViews": {
+      "1694": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh"
+      ],
+      "govtool": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "https://preview.gov.tools/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0"
+      ],
+      "adastat": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "https://preview.adastat.net/governances/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee00"
+      ]
+    },
+    "J4-cardano-builder-dao-claims": {
+      "reportedFigureShown": false,
+      "coverageShown": true,
+      "payoutClaim": false,
+      "applicationClaim": false
+    },
+    "J4-alphagrowth-claims": {
+      "reportedFigureShown": false,
+      "coverageShown": true,
+      "payoutClaim": false,
+      "applicationClaim": false
+    },
+    "J3-keyboard-mandateViews": {
+      "1694": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh"
+      ],
+      "govtool": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "https://preview.gov.tools/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0"
+      ],
+      "adastat": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "https://preview.adastat.net/governances/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee00"
+      ]
+    },
+    "J3-narrow-mandateViews": {
+      "1694": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh"
+      ],
+      "govtool": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "https://preview.gov.tools/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0"
+      ],
+      "adastat": [
+        "/en/cardano-governance-actions/gov_action1u9x73kwufaxa70lfy59g4ynwyrcsaxdcd0gxzzmh67s9fxq4j8hqqk2phgh",
+        "https://preview.adastat.net/governances/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee00"
+      ]
+    },
+    "reflow-320": {
+      "/en/cardano-mbos-groups": {
+        "scrollWidth": 312,
+        "clientWidth": 312,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups?q=zz-no-such-group": {
+        "scrollWidth": 312,
+        "clientWidth": 312,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/intersect": {
+        "scrollWidth": 312,
+        "clientWidth": 312,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/pragma": {
+        "scrollWidth": 312,
+        "clientWidth": 312,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/amaru": {
+        "scrollWidth": 312,
+        "clientWidth": 312,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/cardano-builder-dao": {
+        "scrollWidth": 312,
+        "clientWidth": 312,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/alphagrowth": {
+        "scrollWidth": 312,
+        "clientWidth": 312,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget": {
+        "scrollWidth": 312,
+        "clientWidth": 312,
+        "offenders": []
+      }
+    },
+    "reflow-zoom200": {
+      "/en/cardano-mbos-groups": {
+        "scrollWidth": 632,
+        "clientWidth": 632,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups?q=zz-no-such-group": {
+        "scrollWidth": 632,
+        "clientWidth": 632,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/intersect": {
+        "scrollWidth": 632,
+        "clientWidth": 632,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/pragma": {
+        "scrollWidth": 632,
+        "clientWidth": 632,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/amaru": {
+        "scrollWidth": 632,
+        "clientWidth": 632,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/cardano-builder-dao": {
+        "scrollWidth": 632,
+        "clientWidth": 632,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/alphagrowth": {
+        "scrollWidth": 632,
+        "clientWidth": 632,
+        "offenders": []
+      },
+      "/en/cardano-mbos-groups/intersect?cycle=2025-cardano-budget": {
+        "scrollWidth": 632,
+        "clientWidth": 632,
+        "offenders": []
+      }
+    },
+    "mandateIdShown": "gov_action1a95na44kgedj…raqq7g4d2u",
+    "headingViolations": {
+      "directory": [],
+      "filtered": [],
+      "empty": [],
+      "intersect": [
+        "Page heading exceeds h3: Reached the chain",
+        "Page heading exceeds h3: Governance outcome",
+        "Page heading exceeds h3: Awarded and distributed",
+        "Page heading exceeds h3: Returned to treasury"
+      ],
+      "pragma": [],
+      "amaru": [],
+      "cardano-builder-dao": [],
+      "alphagrowth": [],
+      "intersect-2025": [
+        "Page heading exceeds h3: Reached the chain",
+        "Page heading exceeds h3: Governance outcome",
+        "Page heading exceeds h3: Awarded and distributed",
+        "Page heading exceeds h3: Returned to treasury"
+      ],
+      "not-found": [],
+      "loading": []
+    },
+    "liveRegions": [
+      {
+        "role": "status",
+        "live": "polite",
+        "label": "Results",
+        "text": "5 entries"
+      }
+    ],
+    "countMutationsWhileTyping": [
+      "1 entry"
+    ],
+    "expandedStates": {
+      "kind select": [
+        "false",
+        "true",
+        "false (Escape, focus returned)"
+      ],
+      "role select": [
+        "false",
+        "true",
+        "false (Escape, focus returned)"
+      ],
+      "sources disclosure": [
+        "false",
+        "true",
+        "false"
+      ],
+      "cycle select": [
+        "false",
+        "true",
+        "false (Escape, focus returned)"
+      ]
+    },
+    "axe-light": {},
+    "axe-dark": {},
+    "figures-intersect-cardano-budget-2026": {
+      "group": {
+        "Reached the chain": "Reached the chain On chain · read 19 November 202611No figure from the groupProposals submittedNot imported yetThis figure exists in the group's tool but has not been imported yet.",
+        "Governance outcome": "Governance outcome On chain · read 19 November 202610No figure from the group10 enacted, 1 not ratified, 0 in voting.Enacted: 10Not ratified: 1In voting: 0",
+        "Awarded and distributed": "Awarded and distributedPaidNot imported yetThis figure exists in the group's tool but has not been imported yet.This cycle includes stablecoin milestones. The archived ADA-only milestone amounts are not a complete distribution of the awarded funds.No figure from the group₳ 36,724,179.00 awarded.",
+        "Returned to treasury": "Returned to treasuryNot imported yetThis figure exists in the group's tool but has not been imported yet.The additional donations seen from the Intersect treasury contract could not be attributed to this cycle.No figure from the group"
+      },
+      "records": {
+        "Reached the chain": "Reached the chain On chain · read 19 November 202611No figure from the groupProposals submittedNot imported yetThis figure exists in the group's tool but has not been imported yet.",
+        "Governance outcome": "Governance outcome On chain · read 19 November 202610No figure from the group10 enacted, 1 not ratified, 0 in voting.Enacted: 10Not ratified: 1In voting: 0",
+        "Awarded and distributed": "Awarded and distributedPaidNot imported yetThis figure exists in the group's tool but has not been imported yet.This cycle includes stablecoin milestones. The archived ADA-only milestone amounts are not a complete distribution of the awarded funds.No figure from the group₳ 36,724,179.00 awarded.",
+        "Returned to treasury": "Returned to treasuryNot imported yetThis figure exists in the group's tool but has not been imported yet.The additional donations seen from the Intersect treasury contract could not be attributed to this cycle.No figure from the group"
+      }
+    },
+    "figures-intersect-2025-cardano-budget": {
+      "group": {
+        "Reached the chain": "Reached the chain On chain · read 19 November 202639No figure from the group39 of 194 proposals became governance actions.Reached the chain: 39Not linked to an action: 155",
+        "Governance outcome": "Governance outcome On chain · read 19 November 202637No figure from the group37 enacted, 2 not ratified, 0 in voting.Enacted: 37Not ratified: 2In voting: 0",
+        "Awarded and distributed": "Awarded and distributed On chain · read 19 November 2026₳ 215,562,262.83No figure from the group₳ 215,562,262.83 paid of ₳ 270,531,507.00 awarded.Paid: ₳ 215,562,262.83Scheduled: ₳ 989,619.00Paused: ₳ 14,300,529.17Cancelled: ₳ 28,019,774.00In no matched contract: ₳ 11,659,322.00",
+        "Returned to treasury": "Returned to treasury On chain · read 19 November 2026₳ 23,063,600.00No figure from the group₳ 23,063,600.00 returned to treasury in 2 transactions.2025 withdrawal-related transactions spending from the Intersect treasury contract: two treasury donations attributed to this cycle."
+      },
+      "records": {
+        "Reached the chain": "Reached the chain On chain · read 19 November 202639No figure from the group39 of 194 proposals became governance actions.Reached the chain: 39Not linked to an action: 155",
+        "Governance outcome": "Governance outcome On chain · read 19 November 202637No figure from the group37 enacted, 2 not ratified, 0 in voting.Enacted: 37Not ratified: 2In voting: 0",
+        "Awarded and distributed": "Awarded and distributed On chain · read 19 November 2026₳ 215,562,262.83No figure from the group₳ 215,562,262.83 paid of ₳ 270,531,507.00 awarded.Paid: ₳ 215,562,262.83Scheduled: ₳ 989,619.00Paused: ₳ 14,300,529.17Cancelled: ₳ 28,019,774.00In no matched contract: ₳ 11,659,322.00",
+        "Returned to treasury": "Returned to treasury On chain · read 19 November 2026₳ 23,063,600.00No figure from the group₳ 23,063,600.00 returned to treasury in 2 transactions.2025 withdrawal-related transactions spending from the Intersect treasury contract: two treasury donations attributed to this cycle."
+      }
+    },
+    "koios-intersect-cardano-budget-2026": {
+      "linked": 11,
+      "enacted": 10,
+      "notRatified": 1,
+      "awardedLovelace": "36724179000000"
+    },
+    "koios-intersect-2025-cardano-budget": {
+      "linked": 39,
+      "enacted": 37,
+      "notRatified": 2,
+      "awardedLovelace": "270531507000000"
+    },
+    "koios-intersect-2025-returned": "23063600000000",
+    "figures-amaru": {
+      "groupPage": "none",
+      "records": {
+        "ada": [],
+        "counts": []
+      }
+    },
+    "figures-cardano-builder-dao": {
+      "groupPage": "none",
+      "records": {
+        "ada": [],
+        "counts": []
+      }
+    },
+    "figures-alphagrowth": {
+      "groupPage": "none",
+      "records": {
+        "ada": [],
+        "counts": []
+      }
+    },
+    "apiDirectorySlugs": [
+      "alphagrowth",
+      "amaru",
+      "cardano-builder-dao",
+      "intersect",
+      "pragma"
+    ],
+    "recordsGroupMenu": [
+      "Intersect",
+      "Amaru",
+      "Cardano Builder DAO",
+      "AlphaGrowth"
+    ]
+  },
+  "build": {
+    "deployment": 16127,
+    "sha": "f0b2a5c2e421d5dcec454c96442cb334ae20f00b",
+    "deployedAt": "2026-12-06T15:42:42Z"
+  },
+  "result": {
+    "passing": 31,
+    "failing": 4,
+    "failingChecks": [
+      "J4 by mouse",
+      "J4 by keyboard",
+      "J4 by narrow",
+      "one h1 and an ordered outline in every state"
+    ],
+    "tickets": [
+      623,
+      624
+    ]
+  }
+}

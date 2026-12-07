@@ -1,3 +1,4 @@
+import { GOVERNANCE_COOKIE } from './governance-session.contract';
 import { GovtoolSessionService } from './govtool-session.service';
 import type { GovtoolSession } from './govtool.contract';
 import {
@@ -7,7 +8,6 @@ import {
   GoneException,
   Header,
   Get,
-  HttpException,
   Post,
   Req,
   Res,
@@ -62,29 +62,30 @@ export class AuthController {
     return this.cardanoSigner.createChallenge(input);
   }
 
+  @Post('browser-wallet/challenge')
+  @Header('Cache-Control', 'no-store')
+  browserWalletChallenge(
+    @Body(new ZodValidationPipe(cardanoSignerChallengeSchema))
+    input: CardanoSignerChallengeInput,
+  ) {
+    return this.cardanoSigner.createChallenge(input, 'browser_wallet');
+  }
+
   @Post('login')
   async login(
     @Req() request: Request,
     @Body(new ZodValidationPipe(unifiedLoginSchema)) payload: UnifiedLoginDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    try {
-      const { access_token, ...body } =
-        await this.authService.unifiedLogin(payload);
-      await this.govtool.revokeRequest(request);
-      response.setHeader('Cache-Control', 'no-store');
-      response.cookie(SESSION_COOKIE, access_token, {
-        ...sessionCookieOptions,
-        maxAge: Math.max(0, Date.parse(body.session.expiresAt) - Date.now()),
-      });
-      return body;
-    } catch (error) {
-      console.error('Login error:', error);
-      throw new HttpException(
-        error?.message || 'Login failed',
-        error?.status || 500,
-      );
-    }
+    const { access_token, ...body } =
+      await this.authService.unifiedLogin(payload);
+    await this.govtool.revokeRequest(request);
+    response.setHeader('Cache-Control', 'no-store');
+    response.cookie(SESSION_COOKIE, access_token, {
+      ...sessionCookieOptions,
+      maxAge: Math.max(0, Date.parse(body.session.expiresAt) - Date.now()),
+    });
+    return body;
   }
 
   @Post('logout')
@@ -97,6 +98,7 @@ export class AuthController {
     } finally {
       response.setHeader('Cache-Control', 'no-store');
       response.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+      response.clearCookie(GOVERNANCE_COOKIE, sessionCookieOptions);
     }
     return { success: true };
   }

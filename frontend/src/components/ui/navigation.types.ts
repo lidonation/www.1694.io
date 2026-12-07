@@ -25,6 +25,8 @@ export type BreadcrumbItem = {
   sourceLanguage?: string;
   href?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** Dropped below 768 px, like the first crumb on a phone (page 28). */
+  hideOnPhone?: boolean;
 };
 
 export type BreadcrumbsProps = {

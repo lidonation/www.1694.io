@@ -45,7 +45,7 @@ describe('interaction HTTP identity and input boundary', () => {
     removeReaction: vi.fn(async () => ({})),
   };
   const jwt = new JwtService({ secret: 'interactions-test-only' });
-  const cookie = `${SESSION_COOKIE}=${jwt.sign({ sub: 1, stakeKey: 'stakeA', loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+  const cookie = `${SESSION_COOKIE}=${jwt.sign({ sub: 1, stakeKey: 'stakeA', loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: '1h' })}`;
   const http = () => request(app.getHttpServer());
   beforeAll(async () => {
     const module = await Test.createTestingModule({

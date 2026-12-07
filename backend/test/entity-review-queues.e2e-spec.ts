@@ -54,7 +54,7 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
   const accounts = [reviewer, visitor, manager];
   const jwt = new JwtService({ secret: 'queues-test-only' });
   const cookie = (stakeKey: string) =>
-    `${SESSION_COOKIE}=${jwt.sign({ sub: accounts.indexOf(stakeKey) + 1, stakeKey, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+    `${SESSION_COOKIE}=${jwt.sign({ sub: accounts.indexOf(stakeKey) + 1, stakeKey, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: '1h' })}`;
   const http = () => request(app.getHttpServer() as Server);
   const get = (path: string, stakeKey = reviewer) =>
     http().get(path).set('Cookie', cookie(stakeKey));

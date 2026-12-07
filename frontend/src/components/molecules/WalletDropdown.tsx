@@ -18,6 +18,11 @@ import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { Link } from '@/navigation';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useAccountMenu } from '@/context/accountMenuContext';
+import { useAuth } from '@/context/authContext';
+import {
+  ReviewMenuText,
+  useReviewMenu,
+} from '@/components/review/ReviewMenuEntry';
 import { AccountProfileChoices } from '@/components/layout/AccountProfileChoices';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { useMyDonations } from '@/hooks/useMyDonations';
@@ -45,6 +50,7 @@ export function WalletDropdown() {
     canClaimProfile,
   } = useAccountMenu();
   const isOwner = ownership.state === 'owner-claimed';
+  const reviewWaiting = useReviewMenu(useAuth().isAuthenticated);
   let label = t('wallet');
   if (isConnected) label = t('walletConnected');
   if (isConnecting) label = t('connecting');
@@ -63,7 +69,7 @@ export function WalletDropdown() {
 
   function destination(
     value: string,
-    text: string,
+    text: React.ReactNode,
     href: string,
     onSelect?: React.MouseEventHandler<HTMLAnchorElement>,
   ) {
@@ -184,6 +190,12 @@ export function WalletDropdown() {
             {profiles.length > 1 && (
               <MenuSeparator className="border-border-subtle my-2 border-t" />
             )}
+            {reviewWaiting !== null &&
+              destination(
+                'review',
+                <ReviewMenuText waiting={reviewWaiting} />,
+                '/review',
+              )}
             {isOwner && profileId && (
               <>
                 {destination(

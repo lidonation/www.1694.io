@@ -87,4 +87,7 @@ class Tests(unittest.TestCase):
     def test_board_without_design_note_fails(self):
         inv=self.edit("Report a note — 375 — light",lambda b: b.update(items=[i for i in b["items"] if not i.get("text","").startswith("Design note")]))
         self.assertEqual(self.res(inv)["S12"],"fail")
+    def test_scopes_count_the_families_checked(self):
+        sc={r["id"]:r["scope"] for r in g.run(full())}
+        self.assertEqual(sc["S4"],"3 families x 8"); self.assertEqual(sc["S9"],"5 families x 8")
 if __name__=="__main__": unittest.main()

@@ -69,8 +69,11 @@ def run(inv):
     def check(cid,desc,fails,scope,na=None): res.append({"id":cid,"check":desc,"result":"pass" if not fails else "fail","scope":scope,"failures":fails[:20],**({"not_applicable":na} if na else {})})
     def variants(fam): return ["%s — %d — %s"%(fam,w,t) for w in WIDTHS for t in THEMES]
     def lacks(b,words): t=T(b); j=" ".join(t); return [w for w in words if w not in t and w not in j]
+    used=[]
+    def fams_scope():
+        n=len(set(used)); used.clear(); return "%d families x 8"%n
     def words(fams,wl,tag):
-        f=[]
+        f=[]; used.extend(fams)
         for fam in fams:
             for n in variants(fam):
                 b=B.get(n)
@@ -99,11 +102,12 @@ def run(inv):
                     if len(same)>3: f.append("%s: %d strings left in English, e.g. %r"%(n,len(same),same[0][:50]))
     f+=["reviewer screen drawn in another language: "+b["name"] for b in inv["boards"] if b["name"].startswith("Review:") and re.search(r" · (de|ja|sw|vi|zh) — ",b["name"])]
     check("S3","The default of each public screen is drawn in German, Japanese, Swahili, Vietnamese and Chinese at 375 and 1280 px with its words translated; the reviewer's screens stay English only",f,"%d screens x 5 languages x 2"%len(LOCALE_FAMS))
+    used.clear()
     f=words(["Report a note","Report a note for you only"],REASONS+["What is wrong with it?","Details, optional","0 of 500 characters","Send report","Cancel"],"reasons")
     f+=words(["Report a note"],["It stays on IPFS and linked from its answer on chain","the answer keeps counting","The author is not told who reported it"],"what changes")
     f+=words(["Report a note for you only"],["1694.io cannot read this note","shares the key to this one note","Share this one note with the reviewers"],"one-note key")
     f+=words(["Report a note: too many reports today"],["10 reports in the last 24 hours","after 14:20 tomorrow","Hide it for me"],"report limit")
-    check("S4","A report names its reason from five, says the chain copy and the answer stay, and for a note for the DRep only shares that one note's key with consent",f,"4 families x 8")
+    check("S4","A report names its reason from five, says the chain copy and the answer stay, and for a note for the DRep only shares that one note's key with consent",f,fams_scope())
     f=words(["Action review: a note hidden by 1694.io"],["Hidden by 1694.io","Reason: Someone’s personal information","still on IPFS","The answer still counts"],"hidden")
     f+=words(["Signal: your note was hidden"],["Hidden by 1694.io","Reason: Someone’s personal information","still on IPFS","Your answer still counts","Ask for another review"],"author")
     f+=words(["Action review: notes hidden by you"],["Hidden by you","Show again","nobody is told"],"own hide")
@@ -134,8 +138,9 @@ def run(inv):
         if un and (not hdr or un>max(int(h) for h in hdr)): f.append("%s: %d unread shown but the bell shows %s"%(n,un,hdr))
     f+=words(["Notifications: signed out"],["Connect your wallet to see notifications."],"signed out")+words(["Notifications: could not load"],["We could not load notifications","Try again"],"error")
     check("S8","The existing notification list carries one notice per trigger, each with its time and epoch, and the bell's count covers every unread notice shown",f,"%d families x 8"%(len(TRIGGERS)+2))
-    f=[]
+    f=[]; used.clear()
     for fam in ("Rationale: with the checklist","Checklist: a protocol parameter change","Checklist: nothing marked yet","Checklist: action closed"):
+        used.append(fam)
         for n in variants(fam):
             b=B.get(n)
             if not b: f.append("missing "+n); continue
@@ -150,7 +155,7 @@ def run(inv):
     f+=words(["Rationale: with the checklist"],["Add the checklist to my rationale","Saved on this device with your draft","Not sure"],"checklist")
     f+=words(["Rationale: review, with the checklist"],["Constitutionality checklist: my own reading, checklist version 1"],"review")
     f+=words(["Checklist: a protocol parameter change"],["Appendix I, PARAM-01"],"parameter list")
-    check("S9","The checklist cites an Article or Appendix I on every item, is marked by the DRep only, gives no verdict, is saved with the draft and can be added to the rationale",f,"6 families x 8")
+    check("S9","The checklist cites an Article or Appendix I on every item, is marked by the DRep only, gives no verdict, is saved with the draft and can be added to the rationale",f,fams_scope())
     f=words(["Record: downloads"],["Download your record","Your answers","Kijani Governance’s votes","Download CSV","is never in them"],"record")
     f+=words(["Action review: survey responses"],["Download every response (CSV)","whether it counted"],"survey")
     f+=words(["Download: no answers yet"],["Nothing to download yet"],"empty")

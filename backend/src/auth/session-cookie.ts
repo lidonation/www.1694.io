@@ -19,19 +19,22 @@ export interface SessionInfo {
   expiresAt: string;
 }
 
-export function sessionCookieExtractor(req: Request): string | null {
+/** The value of the one cookie called `name`; null when absent, repeated or malformed. */
+export function singleCookie(req: Request, name: string): string | null {
   const values = (req.headers.cookie ?? '')
     .split(';')
     .map((part) => part.trim())
-    .filter((part) => part.startsWith(`${SESSION_COOKIE}=`));
+    .filter((part) => part.startsWith(`${name}=`));
   if (values.length !== 1) return null;
   try {
-    return (
-      decodeURIComponent(values[0].slice(SESSION_COOKIE.length + 1)) || null
-    );
+    return decodeURIComponent(values[0].slice(name.length + 1)) || null;
   } catch {
     return null;
   }
+}
+
+export function sessionCookieExtractor(req: Request): string | null {
+  return singleCookie(req, SESSION_COOKIE);
 }
 
 /** A request that passed the JWT cookie guard. */

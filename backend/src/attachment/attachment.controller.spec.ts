@@ -75,6 +75,7 @@ beforeAll(async () => {
     sub: 1,
     stakeKey: 'stake1test',
     loginMethod: 'hot_wallet',
+    browserWalletChallengeVerified: true,
     exp: Math.floor(Date.now() / 1000) + 600,
   });
   app = module.createNestApplication({ logger: false });
@@ -90,6 +91,7 @@ describe('profile image upload boundary', () => {
       sub: 1,
       stakeKey: 'stake1test',
       loginMethod: 'hot_wallet',
+      browserWalletChallengeVerified: true,
       exp: 1,
     });
     // A small multipart request without a boundary fails parsing, without

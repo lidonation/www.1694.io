@@ -77,56 +77,6 @@ export const entityDetailsSchema = z.object({
 });
 export type EntityDetails = z.infer<typeof entityDetailsSchema>;
 
-export const queuedDetailChangeSchema = entityDetailChangeSchema.extend({
-  entityId: z.string(),
-  entitySlug: z.string(),
-  entityName: z.string().nullable(),
-});
-export type QueuedDetailChange = z.infer<typeof queuedDetailChangeSchema>;
-/** The review API's Changes waiting: one item per entity (spec 18 section 5.3). */
-export const detailGroupsSchema = z.object({
-  data: z.array(
-    z.object({
-      entity: z.object({
-        id: z.string(),
-        slug: z.string(),
-        name: z.string(),
-      }),
-      changes: z.array(
-        entityDetailChangeSchema.extend({ entityId: z.string() }),
-      ),
-    }),
-  ),
-  totalChanges: z.number().int().nonnegative(),
-  currentPage: z.number().int().positive(),
-  itemsPerPage: z.number().int().positive(),
-  totalPages: z.number().int().nonnegative(),
-});
-/** Today's screen lists each change; the rebuilt screens (UI Build 13.33) show one item per entity. */
-export const detailQueueFromGroups = ({
-  data,
-  totalChanges,
-  ...page
-}: z.infer<typeof detailGroupsSchema>): DetailQueue => ({
-  ...page,
-  totalItems: totalChanges,
-  data: data.flatMap(({ entity, changes }) =>
-    changes.map((change) => ({
-      ...change,
-      entitySlug: entity.slug,
-      entityName: entity.name,
-    })),
-  ),
-});
-export const detailQueueSchema = z.object({
-  data: z.array(queuedDetailChangeSchema),
-  totalItems: z.number().int().nonnegative(),
-  currentPage: z.number().int().positive(),
-  itemsPerPage: z.number().int().positive(),
-  totalPages: z.number().int().nonnegative(),
-});
-export type DetailQueue = z.infer<typeof detailQueueSchema>;
-
 export const detailText = (value: unknown) =>
   typeof value === 'string' ? value : '';
 export const detailLogo = (value: unknown): EntityLogoValue | null => {

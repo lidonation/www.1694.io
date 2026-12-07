@@ -1,0 +1,56 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  post: vi.fn(),
+  delete: vi.fn(),
+  signData: vi.fn(),
+  getRewardAddresses: vi.fn(),
+}));
+vi.mock('@/constants', () => ({ CONFIGURED_NETWORK_ID: 0 }));
+vi.mock('@/services/axiosInstance', () => ({
+  default: { post: mocks.post, delete: mocks.delete },
+}));
+
+import {
+  readGovernanceIdentity,
+  signInForGovernance,
+} from '@/auth/governanceSession';
+import type { CardanoApiWallet } from '@/models/wallet';
+
+const reward = `e0${'11'.repeat(28)}`;
+const wallet = {
+  getNetworkId: async () => 0,
+  getRewardAddresses: mocks.getRewardAddresses,
+  cip95: {
+    getPubDRepKey: async () => '37'.repeat(32),
+    signData: mocks.signData,
+  },
+} as unknown as CardanoApiWallet;
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.getRewardAddresses.mockResolvedValue([reward]);
+  mocks.signData.mockResolvedValue({ key: 'a4', signature: '84' });
+});
+
+test('reports a missing stake key instead of a decoding failure', async () => {
+  mocks.getRewardAddresses.mockResolvedValue([]);
+  await expect(readGovernanceIdentity(wallet, 'delegator')).rejects.toThrow(
+    'wallet_credential_missing',
+  );
+});
+
+test('signs the challenge with the key behind the proven credential', async () => {
+  mocks.post.mockImplementation(async (url: string, body: object) => ({
+    data: url.endsWith('/challenge')
+      ? { ...body, challengeId: 'id', dataHex: 'aabb', networkId: 0 }
+      : { ...body, expiresAt: '2099-01-01' },
+  }));
+  const session = await signInForGovernance(wallet, 'delegator');
+  expect(mocks.signData).toHaveBeenCalledWith(reward, 'aabb');
+  expect(session.credential).toMatch(/^stake_test1/);
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    '/auth/governance/login',
+    expect.objectContaining({ challengeId: 'id', signatureKey: 'a4' }),
+  );
+});

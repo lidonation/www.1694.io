@@ -168,7 +168,7 @@ describe.skipIf(!url || !redisUrl)(
     const prefix = `1694:signer:${createHash('sha256').update(`${domain}:0`).digest('hex').slice(0, 24)}`;
     const jwt = new JwtService({ secret: 'wallet-link-test-only' });
     const cookieFor = (stakeKey: string, sub = 1) =>
-      `${SESSION_COOKIE}=${jwt.sign({ sub, stakeKey, loginMethod: 'hot_wallet', jti: randomUUID() }, { expiresIn: '1h' })}`;
+      `${SESSION_COOKIE}=${jwt.sign({ sub, stakeKey, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true, jti: randomUUID() }, { expiresIn: '1h' })}`;
     const cookies = stakes.slice(0, 3).map((s, i) => cookieFor(s, i + 1));
     let app: INestApplication,
       db: DataSource,
