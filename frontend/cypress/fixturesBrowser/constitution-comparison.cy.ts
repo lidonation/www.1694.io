@@ -2,13 +2,18 @@ import 'cypress-axe';
 
 const route = '/learn/cardano-governance-constitution';
 const pair = '?from=1.0&to=2.4';
-const visit = (query = pair, locale = 'en') =>
-  cy.visit(`/${locale}${route}${query}`);
 const root = '.constitution-comparison';
-const activate = (name: string) => {
-  cy.get(`button[aria-label="${name}"]`).focus();
-  cy.press(Cypress.Keyboard.Keys.ENTER);
+const hydrated = () =>
+  cy.get(`${root} [data-comparison-hydrated]`).should('exist');
+const visit = (query = pair, locale = 'en') => {
+  cy.visit(`/${locale}${route}${query}`);
+  hydrated();
 };
+// Electron's cy.press sends Enter as a keydown but never runs a native
+// button's click for it, so the focused button is clicked; a real Enter on
+// it fires the same click.
+const activate = (name: string) =>
+  cy.get(`button[aria-label="${name}"]`).focus().should('have.focus').click();
 
 describe('Constitution comparison', () => {
   it('uses the API summary, ordered sections, text cues and keyboard change targets', () => {
@@ -77,6 +82,7 @@ describe('Constitution comparison', () => {
     cy.contains('button', 'Side by side').click();
     cy.location('search').should('include', 'view=side');
     cy.reload();
+    hydrated();
     cy.contains('button', 'Side by side').should(
       'have.attr',
       'aria-pressed',

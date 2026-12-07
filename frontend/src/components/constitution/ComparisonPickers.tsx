@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/navigation';
 import { Button } from '@/components/ui/Button';
@@ -27,10 +28,16 @@ export function ComparisonPickers({
     if (search.get('view') === 'side') query.set('view', 'side');
     router.push(`${constitutionPath}?${query}`, { scroll: false });
   };
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Set once the client has hydrated, so browser tests wait before typing.
+    root.current?.setAttribute('data-comparison-hydrated', 'true');
+  }, []);
   const valid = (value: string | null) =>
     options.some(({ id }) => id === value) ? value : null;
   return (
     <div
+      ref={root}
       role="group"
       aria-label={t('compareBox')}
       className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
