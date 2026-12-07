@@ -217,9 +217,11 @@ Added to spec 23's list, in-app only, one per recipient with a dedupe key per ev
 | T5 | A transaction expired, or was discarded | Signers who signed, and its builder | The signatures page |
 | T6 | You were invited to a team | The invited stake address, if it has signed in before | The invitation |
 
-## 11. Decisions taken as defaults, for Darlington
+## 11. Decisions
 
-| # | Question | Default taken |
+Taken as defaults for this design and **approved by Darlington on 7 December 2026** ("your choices works for me"). They are the decisions for the build:
+
+| # | Question | Decision |
 |---|---|---|
 | 1 | Roles | Drafter, approver, signer; one person may hold several; signers are the script's keys and manage the team |
 | 2 | Approval rule | 1 approval from someone other than the drafter, changeable by a signer |
