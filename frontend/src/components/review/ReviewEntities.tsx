@@ -151,10 +151,10 @@ const basis = {
   public_record: 'Tied by the public record',
   lido_nation: 'Tied by a person at Lido Nation',
 };
-const actionHref = (id: string) =>
+export const actionHref = (id: string) =>
   `${governanceActionPath}/${encodeURIComponent(id)}`;
 /** Public and manager caches an ended relationship must not outlive: entity-*, entities-*. */
-const publicEntityCache = (key: unknown) =>
+export const publicEntityCache = (key: unknown) =>
   typeof key === 'string' && /^entit(y|ies)-/.test(key);
 
 export function ReviewEntityPage({ slug }: { slug: string }) {
