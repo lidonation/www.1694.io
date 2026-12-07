@@ -4816,6 +4816,7 @@
       "filter": "筛选回答",
       "all": "所有已回答行动",
       "shown": "显示 {total, number} 条回答中的 {shown, number} 条",
+      "noMatch": "没有符合此筛选条件的回答",
       "since": "委托给 {drep} · 自第 {from, number} 周期起",
       "period": "委托给 {drep} · 第 {from, number} 至 {to, number} 周期",
       "closes": "{date} 截止",

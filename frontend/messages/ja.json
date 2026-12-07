@@ -4816,6 +4816,7 @@
       "filter": "回答を絞り込む",
       "all": "すべての回答",
       "shown": "{total, number}件中{shown, number}件を表示",
+      "noMatch": "このフィルターに一致する回答はありません",
       "since": "{drep}に委任 · エポック{from, number}から",
       "period": "{drep}に委任 · エポック{from, number}〜{to, number}",
       "closes": "{date}に終了",

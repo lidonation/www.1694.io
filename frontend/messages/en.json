@@ -4816,6 +4816,7 @@
       "filter": "Filter answers",
       "all": "All answered",
       "shown": "Showing {shown, number} of {total, number} answers",
+      "noMatch": "No answers match this filter",
       "since": "With {drep} · since epoch {from, number}",
       "period": "With {drep} · epochs {from, number} to {to, number}",
       "closes": "Closes {date}",

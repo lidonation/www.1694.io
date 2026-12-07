@@ -9,6 +9,7 @@ export const recordStatuses = [
   'didNotVote',
   'waiting',
 ] as const;
+export type RecordStatus = (typeof recordStatuses)[number];
 const count = z.number().int().nonnegative();
 const period = z.object({
   id: z.string(),

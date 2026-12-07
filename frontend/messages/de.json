@@ -4816,6 +4816,7 @@
       "filter": "Antworten filtern",
       "all": "Alle beantworteten",
       "shown": "{shown, number} von {total, number} Antworten werden angezeigt",
+      "noMatch": "Keine Antworten passen zu diesem Filter",
       "since": "Bei {drep} · seit Epoche {from, number}",
       "period": "Bei {drep} · Epochen {from, number} bis {to, number}",
       "closes": "Endet am {date}",

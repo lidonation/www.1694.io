@@ -63,3 +63,21 @@ test('gives both percentages their denominator and shows more across periods', (
   expect(screen.getAllByText('DRep did not vote').length).toBeGreaterThan(0);
   expect(screen.getByText('Waiting for their vote')).toBeVisible();
 });
+
+test('says when a filter matches no answers', () => {
+  render(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <RecordContents
+        data={{
+          ...data,
+          actions: data.actions.filter((a) => a.status !== 'waiting'),
+        }}
+      />
+    </NextIntlClientProvider>,
+  );
+  fireEvent.click(screen.getByRole('combobox', { name: /Filter answers/ }));
+  fireEvent.click(screen.getByRole('option', { name: 'Not voted yet' }));
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'No answers match this filter',
+  );
+});

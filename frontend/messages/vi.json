@@ -4816,6 +4816,7 @@
       "filter": "Lọc câu trả lời",
       "all": "Tất cả đã trả lời",
       "shown": "Hiển thị {shown, number} trên {total, number} câu trả lời",
+      "noMatch": "Không có câu trả lời nào khớp với bộ lọc này",
       "since": "Với {drep} · từ epoch {from, number}",
       "period": "Với {drep} · epoch {from, number} đến {to, number}",
       "closes": "Đóng vào {date}",

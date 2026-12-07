@@ -4816,6 +4816,7 @@
       "filter": "Chuja majibu",
       "all": "Majibu yote",
       "shown": "Majibu {shown, number} kati ya {total, number} yanaonyeshwa",
+      "noMatch": "Hakuna majibu yanayolingana na kichujio hiki",
       "since": "Kwa {drep} · tangu enzi ya {from, number}",
       "period": "Kwa {drep} · enzi za {from, number} hadi {to, number}",
       "closes": "Inafungwa {date}",

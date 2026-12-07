@@ -23,6 +23,7 @@ import {
   getDelegatorRecord,
   recordStatuses,
   type DelegatorRecord as RecordData,
+  type RecordStatus,
 } from '@/services/requests/delegatorRecord';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { DelegatorTabs } from './DelegatorTabs';
@@ -56,7 +57,7 @@ export function RecordContents({ data }: { data: RecordData }) {
   const center = useTranslations('votingCenter');
   const types = useTranslations('governanceReference.type');
   const format = useFormatter();
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState<'all' | RecordStatus>('all');
   const [limit, setLimit] = useState(8);
   const current = data.periods.find((p) => p.id === data.currentPeriod)!;
   const nowName = drepName(current);
@@ -114,7 +115,7 @@ export function RecordContents({ data }: { data: RecordData }) {
               label={t('filter')}
               value={filter}
               onValueChange={(value) => {
-                setFilter(value);
+                setFilter(value as 'all' | RecordStatus);
                 setLimit(8);
               }}
               options={['all', ...recordStatuses].map((value) => ({
@@ -124,10 +125,12 @@ export function RecordContents({ data }: { data: RecordData }) {
             />
           </div>
           <p role="status" className={filtered.length ? 'sr-only' : undefined}>
-            {t('shown', {
-              shown: Math.min(limit, filtered.length),
-              total: filtered.length,
-            })}
+            {filtered.length
+              ? t('shown', {
+                  shown: Math.min(limit, filtered.length),
+                  total: filtered.length,
+                })
+              : t('noMatch')}
           </p>
           {data.periods.map((period) => {
             const actions = groups.get(period.id);
