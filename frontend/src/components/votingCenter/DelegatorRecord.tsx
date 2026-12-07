@@ -30,6 +30,7 @@ import {
 } from '@/services/requests/delegatorRecord';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { getRecordReplies } from '@/services/requests/votingCenterReplies';
+import { DrepMatchPanel } from './DrepMatchPanel';
 import { DelegatorTabs } from './DelegatorTabs';
 import { VotingCenterCrumbs } from './DrepQueue';
 import { useSetGovernanceSession, votingCenterKey } from './useVotingCenter';
@@ -274,6 +275,7 @@ export function DelegatorRecord() {
   const t = useTranslations('votingCenter.record');
   const center = useTranslations('governanceSignIn');
   const setSession = useSetGovernanceSession();
+  const [openedAt] = useState(() => Date.now());
   const [leaving, setLeaving] = useState(false);
   const session = useQuery({
     queryKey: ['voting-center', 'record-session'],
@@ -341,7 +343,27 @@ export function DelegatorRecord() {
               {center('disconnect')}
             </Button>
           </div>
-          <RecordContents key={identity.credential} data={record.data} />
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_432px]">
+            <div className="grid min-w-0 gap-5">
+              <RecordContents key={identity.credential} data={record.data} />
+            </div>
+            <DrepMatchPanel
+              key={identity.credential}
+              credential={identity.credential}
+              currentId={
+                record.data.periods.find(
+                  (period) => period.id === record.data!.currentPeriod,
+                )!.drep
+              }
+              closedAnswers={
+                record.data.actions.filter((action) =>
+                  action.closesAt
+                    ? Date.parse(action.closesAt) <= openedAt
+                    : action.status === 'didNotVote',
+                ).length
+              }
+            />
+          </div>
         </>
       ) : (
         <LoadingPlaceholder label={t('loading')}>

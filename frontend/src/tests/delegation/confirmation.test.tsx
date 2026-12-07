@@ -176,3 +176,57 @@ test('deposits are formatted in the active locale', async () => {
     await screen.findByRole('img', { name: '₳\u00a0500,50' }),
   ).toBeVisible();
 });
+
+const match = {
+  stakeAddress: 'stake1test',
+  currentId: 'current',
+  currentScore: { percentage: 86, matchedActions: 12, sharedActions: 14 },
+  targetScore: { percentage: 93, matchedActions: 13, sharedActions: 14 },
+};
+
+test('match replacement opens a review with both scores before explicit wallet continuation', async () => {
+  state.current = { drep_view: 'current' };
+  const props = mount({ match });
+  expect(await screen.findByText('86%, 12 of 14 shared actions')).toBeVisible();
+  expect(screen.getByText('93%, 13 of 14 shared actions')).toBeVisible();
+  expect(screen.getByText('What changes')).toBeVisible();
+  expect(props.onContinue).not.toHaveBeenCalled();
+  const button = screen.getByRole('button', { name: 'Continue in wallet' });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  expect(props.onContinue).toHaveBeenCalledOnce();
+});
+
+test('match replacement cannot proceed when the current delegation changed', async () => {
+  state.current = { drep_view: 'different' };
+  const props = mount({ match });
+  expect(
+    await screen.findByText(
+      'Your current delegation has changed since you opened this review. Close this dialog and start again.',
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Continue in wallet' }),
+  ).toBeDisabled();
+  expect(props.onContinue).not.toHaveBeenCalled();
+});
+
+test('a retirement found after opening from Match requires acknowledgement before review', async () => {
+  state.current = { drep_view: 'current' };
+  const target = state.target;
+  state.target = { ...target, ...{ retired: true } };
+  try {
+    const props = mount({ match });
+    expect(
+      await screen.findByText('A retired DRep does not vote'),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Continue in wallet' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Delegate anyway' }));
+    expect(await screen.findByText('What changes')).toBeVisible();
+    expect(props.onContinue).not.toHaveBeenCalled();
+  } finally {
+    state.target = target;
+  }
+});

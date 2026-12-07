@@ -4827,6 +4827,32 @@
     }
   },
   "votingCenter": {
+    "match": {
+      "title": "投票与你相似的 DRep",
+      "rule": "匹配度比较你的回答和他们的投票。这不是建议，也不会推广任何 DRep。",
+      "loading": "正在加载 DRep 匹配度…",
+      "error": "无法加载 DRep 匹配度",
+      "retry": "重试",
+      "retryHelp": "请尝试重新加载匹配度。",
+      "tooFew": "共同行动太少。你已回答 {count, number} 项已结束的行动。至少有五项共同行动才会显示该 DRep。",
+      "score": "{percent}，{total, number} 项共同行动中匹配 {matched, number} 项",
+      "current": "你的 DRep",
+      "redelegate": "重新委托",
+      "redelegateTo": "重新委托给 {name}",
+      "compare": "在目录中比较所有 DRep",
+      "now": "当前",
+      "newDrep": "新 DRep",
+      "scoreUnavailable": "无法获取匹配度",
+      "changes": "有哪些变化",
+      "power": "投票权在下一个纪元开始时转移。在此之前，当前 DRep 仍使用该投票权。",
+      "answers": "你的回答会随委托转移并继续计入。",
+      "notes": "为当前 DRep 加密的备注仍仅供原 DRep 查看，除非你重新发送。",
+      "record": "ADA 仍保留在你的钱包中，你的记录会保留原来的委托期间。",
+      "transaction": "本次交易",
+      "certificate": "一份由你的质押密钥签署的投票委托证书。签名前钱包会显示由你支付的网络手续费。",
+      "noDeposit": "已注册的质押密钥无需押金。",
+      "delegationChanged": "自你打开此审核以来，你当前的委托已发生变化。请关闭此对话框并重新开始。"
+    },
     "record": {
       "navigation": "投票中心视图",
       "live": "进行中的行动",
