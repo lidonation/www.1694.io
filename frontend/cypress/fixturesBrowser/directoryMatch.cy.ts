@@ -27,6 +27,10 @@ const rows = [
   },
   { view: 'drep_always_abstain', given_name: null, match: null },
 ];
+beforeEach(() => {
+  cy.intercept('GET', '**/voting-center/notifications', { statusCode: 401 });
+});
+
 const page = {
   matchEligible: true,
   data: rows,
@@ -55,6 +59,10 @@ function mockMatch() {
 for (const width of [375, 1280]) {
   for (const theme of ['light', 'dark']) {
     it(`${width}px ${theme}: Match sort and scores stay after the existing figures`, () => {
+      const entry = (id: string) =>
+        results().find(
+          `[data-testid="drep-id-${id}${width === 375 ? '-card' : ''}"]`,
+        );
       mockMatch();
       cy.viewport(width, 900);
       cy.visit(`${base}&sort=match&order=desc`, {
@@ -70,24 +78,20 @@ for (const width of [375, 1280]) {
         order: 'desc',
         s: 'directory-layout-fixture',
       });
-      results()
-        .find('[data-testid="drep-id-drep-match-high"]')
-        .filter(':visible')
+      entry('drep-match-high')
+        .should('be.visible')
         .should('include.text', 'Match 86%, 12 of 14 shared actions');
-      results()
-        .find('[data-testid="drep-id-drep-match-few"]')
-        .filter(':visible')
+      entry('drep-match-few')
+        .should('be.visible')
         .should('contain.text', '3 shared, too few');
-      results()
-        .find('[data-testid="drep-id-drep_always_abstain"]')
-        .filter(':visible')
+      entry('drep_always_abstain')
+        .should('be.visible')
         .find(width === 375 ? 'dd' : 'td')
         .last()
         .should('have.text', '—');
       if (width === 375) {
-        results()
-          .find('[data-testid="drep-id-drep-match-high"]')
-          .filter(':visible')
+        entry('drep-match-high')
+          .should('be.visible')
           .find('dt')
           .last()
           .should('have.text', 'Match');
