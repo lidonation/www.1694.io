@@ -33,6 +33,7 @@
   "Voters/overview.cy.ts": 21,
   "WalletConnection/cardanoSigner.cy.ts": 14,
   "WalletConnection/editProfile.cy.ts": 34,
+  "WalletConnection/governanceRoleSignIn.cy.ts": 10,
   "WalletConnection/profileHosting.cy.ts": 50,
   "WalletConnection/profileSubmission.cy.ts": 18,
   "WalletConnection/sessionEnded.cy.ts": 7,
