@@ -19,22 +19,21 @@ export function DelegatorRecord() {
     <div className="base_container py-space-6 flex min-w-0 flex-col items-start gap-4">
       <Link href="/voting-center">{t('back')}</Link>
       <h1 className="type-title-xl">{t('record')}</h1>
-      {session.isPending ? (
-        <p role="status">{t('loading')}</p>
-      ) : session.isError ? (
+      {session.isPending && <p role="status">{t('loading')}</p>}
+      {session.isError && (
         <>
           <p role="alert">{t('loadError')}</p>
           <Button variant="secondary" onClick={() => void session.refetch()}>
             {t('retry')}
           </Button>
         </>
-      ) : delegator ? (
+      )}
+      {session.isSuccess && !delegator && <p>{t('delegatorsOnly')}</p>}
+      {session.isSuccess && delegator && (
         <Replies
           key={`${delegator.credential}:${delegator.delegatedTo ?? ''}`}
           credential={delegator.credential}
         />
-      ) : (
-        <p>{t('delegatorsOnly')}</p>
       )}
     </div>
   );

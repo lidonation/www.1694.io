@@ -29,6 +29,12 @@ import { votingCenterKey } from './useVotingCenter';
 
 type Mode = 'post' | 'edit' | 'remove';
 
+function inputError(text: string) {
+  if (text.length > replyLimit) return 'tooLong';
+  if (!text.trim()) return 'blank';
+  if (text.includes('\0')) return 'invalid';
+}
+
 export function DrepReply({
   action,
   credential,
@@ -76,14 +82,7 @@ export function DrepReply({
     event.preventDefault();
     if (!dialog || pending.current) return;
     if (dialog.mode !== 'remove') {
-      const validation =
-        text.length > replyLimit
-          ? 'tooLong'
-          : !text.trim()
-            ? 'blank'
-            : text.includes('\0')
-              ? 'invalid'
-              : undefined;
+      const validation = inputError(text);
       if (validation) {
         setError(validation);
         field.current?.focus();

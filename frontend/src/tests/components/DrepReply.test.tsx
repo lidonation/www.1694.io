@@ -172,3 +172,12 @@ test('shows reply text as plain text in a signed-in delegator’s action record'
     }),
   );
 });
+
+test('does not request replies without a delegator session', async () => {
+  api.get.mockResolvedValue({ data: { role: 'drep', credential } });
+  renderPage(<DelegatorRecord />);
+  expect(await screen.findByText(/Sign in as a delegator/)).toBeInTheDocument();
+  expect(api.get.mock.calls.map(([path]) => path)).toEqual([
+    '/auth/governance/session',
+  ]);
+});
