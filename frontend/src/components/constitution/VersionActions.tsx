@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useConstitutionReaderTranslations } from '@/lib/constitutionReaderMessages';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
@@ -8,9 +8,15 @@ import { useExternalLinks } from '@/hooks/useExternalLinks';
 
 import { shortIdentifier } from '@/lib/constitutionReader';
 
-export function GovernanceActionLink({ id }: { id: string }) {
+export function GovernanceActionLink({
+  id,
+  children,
+}: {
+  id: string;
+  children?: ReactNode;
+}) {
   const [link] = useExternalLinks().governance(id, { single: true });
-  const label = <code title={id}>{shortIdentifier(id)}</code>;
+  const label = children ?? <code title={id}>{shortIdentifier(id)}</code>;
   return link ? (
     <Link href={link.href} external={link.external}>
       {label}

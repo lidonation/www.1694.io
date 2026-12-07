@@ -27,6 +27,7 @@ import type { ConstitutionTextResult } from '@/services/requests/getConstitution
 import { ConstitutionDocument } from './ConstitutionDocument';
 import { OlderVersionNotice } from './OlderVersionNotice';
 import { VersionCard } from './VersionCard';
+import { VersionHistory } from './VersionHistory';
 
 export function ConstitutionReader({
   history,
@@ -181,11 +182,25 @@ export function ConstitutionReader({
               {translate(ledger.body)}
             </Alert>
           ) : null}
-          <section aria-labelledby={constitutionHistoryId}>
-            <h2 id={constitutionHistoryId} className="cip-anchor type-title-lg">
-              {t('historyHead')}
-            </h2>
-          </section>
+          {history && view ? (
+            <VersionHistory
+              history={history}
+              rows={view.rows}
+              currentId={view.currentId}
+              textUnavailableId={
+                selected && !result?.text ? selected.id : undefined
+              }
+            />
+          ) : (
+            <section aria-labelledby={constitutionHistoryId}>
+              <h2
+                id={constitutionHistoryId}
+                className="cip-anchor type-title-lg"
+              >
+                {t('historyHead')}
+              </h2>
+            </section>
+          )}
           {selected || unavailable ? (
             <section aria-labelledby={constitutionGuardrailsId}>
               <h2

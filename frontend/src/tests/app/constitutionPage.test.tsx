@@ -270,3 +270,167 @@ test('does not skip a heading level when a text has no part titles', async () =>
     screen.getByRole('heading', { name: 'Detail', level: 4 }),
   ).toBeVisible();
 });
+
+function historyItems() {
+  const section = screen
+    .getByRole('heading', { name: 'Version history', level: 2 })
+    .closest('section')!;
+  return within(section)
+    .getAllByRole('listitem')
+    .filter((item) => item.querySelector('h3'));
+}
+
+test('Version history lists the five versions newest first with their status and epochs (spec 13 §4)', async () => {
+  await show();
+  const items = historyItems();
+  expect(
+    items.map((item) => within(item).getByRole('heading', { level: 3 })),
+  ).toEqual(
+    [
+      'Cardano Constitution 2 (v2.4)',
+      'Constitution v2.3',
+      'Constitution v2.0',
+      'Cardano Constitution 1 (v1.0)',
+      'Interim Constitution',
+    ].map((name) => expect.objectContaining({ textContent: name, lang: 'en' })),
+  );
+  const expected = [
+    ['In force', 'In force since epoch 609, January 24, 2026.'],
+    [
+      'Not ratified',
+      'Proposed in epoch 586. Expired in epoch 593 without being ratified.',
+    ],
+    [
+      'Not ratified',
+      'Proposed in epoch 574. Expired in epoch 581 without being ratified.',
+    ],
+    ['Replaced', 'In force from epoch 542 to epoch 608.'],
+    [
+      'Interim, replaced',
+      'In force from epoch 507, when the Conway hard fork began governance on chain, to epoch 541. It had no governance action.',
+    ],
+  ];
+  items.forEach((item, index) => {
+    const [badge, line] = expected[index];
+    expect(within(item).getByText(badge)).toBeVisible();
+    expect(within(item).getByText(line)).toBeVisible();
+    const hash = history.versions[index].anchor.hash;
+    expect(within(item).getByTitle(hash)).toHaveTextContent(
+      `${hash.slice(0, 10)}…${hash.slice(-6)}`,
+    );
+  });
+  expect(within(items[4]).getByText('No governance action')).toBeVisible();
+  expect(
+    within(items[4]).queryByRole('link', { name: /^Governance action/ }),
+  ).not.toBeInTheDocument();
+  expect(items[0]).toHaveAttribute('aria-current', 'true');
+  expect(items[0]).toHaveClass('bg-surface-sunken');
+  expect(
+    within(items[0]).getByText('You are reading this version'),
+  ).toBeVisible();
+  expect(
+    within(items[0]).queryByRole('link', { name: /^Read this version/ }),
+  ).not.toBeInTheDocument();
+  expect(
+    within(items[0]).queryByRole('link', {
+      name: /^Compare with the version in force/,
+    }),
+  ).not.toBeInTheDocument();
+  for (const item of items.slice(1))
+    expect(item).not.toHaveAttribute('aria-current');
+});
+
+test('the repeated links of Version history name their version', async () => {
+  await show('2.3');
+  const items = historyItems();
+  const names = items.flatMap((item) =>
+    within(item)
+      .getAllByRole('link')
+      .map((link) => link.textContent),
+  );
+  expect(new Set(names).size).toBe(names.length);
+  expect(
+    screen.getByRole('link', {
+      name: 'Read this version: Cardano Constitution 2 (v2.4)',
+    }),
+  ).toHaveAttribute('href', '/en/learn/cardano-governance-constitution');
+  expect(
+    screen.getByRole('link', {
+      name: 'Read this version: Interim Constitution',
+    }),
+  ).toHaveAttribute(
+    'href',
+    '/en/learn/cardano-governance-constitution?version=interim',
+  );
+  expect(
+    screen.getByRole('link', {
+      name: 'Compare with the version in force: Cardano Constitution 1 (v1.0)',
+    }),
+  ).toHaveAttribute(
+    'href',
+    '/en/learn/cardano-governance-constitution?from=1.0&to=2.4',
+  );
+  expect(
+    screen.getByRole('link', { name: 'Governance action: Constitution v2.0' }),
+  ).toHaveAttribute(
+    'href',
+    `/en/cardano-governance-actions/${history.versions[2].actionId}`,
+  );
+  expect(items[1]).toHaveAttribute('aria-current', 'true');
+  expect(
+    within(items[1]).getByText('You are reading this version'),
+  ).toBeVisible();
+});
+
+test('a version whose text cannot be fetched keeps its row with Text unavailable', async () => {
+  vi.mocked(getConstitutionText).mockResolvedValue({
+    textCheck: 'unreachable',
+    textSource: null,
+    text: null,
+  });
+  await show('1.0');
+  const items = historyItems();
+  expect(items).toHaveLength(5);
+  expect(within(items[3]).getByText('Text unavailable')).toBeVisible();
+  for (const item of [...items.slice(0, 3), items[4]])
+    expect(
+      within(item).queryByText('Text unavailable'),
+    ).not.toBeInTheDocument();
+});
+
+test.each(['unavailable', 'unmatched'] as const)(
+  'Version history claims nothing in force while the ledger is %s (spec 13 §7.1 item 2)',
+  async (ledgerStatus) => {
+    vi.mocked(getConstitutionHistory).mockResolvedValue(
+      constitutionHistorySchema.parse({
+        ...history,
+        ledgerStatus,
+        ledgerConstitution:
+          ledgerStatus === 'unavailable'
+            ? null
+            : { ...history.ledgerConstitution, guardrailsScriptHash: null },
+        inForceVersionId: null,
+      }),
+    );
+    await show();
+    const items = historyItems();
+    expect(within(items[0]).getByText('Status not confirmed')).toBeVisible();
+    expect(
+      within(items[0]).getByText(
+        'Entered force in epoch 609, January 24, 2026.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText('In force')).not.toBeInTheDocument();
+    for (const item of items) {
+      expect(item).not.toHaveAttribute('aria-current');
+      expect(
+        within(item).getByRole('link', { name: /^Read this version/ }),
+      ).toBeVisible();
+    }
+    expect(
+      screen.queryByRole('link', {
+        name: /^Compare with the version in force/,
+      }),
+    ).not.toBeInTheDocument();
+  },
+);
