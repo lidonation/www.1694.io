@@ -47,6 +47,7 @@ import { Drep } from '../entities/drep.entity';
 import { Signature } from '../entities/signatures.entity';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
+import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import { EntityProfileProvenance1796412000000 } from '../migrations/1796412000000-EntityProfileProvenance';
 import { EntityReviewAudit1796421000000 } from '../migrations/1796421000000-EntityReviewAudit';
 import { EntityClaims1796422000000 } from '../migrations/1796422000000-EntityClaims';
@@ -255,6 +256,7 @@ describe.skipIf(!url || !redisUrl)(
         await new FundingGroups1796175000000().up(r);
         await r.startTransaction();
         await new EntityRegistry1796400000000().up(r);
+        await new EntityMerges1796425500000().up(r);
         await r.commitTransaction();
         await new EntityProfileProvenance1796412000000().up(r);
         await new EntityReviewAudit1796421000000().up(r);

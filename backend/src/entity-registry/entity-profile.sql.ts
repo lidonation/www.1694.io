@@ -42,9 +42,10 @@ const templateKeys = Object.keys(entityRecordTemplates)
   .map((key) => `'${key}'`)
   .join(',');
 
+/** $1 entity: its Record joined with the Record of every entry merged into it, by date (spec 18 section 6.1). */
 export const ENTITY_RECORD_SQL = `WITH visible AS MATERIALIZED (
   SELECT id,recorded_at,change,author,reason,params FROM entity_records
-  WHERE entity_id=$1 AND (
+  WHERE entity_id=ANY(ARRAY(SELECT entity_joined($1))) AND (
     (params IS NULL AND change=ANY($2::text[])) OR
     (params IS NOT NULL AND change IN (${templateKeys}))
   )

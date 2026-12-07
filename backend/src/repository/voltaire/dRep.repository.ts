@@ -12,8 +12,6 @@ import {
 } from 'src/common/drep-votes.types';
 import { escapeLikePattern } from 'src/common/like-pattern';
 import {
-  DREP_VOTES_LOCATE_SQL,
-  DREP_VOTES_SQL,
   mapDRepVote,
   type DRepVotesQueryResult,
 } from 'src/governance/drep-votes';
@@ -802,22 +800,14 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     };
   }
 
-  /** Only anchors recorded on a stored DRep vote may be fetched for display. */
+  /** Only anchors recorded on an on-chain DRep vote may be fetched for display. */
   async hasVoteAnchor(url: string, hash: string): Promise<boolean> {
-    if (this.blockfrostService?.gatewayDrepVotesEnabled) {
-      return parseGatewayVoteAnchor(
-        await this.blockfrostService.getGatewayDrepVotingData(
-          'drep-vote-anchor',
-          new URLSearchParams({ url, hash }).toString(),
-        ),
-      );
-    }
-    const rows = await this.voltaireDb.query<unknown[]>(
-      `SELECT 1 FROM proposal_votes
-        WHERE anchor_hash=$2 AND anchor_url=$1 AND LOWER(voter_role)='drep' LIMIT 1`,
-      [url, hash],
+    return parseGatewayVoteAnchor(
+      await this.blockfrostService.getGatewayDrepVotingData(
+        'drep-vote-anchor',
+        new URLSearchParams({ url, hash }).toString(),
+      ),
     );
-    return rows.length > 0;
   }
 
   async getDRepVotedGovActions(
@@ -826,39 +816,14 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     itemsPerPage = 5,
     filters: DRepVotesFilters = {},
   ) {
-    if (this.blockfrostService?.gatewayDrepVotesEnabled) {
-      const { record, freshness } = await this.getGatewayDrepVotes(
-        voterId,
-        itemsPerPage,
-        (currentPage - 1) * itemsPerPage,
-        filters,
-      );
-      return this.presentDRepVotesPage(
-        record,
-        currentPage,
-        itemsPerPage,
-        freshness,
-        true,
-      );
-    }
-    const [canonicalIds, freshness] = await Promise.all([
-      this.getAllDrepIds(voterId),
-      getVoteFreshness(this.voltaireDb, this.blockfrostService),
-    ]);
-    const [result] = await this.voltaireDb.query<DRepVotesQueryResult[]>(
-      DREP_VOTES_SQL,
-      [
-        canonicalIds,
-        filters.vote ?? null,
-        filters.actionType ?? null,
-        filters.status ?? null,
-        itemsPerPage,
-        (currentPage - 1) * itemsPerPage,
-        freshness.chainEpoch,
-      ],
+    const { record, freshness } = await this.getGatewayDrepVotes(
+      voterId,
+      itemsPerPage,
+      (currentPage - 1) * itemsPerPage,
+      filters,
     );
     return this.presentDRepVotesPage(
-      result,
+      record,
       currentPage,
       itemsPerPage,
       freshness,
@@ -869,27 +834,13 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     voterId: string,
     actionId: string,
   ): Promise<DRepVoteLocation<DRepVotesPage>> {
-    const gateway = this.blockfrostService?.gatewayDrepVotesEnabled === true;
-    const load = async () => {
-      if (gateway)
-        return this.getGatewayDrepVotes(
-          voterId,
-          DREP_VOTES_PAGE_SIZE,
-          0,
-          {},
-          actionId,
-        );
-      const [canonicalIds, freshness] = await Promise.all([
-        this.getAllDrepIds(voterId),
-        getVoteFreshness(this.voltaireDb, this.blockfrostService),
-      ]);
-      const [record] = await this.voltaireDb.query<DRepVotesQueryResult[]>(
-        DREP_VOTES_LOCATE_SQL,
-        [canonicalIds, freshness.chainEpoch, actionId],
-      );
-      return { record, freshness };
-    };
-    const { record: result, freshness } = await load();
+    const { record: result, freshness } = await this.getGatewayDrepVotes(
+      voterId,
+      DREP_VOTES_PAGE_SIZE,
+      0,
+      {},
+      actionId,
+    );
     const itemsPerPage = DREP_VOTES_PAGE_SIZE;
     if (result.located_page === null) {
       return {
@@ -910,7 +861,6 @@ export class DRepRepository extends Repository<VoltaireDrep> {
         result.located_page,
         itemsPerPage,
         freshness,
-        gateway,
       ),
     };
   }
@@ -936,26 +886,14 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     currentPage: number,
     itemsPerPage: number,
     freshness: Awaited<ReturnType<typeof getVoteFreshness>>,
-    gateway = false,
   ) {
     let totalsReason: 'registration_unavailable' | 'no_closed_actions' | null =
       null;
     if (result.registration_epoch === null)
       totalsReason = 'registration_unavailable';
     else if (result.totals?.actions === 0) totalsReason = 'no_closed_actions';
-    // Do not mix this canonical snapshot with legacy tally data or its provider fallback.
-    const tallies = gateway
-      ? null
-      : await loadGovernanceTallies(
-          this.voltaireDb,
-          this.blockfrostService,
-          result.rows.map((row) => row.id),
-        );
     return {
-      data: result.rows.map((row) => ({
-        ...mapDRepVote(row),
-        ...tallies?.get(row.id),
-      })),
+      data: result.rows.map(mapDRepVote),
       totalItems: result.total_items,
       currentPage,
       itemsPerPage,

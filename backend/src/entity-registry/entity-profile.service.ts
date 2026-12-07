@@ -78,7 +78,7 @@ export class EntityProfileService {
   private async resolve(m: EntityManager, slug: string): Promise<Identity> {
     const rows = await m.query<Identity[]>(
       `SELECT e.id,e.slug,e.kind,e.status,e.kind_source,e.kind_recorded_on,e.status_recorded_on
-      FROM entity_slugs s JOIN entities e ON e.id=s.entity_id WHERE s.slug=$1`,
+      FROM entities e WHERE e.id=entity_by_slug($1)`,
       [slug],
     );
     if (!rows.length) throw new NotFoundException('Unknown entity');

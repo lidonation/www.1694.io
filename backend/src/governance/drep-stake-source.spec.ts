@@ -8,6 +8,7 @@ import {
   TALLY_ACTIONS_SQL,
   TALLY_VOTES_SQL,
 } from './governance-tally-source';
+import { resetProfileMetricsCache } from './profile-metrics';
 const legacy = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)));
 const modern = bech32.encode(
   'drep',
@@ -33,10 +34,12 @@ const rows = (epoch = 12) =>
     source: 'fixture',
   }));
 afterEach(() => {
+  resetProfileMetricsCache();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 function enable() {
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
   vi.stubEnv('GOVERNANCE_STAKE_TALLIES_ENABLED', 'true');
   vi.stubEnv('DREP_SNAPSHOT_NETWORK', 'preview');
 }
@@ -123,7 +126,16 @@ describe('strict DRep snapshot reader and tally integration', () => {
       return Promise.resolve([]);
     });
     const chain = {
-      getLatestEpoch: () => Promise.resolve({ epoch: 30 }),
+      readGatewayGovernance: () =>
+        Promise.resolve({
+          source: 'dbsync',
+          epoch: 30,
+          block_height: 1,
+          slot: 1,
+          updated_at: '2026-01-01T00:00:00Z',
+          data: { network: 'preview' },
+          next_cursor: null,
+        }),
       getEpochParameters: (epoch: number) =>
         Promise.resolve({
           epoch,

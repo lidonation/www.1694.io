@@ -2,19 +2,17 @@ import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { blake2bHex } from 'blakejs';
 import { CHOICES, DREP, STAKEHOLDER } from './action-surveys.contract';
 import {
+  anchor,
+  bytes,
+  CIP179_LABEL,
+  int,
+  list,
+  text,
+} from './cip179-metadata';
+import {
   inputRef,
   transactionConfig,
 } from '../voting-center-fees/fee-transaction';
-
-const int = (n: number) => C.TransactionMetadatum.new_int(C.Int.new_i32(n));
-const text = (value: string) => C.TransactionMetadatum.new_text(value);
-const bytes = (hex: string) =>
-  C.TransactionMetadatum.new_bytes(Buffer.from(hex, 'hex'));
-const list = (...values: C.TransactionMetadatum[]) => {
-  const out = C.MetadataList.new();
-  for (const value of values) out.add(value);
-  return C.TransactionMetadatum.new_list(out);
-};
 
 export function presentation(action: string) {
   return Buffer.from(
@@ -40,7 +38,6 @@ export function definitionMetadata(
 ) {
   const payload = definitions.map(({ endEpoch, uri, document }) => {
     const fields = C.MetadataMap.new();
-    const uriChunks = uri.match(/.{1,64}/g) ?? [];
     [
       int(5),
       list(int(0), bytes(owner)),
@@ -50,17 +47,12 @@ export function definitionMetadata(
       int(endEpoch),
       list(int(0)),
       list(list(int(1), text(''), int(CHOICES.length), int(1))),
-      list(
-        uriChunks.length === 1
-          ? text(uriChunks[0])
-          : list(...uriChunks.map(text)),
-        bytes(blake2bHex(document, undefined, 32)),
-      ),
+      anchor(uri, blake2bHex(document, undefined, 32)),
     ].forEach((value, i) => fields.insert_i32(i, value));
     return C.TransactionMetadatum.new_map(fields);
   });
   const metadata = C.GeneralTransactionMetadata.new();
-  metadata.insert(C.BigNum.from_str('17'), list(int(0), list(...payload)));
+  metadata.insert(CIP179_LABEL, list(int(0), list(...payload)));
   return metadata;
 }
 

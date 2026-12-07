@@ -9,6 +9,8 @@ import { EntityReviewerPolicy } from '../auth/entity-reviewer.policy';
 import { EntityReviewerGuard } from '../auth/guards/entity-reviewer.guard';
 import { EntityLookupController } from './entity-lookup.controller';
 import { EntityLookupService } from './entity-lookup.service';
+import { EntityMergeController } from './entity-merge.controller';
+import { EntityMergeService } from './entity-merge.service';
 import { EntityReviewController } from './entity-review.controller';
 import { EntityReviewService } from './entity-review.service';
 import { EntityReviewWriter } from './entity-review.writer';
@@ -22,6 +24,7 @@ import { ReviewQueuesService } from './review-queues.service';
     ReviewActionTiesController,
     EntityReviewController,
     EntityLookupController,
+    EntityMergeController,
     ReviewQueuesController,
   ],
   providers: [
@@ -30,6 +33,7 @@ import { ReviewQueuesService } from './review-queues.service';
     EntityReviewerGuard,
     EntityReviewService,
     EntityLookupService,
+    EntityMergeService,
     EntityReviewWriter,
     ReviewQueuesService,
   ],

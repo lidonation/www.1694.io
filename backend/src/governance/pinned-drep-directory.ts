@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
 import {
@@ -127,41 +127,49 @@ type DirectoryFigures = Pick<
 >;
 type Directory = { rows: Row[]; figures: DirectoryFigures };
 type Cached<T> = {
-  value?: T | null;
+  value?: T;
   expiresAt: number;
-  inFlight?: Promise<T | null>;
+  inFlight?: Promise<T>;
 };
 const cache = new WeakMap<BlockfrostService, Cached<Directory>>();
+/** The public 503 text; failure reasons stay in the server log. */
+export const DIRECTORY_UNAVAILABLE = 'The DRep directory is unavailable.';
 const figuresCache = new WeakMap<BlockfrostService, Cached<DirectoryFigures>>();
 
 /**
  * Five-minute cache per backend process with a one-minute retry after a
- * failure. The last good value keeps serving while it refreshes, so only a
- * cold or failed load makes a request wait on the gateway.
+ * failure. The last good value keeps serving while it refreshes; with none, the
+ * read is unavailable.
  */
 async function cachedRead<T>(
   entries: WeakMap<BlockfrostService, Cached<T>>,
   gateway: BlockfrostService,
   load: () => Promise<T>,
   unavailable: (reason: string) => string,
-): Promise<T | null> {
+  publicMessage: string,
+): Promise<T> {
   let entry = entries.get(gateway);
   if (!entry) {
     entry = { expiresAt: 0 };
     entries.set(gateway, entry);
   }
-  if (Date.now() < entry.expiresAt) return entry.value;
+  if (Date.now() < entry.expiresAt) {
+    if (entry.value) return entry.value;
+    throw new ServiceUnavailableException(publicMessage);
+  }
   const current = entry;
   current.inFlight ??= load()
-    .catch((error: unknown) => {
-      if (current.value !== null)
-        logger.warn(unavailable(gatewayFailureReason(error)));
-      return null;
-    })
-    .then((value: T | null) => {
+    .then((value) => {
       current.value = value;
-      current.expiresAt = Date.now() + (value ? cacheMs : retryMs);
+      current.expiresAt = Date.now() + cacheMs;
       return value;
+    })
+    .catch((error: unknown) => {
+      current.expiresAt = Date.now() + retryMs;
+      // The reason can name internal hosts: log it, never send it to the client.
+      logger.warn(unavailable(gatewayFailureReason(error)));
+      if (current.value) return current.value;
+      throw new ServiceUnavailableException(publicMessage);
     })
     .finally(() => {
       current.inFlight = undefined;
@@ -281,12 +289,18 @@ export type PinnedPageQuery = {
 
 const pageRetryAt = new WeakMap<BlockfrostService, number>();
 
+/**
+ * One numbered gateway page. After a failure every page read answers 503 for a
+ * minute without calling the gateway, so an outage costs one call per window.
+ */
 export async function getPinnedDRepPage(
   gateway: BlockfrostService,
   query: PinnedPageQuery,
 ) {
   const network = gateway.gatewayDrepDirectorySnapshotNetwork;
-  if (!network || Date.now() < (pageRetryAt.get(gateway) ?? 0)) return null;
+  if (!network) return null;
+  if (Date.now() < (pageRetryAt.get(gateway) ?? 0))
+    throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
   try {
     const value = numberedPage.parse(
       await gateway.readGatewayGovernance(
@@ -329,13 +343,11 @@ export async function getPinnedDRepPage(
       },
     };
   } catch (error) {
-    if (Date.now() >= (pageRetryAt.get(gateway) ?? 0)) {
-      pageRetryAt.set(gateway, Date.now() + retryMs);
-      logger.warn(
-        `Pinned DRep page unavailable (${gatewayFailureReason(error)}); using the indexed directory`,
-      );
-    }
-    return null;
+    pageRetryAt.set(gateway, Date.now() + retryMs);
+    logger.warn(
+      `Pinned DRep page unavailable (${gatewayFailureReason(error)})`,
+    );
+    throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
   }
 }
 
@@ -357,15 +369,18 @@ async function loadFigures(
 
 export async function getStandaloneDRepFigures(
   gateway: BlockfrostService,
-): Promise<DirectoryFigures | null> {
+): Promise<DirectoryFigures> {
   const network = gateway.gatewayDrepDirectorySnapshotNetwork;
-  if (!network) return null;
+  if (!network)
+    throw new ServiceUnavailableException(
+      'DRep figures need CARDANO_NETWORK set to preview or mainnet.',
+    );
   return cachedRead(
     figuresCache,
     gateway,
     () => loadFigures(gateway, network),
-    (reason) =>
-      `Standalone DRep figures unavailable (${reason}); using indexed figures`,
+    (reason) => `Standalone DRep figures unavailable (${reason})`,
+    'DRep figures are unavailable.',
   );
 }
 
@@ -429,7 +444,7 @@ export async function getPinnedDRepDirectory(
     cache,
     gateway,
     () => load(gateway, network),
-    (reason) =>
-      `Pinned DRep directory unavailable (${reason}); using the existing directory readers`,
+    (reason) => `Pinned DRep directory unavailable (${reason})`,
+    DIRECTORY_UNAVAILABLE,
   );
 }

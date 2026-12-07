@@ -44,9 +44,7 @@ export class ConstitutionService {
   ) {}
 
   async read(): Promise<ConstitutionHistory> {
-    const url =
-      this.config.get<string>('CARDANO_API_URL')?.trim() ||
-      this.config.get<string>('BLOCKFROST_NETWORK_URL')?.trim();
+    const url = this.config.get<string>('CARDANO_API_URL')?.trim();
     const network = constitutionNetwork(url);
     if (!network)
       throw new ServiceUnavailableException(

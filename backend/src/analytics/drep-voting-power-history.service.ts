@@ -219,11 +219,6 @@ export class DRepVotingPowerHistoryService {
   }
 
   async get(id: string, period: VotingPowerPeriod) {
-    if (
-      this.config.get<string>('DREP_VOTING_POWER_HISTORY_ENABLED') !== 'true'
-    ) {
-      throw new NotFoundException();
-    }
     return this.read(
       `drep/${typedCredential(id)}`,
       period,
@@ -232,12 +227,6 @@ export class DRepVotingPowerHistoryService {
   }
 
   async getNetwork(period: VotingPowerPeriod) {
-    if (
-      this.config.get<string>('DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED') !==
-      'true'
-    ) {
-      throw new NotFoundException();
-    }
     return this.read('drep-summary', period, networkResponseSchema);
   }
 
@@ -320,7 +309,7 @@ export class DRepVotingPowerHistoryService {
     let scope: string | undefined;
     this.activeReads++;
     try {
-      scope = this.budget.scope('primary', projectId);
+      scope = this.budget.scope();
       await this.budget.acquire(scope, false);
       const { data } = await firstValueFrom(
         this.http.get<unknown>(`${url.origin}/api/v0/governance/${path}`, {

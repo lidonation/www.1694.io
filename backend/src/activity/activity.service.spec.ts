@@ -1,12 +1,22 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { ActivityService } from './activity.service';
 import { activityQuerySchema } from './activity.schemas';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { VOTE_FRESHNESS_SQL } from '../governance/vote-freshness';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
 
 describe('activity chain epoch', () => {
+  beforeEach(() => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    resetProfileMetricsCache();
+  });
+  afterEach(() => {
+    resetProfileMetricsCache();
+    vi.unstubAllEnvs();
+  });
+
   it.each([
     650,
     0,
@@ -59,10 +69,18 @@ describe('activity chain epoch', () => {
         query,
       } as unknown as DataSource;
       const chain = {
-        getLatestBlock:
+        readGatewayGovernance:
           epoch === 'offline'
             ? vi.fn().mockRejectedValue(new Error('offline'))
-            : vi.fn().mockResolvedValue({ epoch }),
+            : vi.fn().mockResolvedValue({
+                source: 'dbsync',
+                epoch,
+                block_height: 2000,
+                slot: 100,
+                updated_at: '2026-11-25T00:00:00Z',
+                data: { network: 'preview' },
+                next_cursor: null,
+              }),
       } as unknown as BlockfrostService;
       const service = new ActivityService(source, new ConfigService(), chain);
       const page = await service.getActivity(activityQuerySchema.parse({}));

@@ -6,9 +6,19 @@ import {
   loadGovernanceTallies,
   TALLY_ACTIONS_SQL,
   TALLY_VOTES_SQL,
+  type TallyEnvelope,
 } from './governance-tally-source';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
+const envelope = (data: unknown) => ({
+  source: 'dbsync',
+  epoch: 30,
+  block_height: 1,
+  slot: 1,
+  updated_at: '2026-12-05T00:00:00Z',
+  data,
+  next_cursor: null,
+});
 const action = (id: string, epoch: number | null) => ({
   id,
   governance_type: 'hard_fork_initiation',
@@ -20,6 +30,7 @@ const action = (id: string, epoch: number | null) => ({
   expired_epoch: null,
 });
 function setup() {
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
   const query = vi.fn<(sql: string, params: string[][]) => Promise<unknown[]>>(
     (sql, params) =>
       Promise.resolve(
@@ -56,7 +67,13 @@ function setup() {
       ),
   );
   const chain = {
-    getLatestEpoch: vi.fn().mockResolvedValue({ epoch: 30 }),
+    readGatewayGovernance: vi.fn<
+      (route: string, q?: { epoch: number }) => Promise<unknown>
+    >((route) =>
+      route === 'tip'
+        ? Promise.resolve(envelope({ network: 'preview' }))
+        : Promise.reject(new Error(`unexpected ${route}`)),
+    ),
     getEpochParameters: vi.fn<
       (epoch: number) => Promise<Record<string, unknown>>
     >((epoch) =>
@@ -75,8 +92,8 @@ function setup() {
     methods: chain,
   };
 }
+beforeEach(() => resetProfileMetricsCache());
 describe('batch tally source', () => {
-  beforeEach(() => resetProfileMetricsCache());
   it('shares the cached chain tip across requests and retries a failed parameter read', async () => {
     const { db, chain, methods } = setup();
     methods.getEpochParameters.mockRejectedValueOnce(new Error('offline'));
@@ -85,7 +102,7 @@ describe('batch tally source', () => {
     const second = await loadGovernanceTallies(db, chain, ['open']);
     expect(second.get('open')?.tallies[0].threshold).toBe(70);
     expect(methods.getEpochParameters).toHaveBeenCalledTimes(2);
-    expect(methods.getLatestEpoch).toHaveBeenCalledTimes(1);
+    expect(methods.readGatewayGovernance).toHaveBeenCalledTimes(1);
   });
   it('performs two batch queries and one exact-epoch request per distinct epoch, retaining committee and pool counts', async () => {
     const { db, chain, query, methods } = setup();
@@ -119,7 +136,7 @@ describe('batch tally source', () => {
       loadGovernanceTallies(db, chain, ['a']),
     ]);
     expect(methods.getEpochParameters).toHaveBeenCalledTimes(1);
-    expect(methods.getLatestEpoch).not.toHaveBeenCalled();
+    expect(methods.readGatewayGovernance).not.toHaveBeenCalled();
     const other = setup();
     other.methods.getEpochParameters.mockResolvedValue({
       epoch: 99,
@@ -134,7 +151,7 @@ describe('batch tally source', () => {
   it('gateway failure preserves counts with unavailable thresholds; unknown tip is not replaced by a guessed epoch', async () => {
     const { db, chain, methods } = setup();
     methods.getEpochParameters.mockRejectedValue(new Error('offline'));
-    methods.getLatestEpoch.mockRejectedValue(new Error('offline'));
+    methods.readGatewayGovernance.mockRejectedValue(new Error('offline'));
     const results = await loadGovernanceTallies(db, chain, ['a', 'open']);
     expect(results.get('a')?.cc_yes_count).toBe(1);
     expect(results.get('open')?.evaluationEpoch).toBeNull();
@@ -144,7 +161,7 @@ describe('batch tally source', () => {
     const { db, chain, query, methods } = setup();
     expect(await loadGovernanceTallies(db, chain, [])).toEqual(new Map());
     expect(query).not.toHaveBeenCalled();
-    expect(methods.getLatestEpoch).not.toHaveBeenCalled();
+    expect(methods.readGatewayGovernance).not.toHaveBeenCalled();
   });
 });
 
@@ -228,7 +245,7 @@ describe('stored epoch pool tally integration', () => {
       expect(result.get('a')?.spo_yes_count).toBe(1);
       expect(result.get('a')?.spo_no_count).toBe(0);
       expect(query).toHaveBeenCalledTimes(3);
-      expect(methods.getLatestEpoch).not.toHaveBeenCalled();
+      expect(methods.readGatewayGovernance).not.toHaveBeenCalled();
     },
   );
   it('uses current epoch only for open actions and keeps incomplete epochs null', async () => {
@@ -307,46 +324,50 @@ describe('stored epoch pool tally integration', () => {
   });
 });
 
-describe('complete stored committee state', () => {
-  afterEach(() => vi.unstubAllEnvs());
-  const stored = () => ({
-    network: 'preview',
-    epochNo: 12,
-    source: 'fixture',
-    complete: true,
-    expectedMemberCount: 2,
-    confidence: 'normal',
-    thresholdNumerator: 2,
-    thresholdDenominator: 3,
+describe('committee state read from the gateway', () => {
+  const key = (prefix: string, header: number | null, fill: number) =>
+    bech32.encode(
+      prefix,
+      bech32.toWords(
+        Buffer.from([
+          ...(header === null ? [] : [header]),
+          ...Array<number>(28).fill(fill),
+        ]),
+      ),
+      128,
+    );
+  // Stored votes keep the provider's CIP-5 spelling of the hot key.
+  const vote = (hot: number, choice: string, epoch: number) => ({
+    proposal_id: 'a',
+    voter: key('cc_hot', null, hot),
+    voter_role: 'constitutional_committee',
+    vote: choice,
+    voting_power_lovelace: null,
+    vote_epoch: epoch,
+  });
+  const member = (cold: number, hot: number) => ({
+    cold_id: key('cc_cold', 0x12, cold),
+    cold_has_script: false,
+    status: 'authorized',
+    expiration_epoch: 99,
+    hot_id: key('cc_hot', 0x02, hot),
+    hot_has_script: false,
+  });
+  // Member A rotated its hot key from 7 (epoch 10) to 8 (epoch 12); B is seated throughout.
+  const committeeAt = (epoch: number, extra: number[] = []) => ({
+    epoch,
+    no_confidence: false,
+    quorum: { numerator: '2', denominator: '3' },
+    proposal_id: null,
     members: [
-      {
-        coldCredential: 'cold-a',
-        hotCredential: 'new',
-        voterAliases: ['old', 'new'],
-        expirationEpoch: 12,
-        resigned: false,
-      },
-      {
-        coldCredential: 'cold-b',
-        hotCredential: 'other',
-        voterAliases: ['other'],
-        expirationEpoch: 15,
-        resigned: false,
-      },
+      member(1, epoch === 10 ? 7 : 8),
+      member(2, 9),
+      ...extra.map((n) => member(n, n)),
     ],
   });
   async function load(
-    s: unknown = stored(),
-    votes = [
-      {
-        proposal_id: 'a',
-        voter: 'old',
-        voter_role: 'constitutional_committee',
-        vote: 'yes',
-        voting_power_lovelace: null,
-        vote_epoch: 10,
-      },
-    ],
+    votes: unknown[],
+    committee: (epoch: number) => unknown = (epoch) => committeeAt(epoch),
     type = 'hard_fork_initiation',
   ) {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
@@ -355,45 +376,37 @@ describe('complete stored committee state', () => {
       Promise.resolve(
         sql === TALLY_ACTIONS_SQL
           ? [{ ...action('a', 12), governance_type: type }]
-          : [{ votes, committee_epochs: [s] }],
+          : votes,
       ),
     );
-    return {
-      result: (await loadGovernanceTallies(f.db, f.chain, ['a'])).get('a'),
-      query: f.query,
-    };
+    f.methods.readGatewayGovernance.mockImplementation((route, q) =>
+      Promise.resolve().then(() =>
+        envelope(route === 'tip' ? { network: 'preview' } : committee(q.epoch)),
+      ),
+    );
+    return { ...f, load: () => loadGovernanceTallies(f.db, f.chain, ['a']) };
   }
-  it('uses complete exact-epoch members and threshold in two batch queries', async () => {
-    const { result, query } = await load();
-    expect(query).toHaveBeenCalledTimes(2);
-    expect(result?.tallies.find((t) => t.body === 'committee')).toMatchObject({
+  const committeeTally = (result: Map<string, TallyEnvelope>) =>
+    result.get('a')?.tallies.find((t) => t.body === 'committee');
+
+  it('tallies the committee from gateway state without reading the synced tables', async () => {
+    const f = await load([vote(7, 'yes', 10)]);
+    const result = await f.load();
+    expect(f.query.mock.calls.map(([sql]) => sql)).toEqual([
+      TALLY_ACTIONS_SQL,
+      TALLY_VOTES_SQL,
+    ]);
+    expect(committeeTally(result)).toMatchObject({
+      yes: 1,
       membersSeated: 2,
       yesPercentage: 50,
-      noPercentage: 50,
       threshold: (2 / 3) * 100,
       availability: [],
     });
   });
   it('takes only the latest vote across hot-key rotations while preserving cast counts', async () => {
-    const { result } = await load(stored(), [
-      {
-        proposal_id: 'a',
-        voter: 'new',
-        voter_role: 'constitutional_committee',
-        vote: 'no',
-        voting_power_lovelace: null,
-        vote_epoch: 12,
-      },
-      {
-        proposal_id: 'a',
-        voter: 'old',
-        voter_role: 'constitutional_committee',
-        vote: 'yes',
-        voting_power_lovelace: null,
-        vote_epoch: 10,
-      },
-    ]);
-    expect(result?.tallies.find((t) => t.body === 'committee')).toMatchObject({
+    const f = await load([vote(8, 'no', 12), vote(7, 'yes', 10)]);
+    expect(committeeTally(await f.load())).toMatchObject({
       yes: 1,
       no: 1,
       membersSeated: 2,
@@ -402,41 +415,11 @@ describe('complete stored committee state', () => {
     });
   });
   it('keeps seated counts aligned after hot-key rotation and abstention', async () => {
-    const s = stored();
-    s.members.push({
-      ...s.members[1],
-      coldCredential: 'cold-c',
-      hotCredential: 'third',
-      voterAliases: ['third'],
-    });
-    s.expectedMemberCount = 3;
-    const { result } = await load(s, [
-      {
-        proposal_id: 'a',
-        voter: 'new',
-        voter_role: 'constitutional_committee',
-        vote: 'abstain',
-        voting_power_lovelace: null,
-        vote_epoch: 12,
-      },
-      {
-        proposal_id: 'a',
-        voter: 'old',
-        voter_role: 'constitutional_committee',
-        vote: 'yes',
-        voting_power_lovelace: null,
-        vote_epoch: 10,
-      },
-      {
-        proposal_id: 'a',
-        voter: 'other',
-        voter_role: 'constitutional_committee',
-        vote: 'yes',
-        voting_power_lovelace: null,
-        vote_epoch: 10,
-      },
-    ]);
-    expect(result?.tallies.find((t) => t.body === 'committee')).toMatchObject({
+    const f = await load(
+      [vote(8, 'abstain', 12), vote(7, 'yes', 10), vote(9, 'yes', 10)],
+      (epoch) => committeeAt(epoch, [3]),
+    );
+    expect(committeeTally(await f.load())).toMatchObject({
       yes: 2,
       no: 0,
       abstain: 1,
@@ -448,17 +431,30 @@ describe('complete stored committee state', () => {
       noPercentage: 50,
     });
   });
-  it('leaves every committee input unavailable for incomplete stored state', async () => {
-    const { result } = await load({ ...stored(), complete: false });
-    expect(result?.tallies.find((t) => t.body === 'committee')).toMatchObject({
+  it('leaves every committee input unavailable when the gateway cannot answer', async () => {
+    const f = await load([vote(7, 'yes', 10)], () => {
+      throw new Error('503');
+    });
+    expect(committeeTally(await f.load())).toMatchObject({
+      yes: 1,
       membersSeated: null,
       yesPercentage: null,
       noPercentage: null,
       threshold: null,
     });
   });
-  it('uses stored no-confidence committee-update thresholds, never a guessed confidence', async () => {
-    const f = setup();
+  it('uses no-confidence committee-update thresholds, never a guessed confidence', async () => {
+    const f = await load(
+      [],
+      (epoch) => ({
+        epoch,
+        no_confidence: true,
+        quorum: null,
+        proposal_id: null,
+        members: [],
+      }),
+      'new_committee',
+    );
     f.methods.getEpochParameters.mockImplementation((epoch) =>
       Promise.resolve({
         epoch,
@@ -469,116 +465,7 @@ describe('complete stored committee state', () => {
         pvt_committee_normal: 0.6,
       }),
     );
-    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
-    const query = vi.fn((sql: string) =>
-      Promise.resolve(
-        sql === TALLY_ACTIONS_SQL
-          ? [{ ...action('a', 12), governance_type: 'new_committee' }]
-          : [
-              {
-                votes: [],
-                committee_epochs: [
-                  { ...stored(), confidence: 'no_confidence' },
-                ],
-              },
-            ],
-      ),
-    );
-    const result = (
-      await loadGovernanceTallies({ query } as unknown as DataSource, f.chain, [
-        'a',
-      ])
-    ).get('a');
-    expect(result?.tallies.map((t) => t.threshold)).toEqual([60, 51]);
-  });
-});
-
-describe('committee state read directly from the gateway', () => {
-  afterEach(() => vi.unstubAllEnvs());
-  const key = (prefix: string, header: number, fill: number) =>
-    bech32.encode(
-      prefix,
-      bech32.toWords(Buffer.from([header, ...Array<number>(28).fill(fill)])),
-      128,
-    );
-  const envelope = (data: unknown) => ({
-    source: 'dbsync',
-    epoch: 30,
-    block_height: 1,
-    slot: 1,
-    updated_at: '2026-12-05T00:00:00Z',
-    data,
-  });
-  // Member A rotated its hot key from 7 (epoch 10) to 8 (epoch 12); B is seated throughout.
-  const committeeAt = (epoch: number) => ({
-    epoch,
-    no_confidence: false,
-    quorum: { numerator: '2', denominator: '3' },
-    proposal_id: null,
-    members: [
-      {
-        cold_id: key('cc_cold', 0x12, 1),
-        cold_has_script: false,
-        status: 'authorized',
-        expiration_epoch: 99,
-        hot_id: key('cc_hot', 0x02, epoch === 10 ? 7 : 8),
-        hot_has_script: false,
-      },
-      {
-        cold_id: key('cc_cold', 0x12, 2),
-        cold_has_script: false,
-        status: 'authorized',
-        expiration_epoch: 99,
-        hot_id: key('cc_hot', 0x02, 9),
-        hot_has_script: false,
-      },
-    ],
-  });
-  it('tallies the committee from gateway state without reading the synced tables', async () => {
-    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
-    const f = setup();
-    // The stored vote keeps the provider's CIP-5 spelling of the old hot key.
-    const oldVote = bech32.encode(
-      'cc_hot',
-      bech32.toWords(Buffer.from(Array<number>(28).fill(7))),
-      128,
-    );
-    f.query.mockImplementation((sql) =>
-      Promise.resolve(
-        sql === TALLY_ACTIONS_SQL
-          ? [action('a', 12)]
-          : [
-              {
-                proposal_id: 'a',
-                voter: oldVote,
-                voter_role: 'constitutional_committee',
-                vote: 'yes',
-                voting_power_lovelace: null,
-                vote_epoch: 10,
-              },
-            ],
-      ),
-    );
-    const read = vi.fn(async (route: string, q?: { epoch: number }) =>
-      route === 'tip'
-        ? envelope({ network: 'preview' })
-        : envelope(committeeAt(q.epoch)),
-    );
-    const chain = Object.assign(f.chain, {
-      gatewayCommitteeEnabled: true,
-      readGatewayGovernance: read,
-    });
-    const result = (await loadGovernanceTallies(f.db, chain, ['a'])).get('a');
-    expect(f.query.mock.calls.map(([sql]) => sql)).toEqual([
-      TALLY_ACTIONS_SQL,
-      TALLY_VOTES_SQL,
-    ]);
-    expect(result?.tallies.find((t) => t.body === 'committee')).toMatchObject({
-      yes: 1,
-      membersSeated: 2,
-      yesPercentage: 50,
-      threshold: (2 / 3) * 100,
-      availability: [],
-    });
+    const result = await f.load();
+    expect(result.get('a')?.tallies.map((t) => t.threshold)).toEqual([60, 51]);
   });
 });

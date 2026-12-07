@@ -6,7 +6,6 @@ import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
   gatewayDrepProfile,
-  publicGatewayMetadata,
   publicGatewayProfile,
 } from './gateway-drep-profile';
 import {
@@ -122,127 +121,24 @@ export class DrepService {
     return this.drepRepository.getSingleDrepViaID(drepId);
   }
 
+  /** The on-chain profile comes from the gateway; the app's own claim data is merged in. */
   async getSingleDrepViaVoterID(drepVoterId: string) {
-    const gateway = gatewayDrepProfile(this.blockfrostService, drepVoterId);
-    try {
-      const indexed = (await this.drepRepository.getSingleDrepViaVoterID(
-        drepVoterId,
-        true,
-      )) as Record<string, unknown>;
-      const profile = await gateway;
-      return profile?.status === 'found'
-        ? publicGatewayProfile(profile, indexed)
-        : indexed;
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        const profile = await gateway;
-        if (profile) {
-          if (profile.status === 'found') return publicGatewayProfile(profile);
-          if (profile.status === 'not-found')
-            throw new NotFoundException('DRep not found');
-          throw new ServiceUnavailableException(
-            'DRep lookup is temporarily unavailable',
-          );
-        }
-        try {
-          const blockfrostDrep =
-            await this.blockfrostService.getDRepInfo(drepVoterId);
-          if (!blockfrostDrep) {
-            throw new NotFoundException('DRep not found on onchain!');
-          }
-
-          // The gateway's compatibility route can return epoch-snapshot amounts.
-          // For an unindexed DRep leave stake unknown rather than calling those live.
-          const delegators = this.blockfrostService.usesCardanoGateway
-            ? null
-            : await this.chainDelegatorTotals(drepVoterId);
-          return {
-            view: blockfrostDrep.drep_id,
-            chain_id: blockfrostDrep.hex,
-            delegation_vote_count: delegators?.count ?? null,
-            voting_power: (
-              parseFloat(blockfrostDrep.amount || '0') / 1000000
-            ).toString(),
-            // Blockfrost's amount is voting power (epoch snapshot), not live
-            // stake: report live stake only from a complete delegator list.
-            live_stake: delegators?.liveStakeAda ?? null,
-            epoch_no: blockfrostDrep.active_epoch,
-            retired: blockfrostDrep.retired,
-            active: blockfrostDrep.active,
-            metadata: null,
-            metadata_url: null,
-            has_script: blockfrostDrep.has_script,
-            given_name: null,
-            image_url: null,
-            payment_address: null,
-            objectives: null,
-            motivations: null,
-            qualifications: null,
-            governance_vote_count: null,
-            deposit: null,
-            active_until: null,
-            is_registered_as_sole_voter: false,
-            stake_address: null,
-            reg_address: null,
-            type: blockfrostDrep.has_script ? 'scripted' : 'drep',
-          };
-        } catch (blockfrostError) {
-          const status =
-            blockfrostError instanceof HttpException
-              ? blockfrostError.getStatus()
-              : (blockfrostError?.response?.status ??
-                blockfrostError?.status_code);
-          if (status === 404) throw new NotFoundException('DRep not found');
-          throw new ServiceUnavailableException(
-            'DRep lookup is temporarily unavailable',
-          );
-        }
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Live delegator count and stake for a DRep the index has not reached yet.
-   * Null unless every page was read: a partial list would understate both.
-   */
-  private async chainDelegatorTotals(
-    drepId: string,
-  ): Promise<{ count: number; liveStakeAda: string } | null> {
-    const pageSize = 100;
-    const maxPages = 20;
-    let count = 0;
-    let lovelace = 0n;
-    try {
-      for (let page = 1; page <= maxPages; page++) {
-        const rows = (await this.blockfrostService.getDRepDelegators(
-          drepId,
-          page,
-          pageSize,
-        )) as { amount?: string }[];
-        if (!Array.isArray(rows)) return null;
-        for (const row of rows) {
-          if (typeof row?.amount !== 'string' || !/^\d+$/.test(row.amount))
-            return null;
-          count += 1;
-          lovelace += BigInt(row.amount);
-        }
-        if (rows.length < pageSize) {
-          const whole = lovelace / 1_000_000n;
-          const fraction = (lovelace % 1_000_000n)
-            .toString()
-            .padStart(6, '0')
-            .replace(/0+$/, '');
-          return {
-            count,
-            liveStakeAda: fraction ? `${whole}.${fraction}` : whole.toString(),
-          };
-        }
-      }
-      return null;
-    } catch {
-      return null;
-    }
+    const [profile, indexed] = await Promise.all([
+      gatewayDrepProfile(this.blockfrostService, drepVoterId),
+      this.drepRepository
+        .getSingleDrepViaVoterID(drepVoterId, true)
+        .catch((error: unknown) => {
+          if (error instanceof NotFoundException) return undefined;
+          throw error;
+        }) as Promise<Record<string, unknown> | undefined>,
+    ]);
+    if (profile.status === 'not-found')
+      throw new NotFoundException('DRep not found');
+    if (profile.status !== 'found')
+      throw new ServiceUnavailableException(
+        'DRep lookup is temporarily unavailable',
+      );
+    return publicGatewayProfile(profile, indexed);
   }
 
   async getDrepCexplorerDetails(drepVoterId: string) {
@@ -1005,60 +901,22 @@ export class DrepService {
 
   async getMetadata(voterId: string) {
     const profile = await gatewayDrepProfile(this.blockfrostService, voterId);
-    if (profile?.status === 'found') {
-      if (profile.metadata.status === 'loaded')
+    if (profile.status === 'not-found') return null;
+    if (profile.status !== 'found')
+      throw new ServiceUnavailableException('Profile details could not load');
+    switch (profile.metadata.status) {
+      case 'loaded':
         return profile.metadata.document;
-      if (profile.metadata.status === 'none') return null;
-      if (profile.metadata.status === 'invalid') {
+      case 'none':
+      case 'missing':
+        return null;
+      case 'invalid':
         throw new UnprocessableEntityException(
           'Published details are malformed',
         );
-      }
-    }
-    const drepSnapshot = await this.governanceService.getSingleDRep(voterId);
-    if (profile) {
-      const indexed = publicGatewayMetadata(
-        profile.status === 'found'
-          ? profile.metadata
-          : { status: 'unavailable' },
-        drepSnapshot?.metadata,
-      );
-      if (indexed?.json_metadata != null) return indexed.json_metadata;
-      const missing =
-        profile.status === 'not-found' ||
-        (profile.status === 'found' && profile.metadata.status === 'missing');
-      if (missing && !indexed?.url && !drepSnapshot?.metadataUrl) return null;
-      throw new ServiceUnavailableException('Profile details could not load');
-    }
-
-    if (drepSnapshot?.metadata?.json_metadata == null) {
-      try {
-        const blockfrostMetadata =
-          await this.blockfrostService.getDRepMetadata(voterId);
-        if (
-          blockfrostMetadata?.json_metadata == null &&
-          (blockfrostMetadata?.url || drepSnapshot?.metadataUrl)
-        ) {
-          throw new ServiceUnavailableException(
-            'Published details could not be retrieved',
-          );
-        }
-        return blockfrostMetadata?.json_metadata ?? null;
-      } catch (error) {
-        const status =
-          error instanceof HttpException
-            ? error.getStatus()
-            : (error?.response?.status ?? error?.status_code);
-        if (status === 422)
-          throw new UnprocessableEntityException(
-            'Published details are malformed',
-          );
-        if (status === 404 && !drepSnapshot?.metadataUrl) return null;
+      default:
         throw new ServiceUnavailableException('Profile details could not load');
-      }
     }
-
-    return drepSnapshot.metadata.json_metadata ?? null;
   }
 
   async getVoltaireDRepViaVoterID(drepVoterId: string) {

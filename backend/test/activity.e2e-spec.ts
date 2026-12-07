@@ -33,6 +33,7 @@ import { DrepTimelineEvent } from '../src/entities/governance/drep-timeline-even
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createValidationTestApp } from './helpers/validation-test-app';
+import { gatewayAtEpoch, useGatewayNetwork } from './helpers/gateway-tip';
 
 /** Run against a disposable database. All fixture tables are connection-local TEMP tables. */
 describe('site-wide activity over PostgreSQL and HTTP', () => {
@@ -65,9 +66,11 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
         ),
     ) as [string, unknown[]][];
   const makeService = () =>
-    new ActivityService(source, new ConfigService(), {
-      getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
-    } as unknown as BlockfrostService);
+    new ActivityService(
+      source,
+      new ConfigService(),
+      gatewayAtEpoch(650) as unknown as BlockfrostService,
+    );
   beforeAll(async () => {
     if (!process.env.ACTIVITY_TEST_DATABASE_URL)
       throw new Error(
@@ -92,6 +95,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     `);
   });
   beforeEach(async () => {
+    useGatewayNetwork();
     await source.query(`TRUNCATE dreps,proposals,proposal_metadata,proposal_votes,signature,note,drep_timeline_event;
       INSERT INTO dreps VALUES ('drep1','{"json_metadata":{"body":{"givenName":{"@value":"Alice"}}}}'),('drep2',null);
       INSERT INTO proposals (id,tx_hash,governance_type) VALUES ('action1','tx1','InfoAction');
@@ -117,6 +121,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   });
   afterEach(async () => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     await app?.close();
   });
   afterAll(async () => {
@@ -634,9 +639,11 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
         Date.parse('2026-11-25T00:00:00Z') - 640 * 432000000,
       ),
     });
-    service = new ActivityService(source, config, {
-      getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
-    } as unknown as BlockfrostService);
+    service = new ActivityService(
+      source,
+      config,
+      gatewayAtEpoch(650) as unknown as BlockfrostService,
+    );
     const clock = vi.spyOn(Date, 'now').mockReturnValue(0);
     const spy = vi.spyOn(source, 'query');
     const summaries = () =>

@@ -30,11 +30,11 @@ const proxyList = unsetIfEmpty(
 );
 
 /**
- * Environment read by the backend. Every key stays optional (each has a
- * default or a guarded fallback in code), but a value that is set must be
- * well formed, so a typo fails at boot instead of at first use. Values are
- * only checked, never converted: ConfigService keeps returning the strings
- * it returned before. Unknown keys pass through.
+ * Environment read by the backend. Chain data comes only from the Cardano and
+ * Koios gateways, so their settings are required; every other key is optional,
+ * but a value that is set must be well formed, so a typo fails at boot instead
+ * of at first use. Values are only checked, never converted: ConfigService
+ * keeps returning the strings it returned before. Unknown keys pass through.
  */
 const envFields = z.looseObject({
   RUSTFS_ENDPOINT: unsetIfEmpty(z.url({ protocol: /^https?$/ })),
@@ -68,30 +68,17 @@ const envFields = z.looseObject({
   AUTH_LOGIN_DOMAIN: unsetIfEmpty(z.string().min(1).max(200)),
   PDF_BASE_URL: url,
   METRICS_BASE_URL: url,
-  KOIOS_TREASURY_URL: url,
+  CARDANO_API_URL: z.url({ protocol: /^https?$/ }),
+  CARDANO_API_PROJECT_ID: z.string().trim().min(1),
+  CARDANO_NETWORK: z.enum(['mainnet', 'preview']),
+  KOIOS_TREASURY_URL: z.url({ protocol: /^https$/ }),
   GOVERNANCE_STAKE_TALLIES_ENABLED: unsetIfEmpty(z.enum(['true', 'false'])),
-  GOVERNANCE_TIP_GATEWAY: unsetIfEmpty(z.enum(['true', 'false'])),
-  BLOCKFROST_NETWORK_URL: url,
-  BLOCKFROST_NETWORK_URL_FALLBACK: url,
   IPFS_GATEWAY_URL: url,
   IPFS_CLUSTER_API_URL: url,
   IPFS_KUBO_GATEWAY_URL: url,
 });
 
-/** GOVERNANCE_TIP_GATEWAY on Preview without the gateway would leave every governance epoch unknown. */
-export const envSchema = envFields.superRefine((env, ctx) => {
-  const gateway = env.CARDANO_API_URL;
-  if (
-    env.GOVERNANCE_TIP_GATEWAY === 'true' &&
-    env.CARDANO_NETWORK === 'preview' &&
-    !(typeof gateway === 'string' && gateway.trim())
-  )
-    ctx.addIssue({
-      code: 'custom',
-      path: ['GOVERNANCE_TIP_GATEWAY'],
-      message: 'Requires CARDANO_API_URL on Preview',
-    });
-});
+export const envSchema = envFields;
 
 /** `ConfigModule.forRoot({ validate })` hook. Throws on a malformed value. */
 export const validateEnv = (

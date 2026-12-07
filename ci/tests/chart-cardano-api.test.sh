@@ -52,6 +52,9 @@ for network in preview mainnet; do
   render "$@" > "$tmp/out"
   for component in backend queue; do
     document "$tmp/out" "deployment.$component.yaml" > "$tmp/deployment"
+    grep -A1 'name: CARDANO_NETWORK$' "$tmp/deployment" | grep -qF "value: \"$network\"" || {
+      echo "$component must run on the chart's $network network" >&2; exit 1
+    }
     grep -A1 'name: CARDANO_API_URL$' "$tmp/deployment" | grep -F "http://koios-gateway-$network-koios-gateway.koios-gateway.svc.cluster.local/api/v0" > /dev/null
     grep -A5 'name: CARDANO_API_PROJECT_ID$' "$tmp/deployment" > "$tmp/keyref"
     grep -F 'valueFrom:' "$tmp/keyref" > /dev/null

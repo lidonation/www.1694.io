@@ -17,15 +17,11 @@ afterEach(() => {
   network.current = 'preview';
 });
 
-it('does not enable history until the server-side Preview flag is on', () => {
-  vi.stubEnv('DREP_VOTING_POWER_HISTORY_ENABLED', 'false');
-  expect(Page().props).toMatchObject({ showVotingPowerHistory: false });
-  vi.stubEnv('DREP_VOTING_POWER_HISTORY_ENABLED', 'true');
+it('shows history on Preview without any flag', () => {
   expect(Page().props).toMatchObject({ showVotingPowerHistory: true });
 });
 
-it('keeps history off on Mainnet even when the flag is on', () => {
+it('keeps history off on Mainnet', () => {
   network.current = 'mainnet';
-  vi.stubEnv('DREP_VOTING_POWER_HISTORY_ENABLED', 'true');
   expect(Page().props).toMatchObject({ showVotingPowerHistory: false });
 });
