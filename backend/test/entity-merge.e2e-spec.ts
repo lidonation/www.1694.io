@@ -1013,6 +1013,54 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
       expect(await snapshot()).toEqual(before);
     });
 
+    it('refuses a row written against the entry that goes while the merge holds it', async () => {
+      const goes = await entry('Racing Org', 10);
+      const stays = await entry('Racing Organisation', 20);
+      const merging = db.createQueryRunner();
+      await merging.connect();
+      try {
+        await merging.startTransaction();
+        await merging.manager.query(
+          'SELECT id FROM entities WHERE id=ANY($1::text[]) ORDER BY id FOR UPDATE',
+          [[goes.id, stays.id]],
+        );
+        const [record] = await merging.manager.query<{ id: string }[]>(
+          `INSERT INTO entity_records(entity_id,change,author) VALUES($1,'Merged','Lido Nation') RETURNING id`,
+          [stays.id],
+        );
+        await merging.manager.query(
+          'INSERT INTO entity_merges(entity_id,into_entity_id,record_id) VALUES($1,$2,$3)',
+          [goes.id, stays.id, record.id],
+        );
+        // A claim sent by someone who opened the entry before the merge: it waits for the merge.
+        const late = waitingClaim(goes, dina, 0).then(
+          () => 'written',
+          (error: Error) => error.message,
+        );
+        await expect
+          .poll(
+            async () =>
+              (
+                await admin.query<{ waiting: number }[]>(
+                  `SELECT count(*)::int AS waiting FROM pg_stat_activity
+                  WHERE wait_event_type='Lock' AND query LIKE 'INSERT INTO entity_claims%'`,
+                )
+              )[0].waiting,
+          )
+          .toBeGreaterThan(0);
+        await merging.commitTransaction();
+        expect(await late).toMatch(/merged into another/);
+        expect(
+          await db.query('SELECT id FROM entity_claims WHERE entity_id=$1', [
+            goes.id,
+          ]),
+        ).toEqual([]);
+      } finally {
+        if (merging.isTransactionActive) await merging.rollbackTransaction();
+        await merging.release();
+      }
+    });
+
     it('leaves both entries as they were when the merge fails halfway', async () => {
       const goes = await entry('Halfway Org', 10);
       const stays = await entry('Halfway Organisation', 20);

@@ -28,8 +28,11 @@ export class EntityMerges1796425500000 implements MigrationInterface {
         FOR EACH ROW EXECUTE FUNCTION entity_merge_guard();
       -- Nothing is written against an entry once it is merged: a decision that read its id before
       -- the merge fails instead of adding a Record entry, a manager or a link to the entry that went.
+      -- The key-share lock waits for a merge that holds the entry, so the check sees it once committed.
       CREATE FUNCTION entity_not_merged() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN
+        IF NEW.entity_id IS NULL THEN RETURN NEW; END IF;
+        PERFORM 1 FROM entities WHERE id=NEW.entity_id FOR KEY SHARE;
         IF EXISTS (SELECT 1 FROM entity_merges WHERE entity_id=NEW.entity_id) THEN
           RAISE check_violation USING MESSAGE='This entry was merged into another';
         END IF;

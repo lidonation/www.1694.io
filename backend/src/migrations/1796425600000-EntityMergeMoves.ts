@@ -86,6 +86,25 @@ const MERGE_DONOR_GUARD = `CREATE OR REPLACE FUNCTION donation_donor_name_guard(
       RETURN NEW;
     END $$;`;
 
+/** Every table a merge moves rows out of: none gains a row for an entry once it is merged. */
+const MOVED_TABLES = [
+  'entity_untied_actions',
+  'entity_governance_actions',
+  'entity_proposals',
+  'entity_groups',
+  'entity_dreps',
+  'entity_claim_codes',
+  'entity_claims',
+  'entity_tie_requests',
+  'entity_wallet_link_attempts',
+  'entity_wallet_links',
+  'entity_detail_changes',
+  'entity_logos',
+  'entity_disputes',
+  'entity_figures',
+  'donation_donor_names',
+];
+
 /**
  * #621: what a merge moves out of an append-only table. Entity-supplied figures and donor
  * names may change only their entity, and only to the entry a recorded merge names.
@@ -108,9 +127,14 @@ export class EntityMergeMoves1796425600000 implements MigrationInterface {
         FOR EACH ROW EXECUTE FUNCTION entity_follow_merge();
     `);
     await r.query(MERGE_DONOR_GUARD);
+    for (const table of MOVED_TABLES)
+      await r.query(`CREATE TRIGGER ${table}_not_merged BEFORE INSERT ON ${table}
+        FOR EACH ROW EXECUTE FUNCTION entity_not_merged()`);
   }
 
   async down(r: QueryRunner) {
+    for (const table of MOVED_TABLES)
+      await r.query(`DROP TRIGGER ${table}_not_merged ON ${table}`);
     await r.query(ORIGINAL_DONOR_GUARD);
     await r.query(`
       DROP TRIGGER entity_figures_follow_merge ON entity_figures;
