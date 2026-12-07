@@ -281,7 +281,7 @@ it('packs and measures actual signed CBOR with individual vote anchors and CIP-1
     tx.sign_and_add_vkey_signature(platform);
     expect(tx.to_bytes().length).toBe(group.size);
     expect(group.size + BATCH_TX_SIZE_MARGIN).toBeLessThanOrEqual(maxTxSize);
-    const procedure = tx.body().voting_procedures()!;
+    const procedure = tx.body().voting_procedures();
     const voter = procedure.get_voters().get(0);
     expect(procedure.get_governance_action_ids_by_voter(voter).len()).toBe(
       group.votes.length,
@@ -291,7 +291,7 @@ it('packs and measures actual signed CBOR with individual vote anchors and CIP-1
         C.TransactionHash.from_hex(action.split('#')[0]),
         0,
       );
-      const vote = procedure.get(voter, id)!;
+      const vote = procedure.get(voter, id);
       expect(vote.vote_kind()).toBe(
         choice === 'yes' ? C.VoteKind.Yes : C.VoteKind.No,
       );

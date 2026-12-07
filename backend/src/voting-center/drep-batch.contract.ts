@@ -6,24 +6,23 @@ const batchFields = voteDraftRequest.pick({ credential: true, fee: true });
 const vote = voteDraftRequest.pick({ choice: true, rationale: true }).extend({
   action: actionRef,
 });
-const uniqueVotes = <T extends z.ZodType<{ action: string }>>(item: T) =>
-  z
-    .array(item)
-    .min(1)
-    .max(120)
-    .refine(
-      (votes) =>
-        new Set(votes.map(({ action }) => action)).size === votes.length,
-      'Duplicate actions',
-    );
+const uniqueActions = (votes: { action: string }[]) =>
+  new Set(votes.map(({ action }) => action)).size === votes.length;
+const planVote = vote.extend({ includeSurvey: z.boolean() });
 
 export const batchPlanRequest = batchFields.extend({
-  votes: uniqueVotes(vote.extend({ includeSurvey: z.boolean() })),
+  votes: z
+    .array(planVote)
+    .min(1)
+    .max(120)
+    .refine(uniqueActions, 'Duplicate actions'),
 });
 export const batchBuildRequest = batchFields.extend({
-  votes: uniqueVotes(
-    vote.extend({ survey: voteSurvey.nullable(), includeSurvey: z.boolean() }),
-  ),
+  votes: z
+    .array(planVote.extend({ survey: voteSurvey.nullable() }))
+    .min(1)
+    .max(120)
+    .refine(uniqueActions, 'Duplicate actions'),
 });
 export type BatchPlanRequest = z.infer<typeof batchPlanRequest>;
 export type BatchBuildRequest = z.infer<typeof batchBuildRequest>;

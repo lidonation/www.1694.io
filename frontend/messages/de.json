@@ -4866,7 +4866,7 @@
       "unpublished": "Unveröffentlichte Begründung wird nicht übernommen",
       "noAnchor": "Kein Begründungsanker",
       "includeSurvey": "Umfrageantwort aufnehmen, wenn verfügbar",
-      "wallet": "Wallet",
+      "wallet": "CIP-95-Wallet",
       "noWallet": "Verbinden Sie eine CIP-95-Wallet zur Prüfung.",
       "payment": "Gebührenzahlung",
       "review": "Transaktionen prüfen",

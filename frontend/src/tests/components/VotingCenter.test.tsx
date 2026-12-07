@@ -256,9 +256,7 @@ test('a DRep session sees the queue closing soonest first with each status', asy
   expect(
     screen.getByText(/Kijani Governance · 412 delegators/),
   ).toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: 'Vote on several' }),
-  ).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Vote on several' })).toBeEnabled();
   await expectNoAxeViolations(container);
 });
 
@@ -818,4 +816,109 @@ test('a recent unconfirmed submission stays uncertain instead of expiring', asyn
     await screen.findByText('Checking whether your vote was submitted'),
   ).toBeVisible();
   expect(readVoteReceipt(scope)?.hash).toBe(hash(8));
+});
+
+test('declining group two preserves five confirmed votes and retries only the final three', async () => {
+  const credential = drep;
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential });
+  const signTx = vi
+    .fn()
+    .mockResolvedValueOnce('cafe')
+    .mockRejectedValueOnce({ code: 2 })
+    .mockResolvedValueOnce('cafe');
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Fixture', enable: async () => ({ signTx }) },
+  });
+  api.session = { role: 'drep', credential };
+  const actions = Array.from({ length: 8 }, (_, i) =>
+    action(i + 1, { closesAt: null }),
+  );
+  actions.forEach(({ action }) => saveDraft(credential, action, 'yes'));
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) => {
+    if (url.endsWith('/queue'))
+      return Promise.resolve({ data: { ...queue, actions } });
+    if (url.includes('/fees/'))
+      return Promise.resolve({
+        data: { txHash: url.split('/').at(-1), state: 'confirmed' },
+      });
+    return get(url);
+  });
+  const built: string[][] = [];
+  const submitted: string[] = [];
+  api.post.mockImplementation(async (url, body) => {
+    if (url.endsWith('/plan')) {
+      const votes = body.votes.map((vote: object) => ({
+        ...vote,
+        survey: null,
+      }));
+      return {
+        data: {
+          groups: [votes.slice(0, 5), votes.slice(5)].map((group, i) => ({
+            votes: group,
+            size: i ? 9478 : 15902,
+            maxTxSize: 16384,
+            feeLovelace: '290000',
+          })),
+        },
+      };
+    }
+    if (url.endsWith('/build')) {
+      built.push(body.votes.map(({ action }: { action: string }) => action));
+      return {
+        data: {
+          mode: 'sponsored',
+          txHash: hash(built.length + 100),
+          unsignedTx: 'cafe',
+          feeLovelace: '290000',
+        },
+      };
+    }
+    if (url.endsWith('/submit')) {
+      submitted.push(body.txHash);
+      return { data: { txHash: body.txHash, state: 'submitted' } };
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+  try {
+    const { container } = renderPage(<VotingCenter />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Vote on several' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign transaction 1' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign transaction 2' }),
+    );
+    expect(await screen.findByText('Declined — not sent')).toBeVisible();
+    expect(screen.getAllByText('Confirmed')).toHaveLength(1);
+    expect(actions.map(({ action }) => readDraft(credential, action))).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+      'yes',
+      'yes',
+      'yes',
+    ]);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign transaction 2 again' }),
+    );
+    await screen.findByText('No signatures left');
+    expect(screen.getAllByText('Confirmed')).toHaveLength(2);
+    const refs = actions.map(({ action }) => action);
+    expect(built).toEqual([refs.slice(0, 5), refs.slice(5), refs.slice(5)]);
+    expect(submitted).toEqual([hash(101), hash(103)]);
+    await expectNoAxeViolations(container);
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
 });

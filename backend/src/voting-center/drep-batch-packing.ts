@@ -1,6 +1,6 @@
 import { HttpException } from '@nestjs/common';
 
-export function batchErrorCode(error: unknown) {
+function batchErrorCode(error: unknown) {
   if (!(error instanceof HttpException)) return;
   const response = error.getResponse();
   if (typeof response === 'object' && 'code' in response) return response.code;
@@ -18,11 +18,11 @@ export function packDrepVotes<T, M>(
     try {
       current = { votes: next, measured: measure(next) };
     } catch (error) {
+      const code = batchErrorCode(error);
       if (
         !current ||
-        !['voting_transaction_too_large', 'batch_duplicate_survey'].includes(
-          String(batchErrorCode(error)),
-        )
+        (code !== 'voting_transaction_too_large' &&
+          code !== 'batch_duplicate_survey')
       )
         throw error;
       groups.push(current);
