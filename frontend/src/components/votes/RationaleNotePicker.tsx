@@ -16,16 +16,20 @@ export function RationaleNotePicker({
   onClose,
   finalFocus,
   voteContext,
+  notesOnly = false,
 }: {
   voteContext: string;
   drepId: string;
   onSelect: (id: number, title: string) => void;
-  onWrite: () => void;
+  onWrite?: () => void;
+  notesOnly?: boolean;
   onClose: () => void;
   finalFocus: () => HTMLElement | null;
 }) {
   const t = useTranslations('noteRationale');
-  const [mode, setMode] = useState<'source' | 'notes'>('source');
+  const [mode, setMode] = useState<'source' | 'notes'>(
+    notesOnly ? 'notes' : 'source',
+  );
   const [notes, setNotes] = useState<RationaleNoteCard[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -114,9 +118,11 @@ export function RationaleNotePicker({
             )}
             <Button
               variant="secondary"
-              onClick={() => (mode === 'notes' ? setMode('source') : onClose())}
+              onClick={() =>
+                mode === 'notes' && !notesOnly ? setMode('source') : onClose()
+              }
             >
-              {t(mode === 'notes' ? 'back' : 'cancel')}
+              {t(mode === 'notes' && !notesOnly ? 'back' : 'cancel')}
             </Button>
           </div>
         </div>

@@ -9,8 +9,6 @@ import {
   useId,
 } from 'react';
 import { useTranslations } from 'next-intl';
-import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
-import { Textarea } from '@ui-sdk/react/textarea';
 import { onSessionEnded, sessionGeneration } from '@/auth/sessionState';
 import { useAuth } from '@/context/authContext';
 import { useWallet } from '@/context/globalContext';
@@ -19,7 +17,6 @@ import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { ExplorerLink, ExternalLink } from '@/components/ui/ExternalLink';
-import { inputBase } from '@/components/ui/classes';
 import { RationalePreview } from '@/components/governance/VoteRationale';
 import { ProfileHostingView } from '@/components/profile/ProfileHostingView';
 import { ProfileHosting } from '@/lib/profileHosting';
@@ -27,8 +24,8 @@ import type { ProfileSigningAnchor } from '@/lib/profileHosting.types';
 import { getProfileLimits } from '@/lib/profileLimits';
 import { profileLookupId } from '@/lib/profileRoute';
 import { draftOwner } from '@/lib/accountDrafts';
-import { CIP_100, createDRepVoteContext } from '@/lib/drepActions/voteContext';
-import { getJSONLDFromData } from '@/lib/metadataProcessor';
+import { buildVoteRationaleDocument } from '@/lib/buildVoteRationaleDocument';
+import { RationaleTextEditor } from './RationaleTextEditor';
 import {
   withProfileSigningLock,
   PROFILE_CONFIRMATION_WINDOW,
@@ -434,12 +431,7 @@ export function RationaleDialog({
         {
           current,
           build: async () => {
-            const context = createDRepVoteContext(['comment']);
-            const { jsonld } = await getJSONLDFromData({
-              body: { comment: text },
-              context: { ...context, '@language': null },
-              cip: CIP_100,
-            });
+            const jsonld = await buildVoteRationaleDocument(text);
             const limits = await getProfileLimits();
             if (
               new TextEncoder().encode(JSON.stringify(jsonld)).length >
@@ -829,16 +821,7 @@ export function RationaleDialog({
           </p>
         )}
         {stage === 'write' && (
-          <Field className="flex min-w-0 flex-col gap-2">
-            <FieldLabel className="type-label">{t('rationale')}</FieldLabel>
-            <Textarea
-              rows={6}
-              value={text}
-              onValueChange={setText}
-              className={`${inputBase} rounded-medium h-auto min-h-32 p-3`}
-            />
-            <FieldDescription>{t('guidance')}</FieldDescription>
-          </Field>
+          <RationaleTextEditor text={text} onChange={setText} />
         )}
         {stage === 'review' && (
           <>

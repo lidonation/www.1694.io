@@ -1,12 +1,14 @@
 import { Module } from '@nestjs/common';
 import { ActionSurveysModule } from '../action-surveys/action-surveys.module';
 import { AuthModule } from '../auth/auth.module';
+import { IpfsModule } from '../ipfs/ipfs.module';
+import { RationaleController } from './rationale.controller';
 import { DrepQueueController } from './drep-queue.controller';
 import { DrepQueueService } from './drep-queue.service';
 
 @Module({
-  imports: [AuthModule, ActionSurveysModule],
-  controllers: [DrepQueueController],
+  imports: [AuthModule, ActionSurveysModule, IpfsModule],
+  controllers: [DrepQueueController, RationaleController],
   providers: [DrepQueueService],
 })
 export class VotingCenterModule {}

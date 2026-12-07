@@ -4919,6 +4919,41 @@
       },
       "loading": "Đang tải hành động…"
     },
-    "signOut": "Đăng xuất / đổi ví"
+    "signOut": "Đăng xuất / đổi ví",
+    "rationale": {
+      "title": "Soạn lý do bỏ phiếu",
+      "reviewTitle": "Xem lại lý do",
+      "publishedTitle": "Đã công bố lý do lên IPFS",
+      "add": "Thêm lý do",
+      "edit": "Chỉnh sửa lý do",
+      "back": "Quay lại hành động",
+      "saved": "Bản nháp đã được lưu trên thiết bị này.",
+      "notSaved": "Không thể lưu trên thiết bị này. Hãy giữ trang này mở để không mất nội dung và địa chỉ.",
+      "localOnly": "Bản nháp được lưu trên thiết bị này.",
+      "review": "Xem lại",
+      "file": "Tệp CIP-100",
+      "hash": "Mã băm BLAKE2b-256",
+      "permanence": "Tệp vẫn công khai trên IPFS ngay cả khi bạn không bỏ phiếu. Việc công bố không gửi phiếu.",
+      "privateCopy": "Nội dung này được sao chép từ một ghi chú không công khai. Quyền xem ghi chú gốc không thay đổi.",
+      "publish": "Công bố lên IPFS",
+      "publishing": "Đang công bố lên IPFS…",
+      "published": "Chưa có phiếu nào được gửi. Tệp chỉ trở thành lý do trên chuỗi khi địa chỉ và mã băm được đính kèm trong một phiếu riêng.",
+      "address": "Địa chỉ IPFS",
+      "readyForVote": "Lý do đã được công bố và có thể đính kèm vào phiếu.",
+      "notesSignIn": "Đăng nhập hồ sơ bằng ví DRep này để dùng ghi chú của bạn.",
+      "empty": "Hãy viết lý do trước khi xem lại.",
+      "tooLong": "Rút ngắn lý do xuống còn tối đa 10.000 ký tự.",
+      "fileFailed": "Không thể chuẩn bị tệp. Nội dung của bạn vẫn còn.",
+      "uploadFailed": "Không thể công bố tệp. Nội dung vẫn còn; bạn có thể thử lại.",
+      "closed": "Hành động này đã đóng. Bản nháp vẫn còn trên thiết bị này.",
+      "session": "Phiên của Trung tâm Bỏ phiếu đã thay đổi hoặc hết hạn. Đăng nhập lại bằng khóa DRep này.",
+      "noteFailed": "Không thể sao chép ghi chú. Bản nháp không thay đổi.",
+      "signals": "Tín hiệu từ người ủy quyền",
+      "counts": "{words, number} từ · {characters, number}/{limit, number} ký tự",
+      "fileSize": "{bytes, number} byte",
+      "signalCount": "{count, number} người đã gửi tín hiệu",
+      "number": "{count, number}",
+      "draftLabel": "Bản nháp lý do"
+    }
   }
 }

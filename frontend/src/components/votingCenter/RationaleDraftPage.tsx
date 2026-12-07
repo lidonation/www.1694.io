@@ -1,0 +1,428 @@
+'use client';
+
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useAuth } from '@/context/authContext';
+import { RationalePreview } from '@/components/governance/VoteRationale';
+import { RationaleNotePicker } from '@/components/votes/RationaleNotePicker';
+import { RationaleTextEditor } from '@/components/votes/RationaleTextEditor';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { buildVoteRationaleDocument } from '@/lib/buildVoteRationaleDocument';
+import { profileLookupId } from '@/lib/profileRoute';
+import { ProfileHosting } from '@/lib/profileHosting';
+import {
+  readRationaleDraft,
+  saveRationaleDraft,
+} from '@/lib/votingCenterRationale';
+import {
+  RATIONALE_CHARACTER_LIMIT,
+  type RationaleDraft,
+  type RationaleScope,
+} from '@/lib/votingCenterRationale.types';
+import { getRationaleNote } from '@/services/requests/getRationaleNotes';
+import { publishVotingCenterRationale } from '@/services/requests/publishVotingCenterRationale';
+import {
+  responseStatus,
+  type ActionReview,
+} from '@/services/requests/votingCenter';
+
+type Problem =
+  | 'empty'
+  | 'tooLong'
+  | 'fileFailed'
+  | 'uploadFailed'
+  | 'closed'
+  | 'session'
+  | 'noteFailed';
+const emptyDraft: RationaleDraft = {
+  text: '',
+  privateSource: false,
+  publication: null,
+};
+
+const headings = {
+  write: 'title',
+  review: 'reviewTitle',
+  published: 'publishedTitle',
+} as const;
+
+function publicationProblem(status: number | undefined): Problem {
+  if (status === 404) return 'closed';
+  if (status === 401 || status === 403) return 'session';
+  return 'uploadFailed';
+}
+
+function storageMessage(saved: boolean | null, hasText: boolean) {
+  if (saved === false) return 'notSaved';
+  return saved && hasText ? 'saved' : 'localOnly';
+}
+
+export function RationaleDraftPage({
+  scope,
+  action,
+  backHref,
+}: {
+  scope: RationaleScope;
+  action: ActionReview;
+  backHref: string;
+}) {
+  const t = useTranslations('votingCenter.rationale');
+  const v = useTranslations('votingCenter');
+  const n = useTranslations('noteRationale');
+  const owner = useTranslations('ownerRationale');
+  const auth = useAuth();
+  const account = profileLookupId(
+    auth.accountInfo?.dRepInfo?.dRepIdBech32 ?? '',
+  );
+  const canUseNotes = Boolean(
+    auth.isAuthenticated &&
+    !auth.isAuthenticating &&
+    account &&
+    account === profileLookupId(scope.credential),
+  );
+  const noteAuth = useRef(canUseNotes);
+  useLayoutEffect(() => {
+    noteAuth.current = canUseNotes;
+  }, [canUseNotes]);
+  const [draft, setDraft] = useState(
+    () => readRationaleDraft(scope) ?? emptyDraft,
+  );
+  const [saved, setSaved] = useState<boolean | null>(() =>
+    draft.text ? true : null,
+  );
+  const [stage, setStage] = useState<'write' | 'review' | 'published'>(() =>
+    draft.publication ? 'published' : 'write',
+  );
+  const [flow, setFlow] = useState<ProfileHosting | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [pending, setPending] = useState(false);
+  const operation = useRef<AbortController | null>(null);
+  const publicationStatus = useRef<number | undefined>(undefined);
+  const [pickNote, setPickNote] = useState(false);
+  const [copied, setCopied] = useState<{ imagesRemoved: number } | null>(null);
+  const [ack, setAck] = useState(false);
+  const noteButton = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const problemId = useId();
+  const ackId = useId();
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) firstRender.current = false;
+    else heading.current?.focus();
+  }, [stage]);
+  useEffect(() => () => operation.current?.abort(), []);
+
+  const store = (next: RationaleDraft) => {
+    setDraft(next);
+    setSaved(saveRationaleDraft(scope, next));
+  };
+  const run = async (fn: (signal: AbortSignal) => Promise<void>) => {
+    if (operation.current) return;
+    const controller = new AbortController();
+    operation.current = controller;
+    setPending(true);
+    setProblem(null);
+    try {
+      await fn(controller.signal);
+    } finally {
+      operation.current = null;
+      if (!controller.signal.aborted) setPending(false);
+    }
+  };
+  const review = () => {
+    if (!draft.text.trim() || draft.text.length > RATIONALE_CHARACTER_LIMIT) {
+      setProblem(!draft.text.trim() ? 'empty' : 'tooLong');
+      return;
+    }
+    void run(async (signal) => {
+      const next = new ProfileHosting(
+        {
+          values: { comment: draft.text },
+          baseHash: null,
+          savedAt: Date.now(),
+        },
+        {
+          current: () => !signal.aborted,
+          build: () => buildVoteRationaleDocument(draft.text),
+          image: async () => {
+            throw new Error('Rationales are text only');
+          },
+          check: async () => {
+            throw new Error('Rationales use IPFS');
+          },
+          upload: async (metadataText) => {
+            try {
+              return await publishVotingCenterRationale(
+                scope,
+                metadataText,
+                operation.current?.signal,
+              );
+            } catch (error) {
+              publicationStatus.current = responseStatus(error);
+              throw error;
+            }
+          },
+        },
+      );
+      await next.prepare();
+      if (signal.aborted) return;
+      if (!next.snapshot().file) {
+        setProblem('fileFailed');
+        return;
+      }
+      setFlow(next);
+      setAck(false);
+      setStage('review');
+    });
+  };
+  const publish = () => {
+    if (!flow || (draft.privateSource && !ack)) return;
+    void run(async (signal) => {
+      publicationStatus.current = undefined;
+      await flow.upload();
+      if (signal.aborted) return;
+      const file = flow.anchor();
+      if (!file) {
+        setProblem(publicationProblem(publicationStatus.current));
+        return;
+      }
+      store({ ...draft, publication: { url: file.url, hash: file.hash } });
+      setStage('published');
+    });
+  };
+  const copy = (id: number) => {
+    setPickNote(false);
+    void run(async (signal) => {
+      try {
+        const note = await getRationaleNote(id, signal);
+        if (signal.aborted) return;
+        if (!noteAuth.current || !note.text.trim()) {
+          setProblem('noteFailed');
+          return;
+        }
+        store({
+          text: note.text,
+          privateSource: note.sharing !== 'everyone',
+          publication: null,
+        });
+        setCopied({ imagesRemoved: note.imagesRemoved });
+      } catch {
+        if (!signal.aborted) setProblem('noteFailed');
+      }
+    });
+  };
+  const file = flow?.snapshot().file;
+  const invalid = problem === 'empty' || problem === 'tooLong';
+  return (
+    <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,45rem)_minmax(0,23rem)] xl:justify-between">
+      <section className="flex min-w-0 flex-col gap-5">
+        <header className="flex flex-col gap-2">
+          <h1 ref={heading} tabIndex={-1} className="type-title-xl">
+            {t(headings[stage])}
+          </h1>
+          <p className="type-body-strong" translate="no" lang="">
+            {action.title ?? v('review.untitled')}
+          </p>
+        </header>
+        {stage === 'write' && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              review();
+            }}
+            className="flex min-w-0 flex-col gap-3"
+          >
+            <fieldset disabled={pending} className="min-w-0">
+              <RationaleTextEditor
+                text={draft.text}
+                invalid={invalid}
+                descriptionId={invalid ? problemId : undefined}
+                onChange={(text) => {
+                  setProblem(null);
+                  store({
+                    text,
+                    privateSource: Boolean(text) && draft.privateSource,
+                    publication: null,
+                  });
+                }}
+              />
+            </fieldset>
+            <div className="type-caption text-text-secondary flex flex-wrap justify-between gap-2">
+              <p role="status">
+                {t(storageMessage(saved, Boolean(draft.text)))}
+              </p>
+              <p>
+                {t('counts', {
+                  words: draft.text.trim().split(/\s+/u).filter(Boolean).length,
+                  characters: draft.text.length,
+                  limit: RATIONALE_CHARACTER_LIMIT,
+                })}
+              </p>
+            </div>
+            {copied && (
+              <p role="status">
+                {n('unchanged')}{' '}
+                {copied.imagesRemoved > 0 &&
+                  n('imagesRemoved', { count: copied.imagesRemoved })}
+              </p>
+            )}
+            {problem && (
+              <p id={problemId} role="alert">
+                {t(problem)}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" pending={pending}>
+                {t('review')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={pending || (auth.isAuthenticated && !canUseNotes)}
+                onClick={(event) => {
+                  if (!auth.isAuthenticated) auth.requestSignIn();
+                  else if (canUseNotes) {
+                    noteButton.current =
+                      event.currentTarget as HTMLButtonElement;
+                    setPickNote(true);
+                  }
+                }}
+              >
+                {n('useNote')}
+              </Button>
+              <Button variant="text" href={backHref}>
+                {t('back')}
+              </Button>
+            </div>
+            {!canUseNotes && (
+              <p className="type-caption text-text-secondary">
+                {t('notesSignIn')}
+              </p>
+            )}
+            <div data-constitutionality-checklist-slot="" />
+          </form>
+        )}
+        {stage === 'review' && file && (
+          <>
+            <blockquote className="border-border-control bg-surface-sunken border-s-4 p-4">
+              <RationalePreview text={draft.text} />
+            </blockquote>
+            <dl className="flex flex-col gap-2">
+              <div>
+                <dt className="type-caption-strong">{t('file')}</dt>
+                <dd>
+                  {t('fileSize', {
+                    bytes: new TextEncoder().encode(file.text).length,
+                  })}
+                </dd>
+              </div>
+              <div>
+                <dt className="type-caption-strong">{t('hash')}</dt>
+                <dd className="type-mono break-all">{file.hash}</dd>
+              </div>
+            </dl>
+            <Alert kind="warning" title={owner('permanent')}>
+              {t('permanence')}
+            </Alert>
+            {draft.privateSource && (
+              <div className="flex flex-col gap-2">
+                <p id={ackId}>{t('privateCopy')}</p>
+                <Checkbox
+                  label={n('ack')}
+                  checked={ack}
+                  onCheckedChange={setAck}
+                  disabled={pending}
+                />
+              </div>
+            )}
+            {problem && <p role="alert">{t(problem)}</p>}
+            <div className="flex flex-wrap gap-3">
+              <Button
+                pending={pending}
+                pendingLabel={t('publishing')}
+                disabled={problem === 'closed' || (draft.privateSource && !ack)}
+                aria-describedby={draft.privateSource ? ackId : undefined}
+                onClick={publish}
+              >
+                {t('publish')}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={pending}
+                onClick={() => {
+                  setProblem(null);
+                  setStage('write');
+                }}
+              >
+                {t('edit')}
+              </Button>
+              {!pending && (
+                <Button variant="text" href={backHref}>
+                  {t('back')}
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+        {stage === 'published' && draft.publication && (
+          <>
+            <p role="status">{t('published')}</p>
+            <dl className="flex flex-col gap-2">
+              <div>
+                <dt className="type-caption-strong">{t('address')}</dt>
+                <dd className="type-mono break-all">{draft.publication.url}</dd>
+              </div>
+              <div>
+                <dt className="type-caption-strong">{t('hash')}</dt>
+                <dd className="type-mono break-all">
+                  {draft.publication.hash}
+                </dd>
+              </div>
+            </dl>
+            {saved === false && <p role="alert">{t('notSaved')}</p>}
+            <div className="flex flex-wrap gap-3">
+              <Button href={backHref}>{t('back')}</Button>
+              <Button variant="secondary" onClick={() => setStage('write')}>
+                {t('edit')}
+              </Button>
+            </div>
+          </>
+        )}
+      </section>
+      <section
+        aria-label={t('signals')}
+        className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
+      >
+        <h2 className="type-title-md">{t('signals')}</h2>
+        {action.signals.count ? (
+          <>
+            <p>{t('signalCount', { count: action.signals.count })}</p>
+            <dl className="grid grid-cols-3 gap-3">
+              {(['yes', 'no', 'abstain'] as const).map((choice) => (
+                <div key={choice}>
+                  <dt>{v(`choice.${choice}`)}</dt>
+                  <dd>{t('number', { count: action.signals[choice] })}</dd>
+                </div>
+              ))}
+            </dl>
+            {action.signals.tooClose && <p>{v('tooClose')}</p>}
+          </>
+        ) : (
+          <p>{v('noSignals')}</p>
+        )}
+      </section>
+      {pickNote && canUseNotes && (
+        <RationaleNotePicker
+          notesOnly
+          drepId={scope.credential}
+          voteContext={action.title ?? action.action}
+          onSelect={copy}
+          onClose={() => setPickNote(false)}
+          finalFocus={() => noteButton.current}
+        />
+      )}
+    </div>
+  );
+}

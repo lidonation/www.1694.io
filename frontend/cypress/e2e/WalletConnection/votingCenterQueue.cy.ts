@@ -110,3 +110,43 @@ it('keeps Your vote in view from 1024 px and offers Go to your vote below that',
   cy.contains('button', 'Go to your vote').click();
   cy.focused().should('have.text', 'Your vote');
 });
+
+it('reopens a mobile rationale and retries IPFS publishing without a vote', () => {
+  signedIn('drep');
+  cy.viewport(375, 640);
+  const previewCid = `bafy${'a'.repeat(55)}`;
+  const path = `/en/voting-center/actions/${id}`;
+  const text = '**Yes**, because the benefits are clear.';
+  let first = true;
+  cy.intercept(
+    'POST',
+    `${backend()}/voting-center/actions/*/rationale`,
+    (request) => {
+      expect(JSON.parse(request.body.metadataText).body.comment).to.equal(text);
+      request.reply(
+        first ? { statusCode: 502 } : { body: { url: `ipfs://${previewCid}` } },
+      );
+      first = false;
+    },
+  ).as('publish');
+  cy.visit(path);
+  cy.contains('a', 'Add rationale').click();
+  cy.location('pathname').should('equal', `${path}/rationale`);
+  cy.get('textarea').type(text);
+  cy.contains('Draft saved on this device.');
+  cy.reload();
+  cy.get('textarea').should('have.value', text);
+  cy.get('form button[type=submit]').click();
+  cy.focused().should('have.text', 'Review rationale');
+  cy.contains('A rationale is public and cannot be withdrawn');
+  cy.get('@publish.all').should('have.length', 0);
+  cy.contains('button', 'Publish to IPFS').click();
+  cy.wait('@publish');
+  cy.contains('Could not publish the file.');
+  cy.contains('button', 'Publish to IPFS').click();
+  cy.wait('@publish');
+  cy.contains('h1', 'Rationale published to IPFS');
+  cy.contains('No vote was sent.');
+  cy.contains('a', 'Back to the action').click();
+  cy.contains('Rationale published and ready to attach to a vote.');
+});
