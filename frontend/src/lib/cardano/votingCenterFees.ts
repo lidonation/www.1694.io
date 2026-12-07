@@ -33,7 +33,7 @@ export function donationLovelace(ada: string): string {
   return `${Number(match[1])}${(match[2] ?? '').padEnd(6, '0')}`;
 }
 
-function errorCode(error: unknown): unknown {
+export function errorCode(error: unknown): unknown {
   if (!error || typeof error !== 'object') return;
   return (error as { response?: { data?: { code?: unknown } } }).response?.data
     ?.code;

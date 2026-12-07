@@ -4831,7 +4831,9 @@
       "closed": "此治理行动在你检查期间已结束",
       "owner": "此钱包与已登录的 DRep 密钥不匹配",
       "changed": "问卷已更改。请检查后重试。",
-      "nothingSent": "未发送任何内容。你的选项和投票理由已保留。"
+      "nothingSent": "未发送任何内容。你的选项和投票理由已保留。",
+      "expired": "您之前的投票未上链",
+      "expiredBody": "该投票在记录前已过期，因此不再计入。您的选择和理由已保留；请重新准备投票。"
     },
     "title": "投票中心",
     "home": "首页",
@@ -4936,7 +4938,6 @@
       "yourChoice": "你的选择",
       "draftSaved": "选择已保存在此设备上，不会同步到其他设备。",
       "reviewAndVote": "核对并投票",
-      "votingLater": "暂不支持从此页面投票。在钱包中签名之前不会发送任何内容，投票是公开的，并会保留在链上。",
       "confirmed": "{date}确认，第 {epoch, number} 纪元",
       "transaction": "交易 {hash}",
       "viewTransaction": "查看交易",

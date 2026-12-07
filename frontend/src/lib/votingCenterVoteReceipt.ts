@@ -7,8 +7,14 @@ const schema = z.object({
   choice,
   survey: z.boolean(),
   accepted: z.boolean(),
+  signedAt: z.number().int().positive(),
 });
 export type VoteReceipt = z.infer<typeof schema>;
+/**
+ * The fee service builds with a 300-slot (about 5 minute) TTL. Past this, plus
+ * indexer lag, an unconfirmed vote can never land and the receipt is stale.
+ */
+export const VOTE_RECEIPT_EXPIRY_MS = 15 * 60_000;
 const key = (scope: RationaleScope) =>
   `1694.votingCenter.vote.v1:${scope.network}:${scope.credential}:${scope.actionRef}`;
 

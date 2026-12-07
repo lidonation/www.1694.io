@@ -4831,7 +4831,9 @@
       "closed": "Hatua hii ilifungwa ulipokuwa unaikagua",
       "owner": "Pochi hii hailingani na ufunguo wa DRep uliotumia kuingia",
       "changed": "Utafiti umebadilika. Ukague kabla ya kujaribu tena.",
-      "nothingSent": "Hakuna kilichotumwa. Chaguo na sababu yako zimehifadhiwa."
+      "nothingSent": "Hakuna kilichotumwa. Chaguo na sababu yako zimehifadhiwa.",
+      "expired": "Kura yako ya awali haikufika kwenye mnyororo",
+      "expiredBody": "Muda wake uliisha kabla haijarekodiwa, kwa hivyo haiwezi kuhesabiwa tena. Chaguo lako na sababu zako zimehifadhiwa; andaa kura tena."
     },
     "title": "Kituo cha Kupiga Kura",
     "home": "Mwanzo",
@@ -4936,7 +4938,6 @@
       "yourChoice": "Chaguo lako",
       "draftSaved": "Chaguo limehifadhiwa kwenye kifaa hiki. Halikufuati kwenye kifaa kingine.",
       "reviewAndVote": "Kagua na upige kura",
-      "votingLater": "Kupiga kura kutoka ukurasa huu bado hakupatikani. Hakuna kinachotumwa hadi utie saini kwenye pochi yako, na kura ni ya umma na hubaki kwenye blockchain.",
       "confirmed": "Imethibitishwa {date}, epoki {epoch, number}",
       "transaction": "Muamala {hash}",
       "viewTransaction": "Angalia muamala",

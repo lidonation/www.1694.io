@@ -4831,7 +4831,9 @@
       "closed": "This action closed while you were reviewing",
       "owner": "This wallet does not match your signed-in DRep key",
       "changed": "The survey has changed. Review it before trying again.",
-      "nothingSent": "Nothing was sent. Your choice and rationale are kept."
+      "nothingSent": "Nothing was sent. Your choice and rationale are kept.",
+      "expired": "Your earlier vote did not reach the chain",
+      "expiredBody": "Its time limit passed before it was recorded, so it can no longer count. Your choice and rationale are kept; prepare the vote again."
     },
     "title": "Voting Center",
     "home": "Home",
@@ -4936,7 +4938,6 @@
       "yourChoice": "Your choice",
       "draftSaved": "Choice saved on this device. It does not follow you to another device.",
       "reviewAndVote": "Review and vote",
-      "votingLater": "Voting from this page is not available yet. Nothing is sent until you sign in your wallet, and a vote is public and stays on chain.",
       "confirmed": "Confirmed {date}, epoch {epoch, number}",
       "transaction": "Transaction {hash}",
       "viewTransaction": "View transaction",

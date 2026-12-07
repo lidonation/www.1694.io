@@ -4831,7 +4831,9 @@
       "closed": "Die Abstimmung zu dieser Aktion ist inzwischen beendet",
       "owner": "Diese Wallet stimmt nicht mit deinem angemeldeten DRep-Schlüssel überein",
       "changed": "Die Umfrage hat sich geändert. Prüfe sie, bevor du es erneut versuchst.",
-      "nothingSent": "Es wurde nichts gesendet. Deine Auswahl und Begründung bleiben erhalten."
+      "nothingSent": "Es wurde nichts gesendet. Deine Auswahl und Begründung bleiben erhalten.",
+      "expired": "Deine frühere Stimme hat die Chain nicht erreicht",
+      "expiredBody": "Ihre Frist ist abgelaufen, bevor sie erfasst wurde, daher kann sie nicht mehr zählen. Deine Wahl und Begründung bleiben erhalten; bereite die Stimme erneut vor."
     },
     "title": "Abstimmungszentrum",
     "home": "Start",
@@ -4936,7 +4938,6 @@
       "yourChoice": "Deine Wahl",
       "draftSaved": "Wahl auf diesem Gerät gespeichert. Sie folgt dir nicht auf ein anderes Gerät.",
       "reviewAndVote": "Prüfen und abstimmen",
-      "votingLater": "Von dieser Seite aus abzustimmen ist noch nicht verfügbar. Nichts wird gesendet, bevor du in deiner Wallet signierst, und eine Stimme ist öffentlich und bleibt on-chain.",
       "confirmed": "Bestätigt am {date}, Epoche {epoch, number}",
       "transaction": "Transaktion {hash}",
       "viewTransaction": "Transaktion ansehen",

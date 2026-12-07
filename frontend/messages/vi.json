@@ -4831,7 +4831,9 @@
       "closed": "Hành động đã đóng trong khi bạn đang xem lại",
       "owner": "Ví này không khớp với khóa DRep đã đăng nhập",
       "changed": "Khảo sát đã thay đổi. Hãy xem lại trước khi thử lại.",
-      "nothingSent": "Chưa gửi gì. Lựa chọn và lý do của bạn vẫn được giữ lại."
+      "nothingSent": "Chưa gửi gì. Lựa chọn và lý do của bạn vẫn được giữ lại.",
+      "expired": "Phiếu bầu trước của bạn không lên chuỗi",
+      "expiredBody": "Phiếu đã hết hạn trước khi được ghi nhận nên không thể được tính nữa. Lựa chọn và lý do của bạn vẫn được giữ; hãy chuẩn bị lại phiếu bầu."
     },
     "title": "Trung tâm bỏ phiếu",
     "home": "Trang chủ",
@@ -4936,7 +4938,6 @@
       "yourChoice": "Lựa chọn của bạn",
       "draftSaved": "Đã lưu lựa chọn trên thiết bị này. Lựa chọn không đi theo bạn sang thiết bị khác.",
       "reviewAndVote": "Xem lại và bỏ phiếu",
-      "votingLater": "Chưa thể bỏ phiếu từ trang này. Không có gì được gửi cho đến khi bạn ký trong ví, và phiếu bầu là công khai và được lưu lại trên chuỗi.",
       "confirmed": "Đã xác nhận {date}, kỷ nguyên {epoch, number}",
       "transaction": "Giao dịch {hash}",
       "viewTransaction": "Xem giao dịch",

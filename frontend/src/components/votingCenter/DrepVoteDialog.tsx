@@ -18,6 +18,7 @@ import {
   checkVotingFees,
   DEFAULT_DONATION_ADA,
   donationLovelace,
+  errorCode,
   prepareVotingFees,
   signVotingFees,
   submitFees,
@@ -31,6 +32,7 @@ import type {
 } from '@/lib/votingCenterRationale.types';
 import {
   readVoteReceipt,
+  VOTE_RECEIPT_EXPIRY_MS,
   writeVoteReceipt,
   type VoteReceipt,
 } from '@/lib/votingCenterVoteReceipt';
@@ -49,7 +51,14 @@ import { votingCenterKey } from './useVotingCenter';
 const CHECK_WINDOW_MS = 45_000;
 const CHECK_INTERVAL_MS = 2_500;
 type Problem = {
-  kind: 'declined' | 'rejected' | 'failed' | 'closed' | 'owner' | 'changed';
+  kind:
+    | 'declined'
+    | 'rejected'
+    | 'expired'
+    | 'failed'
+    | 'closed'
+    | 'owner'
+    | 'changed';
   reason?: string;
 };
 
@@ -123,6 +132,14 @@ export function DrepVoteDialog({
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout>;
     const started = Date.now();
+    // Not on chain after its TTL plus indexer lag, so it can never land.
+    const expired = () => {
+      if (Date.now() - receipt.signedAt < VOTE_RECEIPT_EXPIRY_MS) return false;
+      writeVoteReceipt({ credential, actionRef, network }, null);
+      setReceipt(null);
+      setProblem({ kind: 'expired' });
+      return true;
+    };
     const check = async () => {
       try {
         const status = await checkVotingFees(hash);
@@ -153,8 +170,10 @@ export function DrepVoteDialog({
           setProblem({ kind: 'rejected' });
           return;
         }
-      } catch {
-        // A failed lookup does not resolve an uncertain submission.
+        if (expired()) return;
+      } catch (error) {
+        // Only "no such submission" past the TTL resolves it; other failures stay uncertain.
+        if (responseStatus(error) === 404 && expired()) return;
       }
       if (cancelled) return;
       if (Date.now() - started >= CHECK_WINDOW_MS) setTimedOut(true);
@@ -274,6 +293,7 @@ export function DrepVoteDialog({
         choice,
         survey: !!survey,
         accepted: false,
+        signedAt: Date.now(),
       };
       const outcome = await signVotingFees(wallet, draft, (payload) => {
         writeVoteReceipt(scope, record);
@@ -305,14 +325,7 @@ export function DrepVoteDialog({
       if (isClosedAction(error)) setProblem({ kind: 'closed' });
       else if (responseStatus(error) === 401 || responseStatus(error) === 403)
         setProblem({ kind: 'owner' });
-      else if (
-        responseStatus(error) === 409 &&
-        typeof error === 'object' &&
-        error &&
-        'response' in error &&
-        (error.response as { data?: { code?: string } })?.data?.code ===
-          'vote_survey_changed'
-      ) {
+      else if (errorCode(error) === 'vote_survey_changed') {
         setProblem({ kind: 'changed' });
         void review.refetch();
       } else setProblem({ kind: 'failed', reason: transactionReason(error) });
@@ -567,10 +580,16 @@ export function DrepVoteDialog({
           {busy === 'sign' && <p role="status">{t('vote.walletPrompt')}</p>}
           {failure && (
             <Alert
-              kind={failure.kind === 'declined' ? 'warning' : 'danger'}
+              kind={
+                failure.kind === 'declined' || failure.kind === 'expired'
+                  ? 'warning'
+                  : 'danger'
+              }
               title={failureTitle()}
             >
-              {failure.kind !== 'rejected' && t('vote.nothingSent')}
+              {failure.kind === 'expired'
+                ? t('vote.expiredBody')
+                : failure.kind !== 'rejected' && t('vote.nothingSent')}
               {(failure.kind === 'failed' || failure.kind === 'rejected') && (
                 <span className="block">
                   {tx('reason')}: {failure.reason || tx('unknownReason')}

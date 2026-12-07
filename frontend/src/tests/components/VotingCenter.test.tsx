@@ -1,5 +1,8 @@
 import * as governanceSession from '@/auth/governanceSession';
-import { writeVoteReceipt } from '@/lib/votingCenterVoteReceipt';
+import {
+  readVoteReceipt,
+  writeVoteReceipt,
+} from '@/lib/votingCenterVoteReceipt';
 import { readDraft } from '@/lib/votingCenter';
 import { drepKeyHashToBech32 } from '@/lib/cardano/address';
 import { blake2bHex } from 'blakejs';
@@ -685,6 +688,7 @@ test('an uncertain submission survives reopening, checks only its original hash,
     survey: true,
     choice: 'yes',
     accepted: false,
+    signedAt: Date.now(),
   });
   const get = api.get.getMockImplementation()!;
   let resolveLookup!: (value: {
@@ -733,4 +737,85 @@ test('an uncertain submission survives reopening, checks only its original hash,
   fireEvent.click(screen.getByRole('button', { name: 'Change your vote' }));
   fireEvent.click(screen.getByRole('radio', { name: 'No' }));
   expect(screen.getByRole('button', { name: 'Review and vote' })).toBeEnabled();
+});
+
+test.each([
+  ['submitted', { data: { txHash: hash(8), state: 'submitted' } }],
+  ['missing', failed(404)],
+])(
+  'a %s submission past its TTL clears the receipt so the DRep can vote again',
+  async (_, lookup) => {
+    api.session = { role: 'drep', credential: drep };
+    const actionRef = `${hash(1)}#0`;
+    const scope = {
+      credential: drep,
+      actionRef,
+      network: CONFIGURED_NETWORK_ID,
+    };
+    writeVoteReceipt(scope, {
+      hash: hash(8),
+      survey: false,
+      choice: 'yes',
+      accepted: true,
+      signedAt: Date.now() - 16 * 60_000,
+    });
+    const get = api.get.getMockImplementation()!;
+    api.get.mockImplementation((url) => {
+      if (url.startsWith('/voting-center/fees/'))
+        return 'data' in lookup
+          ? Promise.resolve(lookup)
+          : Promise.reject(lookup);
+      if (url.endsWith('/vote'))
+        return Promise.resolve({
+          data: {
+            survey: null,
+            sponsorship: { available: true, used: 0, limit: 10 },
+          },
+        });
+      return get(url);
+    });
+    renderPage(
+      <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'View vote submission' }),
+    );
+    expect(
+      await screen.findByText('Your earlier vote did not reach the chain'),
+    ).toBeVisible();
+    expect(readVoteReceipt(scope)).toBeNull();
+    expect(
+      await screen.findByRole('button', { name: 'Prepare transaction' }),
+    ).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+  },
+);
+
+test('a recent unconfirmed submission stays uncertain instead of expiring', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const actionRef = `${hash(1)}#0`;
+  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
+  writeVoteReceipt(scope, {
+    hash: hash(8),
+    survey: false,
+    choice: 'yes',
+    accepted: false,
+    signedAt: Date.now() - 60_000,
+  });
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url) =>
+    url.startsWith('/voting-center/fees/')
+      ? Promise.reject(failed(404))
+      : get(url),
+  );
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'View vote submission' }),
+  );
+  expect(
+    await screen.findByText('Checking whether your vote was submitted'),
+  ).toBeVisible();
+  expect(readVoteReceipt(scope)?.hash).toBe(hash(8));
 });
