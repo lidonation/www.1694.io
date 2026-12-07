@@ -1,5 +1,9 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { DataSource } from 'typeorm';
 import { STAKEHOLDER } from '../action-surveys/action-surveys.contract';
@@ -10,7 +14,8 @@ import {
   HISTORY_PAGE_SQL,
   parseCertificates,
 } from '../voter/chain-history-source';
-import { actionFacts, type ActionFacts } from './drep-queue.store';
+import type { ChainCertificate } from '../voter/chain-history.types';
+import { actionFacts, drepNameSql, type ActionFacts } from './drep-queue.store';
 import type { Choice } from './drep-queue.contract';
 import type {
   DelegatorRecord,
@@ -37,6 +42,8 @@ type VoteRow = {
   open: boolean;
 };
 const choices = ['yes', 'no', 'abstain'] as const;
+/** About 20 minutes of Cardano slots: older CIP-179 cursors are stale. */
+const MAX_INDEX_LAG_SLOTS = 1200n;
 const canonicalDrep = (id: string) => DRep.from_bech32(id).to_bech32(true);
 const compare = (
   slot: string,
@@ -46,8 +53,54 @@ const compare = (
 ) =>
   slot === otherSlot ? tx - otherTx : BigInt(slot) < BigInt(otherSlot) ? -1 : 1;
 
+export interface DelegationPeriod {
+  id: string;
+  drep: string;
+  start_slot: string;
+  start_tx: number;
+  end_slot: string | null;
+  end_tx: number | null;
+  fromEpoch: number;
+  toEpoch: number | null;
+}
+
+/**
+ * Newest first. A repeated delegation to the same DRep continues the open
+ * period; a deregistration or an automatic option ends it.
+ */
+export function delegationPeriods(
+  certificates: ChainCertificate[],
+): DelegationPeriod[] {
+  const periods: DelegationPeriod[] = [];
+  for (const cert of certificates) {
+    const last = periods.at(-1);
+    const open = last?.end_slot === null ? last : undefined;
+    const real = !!cert.drep_id && !!cert.chain_id;
+    if (open && real && open.drep === cert.drep_id) continue;
+    if (open) {
+      open.end_slot = cert.slot;
+      open.end_tx = cert.tx_index;
+      open.toEpoch = cert.epoch;
+    }
+    if (real)
+      periods.push({
+        id: `${cert.tx_hash}:${cert.cert_index}`,
+        drep: cert.drep_id,
+        start_slot: cert.slot,
+        start_tx: cert.tx_index,
+        end_slot: null,
+        end_tx: null,
+        fromEpoch: cert.epoch,
+        toEpoch: null,
+      });
+  }
+  return periods.reverse();
+}
+
 @Injectable()
 export class DelegatorRecordService {
+  private readonly logger = new Logger(DelegatorRecordService.name);
+
   constructor(
     private readonly db: DataSource,
     private readonly chain: ChainHistorySource,
@@ -103,7 +156,7 @@ export class DelegatorRecordService {
           const lag = BigInt(tip.slot) - BigInt(cursor.slot);
           if (
             lag < 0n ||
-            lag > 1200n ||
+            lag > MAX_INDEX_LAG_SLOTS ||
             !(
               await query(
                 `SELECT 1 FROM block WHERE hash=decode($1,'hex') AND slot_no=$2`,
@@ -114,34 +167,18 @@ export class DelegatorRecordService {
             throw new Error(
               'CIP-179 index is stale or no longer on the canonical chain',
             );
-          const certificates = parseCertificates(
-            await query(HISTORY_PAGE_SQL, [
-              address,
-              tip.slot,
-              '-1',
-              -1,
-              -1,
-              HISTORY_MAX_CERTIFICATES + 1,
-            ]),
+          const periods = delegationPeriods(
+            parseCertificates(
+              await query(HISTORY_PAGE_SQL, [
+                address,
+                tip.slot,
+                '-1',
+                -1,
+                -1,
+                HISTORY_MAX_CERTIFICATES + 1,
+              ]),
+            ),
           );
-          const periods = certificates
-            .flatMap((start, i) => {
-              if (!start.drep_id || !start.chain_id) return [];
-              const end = certificates[i + 1];
-              return [
-                {
-                  id: `${start.tx_hash}:${start.cert_index}`,
-                  drep: start.drep_id,
-                  start_slot: start.slot,
-                  start_tx: start.tx_index,
-                  end_slot: end?.slot ?? null,
-                  end_tx: end?.tx_index ?? null,
-                  fromEpoch: start.epoch,
-                  toEpoch: end?.epoch ?? null,
-                },
-              ];
-            })
-            .reverse();
           const current = periods[0];
           if (
             !current ||
@@ -240,11 +277,8 @@ export class DelegatorRecordService {
           ]);
           const names: { drep_id: string; name: string | null }[] =
             await this.db.query(
-              `SELECT DISTINCT ON (drep_id) drep_id,
-          NULLIF(btrim(COALESCE(metadata->'json_metadata'->'body'->'givenName'->>'@value',
-            CASE WHEN jsonb_typeof(metadata->'json_metadata'->'body'->'givenName')='string'
-              THEN metadata->'json_metadata'->'body'->>'givenName' END)),'') AS name
-          FROM dreps WHERE drep_id=ANY($1) ORDER BY drep_id,updated_at DESC`,
+              `SELECT DISTINCT ON (d.drep_id) d.drep_id, ${drepNameSql('d')} AS name
+          FROM dreps d WHERE d.drep_id=ANY($1) ORDER BY d.drep_id,d.updated_at DESC`,
               [aliases],
             );
           const byDrep = new Map(
@@ -257,6 +291,9 @@ export class DelegatorRecordService {
           return record;
         });
     } catch (error) {
+      this.logger.warn(
+        `Delegator record unavailable: ${error instanceof Error ? `${error.name}: ${error.message}` : 'unknown error'}`,
+      );
       throw new ServiceUnavailableException('Delegator record unavailable', {
         cause: error,
       });
