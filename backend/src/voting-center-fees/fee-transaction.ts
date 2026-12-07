@@ -48,20 +48,30 @@ export function pureAda(input: C.TransactionUnspentOutput) {
   );
 }
 
-export function transactionConfig(raw: unknown) {
+export const BATCH_TX_SIZE_MARGIN = 128;
+
+export function transactionConfig(raw: unknown, measureOversize = false) {
   const protocol = protocolSchema.safeParse(raw);
   if (!protocol.success) return feeError('chain_unavailable', 503);
   const p = protocol.data;
+  const maxTxSize = Number(p.max_tx_size);
+  if (
+    !Number.isSafeInteger(maxTxSize) ||
+    maxTxSize <= 0 ||
+    maxTxSize > 0xffff_ffff
+  )
+    return feeError('chain_unavailable', 503);
   const config = C.TransactionBuilderConfigBuilder.new()
     .fee_algo(C.LinearFee.new(bn(p.min_fee_a), bn(p.min_fee_b)))
     .coins_per_utxo_byte(bn(p.coins_per_utxo_size))
     .key_deposit(bn(p.key_deposit))
     .pool_deposit(bn(p.pool_deposit))
     .max_value_size(Number(p.max_val_size))
-    .max_tx_size(Number(p.max_tx_size))
+    // Sizing trials must balance before we can distinguish an oversized body from insufficient funds.
+    .max_tx_size(measureOversize ? 0xffff_ffff : maxTxSize)
     .do_not_burn_extra_change(true)
     .build();
-  return { config, coinsPerByte: bn(p.coins_per_utxo_size) };
+  return { config, coinsPerByte: bn(p.coins_per_utxo_size), maxTxSize };
 }
 
 interface BuildOptions {
@@ -75,6 +85,7 @@ interface BuildOptions {
   intent: VotingIntent;
   ttl: number;
   protocol: unknown;
+  sizeMargin?: number;
 }
 
 export function buildFeeTransaction(options: BuildOptions) {
@@ -95,7 +106,10 @@ export function buildFeeTransaction(options: BuildOptions) {
   if ((!sponsored || donation !== undefined) && !walletAddress)
     return feeError('wallet_funding_required');
   if (!intent.metadata && !intent.votes) return feeError('empty_voting_intent');
-  const { config, coinsPerByte } = transactionConfig(options.protocol);
+  const { config, coinsPerByte, maxTxSize } = transactionConfig(
+    options.protocol,
+    options.sizeMargin !== undefined,
+  );
   const minAda = (output: C.TransactionOutput) =>
     BigInt(
       C.min_ada_for_output(
@@ -189,10 +203,14 @@ export function buildFeeTransaction(options: BuildOptions) {
     // A failed change calculation can update fee state; clear it before adding another input.
     try {
       builder.add_change_if_needed(changeAddress);
-    } catch {
+    } catch (error) {
       builder.set_min_fee(bn(0));
       continue;
     }
+    // CSL serializes the whole transaction with one mock witness per distinct key.
+    const size = builder.full_size();
+    if (size + (options.sizeMargin ?? 0) > maxTxSize)
+      return feeError('voting_transaction_too_large', 422);
     let tx: C.FixedTransaction;
     try {
       tx = C.FixedTransaction.from_hex(builder.build_tx().to_hex());
@@ -216,6 +234,8 @@ export function buildFeeTransaction(options: BuildOptions) {
       feeLovelace: tx.body().fee().to_str(),
       walletSigners: [...walletSigners],
       feeInputs,
+      size,
+      maxTxSize,
     };
   }
   return feeError(

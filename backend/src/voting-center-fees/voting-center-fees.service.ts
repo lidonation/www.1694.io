@@ -12,6 +12,7 @@ import {
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import { FeeStore } from './fee-store';
 import {
+  BATCH_TX_SIZE_MARGIN,
   buildFeeTransaction,
   inputRef,
   paymentAddress,
@@ -73,7 +74,22 @@ export class VotingCenterFeesService {
     intent: VotingIntent,
     rawChoice: unknown,
   ): Promise<FeeDraft> {
-    const identity = await this.sessions.require(request, intent.role);
+    const { measure, save } = await this.prepareBuild(
+      request,
+      intent.role,
+      rawChoice,
+    );
+    return save(measure(intent));
+  }
+
+  /** One funding snapshot for all sizing trials; only a signable draft is saved. */
+  async prepareBuild(
+    request: Request,
+    role: VotingIntent['role'],
+    rawChoice: unknown,
+    batch = false,
+  ) {
+    const identity = await this.sessions.require(request, role);
     const choice = feeChoiceSchema.safeParse(rawChoice);
     if (!choice.success) return feeError('invalid_fee_choice');
     const { mode, wallet } = choice.data;
@@ -84,8 +100,10 @@ export class VotingCenterFeesService {
     if (donation !== undefined && donation < MIN_DONATION)
       return feeError('donation_below_minimum');
     const sponsored = mode === 'sponsored';
-    if (sponsored && (await this.store.quota(identity)) >= SPONSORED_LIMIT)
-      return feeError('sponsorship_limit_reached', 409);
+    const remaining = sponsored
+      ? Math.max(0, SPONSORED_LIMIT - (await this.store.quota(identity)))
+      : undefined;
+    if (remaining === 0) return feeError('sponsorship_limit_reached', 409);
     const platform =
       sponsored || donation !== undefined
         ? platformWallet(this.config, this.network)
@@ -149,28 +167,35 @@ export class VotingCenterFeesService {
         (input) => !reserved.has(inputRef(input.input())),
       );
     }
-    const draft = buildFeeTransaction({
-      mode,
-      donation,
-      walletAddress,
-      walletInputs,
-      platformAddress: platform?.address,
-      platformInputs,
-      signer,
-      intent,
-      ttl,
-      protocol,
-    });
-    if (walletInputs) await this.verifyFunding(draft, walletInputs);
-    await this.store.save(
-      identity,
-      draft,
-      slot,
-      ttl,
-      sponsored ? platform?.keyHash.to_hex() : undefined,
-    );
-    const { txHash, unsignedTx, feeLovelace } = draft;
-    return { txHash, unsignedTx, feeLovelace, mode };
+    const measure = (intent: VotingIntent) =>
+      buildFeeTransaction({
+        mode,
+        donation,
+        walletAddress,
+        walletInputs,
+        platformAddress: platform?.address,
+        platformInputs,
+        signer,
+        intent,
+        ttl,
+        protocol,
+        sizeMargin: batch ? BATCH_TX_SIZE_MARGIN : undefined,
+      });
+    const save = async (
+      draft: ReturnType<typeof measure>,
+    ): Promise<FeeDraft> => {
+      if (walletInputs) await this.verifyFunding(draft, walletInputs);
+      await this.store.save(
+        identity,
+        draft,
+        slot,
+        ttl,
+        sponsored ? platform?.keyHash.to_hex() : undefined,
+      );
+      const { txHash, unsignedTx, feeLovelace } = draft;
+      return { txHash, unsignedTx, feeLovelace, mode };
+    };
+    return { measure, save, remaining };
   }
 
   private async verifyFunding(

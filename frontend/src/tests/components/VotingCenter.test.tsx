@@ -258,7 +258,7 @@ test('a DRep session sees the queue closing soonest first with each status', asy
   ).toBeInTheDocument();
   expect(
     screen.getByRole('button', { name: 'Vote on several' }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await expectNoAxeViolations(container);
 });
 
