@@ -85,6 +85,8 @@ export async function readDRepRationaleRate(
       {},
       signal,
     );
+    if (page.epoch < epoch)
+      throw new Error('DRep anchor snapshot is behind the vote snapshot');
     const matches = new Set<string>();
     for (const row of anchorRows.parse(page.data)) {
       if (

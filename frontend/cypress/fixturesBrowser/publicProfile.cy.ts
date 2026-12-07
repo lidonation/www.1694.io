@@ -4,6 +4,11 @@ const publicProfilePath =
 
 describe('Public profile (#305)', () => {
   beforeEach(() => {
+    cy.intercept('GET', '**/dreps/*/rationale-rate', {
+      snapshotEpoch: 612,
+      verified: 31,
+      votes: 41,
+    });
     cy.intercept('GET', '**/dreps/*/governance-participation', {
       participation: 41,
       total_actions: 46,
@@ -24,6 +29,20 @@ describe('Public profile (#305)', () => {
         });
         cy.get('html').should('have.attr', 'data-theme', theme);
         cy.contains('41 of 46 actions').should('be.visible');
+        cy.contains('h3', 'Scorecard')
+          .parent()
+          .within(() => {
+            cy.contains(
+              'Voted on 41 of 46 governance actions since registration',
+            ).should('be.visible');
+            cy.contains('Published a rationale with 31 of 41 votes').should(
+              'be.visible',
+            );
+            cy.contains('Through the end of epoch 612').should('be.visible');
+            cy.contains('a', 'See all votes')
+              .should('have.attr', 'href')
+              .and('match', /\/votes$/);
+          });
         cy.get('main [data-profile-kind]').should('be.visible');
         cy.get('main progress').should(($bar) => {
           const progress = $bar[0] as HTMLProgressElement;

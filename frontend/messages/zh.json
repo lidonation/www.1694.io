@@ -1026,6 +1026,19 @@
     "noSnapshots": "此范围内没有投票权快照。",
     "coverage": "最近 30 个已结束的 Preview 纪元。空白意味着该纪元没有快照记录，并不表示投票权为零。"
   },
+  "profileScorecard": {
+    "title": "评分卡",
+    "automatic": "此自动选项没有评分卡。",
+    "participationCount": "自注册以来，在 {total} 项治理行动中参与了 {voted} 项投票",
+    "rationale": "投票理由发布率",
+    "loading": "正在加载投票理由发布率",
+    "failed": "无法加载投票理由发布率",
+    "rationaleCount": "在 {total} 次投票中，有 {verified} 次发布了投票理由",
+    "noVotes": "此快照中没有投票",
+    "epoch": "截至第 {epoch} 个纪元结束",
+    "alignment": "与委托人的一致程度",
+    "alignmentUnavailable": "无法计算一致程度"
+  },
   "profilePublic": {
     "objectives": "目标",
     "motivations": "动机",

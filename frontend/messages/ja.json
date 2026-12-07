@@ -1026,6 +1026,19 @@
     "noSnapshots": "この期間の投票力のスナップショットはありません。",
     "coverage": "完了した直近30回の Preview エポックです。空欄はそのエポックに記録がないことを示し、投票力がゼロであることを示すものではありません。"
   },
+  "profileScorecard": {
+    "title": "スコアカード",
+    "automatic": "この自動オプションにはスコアカードがありません。",
+    "participationCount": "登録後のガバナンスアクション{total}件中{voted}件に投票",
+    "rationale": "投票理由の公開率",
+    "loading": "投票理由の公開率を読み込み中",
+    "failed": "投票理由の公開率を読み込めませんでした",
+    "rationaleCount": "{total}票中{verified}票の投票理由を公開",
+    "noVotes": "このスナップショットに投票はありません",
+    "epoch": "エポック{epoch}終了時点まで",
+    "alignment": "委任者との一致率",
+    "alignmentUnavailable": "一致率を計算できませんでした"
+  },
   "profilePublic": {
     "objectives": "目標",
     "motivations": "動機",

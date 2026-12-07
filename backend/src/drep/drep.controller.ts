@@ -296,6 +296,7 @@ export class DrepController {
   }
 
   @Get(':voterId/rationale-rate')
+  @Header('Cache-Control', 'no-store')
   getRationaleRate(
     @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
   ) {

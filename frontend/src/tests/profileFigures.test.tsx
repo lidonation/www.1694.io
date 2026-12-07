@@ -114,13 +114,13 @@ test.each([
   },
 );
 
-test('voting record and participation use the same closed-action counts and window', async () => {
-  const { ProfileVotingRecord } =
-    await import('@/components/profiles/ProfileVotingRecord');
+test('scorecard shows participation and verified rationale counts without guessing alignment', async () => {
+  const { ProfileScorecard } =
+    await import('@/components/profiles/ProfileScorecard');
   renderUi(
-    <ProfileVotingRecord
+    <ProfileScorecard
       drepId="drep1test"
-      data={{
+      participation={{
         participation: 41,
         total_actions: 46,
         non_participation: 5,
@@ -128,17 +128,45 @@ test('voting record and participation use the same closed-action counts and wind
         reason: null,
         window: { kind: 'since_registration', registration_epoch: 500 },
       }}
+      rationale={{
+        kind: 'ready',
+        data: { snapshotEpoch: 612, verified: 31, votes: 41 },
+      }}
     />,
   );
   expect(
-    screen.getByText('Voted on 41 of 46 governance actions'),
+    screen.getByText('Voted on 41 of 46 governance actions since registration'),
   ).toBeInTheDocument();
-  expect(screen.getByText('since registration')).toBeInTheDocument();
-  expect(screen.getByText('5')).toBeInTheDocument();
+  expect(
+    screen.getByText('Published a rationale with 31 of 41 votes'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Through the end of epoch 612')).toBeInTheDocument();
+  expect(
+    screen.getByText('Alignment could not be calculated'),
+  ).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'See all votes' })).toHaveAttribute(
     'href',
     '/en/dreps/drep1test/votes',
   );
+});
+
+test('scorecard announces a failed rationale read separately from loading', async () => {
+  const { ProfileScorecard } =
+    await import('@/components/profiles/ProfileScorecard');
+  const result = renderUi(
+    <ProfileScorecard drepId="drep1test" rationale={{ kind: 'loading' }} />,
+  );
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Loading rationale rate',
+  );
+  result.unmount();
+  renderUi(
+    <ProfileScorecard drepId="drep1test" rationale={{ kind: 'unavailable' }} />,
+  );
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Rationale rate could not load',
+  );
+  expect(screen.queryByText('0%')).not.toBeInTheDocument();
 });
 
 test('figures use the active locale rather than English formatting', () => {

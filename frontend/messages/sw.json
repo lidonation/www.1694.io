@@ -1026,6 +1026,19 @@
     "noSnapshots": "Hakuna picha za hali ya nguvu ya kupiga kura kwa kipindi hiki.",
     "coverage": "Enzi 30 za mwisho zilizokamilika za Preview. Pengo linamaanisha hakuna rekodi ya enzi hiyo, si kwamba nguvu ya kupiga kura ilikuwa sifuri."
   },
+  "profileScorecard": {
+    "title": "Kadi ya alama",
+    "automatic": "Chaguo hili la kiotomatiki halina kadi ya alama.",
+    "participationCount": "Alipigia kura hatua {voted} kati ya {total} za utawala tangu kujisajili",
+    "rationale": "Kiwango cha kutoa sababu",
+    "loading": "Inapakia kiwango cha kutoa sababu",
+    "failed": "Kiwango cha kutoa sababu hakikuweza kupakiwa",
+    "rationaleCount": "Alichapisha sababu kwa kura {verified} kati ya {total}",
+    "noVotes": "Hakuna kura katika rekodi hii",
+    "epoch": "Hadi mwisho wa kipindi cha {epoch}",
+    "alignment": "Ulinganifu na waliomkabidhi kura",
+    "alignmentUnavailable": "Ulinganifu haukuweza kuhesabiwa"
+  },
   "profilePublic": {
     "objectives": "Malengo",
     "motivations": "Misukumo",

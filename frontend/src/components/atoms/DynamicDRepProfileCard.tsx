@@ -13,6 +13,7 @@ import { useDelegateTodRep } from '@/hooks/useDelegateToDRep';
 import { SingleDRep } from '../../../types/api';
 import { useWallet } from '@/context/globalContext';
 import { ProfileParticipation } from './ProfileParticipation';
+import { useDRepRationaleRate } from '@/hooks/useDRepRationaleRate';
 import { useGetDRepParticipationQuery } from '@/hooks/useGetDRepParticipationQuery';
 import {
   DRepProfile,
@@ -59,6 +60,10 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     isParticipationDataLoading,
     participationDataError,
   } = useGetDRepParticipationQuery(automatic ? '' : voterId);
+
+  const rationale = useDRepRationaleRate(
+    automatic || loading || content !== undefined ? '' : voterId,
+  );
 
   const isDelegated =
     !isCurrentDelegationError &&
@@ -155,6 +160,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
       isDelegated={isDelegated}
       ownerContent={ownerContent}
       participationData={participationData}
+      rationale={rationale}
       participationLoading={isParticipationDataLoading}
       participationFailed={!!participationDataError}
       participation={

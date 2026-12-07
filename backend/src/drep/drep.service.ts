@@ -1,6 +1,6 @@
 import { readDRepRationaleRate } from '../governance/drep-rationale-rate';
 import type { DRepRationaleRate } from '../common/drep-scorecard.types';
-import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
+import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { fetchVoteRationale } from './vote-rationale';
 import type { DRepVotesFilters } from 'src/common/drep-votes.types';
@@ -1007,8 +1007,20 @@ export class DrepService {
   private activeRationaleReads = 0;
 
   getRationaleRate(voterId: string): Promise<DRepRationaleRate> {
-    const voter = snapshotDrepAlias(voterId);
-    if (!/^drep1[a-z0-9]{53}$/.test(voter)) throw new NotFoundException();
+    if (!/^drep(?:_script)?1[a-z0-9]{51,53}$/.test(voterId))
+      throw new NotFoundException();
+    let decoded: DRep;
+    try {
+      decoded = DRep.from_bech32(voterId);
+    } catch {
+      throw new NotFoundException();
+    }
+    let voter: string;
+    try {
+      voter = decoded.to_bech32(true);
+    } finally {
+      decoded.free();
+    }
     const existing = this.rationaleRates.get(voter);
     if (existing && existing.expires > Date.now()) return existing.read;
     if (this.activeRationaleReads >= 2)

@@ -97,3 +97,10 @@ test('rejects an upstream anchor outage rather than reporting zero', async () =>
   read.mockRejectedValueOnce(new Error('gateway unavailable'));
   await expect(readDRepRationaleRate(chain, voter)).rejects.toThrow();
 });
+
+test('does not use anchor evidence from a replica behind the vote snapshot', async () => {
+  const { chain } = fixtures(page([vote(1)]), page([anchor], null, 41));
+  await expect(readDRepRationaleRate(chain, voter)).rejects.toThrow(
+    'anchor snapshot',
+  );
+});

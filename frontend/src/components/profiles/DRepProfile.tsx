@@ -22,7 +22,8 @@ import {
 } from './ProfileDetails';
 import { ProfileFigures } from './ProfileFigures';
 import type { DRepParticipation } from '../../../types/profile-api';
-import { ProfileVotingRecord } from './ProfileVotingRecord';
+import { ProfileScorecard } from './ProfileScorecard';
+import type { RationaleRateState } from '../../../types/drep-scorecard';
 import { ProfileTreasury } from './ProfileTreasury';
 import { ProfileParticipation } from '@/components/atoms/ProfileParticipation';
 import { authoredProfileName } from '@/lib/profileIdentity';
@@ -97,6 +98,7 @@ export function DRepProfile({
   participationData,
   participationLoading,
   participationFailed,
+  rationale,
   frame,
   content,
 }: {
@@ -111,6 +113,7 @@ export function DRepProfile({
   participationData?: DRepParticipation;
   participationLoading?: boolean;
   participationFailed?: boolean;
+  rationale?: RationaleRateState;
   frame?: ProfileOverviewChrome;
   content?: ReactNode;
 }) {
@@ -140,14 +143,17 @@ export function DRepProfile({
   const legacyId = drep.view && drep.view !== primaryId ? drep.view : null;
   // Profile tab body; the other tabs pass their own `content`.
   const details = automatic ? (
-    <section className="bg-surface-raised border-border-subtle max-w-[42.5rem] rounded-xl border p-5">
-      <h3 className="type-title-md mb-3">{t('howWorks')}</h3>
-      <p>
-        {drep.view === 'drep_always_abstain'
-          ? t('abstainBody')
-          : t('noConfidenceBody')}
-      </p>
-    </section>
+    <div className="flex max-w-[42.5rem] flex-col gap-4">
+      <section className="bg-surface-raised border-border-subtle max-w-[42.5rem] rounded-xl border p-5">
+        <h3 className="type-title-md mb-3">{t('howWorks')}</h3>
+        <p>
+          {drep.view === 'drep_always_abstain'
+            ? t('abstainBody')
+            : t('noConfidenceBody')}
+        </p>
+      </section>
+      <ProfileScorecard drepId={drep.view || ''} automatic />
+    </div>
   ) : (
     <ProfileDetails
       state={metadataState}
@@ -163,11 +169,12 @@ export function DRepProfile({
       }
       votingCards={
         <>
-          <ProfileVotingRecord
+          <ProfileScorecard
             drepId={drep.view || ''}
-            data={participationData}
-            loading={participationLoading}
-            failed={participationFailed}
+            participation={participationData}
+            participationLoading={participationLoading}
+            participationFailed={participationFailed}
+            rationale={rationale}
           />
           {!drep.retired && (
             <ProfileTreasury treasury={drep.profile_metrics?.treasury} />

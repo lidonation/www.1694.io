@@ -1026,6 +1026,19 @@
     "noSnapshots": "Không có ảnh chụp quyền biểu quyết trong khoảng này.",
     "coverage": "30 kỷ nguyên Preview đã hoàn tất gần nhất. Khoảng trống nghĩa là không có ảnh chụp trong kỷ nguyên đó, không phải quyền biểu quyết bằng không."
   },
+  "profileScorecard": {
+    "title": "Bảng điểm",
+    "automatic": "Tùy chọn tự động này không có bảng điểm.",
+    "participationCount": "Đã bỏ phiếu cho {voted} trong số {total} hành động quản trị kể từ khi đăng ký",
+    "rationale": "Tỷ lệ công bố lý do",
+    "loading": "Đang tải tỷ lệ công bố lý do",
+    "failed": "Không tải được tỷ lệ công bố lý do",
+    "rationaleCount": "Đã công bố lý do cho {verified} trong số {total} phiếu",
+    "noVotes": "Không có phiếu nào trong ảnh chụp này",
+    "epoch": "Đến hết epoch {epoch}",
+    "alignment": "Mức độ đồng thuận với người ủy quyền",
+    "alignmentUnavailable": "Không thể tính mức độ đồng thuận"
+  },
   "profilePublic": {
     "objectives": "Mục tiêu",
     "motivations": "Động lực",
