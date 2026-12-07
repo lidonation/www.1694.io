@@ -8,6 +8,11 @@ import type { Server } from 'node:http';
 import { join } from 'node:path';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ConstitutionComparisons } from '../src/constitution/constitution-comparisons.service';
+import type {
+  ConstitutionComparison,
+  ConstitutionComparisonResponse,
+} from '../src/constitution/constitution-comparison.types';
 import { ConstitutionController } from '../src/constitution/constitution.controller';
 import { ConstitutionService } from '../src/constitution/constitution.service';
 import { ConstitutionLedgerService } from '../src/constitution/constitution-ledger.service';
@@ -17,6 +22,7 @@ import type {
   ConstitutionVersionWithText,
 } from '../src/constitution/constitution.types';
 import { MetadataFetcher } from '../src/drep/metadata-fetcher';
+import { canonicalActionId } from '../src/proposals/proposal-votes.service';
 
 let app: INestApplication | undefined;
 afterEach(async () => {
@@ -60,13 +66,25 @@ async function startApp(
   hash: string | null,
   texts: Record<string, StoredText> = {},
 ) {
-  const query = vi.fn((sql: string, params?: unknown[]) =>
-    Promise.resolve(
-      sql.startsWith('SELECT text_check')
-        ? [texts[params?.[0] as string]].filter(Boolean)
-        : rows,
-    ),
-  );
+  const comparisons = new Map<string, ConstitutionComparison>();
+  const query = vi.fn((sql: string, params: string[] = []) => {
+    if (sql.startsWith('SELECT text_check')) {
+      const text = texts[params[0]];
+      return Promise.resolve(text ? [text] : []);
+    }
+    if (sql.startsWith('SELECT result FROM constitution_comparisons')) {
+      const result = comparisons.get(`${params[0]}:${params[1]}`);
+      return Promise.resolve(result ? [{ result }] : []);
+    }
+    if (sql.startsWith('INSERT INTO constitution_comparisons')) {
+      comparisons.set(
+        `${params[0]}:${params[1]}`,
+        JSON.parse(params[3]) as ConstitutionComparison,
+      );
+      return Promise.resolve([]);
+    }
+    return Promise.resolve(rows);
+  });
   const fetch = vi.fn();
   const post = hash
     ? vi.fn().mockResolvedValue({
@@ -85,10 +103,20 @@ async function startApp(
     controllers: [ConstitutionController],
     providers: [
       ConstitutionService,
+      ConstitutionComparisons,
       ConstitutionLedgerService,
       ConstitutionTexts,
       { provide: MetadataFetcher, useValue: { fetch } },
-      { provide: getDataSourceToken(), useValue: { query } },
+      {
+        provide: getDataSourceToken(),
+        useValue: {
+          query,
+          transaction: (
+            _: string,
+            cb: (c: { query: typeof query }) => unknown,
+          ) => cb({ query }),
+        },
+      },
     ],
   })
     .overrideProvider(ConfigService)
@@ -106,7 +134,13 @@ async function startApp(
   vi.spyOn(module.get(ConstitutionTexts), 'refresh').mockResolvedValue();
   app = module.createNestApplication();
   await app.init();
-  return { server: app.getHttpServer() as Server, query, post, fetch };
+  return {
+    server: app.getHttpServer() as Server,
+    query,
+    post,
+    fetch,
+    comparisons,
+  };
 }
 
 async function start(rows: unknown[], hash: string | null) {
@@ -262,5 +296,113 @@ describe('GET /constitution/versions/:id', () => {
     const { server } = await startApp([], genesis);
     await request(server).get('/constitution/versions/9.9').expect(404);
     await request(server).get('/constitution/versions/').expect(404);
+  });
+});
+
+describe('GET /constitution/compare', () => {
+  const id = canonicalActionId(`${previewDocument}#0`);
+  const pair = { from: 'interim', to: id };
+  const stored = (text: string, text_check = 'match'): StoredText => ({
+    body: Buffer.from(`## ARTICLE I\n\n### Section 1\n\n${text}`),
+    text_check,
+    source_host: 'ipfs.2lovelaces.com',
+    fetched_at:
+      text_check === 'match'
+        ? '2026-01-02 00:00:00+00'
+        : '2026-01-01 00:00:00+00',
+  });
+
+  it('identifies same, unavailable, and unknown versions without fetching text', async () => {
+    const { server, fetch } = await startApp(
+      [proposal(previewDocument, 1499, 1501)],
+      genesis,
+    );
+    const get = () => request(server).get('/constitution/compare');
+    const same = await get()
+      .query({ from: 'interim', to: 'interim' })
+      .expect(200);
+    expect(same.body).toMatchObject({ state: 'same_version', changeCount: 0 });
+    const missing = await get().query(pair).expect(200);
+    expect(missing.body).toMatchObject({
+      state: 'unavailable',
+      unavailable: ['from', 'to'],
+      changeCount: 0,
+      from: {
+        id: 'interim',
+        anchor: { hash: genesis },
+        textCheck: 'unreachable',
+      },
+    });
+    await get()
+      .query({ ...pair, to: 'unknown' })
+      .expect(404);
+    await get().query({ from: 'interim' }).expect(400);
+    await get()
+      .query({ ...pair, from: ['interim', id] })
+      .expect(400);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('returns both hashes and no differences when only punctuation or case changed', async () => {
+    const { server } = await startApp(
+      [proposal(previewDocument, 1499, 1501)],
+      genesis,
+      {
+        [genesis]: stored('Same words!'),
+        [previewDocument]: stored('same WORDS'),
+      },
+    );
+    const response = await request(server)
+      .get('/constitution/compare')
+      .query(pair)
+      .expect(200);
+    expect(response.body).toMatchObject({
+      state: 'no_differences',
+      changeCount: 0,
+      from: { anchor: { hash: genesis } },
+      to: { anchor: { hash: previewDocument } },
+    });
+  });
+
+  it('keeps verified pairs and never caches a mismatch', async () => {
+    const texts = {
+      [genesis]: stored('Please start with red or blue today on the network'),
+      [previewDocument]: stored(
+        'Please start with pink or gold today on the network',
+        'mismatch',
+      ),
+    };
+    const { server, comparisons } = await startApp(
+      [proposal(previewDocument, 1499, 1501)],
+      genesis,
+      texts,
+    );
+    const get = () =>
+      request(server).get('/constitution/compare').query(pair).expect(200);
+    const mismatch = await get();
+    expect(mismatch.body).toMatchObject({
+      state: 'compared',
+      to: { textCheck: 'mismatch' },
+      changeCount: 1,
+    });
+    expect(comparisons.size).toBe(0);
+    texts[previewDocument] = stored(
+      'Please start with pink or gold today on the network',
+    );
+    const match = await get();
+    expect(match.body).toMatchObject({
+      state: 'compared',
+      to: { textCheck: 'match' },
+      changeCount: 1,
+    });
+    expect(
+      (match.body as ConstitutionComparisonResponse).sections[0].blocks[0].runs,
+    ).toContainEqual({
+      kind: 'added',
+      text: 'pink or gold',
+      changeNumber: 1,
+    });
+    expect(comparisons.size).toBe(1);
+    expect((await get()).body).toEqual(match.body);
   });
 });
