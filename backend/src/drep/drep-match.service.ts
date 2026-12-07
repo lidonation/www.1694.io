@@ -1,6 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
+import type { GatewayGovernanceEnvelope } from '../blockfrost/gateway-governance';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import type { DrepMatches } from '../governance/drep-match.contract';
@@ -44,9 +45,23 @@ export class DrepMatchService {
       );
       if (!answers.length) return undefined;
       const signal = AbortSignal.timeout(8_000);
+      let point: Pick<
+        GatewayGovernanceEnvelope<unknown>,
+        'block_height' | 'slot'
+      >;
+      const verifyPoint = (page: GatewayGovernanceEnvelope<unknown>) => {
+        if (BigInt(page.slot) < BigInt(cursor.slot))
+          throw new Error('DRep votes are behind the signal snapshot');
+        if (
+          point &&
+          (point.block_height !== page.block_height || point.slot !== page.slot)
+        )
+          throw new Error('DRep vote snapshot changed');
+        point = page;
+      };
       const pages = await mapBounded(answers, async (answer) => ({
         choice: answer.choice,
-        rows: await this.actionVotes(answer.id, signal),
+        rows: await this.actionVotes(answer.id, signal, verifyPoint),
       }));
       const counts = new Map<string, { matched: number; shared: number }>();
       for (const { choice, rows } of pages) {
@@ -70,11 +85,14 @@ export class DrepMatchService {
     }
   }
 
-  private async actionVotes(proposal: string, signal: AbortSignal) {
+  private async actionVotes(
+    proposal: string,
+    signal: AbortSignal,
+    verifyPoint: (page: GatewayGovernanceEnvelope<unknown>) => void,
+  ) {
     const result = new Map<string, 'yes' | 'no' | 'abstain'>();
     const cursors = new Set<string>();
     let after: string | undefined;
-    let point: number | undefined;
     do {
       const page = await this.gateway.readGatewayGovernance(
         'votes',
@@ -86,9 +104,7 @@ export class DrepMatchService {
         },
         signal,
       );
-      if (point !== undefined && point !== page.block_height)
-        throw new Error('DRep vote snapshot changed');
-      point = page.block_height;
+      verifyPoint(page);
       for (const row of votes.parse(page.data)) {
         if (row.proposal_id !== proposal || row.voter_role !== 'drep')
           throw new Error('Unexpected DRep vote');

@@ -59,9 +59,10 @@ function fixture(source?: DataSource) {
         counted,
       });
       return after
-        ? { block_height: 1, data: index < 3 ? [row('c', 'no')] : [] }
+        ? { block_height: 1, slot: 45, data: index < 3 ? [row('c', 'no')] : [] }
         : {
             block_height: 1,
+            slot: 45,
             next_cursor: 'next',
             data: [row('a', 'no', false), row('a', choice), row('b', 'yes')],
           };
@@ -106,9 +107,41 @@ it('refuses partial rankings on a vote snapshot change', async () => {
   const { readGatewayGovernance, service } = fixture();
   readGatewayGovernance.mockResolvedValueOnce({
     block_height: 2,
+    slot: 46,
     next_cursor: 'other',
     data: [],
   });
+  await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+});
+
+it('rejects different chain points across actions even without pagination', async () => {
+  const { readGatewayGovernance, service } = fixture();
+  readGatewayGovernance.mockImplementation(async (_, { proposal }) => ({
+    block_height: proposal.endsWith('-0') ? 1 : 2,
+    slot: proposal.endsWith('-0') ? 45 : 46,
+    data: [],
+  }));
+  await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+});
+
+it('rejects a gateway snapshot older than the verified signal cursor', async () => {
+  const { readGatewayGovernance, service } = fixture();
+  readGatewayGovernance.mockResolvedValue({
+    block_height: 1,
+    slot: 39,
+    data: [],
+  });
+  await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+});
+
+it('rejects a slot change even when block height stays unchanged', async () => {
+  const { readGatewayGovernance, service } = fixture();
+  readGatewayGovernance.mockImplementation(async (_, { after }) => ({
+    block_height: 1,
+    slot: after ? 46 : 45,
+    next_cursor: after ? undefined : 'next',
+    data: [],
+  }));
   await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
 });
 
