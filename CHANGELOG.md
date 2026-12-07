@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Read-only Entities Preview smoke checks for German and Japanese directory reflow and text contrast, plus signed-out access checks. The [acceptance record](docs/implementation/524-entities-preview-verification.md) lists the evidence still needed before claiming can be enabled (#524).
 - Voting Center note-key foundations (#578): browser-only versioned DRep and stake key derivation; a disabled-by-default sponsored DRep announcement builder for metadata label 16941. Not enabled pending Preview wallet certification and private-note integration.
 - Build the private “Ask us to tie an action” dialog and Ties review queue, with chain evidence, reasoned decisions and live Record/message previews (#619).
 - Reviewers can find duplicate entity entries, compare them, choose which stays, and confirm the permanent merge (#622). The merge writes through the reviewer API from #621.
