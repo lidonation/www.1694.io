@@ -4,6 +4,10 @@ const publicProfilePath =
 
 describe('Public profile (#305)', () => {
   beforeEach(() => {
+    cy.intercept('GET', '**/analytics/dreps/*/voting-power*', {
+      statusCode: 503,
+      body: {},
+    });
     cy.intercept('GET', '**/dreps/*/rationale-rate', {
       snapshotEpoch: 612,
       verified: 31,
