@@ -1,3 +1,4 @@
+import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
 import { EntityReviewQueues1796424400000 } from '../src/migrations/1796424400000-EntityReviewQueues';
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
@@ -135,6 +136,7 @@ describe.skipIf(!url)(
         await new EntityClaims1796422000000().up(m as never);
         await new EntityMessages1796424300000().up(m as never);
         await new EntityReviewQueues1796424400000().up(m as never);
+        await new EntityClaimEnded1796424600000().up(m as never);
       });
       const source = Object.create(db) as DataSource;
       source.getRepository = (() => ({

@@ -52,10 +52,11 @@ import { EntityReviewAudit1796421000000 } from '../migrations/1796421000000-Enti
 import { EntityClaims1796422000000 } from '../migrations/1796422000000-EntityClaims';
 import { EntityRecordTemplates1796424200000 } from '../migrations/1796424200000-EntityRecordTemplates';
 import { EntityWalletLinks1796424000000 } from '../migrations/1796424000000-EntityWalletLinks';
-import { ProposalReturnAddressIndex1796424100000 } from '../migrations/1796424100000-ProposalReturnAddressIndex';
 import { EntityDisputes1796422000000 } from '../migrations/1796422000000-EntityDisputes';
-import { EntityDetails1796423000000 } from '../migrations/1796423000000-EntityDetails';
 import { EntityMessages1796424300000 } from '../migrations/1796424300000-EntityMessages';
+import { EntityClaimEnded1796424600000 } from '../migrations/1796424600000-EntityClaimEnded';
+import { ProposalReturnAddressIndex1796424100000 } from '../migrations/1796424100000-ProposalReturnAddressIndex';
+import { EntityDetails1796423000000 } from '../migrations/1796423000000-EntityDetails';
 import { EntityReviewQueues1796424400000 } from '../migrations/1796424400000-EntityReviewQueues';
 import { EntityWalletLinkTransactions1796424500000 } from '../migrations/1796424500000-EntityWalletLinkTransactions';
 import { ReviewQueuesService } from '../entity-review/review-queues.service';
@@ -267,6 +268,7 @@ describe.skipIf(!url || !redisUrl)(
         await new EntityMessages1796424300000().up(r);
         await new EntityReviewQueues1796424400000().up(r);
         await new EntityWalletLinkTransactions1796424500000().up(r);
+        await new EntityClaimEnded1796424600000().up(r);
       } finally {
         await r.release();
       }
@@ -431,6 +433,32 @@ describe.skipIf(!url || !redisUrl)(
         .get('/entities/nobody/wallet-links')
         .set('Cookie', cookies[0])
         .expect(404);
+    });
+
+    it('closes Linked wallets to a manager the moment their claim ends, and keeps their links in force', async () => {
+      await http()
+        .get('/entities/kijani/wallet-links')
+        .set('Cookie', cookies[0])
+        .expect(200);
+      await db.query(
+        `UPDATE entity_claims SET state='ended',ended_at=now(),ended_by='Lido Nation',end_reason='Left.' WHERE entity_id='ent_kijani' AND stake_key=$1`,
+        [stakes[0]],
+      );
+      for (const path of ['', '/actions'])
+        await http()
+          .get(`/entities/kijani/wallet-links${path}`)
+          .set('Cookie', cookies[0])
+          .expect(404);
+      await http()
+        .post('/entities/kijani/wallet-links/challenge')
+        .set('Origin', origin)
+        .set('Cookie', cookies[0])
+        .send({ action: keyAction })
+        .expect(404);
+      await http()
+        .get('/entities/other/wallet-links')
+        .set('Cookie', cookies[0])
+        .expect(200);
     });
 
     it('builds the shared-address index concurrently, outside a transaction, and can rebuild it', async () => {
@@ -737,8 +765,53 @@ describe.skipIf(!url || !redisUrl)(
           .set('Origin', origin)
           .set('Cookie', cookie)
           .send({ reason: 'A dispute showed the keys were lost' });
+      // A second manager reads German; a manager who has stopped is told nothing.
+      const [secondManager, former] = [randomUUID(), randomUUID()];
+      await db.query(
+        `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,authorised,state,email_confirmed_at,decided_at,message_locale,ended_at,ended_by)
+        VALUES($1,'ent_kijani',$3,$4,'Bea','Manager','bea@example.invalid','https://example.invalid/proof',true,'approved',now(),now(),'de',NULL,NULL),
+              ($2,'ent_kijani',$5,$6,'Cy','Manager','cy@example.invalid','https://example.invalid/proof',true,'ended',now(),now(),'en',now(),'The entity')`,
+        [
+          secondManager,
+          former,
+          stakes[4],
+          `1694-test-${randomUUID()}`,
+          stakes[3],
+          `1694-test-${randomUUID()}`,
+        ],
+      );
+      await db.query(
+        `UPDATE entities SET approved_claim_count=approved_claim_count+1 WHERE id='ent_kijani'`,
+      );
       await revoke(cookies[0]).expect(404);
       await revoke(cookies[2]).expect(200);
+      const told = await db.query<
+        {
+          template_key: string;
+          recipient_email: string;
+          locale: string;
+          template_values: Record<string, string>;
+        }[]
+      >(
+        'SELECT template_key,recipient_email,locale,template_values FROM entity_messages ORDER BY recipient_email',
+      );
+      expect(told).toEqual([
+        {
+          template_key: 'link_revoked',
+          recipient_email: 'bea@example.invalid',
+          locale: 'de',
+          template_values: {
+            date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+            reason: 'A dispute showed the keys were lost',
+          },
+        },
+        {
+          template_key: 'link_revoked',
+          recipient_email: 'test@example.invalid',
+          locale: 'en',
+          template_values: told[0].template_values,
+        },
+      ]);
       expect(await readPublicLinks(db, 'ent_kijani', 'preview')).toEqual([]);
       expect(await status()).toEqual({ status: 'claimed', count: 0 });
       expect((await records()).filter((x) => x.reason !== null)).toEqual([

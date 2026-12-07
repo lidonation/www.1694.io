@@ -62,7 +62,16 @@ const claim = {
   decidedAt: '2026-12-03T00:00:00+00:00',
   reason: 'Reason <script>unchanged</script>\nSecond line',
 };
-const manager = { state: 'manager', claimPending: false, claim };
+const manager = {
+  state: 'manager',
+  claimPending: false,
+  claim,
+  managers: [
+    { name: 'Ama', role: 'Director', since: claim.decidedAt, you: true },
+  ],
+  claimWaitingSince: null,
+  secondManager: null,
+};
 const clients: QueryClient[] = [];
 function Wrapper({ children }: { children: ReactNode }) {
   const [client] = useState(() => {
@@ -161,6 +170,18 @@ test.each([
   },
 );
 
+test('a removed manager reads the visitor band until the no-longer-a-manager board is built (#620)', async () => {
+  reply({
+    state: 'no_longer_manager',
+    claimPending: false,
+    removedAt: '2026-12-04T00:00:00+00:00',
+    reason: 'Left the company.',
+  });
+  profile();
+  await screen.findByRole('heading', { name: 'Is this you?' });
+  expect(screen.queryByRole('form')).toBeNull();
+  expect(tabs()).toHaveLength(2);
+});
 test('approved server answer alone mounts owner children', async () => {
   reply(manager);
   profile();

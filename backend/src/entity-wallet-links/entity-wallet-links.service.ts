@@ -43,7 +43,7 @@ import {
 } from './entity-wallet-links.contract';
 import { MANAGED_LINKS_SQL, TIED_ACTIONS_SQL } from './entity-wallet-links.sql';
 import { upsertLiveLink } from './entity-wallet-links.writes';
-import { actionSummary } from './entity-wallet-links.public';
+import { actionSummary, iso } from './entity-wallet-links.public';
 import { WalletLinkChain } from './wallet-link-chain';
 
 type Db = Pick<EntityManager, 'query'>;
@@ -92,7 +92,6 @@ const OPEN_TRANSACTION_CHALLENGES = 5;
 const fail = (code: string, status = 400): never => {
   throw new HttpException({ code, message: code }, status);
 };
-const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);
 /** The wallet shows times to the second, as spec 17 section 8.3 prints them. */
 const second = (value: string) => value.replace(/\.\d{3}Z$/, 'Z');
 
