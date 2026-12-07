@@ -122,7 +122,7 @@ export function AnalyticsSections(props: Props) {
             </p>
           ) : null}
         </div>
-        <aside className="border-border-subtle gap-space-5 ps-space-5 hidden min-w-0 flex-col border-s min-[96rem]:flex">
+        <aside className="border-border-subtle gap-space-5 ps-space-5 sticky top-6 hidden max-h-[calc(100dvh-3rem)] min-w-0 flex-col self-start overflow-y-auto border-s min-[96rem]:flex">
           {charts.length ? (
             <nav aria-labelledby="analytics-jump">
               <h2

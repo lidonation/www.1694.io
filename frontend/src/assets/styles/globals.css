@@ -61,6 +61,12 @@ html {
   color: var(--text-primary);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-analytics]) {
+    scroll-behavior: smooth;
+  }
+}
+
 html[data-theme='light'] {
   color-scheme: light;
 }
