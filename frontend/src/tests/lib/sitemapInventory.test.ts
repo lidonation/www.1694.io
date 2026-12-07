@@ -29,7 +29,7 @@ test('cold requests coalesce and retry after rejection without reading session d
   const first = publicSitemapInventory(origin);
   expect(publicSitemapInventory(origin)).toBe(first);
   const urls = await first;
-  expect(urls).toHaveLength(23);
+  expect(urls).toHaveLength(24);
   expect(urls).toContain(
     'https://www.1694.io/en/cardano-treasury-funded-entities/kijani-labs',
   );
@@ -46,7 +46,7 @@ test('cold requests coalesce and retry after rejection without reading session d
   });
   vi.mocked(getDirectoryPage).mockResolvedValueOnce(null);
   await expect(publicSitemapInventory(origin)).rejects.toThrow();
-  expect(await publicSitemapInventory(origin)).toHaveLength(23);
+  expect(await publicSitemapInventory(origin)).toHaveLength(24);
 });
 
 test('the sitemap origin is the shared validated canonical origin', () => {

@@ -1,4 +1,9 @@
-export type CipHeading = { id: string; text: string; depth: number };
+export type CipHeading = {
+  id: string;
+  text: string;
+  depth: number;
+  lang?: string;
+};
 export type CipDocument = {
   markdown: string;
   title: string;

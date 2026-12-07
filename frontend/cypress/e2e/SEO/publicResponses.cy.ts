@@ -108,8 +108,13 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
   { path: '/dreps/list?page=2', expected: { status: 200, indexable: false } },
   { path: '/en/analytics', expected: { status: 200, indexable: false } },
   {
-    path: '/de/learn/cardano-governance-constitution',
-    expected: { status: 200, indexable: false },
+    path: '/de/learn/cardano-governance-constitution?version=interim',
+    expected: {
+      status: 200,
+      canonical: `${origin}/de/learn/cardano-governance-constitution`,
+      indexable: true,
+      description: true,
+    },
   },
   {
     path: '/en/voters/stake_test1uzr3hs7r7au7tlx5s3hzsm8v0qtdt5mnyefmrlve0n6akcs2gwjsc',
