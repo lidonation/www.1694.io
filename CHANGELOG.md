@@ -14,6 +14,8 @@ changes.
 
 - Add a private Match column and agreement sorting to the DRep directory for eligible delegators (#592).
 
+- Define the Voting Center CSV formats and note-privacy rules (#594). The downloads are not exposed until their data sources are ready.
+
 - Show a Voting Center bell notice after the tenth sponsored transaction is confirmed. Chain and moderation notices have replay-safe rules but still need live event sources (#587).
 
 - Add the private DRep match directory API and stable agreement sorting (#590); live use is gated on the maintained CIP-179 signal reader.
