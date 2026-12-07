@@ -13,6 +13,7 @@ import {
   activeActions,
   assignments,
 } from '../action-surveys/action-survey.store';
+import type { SurveyAssignment } from '../action-surveys/action-surveys.contract';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
@@ -46,29 +47,39 @@ export class DrepBatchController {
     const key = C.DRep.from_bech32(credential).to_key_hash();
     if (!key) return feeError('invalid_governance_signer', 403);
     const epoch = await this.surveys.currentEpoch();
-    const wanted = new Set(input.votes.map(({ action }) => action));
-    const surveys = await this.db.transaction('REPEATABLE READ', async (db) => {
-      const actions = (await activeActions(db, epoch)).filter(({ ref }) =>
-        wanted.has(ref),
-      );
-      const picked = await assignments(db, actions);
-      return new Map(actions.map(({ ref }, i) => [ref, picked[i].drep]));
-    });
-    const votes: ResolvedBatchVote[] = input.votes.map((vote) => {
-      if (!surveys.has(vote.action))
-        throw new NotFoundException('Action is not open for voting');
-      const survey = vote.includeSurvey
-        ? (surveys.get(vote.action) ?? null)
-        : null;
-      if (
-        'survey' in vote &&
-        (vote.survey?.txHash !== survey?.txHash ||
-          vote.survey?.index !== survey?.index ||
-          vote.survey?.source !== survey?.source)
-      )
-        return feeError('vote_survey_changed', 409);
-      return { ...vote, survey };
-    });
+    const requested: (BatchPlanRequest['votes'][number] & {
+      survey?: BatchBuildRequest['votes'][number]['survey'];
+    })[] = input.votes;
+    const wanted = new Set(requested.map(({ action }) => action));
+    const surveys = await this.db.transaction(
+      'REPEATABLE READ',
+      async (db): Promise<Map<string, SurveyAssignment | null>> => {
+        const actions = (await activeActions(db, epoch)).filter(({ ref }) =>
+          wanted.has(ref),
+        );
+        const picked = await assignments(db, actions);
+        return new Map(actions.map(({ ref }, i) => [ref, picked[i].drep]));
+      },
+    );
+    const votes = requested.map(
+      ({
+        survey: reviewed,
+        ...vote
+      }): ResolvedBatchVote & { includeSurvey: boolean } => {
+        const assigned = surveys.get(vote.action);
+        if (assigned === undefined)
+          throw new NotFoundException('Action is not open for voting');
+        const survey = vote.includeSurvey ? assigned : null;
+        if (
+          reviewed !== undefined &&
+          (reviewed?.txHash !== survey?.txHash ||
+            reviewed?.index !== survey?.index ||
+            reviewed?.source !== survey?.source)
+        )
+          return feeError('vote_survey_changed', 409);
+        return { ...vote, survey };
+      },
+    );
     return { key, votes };
   }
 
