@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { NoteController } from './note.controller';
 import { NoteService } from './note.service';
-import { NotificationsService } from 'src/notifications/notifications.service';
 import { BlockfrostModule } from 'src/blockfrost/blockfrost.module';
 import { VoterModule } from 'src/voter/voter.module';
 
@@ -9,6 +8,6 @@ import { VoterModule } from 'src/voter/voter.module';
   imports: [VoterModule, BlockfrostModule],
   exports: [NoteService],
   controllers: [NoteController],
-  providers: [NoteService, NotificationsService],
+  providers: [NoteService],
 })
 export class NoteModule {}

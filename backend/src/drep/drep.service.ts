@@ -9,6 +9,11 @@ import type { TimelineOptions } from '../common/drep-timeline.types';
 import { fetchVoteRationale } from './vote-rationale';
 import type { DRepVotesFilters } from 'src/common/drep-votes.types';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
+import { isVotingOption } from 'src/governance/drep-stake.util';
+import {
+  readProfileParticipation,
+  unavailableParticipation,
+} from 'src/governance/profile-participation';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
@@ -1072,9 +1077,13 @@ export class DrepService {
   }
 
   async getGovernanceParticipation(voterId: string) {
+    if (isVotingOption(voterId))
+      return unavailableParticipation('automatic_option');
     try {
-      return await this.drepRepository.getGovernanceParticipation(voterId);
-    } catch {
+      return await readProfileParticipation(this.blockfrostService, voterId);
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === 400)
+        throw error;
       throw new HttpException(
         { participation: null, reason: 'lookup_failed' },
         HttpStatus.SERVICE_UNAVAILABLE,

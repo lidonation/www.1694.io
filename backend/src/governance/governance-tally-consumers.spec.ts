@@ -1,4 +1,3 @@
-import { IMPACT_VOTES_SQL } from 'src/voter/voter-impact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
@@ -8,9 +7,13 @@ import { ProposalsService } from 'src/proposals/proposals.service';
 import { VoterService } from 'src/voter/voter.service';
 import { GovernanceService } from './governance.service';
 import { resetProfileMetricsCache } from './profile-metrics';
-import { TALLY_ACTIONS_SQL, TALLY_VOTES_SQL } from './governance-tally-source';
+import { GatewayVotes } from './gateway-votes';
+import { canonicalActionId } from './action-id';
+import type { ChainCache, GatewayActions } from './gateway-actions';
+const ref = `${'0'.repeat(64)}#0`;
+const id = canonicalActionId(ref);
 const action = {
-  id: 'a',
+  id,
   governance_type: 'hard_fork_initiation',
   governance_description: null,
   ratified_epoch: 29,
@@ -24,10 +27,10 @@ const event = {
   timestamp: new Date(1506203091000 + 30 * 432000000),
   epoch: 30,
   txHash: 'vote-tx',
-  metadata: { gov_action_proposal_id: 'a', vote: 'yes' },
+  metadata: { gov_action_proposal_id: id, vote: 'yes' },
 };
 const entity = {
-  id: 'a',
+  id,
   governanceType: 'hard_fork_initiation',
   metadata: null,
   votes: [{ vote: 'yes', voter: 'd' }],
@@ -98,7 +101,7 @@ describe('canonical tally across API consumers', () => {
                   timestamp: event.timestamp.toISOString(),
                   epochNo: 30,
                   action: {
-                    id: 'a',
+                    id,
                     type: action.governance_type,
                     title: null,
                     status: 'ratified',
@@ -106,53 +109,6 @@ describe('canonical tally across API consumers', () => {
                 },
               },
             ],
-          },
-        ]);
-      if (sql === IMPACT_VOTES_SQL)
-        return Promise.resolve([
-          {
-            rows: [
-              {
-                ...action,
-                proposal_id: 'a',
-                proposal_tx_hash: 'action',
-                cert_index: 0,
-                vote: 'yes',
-                drep_id: 'drep1',
-              },
-            ],
-            total_items: 1,
-            actions: 1,
-            by_automatic: [],
-            by_drep: [],
-          },
-        ]);
-      if (sql === TALLY_ACTIONS_SQL) return Promise.resolve([action]);
-      if (sql === TALLY_VOTES_SQL)
-        return Promise.resolve([
-          {
-            proposal_id: 'a',
-            voter: 'd',
-            voter_role: 'drep',
-            vote: 'yes',
-            voting_power_lovelace: '1000000',
-            vote_epoch: 28,
-          },
-          {
-            proposal_id: 'a',
-            voter: 'c',
-            voter_role: 'constitutional_committee',
-            vote: 'yes',
-            voting_power_lovelace: null,
-            vote_epoch: 28,
-          },
-          {
-            proposal_id: 'a',
-            voter: 'p',
-            voter_role: 'spo',
-            vote: 'no',
-            voting_power_lovelace: '2000000',
-            vote_epoch: 28,
           },
         ]);
       if (sql.includes('SELECT id, governance_type'))
@@ -164,17 +120,35 @@ describe('canonical tally across API consumers', () => {
       createEntityManager: () => ({}),
       getRepository: () => ({ createQueryBuilder: () => builder }),
     } as unknown as DataSource;
+    const answer = (data: unknown) => ({
+      source: 'dbsync',
+      epoch: 30,
+      block_height: 1,
+      slot: 1,
+      updated_at: '2026-12-05T00:00:00Z',
+      data,
+      next_cursor: null,
+    });
+    const counts = (yes: number, no: number) => ({ yes, no, abstain: 0 });
     const chain = {
       getLatestBlock: vi.fn().mockResolvedValue({ epoch: 30 }),
-      readGatewayGovernance: vi.fn().mockResolvedValue({
-        source: 'dbsync',
-        epoch: 30,
-        block_height: 1,
-        slot: 1,
-        updated_at: '2026-12-05T00:00:00Z',
-        data: { network: 'preview' },
-        next_cursor: null,
-      }),
+      readGatewayGovernance: vi.fn((route: string) =>
+        Promise.resolve(
+          answer(
+            route.endsWith('/tally')
+              ? {
+                  open: false,
+                  power_epoch: 29,
+                  drep: { votes: counts(1, 0), lovelace: null },
+                  spo: { votes: counts(0, 1), lovelace: null },
+                  constitutional_committee: counts(1, 0),
+                }
+              : route === 'votes'
+                ? []
+                : { network: 'preview' },
+          ),
+        ),
+      ),
       getEpochParameters: vi.fn((epoch: number) =>
         Promise.resolve({
           epoch,
@@ -184,6 +158,42 @@ describe('canonical tally across API consumers', () => {
         }),
       ),
     } as unknown as BlockfrostService;
+    const chainAction = {
+      id,
+      tx_hash: '0'.repeat(64),
+      cert_index: 0,
+      governance_type: action.governance_type,
+      status: 'ratified',
+      deposit: null,
+      return_address: null,
+      submitted_epoch: null,
+      submitted_at: null,
+      expiration: null,
+      ratified_epoch: action.ratified_epoch,
+      enacted_epoch: null,
+      dropped_epoch: null,
+      expired_epoch: null,
+      anchor_url: null,
+      anchor_hash: null,
+    };
+    const gateway = {
+      find: () => Promise.resolve(chainAction),
+      snapshot: () =>
+        Promise.resolve({
+          updatedAt: new Date(0).toISOString(),
+          epoch: 0,
+          byRef: new Map([[ref, chainAction]]),
+        }),
+      anchor: () => Promise.resolve({ state: null, document: null }),
+      withdrawals: () => Promise.resolve([]),
+      description: () => Promise.resolve(null),
+      epochBounds: () => Promise.resolve(new Map()),
+    };
+    const cache: ChainCache = {
+      get: () => Promise.resolve(null),
+      set: () => Promise.resolve(),
+    };
+    new GatewayVotes(chain, cache, gateway as unknown as GatewayActions);
     const repo = new DRepRepository(db, chain);
     vi.spyOn(repo, 'getAllDrepIds').mockResolvedValue(['d']);
     const legacy = await repo.getDrepVotingActivity(
@@ -191,34 +201,6 @@ describe('canonical tally across API consumers', () => {
       new Date(0),
       new Date(),
     );
-    const ref = `${'0'.repeat(64)}#0`;
-    const gateway = {
-      find: () =>
-        Promise.resolve({
-          id: 'a',
-          tx_hash: '0'.repeat(64),
-          cert_index: 0,
-          governance_type: 'info_action',
-          status: 'expired',
-          deposit: null,
-          return_address: null,
-          submitted_epoch: null,
-          submitted_at: null,
-          expiration: null,
-          ratified_epoch: null,
-          enacted_epoch: null,
-          dropped_epoch: null,
-          expired_epoch: null,
-          anchor_url: null,
-          anchor_hash: null,
-        }),
-      snapshot: () =>
-        Promise.resolve({ updatedAt: new Date(0).toISOString(), epoch: 0 }),
-      anchor: () => Promise.resolve({ state: null, document: null }),
-      withdrawals: () => Promise.resolve([]),
-      description: () => Promise.resolve(null),
-      epochBounds: () => Promise.resolve(new Map()),
-    };
     const detail = await new ProposalsService(
       db,
       chain,
@@ -227,8 +209,23 @@ describe('canonical tally across API consumers', () => {
     const impact = await new VoterService(
       db,
       chain,
+      gateway as unknown as GatewayActions,
       {
-        load: vi.fn().mockResolvedValue(null),
+        votes: () =>
+          Promise.resolve([
+            {
+              action: ref,
+              drep_id: 'drep1',
+              chain_id: 'drep1',
+              tx_hash: 'vote-tx',
+              index: 0,
+              slot: '1',
+              epoch: 28,
+              timestamp: event.timestamp.toISOString(),
+              vote: 'yes',
+            },
+          ]),
+        names: () => Promise.resolve(new Map()),
       } as never,
       { load: vi.fn() } as never,
     ).getGovActions('drep1', 1, 5);

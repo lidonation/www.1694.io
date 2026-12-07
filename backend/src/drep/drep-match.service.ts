@@ -8,7 +8,6 @@ import type { DrepMatches } from '../governance/drep-match.contract';
 import { matchScore } from '../governance/drep-match';
 import { isVotingOption } from '../governance/drep-stake.util';
 import { mapBounded } from '../governance/gateway-actions';
-import { ChainHistorySource } from '../voter/chain-history-source';
 import {
   readIndexedSignals,
   verifySignalSnapshot,
@@ -30,7 +29,6 @@ const votes = z
 export class DrepMatchService {
   constructor(
     private readonly db: DataSource,
-    private readonly history: ChainHistorySource,
     private readonly gateway: BlockfrostService,
   ) {}
 
@@ -40,9 +38,7 @@ export class DrepMatchService {
         'REPEATABLE READ',
         (db) => readIndexedSignals(db, credential),
       );
-      await this.history.readSnapshot((query, tip) =>
-        verifySignalSnapshot(query, tip, cursor, answers),
-      );
+      await verifySignalSnapshot(this.gateway, cursor, answers);
       if (!answers.length) return undefined;
       const signal = AbortSignal.timeout(8_000);
       let point: Pick<

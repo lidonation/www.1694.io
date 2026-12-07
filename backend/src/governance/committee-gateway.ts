@@ -26,9 +26,6 @@ export interface GatewayCommittee {
 }
 
 export const COMMITTEE_GATEWAY_SOURCE = 'gateway-dbsync:committee';
-/** Epochs of one action's committee votes, for the aliases of rotated hot keys. */
-export const COMMITTEE_VOTE_EPOCHS_SQL = `SELECT DISTINCT pv.vote_epoch FROM proposal_votes pv
-  WHERE pv.proposal_id = $1 AND LOWER(pv.voter_role) = 'constitutional_committee'`;
 const INT4_MAX = 2147483647n;
 const logger = new Logger('CommitteeGateway');
 

@@ -5,15 +5,16 @@ import {
 } from './activity.sql';
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 
-/** Parameters: epoch start/end (UTC), epoch number. No feed filters or history-wide union. */
+/**
+ * Parameters: epoch start/end (UTC), epoch number, and the epoch's DRep votes
+ * read from the gateway (each voter's latest vote per action). No feed filters
+ * or history-wide union.
+ */
 export function activityFiguresSql(source: DataSource): string {
   const events = source.getMetadata(DrepTimelineEvent).tableName;
   return `/* activity figures */ WITH votes AS MATERIALIZED (
-    SELECT DISTINCT ON (v.voter,v.proposal_id) v.vote,v.block_time
-    FROM proposal_votes v
-    WHERE v.voter_role='drep' AND v.block_time IS NOT NULL
-      AND v.block_time >= $1::timestamptz AND v.block_time < $2::timestamptz
-    ORDER BY v.voter,v.proposal_id,v.block_time DESC,v.id DESC
+    SELECT v.vote,v.block_time FROM jsonb_to_recordset($4::jsonb) AS v(vote text,block_time timestamptz)
+    WHERE v.block_time >= $1::timestamptz AND v.block_time < $2::timestamptz
   ), delegations AS MATERIALIZED (
     SELECT e.drep_id,e.timestamp,
       ${activityDelegationAmountSql('e')} AS lovelace

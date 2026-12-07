@@ -22,6 +22,7 @@ function service(chain: unknown, rows: unknown[] = []) {
       { getStakeAddressInfo } as never,
       {} as never,
       {} as never,
+      {} as never,
     ),
   };
 }

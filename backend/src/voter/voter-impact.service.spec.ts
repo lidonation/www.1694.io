@@ -1,28 +1,132 @@
-import { describe, expect, it, vi } from 'vitest';
-import { HttpException } from '@nestjs/common';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { bech32 } from 'bech32';
+import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
+import type { GatewayAction } from 'src/governance/gateway-actions';
+import { drepIdAliasKey } from 'src/governance/drep-stake.util';
 import { VoterService } from './voter.service';
-import { IMPACT_HISTORY_SQL, IMPACT_VOTES_SQL } from './voter-impact';
-import type { ImpactQueryResult } from './voter-impact';
+import type { DrepVote } from './drep-gateway-reads';
 import { voterGovActionsQuerySchema } from './voter.schemas';
 
-function fixture() {
-  const result: ImpactQueryResult = {
-    rows: [],
-    total_items: 0,
-    actions: 0,
-    by_drep: [],
-    by_automatic: [],
+const tallies = vi.hoisted(() => ({
+  loadGovernanceTallies: vi.fn(),
+}));
+vi.mock('src/governance/governance-tally-source', () => tallies);
+
+const hash = (c: string) => c.repeat(64).slice(0, 64);
+const credential = (c: string) => c.repeat(56).slice(0, 56);
+const drep = (c: string) =>
+  bech32.encode(
+    'drep',
+    bech32.toWords(Buffer.from(`22${credential(c)}`, 'hex')),
+    128,
+  );
+const at = (slot: number) =>
+  new Date(Date.UTC(2026, 0, 1) + slot * 1000).toISOString();
+
+function action(
+  c: string,
+  overrides: Partial<GatewayAction> = {},
+): GatewayAction {
+  return {
+    id: `gov_action1${c}`,
+    tx_hash: hash(c),
+    cert_index: 0,
+    governance_type: 'info_action',
+    status: 'voting_open',
+    deposit: '1',
+    return_address: null,
+    submitted_epoch: 1,
+    submitted_at: null,
+    expiration: 25,
+    ratified_epoch: null,
+    enacted_epoch: null,
+    dropped_epoch: null,
+    expired_epoch: null,
+    anchor_url: `https://example.org/${c}.json`,
+    anchor_hash: hash('f'),
+    ...overrides,
   };
-  const query = vi.fn((sql: string) => {
-    if (sql === IMPACT_HISTORY_SQL) return Promise.resolve([]);
-    if (sql === IMPACT_VOTES_SQL) return Promise.resolve([result]);
-    return Promise.resolve([]);
-  });
+}
+function vote(
+  voter: string,
+  target: string,
+  slot: number,
+  choice: DrepVote['vote'],
+): DrepVote {
+  return {
+    action: `${hash(target)}#0`,
+    drep_id: voter,
+    chain_id: drepIdAliasKey(voter).slice(4),
+    tx_hash: hash(String(slot)),
+    index: 0,
+    slot: String(slot),
+    epoch: Math.floor(slot / 100),
+    timestamp: at(slot),
+    vote: choice,
+  };
+}
+const delegation = (to: string, tx: string, slot: number) => ({
+  kind: 'drep',
+  delegated_to: to,
+  tx_hash: hash(tx),
+  epoch: Math.floor(slot / 100),
+  slot,
+  at: at(slot),
+});
+
+function fixture({
+  target = null,
+  delegations = [] as unknown[],
+  votes = {},
+  actions = [action('a'), action('b')],
+} = {}) {
+  const query = vi.fn();
   const chain = {
-    getStakeAddressInfo: vi.fn().mockResolvedValue({ drep_id: null }),
-    getLatestBlock: vi.fn().mockResolvedValue({ epoch: 20 }),
+    getStakeAddressInfo: vi
+      .fn()
+      .mockResolvedValue({ drep_id: target, controlled_amount: '0' }),
+    readGatewayGovernance: vi.fn((route: string) =>
+      route.endsWith('/delegations')
+        ? Promise.resolve({
+            source: 'dbsync',
+            epoch: 20,
+            block_height: 1,
+            slot: 1,
+            updated_at: '2026-02-06T00:00:20Z',
+            data: delegations,
+            next_cursor: null,
+          })
+        : Promise.reject(new GatewayGovernanceUnavailable(route, 404)),
+    ),
   };
-  const history = { load: vi.fn().mockResolvedValue(null) };
+  const gateway = {
+    snapshot: vi.fn().mockResolvedValue({
+      actions,
+      byRef: new Map(actions.map((a) => [`${a.tx_hash}#${a.cert_index}`, a])),
+      updatedAt: '2026-02-06T00:00:20.000Z',
+      epoch: 20,
+    }),
+    anchor: vi.fn((a: GatewayAction) =>
+      Promise.resolve({
+        state: 'match',
+        document: {
+          body: { title: `Title ${a.id}`, abstract: 'A', rationale: 'R' },
+        },
+      }),
+    ),
+  };
+  const dreps = {
+    votes: vi.fn((id: string) =>
+      votes[id]
+        ? Promise.resolve(votes[id])
+        : Promise.reject(new GatewayGovernanceUnavailable('votes', 503)),
+    ),
+    names: vi.fn((ids: string[]) =>
+      Promise.resolve(
+        new Map(ids.map((id) => [id, id === drep('a') ? 'Alice' : null])),
+      ),
+    ),
+  };
   const aggregates = {
     load: vi.fn().mockResolvedValue({
       byType: [],
@@ -30,226 +134,241 @@ function fixture() {
       reason: 'treasury_amounts_unavailable',
     }),
   };
-  return {
-    result,
-    history,
-    aggregates,
-    query,
-    chain,
-    service: new VoterService(
-      { query } as never,
-      chain as never,
-      history as never,
-      aggregates as never,
-    ),
-  };
+  const service = new VoterService(
+    { query } as never,
+    chain as never,
+    gateway as never,
+    dreps as never,
+    aggregates as never,
+  );
+  return { service, query, chain, gateway, dreps, aggregates };
 }
-describe('impact API', () => {
-  it('loads independent card totals only with complete delegation history and forwards the filter', async () => {
-    const { service, history, aggregates } = fixture();
-    history.load.mockResolvedValue([]);
-    expect(
-      await service.getGovActions('stake_test1address', 2, 5, 'drep1filter'),
-    ).toMatchObject({
-      aggregates: {
-        byType: [],
-        treasury: null,
-        reason: 'treasury_amounts_unavailable',
+
+beforeEach(() => {
+  tallies.loadGovernanceTallies.mockReset();
+  tallies.loadGovernanceTallies.mockResolvedValue(new Map());
+});
+
+describe('impact API from the Cardano gateway', () => {
+  it('matches the latest vote of each delegated DRep inside its certified period', async () => {
+    const { service, query, aggregates } = fixture({
+      target: drep('b'),
+      delegations: [
+        delegation(drep('a'), '1', 100),
+        delegation(drep('b'), '2', 400),
+      ],
+      votes: {
+        [drep('a')]: [
+          vote(drep('a'), 'a', 200, 'yes'),
+          vote(drep('a'), 'b', 450, 'no'),
+        ],
+        [drep('b')]: [
+          vote(drep('b'), 'a', 500, 'no'),
+          vote(drep('b'), 'a', 600, 'abstain'),
+        ],
       },
     });
+    const result = await service.getGovActions('stake_test1x', 1, 10);
+    expect(
+      result.data.map((row) => [row.drep_id, row.vote, row.epoch_no]),
+    ).toEqual([
+      [drep('b'), 'Abstain', 6],
+      [drep('a'), 'Yes', 2],
+    ]);
+    expect(result).toMatchObject({
+      totalItems: 2,
+      totalPages: 1,
+      history: {
+        coverage: 'observed',
+        state: 'delegated',
+        reason: 'deregistrations_unavailable',
+      },
+      summary: {
+        actions: 1,
+        dreps: 2,
+      },
+      updatedAt: '2026-02-06T00:00:20.000Z',
+      epoch: 20,
+      chainEpoch: 20,
+    });
+    expect(
+      [...result.summary.byDrep].sort(
+        (x, y) => x.actions - y.actions || (x.drep_name ? -1 : 1),
+      ),
+    ).toEqual([
+      { drep_id: drep('a'), drep_name: 'Alice', actions: 1, is_current: false },
+      { drep_id: drep('b'), drep_name: null, actions: 1, is_current: true },
+    ]);
+    expect(
+      result.periods.map((p) => [p.drep_id, p.drep_name, p.is_current]),
+    ).toEqual([
+      [drep('a'), 'Alice', false],
+      [drep('b'), null, true],
+    ]);
+    expect(result.data[0]).toMatchObject({
+      gov_action_proposal_id: 'gov_action1a',
+      proposal_tx_hash: hash('a'),
+      gov_action_proposal_index: 0,
+      time_voted: at(600),
+      vote_tx_hash: hash('600'),
+      url: 'https://example.org/a.json',
+      proposal: {
+        title: 'Title gov_action1a',
+        abstract: 'A',
+        type: 'info_action',
+      },
+      delegation_period: { drep_id: drep('b'), is_current: true },
+    });
     expect(aggregates.load).toHaveBeenCalledWith(
-      'stake_test1address',
-      expect.objectContaining({ kind: 'none' }),
-      'drep1filter',
+      expect.objectContaining({
+        current: expect.objectContaining({ drep_id: drep('b') }),
+        votes: expect.arrayContaining([
+          expect.objectContaining({ slot: '600' }),
+        ]),
+      }),
     );
+    expect(query).not.toHaveBeenCalled();
   });
 
-  it('does not present missing history as never delegated or invented aggregate zeros', async () => {
-    const { service } = fixture();
+  it('counts every action a period of automatic abstention covered', async () => {
+    const { service, dreps } = fixture({
+      target: 'drep_always_abstain',
+      delegations: [delegation('drep_always_abstain', '1', 200)],
+      actions: [
+        action('a', { ratified_epoch: 5 }),
+        action('b'),
+        action('c', { dropped_epoch: 1 }),
+        action('d', { governance_type: 'no_confidence', expired_epoch: 7 }),
+      ],
+    });
+    const result = await service.getGovActions('stake_test1x', 1, 10);
     expect(
-      await service.getGovActions('stake_test1address', 1, 6),
-    ).toMatchObject({
+      result.data.map((row) => [row.gov_action_proposal_id, row.vote]),
+    ).toEqual([
+      ['gov_action1b', 'counted_abstain'],
+      ['gov_action1d', 'counted_abstain'],
+      ['gov_action1a', 'counted_abstain'],
+    ]);
+    expect(result.data.map((row) => row.counted_epoch)).toEqual([20, 7, 5]);
+    expect(result.summary.byAutomatic).toEqual([
+      { kind: 'always_abstain', actions: 3, is_current: true },
+    ]);
+    expect(dreps.votes).not.toHaveBeenCalled();
+  });
+
+  it('serves a DRep directly with no delegation periods and paginates', async () => {
+    const { service, aggregates } = fixture({
+      votes: {
+        [drep('a')]: [
+          vote(drep('a'), 'a', 200, 'yes'),
+          vote(drep('a'), 'b', 300, 'no'),
+        ],
+      },
+    });
+    const result = await service.getGovActions(drep('a'), 2, 1);
+    expect(result).toMatchObject({
+      periods: [],
+      history: {
+        coverage: 'not_applicable',
+        state: 'not_applicable',
+        reason: null,
+      },
+      aggregates: { reason: 'not_applicable' },
+      totalItems: 2,
+      totalPages: 2,
+      currentPage: 2,
+    });
+    expect(
+      result.data.map((row) => [row.gov_action_proposal_id, row.vote]),
+    ).toEqual([['gov_action1a', 'Yes']]);
+    expect(aggregates.load).not.toHaveBeenCalled();
+  });
+
+  it('narrows rows to the filtered DRep', async () => {
+    const { service } = fixture({
+      target: drep('b'),
+      delegations: [
+        delegation(drep('a'), '1', 100),
+        delegation(drep('b'), '2', 400),
+      ],
+      votes: {
+        [drep('a')]: [vote(drep('a'), 'a', 200, 'yes')],
+        [drep('b')]: [vote(drep('b'), 'b', 500, 'no')],
+      },
+    });
+    const result = await service.getGovActions(
+      'stake_test1x',
+      1,
+      10,
+      drep('a'),
+    );
+    expect(result.data.map((row) => row.drep_id)).toEqual([drep('a')]);
+  });
+
+  it('reports a ledger-confirmed absence of delegation as never delegated', async () => {
+    const { service, dreps } = fixture();
+    const result = await service.getGovActions('stake_test1x', 1, 10);
+    expect(result).toMatchObject({
       data: [],
       totalItems: 0,
       history: {
         coverage: 'observed',
-        state: 'unknown',
-        reason: 'historical_coverage_unverified',
+        state: 'never_delegated',
+        reason: 'deregistrations_unavailable',
       },
-      aggregates: {
-        byType: null,
-        treasury: null,
-        reason: 'delegation_history_unavailable',
-      },
-      chainEpoch: 20,
-      epoch: null,
-      updatedAt: null,
     });
+    expect(dreps.votes).not.toHaveBeenCalled();
   });
-  it('reads observed history while the current delegation is still loading', async () => {
-    const { service, query, chain } = fixture();
-    let release: (value: { drep_id: null }) => void = () => undefined;
-    chain.getStakeAddressInfo.mockReturnValue(
-      new Promise((resolve) => {
-        release = resolve;
-      }),
-    );
-    const pending = service.getGovActions('stake_test1address', 1, 6);
-    await vi.waitFor(() =>
-      expect(query).toHaveBeenCalledWith(IMPACT_HISTORY_SQL, [
-        'stake_test1address',
-      ]),
-    );
-    release({ drep_id: null });
-    await expect(pending).resolves.toMatchObject({ totalItems: 0 });
+
+  it('answers 503 rather than an empty list when DRep votes cannot be read', async () => {
+    const { service } = fixture({
+      target: drep('a'),
+      delegations: [delegation(drep('a'), '1', 100)],
+    });
+    await expect(
+      service.getGovActions('stake_test1x', 1, 10),
+    ).rejects.toMatchObject({ status: 503 });
   });
+
+  it('answers 503 when the delegation history cannot be read', async () => {
+    const { service, chain } = fixture();
+    chain.readGatewayGovernance.mockRejectedValue(
+      new GatewayGovernanceUnavailable('stake', 503),
+    );
+    await expect(
+      service.getGovActions('stake_test1x', 1, 10),
+    ).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('leaves a missing action title unknown rather than failing the page', async () => {
+    const { service, gateway } = fixture({
+      votes: { [drep('a')]: [vote(drep('a'), 'a', 200, 'yes')] },
+    });
+    gateway.anchor.mockResolvedValue({ state: null, document: null });
+    const result = await service.getGovActions(drep('a'), 1, 10);
+    expect(result.data[0].proposal.title).toBeNull();
+  });
+
   it('rejects raw identities deliberately instead of selecting an unrelated delegator', async () => {
-    const { service, query } = fixture();
+    const { service, chain } = fixture();
     await expect(service.getGovActions('deadbeef', 1, 6)).rejects.toMatchObject(
       { status: 400 },
     );
-    expect(query).not.toHaveBeenCalled();
+    expect(chain.getStakeAddressInfo).not.toHaveBeenCalled();
   });
-  it('retains direct DRep queries with no fabricated delegation period', async () => {
-    const { service, query } = fixture();
-    const result = await service.getGovActions(
-      'drep1example',
-      2,
-      5,
-      'drep1filter',
-    );
-    expect(result).toMatchObject({
-      currentPage: 2,
-      itemsPerPage: 5,
-      history: { coverage: 'not_applicable' },
-      periods: [],
-    });
-    expect(query).toHaveBeenCalledWith(
-      IMPACT_VOTES_SQL,
-      expect.arrayContaining(['drep1example', 'drep1filter', 5, 5]),
-    );
-  });
-  it('validates the optional scalar DRep filter without accepting arrays or blank values', () => {
+
+  it('validates the controller query bounds', () => {
     expect(
-      voterGovActionsQuerySchema.parse({ drep: 'drep1filter' }),
-    ).toMatchObject({ drep: 'drep1filter', page: 1, perPage: 6 });
-    for (const drep of ['', ['a', 'b'], ' '.repeat(4), 'x'.repeat(513)])
-      expect(voterGovActionsQuerySchema.safeParse({ drep }).success).toBe(
-        false,
-      );
-  });
-  it('retains HTTP failures and fails closed when the database is unavailable', async () => {
-    const { service, query } = fixture();
-    query.mockRejectedValueOnce(new HttpException('unavailable', 503));
-    await expect(
-      service.getGovActions('drep1example', 1, 6),
-    ).rejects.toMatchObject({ status: 503 });
+      voterGovActionsQuerySchema.safeParse({ page: '1', limit: '6' }).success,
+    ).toBe(true);
   });
 });
 
-describe('complete impact history contract', () => {
-  it('returns never_delegated only for a successful complete empty chain history', async () => {
-    const { service, history } = fixture();
-    history.load.mockResolvedValue([]);
-    expect(
-      await service.getGovActions('stake_test1address', 1, 6),
-    ).toMatchObject({
-      history: { coverage: 'complete', state: 'never_delegated', reason: null },
-      periods: [],
-    });
-  });
-  it('keeps observed delegation evidence, never never_delegated, when the complete source is unavailable', async () => {
-    const { service, history, chain } = fixture();
-    chain.getStakeAddressInfo.mockResolvedValue({
-      drep_id: 'drep_always_abstain',
-    });
-    history.load.mockResolvedValue(null);
-    expect(
-      await service.getGovActions('stake_test1address', 1, 6),
-    ).toMatchObject({
-      history: {
-        coverage: 'observed',
-        state: 'delegated',
-        reason: 'historical_coverage_unverified',
-      },
-    });
-  });
-});
-
-describe('automatic impact API contract', () => {
-  it('returns counted rows and option summaries without changing the independent aggregate contract', async () => {
-    const { service, result, history, chain, query, aggregates } = fixture();
-    chain.getStakeAddressInfo.mockResolvedValue({
-      drep_id: 'drep_always_abstain',
-    });
-    history.load.mockResolvedValue([
-      {
-        event_type: 'delegation',
-        drep_id: 'drep_always_abstain',
-        chain_id: null,
-        timestamp: '2026-01-10T00:00:00Z',
-        epoch: 10,
-        slot: '100',
-        tx_hash: 'certificate',
-        tx_index: 0,
-        cert_index: 0,
-      },
-    ]);
-    result.rows = [
-      {
-        row_kind: 'counted',
-        voter: null,
-        counted_epoch: 19,
-        proposal_id: 'action',
-        proposal_tx_hash: 'action-tx',
-        cert_index: 0,
-        governance_type: 'info_action',
-        vote: 'counted_abstain',
-        block_time: null,
-        vote_epoch: null,
-        tx_hash: null,
-        drep_id: null,
-        drep_name: null,
-        period_id: 'certificate:0',
-        metadata: null,
-        metadata_url: null,
-        expiration_epoch: 18,
-        ratified_epoch: null,
-        enacted_epoch: null,
-        dropped_epoch: null,
-        expired_epoch: 19,
-      },
-    ];
-    result.total_items = result.actions = 1;
-    result.by_automatic = [{ kind: 'always_abstain', actions: 1 }];
-    const response = await service.getGovActions('stake_test1address', 1, 6);
-    expect(response).toMatchObject({
-      summary: {
-        actions: 1,
-        dreps: 0,
-        byDrep: [],
-        byAutomatic: [{ kind: 'always_abstain', actions: 1, is_current: true }],
-      },
-      aggregates: await aggregates.load.mock.results[0].value,
-      data: [
-        {
-          row_kind: 'counted',
-          vote: 'counted_abstain',
-          voter: null,
-          drep_id: null,
-          drep_name: null,
-          time_voted: null,
-          epoch_no: null,
-          vote_tx_hash: null,
-          view: null,
-          counted_epoch: 19,
-          delegation_period: { id: 'certificate:0', kind: 'always_abstain' },
-        },
-      ],
-    });
-    expect(query).toHaveBeenCalledWith(
-      IMPACT_VOTES_SQL,
-      expect.arrayContaining([20]),
-    );
-  });
+it('never calls a live delegator never-delegated while certificate reads lag', async () => {
+  const { service, aggregates } = fixture({ target: drep('a') });
+  const result = await service.getGovActions('stake_test1x', 1, 10);
+  expect(result.history.state).toBe('delegated');
+  expect(aggregates.load).toHaveBeenCalledWith(
+    expect.objectContaining({ coverage: 'observed' }),
+  );
 });

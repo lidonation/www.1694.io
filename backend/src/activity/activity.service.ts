@@ -4,7 +4,19 @@ import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { cachedChainEpoch } from '../governance/profile-metrics';
+import { GatewayActions } from '../governance/gateway-actions';
+import { GatewayVotes } from '../governance/gateway-votes';
+import { readActionSummaries } from '../governance-actions/action-summaries';
 import {
+  filterVotes,
+  latestVotes,
+  voterHashes,
+  votesPerEpoch,
+  windowVotes,
+  type FeedVote,
+} from './activity-votes';
+import {
+  activityDrepJoinSql,
   activitySourceSql,
   activityRowSql,
   activityLatestSql,
@@ -91,6 +103,8 @@ export class ActivityService {
     @InjectDataSource('default') private readonly source: DataSource,
     private readonly config: ConfigService,
     private readonly chain: BlockfrostService,
+    private readonly votes: GatewayVotes,
+    private readonly gateway: GatewayActions,
   ) {}
 
   private epochAnchor() {
@@ -114,12 +128,24 @@ export class ActivityService {
       return structuredClone(cached.value);
     if (this.pendingFigures?.epoch === epoch)
       return structuredClone(await this.pendingFigures.value);
-    const value = this.source
-      .query<{ figures: ActivityFigures }[]>(activityFiguresSql(this.source), [
-        new Date(start).toISOString(),
-        new Date(start + ACTIVITY_EPOCH_DURATION_MS).toISOString(),
-        epoch,
-      ])
+    const end = start + ACTIVITY_EPOCH_DURATION_MS;
+    const value = this.votes
+      .drepVotes()
+      .then((log) =>
+        this.source.query<{ figures: ActivityFigures }[]>(
+          activityFiguresSql(this.source),
+          [
+            new Date(start).toISOString(),
+            new Date(end).toISOString(),
+            epoch,
+            JSON.stringify(
+              latestVotes(log)
+                .filter((v) => v.time >= start * 1000 && v.time < end * 1000)
+                .map(({ vote, block_time }) => ({ vote, block_time })),
+            ),
+          ],
+        ),
+      )
       .then(([row]) => {
         const figures = activityFiguresSchema.parse(row.figures);
         // Do not let an old request that crossed an epoch boundary replace the new epoch.
@@ -248,7 +274,22 @@ export class ActivityService {
       older: newer ? 2 : query.limit + 1,
       newer: newer ? query.limit + 2 : position ? 2 : null,
     };
-    const sql = `${activitySourceSql(this.source, head, window, !!query.type, !!query.drep)},
+    const votes =
+      !query.category || query.category.includes('va')
+        ? await this.feedVotes(query)
+        : [];
+    const since = position ? Number(position.time) : null;
+    const windowed =
+      head && since === null
+        ? []
+        : windowVotes(votes, {
+            head,
+            since,
+            older: window.older,
+            newer: window.newer,
+          });
+    const drepJoin = activityDrepJoinSql('r', '$14::jsonb');
+    const sql = `${activitySourceSql(this.source, head, window, !!query.drep)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
       head_bound AS (SELECT * FROM head_batch ORDER BY time DESC,kind DESC,id DESC LIMIT 1),
@@ -260,13 +301,13 @@ export class ActivityService {
       oldest AS (SELECT * FROM selected ORDER BY time,kind,id LIMIT 1),
       newest AS (SELECT * FROM selected ORDER BY time DESC,kind DESC,id DESC LIMIT 1)
       SELECT
-        COALESCE((SELECT jsonb_agg(${activityRowSql} ORDER BY r.time DESC,r.kind DESC,r.id DESC) FROM selected r LEFT JOIN dreps d ON d.drep_id=r.drep_id),'[]') AS items,
-        COALESCE((SELECT jsonb_agg(${activityRowSql} ORDER BY r.time DESC,r.kind DESC,r.id DESC) FROM changed r LEFT JOIN dreps d ON d.drep_id=r.drep_id),'[]') AS updated_groups,
+        COALESCE((SELECT jsonb_agg(${activityRowSql} ORDER BY r.time DESC,r.kind DESC,r.id DESC) FROM selected r ${drepJoin}),'[]') AS items,
+        COALESCE((SELECT jsonb_agg(${activityRowSql} ORDER BY r.time DESC,r.kind DESC,r.id DESC) FROM changed r ${drepJoin}),'[]') AS updated_groups,
         (SELECT count(*) FROM ${head ? `feed f WHERE (f.first_time,f.first_kind,f.first_id) > ${requested}` : 'selected'})::text AS count,
         ${!!position && !head} AND NOT EXISTS (SELECT 1 FROM feed WHERE ${key('feed')} = ${requested}) AS relocated,
         EXISTS (SELECT 1 FROM feed f, oldest o WHERE ${key('f')} < ${key('o')}) AS has_older,
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
-        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source, !!query.type, !!query.drep)}) latest`}) AS head`;
+        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source, !!query.drep)}) latest`}) AS head`;
     const parameters = [
       this.epochAnchor(),
       query.minDelegationAda ?? null,
@@ -281,7 +322,11 @@ export class ActivityService {
       query.drep ?? null,
       query.action ?? null,
     ];
-    const rows = await this.source.query<QueryResult[]>(sql, parameters);
+    const rows = await this.source.query<QueryResult[]>(sql, [
+      ...parameters,
+      JSON.stringify(await this.describeVotes(windowed, chainEpoch)),
+      JSON.stringify(voterHashes(windowed)),
+    ]);
     const row = rows[0];
     const withCursor = (item: Omit<ActivityItem, 'cursor'>): ActivityItem => ({
       ...item,
@@ -317,8 +362,48 @@ export class ActivityService {
       scope,
       parameters,
       chainEpoch,
+      votes,
     );
     return page;
+  }
+
+  /** DRep votes the feed's filters keep, read from the gateway's vote log. */
+  private async feedVotes(query: ActivityQuery): Promise<FeedVote[]> {
+    const latest = latestVotes(await this.votes.drepVotes());
+    if (!query.type && !query.drep && !query.action) return latest;
+    const byRef = query.type
+      ? (await this.gateway.snapshot()).byRef
+      : new Map<string, never>();
+    return filterVotes(latest, query, (ref) => byRef.get(ref)?.governance_type);
+  }
+
+  /** The action behind each vote, from the gateway; an unread action leaves its fields empty. */
+  private async describeVotes(votes: FeedVote[], chainEpoch: number | null) {
+    if (!votes.length) return [];
+    const actions = await readActionSummaries(
+      this.gateway,
+      votes.map((v) => v.ref),
+      chainEpoch,
+    ).catch(() => new Map<string, never>());
+    return votes.map((v) => {
+      const action = actions.get(v.ref);
+      return {
+        id: v.id,
+        voter: v.voter,
+        proposal_id: v.proposal_id,
+        vote: v.vote,
+        block_time: v.block_time,
+        anchor_url: v.anchor_url,
+        anchor_hash: v.anchor_hash,
+        governance_type: action?.governanceType ?? null,
+        title: action?.title ?? null,
+        expiration_epoch: action?.expirationEpoch ?? null,
+        ratified_epoch: action?.ratifiedEpoch ?? null,
+        enacted_epoch: action?.enactedEpoch ?? null,
+        dropped_epoch: action?.droppedEpoch ?? null,
+        expired_epoch: action?.expiredEpoch ?? null,
+      };
+    });
   }
 
   private async epochSummaries(
@@ -326,8 +411,10 @@ export class ActivityService {
     scope: string,
     parameters: unknown[],
     chainEpoch: number | null,
+    votes: FeedVote[],
   ): Promise<ActivityEpoch[]> {
     const anchor = Number(parameters[0]);
+    const voteCounts = votesPerEpoch(votes, anchor, ACTIVITY_EPOCH_DURATION_MS);
     const { epoch: current } = this.currentEpoch();
     const closed = (epoch: number) => epoch < (chainEpoch ?? current);
     const summaries = new Map<number, ActivityEpoch>();
@@ -356,7 +443,7 @@ export class ActivityService {
           epoch: row.epoch,
           start: new Date(start).toISOString(),
           end: new Date(start + ACTIVITY_EPOCH_DURATION_MS).toISOString(),
-          count: Number(row.count),
+          count: Number(row.count) + (voteCounts.get(row.epoch) ?? 0),
         };
         summaries.set(row.epoch, value);
         if (closed(row.epoch))

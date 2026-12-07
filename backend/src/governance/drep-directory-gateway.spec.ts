@@ -61,12 +61,6 @@ function setup(
   const query = vi.fn(async (sql: string, params?: unknown[]) => {
     if (sql.includes('FROM jsonb_to_recordset') && searchQuery)
       return searchQuery(sql, params);
-    if (sql.includes('FROM proposal_votes')) {
-      return [
-        { voter: aliceLegacy, proposal_id: 'action-1' },
-        { voter: aliceId, proposal_id: 'action-1' },
-      ];
-    }
     if (sql.includes('FROM drep_delegators')) {
       return [
         {
@@ -151,7 +145,7 @@ describe('gateway-backed DRep directory', () => {
         voting_power: 9,
         live_stake: 18,
         delegation_vote_count: 1,
-        governance_vote_count: 1,
+        governance_vote_count: null,
         isClaimed: true,
         voltaireDrepId: 42,
       },

@@ -4,6 +4,8 @@ import type { DataSource } from 'typeorm';
 import { ActivityService } from './activity.service';
 import { activityQuerySchema } from './activity.schemas';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { GatewayActions } from '../governance/gateway-actions';
+import type { GatewayVotes } from '../governance/gateway-votes';
 import { VOTE_FRESHNESS_SQL } from '../governance/vote-freshness';
 import { resetProfileMetricsCache } from '../governance/profile-metrics';
 
@@ -82,7 +84,13 @@ describe('activity chain epoch', () => {
                 next_cursor: null,
               }),
       } as unknown as BlockfrostService;
-      const service = new ActivityService(source, new ConfigService(), chain);
+      const service = new ActivityService(
+        source,
+        new ConfigService(),
+        chain,
+        { drepVotes: () => Promise.resolve([]) } as unknown as GatewayVotes,
+        {} as GatewayActions,
+      );
       const page = await service.getActivity(activityQuerySchema.parse({}));
       const expected = epoch === 650 || epoch === 0 ? epoch : null;
       expect(page.chainEpoch).toBe(expected);

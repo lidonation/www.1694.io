@@ -359,7 +359,9 @@ export function ImpactComposition({
       )}
       {data?.history.coverage === 'observed' && (
         <p className="type-caption text-text-secondary">
-          {t('observedHistory')}
+          {data.history.reason === 'deregistrations_unavailable'
+            ? t('deregistrationsUnavailable')
+            : t('observedHistory')}
         </p>
       )}
       <div

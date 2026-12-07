@@ -208,6 +208,16 @@ cached as follows:
   process memory, so sorting by withdrawal size does not re-read them.
 - **Unknown lookups** wait for the failed-refresh retry like every other read.
 
+**DRep vote log** (`GatewayVotes`). The activity feed and voter pages read
+every DRep vote, which is about 400 gateway pages on mainnet.
+
+- Full pages never change and are kept in Redis; only the tail is re-read, at
+  most once a minute. A failed refresh keeps serving the last log.
+- On boot, a background warm-up loads the log. It never blocks boot and stops
+  with a single warning at the first gateway failure.
+- Requests that arrive while a load is running share it rather than start a
+  second one. With no log held, a failed load answers `503`.
+
 **Survey, note-key and pool routes.** These were added on 2026-12-07
 (2lovelaces/infrastructure #83–#85, MRs !476, !477, !479):
 
@@ -384,6 +394,9 @@ table.
   - An unknown route (`404 Query not Found!`), a gateway `503` or a timeout
     returns `503` with the feature name. A ledger `404` returns `404`.
   - CIP-179 surveys, note keys and pool metadata come from their gateway routes.
+  - Boot warms the DRep vote log in the background. A request during the
+    warm-up shares that load, and a warm-up failure logs one warning.
+  - The activity feed names a DRep whose gateway voter ID is CIP-129.
   - The frontend renders the error state, not an empty state.
 - **R3, partial failures.**
   - When the gateway cannot answer for the committee, a tally marks the
@@ -407,6 +420,13 @@ table.
   - The vote-notification cron reads votes from `GET /api/v2/governance/votes`.
   - The Voting Center queue and action review query no dropped table, and
     answer `503` while CIP-179 responses have no gateway route.
+  - DRep match and the delegator record check the CIP-179 index cursor against
+    the gateway (`blocks/latest` and `blocks/{hash}`), not a db-sync
+    connection. The record reads delegation certificates from
+    `stake/{address}/delegations` and DRep votes from
+    `GET /api/v2/governance/votes`. When a vote, an answer and a delegation
+    certificate fall in the same slot, their order comes from the transaction
+    position in `txs/{hash}`, read only for those ties.
 - **R6.**
   - After migration, none of the listed tables exist.
   - The migration fails if an app foreign key references a listed table.

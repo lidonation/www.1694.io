@@ -1,40 +1,40 @@
 import type { ProposalVotesQuery } from './proposal-votes.schemas';
 
+/**
+ * One page of an action's votes. $1 holds each DRep and pool's latest vote and
+ * $2 each seated committee member with its latest vote, both read from the
+ * gateway; names come from the app's DRep, pool and committee name tables.
+ */
 export function proposalVotesSql(sort: ProposalVotesQuery['sort']): string {
   let order = 'power DESC NULLS LAST, voter ASC';
   if (sort === 'newest') order = 'block_time DESC NULLS LAST, voter ASC';
   if (sort === 'oldest') order = 'block_time ASC NULLS LAST, voter ASC';
-  return `WITH latest AS MATERIALIZED (
-    SELECT DISTINCT ON (voter_role,voter) * FROM proposal_votes WHERE proposal_id=$1
-    ORDER BY voter_role,voter,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,id DESC
+  const vote = `voter text,voter_hash text,voter_role text,vote text,block_time timestamptz,vote_epoch integer,
+    tx_hash text,anchor_url text,anchor_hash text,power numeric,power_epoch integer,script boolean,replaced jsonb`;
+  return `WITH latest AS (
+    SELECT * FROM jsonb_to_recordset($1::jsonb) AS v(${vote})
+  ), dreps_by_hash AS (
+    SELECT DISTINCT ON (right(lower(d.hex),56)) right(lower(d.hex),56) AS hash,d.metadata
+    FROM dreps d WHERE length(d.hex) >= 56 AND right(lower(d.hex),56) IN (SELECT voter_hash FROM latest)
+    ORDER BY right(lower(d.hex),56), d.metadata IS NULL
   ), named AS (
     SELECT v.*, CASE v.voter_role WHEN 'drep' THEN 'dreps' ELSE 'pools' END AS body,
       CASE WHEN v.voter_role='drep' THEN COALESCE(d.metadata->'json_metadata'->'body'->'givenName'->>'@value',d.metadata->'json_metadata'->'body'->>'givenName')
         ELSE pm.name END AS name,
-      CASE WHEN v.voter_role='drep' THEN d.has_script END AS script,
-      pm.ticker, v.voting_power_lovelace AS power
-    FROM latest v LEFT JOIN dreps d ON v.voter_role='drep' AND d.drep_id=v.voter
+      pm.ticker
+    FROM latest v LEFT JOIN dreps_by_hash d ON v.voter_role='drep' AND d.hash=v.voter_hash
     LEFT JOIN governance_pool_metadata pm ON v.voter_role='spo' AND pm.pool_id=v.voter
     WHERE v.voter_role IN ('drep','spo')
-  ), members AS (
-    SELECT * FROM jsonb_to_recordset($2::jsonb) AS m(voter text, aliases jsonb)
   ), committee AS (
-    SELECT v.id,v.proposal_id,v.tx_hash,v.cert_index,'constitutional_committee'::text AS voter_role,
-      m.voter,v.vote,v.block_time,v.vote_epoch,v.block_slot,v.tx_index,v.anchor_url,v.anchor_hash,
-      NULL::bigint AS voting_power_lovelace, 'committee'::text AS body,
+    SELECT m.voter,m.vote,m.block_time,m.vote_epoch,m.tx_hash,m.anchor_url,m.anchor_hash,NULL::numeric AS power,
+      NULL::integer AS power_epoch,NULL::boolean AS script,m.replaced,'committee'::text AS body,
       (SELECT min(n.name) FROM committee_member_names n WHERE n.network=$3 AND n.cold_credential=m.voter
        AND $4::integer BETWEEN n.start_epoch AND n.end_epoch
        HAVING count(*)=1) AS name,
-      NULL::boolean AS script,NULL::text AS ticker,NULL::bigint AS power,
-      v.voter AS vote_voter, ARRAY(SELECT jsonb_array_elements_text(m.aliases)) || m.voter AS history_voters
-    FROM members m LEFT JOIN LATERAL (
-      SELECT * FROM latest v WHERE v.voter_role='constitutional_committee'
-       AND (v.voter=m.voter OR m.aliases ? v.voter)
-      ORDER BY v.block_slot DESC NULLS LAST,v.tx_index DESC NULLS LAST,v.id DESC LIMIT 1
-    ) v ON true
+      NULL::text AS ticker
+    FROM jsonb_to_recordset($2::jsonb) AS m(${vote})
   ), rows AS MATERIALIZED (
-    SELECT id,proposal_id,tx_hash,cert_index,voter_role,voter,vote,block_time,vote_epoch,block_slot,tx_index,anchor_url,anchor_hash,
-      voting_power_lovelace,body,name,script,ticker,power,voter AS vote_voter,ARRAY[voter] AS history_voters FROM named
+    SELECT voter,vote,block_time,vote_epoch,tx_hash,anchor_url,anchor_hash,power,power_epoch,script,replaced,body,name,ticker FROM named
     UNION ALL SELECT * FROM committee
   ), filtered AS (
     SELECT * FROM rows WHERE body=$5 AND ($6::text IS NULL OR vote=$6)
@@ -50,14 +50,11 @@ export function proposalVotesSql(sort: ProposalVotesQuery['sort']): string {
     COALESCE((SELECT jsonb_agg(item ORDER BY ${order}) FROM (
       SELECT voter,power,block_time,jsonb_build_object(
         'voterId',p.voter,'name',NULLIF(p.name,''),'ticker',p.ticker,'isScript',p.script,'vote',p.vote,
-        'votingPowerLovelace',p.power::text,'powerEpoch',CASE WHEN p.power IS NOT NULL THEN p.vote_epoch END,
+        'votingPowerLovelace',p.power::text,'powerEpoch',CASE WHEN p.power IS NOT NULL THEN p.power_epoch END,
         'powerSource',CASE WHEN p.power IS NOT NULL THEN 'stored_vote' END,
         'epoch',p.vote_epoch,'date',p.block_time,'txHash',p.tx_hash,
         'rationale',CASE WHEN p.anchor_url IS NULL THEN NULL ELSE jsonb_build_object('url',p.anchor_url,'hash',p.anchor_hash) END,
-        'replacedVote',(SELECT jsonb_build_object('vote',h.vote,'epoch',h.vote_epoch) FROM proposal_vote_history h
-          WHERE h.proposal_id=$1 AND h.voter=ANY(p.history_voters) AND h.voter_role=p.voter_role
-            AND (h.block_slot,h.tx_index)<(p.block_slot,p.tx_index)
-          ORDER BY h.block_slot DESC,h.tx_index DESC LIMIT 1)
+        'replacedVote',p.replaced
       ) AS item FROM page p
     ) result),'[]'::jsonb) AS items`;
 }

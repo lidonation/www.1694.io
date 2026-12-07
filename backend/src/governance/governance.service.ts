@@ -109,19 +109,6 @@ export class GovernanceService {
     const { keyForId } = gateway;
     const pinned = gateway.pinnedFreshness;
 
-    const votesQuery = pinned
-      ? []
-      : await this.governanceDataSource.query<
-          { voter: string; proposal_id: string }[]
-        >(`SELECT voter, proposal_id FROM proposal_votes`);
-
-    const votesMap = new Map<string, Set<string>>();
-    for (const row of votesQuery) {
-      const key = keyForId(row.voter);
-      if (!votesMap.has(key)) votesMap.set(key, new Set());
-      votesMap.get(key).add(row.proposal_id);
-    }
-
     const delegatorSql =
       'SELECT drep_id, stake_address, amount_lovelace, updated_at FROM drep_delegators';
     const localIds = gateway.localIds;
@@ -175,16 +162,8 @@ export class GovernanceService {
       const primary = group[0];
 
       const uniqueDelegators = new Map<string, DelegatedAmount>();
-      const uniqueVotes = new Set<string>();
 
       for (const member of group) {
-        // Merge Votes
-        const memberVotes = votesMap.get(keyForId(member.drepId));
-        if (memberVotes) {
-          for (const vote of memberVotes) uniqueVotes.add(vote);
-        }
-
-        // Merge Delegators
         const memberDelegators = delegatorsMap.get(keyForId(member.drepId));
         if (memberDelegators) {
           // Same rule as LIVE_STAKE_FOR_DREP_SQL: an address listed under two
@@ -202,17 +181,15 @@ export class GovernanceService {
       const localDelegatorCount = hasDelegatorData
         ? uniqueDelegators.size
         : null;
-      const localVoteCount =
-        indexed || uniqueVotes.size > 0 ? uniqueVotes.size : null;
       return {
         drep: {
           ...primary,
           delegationVoteCount: pinned
             ? primary.delegationVoteCount
             : localDelegatorCount,
-          governanceVoteCount: pinned
-            ? primary.governanceVoteCount
-            : localVoteCount,
+          governanceVoteCount:
+            group.find((m) => m.governanceVoteCount != null)
+              ?.governanceVoteCount ?? null,
         },
         liveStakeAda: hasDelegatorData
           ? sumLovelaceAsAda(

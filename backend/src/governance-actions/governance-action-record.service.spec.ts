@@ -2,16 +2,15 @@ import { ConfigService } from '@nestjs/config';
 import { expect, test, vi } from 'vitest';
 import type { DataSource } from 'typeorm';
 import type { GovernanceService } from 'src/governance/governance.service';
-import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { GovernanceActionRecordService } from './governance-action-record.service';
-import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
+import type { GatewayVotes } from 'src/governance/gateway-votes';
+import type { TallyEnvelope } from 'src/governance/governance-tally-source';
 import type { IndexedAction } from './governance-action-record.sql';
 import { readActionRecord } from './action-record';
 import type { GatewayActions } from 'src/governance/gateway-actions';
 vi.mock('./action-record', () => ({ readActionRecord: vi.fn() }));
-vi.mock('src/governance/governance-tally-source', () => ({
-  loadGovernanceTallies: vi.fn(),
-}));
+const tallies = vi.fn<GatewayVotes['tallies']>();
+const votes = { tallies } as unknown as GatewayVotes;
 vi.mock('./governance-action-funding', async (original) => ({
   ...(await original<typeof import('./governance-action-funding')>()),
   readActionFunding: vi.fn(async () => ({
@@ -50,8 +49,8 @@ test('the record API carries all narrative fields without changing the original 
     updated_at: null,
     epoch: null,
   };
-  vi.mocked(loadGovernanceTallies).mockResolvedValue(
-    new Map([
+  tallies.mockResolvedValue(
+    new Map<string, TallyEnvelope>([
       [
         action.id,
         {
@@ -84,11 +83,16 @@ test('the record API carries all narrative fields without changing the original 
   const service = new GovernanceActionRecordService(
     { query: vi.fn(async () => []) } as unknown as DataSource,
     { getChainEpoch: async () => 100 } as unknown as GovernanceService,
-    {} as BlockfrostService,
     new ConfigService({ CARDANO_NETWORK: '' }),
     {} as GatewayActions,
+    votes,
   );
-  expect((await service.read(`${hash}#0`)).anchor).toEqual({
+  const record = await service.read(`${hash}#0`);
+  expect(tallies).toHaveBeenCalledWith([action.id], {
+    includeCommitteeNonVoters: true,
+  });
+  expect(record.votes.tallyState).toBe('open');
+  expect(record.anchor).toEqual({
     url: action.anchor_url,
     hash: action.anchor_hash,
     state: 'match',
@@ -129,13 +133,13 @@ test('an action without a tally yet keeps its record and reports the votes as un
     updated_at: null,
     epoch: null,
   });
-  vi.mocked(loadGovernanceTallies).mockResolvedValue(new Map());
+  tallies.mockResolvedValue(new Map());
   const service = new GovernanceActionRecordService(
     { query: vi.fn(async () => []) } as unknown as DataSource,
     { getChainEpoch: async () => 100 } as unknown as GovernanceService,
-    {} as BlockfrostService,
     new ConfigService({ CARDANO_NETWORK: '' }),
     {} as GatewayActions,
+    votes,
   );
   const record = await service.read(`${hash}#0`);
   expect(record.title).toBe('Submitted after the last tally');

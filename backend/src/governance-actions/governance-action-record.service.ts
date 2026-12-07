@@ -3,13 +3,10 @@ import { readActionEntity } from '../entity-registry/entity-attribution.reader';
 import {
   BadRequestException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { GovernanceService } from 'src/governance/governance.service';
 import {
   canonicalActionId,
@@ -20,19 +17,18 @@ import { actionTreasury, readActionFunding } from './governance-action-funding';
 import type { IndexedAction } from './governance-action-record.sql';
 import { readActionRecord } from './action-record';
 import { GatewayActions } from 'src/governance/gateway-actions';
+import { GatewayVotes } from 'src/governance/gateway-votes';
 import type { GovernanceActionRecord } from './governance-action-record.types';
 import type { BodyTally } from 'src/common/governance-tally.types';
 
 @Injectable()
 export class GovernanceActionRecordService {
-  private readonly logger = new Logger(GovernanceActionRecordService.name);
-
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly governance: GovernanceService,
-    private readonly chain: BlockfrostService,
     private readonly config: ConfigService,
     private readonly gateway: GatewayActions,
+    private readonly votes: GatewayVotes,
   ) {}
 
   async read(input: string): Promise<GovernanceActionRecord> {
@@ -49,9 +45,7 @@ export class GovernanceActionRecordService {
     if (!action) throw new NotFoundException('Governance action not found');
 
     const [tallies, funding, entity] = await Promise.all([
-      loadGovernanceTallies(this.db, this.chain, [action.id], {
-        includeCommitteeNonVoters: true,
-      }),
+      this.votes.tallies([action.id], { includeCommitteeNonVoters: true }),
       readActionFunding(this.db, ref),
       readActionEntity(
         this.db,
@@ -60,8 +54,6 @@ export class GovernanceActionRecordService {
       ),
     ]);
     const tally = tallies.get(action.id);
-    if (!tally)
-      this.logger.warn(`No tally yet for governance action ${action.id}`);
     const lifecycle = actionLifecycle(action, chainEpoch);
     return {
       id: canonicalActionId(ref),

@@ -1,9 +1,16 @@
+import { createHash } from 'node:crypto';
 import { Module } from '@nestjs/common';
+import { canonicalActionId } from '../src/governance/action-id';
+import type { DataSource } from 'typeorm';
 import {
   actionRef,
   GatewayActions,
   type GatewayAction,
 } from '../src/governance/gateway-actions';
+import {
+  GatewayVotes,
+  type GatewayVote,
+} from '../src/governance/gateway-votes';
 
 /** An open info action at `<tx hash>#<index>`; overrides fill in the rest. */
 export const chainAction = (
@@ -68,11 +75,140 @@ export function fakeGateway(
   } as unknown as GatewayActions;
 }
 
+/** Gateway votes answering from `drepVotes`; no action has a tally or vote rows. */
+export function fakeVotes(
+  drepVotes: () => Promise<GatewayVote[]> = () =>
+    Promise.resolve<GatewayVote[]>([]),
+) {
+  return {
+    tallies: () => Promise.resolve(new Map()),
+    actionVotes: () => Promise.resolve([]),
+    drepVotes,
+  } as unknown as GatewayVotes;
+}
+
+/** Marks the fake gateway's reads of seeded tables, so specs can tell them from app SQL. */
+export const FAKE_GATEWAY_SQL = '/* fake gateway */';
+
+/** The transaction hash a seeded `proposals` row stands for on the fake chain. */
+export const seededTxHash = (proposalId: string) =>
+  createHash('sha256').update(proposalId).digest('hex');
+
+/** The CIP-129 action id a seeded `proposals` row stands for. */
+export const seededActionId = (proposalId: string) =>
+  canonicalActionId(`${seededTxHash(proposalId)}#0`);
+
+/**
+ * A gateway answering from a spec's seeded `proposals` and `proposal_metadata`
+ * rows, read on every call: each row is an action at `seededTxHash(id)#0`, and its
+ * metadata is the matching anchor document.
+ */
+export function seededGateway(db: Pick<DataSource, 'query'>) {
+  const read = async () => {
+    const rows = await db.query<
+      Array<{
+        id: string;
+        governance_type: string | null;
+        expiration_epoch: number | null;
+        ratified_epoch: number | null;
+        enacted_epoch: number | null;
+        dropped_epoch: number | null;
+        expired_epoch: number | null;
+        document: unknown;
+      }>
+    >(`${FAKE_GATEWAY_SQL} SELECT p.id, p.governance_type, p.expiration_epoch, p.ratified_epoch, p.enacted_epoch,
+      p.dropped_epoch, p.expired_epoch, m.json_metadata AS document
+      FROM proposals p LEFT JOIN LATERAL (SELECT json_metadata FROM proposal_metadata
+        WHERE proposal_id = p.id LIMIT 1) m ON true`);
+    return rows.map((row) => ({
+      action: chainAction(`${seededTxHash(row.id)}#0`, {
+        id: seededActionId(row.id),
+        governance_type: (row.governance_type ?? 'InfoAction')
+          .replace(/([a-z])([A-Z])/g, '$1_$2')
+          .toLowerCase(),
+        expiration: row.expiration_epoch,
+        ratified_epoch: row.ratified_epoch,
+        enacted_epoch: row.enacted_epoch,
+        dropped_epoch: row.dropped_epoch,
+        expired_epoch: row.expired_epoch,
+      }),
+      document: row.document,
+    }));
+  };
+  const snapshot = async () => {
+    const actions = (await read()).map((r) => r.action);
+    return {
+      actions,
+      byRef: new Map(actions.map((a) => [actionRef(a), a])),
+      updatedAt: new Date().toISOString(),
+      epoch: 700,
+    };
+  };
+  return {
+    ...fakeGateway(),
+    snapshot,
+    find: async (ref: string) =>
+      (await snapshot()).byRef.get(ref.toLowerCase()) ?? null,
+    anchor: async (a: GatewayAction) => {
+      const found = (await read()).find(
+        (r) => actionRef(r.action) === actionRef(a),
+      );
+      return found?.document == null
+        ? { state: null, document: null }
+        : { state: 'match', document: found.document };
+    },
+  } as unknown as GatewayActions;
+}
+
+/** A spec's seeded `proposal_votes` DRep rows, shaped as the gateway's vote log. */
+export function seededDrepVotes(db: Pick<DataSource, 'query'>) {
+  return async (): Promise<GatewayVote[]> => {
+    const rows = await db.query<
+      Array<{
+        id: string;
+        proposal_id: string;
+        voter: string;
+        vote: string;
+        block_time: string;
+        anchor_url: string | null;
+        anchor_hash: string | null;
+      }>
+    >(`${FAKE_GATEWAY_SQL} SELECT id::text, proposal_id, voter, lower(vote) AS vote, anchor_url, anchor_hash,
+      to_char(block_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS block_time
+      FROM proposal_votes WHERE voter_role='drep' AND block_time IS NOT NULL ORDER BY block_time, id`);
+    return rows.map((row) => ({
+      tx_hash: row.id.padStart(64, '0'),
+      cert_index: 0,
+      proposal_id: seededActionId(row.proposal_id),
+      proposal_tx_hash: seededTxHash(row.proposal_id),
+      proposal_cert_index: 0,
+      voter_role: 'drep',
+      voter: row.voter,
+      voter_has_script: false,
+      vote: row.vote as GatewayVote['vote'],
+      counted: true,
+      epoch: 0,
+      slot: 0,
+      voted_at: row.block_time,
+      anchor_url: row.anchor_url,
+      anchor_hash: row.anchor_hash,
+      voting_power: null,
+      power_epoch: null,
+    }));
+  };
+}
+
 /** Stands in for GatewayActionsModule, so no gateway or Redis is reached. */
-export function fakeGatewayModule(gateway: GatewayActions) {
+export function fakeGatewayModule(
+  gateway: GatewayActions,
+  votes: GatewayVotes = fakeVotes(),
+) {
   @Module({
-    providers: [{ provide: GatewayActions, useValue: gateway }],
-    exports: [GatewayActions],
+    providers: [
+      { provide: GatewayActions, useValue: gateway },
+      { provide: GatewayVotes, useValue: votes },
+    ],
+    exports: [GatewayActions, GatewayVotes],
   })
   class FakeGatewayActionsModule {}
   return FakeGatewayActionsModule;

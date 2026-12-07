@@ -1,25 +1,10 @@
-import {
-  committeeContext,
-  committeeReadNetwork,
-  unavailableCommittee,
-} from './committee-epoch';
-import { loadGatewayCommittees } from './committee-gateway';
-import { loadStakeEpochs, poolVoterId } from './stake-epoch-source';
-import { inBatches } from 'src/common/in-batches';
-import type { DataSource } from 'typeorm';
+import { Logger } from '@nestjs/common';
+import { poolVoterId } from './stake-epoch-source';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import type {
-  TallyAction,
-  TallyContext,
-  TallyVote,
-} from 'src/common/governance-tally.types';
-import { cachedChainEpoch } from './profile-metrics';
+import type { TallyVote } from 'src/common/governance-tally.types';
 import { drepIdAliasKey } from './drep-stake.util';
-import { calculateTally } from './governance-tally';
+import type { calculateTally } from './governance-tally';
 
-export const TALLY_ACTIONS_SQL = `SELECT id, governance_type, governance_description, expiration_epoch,
-  ratified_epoch, enacted_epoch, dropped_epoch, expired_epoch
-  FROM proposals WHERE id = ANY($1::text[])`;
 export const TALLY_VOTES_SQL = `SELECT pv.proposal_id, pv.voter, LOWER(pv.voter_role) AS voter_role,
   LOWER(pv.vote) AS vote, pv.voting_power_lovelace::text, pv.vote_epoch,
   pv.block_slot, pv.tx_index, pv.block_time, pv.id AS vote_id,
@@ -92,27 +77,14 @@ export async function epochParameters(
   } else entry.until = Date.now() + PARAMETER_CACHE_MS;
   return result;
 }
-function closureEpoch(action: TallyAction): number | null {
-  const epochs = [
-    action.ratified_epoch,
-    action.dropped_epoch,
-    action.expired_epoch,
-  ].filter(
-    (e): e is number =>
-      typeof e === 'number' && Number.isSafeInteger(e) && e >= 0,
-  );
-  if (epochs.length) return Math.min(...epochs);
-  // Enactment follows ratification at the next boundary; do not infer from expiry.
-  if (typeof action.enacted_epoch === 'number' && action.enacted_epoch > 0)
-    return action.enacted_epoch - 1;
-  return null;
-}
 function asAda(value: string | null | undefined): number | null {
   return value === null || value === undefined
     ? null
     : Number(value) / 1_000_000;
 }
-function envelope(tally: ReturnType<typeof calculateTally>): TallyEnvelope {
+export function tallyEnvelope(
+  tally: ReturnType<typeof calculateTally>,
+): TallyEnvelope {
   const drep = tally.tallies.find((t) => t.body === 'drep');
   const spo = tally.tallies.find((t) => t.body === 'spo');
   const cc = tally.tallies.find((t) => t.body === 'committee');
@@ -165,73 +137,40 @@ export function tallyVotesByAction(
   return { votesByAction, invalidPoolVoters };
 }
 
-/** Bounded fact/snapshot batch queries; chain parameters are cached by exact epoch. */
+export interface TallySource {
+  tallies(
+    ids: string[],
+    options?: { includeCommitteeNonVoters?: boolean },
+  ): Promise<Map<string, TallyEnvelope>>;
+}
+const sources = new WeakMap<BlockfrostService, TallySource>();
+
+export function registerTallySource(
+  chain: BlockfrostService,
+  source: TallySource,
+): void {
+  sources.set(chain, source);
+}
+
+const logger = new Logger('GovernanceTallies');
+let unregisteredLogged = false;
+
+/**
+ * Tallies read from the Cardano gateway, for consumers that hold only the chain
+ * service; `db` is unused. A tally is always a part of its page, so without a
+ * gateway reader every tally is left out (logged once), never read elsewhere.
+ */
 export async function loadGovernanceTallies(
-  db: DataSource,
+  _db: unknown,
   chain: BlockfrostService,
   proposalIds: string[],
   options: { includeCommitteeNonVoters?: boolean } = {},
 ): Promise<Map<string, TallyEnvelope>> {
-  const ids = [...new Set(proposalIds)];
-  if (ids.length === 0) return new Map();
-  const actions = await db.query<TallyAction[]>(TALLY_ACTIONS_SQL, [ids]);
-  const hasOpen = actions.some(
-    (a) => closureEpoch(a) === null && a.enacted_epoch === null,
-  );
-  const tip = hasOpen ? await cachedChainEpoch(chain) : null;
-  const epochs = new Map(actions.map((a) => [a.id, closureEpoch(a) ?? tip]));
-  const params = new Map<number, Params>();
-  const distinct = [
-    ...new Set([...epochs.values()].filter((e): e is number => e !== null)),
-  ];
-  type VoteRow = TallyVote & { proposal_id: string };
-  const network = committeeReadNetwork();
-  const rows = await db.query<VoteRow[]>(TALLY_VOTES_SQL, [ids]);
-  const stored = new Map<number, unknown>();
-  if (network !== undefined)
-    for (const [epoch, snapshot] of await loadGatewayCommittees(
-      chain,
-      network,
-      distinct,
-      rows.filter((r) => r.voter_role === 'constitutional_committee'),
-    ))
-      stored.set(epoch, snapshot);
-  const distributions = await loadStakeEpochs(db, distinct);
-  // Bound concurrency even on a large legacy timeline request.
-  await inBatches(distinct, 6, async (e) => {
-    params.set(e, await epochParameters(chain, e));
-  });
-  const { votesByAction, invalidPoolVoters } = tallyVotesByAction(rows);
-  return new Map(
-    actions.map((action) => {
-      const epoch = epochs.get(action.id) ?? null;
-      const context: TallyContext = {
-        epoch,
-        parameters: epoch === null ? null : (params.get(epoch) ?? null),
-        ...(network && epoch !== null
-          ? committeeContext(stored.get(epoch), network, epoch)
-          : unavailableCommittee()),
-        // Complete ledger snapshots are separate from the rolling DRep cache.
-        drepDistribution:
-          epoch === null
-            ? null
-            : (distributions.get(epoch)?.drepDistribution ?? null),
-        poolDistribution:
-          epoch === null || invalidPoolVoters.has(action.id)
-            ? null
-            : (distributions.get(epoch)?.poolDistribution ?? null),
-      };
-      return [
-        action.id,
-        envelope(
-          calculateTally(
-            action,
-            votesByAction.get(action.id) ?? [],
-            context,
-            options.includeCommitteeNonVoters,
-          ),
-        ),
-      ];
-    }),
-  );
+  const source = sources.get(chain);
+  if (source) return source.tallies(proposalIds, options);
+  if (!unregisteredLogged && proposalIds.length) {
+    unregisteredLogged = true;
+    logger.warn('Governance action tallies unavailable: no gateway reader');
+  }
+  return new Map();
 }

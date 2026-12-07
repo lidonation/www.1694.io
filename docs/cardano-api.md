@@ -179,115 +179,32 @@ reuses a successful answer for one minute and holds a failure for 15 seconds.
 The [DRep Timeline](specs/drep-timeline-gateway-tip.md) uses the same tip; if
 it cannot be verified, both Timeline endpoints return `503`.
 
-## Per-address vote delegation history (#455)
+## Per-address delegation history and impact totals (#455, #456)
 
-This is an explicit, narrow exception to spec 03's removal of direct db-sync.
-The optional API reader never repurposes the application's default DataSource.
-The bundled Koios OpenAPI account_updates/account_update_history can identify a
-DRep delegation transaction but do not expose its target or certificate index.
-No compatible, complete native gateway endpoint was verified. The legacy
-getVoterDelegationHistory query also drops repeated targets and cannot be reused.
-#441's DRep alias normalization is reused; #445's indexer rows lack the source
-certificate order/retention proof necessary for a complete-address receipt.
+Both read the Cardano gateway at request time. No db-sync connection, source
+gate or local receipt table is used, and the `VOTER_HISTORY_*` and
+`VOTER_IMPACT_DBSYNC_COMPLETE` settings are gone
+([remove-chain-sync](specs/remove-chain-sync.md), R4).
 
-### Configuration and acceptance
-
-Set these only through the backend's normal environment-scoped secret input:
-
-- `VOTER_HISTORY_DBSYNC_URL`: PostgreSQL URL for a dedicated read-only db-sync role.
-  Permit SELECT on meta, block, tx, stake_address, delegation_vote,
-  stake_deregistration and drep_hash. Configure verified TLS where needed. Never
-  expose this URL to the frontend or log it. Do not copy the application DB URL.
-- `VOTER_HISTORY_NETWORK`: preview or mainnet; must match `CARDANO_NETWORK` and
-  db-sync's meta.network_name. A mismatch refuses complete-history reads.
-- `VOTER_HISTORY_DBSYNC_COMPLETE=true`: explicit operator attestation, only after
-  verifying full unpruned vote-delegation/deregistration history, no source
-  address/certificate filtering, correct Conway schema and ongoing rollback
-  handling. Schema access and an empty query alone do not establish completeness.
-  Missing/false keeps the feature disabled and history unknown.
-
-Migrate the application database before rollout (VoterChainHistory1796050000000).
-Keep the source gate off until both-network source retention is verified. Run
-manual app-preview only after review, then record actual Preview addresses for
-human → automatic → human → deregistration, repeat/same-transaction certificates,
-and a known never-delegated address. No Preview addresses or live databases were
-checked in this implementation. Fixtures are not live source acceptance.
-Production promotion and deployment remain human-operated. Disabling the gate
-immediately stops use of complete receipts; it does not delete stored evidence.
-
-### Cost and freshness
-
-A cold address uses a separate pool (maximum two connections; connection/acquire
-wait 1s), one read-only repeatable-read transaction, one tip query and 1–21
-keyset pages of up to 500 certificates. 10,000 certificates is the hard history
-limit; the extra page establishes exhaustion. Every SQL statement gets the
-remaining 5s snapshot budget, with no retries. Transaction setup/cleanup and
-application DB work are additional; this is not a 5s whole-HTTP latency claim.
-The source tip must be no more than 120s old or 60s ahead of the server clock.
-No era cutoff, target deduplication or synthetic deregistration is applied.
-
-Local persistence is one atomic receipt-and-certificate replacement under an
-address/network advisory lock. It uses a delete (cascading old certificates),
-receipt insert, and one JSONB bulk certificate insert, never one query per row.
-A warm request reads the receipt/certificates in one local query, in addition to
-existing current-delegation/vote/tally reads. Receipts expire after 60s: this also
-discovers same-target redelegations and source rollbacks that a current-target
-comparison alone cannot detect. Changed current targets refresh immediately;
-source/current disagreement, unavailable current provider, malformed/partial
-pages, timeout and failed writes return unknown rather than never_delegated.
-The source snapshot is complete through its recorded block, not an assertion
-that the chain cannot change during the receipt's bounded freshness window.
-At most 32 address reads are active per API process; identical pending reads
-coalesce, pool waits are bounded, and excess reads return unknown. No all-chain
-backfill or new scheduled/indexer job is installed.
-
-A deregistration closes the preceding period but is not itself a delegation
-period: A → Abstain → B → deregistration produces four certificate rows and
-three delegation periods. Same-block voting placement retains the existing
-conservative slot-boundary exclusions. Unknown open ends remain unusable.
-
-## Impact totals source (#456)
-
-Uses #455's dedicated read-only `VOTER_HISTORY_DBSYNC_URL`, network and certificate
-retention gate. A second opt-in, `VOTER_IMPACT_DBSYNC_COMPLETE=true`, asserts full,
-unpruned governance proposals, DRep vote revisions, lifecycle epochs and treasury
-withdrawals on that same source. Keep false until both networks are verified.
-No live database inspected or Preview address checked in this implementation.
-
-Koios's published `drep_votes` SQL does retain superseded votes (no latest-only
-selection); it lacks epoch/slot and intra-block ordering in its response. The
-published `vote_list` adds epoch but not procedure/transaction index. Neither the
-deployed gateway's native RPC availability nor its full retention was verified.
-For consistent boundaries, revisions, exact recipient sums and transaction order,
-this implementation uses the ticket-authorized db-sync path, not an invented
-latest-only Koios claim. Sources: [Koios query](https://github.com/cardano-community/koios-artifacts/blob/main/files/grest/rpc/governance/drep_votes.sql),
-[db-sync governance schema](https://github.com/IntersectMBO/cardano-db-sync/blob/master/cardano-db/src/Cardano/Db/Schema/Core/GovernanceAndVoting.hs).
-
-Cold read: one read-only repeatable-read snapshot, five data queries (tip,
-epoch, certificates, actions, relevant DRep revisions), shared 5-second remaining
-statement budget, pool max2/acquire1s from #455. Hard limits 10,000 certificates,
-10,000 actions, 100,000 revisions, each queried with one sentinel extra row;
-overflow fails, never truncates. Max8 active addresses per process, same-address
-reads coalesced, one atomic bulk local replacement, no global backfill. App DB
-writes/setup/acquisition are additional, not a 5-second HTTP SLA. A warm receipt
-is one local query and expires after60s; changed current target invalidates it.
-The source tip can be at most120s old. Open totals describe that snapshot, not
-an instantaneous chain-tip guarantee. Both cards remain null on source failures.
-
-New migration stores address/network receipts and individual vote revisions next
-to, never replacing, `proposal_votes`. Lifecycle repair fills missing epochs only
-on exact proposal tx/index matches; existing local non-null epochs are preserved.
-Aggregates use source lifecycle data, not unverified local epochs. A failed atomic
-write returns unavailable and leaves prior rows untouched. Past expiration without
-a closed boundary, enacted without ratification, and future/impossible lifecycle
-epochs are unavailable, never classified as open. An unknown non-treasury
-boundary withholds byType only; it cannot erase independently complete treasury. Missing withdrawal amount only
-withholds treasury; it does not erase the by-type rows.
-
-Rollout: normal app migration on Preview after review; verify retention/schema
-(including `voting_procedure.invalid`), fresh network-matching tip and both gates;
-compare an address with a replaced vote, DRep move and multi-recipient enacted
-withdrawal. Then normal reviewed production promotion. `app-preview` and
-`production` remain human manual jobs; no job was triggered by this task.
-The epoch-boundary counting convention implements spec07 §16.4; the independent
-governance/ledger-meaning sign-off still stands. Card rendering remains #333.
+- **Delegation history** comes from `stake/{address}/delegations`, every page
+  followed in ledger order (`readDelegationCertificates` in
+  `backend/src/voter/drep-gateway-reads.ts`). An address the ledger has never
+  seen has no certificates.
+- **Coverage.** The route does not list stake deregistrations yet
+  ([infrastructure #87](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/87)),
+  so history is `coverage: 'observed'` with reason
+  `deregistrations_unavailable`. A deregistration row already closes a period,
+  so the switch to `complete` is `DELEGATION_HISTORY_COVERAGE` once #87 ships.
+- **DRep votes** come from `votes?voter_role=drep&voter=…`, newest first. Each
+  DRep's list is kept in the shared Redis cache, and later reads stop at the
+  first vote already held. An ID with no votes is not cached, and at most 2,048
+  DReps are held in memory.
+- **Impact totals** (`ImpactAggregateStore`) are computed per request from
+  those certificates and votes, the gateway action list and enacted treasury
+  withdrawals only when delegation coverage is complete. While deregistrations
+  are missing, both aggregate cards are unavailable with reason
+  `delegation_history_unavailable`; the explicitly observed vote list remains.
+  With complete coverage, a withdrawal that cannot be read marks the treasury card
+  `treasury_amounts_unavailable`; the per-type rows stay.
+- **Failures.** Impact answers `503` when delegations, votes or the action list
+  cannot be read. It never falls back to indexed tables.

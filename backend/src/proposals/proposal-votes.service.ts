@@ -1,50 +1,61 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import {
-  BadRequestException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { bech32 } from 'bech32';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { committeeReadNetwork } from 'src/governance/committee-epoch';
 import { validateCommitteeSnapshot } from 'src/common/committee-epoch.types';
+import { loadGatewayCommittees } from 'src/governance/committee-gateway';
+import { GatewayActions } from 'src/governance/gateway-actions';
 import {
-  COMMITTEE_VOTE_EPOCHS_SQL,
-  loadGatewayCommittees,
-} from 'src/governance/committee-gateway';
+  GatewayVotes,
+  type GatewayVote,
+  type VoterRole,
+} from 'src/governance/gateway-votes';
+import { canonicalActionId, resolveActionId } from 'src/governance/action-id';
+import { drepIdAliasKey } from 'src/governance/drep-stake.util';
 import type { ProposalVotesQuery } from './proposal-votes.schemas';
 import { proposalVotesSql } from './proposal-votes.sql';
 
-export function resolveActionId(input: string): string {
-  if (/^[a-f\d]{64}(#\d{1,3})?$/i.test(input)) {
-    const [hash, index = '0'] = input.split('#');
-    if (Number(index) > 255)
-      throw new BadRequestException('Invalid action index');
-    return `${hash.toLowerCase()}#${Number(index)}`;
-  }
-  try {
-    const value = bech32.decode(input, 128);
-    const bytes = Buffer.from(bech32.fromWords(value.words));
-    if (value.prefix !== 'gov_action' || bytes.length !== 33) throw new Error();
-    return `${bytes.subarray(0, 32).toString('hex')}#${bytes[32]}`;
-  } catch {
-    throw new BadRequestException('Invalid governance action ID');
-  }
+export { canonicalActionId, resolveActionId };
+
+const ROLES: VoterRole[] = ['drep', 'spo', 'constitutional_committee'];
+
+/** A voter's latest vote and the one it replaced, as the page query reads them. */
+function voteRow(voter: string, history: GatewayVote[]) {
+  const latest = history.at(-1);
+  const replaced = history.at(-2);
+  const key = drepIdAliasKey(voter);
+  return {
+    voter,
+    voter_hash: key.startsWith('hex:') ? key.slice(4) : null,
+    voter_role: latest?.voter_role ?? null,
+    vote: latest?.vote ?? null,
+    block_time: latest?.voted_at ?? null,
+    vote_epoch: latest?.epoch ?? null,
+    tx_hash: latest?.tx_hash ?? null,
+    anchor_url: latest?.anchor_url ?? null,
+    anchor_hash: latest?.anchor_hash ?? null,
+    power: latest?.voting_power ?? null,
+    power_epoch: latest?.power_epoch ?? null,
+    script: latest?.voter_role === 'drep' ? latest.voter_has_script : null,
+    replaced: replaced ? { vote: replaced.vote, epoch: replaced.epoch } : null,
+  };
 }
 
-/** CIP-129 ID for a resolved `<tx hash>#<index>` reference. */
-export function canonicalActionId(ref: string): string {
-  const [txHash, index] = ref.split('#');
-  return bech32.encode(
-    'gov_action',
-    bech32.toWords(
-      Buffer.concat([Buffer.from(txHash, 'hex'), Buffer.from([Number(index)])]),
-    ),
-    128,
-  );
+function byVoter(votes: GatewayVote[]) {
+  const histories = new Map<string, GatewayVote[]>();
+  for (const vote of votes) {
+    const history = histories.get(vote.voter) ?? [];
+    history.push(vote);
+    histories.set(vote.voter, history);
+  }
+  return [...histories].map(([voter, history]) => voteRow(voter, history));
 }
 
 @Injectable()
@@ -52,26 +63,27 @@ export class ProposalVotesService {
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly chain: BlockfrostService,
+    private readonly gateway: GatewayActions,
+    private readonly votes: GatewayVotes,
   ) {}
 
   async list(input: string, query: ProposalVotesQuery) {
-    const resolvedId = resolveActionId(input);
-    const [action] = await this.db.query<
-      Array<{
-        id: string;
-        ratified_epoch: number | null;
-        dropped_epoch: number | null;
-        expired_epoch: number | null;
-        enacted_epoch: number | null;
-      }>
-    >(
-      `SELECT id,ratified_epoch,dropped_epoch,expired_epoch,enacted_epoch FROM proposals
-        WHERE id=$1 OR (tx_hash=split_part($1,'#',1) AND cert_index=split_part($1,'#',2)::integer)`,
-      [resolvedId],
-    );
+    const ref = resolveActionId(input);
+    const action = await this.gateway.find(ref);
     if (!action) throw new NotFoundException('Governance action not found');
     const id = action.id;
-    const canonicalId = canonicalActionId(resolvedId);
+    const canonicalId = canonicalActionId(ref);
+    let cast: GatewayVote[][];
+    try {
+      cast = await Promise.all(
+        ROLES.map((role) => this.votes.actionVotes(action, role)),
+      );
+    } catch {
+      throw new ServiceUnavailableException(
+        'The Cardano gateway could not read the action votes.',
+      );
+    }
+    const [dreps, pools, committeeVotes] = cast;
     const closures = [
       action.ratified_epoch,
       action.dropped_epoch,
@@ -83,7 +95,7 @@ export class ProposalVotesService {
     else epoch = await cachedChainEpoch(this.chain);
     const network = committeeReadNetwork();
     let committeeState: 'available' | 'unavailable' = 'unavailable';
-    let members: Array<{ voter: string; aliases: string[] }> = [];
+    let members: ReturnType<typeof voteRow>[] = [];
     if (network && epoch !== null) {
       const snapshots = [
         ...(
@@ -91,23 +103,23 @@ export class ProposalVotesService {
             this.chain,
             network,
             [epoch],
-            await this.db.query<Array<{ vote_epoch: number | null }>>(
-              COMMITTEE_VOTE_EPOCHS_SQL,
-              [id],
-            ),
+            committeeVotes.map((v) => ({ vote_epoch: v.epoch })),
           )
         ).values(),
-      ].map((snapshot) => ({ snapshot }));
+      ];
       try {
         if (snapshots.length !== 1) throw new Error();
-        const snapshot = validateCommitteeSnapshot(
-          snapshots[0].snapshot,
-          network,
-        );
+        const snapshot = validateCommitteeSnapshot(snapshots[0], network);
         if (snapshot.epochNo !== epoch) throw new Error();
         members = snapshot.members
           .filter((m) => !m.resigned && m.expirationEpoch >= epoch)
-          .map((m) => ({ voter: m.coldCredential, aliases: m.voterAliases }));
+          .map((m) => {
+            const keys = new Set([m.coldCredential, ...m.voterAliases]);
+            return voteRow(
+              m.coldCredential,
+              committeeVotes.filter((v) => keys.has(v.voter)),
+            );
+          });
         committeeState = 'available';
       } catch {
         /* An incomplete historical registry is not an empty committee. */
@@ -124,7 +136,7 @@ export class ProposalVotesService {
         counts: Record<string, unknown>;
       }>
     >(proposalVotesSql(query.sort), [
-      id,
+      JSON.stringify([...byVoter(dreps), ...byVoter(pools)]),
       JSON.stringify(members),
       network ?? null,
       epoch,

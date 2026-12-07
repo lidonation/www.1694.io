@@ -1,13 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DataSource, QueryRunner } from 'typeorm';
 import { bech32 } from 'bech32';
-import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { AddGovernanceStakeEpochs1795979000000 } from '../migrations/1795979000000-AddGovernanceStakeEpochs';
 import { AddDRepEpochProvenance1795986000000 } from '../migrations/1795986000000-AddDRepEpochProvenance';
-import { loadGovernanceTallies } from './governance-tally-source';
 import { loadStakeEpochs } from './stake-epoch-source';
 const url = process.env.METRICS_TEST_DATABASE_URL;
-describe.skipIf(!url)('DRep exact-epoch tally reads on PostgreSQL', () => {
+describe.skipIf(!url)('DRep exact-epoch stake reads on PostgreSQL', () => {
   let db: DataSource;
   let runner: QueryRunner;
   const schema = `drep441_reader_${process.pid}`;
@@ -54,43 +52,6 @@ describe.skipIf(!url)('DRep exact-epoch tally reads on PostgreSQL', () => {
     await runner?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await runner?.release();
     if (db?.isInitialized) await db.destroy();
-  });
-  it('loads a twenty-action multi-epoch page in three queries and never drifts to a later distribution', async () => {
-    const query = vi.fn((sql: string, args: unknown[]) =>
-      runner.query(sql, args),
-    );
-    const source = { query } as unknown as DataSource;
-    const chain = {
-      getEpochParameters: (epoch: number) =>
-        Promise.resolve({
-          epoch,
-          protocol_major_ver: 10,
-          dvt_update_to_constitution: 0.75,
-        }),
-    } as unknown as BlockfrostService;
-    const ids = Array.from({ length: 20 }, (_, i) => String(i));
-    const result = await loadGovernanceTallies(source, chain, ids);
-    expect(query).toHaveBeenCalledTimes(3);
-    for (const value of result.values())
-      expect(value.tallies.find((t) => t.body === 'drep')).toMatchObject({
-        yesPercentage: 75,
-        noPercentage: 25,
-      });
-    await runner.query(
-      "INSERT INTO governance_stake_epochs VALUES ('drep',14,2,true,'later',now()); INSERT INTO drep_stake_epoch_provenance VALUES ('drep',14,'preview',2); INSERT INTO governance_stake_epoch_members VALUES ('drep',14,'drep_always_abstain',1,true,'none'),('drep',14,'drep_always_no_confidence',1,true,'none')",
-    );
-    // A fresh DataSource facade avoids relying on the cache to prove historical stability.
-    expect(
-      await loadGovernanceTallies(
-        {
-          query: (s: string, a: unknown[]) => runner.query(s, a),
-        } as unknown as DataSource,
-        chain,
-        ids,
-      ),
-    ).toEqual(result);
-    await loadGovernanceTallies(source, chain, ids);
-    expect(query).toHaveBeenCalledTimes(5);
   });
   it('refuses missing options, mismatched totals and incomplete markers on actual rows', async () => {
     const load = () =>

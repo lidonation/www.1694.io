@@ -1750,6 +1750,7 @@
     "referenceMissing": "Một số tiêu đề hành động không khả dụng",
     "referenceMissingBody": "Các phiếu vẫn hiển thị. Đọc hành động đầy đủ bằng ID và liên kết.",
     "observedHistory": "Từ các ủy quyền đã ghi nhận. Có thể thiếu ủy quyền trước đó.",
+    "deregistrationsUnavailable": "Từ mọi chứng chỉ ủy quyền trên chuỗi. Việc hủy đăng ký stake chưa được hiển thị, nên một ủy quyền có thể trông như kéo dài hơn thực tế.",
     "unavailable": "Hiện không khả dụng. Đây không phải số không và danh sách bên dưới không bị ảnh hưởng.",
     "sources": "Nguồn dữ liệu",
     "chainTitle": "Phiếu và ID hành động",

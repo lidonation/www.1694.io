@@ -8,15 +8,11 @@ const cert = (epoch: number, drep_id: string | null): ChainCertificate => ({
   event_type: drep_id ? 'delegation' : 'deregistration',
   tx_hash: String(epoch).repeat(64).slice(0, 64),
   cert_index: 0,
-  tx_index: 0,
   slot: String(epoch * 100),
   timestamp: '2026-01-01T00:00:00Z',
 });
 function fixture(): ImpactSnapshot {
   return {
-    network: 'preview',
-    block_hash: '1'.repeat(64),
-    slot: '1000',
     epoch: 10,
     certificates: [cert(1, 'a'), cert(4, 'b')],
     actions: [
@@ -39,7 +35,6 @@ function fixture(): ImpactSnapshot {
         chain_id: 'b'.repeat(56),
         tx_hash: '2'.repeat(64),
         index: 0,
-        tx_index: 0,
         slot: '400',
         epoch: 4,
         timestamp: '2026-01-01T00:00:00Z',
@@ -51,7 +46,6 @@ function fixture(): ImpactSnapshot {
         chain_id: 'b'.repeat(56),
         tx_hash: '3'.repeat(64),
         index: 0,
-        tx_index: 0,
         slot: '500',
         epoch: 5,
         timestamp: '2026-01-02T00:00:00Z',
@@ -63,7 +57,6 @@ function fixture(): ImpactSnapshot {
         chain_id: 'b'.repeat(56),
         tx_hash: '4'.repeat(64),
         index: 0,
-        tx_index: 0,
         slot: '600',
         epoch: 6,
         timestamp: '2026-01-03T00:00:00Z',

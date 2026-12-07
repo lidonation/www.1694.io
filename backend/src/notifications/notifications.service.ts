@@ -1,31 +1,51 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { z } from 'zod';
+import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { createNotificationDto } from 'src/dto/createNotificationDto';
 import { Signature } from 'src/entities/signatures.entity';
+import { readActionSummaries } from 'src/governance-actions/action-summaries';
+import { drepIdAliasKey } from 'src/governance/drep-stake.util';
+import { GatewayActions, mapBounded } from 'src/governance/gateway-actions';
+import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { NotificationRepository } from 'src/repository/voltaire/notifications.repository';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
 import { SynctimeRepository } from 'src/repository/voltaire/synctime.repository';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { stakeAddressBech32 } from 'src/voter/stake-address';
 
-type NotificationEvent =
-  //for reference
+const PAGE = 100;
+const ACTIVE_SIGNER_MS = 14 * 24 * 60 * 60 * 1000;
+const FIRST_RUN_MS = 60 * 60 * 1000;
+const TIMELINE_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
 
-  | 'note_creation'
-  | 'voting'
-  | 'comment_on_note'
-  | 'reply_to_comment'
-  | 'reaction_to_note'
-  | 'reaction_to_comment';
+const voteRow = z.object({
+  proposal_tx_hash: z.string().regex(/^[0-9a-f]{64}$/),
+  proposal_cert_index: z.number().int().nonnegative(),
+  voter: z.string().min(1),
+  vote: z.string().min(1),
+  voted_at: z.string().min(1),
+});
+type GatewayDrepVote = z.infer<typeof voteRow>;
+
+const actionRef = (vote: GatewayDrepVote) =>
+  `${vote.proposal_tx_hash}#${vote.proposal_cert_index}`;
+
+function validDate(value: string | Date | null | undefined): Date | null {
+  const time =
+    value instanceof Date ? value.getTime() : Date.parse(value ?? '');
+  return Number.isFinite(time) ? new Date(time) : null;
+}
 
 @Injectable()
 export class NotificationsService {
+  private readonly logger = new Logger(NotificationsService.name);
+
   constructor(
     private readonly notificationRepository: NotificationRepository,
     private readonly signatureRepository: SignatureRepository,
     private readonly synctimeRepository: SynctimeRepository,
-    @InjectDataSource('default')
-    private readonly voltaireDb: DataSource,
+    private readonly chain: BlockfrostService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   async getNotifications(ownerId: string) {
@@ -104,66 +124,141 @@ export class NotificationsService {
     return this.notificationRepository.bulkDelete(notificationIds);
   }
 
-  async processEntityVoteNotifications(
-    signature: Signature,
-    lastSyncTime: Date,
-  ) {
+  /**
+   * Notifies each recently active signer of the votes its DRep cast since the
+   * last run. The run reads DRep votes newest first and stops at the watermark,
+   * which advances only after every notification is written: a gateway
+   * failure defers the whole run to the next hour.
+   */
+  async processVoteNotifications(): Promise<void> {
+    let votes: GatewayDrepVote[];
+    let through: Date;
+    let signers: Signature[];
+    let targets: Map<number, string | null>;
     try {
-      // Get all the events since the last sync
-      const timeSinceLastSync = lastSyncTime || signature.lastSignedIn;
-
-      // Get current delegation for the user
-      const delegationData = await this.voltaireDb.query(
-        `SELECT dd.drep_id, d.given_name
-         FROM drep_delegators dd
-         LEFT JOIN dreps d ON d.drep_id = dd.drep_id
-         WHERE dd.stake_address = $1
-         ORDER BY dd.updated_at DESC
-         LIMIT 1`,
-        [signature.stakeKey],
-      );
-
-      if (!delegationData || delegationData.length === 0) {
-        // console.log('No delegation found for user');
-        return 'Done';
+      const [synctime] = await this.synctimeRepository.getLatest();
+      ({ votes, through } = await this.readNewVotes(
+        validDate(synctime?.lastSyncTime),
+      ));
+      if (!votes.length) {
+        await this.synctimeRepository.updateSyncTime(through);
+        return;
       }
-
-      const delegatedTo = delegationData[0];
-
-      // Get voting activity for the delegated DRep since last sync
-      const votingActivity = await this.voltaireDb.query(
-        `SELECT pv.*, p.title, p.type, p.created_at as proposal_created_at
-         FROM proposal_votes pv
-         LEFT JOIN proposals p ON p.id = pv.proposal_id
-         WHERE pv.voter = $1 AND pv.created_at > $2
-         ORDER BY pv.created_at DESC`,
-        [delegatedTo.drep_id, timeSinceLastSync],
+      const cutoff = Date.now() - ACTIVE_SIGNER_MS;
+      signers = ((await this.signatureRepository.findAll()) ?? []).filter(
+        (s) => s.stakeKey && new Date(s.lastSignedIn).getTime() >= cutoff,
       );
-
-      for (const vote of votingActivity) {
-        // Check if voter is the recipient, skip if so
-        if (signature.voterId === vote.voter) {
-          continue;
-        }
-
-        const timeVoted = new Date(vote.created_at).getTime();
-        const notificationContent = this.newVoteOnProposalNotification(
-          timeVoted,
-          delegatedTo.drep_id,
-          vote.vote,
-        );
-
-        await this.createNotification(
-          notificationContent,
-          signature.id,
-          vote.created_at,
-        );
-      }
-
-      return 'Done';
+      targets = await this.delegationTargets(signers);
     } catch (error) {
-      console.log('Error while processing vote notifications', error);
-      throw error;
+      this.logger.warn(
+        `Vote notifications deferred (${gatewayFailureReason(error)})`,
+      );
+      return;
+    }
+    const byDrep = new Map<string, GatewayDrepVote[]>();
+    for (const vote of votes) {
+      const key = drepIdAliasKey(vote.voter);
+      byDrep.set(key, [...(byDrep.get(key) ?? []), vote]);
+    }
+    const deliveries = signers.flatMap((signer) => {
+      const target = targets.get(signer.id);
+      if (!target) return [];
+      const key = drepIdAliasKey(target);
+      if (signer.voterId && drepIdAliasKey(signer.voterId) === key) return [];
+      return (byDrep.get(key) ?? []).map((vote) => ({ signer, vote }));
+    });
+    const titles = await this.actionTitles(deliveries.map((d) => d.vote));
+    for (const { signer, vote } of deliveries) {
+      const votedAt = new Date(vote.voted_at);
+      await this.createNotification(
+        this.newVoteOnProposalNotification(
+          votedAt.getTime(),
+          vote.voter,
+          vote.vote,
+          titles.get(actionRef(vote)),
+        ),
+        signer.id,
+        votedAt,
+      );
+    }
+    await this.synctimeRepository.updateSyncTime(through);
+  }
+
+  private async readNewVotes(
+    since: Date | null,
+  ): Promise<{ votes: GatewayDrepVote[]; through: Date }> {
+    const votes: GatewayDrepVote[] = [];
+    let floor = since?.getTime() ?? null;
+    let after: string | null = null;
+    // The watermark is the newest vote read, never the gateway's sync time: a
+    // block indexed after that time can carry an earlier block time.
+    const read = (lowest: number) => ({
+      votes,
+      through: new Date(votes.length ? votes[0].voted_at : lowest),
+    });
+    const seen = new Set<string>();
+    for (;;) {
+      const answer = await this.chain.readGatewayGovernance<unknown>('votes', {
+        voter_role: 'drep',
+        order: 'desc',
+        limit: PAGE,
+        ...(after ? { after } : {}),
+      });
+      const lowest = (floor ??= Date.parse(answer.updated_at) - FIRST_RUN_MS);
+      const rows = z.array(voteRow).parse(answer.data);
+      const fresh = rows.filter((row) => Date.parse(row.voted_at) > lowest);
+      votes.push(...fresh);
+      after = answer.next_cursor ?? null;
+      if (!after || fresh.length < rows.length) return read(lowest);
+      if (seen.has(after)) throw new Error('Repeated vote cursor');
+      seen.add(after);
+    }
+  }
+
+  /**
+   * Each signer's current DRep. An address the provider does not know (404)
+   * or rejects as malformed (400) has none, so one bad row cannot hold back
+   * every other signer's notifications.
+   */
+  private async delegationTargets(
+    signers: Signature[],
+  ): Promise<Map<number, string | null>> {
+    const targets = await mapBounded(signers, async (signer) => {
+      try {
+        const info = (await this.chain.getStakeAddressInfo(
+          stakeAddressBech32(signer.stakeKey),
+        )) as { drep_id?: string | null } | null;
+        return info?.drep_id ?? null;
+      } catch (error) {
+        if (
+          error instanceof HttpException &&
+          [400, 404].includes(error.getStatus())
+        )
+          return null;
+        throw error;
+      }
+    });
+    return new Map(signers.map((signer, i) => [signer.id, targets[i]]));
+  }
+
+  private async actionTitles(
+    votes: GatewayDrepVote[],
+  ): Promise<Map<string, string | null>> {
+    if (!votes.length) return new Map();
+    try {
+      const summaries = await readActionSummaries(
+        this.gateway,
+        votes.map(actionRef),
+        null,
+      );
+      return new Map(
+        [...summaries].map(([ref, summary]) => [ref, summary.title]),
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Vote notification titles unavailable (${gatewayFailureReason(error)})`,
+      );
+      return new Map();
     }
   }
 
@@ -171,51 +266,25 @@ export class NotificationsService {
     timeVoted: number,
     drepId: string,
     voteType: string,
+    actionTitle?: string | null,
   ) {
+    const link = `/dreps/${drepId}?start=${timeVoted - TIMELINE_WINDOW_MS}&end=${timeVoted}`;
+    const label = actionTitle?.replace(/[[\]]/g, '').trim();
     return {
       title: 'Proposal Vote',
-      message: `The [drep](/dreps/${drepId}) you have delegated to has just voted ${voteType} on this [proposal](/dreps/${drepId}?start=${timeVoted - 5 * 24 * 60 * 60 * 1000}&end=${timeVoted}).`,
+      message: `The [drep](/dreps/${drepId}) you have delegated to has just voted ${voteType} on ${label ? `[${label}](${link})` : `this [proposal](${link})`}.`,
       type: 'info' as const,
     };
   }
 
-  // Will purge notifications older than 90 days and process vote notifications every hour
   @Cron(CronExpression.EVERY_HOUR)
   private async notificationProcessAndPurge() {
-    const synctime = await this.synctimeRepository.getLatest();
-
-    // Get all signatures
-    const signatures = await this.signatureRepository.findAll();
-
-    if (signatures) {
-      for (const sig of signatures) {
-        // Check if the signer sign in is less than 2 wks old
-        if (
-          new Date(sig.lastSignedIn).getTime() <
-          new Date().getTime() - 14 * 24 * 60 * 60 * 1000
-        ) {
-          // Skip to save resources. unwise to notify inactive users
-          continue;
-        }
-        await this.processEntityVoteNotifications(
-          sig,
-          new Date(synctime[0]?.lastSyncTime),
-        );
-      }
-    }
-
-    // Get notifications older than 90 days
+    await this.processVoteNotifications();
     const oldNotifications =
       await this.notificationRepository.findOlderThan(90);
-
-    if (oldNotifications.length > 0) {
+    if (oldNotifications.length > 0)
       await this.bulkDeleteNotifications(
         oldNotifications.map((notif) => notif.id?.toString()),
       );
-      // console.log(`${oldNotifications.length} notifications purged`);
-    }
-
-    // Update sync time
-    await this.synctimeRepository.updateSyncTime(new Date());
   }
 }
