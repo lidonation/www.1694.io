@@ -193,7 +193,7 @@ describe('who may see the review area (spec 18 section 3)', () => {
     ).toBeVisible();
   });
 
-  test.each(['ties', 'entities'] as const)(
+  test.each(['ties'] as const)(
     '%s opens with a plain panel, claiming nothing waits',
     async (section) => {
       api({ '/entity-review/queues': counts });

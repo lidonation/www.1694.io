@@ -226,6 +226,13 @@ const read = async <T extends z.ZodType>(
   signal?: AbortSignal,
 ): Promise<z.infer<T>> =>
   schema.parse(await (await request(path, signal)).json());
+/** The review API's transport and shared shapes, for the look-up's own requests (#618). */
+export {
+  entityPage as reviewPageSchema,
+  read as readReview,
+  request as reviewRequest,
+  reviewEntity as reviewEntitySchema,
+};
 
 /** What waits in each queue: the account menu and the column share this call. */
 export const getReviewCounts = (signal?: AbortSignal) =>

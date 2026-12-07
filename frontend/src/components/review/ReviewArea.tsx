@@ -33,6 +33,7 @@ import { ChangesItemPage, ChangesList } from './ChangesQueue';
 import { ClaimItem, ClaimsList } from './ClaimsQueue';
 import { DisputeItem, DisputesList } from './DisputesQueue';
 import { PlutusItemPage, PlutusList } from './PlutusQueue';
+import { ReviewEntitiesList, ReviewEntityPage } from './ReviewEntities';
 import { ActionSurveyPin } from './ActionSurveyPin';
 import { useReviewCounts, useReviewSession } from './useReview';
 
@@ -99,6 +100,7 @@ function QueuePage({
   else if (section === 'disputes') content = <DisputesList />;
   else if (section === 'changes') content = <ChangesList />;
   else if (section === 'plutus') content = <PlutusList />;
+  else if (section === 'entities') content = <ReviewEntitiesList />;
   else if (section === 'action-surveys') content = <ActionSurveyPin />;
   else content = <Unbuilt section={section} />;
   return (
@@ -207,7 +209,8 @@ function ReviewItem({ section, id }: { section: ReviewSection; id: string }) {
   if (section === 'disputes') return <DisputeItem id={id} />;
   if (section === 'changes') return <ChangesItemPage slug={id} />;
   if (section === 'plutus') return <PlutusItemPage id={id} />;
-  // The look-up of one entity (#618): reached from a dispute's "Change it".
+  // The look-up of one entity (#618), also reached from a dispute's "Change it".
+  if (section === 'entities') return <ReviewEntityPage key={id} slug={id} />;
   return (
     <>
       <ReviewCrumbs section={section} item={id} />
