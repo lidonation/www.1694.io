@@ -5,10 +5,9 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
-import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { cachedChainEpoch } from '../governance/profile-metrics';
+import { actionStatus, GatewayActions } from '../governance/gateway-actions';
+import { gatewayFailureReason } from '../governance/gateway-failure';
+import { publicActionType } from '../governance-actions/action-record';
 import { isoDate } from '../governance-actions/governance-action-freshness';
 import {
   governanceActionTypes,
@@ -23,11 +22,7 @@ import type {
   GovernanceActionAnalytics,
   GovernanceActionData,
 } from './governance-action-analytics.types';
-import {
-  ACTIONS_ON_RECORD_FROM,
-  ACTION_ANALYTICS_SQL,
-  ACTION_DEPOSITS_SQL,
-} from './governance-action-analytics.sql';
+import { ACTIONS_ON_RECORD_FROM, GatewayTreasury } from './gateway-treasury';
 import { clampedPeriod, MAX_PERIOD_EPOCHS } from './analytics-period';
 
 interface ActionRow {
@@ -36,7 +31,6 @@ interface ActionRow {
   submission_epoch: number | null;
   ratified_epoch: number | null;
   enacted_epoch: number | null;
-  facts_version: number;
   status: GovernanceActionStatus;
   status_now: GovernanceActionStatus;
   closed_epoch: number | null;
@@ -49,14 +43,9 @@ interface Snapshot {
   actions: ActionRow[];
   voting: { epoch: number; count: number }[];
 }
-interface DepositSnapshot {
-  latest_epoch: number | null;
-  read_at: string | null;
-  points: { epoch: number; amount: string }[];
-}
 const TYPES = Object.keys(governanceActionTypes) as GovernanceActionType[];
-const ACTION_SOURCE = 'proposals / governance sync';
-const DEPOSIT_SOURCE = 'db-sync / treasury history';
+const ACTION_SOURCE = 'Cardano gateway / proposals';
+const DEPOSIT_SOURCE = 'Cardano gateway / treasury';
 function median(values: number[]): number | null {
   if (!values.length) return null;
   const sorted = values.toSorted((a, b) => a - b);
@@ -80,7 +69,7 @@ function source(
     name,
     latestEpoch: row?.latest_epoch ?? null,
     readAt: isoDate(row?.read_at ?? null),
-    readAtKind: 'successful_sync',
+    readAtKind: 'record_update',
   };
 }
 function part<T>(
@@ -190,10 +179,12 @@ function actionData(s: Snapshot, from: number): GovernanceActionData {
 @Injectable()
 export class GovernanceActionAnalyticsService {
   private readonly logger = new Logger(GovernanceActionAnalyticsService.name);
+  private actionFailureLogged = false;
+
   constructor(
-    @InjectDataSource() private readonly db: DataSource,
     @Inject(ConfigService) private readonly config: ConfigService,
-    @Inject(BlockfrostService) private readonly chain: BlockfrostService,
+    @Inject(GatewayActions) private readonly gateway: GatewayActions,
+    @Inject(GatewayTreasury) private readonly treasury: GatewayTreasury,
   ) {}
 
   async getActions(query: TreasuryQuery): Promise<GovernanceActionAnalytics> {
@@ -202,71 +193,147 @@ export class GovernanceActionAnalyticsService {
       throw new ServiceUnavailableException(
         'Governance analytics is not configured for this network',
       );
-    const chainEpoch = await cachedChainEpoch(this.chain);
-    const snapshot = await this.read<Snapshot>(
-      ACTION_ANALYTICS_SQL,
-      [query.from ?? null, query.to ?? null, chainEpoch],
-      ACTION_SOURCE,
-    );
-    const horizon = chainEpoch ?? snapshot?.latest_epoch;
-    if (horizon === null || horizon === undefined)
+    const [chainEpoch, ledger] = await Promise.all([
+      this.treasury.tip(),
+      this.gateway
+        .snapshot()
+        .then((value) => {
+          this.actionFailureLogged = false;
+          return value;
+        })
+        .catch((error: unknown) => {
+          if (!this.actionFailureLogged) {
+            this.actionFailureLogged = true;
+            this.logger.warn(
+              `Governance action analytics unavailable (${gatewayFailureReason(error)})`,
+            );
+          }
+          return null;
+        }),
+    ]);
+    const horizon = chainEpoch ?? ledger?.epoch;
+    if (horizon === undefined)
       throw new ServiceUnavailableException(
-        'The current epoch and proposal sync are unavailable',
+        'The current epoch and gateway proposals are unavailable',
       );
     const period = clampedPeriod(query, horizon, MAX_PERIOD_EPOCHS);
     const { from, to } = period;
-    const receipt =
-      snapshot?.latest_epoch !== null &&
-      snapshot?.latest_epoch !== undefined &&
-      isoDate(snapshot.read_at) !== null;
+    const first = Math.max(ACTIONS_ON_RECORD_FROM, from);
+    const now = ledger ? Math.min(horizon, ledger.epoch) : null;
+    const through = now === null ? null : Math.min(to, now);
+    const sourceInfo = ledger
+      ? { latest_epoch: ledger.epoch, read_at: ledger.updatedAt }
+      : null;
+    const eligible =
+      ledger?.actions.filter(
+        (a) =>
+          a.submitted_epoch === null ||
+          (a.submitted_epoch >= ACTIONS_ON_RECORD_FROM &&
+            a.submitted_epoch <= now),
+      ) ?? [];
+    const actionRows = eligible.map((a): ActionRow => {
+      const closing = [
+        a.ratified_epoch,
+        a.enacted_epoch,
+        a.expired_epoch,
+        a.dropped_epoch,
+        a.expiration === null ? null : a.expiration + 1,
+      ].filter((epoch): epoch is number => epoch !== null);
+      return {
+        id: a.id,
+        type: publicActionType.get(a.governance_type) ?? null,
+        submission_epoch: a.submitted_epoch,
+        ratified_epoch: a.ratified_epoch,
+        enacted_epoch: a.enacted_epoch,
+        status: actionStatus(a, through, true),
+        status_now: actionStatus(a, now, true),
+        closed_epoch: closing.length === 0 ? null : Math.min(...closing),
+      };
+    });
     const known =
-      receipt &&
-      snapshot.actions.every(
-        (p) =>
-          p.facts_version >= 1 &&
-          p.submission_epoch !== null &&
-          p.type !== null &&
-          (p.enacted_epoch === null ||
-            (p.type !== 'info' &&
-              p.ratified_epoch !== null &&
-              p.submission_epoch <= p.ratified_epoch &&
-              p.ratified_epoch <= p.enacted_epoch)),
+      sourceInfo !== null &&
+      isoDate(sourceInfo.read_at) !== null &&
+      actionRows.every(
+        (a) =>
+          a.type !== null &&
+          a.submission_epoch !== null &&
+          (a.enacted_epoch === null ||
+            (a.type !== 'info' &&
+              a.ratified_epoch !== null &&
+              a.submission_epoch <= a.ratified_epoch &&
+              a.ratified_epoch <= a.enacted_epoch)),
       );
-    const actionReasons: string[] = [];
-    if (!receipt) actionReasons.push('proposals_sync_unavailable');
-    else if (!known) actionReasons.push('proposal_facts_incomplete');
-    else if (to > snapshot.through_epoch)
-      actionReasons.push('proposals_behind');
-    const actions = part(
-      source(ACTION_SOURCE, snapshot),
-      known ? actionData(snapshot, from) : null,
-      actionReasons,
-    );
-    const deposits = await this.read<DepositSnapshot>(
-      ACTION_DEPOSITS_SQL,
-      [network, from, to],
-      DEPOSIT_SOURCE,
-    );
-    const hasDeposits =
-      deposits?.latest_epoch !== null &&
-      deposits?.latest_epoch !== undefined &&
-      isoDate(deposits.read_at) !== null;
-    const depositReasons: string[] = [];
-    if (!hasDeposits) depositReasons.push('deposit_history_unavailable');
-    else {
-      if (deposits.latest_epoch < to)
-        depositReasons.push('deposit_history_behind');
-      if (
-        deposits.points.length !==
-        Math.max(
-          0,
-          Math.min(to, deposits.latest_epoch) -
-            Math.max(ACTIONS_ON_RECORD_FROM, from) +
-            1,
-        )
-      )
-        depositReasons.push('deposit_history_gap');
+    const voting: Snapshot['voting'] = [];
+    if (known && through !== null) {
+      const changes = new Map<number, number>();
+      for (const action of actionRows) {
+        if (action.submission_epoch === null) continue;
+        const start = Math.max(action.submission_epoch, first);
+        const close = Math.min(action.closed_epoch ?? through + 1, through + 1);
+        if (start >= close) continue;
+        changes.set(start, (changes.get(start) ?? 0) + 1);
+        changes.set(close, (changes.get(close) ?? 0) - 1);
+      }
+      let count = 0;
+      for (let epoch = first; epoch <= through; epoch++) {
+        count += changes.get(epoch) ?? 0;
+        voting.push({ epoch, count });
+      }
     }
+    const actions = part(
+      source(ACTION_SOURCE, sourceInfo),
+      known && through !== null && through >= from
+        ? actionData(
+            {
+              ...sourceInfo,
+              now_epoch: now,
+              through_epoch: through,
+              actions: actionRows,
+              voting,
+            },
+            from,
+          )
+        : null,
+      !ledger
+        ? ['gateway_proposals_unavailable']
+        : !known
+          ? ['proposal_facts_incomplete']
+          : through < to
+            ? ['proposals_behind']
+            : [],
+    );
+    const deposits = await this.treasury.read(first, to);
+    const newest = deposits.reduce<(typeof deposits)[number] | null>(
+      (latest, p) =>
+        !latest || Date.parse(p.updatedAt) > Date.parse(latest.updatedAt)
+          ? p
+          : latest,
+      null,
+    );
+    const depositSource = source(
+      DEPOSIT_SOURCE,
+      newest
+        ? { latest_epoch: newest.tipEpoch, read_at: newest.updatedAt }
+        : null,
+    );
+    const depositPart =
+      first > to
+        ? part(depositSource, [])
+        : part(
+            depositSource,
+            deposits.length
+              ? deposits.map(({ epoch, amount }) => ({ epoch, amount }))
+              : null,
+            deposits.length === 0
+              ? ['deposit_history_unavailable']
+              : deposits.length < to - first + 1
+                ? ['deposit_history_gap']
+                : [],
+          );
+    if (actions.data === null && depositPart.data === null)
+      throw new ServiceUnavailableException(
+        'Governance action analytics are unavailable',
+      );
     return {
       network,
       chainEpoch,
@@ -275,26 +342,7 @@ export class GovernanceActionAnalyticsService {
         horizonSource: chainEpoch === null ? 'proposals_sync' : 'chain',
       },
       actions,
-      depositsLocked: part(
-        source(DEPOSIT_SOURCE, deposits),
-        hasDeposits ? deposits.points : null,
-        depositReasons,
-      ),
+      depositsLocked: depositPart,
     };
-  }
-  private async read<T>(
-    sql: string,
-    params: unknown[],
-    name: string,
-  ): Promise<T | null> {
-    try {
-      return (await this.db.query<T[]>(sql, params))[0] ?? null;
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : 'unknown error';
-      this.logger.warn(
-        `Governance action analytics source ${name} failed: ${reason}`,
-      );
-      return null;
-    }
   }
 }
