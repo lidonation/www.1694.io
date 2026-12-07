@@ -89,20 +89,21 @@ export function DrepQueue({
   });
   const rows = useMemo(
     () =>
-      (query.data?.actions ?? []).map((action) => ({
-        ...action,
-        queueStatus: queueStatus(
-          action.status,
-          readDraft(session.credential, action.action),
-        ),
-        hasRationale: Boolean(
-          readRationaleDraft({
-            network: CONFIGURED_NETWORK_ID,
-            credential: session.credential,
-            actionRef: action.action,
-          })?.text.trim(),
-        ),
-      })),
+      (query.data?.actions ?? []).map((action) => {
+        const rationale = readRationaleDraft({
+          network: CONFIGURED_NETWORK_ID,
+          credential: session.credential,
+          actionRef: action.action,
+        });
+        return {
+          ...action,
+          queueStatus: queueStatus(
+            action.status,
+            readDraft(session.credential, action.action),
+          ),
+          hasRationale: Boolean(rationale?.text.trim() || rationale?.checklist),
+        };
+      }),
     [query.data, session.credential],
   );
   const counts = countByFilter(rows.map((row) => row.queueStatus));

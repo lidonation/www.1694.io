@@ -132,11 +132,11 @@ it('reopens a mobile rationale and retries IPFS publishing without a vote', () =
   cy.visit(path);
   cy.contains('a', 'Add rationale').click();
   cy.location('pathname').should('equal', `${path}/rationale`);
-  cy.get('textarea').type(text);
+  cy.get('textarea[name=rationale]').type(text);
   cy.contains('Draft saved on this device.');
   cy.reload();
-  cy.get('textarea').should('have.value', text);
-  cy.get('form button[type=submit]').click();
+  cy.get('textarea[name=rationale]').should('have.value', text);
+  cy.contains('button[type=submit]', /^Review$/).click();
   cy.focused().should('have.text', 'Review rationale');
   cy.contains('A rationale is public and cannot be withdrawn');
   cy.get('@publish.all').should('have.length', 0);
@@ -149,4 +149,64 @@ it('reopens a mobile rationale and retries IPFS publishing without a vote', () =
   cy.contains('No vote was sent.');
   cy.contains('a', 'Back to the action').click();
   cy.contains('Rationale published and ready to attach to a vote.');
+});
+
+it('keeps checklist marks on this device and reviews the opted-in text on mobile', () => {
+  signedIn('drep');
+  cy.intercept('GET', `${backend()}/constitution`, {
+    network: 'preview',
+    ledgerStatus: 'unmatched',
+    inForceVersionId: null,
+    ledgerConstitution: {
+      anchor: {
+        url: 'https://example.test/constitution',
+        hash: 'b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52',
+      },
+      guardrailsScriptHash: null,
+    },
+    versions: [],
+  }).as('constitution');
+  cy.viewport(375, 640);
+  cy.visit(`/en/voting-center/actions/${id}/rationale`);
+  cy.wait('@constitution');
+  cy.contains('h2', 'Check the action against the Constitution');
+  cy.contains('li', 'The action links its document by URL and hash').within(
+    () => {
+      cy.contains('button', /^Yes$/).focus();
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.contains('button', /^Yes$/).should(
+        'have.attr',
+        'aria-pressed',
+        'true',
+      );
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.contains('button', /^Yes$/).should(
+        'have.attr',
+        'aria-pressed',
+        'false',
+      );
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.get('textarea').type('Checked locally.');
+    },
+  );
+  cy.reload();
+  cy.contains('1 of 10 marked · 1 yes · 0 no · 0 not sure');
+  cy.contains('li', 'The action links its document by URL and hash')
+    .find('textarea')
+    .should('have.value', 'Checked locally.');
+  cy.document().then(({ documentElement }) => {
+    expect(documentElement.scrollWidth).to.be.at.most(
+      documentElement.clientWidth,
+    );
+  });
+  cy.get('textarea[name=rationale]').type('My vote rationale.');
+  cy.contains('label', 'Add the checklist to my rationale')
+    .find('[role=checkbox]')
+    .focus();
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.focused().should('have.attr', 'aria-checked', 'true');
+  cy.contains('button[type=submit]', /^Review rationale$/).click();
+  cy.focused().should('have.text', 'Review rationale');
+  cy.contains('Constitutionality checklist: my own reading');
+  cy.contains('li', 'My comment: Checked locally.');
 });

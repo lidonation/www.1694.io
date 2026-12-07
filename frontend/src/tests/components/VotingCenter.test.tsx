@@ -8,6 +8,8 @@ import { drepKeyHashToBech32 } from '@/lib/cardano/address';
 import { blake2bHex } from 'blakejs';
 import { drepVote } from '@/lib/cardano/governance';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { constitutionChecklistV1 } from '@/lib/votingCenter/constitutionChecklist.v1';
 import {
   readPublishedRationaleAnchor,
   readRationaleDraft,
@@ -187,8 +189,23 @@ const review = {
   },
 };
 
+function constitutionHistory(hash = constitutionChecklistV1.anchorHash) {
+  return {
+    network: CONFIGURED_NETWORK,
+    ledgerStatus: 'unmatched',
+    inForceVersionId: null,
+    ledgerConstitution: {
+      anchor: { url: 'https://example.test/constitution', hash },
+      guardrailsScriptHash: null,
+    },
+    versions: [],
+  };
+}
+
 beforeEach(() => {
   api.get.mockImplementation((url: string) => {
+    if (url === '/constitution')
+      return Promise.resolve({ data: constitutionHistory() });
     if (url === '/auth/governance/session')
       return api.session
         ? Promise.resolve({ data: api.session })
@@ -468,8 +485,10 @@ test('reopens the draft from the queue and uploads only the reviewed bytes befor
     text,
   );
   expect(
-    reopened.container.querySelector('[data-constitutionality-checklist-slot]'),
-  ).not.toBeNull();
+    screen.getByRole('heading', {
+      name: 'Check the action against the Constitution',
+    }),
+  ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Review' }));
   expect(
     await screen.findByRole('heading', { name: 'Review rationale' }),
@@ -559,12 +578,16 @@ test('a private note copy stays local and requires acknowledgement after reopeni
   expect(
     await screen.findByText(/One image in the note is not included/),
   ).toBeVisible();
-  expect(screen.getByRole('textbox')).toHaveValue('Private Markdown');
+  expect(screen.getByRole('textbox', { name: 'Rationale' })).toHaveValue(
+    'Private Markdown',
+  );
   expect(api.post).not.toHaveBeenCalled();
   expect(Object.values(localStorage).join('')).not.toContain('Private note');
   first.unmount();
   renderPage(<VotingCenterAction id={id} rationale />);
-  expect(await screen.findByRole('textbox')).toHaveValue('Private Markdown');
+  expect(await screen.findByRole('textbox', { name: 'Rationale' })).toHaveValue(
+    'Private Markdown',
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Review' }));
   const publish = await screen.findByRole('button', {
     name: 'Publish to IPFS',
@@ -1002,4 +1025,201 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
     identity.mockRestore();
     vi.unstubAllGlobals();
   }
+});
+
+test('marks and clears items, saves them locally, and publishes only the opted-in marks in checklist order', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  const id = canonicalGovernanceActionId(ref)!;
+  const page = <VotingCenterAction id={id} rationale />;
+  const first = renderPage(page);
+  const card = await screen.findByRole('region', {
+    name: 'Check the action against the Constitution',
+  });
+  const group = within(card).getByRole('group', { name: /links its document/ });
+  const yes = within(group).getByRole('button', { name: 'Yes' });
+  const no = within(group).getByRole('button', { name: 'No' });
+  fireEvent.click(yes);
+  expect(yes).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(no);
+  expect(yes).toHaveAttribute('aria-pressed', 'false');
+  expect(no).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(no);
+  expect(no).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(
+    within(
+      within(card).getByRole('group', { name: /independent audits/ }),
+    ).getByRole('button', { name: 'No' }),
+  );
+  fireEvent.input(
+    within(card).getByRole('textbox', { name: /independent audits/ }),
+    { target: { value: 'I asked for an auditor.' } },
+  );
+  fireEvent.click(yes);
+  fireEvent.input(
+    within(card).getByRole('textbox', { name: /supporting material/ }),
+    { target: { value: 'Unmarked comment stays private.' } },
+  );
+  expect(
+    within(card).getByText('2 of 10 marked · 1 yes · 1 no · 0 not sure'),
+  ).toBeVisible();
+  expect(
+    within(card).getByRole('link', { name: /^Article II, Section 6\.1/ }),
+  ).toHaveAttribute(
+    'href',
+    `${CONFIGURED_NETWORK === 'preview' ? 'https://www.1694.io' : ''}/en/learn/cardano-governance-constitution?version=2.4#article-ii-section-6`,
+  );
+  expect(api.post).not.toHaveBeenCalled();
+  first.unmount();
+  renderPage(page);
+  const include = await screen.findByRole('checkbox', {
+    name: 'Add the checklist to my rationale',
+  });
+  expect(include).not.toBeChecked();
+  expect(
+    screen.getByRole('textbox', { name: /independent audits/ }),
+  ).toHaveValue('I asked for an auditor.');
+  fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
+    target: { value: 'My vote rationale.' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  await screen.findByRole('heading', { name: 'Review rationale' });
+  expect(
+    screen.queryByText(/Constitutionality checklist:/),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit rationale' }));
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: 'Add the checklist to my rationale' }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Review rationale' }));
+  expect(
+    await screen.findByText(/Constitutionality checklist: my own reading/),
+  ).toBeVisible();
+  expect(
+    screen.getByText(/I asked for an auditor/, { selector: 'li' }),
+  ).toBeVisible();
+  const url = `ipfs://bafy${'a'.repeat(55)}`;
+  api.post.mockResolvedValue({ data: { url } });
+  fireEvent.click(screen.getByRole('button', { name: 'Publish to IPFS' }));
+  await screen.findByRole('heading', { name: 'Rationale published to IPFS' });
+  expect(api.post).toHaveBeenCalledTimes(1);
+  const [endpoint, body] = api.post.mock.calls[0];
+  expect(endpoint).toMatch(/\/rationale$/);
+  expect(JSON.parse(body.metadataText).body.comment).toBe(
+    [
+      'My vote rationale.',
+      '',
+      'Constitutionality checklist: my own reading, checklist version 1, Constitution in force since epoch 609.',
+      '- Yes: The action links its document by URL and hash, and the document is the one on chain (Article II, Section 6.1)',
+      '- No: It sets aside ada for periodic independent audits and oversight metrics (Article II, Section 7.4) My comment: I asked for an auditor.',
+    ].join('\n'),
+  );
+  expect(
+    readPublishedRationaleAnchor({
+      actionRef: ref,
+      credential: drep,
+      network: CONFIGURED_NETWORK_ID,
+    })?.anchorDataHash,
+  ).toBe(blake2bHex(body.metadataText as string, undefined, 32));
+});
+
+test('allows retrying constitution status, keeps mismatched-version marks and rejects overlong included content', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const get = api.get.getMockImplementation()!;
+  let first = true;
+  api.get.mockImplementation((url: string) => {
+    if (url !== '/constitution') return get(url);
+    if (first) {
+      first = false;
+      return Promise.reject(failed(503));
+    }
+    return Promise.resolve({ data: constitutionHistory(hash(9)) });
+  });
+  const ref = `${hash(1)}#0`;
+  const scope = {
+    actionRef: ref,
+    credential: drep,
+    network: CONFIGURED_NETWORK_ID,
+  };
+  saveRationaleDraft(scope, {
+    text: 'My rationale.',
+    privateSource: false,
+    publication: null,
+    checklist: {
+      version: 1,
+      actionType: 'treasury-withdrawal',
+      include: true,
+      answers: {
+        'common.anchor': { mark: 'unsure', comment: 'x'.repeat(201) },
+      },
+    },
+  });
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(ref)!} rationale />,
+  );
+  expect(
+    await screen.findByText(/Could not check which Constitution/),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(
+    await screen.findByText(/The Constitution changed since you marked this/),
+  ).toBeVisible();
+  const group = screen.getByRole('group', { name: /links its document/ });
+  expect(
+    within(group).getByRole('button', { name: 'Not sure' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText(/This comment is 201 characters/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    /Shorten the marked checklist comments/,
+  );
+  fireEvent.input(screen.getByRole('textbox', { name: /links its document/ }), {
+    target: { value: 'x'.repeat(200) },
+  });
+  fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
+    target: { value: 'x'.repeat(10_000) },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByRole('alert')).toHaveTextContent(/10,000/);
+  expect(readRationaleDraft(scope)?.checklist?.version).toBe(1);
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('shows saved checklist marks and comments read only after the action closes', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url.endsWith('/review') ? Promise.reject(failed(404)) : get(url),
+  );
+  const ref = `${hash(1)}#0`;
+  const id = canonicalGovernanceActionId(ref)!;
+  saveRationaleDraft(
+    { actionRef: ref, credential: drep, network: CONFIGURED_NETWORK_ID },
+    {
+      text: '',
+      privateSource: false,
+      publication: null,
+      checklist: {
+        version: 1,
+        actionType: 'info',
+        include: true,
+        answers: {
+          'common.anchor': { mark: 'yes', comment: 'Saved comment.' },
+        },
+      },
+    },
+  );
+  const action = renderPage(<VotingCenterAction id={id} />);
+  expect(
+    await screen.findByRole('link', { name: 'Read saved checklist' }),
+  ).toHaveAttribute('href', `/en/voting-center/actions/${id}/rationale`);
+  action.unmount();
+  renderPage(<VotingCenterAction id={id} rationale />);
+  expect(await screen.findByText(/The checklist is read only/)).toBeVisible();
+  expect(screen.getByText('Saved comment.')).toBeVisible();
+  expect(
+    screen.getByText('1 of 3 marked · 1 yes · 0 no · 0 not sure'),
+  ).toBeVisible();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
 });

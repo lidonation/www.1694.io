@@ -9,6 +9,12 @@ import { RationaleTextEditor } from '@/components/votes/RationaleTextEditor';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { CHECKLIST_COMMENT_LIMIT } from '@/lib/votingCenter/constitutionChecklist.types';
+import { markedChecklistItems } from '@/lib/votingCenter/constitutionChecklist';
+import {
+  checklistRationale,
+  ConstitutionChecklist,
+} from './ConstitutionChecklist';
 import { buildVoteRationaleDocument } from '@/lib/buildVoteRationaleDocument';
 import { profileLookupId } from '@/lib/profileRoute';
 import { ProfileHosting } from '@/lib/profileHosting';
@@ -31,6 +37,7 @@ import {
 type Problem =
   | 'empty'
   | 'tooLong'
+  | 'checklistComments'
   | 'fileFailed'
   | 'uploadFailed'
   | 'closed'
@@ -70,6 +77,7 @@ export function RationaleDraftPage({
 }) {
   const t = useTranslations('votingCenter.rationale');
   const v = useTranslations('votingCenter');
+  const checklist = useTranslations('votingCenter.checklist');
   const n = useTranslations('noteRationale');
   const owner = useTranslations('ownerRationale');
   const auth = useAuth();
@@ -90,12 +98,15 @@ export function RationaleDraftPage({
     () => readRationaleDraft(scope) ?? emptyDraft,
   );
   const [saved, setSaved] = useState<boolean | null>(() =>
-    draft.text ? true : null,
+    draft.text || draft.checklist ? true : null,
   );
   const [stage, setStage] = useState<'write' | 'review' | 'published'>(() =>
     draft.publication ? 'published' : 'write',
   );
-  const [flow, setFlow] = useState<ProfileHosting | null>(null);
+  const [prepared, setPrepared] = useState<{
+    flow: ProfileHosting;
+    text: string;
+  } | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [pending, setPending] = useState(false);
   const operation = useRef<AbortController | null>(null);
@@ -131,21 +142,37 @@ export function RationaleDraftPage({
       if (!controller.signal.aborted) setPending(false);
     }
   };
+  const checklistText = checklistRationale(checklist, draft.checklist);
+  const rationaleText = checklistText
+    ? `${draft.text.trimEnd()}\n\n${checklistText}`
+    : draft.text;
   const review = () => {
-    if (!draft.text.trim() || draft.text.length > RATIONALE_CHARACTER_LIMIT) {
+    if (
+      draft.checklist?.include &&
+      markedChecklistItems(draft.checklist).some(
+        ({ comment }) => comment.length > CHECKLIST_COMMENT_LIMIT,
+      )
+    ) {
+      setProblem('checklistComments');
+      return;
+    }
+    if (
+      !draft.text.trim() ||
+      rationaleText.length > RATIONALE_CHARACTER_LIMIT
+    ) {
       setProblem(!draft.text.trim() ? 'empty' : 'tooLong');
       return;
     }
     void run(async (signal) => {
       const next = new ProfileHosting(
         {
-          values: { comment: draft.text },
+          values: { comment: rationaleText },
           baseHash: null,
           savedAt: Date.now(),
         },
         {
           current: () => !signal.aborted,
-          build: () => buildVoteRationaleDocument(draft.text),
+          build: () => buildVoteRationaleDocument(rationaleText),
           image: async () => {
             throw new Error('Rationales are text only');
           },
@@ -172,13 +199,14 @@ export function RationaleDraftPage({
         setProblem('fileFailed');
         return;
       }
-      setFlow(next);
+      setPrepared({ flow: next, text: rationaleText });
       setAck(false);
       setStage('review');
     });
   };
   const publish = () => {
-    if (!flow || (draft.privateSource && !ack)) return;
+    if (!prepared || (draft.privateSource && !ack)) return;
+    const { flow } = prepared;
     void run(async (signal) => {
       publicationStatus.current = undefined;
       await flow.upload();
@@ -203,6 +231,7 @@ export function RationaleDraftPage({
           return;
         }
         store({
+          ...draft,
           text: note.text,
           privateSource: note.sharing !== 'everyone',
           publication: null,
@@ -213,7 +242,7 @@ export function RationaleDraftPage({
       }
     });
   };
-  const file = flow?.snapshot().file;
+  const file = prepared?.flow.snapshot().file;
   const invalid = problem === 'empty' || problem === 'tooLong';
   return (
     <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,45rem)_minmax(0,23rem)] xl:justify-between">
@@ -242,6 +271,7 @@ export function RationaleDraftPage({
                 onChange={(text) => {
                   setProblem(null);
                   store({
+                    ...draft,
                     text,
                     privateSource: Boolean(text) && draft.privateSource,
                     publication: null,
@@ -251,12 +281,15 @@ export function RationaleDraftPage({
             </fieldset>
             <div className="type-caption text-text-secondary flex flex-wrap justify-between gap-2">
               <p role="status">
-                {t(storageMessage(saved, Boolean(draft.text)))}
+                {t(
+                  storageMessage(saved, Boolean(draft.text || draft.checklist)),
+                )}
               </p>
               <p>
                 {t('counts', {
-                  words: draft.text.trim().split(/\s+/u).filter(Boolean).length,
-                  characters: draft.text.length,
+                  words: rationaleText.trim().split(/\s+/u).filter(Boolean)
+                    .length,
+                  characters: rationaleText.length,
                   limit: RATIONALE_CHARACTER_LIMIT,
                 })}
               </p>
@@ -270,7 +303,9 @@ export function RationaleDraftPage({
             )}
             {problem && (
               <p id={problemId} role="alert">
-                {t(problem)}
+                {problem === 'checklistComments'
+                  ? checklist('fixComments')
+                  : t(problem)}
               </p>
             )}
             <div className="flex flex-wrap gap-3">
@@ -301,13 +336,28 @@ export function RationaleDraftPage({
                 {t('notesSignIn')}
               </p>
             )}
-            <div data-constitutionality-checklist-slot="" />
+            <ConstitutionChecklist
+              type={action.type}
+              draft={draft.checklist}
+              pending={pending}
+              onChange={(next) => {
+                setProblem(null);
+                store({
+                  ...draft,
+                  checklist: next,
+                  publication:
+                    checklistText === checklistRationale(checklist, next)
+                      ? draft.publication
+                      : null,
+                });
+              }}
+            />
           </form>
         )}
-        {stage === 'review' && file && (
+        {stage === 'review' && file && prepared && (
           <>
             <blockquote className="border-border-control bg-surface-sunken border-s-4 p-4">
-              <RationalePreview text={draft.text} />
+              <RationalePreview text={prepared.text} />
             </blockquote>
             <dl className="flex flex-col gap-2">
               <div>
@@ -337,7 +387,16 @@ export function RationaleDraftPage({
                 />
               </div>
             )}
-            {problem && <p role="alert">{t(problem)}</p>}
+            {problem && problem !== 'checklistComments' && (
+              <p role="alert">{t(problem)}</p>
+            )}
+            {problem === 'closed' && draft.checklist && (
+              <ConstitutionChecklist
+                type={action.type}
+                draft={draft.checklist}
+                closed
+              />
+            )}
             <div className="flex flex-wrap gap-3">
               <Button
                 pending={pending}
@@ -350,7 +409,7 @@ export function RationaleDraftPage({
               </Button>
               <Button
                 variant="secondary"
-                disabled={pending}
+                disabled={pending || problem === 'closed'}
                 onClick={() => {
                   setProblem(null);
                   setStage('write');
