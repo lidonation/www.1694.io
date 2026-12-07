@@ -32,6 +32,7 @@ import type {
 import { FundingGroups1796175000000 } from '../src/migrations/1796175000000-FundingGroups';
 import { AddTreasuryHistory1796218000000 } from '../src/migrations/1796218000000-AddTreasuryHistory';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
+import { EntityMerges1796425500000 } from '../src/migrations/1796425500000-EntityMerges';
 import { DonationDonorNames1796420000000 } from '../src/migrations/1796420000000-DonationDonorNames';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
@@ -251,6 +252,7 @@ describe.skipIf(!databaseUrl)(
         await new FundingGroups1796175000000().up(r);
         await r.startTransaction();
         await new EntityRegistry1796400000000().up(r);
+        await new EntityMerges1796425500000().up(r);
         await r.commitTransaction();
         for (const migration of [
           AddTreasuryHistory1796218000000,

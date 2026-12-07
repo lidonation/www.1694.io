@@ -13,11 +13,12 @@ const waitingSql = (network: '$1' | '$2') => `jsonb_build_object(
   'changes',(SELECT count(*)::int FROM entity_detail_changes WHERE entity_id=e.id AND ${DETAIL_QUEUE_SQL}),
   'ties',(SELECT count(*)::int FROM entity_tie_requests WHERE entity_id=e.id AND network=${network} AND ${OPEN_TIES_SQL}))`;
 
-/** $1 network, $2 the escaped ILIKE pattern or '', $3 limit, $4 offset. As the directory: named entities only, by name. */
+/** $1 network, $2 the escaped ILIKE pattern or '', $3 limit, $4 offset. As the directory: named entities not merged into another, by name. */
 export const REVIEW_ENTITIES_SQL = `WITH named AS MATERIALIZED (
   SELECT e.id,e.slug,e.kind,e.approved_claim_count,d.value#>>'{}' AS name
   FROM entities e JOIN entity_details d ON d.entity_id=e.id AND d.field='name'
-  WHERE $2::text='' OR d.value#>>'{}' ILIKE $2
+  WHERE ($2::text='' OR d.value#>>'{}' ILIKE $2)
+    AND NOT EXISTS (SELECT 1 FROM entity_merges m WHERE m.entity_id=e.id)
 ), page AS (
   SELECT * FROM named ORDER BY lower(name) COLLATE "C",id COLLATE "C" LIMIT $3 OFFSET $4
 )
@@ -28,9 +29,9 @@ SELECT (SELECT count(*)::int FROM named) AS total,
     'waiting',${waitingSql('$1')}
   ) ORDER BY lower(e.name) COLLATE "C",e.id COLLATE "C") FROM page e),'[]'::jsonb) AS data`;
 
-/** $1 a current or earlier slug, $2 network. */
+/** $1 a current or earlier slug, or the slug of an entry merged into this one; $2 network. */
 export const REVIEW_ENTITY_HEAD_SQL = `SELECT ${REVIEW_ENTITY_SQL} AS entity,e.status,${waitingSql('$2')} AS waiting
-  FROM entity_slugs s JOIN entities e ON e.id=s.entity_id WHERE s.slug=$1`;
+  FROM entities e WHERE e.id=entity_by_slug($1)`;
 
 /** $1 entity, $2 network: links withdrawn or revoked, newest first. */
 export const ENDED_LINKS_SQL = `SELECT x.id::text,x.stake_address AS "stakeAddress",x.action_ref AS ref,${TITLE_SQL} AS title,

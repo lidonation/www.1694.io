@@ -1,10 +1,11 @@
 /** An entity's public name, falling back to its slug; expects the entity aliased as `e`. */
 export const ENTITY_NAME_SQL = `COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),e.slug)`;
 
-/** One snapshot for global provenance, both counts and the requested page; only named entities are listable. */
+/** One snapshot for global provenance, both counts and the requested page; only named entities that were not merged into another are listable. */
 export const entitiesSql = `WITH names AS MATERIALIZED (
   SELECT e.id,e.slug,e.kind,e.status,d.value#>>'{}' AS name
   FROM entities e JOIN entity_details d ON d.entity_id=e.id AND d.field='name'
+  WHERE NOT EXISTS (SELECT 1 FROM entity_merges m WHERE m.entity_id=e.id)
 ), filtered AS MATERIALIZED (
   SELECT * FROM names WHERE ($1::text='' OR name ILIKE $1)
     AND ($2::text IS NULL OR kind=$2)
@@ -20,7 +21,8 @@ export const entitiesSql = `WITH names AS MATERIALIZED (
     'offChainProposalsCount',(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=p.id)
   ) AS record FROM paged p
 ), observations AS (
-  SELECT recorded_on FROM entity_details WHERE source='public_record'
+  SELECT recorded_on FROM entity_details d WHERE source='public_record'
+    AND NOT EXISTS (SELECT 1 FROM entity_merges m WHERE m.entity_id=d.entity_id)
   UNION ALL SELECT recorded_on FROM entity_governance_actions WHERE basis='public_record'
   UNION ALL SELECT recorded_on FROM entity_proposals WHERE basis='public_record'
 )

@@ -25,6 +25,8 @@ Writes use the existing exact-Origin session protection.
 | POST   | `/entity-review/entities/:entityId/managers/:claimId/remove` | Reviewer. `{reason}`, required (422 without it). Removes a manager (#616).                                                                                                                  |
 | GET    | `/entity-review/entities?q=&page=&pageSize=`                 | Reviewer. The Entities look-up: the directory's name search, each row the entity, links in force and what waits (`claims`, `changes`) (#616).                                               |
 | GET    | `/entity-review/entities/:slug`                              | Reviewer. One entity: links in force (the public row, with its id), ended links, managers by claim id, governance actions tied on this network with their basis (#616).                     |
+| GET    | `/entity-review/entities/:slug/merge?with=<slug>`            | Reviewer. Both entries side by side, the slug the page proposes keeps and what blocks the merge (#621).                                                                                     |
+| POST   | `/entity-review/entities/:slug/merge`                        | Reviewer. `{into}`: `:slug` goes into `into`. 422 for one entry twice, 409 once either was merged or while a blocker is left (#621).                                                        |
 
 The private form is `code`, `name`, `role`, `email`, `publishedCodeUrl`, optional
 `note`, and `authorised: true`. Unknown properties are discarded. Text is bounded,
@@ -193,3 +195,29 @@ reviewer look-up returns `untiedActions` with `ref`, `id`, `title`, `untiedAt`
 and `reason`. A proved wallet link remains public and unchanged; the untied
 action is no longer offered for a new link. The existing generic reviewer tie
 writes accept proposal targets only; the generic read still shows live ties.
+
+## Merging two entries (#621)
+
+`GET /entity-review/entities/:slug/merge?with=<slug>` returns `entries` (`:slug`
+first): each with `entity`, `status`, `created` (`at`, `by`, `change`: its first
+Record entry), `managers`, `actions` and `proposals` on this network, `groups`
+and `linksInForce`; `proposedToStay`, the claimed entry's slug, else the older;
+and `blockers`. `POST /entity-review/entities/:slug/merge` `{into}` answers
+`200 {merged, into, mergedAt, recordId}`.
+
+In one transaction, with both entities locked in id order: the `merged` Record
+entry on the entry that stays, an `entity_merges` row, every tie and owned row
+moved (a tie both have is kept once), both counts recomputed, a `merged`
+message to each manager and an audit row (`merged`, "The same organisation was
+listed twice"). Every slug look-up follows `entity_merges`, so the old address
+redirects; the entry that went leaves the directory and the look-up, and its
+Record entries appear, unchanged, in the Record of the entry that stays.
+
+A blocker is a pair the merge will not decide: `claims` (one account with a
+waiting claim on one entry and a waiting or approved claim on the other,
+`claimIds`), `wallet_links` (a link in force on both for one action),
+`untied_action` (tied on one, untied on the other) and `tie_requests` (an open
+request on both), each with `network` and `actionRef`. The 409 body lists them.
+One account approved on both keeps the earlier approval; the other claim ends
+(`Lido Nation`). There is no route to undo a merge. See
+`docs/implementation/621-merge-entries.md`.

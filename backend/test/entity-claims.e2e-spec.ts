@@ -31,6 +31,7 @@ import {
   SESSION_COOKIE,
 } from '../src/auth/session-cookie';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
+import { EntityMerges1796425500000 } from '../src/migrations/1796425500000-EntityMerges';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
 import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
@@ -133,6 +134,7 @@ describe.skipIf(!databaseUrl)(
         for (const slug of new Set(catalogue.entities.flatMap((e) => e.groups)))
           await m.query('INSERT INTO funding_groups VALUES($1)', [slug]);
         await new EntityRegistry1796400000000().up(m as never);
+        await new EntityMerges1796425500000().up(m as never);
         await new EntityReviewAudit1796421000000().up(m as never);
         await new EntityClaims1796422000000().up(m as never);
         await new EntityWalletLinks1796424000000().up(m as never);

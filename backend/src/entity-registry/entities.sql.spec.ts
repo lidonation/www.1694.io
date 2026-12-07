@@ -17,6 +17,7 @@ import request from 'supertest';
 import { GovernanceService } from 'src/governance/governance.service';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
+import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import {
   createValidationTestApp,
   expectValidationError,
@@ -95,6 +96,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     await new FundingGroups1796175000000().up(runner);
     await runner.startTransaction();
     await new EntityRegistry1796400000000().up(runner);
+    await new EntityMerges1796425500000().up(runner);
     await runner.commitTransaction();
     service = new EntitiesService(
       { query } as unknown as DataSource,

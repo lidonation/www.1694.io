@@ -28,6 +28,7 @@ import { EntityFundsService } from '../src/entity-registry/entity-funds.service'
 import { EntityProfileModule } from '../src/entity-registry/entity-profile.module';
 import { FundingGroups1796175000000 } from '../src/migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
+import { EntityMerges1796425500000 } from '../src/migrations/1796425500000-EntityMerges';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
 import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
@@ -62,6 +63,7 @@ beforeAll(async () => {
   try {
     await new FundingGroups1796175000000().up(r);
     await new EntityRegistry1796400000000().up(r);
+    await new EntityMerges1796425500000().up(r);
     await new EntitySuppliedFigures1796410000000().up(r);
     await migration.up(r);
     await r.commitTransaction();

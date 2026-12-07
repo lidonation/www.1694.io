@@ -32,6 +32,7 @@ import {
 } from '../src/entity-disputes/entity-disputes.contract';
 import { EntityDisputes1796422000000 } from '../src/migrations/1796422000000-EntityDisputes';
 import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
+import { EntityMerges1796425500000 } from '../src/migrations/1796425500000-EntityMerges';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
 import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200000-EntityRecordTemplates';
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
@@ -124,6 +125,7 @@ describe.skipIf(!url)(
       await db.transaction(async (m) => {
         await new FundingGroups1796175000000().up(m as never);
         await new EntityRegistry1796400000000().up(m as never);
+        await new EntityMerges1796425500000().up(m as never);
         await new EntityProfileProvenance1796412000000().up(m as never);
         await new EntityDisputes1796422000000().up(m as never);
         await m.query(`CREATE TABLE proposals(id text,tx_hash text,cert_index integer,governance_type text,expiration_epoch integer,enacted_epoch integer,ratified_epoch integer,expired_epoch integer,dropped_epoch integer,return_stake_address text);
