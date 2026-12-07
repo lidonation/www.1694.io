@@ -209,9 +209,9 @@ export default function DRepsTable(props: DRepsTableProps) {
   const returning = useRef<DirectoryPosition | null>(undefined);
   const {
     DReps: publicPage,
-    isDRepsLoading,
-    isDRepsFetching,
-    isError,
+    isDRepsLoading: publicLoading,
+    isDRepsFetching: publicFetching,
+    isError: publicError,
     refetchDReps,
   } = useGetDRepsQuery(
     query,
@@ -224,9 +224,13 @@ export default function DRepsTable(props: DRepsTableProps) {
     type,
     initialData,
   );
-  const DReps = match?.ranked?.data ?? publicPage;
-  const sort = match?.ranked ? 'match' : publicSort;
-  const order = match?.ranked?.order ?? publicOrder;
+  const ranked = match?.ranked;
+  const DReps = ranked?.data ?? publicPage;
+  const sort = ranked ? 'match' : publicSort;
+  const order = ranked?.order ?? publicOrder;
+  const isDRepsLoading = !ranked && publicLoading;
+  const isDRepsFetching = !ranked && publicFetching;
+  const isError = !ranked && publicError;
   const waitingForPage = pagePending?.from === currentQuery;
   const loadingPage = waitingForPage ? pagePending.page : (page ?? 1);
   const busy = isDRepsLoading || waitingForPage;
@@ -515,7 +519,9 @@ export default function DRepsTable(props: DRepsTableProps) {
       'votes',
       t('votes'),
       votes,
-      'hidden lg:table-cell lg:w-[10%] wide:w-[8%]',
+      match?.showColumn
+        ? 'w-[14%] lg:w-[10%] wide:w-[8%]'
+        : 'hidden lg:table-cell lg:w-[10%] wide:w-[8%]',
     ),
   ];
   if (match?.showColumn) {

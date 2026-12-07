@@ -69,10 +69,7 @@ export function DirectoryMatchProvider({
             ? { data, order: state.order }
             : undefined,
         canSort: !!data || showPendingColumn,
-        showColumn:
-          !!data ||
-          showPendingColumn ||
-          (!!identity && (failed || result.isError)),
+        showColumn: !!data || (knownEligible && (loading || failed)),
         loading,
         failed,
         prompt,

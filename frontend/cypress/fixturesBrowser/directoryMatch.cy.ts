@@ -56,7 +56,7 @@ function mockMatch() {
   ).as('match');
 }
 
-for (const width of [375, 1280]) {
+for (const width of [375, 768, 1280]) {
   for (const theme of ['light', 'dark']) {
     it(`${width}px ${theme}: Match sort and scores stay after the existing figures`, () => {
       const entry = (id: string) =>
@@ -96,6 +96,7 @@ for (const width of [375, 1280]) {
           .last()
           .should('have.text', 'Match');
       } else {
+        results().contains('th', 'Votes').should('be.visible');
         results()
           .find('th')
           .last()
@@ -145,6 +146,7 @@ it('keeps the public rows on failure and retries the requested sort', () => {
   results()
     .should('contain.text', 'Match could not load')
     .and('contain.text', 'Ada Lovelace');
+  results().find('th').last().should('contain.text', 'Votes');
   results().contains('button', 'Try again').click();
   cy.wait('@match');
   results()
