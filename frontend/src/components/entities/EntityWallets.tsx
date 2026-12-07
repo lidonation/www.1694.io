@@ -321,12 +321,13 @@ function ChooseAction({
 export function EntityWalletsContent({
   slug,
   cacheScope = 'verification',
-  name = slug,
+  name,
   onWithdraw,
 }: {
   slug: string;
   cacheScope?: string;
-  name?: string;
+  /** The entity's public name, quoted in the tie request. */
+  name: string;
   onWithdraw?: () => void;
 }) {
   const t = useTranslations('entityWallets');

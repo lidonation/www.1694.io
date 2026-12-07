@@ -4655,7 +4655,7 @@
     "evidenceUrlError": "Use an https:// address without a username or password.",
     "writes": "What this writes",
     "record": "In the public Record",
-    "recordBody": "Nothing until a person ties it. Then: “Governance action “title” tied to this entity” · By Lido Nation.",
+    "recordBody": "Nothing until a person ties it. Then: “Governance action ‘title’ tied to this entity” · By Lido Nation.",
     "told": "You are told",
     "toldBody": "When a person at Lido Nation ties the action or refuses, with the reason. A refusal is never public.",
     "send": "Send",

@@ -158,7 +158,7 @@ function view(locale: 'en' | 'de' = 'en') {
         timeZone="UTC"
         now={new Date('2026-12-03T12:00:00Z')}
       >
-        <EntityWalletsContent slug="kijani-labs" />
+        <EntityWalletsContent slug="kijani-labs" name="Kijani Labs" />
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );

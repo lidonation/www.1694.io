@@ -10,10 +10,9 @@ changes.
 
 ## [UNRELEASED] — 2.0.0
 
-- Build the private “Ask us to tie an action” dialog and Ties review queue, with chain evidence, reasoned decisions and live Record/message previews (#619).
-
 ### Added
 
+- Build the private “Ask us to tie an action” dialog and Ties review queue, with chain evidence, reasoned decisions and live Record/message previews (#619).
 - Compare two Cardano Constitution versions with keyboard change navigation, folded unchanged text, and a shareable side-by-side layout (#607).
 - CIP-179 survey index (#574): a queue job reads every label 17 survey, response and cancellation from db-sync's raw CBOR, the action links in verified CIP-108 anchors (`body.cip179`) and 1694.io note-key announcements (label 16941). Each response keeps its proof (required signer, native script or a vote on a linked action), the role check at inclusion and again after the end epoch, counted or excluded with the reason, and whether it is the newest for its role and credential. Rollbacks remove their rows and recompute the surveys they touched. Off until `CIP179_INDEX_ENABLED=true`; new `cip179_*` and `note_key_announcements` tables (migration). See `docs/specs/574-cip179-survey-index.md`.
 - Linking a script address with a transaction, and the Plutus scripts queue (#521): every script return address on Linked wallets gets the cost first (fee, the refundable deposit where it applies, 1694.io charges nothing), then Issue the challenge, what to include with the exact label 1694 metadata to copy and the 7-day expiry, transaction found with its three steps and depth, linked by transaction, refused with why and what to do, and review by a person for a Plutus script. A Proof pending row reopens the same challenge without a new request; the page never asks a wallet for a transaction. Reviewers get Plutus scripts in its eight states with the script's CBOR, What to check and What this writes. See `docs/implementation/521-script-wallet-link-ui.md`.
