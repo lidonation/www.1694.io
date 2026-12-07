@@ -75,7 +75,9 @@ test.each(['drep_always_abstain', 'drep_always_no_confidence'])(
       participation: <p>Participation</p>,
     });
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
-    expect(screen.getByText(/not a person/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/This automatic option has no scorecard/),
+    ).toBeInTheDocument();
     expect(screen.queryByText('drep1test')).not.toBeInTheDocument();
     expect(screen.queryByText('Participation')).not.toBeInTheDocument();
     expect(
@@ -211,11 +213,9 @@ test('known statements are ordered and extra fields remain under Other details w
     headings.indexOf('Motivations'),
   );
   expect(headings.indexOf('Other details')).toBeLessThan(
-    headings.indexOf('Voting record'),
+    headings.indexOf('Scorecard'),
   );
-  expect(headings.indexOf('Voting record')).toBeLessThan(
-    headings.indexOf('Links'),
-  );
+  expect(headings.indexOf('Scorecard')).toBeLessThan(headings.indexOf('Links'));
   expect(headings.indexOf('Links')).toBeLessThan(
     headings.indexOf('Where this comes from'),
   );

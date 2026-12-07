@@ -18,6 +18,7 @@ const namespaces = [
   'profileFrame',
   'profileEdit',
   'profilePublic',
+  'profileScorecard',
   'delegators',
   'claimEntry',
   'profileOwner',

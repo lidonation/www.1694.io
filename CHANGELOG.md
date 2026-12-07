@@ -12,8 +12,8 @@ changes.
 
 ### Added
 
+- Draft DRep profile scorecard (#589): since-registration participation and hash-verified rationale counts; historical delegator alignment is not yet available.
 - Add the PostgreSQL rate-limit foundation for Voting Center notes and reports (#586). The signal and reporting routes are not yet wired to it.
-
 - Voting Center DRep sentiment panel and notes views (#580): participation, confidence label, the three flags, headcount and stake by choice, other respondents and the per-epoch trend, plus browser-only note search, choice filter and ordering. The copy is in all six catalogs (non-English drafts await native review). Not mounted on any route until a maintained CIP-179 source is wired; see `docs/specs/580-sentiment-panel.md`.
 - Voting Center **Your record** for delegators: compare counted answers with DRep votes and IPFS rationales by delegation period, with an alignment percentage and its count (#585).
 - DReps can post, edit or remove a private 500-character reply after voting. The Voting Center prompts when their vote differs from a clear headcount lead and shows replies in Your record only to current delegators (#588; notifications tracked in #587).
