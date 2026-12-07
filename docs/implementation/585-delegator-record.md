@@ -5,7 +5,7 @@ The locale-prefixed `/voting-center/record` route reads `GET /voting-center/reco
 ## Attribution
 
 - Use the latest counted Yes/No/Abstain answer by chain position among valid action-linked, pinned or platform survey definitions. Invalid or cancelled surveys are excluded. This retains a valid historical answer if the action's assignment changed.
-- Attribute one row per action to the latest valid DRep vote cast inside a real delegation period. Same-epoch switches are resolved by slot and transaction index. A recast before or after a period does not replace a vote within it. Without a qualifying vote, use the answer's period; closed and live actions are counted separately. Answers with no corresponding real DRep period do not enter the record.
+- Attribute one row per action to the latest valid DRep vote cast inside a real delegation period. Same-epoch switches are resolved by slot and transaction index. A repeated delegation to the same DRep continues its period; a deregistration or an automatic option ends it. A recast before or after a period does not replace a vote within it. Without a qualifying vote, use the answer's period; closed and live actions are counted separately. Answers with no corresponding real DRep period do not enter the record.
 - The current card and earlier period lines show the numerator and denominator with each percentage; the denominator is matched plus did not match. Abstain is a vote, not missing data. No comparison shows no percentage.
 
 ## Release dependencies
