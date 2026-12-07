@@ -44,7 +44,6 @@ function setup(payload: unknown = record) {
   const repo = new DRepRepository(
     db as unknown as DataSource,
     {
-      gatewayDrepVotesEnabled: true,
       getGatewayDrepVotingData: gateway,
     } as unknown as BlockfrostService,
   );

@@ -1,4 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { Logger } from '@nestjs/common';
 import type { Server } from 'node:http';
 import { Test } from '@nestjs/testing';
@@ -19,6 +28,7 @@ import { GovernanceActionAnalyticsService } from './governance-action-analytics.
 import { AnalyticsController } from './analytics.controller';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { AnalyticsService } from './analytics.service';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
 import { DelegationAnalyticsService } from './delegation-analytics.service';
 
 const url =
@@ -31,8 +41,25 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
   let controller: AnalyticsController;
   let directory: MiscellaneousService;
   const chain = {
-    getLatestEpoch: () => Promise.resolve({ epoch: 100 }),
+    readGatewayGovernance: () =>
+      Promise.resolve({
+        source: 'dbsync',
+        epoch: 100,
+        block_height: 1,
+        slot: 1,
+        updated_at: '2026-12-01T10:00:00Z',
+        data: { network: 'preview' },
+        next_cursor: null,
+      }),
   } as unknown as BlockfrostService;
+  beforeEach(() => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    resetProfileMetricsCache();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetProfileMetricsCache();
+  });
 
   beforeAll(async () => {
     db = await new DataSource({ type: 'postgres', url }).initialize();
@@ -48,7 +75,7 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
       CREATE TEMP TABLE governance_stake_epoch_members (body text, epoch_no integer, voter text, amount_lovelace bigint, active boolean);
       CREATE TEMP TABLE drep_stake_epoch_provenance (epoch_no integer, network text, expected_total_lovelace bigint);
       CREATE TEMP TABLE drep_delegators (stake_address text, drep_id text, amount_lovelace bigint, updated_at timestamptz DEFAULT now());
-      CREATE TEMP TABLE proposals (id text PRIMARY KEY, ratified_epoch integer, dropped_epoch integer, expired_epoch integer, enacted_epoch integer, expiration_epoch integer);
+      CREATE TEMP TABLE proposals (id text PRIMARY KEY, ratified_epoch integer, dropped_epoch integer, expired_epoch integer, enacted_epoch integer, expiration_epoch integer, governance_type text, governance_description jsonb);
       CREATE TEMP TABLE proposal_votes (id bigserial, proposal_id text, voter text, voter_role text, vote text, voting_power_lovelace bigint, block_time timestamptz, updated_at timestamptz DEFAULT now());
       CREATE TEMP TABLE cardano_sync_completion (scope text, epoch integer, finished_at timestamptz);`);
     await new AddDrepAnalyticsEpoch1796220000000().up(runner);
@@ -100,7 +127,9 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
       chain,
       {} as IpfsService,
       {} as HttpService,
-      { isConfigured: () => false } as unknown as KoiosService,
+      {
+        getTreasuryBalance: () => Promise.resolve({ balance: 1, epoch: 100 }),
+      } as unknown as KoiosService,
     );
   });
   afterAll(async () => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -11,6 +11,38 @@ import {
   getDRepFreshness,
 } from 'src/governance/drep-freshness';
 import { TOTAL_LIVE_STAKE_SQL } from 'src/governance/drep-stake.util';
+import { resetProfileMetricsCache } from 'src/governance/profile-metrics';
+
+const tip = (epoch: unknown, network: unknown = 'preview') => ({
+  source: 'dbsync',
+  epoch,
+  block_height: 1,
+  slot: 1,
+  updated_at: '2026-11-27T10:00:00Z',
+  data: { network },
+  next_cursor: null,
+});
+
+beforeEach(() => {
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
+  resetProfileMetricsCache();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  resetProfileMetricsCache();
+});
+
+const failedLoad = (service: MiscellaneousService) =>
+  expect(service.getMetrics()).rejects.toMatchObject({
+    message: 'Failed to load governance metrics',
+    status: 500,
+  });
+
+/** A gateway that cannot answer is a 503, never a 500 or a null figure. */
+const gatewayUnavailable = (service: MiscellaneousService, message: string) =>
+  expect(service.getMetrics()).rejects.toMatchObject({ message, status: 503 });
 
 describe('MiscellaneousService.getMetrics', () => {
   it('reports total live stake from delegators, separately from voting power', async () => {
@@ -20,16 +52,23 @@ describe('MiscellaneousService.getMetrics', () => {
       if (sql.includes('voting_power_ada')) return [{ total: '44000000000.5' }];
       if (sql.includes('drep_delegators')) return [{ count: '1000' }];
       if (sql.includes('active = true')) return [{ count: '900' }];
+      if (sql.includes('SELECT governance_description')) return [];
       if (sql.includes('FROM proposals'))
         return [{ count: '7', total_count: '197' }];
       return [{ count: '1200' }];
     });
     const service = new MiscellaneousService(
       { query } as unknown as DataSource,
-      {} as BlockfrostService,
+      {
+        readGatewayGovernance: vi.fn().mockResolvedValue(tip(594)),
+      } as unknown as BlockfrostService,
       {} as IpfsService,
       {} as HttpService,
-      { isConfigured: () => false } as unknown as KoiosService,
+      {
+        getTreasuryBalance: vi
+          .fn()
+          .mockResolvedValue({ balance: 1, epoch: 594 }),
+      } as unknown as KoiosService,
     );
 
     const metrics = await service.getMetrics();
@@ -80,10 +119,9 @@ describe('Governance Outlook response', () => {
       return [{ count: '10' }];
     });
     const chain = {
-      getLatestEpoch: vi.fn().mockResolvedValue({ epoch: 594 }),
+      readGatewayGovernance: vi.fn().mockResolvedValue(tip(594)),
     };
     const koios = {
-      isConfigured: vi.fn().mockReturnValue(true),
       getTreasuryBalance: vi
         .fn()
         .mockResolvedValue({ balance: 100.5, epoch: 594 }),
@@ -143,28 +181,23 @@ describe('Governance Outlook response', () => {
     }
   });
 
-  it('returns the other figures with null treasury on an upstream failure', async () => {
+  it('answers 503 instead of serving a null treasury on a Koios failure', async () => {
     const { service, koios } = setup();
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     koios.getTreasuryBalance.mockRejectedValue(new Error('unavailable'));
-    expect(await service.getMetrics()).toMatchObject({
-      totalProposals: 10,
-      liveProposals: 2,
-      treasury: { withdrawn: null, balance: null, epoch: null },
-    });
+    await gatewayUnavailable(service, 'The treasury is unavailable.');
   });
 
-  it('isolates a failed local treasury query without hiding the other figures', async () => {
+  it('fails the load when the enacted withdrawals query fails', async () => {
     const { service, query } = setup();
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     const original = query.getMockImplementation();
     query.mockImplementation((sql: string) => {
       if (sql.includes('SELECT governance_description'))
         return Promise.reject(new Error('treasury query failed'));
       return original(sql);
     });
-    expect(await service.getMetrics()).toMatchObject({
-      totalProposals: 10,
-      treasury: { withdrawn: null, balance: null, epoch: null },
-    });
+    await failedLoad(service);
   });
 
   it('isolates a failed turnout query without hiding the other figures', async () => {
@@ -191,29 +224,36 @@ describe('Governance Outlook response', () => {
     expect(metrics.votingPowerConcentration.top10).toBe(100);
   });
 
-  it.each([null, {}, { epoch: -1 }, { epoch: '594' }, { epoch: NaN }])(
-    'does not coerce malformed chain freshness %#',
-    async (data) => {
-      const { service, chain, koios } = setup();
-      chain.getLatestEpoch.mockResolvedValue(data);
-      expect(await service.getMetrics()).toMatchObject({
-        chainEpoch: null,
-        liveProposals: null,
-      });
-      expect(koios.getTreasuryBalance).not.toHaveBeenCalled();
-    },
-  );
+  it.each([
+    tip(null),
+    tip(undefined),
+    tip(-1),
+    tip('594'),
+    tip(Number.NaN),
+    tip(594, 'mainnet'),
+  ])('does not coerce a malformed gateway tip %#', async (envelope) => {
+    const { service, chain, koios } = setup();
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    chain.readGatewayGovernance.mockResolvedValue(envelope);
+    await gatewayUnavailable(
+      service,
+      'The treasury needs the current chain epoch.',
+    );
+    expect(chain.readGatewayGovernance).toHaveBeenCalledWith('tip');
+    expect(koios.getTreasuryBalance).not.toHaveBeenCalled();
+  });
 
-  it('does not guess chain epoch or live/treasury figures when chain lookup fails', async () => {
-    const { service, chain } = setup();
-    chain.getLatestEpoch.mockRejectedValue(new Error('offline'));
-    expect(await service.getMetrics()).toMatchObject({
-      totalProposals: 10,
-      chainEpoch: null,
-      liveProposals: null,
-      epoch: 590,
-      treasury: { withdrawn: null, balance: null, epoch: null },
-    });
+  it('answers 503 instead of guessing figures when the tip read fails', async () => {
+    const { service, chain, koios } = setup();
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    chain.readGatewayGovernance.mockRejectedValue(new Error('offline'));
+    await gatewayUnavailable(
+      service,
+      'The treasury needs the current chain epoch.',
+    );
+    expect(koios.getTreasuryBalance).not.toHaveBeenCalled();
   });
 
   it('coalesces requests, expires cache, and never refreshes stored provenance with request time', async () => {
@@ -235,6 +275,7 @@ describe('Governance Outlook response', () => {
       expect(query).toHaveBeenLastCalledWith(DREP_FRESHNESS_SQL);
       expect(koios.getTreasuryBalance).toHaveBeenCalledTimes(1);
       vi.advanceTimersByTime(2);
+      resetProfileMetricsCache();
       const refreshed = await service.getMetrics();
       expect(refreshed.updatedAt).toBe(a.updatedAt);
       expect(koios.getTreasuryBalance).toHaveBeenCalledTimes(2);
@@ -243,18 +284,8 @@ describe('Governance Outlook response', () => {
     }
   });
 
-  it('leaves treasury off without calling Koios when it is not configured', async () => {
-    const { service, koios } = setup();
-    koios.isConfigured.mockReturnValue(false);
-    expect(await service.getMetrics()).toMatchObject({
-      liveProposals: 2,
-      treasury: { withdrawn: null, balance: null, epoch: null },
-    });
-    expect(koios.getTreasuryBalance).not.toHaveBeenCalled();
-  });
-
   it('logs isolated source failures and the cause of a failed load', async () => {
-    const { service, koios } = setup();
+    const { service, query } = setup();
     const warn = vi
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => {});
@@ -262,13 +293,28 @@ describe('Governance Outlook response', () => {
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => {});
     try {
-      koios.getTreasuryBalance.mockRejectedValue(new Error('koios down'));
+      const original = query.getMockImplementation();
+      query.mockImplementation((sql: string) =>
+        sql.includes('FROM proposal_votes')
+          ? Promise.reject(new Error('turnout down'))
+          : original(sql),
+      );
       await service.getMetrics();
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining('koios down'));
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('turnout down'),
+      );
       const fresh = setup();
-      const cause = new Error('database unavailable');
-      fresh.query.mockRejectedValueOnce(cause);
+      const koiosCause = new Error('koios down');
+      fresh.koios.getTreasuryBalance.mockRejectedValue(koiosCause);
       await expect(fresh.service.getMetrics()).rejects.toThrow();
+      expect(error).toHaveBeenCalledWith(
+        'Failed to load governance metrics',
+        expect.objectContaining({ cause: koiosCause }),
+      );
+      const cause = new Error('database unavailable');
+      const another = setup();
+      another.query.mockRejectedValueOnce(cause);
+      await expect(another.service.getMetrics()).rejects.toThrow();
       expect(error).toHaveBeenCalledWith(
         'Failed to load governance metrics',
         cause,

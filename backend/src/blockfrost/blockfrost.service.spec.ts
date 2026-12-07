@@ -12,21 +12,16 @@ const gateway =
 const settings = {
   CARDANO_API_URL: `${gateway}/`,
   CARDANO_API_PROJECT_ID: 'gateway-key',
-  BLOCKFROST_NETWORK_URL: 'https://legacy.test/api/v0',
-  BLOCKFROST_NETWORK_PROJECT_ID: 'legacy-key',
-  BLOCKFROST_NETWORK_URL_FALLBACK:
-    'https://cardano-mainnet.blockfrost.io/api/v0',
-  BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK: 'fallback-key',
 };
 
-function setup(overrides: Record<string, string> = {}, independent = false) {
+function setup(overrides: Record<string, string> = {}) {
   const config = new ConfigService({ ...settings, ...overrides });
   const http = { get: vi.fn(), post: vi.fn() };
   const classifier = new RequestBudget(config, {
     query: vi.fn().mockResolvedValue([]),
   } as any);
   const budget = {
-    scope: vi.fn((route: string) => (independent ? route : 'shared')),
+    scope: vi.fn(() => 'shared'),
     acquire: vi.fn(async () => undefined),
     failure: vi.fn((scope: string, error: unknown) =>
       classifier.failure(scope, error),
@@ -86,9 +81,8 @@ describe('Cardano gateway routing', () => {
     },
   );
 
-  it('does not use a legacy route when the gateway vote record fails', async () => {
-    const { service, http, budget } = setup({ DREP_VOTES_GATEWAY: 'true' });
-    expect(service.gatewayDrepVotesEnabled).toBe(true);
+  it('reports a failed gateway vote record as unavailable', async () => {
+    const { service, http, budget } = setup();
     http.get.mockReturnValue(throwError(() => ({ response: { status: 503 } })));
     await expect(
       service.getGatewayDrepVotingData(
@@ -114,7 +108,7 @@ describe('Cardano gateway routing', () => {
   ])(
     'does not defer other Cardano reads after %s on the vote record',
     async (_case, failure) => {
-      const { service, http, budget } = setup({ DREP_VOTES_GATEWAY: 'true' });
+      const { service, http, budget } = setup();
       http.get.mockReturnValue(throwError(() => failure));
       await expect(
         service.getGatewayDrepVotingData('drep-vote-anchor', 'url=x&hash=y'),
@@ -124,7 +118,7 @@ describe('Cardano gateway routing', () => {
   );
 
   it('keeps a rejected vote-record request a client error', async () => {
-    const { service, http, budget } = setup({ DREP_VOTES_GATEWAY: 'true' });
+    const { service, http, budget } = setup();
     http.get.mockReturnValue(throwError(() => ({ response: { status: 400 } })));
     await expect(
       service.getGatewayDrepVotingData(
@@ -134,17 +128,6 @@ describe('Cardano gateway routing', () => {
       ),
     ).rejects.toMatchObject({ status: 400 });
     expect(budget.failure).not.toHaveBeenCalled();
-  });
-
-  it('refuses vote-record reads if only legacy credentials are configured', async () => {
-    const { service, http } = setup({
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-    });
-    await expect(
-      service.getGatewayDrepVotingData('drep-vote-anchor', ''),
-    ).rejects.toMatchObject({ status: 503 });
-    expect(http.get).not.toHaveBeenCalled();
   });
 
   it('keeps CBOR submission binary and authenticated', async () => {
@@ -173,27 +156,6 @@ describe('Cardano gateway routing', () => {
       expect(http.get).not.toHaveBeenCalled();
     },
   );
-
-  it('keeps legacy fallback credentials separate without gateway mode', async () => {
-    const { service, http } = setup(
-      {
-        CARDANO_API_URL: '',
-        CARDANO_API_PROJECT_ID: '',
-      },
-      true,
-    );
-    http.get
-      .mockReturnValueOnce(
-        throwError(() => ({ response: { status: 403, data: 'denied' } })),
-      )
-      .mockReturnValueOnce(of({ data: { epoch: 500 } }));
-    await expect(service.getLatestEpoch()).resolves.toEqual({ epoch: 500 });
-    expect(http.get).toHaveBeenNthCalledWith(
-      2,
-      'https://cardano-mainnet.blockfrost.io/api/v0/epochs/latest',
-      expect.objectContaining({ headers: { project_id: 'fallback-key' } }),
-    );
-  });
 
   it.each([
     [
@@ -239,16 +201,12 @@ describe('Cardano gateway routing', () => {
       1,
     ],
   ] as const)(
-    'keeps gateway %s failures within the gateway even with independent legacy scopes',
+    'classifies a gateway %s failure without leaking its payload',
     async (_name, error, status, reason, attempts) => {
       vi.useFakeTimers();
       try {
-        const { service, http, budget } = setup({}, true);
-        http.get.mockImplementation((url: string) =>
-          url.startsWith(gateway)
-            ? throwError(() => error)
-            : of({ data: { epoch: 999 } }),
-        );
+        const { service, http, budget } = setup();
+        http.get.mockReturnValue(throwError(() => error));
         const result = service.getLatestEpoch().catch((e: unknown) => e);
         await vi.runAllTimersAsync();
         const failure = await result;
@@ -256,7 +214,7 @@ describe('Cardano gateway routing', () => {
         expect(failure).toMatchObject({ status });
         if (reason) {
           expect(failure).toBeInstanceOf(ProviderDeferred);
-          expect(failure).toMatchObject({ reason, scope: 'primary' });
+          expect(failure).toMatchObject({ reason, scope: 'shared' });
         }
         expect(JSON.stringify(failure)).not.toContain('sensitive');
         expect(http.get).toHaveBeenCalledTimes(attempts);
@@ -266,26 +224,17 @@ describe('Cardano gateway routing', () => {
           ),
         ).toBe(true);
         expect(budget.acquire).toHaveBeenCalledTimes(attempts);
-        expect(
-          budget.scope.mock.calls.every(([route]) => route === 'primary'),
-        ).toBe(true);
+        expect(budget.acquire).toHaveBeenCalledWith('shared', false);
       } finally {
         vi.useRealTimers();
       }
     },
   );
 
-  it('does not consult stale fallback quota configuration in gateway mode', () => {
-    const { budget } = setup({}, true);
-    expect(
-      budget.scope.mock.calls.some(([route]) => route === 'fallback'),
-    ).toBe(false);
-  });
-
   it.each([402, 429, 503, 'timeout'] as const)(
     'does not retry or fail over a CBOR submission after %s',
     async (status) => {
-      const { service, http, budget } = setup({}, true);
+      const { service, http, budget } = setup();
       http.post.mockReturnValue(
         throwError(() => ({
           code: 'ETIMEDOUT',
@@ -309,10 +258,10 @@ describe('Cardano gateway routing', () => {
   );
 
   it.each(['CARDANO_API_URL', 'CARDANO_API_PROJECT_ID'])(
-    'rejects an incomplete gateway pair missing %s',
+    'refuses to start without %s',
     (key) => {
       expect(() => setup({ [key]: '' })).toThrow(
-        'CARDANO_API_URL and CARDANO_API_PROJECT_ID must be configured together',
+        'CARDANO_API_URL and CARDANO_API_PROJECT_ID are required: chain data comes only from the Cardano gateway',
       );
     },
   );
@@ -342,23 +291,10 @@ describe('Cardano gateway routing', () => {
       expect.objectContaining({ headers: { project_id: 'gateway-key' } }),
     );
   });
-
-  it('retains legacy primary configuration outside the chart', async () => {
-    const { service, http } = setup({
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-    });
-    http.get.mockReturnValue(of({ data: { epoch: 500 } }));
-    await service.getLatestEpoch();
-    expect(http.get).toHaveBeenCalledWith(
-      'https://legacy.test/api/v0/epochs/latest',
-      expect.objectContaining({ headers: { project_id: 'legacy-key' } }),
-    );
-  });
 });
 describe('gateway DRep directory transport', () => {
   it('uses the authenticated internal gateway with bounded, abortable reads', async () => {
-    const { service, http, budget } = setup({ DREP_DIRECTORY_GATEWAY: 'true' });
+    const { service, http, budget } = setup();
     const signal = new AbortController().signal;
     const data = [{ drep_id: 'drep1test' }];
     http.get.mockReturnValue(of({ data }));
@@ -386,26 +322,13 @@ describe('gateway DRep directory transport', () => {
   });
 
   it('does not spend request budget once the directory read has timed out', async () => {
-    const { service, http, budget } = setup({ DREP_DIRECTORY_GATEWAY: 'true' });
+    const { service, http, budget } = setup();
     const controller = new AbortController();
     controller.abort();
     await expect(
       service.readGatewayDrepDirectoryPage(3, controller.signal),
     ).rejects.toThrow();
     expect(budget.acquire).not.toHaveBeenCalled();
-    expect(http.get).not.toHaveBeenCalled();
-  });
-
-  it('cannot use legacy credentials when the gateway is absent', async () => {
-    const { service, http } = setup({
-      DREP_DIRECTORY_GATEWAY: 'true',
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-    });
-    expect(service.gatewayDrepDirectoryEnabled).toBe(false);
-    await expect(
-      service.readGatewayDrepDirectoryPage(1, new AbortController().signal),
-    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
     expect(http.get).not.toHaveBeenCalled();
   });
 });
@@ -440,37 +363,11 @@ describe('gateway DRep profile transport', () => {
     expect(budget.failure).not.toHaveBeenCalled();
   });
 
-  it('does not dispatch profile reads when explicitly disabled or on an unsafe ID', async () => {
-    const enabled = setup();
-    const disabled = setup({ DREP_PROFILE_GATEWAY: 'false' });
-    const signal = new AbortController().signal;
-    await expect(
-      disabled.service.readGatewayDrepProfile(
-        'drep_always_abstain',
-        'detail',
-        signal,
-      ),
-    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
-    await expect(
-      enabled.service.readGatewayDrepProfile(
-        'drep1test/metadata',
-        'detail',
-        signal,
-      ),
-    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
-    expect(enabled.http.get).not.toHaveBeenCalled();
-    expect(disabled.http.get).not.toHaveBeenCalled();
-  });
-
-  it('does not enable profile reads when only a legacy provider is configured', async () => {
-    const { service, http, budget } = setup({
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-      DREP_PROFILE_GATEWAY: 'true',
-    });
+  it('does not dispatch profile reads on an unsafe ID', async () => {
+    const { service, http, budget } = setup();
     await expect(
       service.readGatewayDrepProfile(
-        'drep_always_abstain',
+        'drep1test/metadata',
         'detail',
         new AbortController().signal,
       ),
@@ -523,38 +420,20 @@ describe('native gateway governance reads', () => {
     },
   );
 
-  it('enables direct committee reads only with COMMITTEE_GATEWAY on a configured gateway', () => {
-    expect(setup().service.gatewayCommitteeEnabled).toBe(false);
-    expect(
-      setup({ COMMITTEE_GATEWAY: 'true' }).service.gatewayCommitteeEnabled,
-    ).toBe(true);
-    expect(
-      setup({
-        COMMITTEE_GATEWAY: 'true',
-        CARDANO_API_URL: '',
-        CARDANO_API_PROJECT_ID: '',
-      }).service.gatewayCommitteeEnabled,
-    ).toBe(false);
-  });
-
-  it('requires opt-in and an explicit network for the native directory', () => {
-    expect(
-      setup({ CARDANO_NETWORK: 'preview' }).service
-        .gatewayDrepDirectorySnapshotNetwork,
-    ).toBeNull();
-    expect(
-      setup({
-        DREP_DIRECTORY_SNAPSHOT_GATEWAY: 'true',
-        CARDANO_NETWORK: 'preprod',
-      }).service.gatewayDrepDirectorySnapshotNetwork,
-    ).toBeNull();
-    expect(
-      setup({
-        DREP_DIRECTORY_SNAPSHOT_GATEWAY: 'true',
-        CARDANO_NETWORK: 'preview',
-      }).service.gatewayDrepDirectorySnapshotNetwork,
-    ).toBe('preview');
-  });
+  it.each([
+    [undefined, null],
+    ['preprod', null],
+    ['preview', 'preview'],
+    ['mainnet', 'mainnet'],
+  ])(
+    'serves the native directory only on a supported network (%s)',
+    (network, expected) => {
+      expect(
+        setup(network ? { CARDANO_NETWORK: network } : {}).service
+          .gatewayDrepDirectorySnapshotNetwork,
+      ).toBe(expected);
+    },
+  );
 
   it('passes the directory deadline and encodes opaque tokens on the internal gateway', async () => {
     const { service, http, budget } = setup();
@@ -581,16 +460,5 @@ describe('native gateway governance reads', () => {
     ).rejects.toThrow();
     expect(budget.acquire).toHaveBeenCalledOnce();
     expect(http.get).toHaveBeenCalledOnce();
-  });
-
-  it('never sends a native read to a legacy provider', async () => {
-    const { service, http } = setup({
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-    });
-    await expect(service.readGatewayGovernance('tip')).rejects.toBeInstanceOf(
-      GatewayGovernanceUnavailable,
-    );
-    expect(http.get).not.toHaveBeenCalled();
   });
 });

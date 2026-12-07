@@ -9,7 +9,7 @@ import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { groupBy } from 'src/common/group-by';
 import type { VotingPowerConcentration } from 'src/common/types';
-import { currentChainEpoch } from 'src/governance/profile-metrics';
+import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import {
   VOTING_OPTION_IDS,
   isVotingOption,
@@ -288,7 +288,7 @@ export class DRepAnalyticsService {
   ) {}
 
   async getDReps(from: unknown, to: unknown): Promise<DRepAnalytics> {
-    const chainEpoch = await currentChainEpoch(this.chain);
+    const chainEpoch = await cachedChainEpoch(this.chain);
     if (chainEpoch === null)
       throw new ServiceUnavailableException(
         'The current chain epoch is unavailable.',

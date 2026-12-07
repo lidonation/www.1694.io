@@ -4,6 +4,7 @@ import { treasuryDonationSchema } from './analytics.schemas';
 import { randomUUID } from 'node:crypto';
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -40,6 +41,15 @@ const stakeAddress = (script = false, byte = 1) =>
       Buffer.from([script ? 0xf1 : 0xe1, ...Array<number>(28).fill(byte)]),
     ),
   );
+const tip = (epoch: number, network = 'mainnet') => ({
+  source: 'dbsync',
+  epoch,
+  block_height: 1,
+  slot: 1,
+  updated_at: '2026-12-02T10:06:00Z',
+  data: { network },
+  next_cursor: null,
+});
 const url = process.env.QUOTA_TEST_DB_URL;
 describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
   const schema = `analytics_${randomUUID().replaceAll('-', '')}`;
@@ -48,7 +58,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
   let app: INestApplication;
   let service: AnalyticsService;
   const chain = {
-    getLatestEpoch: vi.fn(() => Promise.resolve({ epoch: 615 })),
+    readGatewayGovernance: vi.fn(() => Promise.resolve(tip(615))),
   };
   const config = new ConfigService({ CARDANO_NETWORK: 'mainnet' });
   const reads: { sql: string; rows: unknown }[] = [];
@@ -101,10 +111,15 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     app = module.createNestApplication();
     await app.init();
   });
-  beforeEach(async () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
     resetProfileMetricsCache();
-    chain.getLatestEpoch.mockClear();
-    chain.getLatestEpoch.mockResolvedValue({ epoch: 615 });
+  });
+  beforeEach(async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'mainnet');
+    resetProfileMetricsCache();
+    chain.readGatewayGovernance.mockClear();
+    chain.readGatewayGovernance.mockResolvedValue(tip(615));
     config.set('CARDANO_NETWORK', 'mainnet');
     await runner.query(`TRUNCATE donation_donor_names,drep,signature,dreps,entities,entity_details,treasury_epochs, treasury_movements, treasury_history_sync,
       proposals, proposal_withdrawals, funding_groups, funding_cycle_actions,cardano_sync_completion CASCADE;
@@ -496,7 +511,9 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
   });
 
   it('R4/R6 isolates networks and uses the stored horizon only when the chain read fails', async () => {
-    chain.getLatestEpoch.mockRejectedValue(new Error('secret upstream detail'));
+    chain.readGatewayGovernance.mockRejectedValue(
+      new Error('secret upstream detail'),
+    );
     let r = await service.treasury({ from: 612, to: 99999 });
     expect(r.chainEpoch).toBeNull();
     expect(r.period).toMatchObject({
@@ -504,8 +521,10 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
       horizonSource: 'treasury_history',
     });
     config.set('CARDANO_NETWORK', 'preview');
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
     await get().expect(503);
-    chain.getLatestEpoch.mockResolvedValue({ epoch: 615 });
+    resetProfileMetricsCache();
+    chain.readGatewayGovernance.mockResolvedValue(tip(615, 'preview'));
     r = await service.treasury({ from: 612, to: 614 });
     expect(r.pots.status).toBe('unavailable');
     expect(r.netChangeLimit.status).toBe('unavailable');
@@ -536,7 +555,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
   });
 
   it('R4 stops the limit sum at its last epoch even after it is no longer in force', async () => {
-    chain.getLatestEpoch.mockResolvedValue({ epoch: 800 });
+    chain.readGatewayGovernance.mockResolvedValue(tip(800));
     await runner.query('UPDATE cardano_sync_completion SET epoch=800');
     await runner.query(
       "UPDATE proposals SET submission_epoch=713,enacted_epoch=714 WHERE id='future'",
@@ -625,7 +644,9 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     try {
       await service.treasury({ from: 612, to: 614 });
       const r = (await get().expect(200)).body as TreasuryAnalytics;
-      expect(chain.getLatestEpoch).toHaveBeenCalledTimes(1);
+      expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+        'tip',
+      );
       expect(r.byGroup.reasons).toEqual(['source_read_failed']);
       expect(JSON.stringify(r)).not.toContain('unavailable_groups');
       expect(warn).toHaveBeenCalledWith(

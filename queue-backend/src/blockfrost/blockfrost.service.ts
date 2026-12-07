@@ -2,7 +2,7 @@ import { HttpService } from '@nestjs/axios';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
-import { RequestBudget, ProviderDeferred } from './request-budget';
+import { RequestBudget } from './request-budget';
 import { staged, inBatch, batchAdmission } from './sync-run';
 import { BlockfrostUTXO } from './blockfrost.types';
 
@@ -27,7 +27,6 @@ export const MAX_ANCHOR_BYTES = 2 * 1024 * 1024;
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
   private readonly primaryConfig: BlockfrostConfig;
-  private readonly fallbackConfig?: BlockfrostConfig;
   private readonly ipfsGatewayUrl: string;
 
   constructor(
@@ -41,57 +40,32 @@ export class BlockfrostService {
     const gatewayProjectId = this.configService
       .get<string>('CARDANO_API_PROJECT_ID')
       ?.trim();
-    if (Boolean(gatewayUrl) !== Boolean(gatewayProjectId)) {
+    if (!gatewayUrl || !gatewayProjectId)
       throw new Error(
-        'CARDANO_API_URL and CARDANO_API_PROJECT_ID must be configured together',
+        'CARDANO_API_URL and CARDANO_API_PROJECT_ID are required: chain data comes only from the Cardano gateway',
+      );
+    try {
+      const parsedUrl = new URL(gatewayUrl);
+      if (
+        !/^https?:\/\//.test(gatewayUrl) ||
+        parsedUrl.username ||
+        parsedUrl.password ||
+        gatewayUrl.includes('?') ||
+        gatewayUrl.includes('#')
+      ) {
+        throw new Error('Invalid gateway base URL');
+      }
+    } catch {
+      throw new Error(
+        'CARDANO_API_URL must be an HTTP(S) base URL without credentials, query or fragment',
       );
     }
-
-    if (gatewayUrl) {
-      try {
-        const parsedUrl = new URL(gatewayUrl);
-        if (
-          !/^https?:\/\//.test(gatewayUrl) ||
-          parsedUrl.username ||
-          parsedUrl.password ||
-          gatewayUrl.includes('?') ||
-          gatewayUrl.includes('#')
-        ) {
-          throw new Error('Invalid gateway base URL');
-        }
-      } catch {
-        throw new Error(
-          'CARDANO_API_URL must be an HTTP(S) base URL without credentials, query or fragment',
-        );
-      }
-    }
-
-    this.primaryConfig = gatewayUrl
-      ? { url: gatewayUrl.replace(/\/+$/, ''), projectId: gatewayProjectId }
-      : {
-          url: this.configService.get<string>('BLOCKFROST_NETWORK_URL') || '',
-          projectId:
-            this.configService.get<string>('BLOCKFROST_NETWORK_PROJECT_ID') ||
-            '',
-        };
-
-    this.fallbackConfig = gatewayUrl
-      ? undefined
-      : {
-          url:
-            this.configService.get<string>('BLOCKFROST_NETWORK_URL_FALLBACK') ||
-            '',
-          projectId:
-            this.configService.get<string>(
-              'BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK',
-            ) || '',
-        };
-
+    this.primaryConfig = {
+      url: gatewayUrl.replace(/\/+$/, ''),
+      projectId: gatewayProjectId,
+    };
     this.ipfsGatewayUrl = this.gatewayBase(
       this.configService.get<string>('IPFS_GATEWAY_URL')?.trim(),
-    );
-    this.logger.log(
-      `Cardano routing configured gateway=${Boolean(gatewayUrl)} fallbackIndependent=${Boolean(this.fallbackConfig?.url) && this.scope(this.primaryConfig, { method: 'GET', endpoint: '' }) !== this.scope(this.fallbackConfig, { method: 'GET', endpoint: '' })}`,
     );
   }
 
@@ -106,38 +80,10 @@ export class BlockfrostService {
     }
   }
 
-  private scope(config: BlockfrostConfig, options: RequestOptions): string {
-    const route = config === this.primaryConfig ? 'primary' : 'fallback';
-    return this.budget.scope(
-      route,
-      options.headers?.project_id || config.projectId,
-    );
-  }
-
-  private async executeWithFallback<T = any>(
-    options: RequestOptions,
-  ): Promise<T> {
-    try {
-      return await this.makeRequest<T>(this.primaryConfig, options);
-    } catch (error) {
-      // POST outcomes may be ambiguous: never retry or fail over a submission.
-      if (options.method !== 'GET' || !(error instanceof ProviderDeferred))
-        throw error;
-      if (
-        !this.fallbackConfig?.url ||
-        this.scope(this.primaryConfig, options) ===
-          this.scope(this.fallbackConfig, options)
-      )
-        throw error;
-      return this.makeRequest<T>(this.fallbackConfig, options);
-    }
-  }
-
-  private async makeRequest<T>(
-    config: BlockfrostConfig,
-    options: RequestOptions,
-  ): Promise<T> {
-    const scope = this.scope(config, options);
+  /** Every Cardano read and submission goes to the one configured gateway. */
+  private async request<T = any>(options: RequestOptions): Promise<T> {
+    const config = this.primaryConfig;
+    const scope = this.budget.scope();
     const dispatch = async (): Promise<T> => {
       for (let attempt = 0; ; attempt++) {
         batchAdmission();
@@ -209,35 +155,35 @@ export class BlockfrostService {
   }
 
   async getLatestBlock() {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: '/blocks/latest',
     });
   }
 
   async getLatestEpoch() {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: '/epochs/latest',
     });
   }
 
   async getAddressUtxos(address: string): Promise<BlockfrostUTXO[]> {
-    return await this.executeWithFallback<BlockfrostUTXO[]>({
+    return await this.request<BlockfrostUTXO[]>({
       method: 'GET',
       endpoint: `/addresses/${address}/utxos`,
     });
   }
 
   async getEpochParameters() {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: '/epochs/latest/parameters',
     });
   }
 
   async getStakeAddressInfo(stakeAddress: string) {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: `/accounts/${encodeURIComponent(stakeAddress)}`,
     });
@@ -248,7 +194,7 @@ export class BlockfrostService {
       throw new HttpException('Transaction CBOR is required', 400);
     }
 
-    return this.executeWithFallback({
+    return this.request({
       method: 'POST',
       endpoint: '/tx/submit',
       data: Buffer.from(transactionCbor, 'hex'),
@@ -259,7 +205,7 @@ export class BlockfrostService {
   }
 
   async getDRepInfo(drepId: string) {
-    return this.executeWithFallback<any>({
+    return this.request<any>({
       method: 'GET',
       endpoint: `/governance/dreps/${encodeURIComponent(drepId)}`,
     });
@@ -271,16 +217,14 @@ export class BlockfrostService {
     count = 100,
     order = 'asc',
   ) {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: `/governance/dreps/${drepId}/delegators?page=${page}&count=${count}&order=${order}`,
     });
   }
 
   async getProposalWithdrawals(txHash: string, certIndex: number, page = 1) {
-    return this.executeWithFallback<
-      Array<{ stake_address: string; amount: string }>
-    >({
+    return this.request<Array<{ stake_address: string; amount: string }>>({
       method: 'GET',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=100&order=asc`,
     });
@@ -293,21 +237,21 @@ export class BlockfrostService {
     count = 100,
     order = 'asc',
   ) {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/votes?page=${page}&count=${count}&order=${order}`,
     });
   }
 
   async getAllDRepsWithPagination(page = 1, count = 100, order = 'asc') {
-    return this.executeWithFallback<any>({
+    return this.request<any>({
       method: 'GET',
       endpoint: `/governance/dreps?page=${page}&count=${count}&order=${order}`,
     });
   }
 
   async getTransaction(txHash: string) {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: `/txs/${txHash}`,
     });
@@ -319,7 +263,7 @@ export class BlockfrostService {
     page = 1,
     count = 100,
   ): Promise<{ tx_hash: string; json_metadata: unknown }[]> {
-    const rows = await this.executeWithFallback<unknown>({
+    const rows = await this.request<unknown>({
       method: 'GET',
       endpoint: `/metadata/txs/labels/${encodeURIComponent(label)}?page=${page}&count=${count}&order=desc`,
       live: true,
@@ -333,7 +277,7 @@ export class BlockfrostService {
   async getScriptInfo(
     hash: string,
   ): Promise<{ type?: string; serialised_size?: number | null }> {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: `/scripts/${encodeURIComponent(hash)}`,
       live: true,
@@ -341,7 +285,7 @@ export class BlockfrostService {
   }
 
   async getScriptCbor(hash: string): Promise<{ cbor?: string }> {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: `/scripts/${encodeURIComponent(hash)}/cbor`,
       live: true,
@@ -349,7 +293,7 @@ export class BlockfrostService {
   }
 
   async getTransactionCbor(txHash: string): Promise<{ cbor: string }> {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: `/txs/${txHash}/cbor`,
     });
@@ -358,7 +302,7 @@ export class BlockfrostService {
   async getBlock(
     hash: string,
   ): Promise<{ epoch: number; time?: number; hash?: string; slot?: number }> {
-    return this.executeWithFallback({
+    return this.request({
       method: 'GET',
       endpoint: `/blocks/${hash}`,
     });

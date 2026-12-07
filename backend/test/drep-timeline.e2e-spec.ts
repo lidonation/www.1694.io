@@ -39,6 +39,7 @@ import {
   ScriptHash,
 } from '@emurgo/cardano-serialization-lib-nodejs';
 import request from 'supertest';
+import { gatewayAtEpoch, useGatewayNetwork } from './helpers/gateway-tip';
 import type { Server } from 'node:http';
 import { DrepController } from '../src/drep/drep.controller';
 import { DrepService } from '../src/drep/drep.service';
@@ -105,6 +106,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     cleanupDatabase = await prepareTimelineDatabase(db);
   });
   beforeEach(async () => {
+    useGatewayNetwork();
     vi.stubEnv('DREP_SNAPSHOT_NETWORK', 'preview');
     await db.query(`TRUNCATE delegator_stake_change_events,delegator_stake_epoch_members,delegator_stake_epochs,drep_site_event,dreps,drep,signature,drep_delegators,note,proposals,proposal_metadata,proposal_votes,drep_timeline_event,sync_state;
       INSERT INTO drep (id) VALUES (1);
@@ -118,9 +120,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
        (4,1,'Draft secret','private audience','draft','${timestamp(600)}','${timestamp(600)}');
       INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES ('registration','${timestamp(600)}',600,1,'register','drep','{}');
     `);
-    const chain = {
-      getLatestBlock: vi.fn().mockResolvedValue({ epoch: 609 }),
-    } as unknown as BlockfrostService;
+    const chain = gatewayAtEpoch(609) as unknown as BlockfrostService;
     const config = new ConfigService({
       JWT_SECRET: 'timeline-test-only-secret',
       CARDANO_EPOCH_ANCHOR_MS: '0',
@@ -589,7 +589,10 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       .expect(200);
     expect(response.body).toEqual(first);
     expect(aggregate).not.toHaveBeenCalled();
-    expect(JSON.stringify(response.body)).not.toMatch(
+    // The network label is public; no note title, preview or body may leak.
+    const { network, ...rest } = response.body as TimelineFiguresResponse;
+    expect(network).toBe('preview');
+    expect(JSON.stringify(rest)).not.toMatch(
       /Follower secret|Owner secret|Public|preview|content/,
     );
     expect((response.body as TimelineFiguresResponse).coverage).toBe('unknown');
@@ -681,10 +684,11 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       no: 1,
     });
     const compute = vi.spyOn(db, 'transaction');
+    // The route above already cached (preview, 609); use two fresh partitions.
     const main = await loadTimelineFigures(db, 'mainnet', keyId, 609);
-    const preview = await loadTimelineFigures(db, 'preview', keyId, 609);
+    const other = await loadTimelineFigures(db, 'unknown', keyId, 609);
     const next = await loadTimelineFigures(db, 'mainnet', keyId, 610);
-    expect(main.network).not.toBe(preview.network);
+    expect(main.network).not.toBe(other.network);
     expect(next.epoch).toBe(610);
     expect(compute).toHaveBeenCalledTimes(3);
     compute.mockRestore();

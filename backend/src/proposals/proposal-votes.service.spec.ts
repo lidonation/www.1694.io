@@ -15,16 +15,65 @@ const action = {
   enacted_epoch: null,
 };
 const query = proposalVotesQuerySchema.parse({ body: 'committee' });
+const key = (prefix: string, header: number, fill: number) =>
+  bech32.encode(
+    prefix,
+    bech32.toWords(Buffer.from([header, ...Array<number>(28).fill(fill)])),
+    128,
+  );
+const envelope = (data: unknown) => ({
+  source: 'dbsync',
+  epoch: 30,
+  block_height: 1,
+  slot: 1,
+  updated_at: '2026-12-05T00:00:00Z',
+  data,
+  next_cursor: null,
+});
+type Member = {
+  cold_id: string;
+  cold_has_script: boolean;
+  status: string;
+  expiration_epoch: number;
+  hot_id: string | null;
+  hot_has_script: boolean;
+};
+const member = (fill: number, overrides: Partial<Member> = {}): Member => ({
+  cold_id: key('cc_cold', 0x12, fill),
+  cold_has_script: false,
+  status: 'authorized',
+  expiration_epoch: 99,
+  hot_id: key('cc_hot', 0x02, fill),
+  hot_has_script: false,
+  ...overrides,
+});
+const gateway = (committee: (epoch: number) => unknown) =>
+  ({
+    readGatewayGovernance: vi.fn((route: string, q?: { epoch: number }) =>
+      Promise.resolve().then(() =>
+        envelope(
+          route === 'tip' ? { network: 'preview' } : committee(q?.epoch ?? 0),
+        ),
+      ),
+    ),
+  }) as unknown as BlockfrostService;
+const committeeAt = (epoch: number, members: Member[]) => ({
+  epoch,
+  no_confidence: false,
+  quorum: { numerator: '2', denominator: '3' },
+  proposal_id: null,
+  members,
+});
 afterEach(() => vi.unstubAllEnvs());
 describe('action vote availability', () => {
   it('unknown action is 404, never an empty page or a chain fetch', async () => {
-    const chain = { getLatestEpoch: vi.fn() };
+    const chain = { readGatewayGovernance: vi.fn() };
     const s = new ProposalVotesService(
       { query: vi.fn().mockResolvedValue([]) } as unknown as DataSource,
       chain as unknown as BlockfrostService,
     );
     await expect(s.list(id, query)).rejects.toMatchObject({ status: 404 });
-    expect(chain.getLatestEpoch).not.toHaveBeenCalled();
+    expect(chain.readGatewayGovernance).not.toHaveBeenCalled();
   });
   it('missing membership is explicitly unavailable rather than a false zero', async () => {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
@@ -35,7 +84,9 @@ describe('action vote availability', () => {
       .mockResolvedValueOnce([{ total: 0, items: [], counts: {} }]);
     const s = new ProposalVotesService(
       { query: sql } as unknown as DataSource,
-      {} as BlockfrostService,
+      gateway(() => {
+        throw new Error('503');
+      }),
     );
     expect(await s.list(id, query)).toMatchObject({
       committeeState: 'unavailable',
@@ -45,47 +96,21 @@ describe('action vote availability', () => {
   });
   it('uses the deciding epoch and filters out expired and resigned members only', async () => {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
-    const snapshot = {
-      network: 'preview',
-      epochNo: 5,
-      source: 'internal ledger',
-      complete: true,
-      expectedMemberCount: 3,
-      confidence: 'normal',
-      thresholdNumerator: 2,
-      thresholdDenominator: 3,
-      members: [
-        {
-          coldCredential: 'cold1',
-          hotCredential: null,
-          voterAliases: [],
-          expirationEpoch: 5,
-          resigned: false,
-        },
-        {
-          coldCredential: 'cold2',
-          hotCredential: 'hot2',
-          voterAliases: ['hot2'],
-          expirationEpoch: 4,
-          resigned: false,
-        },
-        {
-          coldCredential: 'cold3',
-          hotCredential: 'hot3',
-          voterAliases: ['hot3'],
-          expirationEpoch: 10,
-          resigned: true,
-        },
-      ],
-    };
+    const cold1 = member(1, { hot_id: null, status: 'not_authorized' });
     const sql = vi
       .fn()
       .mockResolvedValueOnce([action])
-      .mockResolvedValueOnce([{ snapshot }])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ total: 0, items: [], counts: {} }]);
     const s = new ProposalVotesService(
       { query: sql } as unknown as DataSource,
-      {} as BlockfrostService,
+      gateway((epoch) =>
+        committeeAt(epoch, [
+          { ...cold1, expiration_epoch: 5 },
+          member(2, { expiration_epoch: 4 }),
+          member(3, { status: 'resigned' }),
+        ]),
+      ),
     );
     expect(await s.list(id, query)).toMatchObject({
       committeeState: 'available',
@@ -93,7 +118,7 @@ describe('action vote availability', () => {
     });
     expect(sql.mock.calls[2][1].slice(0, 4)).toEqual([
       id,
-      JSON.stringify([{ voter: 'cold1', aliases: [] }]),
+      JSON.stringify([{ voter: cold1.cold_id, aliases: [] }]),
       'preview',
       5,
     ]);
@@ -120,22 +145,8 @@ describe('action vote availability', () => {
     ).toBe(true);
   });
 
-  it('reads the committee from the gateway, not the synced tables, when COMMITTEE_GATEWAY is on', async () => {
+  it('resolves a vote cast with a since-rotated hot key to its member', async () => {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
-    const key = (prefix: string, header: number, fill: number) =>
-      bech32.encode(
-        prefix,
-        bech32.toWords(Buffer.from([header, ...Array<number>(28).fill(fill)])),
-        128,
-      );
-    const envelope = (data: unknown) => ({
-      source: 'dbsync',
-      epoch: 30,
-      block_height: 1,
-      slot: 1,
-      updated_at: '2026-12-05T00:00:00Z',
-      data,
-    });
     const cold = key('cc_cold', 0x12, 1);
     const hotAt = (epoch: number) => key('cc_hot', 0x02, epoch);
     const read = vi.fn((route: string, q?: { epoch: number }) =>
@@ -167,10 +178,7 @@ describe('action vote availability', () => {
       .mockResolvedValueOnce([{ total: 0, items: [], counts: {} }]);
     const s = new ProposalVotesService(
       { query: sql } as unknown as DataSource,
-      {
-        gatewayCommitteeEnabled: true,
-        readGatewayGovernance: read,
-      } as unknown as BlockfrostService,
+      { readGatewayGovernance: read } as unknown as BlockfrostService,
     );
     expect((await s.list(id, query)).committeeState).toBe('available');
     expect(sql.mock.calls[1]).toEqual([COMMITTEE_VOTE_EPOCHS_SQL, [id]]);
@@ -187,16 +195,16 @@ describe('action vote availability', () => {
     );
   });
 
-  it('rejects incomplete membership and does not infer a historical term', async () => {
+  it('rejects a committee for another epoch and does not infer a historical term', async () => {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
     const sql = vi
       .fn()
       .mockResolvedValueOnce([action])
-      .mockResolvedValueOnce([{ snapshot: { complete: false } }])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ total: 0, items: [], counts: {} }]);
     const s = new ProposalVotesService(
       { query: sql } as unknown as DataSource,
-      {} as BlockfrostService,
+      gateway((epoch) => committeeAt(epoch - 1, [member(1)])),
     );
     expect((await s.list(id, query)).committeeState).toBe('unavailable');
   });

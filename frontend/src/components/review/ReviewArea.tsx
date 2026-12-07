@@ -33,6 +33,7 @@ import { ChangesItemPage, ChangesList } from './ChangesQueue';
 import { ClaimItem, ClaimsList } from './ClaimsQueue';
 import { DisputeItem, DisputesList } from './DisputesQueue';
 import { PlutusItemPage, PlutusList } from './PlutusQueue';
+import { ReviewEntityMerge } from './ReviewEntityMerge';
 import { ReviewEntitiesList, ReviewEntityPage } from './ReviewEntities';
 import { TiesList, TieItemPage } from './TiesQueue';
 import { ActionSurveyPin } from './ActionSurveyPin';
@@ -42,9 +43,13 @@ import { useReviewCounts, useReviewSession } from './useReview';
 export function ReviewArea({
   section,
   id,
+  merge,
+  mergeWith,
 }: {
   section?: ReviewSection;
   id?: string;
+  merge?: boolean;
+  mergeWith?: string;
 }) {
   const pathname = usePathname();
   const { settling, identity } = useReviewSession();
@@ -72,7 +77,13 @@ export function ReviewArea({
       lang="en"
       className="base_container text-text-primary py-space-6 gap-space-5 flex min-w-0 flex-col wrap-anywhere"
     >
-      {id ? (
+      {section === 'entities' && id && merge ? (
+        <ReviewEntityMerge
+          key={`${id}:${mergeWith ?? ''}`}
+          slug={id}
+          other={mergeWith}
+        />
+      ) : id ? (
         <ReviewItem section={section} id={id} />
       ) : (
         <QueuePage section={section} counts={counts.data} />

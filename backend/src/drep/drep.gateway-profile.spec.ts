@@ -55,7 +55,7 @@ const indexed = {
   governance_vote_count: 3,
 };
 
-function setup({ indexedProfile = true, enabled = true } = {}) {
+function setup({ indexedProfile = true } = {}) {
   const getIndexedProfile = indexedProfile
     ? vi.fn().mockResolvedValue(indexed)
     : vi.fn().mockRejectedValue(new NotFoundException());
@@ -68,12 +68,7 @@ function setup({ indexedProfile = true, enabled = true } = {}) {
   >((_id, resource) =>
     Promise.resolve(resource === 'detail' ? detail : metadata),
   );
-  const getIndexedMetadata = vi
-    .fn()
-    .mockResolvedValue(indexedProfile ? { metadata: indexedMetadata } : null);
   const gateway = {
-    gatewayDrepProfileEnabled: enabled,
-    usesCardanoGateway: true,
     readGatewayDrepProfile: read,
     getDRepInfo: vi.fn().mockResolvedValue(detail),
     getDRepDelegators: vi.fn(),
@@ -81,9 +76,8 @@ function setup({ indexedProfile = true, enabled = true } = {}) {
   const service = Object.assign(Object.create(DrepService.prototype), {
     blockfrostService: gateway,
     drepRepository: { getSingleDrepViaVoterID: getIndexedProfile },
-    governanceService: { getSingleDRep: getIndexedMetadata },
   }) as DrepService;
-  return { service, gateway, read, getIndexedMetadata };
+  return { service, gateway, read };
 }
 
 function anotherCredential(n: number): string {
@@ -171,7 +165,7 @@ describe('gateway-backed public DRep profile', () => {
     ]);
   });
 
-  it('does not apply a returned detail for the wrong credential type', async () => {
+  it('reports a returned detail for the wrong credential type as unavailable, never the indexed record', async () => {
     const { service, read } = setup();
     read.mockResolvedValueOnce({
       ...detail,
@@ -179,32 +173,34 @@ describe('gateway-backed public DRep profile', () => {
       hex: `23${hash}`,
       has_script: true,
     });
-    await expect(service.getSingleDrepViaVoterID(id)).resolves.toEqual(indexed);
+    await expect(service.getSingleDrepViaVoterID(id)).rejects.toMatchObject({
+      status: 503,
+    });
     expect(detailReads(read)).toBe(1);
   });
 
-  it.each([
-    { status: 404, response: 404 },
-    { status: 503, response: 503 },
-  ])(
-    'falls back to the indexed record on $status; an unindexed credential returns $response',
-    async ({ status, response }) => {
-      const first = setup();
-      first.read.mockRejectedValue(providerError(status));
-      await expect(first.service.getSingleDrepViaVoterID(id)).resolves.toEqual(
-        indexed,
-      );
-      const missing = setup({ indexedProfile: false });
-      missing.read.mockRejectedValue(providerError(status));
-      await expect(
-        missing.service.getSingleDrepViaVoterID(id),
-      ).rejects.toMatchObject({ status: response });
-      expect(missing.gateway.getDRepInfo).not.toHaveBeenCalled();
+  it.each([404, 503])(
+    'answers a gateway %s with the same status, never the indexed record',
+    async (status) => {
+      for (const indexedProfile of [true, false]) {
+        const { service, read, gateway } = setup({ indexedProfile });
+        read.mockRejectedValue(providerError(status));
+        await expect(service.getSingleDrepViaVoterID(id)).rejects.toMatchObject(
+          { status },
+        );
+        if (status === 404)
+          await expect(service.getMetadata(id)).resolves.toBeNull();
+        else
+          await expect(service.getMetadata(id)).rejects.toMatchObject({
+            status,
+          });
+        expect(gateway.getDRepInfo).not.toHaveBeenCalled();
+      }
     },
   );
 
-  it('does not let a compatibility 404 discard a known indexed anchor', async () => {
-    const { service, read, getIndexedMetadata } = setup();
+  it('keeps a known indexed anchor on the profile but serves no document the gateway lacks', async () => {
+    const { service, read } = setup();
     read
       .mockResolvedValueOnce(detail)
       .mockRejectedValueOnce(providerError(404));
@@ -212,16 +208,7 @@ describe('gateway-backed public DRep profile', () => {
       given_name: 'Indexed name',
       metadata_url: indexedMetadata.url,
     });
-    await expect(service.getMetadata(id)).resolves.toEqual(
-      indexedMetadata.json_metadata,
-    );
-    getIndexedMetadata.mockResolvedValueOnce({
-      metadata: { ...indexedMetadata, json_metadata: null },
-      metadataUrl: indexedMetadata.url,
-    });
-    await expect(service.getMetadata(id)).rejects.toMatchObject({
-      status: 503,
-    });
+    await expect(service.getMetadata(id)).resolves.toBeNull();
   });
 
   it('reuses indexed content only for the same anchor while gateway content is unavailable', async () => {
@@ -229,9 +216,12 @@ describe('gateway-backed public DRep profile', () => {
     same.read
       .mockResolvedValueOnce(detail)
       .mockResolvedValueOnce({ ...metadata, json_metadata: null });
-    await expect(same.service.getMetadata(id)).resolves.toEqual(
-      indexedMetadata.json_metadata,
-    );
+    await expect(
+      same.service.getSingleDrepViaVoterID(id),
+    ).resolves.toMatchObject({ given_name: 'Indexed name' });
+    await expect(same.service.getMetadata(id)).rejects.toMatchObject({
+      status: 503,
+    });
     const changed = setup();
     changed.read.mockResolvedValueOnce(detail).mockResolvedValueOnce({
       ...metadata,
@@ -304,7 +294,7 @@ describe('gateway-backed public DRep profile', () => {
     });
   });
 
-  it('serves indexed profiles without starting more gateway reads at the concurrency limit', async () => {
+  it('answers 503 without starting more gateway reads at the concurrency limit', async () => {
     const { service, read } = setup();
     let release: (data: unknown) => void;
     read.mockReturnValue(
@@ -318,11 +308,11 @@ describe('gateway-backed public DRep profile', () => {
     try {
       await expect(
         service.getSingleDrepViaVoterID(anotherCredential(5)),
-      ).resolves.toEqual(indexed);
+      ).rejects.toMatchObject({ status: 503 });
       expect(detailReads(read)).toBe(4);
     } finally {
       release(detail);
-      await Promise.all(pending);
+      await Promise.allSettled(pending);
     }
   });
 
@@ -332,25 +322,19 @@ describe('gateway-backed public DRep profile', () => {
       vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
       const { service, read } = setup();
       read.mockRejectedValue(providerError(404));
-      for (let n = 0; n < 301; n++)
-        await service.getSingleDrepViaVoterID(anotherCredential(n));
+      const status = (n: number) =>
+        service.getSingleDrepViaVoterID(anotherCredential(n)).then(
+          () => 200,
+          (error: { status: number }) => error.status,
+        );
+      for (let n = 0; n < 300; n++) expect(await status(n)).toBe(404);
+      expect(await status(300)).toBe(503);
       expect(detailReads(read)).toBe(300);
       vi.setSystemTime(new Date('2026-12-01T01:00:00Z'));
-      await service.getSingleDrepViaVoterID(anotherCredential(300));
+      expect(await status(301)).toBe(404);
       expect(detailReads(read)).toBe(301);
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it('leaves the indexed profile alone when disabled and never sums gateway snapshot delegators', async () => {
-    const { service, read } = setup({ enabled: false });
-    await expect(service.getSingleDrepViaVoterID(id)).resolves.toEqual(indexed);
-    expect(read).not.toHaveBeenCalled();
-    const missing = setup({ indexedProfile: false, enabled: false });
-    await expect(
-      missing.service.getSingleDrepViaVoterID(id),
-    ).resolves.toMatchObject({ live_stake: null, delegation_vote_count: null });
-    expect(missing.gateway.getDRepDelegators).not.toHaveBeenCalled();
   });
 });

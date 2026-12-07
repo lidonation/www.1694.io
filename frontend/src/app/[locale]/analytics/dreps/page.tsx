@@ -29,8 +29,7 @@ export default async function Page() {
   return (
     <>
       <DRepAnalytics />
-      {CONFIGURED_NETWORK === 'preview' &&
-      process.env.DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED === 'true' ? (
+      {CONFIGURED_NETWORK === 'preview' ? (
         <NetworkDRepVotingPowerHistory />
       ) : null}
       {process.env.TREASURY_DREP_TURNOUT_ENABLED === 'true' ? (

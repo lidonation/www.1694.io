@@ -111,16 +111,11 @@ async function main() {
       () =>
         new RequestBudget(new ConfigService({ CARDANO_DAILY_LIMIT: '-1' }), db),
     );
-    const same = new RequestBudget(
-      new ConfigService({
-        CARDANO_API_PROJECT_ID: 'same',
-        BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK: 'same',
-        CARDANO_QUOTA_PRIMARY_SCOPE: 'one',
-        CARDANO_QUOTA_FALLBACK_SCOPE: 'two',
-      }),
+    const scoped = new RequestBudget(
+      new ConfigService({ CARDANO_QUOTA_PRIMARY_SCOPE: 'one' }),
       db,
     );
-    assert.equal(same.scope('fallback', 'same'), 'one');
+    assert.equal(scoped.scope(), 'one');
 
     await db.query(
       'CREATE TABLE fixture(id text PRIMARY KEY, value integer NOT NULL)',

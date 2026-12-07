@@ -124,18 +124,9 @@ export class CardanoSignerService {
   private networkId(): number {
     const explicit = this.config.get<string>('AUTH_NETWORK_ID');
     if (explicit === '0' || explicit === '1') return Number(explicit);
-    const url = this.config.get<string>('BLOCKFROST_NETWORK_URL');
-    if (url) {
-      const host = new URL(url).hostname;
-      if (host === 'cardano-mainnet.blockfrost.io') return 1;
-      if (
-        [
-          'cardano-preview.blockfrost.io',
-          'cardano-preprod.blockfrost.io',
-        ].includes(host)
-      )
-        return 0;
-    }
+    const network = this.config.get<string>('CARDANO_NETWORK');
+    if (network === 'mainnet') return 1;
+    if (network === 'preview' || network === 'preprod') return 0;
     return fail('service_unavailable', 503);
   }
 

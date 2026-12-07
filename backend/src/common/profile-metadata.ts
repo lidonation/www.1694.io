@@ -57,19 +57,11 @@ const paymentAddress = text().refine((input) => {
   try {
     const address = Address.from_bech32(value);
     const explicit = process.env.AUTH_NETWORK_ID;
-    const host = new URL(
-      process.env.BLOCKFROST_NETWORK_URL || 'https://unset.invalid',
-    ).hostname;
+    const chain = process.env.CARDANO_NETWORK;
     let network: number | undefined;
     if (explicit === '0' || explicit === '1') network = Number(explicit);
-    else if (host === 'cardano-mainnet.blockfrost.io') network = 1;
-    else if (
-      [
-        'cardano-preview.blockfrost.io',
-        'cardano-preprod.blockfrost.io',
-      ].includes(host)
-    )
-      network = 0;
+    else if (chain === 'mainnet') network = 1;
+    else if (chain === 'preview' || chain === 'preprod') network = 0;
     return (
       address.network_id() === network &&
       value.startsWith(network === 1 ? 'addr1' : 'addr_test1') &&
@@ -123,7 +115,7 @@ const profileDocumentSchema = z.looseObject({
 
 // The existing save route also pins vote rationales. Keep that narrow caller
 // without allowing profile properties to opt out of profile validation.
-const voteRationaleSchema = z.looseObject({
+export const voteRationaleSchema = z.looseObject({
   '@context': z.looseObject({
     CIP100: z.literal(
       'https://github.com/cardano-foundation/CIPs/blob/master/CIP-0100/README.md#',

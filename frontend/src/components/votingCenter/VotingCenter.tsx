@@ -78,7 +78,13 @@ export function VotingCenter() {
 }
 
 /** A DRep-only address: the API refuses any other session too. */
-export function VotingCenterAction({ id }: { id: string }) {
+export function VotingCenterAction({
+  id,
+  rationale = false,
+}: {
+  id: string;
+  rationale?: boolean;
+}) {
   const session = useGovernanceSession();
   const actionRef = governanceActionRef(id);
   if (session.isPending) return <Settling />;
@@ -94,6 +100,7 @@ export function VotingCenterAction({ id }: { id: string }) {
   return (
     <ActionReview
       key={`${session.data.credential}:${actionRef}`}
+      rationale={rationale}
       id={id}
       actionRef={actionRef}
       session={session.data}

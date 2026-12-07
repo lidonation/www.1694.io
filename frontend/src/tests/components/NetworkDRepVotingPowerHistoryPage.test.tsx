@@ -26,14 +26,12 @@ afterEach(() => {
 });
 
 it.each([
-  ['preview', undefined, false],
-  ['mainnet', 'true', false],
-  ['preview', 'true', true],
+  ['mainnet', false],
+  ['preview', true],
 ])(
-  'only mounts the network history on flagged Preview (%s, %s)',
-  async (network, flag, expected) => {
+  'mounts the network history on Preview only, without a flag (%s)',
+  async (network, expected) => {
     configuration.network = network;
-    vi.stubEnv('DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED', flag);
     render(await Page());
     expect(screen.getByText('Existing analytics')).toBeInTheDocument();
     expect(Boolean(screen.queryByText('Network DRep history'))).toBe(expected);
@@ -46,14 +44,12 @@ it.each([
   ['mainnet', 'true', true],
   ['preview', 'true', true],
 ])(
-  'mounts Treasury turnout independently of history on either flagged network (%s, %s)',
+  'mounts Treasury turnout only when its flag is on (%s, %s)',
   async (network, flag, expected) => {
     configuration.network = network;
     vi.stubEnv('TREASURY_DREP_TURNOUT_ENABLED', flag);
-    vi.stubEnv('DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED', 'false');
     render(await Page());
     expect(screen.getByText('Existing analytics')).toBeInTheDocument();
-    expect(screen.queryByText('Network DRep history')).not.toBeInTheDocument();
     expect(Boolean(screen.queryByText('Expired Treasury DRep turnout'))).toBe(
       expected,
     );
