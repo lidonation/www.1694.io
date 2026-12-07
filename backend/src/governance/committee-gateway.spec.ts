@@ -7,7 +7,6 @@ import {
   committeeSnapshotFromGateway,
   hotCredentialAliases,
   COMMITTEE_GATEWAY_SOURCE,
-  committeeGatewayEnabled,
   FAILED_READ_MS,
   loadGatewayCommittees,
   type GatewayCommittee,
@@ -207,7 +206,6 @@ describe('direct committee reads', () => {
   });
   function chainWith(read: (route: string, q?: { epoch?: number }) => unknown) {
     return {
-      gatewayCommitteeEnabled: true,
       readGatewayGovernance: vi.fn((route: string, q?: { epoch?: number }) =>
         Promise.resolve().then(() => read(route, q)),
       ),
@@ -320,14 +318,5 @@ describe('direct committee reads', () => {
     vi.advanceTimersByTime(FAILED_READ_MS + 1);
     const out = await loadGatewayCommittees(chain, 'preview', [12], []);
     expect([...out.keys()]).toEqual([12]);
-  });
-
-  it('is off unless the gateway service enables committee reads', () => {
-    expect(committeeGatewayEnabled(live())).toBe(true);
-    expect(
-      committeeGatewayEnabled({
-        gatewayCommitteeEnabled: false,
-      } as BlockfrostService),
-    ).toBe(false);
   });
 });

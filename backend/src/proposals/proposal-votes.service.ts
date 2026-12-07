@@ -9,13 +9,9 @@ import { DataSource } from 'typeorm';
 import { bech32 } from 'bech32';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
-import {
-  committeeReadNetwork,
-  COMMITTEE_EPOCHS_SQL,
-} from 'src/governance/committee-epoch';
+import { committeeReadNetwork } from 'src/governance/committee-epoch';
 import { validateCommitteeSnapshot } from 'src/common/committee-epoch.types';
 import {
-  committeeGatewayEnabled,
   COMMITTEE_VOTE_EPOCHS_SQL,
   loadGatewayCommittees,
 } from 'src/governance/committee-gateway';
@@ -89,25 +85,19 @@ export class ProposalVotesService {
     let committeeState: 'available' | 'unavailable' = 'unavailable';
     let members: Array<{ voter: string; aliases: string[] }> = [];
     if (network && epoch !== null) {
-      // COMMITTEE_GATEWAY: the same committee the tally reads, never the synced tables.
-      const snapshots = committeeGatewayEnabled(this.chain)
-        ? [
-            ...(
-              await loadGatewayCommittees(
-                this.chain,
-                network,
-                [epoch],
-                await this.db.query<Array<{ vote_epoch: number | null }>>(
-                  COMMITTEE_VOTE_EPOCHS_SQL,
-                  [id],
-                ),
-              )
-            ).values(),
-          ].map((snapshot) => ({ snapshot }))
-        : await this.db.query<Array<{ snapshot: unknown }>>(
-            COMMITTEE_EPOCHS_SQL,
-            [[id], [epoch], network],
-          );
+      const snapshots = [
+        ...(
+          await loadGatewayCommittees(
+            this.chain,
+            network,
+            [epoch],
+            await this.db.query<Array<{ vote_epoch: number | null }>>(
+              COMMITTEE_VOTE_EPOCHS_SQL,
+              [id],
+            ),
+          )
+        ).values(),
+      ].map((snapshot) => ({ snapshot }));
       try {
         if (snapshots.length !== 1) throw new Error();
         const snapshot = validateCommitteeSnapshot(

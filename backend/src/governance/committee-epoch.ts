@@ -44,15 +44,3 @@ export function committeeContext(
     return unavailableCommittee();
   }
 }
-
-/** The primary key and prefix index bound both header and member reads to the selected epochs. */
-export const COMMITTEE_EPOCHS_SQL = `SELECT jsonb_build_object(
-  'network', s.network, 'epochNo', s.epoch_no, 'source', s.source, 'complete', s.complete,
-  'expectedMemberCount', s.expected_member_count, 'confidence', s.confidence,
-  'thresholdNumerator', s.threshold_numerator, 'thresholdDenominator', s.threshold_denominator,
-  'members', COALESCE((SELECT jsonb_agg(jsonb_build_object(
-    'coldCredential', m.cold_credential, 'hotCredential', m.hot_credential,
-    'voterAliases', m.voter_aliases, 'expirationEpoch', m.expiration_epoch, 'resigned', m.resigned
-  ) ORDER BY m.cold_credential) FROM committee_epoch_members m
-    WHERE m.network=s.network AND m.epoch_no=s.epoch_no), '[]'::jsonb)
-  ) AS snapshot FROM committee_epoch_states s WHERE s.network=$3 AND s.epoch_no=ANY($2::integer[])`;

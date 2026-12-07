@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { ConfigService } from '@nestjs/config';
@@ -14,6 +14,28 @@ import {
   STAKED_HISTORY_SQL,
 } from './delegation-analytics.sql';
 import { DELEGATION_SIZE_BANDS } from './delegation-analytics.types';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
+
+const tip = (epoch: number, network = 'preview') =>
+  Promise.resolve({
+    source: 'dbsync',
+    epoch,
+    block_height: 1,
+    slot: 1,
+    updated_at: '2026-12-01T00:00:00Z',
+    data: { network },
+    next_cursor: null,
+  });
+
+beforeEach(() => {
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
+  resetProfileMetricsCache();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  resetProfileMetricsCache();
+});
 
 describe('delegation analytics', () => {
   it('returns five ordered bands with exact amounts and null shares for an empty total', () => {
@@ -44,7 +66,7 @@ describe('delegation analytics', () => {
       15,
     );
   });
-  it('isolates absent db-sync and reuses the exact #478 series', async () => {
+  it('marks a missing staked series unavailable and reuses the exact #478 series', async () => {
     const delegators = {
       source: 'same',
       status: 'complete',
@@ -53,6 +75,7 @@ describe('delegation analytics', () => {
       latestEpoch: 100,
       updatedAt: null,
     };
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
     const query = vi.fn().mockResolvedValue([]);
     const transaction = (
       work: (manager: { query: typeof query }) => Promise<unknown>,
@@ -63,18 +86,13 @@ describe('delegation analytics', () => {
     const service = new DelegationAnalyticsService(
       { query, transaction } as unknown as DataSource,
       {
-        getLatestEpoch: () => Promise.resolve({ epoch: 100 }),
+        readGatewayGovernance: () => tip(100, 'preview'),
       } as unknown as BlockfrostService,
       new ConfigService({}),
       dreps as unknown as DRepAnalyticsService,
     );
     const result = await service.getDelegation(99, 100);
     expect(result.stakedAda.status).toBe('unavailable');
-    expect(result.stakedAda.reason).toBe('network_not_configured');
-    expect(query).not.toHaveBeenCalledWith(
-      STAKED_HISTORY_SQL,
-      expect.anything(),
-    );
     expect(result.delegators).toBe(delegators);
     expect(result.changes.status).not.toBe('unavailable');
     expect(result.latestSize).toBeNull();
@@ -158,7 +176,7 @@ describe('delegation source failure and period isolation', () => {
     const service = new DelegationAnalyticsService(
       db as unknown as DataSource,
       {
-        getLatestEpoch: () => Promise.resolve({ epoch: 100 }),
+        readGatewayGovernance: () => tip(100),
       } as unknown as BlockfrostService,
       new ConfigService({ CARDANO_NETWORK: 'preview' }),
       {
@@ -324,7 +342,7 @@ describe('delegation source failure and period isolation', () => {
     const service = new DelegationAnalyticsService(
       db as unknown as DataSource,
       {
-        getLatestEpoch: () => Promise.reject(new Error('offline')),
+        readGatewayGovernance: () => Promise.reject(new Error('offline')),
       } as unknown as BlockfrostService,
       new ConfigService({ CARDANO_NETWORK: 'preview' }),
       {} as DRepAnalyticsService,
@@ -339,7 +357,7 @@ describe('delegation source failure and period isolation', () => {
     const service = new DelegationAnalyticsService(
       db as unknown as DataSource,
       {
-        getLatestEpoch: () => Promise.resolve({ epoch: 5000 }),
+        readGatewayGovernance: () => tip(5000),
       } as unknown as BlockfrostService,
       new ConfigService({ CARDANO_NETWORK: 'preview' }),
       {} as DRepAnalyticsService,

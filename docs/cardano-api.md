@@ -44,41 +44,35 @@ values files, not an indexer-only `--reuse-values` upgrade. An old release lacks
 rotation, update the backend env file, deploy its Secret, and roll both app
 Deployments so their environment variables reload.
 
-## Local compatibility and fallback
+## The gateway is mandatory
 
-Outside Helm, set `CARDANO_API_URL` and `CARDANO_API_PROJECT_ID` together. The
-clients trim surrounding whitespace and trailing URL slashes. The URL must be
-an absolute HTTP(S) base URL without embedded credentials, a query or a fragment;
-invalid URLs fail at startup without logging their contents. Supplying only
-one is a startup error, never an invitation to reuse another provider's key.
-If both are absent, existing local `BLOCKFROST_NETWORK_URL` and
-`BLOCKFROST_NETWORK_PROJECT_ID` still select the primary.
+Chain data comes only from the Cardano gateway (`CARDANO_API_URL`,
+`CARDANO_API_PROJECT_ID`) and the Koios gateway (`KOIOS_TREASURY_URL`); see
+[remove chain sync](specs/remove-chain-sync.md), R3. Both services refuse to
+start without the gateway pair, and the backend also requires
+`CARDANO_NETWORK` (`preview` or `mainnet`) and an https `KOIOS_TREASURY_URL`.
+The Helm chart sets `CARDANO_API_URL` and `CARDANO_NETWORK` from
+`cardanoApi.network`. Outside Helm, set them yourself. The clients trim
+surrounding whitespace and trailing URL slashes. The URL must be an absolute
+HTTP(S) base URL without embedded credentials, a query or a fragment; invalid
+URLs fail at startup without logging their contents.
 
-When the gateway pair is present, legacy fallback settings are ignored entirely,
-even if separately named quota scopes exist. Final gateway errors retain the
-merged quota layer's sanitized `ProviderDeferred` response and status; they never
-cause another provider attempt. Both services use the current metered transport:
-quota, rate-limit and authentication failures defer immediately, while transient
-GET failures allow at most two short retries (250/500 ms) before cooldown.
-Transaction POSTs are dispatched once, with no retry or fallback; ambiguous
-transport/5xx outcomes require hash reconciliation before resubmission.
-See [quota rollout and verification](blockfrost-quota-rollout.md) for limits,
-classification, cooldowns and deployment prerequisites.
-
-`BLOCKFROST_NETWORK_URL_FALLBACK` and its credential remain supported **only in
-legacy mode**. Legacy GET failover still requires a configured, independent
-quota scope and a provider deferral; shared scopes and authoritative 404s never
-fail over. Operators must configure the same network as the primary.
-
-Before stake updates, the indexer checks the primary epoch and compares it with
-`/blocks/latest` through the same gateway. Both probes are live rather than
-staged replay. It refuses invalid/lagging epochs. Quota, throttle, authentication,
-budget and configuration deferrals propagate to resumable processing; only a
-transiently unavailable comparison retains the existing primary-only tolerance.
-Legacy mode compares against the configured fallback's epoch. The gateway
-comparison detects inconsistent endpoint epochs, not a gateway whose entire
-index is stale: gateway operators still own upstream freshness. Heavy sync jobs
-remain incremental.
+There is no direct Blockfrost mode, no fallback provider and no per-feature
+gateway switch. `BLOCKFROST_NETWORK_*`, `*_FALLBACK`, `GOVERNANCE_TIP_GATEWAY`,
+`COMMITTEE_GATEWAY`, `DREP_VOTES_GATEWAY`, `DREP_DIRECTORY_GATEWAY`,
+`DREP_DIRECTORY_SNAPSHOT_GATEWAY`, `DREP_PROFILE_GATEWAY` and the voting-power
+history flags are ignored; the CI preparation script and the chart strip them.
+A gateway failure reaches the client as an error (usually `503`), never as
+indexed rows or an "unavailable" placeholder. The `503` body carries a fixed
+message; the failure reason goes only to the server log. A failed numbered
+directory page is held for one minute, so an outage costs one gateway call per
+minute rather than one per request. Final gateway errors retain the
+quota layer's sanitized `ProviderDeferred` response and status. Quota,
+rate-limit and authentication failures defer immediately, while transient GET
+failures allow at most two short retries (250/500 ms) before cooldown.
+Transaction POSTs are dispatched once, with no retry; ambiguous transport/5xx
+outcomes require hash reconciliation before resubmission. See
+[quota rollout and verification](blockfrost-quota-rollout.md) for limits.
 
 IPFS is not on-chain data. The API's IPFS service and the queue both read from
 the cluster gateway (`IPFS_GATEWAY_URL`) and send it no Cardano gateway key.
@@ -128,45 +122,10 @@ sh ci/tests/chart-cardano-api.test.sh
 
 The Helm regression is part of the existing `test_deploy_config` CI job.
 
-## Preview fallback cleanup (#234)
-
-Authorized operators must complete these steps; this MR does not deploy or edit
-live CI variables. Never print credentials or dump whole Secrets/environments.
-
-1. Remove `BLOCKFROST_NETWORK_URL_FALLBACK` and
-   `BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK` from preview-scoped `ENV_FILE_BACKEND`
-   and `ENV_FILE_QUEUE` (and any global input containing them). Preserve the
-   gateway pair and key exactly. The CI preparation script filters these obsolete
-   keys into deploy files without changing the stored source variables. Image
-   builds do not consume these runtime inputs; Helm supplies them at rollout.
-2. After review/merge, use the full manual `app-preview` job, not indexer-only
-   deployment. New images and the Helm upgrade roll both API and queue Deployments.
-   Secret rendering strips fallback keys from normal inputs and preserved Secrets,
-   so an indexer `--reuse-values` upgrade cannot restore obsolete routes. All
-   Helm releases use gateway mode; this does not change legacy local env files.
-3. Wait for both preview rollouts to finish. On the new pod UIDs, inspect only
-   `CARDANO_API_URL` and the **presence** (not values) of fallback keys in the app
-   process environment. The primary must be the preview Service above, and both
-   fallback keys must be absent. Confirm the gateway credential is present
-   without printing it. Check rendered/release-owned backend and queue Secrets
-   for absent fallback key names, not decoded contents.
-4. Run a controlled gateway-failure fixture against the new service build with
-   a mocked transport. All attempts must use the preview gateway with the
-   current quota-aware retry bound; no mainnet/direct-provider request is permitted. Check
-   one normal incremental sync for freshness; do not consume provider quota or
-   submit a transaction to prove the failure boundary.
-
-Offline deployment contract: `python3 ci/tests/cardano-fallback.test.py` renders
-preview and mainnet, both normal and preserved Secret paths. Kubernetes lookup
-is replaced only in the throwaway test chart with dummy release-owned Secrets;
-real ownership checks and filtering are retained. A live rollout is still required
-for issue completion; offline fixtures do not establish deployed pod state.
-
 ## DRep Votes page: live gateway record
 
-Set `DREP_VOTES_GATEWAY=true` in the backend environment only after the matching
-internal Koios gateway has enabled its db-sync DRep voting-record endpoints.
-No frontend configuration or migration is needed. See the infrastructure
+The DRep Votes list, action locator and rationale anchors always read the
+gateway's db-sync DRep voting-record endpoints. See the infrastructure
 [Koios gateway runbook](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/main/wiki/runbooks/koios-gateway.md#drep-voting-record-for-1694io)
 for the db-sync completeness attestation and least-privilege reader grants.
 
@@ -186,15 +145,12 @@ validates the content hash. Once Conway db-sync retains off-chain data, the
 follow-up can prefer hash-matched, valid `off_chain_vote_data` from that same
 network, retaining Koios for gaps without changing the client contract.
 
-Enabled mode never falls back to Blockfrost, the local vote snapshot or its
-sync marker. A failed live read returns an error, not a successful empty page.
+It never falls back to Blockfrost or a local vote copy. A failed live read returns an error, not a successful empty page.
 The displayed epoch is the gateway's indexed point, not independent proof of
 node-tip equality. Weighted governance tallies are not yet supplied by this
 route; they remain unavailable rather than mixing canonical votes with local
 or Blockfrost-backed tally data. Other pages' tally readers and shared workers
-are unchanged. Verify the paired gateway in Preview before enabling; keep the
-flag off on unaudited networks. For rollback, disable the backend flag before
-rolling the gateway back. No database reset or force-sync is needed.
+are unchanged.
 
 ## Native gateway governance reads
 
@@ -203,43 +159,25 @@ copies synced into the application database. `BlockfrostService.readGatewayGover
 in the backend reads the gateway's `/api/v2/governance/*` routes (served only
 from db-sync; catalogue in infrastructure's
 `wiki/reference/gateway-dbsync-governance-catalogue.md`) on the same gateway
-origin and key. It is used only in gateway mode, accepts only a
+origin and key. It accepts only a
 `source: "dbsync"` envelope, and reports a `503` or any other failure as
 `GatewayGovernanceUnavailable`, never a provider deferral, so one unavailable
 route cannot pause other Cardano reads. Callers cache what cannot change (closed
 epochs) and degrade to "unavailable", never to a guess. First consumer: every
 committee reader, i.e. tally inputs, an action's vote list and the voting-bodies
-analytics committee series (`COMMITTEE_GATEWAY`, see
+analytics committee series (see
 [committee epoch state](specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026)).
 
-### Preview governance tip
+### Governance tip
 
-Full Preview and Production deploys copy the `GOVERNANCE_TIP_GATEWAY` GitLab
-CI/CD variable into the backend environment when set. The variable is set to
-`true` for all environments, but only `CARDANO_NETWORK=preview` uses the native
-`GET /api/v2/governance/tip` route. Mainnet keeps its existing lookup. The shared
+The chain epoch always comes from `GET /api/v2/governance/tip`. The shared
 epoch lookup takes the envelope's `epoch`, not `stake_snapshot_epoch`, and
-requires `data.network=preview`. A failed or mismatched read returns an unknown
-epoch without falling back. Both epoch helpers share one in-flight gateway read
-and reuse successful answers for one minute; a failed read is retried on the
-next call. The flag accepts `true` or `false`; with `true` on Preview the
-backend refuses to start unless `CARDANO_API_URL` is set. To restore the previous
-`/api/v0/epochs/latest` lookup, set the GitLab CI/CD variable to `false` and run
-a full deploy. Editing `ENV_FILE_BACKEND` has no effect while the variable is
-set, and an indexer-only deploy keeps the backend Secret as it is. This changes
-neither queue freshness checks nor app-database writes.
-
-The [DRep Timeline](specs/drep-timeline-gateway-tip.md) also uses the native tip
-when that same Preview switch is enabled. The cursor bounds, coverage checks and
-public figures use the same observed epoch. If the tip cannot be verified, both
-Timeline endpoints return 503; indexed events and note visibility are unchanged.
-
-The [shared Home and Pulse activity feed](specs/site-wide-activity.md) also
-uses that tip on Preview to report the observed chain epoch and classify
-open/expired votes. An unavailable or wrong-network tip leaves the epoch
-unknown but does not hide indexed activity. Feed-triggered retries wait one
-minute after failure. Pulse figures still roll over on the configured epoch
-clock; there is no feed row or grouping migration in this slice.
+requires `data.network` to equal `CARDANO_NETWORK`. A failed or mismatched read
+returns an unknown epoch; callers that need it return `503`. Every reader,
+including `GovernanceService.getChainEpoch`, shares one in-flight gateway read,
+reuses a successful answer for one minute and holds a failure for 15 seconds.
+The [DRep Timeline](specs/drep-timeline-gateway-tip.md) uses the same tip; if
+it cannot be verified, both Timeline endpoints return `503`.
 
 ## Per-address vote delegation history (#455)
 

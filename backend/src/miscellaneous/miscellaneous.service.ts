@@ -1,6 +1,12 @@
 import { getDRepFreshness } from 'src/governance/drep-freshness';
 import { getStandaloneDRepFigures } from 'src/governance/pinned-drep-directory';
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -17,7 +23,7 @@ import { catchError, firstValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
 import { Response } from 'express';
 import { IpfsService } from 'src/ipfs/ipfs.service';
-import { currentChainEpoch } from 'src/governance/profile-metrics';
+import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import {
   sumLovelaceAsAda,
   TOTAL_LIVE_STAKE_SQL,
@@ -282,7 +288,6 @@ export class MiscellaneousService {
 
   async getDirectoryMetrics() {
     const pinned = await getStandaloneDRepFigures(this.blockfrostService);
-    if (!pinned) return this.getMetrics();
     return { ...pinned, totalLiveStake: await this.getLiveStake() };
   }
 
@@ -291,7 +296,6 @@ export class MiscellaneousService {
       this.getMetrics(),
       getStandaloneDRepFigures(this.blockfrostService),
     ]);
-    if (!pinned) return local;
     return {
       ...local,
       totalActiveDReps: pinned.totalActiveDReps,
@@ -408,6 +412,8 @@ export class MiscellaneousService {
     } catch (error) {
       // Nest does not log HttpExceptions, so record the cause here.
       this.logger.error('Failed to load governance metrics', error);
+      // A gateway that cannot answer is a 503, not a server fault.
+      if (error instanceof ServiceUnavailableException) throw error;
       throw new HttpException(
         'Failed to load governance metrics',
         HttpStatus.INTERNAL_SERVER_ERROR,
@@ -417,7 +423,7 @@ export class MiscellaneousService {
   }
 
   private getMetricsChainEpoch(): Promise<number | null> {
-    return currentChainEpoch(this.blockfrostService, (error) => {
+    return cachedChainEpoch(this.blockfrostService, (error) => {
       const reason = error instanceof Error ? error.message : 'unknown error';
       this.logger.warn(`Chain epoch unavailable for metrics: ${reason}`);
     });
@@ -445,27 +451,22 @@ export class MiscellaneousService {
   private async getMetricsTreasury(
     chainEpoch: number | null,
   ): Promise<GovernanceTreasury> {
-    const unavailable: GovernanceTreasury = {
-      withdrawn: null,
-      balance: null,
-      epoch: null,
-    };
-    // Unset KOIOS_TREASURY_URL is the documented way to leave treasury off.
-    if (chainEpoch === null || !this.koiosService.isConfigured())
-      return unavailable;
-    try {
-      const [balance, withdrawals] = await Promise.all([
-        this.koiosService.getTreasuryBalance(chainEpoch),
-        this.voltaireDb.query<Array<{ governance_description: unknown }>>(
-          ENACTED_WITHDRAWALS_SQL,
-          [chainEpoch],
-        ),
-      ]);
-      return { ...balance, withdrawn: sumEnactedWithdrawals(withdrawals) };
-    } catch (error) {
-      this.logger.warn(`Treasury unavailable for metrics: ${error}`);
-      return unavailable;
-    }
+    if (chainEpoch === null)
+      throw new ServiceUnavailableException(
+        'The treasury needs the current chain epoch.',
+      );
+    const [balance, withdrawals] = await Promise.all([
+      this.koiosService.getTreasuryBalance(chainEpoch).catch((error) => {
+        throw new ServiceUnavailableException('The treasury is unavailable.', {
+          cause: error,
+        });
+      }),
+      this.voltaireDb.query<Array<{ governance_description: unknown }>>(
+        ENACTED_WITHDRAWALS_SQL,
+        [chainEpoch],
+      ),
+    ]);
+    return { ...balance, withdrawn: sumEnactedWithdrawals(withdrawals) };
   }
 
   transformDbSyncUtxos(dbUtxos: DbSyncUTXO[]): BlockfrostUTXO[] {

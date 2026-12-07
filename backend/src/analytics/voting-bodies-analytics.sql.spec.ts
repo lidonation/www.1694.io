@@ -20,10 +20,55 @@ import { DRepAnalyticsService } from './drep-analytics.service';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
 import { DelegationAnalyticsService } from './delegation-analytics.service';
-import { BODY_COMMITTEE_SQL } from './voting-bodies-analytics.sql';
+import { bech32 } from 'bech32';
 import { TALLY_VOTES_SQL } from '../governance/governance-tally-source';
+import { resetCommitteeGatewayCache } from '../governance/committee-gateway';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { VotingBodiesAnalytics } from './voting-bodies-analytics.types';
+
+const key = (prefix: string, header: number, fill: number) =>
+  bech32.encode(
+    prefix,
+    bech32.toWords(Buffer.from([header, ...Array<number>(28).fill(fill)])),
+    128,
+  );
+const cold = { a: key('cc_cold', 0x12, 1), b: key('cc_cold', 0x12, 2) };
+const expired = key('cc_cold', 0x12, 3);
+const hot = {
+  a: key('cc_hot', 0x02, 1),
+  oldA: key('cc_hot', 0x02, 4),
+  b: key('cc_hot', 0x02, 2),
+  expired: key('cc_hot', 0x02, 3),
+};
+const envelope = (data: unknown) => ({
+  source: 'dbsync',
+  epoch: 100,
+  block_height: 1,
+  slot: 1,
+  updated_at: '2026-12-03T10:00:00Z',
+  data,
+  next_cursor: null,
+});
+const member = (coldId: string, hotId: string, expiration: number) => ({
+  cold_id: coldId,
+  cold_has_script: false,
+  status: 'authorized',
+  expiration_epoch: expiration,
+  hot_id: hotId,
+  hot_has_script: false,
+});
+const committeeAt = (epoch: number) => ({
+  epoch,
+  no_confidence: false,
+  quorum: { numerator: '2', denominator: '3' },
+  proposal_id: null,
+  members: [
+    member(cold.a, epoch < 99 ? hot.oldA : hot.a, 110),
+    member(cold.b, hot.b, 120),
+    member(expired, hot.expired, 98),
+  ],
+});
 
 const url = process.env.QUOTA_TEST_DB_URL;
 describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
@@ -34,8 +79,15 @@ describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
     service: VotingBodiesAnalyticsService,
     dreps: DRepAnalyticsService;
   let fail: string | null = null;
+  let committeeFails = false;
   const chain = {
-    getLatestEpoch: vi.fn(() => Promise.resolve({ epoch: 100 })),
+    readGatewayGovernance: vi.fn((route: string, q?: { epoch: number }) => {
+      if (route === 'tip')
+        return Promise.resolve(envelope({ network: 'preview' }));
+      if (committeeFails || q === undefined)
+        return Promise.reject(new Error('injected committee failure'));
+      return Promise.resolve(envelope(committeeAt(q.epoch)));
+    }),
     getEpochParameters: vi.fn((epoch: number) =>
       Promise.resolve({
         epoch,
@@ -67,9 +119,7 @@ describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
       CREATE TEMP TABLE governance_stake_epoch_members (body text,epoch_no int,voter text,amount_lovelace bigint,active boolean,default_vote text);
       CREATE TEMP TABLE drep_stake_epoch_provenance (epoch_no int,network text,expected_total_lovelace bigint);
       CREATE TEMP TABLE drep_analytics_epoch (epoch_no int,registered_dreps int,active_dreps int,counts_observed_at timestamptz,delegating_addresses int,delegators_observed_at timestamptz);
-      CREATE TEMP TABLE cardano_sync_completion (scope text,epoch int,finished_at timestamptz);
-      CREATE TEMP TABLE committee_epoch_states (network text,epoch_no int,source text,complete boolean,expected_member_count int,confidence text,threshold_numerator int,threshold_denominator int,snapshotted_at timestamptz DEFAULT now());
-      CREATE TEMP TABLE committee_epoch_members (network text,epoch_no int,cold_credential text,hot_credential text,voter_aliases text[],expiration_epoch int,resigned boolean);`);
+      CREATE TEMP TABLE cardano_sync_completion (scope text,epoch int,finished_at timestamptz);`);
     let tail: Promise<unknown> = Promise.resolve();
     local = {
       query: async (sql: string, params?: unknown[]) => {
@@ -110,21 +160,22 @@ describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
     vi.stubEnv('GOVERNANCE_STAKE_TALLIES_ENABLED', 'true');
     vi.stubEnv('DREP_SNAPSHOT_NETWORK', 'preview');
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    resetProfileMetricsCache();
+    resetCommitteeGatewayCache(chain as unknown as BlockfrostService);
     fail = null;
+    committeeFails = false;
     calls.length = 0;
-    chain.getLatestEpoch.mockResolvedValue({ epoch: 100 });
-    await runner.query(`TRUNCATE proposals,proposal_votes,dreps,drep_epoch_stake,governance_stake_epochs,governance_stake_epoch_members,committee_epoch_states,committee_epoch_members,cardano_sync_completion;
+    await runner.query(`TRUNCATE proposals,proposal_votes,dreps,drep_epoch_stake,governance_stake_epochs,governance_stake_epoch_members,cardano_sync_completion;
       INSERT INTO proposals VALUES ('info','info_action',null,99,null,null,null,110),('param','parameter_change','{"committee_min_size":5}',99,null,null,null,110),('security','parameter_change','{"max_tx_size":100}',99,null,null,null,110),('treasury','treasury_withdrawals',null,99,null,null,null,110),('open','info_action',null,null,null,null,null,110);
       INSERT INTO cardano_sync_completion VALUES ('proposals-sync:all',100,'2026-12-03T10:00:00Z');
       INSERT INTO dreps VALUES ('one',null,100,100,true,false),('two',null,100,100,true,false);
       INSERT INTO drep_epoch_stake(drep_id,epoch_no,amount_lovelace,active) VALUES ('one',99,100,true),('two',99,100,true);
       INSERT INTO governance_stake_epochs(body,epoch_no,expected_members,complete,source) VALUES ('spo',99,1,true,'fixture');
       INSERT INTO governance_stake_epoch_members VALUES ('spo',99,repeat('a',56),1000,true,'none');
-      INSERT INTO committee_epoch_states(network,epoch_no,source,complete,expected_member_count,confidence,threshold_numerator,threshold_denominator) VALUES ('preview',99,'fixture',true,3,'normal',2,3);
-      INSERT INTO committee_epoch_members VALUES ('preview',99,'a','ha',ARRAY['ha','old-ha'],110,false),('preview',99,'b','hb',ARRAY['hb'],120,false),('preview',99,'expired','he',ARRAY['he'],98,false);
       INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote,voting_power_lovelace,vote_epoch,block_time,block_slot,tx_index) VALUES
       ('info','one','drep','yes',50,99,'2026-12-01Z',10,0),('info','two','drep','no',50,99,'2026-12-01Z',10,0),
-      ('info','old-ha','constitutional_committee','yes',null,99,'2026-12-01Z',10,0),('info','ha','constitutional_committee','abstain',null,99,'2026-12-01Z',11,0),('info','he','constitutional_committee','no',null,99,'2026-12-01Z',10,0),
+      ('info','${hot.oldA}','constitutional_committee','yes',null,98,'2026-12-01Z',10,0),('info','${hot.a}','constitutional_committee','abstain',null,99,'2026-12-01Z',11,0),('info','${hot.expired}','constitutional_committee','no',null,99,'2026-12-01Z',10,0),
       ('info',repeat('a',56),'spo','yes',500,99,'2026-12-01Z',10,0),('open','one','drep','yes',50,99,'2026-12-01Z',10,0);`);
   });
   afterAll(async () => {
@@ -167,8 +218,8 @@ describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
       seated: 2,
       minimumSize: 2,
       members: [
-        { coldCredential: 'a', termEnd: 110 },
-        { coldCredential: 'b', termEnd: 120 },
+        { coldCredential: cold.a, termEnd: 110 },
+        { coldCredential: cold.b, termEnd: 120 },
       ],
     });
     expect(
@@ -234,10 +285,14 @@ describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
     expect(body.coverage.poolSnapshotsFromEpoch).toBeNull();
   });
   it('isolates a failed committee source from cast vote shares and DRep turnout', async () => {
-    fail = BODY_COMMITTEE_SQL;
+    committeeFails = true;
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     const body = await service.getVotingBodies(99, 99);
-    expect(body.committee.status).toBe('unavailable');
+    expect(body.committee).toMatchObject({
+      status: 'partial',
+      onRecordFromEpoch: null,
+      latestEpoch: null,
+    });
     expect(
       body.turnout.points.find(
         (p) => p.body === 'drep' && p.actionId === 'info',
@@ -306,7 +361,7 @@ describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
     vi.restoreAllMocks();
   });
   it('returns 503 instead of inventing a chain horizon', async () => {
-    chain.getLatestEpoch.mockRejectedValueOnce(new Error('offline'));
+    chain.readGatewayGovernance.mockRejectedValueOnce(new Error('offline'));
     await request(server()).get('/analytics/voting-bodies').expect(503);
   });
 });

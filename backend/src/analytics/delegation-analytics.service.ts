@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { currentChainEpoch } from '../governance/profile-metrics';
+import { cachedChainEpoch } from '../governance/profile-metrics';
 import { isoDate } from '../governance-actions/governance-action-freshness';
 import { analyticsPeriod } from './analytics-period';
 import { DRepAnalyticsService } from './drep-analytics.service';
@@ -90,7 +90,7 @@ export class DelegationAnalyticsService {
     from?: number,
     to?: number,
   ): Promise<DelegationAnalytics> {
-    const chainEpoch = await currentChainEpoch(this.chain);
+    const chainEpoch = await cachedChainEpoch(this.chain);
     if (chainEpoch === null)
       throw new ServiceUnavailableException(
         'The current chain epoch is unavailable.',

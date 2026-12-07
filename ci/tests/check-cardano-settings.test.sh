@@ -11,6 +11,7 @@ origins='AUTH_ALLOWED_ORIGINS=https://preview.example,http://localhost:3000'
 daily='CARDANO_DAILY_LIMIT=20000'
 batch='CARDANO_BATCH_DAILY_LIMIT=15000'
 hour='CARDANO_QUOTA_RESET_UTC_HOUR=0'
+koios='KOIOS_TREASURY_URL=https://preview.koios.example/api/v1'
 
 run() {
   printf '%s\n' "$1" > "$tmp/backend"
@@ -26,7 +27,7 @@ rejects() {
   fi
 }
 backend() {
-  printf '%s\n%s\n%s\n%s\n%s' "$1" "$2" "$3" "$4" "$5"
+  printf '%s\n%s\n%s\n%s\n%s\n%s' "$1" "$2" "$3" "$4" "$5" "${6-$koios}"
 }
 queue() {
   printf '%s\n%s\n%s' "$1" "$2" "$3"
@@ -62,6 +63,11 @@ for content in '' 'CARDANO_BATCH_DAILY_LIMIT=' 'CARDANO_BATCH_DAILY_LIMIT=-1' 'C
 done
 for content in '' 'CARDANO_QUOTA_RESET_UTC_HOUR=' 'CARDANO_QUOTA_RESET_UTC_HOUR=24' 'CARDANO_QUOTA_RESET_UTC_HOUR=midnight'; do
   rejects "reset hour '$content'" "$(backend "$credential" "$origins" "$daily" "$batch" "$content")" "$(queue "$daily" "$batch" "$content")"
+done
+
+for content in '' 'KOIOS_TREASURY_URL=' 'KOIOS_TREASURY_URL=http://koios.example/api/v1' 'KOIOS_TREASURY_URL=https://user:pass@koios.example' 'KOIOS_TREASURY_URL=https://koios.example/api/v1?x=1' 'KOIOS_TREASURY_URL="https://koios.example"' "$koios
+$koios"; do
+  rejects "koios treasury '$content'" "$(backend "$credential" "$origins" "$daily" "$batch" "$hour" "$content")" "$good_queue"
 done
 
 rejects 'queue without quota settings' "$good_backend" 'OTHER=value'

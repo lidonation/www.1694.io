@@ -1,6 +1,14 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { DataSource, type QueryRunner } from 'typeorm';
-import { getProfileMetrics } from './profile-metrics';
+import { getProfileMetrics, resetProfileMetricsCache } from './profile-metrics';
 import { loadStakeVoter } from 'src/voter/stake-voter';
 
 const url = process.env.METRICS_TEST_DATABASE_URL;
@@ -30,12 +38,28 @@ describe.skipIf(!url)('profile metrics and delegation with PostgreSQL', () => {
       INSERT INTO drep_timeline_event (drep_id,stake_address,epoch,slot,tx_hash,event_type) VALUES
         ('drep','stake',10,100,'first','delegation'),('drep_always_abstain','stake',11,110,'automatic','delegation'),('drep','stake',12,120,'second','delegation');`);
   });
+  afterEach(() => {
+    resetProfileMetricsCache();
+    vi.unstubAllEnvs();
+  });
   afterAll(async () => {
     await runner?.release();
     await db?.destroy();
   });
   it('returns alias-deduplicated share totals and an exact previous-epoch zero', async () => {
-    const chain = { getLatestEpoch: () => Promise.resolve({ epoch: 20 }) };
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    const chain = {
+      readGatewayGovernance: () =>
+        Promise.resolve({
+          source: 'dbsync',
+          epoch: 20,
+          block_height: 1,
+          slot: 1,
+          updated_at: '2026-12-05T00:00:00Z',
+          data: { network: 'preview' },
+          next_cursor: null,
+        }),
+    };
     const metrics = await getProfileMetrics(source, chain as never, [
       'drep',
       'alias',

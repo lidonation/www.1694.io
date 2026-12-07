@@ -1,4 +1,13 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { DataSource, type QueryRunner } from 'typeorm';
 import {
   CLOSED_ACTIONS_SQL,
@@ -14,6 +23,7 @@ import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type { IpfsService } from 'src/ipfs/ipfs.service';
 import type { HttpService } from '@nestjs/axios';
 import type { KoiosService } from 'src/koios/koios.service';
+import { resetProfileMetricsCache } from 'src/governance/profile-metrics';
 
 const url = process.env.METRICS_TEST_DATABASE_URL;
 describe.skipIf(!url)('directory metrics SQL (disposable PostgreSQL)', () => {
@@ -31,10 +41,16 @@ describe.skipIf(!url)('directory metrics SQL (disposable PostgreSQL)', () => {
       drep_id text, epoch_no integer, amount_lovelace bigint, active boolean,
       snapshotted_at timestamptz DEFAULT now());
       CREATE TEMP TABLE drep_delegators (stake_address text,drep_id text,amount_lovelace bigint,updated_at timestamptz DEFAULT now());
-      CREATE TEMP TABLE proposals (id text PRIMARY KEY,ratified_epoch integer,dropped_epoch integer,expired_epoch integer,enacted_epoch integer,expiration_epoch integer);
+      CREATE TEMP TABLE proposals (id text PRIMARY KEY,ratified_epoch integer,dropped_epoch integer,expired_epoch integer,enacted_epoch integer,expiration_epoch integer,governance_type text,governance_description jsonb);
       CREATE TEMP TABLE proposal_votes (id bigserial,proposal_id text,voter text,voter_role text,vote text,voting_power_lovelace bigint,block_time timestamptz,updated_at timestamptz DEFAULT now());`);
   });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetProfileMetricsCache();
+  });
   beforeEach(async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    resetProfileMetricsCache();
     await runner.query(`TRUNCATE dreps,drep_epoch_stake,drep_delegators,proposals,proposal_votes;
     INSERT INTO dreps (drep_id,hex,active,voting_power_ada,snapshot_epoch_no) VALUES
     ('old',repeat('a',56),true,999,100),('new','22'||repeat('A',56),true,999,100),
@@ -149,14 +165,26 @@ describe.skipIf(!url)('directory metrics SQL (disposable PostgreSQL)', () => {
     const service = new MiscellaneousService(
       { query } as unknown as DataSource,
       {
-        getLatestEpoch: () => Promise.resolve({ epoch: 100 }),
+        readGatewayGovernance: () =>
+          Promise.resolve({
+            source: 'dbsync',
+            epoch: 100,
+            block_height: 1,
+            slot: 1,
+            updated_at: '2026-10-10T00:00:00Z',
+            data: { network: 'preview' },
+            next_cursor: null,
+          }),
       } as unknown as BlockfrostService,
       {} as IpfsService,
       {} as HttpService,
-      { isConfigured: () => false } as unknown as KoiosService,
+      {
+        getTreasuryBalance: () => Promise.resolve({ balance: 5, epoch: 100 }),
+      } as unknown as KoiosService,
     );
     const metrics = await service.getMetrics();
     expect(metrics.totalRegisteredStakeAddresses).toBe(2);
+    expect(metrics.treasury).toMatchObject({ balance: 5, epoch: 100 });
     expect(metrics.votingPower.delegatedToDReps).toBe(100);
     expect(metrics.votingPowerConcentration).toEqual({
       top10: 100,

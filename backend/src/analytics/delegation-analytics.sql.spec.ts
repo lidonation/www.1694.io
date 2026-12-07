@@ -1,6 +1,15 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { DataSource, type QueryRunner } from 'typeorm';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -20,6 +29,7 @@ import {
   STAKED_HISTORY_SQL,
 } from './delegation-analytics.sql';
 import { DELEGATION_SIZE_BANDS } from './delegation-analytics.types';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
 import type {
   DelegationAnalytics,
   StakedDelegationPoint,
@@ -79,7 +89,16 @@ describe.skipIf(!url)('delegation analytics PostgreSQL / HTTP', () => {
     service = new DelegationAnalyticsService(
       source,
       {
-        getLatestEpoch: () => Promise.resolve({ epoch: 100 }),
+        readGatewayGovernance: () =>
+          Promise.resolve({
+            source: 'dbsync',
+            epoch: 100,
+            block_height: 1,
+            slot: 1,
+            updated_at: '2026-12-01T00:00:00Z',
+            data: { network: 'preview' },
+            next_cursor: null,
+          }),
       } as unknown as BlockfrostService,
       new ConfigService({ CARDANO_NETWORK: 'preview' }),
       {
@@ -98,6 +117,14 @@ describe.skipIf(!url)('delegation analytics PostgreSQL / HTTP', () => {
     }).compile();
     app = module.createNestApplication();
     await app.init();
+  });
+  beforeEach(() => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    resetProfileMetricsCache();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetProfileMetricsCache();
   });
   afterAll(async () => {
     await app?.close();

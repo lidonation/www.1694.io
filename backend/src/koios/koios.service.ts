@@ -18,10 +18,6 @@ export class KoiosService {
     private readonly httpService: HttpService,
   ) {}
 
-  isConfigured(): boolean {
-    return !!this.configService.get<string>('KOIOS_TREASURY_URL')?.trim();
-  }
-
   async getTreasuryBalance(
     epoch: number,
   ): Promise<{ balance: number; epoch: number }> {

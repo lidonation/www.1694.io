@@ -2,12 +2,8 @@ import {
   committeeContext,
   committeeReadNetwork,
   unavailableCommittee,
-  COMMITTEE_EPOCHS_SQL,
 } from './committee-epoch';
-import {
-  committeeGatewayEnabled,
-  loadGatewayCommittees,
-} from './committee-gateway';
+import { loadGatewayCommittees } from './committee-gateway';
 import { loadStakeEpochs, poolVoterId } from './stake-epoch-source';
 import { inBatches } from 'src/common/in-batches';
 import type { DataSource } from 'typeorm';
@@ -34,13 +30,6 @@ export const TALLY_VOTES_SQL = `SELECT pv.proposal_id, pv.voter, LOWER(pv.voter_
   WHERE pv.proposal_id = ANY($1::text[])
   ORDER BY pv.block_slot DESC NULLS LAST, pv.tx_index DESC NULLS LAST,
     pv.block_time DESC NULLS LAST, pv.id DESC`;
-
-/** Votes and complete epoch sets share the second batch; no extra round trip per action. */
-export const TALLY_INPUTS_SQL = `SELECT
-  (SELECT COALESCE(jsonb_agg(v ORDER BY v.block_slot DESC NULLS LAST,
-    v.tx_index DESC NULLS LAST, v.block_time DESC NULLS LAST, v.vote_id DESC), '[]'::jsonb)
-    FROM (${TALLY_VOTES_SQL}) v) AS votes,
-  (SELECT COALESCE(jsonb_agg(c.snapshot), '[]'::jsonb) FROM (${COMMITTEE_EPOCHS_SQL}) c) AS committee_epochs`;
 
 export interface TallyEnvelope extends ReturnType<typeof calculateTally> {
   /** Compatibility only until #328: same immutable vote facts, no live stake. */
@@ -197,26 +186,9 @@ export async function loadGovernanceTallies(
   ];
   type VoteRow = TallyVote & { proposal_id: string };
   const network = committeeReadNetwork();
-  // COMMITTEE_GATEWAY reads committee state from the gateway, not the synced tables.
-  const viaGateway = network !== undefined && committeeGatewayEnabled(chain);
-  let rows: VoteRow[];
-  let snapshots: Array<{ epochNo: number }> = [];
-  if (network && !viaGateway) {
-    const [batch] = await db.query<
-      Array<{ votes: VoteRow[]; committee_epochs: Array<{ epochNo: number }> }>
-    >(TALLY_INPUTS_SQL, [ids, distinct, network]);
-    rows = batch?.votes ?? [];
-    snapshots = batch?.committee_epochs ?? [];
-  } else rows = await db.query<VoteRow[]>(TALLY_VOTES_SQL, [ids]);
+  const rows = await db.query<VoteRow[]>(TALLY_VOTES_SQL, [ids]);
   const stored = new Map<number, unknown>();
-  const duplicateEpochs = new Set<number>();
-  for (const snapshot of snapshots) {
-    if (!snapshot || !Number.isSafeInteger(snapshot.epochNo)) continue;
-    if (stored.has(snapshot.epochNo)) duplicateEpochs.add(snapshot.epochNo);
-    stored.set(snapshot.epochNo, snapshot);
-  }
-  for (const epoch of duplicateEpochs) stored.delete(epoch);
-  if (viaGateway)
+  if (network !== undefined)
     for (const [epoch, snapshot] of await loadGatewayCommittees(
       chain,
       network,

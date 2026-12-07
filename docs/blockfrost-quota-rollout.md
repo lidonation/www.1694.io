@@ -28,8 +28,6 @@ application database's environment:
 | `CARDANO_BATCH_DAILY_LIMIT` | Background allowance, default 0; must be <= total. Leave interactive headroom. |
 | `CARDANO_QUOTA_RESET_UTC_HOUR` | Explicit verified UTC hour 0–23; required when total > 0. No internal-gateway reset is assumed. |
 | `CARDANO_QUOTA_PRIMARY_SCOPE` | Provider quota group, default `shared`. |
-| `CARDANO_QUOTA_FALLBACK_SCOPE` | Keep `shared` unless upstream independence is verified. |
-| `CARDANO_QUOTA_IPFS_SCOPE` | Unused. IPFS is served by the cluster gateway and is not charged. |
 
 All attempts are conservatively charged, including the internal gateway, direct probes,
 failed requests, retries and submissions. Cluster IPFS requests are not provider requests:

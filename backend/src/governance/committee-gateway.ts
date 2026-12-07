@@ -135,11 +135,6 @@ export function committeeSnapshotFromGateway(
   };
 }
 
-/** Read directly at request time instead of a synced copy (Preview first). */
-export function committeeGatewayEnabled(chain: BlockfrostService): boolean {
-  return chain.gatewayCommitteeEnabled === true;
-}
-
 const MAX_CACHED_EPOCHS = 512;
 const OPEN_EPOCH_MS = 60_000;
 const NETWORK_MS = 10 * 60_000;

@@ -57,19 +57,11 @@ const paymentAddress = text().refine((input) => {
   try {
     const address = Address.from_bech32(value);
     const explicit = process.env.AUTH_NETWORK_ID;
-    const host = new URL(
-      process.env.BLOCKFROST_NETWORK_URL || 'https://unset.invalid',
-    ).hostname;
+    const chain = process.env.CARDANO_NETWORK;
     let network: number | undefined;
     if (explicit === '0' || explicit === '1') network = Number(explicit);
-    else if (host === 'cardano-mainnet.blockfrost.io') network = 1;
-    else if (
-      [
-        'cardano-preview.blockfrost.io',
-        'cardano-preprod.blockfrost.io',
-      ].includes(host)
-    )
-      network = 0;
+    else if (chain === 'mainnet') network = 1;
+    else if (chain === 'preview' || chain === 'preprod') network = 0;
     return (
       address.network_id() === network &&
       value.startsWith(network === 1 ? 'addr1' : 'addr_test1') &&

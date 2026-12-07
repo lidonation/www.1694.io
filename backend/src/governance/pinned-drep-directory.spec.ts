@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
 import type { DataSource } from 'typeorm';
@@ -126,9 +126,6 @@ function setup(
     query,
     getRepository: () => ({
       find,
-      createQueryBuilder: () => ({
-        getMany: vi.fn().mockResolvedValue([local]),
-      }),
     }),
   } as unknown as DataSource;
   const read = vi.fn<
@@ -285,15 +282,37 @@ describe('pinned gateway directory', () => {
   });
 
   it.each([{ badPage: true }, { wrongNetwork: true }])(
-    'falls straight back to the index for invalid numbered data: %j',
+    'answers 503 for invalid numbered data and never serves the index: %j',
     async (options) => {
-      const { service, read } = setup(options);
-      expect(
-        (await service.getAllDReps('', 1, 1)).data.map(({ view }) => view),
-      ).toEqual([legacyKey]);
+      const { service, read, find } = setup(options);
+      await expect(service.getAllDReps('', 1, 1)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
       expect(read).toHaveBeenCalledTimes(1);
+      expect(find).not.toHaveBeenCalled();
     },
   );
+
+  it('holds a failed numbered page for a minute and keeps the reason out of the 503', async () => {
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    const { service, read } = setup({ badPage: true });
+    const unavailable = { message: 'The DRep directory is unavailable.' };
+    await expect(service.getAllDReps('', 1, 1)).rejects.toMatchObject(
+      unavailable,
+    );
+    await expect(service.getAllDReps('', 2, 1)).rejects.toMatchObject(
+      unavailable,
+    );
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the figures failure reason out of the 503', async () => {
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    const { controller } = setup({ figuresUnavailable: true });
+    await expect(controller.getMetrics('directory')).rejects.toMatchObject({
+      message: 'DRep figures are unavailable.',
+    });
+  });
 
   it('uses a standalone figures read for Home and Directory, keeping Home-only context local', async () => {
     const { controller, read, indexedMetrics } = setup();
@@ -323,11 +342,15 @@ describe('pinned gateway directory', () => {
   });
 
   it.each([{ figuresUnavailable: true }, { wrongNetwork: true }])(
-    'uses local figures on both scopes without fetching rows: %j',
+    'answers 503 on both scopes without fetching rows: %j',
     async (options) => {
-      const { controller, indexedMetrics, read } = setup(options);
-      expect(await controller.getMetrics('directory')).toBe(indexedMetrics);
-      expect(await controller.getMetrics('home')).toBe(indexedMetrics);
+      const { controller, read } = setup(options);
+      await expect(controller.getMetrics('directory')).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      await expect(controller.getMetrics('home')).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
       expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual(
         [['drep-directory/figures', {}]],
       );
@@ -406,26 +429,26 @@ describe('pinned gateway directory', () => {
     { figuresUnavailable: true },
     { figuresOnAnotherCapture: true },
     { wrongNetwork: true },
-  ])(
-    'discards the whole capture and uses the indexed path on %j',
-    async (options) => {
-      const { service, read } = setup(options);
-      const list = await service.getAllDReps('', 1, 24, 'live_stake');
-      expect(list.data.map(({ view }) => view)).toEqual([legacyKey]);
-      const completed = read.mock.calls.length;
-      await service.getAllDReps('', 1, 24, 'live_stake');
-      expect(read).toHaveBeenCalledTimes(completed);
-    },
-  );
+  ])('discards the whole capture and answers 503 on %j', async (options) => {
+    const { service, read } = setup(options);
+    await expect(
+      service.getAllDReps('', 1, 24, 'live_stake'),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    const completed = read.mock.calls.length;
+    await expect(
+      service.getAllDReps('', 1, 24, 'live_stake'),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(read).toHaveBeenCalledTimes(completed);
+  });
 
   it('restarts at the first page after a failed capture expires', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
       const options = { changedBlock: true };
       const { service, read } = setup(options);
-      expect(
-        (await service.getAllDReps('', 1, 24, 'live_stake')).data[0].view,
-      ).toBe(legacyKey);
+      await expect(
+        service.getAllDReps('', 1, 24, 'live_stake'),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
       options.changedBlock = false;
       vi.setSystemTime(Date.now() + 60_001);
       expect(
@@ -500,7 +523,9 @@ describe('pinned gateway directory', () => {
       .mockImplementation(() => {});
     try {
       const { service } = setup({ changedBlock: true });
-      await service.getAllDReps('', 1, 24, 'live_stake');
+      await expect(
+        service.getAllDReps('', 1, 24, 'live_stake'),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining('(Inconsistent gateway directory capture)'),
       );
@@ -518,13 +543,14 @@ describe('pinned gateway directory', () => {
     ).toHaveLength(1);
   });
 
-  it('has no native traffic when the rollout is disabled', async () => {
-    const { service, controller, indexedMetrics, read } = setup({
-      enabled: false,
-    });
-    expect((await service.getAllDReps()).data[0].view).toBe(legacyKey);
-    expect(await controller.getMetrics('directory')).toBe(indexedMetrics);
-    expect(await controller.getMetrics('home')).toBe(indexedMetrics);
+  it('answers 503 for DRep figures without a pinned network, never indexed metrics', async () => {
+    const { controller, read } = setup({ enabled: false });
+    await expect(controller.getMetrics('directory')).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    await expect(controller.getMetrics('home')).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
     expect(read).not.toHaveBeenCalled();
   });
 });

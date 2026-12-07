@@ -20,7 +20,16 @@ describe('MiscellaneousModule', () => {
   it('resolves the metrics service with its Koios source', async () => {
     const module = await Test.createTestingModule({
       imports: [
-        ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
+        ConfigModule.forRoot({
+          isGlobal: true,
+          ignoreEnvFile: true,
+          load: [
+            () => ({
+              CARDANO_API_URL: 'https://gateway.test',
+              CARDANO_API_PROJECT_ID: 'project',
+            }),
+          ],
+        }),
         HttpModule.register({ global: true }),
         StubDatabaseModule,
         MiscellaneousModule,

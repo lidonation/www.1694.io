@@ -1,5 +1,5 @@
 import { IMPACT_VOTES_SQL } from 'src/voter/voter-impact';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -7,7 +7,7 @@ import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { ProposalsService } from 'src/proposals/proposals.service';
 import { VoterService } from 'src/voter/voter.service';
 import { GovernanceService } from './governance.service';
-import { DREP_VOTES_SQL } from './drep-votes';
+import { resetProfileMetricsCache } from './profile-metrics';
 import { TALLY_ACTIONS_SQL, TALLY_VOTES_SQL } from './governance-tally-source';
 const action = {
   id: 'a',
@@ -48,7 +48,12 @@ const tallyOf = (value: object) => {
   return Object.fromEntries(fields.map((f) => [f, row[f]]));
 };
 describe('canonical tally across API consumers', () => {
-  it('Votes, both timeline paths, voter impact and proposal details agree on the same action', async () => {
+  afterEach(() => {
+    resetProfileMetricsCache();
+    vi.unstubAllEnvs();
+  });
+  it('both timeline paths, voter impact and proposal details agree on the same action', async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
     const builder = {
       where: vi.fn().mockReturnThis(),
       andWhere: vi.fn().mockReturnThis(),
@@ -150,17 +155,6 @@ describe('canonical tally across API consumers', () => {
             vote_epoch: 28,
           },
         ]);
-      if (sql === DREP_VOTES_SQL)
-        return Promise.resolve([
-          {
-            rows: [
-              { ...action, tx_hash: 'action', cert_index: 0, vote: 'yes' },
-            ],
-            total_items: 1,
-            registration_epoch: 1,
-            totals: null,
-          },
-        ]);
       if (sql.includes('SELECT id, governance_type'))
         return Promise.resolve([action]);
       return Promise.resolve([]);
@@ -172,6 +166,15 @@ describe('canonical tally across API consumers', () => {
     } as unknown as DataSource;
     const chain = {
       getLatestBlock: vi.fn().mockResolvedValue({ epoch: 30 }),
+      readGatewayGovernance: vi.fn().mockResolvedValue({
+        source: 'dbsync',
+        epoch: 30,
+        block_height: 1,
+        slot: 1,
+        updated_at: '2026-12-05T00:00:00Z',
+        data: { network: 'preview' },
+        next_cursor: null,
+      }),
       getEpochParameters: vi.fn((epoch: number) =>
         Promise.resolve({
           epoch,
@@ -183,7 +186,6 @@ describe('canonical tally across API consumers', () => {
     } as unknown as BlockfrostService;
     const repo = new DRepRepository(db, chain);
     vi.spyOn(repo, 'getAllDrepIds').mockResolvedValue(['d']);
-    const votes = await repo.getDRepVotedGovActions('d');
     const legacy = await repo.getDrepVotingActivity(
       'd',
       new Date(0),
@@ -206,20 +208,14 @@ describe('canonical tally across API consumers', () => {
     const timelineVote = timeline.epochs
       .flatMap((e) => e.items)
       .find((e) => e.type === 'voting_activity');
-    const expected = tallyOf(votes.data[0]);
+    const expected = tallyOf(detail);
     expect(expected).toMatchObject({
       votingBodies: ['drep', 'spo', 'committee'],
       tallyState: 'final',
       cc_yes_count: 1,
       spo_no_count: 1,
     });
-    for (const row of [
-      votes.data[0],
-      legacy[0],
-      detail,
-      impact.data[0],
-      timelineVote,
-    ]) {
+    for (const row of [legacy[0], detail, impact.data[0], timelineVote]) {
       const tally = tallyOf(row);
       expect(tally).toEqual(expected);
       for (const body of ['drep', 'spo', 'committee'])

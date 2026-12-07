@@ -1,4 +1,13 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { DataSource, QueryRunner } from 'typeorm';
 import { Test } from '@nestjs/testing';
 import { HttpService } from '@nestjs/axios';
@@ -9,6 +18,7 @@ import { KoiosService } from 'src/koios/koios.service';
 import { MiscellaneousService } from './miscellaneous.service';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { IpfsService } from 'src/ipfs/ipfs.service';
+import { resetProfileMetricsCache } from 'src/governance/profile-metrics';
 import type { Metrics } from 'src/common/types';
 import { VOTING_OPTION_IDS } from 'src/governance/drep-stake.util';
 import {
@@ -51,7 +61,13 @@ describe.skipIf(!databaseUrl)(
       CREATE TEMP TABLE proposal_votes (id bigint, proposal_id text, voter text,
         voter_role text, vote text, voting_power_lovelace bigint, block_time timestamptz, updated_at timestamptz);`);
     });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      resetProfileMetricsCache();
+    });
     beforeEach(async () => {
+      vi.stubEnv('CARDANO_NETWORK', 'preview');
+      resetProfileMetricsCache();
       await runner.query(
         'TRUNCATE dreps, drep_epoch_stake, proposals, sync_state',
       );
@@ -161,10 +177,18 @@ describe.skipIf(!databaseUrl)(
         },
       };
       const chain = {
-        getLatestEpoch: () => Promise.resolve({ epoch: 594 }),
+        readGatewayGovernance: () =>
+          Promise.resolve({
+            source: 'dbsync',
+            epoch: 594,
+            block_height: 1,
+            slot: 1,
+            updated_at: '2026-11-27T10:00:00Z',
+            data: { network: 'preview' },
+            next_cursor: null,
+          }),
       };
       const koios = {
-        isConfigured: () => true,
         getTreasuryBalance: () => Promise.resolve({ balance: 100, epoch: 594 }),
       };
       const service = new MiscellaneousService(

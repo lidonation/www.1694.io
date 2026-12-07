@@ -1,6 +1,6 @@
 import { ClaimService } from './claim.service';
 // Partial infrastructure doubles exercise the public contract without constructing full TypeORM/BullMQ clients.
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { DrepController } from './drep.controller';
@@ -9,6 +9,16 @@ import { GovernanceService } from 'src/governance/governance.service';
 import { VoterService } from 'src/voter/voter.service';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
 import { createValidationTestApp } from '../../test/helpers/validation-test-app';
+import { useGatewayNetwork } from '../../test/helpers/gateway-tip';
+import { FAILED_TIP_MS } from 'src/governance/profile-metrics';
+import { bech32 } from 'bech32';
+
+const hex = `22${'a'.repeat(56)}`;
+const drepId = bech32.encode('drep', bech32.toWords(Buffer.from(hex, 'hex')));
+const tip = (epoch: unknown) => ({ epoch, data: { network: 'preview' } });
+
+beforeEach(() => useGatewayNetwork());
+afterEach(() => vi.unstubAllEnvs());
 
 describe('public directory provenance over HTTP', () => {
   it.each([
@@ -22,24 +32,25 @@ describe('public directory provenance over HTTP', () => {
         query: vi.fn(async (sql: string) =>
           sql.includes('sync_state') ? [{ updated_at, epoch }] : [],
         ),
-        getRepository: () => ({
-          createQueryBuilder: () => ({
-            getMany: async () => [
-              {
-                drepId: 'drep1a',
-                hex: 'a'.repeat(56),
-                metadata: {
-                  url: 'https://example.test/metadata',
-                  json_metadata: null,
-                },
-                createdAt: new Date('2026-01-01'),
-              },
-            ],
-          }),
-        }),
+        getRepository: () => ({ find: async () => [] }),
       };
       const governance = new GovernanceService(db as any, new ConfigService(), {
-        getLatestBlock: vi.fn().mockResolvedValue({ epoch: chainEpoch }),
+        gatewayDrepDirectorySnapshotNetwork: null,
+        readGatewayDrepDirectoryPage: vi.fn().mockResolvedValue([
+          {
+            drep_id: drepId,
+            hex,
+            has_script: false,
+            amount: '1000000',
+            retired: false,
+            metadata: {
+              url: 'https://example.test/metadata',
+              hash: 'b'.repeat(64),
+              json_metadata: null,
+            },
+          },
+        ]),
+        readGatewayGovernance: vi.fn().mockResolvedValue(tip(chainEpoch)),
       } as any);
       const service = Object.assign(Object.create(DrepService.prototype), {
         governanceService: governance,
@@ -60,7 +71,7 @@ describe('public directory provenance over HTTP', () => {
           itemsPerPage: 24,
           totalPages: 1,
           updatedAt: updated_at ? new Date(updated_at).toISOString() : null,
-          epoch,
+          epoch: null,
           chainEpoch,
           data: [
             {
@@ -76,66 +87,59 @@ describe('public directory provenance over HTTP', () => {
     },
   );
   it.each([undefined, '600', -1, NaN])(
-    'never replaces unknown provider epoch with a clock estimate (%s)',
+    'never replaces an unknown tip epoch with a clock estimate (%s)',
     async (epoch) => {
       const service = new GovernanceService({} as any, new ConfigService(), {
-        getLatestBlock: vi.fn().mockResolvedValue({ epoch }),
+        readGatewayGovernance: vi.fn().mockResolvedValue(tip(epoch)),
       } as any);
-      expect(await service['getCurrentEpoch'](false)).toBeNull();
+      expect(await service.getChainEpoch()).toBeNull();
     },
   );
-  it('keeps provider failures unknown for the list, without altering timeline fallback', async () => {
+  it('keeps a failed tip unknown for the list', async () => {
     const service = new GovernanceService({} as any, new ConfigService(), {
-      getLatestBlock: vi.fn().mockRejectedValue(new Error('unavailable')),
+      readGatewayGovernance: vi
+        .fn()
+        .mockRejectedValue(new Error('unavailable')),
     } as any);
-    expect(await service['getCurrentEpoch'](false)).toBeNull();
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      expect(await service['getCurrentEpoch']()).toBeTypeOf('number');
-    } finally {
-      warn.mockRestore();
-    }
+    expect(await service.getChainEpoch()).toBeNull();
   });
 });
 
 describe('directory chain epoch request budget', () => {
   it('coalesces concurrent cold requests', async () => {
-    const getLatestBlock = vi.fn().mockResolvedValue({ epoch: 600 });
+    const readGatewayGovernance = vi.fn().mockResolvedValue(tip(600));
     const service = new GovernanceService({} as any, new ConfigService(), {
-      getLatestBlock,
+      readGatewayGovernance,
     } as any);
     expect(
       await Promise.all(
-        Array.from({ length: 10 }, () => service['getCurrentEpoch'](false)),
+        Array.from({ length: 10 }, () => service.getChainEpoch()),
       ),
     ).toEqual(Array(10).fill(600));
-    expect(getLatestBlock).toHaveBeenCalledTimes(1);
+    expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
   });
 
-  it.each([null, { epoch: 'bad' }, new Error('offline')])(
-    'caches unknown responses briefly and retries (%s)',
+  it.each([tip(null), tip('bad'), new Error('offline')])(
+    'holds unknown tips briefly and retries (%s)',
     async (response) => {
       vi.useFakeTimers();
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       try {
-        const getLatestBlock =
+        const readGatewayGovernance =
           response instanceof Error
             ? vi.fn().mockRejectedValueOnce(response)
             : vi.fn().mockResolvedValueOnce(response);
-        getLatestBlock.mockResolvedValue({ epoch: 601 });
+        readGatewayGovernance.mockResolvedValue(tip(601));
         const service = new GovernanceService({} as any, new ConfigService(), {
-          getLatestBlock,
+          readGatewayGovernance,
         } as any);
-        expect(await service['getCurrentEpoch'](false)).toBeNull();
-        vi.advanceTimersByTime(59_999);
-        expect(await service['getCurrentEpoch'](false)).toBeNull();
-        expect(await service['getCurrentEpoch']()).toBeTypeOf('number');
-        expect(getLatestBlock).toHaveBeenCalledTimes(1);
+        expect(await service.getChainEpoch()).toBeNull();
+        vi.advanceTimersByTime(FAILED_TIP_MS - 1);
+        expect(await service.getChainEpoch()).toBeNull();
+        expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
         vi.advanceTimersByTime(1);
-        expect(await service['getCurrentEpoch'](false)).toBe(601);
-        expect(getLatestBlock).toHaveBeenCalledTimes(2);
+        expect(await service.getChainEpoch()).toBe(601);
+        expect(readGatewayGovernance).toHaveBeenCalledTimes(2);
       } finally {
-        warn.mockRestore();
         vi.useRealTimers();
       }
     },

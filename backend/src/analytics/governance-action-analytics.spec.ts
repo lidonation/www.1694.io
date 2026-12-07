@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -27,11 +28,21 @@ import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service'
 import { DelegationAnalyticsService } from './delegation-analytics.service';
 import type { GovernanceActionAnalytics } from './governance-action-analytics.types';
 
+const tip = (epoch: number) => ({
+  source: 'dbsync',
+  epoch,
+  block_height: 1,
+  slot: 1,
+  updated_at: '2026-12-03T10:00:00Z',
+  data: { network: 'mainnet' },
+  next_cursor: null,
+});
+
 const url = process.env.QUOTA_TEST_DB_URL;
 describe.skipIf(!url)('governance action analytics SQL and HTTP', () => {
   let db: DataSource, runner: QueryRunner, app: INestApplication;
   const chain = {
-    getLatestEpoch: vi.fn(() => Promise.resolve({ epoch: 515 })),
+    readGatewayGovernance: vi.fn(() => Promise.resolve(tip(515))),
   };
   const config = new ConfigService({ CARDANO_NETWORK: 'mainnet' });
   let fail: 'proposals' | 'treasury_epochs' | null = null;
@@ -79,6 +90,10 @@ describe.skipIf(!url)('governance action analytics SQL and HTTP', () => {
     app = module.createNestApplication();
     await app.init();
   });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetProfileMetricsCache();
+  });
   afterAll(async () => {
     await app?.close();
     await runner?.release();
@@ -87,8 +102,9 @@ describe.skipIf(!url)('governance action analytics SQL and HTTP', () => {
   beforeEach(async () => {
     fail = null;
     queries = 0;
+    vi.stubEnv('CARDANO_NETWORK', 'mainnet');
     resetProfileMetricsCache();
-    chain.getLatestEpoch.mockResolvedValue({ epoch: 515 });
+    chain.readGatewayGovernance.mockResolvedValue(tip(515));
     config.set('CARDANO_NETWORK', 'mainnet');
     await runner.query(`TRUNCATE proposals,cardano_sync_completion,treasury_epochs,treasury_history_sync;
       INSERT INTO cardano_sync_completion VALUES ('proposals-sync:all',515,'2026-12-03T10:00:00Z');
@@ -245,7 +261,7 @@ describe.skipIf(!url)('governance action analytics SQL and HTTP', () => {
       await request(app.getHttpServer() as Server)
         .get('/analytics/governance-actions?' + query)
         .expect(400);
-    chain.getLatestEpoch.mockResolvedValue({ epoch: 10000 });
+    chain.readGatewayGovernance.mockResolvedValue(tip(10000));
     resetProfileMetricsCache();
     await request(app.getHttpServer() as Server)
       .get('/analytics/governance-actions?from=0&to=9999')
@@ -378,7 +394,7 @@ describe.skipIf(!url)('governance action analytics SQL and HTTP', () => {
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => undefined);
     try {
-      chain.getLatestEpoch.mockRejectedValue(new Error('offline'));
+      chain.readGatewayGovernance.mockRejectedValue(new Error('offline'));
       expect((await read()).period.horizonSource).toBe('proposals_sync');
       await runner.query('DELETE FROM cardano_sync_completion');
       resetProfileMetricsCache();
