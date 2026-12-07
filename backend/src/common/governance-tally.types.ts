@@ -67,4 +67,32 @@ export interface TallyContext {
   drepDistribution: StakeMember[] | null;
   poolDistribution: StakeMember[] | null;
   committeeMembers: CommitteeMember[] | null;
+  /** The gateway's counted totals; when present they replace votes and distributions for counts and stake. */
+  aggregate?: TallyAggregate;
+}
+export interface VoteCounts {
+  yes: number;
+  no: number;
+  abstain: number;
+}
+/** Lovelace of one body's snapshot at the evaluation epoch, split by what its members did. */
+export interface BodyLovelace {
+  yes: string;
+  no: string;
+  abstain: string;
+  notVoted: string;
+  /** DReps only: stake delegated to always-no-confidence. */
+  alwaysNoConfidence?: string;
+  /** Pools only: stake of silent pools by their default vote; null when unread. */
+  defaults?: { abstain: string; noConfidence: string } | null;
+}
+export interface BodyAggregate {
+  votes: VoteCounts;
+  /** Null when no snapshot of the epoch exists for the body. */
+  lovelace: BodyLovelace | null;
+}
+export interface TallyAggregate {
+  drep: BodyAggregate;
+  spo: BodyAggregate;
+  committee: VoteCounts;
 }

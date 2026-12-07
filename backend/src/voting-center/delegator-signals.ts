@@ -1,5 +1,7 @@
 import { bech32 } from 'bech32';
 import type { EntityManager } from 'typeorm';
+import { z } from 'zod';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { STAKEHOLDER } from '../action-surveys/action-surveys.contract';
 import { candidates, matching } from '../action-surveys/action-survey.store';
 import { RECORD_ANSWERS_SQL } from './delegator-record.sql';
@@ -50,26 +52,47 @@ export async function readIndexedSignals(db: EntityManager, address: string) {
   return { cursor, answers };
 }
 
+const block = z.object({
+  hash: z.string().regex(/^[0-9a-f]{64}$/),
+  slot: z.number().int().nonnegative(),
+  epoch: z.number().int().nonnegative(),
+});
+export type SnapshotChain = Pick<
+  BlockfrostService,
+  'getLatestBlock' | 'getBlock'
+>;
+export interface ChainTip {
+  hash: string;
+  slot: string;
+  epoch: number;
+}
+
+/**
+ * Checks that the CIP-179 cursor block is still on the gateway's chain and
+ * close to its tip, and returns that tip as the snapshot to read under.
+ */
 export async function verifySignalSnapshot(
-  query: (sql: string, params: unknown[]) => Promise<unknown[]>,
-  tip: { slot: string },
+  chain: SnapshotChain,
   cursor: Cursor,
   answers: { slot: string }[],
-) {
+): Promise<ChainTip> {
+  if (!block.shape.hash.safeParse(cursor.block_hash).success)
+    throw new Error('Invalid CIP-179 cursor');
+  const [tip, at] = await Promise.all([
+    chain.getLatestBlock().then((b) => block.parse(b)),
+    chain.getBlock(cursor.block_hash).then((b) => block.parse(b)),
+  ]);
   const lag = BigInt(tip.slot) - BigInt(cursor.slot);
   if (
     lag < 0n ||
     lag > MAX_INDEX_LAG_SLOTS ||
-    !(
-      await query(
-        `SELECT 1 FROM block WHERE hash=decode($1,'hex') AND slot_no=$2`,
-        [cursor.block_hash, cursor.slot],
-      )
-    ).length
+    at.hash !== cursor.block_hash ||
+    String(at.slot) !== cursor.slot
   )
     throw new Error(
       'CIP-179 index is stale or no longer on the canonical chain',
     );
   if (answers.some((answer) => BigInt(answer.slot) > BigInt(cursor.slot)))
     throw new Error('Answer is ahead of the CIP-179 cursor');
+  return { hash: tip.hash, slot: String(tip.slot), epoch: tip.epoch };
 }

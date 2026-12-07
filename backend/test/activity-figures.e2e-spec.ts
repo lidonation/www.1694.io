@@ -15,6 +15,11 @@ import type { INestApplication } from '@nestjs/common';
 import type { Server } from 'node:http';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
+import {
+  fakeVotes,
+  seededDrepVotes,
+  seededGateway,
+} from './gateway-actions.fake';
 import { ActivityService } from '../src/activity/activity.service';
 import { ActivityController } from '../src/activity/activity.controller';
 import {
@@ -61,7 +66,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     }).initialize();
     await db.query(`
       CREATE TEMP TABLE sync_state (key text, updated_at timestamptz, last_processed_id bigint);
-      CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY, metadata jsonb);
+      CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY, hex text, metadata jsonb);
       CREATE TEMP TABLE proposals (id text PRIMARY KEY,tx_hash text,governance_type text,expiration_epoch int,ratified_epoch int,enacted_epoch int,dropped_epoch int,expired_epoch int);
       CREATE TEMP TABLE proposal_metadata (proposal_id text,hash text,json_metadata jsonb);
       CREATE TEMP TABLE proposal_votes (id bigint,proposal_id text,voter text,voter_role text,vote text,block_time timestamptz,anchor_url text,anchor_hash text);
@@ -102,6 +107,8 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
       {
         getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
       } as unknown as BlockfrostService,
+      fakeVotes(seededDrepVotes(db)),
+      seededGateway(db),
     );
     app = await createValidationTestApp(ActivityController, [
       { provide: ActivityService, useValue: service },
@@ -227,7 +234,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     });
     expect(
       (await service.getActivity(activityQuerySchema.parse({}))).items[0].id,
-    ).toBe('16');
+    ).toBe(`${'16'.padStart(64, '0')}:0`);
     expect(
       spy.mock.calls.filter(
         ([sql]) =>

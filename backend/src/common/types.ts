@@ -122,6 +122,8 @@ export interface VoterData {
   stake_address: string;
   delegationHistory: {
     drep_id?: string;
+    drep_name?: string;
+    given_name?: string;
     stake_address?: string;
     amount?: string | null;
     timestamp?: Date | string;

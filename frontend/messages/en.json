@@ -2176,6 +2176,7 @@
     "referenceMissing": "Some action titles are unavailable",
     "referenceMissingBody": "The votes remain visible. Read the full action using its ID and links.",
     "observedHistory": "From the delegations on our record. Earlier delegations may be missing.",
+    "deregistrationsUnavailable": "From every delegation certificate on chain. A stake deregistration is not shown yet, so a delegation may appear to last longer than it did.",
     "unavailable": "Not available right now. This is not zero, and the list below is not affected.",
     "sources": "Where this comes from",
     "chainTitle": "Votes and action IDs",

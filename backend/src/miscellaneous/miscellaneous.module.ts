@@ -5,10 +5,11 @@ import { MiscellaneousController } from './miscellaneous.controller';
 import { MiscellaneousService } from './miscellaneous.service';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { KoiosModule } from 'src/koios/koios.module';
+import { GatewayActionsModule } from 'src/governance/gateway-actions.module';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 
 @Module({
-  imports: [BlockfrostModule, KoiosModule],
+  imports: [BlockfrostModule, KoiosModule, GatewayActionsModule],
   controllers: [MiscellaneousController, ActivityController],
   providers: [MiscellaneousService, IpfsService, ActivityService],
 })

@@ -90,7 +90,6 @@ describe('GovernanceService DRep list', () => {
 
   beforeEach(async () => {
     query = vi.fn(async (sql: string) => {
-      if (sql.includes('FROM proposal_votes')) return [];
       if (sql.includes('FROM drep_delegators') && !sql.includes('$1'))
         return delegators;
       if (sql.includes('$1')) return [{ live_stake_lovelace: '110000000' }];

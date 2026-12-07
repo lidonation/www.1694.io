@@ -1,28 +1,47 @@
 import { ImpactAggregateStore } from './impact-aggregate-store';
 import { unavailableAggregates } from './impact-aggregates';
-import { ChainHistoryStore } from './chain-history-store';
 import { certifiedPeriods } from './certified-periods';
 import type { ImpactContext } from 'src/common/voter-impact.types';
-import { getVoteFreshness } from 'src/governance/vote-freshness';
-import { drepIdAliasKey } from 'src/governance/drep-stake.util';
 import {
-  buildImpactPeriods,
+  drepIdAliasKey,
+  isVotingOption,
+  lovelaceAsAdaOrNull,
+} from 'src/governance/drep-stake.util';
+import {
+  GatewayActions,
+  mapBounded,
+  type GatewayAction,
+} from 'src/governance/gateway-actions';
+import { gatewayFailureReason } from 'src/governance/gateway-failure';
+import {
   currentImpactKey,
-  IMPACT_HISTORY_SQL,
-  IMPACT_VOTES_SQL,
+  matchImpactVotes,
   mapImpactVote,
-  type ImpactEvent,
-  type ImpactQueryResult,
 } from './voter-impact';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { loadStakeVoter } from './stake-voter';
 import { stakeAddressBech32 } from './stake-address';
-import { lovelaceAsAdaOrNull } from 'src/governance/drep-stake.util';
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  DELEGATION_HISTORY_COVERAGE,
+  DrepGatewayReads,
+  readDelegationCertificates,
+} from './drep-gateway-reads';
+import {
+  Injectable,
+  HttpException,
+  HttpStatus,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { Delegation, VoterData } from 'src/common/types';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+
+const documentOf = (value: unknown): Record<string, unknown> | null =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
 
 /** A stored ada amount, or null when it is missing or not a finite number. */
 function adaOrNull(value: unknown): number | null {
@@ -33,11 +52,14 @@ function adaOrNull(value: unknown): number | null {
 
 @Injectable()
 export class VoterService {
+  private readonly logger = new Logger(VoterService.name);
+
   constructor(
     @InjectDataSource('default')
     private readonly voltaireDb: DataSource,
     private readonly blockfrostService: BlockfrostService,
-    private readonly chainHistory: ChainHistoryStore,
+    private readonly gateway: GatewayActions,
+    private readonly dreps: DrepGatewayReads,
     private readonly impactAggregates: ImpactAggregateStore,
   ) {}
   async getVoter(voterIdentity: string): Promise<VoterData> {
@@ -129,8 +151,8 @@ export class VoterService {
       } else if (voterIdentity.includes('stake')) {
         return await loadStakeVoter(
           voterIdentity,
-          this.voltaireDb,
           this.blockfrostService,
+          this.dreps,
         );
       } else {
         // For regular addresses, try to get related stake addresses
@@ -242,85 +264,104 @@ export class VoterService {
       );
     }
     try {
-      const direct = voterIdentity.startsWith('drep');
-      // The current target and the observed history are independent reads.
-      const [voter, events] = direct
-        ? [null, []]
-        : await Promise.all([
-            loadStakeVoter(
+      const direct = voterIdentity.startsWith('drep') ? voterIdentity : null;
+      const certificates = direct
+        ? Promise.resolve([])
+        : readDelegationCertificates(this.blockfrostService, voterIdentity);
+      const [voter, history, snapshot] = await Promise.all([
+        direct
+          ? null
+          : loadStakeVoter(
               voterIdentity,
-              this.voltaireDb,
               this.blockfrostService,
+              this.dreps,
+              certificates,
             ),
-            this.voltaireDb.query<ImpactEvent[]>(IMPACT_HISTORY_SQL, [
-              voterIdentity,
-            ]),
-          ]);
+        certificates,
+        this.gateway.snapshot(),
+      ]);
       const current = voter?.current_delegation ?? {
         kind: 'none' as const,
         drep_id: null,
         source: 'not_applicable' as const,
       };
-      const [certificates, freshness] = await Promise.all([
-        direct
-          ? Promise.resolve(null)
-          : this.chainHistory.load(voterIdentity, current),
-        getVoteFreshness(this.voltaireDb, this.blockfrostService),
+      const queryPeriods = direct ? [] : certifiedPeriods(history, current);
+      const candidates = new Map<string, string>();
+      for (const id of direct
+        ? [direct]
+        : history
+            .map((c) => c.drep_id)
+            .filter((id) => id && !isVotingOption(id)))
+        candidates.set(drepIdAliasKey(id), id);
+      const [votes, names] = await Promise.all([
+        mapBounded([...candidates.values()], (id) => this.dreps.votes(id)),
+        this.dreps.names([
+          ...candidates.values(),
+          ...queryPeriods.map((p) => p.drep_id),
+        ]),
       ]);
-      const complete = certificates !== null;
-      const queryPeriods = complete
-        ? certifiedPeriods(certificates, current)
-        : buildImpactPeriods(events, current);
+      for (const period of queryPeriods)
+        period.drep_name = names.get(period.drep_id) ?? null;
       const periods = queryPeriods.map(
         ({ key: _key, start_slot: _start, end_slot: _end, ...period }) =>
           period,
       );
-      const [result] = await this.voltaireDb.query<ImpactQueryResult[]>(
-        IMPACT_VOTES_SQL,
-        [
-          JSON.stringify(queryPeriods),
-          direct ? voterIdentity : null,
-          direct ? drepIdAliasKey(voterIdentity) : null,
-          drep ?? null,
-          drep ? drepIdAliasKey(drep) : null,
-          itemsPerPage,
-          (currentPage - 1) * itemsPerPage,
-          freshness.chainEpoch,
-        ],
+      const result = matchImpactVotes({
+        periods: queryPeriods,
+        votes: votes.flat(),
+        actions: snapshot.byRef,
+        names,
+        direct,
+        filter: drep ?? null,
+        chainEpoch: snapshot.epoch,
+        limit: itemsPerPage,
+        offset: (currentPage - 1) * itemsPerPage,
+      });
+      const pageActions = [
+        ...new Map(
+          result.rows.map((row) => [
+            row.proposal_id,
+            snapshot.byRef.get(`${row.proposal_tx_hash}#${row.cert_index}`),
+          ]),
+        ).values(),
+      ].filter((a): a is GatewayAction => !!a);
+      const [anchors, tallies, aggregates] = await Promise.all([
+        mapBounded(pageActions, (a) => this.gateway.anchor(a)),
+        loadGovernanceTallies(
+          this.voltaireDb,
+          this.blockfrostService,
+          pageActions.map((a) => a.id),
+        ),
+        direct
+          ? unavailableAggregates('not_applicable')
+          : this.impactAggregates.load({
+              current,
+              certificates: history,
+              coverage: DELEGATION_HISTORY_COVERAGE.coverage,
+              votes: votes.flat(),
+              filter: drep,
+              snapshot,
+            }),
+      ]);
+      const documents = new Map(
+        pageActions.map((a, i) => [a.id, anchors[i].document]),
       );
-      const tallies = await loadGovernanceTallies(
-        this.voltaireDb,
-        this.blockfrostService,
-        [...new Set(result.rows.map((row) => row.proposal_id))],
-      );
-      let state: ImpactContext['history']['state'] = 'unknown';
-      if (direct) state = 'not_applicable';
-      else if (complete)
-        state = certificates.some((c) => c.event_type === 'delegation')
-          ? 'delegated'
-          : 'never_delegated';
-      // Observed periods or a current target prove a delegation; their absence
-      // proves nothing, so the observed fallback never reports never_delegated.
-      else if (periods.length || voter?.isDelegated) state = 'delegated';
-      let coverage: ImpactContext['history']['coverage'] = direct
-        ? 'not_applicable'
-        : 'observed';
-      if (complete) coverage = 'complete';
-      let aggregates = unavailableAggregates('delegation_history_unavailable');
-      if (direct) aggregates = unavailableAggregates('not_applicable');
-      else if (complete)
-        aggregates = await this.impactAggregates.load(
-          voterIdentity,
-          current,
-          drep,
-        );
+      let historyState: ImpactContext['history']['state'] = 'never_delegated';
+      if (direct) historyState = 'not_applicable';
+      else if (
+        history.some((c) => c.event_type === 'delegation') ||
+        voter?.isDelegated
+      )
+        historyState = 'delegated';
+      else if (current.source === 'unavailable') historyState = 'unknown';
       const context: ImpactContext = {
         current_delegation: current,
         periods,
         history: {
-          coverage,
-          reason: direct || complete ? null : 'historical_coverage_unverified',
-          state,
+          ...(direct
+            ? { coverage: 'not_applicable', reason: null }
+            : DELEGATION_HISTORY_COVERAGE),
+          state: historyState,
         },
         summary: {
           actions: result.actions,
@@ -337,13 +378,18 @@ export class VoterService {
           })),
         },
         aggregates,
-        ...freshness,
+        updatedAt: snapshot.updatedAt,
+        epoch: snapshot.epoch,
+        chainEpoch: snapshot.epoch,
       };
       return {
         ...context,
         data: result.rows.map((row) => ({
           ...tallies.get(row.proposal_id),
-          ...mapImpactVote(row, periods),
+          ...mapImpactVote(
+            { ...row, metadata: documentOf(documents.get(row.proposal_id)) },
+            periods,
+          ),
         })),
         totalItems: result.total_items,
         currentPage,
@@ -352,9 +398,11 @@ export class VoterService {
       };
     } catch (error) {
       if (error instanceof HttpException) throw error;
-      throw new HttpException(
-        'Failed to fetch governance actions',
-        HttpStatus.INTERNAL_SERVER_ERROR,
+      this.logger.warn(
+        `Voter impact unavailable (${gatewayFailureReason(error)})`,
+      );
+      throw new ServiceUnavailableException(
+        'Voter impact is unavailable: the Cardano gateway could not answer.',
         { cause: error },
       );
     }

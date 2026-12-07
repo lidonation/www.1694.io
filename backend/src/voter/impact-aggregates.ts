@@ -1,56 +1,35 @@
-import { z } from 'zod';
 import {
   IMPACT_ACTION_TYPES,
+  type ImpactActionType,
   type ImpactAggregates,
   type ImpactAggregateReason,
   type ImpactTreasuryPart,
 } from 'src/common/voter-impact.types';
 import { drepIdAliasKey, isVotingOption } from 'src/governance/drep-stake.util';
-import { certificateSchema } from './chain-history-source';
+import type { ChainCertificate } from './chain-history.types';
+import type { DrepVote } from './drep-gateway-reads';
 import { eventKey } from './voter-impact';
 
-const uint = z.string().regex(/^\d+$/);
-const hash = z.string().regex(/^[a-f0-9]{64}$/);
-const epoch = z.number().int().nonnegative();
-export const impactSnapshotSchema = z.object({
-  network: z.enum(['preview', 'mainnet']),
-  block_hash: hash,
-  slot: uint,
-  epoch,
-  certificates: z.array(certificateSchema).max(10_000),
-  actions: z
-    .array(
-      z.object({
-        tx_hash: hash,
-        index: epoch,
-        type: z.enum(IMPACT_ACTION_TYPES),
-        ratified: epoch.nullable(),
-        enacted: epoch.nullable(),
-        expired: epoch.nullable(),
-        dropped: epoch.nullable(),
-        expiration: epoch.nullable(),
-        lovelace: uint.nullable(),
-      }),
-    )
-    .max(10_000),
-  votes: z
-    .array(
-      z.object({
-        action: z.string().regex(/^[a-f0-9]{64}#\d+$/),
-        drep_id: z.string().min(1),
-        chain_id: z.string().regex(/^[a-f0-9]{56}$/),
-        tx_hash: hash,
-        index: epoch,
-        tx_index: epoch,
-        slot: uint,
-        epoch,
-        timestamp: z.coerce.date().transform((d) => d.toISOString()),
-        vote: z.enum(['yes', 'no', 'abstain']),
-      }),
-    )
-    .max(100_000),
-});
-export type ImpactSnapshot = z.output<typeof impactSnapshotSchema>;
+export interface ImpactAction {
+  tx_hash: string;
+  index: number;
+  type: ImpactActionType;
+  ratified: number | null;
+  enacted: number | null;
+  expired: number | null;
+  dropped: number | null;
+  expiration: number | null;
+  /** Withdrawn amount; null when it could not be read. */
+  lovelace: string | null;
+}
+/** Gateway reads for one address, all at the tip `epoch`. */
+export interface ImpactSnapshot {
+  epoch: number;
+  certificates: ChainCertificate[];
+  actions: ImpactAction[];
+  /** In ledger order per DRep. */
+  votes: DrepVote[];
+}
 export const unavailableAggregates = (
   reason: ImpactAggregateReason,
 ): ImpactAggregates => ({
@@ -83,19 +62,13 @@ export function aggregateImpact(
   };
   let byTypeReason: ImpactAggregateReason | null = null;
   let treasuryReason: ImpactAggregateReason | null = null;
-  const choices = new Map<string, ImpactSnapshot['votes'][number][]>();
+  const choices = new Map<string, DrepVote[]>();
   for (const vote of s.votes) {
     const key = `${vote.action}:${eventKey(vote)}`;
     const list = choices.get(key) ?? [];
     list.push(vote);
     choices.set(key, list);
   }
-  for (const list of choices.values())
-    list.sort((a, b) => {
-      if (BigInt(a.slot) !== BigInt(b.slot))
-        return BigInt(a.slot) < BigInt(b.slot) ? -1 : 1;
-      return a.tx_index - b.tx_index || a.index - b.index;
-    });
   for (const action of s.actions) {
     const boundary = action.ratified ?? action.expired ?? action.dropped;
     // An enacted action must have ratification; past expiry cannot silently look open.

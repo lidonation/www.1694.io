@@ -9,7 +9,8 @@ import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { DrepModule } from '../drep/drep.module';
 import { VoterModule } from './voter.module';
 import { VoterService } from './voter.service';
-import { ChainHistoryStore } from './chain-history-store';
+import { DrepGatewayReads } from './drep-gateway-reads';
+import { CHAIN_CACHE } from '../governance/gateway-actions';
 @Global()
 @Module({
   providers: [{ provide: DataSource, useValue: { query: vi.fn() } }],
@@ -27,13 +28,15 @@ describe('voter history dependency wiring', () => {
     })
       .overrideProvider(BlockfrostService)
       .useValue({})
+      .overrideProvider(CHAIN_CACHE)
+      .useValue({ get: vi.fn(), set: vi.fn() })
       .compile();
     try {
       expect(module.get(ImpactAggregateStore)).toBeInstanceOf(
         ImpactAggregateStore,
       );
       expect(module.get(VoterService)).toBeInstanceOf(VoterService);
-      expect(module.get(ChainHistoryStore)).toBeInstanceOf(ChainHistoryStore);
+      expect(module.get(DrepGatewayReads)).toBeInstanceOf(DrepGatewayReads);
       expect(Reflect.getMetadata('imports', DrepModule) as unknown[]).toContain(
         VoterModule,
       );

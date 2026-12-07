@@ -1750,6 +1750,7 @@
     "referenceMissing": "Baadhi ya vichwa vya hatua havipatikani",
     "referenceMissingBody": "Kura bado zinaonekana. Soma hatua kamili kwa kitambulisho na viungo vyake.",
     "observedHistory": "Kutoka ugawaji uliorekodiwa. Ugawaji wa awali huenda haupo.",
+    "deregistrationsUnavailable": "Kutoka kila cheti cha ugawaji kwenye mnyororo. Kufutwa kwa usajili wa stake bado hakuonyeshwi, kwa hivyo ugawaji unaweza kuonekana kudumu muda mrefu kuliko ulivyodumu.",
     "unavailable": "Haipatikani sasa. Hii si sifuri, na orodha iliyo chini haiathiriwi.",
     "sources": "Chanzo cha taarifa hizi",
     "chainTitle": "Kura na vitambulisho vya hatua",

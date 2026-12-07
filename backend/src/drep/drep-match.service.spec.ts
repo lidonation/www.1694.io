@@ -38,12 +38,10 @@ function fixture(source?: DataSource) {
       callback: (manager: { query: typeof query }) => unknown,
     ) => callback({ query }),
   };
-  const canonical = vi.fn().mockResolvedValue([{ one: 1 }]);
-  const history = {
-    readSnapshot: (
-      callback: (query: typeof canonical, tip: { slot: string }) => unknown,
-    ) => callback(canonical, { slot: '45' }),
-  };
+  const getLatestBlock = vi
+    .fn()
+    .mockResolvedValue({ hash: 'cc'.repeat(32), slot: 45, epoch: 5 });
+  const getBlock = vi.fn().mockResolvedValue({ hash, slot: 40, epoch: 5 });
   const readGatewayGovernance = vi.fn(
     async (
       _: string,
@@ -70,13 +68,13 @@ function fixture(source?: DataSource) {
   );
   return {
     query,
-    canonical,
+    getBlock,
     readGatewayGovernance,
-    service: new DrepMatchService(
-      source ?? (db as never),
-      history as never,
-      { readGatewayGovernance } as never,
-    ),
+    service: new DrepMatchService(source ?? (db as never), {
+      readGatewayGovernance,
+      getLatestBlock,
+      getBlock,
+    } as never),
   };
 }
 
@@ -97,8 +95,15 @@ it('joins six signals across vote pages, excludes superseded votes and counts Ab
 });
 
 it('does not fetch votes if the CIP-179 cursor is no longer canonical', async () => {
-  const { canonical, readGatewayGovernance, service } = fixture();
-  canonical.mockResolvedValue([]);
+  const { getBlock, readGatewayGovernance, service } = fixture();
+  getBlock.mockRejectedValue(new Error('404'));
+  await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+  expect(readGatewayGovernance).not.toHaveBeenCalled();
+});
+
+it('does not fetch votes if the cursor block sits at another slot', async () => {
+  const { getBlock, readGatewayGovernance, service } = fixture();
+  getBlock.mockResolvedValue({ hash, slot: 41, epoch: 5 });
   await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
   expect(readGatewayGovernance).not.toHaveBeenCalled();
 });

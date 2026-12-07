@@ -9,7 +9,6 @@ const cert = (
 ): ChainCertificate => ({
   tx_hash: slot.toString(16).padStart(64, '0'),
   cert_index: 0,
-  tx_index: 1,
   slot: String(slot),
   epoch: Math.floor(slot / 100),
   timestamp: '2026-12-01T00:00:00.000Z',
@@ -26,7 +25,12 @@ describe('delegation periods', () => {
       cert(500, 'drep_b'),
     ]);
     expect(
-      periods.map((p) => [p.drep, p.start_slot, p.end_slot, p.toEpoch]),
+      periods.map((p) => [
+        p.drep,
+        p.start.slot,
+        p.end?.slot ?? null,
+        p.toEpoch,
+      ]),
     ).toEqual([
       ['drep_b', '500', null, null],
       ['drep_a', '100', '500', 5],
@@ -41,7 +45,7 @@ describe('delegation periods', () => {
       cert(400, 'drep_always_abstain'),
       cert(500, 'drep_a'),
     ]);
-    expect(periods.map((p) => [p.start_slot, p.end_slot])).toEqual([
+    expect(periods.map((p) => [p.start.slot, p.end?.slot ?? null])).toEqual([
       ['500', null],
       ['300', '400'],
       ['100', '200'],

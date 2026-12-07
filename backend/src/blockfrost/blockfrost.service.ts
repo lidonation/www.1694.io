@@ -282,6 +282,14 @@ export class BlockfrostService {
     });
   }
 
+  async getBlock(hash: string) {
+    if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error('Invalid block hash');
+    return this.request({
+      method: 'GET',
+      endpoint: `/blocks/${hash}`,
+    });
+  }
+
   async getLatestEpoch() {
     return this.request({
       method: 'GET',

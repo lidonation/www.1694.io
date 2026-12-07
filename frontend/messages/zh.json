@@ -1750,6 +1750,7 @@
     "referenceMissing": "部分行动标题不可用",
     "referenceMissingBody": "投票仍然可见。使用 ID 和链接阅读完整行动。",
     "observedHistory": "基于已记录的委托，早期委托可能缺失。",
+    "deregistrationsUnavailable": "基于链上的所有委托证书。质押注销尚未显示，因此某项委托可能看起来比实际持续得更久。",
     "unavailable": "目前不可用。这不代表零，下方列表不受影响。",
     "sources": "数据来源",
     "chainTitle": "投票和行动 ID",

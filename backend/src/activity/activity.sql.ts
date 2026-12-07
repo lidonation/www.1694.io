@@ -2,7 +2,6 @@ import { DataSource } from 'typeorm';
 import {
   timelineEventsQuery,
   timelineNotesSql,
-  timelineVotesSql,
   timelineVoteReferenceSql,
   TIMELINE_NOTE_PREVIEW_SQL,
 } from '../governance/timeline.queries';
@@ -35,6 +34,17 @@ const epochAt = (column: string) =>
   `floor((extract(epoch FROM ${column})*1000 - $1::numeric)/${ACTIVITY_EPOCH_DURATION_MS})::integer`;
 const delegationEpoch = (alias: string) =>
   `COALESCE(${alias}.epoch,${epochAt(`${alias}.timestamp`)})`;
+/**
+ * Joins the DRep row `d` behind an activity row `r`: by stored ID first, then,
+ * for a gateway vote, by the credential hash in `hashes` (voter ID → hash), as
+ * the gateway may spell the ID differently from the app's DRep table.
+ */
+export const activityDrepJoinSql = (row: string, hashes: string) =>
+  `LEFT JOIN LATERAL (SELECT x.metadata FROM (
+    SELECT d.metadata,0 AS rank FROM dreps d WHERE d.drep_id=${row}.drep_id
+    UNION ALL SELECT d.metadata,1 FROM dreps d WHERE ${row}.kind='vote' AND length(d.hex)>=56
+      AND right(lower(d.hex),56)=(${hashes}->>${row}.drep_id)
+  ) x ORDER BY x.rank,x.metadata IS NULL LIMIT 1) d ON true`;
 /** A DRep's display name from its joined `d` row, as every activity item shows it. */
 const drepNameSql = `COALESCE(NULLIF(d.metadata->'json_metadata'->'body'->'givenName'->>'@value',''),
       CASE WHEN jsonb_typeof(d.metadata->'json_metadata'->'body'->'givenName')='string' THEN NULLIF(d.metadata->'json_metadata'->'body'->>'givenName','') END)`;
@@ -42,10 +52,11 @@ const drepNameSql = `COALESCE(NULLIF(d.metadata->'json_metadata'->'body'->'given
 // Source predicates match the partial rollout indexes and the feed exactly.
 const kindEnabled = (kind: string) =>
   `($9::text[] IS NULL OR '${kind}' = ANY($9::text[]))`;
-const votePredicate = `v.voter_role = 'drep' AND v.block_time IS NOT NULL AND ${kindEnabled('va')}
-  AND ($11::text IS NULL OR v.voter=$11)
-  AND ($12::text IS NULL OR v.proposal_id=$12)
-  AND ($10::text IS NULL OR EXISTS (SELECT 1 FROM proposals p WHERE p.id=v.proposal_id AND p.governance_type=$10))`;
+/** DRep votes read from the gateway ($13): each voter's latest vote per action, already filtered and windowed. */
+const feedVotes = `jsonb_to_recordset($13::jsonb) AS v(id text,voter text,proposal_id text,vote text,
+  block_time timestamptz,anchor_url text,anchor_hash text,governance_type text,title text,expiration_epoch integer,
+  ratified_epoch integer,enacted_epoch integer,dropped_epoch integer,expired_epoch integer)`;
+const votePredicate = `v.block_time IS NOT NULL AND ${kindEnabled('va')}`;
 const notePredicate = `n.visibility = 'everyone' AND n."deletedAt" IS NULL AND ${kindEnabled('n')} AND $10::text IS NULL AND $12::text IS NULL
   AND ($11::text IS NULL OR n."drepId"=ANY(ARRAY(SELECT s."drepId" FROM signature s WHERE COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))=$11)))
   AND ($11::text IS NULL OR $11=(SELECT COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) FROM signature s WHERE s."drepId"=n."drepId" AND COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) IS NOT NULL ORDER BY s.id LIMIT 1))`;
@@ -55,20 +66,6 @@ const delegationPredicate = (alias: string) =>
 
 const eventsTable = (source: DataSource) =>
   source.getMetadata(DrepTimelineEvent).tableName;
-
-/** Type filters probe each matching action's index, never skip unrelated vote history. */
-function voteTable(
-  typeFiltered: boolean,
-  predicate: string,
-  order = 'DESC',
-  limit?: number,
-): string {
-  if (!typeFiltered) return 'proposal_votes v';
-  return `(SELECT v.* FROM proposals action_type CROSS JOIN LATERAL (
-    SELECT v.* FROM proposal_votes v WHERE v.proposal_id=action_type.id AND ${predicate}
-    ORDER BY v.block_time ${order},v.id::text COLLATE "C" ${order} ${limit === undefined ? '' : `LIMIT ${limit}`}
-  ) v WHERE action_type.governance_type=$10) v`;
-}
 
 function noteTable(
   drepFiltered: boolean,
@@ -82,16 +79,11 @@ function noteTable(
       ORDER BY n."createdAt" ${order},n.id::text COLLATE "C" ${order} ${limit === undefined ? '' : `LIMIT ${limit}`}) n) n`;
 }
 
-function bounds(
-  source: DataSource,
-  position: boolean,
-  typeFiltered: boolean,
-  drepFiltered: boolean,
-) {
+function bounds(source: DataSource, position: boolean, drepFiltered: boolean) {
   const events = eventsTable(source);
   const streams = (grouped: boolean) => [
     {
-      table: 'proposal_votes v',
+      table: feedVotes,
       column: 'v.block_time',
       where: votePredicate,
     },
@@ -113,8 +105,6 @@ function bounds(
     const rows = streams(grouped).map(({ table, column, where }) => {
       const predicate = `${where}${position ? ` AND ${column} ${cmp} ${since}` : ''}`;
       let from = table;
-      if (column === 'v.block_time')
-        from = voteTable(typeFiltered, predicate, order, count);
       if (column === 'n."createdAt"')
         from = noteTable(drepFiltered, predicate, order, count);
       return `(SELECT ${agg}(t) FROM (SELECT ${column} AS t FROM ${from} WHERE ${predicate} ORDER BY ${column} ${order} LIMIT ${count}) b)`;
@@ -148,7 +138,6 @@ export function activitySourceSql(
   source: DataSource,
   head = false,
   window?: ActivityWindow & { grouped: boolean; position: boolean },
-  typeFiltered = false,
   drepFiltered = false,
 ): string {
   const delegationSince = utcDay(since);
@@ -156,12 +145,7 @@ export function activitySourceSql(
   let range = (_name: string, column: string) => `${column} IS NOT NULL`;
   if (!head && window) {
     // Each source gets its own window, so a sparse source cannot widen a dense one.
-    const { side } = bounds(
-      source,
-      window.position,
-      typeFiltered,
-      drepFiltered,
-    );
+    const { side } = bounds(source, window.position, drepFiltered);
     const lows = side(window.older, true, window.grouped);
     const highs =
       window.newer === null ? null : side(window.newer, false, window.grouped);
@@ -207,7 +191,7 @@ export function activitySourceSql(
     .getQuery();
   const noteRange = `${notePredicate}${head ? ` AND n."createdAt" >= ${since}` : ` AND ${range('notes', 'n."createdAt"')}`}`;
   const voteRange = `${votePredicate} AND ${head ? `v.block_time >= ${since}` : range('votes', 'v.block_time')}`;
-  return `WITH ${windowSql}votes AS (${timelineVotesSql(voteRange, voteTable(typeFiltered, voteRange))}),
+  return `WITH ${windowSql}votes AS (SELECT v.* FROM ${feedVotes} WHERE ${voteRange}),
   notes AS (${timelineNotesSql(noteRange, false, `n.id,n."drepId",n.title,n."createdAt",${TIMELINE_NOTE_PREVIEW_SQL} AS preview`, noteTable(drepFiltered, noteRange))}),
   delegations AS (${delegations}),
   raw_events AS (
@@ -255,13 +239,12 @@ export function activitySourceSql(
 /** The newest underlying event of the whole filtered feed, read through the indexes. */
 export function activityLatestSql(
   source: DataSource,
-  typeFiltered = false,
   drepFiltered = false,
 ): string {
   const events = eventsTable(source);
   return `SELECT * FROM (
     (SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time, 'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id
-      FROM ${voteTable(typeFiltered, votePredicate, 'DESC', 1)} WHERE ${votePredicate} ORDER BY v.block_time DESC, v.id::text COLLATE "C" DESC LIMIT 1)
+      FROM ${feedVotes} WHERE ${votePredicate} ORDER BY v.block_time DESC, v.id::text COLLATE "C" DESC LIMIT 1)
     UNION ALL
     (SELECT (extract(epoch FROM n."createdAt") * 1000000)::bigint, 'note', n.id::text
       FROM ${noteTable(drepFiltered, notePredicate, 'DESC', 1)} WHERE ${notePredicate} AND (SELECT ${noteIdentity} FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL ORDER BY s.id LIMIT 1) IS NOT NULL
@@ -278,7 +261,7 @@ export const activityRowSql = `jsonb_build_object('time',r.time::text,'kind',r.k
     ${drepNameSql}) END)
   || r.payload || CASE WHEN r.kind IN ('delegation','delegation_group') THEN jsonb_build_object('amountAda',CASE WHEN r.amount IS NULL THEN NULL ELSE (r.amount/1000000)::numeric(30,6)::text END) ELSE '{}'::jsonb END`;
 
-/** Parameters 1..12 match the feed; 13 is the epoch-number array. */
+/** Parameters 1..12 match the feed; 13 is the epoch-number array. Votes are counted by the caller. */
 export function activityEpochCountSql(source: DataSource): string {
   const events = eventsTable(source);
   const epoch = 'requested.epoch';
@@ -292,7 +275,6 @@ export function activityEpochCountSql(source: DataSource): string {
     WHERE ${delegationPredicate('e')} AND ${small('e')} AND e.timestamp>=day AND e.timestamp<day+interval '1 day'
     ORDER BY e.timestamp,e.id::text COLLATE "C" LIMIT 1) AS epoch FROM days)
   SELECT (
-    (SELECT count(*) FROM proposal_votes v WHERE ${votePredicate} AND v.block_time>=${epochStart} AND v.block_time<${epochEnd}) +
     (SELECT count(*) FROM note n WHERE ${notePredicate} AND n."createdAt">=${epochStart} AND n."createdAt"<${epochEnd}
       AND EXISTS (SELECT 1 FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL)) +
     (SELECT count(*) FROM members WHERE NOT ($3::boolean AND COALESCE(${small('members')},false))) +

@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { GatewayActions } from '../governance/gateway-actions';
+import type { GatewayVote, GatewayVotes } from '../governance/gateway-votes';
 import { ActivityService } from './activity.service';
 import type { ActivityFigures } from './activity.schemas';
 import {
@@ -9,6 +11,20 @@ import {
   ACTIVITY_EPOCH_DURATION_MS,
 } from './activity.types';
 
+const votes = (log: GatewayVote[] = []) =>
+  ({ drepVotes: vi.fn(() => Promise.resolve(log)) }) as unknown as GatewayVotes;
+const cast = (voter: string, ms: number, vote: GatewayVote['vote']) =>
+  ({
+    tx_hash: voter.padStart(64, '0'),
+    cert_index: 0,
+    proposal_id: 'gov_action1x',
+    proposal_tx_hash: 'aa'.repeat(32),
+    proposal_cert_index: 0,
+    voter_role: 'drep',
+    voter,
+    vote,
+    voted_at: new Date(ms).toISOString(),
+  }) as GatewayVote;
 const empty = (epoch: number): ActivityFigures => ({
   epoch,
   sourceUpdatedAt: null,
@@ -38,6 +54,8 @@ describe('figures request races', () => {
       } as unknown as DataSource,
       new ConfigService({ CARDANO_EPOCH_ANCHOR_MS: '0' }),
       {} as BlockfrostService,
+      votes(),
+      {} as GatewayActions,
     );
     const first = service.getFigures();
     clock.mockReturnValue(ACTIVITY_EPOCH_DURATION_MS);
@@ -46,6 +64,50 @@ describe('figures request races', () => {
     expect(await first).toEqual(empty(0));
     expect(await service.getFigures()).toEqual(empty(1));
     expect(query).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('figures votes from the Cardano gateway', () => {
+  afterEach(() => vi.restoreAllMocks());
+  const figures = (log: GatewayVotes) => {
+    vi.spyOn(Date, 'now').mockReturnValue(ACTIVITY_EPOCH_DURATION_MS + 10);
+    const query = vi.fn().mockResolvedValue([{ figures: empty(1) }]);
+    const service = new ActivityService(
+      {
+        getMetadata: () => ({ tableName: 'drep_timeline_event' }),
+        query,
+      } as unknown as DataSource,
+      new ConfigService({ CARDANO_EPOCH_ANCHOR_MS: '0' }),
+      {} as BlockfrostService,
+      log,
+      {} as GatewayActions,
+    );
+    return { service, query };
+  };
+
+  it('passes each DRep’s latest vote cast in the epoch, never reading proposal_votes', async () => {
+    const start = ACTIVITY_EPOCH_DURATION_MS;
+    const f = figures(
+      votes([
+        cast('drep1', start - 1, 'yes'),
+        cast('drep2', start + 1, 'no'),
+        cast('drep2', start + 2, 'abstain'),
+      ]),
+    );
+    await f.service.getFigures();
+    const [sql, parameters] = f.query.mock.calls[0] as [string, unknown[]];
+    expect(sql).not.toMatch(/proposal_votes/);
+    expect(JSON.parse(parameters[3] as string)).toEqual([
+      { vote: 'abstain', block_time: new Date(start + 2).toISOString() },
+    ]);
+  });
+
+  it('is unavailable, never zero, when the votes cannot be read', async () => {
+    const f = figures({
+      drepVotes: () => Promise.reject(new Error('503')),
+    } as unknown as GatewayVotes);
+    await expect(f.service.getFigures()).rejects.toThrow('503');
+    expect(f.query).not.toHaveBeenCalled();
   });
 });
 
@@ -58,6 +120,8 @@ describe('first-page cache expiry', () => {
       } as unknown as DataSource,
       new ConfigService({ CARDANO_EPOCH_ANCHOR_MS: '0' }),
       {} as BlockfrostService,
+      votes(),
+      {} as GatewayActions,
     ) as unknown as {
       figuresCache?: { expires: number };
       pageCacheMs(): number;

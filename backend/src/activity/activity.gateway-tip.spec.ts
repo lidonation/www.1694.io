@@ -2,6 +2,8 @@ import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { GatewayActions } from '../governance/gateway-actions';
+import type { GatewayVotes } from '../governance/gateway-votes';
 import {
   FAILED_TIP_MS,
   resetProfileMetricsCache,
@@ -81,7 +83,13 @@ function setup() {
     ),
   });
   return {
-    service: new ActivityService(source, config, chain),
+    service: new ActivityService(
+      source,
+      config,
+      chain,
+      { drepVotes: () => Promise.resolve([]) } as unknown as GatewayVotes,
+      {} as GatewayActions,
+    ),
     query,
     read,
     latest,

@@ -1,4 +1,5 @@
 import type {
+  BodyAggregate,
   BodyTally,
   CommitteeMember,
   GovernanceTally,
@@ -189,6 +190,45 @@ function stakeRatio(
   };
 }
 
+/** The same rules as stakeRatio, over the gateway's per-choice stake totals. */
+function aggregateRatio(
+  body: 'drep' | 'spo',
+  action: TallyAction,
+  { lovelace }: BodyAggregate,
+  bootstrap: boolean,
+) {
+  if (!lovelace) return null;
+  const [yesStake, noStake, notVoted] = [
+    lovelace.yes,
+    lovelace.no,
+    lovelace.notVoted,
+  ].map(lovelaceAmount);
+  if (yesStake === null || noStake === null || notVoted === null) return null;
+  const motion = action.governance_type === 'no_confidence';
+  let yes = yesStake;
+  let no = noStake;
+  if (body === 'drep') {
+    const automatic = lovelaceAmount(lovelace.alwaysNoConfidence);
+    if (automatic === null) return null;
+    no += notVoted;
+    if (motion) yes += automatic;
+    else no += automatic;
+  } else if (action.governance_type === 'hard_fork_initiation') no += notVoted;
+  else if (!bootstrap) {
+    const abstain = lovelaceAmount(lovelace.defaults?.abstain);
+    const automatic = lovelaceAmount(lovelace.defaults?.noConfidence);
+    if (abstain === null || automatic === null) return null;
+    if (abstain + automatic > notVoted) return null;
+    if (motion) yes += automatic;
+    else no += automatic;
+    no += notVoted - abstain - automatic;
+  }
+  return {
+    yesPercentage: sharePercentage(yes, yes + no),
+    noPercentage: sharePercentage(no, yes + no),
+  };
+}
+
 function thresholdFor(
   body: VotingBody,
   action: TallyAction,
@@ -282,11 +322,16 @@ export function calculateTally(
   // Ratify.hs applies pvtPPSecurityGroup in bootstrap too; only DRep votes are
   // suspended. The GOV rule rejects pool votes on non-security changes, so a
   // recorded pool vote proves eligibility when the update itself is unreadable.
+  const aggregate = context.aggregate;
+  const poolsVoted = aggregate
+    ? aggregate.spo.votes.yes +
+        aggregate.spo.votes.no +
+        aggregate.spo.votes.abstain >
+      0
+    : allVotes.some((v) => v.voter_role.toLowerCase() === 'spo');
   if (
     type === 'parameter_change' &&
-    (securityRelevant === true ||
-      (securityRelevant === null &&
-        allVotes.some((v) => v.voter_role.toLowerCase() === 'spo')))
+    (securityRelevant === true || (securityRelevant === null && poolsVoted))
   )
     votingBodies = ['drep', 'spo', 'committee'];
   const tallies = votingBodies.map((body): BodyTally => {
@@ -295,10 +340,18 @@ export function calculateTally(
         v.voter_role.toLowerCase() === roleFor(body) &&
         ['yes', 'no', 'abstain'].includes(v.vote.toLowerCase()),
     );
-    const count = (choice: string) =>
-      votes.filter((v) => v.vote.toLowerCase() === choice).length;
-    const stake = (choice: string): string | null => {
+    const totals: BodyAggregate | undefined =
+      aggregate &&
+      (body === 'committee'
+        ? { votes: aggregate.committee, lovelace: null }
+        : aggregate[body]);
+    const count = (choice: 'yes' | 'no' | 'abstain') =>
+      totals
+        ? totals.votes[choice]
+        : votes.filter((v) => v.vote.toLowerCase() === choice).length;
+    const stake = (choice: 'yes' | 'no' | 'abstain'): string | null => {
       if (body === 'committee') return null;
+      if (totals) return totals.lovelace?.[choice] ?? null;
       let total = 0n;
       for (const v of votes.filter((v) => v.vote.toLowerCase() === choice)) {
         const n =
@@ -360,7 +413,8 @@ export function calculateTally(
     } else if (bootstrapPhase !== null && context.epoch !== null) {
       const distribution =
         body === 'drep' ? context.drepDistribution : context.poolDistribution;
-      if (distribution)
+      if (totals) ratio = aggregateRatio(body, action, totals, bootstrapPhase);
+      else if (distribution)
         ratio = stakeRatio(body, action, votes, distribution, bootstrapPhase);
       if (!ratio) availability.push('complete_stake_distribution_unavailable');
     } else availability.push('protocol_version_unavailable');

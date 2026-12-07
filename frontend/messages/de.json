@@ -1750,6 +1750,7 @@
     "referenceMissing": "Einige Aktionstitel sind nicht verfügbar",
     "referenceMissingBody": "Die Stimmen bleiben sichtbar. Lies die vollständige Aktion über ihre ID und Links.",
     "observedHistory": "Aus den erfassten Delegationen. Frühere Delegationen können fehlen.",
+    "deregistrationsUnavailable": "Aus allen Delegationszertifikaten auf der Chain. Eine Stake-Abmeldung wird noch nicht angezeigt, daher kann eine Delegation länger erscheinen, als sie bestand.",
     "unavailable": "Derzeit nicht verfügbar. Dies ist nicht null und beeinflusst die Liste darunter nicht.",
     "sources": "Woher diese Daten stammen",
     "chainTitle": "Stimmen und Aktions-IDs",

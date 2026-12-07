@@ -79,7 +79,8 @@ export interface ImpactContext {
   periods: ImpactPeriod[];
   history: {
     coverage: 'observed' | 'complete' | 'not_applicable';
-    reason: 'historical_coverage_unverified' | null;
+    reason:
+      'historical_coverage_unverified' | 'deregistrations_unavailable' | null;
     /** Missing local events are never proof the address never delegated. */
     state: 'delegated' | 'never_delegated' | 'unknown' | 'not_applicable';
   };

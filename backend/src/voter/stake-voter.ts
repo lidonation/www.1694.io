@@ -1,5 +1,4 @@
 import { HttpException } from '@nestjs/common';
-import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type { VoterData } from 'src/common/types';
 import type { CurrentDelegation } from 'src/common/profile-api.types';
@@ -8,38 +7,20 @@ import {
   drepIdAliasKey,
   lovelaceAsAdaOrNull,
 } from 'src/governance/drep-stake.util';
+import type { ChainCertificate } from './chain-history.types';
+import {
+  drepHasScript,
+  readDelegationCertificates,
+  type DrepGatewayReads,
+} from './drep-gateway-reads';
 
-type DelegationRow = {
-  drep_id: string;
-  event_id?: string;
-  given_name?: string;
-  amount_lovelace?: string | null;
-  timestamp?: Date | string;
-  has_script?: boolean;
-  chain_id?: string;
-  tx_hash?: string;
-  delegation_epoch?: number;
-};
-
-export const VOTER_HISTORY_SQL = `
-  SELECT dte.id::text AS event_id, dte.drep_id, dte.metadata->>'total_stake' AS amount_lovelace,
-         dte.timestamp, d.metadata->'json_metadata'->'body'->>'givenName' AS given_name,
-         d.has_script, d.hex AS chain_id, dte.tx_hash, dte.epoch AS delegation_epoch
-    FROM drep_timeline_event dte LEFT JOIN dreps d ON d.drep_id = dte.drep_id
-   WHERE dte.stake_address = $1 AND dte.event_type = 'delegation'
-   ORDER BY dte.epoch DESC, dte.slot DESC, dte.id DESC`;
-export const VOTER_SNAPSHOT_SQL = `
-  SELECT dd.drep_id, d.metadata->'json_metadata'->'body'->>'givenName' AS given_name,
-         d.has_script, d.hex AS chain_id, dd.amount_lovelace, dd.updated_at AS timestamp
-    FROM drep_delegators dd LEFT JOIN dreps d ON d.drep_id = dd.drep_id
-   WHERE dd.stake_address = $1
-   ORDER BY dd.updated_at DESC, dd.drep_id LIMIT 1`;
-
-/** The provider and the local index may name one DRep by different ID aliases. */
-function sameDRep(row: DelegationRow | null | undefined, target: string) {
-  if (!row?.drep_id) return false;
-  if (row.drep_id === target) return true;
-  const key = drepAliasKey({ drepId: row.drep_id, hex: row.chain_id });
+/** The provider and the ledger may name one DRep by different ID aliases. */
+function sameDRep(certificate: ChainCertificate, target: string) {
+  if (certificate.drep_id === target) return true;
+  const key = drepAliasKey({
+    drepId: certificate.drep_id,
+    hex: certificate.chain_id,
+  });
   return key.startsWith('hex:') && key === drepIdAliasKey(target);
 }
 
@@ -53,29 +34,39 @@ function delegation(
   return { kind, drep_id: kind === 'drep' ? target : null, source };
 }
 
+/**
+ * A stake address's live delegation from the provider and its DRep
+ * certificates from the gateway. Either may fail alone; both failing is 503.
+ */
 export async function loadStakeVoter(
   address: string,
-  db: DataSource,
-  chain: BlockfrostService,
+  chain: Pick<
+    BlockfrostService,
+    'getStakeAddressInfo' | 'readGatewayGovernance'
+  >,
+  dreps: Pick<DrepGatewayReads, 'names'>,
+  certificates: Promise<ChainCertificate[]> = readDelegationCertificates(
+    chain,
+    address,
+  ),
 ): Promise<VoterData> {
-  const [provider, history, snapshot] = await Promise.allSettled([
+  const [provider, history] = await Promise.allSettled([
     chain.getStakeAddressInfo(address) as Promise<{
       drep_id?: string | null;
       controlled_amount?: string | null;
     }>,
-    db.query<DelegationRow[]>(VOTER_HISTORY_SQL, [address]),
-    db.query<DelegationRow[]>(VOTER_SNAPSHOT_SQL, [address]),
+    certificates,
   ]);
   const info = provider.status === 'fulfilled' ? provider.value : null;
-  const rows = history.status === 'fulfilled' ? history.value : [];
-  const current = snapshot.status === 'fulfilled' ? snapshot.value[0] : null;
-  if (!info && rows.length === 0 && !current) {
+  const rows = (history.status === 'fulfilled' ? history.value : [])
+    .filter((row) => row.event_type === 'delegation' && row.drep_id)
+    .reverse();
+  if (!info && rows.length === 0) {
     const absent =
       provider.status === 'rejected' &&
       provider.reason instanceof HttpException &&
       provider.reason.getStatus() === 404 &&
-      history.status === 'fulfilled' &&
-      snapshot.status === 'fulfilled';
+      history.status === 'fulfilled';
     throw new HttpException(
       absent ? 'Voter not found' : 'Voter data unavailable',
       absent ? 404 : 503,
@@ -83,30 +74,44 @@ export async function loadStakeVoter(
   }
   const hasProviderTarget =
     info && (info.drep_id === null || typeof info.drep_id === 'string');
-  const target = hasProviderTarget ? info.drep_id : (current?.drep_id ?? null);
-  let source: CurrentDelegation['source'] = current
-    ? 'local_snapshot'
-    : 'unavailable';
-  if (hasProviderTarget) source = 'blockfrost';
-  const currentDelegation = delegation(target, source);
+  const target = hasProviderTarget ? info.drep_id : null;
+  const currentDelegation = delegation(
+    target,
+    hasProviderTarget ? 'blockfrost' : 'unavailable',
+  );
+  const names = await dreps.names([
+    ...rows.map((row) => row.drep_id),
+    ...(target ? [target] : []),
+  ]);
   const delegationHistory = rows.map((row) => ({
-    ...row,
-    drep_name: row.given_name || undefined,
-    amount: row.amount_lovelace,
+    event_id: `${row.tx_hash}:${row.cert_index}`,
+    drep_id: row.drep_id,
+    drep_name: names.get(row.drep_id) ?? undefined,
+    given_name: names.get(row.drep_id) ?? undefined,
+    has_script: drepHasScript(row.drep_id),
+    chain_id: row.chain_id ?? undefined,
+    tx_hash: row.tx_hash,
+    timestamp: row.timestamp,
+    delegation_epoch: row.epoch,
+    amount: null,
     type: 'delegation',
     is_current: false,
   }));
   if (target) {
-    const matching = delegationHistory.find((row) => sameDRep(row, target));
-    const snapshotRow = sameDRep(current, target) ? current : null;
-    if (matching) matching.is_current = true;
+    const index = rows.findIndex((row) => sameDRep(row, target));
+    if (index >= 0) delegationHistory[index].is_current = true;
     else
       delegationHistory.unshift({
+        event_id: undefined,
         drep_id: target,
-        has_script: snapshotRow?.has_script,
-        chain_id: snapshotRow?.chain_id,
-        drep_name: snapshotRow?.given_name || undefined,
-        amount: snapshotRow?.amount_lovelace ?? null,
+        drep_name: names.get(target) ?? undefined,
+        given_name: names.get(target) ?? undefined,
+        has_script: drepHasScript(target),
+        chain_id: undefined,
+        tx_hash: undefined,
+        timestamp: undefined,
+        delegation_epoch: undefined,
+        amount: null,
         type: 'delegation',
         is_current: true,
       });
@@ -116,9 +121,7 @@ export async function loadStakeVoter(
     address,
     stake_address: address,
     drep_id: target,
-    total_stake:
-      lovelaceAsAdaOrNull(info?.controlled_amount) ??
-      lovelaceAsAdaOrNull(current?.amount_lovelace),
+    total_stake: lovelaceAsAdaOrNull(info?.controlled_amount),
     current_delegation: currentDelegation,
     delegationHistory,
     isDelegated: currentDelegation.kind !== 'none',

@@ -356,3 +356,26 @@ test('empty treasury copy is true for the unfiltered record', () => {
     ),
   ).toBeVisible();
 });
+test('history without stake deregistrations has its own caption, not the observed one', () => {
+  const data = impactPage();
+  data.history = {
+    coverage: 'observed',
+    reason: 'deregistrations_unavailable',
+    state: 'delegated',
+  };
+  show(data);
+  expect(
+    screen.getByText(/A stake deregistration is not shown yet/),
+  ).toBeVisible();
+  expect(screen.queryByText(/Earlier delegations may be missing/)).toBeNull();
+});
+test('plain observed history keeps the observed caption', () => {
+  const data = impactPage();
+  data.history = {
+    coverage: 'observed',
+    reason: 'historical_coverage_unverified',
+    state: 'delegated',
+  };
+  show(data);
+  expect(screen.getByText(/Earlier delegations may be missing/)).toBeVisible();
+});

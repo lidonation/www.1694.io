@@ -9,7 +9,6 @@ export const cert = (
 ): ChainCertificate => ({
   tx_hash: 'a'.repeat(64),
   cert_index: index,
-  tx_index: 0,
   slot: String(100 + index),
   epoch: index,
   timestamp: new Date(1700000000000 + index * 1000).toISOString(),
