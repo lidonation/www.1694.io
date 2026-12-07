@@ -232,6 +232,11 @@ it('sorts the filtered directory before slicing and keeps private scores out of 
         .expect(200);
     const best = await page(1, 'desc');
     expect(best.body.data.map((row) => row.drepId)).toEqual([ids[2], ids[1]]);
+    expect(best.body.matchEligible).toBe(true);
+    expect((await page(999, 'desc')).body).toMatchObject({
+      data: [],
+      matchEligible: true,
+    });
     expect(best.body.data[0].match.percentage).toBe(100);
     expect((await page(1, 'asc')).body.data.map((row) => row.drepId)).toEqual([
       ids[1],
@@ -253,6 +258,7 @@ it('sorts the filtered directory before slicing and keeps private scores out of 
     expect(ordinary.body.data[1].match.percentage).toBe(80);
     requireSession.mockRejectedValueOnce(new ForbiddenException());
     const wrongRole = await page(1, 'asc');
+    expect(wrongRole.body).not.toHaveProperty('matchEligible');
     expect(wrongRole.body.data[0]).not.toHaveProperty('match');
     read.mockResolvedValueOnce(undefined);
     expect((await page(1, 'asc')).body.data[0]).not.toHaveProperty('match');

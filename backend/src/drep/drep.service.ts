@@ -116,6 +116,7 @@ export class DrepService {
 
     return {
       data: result.data,
+      ...(matches !== undefined ? { matchEligible: true as const } : {}),
       totalItems: result.pagination.total,
       currentPage: result.pagination.page,
       itemsPerPage: result.pagination.perPage,
