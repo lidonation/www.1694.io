@@ -30,6 +30,7 @@ export const listDRepsQuerySchema = z.object({
   page: pageNumber(1),
   perPage: pageSize(24),
   sort: z.string().optional(),
+  includeMatch: z.literal('true').optional(),
   order: z.string().optional(),
   onChainStatus: z.string().optional(),
   campaignStatus: z.string().optional(),

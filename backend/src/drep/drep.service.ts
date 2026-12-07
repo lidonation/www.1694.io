@@ -1,3 +1,4 @@
+import type { DrepMatches } from '../governance/drep-match.contract';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { fetchVoteRationale } from './vote-rationale';
 import type { DRepVotesFilters } from 'src/common/drep-votes.types';
@@ -92,6 +93,7 @@ export class DrepService {
     campaignStatus?: 'claimed' | 'unclaimed',
     includeRetired?: true | false,
     type?: 'has_script',
+    matches?: DrepMatches,
   ) {
     const result = await this.governanceService.getAllDReps(
       query || '',
@@ -103,6 +105,7 @@ export class DrepService {
       campaignStatus,
       includeRetired ?? false,
       type,
+      matches,
     );
 
     return {

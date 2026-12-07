@@ -1,3 +1,5 @@
+import { GovernanceSessionService } from 'src/auth/governance-session.service';
+import { DrepMatchService } from 'src/drep/drep-match.service';
 import { ClaimService } from './claim.service';
 import type { Server } from 'node:http';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -64,6 +66,8 @@ beforeAll(async () => {
       },
       { provide: DrepService, useValue: service },
       { provide: ClaimService, useValue: {} },
+      { provide: GovernanceSessionService, useValue: {} },
+      { provide: DrepMatchService, useValue: {} },
       { provide: VoterService, useValue: {} },
       { provide: MiscellaneousService, useValue: {} },
     ],

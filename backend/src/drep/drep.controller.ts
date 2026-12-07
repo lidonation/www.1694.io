@@ -1,9 +1,14 @@
+import { GovernanceSessionService } from '../auth/governance-session.service';
+import { GOVERNANCE_COOKIE } from '../auth/governance-session.contract';
+import { singleCookie } from '../auth/session-cookie';
+import { DrepMatchService } from './drep-match.service';
 import type { VoteRationaleQuery } from './drep.schemas';
 import { PROFILE_LIMITS } from 'src/common/profile-limits';
 import { MetadataRateGuard } from './metadata-rate.guard';
 import {
   Body,
   Header,
+  HttpException,
   Req,
   Controller,
   Get,
@@ -69,15 +74,20 @@ export class DrepController {
     private voterService: VoterService,
     private miscService: MiscellaneousService,
     private claimService: ClaimService,
+    private readonly sessions: GovernanceSessionService,
+    private readonly match: DrepMatchService,
   ) {}
   @Get('')
-  getAll(
+  async getAll(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
     @Query(new ZodValidationPipe(listDRepsQuerySchema))
     {
       s,
       page,
       perPage,
       sort,
+      includeMatch,
       order,
       onChainStatus,
       campaignStatus,
@@ -85,6 +95,24 @@ export class DrepController {
       type,
     }: ListDRepsQuery,
   ) {
+    let matches: Awaited<ReturnType<DrepMatchService['read']>>;
+    if (includeMatch || sort === 'match') {
+      response.setHeader('Cache-Control', 'private, no-store');
+      response.vary('Cookie');
+      if (singleCookie(request, GOVERNANCE_COOKIE)) {
+        const session = await this.sessions
+          .require(request, 'delegator')
+          .catch((error: unknown) => {
+            if (
+              error instanceof HttpException &&
+              [401, 403].includes(error.getStatus())
+            )
+              return undefined;
+            throw error;
+          });
+        if (session) matches = await this.match.read(session.credential);
+      }
+    }
     return this.drepService.getAllDReps(
       s,
       page,
@@ -95,6 +123,7 @@ export class DrepController {
       campaignStatus as 'claimed' | 'unclaimed',
       Boolean(includeRetired),
       type as 'has_script',
+      ...(matches ? ([matches] as const) : []),
     );
   }
 

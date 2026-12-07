@@ -1,3 +1,5 @@
+import { GovernanceSessionService } from 'src/auth/governance-session.service';
+import { DrepMatchService } from 'src/drep/drep-match.service';
 import { PROFILE_LIMITS } from 'src/common/profile-limits';
 import {
   describe,
@@ -58,6 +60,8 @@ describe('DrepController request validation', () => {
         { provide: VoterService, useValue: voterService },
         { provide: MiscellaneousService, useValue: miscService },
         { provide: ClaimService, useValue: claimService },
+        { provide: GovernanceSessionService, useValue: {} },
+        { provide: DrepMatchService, useValue: {} },
       ],
       { stakeKey: 'stake_session' },
     );

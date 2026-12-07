@@ -1,3 +1,6 @@
+import { compareDrepMatches, matchForDrep } from './drep-match';
+import type { DrepMatches } from './drep-match.contract';
+import { snapshotDrepAlias } from './delegator-stake.sql';
 import { loadTimelineFigures } from './timeline-figures';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { loadDRepTimeline } from './drep-timeline';
@@ -64,10 +67,15 @@ export class GovernanceService {
     campaignStatus?: 'claimed' | 'unclaimed',
     includeRetired: boolean = false,
     type?: 'has_script',
+    matches?: DrepMatches,
   ) {
-    const sortCol = this.getSortColumn(sort);
-    const sortOrder = String(order ?? 'DESC').toUpperCase();
+    const byMatch = sort === 'match' && matches !== undefined;
+    const sortCol = this.getSortColumn(sort === 'match' ? undefined : sort);
+    const sortOrder = String(
+      sort === 'match' && !byMatch ? 'DESC' : (order ?? 'DESC'),
+    ).toUpperCase();
     const useNumberedPage =
+      !byMatch &&
       page <= MAX_NUMBERED_PAGE &&
       !search &&
       !campaignStatus &&
@@ -214,10 +222,26 @@ export class GovernanceService {
       };
     });
 
+    const scores =
+      matches &&
+      new Map(
+        consolidatedDReps.map(({ drep }) => [
+          drep.drepId,
+          matchForDrep(matches, drep.drepId, snapshotDrepAlias(drep.drepId)),
+        ]),
+      );
     // Numbered gateway pages already have their order and count.
     if (!gateway.pagination)
       consolidatedDReps.sort((a, b) =>
-        this.compareDirectoryRows(a, b, sortCol, sortOrder),
+        byMatch
+          ? compareDrepMatches(
+              a.drep.drepId,
+              b.drep.drepId,
+              scores?.get(a.drep.drepId) ?? null,
+              scores?.get(b.drep.drepId) ?? null,
+              sortOrder,
+            )
+          : this.compareDirectoryRows(a, b, sortCol, sortOrder),
       );
 
     // 5. Paginate
@@ -240,9 +264,10 @@ export class GovernanceService {
       // Only the native route attests to the voting-power epoch across pages.
       epoch: pinned?.epoch ?? null,
       chainEpoch,
-      data: paginated.map(({ drep, liveStakeAda }) =>
-        this.formatDRepForAPI(drep, liveStakeAda),
-      ),
+      data: paginated.map(({ drep, liveStakeAda }) => ({
+        ...this.formatDRepForAPI(drep, liveStakeAda),
+        ...(scores ? { match: scores.get(drep.drepId) ?? null } : {}),
+      })),
       pagination: gateway.pagination ?? {
         page,
         perPage,

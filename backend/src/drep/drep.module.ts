@@ -1,3 +1,5 @@
+import { AuthModule } from '../auth/auth.module';
+import { DrepMatchService } from './drep-match.service';
 import { MetadataRateGuard } from './metadata-rate.guard';
 import { MetadataFetcher } from './metadata-fetcher';
 import { Module } from '@nestjs/common';
@@ -14,6 +16,7 @@ import { ClaimModule } from './claim.module';
 @Module({
   imports: [
     ClaimModule,
+    AuthModule,
     GovernanceModule,
     BlockfrostModule,
     KoiosModule,
@@ -24,6 +27,7 @@ import { ClaimModule } from './claim.module';
     MetadataRateGuard,
     MetadataFetcher,
     DrepService,
+    DrepMatchService,
     MiscellaneousService,
     IpfsService,
   ],
