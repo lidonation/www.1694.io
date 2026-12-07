@@ -101,7 +101,7 @@ describe('timeline epoch contract', () => {
       ],
       609,
       609,
-      0,
+      [0, 432_000_000],
     );
     expect(groups[0].items.map((entry) => entry.id)).toEqual(['new', 'old']);
   });
@@ -121,7 +121,7 @@ describe('timeline epoch contract', () => {
       ],
       609,
       609,
-      0,
+      [0, 432_000_000],
     );
     const bundle = groups[0].items.find(
       (i) => i.type === 'bundled_delegations',

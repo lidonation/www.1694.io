@@ -4,7 +4,6 @@ export const ACTIVITY_LIMIT = 100;
 export const TIMELINE_NOTE_PREVIEW_LENGTH = 280;
 export const ACTIVITY_CACHE_MS = 15_000;
 export const ACTIVITY_CACHE_ENTRIES = 64;
-export const ACTIVITY_EPOCH_DURATION_MS = 432_000_000;
 /** Closed-epoch totals only change through backfill. */
 export const ACTIVITY_EPOCH_CACHE_MS = 60_000;
 export const ACTIVITY_EPOCH_CACHE_ENTRIES = 256;

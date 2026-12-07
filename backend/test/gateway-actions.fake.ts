@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { canonicalActionId } from '../src/governance/action-id';
+import { MAINNET_CALENDAR } from '../src/common/epoch-calendar';
 import type { DataSource } from 'typeorm';
 import {
   actionRef,
@@ -161,7 +162,11 @@ export function seededGateway(db: Pick<DataSource, 'query'>) {
 }
 
 /** A spec's seeded `proposal_votes` DRep rows, shaped as the gateway's vote log. */
-export function seededDrepVotes(db: Pick<DataSource, 'query'>) {
+export function seededDrepVotes(
+  db: Pick<DataSource, 'query'>,
+  anchor = MAINNET_CALENDAR[0],
+  duration = MAINNET_CALENDAR[1],
+) {
   return async (): Promise<GatewayVote[]> => {
     const rows = await db.query<
       Array<{
@@ -187,7 +192,7 @@ export function seededDrepVotes(db: Pick<DataSource, 'query'>) {
       voter_has_script: false,
       vote: row.vote as GatewayVote['vote'],
       counted: true,
-      epoch: 0,
+      epoch: Math.floor((Date.parse(row.block_time) - anchor) / duration),
       slot: 0,
       voted_at: row.block_time,
       anchor_url: row.anchor_url,

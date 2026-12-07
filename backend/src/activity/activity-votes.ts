@@ -12,6 +12,7 @@ export interface FeedVote {
   ref: string;
   vote: string;
   block_time: string;
+  epoch: number;
   anchor_url: string | null;
   anchor_hash: string | null;
 }
@@ -47,6 +48,7 @@ export function latestVotes(log: GatewayVote[]): FeedVote[] {
       ref: `${v.proposal_tx_hash}#${v.proposal_cert_index}`,
       vote: v.vote,
       block_time: v.voted_at,
+      epoch: v.epoch,
       anchor_url: v.anchor_url,
       anchor_hash: v.anchor_hash,
     }))
@@ -127,14 +129,10 @@ export function windowVotes(
 }
 
 /** Votes per activity epoch, counted as the feed places them. */
-export function votesPerEpoch(
-  votes: FeedVote[],
-  anchorMs: number,
-  epochMs: number,
-): Map<number, number> {
+export function votesPerEpoch(votes: FeedVote[]): Map<number, number> {
   const counts = new Map<number, number>();
   for (const v of votes) {
-    const epoch = Math.floor((v.time / 1000 - anchorMs) / epochMs);
+    const epoch = v.epoch;
     counts.set(epoch, (counts.get(epoch) ?? 0) + 1);
   }
   return counts;

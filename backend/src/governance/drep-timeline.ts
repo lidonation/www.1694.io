@@ -1,7 +1,7 @@
 import { STAKE_CHANGE_COVERAGE_SQL } from './delegator-stake.sql';
 import { loadGovernanceTallies } from './governance-tally-source';
 import { drepReadNetwork } from './stake-epoch-source';
-import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
+import type { EpochCalendar } from '../common/epoch-calendar';
 import { BadRequestException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
@@ -83,7 +83,7 @@ export function groupTimelineEntries(
   entries: DRepTimelineEntry[],
   start: number,
   end: number,
-  anchorMs: number,
+  calendar: EpochCalendar,
 ): (Omit<EpochGroup, 'items'> & { items: DRepTimelineEntry[] })[] {
   const groups: (Omit<EpochGroup, 'items'> & { items: DRepTimelineEntry[] })[] =
     [];
@@ -143,12 +143,8 @@ export function groupTimelineEntries(
     items.sort(newestFirst);
     groups.push({
       epochNo: epoch,
-      startTime: new Date(
-        anchorMs + epoch * ACTIVITY_EPOCH_DURATION_MS,
-      ).toISOString(),
-      endTime: new Date(
-        anchorMs + (epoch + 1) * ACTIVITY_EPOCH_DURATION_MS,
-      ).toISOString(),
+      startTime: new Date(calendar[0] + epoch * calendar[1]).toISOString(),
+      endTime: new Date(calendar[0] + (epoch + 1) * calendar[1]).toISOString(),
       items,
     });
   }
@@ -170,7 +166,7 @@ export async function loadDRepTimeline(
   chain: BlockfrostService,
   voterId: string,
   current: number,
-  anchorMs: number,
+  calendar: EpochCalendar,
   options: TimelineOptions = {},
   observedGatewayEpoch?: number,
 ) {
@@ -185,7 +181,7 @@ export async function loadDRepTimeline(
     visibility,
     options.filterValues ?? [],
     current,
-    anchorMs,
+    calendar,
     automatic,
     drepReadNetwork() ?? null,
   ];
@@ -262,7 +258,7 @@ export async function loadDRepTimeline(
     entries.map((row) => row.entry),
     range.start,
     range.end,
-    anchorMs,
+    calendar,
   );
   const evidence = snapshot.coverage_rows ?? [];
   const coverage = aggregateTimelineCoverage(
@@ -295,8 +291,8 @@ export async function loadDRepTimeline(
     figuresRevision: record.figures_revision,
     nextCursor: range.start > start ? String(range.start - 1) : null,
     prevCursor: range.end < current ? String(range.end + 1) : null,
-    appliedStartTime: anchorMs + range.start * ACTIVITY_EPOCH_DURATION_MS,
-    appliedEndTime: anchorMs + (range.end + 1) * ACTIVITY_EPOCH_DURATION_MS,
+    appliedStartTime: calendar[0] + range.start * calendar[1],
+    appliedEndTime: calendar[0] + (range.end + 1) * calendar[1],
     entries: [] as DRepTimelineEntry[],
     completeness: {
       stakeChanges: snapshot.stake_complete

@@ -109,7 +109,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     `);
   });
   beforeEach(async () => {
-    useGatewayNetwork();
+    useGatewayNetwork('mainnet');
     await source.query(`TRUNCATE dreps,proposals,proposal_metadata,proposal_votes,signature,note,drep_timeline_event;
       INSERT INTO dreps (drep_id,metadata) VALUES ('drep1','{"json_metadata":{"body":{"givenName":{"@value":"Alice"}}}}'),('drep2',null);
       INSERT INTO proposals (id,tx_hash,governance_type) VALUES ('action1','tx1','InfoAction');
@@ -142,6 +142,40 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     await source?.destroy();
   });
 
+  it('uses block epochs for votes and Preview midnight for timestamp-only notes', async () => {
+    useGatewayNetwork('preview');
+    await source.query(`UPDATE note SET "createdAt"='2026-12-06T23:59:59.999999Z' WHERE id=1;
+      INSERT INTO note SELECT 5+id,"drepId",title,content,visibility,'2026-12-07T00:00:00Z',"updatedAt","deletedAt" FROM note WHERE id=1;`);
+    // Deliberately keep the seed votes' November timestamps: their supplied epochs must win.
+    const log = await seededDrepVotes(source)();
+    service = new ActivityService(
+      source,
+      new ConfigService(),
+      gatewayAtEpoch(1504) as unknown as BlockfrostService,
+      fakeVotes(() =>
+        Promise.resolve(log.map((v, i) => ({ ...v, epoch: 1503 + i }))),
+      ),
+      seededGateway(source),
+    );
+    const page = await feed({ category: 'va,n' });
+    expect(
+      page.items.filter((i) => i.kind === 'note').map((i) => i.epoch),
+    ).toEqual([1504, 1503]);
+    expect(
+      page.items.filter((i) => i.kind === 'vote').map((i) => i.epoch),
+    ).toEqual([1504, 1503]);
+    expect(page.epochs).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          epoch: 1504,
+          count: 2,
+          start: '2026-12-07T00:00:00.000Z',
+          end: '2026-12-08T00:00:00.000Z',
+        }),
+        expect.objectContaining({ epoch: 1503, count: 2 }),
+      ]),
+    );
+  });
   it('filters kinds, action type, DRep and action, including scoped head and groups', async () => {
     expect(ids((await feed({ category: 'n' })).items)).toEqual(['note:1']);
     expect(ids((await feed({ category: 'va' })).items)).toEqual([
@@ -678,7 +712,9 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       source,
       config,
       gatewayAtEpoch(650) as unknown as BlockfrostService,
-      fakeVotes(seededDrepVotes(source)),
+      fakeVotes(
+        seededDrepVotes(source, Number(config.get('CARDANO_EPOCH_ANCHOR_MS'))),
+      ),
       seededGateway(source),
     );
     const clock = vi.spyOn(Date, 'now').mockReturnValue(0);

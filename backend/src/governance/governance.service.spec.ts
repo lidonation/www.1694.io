@@ -44,7 +44,12 @@ describe('Governance timeline grouping regression', () => {
       'older',
       20,
     );
-    const groups = groupTimelineEntries(events, range.start, range.end, 0);
+    const groups = groupTimelineEntries(
+      events,
+      range.start,
+      range.end,
+      [0, 432_000_000],
+    );
     expect(groups).toHaveLength(20);
     expect(groups[0].items).toHaveLength(2);
     expect(

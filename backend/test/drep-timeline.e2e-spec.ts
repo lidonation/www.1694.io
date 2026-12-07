@@ -62,7 +62,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
   let db: DataSource;
   let cleanupDatabase: () => Promise<void>;
   let app: INestApplication;
-  const epochMs = 432_000_000;
+  const epochMs = 86_400_000;
   const timestamp = (epoch: number, offset = 0) =>
     new Date(epoch * epochMs + offset).toISOString();
   const jwt = new JwtService({ secret: 'timeline-test-only-secret' });
@@ -442,7 +442,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     );
     // Keep the test tip at 609 while using the real database clock for the claim.
     const [{ anchor }] = await db.query<{ anchor: string }[]>(
-      `SELECT (EXTRACT(EPOCH FROM now())*1000-609::bigint*432000000)::bigint::text AS anchor`,
+      `SELECT (EXTRACT(EPOCH FROM now())*1000-609::bigint*${epochMs})::bigint::text AS anchor`,
     );
     const writer = app.get(DrepService);
     const originalGovernance = writer['governanceService'];
@@ -498,7 +498,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       'cd'.repeat(28),
     ]);
     const [{ anchor }] = await db.query<{ anchor: string }[]>(
-      `SELECT (EXTRACT(EPOCH FROM now())*1000-609::bigint*432000000)::bigint::text AS anchor`,
+      `SELECT (EXTRACT(EPOCH FROM now())*1000-609::bigint*${epochMs})::bigint::text AS anchor`,
     );
     const writer = app.get(DrepService);
     const originalGovernance = writer['governanceService'];
