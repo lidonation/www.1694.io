@@ -12,6 +12,9 @@ const nextConfig = {
     ...(process.env.NODE_ENV === 'production' ? [] : ['dev.tsx']),
   ],
   reactStrictMode: true,
+  // test_frontend runs `pnpm typecheck` (same tsconfig) as a required job, so
+  // the image build skips its duplicate ~4 minute type check.
+  typescript: { ignoreBuildErrors: true },
   serverExternalPackages: [
     '@tailwindcss/postcss',
     'tailwindcss',

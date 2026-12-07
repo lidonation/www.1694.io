@@ -17,11 +17,10 @@ COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml 
 RUN pnpm install --frozen-lockfile
 
 
-FROM pnpm AS builder
+# Build on top of the installed dependencies instead of copying node_modules
+# into a fresh stage (that copy alone cost ~90s per build).
+FROM dependencies AS builder
 
-WORKDIR /app
-
-COPY --from=dependencies /app/node_modules ./node_modules
 COPY ./frontend .
 # Shared, dependency-free feed and timeline contracts; preserve their
 # repository-relative paths (src/tests/build/sharedBackendContract.test.ts).
@@ -51,8 +50,9 @@ ENV NODE_ENV=production
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+RUN apk add --no-cache bash \
+  && addgroup --system --gid 1001 nodejs \
+  && adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
 
@@ -60,9 +60,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 # facilitates using the same image for preview and production with client env from the host
-COPY --from=builder /app/scripts ./scripts
-RUN chmod +x ./scripts/entrypoint.sh
-RUN apk add --no-cache bash
+# Only the entrypoint runs in the image; the rest of scripts/ is test and
+# Weblate tooling.
+COPY --from=builder --chmod=755 /app/scripts/entrypoint.sh ./scripts/entrypoint.sh
 
 USER nextjs
 
