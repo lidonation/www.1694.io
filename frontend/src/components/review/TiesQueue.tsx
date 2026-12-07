@@ -140,6 +140,7 @@ function TiePage({ item }: { item: ReviewTie }) {
   const [reason, setReason] = useState('');
   const [missing, setMissing] = useState(false);
   const [pending, setPending] = useState(false);
+  const busy = useRef(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pageNotice, setPageNotice] = useState<Notice | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -162,7 +163,7 @@ function TiePage({ item }: { item: ReviewTie }) {
   const writes = choice ? tieWrites(item, choice, reason, new Date()) : null;
 
   async function save() {
-    if (pending || stale) return;
+    if (busy.current || stale) return;
     if (!choice)
       return setNotice({
         kind: 'danger',
@@ -178,6 +179,7 @@ function TiePage({ item }: { item: ReviewTie }) {
       });
     }
     const on = new Date();
+    busy.current = true;
     setPending(true);
     setNotice(null);
     try {
@@ -188,6 +190,7 @@ function TiePage({ item }: { item: ReviewTie }) {
           : { decision: 'refuse', reason: reason.trim() },
       );
     } catch (error) {
+      busy.current = false;
       setPending(false);
       if (
         reviewConflict(error) ||
@@ -207,6 +210,7 @@ function TiePage({ item }: { item: ReviewTie }) {
         body: 'Nothing changed and nobody was told. Your choice and your words are kept here. Try again.',
       });
     }
+    busy.current = false;
     setPending(false);
     setSaved({ choice, writes: tieWrites(item, choice, reason, on), on });
     setPageNotice(
@@ -297,7 +301,7 @@ function TiePage({ item }: { item: ReviewTie }) {
     </DecisionPanel>
   );
 
-  const { action, chain } = item;
+  const { action } = item;
   return (
     <>
       <ReviewCrumbs section="ties" item={item.entity.name} />
@@ -345,20 +349,9 @@ function TiePage({ item }: { item: ReviewTie }) {
                     'Tied today to',
                     action.tiedEntities.length ? (
                       <span key="entities" className="flex flex-col gap-1">
-                        {action.tiedEntities.map((entity) =>
-                          entity.slug ? (
-                            <Link
-                              key={entity.id}
-                              href={reviewPath('entities', entity.slug)}
-                            >
-                              <span translate="no">{entity.name}</span>
-                            </Link>
-                          ) : (
-                            <span key={entity.id} translate="no">
-                              {entity.name}
-                            </span>
-                          ),
-                        )}
+                        {action.tiedEntities.map((entity) => (
+                          <TiedEntity key={entity.id} entity={entity} />
+                        ))}
                       </span>
                     ) : (
                       'No entity'
@@ -381,27 +374,7 @@ function TiePage({ item }: { item: ReviewTie }) {
               )}
             </ReadingSection>
             <ReadingSection title="What the chain shows">
-              <p className="type-body">
-                {chain.returnAddress ? (
-                  <>
-                    The deposit returns to{' '}
-                    <span translate="no">{chain.returnAddress}</span>
-                    {chain.linkInForce ? (
-                      <>
-                        , a link in force on{' '}
-                        <span translate="no">{item.entity.name}</span>.
-                      </>
-                    ) : (
-                      <>
-                        , not a link in force on{' '}
-                        <span translate="no">{item.entity.name}</span>.
-                      </>
-                    )}
-                  </>
-                ) : (
-                  'The indexed action gives no deposit return address.'
-                )}
-              </p>
+              <ChainEvidence item={item} />
               <p className="type-body-small text-text-secondary">
                 A linked return address shows who gets the deposit back, not who
                 wrote the action.
@@ -412,5 +385,33 @@ function TiePage({ item }: { item: ReviewTie }) {
         panel={panel}
       />
     </>
+  );
+}
+
+function TiedEntity({
+  entity,
+}: {
+  entity: ReviewTie['action']['tiedEntities'][number];
+}) {
+  const name = <span translate="no">{entity.name}</span>;
+  if (!entity.slug) return name;
+  return <Link href={reviewPath('entities', entity.slug)}>{name}</Link>;
+}
+function ChainEvidence({ item }: { item: ReviewTie }) {
+  const { chain, entity } = item;
+  if (!chain.returnAddress)
+    return (
+      <p className="type-body">
+        The indexed action gives no deposit return address.
+      </p>
+    );
+  return (
+    <p className="type-body">
+      The deposit returns to <span translate="no">{chain.returnAddress}</span>
+      {chain.linkInForce
+        ? ', a link in force on '
+        : ', not a link in force on '}
+      <span translate="no">{entity.name}</span>.
+    </p>
   );
 }

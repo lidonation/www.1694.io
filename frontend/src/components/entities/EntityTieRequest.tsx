@@ -17,6 +17,20 @@ import {
 } from '@/services/requests/actionTies';
 
 type Draft = { actionId: string; statement: string; evidenceUrl: string };
+const feedbackTitles = {
+  sent: 'sent',
+  failed: 'failedTitle',
+  conflict: 'conflictTitle',
+  notFound: 'notFoundTitle',
+  check: 'checkTitle',
+} as const;
+const feedbackBodies = {
+  sent: 'sentBody',
+  failed: 'failedBody',
+  conflict: 'conflictBody',
+  notFound: 'actionIdError',
+  check: 'checkBody',
+} as const;
 export function EntityTieRequest({
   slug,
   name,
@@ -80,14 +94,13 @@ export function EntityTieRequest({
       setSent(true);
       onSent(receipt);
     } catch (error) {
-      if (!controller.signal.aborted)
-        setFailure(
-          error instanceof ReviewError && error.status === 404
-            ? 'notFound'
-            : error instanceof ReviewError && error.status === 409
-              ? 'conflict'
-              : 'failed',
-        );
+      if (!controller.signal.aborted) {
+        if (error instanceof ReviewError && error.status === 404)
+          setFailure('notFound');
+        else if (error instanceof ReviewError && error.status === 409)
+          setFailure('conflict');
+        else setFailure('failed');
+      }
     } finally {
       busy.current = false;
       request.current = null;
@@ -96,6 +109,7 @@ export function EntityTieRequest({
   }
   const error = (field: keyof Draft) =>
     errors.includes(field) ? t(`${field}Error`) : undefined;
+  const feedback = sent ? 'sent' : (failure ?? 'check');
   return (
     <Modal
       open
@@ -134,30 +148,9 @@ export function EntityTieRequest({
           <div ref={notice} tabIndex={-1} className="outline-none">
             <Alert
               kind={sent ? 'success' : 'danger'}
-              title={t(
-                sent
-                  ? 'sent'
-                  : failure === 'failed'
-                    ? 'failedTitle'
-                    : failure === 'conflict'
-                      ? 'conflictTitle'
-                      : failure === 'notFound'
-                        ? 'notFoundTitle'
-                        : 'checkTitle',
-              )}
+              title={t(feedbackTitles[feedback])}
             >
-              {t(
-                sent
-                  ? 'sentBody'
-                  : failure === 'notFound'
-                    ? 'actionIdError'
-                    : failure === 'conflict'
-                      ? 'conflictBody'
-                      : failure === 'failed'
-                        ? 'failedBody'
-                        : 'checkBody',
-                { entity: name },
-              )}
+              {t(feedbackBodies[feedback], { entity: name })}
             </Alert>
           </div>
         )}
