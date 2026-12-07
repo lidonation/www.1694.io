@@ -2,15 +2,27 @@ import { afterEach, expect, test, vi } from 'vitest';
 import {
   closeDispute,
   decideClaim,
+  decidePlutus,
   getReviewCounts,
   listClaims,
+  listPlutus,
   readChanges,
   readClaim,
+  readPlutus,
   reviewConflict,
   reviewNotFound,
   saveChanges,
 } from '@/services/requests/reviewer';
-import { changes, claim, claimId, counts, disputeId } from '../fixtures/review';
+import {
+  changes,
+  claim,
+  claimId,
+  counts,
+  disputeId,
+  otherPlutusId,
+  plutus,
+  plutusId,
+} from '../fixtures/review';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
@@ -103,4 +115,74 @@ test('decisions post to their routes; 404 is not found and 409 a conflict', asyn
     reviewConflict,
   );
   await expect(readClaim('not-a-uuid')).rejects.toSatisfy(reviewNotFound);
+});
+
+test('Plutus scripts: the list, one item and both decisions, on the #520 routes', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(json([plutus]))
+    .mockResolvedValueOnce(json(plutus))
+    .mockResolvedValueOnce(json({ id: plutusId, decision: 'published' }))
+    .mockResolvedValueOnce(json({ id: plutusId, decision: 'refused' }));
+  vi.stubGlobal('fetch', fetch);
+  expect(await listPlutus()).toEqual([plutus]);
+  expect(await readPlutus(plutusId)).toEqual(plutus);
+  await decidePlutus(plutusId, { decision: 'publish' });
+  await decidePlutus(plutusId, { decision: 'refuse', reason: 'Two keys' });
+  expect(
+    fetch.mock.calls.map(([url, init]) => [
+      new URL(url, 'http://api.test').pathname,
+      init?.method ?? 'GET',
+      init?.body,
+    ]),
+  ).toEqual([
+    ['/entity-review/plutus', 'GET', undefined],
+    [`/entity-review/plutus/${plutusId}`, 'GET', undefined],
+    [
+      `/entity-review/plutus/${plutusId}/decision`,
+      'POST',
+      JSON.stringify({ decision: 'publish' }),
+    ],
+    [
+      `/entity-review/plutus/${plutusId}/decision`,
+      'POST',
+      JSON.stringify({ decision: 'refuse', reason: 'Two keys' }),
+    ],
+  ]);
+});
+
+test('a Plutus item that is not the one asked for, or not https to the explorer, fails closed', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => json({ ...plutus, id: otherPlutusId })),
+  );
+  await expect(readPlutus(plutusId)).rejects.toThrow('does not match');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      json({
+        ...plutus,
+        script: { ...plutus.script, explorerUrl: 'javascript:alert(1)' },
+      }),
+    ),
+  );
+  await expect(readPlutus(plutusId)).rejects.toThrow();
+  // An action index the metadata cannot carry (0 to 255) is not a real action.
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      json({
+        ...plutus,
+        action: { ...plutus.action, ref: `${'a'.repeat(64)}#256` },
+      }),
+    ),
+  );
+  await expect(readPlutus(plutusId)).rejects.toThrow();
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  await expect(readPlutus('../claims')).rejects.toMatchObject({ status: 404 });
+  await expect(
+    decidePlutus('not-an-id', { decision: 'publish' }),
+  ).rejects.toMatchObject({ status: 404 });
+  expect(fetch).not.toHaveBeenCalled();
 });

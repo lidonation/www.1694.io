@@ -14,6 +14,9 @@ import {
   inReview,
   openLedger,
   otherClaimId,
+  otherPlutusId,
+  plutus,
+  plutusId,
   reviewer,
   unconfirmed,
 } from '../../fixtures/review';
@@ -135,14 +138,20 @@ describe('who may see the review area (spec 18 section 3)', () => {
   });
 
   test('/review opens the first queue with something waiting, else Claims', async () => {
-    api({ '/entity-review/queues': { ...counts, claims: 0, total: 3 } });
+    api({ '/entity-review/queues': { ...counts, claims: 0, total: 4 } });
     const first = mount();
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith('/review/disputes'),
     );
     first.unmount();
     api({
-      '/entity-review/queues': { claims: 0, disputes: 0, changes: 0, total: 0 },
+      '/entity-review/queues': {
+        claims: 0,
+        disputes: 0,
+        changes: 0,
+        plutus: 0,
+        total: 0,
+      },
     });
     mount();
     await waitFor(() =>
@@ -165,7 +174,7 @@ describe('who may see the review area (spec 18 section 3)', () => {
     for (const name of [
       'Disputes, 2 waiting',
       'Changes waiting, 1 waiting',
-      'Plutus scripts',
+      'Plutus scripts, 1 waiting',
       'Ties',
       'Entities',
     ])
@@ -184,7 +193,7 @@ describe('who may see the review area (spec 18 section 3)', () => {
     ).toBeVisible();
   });
 
-  test.each(['plutus', 'ties', 'entities'] as const)(
+  test.each(['ties', 'entities'] as const)(
     '%s opens with a plain panel, claiming nothing waits',
     async (section) => {
       api({ '/entity-review/queues': counts });
@@ -219,9 +228,17 @@ describe.each([
     'No change is waiting',
     'We could not load the changes waiting',
   ],
+  [
+    'plutus',
+    '/entity-review/plutus',
+    'No script is waiting',
+    'We could not load the Plutus scripts',
+  ],
 ] as const)('the %s list', (section, path, empty, failed) => {
+  // Plutus scripts are one list of at most 100, not pages.
+  const none = () => Response.json(section === 'plutus' ? [] : page([]));
   test('loading, nothing waiting, then could not load with Try again', async () => {
-    let answer: () => Response = () => Response.json(page([]));
+    let answer: () => Response = none;
     let release = () => {};
     const gate = new Promise<void>((resolve) => (release = resolve));
     api({
@@ -243,7 +260,7 @@ describe.each([
     first.unmount();
     mount(section);
     expect(await screen.findByRole('heading', { name: failed })).toBeVisible();
-    answer = () => Response.json(page([]));
+    answer = none;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { name: empty })).toBeVisible();
   });
@@ -802,6 +819,238 @@ describe('Changes waiting (spec 18 section 5.3)', () => {
   });
 });
 
+describe('Plutus scripts (spec 18 section 5.4)', () => {
+  const item = `/entity-review/plutus/${plutusId}`;
+  const decision = `POST ${item}/decision`;
+  test('the list: entity, action, return address, sent and state, with what to check above it', async () => {
+    api({
+      '/entity-review/queues': counts,
+      '/entity-review/plutus': [plutus],
+    });
+    mount('plutus');
+    const table = await screen.findByRole('table', {
+      name: 'Plutus scripts, oldest first',
+    });
+    expect(
+      screen.getByText(
+        'The deposit of these actions returns to a script address. The transaction was found on chain, but only a person can tell whether the script lets the entity, and only the entity, spend from it. Publish the link or refuse it.',
+      ),
+    ).toBeVisible();
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((cell) => cell.textContent),
+    ).toEqual(['Entity', 'Action', 'Return address', 'Sent', 'State']);
+    const row = within(table).getAllByRole('row')[1];
+    expect(
+      within(row).getByRole('link', { name: 'Open Ledger Tools' }),
+    ).toHaveAttribute('href', `/en/review/plutus/${plutusId}`);
+    expect(row).toHaveTextContent(plutus.action.title!);
+    expect(row).toHaveTextContent('stake17q9xk…pl0m4c2'.slice(0, 11));
+    expect(row).toHaveTextContent('3 Dec 2026');
+    expect(row).toHaveTextContent('Waiting');
+  });
+
+  test('one open: the action, the transaction, the script and the three lines to check', async () => {
+    api({ '/entity-review/queues': counts, [item]: plutus });
+    mount('plutus', plutusId);
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Plutus script: Open Ledger Tools',
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText('Open Ledger Tools · Sent 3 December 2026'),
+    ).toBeVisible();
+    expect(
+      screen.getByText('A script address: no key can sign a message for it.'),
+    ).toBeVisible();
+    expect(
+      screen.getByText('block 11,482,906 · position 3 · 3 Dec 2026, 14:08 UTC'),
+    ).toBeVisible();
+    expect(
+      screen.getByText(`${plutus.script.hash} · Plutus V3 · 2,184 bytes`),
+    ).toBeVisible();
+    const metadata = screen.getByText(
+      /"nonce": "041608b12596a19178d9434cf1a2c4bc"/,
+    );
+    expect(metadata.textContent).toBe(
+      JSON.stringify(plutus.transaction.metadata, null, 2),
+    );
+    expect(
+      screen.getByRole('region', { name: 'The script’s CBOR, as on chain' }),
+    ).toHaveTextContent(plutus.script.cbor);
+    expect(
+      screen.getByRole('link', { name: /View the script on the explorer/ }),
+    ).toHaveAttribute('href', plutus.script.explorerUrl);
+    const checks = within(
+      screen.getByRole('region', { name: 'What to check' }),
+    ).getAllByRole('listitem');
+    expect(checks.map((line) => line.textContent)).toEqual([
+      'The script lets the entity’s own key, and no other, spend from the return address.',
+      'The transaction spends from that address, or is signed as the script requires.',
+      'The metadata names this action and the challenge issued to the manager.',
+    ]);
+    expect(within(panel()).getByText('Waiting')).toBeVisible();
+    expect(
+      within(panel()).getByText('Choose a decision to see what it writes.'),
+    ).toBeVisible();
+  });
+
+  test('refusing with no reason sends nothing, moves to the alert and marks the field', async () => {
+    const fetch = api({ '/entity-review/queues': counts, [item]: plutus });
+    mount('plutus', plutusId);
+    fireEvent.click(await screen.findByRole('radio', { name: /^Refuse/ }));
+    expect(
+      writes().getByText('Nothing. A refused link is never public.'),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+    const alert = noticeOf('Write a reason first');
+    await waitFor(() => expect(alert).toHaveFocus());
+    expect(alert).toHaveTextContent(
+      'Write why you refuse. The manager reads it on Linked wallets.',
+    );
+    const field = screen.getByRole('textbox', {
+      name: 'Reason, if you refuse (the manager reads it)',
+    });
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(posts(fetch)).toEqual([]);
+  });
+
+  test('could not save keeps the choice and the reason; then refused with the reason trimmed, with the next script', async () => {
+    let attempt = 0;
+    const fetch = api({
+      '/entity-review/queues': counts,
+      [item]: plutus,
+      [decision]: () =>
+        attempt++
+          ? Response.json({ id: plutusId, decision: 'refused' })
+          : failure(),
+      '/entity-review/plutus': [
+        plutus,
+        {
+          ...plutus,
+          id: otherPlutusId,
+          entity: { ...plutus.entity, name: 'Kijani Labs' },
+        },
+      ],
+    });
+    mount('plutus', plutusId);
+    fireEvent.click(await screen.findByRole('radio', { name: /^Refuse/ }));
+    const field = screen.getByRole('textbox', {
+      name: 'Reason, if you refuse (the manager reads it)',
+    });
+    fireEvent.input(field, {
+      target: { value: '  The script also lets a second key spend.\n' },
+    });
+    expect(
+      writes().getByText(
+        'Proof failed. The reason, in the reviewer’s words: “The script also lets a second key spend.”.',
+      ),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+    expect(
+      await screen.findByText('Your decision was not saved'),
+    ).toBeVisible();
+    expect(screen.getByRole('radio', { name: /^Refuse/ })).toBeChecked();
+    expect(field).toHaveValue('  The script also lets a second key spend.\n');
+    fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+    expect(await screen.findByText('Link refused')).toBeVisible();
+    expect(
+      within(panel()).getByText('Refused by you, 5 December 2026'),
+    ).toBeVisible();
+    expect(
+      await within(panel()).findByRole('link', {
+        name: 'Next script: Kijani Labs',
+      }),
+    ).toHaveAttribute('href', `/en/review/plutus/${otherPlutusId}`);
+    expect(posts(fetch)).toEqual([
+      [
+        `${item}/decision`,
+        {
+          decision: 'refuse',
+          reason: 'The script also lets a second key spend.',
+        },
+      ],
+      [
+        `${item}/decision`,
+        {
+          decision: 'refuse',
+          reason: 'The script also lets a second key spend.',
+        },
+      ],
+    ]);
+  });
+
+  test('publishing writes the exact Record entry and tells the manager; decided, back to the queue', async () => {
+    const fetch = api({
+      '/entity-review/queues': counts,
+      [item]: plutus,
+      [decision]: { id: plutusId, decision: 'published' },
+      '/entity-review/plutus': [plutus],
+    });
+    mount('plutus', plutusId);
+    fireEvent.click(
+      await screen.findByRole('radio', { name: /^Publish the link/ }),
+    );
+    const entry = `5 December 2026 · Wallet linked: ${plutus.action.stakeAddress} controls the address the deposit of “${plutus.action.title}” returns to · proved by a transaction, checked by a person · By The entity`;
+    expect(writes().getByText(entry)).toBeVisible();
+    expect(
+      writes().getByText('Your link was published on 5 December 2026.'),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+    const done = await screen.findByText('Link published');
+    await waitFor(() =>
+      expect(done.closest('[data-review-notice]')).toHaveFocus(),
+    );
+    expect(
+      screen.getByText(
+        'Open Ledger Tools shows the link now, and the Record lists it. The manager was told.',
+      ),
+    ).toBeVisible();
+    expect(
+      within(panel()).getByText('Published by you, 5 December 2026'),
+    ).toBeVisible();
+    expect(
+      await within(panel()).findByRole('link', { name: 'Back to the queue' }),
+    ).toHaveAttribute('href', '/en/review/plutus');
+    expect(posts(fetch)).toEqual([
+      [`${item}/decision`, { decision: 'publish' }],
+    ]);
+  });
+
+  test('a link someone else decided says so and sends nothing again; a decided address says it is no longer waiting', async () => {
+    const fetch = api({
+      '/entity-review/queues': counts,
+      [item]: plutus,
+      [decision]: () => new Response(null, { status: 409 }),
+    });
+    const view = mount('plutus', plutusId);
+    fireEvent.click(
+      await screen.findByRole('radio', { name: /^Publish the link/ }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+    expect(
+      await screen.findByText('This link is already decided'),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Save decision' }),
+    ).toBeDisabled();
+    expect(posts(fetch)).toHaveLength(1);
+    view.unmount();
+    api({ '/entity-review/queues': counts });
+    mount('plutus', plutusId);
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'This script is no longer waiting',
+      }),
+    ).toBeVisible();
+    expect(screen.queryByText('Page not found')).toBeNull();
+  });
+});
+
 test('a queue and an item have no axe violations, with one h1 each', async () => {
   api({
     '/entity-review/queues': counts,
@@ -819,4 +1068,15 @@ test('a queue and an item have no axe violations, with one h1 each', async () =>
   await screen.findByText('Write a reason before you decline');
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   await expectNoAxeViolations(item.container);
+  item.unmount();
+  api({
+    '/entity-review/queues': counts,
+    [`/entity-review/plutus/${plutusId}`]: plutus,
+  });
+  const script = mount('plutus', plutusId);
+  fireEvent.click(await screen.findByRole('radio', { name: /^Refuse/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+  await screen.findByText('Write a reason first');
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  await expectNoAxeViolations(script.container);
 });

@@ -68,7 +68,7 @@ test('seven states, public row reuse, state-specific available withdrawal contro
   expect(screen.getByRole('button', { name: 'Prove again' })).toBeVisible();
   await expectNoAxeViolations(container);
 });
-test('chooser shows address kinds and only their method; signed-message is offered for key addresses only; private request last', async () => {
+test('chooser shows address kinds and only their method; every address continues to its own method; private request last', async () => {
   const options = [
     'key',
     'native_script',
@@ -127,9 +127,11 @@ test('chooser shows address kinds and only their method; signed-message is offer
     'href',
     expect.stringContaining('/dispute?subject=wrong_attribution'),
   );
+  // Each address has its one method: a key signs, a script answers with its own transaction.
   expect(
     within(dialog).getAllByRole('button', { name: 'Continue' }),
-  ).toHaveLength(1);
+  ).toHaveLength(4);
+  expect(within(dialog).queryByText(/not available yet/)).toBeNull();
   expect(within(dialog).getByRole('heading', { level: 2 })).toHaveFocus();
   await user.keyboard('{Escape}');
   await waitFor(() => expect(trigger).toHaveFocus());

@@ -32,6 +32,7 @@ import {
 import { ChangesItemPage, ChangesList } from './ChangesQueue';
 import { ClaimItem, ClaimsList } from './ClaimsQueue';
 import { DisputeItem, DisputesList } from './DisputesQueue';
+import { PlutusItemPage, PlutusList } from './PlutusQueue';
 import { useReviewCounts, useReviewSession } from './useReview';
 
 /** Every /review address: the API decides who may see it (spec 18 decisions 2 and 16). */
@@ -96,6 +97,7 @@ function QueuePage({
   if (section === 'claims') content = <ClaimsList />;
   else if (section === 'disputes') content = <DisputesList />;
   else if (section === 'changes') content = <ChangesList />;
+  else if (section === 'plutus') content = <PlutusList />;
   else content = <Unbuilt section={section} />;
   return (
     <>
@@ -199,6 +201,7 @@ function ReviewItem({ section, id }: { section: ReviewSection; id: string }) {
   if (section === 'claims') return <ClaimItem id={id} />;
   if (section === 'disputes') return <DisputeItem id={id} />;
   if (section === 'changes') return <ChangesItemPage slug={id} />;
+  if (section === 'plutus') return <PlutusItemPage id={id} />;
   // The look-up of one entity (#618): reached from a dispute's "Change it".
   return (
     <>

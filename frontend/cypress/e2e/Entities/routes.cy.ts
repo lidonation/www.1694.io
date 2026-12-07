@@ -298,6 +298,46 @@ const reviewAddresses = [
   '/review/ties',
   '/review/entities',
 ];
+const reviewPlutusId = '7d2b6c1e-5a3f-4e8b-9c0d-1f2e3a4b5c6d';
+const reviewPlutusHash =
+  '5a1f0c3e9b7d2a4f6e8c1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0de2c9';
+const reviewPlutus = {
+  id: reviewPlutusId,
+  entity: {
+    id: 'ent_open_ledger',
+    name: 'Open Ledger Tools',
+    slug: 'open-ledger-tools',
+  },
+  action: {
+    ref: `${reviewPlutusHash}#0`,
+    id: 'gov_action1q8wl0vexamplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxa7tfz',
+    title: 'Treasury withdrawal: Open Ledger Tools, 2027 maintenance',
+    stakeAddress: 'stake17q9xk3dexamplexxxxxxxxxxxxxxxxxxxxxxxxxxpl0m4c2',
+  },
+  transaction: {
+    hash: '9c41e2a7d3f5b8c0e2a4f6b8d0c2e4a6f8b0d2c4e6a8f0b2d4c6e8a0f2b4b07d',
+    index: 3,
+    blockHeight: 11482906,
+    blockTime: '2026-12-03T14:08:00Z',
+    metadata: {
+      '1694': {
+        entity: 'ent_open_ledger',
+        action: [reviewPlutusHash, 0],
+        nonce: '041608b12596a19178d9434cf1a2c4bc',
+      },
+    },
+  },
+  script: {
+    hash: 'a3f9c0d2e4b6a8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b441be77',
+    version: 'plutusV3',
+    size: 2184,
+    cbor: '59088501000032323232'.repeat(40),
+    explorerUrl:
+      'https://preview.cardanoscan.io/transaction/9c41e2a7d3f5b8c0e2a4f6b8d0c2e4a6f8b0d2c4e6a8f0b2d4c6e8a0f2b4b07d',
+  },
+  issuedAt: '2026-12-02T18:40:00Z',
+  foundAt: '2026-12-03T14:08:00Z',
+};
 function reviewApi(reviewer: boolean) {
   const api = Cypress.expose('backendUrl');
   cy.intercept(`${api}/entity-review/**`, { statusCode: 404, body: {} });
@@ -306,6 +346,7 @@ function reviewApi(reviewer: boolean) {
     claims: 0,
     disputes: 2,
     changes: 1,
+    plutus: 0,
     total: 3,
   });
   const page = (data: unknown[]) => ({
@@ -327,6 +368,12 @@ function reviewApi(reviewer: boolean) {
     pageSize: 24,
   });
   cy.intercept('GET', `${api}/entity-review/details?*`, page([]));
+  cy.intercept('GET', `${api}/entity-review/plutus`, [reviewPlutus]);
+  cy.intercept(
+    'GET',
+    `${api}/entity-review/plutus/${reviewPlutusId}`,
+    reviewPlutus,
+  );
   cy.intercept('POST', `${api}/entity-review/**`, () => {
     throw new Error('A review decision was sent');
   });
@@ -382,6 +429,11 @@ describe('the review area (#615, spec 18 section 3)', () => {
           `/review/claims/${reviewClaimId}`,
           'Claim on Kijani Labs · Review · 1694.io',
           ['Review', 'Claims', 'Claim on Kijani Labs'],
+        ],
+        [
+          `/review/plutus/${reviewPlutusId}`,
+          'Plutus script: Open Ledger Tools · Review · 1694.io',
+          ['Review', 'Plutus scripts', 'Open Ledger Tools'],
         ],
       ] as const) {
         cy.visit(`/en${path}`, {

@@ -7,6 +7,7 @@
 import type {
   Claim,
   Dispute,
+  PlutusItem,
   ReviewChange,
   ReviewEntity,
   ReviewSection,
@@ -54,19 +55,15 @@ export const sectionIntros: Record<ReviewSection, string> = {
   changes:
     'A new name, logo or website tells people who an entity is, so it shows only after you approve it. The old value stays on the profile until then. Decide each change on its own.',
   plutus:
-    'A wallet link proved by a Plutus script waits here: a person reads the script and the transaction before the link is published.',
+    'The deposit of these actions returns to a script address. The transaction was found on chain, but only a person can tell whether the script lets the entity, and only the entity, spend from it. Publish the link or refuse it.',
   ties: 'A manager asks here to tie a governance action that is not listed to their entity. A person checks it before anything is published.',
   entities:
     'Look up an entity to see its wallet links in force, its managers and the actions tied to it.',
 };
-/** Plutus scripts, Ties and Entities have no review API yet (#521, #619, #618). */
+/** Ties and Entities have no review API yet (#619, #618). */
 export const unbuiltSections: Partial<
   Record<ReviewSection, { title: string; body: string }>
 > = {
-  plutus: {
-    title: 'Plutus scripts are not reviewed here yet',
-    body: 'They open here once linking a wallet with a transaction is built. This page lists nothing and decides nothing.',
-  },
   ties: {
     title: 'Ties are not reviewed here yet',
     body: 'Asking to tie an action that is not listed opens here once it is built. This page lists nothing and decides nothing.',
@@ -77,7 +74,7 @@ export const unbuiltSections: Partial<
   },
 };
 export const emptyQueues: Record<
-  'claims' | 'disputes' | 'changes',
+  'claims' | 'disputes' | 'changes' | 'plutus',
   { title: string; body: string }
 > = {
   claims: {
@@ -92,12 +89,22 @@ export const emptyQueues: Record<
     title: 'No change is waiting',
     body: 'A change to a name, logo or website appears here when a manager saves it. Description and social links show at once and never wait here.',
   },
+  plutus: {
+    title: 'No script is waiting',
+    body: 'A link proved by a transaction from a script address appears here once the transaction is deep enough on chain.',
+  },
 };
 /** Under every "We could not load …" title. */
 export const loadFailedBody =
   'Nothing was changed. Try again; if it keeps failing, the service may be down.';
-export const loadFailed = (section: 'claims' | 'disputes' | 'changes') => ({
-  title: `We could not load the ${section === 'changes' ? 'changes waiting' : section}`,
+const listNames = {
+  claims: 'claims',
+  disputes: 'disputes',
+  changes: 'changes waiting',
+  plutus: 'Plutus scripts',
+} as const;
+export const loadFailed = (section: keyof typeof listNames) => ({
+  title: `We could not load the ${listNames[section]}`,
   body: loadFailedBody,
 });
 /** A later page that came back empty: the queue moved on while it was read. */
@@ -355,4 +362,67 @@ export function logoLine(facts: LogoMeasure) {
       ? `${(facts.bytes / 1024 / 1024).toFixed(1)} MB`
       : `${Math.max(1, Math.round(facts.bytes / 1024))} KB`;
   return `${type}, ${facts.width} × ${facts.height} px, ${size}`;
+}
+
+const plutusVersions: Record<PlutusItem['script']['version'], string> = {
+  plutusV1: 'Plutus V1',
+  plutusV2: 'Plutus V2',
+  plutusV3: 'Plutus V3',
+};
+/** The script hash in full, then "Plutus V3 · 2,184 bytes". */
+export const scriptLine = (script: PlutusItem['script']) =>
+  [
+    script.hash,
+    plutusVersions[script.version],
+    script.size === null
+      ? null
+      : `${new Intl.NumberFormat('en-GB').format(script.size)} bytes`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+/** "block 11,482,906 · position 3 · 3 Dec 2026, 14:08 UTC" */
+export const blockLine = (transaction: PlutusItem['transaction']) =>
+  [
+    `block ${new Intl.NumberFormat('en-GB').format(transaction.blockHeight)}`,
+    transaction.index === null ? null : `position ${transaction.index}`,
+    shortDateTime(transaction.blockTime),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+/** What to check (spec 18 section 5.4): three lines. */
+export const plutusChecks = [
+  'The script lets the entity’s own key, and no other, spend from the return address.',
+  'The transaction spends from that address, or is signed as the script requires.',
+  'The metadata names this action and the challenge issued to the manager.',
+];
+export type PlutusChoice = 'publish' | 'refuse';
+export function plutusWrites(
+  item: PlutusItem,
+  choice: PlutusChoice,
+  reason: string,
+  today: Date,
+): Writes {
+  const day = longDate(today);
+  if (choice === 'refuse')
+    return {
+      record: [],
+      recordNote: 'Nothing. A refused link is never public.',
+      told: [
+        {
+          who: 'The manager is told',
+          words: `Proof failed. The reason, in the reviewer’s words: ${quoted(reason)}.`,
+        },
+      ],
+    };
+  return {
+    record: [
+      `${day} · Wallet linked: ${item.action.stakeAddress} controls the address the deposit of “${item.action.title ?? item.action.id}” returns to · proved by a transaction, checked by a person · By The entity`,
+    ],
+    told: [
+      {
+        who: 'The manager is told',
+        words: `Your link was published on ${day}.`,
+      },
+    ],
+  };
 }

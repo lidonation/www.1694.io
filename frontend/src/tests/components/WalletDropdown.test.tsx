@@ -543,7 +543,13 @@ test('does not show a donations row for an empty wallet', async () => {
 test('a reviewer sees Review with the number waiting in both account menus; nobody else does', async () => {
   Object.assign(state, { connected: true });
   reviewApi.mockImplementation(async () =>
-    Response.json({ claims: 4, disputes: 2, changes: 3, total: 9 }),
+    Response.json({
+      claims: 4,
+      disputes: 2,
+      changes: 3,
+      plutus: 0,
+      total: 9,
+    }),
   );
   const view = renderUi(
     <MenuTestProviders>

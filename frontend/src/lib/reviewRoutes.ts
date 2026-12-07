@@ -15,11 +15,12 @@ export type ReviewQueue = (typeof reviewQueues)[number];
 /** Every first segment under /review: the queues, then the look-up. */
 export const reviewSections = [...reviewQueues, 'entities'] as const;
 export type ReviewSection = (typeof reviewSections)[number];
-/** Sections with a page per item; Plutus scripts and Ties have none until #521 and #619. */
+/** Sections with a page per item; Ties have none until #619. */
 export const reviewItemSections = [
   'claims',
   'disputes',
   'changes',
+  'plutus',
   'entities',
 ] as const satisfies readonly ReviewSection[];
 
