@@ -157,7 +157,11 @@ export function stakeAddressHex(network: Network, c: Credential): string {
   return header.toString(16) + c.hash;
 }
 
-type Query = <T>(sql: string, params?: unknown[]) => Promise<T[]>;
+/** A plain query function, so the index and db-sync reads work over any PostgreSQL client. */
+export type Query = <T = unknown>(
+  sql: string,
+  params?: unknown[],
+) => Promise<T[]>;
 const big = (v: string | null) => (v === null ? null : BigInt(v));
 interface PointRow {
   tx_id: string;

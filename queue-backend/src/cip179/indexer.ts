@@ -1,5 +1,10 @@
 import { Cbor, CborError, decodeCbor } from './cbor';
-import { Cip179Chain, MetadataRow, NOTE_KEY_LABEL } from './chain-source';
+import {
+  Cip179Chain,
+  MetadataRow,
+  NOTE_KEY_LABEL,
+  Query,
+} from './chain-source';
 import { satisfies } from './native-script';
 import {
   CIP179_LABEL,
@@ -24,8 +29,6 @@ import {
   definitionProblem,
   newestCounted,
 } from './validate';
-
-type Query = <T = unknown>(sql: string, params?: unknown[]) => Promise<T[]>;
 
 export interface Cip179IndexOptions {
   /** db-sync transaction ids read per query. */

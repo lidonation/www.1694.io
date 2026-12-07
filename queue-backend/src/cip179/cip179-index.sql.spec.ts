@@ -159,7 +159,7 @@ describe.skipIf(!url)('CIP-179 index on PostgreSQL', () => {
     );
   };
   const indexer = (options = {}) =>
-    new Cip179Indexer(q, dbSyncChain(q as never, 'preview'), {
+    new Cip179Indexer(q, dbSyncChain(q, 'preview'), {
       ...DEFAULT_OPTIONS,
       windowTxIds: 3n,
       ...options,
@@ -590,7 +590,7 @@ describe.skipIf(!url)('CIP-179 index on PostgreSQL', () => {
       label17: responses(answer(survey.hash, ALICE, 1)),
       signers: [ALICE],
     });
-    const chain = dbSyncChain(q as never, 'preview');
+    const chain = dbSyncChain(q, 'preview');
     let rolledBack = false;
     const racing = {
       ...chain,
@@ -651,7 +651,7 @@ describe.skipIf(!url)('CIP-179 index on PostgreSQL', () => {
     let fail = true;
     const index = new Cip179Indexer(
       q,
-      dbSyncChain(q as never, 'preview'),
+      dbSyncChain(q, 'preview'),
       DEFAULT_OPTIONS,
       (url, hash) => {
         fetched.push(`${url} ${hash}`);

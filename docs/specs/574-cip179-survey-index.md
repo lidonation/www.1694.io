@@ -78,10 +78,11 @@ block is gone, rows from blocks db-sync no longer has (searched 129,600 slots
 back, mainnet's 3k/f) are deleted, the surveys they touched are recomputed, and
 reading restarts from that depth. Surveys finalised in the last two epochs are
 re-checked. Rows read from a block that db-sync drops while the run is still
-reading are deleted before the run ends, and the cursor stays on a block db-sync
-still has. Each run is one database transaction under an advisory lock, so a
-failed run leaves nothing half-applied. Each run reads at most 25 windows of
-200,000 transaction ids, so a backfill spreads over runs.
+reading are deleted before the run ends. The cursor is taken before that check,
+so if db-sync drops the cursor's block afterwards, the next run finds it missing
+and rolls back as above. Each run is one database transaction under an advisory
+lock, so a failed run leaves nothing half-applied. Each run reads at most 25
+windows of 200,000 transaction ids, so a backfill spreads over runs.
 
 ## Note-key announcements (for #578)
 
