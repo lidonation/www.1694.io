@@ -37,6 +37,7 @@ import { QueueStatusBadge } from './statusBadge';
 import { useClosesIn, VotingCenterCrumbs } from './DrepQueue';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { readRationaleDraft } from '@/lib/votingCenterRationale';
+import { ConstitutionChecklist } from './ConstitutionChecklist';
 import { RationaleDraftPage } from './RationaleDraftPage';
 import { DrepVoteDialog } from './DrepVoteDialog';
 import { DrepReply } from './DrepReply';
@@ -98,6 +99,7 @@ export function ActionReview({
     );
   if (review.isError) {
     const closed = isClosedAction(review.error);
+    const checklist = closed ? readRationaleDraft(scope)?.checklist : undefined;
     return (
       <Frame>
         <div className="flex max-w-[40rem] flex-col items-start gap-4">
@@ -120,6 +122,14 @@ export function ActionReview({
                 onConfirmed={setConfirmed}
               />
             )}
+            {checklist && !rationale && (
+              <Button
+                variant="secondary"
+                href={`/voting-center/actions/${id}/rationale`}
+              >
+                {t('checklist.readSaved')}
+              </Button>
+            )}
             {closed ? (
               <Button
                 variant="secondary"
@@ -136,6 +146,9 @@ export function ActionReview({
               {t(closed ? 'review.closed.back' : 'review.failed.back')}
             </Button>
           </div>
+          {checklist && rationale && (
+            <ConstitutionChecklist type={null} draft={checklist} closed />
+          )}
           {closed && !rationale && (
             <DrepReply action={actionRef} credential={session.credential} />
           )}
@@ -280,7 +293,9 @@ export function ActionReview({
           )}
           <Button variant="secondary" href={`${actionHref}/rationale`}>
             {t(
-              savedRationale?.text.trim() ? 'rationale.edit' : 'rationale.add',
+              savedRationale?.text.trim() || savedRationale?.checklist
+                ? 'rationale.edit'
+                : 'rationale.add',
             )}
           </Button>
         </section>

@@ -1,3 +1,5 @@
+import type { ChecklistDraft } from './votingCenter/constitutionChecklist.types';
+
 export const RATIONALE_CHARACTER_LIMIT = 10_000;
 
 export type RationaleScope = {
@@ -9,5 +11,6 @@ export type RationaleScope = {
 export type RationaleDraft = {
   text: string;
   privateSource: boolean;
+  checklist?: ChecklistDraft;
   publication: { url: string; hash: string } | null;
 };

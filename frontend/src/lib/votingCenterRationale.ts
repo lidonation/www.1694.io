@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Anchor } from '@meshsdk/common';
+import { checklistDraftSchema } from './votingCenter/constitutionChecklist.types';
 import { generateAnchor } from './generateAnchor';
 import type {
   RationaleDraft,
@@ -12,6 +13,7 @@ export const ipfsRationaleUrl = z
 const draftSchema = z.object({
   text: z.string(),
   privateSource: z.boolean(),
+  checklist: checklistDraftSchema.optional().catch(undefined),
   publication: z
     .object({ url: ipfsRationaleUrl, hash: z.string().regex(/^[0-9a-f]{64}$/) })
     .nullable(),
@@ -39,7 +41,8 @@ export function saveRationaleDraft(
   draft: RationaleDraft,
 ): boolean {
   try {
-    if (!draft.text) window.localStorage.removeItem(draftKey(scope));
+    if (!draft.text && !draft.checklist)
+      window.localStorage.removeItem(draftKey(scope));
     else window.localStorage.setItem(draftKey(scope), JSON.stringify(draft));
     return true;
   } catch {
