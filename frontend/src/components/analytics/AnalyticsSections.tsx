@@ -237,7 +237,11 @@ function ChartRegion({
         </StatePanel>
       );
     }
-    return chart.render({ view, period, lastUpdatedEpoch });
+    return (
+      <div data-content-reveal>
+        {chart.render({ view, period, lastUpdatedEpoch })}
+      </div>
+    );
   }
   if (data.status !== 'loading') return null;
   return (
@@ -250,12 +254,37 @@ function ChartRegion({
       <p role="status" className="sr-only">
         {t('loadingChart', { chart: chart.title })}
       </p>
-      <Skeleton
+      <div
+        aria-hidden="true"
         className={cx(
-          'mt-space-4 h-50 w-full',
+          'mt-space-4 flex h-50 flex-col justify-end gap-3',
           fullWidth ? 'tablet:h-70' : 'tablet:h-60',
         )}
-      />
+      >
+        {view === 'table' ? (
+          ['header', 'first', 'second', 'third', 'fourth'].map((row) => (
+            <Skeleton key={row} className="h-8 w-full" />
+          ))
+        ) : (
+          <>
+            <div className="border-border-subtle flex flex-1 items-end justify-around gap-3 border-s border-b px-4">
+              {['h-1/3', 'h-1/2', 'h-2/5', 'h-3/5', 'h-4/5', 'h-2/3'].map(
+                (height) => (
+                  <Skeleton
+                    key={height}
+                    className={cx('w-full max-w-10', height)}
+                  />
+                ),
+              )}
+            </div>
+            <div className="flex justify-around">
+              <Skeleton className="h-3 w-12" />
+              <Skeleton className="h-3 w-12" />
+              <Skeleton className="h-3 w-12" />
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

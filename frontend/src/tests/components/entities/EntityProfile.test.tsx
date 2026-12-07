@@ -600,7 +600,12 @@ describe('entity profile page states', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'Loading the entity profile…',
     );
-    expect(document.querySelectorAll('[data-skeleton]')).toHaveLength(4);
+    expect(document.querySelectorAll('[data-skeleton]').length).toBeGreaterThan(
+      4,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Loading the entity profile…',
+    );
     expect(
       document.querySelector('[data-entity-state="loading"]'),
     ).not.toBeNull();
