@@ -17,15 +17,19 @@ const currentDelegation = (addresses: string) =>
   FROM drep_delegators WHERE ${addresses}
   ORDER BY stake_address, updated_at DESC, drep_id`;
 
+/** A DRep's CIP-119 givenName, or NULL when it is missing or blank. */
+export const drepNameSql = (alias: string) =>
+  `NULLIF(btrim(COALESCE(${alias}.metadata->'json_metadata'->'body'->'givenName'->>'@value',
+    CASE WHEN jsonb_typeof(${alias}.metadata->'json_metadata'->'body'->'givenName')='string'
+      THEN ${alias}.metadata->'json_metadata'->'body'->>'givenName' END)),'')`;
+
 export async function drepSummary(db: Db, aliases: string[]) {
   const [row]: {
     name: string | null;
     delegators: number;
     stake: string;
   }[] = await db.query(
-    `SELECT (SELECT NULLIF(btrim(COALESCE(d.metadata->'json_metadata'->'body'->'givenName'->>'@value',
-          CASE WHEN jsonb_typeof(d.metadata->'json_metadata'->'body'->'givenName')='string'
-            THEN d.metadata->'json_metadata'->'body'->>'givenName' END)),'')
+    `SELECT (SELECT ${drepNameSql('d')}
         FROM dreps d WHERE d.drep_id = ANY($1) ORDER BY d.updated_at DESC LIMIT 1) AS name,
       count(c.*)::int AS delegators, COALESCE(sum(c.amount_lovelace),0)::text AS stake
     FROM (${currentDelegation('stake_address IN (SELECT stake_address FROM drep_delegators WHERE drep_id = ANY($1))')}) c
