@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { DataSource } from 'typeorm';
+import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { feeError, SPONSORED_LIMIT } from './fees.contract';
 import type { FeeDraft } from './fees.contract';
 
@@ -17,7 +18,10 @@ export interface FeeRow {
 
 @Injectable()
 export class FeeStore {
-  constructor(private readonly db: DataSource) {}
+  constructor(
+    private readonly db: DataSource,
+    private readonly notices: VotingCenterNotices,
+  ) {}
 
   async quota(identity: GovernanceIdentity): Promise<number> {
     const [row]: [{ count: number }] = await this.db.query(
@@ -140,14 +144,35 @@ export class FeeStore {
     );
   }
 
-  async advance(hash: string, state: 'submitted' | 'confirmed' | 'rejected') {
+  async advance(hash: string, state: 'submitted' | 'rejected') {
     await this.db.query(
-      `UPDATE voting_center_fee_transaction SET state = $2 WHERE tx_hash = $1 AND state = ANY($3::text[])`,
-      [
-        hash,
-        state,
-        state === 'confirmed' ? ['pending', 'submitted'] : ['pending'],
-      ],
+      `UPDATE voting_center_fee_transaction SET state = $2 WHERE tx_hash = $1 AND state = 'pending'`,
+      [hash, state],
     );
+  }
+
+  async confirm(hash: string, chain: { at: Date; feeLovelace?: string }) {
+    await this.db.transaction(async (manager) => {
+      await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);
+      const [confirmed] = await manager.query<
+        (GovernanceIdentity & Pick<FeeRow, 'mode'>)[]
+      >(
+        `WITH confirmed AS (
+          UPDATE voting_center_fee_transaction SET state = 'confirmed'
+          WHERE tx_hash = $1 AND state IN ('pending', 'submitted') RETURNING role, credential, mode
+        ) SELECT role, credential, mode FROM confirmed`,
+        [hash],
+      );
+      if (confirmed?.mode !== 'sponsored') return;
+      const [{ count }] = await manager.query<{ count: number }[]>(
+        `SELECT count(*)::int AS count FROM voting_center_fee_transaction
+          WHERE role = $1 AND credential = $2 AND mode = 'sponsored' AND state = 'confirmed'`,
+        [confirmed.role, confirmed.credential],
+      );
+      await this.notices.accept(
+        { kind: 'SponsoredTxConfirmed', wallet: confirmed, count, ...chain },
+        manager,
+      );
+    });
   }
 }

@@ -321,10 +321,28 @@ export class VotingCenterFeesService {
           .object({
             hash: z.literal(txHash),
             block: z.string().regex(/^[0-9a-f]{64}$/),
+            block_time: z
+              .number()
+              .int()
+              .nonnegative()
+              .max(8_640_000_000_000)
+              .optional()
+              .catch(undefined),
+            fees: z
+              .string()
+              .regex(/^\d{1,20}$/)
+              .optional()
+              .catch(undefined),
           })
           .safeParse(await this.chain.getTransaction(txHash));
         if (lookup.success) {
-          await this.store.advance(txHash, 'confirmed');
+          await this.store.confirm(txHash, {
+            at:
+              lookup.data.block_time === undefined
+                ? new Date()
+                : new Date(lookup.data.block_time * 1000),
+            feeLovelace: lookup.data.fees,
+          });
           return { txHash, state: 'confirmed' as const };
         }
       } catch (error) {

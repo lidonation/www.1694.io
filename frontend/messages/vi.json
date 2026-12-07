@@ -260,7 +260,7 @@
     "errorDetail": "Nguồn dữ liệu không phản hồi.",
     "retry": "Thử lại",
     "empty": "Bạn đã xem hết thông báo",
-    "emptyDetail": "Phiếu bầu và ghi chú mới từ DRep bạn ủy quyền sẽ xuất hiện ở đây.",
+    "emptyDetail": "Các hành động mới, phiếu bầu và phản hồi trong Trung tâm bỏ phiếu, cùng ghi chú từ DRep mà bạn ủy quyền, sẽ xuất hiện tại đây.",
     "unread": "Chưa đọc",
     "markAll": "Đánh dấu tất cả đã đọc",
     "markRead": "Đánh dấu đã đọc",

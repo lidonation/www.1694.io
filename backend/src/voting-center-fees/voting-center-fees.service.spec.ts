@@ -40,6 +40,7 @@ const store = {
   find: vi.fn(),
   beginSubmission: vi.fn(),
   advance: vi.fn(),
+  confirm: vi.fn(),
   release: vi.fn(),
 };
 const service = new VotingCenterFeesService(
@@ -149,10 +150,16 @@ it('adds the platform witness only after validating the browser witness and rese
   chain.getTransaction.mockResolvedValue({
     hash: draft.txHash,
     block: 'cd'.repeat(32),
+    block_time: 1_700_000_000,
+    fees: '190000',
   });
   await expect(service.status(scope, draft.txHash)).resolves.toEqual({
     txHash: draft.txHash,
     state: 'confirmed',
+  });
+  expect(store.confirm).toHaveBeenCalledWith(draft.txHash, {
+    at: new Date(1_700_000_000_000),
+    feeLovelace: '190000',
   });
 });
 

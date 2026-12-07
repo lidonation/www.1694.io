@@ -3,6 +3,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import NotificationDrawer from '@/components/molecules/NotificationDrawer';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import type { GovernanceSession } from '@/auth/governanceSession';
 import type { Notification } from '../../../types/commonTypes';
 
 const state = vi.hoisted(() => ({
@@ -11,6 +12,11 @@ const state = vi.hoisted(() => ({
   loading: false,
   error: false,
   notifications: [] as Notification[],
+  governance: null as GovernanceSession | null,
+  votingItems: [] as Notification[],
+  votingFetching: false,
+  votingRefetch: vi.fn(),
+  votingMark: vi.fn(),
   refetch: vi.fn(),
   read: vi.fn(),
   unread: vi.fn(),
@@ -44,6 +50,18 @@ vi.mock('@/services/requests/postNotificationRequests', () => ({
   postMarkNotificationAsRead: state.read,
   postMarkNotificationAsUnread: state.unread,
 }));
+vi.mock('@/components/votingCenter/useVotingCenter', () => ({
+  useGovernanceSession: () => ({ data: state.governance }),
+}));
+vi.mock('@/hooks/useVotingCenterNotifications', () => ({
+  useVotingCenterNotifications: () => ({
+    data: state.governance ? state.votingItems : [],
+    isPending: false,
+    isFetching: state.votingFetching,
+    refetch: state.votingRefetch,
+  }),
+  markVotingCenterNotification: state.votingMark,
+}));
 function item(id: number, read = false, archived = false): Notification {
   return {
     id,
@@ -72,6 +90,9 @@ beforeEach(() => {
     loading: false,
     error: false,
     notifications: [],
+    governance: null,
+    votingItems: [],
+    votingFetching: false,
   });
   state.read.mockResolvedValue(undefined);
   state.unread.mockResolvedValue(undefined);
@@ -238,4 +259,50 @@ test('a connected session without recipient identity cannot query an arbitrary i
     within(panel).queryByRole('button', { name: 'Try again' }),
   ).not.toBeInTheDocument();
   expect(state.refetch).not.toHaveBeenCalled();
+});
+
+test('a Voting Center session alone sees its notice and uses its own mark-read endpoint', async () => {
+  state.signedIn = false;
+  state.governance = {
+    role: 'drep',
+    credential: 'drep1',
+    expiresAt: '2027-01-01T00:00:00Z',
+  };
+  state.votingItems = [
+    {
+      ...item(99),
+      epoch: 612,
+      title: 'Your sponsored transactions are used up',
+    },
+  ];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText(/epoch 612/i)).toBeVisible();
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', {
+        name: /Mark Your sponsored transactions are used up as read/i,
+      }),
+    );
+  });
+  expect(state.votingMark).toHaveBeenCalledWith(99, true);
+  expect(state.read).not.toHaveBeenCalled();
+  expect(state.votingRefetch).toHaveBeenCalled();
+});
+
+test('a background refetch keeps Voting Center notices and the unread badge on screen', async () => {
+  state.signedIn = false;
+  state.governance = {
+    role: 'drep',
+    credential: 'drep1',
+    expiresAt: '2027-01-01T00:00:00Z',
+  };
+  state.votingFetching = true;
+  state.votingItems = [{ ...item(99), title: 'Still here' }];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText('Still here')).toBeVisible();
+  expect(
+    within(panel).queryByText('Loading notifications…'),
+  ).not.toBeInTheDocument();
 });
