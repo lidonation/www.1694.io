@@ -48,6 +48,22 @@ export function pureAda(input: C.TransactionUnspentOutput) {
   );
 }
 
+export function transactionConfig(raw: unknown) {
+  const protocol = protocolSchema.safeParse(raw);
+  if (!protocol.success) return feeError('chain_unavailable', 503);
+  const p = protocol.data;
+  const config = C.TransactionBuilderConfigBuilder.new()
+    .fee_algo(C.LinearFee.new(bn(p.min_fee_a), bn(p.min_fee_b)))
+    .coins_per_utxo_byte(bn(p.coins_per_utxo_size))
+    .key_deposit(bn(p.key_deposit))
+    .pool_deposit(bn(p.pool_deposit))
+    .max_value_size(Number(p.max_val_size))
+    .max_tx_size(Number(p.max_tx_size))
+    .do_not_burn_extra_change(true)
+    .build();
+  return { config, coinsPerByte: bn(p.coins_per_utxo_size) };
+}
+
 interface BuildOptions {
   mode: FeeDraft['mode'];
   donation?: bigint;
@@ -79,23 +95,12 @@ export function buildFeeTransaction(options: BuildOptions) {
   if ((!sponsored || donation !== undefined) && !walletAddress)
     return feeError('wallet_funding_required');
   if (!intent.metadata && !intent.votes) return feeError('empty_voting_intent');
-  const protocol = protocolSchema.safeParse(options.protocol);
-  if (!protocol.success) return feeError('chain_unavailable', 503);
-  const p = protocol.data;
-  const config = C.TransactionBuilderConfigBuilder.new()
-    .fee_algo(C.LinearFee.new(bn(p.min_fee_a), bn(p.min_fee_b)))
-    .coins_per_utxo_byte(bn(p.coins_per_utxo_size))
-    .key_deposit(bn(p.key_deposit))
-    .pool_deposit(bn(p.pool_deposit))
-    .max_value_size(Number(p.max_val_size))
-    .max_tx_size(Number(p.max_tx_size))
-    .do_not_burn_extra_change(true)
-    .build();
+  const { config, coinsPerByte } = transactionConfig(options.protocol);
   const minAda = (output: C.TransactionOutput) =>
     BigInt(
       C.min_ada_for_output(
         output,
-        C.DataCost.new_coins_per_byte(bn(p.coins_per_utxo_size)),
+        C.DataCost.new_coins_per_byte(coinsPerByte),
       ).to_str(),
     );
   const makeOutput = (address: C.Address, amount: bigint) =>

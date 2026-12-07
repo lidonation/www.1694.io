@@ -355,3 +355,14 @@ export function reviewEvidenceUrl(value: string) {
     return null;
   }
 }
+
+export async function pinActionSurvey(
+  action: string,
+  txHash: string,
+  index: number,
+) {
+  await request('action-surveys/pin', undefined, {
+    action,
+    survey: { txHash, index },
+  });
+}

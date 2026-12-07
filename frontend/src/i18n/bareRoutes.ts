@@ -54,6 +54,7 @@ export const bareRoutePatterns = [
   '/my-donations',
   '/voters/[voterId]',
   '/voters/[voterId]/impact',
+  '/voting-center',
 ] as const;
 
 export function isBarePagePath(pathname: string): boolean {

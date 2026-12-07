@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
+import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
 import { FeeStore } from './fee-store';
 
 const databaseUrl =
@@ -14,12 +15,15 @@ const db = new DataSource({
   extra: { options: `-c search_path=${schema}` },
 });
 const migration = new VotingCenterFees1796425300000();
+const surveys = new ActionSurveys1796425400000();
 const store = new FeeStore(db);
 const identity = { role: 'delegator' as const, credential: 'fixture' };
 const cleanup = async () => {
   const runner = db.createQueryRunner();
   try {
+    await surveys.down(runner);
     await migration.down(runner);
+    await runner.query('DROP TABLE proposals');
   } finally {
     await runner.release();
   }
@@ -32,6 +36,8 @@ beforeAll(async () => {
   const runner = db.createQueryRunner();
   try {
     await migration.up(runner);
+    await runner.query('CREATE TABLE proposals (id text PRIMARY KEY)');
+    await surveys.up(runner);
   } finally {
     await runner.release();
   }
