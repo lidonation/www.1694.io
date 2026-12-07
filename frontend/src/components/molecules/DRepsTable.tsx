@@ -1,4 +1,5 @@
 'use client';
+import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
 import { drepLinkPath } from '@/lib/profileTabs';
 import {
   TimeOfDay,
@@ -165,13 +166,15 @@ function StakeFigure({ drep }: { drep: DirectoryDRep }) {
 }
 
 export default function DRepsTable(props: DRepsTableProps) {
+  const match = useDirectoryMatch();
+  const matchText = useTranslations('directory.match');
   const locale = useLocale();
   const { metrics } = useGetMetricsQuery('directory');
   const {
     query,
     page,
-    sort = 'voting_power',
-    order = 'desc',
+    sort: publicSort = 'voting_power',
+    order: publicOrder = 'desc',
     onChainStatus,
     campaignStatus,
     includeRetired,
@@ -204,18 +207,30 @@ export default function DRepsTable(props: DRepsTableProps) {
   const listRef = useRef<HTMLDivElement>(null);
   // undefined until this visit has been checked, then the position to restore.
   const returning = useRef<DirectoryPosition | null>(undefined);
-  const { DReps, isDRepsLoading, isDRepsFetching, isError, refetchDReps } =
-    useGetDRepsQuery(
-      query,
-      page,
-      sort,
-      order,
-      onChainStatus,
-      campaignStatus,
-      includeRetired,
-      type,
-      initialData,
-    );
+  const {
+    DReps: publicPage,
+    isDRepsLoading: publicLoading,
+    isDRepsFetching: publicFetching,
+    isError: publicError,
+    refetchDReps,
+  } = useGetDRepsQuery(
+    query,
+    page,
+    publicSort,
+    publicOrder,
+    onChainStatus,
+    campaignStatus,
+    includeRetired,
+    type,
+    initialData,
+  );
+  const ranked = match?.ranked;
+  const DReps = ranked?.data ?? publicPage;
+  const sort = ranked ? 'match' : publicSort;
+  const order = ranked?.order ?? publicOrder;
+  const isDRepsLoading = !ranked && publicLoading;
+  const isDRepsFetching = !ranked && publicFetching;
+  const isError = !ranked && publicError;
   const waitingForPage = pagePending?.from === currentQuery;
   const loadingPage = waitingForPage ? pagePending.page : (page ?? 1);
   const busy = isDRepsLoading || waitingForPage;
@@ -405,12 +420,53 @@ export default function DRepsTable(props: DRepsTableProps) {
   // Cards show identity and status above, then every figure column.
   const isFigure = (column: TableColumn<DirectoryDRep>) =>
     Boolean(column.mono) && !['share', 'change'].includes(column.key);
+  const matchById = new Map(
+    match?.data?.data.map((row) => [row.view, row.match]),
+  );
+  const matchFigure = (drep: DirectoryDRep, card = false) => {
+    if (automatic(drep)) return '—';
+    if (match?.loading)
+      return (
+        <span
+          aria-hidden="true"
+          className="bg-surface-inset inline-block h-4 w-12 rounded"
+        />
+      );
+    const score = matchById.get(drep.view);
+    if (!score) return '—';
+    const shared = format.number(score.sharedActions);
+    if (score.percentage === null) return matchText('tooFew', { shared });
+    const percent = format.number(score.percentage / 100, {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    });
+    const matched = format.number(score.matchedActions);
+    return (
+      <span
+        className={
+          card ? 'inline-flex flex-wrap justify-end gap-x-2' : 'flex flex-col'
+        }
+      >
+        <span className="sr-only">
+          {matchText('accessibleScore', { percent, matched, shared })}
+        </span>
+        <span aria-hidden="true" className={card ? 'order-2' : undefined}>
+          {percent}
+        </span>
+        <span aria-hidden="true" className="type-caption text-text-secondary">
+          {matchText('count', { matched, shared })}
+        </span>
+      </span>
+    );
+  };
   const columns: TableColumn<DirectoryDRep>[] = [
     {
       key: 'drep',
       header: t('drep'),
       cell: (drep) => identity(drep),
-      className: 'w-[55%] lg:w-[34%] wide:w-[484px]',
+      className: match?.showColumn
+        ? 'w-[38%] lg:w-[24%] wide:w-[25%]'
+        : 'w-[55%] lg:w-[34%] wide:w-[484px]',
     },
     {
       key: 'status',
@@ -463,9 +519,28 @@ export default function DRepsTable(props: DRepsTableProps) {
       'votes',
       t('votes'),
       votes,
-      'hidden lg:table-cell lg:w-[10%] wide:w-[8%]',
+      match?.showColumn
+        ? 'w-[14%] lg:w-[10%] wide:w-[8%]'
+        : 'hidden lg:table-cell lg:w-[10%] wide:w-[8%]',
     ),
   ];
+  if (match?.showColumn) {
+    columns.push({
+      ...numeric(
+        'match',
+        matchText('label'),
+        (drep) => matchFigure(drep),
+        'min-w-[7rem]',
+      ),
+      sortable: match.canSort,
+    });
+  }
+  const tooFewOnPage =
+    !!match?.data &&
+    rows.some((row) => matchById.get(row.view)?.percentage === null) &&
+    rows.every(
+      (row) => automatic(row) || matchById.get(row.view)?.percentage === null,
+    );
 
   function sortBy(key: string) {
     const next = directoryQuery(currentQuery, {
@@ -519,7 +594,9 @@ export default function DRepsTable(props: DRepsTableProps) {
                       {column.header}
                     </dt>
                     <dd className="type-body-small min-w-0 text-end font-mono">
-                      {column.cell(drep)}
+                      {column.key === 'match'
+                        ? matchFigure(drep, true)
+                        : column.cell(drep)}
                     </dd>
                   </div>
                 ))}
@@ -629,6 +706,33 @@ export default function DRepsTable(props: DRepsTableProps) {
             {t('openProfile')}
           </Link>
         </div>
+      )}
+      {match?.prompt && (
+        <p className="type-body-small text-text-secondary mb-3">
+          {matchText(match.prompt)}
+        </p>
+      )}
+      {match?.loading && (
+        <p className="sr-only" role="status">
+          {matchText('loading')}
+        </p>
+      )}
+      {match?.failed && (
+        <div className="mb-3">
+          <Alert kind="warning" title={matchText('failed')}>
+            {null}
+          </Alert>
+          <div className="mt-2">
+            <Button variant="secondary" onClick={match.retry}>
+              {t('tryAgain')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {tooFewOnPage && (
+        <p className="type-body-small text-text-secondary mb-3">
+          {matchText('noScores')}
+        </p>
       )}
       {renderResults()}
       {!busy && rows.length > 0 && (

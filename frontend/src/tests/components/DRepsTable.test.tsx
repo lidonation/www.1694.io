@@ -93,6 +93,18 @@ beforeEach(() => {
   delegationState.lookup.mockClear();
 });
 
+const matchState = vi.hoisted(() => ({
+  value: null as ReturnType<
+    typeof import('@/components/directory/DirectoryMatchProvider').useDirectoryMatch
+  >,
+}));
+vi.mock('@/components/directory/DirectoryMatchProvider', () => ({
+  useDirectoryMatch: () => matchState.value,
+}));
+beforeEach(() => {
+  matchState.value = null;
+});
+
 const queryResult = vi.hoisted(() => ({
   loading: false,
   error: false,
@@ -770,4 +782,35 @@ describe('Into a profile and back (#298)', () => {
     expect(navigation.replace).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(storageKey)).toBeNull();
   });
+});
+
+test('confirmed ranked rows render while the public fallback is loading', () => {
+  const rankedPage = {
+    currentPage: 1,
+    totalPages: 1,
+    totalItems: 1,
+    data: [{ view: 'ranked', given_name: 'Ranked DRep' }],
+  };
+  matchState.value = {
+    ranked: { data: rankedPage, order: 'asc' },
+    data: rankedPage,
+    showColumn: true,
+    canSort: true,
+    loading: false,
+    failed: false,
+    prompt: null,
+    retry: vi.fn(),
+  };
+  queryResult.loading = true;
+  try {
+    render(<DRepsTable />);
+    expect(row('ranked')).toHaveTextContent('Ranked DRep');
+    expect(
+      within(screen.getByRole('table')).getByRole('columnheader', {
+        name: /match/i,
+      }),
+    ).toHaveAttribute('aria-sort', 'ascending');
+  } finally {
+    queryResult.loading = false;
+  }
 });

@@ -1,3 +1,4 @@
+import { DirectoryMatchProvider } from '@/components/directory/DirectoryMatchProvider';
 import { DirectoryFrame } from '@/components/directory/DirectoryFrame';
 import { Suspense } from 'react';
 import { DirectoryLoading } from '@/components/directory/DirectoryLoading';
@@ -6,7 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { isLocale } from '@/constants/locales';
 import { notFound } from 'next/navigation';
 import {
-  directoryCanonical,
+  directoryRouteCanonical,
   parseDirectoryState,
   type DirectorySearchParams,
 } from '@/lib/directory';
@@ -27,7 +28,7 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
     ...publicRouteMetadata(
       locale,
       '/dreps/list',
-      directoryCanonical(parseDirectoryState(await searchParams)),
+      directoryRouteCanonical(await searchParams),
     ),
   };
 }
@@ -38,12 +39,16 @@ export default async function DRepListPage({
 }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const state = parseDirectoryState(await searchParams);
+  const search = await searchParams;
+  const state = parseDirectoryState(search);
+  const requested = parseDirectoryState(search, true);
   return (
-    <DirectoryFrame>
-      <Suspense fallback={<DirectoryLoading page={state.page} />}>
-        <DirectoryResults state={state} />
-      </Suspense>
-    </DirectoryFrame>
+    <DirectoryMatchProvider state={requested}>
+      <DirectoryFrame>
+        <Suspense fallback={<DirectoryLoading page={state.page} />}>
+          <DirectoryResults state={state} />
+        </Suspense>
+      </DirectoryFrame>
+    </DirectoryMatchProvider>
   );
 }

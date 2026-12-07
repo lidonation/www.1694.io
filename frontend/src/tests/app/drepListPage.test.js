@@ -5,6 +5,12 @@ import DRepListPage, { generateMetadata } from '@/app/[locale]/dreps/list/page';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
 
+vi.mock('@/components/votingCenter/useVotingCenter', () => ({
+  useGovernanceSession: () => ({ data: null, isPending: false }),
+}));
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({ isPending: true }),
+}));
 vi.mock('next-intl/server', () => ({
   getTranslations: async ({ locale, namespace }) =>
     createTranslator({

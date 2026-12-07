@@ -669,6 +669,17 @@
     "signInFirst": "先にサインイン"
   },
   "directory": {
+    "match": {
+      "label": "一致度",
+      "count": "{shared} 件中 {matched} 件",
+      "tooFew": "共通 {shared} 件、件数不足",
+      "accessibleScore": "一致度 {percent}、共通のアクション {shared} 件中 {matched} 件",
+      "signIn": "ログインしてアクションに意思表示すると、各 DRep との一致度が表示されます。",
+      "signal": "投票センターでアクションに意思表示すると、各 DRep との一致度が表示されます。",
+      "loading": "一致度を読み込み中…",
+      "failed": "一致度を読み込めませんでした",
+      "noScores": "一致度を割合で表示するには、共通のアクションが 5 件以上必要です。"
+    },
     "title": "DRep",
     "lead": "委任代表者(DRep)は、委任された投票力でガバナンスアクションに投票します。ここで比較し、プロフィールを開いて実績を確認してから、プロフィールから委任してください。",
     "what": "DRepとは?",
@@ -713,7 +724,9 @@
         "delegators-desc": "委任者（多い順）",
         "delegators-asc": "委任者（少ない順）",
         "votes-desc": "投票数（多い順）",
-        "votes-asc": "投票数（少ない順）"
+        "votes-asc": "投票数（少ない順）",
+        "match-desc": "自分との一致度が高い順",
+        "match-asc": "自分との一致度が低い順"
       },
       "groups": {
         "onChainStatus": "ステータス",

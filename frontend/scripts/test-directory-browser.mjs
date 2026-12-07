@@ -372,6 +372,7 @@ try {
       'noindex, follow',
     ],
     ['?sort=votes&order=asc', '?sort=votes&order=asc', 'noindex, follow'],
+    ['?sort=match&order=asc', '?sort=match&order=asc', 'noindex, follow'],
   ]) {
     const dom = await html(`/en/dreps/list${search}`);
     const doc = dom.window.document;

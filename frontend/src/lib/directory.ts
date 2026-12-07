@@ -22,6 +22,7 @@ export type DirectoryParam =
 export const directoryPageSize = 24;
 
 const sorts = ['voting_power', 'live_stake', 'delegators', 'votes'] as const;
+export const directoryMatchSortOptions = ['match-desc', 'match-asc'] as const;
 const orders = ['desc', 'asc'] as const;
 const defaultSort = 'voting_power-desc';
 
@@ -34,7 +35,12 @@ const first = (value: string | string[] | undefined) =>
 const choice = (value: string | undefined, values: readonly string[]) =>
   values.includes(value) ? value : undefined;
 
-export function parseDirectoryState(params: DirectorySearchParams) {
+export function parseDirectoryState(
+  params: DirectorySearchParams,
+  matchEligible = false,
+) {
+  const requestedSort = first(params.sort);
+  const matchByDefault = requestedSort === 'match' && !matchEligible;
   const page = Number(first(params.page));
   const filters = Object.fromEntries(
     directoryFilters.map(({ key, param, values }) => [
@@ -45,8 +51,11 @@ export function parseDirectoryState(params: DirectorySearchParams) {
   return {
     query: first(params.s) || '',
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-    sort: choice(first(params.sort), sorts) || 'voting_power',
-    order: choice(first(params.order), orders) || 'desc',
+    sort:
+      requestedSort === 'match' && matchEligible
+        ? 'match'
+        : choice(requestedSort, sorts) || 'voting_power',
+    order: (!matchByDefault && choice(first(params.order), orders)) || 'desc',
     ...filters,
   };
 }
@@ -110,3 +119,7 @@ export function directoryCanonical(state: DirectoryState) {
   if (state.page > 1) params.set('page', String(state.page));
   return { query: params.toString(), indexable };
 }
+
+// Metadata describes the URL variant, independently of the visitor's session.
+export const directoryRouteCanonical = (params: DirectorySearchParams) =>
+  directoryCanonical(parseDirectoryState(params, true));

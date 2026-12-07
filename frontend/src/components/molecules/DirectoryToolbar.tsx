@@ -1,5 +1,7 @@
 'use client';
 
+import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
+
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
@@ -16,6 +18,7 @@ import {
   directoryFilterState,
   directoryFilters,
   directorySortOptions,
+  directoryMatchSortOptions,
 } from '@/lib/directory';
 import {
   DirectoryFilterSheet,
@@ -27,7 +30,13 @@ const ANY = 'any';
 export default function DirectoryToolbar() {
   const t = useTranslations('directory.toolbar');
   const list = useTranslations('directory.list');
-  const { state, write, externalSearch, isPending } = useDirectoryUrl();
+  const match = useDirectoryMatch();
+  const allowMatch = match?.canSort ?? false;
+  const { state, write, externalSearch, isPending } =
+    useDirectoryUrl(allowMatch);
+  const sortOptions = allowMatch
+    ? [...directorySortOptions, ...directoryMatchSortOptions]
+    : directorySortOptions;
   const applied = appliedDirectoryFilters(state);
   const searchForm = useRef<HTMLFormElement>(null);
   const composing = useRef(false);
@@ -180,7 +189,7 @@ export default function DirectoryToolbar() {
       </div>
       <SelectButton
         label={t('sortLabel')}
-        options={directorySortOptions.map((value) => ({
+        options={sortOptions.map((value) => ({
           value,
           label: t(`sortOptions.${value}`),
         }))}
