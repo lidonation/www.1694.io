@@ -1,3 +1,4 @@
+import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { AttachmentModule } from '../attachment/attachment.module';
 import { ProposalRecordService } from './proposal-record.service';
 import { ProposalsModule } from '../proposals/proposals.module';
@@ -14,6 +15,7 @@ import { ActionsProposalsController } from './actions-proposals.controller';
 @Module({
   imports: [
     AttachmentModule,
+    BlockfrostModule,
     FundingGroupsModule,
     ProposalsModule,
     BudgetSnapshotsModule,

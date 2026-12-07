@@ -10,6 +10,7 @@ import type {
   BudgetSnapshotReference,
 } from './budget-snapshot.contract';
 import { materializeBudgetClose } from './budget-snapshot';
+import type { DrepPollPowers } from '../funding-groups/drep-poll-powers';
 
 type CloseRow = {
   id: string;
@@ -19,6 +20,39 @@ type CloseRow = {
   threshold: BudgetCloseCapture['threshold'];
   powers: BudgetCloseCapture['powers'];
 };
+
+/**
+ * Freezes the close-time DRep powers of a `drep-poll` cycle the caller has just
+ * closed in this transaction. Returns false, writing nothing, for any other
+ * mechanism, a cycle that is not closed, or one already captured.
+ */
+export async function recordBudgetCycleClose(
+  manager: EntityManager,
+  group: string,
+  cycle: string,
+  capture: DrepPollPowers,
+): Promise<boolean> {
+  if (!manager.queryRunner?.isTransactionActive)
+    throw new Error('A close transaction is required.');
+  const rows: unknown[] = await manager.query(
+    `INSERT INTO budget_cycle_close(id,group_slug,cycle_slug,close_txid,captured_at,epoch,source,threshold,powers)
+     SELECT md5(c.group_slug||'/'||c.slug||'/'||txid_current()::text||'/'||clock_timestamp()::text),
+       c.group_slug,c.slug,txid_current(),clock_timestamp(),$3,$4,c.record->'pollThreshold',$5::jsonb
+     FROM funding_cycles c JOIN funding_groups g ON g.slug=c.group_slug
+     WHERE c.group_slug=$1 AND c.slug=$2 AND c.record->>'state'='closed'
+       AND g.record->'mechanism'->>'kind'='drep-poll'
+       AND NOT EXISTS(SELECT 1 FROM budget_cycle_close x WHERE x.group_slug=c.group_slug AND x.cycle_slug=c.slug)
+     RETURNING id`,
+    [
+      group,
+      cycle,
+      capture.epoch,
+      capture.source,
+      JSON.stringify(capture.powers),
+    ],
+  );
+  return rows.length > 0;
+}
 
 /** Internal producer hook only. The caller must fence the complete upstream cycle
  * response set at closure and call inside the very transaction changing cycle state.

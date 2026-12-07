@@ -82,9 +82,11 @@ Each job keeps running in `queue-backend`:
   refused with a `503` and the cycle stays open, so it can be closed again
   later. Existing `budget_cycle_close` rows and published results are
   untouched.
-- **Live poll weighting.** Before implementation, find every place that weights
-  an open `drep-poll` ballot by DRep power. Each must read the same
-  `drep-distribution` route for the current tip epoch, not `dreps`.
+- **Live poll weighting.** While a `drep-poll` cycle is open, a vote is
+  weighted, and eligibility shows the DRep's power, using the live
+  `amount` from `GET /api/v0/governance/dreps/{id}`. It never reads `dreps`. A
+  gateway `404` means the DRep has no power. Any other failure refuses the vote
+  with a `503` and records nothing.
 
 ### R3. The gateway is mandatory
 
@@ -276,7 +278,8 @@ table.
     source `gateway drep-distribution`.
   - A failure on any page returns `503`, writes no `budget_cycle_close` row,
     and leaves the cycle open. A second close then succeeds.
-  - Live poll weighting reads `drep-distribution`, never `dreps`.
+  - Live poll weighting reads the gateway DRep detail, never `dreps`; a gateway
+    `503` refuses the vote and records no weight.
   - `wallet-link-proof` and `budget-snapshots` keep their `queue-backend` schedules.
 - **R3.**
   - Startup fails without `CARDANO_API_URL`, `CARDANO_API_PROJECT_ID` or
