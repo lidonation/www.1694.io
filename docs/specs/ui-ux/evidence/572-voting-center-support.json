@@ -60,7 +60,7 @@
  },
  "structural": {
   "script": "docs/specs/ui-ux/checks/voting_center_support_boards.py",
-  "unit_tests": 17,
+  "unit_tests": 18,
   "checks": [
    {
     "id": "S1",
@@ -101,7 +101,7 @@
     "id": "S4",
     "check": "A report names its reason from five, says the chain copy and the answer stay, and for a note for the DRep only shares that one note's key with consent",
     "result": "pass",
-    "scope": "4 families x 8",
+    "scope": "3 families x 8",
     "failures": []
    },
    {
@@ -136,7 +136,7 @@
     "id": "S9",
     "check": "The checklist cites an Article or Appendix I on every item, is marked by the DRep only, gives no verdict, is saved with the draft and can be added to the rationale",
     "result": "pass",
-    "scope": "6 families x 8",
+    "scope": "5 families x 8",
     "failures": []
    },
    {
