@@ -35,6 +35,15 @@ function Score({
   );
 }
 
+const rationaleStatus = {
+  loading: 'loading',
+  unavailable: 'failed',
+  ready: null,
+} as const satisfies Record<
+  RationaleRateState['kind'],
+  'loading' | 'failed' | null
+>;
+
 export function ProfileScorecard({
   drepId,
   automatic = false,
@@ -54,6 +63,7 @@ export function ProfileScorecard({
   const publicText = useTranslations('profilePublic');
   const locale = useLocale();
   const format = new Intl.NumberFormat(locale);
+  const status = rationaleStatus[rationale.kind];
   return (
     <section className="bg-surface-raised border-border-subtle tablet:p-6 min-w-0 rounded-xl border p-5 wrap-anywhere">
       <h3 className="type-title-md mb-4">{t('title')}</h3>
@@ -98,11 +108,7 @@ export function ProfileScorecard({
                   role="status"
                   className={rationale.kind === 'ready' ? 'sr-only' : undefined}
                 >
-                  {rationale.kind === 'loading'
-                    ? t('loading')
-                    : rationale.kind === 'unavailable'
-                      ? t('failed')
-                      : ''}
+                  {status && t(status)}
                 </span>
                 {rationale.kind === 'ready' && (
                   <>

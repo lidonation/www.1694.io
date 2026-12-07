@@ -29,9 +29,7 @@ export function useDRepRationaleRate(id: string): RationaleRateState {
       return data;
     },
   });
-  return isLoading
-    ? { kind: 'loading' }
-    : data
-      ? { kind: 'ready', data }
-      : { kind: 'unavailable' };
+  if (isLoading) return { kind: 'loading' };
+  if (data) return { kind: 'ready', data };
+  return { kind: 'unavailable' };
 }
