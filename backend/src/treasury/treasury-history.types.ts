@@ -1,4 +1,3 @@
-
 export type TreasuryNetwork = 'mainnet' | 'preview';
 export type TreasuryIssue =
   | 'missing_opening'

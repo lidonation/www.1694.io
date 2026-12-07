@@ -45,9 +45,7 @@ describe('production site claim writer (PostgreSQL)', () => {
     } as QueryRunner);
   });
   beforeEach(async () => {
-    await db.query(
-      'TRUNCATE drep,signature,drep_site_event RESTART IDENTITY',
-    );
+    await db.query('TRUNCATE drep,signature,drep_site_event RESTART IDENTITY');
   });
   afterAll(async () => {
     if (db?.isInitialized) {

@@ -1,6 +1,7 @@
 /**
- * The staked-ada split as stored once per epoch by the delegation-stake-history
- * job. Coverage is the network's whole stored range; points are the period's.
+ * The staked-ada split stored once per epoch in `delegation_stake_epochs`. Its
+ * writer was removed with chain sync, so the range ends at the last stored
+ * epoch. Coverage is the network's whole stored range; points are the period's.
  */
 export const STAKED_HISTORY_SQL = `WITH held AS (
   SELECT * FROM delegation_stake_epochs WHERE network = $1

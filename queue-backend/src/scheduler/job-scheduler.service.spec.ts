@@ -13,8 +13,6 @@ describe('recurring scheduler compatibility', () => {
       Queues.DREP_VOTES_SYNC,
       Queues.TIMELINE_WATCHER,
       Queues.BUDGET_SNAPSHOTS,
-      Queues.TREASURY_HISTORY,
-      Queues.DELEGATION_STAKE_HISTORY,
       Queues.WALLET_LINK_PROOF,
       Queues.CIP179_INDEX,
     ];
@@ -22,12 +20,21 @@ describe('recurring scheduler compatibility', () => {
       add: vi.fn(),
       upsertJobScheduler: vi.fn().mockResolvedValue({ id: 'fixture' }),
     }));
+    const retired = [Queues.TREASURY_HISTORY, Queues.DELEGATION_STAKE_HISTORY];
+    const retiredMocks = retired.map(() => ({
+      upsertJobScheduler: vi.fn(),
+      removeJobScheduler: vi.fn().mockResolvedValue(true),
+    }));
     const module = await Test.createTestingModule({
       providers: [
         JobSchedulerService,
         ...queues.map((queue, index) => ({
           provide: getQueueToken(queue),
           useValue: mocks[index],
+        })),
+        ...retired.map((queue, index) => ({
+          provide: getQueueToken(queue),
+          useValue: retiredMocks[index],
         })),
       ],
     }).compile();
@@ -63,18 +70,6 @@ describe('recurring scheduler compatibility', () => {
       {},
     ]);
     expected.push([
-      'treasury-history-recurring',
-      '*/15 * * * *',
-      'treasury-history-job',
-      {},
-    ]);
-    expected.push([
-      'delegation-stake-history-recurring',
-      '7,22,37,52 * * * *',
-      'delegation-stake-history-job',
-      {},
-    ]);
-    expected.push([
       'wallet-link-proof-recurring',
       '*/2 * * * *',
       'wallet-link-proof-job',
@@ -96,6 +91,15 @@ describe('recurring scheduler compatibility', () => {
         expect.objectContaining({ name, data }),
       );
     });
+    // Their consumers were removed, so boot deletes the Redis schedulers instead.
+    expect(retiredMocks[0].upsertJobScheduler).not.toHaveBeenCalled();
+    expect(retiredMocks[0].removeJobScheduler).toHaveBeenCalledWith(
+      'treasury-history-recurring',
+    );
+    expect(retiredMocks[1].upsertJobScheduler).not.toHaveBeenCalled();
+    expect(retiredMocks[1].removeJobScheduler).toHaveBeenCalledWith(
+      'delegation-stake-history-recurring',
+    );
     await module.close();
   });
 });

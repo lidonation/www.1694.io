@@ -4,6 +4,15 @@ import { Queue } from 'bullmq';
 import { Queues } from '../queue.types';
 import schedules from './recurring-jobs.json';
 
+/** Schedulers whose consumers were removed; boot deletes them from Redis. */
+export const RETIRED_SCHEDULERS = [
+  { queue: Queues.TREASURY_HISTORY, id: 'treasury-history-recurring' },
+  {
+    queue: Queues.DELEGATION_STAKE_HISTORY,
+    id: 'delegation-stake-history-recurring',
+  },
+] as const;
+
 @Injectable()
 export class JobSchedulerService implements OnModuleInit {
   private readonly logger = new Logger(JobSchedulerService.name);
@@ -44,8 +53,6 @@ export class JobSchedulerService implements OnModuleInit {
         [Queues.PROPOSALS_SYNC]: this.proposalsSyncQueue,
         [Queues.DREP_VOTES_SYNC]: this.drepVotesSyncQueue,
         [Queues.TIMELINE_WATCHER]: this.timelineWatcherQueue,
-        [Queues.TREASURY_HISTORY]: this.treasuryHistoryQueue,
-        [Queues.DELEGATION_STAKE_HISTORY]: this.delegationStakeHistoryQueue,
         [Queues.WALLET_LINK_PROOF]: this.walletLinkProofQueue,
         [Queues.CIP179_INDEX]: this.cip179IndexQueue,
       };
@@ -63,6 +70,13 @@ export class JobSchedulerService implements OnModuleInit {
         );
         this.logger.log(`Scheduled recurring job ${job.id} (${job.pattern})`);
       }
+      const retired: Record<string, Queue> = {
+        [Queues.TREASURY_HISTORY]: this.treasuryHistoryQueue,
+        [Queues.DELEGATION_STAKE_HISTORY]: this.delegationStakeHistoryQueue,
+      };
+      for (const { queue, id } of RETIRED_SCHEDULERS)
+        if (await retired[queue].removeJobScheduler(id))
+          this.logger.log(`Removed retired recurring job ${id}`);
     } catch (error) {
       this.logger.error(
         `Failed to schedule recurring jobs: ${error instanceof Error ? error.message : 'unknown scheduler error'}`,
