@@ -30,7 +30,9 @@ export function compareDrepMatches(
   right: DrepMatch | null,
   order: string,
 ) {
-  const tie = a < b ? -1 : a > b ? 1 : 0;
+  let tie = 0;
+  if (a < b) tie = -1;
+  if (a > b) tie = 1;
   if (!left || !right) return Number(!left) - Number(!right) || tie;
   const scored =
     Number(left.percentage === null) - Number(right.percentage === null);
