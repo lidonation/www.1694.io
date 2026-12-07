@@ -45,7 +45,11 @@ export const unifiedLoginSchema = z
     address: z.string().min(1).nullish(),
   })
   .superRefine((input, context) => {
-    if (input.method !== LoginMethod.CARDANO_SIGNER) return;
+    if (
+      input.method !== LoginMethod.CARDANO_SIGNER &&
+      !(input.method === LoginMethod.HOT_WALLET && input.challengeId)
+    )
+      return;
     if (!input.challengeId)
       context.addIssue({
         code: 'custom',
@@ -71,6 +75,7 @@ export type UnifiedLoginDto = z.infer<typeof unifiedLoginSchema>;
 
 export class JwtPayload {
   jti?: string;
+  browserWalletChallengeVerified?: true;
   loginMethod?: LoginMethod;
   iat?: number;
   exp?: number;

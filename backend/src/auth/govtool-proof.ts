@@ -20,6 +20,7 @@ export async function verifyGovtoolProof(input: {
   key: string;
   signature: string;
   message: string;
+  networkId?: number;
 }) {
   const key = decode(input.key);
   const cose = decode(input.signature);
@@ -71,7 +72,16 @@ export async function verifyGovtoolProof(input: {
     !(
       address.equals(identifierBytes) ||
       (isDrep &&
-        address.equals(Buffer.concat([Buffer.from([0x22]), identifierBytes])))
+        (address.equals(
+          Buffer.concat([Buffer.from([0x22]), identifierBytes]),
+        ) ||
+          (input.networkId !== undefined &&
+            address.equals(
+              Buffer.concat([
+                Buffer.from([0x60 | input.networkId]),
+                identifierBytes,
+              ]),
+            ))))
     )
   )
     throw new Error('Wrong address');

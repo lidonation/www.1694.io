@@ -85,7 +85,7 @@ describe.skipIf(!databaseUrl)(
       },
     );
     const cookies = (i: number, patch = {}) =>
-      `${SESSION_COOKIE}=${jwt.sign({ sub: i + 1, stakeKey: actors[i], loginMethod: 'hot_wallet', ...patch }, { expiresIn: '1h' })}`;
+      `${SESSION_COOKIE}=${jwt.sign({ sub: i + 1, stakeKey: actors[i], loginMethod: 'hot_wallet', browserWalletChallengeVerified: true, ...patch }, { expiresIn: '1h' })}`;
     const http = () => request(app.getHttpServer() as Server);
     const post = (url: string, i = 1) =>
       http().post(url).set('Origin', origin).set('Cookie', cookies(i));

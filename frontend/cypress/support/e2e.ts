@@ -28,6 +28,19 @@ beforeEach(() => {
     throw new Error(`Unstubbed API request: ${request.method} ${request.url}`);
   });
   cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });
+  cy.intercept(
+    'POST',
+    `${backend}/auth/browser-wallet/challenge`,
+    (request) => {
+      request.reply({
+        challengeId: '21ad55eb-5d15-4ae3-a447-35451321e033',
+        expiresAt: '2099-01-01',
+        networkId: 0,
+        dataHex: 'aabb',
+        stakeAddress: request.body.stakeAddress,
+      });
+    },
+  );
   cy.intercept('POST', `${backend}/auth/logout`, { success: true });
   cy.intercept('GET', `${backend}/entities/*/me`, {
     state: 'not_signed_in',

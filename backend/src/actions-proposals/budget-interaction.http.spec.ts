@@ -32,7 +32,12 @@ describe('budget discussion HTTP boundary', () => {
   };
   const token = (secret = 'budget-test-only', expiresIn = 3600) =>
     new JwtService({ secret }).sign(
-      { sub: 1, stakeKey: 'stakeA', loginMethod: 'hot_wallet' },
+      {
+        sub: 1,
+        stakeKey: 'stakeA',
+        loginMethod: 'hot_wallet',
+        browserWalletChallengeVerified: true,
+      },
       { expiresIn },
     );
   const cookie = () => `${SESSION_COOKIE}=${token()}`;

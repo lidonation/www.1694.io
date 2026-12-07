@@ -13,6 +13,7 @@ import { CardanoSignerService } from './cardano-signer.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { configureSessionSecurity, SESSION_COOKIE } from './session-cookie';
 import { JwtAuthGuard } from './guards/jwt.guard';
+import { GOVERNANCE_COOKIE } from './governance-session.contract';
 
 @Controller('session-cookie-test')
 class ProtectedController {
@@ -78,6 +79,7 @@ beforeAll(async () => {
     stakeKey,
     signatureKey: 'a4',
     loginMethod: 'hot_wallet',
+    browserWalletChallengeVerified: true,
     exp: Date.parse(expiresAt) / 1000,
   });
   app = module.createNestApplication({ logger: false });
@@ -132,6 +134,19 @@ it('authenticates only by cookie and exposes safe session metadata', async () =>
       .set('Cookie', cookie)
       .expect(401);
   }
+});
+it('rejects browser-wallet sessions minted before the challenge requirement', async () => {
+  const legacy = new JwtService({ secret: 'test-only-secret' }).sign({
+    sub: 1,
+    stakeKey,
+    signatureKey: 'a4',
+    loginMethod: 'hot_wallet',
+    exp: Date.parse(expiresAt) / 1000,
+  });
+  await request(app.getHttpServer())
+    .get('/auth/session')
+    .set('Cookie', `${SESSION_COOKIE}=${legacy}`)
+    .expect(401);
 });
 it('rejects missing, null and unlisted origins before mutations, including login and logout', async () => {
   for (const path of ['/auth/login', '/auth/logout']) {
@@ -192,6 +207,9 @@ it('clears the same cookie on logout even when already signed out', async () => 
   expect(response.headers['set-cookie'][0]).toContain(`${SESSION_COOKIE}=;`);
   expect(response.headers['set-cookie'][0]).toContain(
     'Expires=Thu, 01 Jan 1970',
+  );
+  expect(response.headers['set-cookie']).toEqual(
+    expect.arrayContaining([expect.stringContaining(`${GOVERNANCE_COOKIE}=;`)]),
   );
 });
 it('fails startup on missing or wildcard origin configuration', () => {

@@ -46,6 +46,7 @@ export interface AccountInfo {
   registeredStakeKeysListState?: string[];
   balance?: string;
   loginCredentials?: {
+    challengeId?: string;
     signature: string;
     key: string;
   } | null;

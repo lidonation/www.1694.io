@@ -1,3 +1,4 @@
+import { requestBrowserWalletChallenge } from '@/services/requests/browserWalletChallenge';
 import { createWalletSession } from '../walletSession';
 import { clearLegacyGovtoolStorage } from '../govtoolStorage';
 import type { BrowserWallet } from '@meshsdk/core';
@@ -229,9 +230,16 @@ export class CardanoMeshProvider implements AuthenticationProvider {
     let loginCredentials = null;
 
     if (!params?.silent) {
-      // IMPORTANT: The backend expects this exact message
-      const message = 'Please verify your identity';
-      const payloadHex = Buffer.from(message).toString('hex');
+      const challenge = await requestBrowserWalletChallenge(
+        stakeKeyBech32,
+        params.signal,
+      );
+      if (
+        challenge.stakeAddress !== stakeKeyBech32 ||
+        challenge.networkId !== CONFIGURED_NETWORK_ID
+      ) {
+        throw new Error('Challenge does not match the connected wallet');
+      }
 
       params?.signal?.throwIfAborted();
       params?.onSigning?.(stakeKeyBech32);
@@ -245,9 +253,10 @@ export class CardanoMeshProvider implements AuthenticationProvider {
       try {
         const signedData = await signingSession.api.signData(
           stakeKeyHex,
-          payloadHex,
+          challenge.dataHex,
         );
         loginCredentials = {
+          challengeId: challenge.challengeId,
           signature: signedData.signature,
           key: signedData.key,
         };

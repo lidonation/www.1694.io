@@ -32,7 +32,7 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
     const schema = `notes_${randomUUID().replaceAll('-', '')}`;
     const jwt = new JwtService({ secret: 'notes-write-test-only' });
     const cookie = (id = 1) =>
-      `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey: `stake${id}`, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+      `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey: `stake${id}`, loginMethod: 'hot_wallet', browserWalletChallengeVerified: true }, { expiresIn: '1h' })}`;
     const post = (path: string, body: object, actor = 1) =>
       request(app.getHttpServer() as Server)
         .post(path)
