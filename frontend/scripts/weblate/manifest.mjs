@@ -46,6 +46,23 @@ export const mboNamespaces = [
   'mboDetail',
   'mboProcess',
 ];
+/** Public Entities page namespaces the Entities capture suite shows (#523). */
+export const entityNamespaces = [
+  'entityDirectory',
+  'entityParts',
+  'entityProfile',
+  'entityOwnership',
+  'entityRecord',
+  'entityClaim',
+  'entityDispute',
+];
+const requiredSurfaces = [
+  ['Notes', notesNamespaces],
+  ['governance', governanceNamespaces],
+  ['proposal', proposalNamespaces],
+  ['MBOs & Groups', mboNamespaces],
+  ['Entities', entityNamespaces],
+];
 export function validateManifest(manifest, catalog) {
   if (
     manifest.version !== 1 ||
@@ -101,42 +118,17 @@ export function validateManifest(manifest, catalog) {
     const missing = required.filter((key) => !keys.has(key));
     if (missing.length)
       throw new Error(`Missing ${width}px coverage: ${missing.join(', ')}`);
-    for (const namespace of notesNamespaces) {
-      const prefix = `${namespace}.`;
-      if (
-        knownKeys.some((key) => key.startsWith(prefix)) &&
-        ![...keys].some((key) => key.startsWith(prefix))
-      )
-        throw new Error(`Missing Notes surface at ${width}px: ${namespace}`);
-    }
-    for (const namespace of governanceNamespaces) {
-      const prefix = `${namespace}.`;
-      if (
-        knownKeys.some((key) => key.startsWith(prefix)) &&
-        ![...keys].some((key) => key.startsWith(prefix))
-      )
-        throw new Error(
-          `Missing governance surface at ${width}px: ${namespace}`,
-        );
-    }
-    for (const namespace of proposalNamespaces) {
-      const prefix = `${namespace}.`;
-      if (
-        knownKeys.some((key) => key.startsWith(prefix)) &&
-        ![...keys].some((key) => key.startsWith(prefix))
-      )
-        throw new Error(`Missing proposal surface at ${width}px: ${namespace}`);
-    }
-    for (const namespace of mboNamespaces) {
-      const prefix = `${namespace}.`;
-      if (
-        knownKeys.some((key) => key.startsWith(prefix)) &&
-        ![...keys].some((key) => key.startsWith(prefix))
-      )
-        throw new Error(
-          `Missing MBOs & Groups surface at ${width}px: ${namespace}`,
-        );
-    }
+    for (const [surface, namespaces] of requiredSurfaces)
+      for (const namespace of namespaces) {
+        const prefix = `${namespace}.`;
+        if (
+          knownKeys.some((key) => key.startsWith(prefix)) &&
+          ![...keys].some((key) => key.startsWith(prefix))
+        )
+          throw new Error(
+            `Missing ${surface} surface at ${width}px: ${namespace}`,
+          );
+      }
     if (![...keys].some((key) => key.startsWith('timeline.')))
       throw new Error(`No Timeline strings captured at ${width}px`);
   }

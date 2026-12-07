@@ -209,7 +209,8 @@ export class EntityClaimsService {
       const id = randomUUID(),
         token = randomBytes(32).toString('hex');
       // Send before writing: the claim's foreign key would otherwise hold a share lock on the entity row for the whole SMTP attempt.
-      await this.mail.send(input.email, entity.name, id, token);
+      const locale = input.locale ?? 'en';
+      await this.mail.send(input.email, entity.name, id, token, locale);
       await m.query(
         'DELETE FROM entity_claim_codes WHERE entity_id=$1 AND stake_key=$2',
         [entity.id, stakeKey],
@@ -227,7 +228,7 @@ export class EntityClaimsService {
           input.publishedCodeUrl,
           input.note,
           digest(token),
-          input.locale ?? 'en',
+          locale,
           checkedDomain,
         ],
       );
@@ -256,8 +257,10 @@ export class EntityClaimsService {
   async resend(id: string, stakeKey: string) {
     await this.rate(stakeKey, 'email');
     return this.db.transaction(async (m) => {
-      const [claim] = await m.query<{ email: string; entity_id: string }[]>(
-        `SELECT email,entity_id FROM entity_claims WHERE id=$1 AND stake_key=$2 AND state='submitted' AND email_confirmed_at IS NULL FOR UPDATE`,
+      const [claim] = await m.query<
+        { email: string; entity_id: string; locale: MessageLocale }[]
+      >(
+        `SELECT email,entity_id,message_locale AS locale FROM entity_claims WHERE id=$1 AND stake_key=$2 AND state='submitted' AND email_confirmed_at IS NULL FOR UPDATE`,
         [id, stakeKey],
       );
       if (!claim) throw new NotFoundException();
@@ -270,7 +273,7 @@ export class EntityClaimsService {
         `UPDATE entity_claims SET token_hash=$2,token_expires_at=clock_timestamp()+${LINK_TTL} WHERE id=$1`,
         [id, digest(token)],
       );
-      await this.mail.send(claim.email, name, id, token);
+      await this.mail.send(claim.email, name, id, token, claim.locale);
       return { sent: true };
     });
   }

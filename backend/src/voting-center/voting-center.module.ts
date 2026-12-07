@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ActionSurveysModule } from '../action-surveys/action-surveys.module';
 import { AuthModule } from '../auth/auth.module';
+import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { IpfsModule } from '../ipfs/ipfs.module';
 import { VotingCenterFeesModule } from '../voting-center-fees/voting-center-fees.module';
 import { DrepVoteController } from './drep-vote.controller';
+import { NoteKeyAnnouncementController } from './note-key-announcement.controller';
 import { RationaleController } from './rationale.controller';
 import { DrepQueueController } from './drep-queue.controller';
 import { DrepQueueService } from './drep-queue.service';
@@ -13,9 +15,15 @@ import { DrepQueueService } from './drep-queue.service';
     AuthModule,
     ActionSurveysModule,
     IpfsModule,
+    BlockfrostModule,
     VotingCenterFeesModule,
   ],
-  controllers: [DrepQueueController, RationaleController, DrepVoteController],
+  controllers: [
+    DrepQueueController,
+    RationaleController,
+    NoteKeyAnnouncementController,
+    DrepVoteController,
+  ],
   providers: [DrepQueueService],
 })
 export class VotingCenterModule {}
