@@ -109,7 +109,9 @@ build_frontend:
       if [ "${PUBLISH_LATEST:-false}" = "true" ]; then
         TAGS="$TAGS -t $IMAGE:latest"
       fi
-      docker buildx build --network host --allow network.host -f frontend/Dockerfile $TAGS \
+      # Keep --allow joined: the runner docker wrapper only knows separated
+      # values for the options it lists, and would treat network.host as a context.
+      docker buildx build --network host --allow=network.host -f frontend/Dockerfile $TAGS \
         --cache-from "type=registry,ref=$IMAGE:buildcache-$CI_COMMIT_REF_SLUG" \
         --cache-from "type=registry,ref=$IMAGE:buildcache-release-2-0-0" \
         --cache-to "type=registry,ref=$IMAGE:buildcache-$CI_COMMIT_REF_SLUG,mode=max,ignore-error=true" \
