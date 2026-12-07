@@ -4,20 +4,32 @@ import {
   sendEntityMail,
   smtpSettings,
 } from '../entity-messages/entity-mail-transport';
-
-/** Draft v1: delivery is disabled until a human approves this exact wording. */
-export const claimConfirmationText = (entity: string, link: string) =>
-  `Confirm your email address for your claim to manage ${entity} on 1694.io.\n\nOpen this single-use link to confirm your email address:\n${link}\n\nThe link expires in 24 hours. Confirming your email does not approve your claim. A person at Lido Nation must check it.\n\nIf you did not ask to manage this profile, ignore this email. No claim will enter review without confirmation.\n`;
+import type { MessageLocale } from '../entity-messages/entity-message.contract';
+import {
+  claimConfirmationCopy,
+  claimConfirmationText,
+} from './claim-mail-copy';
 
 @Injectable()
 export class ClaimMailService {
   constructor(private readonly config: ConfigService) {}
 
-  async send(to: string, entity: string, claimId: string, token: string) {
+  async send(
+    to: string,
+    entity: string,
+    claimId: string,
+    token: string,
+    locale: MessageLocale = 'en',
+  ) {
     const get = (key: string) => this.config.get<string>(key);
+    const approvals = new Set(
+      get('CLAIM_MAIL_TEXT_APPROVED')
+        ?.split(',')
+        .map((entry) => entry.trim()),
+    );
     if (
       get('CLAIM_MAIL_ENABLED') !== 'true' ||
-      get('CLAIM_MAIL_TEXT_APPROVED') !== 'v1'
+      !approvals.has(claimConfirmationCopy.en.version)
     )
       throw new ServiceUnavailableException(
         'Claim confirmation email is not enabled.',
@@ -45,11 +57,16 @@ export class ClaimMailService {
     }
     // The frontend reads the fragment and POSTs it: tokens never enter access logs or referrers.
     url.hash = new URLSearchParams({ claimId, token }).toString();
+    const approvedLocale = approvals.has(
+      `${locale}:${claimConfirmationCopy[locale].version}`,
+    )
+      ? locale
+      : 'en';
     try {
       await sendEntityMail(settings, {
         to,
-        subject: 'Confirm your email for an entity claim on 1694.io',
-        text: claimConfirmationText(entity, url.toString()),
+        subject: claimConfirmationCopy[approvedLocale].subject,
+        text: claimConfirmationText(entity, url.toString(), approvedLocale),
       });
     } catch {
       throw new ServiceUnavailableException(

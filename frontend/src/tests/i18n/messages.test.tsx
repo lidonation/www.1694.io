@@ -271,6 +271,7 @@ describe('catalog-wide translation guards', () => {
       'Administrator',
       'Always abstain',
       'Always no confidence',
+      'Cardano Entities',
       'Committee update',
       'Constitutional Committee',
       'Counted as Abstain',

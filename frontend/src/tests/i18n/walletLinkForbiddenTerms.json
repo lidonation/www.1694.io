@@ -1,0 +1,38 @@
+{
+  "en": {
+    "verified": ["verified"],
+    "owner": ["owner"],
+    "submitter": ["submitter"],
+    "author": ["author"]
+  },
+  "de": {
+    "verified": ["verifiziert"],
+    "owner": ["Eigentümer", "Inhaber", "Besitzer"],
+    "submitter": ["Einreicher"],
+    "author": ["Autor", "Verfasser"]
+  },
+  "ja": {
+    "verified": ["検証済み", "認証済み"],
+    "owner": ["所有者"],
+    "submitter": ["提出者"],
+    "author": ["著者", "作成者"]
+  },
+  "sw": {
+    "verified": ["imethibitishwa", "imethibitishwa rasmi"],
+    "owner": ["mmiliki"],
+    "submitter": ["mwasilishaji"],
+    "author": ["mwandishi"]
+  },
+  "vi": {
+    "verified": ["đã xác minh"],
+    "owner": ["chủ sở hữu"],
+    "submitter": ["người gửi", "người nộp"],
+    "author": ["tác giả"]
+  },
+  "zh": {
+    "verified": ["已验证", "已认证"],
+    "owner": ["所有者", "拥有者"],
+    "submitter": ["提交者", "提交人"],
+    "author": ["作者", "撰写者"]
+  }
+}

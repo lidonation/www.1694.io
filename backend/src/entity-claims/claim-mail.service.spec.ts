@@ -1,7 +1,8 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { createTransport } from 'nodemailer';
-import { ClaimMailService, claimConfirmationText } from './claim-mail.service';
+import { ClaimMailService } from './claim-mail.service';
+import { claimConfirmationText } from './claim-mail-copy';
 
 vi.mock('nodemailer', () => ({ createTransport: vi.fn() }));
 const sendMail = vi.fn(() => Promise.resolve({}));
@@ -80,4 +81,52 @@ it('does not expose SMTP error text or a token in failures', async () => {
     'The confirmation email could not be sent. Please try again.',
   );
   expect(close).toHaveBeenCalledOnce();
+});
+
+it.each([
+  ['de', 'Bestätige'],
+  ['ja', 'メールアドレス'],
+  ['sw', 'Thibitisha'],
+  ['vi', 'Xác nhận'],
+  ['zh', '确认'],
+] as const)(
+  'uses approved %s copy and preserves the exact entity name and confirmation link',
+  async (locale, subjectText) => {
+    const entity = '名称 {link} $&';
+    await mail({ CLAIM_MAIL_TEXT_APPROVED: `v1,${locale}:v1` }).send(
+      'person@example.org',
+      entity,
+      'claim-id',
+      'abc',
+      locale,
+    );
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        subject: expect.stringContaining(subjectText),
+        text: expect.stringContaining(entity),
+      }),
+    );
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining(
+          'https://preview.1694.io/entities/claim/confirm#claimId=claim-id&token=abc',
+        ),
+      }),
+    );
+  },
+);
+
+it('uses only approved copy, falling back to English until the requested locale is approved', async () => {
+  await mail({ CLAIM_MAIL_TEXT_APPROVED: 'v1,de:v0' }).send(
+    'person@example.org',
+    'Example',
+    'claim-id',
+    'abc',
+    'de',
+  );
+  expect(sendMail).toHaveBeenCalledWith(
+    expect.objectContaining({
+      subject: 'Confirm your email for an entity claim on 1694.io',
+    }),
+  );
 });

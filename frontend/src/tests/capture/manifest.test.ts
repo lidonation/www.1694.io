@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, test } from 'vitest';
 import {
+  entityNamespaces,
   mboNamespaces,
   notesNamespaces,
   validateManifest,
@@ -216,4 +217,42 @@ test('a catalog with MBOs & Groups requires each MBO namespace at both review wi
         extended,
       ),
     ).toThrow(`1280px: ${namespace}`);
+});
+
+test('a catalog with Entities requires each public Entities namespace at both review widths', () => {
+  const extended = {
+    ...catalog,
+    ...Object.fromEntries(
+      entityNamespaces.map((name) => [name, { title: 'UI text' }]),
+    ),
+  };
+  expect(() => validateManifest({ version: 1, screenshots }, extended)).toThrow(
+    'Entities',
+  );
+  const complete = screenshots.map((image) => ({
+    ...image,
+    keys: [...image.keys, ...entityNamespaces.map((name) => `${name}.title`)],
+  }));
+  expect(
+    validateManifest({ version: 1, screenshots: complete }, extended),
+  ).toBeTruthy();
+  for (const namespace of entityNamespaces)
+    expect(() =>
+      validateManifest(
+        {
+          version: 1,
+          screenshots: complete.map((image) =>
+            image.width === 375
+              ? {
+                  ...image,
+                  keys: image.keys.filter(
+                    (key) => key !== `${namespace}.title`,
+                  ),
+                }
+              : image,
+          ),
+        },
+        extended,
+      ),
+    ).toThrow(`375px: ${namespace}`);
 });

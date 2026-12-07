@@ -291,6 +291,8 @@ function Actions({ profile }: { profile: Profile }) {
 }
 
 function ProposalRow({ proposal }: { proposal: EntityProfileProposal }) {
+  const t = useProfileTranslations();
+  const { interfaceLabel, label } = proposal.status;
   return (
     <li className="border-border-subtle py-space-4 gap-space-2 flex min-w-0 flex-col border-b last:border-b-0">
       <div className="gap-space-3 flex min-w-0 flex-wrap items-start justify-between">
@@ -301,9 +303,14 @@ function ProposalRow({ proposal }: { proposal: EntityProfileProposal }) {
         >
           <Link href={proposalPath(proposal.id)}>{proposal.title}</Link>
         </span>
-        <span translate="no" lang="und">
+        <span
+          translate={interfaceLabel ? undefined : 'no'}
+          lang={interfaceLabel ? undefined : 'und'}
+        >
           <Badge kind="neutral" outlined>
-            {proposal.status.label}
+            {interfaceLabel
+              ? t(`proposals.fundingStatus.${interfaceLabel}`)
+              : label}
           </Badge>
         </span>
       </div>

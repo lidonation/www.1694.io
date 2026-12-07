@@ -48,7 +48,11 @@ export const entityProposalSchema = z.object({
   title: z.string(),
   group: z.object({ slug: z.string(), name: z.string() }),
   cycle: z.object({ slug: z.string(), label: z.string() }),
-  status: z.object({ key: z.string(), label: z.string() }),
+  status: z.object({
+    key: z.string(),
+    label: z.string(),
+    interfaceLabel: z.enum(['funded', 'not-funded']).optional(),
+  }),
 });
 
 const figureSource = z.discriminatedUnion('kind', [
