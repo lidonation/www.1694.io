@@ -280,6 +280,10 @@ export class GovernanceActionAnalyticsService {
         voting.push({ epoch, count });
       }
     }
+    const actionReasons: string[] = [];
+    if (!ledger) actionReasons.push('gateway_proposals_unavailable');
+    else if (!known) actionReasons.push('proposal_facts_incomplete');
+    else if (through < to) actionReasons.push('proposals_behind');
     const actions = part(
       source(ACTION_SOURCE, sourceInfo),
       known && through !== null && through >= from
@@ -294,13 +298,7 @@ export class GovernanceActionAnalyticsService {
             from,
           )
         : null,
-      !ledger
-        ? ['gateway_proposals_unavailable']
-        : !known
-          ? ['proposal_facts_incomplete']
-          : through < to
-            ? ['proposals_behind']
-            : [],
+      actionReasons,
     );
     const deposits = await this.treasury.read(first, to);
     const newest = deposits.reduce<(typeof deposits)[number] | null>(
@@ -316,20 +314,22 @@ export class GovernanceActionAnalyticsService {
         ? { latest_epoch: newest.tipEpoch, read_at: newest.updatedAt }
         : null,
     );
-    const depositPart =
-      first > to
-        ? part(depositSource, [])
-        : part(
-            depositSource,
-            deposits.length
-              ? deposits.map(({ epoch, amount }) => ({ epoch, amount }))
-              : null,
-            deposits.length === 0
-              ? ['deposit_history_unavailable']
-              : deposits.length < to - first + 1
-                ? ['deposit_history_gap']
-                : [],
-          );
+    const depositReasons: string[] = [];
+    if (first <= to) {
+      if (deposits.length === 0)
+        depositReasons.push('deposit_history_unavailable');
+      else if (deposits.length < to - first + 1)
+        depositReasons.push('deposit_history_gap');
+    }
+    const depositData = deposits.map(({ epoch, amount }) => ({
+      epoch,
+      amount,
+    }));
+    const depositPart = part(
+      depositSource,
+      first <= to && deposits.length === 0 ? null : depositData,
+      depositReasons,
+    );
     if (actions.data === null && depositPart.data === null)
       throw new ServiceUnavailableException(
         'Governance action analytics are unavailable',

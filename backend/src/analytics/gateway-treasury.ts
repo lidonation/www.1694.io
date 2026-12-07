@@ -13,7 +13,7 @@ import {
 } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import { cachedChainEpoch } from '../governance/profile-metrics';
-import { DEFAULT_PERIOD_EPOCHS } from './analytics-period';
+import { DEFAULT_PERIOD_EPOCHS, MAX_PERIOD_EPOCHS } from './analytics-period';
 
 export const ACTIONS_ON_RECORD_FROM = 507;
 export const TREASURY_CURRENT_TTL = 60;
@@ -33,6 +33,7 @@ export type GatewayDeposit = {
 export class GatewayTreasury implements OnApplicationBootstrap {
   private readonly logger = new Logger(GatewayTreasury.name);
   private readonly loading = new Map<number, Promise<GatewayDeposit | null>>();
+  private readonly failedUntil = new Map<number, number>();
   private nextWarningAt = 0;
   private active = 0;
   private readonly waiting: (() => void)[] = [];
@@ -73,10 +74,19 @@ export class GatewayTreasury implements OnApplicationBootstrap {
   }
 
   private readEpoch(epoch: number): Promise<GatewayDeposit | null> {
+    const now = Date.now();
+    for (const [failedEpoch, until] of this.failedUntil)
+      if (until <= now) this.failedUntil.delete(failedEpoch);
+    if (this.failedUntil.has(epoch)) return Promise.resolve(null);
     const pending = this.loading.get(epoch);
     if (pending !== undefined) return pending;
     const read = this.withReadSlot(() => this.load(epoch))
       .catch((error: unknown) => {
+        // Avoid spending the shared chain budget on the same unavailable pot
+        // for every visitor. Bound memory even across disjoint requested ranges.
+        if (this.failedUntil.size >= MAX_PERIOD_EPOCHS)
+          this.failedUntil.delete(this.failedUntil.keys().next().value);
+        this.failedUntil.set(epoch, Date.now() + TREASURY_CURRENT_TTL * 1000);
         this.warn(error);
         return null;
       })

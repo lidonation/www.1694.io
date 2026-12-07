@@ -37,7 +37,9 @@ requests with an empty cache; an epoch transition adds at most one read to
 promote an expired near-tip key. An arbitrary uncached date range costs one
 call per missing epoch (up to 4,096 by the API limit, or fewer in the actual
 on-record window). These are worst-case costs for this slice, not measured
-system totals. Cache misses on failed treasury reads can recur, and the
+system totals. Failed treasury epochs back off for 60 seconds per process (at most 4,096
+failed-epoch entries are retained); gaps remain absent rather than becoming
+zero-valued pots. After the backoff, misses can recur, and the
 application-wide `RequestBudget` still applies. Multiple processes and the
 other gateway consumers share the 20,000/day ceiling: measure the real
 network budget before approving the full migration.
