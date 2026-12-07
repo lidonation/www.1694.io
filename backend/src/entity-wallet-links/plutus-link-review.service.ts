@@ -1,6 +1,5 @@
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { EntityMessages } from '../entity-messages/entity-messages';
 import { EntityRecordsRepository } from '../entity-registry/entity-records.repository';
@@ -11,7 +10,8 @@ import type {
   WalletLinkMetadata,
 } from './entity-wallet-links.contract';
 import { actionSummary } from './entity-wallet-links.public';
-import { PLUTUS_QUEUE_SQL } from './entity-wallet-links.sql';
+import { PLUTUS_QUEUE_SQL, PLUTUS_REVIEW_SQL } from './entity-wallet-links.sql';
+import { upsertLiveLink } from './entity-wallet-links.writes';
 
 type QueueRow = {
   id: string;
@@ -106,7 +106,7 @@ export class PlutusLinkReviewService {
         found.entityId,
       ]);
       const [row] = await m.query<QueueRow[]>(
-        `${PLUTUS_QUEUE_SQL.replace('LIMIT 100', '')} FOR UPDATE OF a`,
+        `${PLUTUS_REVIEW_SQL} FOR UPDATE OF a`,
         [reviewer.network, id],
       );
       if (!row)
@@ -130,35 +130,15 @@ export class PlutusLinkReviewService {
         `UPDATE entity_wallet_link_attempts SET state='proved',decided_at=clock_timestamp() WHERE id=$1`,
         [id],
       );
-      const [live] = await m.query<{ id: string }[]>(
-        `SELECT id::text FROM entity_wallet_links WHERE entity_id=$1 AND network=$2 AND action_ref=$3 AND state='linked' FOR UPDATE`,
-        [row.entityId, reviewer.network, row.ref],
-      );
-      let linkId = live?.id;
-      if (linkId) {
-        await m.query(
-          `UPDATE entity_wallet_links SET stake_address=$2,address_kind='plutus_script',method='transaction_reviewed',proved_at=clock_timestamp(),attempt_id=$3 WHERE id=$1`,
-          [linkId, row.stakeAddress, id],
-        );
-      } else {
-        linkId = randomUUID();
-        await m.query(
-          `INSERT INTO entity_wallet_links(id,entity_id,network,action_ref,stake_address,address_kind,state,method,proved_at,attempt_id)
-          VALUES($1,$2,$3,$4,$5,'plutus_script','linked','transaction_reviewed',clock_timestamp(),$6)`,
-          [
-            linkId,
-            row.entityId,
-            reviewer.network,
-            row.ref,
-            row.stakeAddress,
-            id,
-          ],
-        );
-        await m.query(
-          'UPDATE entities SET active_wallet_link_count=active_wallet_link_count+1 WHERE id=$1',
-          [row.entityId],
-        );
-      }
+      const linkId = await upsertLiveLink(m, {
+        entityId: row.entityId,
+        network: reviewer.network,
+        actionRef: row.ref,
+        stakeAddress: row.stakeAddress,
+        addressKind: 'plutus_script',
+        method: 'transaction_reviewed',
+        attemptId: id,
+      });
       const record = await new EntityRecordsRepository(m).appendTemplate(
         row.entityId,
         {

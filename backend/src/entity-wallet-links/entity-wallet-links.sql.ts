@@ -32,7 +32,9 @@ export const PUBLIC_LINKS_SQL = `SELECT x.id::text,x.stake_address AS "stakeAddr
  */
 export const MANAGED_LINKS_SQL = `WITH attempts AS (
     SELECT DISTINCT ON (action_ref) * FROM entity_wallet_link_attempts
-    WHERE entity_id=$1 AND network=$2 ORDER BY action_ref,issued_at DESC,id
+    WHERE entity_id=$1 AND network=$2
+    -- A transaction found or waiting for a person stays in view over a newer open challenge.
+    ORDER BY action_ref,state IN ('found','review') DESC,issued_at DESC,id
   ), rows AS (
     SELECT id,action_ref,stake_address,address_kind,state,method,proved_at,NULL::timestamptz AS issued_at,
       NULL::timestamptz AS expires_at,NULL::text AS failure,ended_at,reason,
@@ -59,12 +61,14 @@ export const MANAGED_LINKS_SQL = `WITH attempts AS (
   FROM rows x ${ACTION_JOIN}
   ORDER BY x.at DESC,x.id`;
 
-/** Plutus links waiting for a person, oldest first (spec 18 section 5.4). */
-export const PLUTUS_QUEUE_SQL = `SELECT a.id::text,a.entity_id AS "entityId",${ENTITY_NAME_SQL} AS "entityName",e.slug,
+/** Plutus links waiting for a person, oldest first (spec 18 section 5.4); no limit, so it can be locked. */
+export const PLUTUS_REVIEW_SQL = `SELECT a.id::text,a.entity_id AS "entityId",${ENTITY_NAME_SQL} AS "entityName",e.slug,
     a.action_ref AS ref,a.stake_address AS "stakeAddress",${TITLE_SQL} AS title,a.tx_hash AS "txHash",
     a.tx_index AS "txIndex",a.block_height::text AS "blockHeight",a.block_time AS "blockTime",a.metadata,
     a.script_hash AS "scriptHash",a.script_type AS "scriptType",a.script_size AS "scriptSize",
     a.script_cbor AS "scriptCbor",a.issued_at AS "issuedAt",a.found_at AS "foundAt"
   FROM entity_wallet_link_attempts a JOIN entities e ON e.id=a.entity_id ${actionByRefJoin('a.action_ref')}
   WHERE a.state='review' AND a.network=$1 AND ($2::uuid IS NULL OR a.id=$2)
-  ORDER BY a.found_at,a.id LIMIT 100`;
+  ORDER BY a.found_at,a.id`;
+/** The queue page: at most 100. */
+export const PLUTUS_QUEUE_SQL = `${PLUTUS_REVIEW_SQL} LIMIT 100`;

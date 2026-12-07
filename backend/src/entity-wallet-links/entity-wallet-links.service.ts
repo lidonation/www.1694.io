@@ -20,6 +20,7 @@ import { EntityRecordsRepository } from '../entity-registry/entity-records.repos
 import type { Reviewer } from '../entity-review/entity-review.contract';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
 import {
+  TRANSACTION_CHALLENGE_DAYS,
   TRANSACTION_COST,
   routeFor,
   transactionConfirmations,
@@ -41,6 +42,7 @@ import {
   type WalletLinkTransactionProgress,
 } from './entity-wallet-links.contract';
 import { MANAGED_LINKS_SQL, TIED_ACTIONS_SQL } from './entity-wallet-links.sql';
+import { upsertLiveLink } from './entity-wallet-links.writes';
 import { actionSummary } from './entity-wallet-links.public';
 import { WalletLinkChain } from './wallet-link-chain';
 
@@ -375,9 +377,8 @@ export class EntityWalletLinksService {
     const metadata = linkMetadata(entity.id, input.action, nonce);
     const id = randomUUID();
     const issued = await this.db.transaction(async (m) => {
-      await m.query('SELECT id FROM entities WHERE id=$1 FOR UPDATE', [
-        entity.id,
-      ]);
+      // The claim is checked again under the entity lock, as every other link writer does.
+      await this.managed(m, slug, session.stakeKey, true);
       const [{ open }] = await m.query<{ open: number }[]>(
         `SELECT count(*)::int AS open FROM entity_wallet_link_attempts
         WHERE entity_id=$1 AND network=$2 AND route='transaction' AND state='pending' AND expires_at>clock_timestamp()`,
@@ -394,7 +395,7 @@ export class EntityWalletLinksService {
       if (busy) return fail('proof_in_progress', 409);
       const [row] = await m.query<{ issuedAt: Date; expiresAt: Date }[]>(
         `INSERT INTO entity_wallet_link_attempts(id,entity_id,network,action_ref,stake_address,issued_to,issued_at,expires_at,route,address_kind,nonce)
-        VALUES($1,$2,$3,$4,$5,$6,clock_timestamp(),clock_timestamp()+interval '7 days','transaction',$7,$8)
+        VALUES($1,$2,$3,$4,$5,$6,clock_timestamp(),clock_timestamp()+make_interval(days => $9),'transaction',$7,$8)
         RETURNING issued_at AS "issuedAt",expires_at AS "expiresAt"`,
         [
           id,
@@ -405,6 +406,7 @@ export class EntityWalletLinksService {
           session.stakeKey,
           cost.kind,
           nonce,
+          TRANSACTION_CHALLENGE_DAYS,
         ],
       );
       return row;
@@ -497,36 +499,15 @@ export class EntityWalletLinksService {
           `UPDATE entity_wallet_link_attempts SET state='proved',failure=NULL,decided_at=clock_timestamp() WHERE id=$1`,
           [input.challengeId],
         );
-        const [live] = await m.query<{ id: string }[]>(
-          `SELECT id::text FROM entity_wallet_links WHERE entity_id=$1 AND network=$2 AND action_ref=$3 AND state='linked' FOR UPDATE`,
-          [entity.id, context.network, context.action],
-        );
-        let linkId = live?.id;
-        if (linkId) {
-          await m.query(
-            `UPDATE entity_wallet_links SET stake_address=$2,method=$3,proved_at=clock_timestamp(),attempt_id=$4 WHERE id=$1`,
-            [linkId, challenge.stakeAddress, input.method, input.challengeId],
-          );
-        } else {
-          linkId = randomUUID();
-          await m.query(
-            `INSERT INTO entity_wallet_links(id,entity_id,network,action_ref,stake_address,address_kind,state,method,proved_at,attempt_id)
-            VALUES($1,$2,$3,$4,$5,'key','linked',$6,clock_timestamp(),$7)`,
-            [
-              linkId,
-              entity.id,
-              context.network,
-              context.action,
-              challenge.stakeAddress,
-              input.method,
-              input.challengeId,
-            ],
-          );
-          await m.query(
-            'UPDATE entities SET active_wallet_link_count=active_wallet_link_count+1 WHERE id=$1',
-            [entity.id],
-          );
-        }
+        const linkId = await upsertLiveLink(m, {
+          entityId: entity.id,
+          network: context.network,
+          actionRef: context.action,
+          stakeAddress: challenge.stakeAddress,
+          addressKind: 'key',
+          method: input.method,
+          attemptId: input.challengeId,
+        });
         await new EntityRecordsRepository(m).append({
           entityId: entity.id,
           change: walletLinkChanges[input.method],

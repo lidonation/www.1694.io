@@ -954,6 +954,27 @@ describe.skipIf(!url || !redisUrl)(
         });
       });
 
+      it('keeps a found transaction in view when a newer challenge for the action is still open', async () => {
+        const older = (await txChallenge().expect(201))
+          .body as WalletLinkTransactionChallenge;
+        const newer = (await txChallenge().expect(201))
+          .body as WalletLinkTransactionChallenge;
+        await found(older.challengeId, 'found');
+        const [row] = (await managed()).filter(
+          (r) => r.action.ref === scriptAction,
+        );
+        expect(row).toMatchObject({
+          id: older.challengeId,
+          state: 'proof_pending',
+          transaction: {
+            metadata: older.metadata,
+            txHash: '9'.repeat(64),
+            steps: { found: true, authorised: true, deep: false },
+          },
+        });
+        expect(row.transaction?.metadata).not.toEqual(newer.metadata);
+      });
+
       it('sends a Plutus link to a person: publish writes the Record and tells the managers, once', async () => {
         const c = (await txChallenge(unseenAction).expect(201))
           .body as WalletLinkTransactionChallenge;
