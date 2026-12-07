@@ -61,7 +61,9 @@ describe('Directory search, filters and sort (#293)', () => {
     const query = 'directory-state-slow';
     cy.visit('/en');
     cy.intercept({ pathname: '/en/dreps/list', query: { s: query } }, (req) => {
-      req.continue((res) => res.setDelay(400));
+      req.continue((res) => {
+        res.setDelay(400);
+      });
     });
     cy.get('form[role="search"] input').type(query);
     let lostQuery = false;
@@ -97,7 +99,9 @@ describe('Directory search, filters and sort (#293)', () => {
     cy.intercept(
       { pathname: '/en/dreps/list', query: { _rsc: '*' } },
       (req) => {
-        req.continue((res) => res.setDelay(1500));
+        req.continue((res) => {
+          res.setDelay(1500);
+        });
       },
     );
     frame().find('input[type="search"]').focus().type('lido', { delay: 450 });
@@ -118,7 +122,9 @@ describe('Directory search, filters and sort (#293)', () => {
     cy.intercept(
       { pathname: '/en/dreps/list', query: { _rsc: '*' } },
       (req) => {
-        req.continue((res) => res.setDelay(1500));
+        req.continue((res) => {
+          res.setDelay(1500);
+        });
       },
     );
     frame().find('input[type="search"]').type('ada');
