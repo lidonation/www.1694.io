@@ -1,4 +1,14 @@
 {
+  "votingFees": {
+    "title": "Transaktionsgebühr",
+    "sponsored": "1694.io übernimmt die Gebühr",
+    "selfPay": "Ich zahle die Gebühr",
+    "donate": "Eine Spende an 1694.io hinzufügen",
+    "amount": "Spendenbetrag (ADA)",
+    "invalidDonation": "Gib mindestens 2 ADA mit höchstens sechs Nachkommastellen ein.",
+    "sponsorship_limit_reached": "Du hast deine 10 gesponserten Transaktionen genutzt. Zahle die Gebühr selbst, um fortzufahren.",
+    "sponsorship_unavailable": "1694.io kann diese Gebühr gerade nicht übernehmen. Zahle sie selbst, um fortzufahren. Deaktiviere die Spende, falls sie nicht verfügbar ist."
+  },
   "Index": {
     "title": "1694.io"
   },

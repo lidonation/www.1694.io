@@ -59,6 +59,11 @@ describe('Cardano gateway routing', () => {
       '/governance/proposals/hash/3/votes?page=2&count=50&order=asc',
     ],
     ['getTransaction', ['hash'], '/txs/hash'],
+    [
+      'getAddressUtxos',
+      ['addr_test1', 2],
+      '/addresses/addr_test1/utxos?page=2',
+    ],
   ] as const)(
     'routes %s through the authenticated gateway without changing its response',
     async (method, args, endpoint) => {

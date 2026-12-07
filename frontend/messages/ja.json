@@ -1,4 +1,14 @@
 {
+  "votingFees": {
+    "title": "取引手数料",
+    "sponsored": "1694.io が手数料を負担する",
+    "selfPay": "自分で手数料を支払う",
+    "donate": "1694.io への寄付を追加する",
+    "amount": "寄付額（ADA）",
+    "invalidDonation": "2 ADA 以上の金額を小数点以下6桁以内で入力してください。",
+    "sponsorship_limit_reached": "手数料が補助される取引を10回利用しました。続行するには手数料を自分で支払ってください。",
+    "sponsorship_unavailable": "現在、1694.io はこの手数料を負担できません。続行するには自分で支払ってください。寄付できない場合は寄付をオフにしてください。"
+  },
   "Index": {
     "title": "1694.io"
   },

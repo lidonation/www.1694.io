@@ -79,6 +79,8 @@ networkPolicy:
   monitoringNamespace: cattle-monitoring-system
 
 backend:
+  # Existing Secret with a payment-key entry; only mounted by the backend app.
+  votingCenterWalletSecret: ""
   replicaCount: 1
   labels:
     service: backend

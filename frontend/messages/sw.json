@@ -1,4 +1,14 @@
 {
+  "votingFees": {
+    "title": "Ada ya muamala",
+    "sponsored": "1694.io inalipa ada",
+    "selfPay": "Nitalipa ada mwenyewe",
+    "donate": "Ongeza mchango kwa 1694.io",
+    "amount": "Kiasi cha mchango (ADA)",
+    "invalidDonation": "Weka angalau ADA 2, zenye hadi tarakimu sita baada ya nukta.",
+    "sponsorship_limit_reached": "Umetumia miamala yako 10 iliyofadhiliwa. Chagua kulipa ada mwenyewe ili kuendelea.",
+    "sponsorship_unavailable": "1694.io haiwezi kulipa ada hii kwa sasa. Chagua kuilipa mwenyewe ili kuendelea. Ikiwa michango haipatikani, zima chaguo la mchango."
+  },
   "Index": {
     "title": "1694.io"
   },

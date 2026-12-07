@@ -1,4 +1,14 @@
 {
+  "votingFees": {
+    "title": "Phí giao dịch",
+    "sponsored": "1694.io trả phí",
+    "selfPay": "Tôi tự trả phí",
+    "donate": "Thêm khoản đóng góp cho 1694.io",
+    "amount": "Số tiền đóng góp (ADA)",
+    "invalidDonation": "Nhập ít nhất 2 ADA, với tối đa sáu chữ số thập phân.",
+    "sponsorship_limit_reached": "Bạn đã dùng hết 10 giao dịch được tài trợ. Hãy chọn tự trả phí để tiếp tục.",
+    "sponsorship_unavailable": "Hiện tại 1694.io không thể trả khoản phí này. Hãy chọn tự trả phí để tiếp tục. Nếu không thể đóng góp, hãy tắt tùy chọn đóng góp."
+  },
   "Index": {
     "title": "1694.io"
   },
