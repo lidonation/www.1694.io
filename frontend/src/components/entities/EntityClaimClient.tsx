@@ -28,6 +28,8 @@ export function EntityClaimClient({
     );
   const profile = result.value;
   const name = profile.identity.name.value;
+  // A claimed profile can still take another manager's claim (spec 18 section 7).
+  const claimed = profile.identity.status.value !== 'unclaimed';
   return (
     <div className="base_container text-text-primary py-space-6 gap-space-6 flex min-w-0 flex-col wrap-anywhere">
       <Breadcrumbs
@@ -35,15 +37,19 @@ export function EntityClaimClient({
           { label: common('home'), href: '/' },
           { label: common('directory'), href: entityDirectoryPath },
           { label: name, href: entityPath(profile.slug) },
-          { label: t('title') },
+          { label: claimed ? t('askCrumb') : t('title') },
         ]}
       />
       <header className="gap-space-3 flex max-w-2xl flex-col">
-        <h1 className="type-title-xl">{t('title')}</h1>
+        <h1 className="type-title-xl">
+          {claimed ? t('askTitle', { name }) : t('title')}
+        </h1>
         <p className="type-body">{t('intro')}</p>
-        <p translate="no" className="type-title-sm">
-          {name}
-        </p>
+        {!claimed && (
+          <p translate="no" className="type-title-sm">
+            {name}
+          </p>
+        )}
       </header>
       <EntityClaim
         slug={profile.slug}
@@ -51,7 +57,7 @@ export function EntityClaimClient({
         domain={claimDomain(
           profile.identity.links.find((link) => link.kind === 'website')?.value,
         )}
-        claimed={profile.identity.status.value !== 'unclaimed'}
+        claimed={claimed}
       />
     </div>
   );

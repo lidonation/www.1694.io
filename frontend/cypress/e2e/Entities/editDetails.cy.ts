@@ -16,6 +16,8 @@ const visible = (selector: string) =>
 function signIn() {
   stubAccountReads();
   cy.intercept('GET', '**/auth/oauth/providers*', []);
+  // A signed-in account menu also asks for its donor names (#575).
+  cy.intercept('GET', '**/donor-names/mine', []);
   stubDRepSession();
   const api = Cypress.expose('backendUrl');
   for (const path of [

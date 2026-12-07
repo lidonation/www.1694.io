@@ -62,6 +62,7 @@ import {
   saveEntityDetails,
 } from '@/services/requests/entityDetails';
 import { EntityProfileHeader } from './EntityProfile';
+import { EntityManagers } from './EntityManagers';
 import { EntityTile } from './EntityTile';
 import { useEntityDate } from './useEntityDate';
 
@@ -84,6 +85,7 @@ export function EntityEditDetails({ profile }: { profile: EntityProfile }) {
       />
       <EntityProfileHeader profile={profile} />
       <EditDetails profile={profile} />
+      <EntityManagers profile={profile} />
     </article>
   );
 }
