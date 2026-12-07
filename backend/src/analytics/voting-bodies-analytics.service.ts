@@ -1,35 +1,33 @@
 import {
+  Inject,
   Injectable,
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import type { TallyContext, TallyVote } from '../common/governance-tally.types';
 import { cachedChainEpoch } from '../governance/profile-metrics';
-import {
-  committeeContext,
-  committeeReadNetwork,
-  unavailableCommittee,
-} from '../governance/committee-epoch';
-import { calculateTally } from '../governance/governance-tally';
+import { committeeReadNetwork } from '../governance/committee-epoch';
 import { loadGatewayCommittees } from '../governance/committee-gateway';
+import {
+  GatewayActions,
+  mapBounded,
+  type ActionSnapshot,
+  type GatewayAction,
+} from '../governance/gateway-actions';
+import { gatewayFailureReason } from '../governance/gateway-failure';
+import {
+  GatewayVotes,
+  type GatewayTally,
+  type GatewayVote,
+} from '../governance/gateway-votes';
 import type { SnapshotNetwork } from '../governance/snapshot-network';
 import { inBatches } from '../common/in-batches';
 import {
   epochParameters,
-  TALLY_VOTES_SQL,
-  tallyVotesByAction,
+  type TallyEnvelope,
 } from '../governance/governance-tally-source';
-import {
-  loadStakeEpochs,
-  stakeTalliesEnabled,
-} from '../governance/stake-epoch-source';
 import { isoDate } from '../governance-actions/governance-action-freshness';
 import { analyticsPeriod } from './analytics-period';
-import { DRepAnalyticsService } from './drep-analytics.service';
 import type { AnalyticsSeries } from './drep-analytics.types';
 import {
   bodyAverages,
@@ -37,10 +35,6 @@ import {
   committeePoint,
   type ClosedBodyAction,
 } from './voting-bodies-analytics';
-import {
-  BODY_ACTIONS_SQL,
-  BODY_POOL_COVERAGE_SQL,
-} from './voting-bodies-analytics.sql';
 import type {
   BodyActionPoint,
   CommitteePoint,
@@ -52,9 +46,12 @@ type Coverage = {
   latest_epoch: number | null;
   updated_at: Date | string | null;
 };
-type ActionRead = Coverage & { actions: ClosedBodyAction[] };
 type CommitteeRead = Coverage & { snapshots: { epochNo: number }[] };
-type VoteRow = TallyVote & { proposal_id: string };
+type Counted = { envelope: TallyEnvelope; raw: GatewayTally };
+const VOTES_SOURCE = 'Cardano gateway / proposal tallies';
+const TURNOUT_SOURCE = 'Cardano gateway / proposal tallies and committee';
+const COMMITTEE_SOURCE =
+  'Cardano gateway / committee / exact-epoch protocol parameters';
 const blank = <T>(source: string): AnalyticsSeries<T> => ({
   source,
   status: 'unavailable',
@@ -80,84 +77,87 @@ function series<T>(
       }
     : blank(source);
 }
+/** The first epoch in which voting on an action was over, as the synced `CLOSED_EPOCH_SQL` defined it. */
+export function closedEpoch(a: GatewayAction): number | null {
+  const closed = [
+    a.ratified_epoch,
+    a.dropped_epoch,
+    a.expired_epoch,
+    a.enacted_epoch,
+  ].filter((e): e is number => e !== null);
+  return closed.length ? Math.min(...closed) : null;
+}
 
+/**
+ * Voting body analytics from the Cardano gateway only: closed actions from the
+ * shared proposals snapshot, per-body counts and lovelace from each action's
+ * tally (cached permanently once closed), seats from the committee route.
+ */
 @Injectable()
 export class VotingBodiesAnalyticsService {
   private readonly logger = new Logger(VotingBodiesAnalyticsService.name);
   constructor(
-    @InjectDataSource() private readonly db: DataSource,
-    private readonly chain: BlockfrostService,
-    private readonly config: ConfigService,
-    private readonly dreps: DRepAnalyticsService,
+    @Inject(BlockfrostService) private readonly chain: BlockfrostService,
+    @Inject(GatewayActions) private readonly actions: GatewayActions,
+    @Inject(GatewayVotes) private readonly votes: GatewayVotes,
   ) {}
 
   async getVotingBodies(
     from?: number,
     to?: number,
   ): Promise<VotingBodiesAnalytics> {
-    const chainEpoch = await cachedChainEpoch(this.chain);
+    const [tip, ledger] = await Promise.all([
+      cachedChainEpoch(this.chain),
+      this.read<ActionSnapshot>('proposals', () => this.actions.snapshot()),
+    ]);
+    const chainEpoch = tip ?? ledger?.epoch ?? null;
     if (chainEpoch === null)
       throw new ServiceUnavailableException(
-        'The current chain epoch is unavailable.',
+        'The current chain epoch and gateway proposals are unavailable.',
       );
     const period = analyticsPeriod(from, to, chainEpoch);
     const epochs = Array.from(
       { length: period.to - period.from + 1 },
       (_, i) => period.from + i,
     );
-    const network = this.config.get<string>('CARDANO_NETWORK');
-    const readNetwork = committeeReadNetwork();
-    const committeeNetwork = readNetwork === network ? network : null;
-    const [actions, dreps, poolCoverage] = await Promise.all([
-      this.read(
-        'closed actions',
-        async () =>
-          (
-            await this.db.query<ActionRead[]>(BODY_ACTIONS_SQL, [
-              period.to,
-              period.from,
-              chainEpoch,
-            ])
-          )[0],
-      ),
-      this.read('DRep turnout', () =>
-        this.dreps.getDReps(period.from, period.to),
-      ),
-      stakeTalliesEnabled()
-        ? this.read(
-            'pool coverage',
-            async () =>
-              (
-                await this.db.query<{ first_epoch: number | null }[]>(
-                  BODY_POOL_COVERAGE_SQL,
-                  [chainEpoch],
-                )
-              )[0],
-          )
+    const committeeNetwork = committeeReadNetwork();
+    const closed = (ledger?.actions ?? []).flatMap((a) => {
+      const epoch = closedEpoch(a);
+      return epoch === null || epoch > chainEpoch ? [] : [{ a, epoch }];
+    });
+    const actions: ClosedBodyAction[] = closed
+      .filter(({ epoch }) => epoch >= period.from && epoch <= period.to)
+      .sort((x, y) => x.epoch - y.epoch || x.a.id.localeCompare(y.a.id))
+      .map(({ a, epoch }) => ({
+        id: a.id,
+        governance_type: a.governance_type,
+        expiration_epoch: a.expiration,
+        ratified_epoch: a.ratified_epoch,
+        enacted_epoch: a.enacted_epoch,
+        dropped_epoch: a.dropped_epoch,
+        expired_epoch: a.expired_epoch,
+        closed_epoch: epoch,
+      }));
+    const coverage: Coverage | null = ledger && {
+      first_epoch: closed.length
+        ? Math.min(...closed.map(({ epoch }) => epoch))
         : null,
-    ]);
-    const ids = actions?.actions.map((a) => a.id) ?? [];
-    const [votes, distributions] = await Promise.all([
-      actions
-        ? this.read<VoteRow[]>('proposal votes', () => {
-            if (ids.length === 0) return Promise.resolve<VoteRow[]>([]);
-            return this.db.query<VoteRow[]>(TALLY_VOTES_SQL, [ids]);
-          })
-        : null,
-      this.read('stake distributions', () =>
-        loadStakeEpochs(this.db, [
-          ...new Set([
-            ...(actions?.actions.map((a) => a.closed_epoch) ?? []),
-            ...(typeof poolCoverage?.first_epoch !== 'number'
-              ? []
-              : [poolCoverage.first_epoch]),
-          ]),
-        ]),
-      ),
-    ]);
+      latest_epoch: ledger.epoch,
+      updated_at: ledger.updatedAt,
+    };
+    const counted = ledger
+      ? await this.counted(
+          ledger,
+          actions.map((a) => a.id),
+        )
+      : new Map<string, Counted>();
+    const committeeVotes = ledger
+      ? await this.committeeVoteEpochs(ledger, actions)
+      : null;
+    // Seats and terms need no votes; vote epochs only widen hot-key resolution.
     const committee = committeeNetwork
       ? await this.read('committee epochs', () =>
-          this.gatewayCommittee(committeeNetwork, epochs, votes ?? []),
+          this.gatewayCommittee(committeeNetwork, epochs, committeeVotes ?? []),
         )
       : null;
     const snapshots = new Map<number, unknown>();
@@ -168,54 +168,34 @@ export class VotingBodiesAnalyticsService {
     }
     for (const epoch of duplicate) snapshots.delete(epoch);
     const params = new Map<number, Record<string, unknown> | null>();
-    const needed = [
-      ...new Set([
-        ...(actions?.actions.map((a) => a.closed_epoch) ?? []),
-        ...(committee?.snapshots.map((s) => s.epochNo) ?? []),
-      ]),
-    ];
-    await inBatches(needed, 6, async (epoch) => {
-      params.set(epoch, await epochParameters(this.chain, epoch));
-    });
-    const { votesByAction: byAction, invalidPoolVoters: invalidPools } =
-      tallyVotesByAction(votes ?? []);
-    const drepPoints = new Map(
-      dreps?.turnout.points.map((p) => [p.actionId, p]) ?? [],
+    await inBatches(
+      committee?.snapshots.map((s) => s.epochNo) ?? [],
+      6,
+      async (epoch) => {
+        params.set(epoch, await epochParameters(this.chain, epoch));
+      },
     );
     const points: BodyActionPoint[] = [];
-    if (actions && votes)
-      for (const action of actions.actions) {
-        const epoch = action.closed_epoch;
-        const context: TallyContext = {
-          epoch,
-          parameters: params.get(epoch) ?? null,
-          ...(committeeNetwork
-            ? committeeContext(snapshots.get(epoch), committeeNetwork, epoch)
-            : unavailableCommittee()),
-          drepDistribution: distributions?.get(epoch)?.drepDistribution ?? null,
-          poolDistribution: invalidPools.has(action.id)
-            ? null
-            : (distributions?.get(epoch)?.poolDistribution ?? null),
-        };
-        const tally = calculateTally(
-          action,
-          byAction.get(action.id) ?? [],
-          context,
-          true,
-        );
-        for (const body of tally.tallies) {
-          const point = bodyPoint(
+    for (const action of actions) {
+      const tally = counted.get(action.id);
+      if (!tally) continue;
+      for (const body of tally.envelope.tallies) {
+        const raw =
+          body.body === 'drep'
+            ? tally.raw.drep.lovelace
+            : body.body === 'spo'
+              ? tally.raw.spo.lovelace
+              : null;
+        points.push(
+          bodyPoint(
             action,
             body,
-            tally.committeeDidNotVote ?? null,
-            context.poolDistribution,
-            drepPoints.get(action.id),
-          );
-          if (body.body === 'drep' && dreps?.turnout.status === 'partial')
-            point.reasons.push('drep_turnout_source_partial');
-          points.push(point);
-        }
+            tally.envelope.committeeDidNotVote ?? null,
+            raw?.not_voted ?? null,
+          ),
+        );
       }
+    }
     const committeePoints: CommitteePoint[] =
       committeeNetwork && committee
         ? epochs.map((epoch) =>
@@ -228,36 +208,38 @@ export class VotingBodiesAnalyticsService {
           )
         : [];
     const stale =
-      typeof actions?.latest_epoch !== 'number' ||
-      actions.latest_epoch < period.to ||
-      (actions.first_epoch !== null && period.from < actions.first_epoch);
+      typeof coverage?.latest_epoch !== 'number' ||
+      coverage.latest_epoch < period.to;
+    const gaps = counted.size < actions.length;
     const missing = points.some((p) =>
       p.reasons.some((r) => r !== 'no_votes_cast'),
     );
+    const pools = [...counted.values()]
+      .filter((c) => c.raw.spo.lovelace !== null)
+      .map((c) => c.raw.power_epoch);
+    const tallied =
+      ledger !== null && (actions.length === 0 || counted.size > 0);
+    if (!tallied && !committee)
+      throw new ServiceUnavailableException(
+        'Voting bodies analytics are unavailable.',
+      );
     return {
       period,
       chainEpoch,
-      closedActions: actions?.actions.length ?? null,
-      votesByType:
-        actions && votes
-          ? series(
-              'Proposal votes / canonical tally / closing-epoch stake',
-              actions,
-              bodyAverages(actions.actions, points),
-              stale || missing,
-            )
-          : blank('Proposal votes / canonical tally / closing-epoch stake'),
-      turnout:
-        actions && votes
-          ? series(
-              'Proposal votes / closing-epoch stake and committee seats',
-              actions,
-              points,
-              stale || missing,
-            )
-          : blank('Proposal votes / closing-epoch stake and committee seats'),
+      closedActions: ledger ? actions.length : null,
+      votesByType: tallied
+        ? series(
+            VOTES_SOURCE,
+            coverage,
+            bodyAverages(actions, points),
+            stale || gaps || missing,
+          )
+        : blank(VOTES_SOURCE),
+      turnout: tallied
+        ? series(TURNOUT_SOURCE, coverage, points, stale || gaps || missing)
+        : blank(TURNOUT_SOURCE),
       committee: series(
-        'Committee epoch snapshots / exact-epoch protocol parameters',
+        COMMITTEE_SOURCE,
         committee,
         committeePoints,
         committeePoints.some((p) => p.reasons.length > 0) ||
@@ -265,28 +247,66 @@ export class VotingBodiesAnalyticsService {
           committee.latest_epoch < period.to,
       ),
       coverage: {
-        poolSnapshotsFromEpoch:
-          typeof poolCoverage?.first_epoch === 'number' &&
-          Array.isArray(
-            distributions?.get(poolCoverage.first_epoch)?.poolDistribution,
-          )
-            ? poolCoverage.first_epoch
-            : null,
+        // Earliest pool snapshot this response observed, not a gateway-wide claim.
+        poolSnapshotsFromEpoch: pools.length ? Math.min(...pools) : null,
       },
     };
   }
 
-  /** Same coverage shape as BODY_COMMITTEE_SQL, over the epochs the gateway answered. */
+  /** Canonical tallies with the raw lovelace they were weighed from; a failed action is left out, never zeroed. */
+  private async counted(
+    ledger: ActionSnapshot,
+    ids: string[],
+  ): Promise<Map<string, Counted>> {
+    const envelopes =
+      (await this.read('proposal tallies', () =>
+        this.votes.tallies(ids, { includeCommitteeNonVoters: true }),
+      )) ?? new Map<string, TallyEnvelope>();
+    const byId = new Map(ledger.actions.map((a) => [a.id, a]));
+    const rows = await mapBounded([...envelopes], async ([id, envelope]) => {
+      const action = byId.get(id);
+      if (!action) return null;
+      // Served from the memo/cache tallies() just filled: no second request.
+      const raw = await this.votes.tally(action).catch(() => null);
+      return raw ? ([id, { envelope, raw }] as const) : null;
+    });
+    return new Map(rows.filter((r) => r !== null));
+  }
+
+  /** Vote epochs of counted committee votes, so hot keys resolve against the committee they voted under. */
+  private async committeeVoteEpochs(
+    ledger: ActionSnapshot,
+    actions: ClosedBodyAction[],
+  ): Promise<{ vote_epoch: number }[] | null> {
+    const byId = new Map(ledger.actions.map((a) => [a.id, a]));
+    try {
+      const lists = await mapBounded(actions, (a) => {
+        const action = byId.get(a.id);
+        return action
+          ? this.votes.actionVotes(action, 'constitutional_committee')
+          : Promise.resolve<GatewayVote[]>([]);
+      });
+      return lists
+        .flat()
+        .filter((v) => v.counted)
+        .map((v) => ({ vote_epoch: v.epoch }));
+    } catch (error) {
+      this.warn('committee votes', error);
+      return null;
+    }
+  }
+
+  /** Same coverage shape as the former committee SQL, over the epochs the gateway answered. */
   private async gatewayCommittee(
     network: SnapshotNetwork,
     epochs: number[],
-    votes: VoteRow[],
+    votes: { vote_epoch: number }[],
   ): Promise<CommitteeRead> {
     const loaded = await loadGatewayCommittees(
       this.chain,
       network,
       epochs,
-      votes.filter((v) => v.voter_role === 'constitutional_committee'),
+      votes,
     );
     const answered = [...loaded.keys()].sort((a, b) => a - b);
     return {
@@ -304,10 +324,14 @@ export class VotingBodiesAnalyticsService {
     try {
       return await load();
     } catch (error) {
-      this.logger.warn(
-        `Voting bodies analytics source unavailable: ${source} (${error instanceof Error ? error.message : String(error)})`,
-      );
+      this.warn(source, error);
       return null;
     }
+  }
+
+  private warn(source: string, error: unknown) {
+    this.logger.warn(
+      `Voting bodies analytics source unavailable: ${source} (${gatewayFailureReason(error)})`,
+    );
   }
 }
