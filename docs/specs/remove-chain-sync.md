@@ -314,6 +314,9 @@ table.
   - The migration fails if an app foreign key references a listed table.
   - The `down` migration recreates the schema.
 - **R7.**
-  - `helm template` renders no queue or indexer resources.
-  - `docker compose config` lists no `queue-backend`.
+  - `helm template` renders no `governance-indexer` resources, no node socket
+    sidecar and no queue db-sync settings, and still renders the queue
+    deployment, secret and service.
+  - `docker compose config` lists no `governance-indexer` and still lists
+    `queue-backend`.
   - The `ci/tests` scripts pass.

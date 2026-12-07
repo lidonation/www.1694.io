@@ -1,5 +1,7 @@
 import { HttpException } from '@nestjs/common';
+import { DelayedError } from 'bullmq';
 import { describe, expect, it, vi } from 'vitest';
+import { ProviderDeferred } from '../blockfrost/request-budget';
 import type { DataSource } from 'typeorm';
 import { DrepClaimWorker } from './drep-claim.worker';
 
@@ -85,5 +87,36 @@ describe('DrepClaimWorker resolves the DRep through the gateway', () => {
       getDRepInfo: async () => ({}),
     });
     await expect(w.process(job())).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('delays the job until the gateway deferral ends, without spending an attempt', async () => {
+    const retryAt = Date.now() + 60_000;
+    const { w, register } = worker({
+      getStakeAddressInfo: () =>
+        Promise.reject(new ProviderDeferred('primary', 'throttle', retryAt)),
+      getDRepInfo: async () => ({}),
+    });
+    const deferred = {
+      id: '1',
+      queueName: 'drep-claim',
+      data: {
+        stakeKey: 'stake_test1owner',
+        signature: 'sig',
+        signatureKey: 'key',
+      },
+      updateProgress: vi.fn(),
+      moveToDelayed: vi.fn(),
+    };
+    await expect(w.process(deferred as never, 'token')).rejects.toBeInstanceOf(
+      DelayedError,
+    );
+    expect(deferred.moveToDelayed).toHaveBeenCalledWith(
+      expect.any(Number),
+      'token',
+    );
+    expect(deferred.moveToDelayed.mock.calls[0][0]).toBeGreaterThanOrEqual(
+      retryAt,
+    );
+    expect(register).not.toHaveBeenCalled();
   });
 });

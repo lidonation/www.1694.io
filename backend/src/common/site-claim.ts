@@ -38,6 +38,7 @@ function chainDrepId(id: string): string {
 }
 
 /**
+ * Mirrored in backend and queue; equality is tested across the image boundary.
  * `authorize` runs under the claim lock before any read or write, so a proof
  * check and its one-time challenge commit or roll back with the claim.
  */

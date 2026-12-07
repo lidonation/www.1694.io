@@ -487,3 +487,30 @@ describe('pool metadata absence', () => {
     );
   });
 });
+
+describe('claim lookups stay on their own gateway route', () => {
+  it.each([
+    [
+      'getStakeAddressInfo',
+      '/accounts/stake%2F..%2Fgovernance%2Fdreps%2Fdrep1',
+    ],
+    ['getDRepInfo', '/governance/dreps/drep1%2F..%2F..%2Faccounts%2Fstake'],
+  ] as const)(
+    '%s encodes its path segment, so a crafted ID cannot reach another route',
+    async (method, endpoint) => {
+      const { service, http } = setup();
+      http.get.mockReturnValue(
+        of({ data: { amount: '1', controlled_amount: '1' } }),
+      );
+      const id =
+        method === 'getDRepInfo'
+          ? 'drep1/../../accounts/stake'
+          : 'stake/../governance/dreps/drep1';
+      await service[method](id);
+      expect(http.get).toHaveBeenCalledWith(
+        `${gateway}${endpoint}`,
+        expect.anything(),
+      );
+    },
+  );
+});

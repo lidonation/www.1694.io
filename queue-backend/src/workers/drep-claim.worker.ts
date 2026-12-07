@@ -1,25 +1,20 @@
-import { HttpException, Logger } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Job, UnrecoverableError } from 'bullmq';
 import { DataSource } from 'typeorm';
-import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import {
+  BlockfrostService,
+  nullIfNotFound,
+} from '../blockfrost/blockfrost.service';
+import { ProviderDeferred } from '../blockfrost/request-budget';
+import { delayBatch } from '../blockfrost/sync-run';
 import {
   claimSiteProfile,
   SiteClaimRejectedError,
   type SiteClaimInput,
 } from '../common/site-claim';
 import { DRepClaimJobData, DRepClaimJobResponse, Queues } from '../queue.types';
-
-async function orNull<T>(read: Promise<T>): Promise<T | null> {
-  try {
-    return await read;
-  } catch (error) {
-    if (error instanceof HttpException && error.getStatus() === 404)
-      return null;
-    throw error;
-  }
-}
 
 @Processor(Queues.DREP_CLAIM, { concurrency: 10 })
 export class DrepClaimWorker extends WorkerHost {
@@ -34,19 +29,22 @@ export class DrepClaimWorker extends WorkerHost {
 
   /** The active DRep the stake address delegates to, read from the gateway. */
   private async activeDrep(stakeKey: string): Promise<string | null> {
-    const account = (await orNull(
+    const account = (await nullIfNotFound(
       this.chain.getStakeAddressInfo(stakeKey),
     )) as { drep_id?: string | null } | null;
     const drepId = account?.drep_id;
     if (!drepId || drepId.startsWith('drep_always_')) return null;
-    const drep = (await orNull(this.chain.getDRepInfo(drepId))) as {
+    const drep = (await nullIfNotFound(this.chain.getDRepInfo(drepId))) as {
       active?: boolean;
       retired?: boolean;
     } | null;
     return drep?.active && !drep.retired ? drepId : null;
   }
 
-  async process(job: Job<DRepClaimJobData, DRepClaimJobResponse>) {
+  async process(
+    job: Job<DRepClaimJobData, DRepClaimJobResponse>,
+    token?: string,
+  ): Promise<DRepClaimJobResponse> {
     const { stakeKey, signature, signatureKey } = job.data;
     try {
       const drepId = await this.activeDrep(stakeKey);
@@ -71,6 +69,10 @@ export class DrepClaimWorker extends WorkerHost {
         drepId: insertedDrep.id,
       };
     } catch (error) {
+      // A throttled, over-quota or unreachable gateway waits for its retry time
+      // instead of spending the job's attempts back to back.
+      if (error instanceof ProviderDeferred)
+        return delayBatch(job, token, error);
       this.logger.error(
         `Job ${job.id} failed: ${error instanceof Error ? error.message : error}`,
       );

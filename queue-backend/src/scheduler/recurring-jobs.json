@@ -48,22 +48,6 @@
     "opts": {}
   },
   {
-    "queue": "treasury-history",
-    "id": "treasury-history-recurring",
-    "name": "treasury-history-job",
-    "pattern": "*/15 * * * *",
-    "data": {},
-    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
-  },
-  {
-    "queue": "delegation-stake-history",
-    "id": "delegation-stake-history-recurring",
-    "name": "delegation-stake-history-job",
-    "pattern": "7,22,37,52 * * * *",
-    "data": {},
-    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
-  },
-  {
     "queue": "wallet-link-proof",
     "id": "wallet-link-proof-recurring",
     "name": "wallet-link-proof-job",

@@ -28,6 +28,6 @@ export class QueueService {
         options,
       );
     }
-    throw new Error(`Queue ${queue} is not supported by backend`);
+    throw new Error(`Queue ${String(queue)} is not supported by backend`);
   }
 }
