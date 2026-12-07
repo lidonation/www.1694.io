@@ -2874,6 +2874,7 @@
     "dao-contract": "Mkataba wa DAO",
     "mixed": "Kwenye na nje ya mnyororo",
     "unavailable": "Bado haijaingizwa",
+    "actionUnavailable": "Mnyororo haukuweza kusomwa sasa hivi. Jaribu tena baada ya dakika chache.",
     "notPublished": "Haijachapishwa",
     "actionId": "Hashi ya muamala na faharasa",
     "cip129": "Kitambulisho cha hatua cha CIP-129",

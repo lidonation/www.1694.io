@@ -90,7 +90,7 @@ export class BlockfrostService {
           );
           const listRequest =
             /^\/governance\/(dreps|proposals)(\?|$)/.test(options.endpoint) ||
-            /\/(delegators|votes)\?/.test(options.endpoint);
+            /\/(delegators|votes|withdrawals)\?/.test(options.endpoint);
           if (listRequest && !Array.isArray(response.data))
             throw new HttpException('Invalid Cardano list response', 503);
           const amountField = /^\/governance\/dreps\/[^/?]+$/.test(
@@ -389,6 +389,19 @@ export class BlockfrostService {
     return this.request({
       method: 'GET',
       endpoint: `/governance/proposals/${txHash}/${certIndex}`,
+    });
+  }
+
+  /** One page of a treasury action's withdrawals; rows are validated by the caller. */
+  async getProposalWithdrawals(
+    txHash: string,
+    certIndex: number,
+    page: number,
+    count: number,
+  ): Promise<unknown[]> {
+    return this.request<unknown[]>({
+      method: 'GET',
+      endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=${count}`,
     });
   }
 

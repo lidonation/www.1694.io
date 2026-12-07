@@ -175,6 +175,39 @@ Redis with a TTL. Results for the current epoch or open actions use a short
 TTL. A cache entry is never written to Postgres, and a cache miss always goes
 to the gateway.
 
+**Governance action read layer** (`GatewayActions`, decided 2026-12-07).
+Preview has about 1,600 actions and mainnet about 170. Re-reading the whole
+list for each request would exceed the daily request budget, so the list is
+cached as follows:
+
+- **The action list** is held in memory in each backend process.
+  - The whole list is read every 15 minutes.
+  - The open actions are re-read every 60 seconds. An action that has left the
+    open list is re-read on its own.
+  - A lookup of an unknown action re-reads the open list at most every
+    5 seconds.
+  - A failed refresh keeps serving the last list and is retried after
+    60 seconds. With no list yet, the request returns `503` and the read is
+    retried after 5 seconds.
+- **Unchanging gateway answers** are kept in Redis with no expiry, under
+  `chain:<network>:` keys:
+  - anchor documents (db-sync's fetched copy, keyed by hash and URL);
+  - withdrawals;
+  - governance descriptions.
+
+  An anchor that db-sync has not fetched yet, or could not fetch, is held in
+  memory for 10 minutes and then asked about again.
+- **Warm-up.** On boot, a background warm-up fills Redis with every anchor and
+  treasury withdrawal. It stops with a single warning at the first gateway
+  failure.
+- **Epoch dates** are computed from the tip's epoch length and start time.
+  Without a tip they stay unknown (logged) and the rest of the read answers.
+- **Searches** match only titles already in Redis or memory, so one search
+  never becomes a gateway request per action. Only the returned page or
+  results read a missing title from the gateway. Withdrawals are also kept in
+  process memory, so sorting by withdrawal size does not re-read them.
+- **Unknown lookups** wait for the failed-refresh retry like every other read.
+
 **Survey, note-key and pool routes.** These were added on 2026-12-07
 (2lovelaces/infrastructure #83–#85, MRs !476, !477, !479):
 

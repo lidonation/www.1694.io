@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
@@ -13,20 +13,78 @@ const { AppModule } =
   require('../src/app.module') as typeof import('../src/app.module');
 const { BlockfrostService } =
   require('../src/blockfrost/blockfrost.service') as typeof import('../src/blockfrost/blockfrost.service');
+const { GatewayActions } =
+  require('../src/governance/gateway-actions') as typeof import('../src/governance/gateway-actions');
+import type {
+  ActionAnchor,
+  ActionSnapshot,
+  ActionWithdrawal,
+  GatewayAction,
+} from '../src/governance/gateway-actions';
+import type { GatewayCommittee } from '../src/governance/committee-gateway';
 import type { GovernanceActionsPage } from '../src/governance-actions/governance-actions.types';
 import type { GovernanceActionRecord } from '../src/governance-actions/governance-action-record.types';
 import type { ProposalDetailInput } from '../src/actions-proposals/proposal-detail.contract';
 
+const actionId = (hash: string, index: number) =>
+  bech32.encode(
+    'gov_action',
+    bech32.toWords(
+      Buffer.concat([Buffer.from(hash, 'hex'), Buffer.from([index])]),
+    ),
+    128,
+  );
+const day = (epoch: number) =>
+  new Date(Date.UTC(2026, 0, 1 + epoch - 90)).toISOString();
+
+/** The ledger as the gateway serves it: actions, their anchors, withdrawals and the indexed point. */
+const ledger = {
+  actions: new Map<string, GatewayAction>(),
+  anchors: new Map<string, ActionAnchor>(),
+  withdrawals: new Map<string, ActionWithdrawal[]>(),
+  descriptions: new Map<string, unknown>(),
+  updatedAt: '2026-01-08T12:00:00.000Z',
+  epoch: 97,
+};
+const committees = new Map<number, GatewayCommittee>();
+const gateway = {
+  snapshot: (): Promise<ActionSnapshot> =>
+    Promise.resolve({
+      actions: [...ledger.actions.values()],
+      byRef: new Map(ledger.actions),
+      updatedAt: ledger.updatedAt,
+      epoch: ledger.epoch,
+    }),
+  find: (ref: string) => Promise.resolve(ledger.actions.get(ref) ?? null),
+  anchor: (a: GatewayAction) =>
+    Promise.resolve(
+      ledger.anchors.get(a.id) ?? { state: null, document: null },
+    ),
+  knownAnchor: (a: GatewayAction) =>
+    Promise.resolve(
+      ledger.anchors.get(a.id) ?? { state: null, document: null },
+    ),
+  withdrawals: (a: GatewayAction) =>
+    Promise.resolve(ledger.withdrawals.get(a.id) ?? []),
+  description: (a: GatewayAction) =>
+    Promise.resolve(ledger.descriptions.get(a.id) ?? null),
+  epochBounds: (epochs: number[]) =>
+    Promise.resolve(
+      new Map(
+        epochs
+          .filter((e) => e >= 90 && e <= 103)
+          .map((e) => [e, { start: day(e), end: day(e + 1) }]),
+      ),
+    ),
+  warm: () => Promise.resolve(),
+};
+
 let app: INestApplication;
 let db: DataSource;
 const hash = randomBytes(32).toString('hex');
-const id = bech32.encode(
-  'gov_action',
-  bech32.toWords(Buffer.concat([Buffer.from(hash, 'hex'), Buffer.from([0])])),
-  120,
-);
+const id = actionId(hash, 0);
 const title = `Isolated list acceptance ${hash}`;
-const fixtureIds = [id];
+const tallied: string[] = [];
 const http = () => request(app.getHttpServer() as Server);
 const getRecord = async (locator = id) =>
   (
@@ -34,54 +92,75 @@ const getRecord = async (locator = id) =>
       .get(`/governance-actions/${encodeURIComponent(locator)}`)
       .expect(200)
   ).body as GovernanceActionRecord;
-const seedAction = async ({
+const seedAction = ({
   hash = randomBytes(32).toString('hex'),
   index = 0,
-  type = 'info_action',
-  ratified = null,
-  enacted = null,
-  expired = null,
-  dropped = null,
-  expiration = 103,
-  description = null,
-}: {
-  hash?: string;
-  index?: number;
-  type?: string;
-  ratified?: number | null;
-  enacted?: number | null;
-  expired?: number | null;
-  dropped?: number | null;
-  expiration?: number;
-  description?: object | null;
-} = {}) => {
-  const id = bech32.encode(
-    'gov_action',
-    bech32.toWords(
-      Buffer.concat([Buffer.from(hash, 'hex'), Buffer.from([index])]),
-    ),
-    128,
-  );
+  ...fields
+}: Partial<GatewayAction> & { hash?: string; index?: number } = {}) => {
+  const action: GatewayAction = {
+    id: actionId(hash, index),
+    tx_hash: hash,
+    cert_index: index,
+    governance_type: 'info_action',
+    status: null,
+    deposit: null,
+    return_address: null,
+    submitted_epoch: 90,
+    submitted_at: '2026-01-01T12:00:00Z',
+    expiration: 103,
+    ratified_epoch: null,
+    enacted_epoch: null,
+    dropped_epoch: null,
+    expired_epoch: null,
+    anchor_url: null,
+    anchor_hash: null,
+    ...fields,
+  };
+  ledger.actions.set(`${hash}#${index}`, action);
+  return action.id;
+};
+/** The tally still reads `proposals`/`proposal_votes` in this slice. */
+const seedTallied = async (
+  fields: Parameters<typeof seedAction>[0] = {},
+  description: object | null = null,
+) => {
+  const seeded = seedAction(fields);
+  const [a] = [...ledger.actions.values()].filter((x) => x.id === seeded);
+  ledger.descriptions.set(seeded, description);
   await db.query(
     `INSERT INTO proposals(id,tx_hash,cert_index,governance_type,submission_epoch,block_time,
     expiration_epoch,ratified_epoch,enacted_epoch,expired_epoch,dropped_epoch,governance_description)
-    VALUES($1,$2,$3,$4,90,'2026-01-01T12:00:00Z',$5,$6,$7,$8,$9,$10)`,
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
     [
-      id,
-      hash,
-      index,
-      type,
-      expiration,
-      ratified,
-      enacted,
-      expired,
-      dropped,
+      a.id,
+      a.tx_hash,
+      a.cert_index,
+      a.governance_type,
+      a.submitted_epoch,
+      a.submitted_at,
+      a.expiration,
+      a.ratified_epoch,
+      a.enacted_epoch,
+      a.expired_epoch,
+      a.dropped_epoch,
       description,
     ],
   );
-  fixtureIds.push(id);
-  return id;
+  tallied.push(seeded);
+  return seeded;
 };
+const hotKey = (byte: number) => {
+  const hash = Buffer.alloc(28, byte);
+  return {
+    id: bech32.encode(
+      'cc_hot',
+      bech32.toWords(Buffer.concat([Buffer.from([0x02]), hash])),
+      128,
+    ),
+    hex: hash.toString('hex'),
+  };
+};
+
 beforeAll(async () => {
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(BlockfrostService)
@@ -89,46 +168,92 @@ beforeAll(async () => {
       getLatestBlock: () => Promise.resolve({ epoch: 100 }),
       getEpochParameters: (epoch: number) =>
         Promise.resolve({ epoch, protocol_major_ver: epoch < 99 ? 9 : 10 }),
+      readGatewayGovernance: (path: string, query?: { epoch: number }) => {
+        if (path === 'tip')
+          return Promise.resolve({
+            epoch: 100,
+            data: { network: process.env.CARDANO_NETWORK },
+          });
+        const committee =
+          path === 'committee' ? committees.get(query?.epoch ?? -1) : null;
+        return committee
+          ? Promise.resolve({ epoch: 100, data: committee })
+          : Promise.reject(new Error(`No fixture for ${path}`));
+      },
     })
+    .overrideProvider(GatewayActions)
+    .useValue(gateway)
     .compile();
   app = module.createNestApplication({ logger: ['error'] });
   await app.init();
   db = module.get(DataSource);
-  await db.query(
-    `INSERT INTO proposals(id,tx_hash,cert_index,governance_type,submission_epoch,block_time,expiration_epoch,withdrawal_total_lovelace)
-    VALUES($1,$2,0,'treasury_withdrawals',99,'2026-01-01T12:00:00Z',103,9007199254740993)`,
-    [id, hash],
-  );
-  await db.query(
-    `INSERT INTO proposal_metadata(proposal_id,version,json_metadata,anchor_check) VALUES($1,'v1',$2::jsonb,'match')`,
-    [id, JSON.stringify({ body: { title } })],
-  );
+  seedAction({
+    hash,
+    governance_type: 'treasury_withdrawals',
+    submitted_epoch: 99,
+    anchor_url: 'ipfs://list',
+    anchor_hash: 'list-hash',
+  });
+  ledger.anchors.set(id, { state: 'match', document: { body: { title } } });
+  ledger.withdrawals.set(id, [
+    {
+      address: 'stake_list',
+      amountLovelace: '9007199254740993',
+      isScript: false,
+    },
+  ]);
 }, 60_000);
+beforeEach(() => {
+  ledger.updatedAt = '2026-01-08T12:00:00.000Z';
+  ledger.epoch = 97;
+});
 afterAll(async () => {
-  if (db?.isInitialized)
-    await db.query('DELETE FROM proposals WHERE id=ANY($1::text[])', [
-      fixtureIds,
-    ]);
+  if (db?.isInitialized) {
+    await db.query(
+      'DELETE FROM proposal_votes WHERE proposal_id=ANY($1::text[])',
+      [tallied],
+    );
+    await db.query('DELETE FROM proposals WHERE id=ANY($1::text[])', [tallied]);
+  }
   await app?.close();
 });
-it('serves the real registered list route against migrated tables without changing the legacy search', async () => {
-  const result = await http()
-    .get('/governance-actions')
-    .query({
-      q: title,
-      type: 'treasury-withdrawal',
-      status: 'voting',
-      sort: 'withdrawal',
-    })
-    .expect(200);
-  const page = result.body as GovernanceActionsPage;
+
+it('serves the real registered list route from the gateway without changing the legacy search', async () => {
+  const smaller = seedAction({
+    governance_type: 'treasury_withdrawals',
+    submitted_epoch: 98,
+    submitted_at: '2025-12-31T12:00:00Z',
+    anchor_url: 'ipfs://smaller',
+    anchor_hash: 'smaller-hash',
+  });
+  ledger.anchors.set(smaller, {
+    state: 'match',
+    document: { body: { title: `${title} smaller` } },
+  });
+  ledger.withdrawals.set(smaller, [
+    { address: 'stake_small', amountLovelace: '5', isScript: false },
+  ]);
+  const list = async (query: Record<string, string | number>) =>
+    (await http().get('/governance-actions').query(query).expect(200))
+      .body as GovernanceActionsPage;
+
+  const page = await list({
+    q: title,
+    type: 'treasury-withdrawal',
+    status: 'voting',
+    sort: 'withdrawal',
+  });
   expect(page).toMatchObject({
-    totalItems: 1,
+    totalItems: 2,
     currentPage: 1,
     itemsPerPage: 10,
     totalPages: 1,
+    updatedAt: '2026-01-08T12:00:00.000Z',
+    epoch: 97,
     chainEpoch: 100,
+    stale: true,
   });
+  expect(page.data.map((row) => row.id)).toEqual([id, smaller]);
   expect(page.data[0]).toMatchObject({
     id,
     txHash: hash,
@@ -144,20 +269,34 @@ it('serves the real registered list route against migrated tables without changi
     cycle: null,
     isMandate: null,
   });
+  const second = await list({ q: title, sort: 'oldest', pageSize: 1, page: 2 });
+  expect(second).toMatchObject({ totalItems: 2, totalPages: 2 });
+  expect(second.data.map((row) => row.id)).toEqual([id]);
+  expect((await list({ q: title, status: 'enacted' })).totalItems).toBe(0);
+  expect((await list({ q: title, type: 'info' })).totalItems).toBe(0);
+  for (const [key, a] of ledger.actions)
+    if (a.id === smaller) ledger.actions.delete(key);
+
   const legacy = await http()
     .get('/proposals')
     .query({ query: hash })
     .expect(200);
-  expect(legacy.body).toEqual(
-    expect.arrayContaining([expect.objectContaining({ id })]),
-  );
+  expect(legacy.body).toEqual([
+    expect.objectContaining({ id, txHash: hash, title }),
+  ]);
   await http().get('/proposals?query=').expect(200);
   const legacyDetail = await http().get(`/proposals/${id}`).expect(200);
+  expect(legacyDetail.body).toMatchObject({
+    id,
+    title,
+    withdrawalTotalLovelace: '9007199254740993',
+  });
   expect(legacyDetail.body).not.toHaveProperty('committeeDidNotVote');
+  await http().get(`/proposals/${hash}%231`).expect(404);
 });
 
 it('resolves the canonical ID, base hash and encoded index without treating unknown hashes as failures', async () => {
-  const another = await seedAction({ hash, index: 7 });
+  const another = seedAction({ hash, index: 7 });
   for (const locator of [id, hash, `${hash}#0`])
     expect(await getRecord(locator)).toMatchObject({
       id,
@@ -175,104 +314,116 @@ it('resolves the canonical ID, base hash and encoded index without treating unkn
 });
 
 it('reports observed steps independently from predictions and matches list freshness', async () => {
-  await db.query(
-    `INSERT INTO governance_epochs SELECT e, '2026-01-01Z'::timestamptz + (e-90)*interval '1 day', '2026-01-02Z'::timestamptz + (e-90)*interval '1 day' FROM generate_series(90,103) e`,
+  const voting = await getRecord();
+  expect(voting).toMatchObject({
+    status: 'voting',
+    updatedAt: '2026-01-08T12:00:00.000Z',
+    epoch: 97,
+    chainEpoch: 100,
+    stale: true,
+    lifecycle: {
+      submission: { epoch: 99, date: '2026-01-01T12:00:00.000Z' },
+      votingDeadline: {
+        epoch: 103,
+        date: '2026-01-15T00:00:00.000Z',
+        epochsLeft: 4,
+      },
+      votingCloses: null,
+      ratification: null,
+      enactment: null,
+      expiry: null,
+      drop: null,
+      expectedEnactment: null,
+    },
+  });
+  const ratified = await getRecord(seedAction({ ratified_epoch: 99 }));
+  expect(ratified).toMatchObject({
+    status: 'ratified',
+    lifecycle: {
+      votingCloses: { epoch: 99, date: '2026-01-10T00:00:00.000Z' },
+      ratification: { epoch: 99, date: '2026-01-10T00:00:00.000Z' },
+      expectedEnactment: { epoch: 100, date: '2026-01-11T00:00:00.000Z' },
+      enactment: null,
+      votingDeadline: null,
+    },
+  });
+  const enacted = await getRecord(
+    seedAction({ ratified_epoch: 99, enacted_epoch: 100 }),
   );
-  await db.query(
-    `INSERT INTO cardano_sync_completion VALUES ('proposals-sync:all',97,'2026-01-08T12:00:00Z')`,
+  expect(enacted).toMatchObject({
+    status: 'enacted',
+    lifecycle: {
+      votingCloses: { epoch: 99 },
+      ratification: { epoch: 99 },
+      enactment: { epoch: 100, date: '2026-01-11T00:00:00.000Z' },
+      expectedEnactment: null,
+    },
+  });
+  const expired = await getRecord(
+    seedAction({ expiration: 96, expired_epoch: 97 }),
   );
-  try {
-    const voting = await getRecord();
-    expect(voting).toMatchObject({
-      status: 'voting',
-      updatedAt: '2026-01-08T12:00:00.000Z',
-      epoch: 97,
-      chainEpoch: 100,
-      stale: true,
-      lifecycle: {
-        submission: { epoch: 99, date: '2026-01-01T12:00:00.000Z' },
-        votingDeadline: {
-          epoch: 103,
-          date: '2026-01-15T00:00:00.000Z',
-          epochsLeft: 4,
-        },
-        votingCloses: null,
-        ratification: null,
-        enactment: null,
-        expiry: null,
-        drop: null,
-        expectedEnactment: null,
-      },
-    });
-    const ratified = await getRecord(await seedAction({ ratified: 99 }));
-    expect(ratified).toMatchObject({
-      status: 'ratified',
-      lifecycle: {
-        votingCloses: { epoch: 99, date: '2026-01-10T00:00:00.000Z' },
-        ratification: { epoch: 99, date: '2026-01-10T00:00:00.000Z' },
-        expectedEnactment: { epoch: 100, date: '2026-01-11T00:00:00.000Z' },
-        enactment: null,
-        votingDeadline: null,
-      },
-    });
-    const enacted = await getRecord(
-      await seedAction({ ratified: 99, enacted: 100 }),
-    );
-    expect(enacted).toMatchObject({
-      status: 'enacted',
-      lifecycle: {
-        votingCloses: { epoch: 99 },
-        ratification: { epoch: 99 },
-        enactment: { epoch: 100, date: '2026-01-11T00:00:00.000Z' },
-        expectedEnactment: null,
-      },
-    });
-    const expired = await getRecord(
-      await seedAction({ expiration: 96, expired: 97 }),
-    );
-    expect(expired).toMatchObject({
-      status: 'expired',
-      lifecycle: {
-        votingCloses: { epoch: 96, date: '2026-01-08T00:00:00.000Z' },
-        expiry: { epoch: 97, date: '2026-01-08T00:00:00.000Z' },
-        ratification: null,
-        enactment: null,
-      },
-    });
-    const elapsed = await getRecord(await seedAction({ expiration: 99 }));
-    expect(elapsed).toMatchObject({
-      status: 'expired',
-      lifecycle: {
-        votingCloses: { epoch: 99, date: '2026-01-11T00:00:00.000Z' },
-        expiry: { epoch: 99, date: '2026-01-11T00:00:00.000Z' },
-      },
-    });
-    const dropped = await getRecord(await seedAction({ dropped: 101 }));
-    expect(dropped).toMatchObject({
-      status: 'dropped',
-      lifecycle: {
-        votingCloses: null,
-        drop: { epoch: 101, date: '2026-01-12T00:00:00.000Z' },
-        expiry: null,
-      },
-    });
-    const missingDate = await getRecord(await seedAction({ ratified: 103 }));
-    expect(missingDate.lifecycle.expectedEnactment).toEqual({
-      epoch: 104,
-      date: null,
-    });
-    const page = (
-      await http().get('/governance-actions').query({ q: title }).expect(200)
-    ).body as GovernanceActionsPage;
-    expect(voting.stale).toBe(page.stale);
-  } finally {
-    await db.query(`DELETE FROM governance_epochs WHERE epoch_no BETWEEN 90 AND 103;
-      DELETE FROM cardano_sync_completion WHERE scope='proposals-sync:all'`);
-  }
+  expect(expired).toMatchObject({
+    status: 'expired',
+    lifecycle: {
+      votingCloses: { epoch: 96, date: '2026-01-08T00:00:00.000Z' },
+      expiry: { epoch: 97, date: '2026-01-08T00:00:00.000Z' },
+      ratification: null,
+      enactment: null,
+    },
+  });
+  const elapsed = await getRecord(seedAction({ expiration: 99 }));
+  expect(elapsed).toMatchObject({
+    status: 'expired',
+    lifecycle: {
+      votingCloses: { epoch: 99, date: '2026-01-11T00:00:00.000Z' },
+      expiry: { epoch: 99, date: '2026-01-11T00:00:00.000Z' },
+    },
+  });
+  const dropped = await getRecord(seedAction({ dropped_epoch: 101 }));
+  expect(dropped).toMatchObject({
+    status: 'dropped',
+    lifecycle: {
+      votingCloses: null,
+      drop: { epoch: 101, date: '2026-01-12T00:00:00.000Z' },
+      expiry: null,
+    },
+  });
+  const missingDate = await getRecord(seedAction({ ratified_epoch: 103 }));
+  expect(missingDate.lifecycle.expectedEnactment).toEqual({
+    epoch: 104,
+    date: null,
+  });
+  const page = (
+    await http().get('/governance-actions').query({ q: title }).expect(200)
+  ).body as GovernanceActionsPage;
+  expect(voting.stale).toBe(page.stale);
+
+  ledger.updatedAt = '2026-01-10T12:00:00.000Z';
+  ledger.epoch = 99;
+  const fresh = await getRecord();
+  expect(fresh).toMatchObject({
+    updatedAt: '2026-01-10T12:00:00.000Z',
+    epoch: 99,
+    stale: false,
+  });
+  const freshPage = (
+    await http().get('/governance-actions').query({ q: title }).expect(200)
+  ).body as GovernanceActionsPage;
+  expect(freshPage).toMatchObject({
+    updatedAt: fresh.updatedAt,
+    epoch: 99,
+    stale: false,
+  });
 });
 
 it('uses the canonical tally for info, bootstrap, security-relevant parameters and seated participation', async () => {
-  const info = await getRecord(await seedAction());
+  const untallied = await getRecord(seedAction());
+  expect(untallied.votes).toMatchObject({
+    tallyState: 'unknown',
+    tallies: [],
+    cast: [],
+  });
+  const info = await getRecord(await seedTallied());
   expect(
     info.votes.cast.find((b) => b.body === 'committee')?.didNotVote,
   ).toBeNull();
@@ -281,11 +432,10 @@ it('uses the canonical tally for info, bootstrap, security-relevant parameters a
     true,
   );
   const bootstrap = await getRecord(
-    await seedAction({
-      ratified: 98,
-      type: 'parameter_change',
-      description: { min_fee_a: 1 },
-    }),
+    await seedTallied(
+      { ratified_epoch: 98, governance_type: 'parameter_change' },
+      { min_fee_a: 1 },
+    ),
   );
   expect(bootstrap.votes).toMatchObject({
     securityRelevant: true,
@@ -294,21 +444,33 @@ it('uses the canonical tally for info, bootstrap, security-relevant parameters a
     votingBodies: ['drep', 'spo', 'committee'],
   });
 
-  vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
-  const action = await seedAction({
-    type: 'treasury_withdrawals',
-    ratified: 98,
+  vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', process.env.CARDANO_NETWORK);
+  vi.stubEnv('COMMITTEE_EPOCH_SEMANTICS', 'closing_epoch');
+  const [seated, absent] = [hotKey(0xa1), hotKey(0xb2)];
+  committees.set(98, {
+    epoch: 98,
+    no_confidence: false,
+    quorum: { numerator: '1', denominator: '2' },
+    proposal_id: null,
+    members: [seated, absent].map((hot, i) => ({
+      cold_id: `cold-${i}`,
+      cold_has_script: false,
+      status: 'authorized',
+      expiration_epoch: 200,
+      hot_id: hot.id,
+      hot_has_script: false,
+    })),
+  });
+  const action = await seedTallied({
+    governance_type: 'treasury_withdrawals',
+    ratified_epoch: 98,
   });
   try {
-    await db.query(`INSERT INTO committee_epoch_states(network,epoch_no,source,complete,expected_member_count,confidence,threshold_numerator,threshold_denominator)
-      VALUES ('preview',98,'fixture',true,2,'normal',1,2);
-      INSERT INTO committee_epoch_members VALUES
-      ('preview',98,'cold-a','new',ARRAY['old','new'],100,false),('preview',98,'cold-b','other',ARRAY['other'],100,false);`);
     await db.query(
       `INSERT INTO proposal_votes(proposal_id,tx_hash,cert_index,voter_role,voter,vote) VALUES
-      ($1,repeat('e',64),0,'constitutional_committee','old','yes'),
+      ($1,repeat('e',64),0,'constitutional_committee',$2,'yes'),
       ($1,repeat('f',64),0,'constitutional_committee','inactive','no')`,
-      [action],
+      [action, seated.hex],
     );
     const record = await getRecord(action);
     expect(record.votes.cast.find((b) => b.body === 'committee')).toEqual({
@@ -320,28 +482,25 @@ it('uses the canonical tally for info, bootstrap, security-relevant parameters a
     });
   } finally {
     vi.unstubAllEnvs();
-    await db.query(
-      `DELETE FROM committee_epoch_states WHERE network='preview' AND epoch_no=98`,
-    );
   }
 });
 
 it('uses curated reverse links for carried proposals and mandate awards, and preserves treasury provenance', async () => {
-  const action = await seedAction({
+  const action = seedAction({
     hash: '8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e',
-    type: 'treasury_withdrawals',
-    ratified: 97,
-    enacted: 98,
+    governance_type: 'treasury_withdrawals',
+    ratified_epoch: 97,
+    enacted_epoch: 98,
+    deposit: '100000000000',
+    return_address: 'stake_return',
   });
-  await db.query(
-    `UPDATE proposals SET facts_version=1,withdrawal_total_lovelace=9007199254740993,
-    deposit_lovelace=100000000000,return_stake_address='stake_return' WHERE id=$1`,
-    [action],
-  );
-  await db.query(
-    `INSERT INTO proposal_withdrawals VALUES ($1,'stake_script',9007199254740993,true)`,
-    [action],
-  );
+  ledger.withdrawals.set(action, [
+    {
+      address: 'stake_script',
+      amountLovelace: '9007199254740993',
+      isScript: true,
+    },
+  ]);
   const carried = await getRecord(action);
   expect(carried).toMatchObject({
     origin: {
@@ -413,7 +572,7 @@ it('uses curated reverse links for carried proposals and mandate awards, and pre
     await runner.release();
   }
   const mandate = await getRecord(
-    await seedAction({
+    seedAction({
       hash: 'e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee',
     }),
   );
@@ -513,38 +672,36 @@ it('uses curated reverse links for carried proposals and mandate awards, and pre
   });
 });
 
-it('does not translate a failed index lookup into an unknown action', async () => {
-  const query = vi
-    .spyOn(db, 'query')
-    .mockRejectedValueOnce(new Error('Index read failed'));
+it('does not translate a failed gateway lookup into an unknown action', async () => {
+  const find = vi
+    .spyOn(gateway, 'find')
+    .mockRejectedValueOnce(new Error('Gateway read failed'));
   try {
     await http().get(`/governance-actions/${id}`).expect(500);
   } finally {
-    query.mockRestore();
+    find.mockRestore();
   }
 });
 
 it.each(['match', 'mismatch', 'unreachable'] as const)(
-  'returns the %s anchor state but never raw error, or untrusted text',
+  'returns the %s anchor state but never untrusted text',
   async (state) => {
-    const action = await seedAction();
-    await db.query(
-      `INSERT INTO proposal_metadata(proposal_id,version,url,hash,json_metadata,error,anchor_check)
-    VALUES($1,'v1','ipfs://anchor','recorded-hash',$2,$3,$4)`,
-      [
-        action,
-        {
-          body: {
-            title: 'Anchor title',
-            abstract: { '@value': 'Published abstract' },
-            motivation: 'Complete published motivation',
-            rationale: { '@value': 'Complete published rationale' },
-          },
+    const action = seedAction({
+      anchor_url: 'ipfs://anchor',
+      anchor_hash: 'recorded-hash',
+    });
+    // A non-matching document is served to prove the record never trusts it.
+    ledger.anchors.set(action, {
+      state,
+      document: {
+        body: {
+          title: 'Anchor title',
+          abstract: { '@value': 'Published abstract' },
+          motivation: 'Complete published motivation',
+          rationale: { '@value': 'Complete published rationale' },
         },
-        state === 'match' ? null : { message: 'not for the client' },
-        state,
-      ],
-    );
+      },
+    });
     const record = await getRecord(action);
     expect(record).toMatchObject({
       title: state === 'match' ? 'Anchor title' : null,
@@ -557,24 +714,23 @@ it.each(['match', 'mismatch', 'unreachable'] as const)(
         rationale: state === 'match' ? 'Complete published rationale' : null,
       },
     });
-    expect(JSON.stringify(record)).not.toContain('not for the client');
+    if (state !== 'match')
+      expect(JSON.stringify(record)).not.toContain('Anchor title');
   },
 );
 
 it('#500 names the explicitly tied entity, never the wallet-link projection of a different entity', async () => {
-  const actionId = await seedAction();
-  const tx = Buffer.from(bech32.fromWords(bech32.decode(actionId, 128).words))
-    .subarray(0, 32)
-    .toString('hex');
+  const tx = randomBytes(32).toString('hex');
+  const tiedAction = seedAction({ hash: tx });
   const ref = `${tx}#0`;
-  expect((await getRecord(actionId)).identity.entity).toBeNull();
+  expect((await getRecord(tiedAction)).identity.entity).toBeNull();
   try {
     await db.query(
       `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
       VALUES('ent_amaru','preview',$1,'public_record','2026-11-19','Fixture')`,
       [ref],
     );
-    expect((await getRecord(actionId)).identity.entity).toBeNull();
+    expect((await getRecord(tiedAction)).identity.entity).toBeNull();
     await db.query(
       `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
       VALUES('ent_intersect','mainnet',$1,'action_metadata','2026-12-04','Fixture')`,
@@ -587,7 +743,7 @@ it('#500 names the explicitly tied entity, never the wallet-link projection of a
       logo: expect.objectContaining({ permission: expect.any(String) }),
       tie: { basis: 'action_metadata', recordedOn: '2026-12-04' },
     };
-    expect((await getRecord(actionId)).identity.entity).toEqual(expected);
+    expect((await getRecord(tiedAction)).identity.entity).toEqual(expected);
     // #496's only wallet-link fact is this projection; #516 owns proof/link persistence.
     await db.query(
       "UPDATE entities SET approved_claim_count=1,active_wallet_link_count=1 WHERE id='ent_amaru'",
@@ -599,7 +755,7 @@ it('#500 names the explicitly tied entity, never the wallet-link projection of a
       VALUES('ent_amaru','mainnet',$1,'public_record','2026-11-19','Fixture')`,
       [ref],
     );
-    expect((await getRecord(actionId)).identity.entity).toBeNull();
+    expect((await getRecord(tiedAction)).identity.entity).toBeNull();
   } finally {
     await db.query(
       'DELETE FROM entity_governance_actions WHERE action_ref=$1',

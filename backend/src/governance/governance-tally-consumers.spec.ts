@@ -191,7 +191,39 @@ describe('canonical tally across API consumers', () => {
       new Date(0),
       new Date(),
     );
-    const detail = await new ProposalsService(db, chain).getProposalById('a');
+    const ref = `${'0'.repeat(64)}#0`;
+    const gateway = {
+      find: () =>
+        Promise.resolve({
+          id: 'a',
+          tx_hash: '0'.repeat(64),
+          cert_index: 0,
+          governance_type: 'info_action',
+          status: 'expired',
+          deposit: null,
+          return_address: null,
+          submitted_epoch: null,
+          submitted_at: null,
+          expiration: null,
+          ratified_epoch: null,
+          enacted_epoch: null,
+          dropped_epoch: null,
+          expired_epoch: null,
+          anchor_url: null,
+          anchor_hash: null,
+        }),
+      snapshot: () =>
+        Promise.resolve({ updatedAt: new Date(0).toISOString(), epoch: 0 }),
+      anchor: () => Promise.resolve({ state: null, document: null }),
+      withdrawals: () => Promise.resolve([]),
+      description: () => Promise.resolve(null),
+      epochBounds: () => Promise.resolve(new Map()),
+    };
+    const detail = await new ProposalsService(
+      db,
+      chain,
+      gateway as never,
+    ).getProposalById(ref);
     const impact = await new VoterService(
       db,
       chain,

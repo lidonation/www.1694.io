@@ -2874,6 +2874,7 @@
     "dao-contract": "Hợp đồng DAO",
     "mixed": "Trên và ngoài chuỗi",
     "unavailable": "Chưa nhập",
+    "actionUnavailable": "Hiện không đọc được chuỗi. Hãy thử lại sau vài phút.",
     "notPublished": "Chưa công bố",
     "actionId": "Mã băm giao dịch và chỉ số",
     "cip129": "Mã hành động CIP-129",

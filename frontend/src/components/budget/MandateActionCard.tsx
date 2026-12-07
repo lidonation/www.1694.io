@@ -23,7 +23,10 @@ export function MandateActionCard({
   const t = useTranslations('mandateAction');
   const ada = useAdaFormatter();
   if (mandate === null || mandate === undefined) return null;
-  if (mandate.availability === 'unreadable')
+  if (
+    mandate.availability === 'unreadable' ||
+    mandate.availability === 'unavailable'
+  )
     return (
       <section className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-4">
         <h2 className="type-title-sm">{t('heading')}</h2>

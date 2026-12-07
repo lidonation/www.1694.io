@@ -3300,6 +3300,7 @@
     "dao-contract": "DAO contract",
     "mixed": "On and off chain",
     "unavailable": "Not imported",
+    "actionUnavailable": "The chain could not be read just now. Try again in a few minutes.",
     "notPublished": "Not published",
     "actionId": "Transaction hash and index",
     "cip129": "CIP-129 action id",

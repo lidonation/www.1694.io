@@ -3,8 +3,8 @@ import { readActionEntity } from '../entity-registry/entity-attribution.reader';
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -17,20 +17,22 @@ import {
 } from 'src/proposals/proposal-votes.service';
 import { actionFreshness, isoDate } from './governance-action-freshness';
 import { actionTreasury, readActionFunding } from './governance-action-funding';
-import {
-  ACTION_RECORD_SQL,
-  type IndexedAction,
-} from './governance-action-record.sql';
+import type { IndexedAction } from './governance-action-record.sql';
+import { readActionRecord } from './action-record';
+import { GatewayActions } from 'src/governance/gateway-actions';
 import type { GovernanceActionRecord } from './governance-action-record.types';
 import type { BodyTally } from 'src/common/governance-tally.types';
 
 @Injectable()
 export class GovernanceActionRecordService {
+  private readonly logger = new Logger(GovernanceActionRecordService.name);
+
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly governance: GovernanceService,
     private readonly chain: BlockfrostService,
     private readonly config: ConfigService,
+    private readonly gateway: GatewayActions,
   ) {}
 
   async read(input: string): Promise<GovernanceActionRecord> {
@@ -42,14 +44,8 @@ export class GovernanceActionRecordService {
         throw new NotFoundException('Governance action not found');
       throw error;
     }
-    const [hash, rawIndex] = ref.split('#');
-    const index = Number(rawIndex);
     const chainEpoch = await this.governance.getChainEpoch();
-    const [action] = await this.db.query<IndexedAction[]>(ACTION_RECORD_SQL, [
-      chainEpoch,
-      hash,
-      index,
-    ]);
+    const action = await readActionRecord(this.gateway, ref, chainEpoch);
     if (!action) throw new NotFoundException('Governance action not found');
 
     const [tallies, funding, entity] = await Promise.all([
@@ -65,18 +61,7 @@ export class GovernanceActionRecordService {
     ]);
     const tally = tallies.get(action.id);
     if (!tally)
-      throw new ServiceUnavailableException(
-        'The indexed governance action changed during the read.',
-      );
-    const {
-      tallies: bodies,
-      votingBodies,
-      evaluationEpoch,
-      tallyState,
-      bootstrapPhase,
-      securityRelevant,
-      committeeDidNotVote,
-    } = tally;
+      this.logger.warn(`No tally yet for governance action ${action.id}`);
     const lifecycle = actionLifecycle(action, chainEpoch);
     return {
       id: canonicalActionId(ref),
@@ -87,15 +72,27 @@ export class GovernanceActionRecordService {
       submissionEpoch: lifecycle.submission.epoch,
       submissionDate: lifecycle.submission.date,
       lifecycle,
-      votes: {
-        tallies: bodies,
-        votingBodies,
-        evaluationEpoch,
-        tallyState,
-        bootstrapPhase,
-        securityRelevant,
-        cast: bodies.map((tally) => castVotes(tally, committeeDidNotVote)),
-      },
+      votes: tally
+        ? {
+            tallies: tally.tallies,
+            votingBodies: tally.votingBodies,
+            evaluationEpoch: tally.evaluationEpoch,
+            tallyState: tally.tallyState,
+            bootstrapPhase: tally.bootstrapPhase,
+            securityRelevant: tally.securityRelevant,
+            cast: tally.tallies.map((body) =>
+              castVotes(body, tally.committeeDidNotVote),
+            ),
+          }
+        : {
+            tallies: [],
+            votingBodies: [],
+            evaluationEpoch: null,
+            tallyState: 'unknown',
+            bootstrapPhase: null,
+            securityRelevant: null,
+            cast: [],
+          },
       treasury: actionTreasury(action, funding.proposals),
       origin: funding.origin,
       anchor: {

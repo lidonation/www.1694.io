@@ -155,7 +155,7 @@ export class ProposalRecordService {
         ? readIndexedAction(
             this.actions,
             row.action.id,
-            'The linked action has not been indexed.',
+            'The linked action was not found on chain.',
           )
         : Promise.resolve<null>(null),
       this.mandates.read(cycle),

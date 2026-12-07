@@ -2874,6 +2874,7 @@
     "dao-contract": "DAO 合约",
     "mixed": "链上和链下",
     "unavailable": "尚未导入",
+    "actionUnavailable": "暂时无法读取链上数据。请几分钟后重试。",
     "notPublished": "未发布",
     "actionId": "交易哈希和索引",
     "cip129": "CIP-129 行动 ID",
