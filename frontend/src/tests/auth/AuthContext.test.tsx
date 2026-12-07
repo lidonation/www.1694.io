@@ -5,9 +5,6 @@ import type { AuthenticationService } from '@/auth/authService';
 import { AuthMethod, type AuthResult } from '../../../types/auth';
 
 vi.mock('@/auth/authService', () => ({ authService: {} }));
-vi.mock('@/services/requests/postAutoClaimProfile', () => ({
-  postAutoClaimProfile: vi.fn(),
-}));
 
 test('a late cancelled request cannot sign out a newer authenticated account', async () => {
   let auth!: ReturnType<typeof useAuth>;

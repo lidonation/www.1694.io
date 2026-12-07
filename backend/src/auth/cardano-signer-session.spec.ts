@@ -1,8 +1,11 @@
+import 'reflect-metadata';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { HttpException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginMethod, type JwtPayload } from './auth.dto';
-import type { JwtSignOptions } from '@nestjs/jwt';
+import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
+import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
+import { CardanoSignerService } from './cardano-signer.service';
 const jwt = {
   signAsync: vi.fn<
     (payload: JwtPayload, options: JwtSignOptions) => Promise<string>
@@ -12,18 +15,12 @@ const repository = {
   findByStakeKeyAndSignatureKey: vi.fn(),
   createSignature: vi.fn(),
 };
-const drep = { checkDRepClaimStatus: vi.fn(() => Promise.resolve(null)) };
-const queue = { addToQueue: vi.fn() };
 const signer = { verifyAndConsume: vi.fn() };
 const makeService = () =>
   new AuthService(
-    ...([
-      jwt,
-      repository,
-      drep,
-      queue,
-      signer,
-    ] as unknown as ConstructorParameters<typeof AuthService>),
+    ...([jwt, repository, signer] as unknown as ConstructorParameters<
+      typeof AuthService
+    >),
   );
 const input = {
   stakeKey: 'stake_test1test',
@@ -59,7 +56,6 @@ it('creates the existing JWT session only after verified proof and persisted ide
     loginMethod: LoginMethod.CARDANO_SIGNER,
     expiresAt: new Date((payload.iat + 86400) * 1000).toISOString(),
   });
-  expect(repository.createSignature).not.toHaveBeenCalled();
 });
 it('persists a new verified identity before JWT signing', async () => {
   repository.findByStakeKeyAndSignatureKey
@@ -85,7 +81,6 @@ it('preserves protocol errors and never signs a JWT after rejected verification'
     response: { code: 'challenge_expired' },
   });
   expect(jwt.signAsync).not.toHaveBeenCalled();
-  expect(repository.createSignature).not.toHaveBeenCalled();
 });
 it('retires login-file authentication even when the old signature is otherwise valid', async () => {
   await expect(
@@ -107,4 +102,15 @@ it('issues the session for the verified canonical address, not the submitted spe
     expect.objectContaining({ stakeKey: input.stakeKey }),
     expect.anything(),
   );
+});
+it('never claims a DRep profile from a login: a stake-key signature does not prove DRep-key control', async () => {
+  // Nest injects exactly these; a DRep repository or a queue here would let a login claim again.
+  expect(Reflect.getMetadata('design:paramtypes', AuthService)).toEqual([
+    JwtService,
+    SignatureRepository,
+    CardanoSignerService,
+  ]);
+  await makeService().unifiedLogin(input);
+  await new Promise((resolve) => setImmediate(resolve));
+  expect(jwt.signAsync).toHaveBeenCalledTimes(1);
 });

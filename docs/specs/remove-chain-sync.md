@@ -59,10 +59,12 @@ off-chain sync.
 
 Each job keeps running in `queue-backend`:
 
-- **`drep-claim`.** Resolve the DRep through the gateway (`getDRepInfo`)
-  instead of `dreps` and `drep_delegators`. If the DRep is not registered,
-  reject the claim. If the gateway is unavailable, fail the job and let BullMQ
-  retry it.
+- **`drep-claim`.** Removed. It claimed a profile from a login's stake-key
+  signature, which does not prove control of the DRep key. A profile is
+  claimed only through `ClaimService` with a DRep-key proof. Any `drep-claim`
+  jobs left in Redis are never processed. The backend keeps the `drep-claim`
+  queue registration only for the Redis connection its login-challenge
+  scripts borrow.
 - **`wallet-link-proof`.** Runs every 2 minutes, unchanged apart from the move.
 - **`budget-snapshots`.** Runs every minute. The `capture_budget_cycle_power`
   trigger read voting power from `dreps`; it is removed. When a `drep-poll`
@@ -262,15 +264,12 @@ table.
 ## Test cases
 
 - **R1.**
-  - `queue-backend` registers only the `drep-claim`, `wallet-link-proof` and
+  - `queue-backend` registers only the `wallet-link-proof` and
     `budget-snapshots` queues.
   - On boot it removes every retired chain-sync scheduler.
   - No source file imports a db-sync client or writes a chain table.
 - **R2.**
-  - `drep-claim` accepts a DRep that the gateway reports and that has no
-    database row.
-  - `drep-claim` rejects a DRep the gateway does not know.
-  - `drep-claim` retries when the gateway returns `503`.
+  - A login never claims a DRep profile (`cardano-signer-session.spec.ts`).
   - Closing a `drep-poll` cycle pages `drep-distribution` to the last cursor
     and writes `budget_cycle_close` with every DRep's power, the epoch and the
     source `gateway drep-distribution`.

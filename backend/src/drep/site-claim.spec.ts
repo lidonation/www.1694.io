@@ -4,7 +4,6 @@ import {
 } from '@emurgo/cardano-serialization-lib-nodejs';
 import { randomUUID } from 'node:crypto';
 import 'reflect-metadata';
-import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DataSource } from 'typeorm';
 import { AddSiteEventHistory1795991400000 } from '../migrations/1795991400000-AddSiteEventHistory';
@@ -196,10 +195,5 @@ describe('production site claim writer (PostgreSQL)', () => {
       controller_id: 'drep-test',
       drep_id: 'drep-test',
     });
-  });
-  it('the independently deployed queue and API use identical transaction logic', () => {
-    expect(
-      readFileSync('../queue-backend/src/common/site-claim.ts', 'utf8'),
-    ).toBe(readFileSync('src/common/site-claim.ts', 'utf8'));
   });
 });

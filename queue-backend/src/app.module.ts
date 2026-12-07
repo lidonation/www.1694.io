@@ -16,7 +16,6 @@ import {
   MAX_FAILED_JOBS,
 } from './queue.constants';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { DrepClaimWorker } from './workers/drep-claim.worker';
 import { CommitteeStateWorker } from './workers/committee-state.worker';
 import { StakeSyncWorker } from './workers/stake-sync.worker';
 import { GovernanceSyncWorker } from './workers/governance-sync.worker';
@@ -67,9 +66,6 @@ import { SyncTriggerController } from './sync-trigger.controller';
       }),
     }),
     BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
-    BullModule.registerQueue({
-      name: Queues.DREP_CLAIM,
-    }),
     BullModule.registerQueue({ name: Queues.COMMITTEE_STATE }),
     BullModule.registerQueue({ name: Queues.DREP_STAKE_EPOCH }),
     BullModule.registerQueue({ name: Queues.DELEGATOR_STAKE_EPOCH }),
@@ -102,10 +98,6 @@ import { SyncTriggerController } from './sync-trigger.controller';
           },
         },
       },
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.DREP_CLAIM,
-      adapter: BullMQAdapter,
     }),
     BullBoardModule.forFeature({
       name: Queues.STAKE_SYNC,
@@ -155,7 +147,6 @@ import { SyncTriggerController } from './sync-trigger.controller';
   providers: [
     AppService,
     BudgetSnapshotWorker,
-    DrepClaimWorker,
     StakeSyncWorker,
     CommitteeStateWorker,
     DRepStakeEpochWorker,

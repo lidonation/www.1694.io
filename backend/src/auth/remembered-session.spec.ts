@@ -18,8 +18,6 @@ import {
   type SessionInfo,
 } from './session-cookie';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
-import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
-import { QueueService } from 'src/queue/queue.service';
 
 const stakeKey = 'stake_test1test';
 const origin = 'https://preview.1694.io';
@@ -51,14 +49,6 @@ beforeAll(async () => {
           findByStakeKeyAndSignatureKey: () => Promise.resolve(identity),
         },
       },
-      {
-        provide: DRepRepository,
-        useValue: {
-          checkDRepClaimStatus: () =>
-            Promise.resolve({ id: 1, signatures: [{}] }),
-        },
-      },
-      { provide: QueueService, useValue: {} },
       { provide: ClaimService, useValue: {} },
       {
         provide: CardanoSignerService,

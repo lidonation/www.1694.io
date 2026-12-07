@@ -3,7 +3,6 @@ export enum Queues {
   DELEGATOR_STAKE_EPOCH = 'delegator-stake-epoch',
   DREP_STAKE_EPOCH = 'drep-stake-epoch',
   COMMITTEE_STATE = 'committee-state',
-  DREP_CLAIM = 'drep-claim',
   STAKE_SYNC = 'stake-sync',
   GOVERNANCE_SYNC = 'governance-sync',
   DREP_VOTES_SYNC = 'drep-votes-sync',
@@ -17,28 +16,12 @@ export enum Queues {
 
 export enum JobTypes {
   BUDGET_SNAPSHOTS = 'budget-snapshots-job',
-  DREP_CLAIM = 'drep-claim-job',
   STAKE_SYNC = 'stake-sync-job',
   GOVERNANCE_SYNC = 'governance-sync-job',
   DREP_VOTES_SYNC = 'drep-votes-sync-job',
   PROPOSALS_SYNC = 'proposals-sync-job',
   TIMELINE_WATCHER = 'timeline-watcher-job',
 }
-
-export type DRepClaimJobData = {
-  stakeKey: string;
-  signature: string;
-  signatureKey: string;
-};
-
-export type DRepClaimJobResponse = {
-  success: boolean;
-  message: string;
-  isRegistered: boolean;
-  stakeKey?: string;
-  view?: string;
-  drepId?: number;
-};
 
 export type StakeSyncJobData = {
   epochNo?: number;
