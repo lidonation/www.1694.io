@@ -63,12 +63,14 @@ ORDER BY 1,2,3,4`;
  * Each statement moves one table's rows from $1, the entry that goes, to $2, the entry that
  * stays. A tie both entries have is kept once, on the entry that stays.
  */
-const moveKeyed = (table: string, keys: string[]) => [
-  `UPDATE ${table} t SET entity_id=$2 WHERE t.entity_id=$1 AND NOT EXISTS (
-    SELECT 1 FROM ${table} x WHERE x.entity_id=$2 AND ${keys.map((k) => `x.${k}=t.${k}`).join(' AND ')})`,
-  // What is left on the entry that goes is a tie the entry that stays already has.
-  `DELETE FROM ${table} WHERE entity_id=$1 AND entity_id<>$2`,
-];
+const moveKeyed = (table: string, keys: string[]) => {
+  const staysHasIt = `EXISTS (SELECT 1 FROM ${table} x WHERE x.entity_id=$2 AND ${keys.map((k) => `x.${k}=t.${k}`).join(' AND ')})`;
+  return [
+    `UPDATE ${table} t SET entity_id=$2 WHERE t.entity_id=$1 AND NOT ${staysHasIt}`,
+    // What is left on the entry that goes is a tie the entry that stays already has.
+    `DELETE FROM ${table} t WHERE t.entity_id=$1 AND ${staysHasIt}`,
+  ];
+};
 
 export const MERGE_TIES_SQL = [
   ...moveKeyed('entity_untied_actions', ['network', 'action_ref']),

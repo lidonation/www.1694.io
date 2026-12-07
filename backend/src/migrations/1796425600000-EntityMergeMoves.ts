@@ -40,9 +40,9 @@ const ORIGINAL_DONOR_GUARD = `CREATE OR REPLACE FUNCTION donation_donor_name_gua
     END $$;`;
 
 /** The same guard; an UPDATE may also move a name along a recorded merge, and nothing else. */
-const MERGE_DONOR_GUARD = `CREATE OR REPLACE FUNCTION donation_donor_name_guard() RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN
-      IF TG_OP='UPDATE' THEN
+const MERGE_DONOR_GUARD = ORIGINAL_DONOR_GUARD.replace(
+  "IF TG_OP='UPDATE' THEN",
+  `IF TG_OP='UPDATE' THEN
         -- A merge moves a name, ended or live, to the entry that stays and changes nothing else.
         IF NEW.entity_id IS DISTINCT FROM OLD.entity_id THEN
           IF (to_jsonb(NEW)-'entity_id') IS DISTINCT FROM (to_jsonb(OLD)-'entity_id')
@@ -50,41 +50,8 @@ const MERGE_DONOR_GUARD = `CREATE OR REPLACE FUNCTION donation_donor_name_guard(
             RAISE EXCEPTION 'Donor name provenance is immutable; only a live name may be ended';
           END IF;
           RETURN NEW;
-        END IF;
-        IF ROW(NEW.id,NEW.network,NEW.epoch,NEW.kind,NEW.reference,NEW.stake_address,
-            NEW.drep_profile_id,NEW.entity_id,NEW.method,NEW.proved_at,NEW.challenge_id)
-          IS DISTINCT FROM ROW(OLD.id,OLD.network,OLD.epoch,OLD.kind,OLD.reference,OLD.stake_address,
-            OLD.drep_profile_id,OLD.entity_id,OLD.method,OLD.proved_at,OLD.challenge_id)
-          OR OLD.removed_at IS NOT NULL OR NEW.removed_at IS NULL THEN
-          RAISE EXCEPTION 'Donor name provenance is immutable; only a live name may be ended';
-        END IF;
-        RETURN NEW;
-      END IF;
-      IF NEW.removed_at IS NOT NULL OR NEW.removal_reason IS NOT NULL
-        -- Allow small app/database clock skew; a proof is stamped by the app when it is verified.
-        OR NEW.proved_at>clock_timestamp()+interval '1 minute' THEN
-        RAISE EXCEPTION 'A donor name requires a live, already-proved record';
-      END IF;
-      -- Clamp skew-tolerated stamps so an immediate removal still satisfies removed_at>=proved_at.
-      NEW.proved_at:=LEAST(NEW.proved_at,clock_timestamp());
-      PERFORM 1 FROM treasury_movements m WHERE m.network=NEW.network AND m.epoch=NEW.epoch
-        AND m.kind='donation' AND m.reference=NEW.reference
-        AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.paying_addresses) a WHERE a->>'stake_address'=NEW.stake_address)
-        FOR SHARE;
-      IF NOT FOUND THEN RAISE EXCEPTION 'Stake address did not pay this donation'; END IF;
-      IF NEW.drep_profile_id IS NOT NULL THEN
-        -- Serialize proof insertion with ownership ending. The predicate matches ownedProfileIds().
-        PERFORM 1 FROM drep WHERE id=NEW.drep_profile_id AND "deletedAt" IS NULL FOR UPDATE;
-        IF NOT FOUND OR NOT EXISTS (SELECT 1 FROM signature s WHERE s."drepId"=NEW.drep_profile_id
-          AND s."stakeKey"=NEW.stake_address AND NULLIF(s.drep_bech32,'') IS NOT NULL AND NULLIF(s."voterId",'') IS NOT NULL) THEN
-          RAISE EXCEPTION 'DRep profile claim is not held by this stake address';
-        END IF;
-      ELSIF NEW.entity_id IS NOT NULL THEN
-        PERFORM 1 FROM entities WHERE id=NEW.entity_id AND approved_claim_count>0 FOR UPDATE;
-        IF NOT FOUND THEN RAISE EXCEPTION 'Entity claim has ended or does not exist'; END IF;
-      END IF;
-      RETURN NEW;
-    END $$;`;
+        END IF;`,
+);
 
 /** Every table a merge moves rows out of: none gains a row for an entry once it is merged. */
 const MOVED_TABLES = [
