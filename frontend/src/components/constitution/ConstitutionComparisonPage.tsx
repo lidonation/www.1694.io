@@ -83,7 +83,7 @@ function ChangedSections({
               {section.kind === 'removed' ? (
                 t.rich('diffRemovedAt', {
                   name: locationName(section, t),
-                  version: fromName,
+                  versionName: fromName,
                   location: (children) => <span lang="en">{children}</span>,
                   version: (children) => <span lang="en">{children}</span>,
                 })
@@ -180,7 +180,7 @@ function ComparisonState({
       </Alert>
     );
   if (!pair.from || !pair.to)
-    return <Alert kind="info" title={t('diffChoose')} />;
+    return <Alert kind="info">{t('diffChoose')}</Alert>;
   return (
     <div className="space-y-3">
       <Alert kind="danger" title={t('diffUnavailableTitle')}>
@@ -353,7 +353,7 @@ export function ConstitutionComparisonPage({
         <>
           {(result.from.textCheck === 'mismatch' ||
             result.to.textCheck === 'mismatch') && (
-            <Alert kind="warning" title={t('diffMismatch')} />
+            <Alert kind="warning">{t('diffMismatch')}</Alert>
           )}
           <div
             ref={toolbar}

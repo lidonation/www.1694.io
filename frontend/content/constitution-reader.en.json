@@ -115,7 +115,7 @@
   "diffWas": "Was <location>{name}</location>.",
   "diffWording": "Much of its wording is now in <location>{name}</location>.",
   "diffLocation": "{heading}, {part}",
-  "diffRemovedAt": "<location>{name}</location> in <version>{version}</version>",
+  "diffRemovedAt": "<location>{name}</location> in <version>{versionName}</version>",
   "diffOnly": "Show only what changed",
   "diffPrevious": "Previous change",
   "diffNext": "Next change",
