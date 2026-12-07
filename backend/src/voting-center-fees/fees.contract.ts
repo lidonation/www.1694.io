@@ -39,6 +39,7 @@ export interface VotingIntent {
   role: GovernanceRole;
   metadata?: GeneralTransactionMetadata;
   votes?: VotingBuilder;
+  requireExplicitSigner?: boolean;
 }
 
 export interface FeeDraft {
