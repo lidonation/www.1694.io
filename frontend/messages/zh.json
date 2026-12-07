@@ -4955,5 +4955,38 @@
       "number": "{count, number}",
       "draftLabel": "投票理由草稿"
     }
+  },
+  "entityTies": {
+    "title": "请我们关联一项行动",
+    "intro": "公开记录尚未将此行动与 {entity} 关联。请说明原因：Lido Nation 工作人员会在发布任何内容之前审核。",
+    "actionId": "行动：ID 或其在 1694.io 上的地址",
+    "statement": "为何应与 {entity} 关联",
+    "evidenceUrl": "证明这一点的页面（可选）",
+    "actionIdError": "未找到此行动。请粘贴以 gov_action1 开头的 ID 或其在 1694.io 上的地址。",
+    "statementError": "请说明为何应将此行动与该实体关联。",
+    "evidenceUrlError": "请使用不含用户名或密码的 https:// 地址。",
+    "writes": "将写入的内容",
+    "record": "在公开记录中",
+    "recordBody": "在工作人员关联之前不会写入任何内容。之后：“治理行动‘标题’已关联至此实体” · 由 Lido Nation 执行。",
+    "told": "您会收到通知",
+    "toldBody": "当 Lido Nation 工作人员关联或拒绝时，会通知您并附上理由。拒绝永远不会公开。",
+    "send": "发送",
+    "sending": "正在发送…",
+    "cancel": "取消",
+    "done": "完成",
+    "sent": "请求已发送",
+    "sentBody": "Lido Nation 工作人员会审核。在他们将行动与 {entity} 关联之前，不会发布任何内容。无论结果如何，您都会收到通知。",
+    "failedTitle": "无法发送您的请求",
+    "failedBody": "未发送任何内容。您填写的内容保留在此处。请重试。",
+    "notFoundTitle": "未找到行动",
+    "conflictTitle": "此行动已有一个关联或请求",
+    "conflictBody": "未发送任何内容。请先检查个人资料和您的请求，再重试。",
+    "checkTitle": "检查填写内容",
+    "checkBody": "未发送任何内容。请检查以下字段。",
+    "pendingTitle": "关联行动的请求",
+    "waiting": "等待 Lido Nation 工作人员",
+    "loading": "正在加载请求…",
+    "loadFailed": "无法加载您的请求",
+    "retry": "重试"
   }
 }

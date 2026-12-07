@@ -20,7 +20,10 @@ function parse(parts: string[]) {
       : null;
   }
   const valid =
-    section === 'claims' || section === 'disputes' || section === 'plutus'
+    section === 'claims' ||
+    section === 'disputes' ||
+    section === 'plutus' ||
+    section === 'ties'
       ? isReviewId(section, id)
       : (section === 'changes' || section === 'entities') && isEntitySlug(id);
   return valid ? { section, id } : null;

@@ -4955,5 +4955,38 @@
       "number": "{count, number}",
       "draftLabel": "Bản nháp lý do"
     }
+  },
+  "entityTies": {
+    "title": "Nhờ chúng tôi liên kết một hành động",
+    "intro": "Hồ sơ công khai chưa liên kết hành động này với {entity}. Hãy cho biết lý do nên liên kết: người phụ trách tại Lido Nation sẽ kiểm tra trước khi công bố.",
+    "actionId": "Hành động: ID hoặc địa chỉ trên 1694.io",
+    "statement": "Vì sao nên liên kết với {entity}",
+    "evidenceUrl": "Trang chứng minh điều này (không bắt buộc)",
+    "actionIdError": "Không tìm thấy hành động này. Hãy dán ID bắt đầu bằng gov_action1 hoặc địa chỉ trên 1694.io.",
+    "statementError": "Hãy viết lý do nên liên kết hành động này với tổ chức.",
+    "evidenceUrlError": "Dùng địa chỉ https:// không chứa tên người dùng hoặc mật khẩu.",
+    "writes": "Nội dung được ghi",
+    "record": "Trong Nhật ký công khai",
+    "recordBody": "Không có gì cho đến khi người phụ trách liên kết. Sau đó: “Hành động quản trị ‘tiêu đề’ được liên kết với tổ chức này” · Bởi Lido Nation.",
+    "told": "Bạn được thông báo",
+    "toldBody": "Khi người phụ trách tại Lido Nation liên kết hoặc từ chối, kèm lý do. Việc từ chối không bao giờ công khai.",
+    "send": "Gửi",
+    "sending": "Đang gửi…",
+    "cancel": "Hủy",
+    "done": "Xong",
+    "sent": "Đã gửi yêu cầu",
+    "sentBody": "Người phụ trách tại Lido Nation sẽ kiểm tra. Không có gì được công bố cho đến khi họ liên kết hành động với {entity}. Bạn sẽ được thông báo dù kết quả thế nào.",
+    "failedTitle": "Không thể gửi yêu cầu của bạn",
+    "failedBody": "Chưa gửi gì. Nội dung bạn viết được giữ lại ở đây. Hãy thử lại.",
+    "notFoundTitle": "Không tìm thấy hành động",
+    "conflictTitle": "Hành động này đã có liên kết hoặc yêu cầu",
+    "conflictBody": "Chưa gửi gì. Kiểm tra hồ sơ và các yêu cầu trước khi thử lại.",
+    "checkTitle": "Kiểm tra các trường",
+    "checkBody": "Chưa gửi gì. Kiểm tra các trường bên dưới.",
+    "pendingTitle": "Yêu cầu liên kết hành động",
+    "waiting": "Đang chờ người phụ trách tại Lido Nation",
+    "loading": "Đang tải yêu cầu…",
+    "loadFailed": "Không thể tải các yêu cầu của bạn",
+    "retry": "Thử lại"
   }
 }

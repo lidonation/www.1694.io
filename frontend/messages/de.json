@@ -4955,5 +4955,38 @@
       "number": "{count, number}",
       "draftLabel": "Begründungsentwurf"
     }
+  },
+  "entityTies": {
+    "title": "Bitten Sie uns, eine Aktion zuzuordnen",
+    "intro": "Der öffentliche Datensatz ordnet diese Aktion {entity} nicht zu. Erklären Sie uns, warum sie zugeordnet werden sollte: Eine Person bei Lido Nation prüft dies vor jeder Veröffentlichung.",
+    "actionId": "Die Aktion: ihre ID oder ihre Adresse auf 1694.io",
+    "statement": "Warum sie {entity} zugeordnet werden sollte",
+    "evidenceUrl": "Eine Seite, die dies belegt (optional)",
+    "actionIdError": "Wir konnten diese Aktion nicht finden. Fügen Sie ihre mit gov_action1 beginnende ID oder ihre Adresse auf 1694.io ein.",
+    "statementError": "Erklären Sie, warum diese Aktion der Entität zugeordnet werden sollte.",
+    "evidenceUrlError": "Verwenden Sie eine https://-Adresse ohne Benutzername oder Passwort.",
+    "writes": "Was dies schreibt",
+    "record": "Im öffentlichen Protokoll",
+    "recordBody": "Nichts, bis eine Person sie zuordnet. Dann: „Governance-Aktion ‚Titel‘ dieser Entität zugeordnet“ · Von Lido Nation.",
+    "told": "Sie werden informiert",
+    "toldBody": "Wenn eine Person bei Lido Nation die Aktion zuordnet oder ablehnt, mit Begründung. Eine Ablehnung ist nie öffentlich.",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "sent": "Anfrage gesendet",
+    "sentBody": "Eine Person bei Lido Nation prüft sie. Nichts wird veröffentlicht, bis sie die Aktion {entity} zuordnet. Sie werden in jedem Fall informiert.",
+    "failedTitle": "Ihre Anfrage konnte nicht gesendet werden",
+    "failedBody": "Nichts wurde gesendet. Ihr Text bleibt hier erhalten. Versuchen Sie es erneut.",
+    "notFoundTitle": "Aktion nicht gefunden",
+    "conflictTitle": "Diese Aktion hat bereits eine Zuordnung oder Anfrage",
+    "conflictBody": "Nichts wurde gesendet. Prüfen Sie das Profil und Ihre Anfragen, bevor Sie es erneut versuchen.",
+    "checkTitle": "Prüfen Sie die Felder",
+    "checkBody": "Nichts wurde gesendet. Prüfen Sie die Felder unten.",
+    "pendingTitle": "Anfragen zur Zuordnung einer Aktion",
+    "waiting": "Wartet auf eine Person bei Lido Nation",
+    "loading": "Anfragen werden geladen…",
+    "loadFailed": "Ihre Anfragen konnten nicht geladen werden",
+    "retry": "Erneut versuchen"
   }
 }

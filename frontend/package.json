@@ -70,7 +70,8 @@
     "test:mbo-routes": "node scripts/test-mbo-routes.mjs",
     "test:mbo-directory": "node scripts/test-mbo-directory.mjs",
     "test:entity-dispute-browser": "node scripts/test-entity-dispute.mjs",
-    "test:entity-edit-details-browser": "node scripts/test-entity-edit-details.mjs"
+    "test:entity-edit-details-browser": "node scripts/test-entity-edit-details.mjs",
+    "test:action-ties-browser": "node scripts/test-action-ties.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",

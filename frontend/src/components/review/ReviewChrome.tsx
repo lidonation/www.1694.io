@@ -116,3 +116,35 @@ export function ItemLoadFailed({
     </>
   );
 }
+
+/** An item that left its queue (decided, or never there): its crumbs and the way back. */
+export function ItemGone({
+  section,
+  crumb,
+  title,
+  children,
+}: {
+  section: ReviewSection;
+  crumb: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <ReviewCrumbs section={section} item={crumb} />
+      <StatePanel
+        headingLevel={1}
+        title={title}
+        actions={[
+          {
+            variant: 'secondary',
+            href: reviewPath(section),
+            children: 'Back to the queue',
+          },
+        ]}
+      >
+        {children}
+      </StatePanel>
+    </>
+  );
+}

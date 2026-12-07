@@ -28,6 +28,8 @@ import {
   unconfirmed,
 } from '../fixtures/review';
 
+import { tieWrites } from '@/lib/tieWrites';
+import type { ReviewTie } from '@/services/requests/actionTies';
 const today = new Date('2026-12-05T12:00:00Z');
 const [name, website, logo] = changes.changes;
 
@@ -298,4 +300,43 @@ describe('what a Plutus decision writes (spec 18 section 8)', () => {
       `${plutus.script.hash} · Plutus V3`,
     );
   });
+});
+
+test('Ties previews match the server message templates and the public Record, with no public refusal', () => {
+  const item: ReviewTie = {
+    id: plutus.id,
+    submittedAt: plutus.foundAt,
+    entity: claim.entity,
+    action: {
+      ...plutus.action,
+      kind: 'info',
+      submittedAt: null,
+      authors: [],
+      tiedEntities: [],
+    },
+    statement: 'Our work',
+    evidenceUrl: null,
+    chain: { returnAddress: null, linkInForce: false },
+  };
+  const title = item.action.title?.trim() || item.action.id;
+  const tie = tieWrites(item, 'tie', '', today);
+  expect(tie.told[0].words).toBe(told('action_tied', { title }));
+  expect(tie.record).toEqual([
+    `${record('action_tied')
+      .replace(/<\/?value>/g, '')
+      .replace('{title}', title)} · By Lido Nation`,
+  ]);
+  const reason = 'Not their work. <script>literal text</script>';
+  const refusal = tieWrites(item, 'refuse', reason, today);
+  expect(refusal.record).toEqual([]);
+  expect(refusal.told[0].words).toBe(told('tie_refused', { title, reason }));
+  expect(refusal.recordNote).toBe('Nothing. A refusal is never public.');
+  expect(
+    tieWrites(
+      { ...item, action: { ...item.action, title: ' ' } },
+      'tie',
+      '',
+      today,
+    ).told[0].words,
+  ).toContain(item.action.id);
 });
