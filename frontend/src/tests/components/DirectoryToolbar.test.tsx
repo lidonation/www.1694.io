@@ -105,6 +105,16 @@ describe('search', () => {
     );
   });
 
+  test('keeps a slowly typed draft across pending navigation rerenders', async () => {
+    renderToolbar();
+    const input = screen.getByRole('searchbox');
+    for (const value of ['l', 'li', 'lid', 'lido']) {
+      fireEvent.change(input, { target: { value } });
+      await wait(350);
+      expect(input).toHaveValue(value);
+    }
+  });
+
   test('the clear button shows with a query, empties it and removes s at once', () => {
     renderToolbar('s=ada&page=2');
     expect(screen.getByRole('searchbox')).toHaveValue('ada');

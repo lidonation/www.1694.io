@@ -18,7 +18,7 @@ export function useDirectoryUrl(matchEligible = false) {
   const [navigation, setNavigation] = useState(() => ({
     observed: current,
     pending: [] as string[],
-    externalSearch: { query: searchParams.get('s') ?? '' },
+    externalSearch: { query: searchParams.get('s') ?? '', revision: 0 },
   }));
   let { pending, externalSearch } = navigation;
   if (navigation.observed !== current) {
@@ -27,15 +27,19 @@ export function useDirectoryUrl(matchEligible = false) {
     // compare with the term last written here, so a link that drops a
     // pending search also brings the draft back to the term it applied.
     const acknowledged = pending.indexOf(current);
-    if (acknowledged < 0) {
+    // A transition can temporarily render its previous URL while newer input
+    // is pending; do not mistake that rollback for external navigation.
+    if (acknowledged < 0 && !isPending) {
       const query = searchParams.get('s') ?? '';
       const written = pending.at(-1) ?? navigation.observed;
       if (query !== (new URLSearchParams(written).get('s') ?? '')) {
-        externalSearch = { query };
+        externalSearch = { query, revision: externalSearch.revision + 1 };
       }
     }
-    pending = acknowledged < 0 ? [] : pending.slice(acknowledged + 1);
-    setNavigation({ observed: current, pending, externalSearch });
+    if (acknowledged >= 0 || !isPending) {
+      pending = acknowledged < 0 ? [] : pending.slice(acknowledged + 1);
+      setNavigation({ observed: current, pending, externalSearch });
+    }
   }
   const effective = new URLSearchParams(pending.at(-1) ?? current);
   const state = parseDirectoryState(

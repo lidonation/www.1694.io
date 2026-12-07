@@ -42,9 +42,9 @@ export default function DirectoryToolbar() {
   const composing = useRef(false);
 
   const [draft, setDraft] = useState(externalSearch.query);
-  const [draftSource, setDraftSource] = useState(externalSearch);
-  if (draftSource !== externalSearch) {
-    setDraftSource(externalSearch);
+  const [draftSource, setDraftSource] = useState(externalSearch.revision);
+  if (draftSource !== externalSearch.revision) {
+    setDraftSource(externalSearch.revision);
     setDraft(externalSearch.query);
   }
 
@@ -56,7 +56,7 @@ export default function DirectoryToolbar() {
   useEffect(() => {
     // A shared URL must not be overwritten by a timer from the previous query.
     search.cancel();
-  }, [externalSearch, search]);
+  }, [externalSearch.revision, search]);
   const emptySearch = () => {
     search.cancel();
     setDraft('');

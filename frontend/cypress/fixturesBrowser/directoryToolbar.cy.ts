@@ -91,6 +91,48 @@ describe('Directory search, filters and sort (#293)', () => {
     });
   });
 
+  it('keeps every letter and focus while slow searches are in flight', () => {
+    cy.visit('/en/dreps/list');
+    frame().find('input[type="search"]').should('be.visible');
+    cy.intercept(
+      { pathname: '/en/dreps/list', query: { _rsc: '*' } },
+      (req) => {
+        req.continue((res) => res.setDelay(1500));
+      },
+    );
+    frame().find('input[type="search"]').focus().type('lido', { delay: 450 });
+    frame()
+      .find('input[type="search"]')
+      .should('have.value', 'lido')
+      .and('have.focus');
+    cy.location('search', { timeout: 15000 }).should('include', 's=lido');
+    frame()
+      .find('input[type="search"]')
+      .should('have.value', 'lido')
+      .and('have.focus');
+  });
+
+  it('keeps a cleared and retyped query through delayed search responses', () => {
+    cy.visit('/en/dreps/list');
+    frame().find('input[type="search"]').should('be.visible');
+    cy.intercept(
+      { pathname: '/en/dreps/list', query: { _rsc: '*' } },
+      (req) => {
+        req.continue((res) => res.setDelay(1500));
+      },
+    );
+    frame().find('input[type="search"]').type('ada');
+    cy.wait(400);
+    frame().find('button[aria-label="Clear search"]').click();
+    frame().find('input[type="search"]').type('lido', { delay: 450 });
+    frame()
+      .find('input[type="search"]')
+      .should('have.value', 'lido')
+      .and('have.focus');
+    cy.location('search', { timeout: 15000 }).should('include', 's=lido');
+    frame().find('input[type="search"]').should('have.value', 'lido');
+  });
+
   it('searches after a pause and clears with the button', () => {
     cy.viewport(1280, 900);
     cy.visit('/en/dreps/list?page=3');
