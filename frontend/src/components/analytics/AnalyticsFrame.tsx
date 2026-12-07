@@ -27,6 +27,7 @@ import {
 import { isMetricsStale } from '@/lib/metricsFreshness';
 import { AnalyticsPeriodControl } from './AnalyticsPeriodControl';
 import { AnalyticsSections } from './AnalyticsSections';
+import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import type {
   AnalyticsContent,
   AnalyticsData,
@@ -161,6 +162,14 @@ export function AnalyticsFrame({
       {data.status === 'ready' ? (
         <div className="mt-space-5 flex flex-wrap items-center gap-x-3 gap-y-1">
           <MetricsSource metrics={data.metrics} now={now} stale={stale} />
+        </div>
+      ) : data.status === 'loading' ? (
+        <div
+          className="mt-space-5 flex min-h-6 items-center gap-3"
+          aria-hidden="true"
+        >
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-4 w-40" />
         </div>
       ) : null}
       <AnalyticsNavigation tab={tab} tabs={tabs} query={address.query} />

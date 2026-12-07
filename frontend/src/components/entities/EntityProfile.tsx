@@ -1,5 +1,6 @@
 'use client';
 
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
@@ -582,12 +583,28 @@ export function EntityProfile({
     >
       <Breadcrumbs items={crumbs} />
       {loading && (
-        <LoadingPlaceholder label={t('loading')}>
-          <Skeleton className="h-24" />
-          {['identity', 'governance-actions', 'funds'].map((name) => (
-            <Skeleton key={name} className="h-40" />
-          ))}
-        </LoadingPlaceholder>
+        <>
+          <h1 className="sr-only">{t('loading')}</h1>
+          <LoadingPlaceholder label={t('loading')}>
+            <div className="flex gap-4">
+              <Skeleton className="size-12 shrink-0 rounded-full" />
+              <div className="grid flex-1 gap-2">
+                <Skeleton className="h-10 w-2/3" />
+                <Skeleton className="h-5 w-1/2" />
+              </div>
+            </div>
+            <div className="gap-space-6 shell:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid">
+              <div className="grid gap-6">
+                <PlaceholderPanel className="min-h-44" />
+                <PlaceholderPanel className="min-h-48" />
+              </div>
+              <div className="grid content-start gap-6">
+                <PlaceholderPanel className="min-h-36" />
+                <PlaceholderPanel className="min-h-40" />
+              </div>
+            </div>
+          </LoadingPlaceholder>
+        </>
       )}
       {!loading && result.status === 'failed' && (
         <StatePanel
@@ -610,7 +627,11 @@ export function EntityProfile({
           <Link href={entityDirectoryPath}>{t('notFound.link')}</Link>
         </StatePanel>
       )}
-      {!loading && profile && <Loaded profile={profile} />}
+      {!loading && profile && (
+        <div data-content-reveal className="min-w-0">
+          <Loaded profile={profile} />
+        </div>
+      )}
     </article>
   );
 }

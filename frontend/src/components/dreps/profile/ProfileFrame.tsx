@@ -1,12 +1,12 @@
 'use client';
 
+import { RouteSkeleton } from '@/components/ui/ShapedLoader';
 import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createContext, type ReactNode } from 'react';
 import type { ProfileOverviewChrome } from '@/components/profiles/DRepProfile';
 import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
-import { RouteLoading } from '@/components/layout/RouteLoading';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import { Alert } from '@/components/ui/Alert';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -60,7 +60,8 @@ export function ProfileFrame({
   // either link back restores the person's place in it.
   const directory = useDirectoryReturn(drepId);
 
-  if (!dRep && isDRepLoading) return <RouteLoading />;
+  if (!dRep && isDRepLoading)
+    return <RouteSkeleton shape="profile" label={system('loadingDReps')} />;
   if (!dRep && fetchError?.response?.status === 404)
     return <UnknownDRep key={drepId} />;
 
@@ -90,6 +91,7 @@ export function ProfileFrame({
   return (
     <div
       data-profile-frame=""
+      data-content-reveal
       className="text-text-primary gap-space-5 py-space-6 flex min-w-0 flex-col"
     >
       <Breadcrumbs
