@@ -21,3 +21,16 @@ Every route uses the Voting Center session, expects `X-Governance-Credential` to
 | GET    | `/record/replies`             | Delegator only. `?page=1` by default; `{ replies: [{ id, text, action, title }], hasMore }`, newest first. The server checks delegation again on each read. |
 
 `:action` is the canonical lowercase `<transaction hash>#<certificate index>` reference. Reply IDs are opaque UUIDs suitable for #587's `DRepReplyPosted(replyId)` and `reply:{replyId}` dedupe key. The app does not send reply text in service logs or links.
+
+## Release dependencies
+
+- #587 must deliver `DRepReplyPosted` on successful creation only, with the stored reply ID as the dedupe key. Resolve recipients from current delegation and counted answers to that action; do not broaden the audience to all sign-ins. Before adding to the notification drawer, verify how a formerly eligible recipient loses access after redelegating or when the author removes the reply. Do not copy private text into unguarded notification payloads. This branch neither emits nor delivers notices.
+- #585 should render the same private replies on the corresponding action cards without changing the historical-alignment rules. Reply access follows current delegation; alignment does not.
+- The reply copy ships in English; other locales use the standard message fallback until it is translated.
+
+## Preview acceptance
+
+1. With an indexed DRep vote that differs from a clear headcount lead, open Your vote, submit a 500-character reply, and verify no wallet transaction is requested. Repeat with a matching vote and check the generic Reply button is present without the prompt.
+2. In a separate browser session, sign in with a current delegator and check Your record. Check a wallet delegated elsewhere sees no reply. Change delegation and verify after refreshing that the former DRep's text is no longer returned.
+3. Edit, refresh the record, then remove and refresh again. Check keyboard navigation, dialog focus, the limit and error messages at phone and desktop widths.
+4. After #587 lands, verify only eligible respondents receive one notice, editing sends none, and removal or redelegation cannot expose the text through a notice.
