@@ -26,6 +26,14 @@ const section = (n, kind, blocks, fields) => ({
   blocks,
   ...fields,
 });
+function comparisonState(from, to, unavailable) {
+  if (from === to) return 'same_version';
+  if (unavailable.length) return 'unavailable';
+  // Any pair with v2.3 stands in for two versions with the same text.
+  if (from === '2.3' || to === '2.3') return 'no_differences';
+  return 'compared';
+}
+
 export function compareFixture(versions, query) {
   const select = (side) => versions.find(({ id }) => id === query.get(side));
   const a = select('from');
@@ -41,14 +49,7 @@ export function compareFixture(versions, query) {
   const unavailable = ['from', 'to'].filter(
     (side) => ({ from, to })[side].textCheck === 'unreachable',
   );
-  const state =
-    a.id === b.id
-      ? 'same_version'
-      : unavailable.length
-        ? 'unavailable'
-        : a.id === '2.3' || b.id === '2.3'
-          ? 'no_differences'
-          : 'compared';
+  const state = comparisonState(a.id, b.id, unavailable);
   const base = {
     state,
     from,

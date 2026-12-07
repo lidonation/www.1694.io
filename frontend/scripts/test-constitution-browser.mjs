@@ -30,25 +30,25 @@ const text = {
     },
   ],
 };
+function apiData(path, query, version) {
+  if (path === '/constitution') return history;
+  if (path === '/constitution/compare')
+    return compareFixture(history.versions, query);
+  if (!version) return undefined;
+  return {
+    ...version,
+    text,
+    textSource: 'ipfs.2lovelaces.com',
+    textCheck: 'match',
+  };
+}
 const api = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost');
   const path = url.pathname.replace(/^\/api\//, '/');
   const version = history.versions.find(
     ({ id }) => path === `/constitution/versions/${id}`,
   );
-  const data =
-    path === '/constitution'
-      ? history
-      : path === '/constitution/compare'
-        ? compareFixture(history.versions, url.searchParams)
-        : version
-          ? {
-              ...version,
-              text,
-              textSource: 'ipfs.2lovelaces.com',
-              textCheck: 'match',
-            }
-          : undefined;
+  const data = apiData(path, url.searchParams, version);
   response.writeHead(data ? 200 : 404, { 'Content-Type': 'application/json' });
   response.end(JSON.stringify(data ?? {}));
 });
