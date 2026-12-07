@@ -9,6 +9,32 @@
     "sponsorship_limit_reached": "Umetumia miamala yako 10 iliyofadhiliwa. Chagua kulipa ada mwenyewe ili kuendelea.",
     "sponsorship_unavailable": "1694.io haiwezi kulipa ada hii kwa sasa. Chagua kuilipa mwenyewe ili kuendelea. Ikiwa michango haipatikani, zima chaguo la mchango."
   },
+  "governanceSignIn": {
+    "title": "Kituo cha Kupiga Kura",
+    "intro": "Chagua jukumu unalotaka kutumia. Pochi yako inatia saini ombi jipya kwa ufunguo wa jukumu hilo.",
+    "wallet": "Pochi ya kivinjari",
+    "chooseWallet": "Chagua pochi",
+    "connect": "Unganisha pochi",
+    "disconnect": "Ondoka / badilisha pochi",
+    "drep": "Ingia kama DRep",
+    "delegator": "Ingia kama mkabidhi",
+    "drepSession": "Umeingia kama DRep",
+    "delegatorSession": "Umeingia kama mkabidhi",
+    "waiting": "Inasubiri pochi yako au seva…",
+    "findDrep": "Tafuta DRep",
+    "not_delegated": "Kabidhi stake yako kwa DRep aliyesajiliwa kabla ya kuingia kama mkabidhi.",
+    "always_abstain": "Unakabidhi kwa Kutoegemea Daima. Chagua DRep aliyesajiliwa ili ushiriki kama mkabidhi.",
+    "always_no_confidence": "Unakabidhi kwa Kutokuwa na Imani Daima. Chagua DRep aliyesajiliwa ili ushiriki kama mkabidhi.",
+    "drep_retired": "DRep huyu amestaafu. Chagua DRep aliyesajiliwa wa kumkabidhi, au ingia kwa ufunguo wa DRep aliyesajiliwa.",
+    "drep_not_registered": "DRep huyu hajasajiliwa. Tumia ufunguo wa DRep aliyesajiliwa au kabidhi kwa DRep aliyesajiliwa.",
+    "wrong_network": "Badilisha pochi yako kwenda mtandao wa Cardano wa tovuti hii kisha ujaribu tena.",
+    "account_changed": "Akaunti ya pochi yako imebadilika. Iunganishe tena ili kuendelea.",
+    "wallet_credential_missing": "Pochi hii haina ufunguo wa jukumu hilo.",
+    "chain_unavailable": "Hatukuweza kukagua leja ya sasa ya Cardano. Jaribu tena baada ya muda mfupi.",
+    "cip95_required": "Pochi hii haiwezi kutia saini ujumbe wa utawala. Jaribu pochi inayotumia CIP-95.",
+    "challenge_expired": "Ombi la kuingia limeisha muda. Tafadhali anza upya.",
+    "failed": "Imeshindikana kuingia. Kagua pochi yako kisha ujaribu tena."
+  },
   "Index": {
     "title": "1694.io"
   },
@@ -4617,5 +4643,129 @@
       "chooseHint": "Toleo lolote katika historia",
       "chooseBoth": "Chagua toleo katika Kutoka na katika Hadi."
     }
+  },
+  "votingCenter": {
+    "title": "Kituo cha Kupiga Kura",
+    "home": "Mwanzo",
+    "lead": "{name} · {delegators, plural, one {Anayekabidhi #} other {Wanaokabidhi #}} · {stake} zimekabidhiwa kwako",
+    "unnamed": "DRep wako",
+    "statusLabel": "Hali",
+    "orderLabel": "Mpangilio",
+    "filters": {
+      "all": "Hatua zote zinazoendelea ({count, number})",
+      "todo": "Za kufanya ({count, number})",
+      "voted": "Umepiga kura ({count, number})",
+      "changed": "Zimebadilika ({count, number})"
+    },
+    "orders": {
+      "soonest": "Zinazofungwa karibuni zaidi",
+      "newest": "Mpya zaidi",
+      "signals": "Ishara nyingi zaidi"
+    },
+    "voteOnSeveral": "Piga kura kwa kadhaa",
+    "voteOnSeveralLater": "Kupiga kura kwa hatua kadhaa kwa pamoja bado hakupatikani.",
+    "summary": "{live, plural, one {Hatua # inayoendelea} other {Hatua # zinazoendelea}} · {closing, number} zinafungwa katika epoki hii · {open, number} bado hujapiga kura · {changed, number} zimebadilika tangu ulipopiga kura",
+    "caption": "Hatua zinazoendelea unazoweza kupigia kura",
+    "columns": {
+      "action": "Hatua",
+      "closes": "Inafungwa",
+      "delegators": "Wanaokabidhi kwako",
+      "status": "Hali yako"
+    },
+    "closesIn": "Inafungwa {when}",
+    "epoch": "Epoki {epoch, number}",
+    "signalled": "{count, number} kati ya {total, number} wameashiria",
+    "leads": "{choice} inaongoza, {share} kwa idadi ya watu",
+    "tooClose": "Karibu mno kuamua",
+    "noSignals": "Bado hakuna ishara",
+    "choice": {
+      "yes": "Ndiyo",
+      "no": "Hapana",
+      "abstain": "Kutoegemea"
+    },
+    "status": {
+      "notStarted": "Haijaanza",
+      "drafting": "Inaandikwa",
+      "voted": "Ulipiga {choice}",
+      "changed": "Imebadilishwa",
+      "changedLine": "Ulipiga {vote}. Wanaokabidhi kwako sasa wanaelekea {lean}."
+    },
+    "legend": "Haijaanza: hujahifadhi chaguo. Inaandikwa: umehifadhi chaguo kwenye kifaa hiki na bado hujapiga kura. Umepiga kura: kura yako iko kwenye blockchain. Imebadilishwa: chaguo linaloongoza la wanaokabidhi kwako limehamia chaguo jingine baada ya kupiga kura.",
+    "filteredEmpty": "Hakuna hatua inayoendelea yenye hali hii.",
+    "loading": "Inapakia hatua zinazoendelea…",
+    "empty": {
+      "title": "Hakuna hatua zinazoendelea",
+      "body": "Hakuna hatua ya utawala iliyo wazi kwa kura sasa. Hatua mpya itaonekana hapa mara tu itakapokuwa kwenye blockchain. Kura zako za awali ziko kwenye kichupo cha Kura cha wasifu wako.",
+      "action": "Fungua wasifu wangu wa DRep"
+    },
+    "failed": {
+      "title": "Hatukuweza kupakia hatua zinazoendelea",
+      "body": "Hakuna kilichobadilishwa. Rasimu zako zimehifadhiwa. Jaribu tena; ikiendelea kushindwa, huenda huduma haipatikani.",
+      "retry": "Jaribu tena"
+    },
+    "refused": {
+      "delegatorTitle": "Pochi hii si DRep aliyesajiliwa",
+      "delegatorBody": "Kurasa za DRep za Kituo cha Kupiga Kura ni mahali DRep husoma kile wanaomkabidhi walichoashiria na kupiga kura. Umeingia kwa ufunguo wa stake, kwa hiyo hakuna cha kuonyesha hapa.",
+      "signedOutTitle": "Ingia kwa ufunguo wa DRep",
+      "signedOutBody": "Ukurasa huu ni wa DReps. Ingia kwenye Kituo cha Kupiga Kura kwa ufunguo wako wa DRep ili kukagua hatua hii.",
+      "signIn": "Ingia kwa ufunguo wa DRep",
+      "delegatorLink": "Ili kuashiria kuhusu hatua kama mkabidhi, nenda kwenye Kituo cha Kupiga Kura."
+    },
+    "review": {
+      "untitled": "Hatua ya utawala isiyo na kichwa",
+      "closes": "Inafungwa {when}, mwishoni mwa epoki {epoch, number}",
+      "goToVote": "Nenda kwenye kura yako",
+      "actionHeading": "Hatua",
+      "type": "Aina",
+      "threshold": "Kiwango",
+      "thresholdPart": "{body} {value}",
+      "noSpo": "Stake pool hazipigi kura kwa aina hii.",
+      "infoThreshold": "Hatua za taarifa hazina kiwango; hazitekelezwi kamwe.",
+      "thresholdUnknown": "Haipatikani",
+      "liveTally": "Hesabu ya moja kwa moja",
+      "needs": "Ndiyo inahitaji {threshold} ya stake hai ya kura ya DReps ili ipite. Alama kwenye mstari ni kiwango.",
+      "treasury": "Athari kwa hazina",
+      "treasuryShare": "{amount} zinatoka hazina: {share} ya {treasury}.",
+      "treasuryAmount": "{amount} zinatoka hazina.",
+      "treasuryNone": "Hakuna. Hatua hii haihamishi ada yoyote.",
+      "survey": "Utafiti unaotumiwa na hatua hii",
+      "source": {
+        "linked": "Umeunganishwa na hatua",
+        "pinned": "Umebandikwa na 1694.io",
+        "platform": "Imechapishwa na 1694.io"
+      },
+      "surveyId": "Utafiti wa CIP-179 {id}",
+      "why": {
+        "linked": "Hatua inaunganisha utafiti huu katika metadata yake yenyewe. Unaisha pamoja na hatua, mwishoni mwa epoki {epoch, number}.",
+        "pinned": "Hatua haiunganishi utafiti wowote, kwa hiyo 1694.io ilibandika huu katika saa sita za kwanza za hatua. Unaisha pamoja na hatua, mwishoni mwa epoki {epoch, number}.",
+        "platform": "Hatua haiunganishi utafiti na hakuna uliobandikwa, kwa hiyo 1694.io ilichapisha mmoja. Unaisha pamoja na hatua, mwishoni mwa epoki {epoch, number}."
+      },
+      "noSurvey": "Bado hakuna utafiti tayari kwa hatua hii, kwa hiyo wanaokabidhi kwako hawawezi kuashiria bado.",
+      "fullAction": "Soma hatua nzima",
+      "voteHeading": "Kura yako",
+      "rationale": "Sababu",
+      "noRationale": "Kuandika sababu hapa bado hakupatikani.",
+      "yourChoice": "Chaguo lako",
+      "draftSaved": "Chaguo limehifadhiwa kwenye kifaa hiki. Halikufuati kwenye kifaa kingine.",
+      "reviewAndVote": "Kagua na upige kura",
+      "votingLater": "Kupiga kura kutoka ukurasa huu bado hakupatikani. Hakuna kinachotumwa hadi utie saini kwenye pochi yako, na kura ni ya umma na hubaki kwenye blockchain.",
+      "confirmed": "Imethibitishwa {date}, epoki {epoch, number}",
+      "transaction": "Muamala {hash}",
+      "viewTransaction": "Angalia muamala",
+      "changeVote": "Badilisha kura yako",
+      "failed": {
+        "title": "Hatukuweza kupakia hatua hii",
+        "body": "Hakuna kilichobadilishwa. Rasimu yako imehifadhiwa kwenye kifaa hiki. Jaribu tena; ikiendelea kushindwa, huenda huduma haipatikani.",
+        "retry": "Jaribu tena",
+        "back": "Rudi kwenye orodha"
+      },
+      "closed": {
+        "title": "Hatua hii imefungwa",
+        "body": "Haiko wazi tena kwa kura, kwa hiyo haiko kwenye orodha yako. Bado unaweza kuisoma kwenye ukurasa wake wa umma.",
+        "back": "Rudi kwenye orodha"
+      },
+      "loading": "Inapakia hatua…"
+    },
+    "signOut": "Ondoka / badilisha pochi"
   }
 }

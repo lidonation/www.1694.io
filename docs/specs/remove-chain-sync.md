@@ -192,6 +192,13 @@ These features keep their current behaviour:
   - Freshness comes from the gateway envelope, not `cardano_sync_completion`.
 - **Off-chain proposal lists and DRep polls.** These stay app-owned and
   unchanged, except for poll weighting (R2).
+- **Voting Center** (`activeActions` and `assignments` in
+  `action-surveys/action-survey.store.ts`, `voting-center/drep-queue.store.ts`).
+  Live actions, the DRep's votes, its delegators and the treasury come from the
+  R4 proposal, vote (`voter_role=drep`), DRep delegator and treasury routes.
+  Survey assignment and delegator signals need CIP-179 surveys and responses,
+  which are not yet routed, so `GET /voting-center/queue` and
+  `GET /voting-center/actions/{ref}/review` answer `503` until that route ships.
 
 The hourly vote-notification cron reads DRep votes from the gateway
 (`GET /api/v2/governance/votes?voter_role=drep`) instead of `proposal_votes` and the sync-time repository.
@@ -309,6 +316,8 @@ table.
   - The entity profile lists its governance actions with gateway status and
     gateway freshness.
   - The vote-notification cron reads votes from `GET /api/v2/governance/votes`.
+  - The Voting Center queue and action review query no dropped table, and
+    answer `503` while CIP-179 responses have no gateway route.
 - **R6.**
   - After migration, none of the listed tables exist.
   - The migration fails if an app foreign key references a listed table.

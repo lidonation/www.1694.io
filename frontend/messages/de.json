@@ -9,6 +9,32 @@
     "sponsorship_limit_reached": "Du hast deine 10 gesponserten Transaktionen genutzt. Zahle die Gebühr selbst, um fortzufahren.",
     "sponsorship_unavailable": "1694.io kann diese Gebühr gerade nicht übernehmen. Zahle sie selbst, um fortzufahren. Deaktiviere die Spende, falls sie nicht verfügbar ist."
   },
+  "governanceSignIn": {
+    "title": "Abstimmungszentrum",
+    "intro": "Wähle die Rolle, die du nutzen möchtest. Deine Wallet signiert eine neue Anfrage mit dem Schlüssel für diese Rolle.",
+    "wallet": "Browser-Wallet",
+    "chooseWallet": "Wallet wählen",
+    "connect": "Wallet verbinden",
+    "disconnect": "Abmelden / Wallet wechseln",
+    "drep": "Als DRep anmelden",
+    "delegator": "Als Delegierende*r anmelden",
+    "drepSession": "Als DRep angemeldet",
+    "delegatorSession": "Als Delegierende*r angemeldet",
+    "waiting": "Warte auf deine Wallet oder den Server…",
+    "findDrep": "Eine DRep finden",
+    "not_delegated": "Delegiere deinen Stake an eine registrierte DRep, bevor du dich als Delegierende*r anmeldest.",
+    "always_abstain": "Du delegierst an Immer enthalten. Wähle eine registrierte DRep, um als Delegierende*r teilzunehmen.",
+    "always_no_confidence": "Du delegierst an Immer kein Vertrauen. Wähle eine registrierte DRep, um als Delegierende*r teilzunehmen.",
+    "drep_retired": "Diese DRep hat sich zurückgezogen. Wähle eine registrierte DRep zum Delegieren oder melde dich mit einem registrierten DRep-Schlüssel an.",
+    "drep_not_registered": "Diese DRep ist nicht registriert. Nutze einen registrierten DRep-Schlüssel oder delegiere an eine registrierte DRep.",
+    "wrong_network": "Stelle deine Wallet auf das Cardano-Netzwerk der Website um und versuche es erneut.",
+    "account_changed": "Dein Wallet-Konto hat sich geändert. Verbinde es erneut, um fortzufahren.",
+    "wallet_credential_missing": "Diese Wallet hat keinen Schlüssel für diese Rolle.",
+    "chain_unavailable": "Wir konnten das aktuelle Cardano-Ledger nicht prüfen. Versuche es gleich noch einmal.",
+    "cip95_required": "Diese Wallet unterstützt das Signieren von Governance-Nachrichten nicht. Versuche eine Wallet mit CIP-95-Unterstützung.",
+    "challenge_expired": "Die Anmeldeanfrage ist abgelaufen. Bitte beginne von vorn.",
+    "failed": "Anmeldung fehlgeschlagen. Prüfe deine Wallet und versuche es erneut."
+  },
   "Index": {
     "title": "1694.io"
   },
@@ -4617,5 +4643,129 @@
       "chooseHint": "Beliebige Version aus dem Verlauf",
       "chooseBoth": "Unter „Von“ und „Bis“ jeweils eine Version auswählen."
     }
+  },
+  "votingCenter": {
+    "title": "Abstimmungszentrum",
+    "home": "Start",
+    "lead": "{name} · {delegators, plural, one {# Delegierende*r} other {# Delegierende}} · {stake} an dich delegiert",
+    "unnamed": "Deine DRep",
+    "statusLabel": "Stand",
+    "orderLabel": "Reihenfolge",
+    "filters": {
+      "all": "Alle laufenden Aktionen ({count, number})",
+      "todo": "Zu erledigen ({count, number})",
+      "voted": "Abgestimmt ({count, number})",
+      "changed": "Geändert ({count, number})"
+    },
+    "orders": {
+      "soonest": "Endet zuerst",
+      "newest": "Neueste",
+      "signals": "Meiste Signale"
+    },
+    "voteOnSeveral": "Über mehrere abstimmen",
+    "voteOnSeveralLater": "Über mehrere Aktionen auf einmal abzustimmen ist noch nicht verfügbar.",
+    "summary": "{live, plural, one {# laufende Aktion} other {# laufende Aktionen}} · {closing, number} enden in dieser Epoche · {open, number} noch nicht abgestimmt · {changed, number} seit deiner Abstimmung geändert",
+    "caption": "Laufende Aktionen, über die du abstimmen kannst",
+    "columns": {
+      "action": "Aktion",
+      "closes": "Endet",
+      "delegators": "Deine Delegierenden",
+      "status": "Dein Status"
+    },
+    "closesIn": "Endet {when}",
+    "epoch": "Epoche {epoch, number}",
+    "signalled": "{count, number} von {total, number} haben signalisiert",
+    "leads": "{choice} liegt vorn, {share} nach Köpfen",
+    "tooClose": "Zu knapp für eine Prognose",
+    "noSignals": "Noch keine Signale",
+    "choice": {
+      "yes": "Ja",
+      "no": "Nein",
+      "abstain": "Enthalten"
+    },
+    "status": {
+      "notStarted": "Nicht begonnen",
+      "drafting": "Entwurf",
+      "voted": "Mit {choice} gestimmt",
+      "changed": "Geändert",
+      "changedLine": "Du hast mit {vote} gestimmt. Deine Delegierenden tendieren jetzt zu {lean}."
+    },
+    "legend": "Nicht begonnen: Du hast keine Wahl gespeichert. Entwurf: Du hast auf diesem Gerät eine Wahl gespeichert und noch nicht abgestimmt. Abgestimmt: Deine Stimme ist on-chain. Geändert: Die führende Wahl deiner Delegierenden ist nach deiner Abstimmung zu einer anderen Wahl gewechselt.",
+    "filteredEmpty": "Keine laufende Aktion hat diesen Status.",
+    "loading": "Die laufenden Aktionen werden geladen…",
+    "empty": {
+      "title": "Keine laufenden Aktionen",
+      "body": "Gerade ist keine Governance-Aktion zur Abstimmung offen. Eine neue Aktion erscheint hier, sobald sie on-chain ist. Deine bisherigen Stimmen stehen im Tab Stimmen deines Profils.",
+      "action": "Mein DRep-Profil öffnen"
+    },
+    "failed": {
+      "title": "Wir konnten die laufenden Aktionen nicht laden",
+      "body": "Es wurde nichts geändert. Deine Entwürfe bleiben erhalten. Versuche es erneut; wenn es weiter fehlschlägt, ist der Dienst vielleicht nicht erreichbar.",
+      "retry": "Erneut versuchen"
+    },
+    "refused": {
+      "delegatorTitle": "Diese Wallet ist keine registrierte DRep",
+      "delegatorBody": "Auf den DRep-Seiten des Abstimmungszentrums liest eine DRep, was ihre Delegierenden signalisiert haben, und stimmt ab. Du bist mit einem Stake-Schlüssel angemeldet, daher gibt es hier nichts anzuzeigen.",
+      "signedOutTitle": "Mit einem DRep-Schlüssel anmelden",
+      "signedOutBody": "Diese Seite ist für DReps. Melde dich mit deinem DRep-Schlüssel im Abstimmungszentrum an, um diese Aktion zu prüfen.",
+      "signIn": "Mit einem DRep-Schlüssel anmelden",
+      "delegatorLink": "Um als Delegierende*r zu Aktionen zu signalisieren, geh zum Abstimmungszentrum."
+    },
+    "review": {
+      "untitled": "Governance-Aktion ohne Titel",
+      "closes": "Endet {when}, am Ende von Epoche {epoch, number}",
+      "goToVote": "Zu deiner Stimme",
+      "actionHeading": "Die Aktion",
+      "type": "Typ",
+      "threshold": "Schwelle",
+      "thresholdPart": "{body} {value}",
+      "noSpo": "Stake-Pools stimmen über diesen Typ nicht ab.",
+      "infoThreshold": "Info-Aktionen haben keine Schwelle; sie werden nie umgesetzt.",
+      "thresholdUnknown": "Nicht verfügbar",
+      "liveTally": "Live-Stand",
+      "needs": "Ja braucht {threshold} des aktiven Stimm-Stakes der DReps, um durchzukommen. Die Markierung auf dem Balken ist die Schwelle.",
+      "treasury": "Auswirkung auf die Treasury",
+      "treasuryShare": "{amount} verlassen die Treasury: {share} von {treasury}.",
+      "treasuryAmount": "{amount} verlassen die Treasury.",
+      "treasuryNone": "Keine. Diese Aktion bewegt kein Ada.",
+      "survey": "Umfrage, die diese Aktion nutzt",
+      "source": {
+        "linked": "Von der Aktion verknüpft",
+        "pinned": "Von 1694.io angeheftet",
+        "platform": "Veröffentlicht von 1694.io"
+      },
+      "surveyId": "CIP-179-Umfrage {id}",
+      "why": {
+        "linked": "Die Aktion verknüpft diese Umfrage in ihren eigenen Metadaten. Sie endet mit der Aktion, am Ende von Epoche {epoch, number}.",
+        "pinned": "Die Aktion verknüpft keine Umfrage, daher hat 1694.io in den ersten sechs Stunden der Aktion diese angeheftet. Sie endet mit der Aktion, am Ende von Epoche {epoch, number}.",
+        "platform": "Die Aktion verknüpft keine Umfrage und keine wurde angeheftet, daher hat 1694.io eine veröffentlicht. Sie endet mit der Aktion, am Ende von Epoche {epoch, number}."
+      },
+      "noSurvey": "Für diese Aktion ist noch keine Umfrage bereit, daher können deine Delegierenden noch nicht signalisieren.",
+      "fullAction": "Ganze Aktion lesen",
+      "voteHeading": "Deine Stimme",
+      "rationale": "Begründung",
+      "noRationale": "Eine Begründung hier zu schreiben ist noch nicht verfügbar.",
+      "yourChoice": "Deine Wahl",
+      "draftSaved": "Wahl auf diesem Gerät gespeichert. Sie folgt dir nicht auf ein anderes Gerät.",
+      "reviewAndVote": "Prüfen und abstimmen",
+      "votingLater": "Von dieser Seite aus abzustimmen ist noch nicht verfügbar. Nichts wird gesendet, bevor du in deiner Wallet signierst, und eine Stimme ist öffentlich und bleibt on-chain.",
+      "confirmed": "Bestätigt am {date}, Epoche {epoch, number}",
+      "transaction": "Transaktion {hash}",
+      "viewTransaction": "Transaktion ansehen",
+      "changeVote": "Stimme ändern",
+      "failed": {
+        "title": "Wir konnten diese Aktion nicht laden",
+        "body": "Es wurde nichts geändert. Dein Entwurf bleibt auf diesem Gerät erhalten. Versuche es erneut; wenn es weiter fehlschlägt, ist der Dienst vielleicht nicht erreichbar.",
+        "retry": "Erneut versuchen",
+        "back": "Zurück zur Liste"
+      },
+      "closed": {
+        "title": "Diese Aktion ist geschlossen",
+        "body": "Sie ist nicht mehr zur Abstimmung offen und steht daher nicht in deiner Liste. Du kannst sie weiter auf ihrer öffentlichen Seite lesen.",
+        "back": "Zurück zur Liste"
+      },
+      "loading": "Die Aktion wird geladen…"
+    },
+    "signOut": "Abmelden / Wallet wechseln"
   }
 }

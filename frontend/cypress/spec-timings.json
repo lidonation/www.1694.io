@@ -37,6 +37,7 @@
   "WalletConnection/profileHosting.cy.ts": 50,
   "WalletConnection/profileSubmission.cy.ts": 18,
   "WalletConnection/sessionEnded.cy.ts": 7,
+  "WalletConnection/votingCenterQueue.cy.ts": 10,
   "WalletConnection/walletAccountChange.cy.ts": 16,
   "WalletConnection/walletConnectWithExtensionsInstalled.cy.ts": 9,
   "WalletConnection/walletConnectWithoutExtensionsInstalled.cy.ts": 1,

@@ -9,6 +9,32 @@
     "sponsorship_limit_reached": "手数料が補助される取引を10回利用しました。続行するには手数料を自分で支払ってください。",
     "sponsorship_unavailable": "現在、1694.io はこの手数料を負担できません。続行するには自分で支払ってください。寄付できない場合は寄付をオフにしてください。"
   },
+  "governanceSignIn": {
+    "title": "投票センター",
+    "intro": "使用するロールを選んでください。ウォレットがそのロールの鍵で新しいリクエストに署名します。",
+    "wallet": "ブラウザウォレット",
+    "chooseWallet": "ウォレットを選択",
+    "connect": "ウォレットを接続",
+    "disconnect": "サインアウト / ウォレットを切り替え",
+    "drep": "DRepとしてサインイン",
+    "delegator": "委任者としてサインイン",
+    "drepSession": "DRepとしてサインイン中",
+    "delegatorSession": "委任者としてサインイン中",
+    "waiting": "ウォレットまたはサーバーを待っています…",
+    "findDrep": "DRepを探す",
+    "not_delegated": "委任者としてサインインする前に、ステークを登録済みのDRepに委任してください。",
+    "always_abstain": "常に棄権に委任しています。委任者として参加するには、登録済みのDRepを選んでください。",
+    "always_no_confidence": "常に不信任に委任しています。委任者として参加するには、登録済みのDRepを選んでください。",
+    "drep_retired": "このDRepは引退しています。委任先として登録済みのDRepを選ぶか、登録済みのDRepキーでサインインしてください。",
+    "drep_not_registered": "このDRepは登録されていません。登録済みのDRepキーを使うか、登録済みのDRepに委任してください。",
+    "wrong_network": "ウォレットをこのサイトのCardanoネットワークに切り替えて、もう一度お試しください。",
+    "account_changed": "ウォレットのアカウントが変わりました。続けるには再度接続してください。",
+    "wallet_credential_missing": "このウォレットにはそのロールの鍵がありません。",
+    "chain_unavailable": "現在のCardanoレジャーを確認できませんでした。しばらくしてからもう一度お試しください。",
+    "cip95_required": "このウォレットはガバナンスメッセージの署名に対応していません。CIP-95対応のウォレットをお試しください。",
+    "challenge_expired": "サインインのリクエストが期限切れになりました。最初からやり直してください。",
+    "failed": "サインインできませんでした。ウォレットを確認して、もう一度お試しください。"
+  },
   "Index": {
     "title": "1694.io"
   },
@@ -4617,5 +4643,129 @@
       "chooseHint": "履歴内の任意のバージョン",
       "chooseBoth": "比較元と比較先でそれぞれバージョンを選択してください。"
     }
+  },
+  "votingCenter": {
+    "title": "投票センター",
+    "home": "ホーム",
+    "lead": "{name} · 委任者{delegators, number}人 · {stake} があなたに委任されています",
+    "unnamed": "あなたのDRep",
+    "statusLabel": "ステータス",
+    "orderLabel": "並び順",
+    "filters": {
+      "all": "受付中のすべてのアクション ({count, number})",
+      "todo": "未対応 ({count, number})",
+      "voted": "投票済み ({count, number})",
+      "changed": "変更あり ({count, number})"
+    },
+    "orders": {
+      "soonest": "終了が近い順",
+      "newest": "新しい順",
+      "signals": "シグナルが多い順"
+    },
+    "voteOnSeveral": "複数に投票",
+    "voteOnSeveralLater": "複数のアクションにまとめて投票する機能はまだ利用できません。",
+    "summary": "有効なアクション{live, number}件 · 今エポックで締め切り{closing, number}件 · まだ投票していません{open, number}件 · 投票後に変更{changed, number}件",
+    "caption": "投票できる受付中のアクション",
+    "columns": {
+      "action": "アクション",
+      "closes": "終了",
+      "delegators": "あなたの委任者",
+      "status": "あなたのステータス"
+    },
+    "closesIn": "{when}に終了",
+    "epoch": "エポック{epoch, number}",
+    "signalled": "{total, number}人中{count, number}人がシグナル済み",
+    "leads": "{choice}がリード、人数で{share}",
+    "tooClose": "接戦で判定できません",
+    "noSignals": "シグナルはまだありません",
+    "choice": {
+      "yes": "賛成",
+      "no": "反対",
+      "abstain": "棄権"
+    },
+    "status": {
+      "notStarted": "未着手",
+      "drafting": "下書き中",
+      "voted": "{choice}票",
+      "changed": "変更済み",
+      "changedLine": "あなたは{vote}票を投じました。委任者は現在、{lean}に傾いています。"
+    },
+    "legend": "未着手:選択を保存していません。下書き中:この端末に選択を保存し、まだ投票していません。投票済み:あなたの投票はオンチェーンにあります。変更済み:あなたの投票後、委任者の最多の選択が別の選択に移りました。",
+    "filteredEmpty": "このステータスの受付中アクションはありません。",
+    "loading": "受付中のアクションを読み込んでいます…",
+    "empty": {
+      "title": "受付中のアクションはありません",
+      "body": "現在、投票を受け付けているガバナンスアクションはありません。新しいアクションはオンチェーンに載るとすぐここに表示されます。過去の投票はプロフィールの投票タブにあります。",
+      "action": "自分のDRepプロフィールを開く"
+    },
+    "failed": {
+      "title": "受付中のアクションを読み込めませんでした",
+      "body": "何も変更されていません。下書きは保持されています。もう一度お試しください。失敗が続く場合はサービスが停止している可能性があります。",
+      "retry": "再試行"
+    },
+    "refused": {
+      "delegatorTitle": "このウォレットは登録済みのDRepではありません",
+      "delegatorBody": "投票センターのDRep向けページでは、DRepが委任者のシグナルを読み、投票します。あなたはステークキーでサインインしているため、ここに表示するものはありません。",
+      "signedOutTitle": "DRepキーでサインイン",
+      "signedOutBody": "このページはDRep向けです。このアクションを確認するには、DRepキーで投票センターにサインインしてください。",
+      "signIn": "DRepキーでサインイン",
+      "delegatorLink": "委任者としてアクションにシグナルを送るには、投票センターへ移動してください。"
+    },
+    "review": {
+      "untitled": "タイトルのないガバナンスアクション",
+      "closes": "{when}に終了（エポック{epoch, number}の終わり）",
+      "goToVote": "自分の投票へ",
+      "actionHeading": "アクション",
+      "type": "種類",
+      "threshold": "しきい値",
+      "thresholdPart": "{body} {value}",
+      "noSpo": "ステークプールはこの種類には投票しません。",
+      "infoThreshold": "情報アクションにはしきい値がなく、実施されることはありません。",
+      "thresholdUnknown": "利用できません",
+      "liveTally": "リアルタイム集計",
+      "needs": "可決には、DRepのアクティブな投票ステークの{threshold}の賛成が必要です。バーの印がしきい値です。",
+      "treasury": "トレジャリーへの影響",
+      "treasuryShare": "{amount} がトレジャリーから出ます:{treasury} の{share}。",
+      "treasuryAmount": "{amount} がトレジャリーから出ます。",
+      "treasuryNone": "なし。このアクションではadaは動きません。",
+      "survey": "このアクションで使うアンケート",
+      "source": {
+        "linked": "アクションがリンク",
+        "pinned": "1694.io が固定",
+        "platform": "1694.io が公開"
+      },
+      "surveyId": "CIP-179アンケート {id}",
+      "why": {
+        "linked": "アクション自身のメタデータがこのアンケートをリンクしています。アクションと同じく、エポック{epoch, number}の終わりに終了します。",
+        "pinned": "アクションがアンケートをリンクしていないため、1694.io がアクションの最初の6時間にこのアンケートを固定しました。アクションと同じく、エポック{epoch, number}の終わりに終了します。",
+        "platform": "アクションがアンケートをリンクしておらず、固定もされなかったため、1694.io が公開しました。アクションと同じく、エポック{epoch, number}の終わりに終了します。"
+      },
+      "noSurvey": "このアクションのアンケートはまだ準備できていないため、委任者はまだシグナルを送れません。",
+      "fullAction": "アクションの全文を読む",
+      "voteHeading": "あなたの投票",
+      "rationale": "理由",
+      "noRationale": "ここで理由を書く機能はまだ利用できません。",
+      "yourChoice": "あなたの選択",
+      "draftSaved": "選択をこの端末に保存しました。別の端末には引き継がれません。",
+      "reviewAndVote": "確認して投票",
+      "votingLater": "このページからの投票はまだ利用できません。ウォレットで署名するまで何も送信されません。投票は公開され、オンチェーンに残ります。",
+      "confirmed": "{date}に確認、エポック{epoch, number}",
+      "transaction": "トランザクション {hash}",
+      "viewTransaction": "トランザクションを表示",
+      "changeVote": "投票を変更",
+      "failed": {
+        "title": "このアクションを読み込めませんでした",
+        "body": "何も変更されていません。下書きはこの端末に保持されています。もう一度お試しください。失敗が続く場合はサービスが停止している可能性があります。",
+        "retry": "再試行",
+        "back": "一覧に戻る"
+      },
+      "closed": {
+        "title": "このアクションは終了しました",
+        "body": "投票の受付が終了したため、一覧には表示されません。公開ページで引き続き読むことができます。",
+        "back": "一覧に戻る"
+      },
+      "loading": "アクションを読み込んでいます…"
+    },
+    "signOut": "サインアウト / ウォレットを切り替え"
   }
 }
