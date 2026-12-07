@@ -1,12 +1,12 @@
 import { longDate, type Writes } from './reviewCopy';
-import type { ReviewTie } from '@/services/requests/actionTies';
+import { tieActionTitle, type ReviewTie } from '@/services/requests/actionTies';
 export function tieWrites(
   item: ReviewTie,
   decision: 'tie' | 'refuse',
   reason: string,
   on: Date,
 ): Writes {
-  const title = item.action.title?.trim() || item.action.id;
+  const title = tieActionTitle(item.action);
   return decision === 'tie'
     ? {
         record: [

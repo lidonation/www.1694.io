@@ -2,16 +2,27 @@ import { z } from 'zod';
 import { urls } from '@/constants/urls';
 import { isLocale } from '@/constants/locales';
 import { headerDestinations } from '@/components/layout/header.types';
+import { externalConfig } from '@/lib/external/config';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { isEntitySlug } from '@/lib/entityRoutes';
 import { actionRefSchema } from '@/lib/entityWalletLinks';
 import { endSession, sessionGeneration } from '@/auth/sessionState';
 import {
+  isReviewId,
   readReview,
   reviewRequest,
   reviewEntitySchema,
   ReviewError,
 } from './reviewer';
+
+/** Hosts whose action pages a manager may paste: the site's own, plus Preview. */
+const actionPageHosts: readonly string[] = [
+  ...externalConfig.internalHosts,
+  'preview.1694.io',
+];
+/** How an action is named everywhere a tie shows it: its title, else its ID. */
+export const tieActionTitle = (action: { id: string; title?: string | null }) =>
+  action.title?.trim() || action.id;
 
 export function tieActionId(value: string): string | null {
   let input = value.trim();
@@ -19,7 +30,7 @@ export function tieActionId(value: string): string | null {
     try {
       const url = new URL(input);
       if (
-        !['1694.io', 'www.1694.io', 'preview.1694.io'].includes(url.hostname) ||
+        !actionPageHosts.includes(url.hostname) ||
         url.username ||
         url.password ||
         url.port ||
@@ -62,7 +73,7 @@ export const tieInputSchema = z.object({
     .max(2000)
     .refine((value) => {
       const url = new URL(value);
-      return value.startsWith('https://') && !url.username && !url.password;
+      return !url.username && !url.password;
     })
     .optional(),
 });
@@ -140,7 +151,7 @@ export const submitTieRequest = async (
 export const listTies = (signal?: AbortSignal) =>
   readReview('ties', z.array(reviewTieSchema), signal);
 export async function readTie(id: string, signal?: AbortSignal) {
-  if (!z.uuid().safeParse(id).success) throw new ReviewError(404);
+  if (!isReviewId('ties', id)) throw new ReviewError(404);
   const item = await readReview(`ties/${id}`, reviewTieSchema, signal);
   if (item.id !== id) throw new Error('Review response does not match');
   return item;
@@ -150,7 +161,7 @@ export async function decideTie(
   decision: TieDecision,
   signal?: AbortSignal,
 ) {
-  if (!z.uuid().safeParse(id).success) throw new ReviewError(404);
+  if (!isReviewId('ties', id)) throw new ReviewError(404);
   const body =
     decision.decision === 'tie'
       ? { decision: 'tie' }

@@ -29,6 +29,7 @@ import {
 } from '@/services/requests/reviewer';
 import { reviewPath } from '@/lib/reviewRoutes';
 import {
+  ItemGone,
   ItemLoadFailed,
   ReviewCrumbs,
   ReviewLoading,
@@ -121,23 +122,14 @@ export function PlutusItemPage({ id }: { id: string }) {
         />
       );
     return (
-      <>
-        <ReviewCrumbs section="plutus" item="Plutus script" />
-        <StatePanel
-          headingLevel={1}
-          title="This script is no longer waiting"
-          actions={[
-            {
-              variant: 'secondary',
-              href: reviewPath('plutus'),
-              children: 'Back to the queue',
-            },
-          ]}
-        >
-          It was decided, or it is not in the queue. A decided link is on the
-          entity’s Linked wallets and, once published, in its Record.
-        </StatePanel>
-      </>
+      <ItemGone
+        section="plutus"
+        crumb="Plutus script"
+        title="This script is no longer waiting"
+      >
+        It was decided, or it is not in the queue. A decided link is on the
+        entity’s Linked wallets and, once published, in its Record.
+      </ItemGone>
     );
   }
   return <PlutusPage item={query.data} />;

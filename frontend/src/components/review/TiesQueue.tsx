@@ -12,6 +12,7 @@ import {
   listTies,
   readTie,
   decideTie,
+  tieActionTitle,
   type ReviewTie,
 } from '@/services/requests/actionTies';
 import {
@@ -21,6 +22,7 @@ import {
 } from '@/services/requests/reviewer';
 import { reviewPath } from '@/lib/reviewRoutes';
 import {
+  ItemGone,
   ItemLoadFailed,
   ReviewCrumbs,
   ReviewLoading,
@@ -61,7 +63,7 @@ export function TiesList() {
           key: 'action',
           header: 'Action',
           cell: (item) => (
-            <span translate="no">{item.action.title ?? item.action.id}</span>
+            <span translate="no">{tieActionTitle(item.action)}</span>
           ),
         },
         {
@@ -103,23 +105,14 @@ export function TieItemPage({ id }: { id: string }) {
         />
       );
     return (
-      <>
-        <ReviewCrumbs section="ties" item="Tie an action" />
-        <StatePanel
-          headingLevel={1}
-          title="This tie request is no longer waiting"
-          actions={[
-            {
-              variant: 'secondary',
-              href: reviewPath('ties'),
-              children: 'Back to the queue',
-            },
-          ]}
-        >
-          It was decided, or it is not in the queue. Only a tied action appears
-          in the public Record.
-        </StatePanel>
-      </>
+      <ItemGone
+        section="ties"
+        crumb="Tie an action"
+        title="This tie request is no longer waiting"
+      >
+        It was decided, or it is not in the queue. Only a tied action appears in
+        the public Record.
+      </ItemGone>
     );
   }
   return <TiePage item={query.data} />;
@@ -319,7 +312,7 @@ function TiePage({ item }: { item: ReviewTie }) {
                   [
                     'Title',
                     <span key="t" translate="no">
-                      {action.title || action.id}
+                      {tieActionTitle(action)}
                     </span>,
                   ],
                   [

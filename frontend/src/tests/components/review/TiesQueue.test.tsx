@@ -183,3 +183,10 @@ test('already decided at save is a stale warning, not a second write; denied rev
   );
   expect(screen.queryByText('We wrote it.')).toBeNull();
 });
+
+test('an action with a blank title shows its ID in the queue, not an empty cell', async () => {
+  api(200, [{ ...item, action: { ...item.action, title: '  ' } }]);
+  mount();
+  const cells = await screen.findAllByText('gov_action1test');
+  for (const cell of cells) expect(cell).not.toBeEmptyDOMElement();
+});

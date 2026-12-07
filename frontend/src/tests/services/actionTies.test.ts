@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
   tieActionId,
+  tieActionTitle,
   submitTieRequest,
   listPendingTies,
 } from '@/services/requests/actionTies';
@@ -9,14 +10,16 @@ const id = canonicalGovernanceActionId('a'.repeat(64) + '#1')!;
 afterEach(() => vi.unstubAllGlobals());
 test('accepts a canonical ID or a localized 1694.io action address, not an arbitrary URL or broken ID', () => {
   expect(tieActionId(id)).toBe(id);
-  expect(
-    tieActionId(`https://preview.1694.io/en/cardano-governance-actions/${id}`),
-  ).toBe(id);
+  for (const host of ['1694.io', 'www.1694.io', 'preview.1694.io'])
+    expect(
+      tieActionId(`https://${host}/en/cardano-governance-actions/${id}`),
+    ).toBe(id);
   for (const value of [
     `https://evil.test/en/cardano-governance-actions/${id}`,
     `https://1694.io/learn/${id}`,
     'gov_action1bad',
     `https://1694.io.evil.test/cardano-governance-actions/${id}`,
+    `https://1694.io:8443/cardano-governance-actions/${id}`,
   ])
     expect(tieActionId(value)).toBeNull();
 });
@@ -100,4 +103,10 @@ test('reviewer reads and writes stay private, validate IDs, and check the return
   );
   await expect(readTie('../x')).rejects.toThrow();
   expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+test('an action is named by its trimmed title, or by its ID when the title is blank', () => {
+  expect(tieActionTitle({ id, title: ' Training ' })).toBe('Training');
+  for (const title of [null, '', '   '])
+    expect(tieActionTitle({ id, title })).toBe(id);
 });

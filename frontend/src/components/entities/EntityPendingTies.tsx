@@ -6,7 +6,10 @@ import { Link } from '@/components/ui/Link';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { LoadingPlaceholder } from '@/components/ui/LoadingPlaceholder';
 import { headerDestinations } from '@/components/layout/header.types';
-import { listPendingTies } from '@/services/requests/actionTies';
+import {
+  listPendingTies,
+  tieActionTitle,
+} from '@/services/requests/actionTies';
 export function EntityPendingTies({
   slug,
   cacheScope,
@@ -54,7 +57,7 @@ export function EntityPendingTies({
             <Badge kind="neutral">{t('waiting')}</Badge>
             <Link href={`${headerDestinations.onChain}/${item.action.id}`}>
               <span translate="no" lang="und">
-                {item.action.title || item.action.id}
+                {tieActionTitle(item.action)}
               </span>
             </Link>
           </li>
