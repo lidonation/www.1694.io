@@ -25,44 +25,11 @@ import {
 } from './fees.contract';
 import type { FeeDraft, FeeSubmission, VotingIntent } from './fees.contract';
 
+import { platformWallet, providerInputs } from './platform-wallet';
+
 const TTL_SLOTS = 300;
 // Bounds the chain lookups one build can spend verifying a large wallet address.
 const WALLET_UTXO_PAGES = 10;
-const providerInputSchema = z.object({
-  address: z.string(),
-  tx_hash: z.string().regex(/^[0-9a-f]{64}$/),
-  output_index: z.number().int().min(0).max(65535),
-  amount: z.tuple([
-    z.object({
-      unit: z.literal('lovelace'),
-      quantity: z.string().regex(/^[1-9][0-9]{0,15}$/),
-    }),
-  ]),
-  data_hash: z.null().optional(),
-  inline_datum: z.null().optional(),
-  reference_script_hash: z.null().optional(),
-});
-function providerInputs(raw: unknown, address: C.Address) {
-  if (!Array.isArray(raw)) return feeError('chain_unavailable', 503);
-  return raw.flatMap((entry: unknown) => {
-    const parsed = providerInputSchema.safeParse(entry);
-    if (!parsed.success || parsed.data.address !== address.to_bech32())
-      return [];
-    return [
-      C.TransactionUnspentOutput.new(
-        C.TransactionInput.new(
-          C.TransactionHash.from_hex(parsed.data.tx_hash),
-          parsed.data.output_index,
-        ),
-        C.TransactionOutput.new(
-          address,
-          C.Value.new(C.BigNum.from_str(parsed.data.amount[0].quantity)),
-        ),
-      ),
-    ];
-  });
-}
-
 @Injectable()
 export class VotingCenterFeesService {
   private readonly logger = new Logger(VotingCenterFeesService.name);
@@ -74,24 +41,6 @@ export class VotingCenterFeesService {
     private readonly store: FeeStore,
     private readonly config: ConfigService,
   ) {}
-
-  private platform() {
-    const encoded = this.config.get<string>(
-      'VOTING_CENTER_PLATFORM_PAYMENT_KEY',
-    );
-    if (!encoded) return undefined;
-    try {
-      const key = C.PrivateKey.from_bech32(encoded.trim());
-      const keyHash = key.to_public().hash();
-      const address = C.EnterpriseAddress.new(
-        this.network.configuredNetworkId(),
-        C.Credential.from_keyhash(keyHash),
-      ).to_address();
-      return { key, keyHash, address };
-    } catch {
-      return feeError('sponsorship_unavailable', 409);
-    }
-  }
 
   private async slot() {
     const parsed = z
@@ -127,7 +76,9 @@ export class VotingCenterFeesService {
     if (sponsored && (await this.store.quota(identity)) >= SPONSORED_LIMIT)
       return feeError('sponsorship_limit_reached', 409);
     const platform =
-      sponsored || donation !== undefined ? this.platform() : undefined;
+      sponsored || donation !== undefined
+        ? platformWallet(this.config, this.network)
+        : undefined;
     if ((sponsored || donation !== undefined) && !platform)
       return feeError('sponsorship_unavailable', 409);
     const network = this.network.configuredNetworkId();
@@ -282,7 +233,10 @@ export class VotingCenterFeesService {
       walletCbor,
     ))
       tx.add_vkey_witness(witness);
-    const platform = row.mode === 'sponsored' ? this.platform() : undefined;
+    const platform =
+      row.mode === 'sponsored'
+        ? platformWallet(this.config, this.network)
+        : undefined;
     if (
       row.mode === 'sponsored' &&
       (!platform || platform.keyHash.to_hex() !== row.platform_key)

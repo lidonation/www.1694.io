@@ -35,4 +35,10 @@ fi
 grep -q 'votingCenterWalletSecret' "$scratch/invalid" ||
   fail 'An invalid Secret name must be reported by name'
 
-echo 'voting center wallet chart checks passed'
+grep -A1 'name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED' "$scratch/disabled" | grep -q 'value: "false"' ||
+  fail 'Automatic survey publication must default to off'
+render --set backend.votingCenterSurveyPublishEnabled=true > "$scratch/publisher"
+grep -A1 'name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED' "$scratch/publisher" | grep -q 'value: "true"' ||
+  fail 'The backend must receive the explicit publication opt-in'
+
+echo 'voting center wallet and publisher chart checks passed'

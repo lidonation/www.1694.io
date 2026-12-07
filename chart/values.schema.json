@@ -212,6 +212,7 @@
     "backend": {
       "type": "object",
       "properties": {
+        "votingCenterSurveyPublishEnabled": { "type": "boolean" },
         "votingCenterWalletSecret": {
           "type": "string",
           "maxLength": 253,

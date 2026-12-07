@@ -81,6 +81,7 @@ networkPolicy:
 backend:
   # Existing Secret with a payment-key entry; only mounted by the backend app.
   votingCenterWalletSecret: ""
+  votingCenterSurveyPublishEnabled: false
   replicaCount: 1
   labels:
     service: backend

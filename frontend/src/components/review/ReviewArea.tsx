@@ -33,6 +33,7 @@ import { ChangesItemPage, ChangesList } from './ChangesQueue';
 import { ClaimItem, ClaimsList } from './ClaimsQueue';
 import { DisputeItem, DisputesList } from './DisputesQueue';
 import { PlutusItemPage, PlutusList } from './PlutusQueue';
+import { ActionSurveyPin } from './ActionSurveyPin';
 import { useReviewCounts, useReviewSession } from './useReview';
 
 /** Every /review address: the API decides who may see it (spec 18 decisions 2 and 16). */
@@ -98,6 +99,7 @@ function QueuePage({
   else if (section === 'disputes') content = <DisputesList />;
   else if (section === 'changes') content = <ChangesList />;
   else if (section === 'plutus') content = <PlutusList />;
+  else if (section === 'action-surveys') content = <ActionSurveyPin />;
   else content = <Unbuilt section={section} />;
   return (
     <>
@@ -167,7 +169,10 @@ function QueueColumn({
         <ul className="flex flex-col gap-1">{reviewQueues.map(link)}</ul>
         <hr className="border-border-subtle my-2" />
         <h2 className="type-label text-text-secondary px-3">Look up</h2>
-        <ul className="flex flex-col gap-1">{link('entities')}</ul>
+        <ul className="flex flex-col gap-1">
+          {link('entities')}
+          {link('action-surveys')}
+        </ul>
       </nav>
       <div className="lg:hidden">
         <SelectButton

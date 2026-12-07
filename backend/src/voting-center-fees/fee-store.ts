@@ -35,6 +35,7 @@ export class FeeStore {
       `
       SELECT fee_inputs FROM voting_center_fee_transaction
       WHERE mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed') AND expires_slot > $1 AND fee_inputs && $2::text[]
+      UNION ALL SELECT fee_inputs FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[]
     `,
       [slot, inputs],
     );
@@ -116,7 +117,8 @@ export class FeeStore {
         const conflicts: unknown[] = await manager.query(
           `
           SELECT 1 FROM voting_center_fee_transaction
-          WHERE mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed') AND expires_slot > $1 AND fee_inputs && $2::text[] LIMIT 1
+          WHERE mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed') AND expires_slot > $1 AND fee_inputs && $2::text[]
+          UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
         `,
           [slot, row.fee_inputs],
         );
