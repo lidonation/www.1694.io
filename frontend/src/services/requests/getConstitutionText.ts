@@ -5,7 +5,7 @@ import {
 } from '@/lib/constitutionHistory';
 import { getPublicJson } from './getPublicJson';
 
-const block = z.discriminatedUnion('type', [
+export const constitutionBlockSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('heading'),
     level: z.number().int().positive(),
@@ -36,7 +36,7 @@ const documentSchema = z.object({
         z.object({
           slug,
           title: z.string().nullable(),
-          blocks: z.array(block),
+          blocks: z.array(constitutionBlockSchema),
         }),
       ),
     }),
@@ -49,7 +49,7 @@ const textFields = z.object({
 });
 const response = constitutionVersionSchema.extend(textFields.shape);
 export type ConstitutionDocument = z.infer<typeof documentSchema>;
-export type ConstitutionBlock = z.infer<typeof block>;
+export type ConstitutionBlock = z.infer<typeof constitutionBlockSchema>;
 export type ConstitutionTextResult = z.infer<typeof textFields>;
 
 export async function getConstitutionText(
