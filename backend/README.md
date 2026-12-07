@@ -301,3 +301,40 @@ ending conversion), because the tests check their hashes against the chain.
 Run `pnpm test src/constitution` and `pnpm test:e2e test/constitution.e2e-spec.ts`.
 `src/constitution/constitution-texts.sql.spec.ts` needs
 `CONSTITUTION_TEST_DATABASE_URL` (a Postgres it can create a schema in).
+
+### Compare constitution versions
+
+`GET /constitution/compare?from=<id>&to=<id>` takes the exact version `id`
+values from `GET /constitution`, in the chosen order. Missing or repeated query
+values are a `400`; unknown versions are a `404`.
+
+Every successful response includes `from` and `to` (version metadata, anchor,
+`textCheck` and `textSource`), `counts`, `changeCount`, `sections`, `unavailable`
+(the sides without readable text), and `state`:
+
+- `compared`: sections in destination order with source-only removals placed
+  after their paired predecessor. Each has a part and heading, a kind, and
+  `was` for a move or `wordingNowIn` for a merged removal. A changed-and-moved
+  section carries both flags but counts once, under `moved`, as in the
+  approved prototype.
+- `same_version`, `no_differences`, or `unavailable`: no sections or changes.
+  The version anchors and checks let the reader show the hashes, missing
+  version and original source without another lookup.
+
+Blocks include their before/after structure for side-by-side rendering and
+plain `equal`, `added` and `removed` text runs for inline rendering. Contiguous
+changed runs share a one-based `changeNumber`; a whole added or removed section
+is one change. A move without a wording change appears in the section list but
+is not a text navigation stop.
+
+Only pairs with two verified, readable texts are persisted in
+`constitution_comparisons`, keyed by the two anchor hashes in order and the
+comparer version, with no expiry. Raise `COMPARER_VERSION` in
+`src/constitution/constitution-comparison.ts` whenever the output changes, so
+stored pairs are computed again. A transaction lock prevents concurrent
+requests from recomputing the same pair. Mismatched text is marked and
+compared but never persisted as a comparison. This endpoint never fetches
+document text. Inputs outside the comparison's bounded work budget return
+`422` rather than monopolize the API. The API process remembers each
+comparison outcome, including a `422`, for as long as it keeps both parsed
+texts, so a repeated request costs no comparison work.
