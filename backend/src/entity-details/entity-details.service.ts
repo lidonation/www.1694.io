@@ -45,8 +45,8 @@ export class EntityDetailsService {
     lock = false,
   ): Promise<string> {
     const [entity] = await m.query<{ id: string }[]>(
-      `SELECT e.id FROM entities e JOIN entity_slugs s ON s.entity_id=e.id
-      WHERE s.slug=$1 AND EXISTS(SELECT 1 FROM entity_claims c WHERE c.entity_id=e.id AND c.stake_key=$2 AND c.state='approved')${lock ? ' FOR UPDATE OF e' : ''}`,
+      `SELECT e.id FROM entities e
+      WHERE e.id=entity_by_slug($1) AND EXISTS(SELECT 1 FROM entity_claims c WHERE c.entity_id=e.id AND c.stake_key=$2 AND c.state='approved')${lock ? ' FOR UPDATE OF e' : ''}`,
       [slug, stakeKey],
     );
     if (!entity) throw new NotFoundException();

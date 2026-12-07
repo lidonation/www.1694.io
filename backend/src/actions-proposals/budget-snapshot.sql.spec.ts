@@ -1,14 +1,38 @@
 import 'reflect-metadata';
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { BudgetCycleSnapshots1796217000000 } from '../migrations/1796217000000-BudgetCycleSnapshots';
+import { BudgetCloseFromGateway1796425500000 } from '../migrations/1796425500000-BudgetCloseFromGateway';
+import catalogue from '../funding-groups/data/catalogue-v2.json';
+import { seedFundingCatalogue } from '../funding-groups/funding-groups.seed';
+import type { DrepPollPowers } from '../funding-groups/drep-poll-powers';
+import { recordBudgetCycleClose } from './budget-snapshot.store';
 import {
   BudgetSnapshotStore,
   stageBudgetCycleClose,
 } from './budget-snapshot.store';
+
+const gatewayPowers: DrepPollPowers = {
+  epoch: 600,
+  source: 'gateway drep-distribution',
+  powers: [
+    { drepId: 'drepA', powerAda: '100.000000' },
+    { drepId: 'drepB', powerAda: '50.000000' },
+    { drepId: 'drepC', powerAda: '999.000000' },
+    { drepId: 'unanswered', powerAda: '1.000000' },
+  ],
+};
 import type {
   BudgetClosePoll,
   BudgetFinalTally,
@@ -66,10 +90,8 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       await r.connect();
       try {
         await new FundingGroups1796175000000().up(r);
-        await r.query(
-          'CREATE TABLE dreps (drep_id text PRIMARY KEY, voting_power_ada numeric(30,6), snapshot_epoch_no integer)',
-        );
         await new BudgetCycleSnapshots1796217000000().up(r);
+        await new BudgetCloseFromGateway1796425500000().up(r);
       } finally {
         await r.release();
       }
@@ -84,7 +106,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
     beforeEach(async () => {
       // Fixture reset only: production rows are append-only and cannot be changed/deleted.
       await db.query(
-        'TRUNCATE budget_poll_result,budget_cycle_snapshot,budget_cycle_capture,budget_cycle_close,dreps',
+        'TRUNCATE budget_poll_result,budget_cycle_snapshot,budget_cycle_capture,budget_cycle_close',
       );
       await db.query(
         'DELETE FROM funding_cycles WHERE group_slug=$1 AND slug=$2',
@@ -93,9 +115,6 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       await db.query(
         "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"open\"') WHERE group_slug=$1 AND slug=$2",
         key,
-      );
-      await db.query(
-        "INSERT INTO dreps VALUES('drepA',100,600),('drepB',50,600),('drepC',999,600),('unanswered',1,600)",
       );
     });
     type CloseRecord = {
@@ -111,6 +130,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
           "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
           key,
         );
+        await recordBudgetCycleClose(manager, key[0], key[1], gatewayPowers);
         await stageBudgetCycleClose(manager, key[0], key[1], [
           ...polls,
           { proposalId: '3', pollId: '4', responses: [] },
@@ -129,6 +149,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
           "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
           [key[0], second],
         );
+        await recordBudgetCycleClose(manager, key[0], second, gatewayPowers);
         await stageBudgetCycleClose(manager, key[0], second, secondPolls);
       });
     it('captures every DRep once at the state transition, stages only returned responses and threshold', async () => {
@@ -156,7 +177,6 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         sharePercent: null,
       });
       expect(JSON.stringify(results)).not.toContain('deleted-response');
-      await db.query('UPDATE dreps SET voting_power_ada=0');
       expect(
         (
           await db.query<{ results: BudgetFinalTally[] }[]>(
@@ -186,7 +206,6 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       const before = await store.read('1', '2');
       expect(before?.state).toBe('final');
       expect(before?.snapshotReference.epoch).toBe(600);
-      await db.query('UPDATE dreps SET voting_power_ada=0');
       expect(await store.readProposal('1')).toEqual(before);
       expect(await store.read('other', '2')).toBeNull();
       expect(await store.read('1', 'other')).toBeNull();
@@ -253,10 +272,15 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         [key[0]],
       );
       try {
-        await db.query(
-          "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
-          key,
-        );
+        await db.transaction(async (m) => {
+          await m.query(
+            "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
+            key,
+          );
+          expect(
+            await recordBudgetCycleClose(m, key[0], key[1], gatewayPowers),
+          ).toBe(false);
+        });
         expect(await db.query('SELECT * FROM budget_cycle_close')).toEqual([]);
       } finally {
         await db.query(
@@ -270,10 +294,13 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         ).rejects.toThrow('batch size');
     });
     it('cannot publish a power-only close without the authoritative close response set', async () => {
-      await db.query(
-        "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
-        key,
-      );
+      await db.transaction(async (m) => {
+        await m.query(
+          "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
+          key,
+        );
+        await recordBudgetCycleClose(m, key[0], key[1], gatewayPowers);
+      });
       expect(
         await db.query<{ n: number }[]>(
           'SELECT finalize_budget_cycle_snapshots(50) AS n',
@@ -301,15 +328,17 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
             "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
             key,
           );
+          await recordBudgetCycleClose(m, key[0], key[1], gatewayPowers);
           await stageBudgetCycleClose(m, key[0], key[1], [...polls, ...polls]);
         }),
       ).rejects.toThrow('Duplicate');
       expect(await db.query('SELECT * FROM budget_cycle_close')).toEqual([]);
       const before = await close();
-      await db.query(
-        'UPDATE funding_cycles SET record=record WHERE group_slug=$1 AND slug=$2',
-        key,
-      );
+      expect(
+        await db.transaction((m) =>
+          recordBudgetCycleClose(m, key[0], key[1], gatewayPowers),
+        ),
+      ).toBe(false);
       expect(await db.query('SELECT * FROM budget_cycle_close')).toEqual(
         before,
       );
@@ -320,29 +349,46 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         db.query('DELETE FROM budget_cycle_capture'),
       ).rejects.toThrow('immutable');
     });
-    it('leaves mixed/missing epoch references pending instead of inventing one', async () => {
-      await db.query(
-        "UPDATE dreps SET snapshot_epoch_no=NULL WHERE drep_id='drepB'",
-      );
-      await db.query(
-        "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
+    it('closing a DRep poll by catalogue import freezes the gateway powers in the same transaction', async () => {
+      const read = vi.fn(() => Promise.resolve(gatewayPowers));
+      await seedFundingCatalogue(db, catalogue, read);
+      expect(read).toHaveBeenCalledTimes(1);
+      const [row] = await db.query<CloseRecord[]>(
+        'SELECT * FROM budget_cycle_close WHERE group_slug=$1 AND cycle_slug=$2',
         key,
       );
-      expect(
-        (
-          await db.query<{ epoch: number | null }[]>(
-            'SELECT epoch FROM budget_cycle_close',
-          )
-        )[0].epoch,
-      ).toBeNull();
-      expect(await db.query('SELECT * FROM budget_cycle_snapshot')).toEqual([]);
+      expect(row).toMatchObject({
+        epoch: 600,
+        source: 'gateway drep-distribution',
+        powers: gatewayPowers.powers,
+      });
+      await seedFundingCatalogue(db, catalogue, read);
+      expect(read).toHaveBeenCalledTimes(1);
+    });
+    it('refuses the close and leaves the cycle open when the gateway cannot answer', async () => {
+      await expect(
+        seedFundingCatalogue(db, catalogue, () =>
+          Promise.reject(new Error('gateway unavailable')),
+        ),
+      ).rejects.toThrow('gateway unavailable');
+      await expect(seedFundingCatalogue(db, catalogue)).rejects.toThrow(
+        'Cardano gateway',
+      );
+      const [{ state }] = await db.query<{ state: string }[]>(
+        "SELECT record->>'state' AS state FROM funding_cycles WHERE group_slug=$1 AND slug=$2",
+        key,
+      );
+      expect(state).toBe('open');
+      expect(await db.query('SELECT * FROM budget_cycle_close')).toEqual([]);
     });
     it('rolls migration down and up, without manufacturing historical snapshots', async () => {
       const r = db.createQueryRunner();
       await r.connect();
       try {
+        await new BudgetCloseFromGateway1796425500000().down(r);
         await new BudgetCycleSnapshots1796217000000().down(r);
         await new BudgetCycleSnapshots1796217000000().up(r);
+        await new BudgetCloseFromGateway1796425500000().up(r);
       } finally {
         await r.release();
       }

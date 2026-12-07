@@ -2,7 +2,12 @@ import 'reflect-metadata';
 import 'dotenv/config';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { HttpService } from '@nestjs/axios';
+import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
+import { BlockfrostService } from '../src/blockfrost/blockfrost.service';
+import { RequestBudget } from '../src/blockfrost/request-budget';
+import { readDrepPollPowers } from '../src/funding-groups/drep-poll-powers';
 import {
   seedFundingCatalogue,
   validateCatalogue,
@@ -31,7 +36,17 @@ async function main() {
   });
   await db.initialize();
   try {
-    await seedFundingCatalogue(db, data);
+    const config = new ConfigService(process.env);
+    const gateway = new BlockfrostService(
+      config,
+      new HttpService(),
+      new RequestBudget(config, db),
+    );
+    await seedFundingCatalogue(db, data, () =>
+      readDrepPollPowers((route, query) =>
+        gateway.readGatewayGovernance(route, query),
+      ),
+    );
     console.log(
       `Loaded: ${data.groups.length} groups, ${data.cycles.length} cycles`,
     );

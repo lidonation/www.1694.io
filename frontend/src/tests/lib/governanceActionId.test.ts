@@ -1,6 +1,9 @@
 import { bech32 } from 'bech32';
 import { expect, test, vi } from 'vitest';
-import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import {
+  canonicalGovernanceActionId,
+  governanceActionRef,
+} from '@/lib/governanceActionId';
 const hash = 'ab'.repeat(32);
 const encoded = (index: number) =>
   bech32.encode(
@@ -56,4 +59,16 @@ test('canonical locator parsing works without a Node Buffer global in a browser'
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+test('a gov_action id and its transaction reference convert both ways', () => {
+  for (const index of [0, 3, 255]) {
+    expect(governanceActionRef(encoded(index))).toBe(`${hash}#${index}`);
+    expect(governanceActionRef(encoded(index).toUpperCase())).toBe(
+      `${hash}#${index}`,
+    );
+  }
+  expect(governanceActionRef(`${hash}#7`)).toBe(`${hash}#7`);
+  expect(governanceActionRef('gov_action1nope')).toBeNull();
+  expect(governanceActionRef(`${hash}#300`)).toBeNull();
 });

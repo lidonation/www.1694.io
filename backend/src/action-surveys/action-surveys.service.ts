@@ -36,7 +36,8 @@ export class ActionSurveysService {
     private readonly chain: BlockfrostService,
   ) {}
 
-  private currentEpoch() {
+  /** The chain tip's epoch, shared by every Voting Center read for TIP_TTL_MS. */
+  currentEpoch() {
     if (this.tip && Date.now() < this.tip.until) return this.tip.epoch;
     const entry = {
       epoch: this.chain

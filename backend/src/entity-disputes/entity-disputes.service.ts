@@ -113,7 +113,7 @@ export class EntityDisputesService {
     const clientBucket = this.clientBucket(network, client);
     return this.db.transaction(async (m) => {
       const [entity] = await m.query<Array<{ id: string }>>(
-        'SELECT entity_id AS id FROM entity_slugs WHERE slug=$1',
+        'SELECT id FROM entities WHERE id=entity_by_slug($1)',
         [slug],
       );
       if (!entity) throw new NotFoundException('Unknown entity');

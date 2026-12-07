@@ -52,17 +52,22 @@ function connect(cip95: boolean) {
   return signData;
 }
 
-it('signs separately as DRep and delegator in the same wallet', () => {
+it('signs separately as delegator and DRep in the same wallet', () => {
   const sign = connect(true);
-  cy.contains('button', 'Sign in as a DRep').click();
-  cy.wait('@verifyRole').its('request.body.role').should('equal', 'drep');
-  cy.contains('[role="status"]', 'Signed in as a DRep');
+  cy.intercept('GET', '**/voting-center/queue', {
+    fixture: 'voting-center-queue.json',
+  }).as('queue');
   cy.contains('button', 'Sign in as a delegator').click();
   cy.wait('@verifyRole').its('request.body.role').should('equal', 'delegator');
   cy.contains('[role="status"]', 'Signed in as a delegator');
+  cy.contains('button', 'Sign in as a DRep').click();
+  cy.wait('@verifyRole').its('request.body.role').should('equal', 'drep');
+  cy.wait('@queue');
+  cy.contains('h1', 'Voting Center');
+  cy.contains('table', 'Move to protocol version 11');
   cy.then(() => {
-    expect(sign.firstCall.args[0]).to.match(/^[0-9a-f]{56}$/);
-    expect(sign.secondCall.args).to.deep.equal([reward, 'aabb']);
+    expect(sign.firstCall.args).to.deep.equal([reward, 'aabb']);
+    expect(sign.secondCall.args[0]).to.match(/^[0-9a-f]{56}$/);
     expect(sign.callCount).to.equal(2);
   });
 });

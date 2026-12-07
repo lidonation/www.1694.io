@@ -74,7 +74,7 @@ export class EntityManagersService {
   async leave(slug: string, stakeKey: string): Promise<EndedManager> {
     return this.db.transaction(async (m) => {
       const [entity] = await m.query<{ id: string }[]>(
-        'SELECT entity_id AS id FROM entity_slugs WHERE slug=$1',
+        'SELECT id FROM entities WHERE id=entity_by_slug($1)',
         [slug],
       );
       if (!entity) throw new NotFoundException();

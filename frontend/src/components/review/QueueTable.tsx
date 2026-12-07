@@ -23,6 +23,7 @@ type QueueTableProps<Row> = {
   href: (row: Row) => string;
   title: (row: Row) => ReactNode;
   columns: { key: string; header: string; cell: (row: Row) => ReactNode }[];
+  tableFrom?: 'md' | 'lg';
 };
 
 /**
@@ -83,6 +84,7 @@ export function QueueTable<Row>({
   href,
   title,
   columns,
+  tableFrom = 'lg',
 }: QueueTableProps<Row> & { rows: Row[] }) {
   const link = (row: Row) => (
     <LocaleLink
@@ -115,7 +117,7 @@ export function QueueTable<Row>({
       columns={table}
       rows={rows}
       getRowKey={getRowKey}
-      tableFrom="lg"
+      tableFrom={tableFrom}
       getRowClassName={() => 'relative bg-surface-raised'}
       renderCard={(row) => (
         <dl className="flex flex-col gap-3">

@@ -117,4 +117,37 @@ describe('Constitution reader', () => {
       expect(judged.top).to.be.greaterThan(checked.bottom);
     });
   });
+
+  for (const [locale, width, title] of [
+    ['de', 375, 'Cardano-Verfassung'],
+    ['ja', 1280, 'Cardano憲法'],
+    ['zh', 1280, 'Cardano 宪法'],
+  ] as const) {
+    it(`fits the ${locale} Constitution reader and comparison at ${width}px`, () => {
+      cy.viewport(width, 900);
+      const localeRoute = route.replace('/en/', `/${locale}/`);
+      cy.visit(localeRoute);
+      cy.get('.constitution-reader h1').should('have.text', title);
+      if (locale !== 'de') {
+        cy.get('.constitution-reader h1').should(($heading) => {
+          const range = $heading[0].ownerDocument.createRange();
+          range.selectNodeContents($heading[0]);
+          const lines = new Set(
+            Array.from(range.getClientRects(), ({ top }) => Math.round(top)),
+          );
+          expect(lines.size).to.equal(1);
+        });
+      }
+      cy.get('.constitution-reader [lang=en] h3#article-i').should(
+        'be.visible',
+      );
+      cy.document().its('documentElement.scrollWidth').should('be.lte', width);
+      cy.visit(`${localeRoute}?from=1.0&to=2.4`);
+      cy.get('ins .sr-only').first().should('have.attr', 'lang', locale);
+      cy.get('del .sr-only').first().should('have.attr', 'lang', locale);
+      cy.get('ins .sr-only').first().should('not.have.text', 'Added: ');
+      cy.get('del .sr-only').first().should('not.have.text', 'Removed: ');
+      cy.document().its('documentElement.scrollWidth').should('be.lte', width);
+    });
+  }
 });

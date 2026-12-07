@@ -1,0 +1,70 @@
+{
+  "drep": {
+    "id": "drep1yfixture",
+    "name": "Kijani Governance",
+    "delegators": 412,
+    "stakeLovelace": "18400000000000"
+  },
+  "epoch": 613,
+  "actions": [
+    {
+      "action": "0000000000000000000000000000000000000000000000000000000000000001#0",
+      "title": "Withdraw ₳ 1,240,000 for open-source stake pool tooling, 2026",
+      "type": "treasury-withdrawal",
+      "submittedAt": "2026-12-01T00:00:00Z",
+      "expiryEpoch": 613,
+      "closesAt": "2099-12-07T00:00:00Z",
+      "signals": {
+        "count": 96,
+        "yes": 59,
+        "no": 29,
+        "abstain": 8,
+        "lead": "yes",
+        "tooClose": false
+      },
+      "vote": null,
+      "status": { "kind": "open" }
+    },
+    {
+      "action": "0000000000000000000000000000000000000000000000000000000000000002#0",
+      "title": "Raise the minimum committee size to 7",
+      "type": "parameter-change",
+      "submittedAt": "2026-12-02T00:00:00Z",
+      "expiryEpoch": 613,
+      "closesAt": "2099-12-07T00:00:00Z",
+      "signals": {
+        "count": 37,
+        "yes": 18,
+        "no": 17,
+        "abstain": 2,
+        "lead": "yes",
+        "tooClose": true
+      },
+      "vote": null,
+      "status": { "kind": "open" }
+    },
+    {
+      "action": "0000000000000000000000000000000000000000000000000000000000000003#0",
+      "title": "Move to protocol version 11",
+      "type": "hard-fork",
+      "submittedAt": "2026-11-30T00:00:00Z",
+      "expiryEpoch": 614,
+      "closesAt": "2099-12-12T00:00:00Z",
+      "signals": {
+        "count": 171,
+        "yes": 118,
+        "no": 41,
+        "abstain": 12,
+        "lead": "yes",
+        "tooClose": false
+      },
+      "vote": {
+        "choice": "no",
+        "txHash": "a3f09c0000000000000000000000000000000000000000000000000000071bea",
+        "epoch": 612,
+        "castAt": "2026-12-05T10:00:00Z"
+      },
+      "status": { "kind": "changed", "vote": "no", "lean": "yes" }
+    }
+  ]
+}

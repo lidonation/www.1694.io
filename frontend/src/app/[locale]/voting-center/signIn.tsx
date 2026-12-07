@@ -50,7 +50,11 @@ function subscribeWallets(listener: () => void) {
   };
 }
 
-export function GovernanceSignIn() {
+export function GovernanceSignIn({
+  onSession,
+}: {
+  onSession?: (session: GovernanceSession | undefined) => void;
+}) {
   const t = useTranslations('governanceSignIn');
   const extensions = useSyncExternalStore(
     subscribeWallets,
@@ -146,7 +150,9 @@ export function GovernanceSignIn() {
     setPending(true);
     setError(undefined);
     try {
-      setSession(await signInForGovernance(wallet, role));
+      const next = await signInForGovernance(wallet, role);
+      setSession(next);
+      onSession?.(next);
     } catch (failure) {
       setError(errorCode(failure) ?? 'failed');
     } finally {
@@ -155,7 +161,7 @@ export function GovernanceSignIn() {
   };
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-8">
+    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-8">
       <h1 className="text-3xl font-semibold">{t('title')}</h1>
       <p>{t('intro')}</p>
       {!wallet && (
@@ -203,6 +209,7 @@ export function GovernanceSignIn() {
               setSession(undefined);
               setWallet(undefined);
               setError(undefined);
+              onSession?.(undefined);
             } catch {
               setError('failed');
             } finally {
@@ -228,6 +235,6 @@ export function GovernanceSignIn() {
       {error && delegationErrors.includes(error) && (
         <Link href="/dreps">{t('findDrep')}</Link>
       )}
-    </main>
+    </div>
   );
 }

@@ -91,8 +91,8 @@ export class ActionTiesService {
     lock = false,
   ) {
     const [entity] = await m.query<{ id: string }[]>(
-      `SELECT e.id FROM entity_slugs s JOIN entities e ON e.id=s.entity_id
-      WHERE s.slug=$1${lock ? ' FOR UPDATE OF e' : ''}`,
+      `SELECT e.id FROM entities e
+      WHERE e.id=entity_by_slug($1)${lock ? ' FOR UPDATE OF e' : ''}`,
       [slug],
     );
     if (!entity) throw new NotFoundException();

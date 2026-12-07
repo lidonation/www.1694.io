@@ -85,7 +85,7 @@ export class EntityClaimsService {
     const [entity] = await m.query<Entity[]>(
       `SELECT e.id, ${ENTITY_NAME_SQL} AS name,
       (SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='website') AS website
-      FROM entities e JOIN entity_slugs s ON s.entity_id=e.id WHERE s.slug=$1`,
+      FROM entities e WHERE e.id=entity_by_slug($1)`,
       [slug],
     );
     if (!entity) throw new NotFoundException();

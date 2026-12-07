@@ -119,7 +119,9 @@ export function VersionCard({
         <dd>
           {version.anchor ? (
             <>
-              <code className="type-mono-small">{version.anchor.hash}</code>
+              <code lang="en" className="type-mono-small">
+                {version.anchor.hash}
+              </code>
               <CopyHash
                 key={version.anchor.hash}
                 hash={version.anchor.hash}
@@ -135,7 +137,7 @@ export function VersionCard({
         <dd>
           {version.guardrailsScriptHash ? (
             <Link href={`#${constitutionGuardrailsId}`}>
-              <code title={version.guardrailsScriptHash}>
+              <code lang="en" title={version.guardrailsScriptHash}>
                 {shortIdentifier(version.guardrailsScriptHash)}
               </code>
             </Link>

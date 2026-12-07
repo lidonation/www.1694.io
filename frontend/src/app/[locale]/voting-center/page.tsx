@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { GovernanceSignIn } from './signIn';
+import { VotingCenter } from '@/components/votingCenter/VotingCenter';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('governanceSignIn');
@@ -8,5 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <GovernanceSignIn />;
+  return <VotingCenter />;
 }

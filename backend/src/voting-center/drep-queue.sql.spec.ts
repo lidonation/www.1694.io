@@ -1,0 +1,271 @@
+import { randomUUID } from 'node:crypto';
+import * as C from '@emurgo/cardano-serialization-lib-nodejs';
+import { DataSource } from 'typeorm';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { Cip179Surveys1796425200000 } from '../migrations/1796425200000-Cip179Surveys';
+import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
+import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
+import type { ActionSurveysService } from '../action-surveys/action-surveys.service';
+import type { CardanoSignerService } from '../auth/cardano-signer.service';
+import { DrepQueueService } from './drep-queue.service';
+
+const url = process.env.VOTING_FEE_TEST_DATABASE_URL;
+const schema = `test_drep_queue_${randomUUID().replaceAll('-', '')}`;
+const db = new DataSource({
+  type: 'postgres',
+  url,
+  extra: { options: `-c search_path=${schema}` },
+});
+const hash = (n: number) => n.toString(16).padStart(64, '0');
+const keyHash = (n: number) => n.toString(16).padStart(56, '0');
+const stake = (n: number, script = false) =>
+  C.RewardAddress.new(
+    0,
+    script
+      ? C.Credential.from_scripthash(C.ScriptHash.from_hex(keyHash(n)))
+      : C.Credential.from_keyhash(C.Ed25519KeyHash.from_hex(keyHash(n))),
+  )
+    .to_address()
+    .to_bech32();
+const drep = C.DRep.new_key_hash(C.Ed25519KeyHash.from_hex(keyHash(900)));
+const legacy = drep.to_bech32(false);
+const session = drep.to_bech32(true);
+const other = C.DRep.new_key_hash(
+  C.Ed25519KeyHash.from_hex(keyHash(901)),
+).to_bech32(true);
+const service = new DrepQueueService(
+  db,
+  { currentEpoch: () => Promise.resolve(9) } as ActionSurveysService,
+  { configuredNetworkId: () => 0 } as CardanoSignerService,
+);
+const ref = (n: number) => `${hash(n)}#0`;
+let response = 0;
+async function answer(
+  survey: number,
+  delegator: number,
+  option: number,
+  slot: number,
+  extra: { counted?: boolean; role?: number; script?: boolean } = {},
+) {
+  response += 1;
+  const counted = extra.counted ?? true;
+  await db.query(
+    `INSERT INTO cip179_responses (tx_hash,response_index,slot,block_hash,tx_index,epoch,survey_tx_hash,survey_index,
+      role,credential_kind,credential_hash,answers,counted,exclusion_reason,proof)
+    VALUES ($1,0,$2,$3,0,9,$4,0,$5,$10,$6,$7,$8,$9,'required_signers')`,
+    [
+      hash(5000 + response),
+      slot,
+      hash(4000),
+      hash(survey),
+      extra.role ?? 3,
+      keyHash(delegator),
+      JSON.stringify([{ tag: 1, question: 0, option }]),
+      counted,
+      counted ? null : 'no_proof',
+      extra.script ? 1 : 0,
+    ],
+  );
+}
+const [NO, ABSTAIN, YES] = [0, 1, 2];
+
+beforeAll(async () => {
+  if (!url) return;
+  await db.initialize();
+  await db.query(`CREATE SCHEMA ${schema}`);
+  await db.query(`
+    CREATE TABLE proposals (id text PRIMARY KEY, tx_hash text, cert_index integer, created_at timestamptz,
+      block_time timestamptz, governance_type text, withdrawal_total_lovelace bigint,
+      expiration_epoch integer, enacted_epoch integer, dropped_epoch integer, expired_epoch integer, ratified_epoch integer);
+    CREATE TABLE proposal_metadata (proposal_id text PRIMARY KEY, anchor_check text, error text, json_metadata jsonb);
+    CREATE TABLE governance_epochs (epoch_no integer PRIMARY KEY, start_time timestamptz, end_time timestamptz);
+    CREATE TABLE dreps (drep_id text PRIMARY KEY, hex text, metadata jsonb, updated_at timestamptz DEFAULT now());
+    CREATE TABLE drep_delegators (drep_id text, stake_address text, amount_lovelace bigint, updated_at timestamptz,
+      PRIMARY KEY (drep_id, stake_address));
+    CREATE TABLE proposal_votes (id bigserial PRIMARY KEY, proposal_id text, tx_hash text, cert_index integer,
+      voter_role text, voter text, vote text, block_time timestamptz, vote_epoch integer, block_slot bigint, tx_index integer);
+    CREATE TABLE treasury_epochs (network text, epoch integer, treasury bigint, complete boolean)`);
+  const runner = db.createQueryRunner();
+  try {
+    await new Cip179Surveys1796425200000().up(runner);
+    await new VotingCenterFees1796425300000().up(runner);
+    await new ActionSurveys1796425400000().up(runner);
+  } finally {
+    await runner.release();
+  }
+  for (const [n, expiry, type, withdrawal] of [
+    [1, 12, 'info_action', null],
+    [2, 10, 'treasury_withdrawals', '5000000000'],
+    [3, 11, 'info_action', null],
+    [4, 8, 'info_action', null],
+  ] as const)
+    await db.query(
+      `INSERT INTO proposals (id,tx_hash,cert_index,created_at,block_time,governance_type,withdrawal_total_lovelace,expiration_epoch)
+      VALUES ($1,$2,0,now(),now() - make_interval(days => $3),$4,$5,$6)`,
+      [`p${n}`, hash(n), n, type, withdrawal, expiry],
+    );
+  await db.query(
+    `INSERT INTO proposal_metadata VALUES ('p2',NULL,NULL,'{"body":{"title":"Fund the tooling"}}')`,
+  );
+  await db.query(
+    `INSERT INTO governance_epochs SELECT n, timestamptz '2026-12-01' + (n - 9) * interval '5 days',
+      timestamptz '2026-12-06' + (n - 9) * interval '5 days' FROM generate_series(8, 13) n`,
+  );
+  await db.query(
+    `INSERT INTO dreps VALUES ($1,$2,'{"json_metadata":{"body":{"givenName":"Ada Drep"}}}'), ($3,'','{}')`,
+    [legacy, keyHash(900), other],
+  );
+  // 1-4 delegate to the DRep (stored under the legacy id); 5 to another DRep;
+  // 6 moved from the DRep to the other one.
+  for (const [n, id, at] of [
+    [1, legacy, 1],
+    [2, legacy, 1],
+    [3, legacy, 1],
+    [4, legacy, 1],
+    [5, other, 1],
+    [6, legacy, 1],
+    [6, other, 2],
+    [7, legacy, 1],
+  ] as const)
+    await db.query(
+      `INSERT INTO drep_delegators VALUES ($1,$2,$3,timestamptz '2026-12-01' + make_interval(days => $4))`,
+      [id, stake(n, n === 7), n * 1_000_000, at],
+    );
+  await db.query(
+    `INSERT INTO treasury_epochs VALUES ('preview',8,1000000000000,true),('preview',9,999,false)`,
+  );
+  for (const [survey, proposal, end] of [
+    [100, 'p2', 10],
+    [200, 'p3', 11],
+  ] as const) {
+    await db.query(
+      `INSERT INTO cip179_surveys (tx_hash,survey_index,slot,block_hash,tx_index,epoch,spec_version,eligible_roles,
+        end_epoch,submission_mode,valid,title) VALUES ($1,0,100,$2,0,5,5,'{0,3}',$3,0,true,$4)`,
+      [hash(survey), hash(4000), end, `Survey ${survey}`],
+    );
+    await db.query(
+      `INSERT INTO cip179_questions (survey_tx_hash,survey_index,question_index,spec_version,type_tag,prompt,required,options,option_count,spec)
+      VALUES ($1,0,0,5,1,'signal',true,'{No,Abstain,Yes}',3,'{}')`,
+      [hash(survey)],
+    );
+    await db.query(
+      `INSERT INTO voting_center_survey_pin (proposal_id,survey_tx_hash,survey_index,pinned_by) VALUES ($1,$2,0,'reviewer')`,
+      [proposal, hash(survey)],
+    );
+  }
+  // p2: 1 said No then Yes; 2 Yes; 3 No. Ignored: 5 (other DRep), 6 (moved away),
+  // 4's uncounted answer and 4's answer in the DRep role; 4 then abstained;
+  // 7, a script credential, said No.
+  await answer(100, 1, NO, 10);
+  await answer(100, 1, YES, 20);
+  await answer(100, 2, YES, 30);
+  await answer(100, 3, NO, 40);
+  await answer(100, 5, YES, 50);
+  await answer(100, 6, YES, 60);
+  await answer(100, 4, NO, 70, { counted: false });
+  await answer(100, 4, NO, 80, { role: 0 });
+  await answer(100, 4, ABSTAIN, 90);
+  await answer(100, 7, NO, 95, { script: true });
+  // p3: No led when the DRep voted No at slot 500; Yes leads now.
+  await answer(200, 1, NO, 400);
+  await answer(200, 2, NO, 450);
+  await answer(200, 3, YES, 600);
+  await answer(200, 4, YES, 610);
+  await answer(200, 1, YES, 620);
+  await db.query(
+    `INSERT INTO proposal_votes (proposal_id,tx_hash,cert_index,voter_role,voter,vote,block_time,vote_epoch,block_slot,tx_index)
+    VALUES ('p3',$1,0,'drep',$2,'No','2026-12-06T10:00:00Z',9,500,3)`,
+    [hash(700), legacy],
+  );
+});
+afterAll(async () => {
+  if (!db.isInitialized) return;
+  await db.query(`DROP SCHEMA ${schema} CASCADE`);
+  await db.destroy();
+});
+
+test.skipIf(!url)(
+  "lists live actions closing soonest first with the DRep's delegators' signals and status",
+  async () => {
+    const queue = await service.queue(session);
+    expect(queue.drep).toEqual({
+      id: session,
+      name: 'Ada Drep',
+      delegators: 5,
+      stakeLovelace: '17000000',
+    });
+    expect(queue.actions.map((a) => a.action)).toEqual([
+      ref(2),
+      ref(3),
+      ref(1),
+    ]);
+    const [soon, voted, late] = queue.actions;
+    expect(soon).toMatchObject({
+      title: 'Fund the tooling',
+      type: 'treasury-withdrawal',
+      expiryEpoch: 10,
+      closesAt: '2026-12-11T00:00:00Z',
+      signals: {
+        count: 5,
+        yes: 2,
+        no: 2,
+        abstain: 1,
+        lead: null,
+        tooClose: true,
+      },
+      vote: null,
+      status: { kind: 'open' },
+    });
+    expect(voted).toMatchObject({
+      signals: { count: 4, yes: 3, no: 1, lead: 'yes', tooClose: false },
+      vote: { choice: 'no', txHash: hash(700), epoch: 9 },
+      status: { kind: 'changed', vote: 'no', lean: 'yes' },
+    });
+    expect(late).toMatchObject({
+      signals: { count: 0, lead: null },
+      status: { kind: 'open' },
+    });
+  },
+);
+
+test.skipIf(!url)(
+  'reviews one action with its survey source and treasury effect',
+  async () => {
+    await expect(service.review(session, ref(2))).resolves.toMatchObject({
+      action: ref(2),
+      survey: {
+        txHash: hash(100),
+        index: 0,
+        source: 'pinned',
+        title: 'Survey 100',
+        endEpoch: 10,
+      },
+      treasury: {
+        withdrawalLovelace: '5000000000',
+        treasuryLovelace: '1000000000000',
+        treasuryEpoch: 8,
+      },
+    });
+    await expect(service.review(session, ref(1))).resolves.toMatchObject({
+      survey: null,
+      treasury: null,
+    });
+    await expect(service.review(session, ref(4))).rejects.toMatchObject({
+      status: 404,
+    });
+  },
+);
+
+test.skipIf(!url)(
+  'a re-vote with the lean unchanged since is Voted, not Changed',
+  async () => {
+    await db.query(
+      `INSERT INTO proposal_votes (proposal_id,tx_hash,cert_index,voter_role,voter,vote,block_time,vote_epoch,block_slot,tx_index)
+      VALUES ('p3',$1,0,'drep',$2,'Abstain','2026-12-07T10:00:00Z',9,700,0)`,
+      [hash(701), session],
+    );
+    const review = await service.review(session, ref(3));
+    expect(review.vote).toMatchObject({ choice: 'abstain', txHash: hash(701) });
+    expect(review.status).toEqual({ kind: 'voted', vote: 'abstain' });
+  },
+);
