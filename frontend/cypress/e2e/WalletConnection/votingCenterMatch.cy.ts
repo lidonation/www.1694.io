@@ -53,3 +53,5 @@ it('keeps Your record visible when no DRep reaches five shared actions', () => {
     '/en/dreps/list?sort=match&order=desc',
   );
 });
+
+export {};

@@ -498,7 +498,11 @@ export function OnChainActionList({
             {statusText}
           </p>
         )}
-        {renderResults()}
+        <div
+          data-content-reveal={!loading && data?.data.length ? '' : undefined}
+        >
+          {renderResults()}
+        </div>
         {data && data.totalPages > 1 && (
           <Pagination
             page={data.currentPage}

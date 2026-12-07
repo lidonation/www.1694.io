@@ -18,10 +18,28 @@ import { DEFAULT_PERIOD_EPOCHS, MAX_PERIOD_EPOCHS } from './analytics-period';
 export const ACTIONS_ON_RECORD_FROM = 507;
 export const TREASURY_CURRENT_TTL = 60;
 const CONCURRENCY = 8;
+const lovelace = z.string().regex(/^\d+$/);
 const rowSchema = z.object({
   epoch: z.number().int().nonnegative(),
-  deposits_proposal: z.string().regex(/^\d+$/),
+  treasury: lovelace,
+  reserves: lovelace,
+  fees: lovelace,
+  deposits_stake: lovelace,
+  deposits_drep: lovelace,
+  deposits_proposal: lovelace,
 });
+/** The ledger's pots at the start of one epoch, as exact lovelace strings. */
+export type GatewayPot = {
+  epoch: number;
+  treasury: string;
+  reserves: string;
+  fees: string;
+  depositsStake: string;
+  depositsDrep: string;
+  depositsProposal: string;
+  updatedAt: string;
+  tipEpoch: number;
+};
 export type GatewayDeposit = {
   epoch: number;
   amount: string;
@@ -32,7 +50,7 @@ export type GatewayDeposit = {
 @Injectable()
 export class GatewayTreasury implements OnApplicationBootstrap {
   private readonly logger = new Logger(GatewayTreasury.name);
-  private readonly loading = new Map<number, Promise<GatewayDeposit | null>>();
+  private readonly loading = new Map<number, Promise<GatewayPot | null>>();
   private readonly failedUntil = new Map<number, number>();
   private nextWarningAt = 0;
   private active = 0;
@@ -65,15 +83,25 @@ export class GatewayTreasury implements OnApplicationBootstrap {
   }
 
   async read(from: number, to: number): Promise<GatewayDeposit[]> {
+    return (await this.pots(from, to)).map((pot) => ({
+      epoch: pot.epoch,
+      amount: pot.depositsProposal,
+      updatedAt: pot.updatedAt,
+      tipEpoch: pot.tipEpoch,
+    }));
+  }
+
+  /** Every pot held for the range; a missing epoch is omitted, never zeroed. */
+  async pots(from: number, to: number): Promise<GatewayPot[]> {
     const epochs = Array.from(
       { length: Math.max(0, to - from + 1) },
       (_, n) => from + n,
     );
     const points = await mapBounded(epochs, (epoch) => this.readEpoch(epoch));
-    return points.filter((point): point is GatewayDeposit => point !== null);
+    return points.filter((point): point is GatewayPot => point !== null);
   }
 
-  private readEpoch(epoch: number): Promise<GatewayDeposit | null> {
+  private readEpoch(epoch: number): Promise<GatewayPot | null> {
     const now = Date.now();
     for (const [failedEpoch, until] of this.failedUntil)
       if (until <= now) this.failedUntil.delete(failedEpoch);
@@ -107,9 +135,9 @@ export class GatewayTreasury implements OnApplicationBootstrap {
     }
   }
 
-  private async load(epoch: number): Promise<GatewayDeposit> {
-    const key = `analytics:treasury-deposits:v1:${epoch}`;
-    const cached = await this.cache.get<GatewayDeposit>(key).catch(() => null);
+  private async load(epoch: number): Promise<GatewayPot> {
+    const key = `analytics:treasury-pots:v1:${epoch}`;
+    const cached = await this.cache.get<GatewayPot>(key).catch(() => null);
     if (cached) return cached;
     const envelope = await this.chain.readGatewayGovernance<unknown>(
       'treasury',
@@ -124,9 +152,15 @@ export class GatewayTreasury implements OnApplicationBootstrap {
     ) {
       throw new Error('Treasury snapshot unavailable for requested epoch');
     }
-    const point = {
+    const row = rows[0];
+    const point: GatewayPot = {
       epoch,
-      amount: rows[0].deposits_proposal,
+      treasury: row.treasury,
+      reserves: row.reserves,
+      fees: row.fees,
+      depositsStake: row.deposits_stake,
+      depositsDrep: row.deposits_drep,
+      depositsProposal: row.deposits_proposal,
       updatedAt: envelope.updated_at,
       tipEpoch: envelope.epoch,
     };

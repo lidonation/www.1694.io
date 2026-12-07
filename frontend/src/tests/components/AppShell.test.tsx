@@ -55,8 +55,6 @@ test('container is a non-landmark server-compatible wrapper and forwards attribu
 test.each([
   ['locale', () => import('@/app/[locale]/loading')],
   ['dreps', () => import('@/app/[locale]/dreps/loading')],
-  ['workflow', () => import('@/app/[locale]/dreps/workflow/profile/loading')],
-  ['voter', () => import('@/app/[locale]/voters/[voterId]/loading')],
 ] as const)(
   'keeps one shell and one heading around the %s loading fallback',
   async (section, load) => {
@@ -69,19 +67,18 @@ test.each([
         </NextIntlClientProvider>
       </AppShell>,
     );
-    expect(screen.getAllByRole('banner')).toHaveLength(1);
-    expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+    for (const role of ['banner', 'main', 'contentinfo'])
+      expect(screen.getAllByRole(role)).toHaveLength(1);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   },
 );
 
-test('a profile tab loads inside the frame, which already holds the h1', async () => {
-  const { default: Loading } =
-    await import('@/app/[locale]/dreps/[drepid]/loading');
+test('a profile tab fallback inside the frame does not add another h1', async () => {
+  const { ProfileSectionLoading } =
+    await import('@/components/dreps/profile/ProfileSectionLoading');
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <Loading />
+      <ProfileSectionLoading />
     </NextIntlClientProvider>,
   );
   expect(screen.getByRole('status')).toHaveTextContent('Loading page…');

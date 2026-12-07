@@ -1,5 +1,6 @@
 'use client';
 
+import { HomeLoading } from '@/components/home/HomeLoading';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -16,6 +17,7 @@ export function RouteLoading() {
     voters: t('loadingVoter'),
   };
   const label = labels[section ?? ''] ?? t('loadingPage');
+  if (/^\/[^/]+\/?$/.test(pathname ?? '')) return <HomeLoading label={label} />;
   return (
     <div className="py-space-6" data-system-page="loading">
       <h1 className="sr-only">{label}</h1>

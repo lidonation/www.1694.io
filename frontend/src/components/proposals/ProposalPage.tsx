@@ -1,4 +1,6 @@
 'use client';
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
+import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { AttributedEntityLine } from '@/components/entities/AttributedEntityLine';
 import { useState, type ReactNode } from 'react';
 import { useFormatter, useLocale } from 'next-intl';
@@ -43,6 +45,9 @@ import { raisedPanel as panel } from '@/components/ui/classes';
 
 export type PollState = 'loading' | 'none' | 'available' | 'failed';
 const fields = ['problem', 'benefit', 'costs', 'links', 'who'] as const;
+
+const detailGrid =
+  'gap-space-6 grid min-w-0 items-start min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1024px]:grid-rows-[auto_1fr] min-[1536px]:grid-cols-[160px_minmax(0,1fr)_416px]';
 
 export function ProposalPage({
   id,
@@ -199,24 +204,35 @@ export function ProposalPage({
       <Link href={list}>{t('back')}</Link>
       {loading && (
         <>
-          <h1 className="type-title-xl">{t('loading')}</h1>
-          <div aria-busy="true" className="gap-space-5 grid">
-            {[
-              'title',
-              'facts',
-              'response',
-              'decision',
-              'body',
-              'mandate',
-              'catalyst',
-              'sources',
-            ].map((name) => (
-              <div
-                key={name}
-                data-skeleton={name}
-                className="bg-surface-sunken rounded-large h-24"
-              />
-            ))}
+          <h1 className="sr-only">{t('loading')}</h1>
+          <p role="status" className="sr-only">
+            {t('loading')}
+          </p>
+          <div aria-hidden="true" aria-busy="true" className="gap-space-5 grid">
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-24" />
+              <Skeleton className="h-6 w-20" />
+            </div>
+            <Skeleton className="h-12 w-4/5" />
+            <Skeleton className="h-5 w-2/3" />
+            <div className="gap-space-4 tablet:grid-cols-3 grid">
+              <PlaceholderPanel />
+              <PlaceholderPanel />
+              <PlaceholderPanel />
+            </div>
+            <div className={detailGrid}>
+              <div className="hidden min-[1536px]:block">
+                <PlaceholderPanel />
+              </div>
+              <div className="grid gap-4 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1536px]:col-start-3">
+                <PlaceholderPanel className="min-h-52" />
+                <PlaceholderPanel className="min-h-32" />
+              </div>
+              <div className="grid gap-6 min-[1024px]:col-start-1 min-[1024px]:row-start-1 min-[1536px]:col-start-2">
+                <PlaceholderPanel className="min-h-48" />
+                <PlaceholderPanel className="min-h-52" />
+              </div>
+            </div>
           </div>
         </>
       )}
@@ -447,7 +463,7 @@ export function ProposalPage({
               </div>
             </dl>
           )}
-          <div className="gap-space-6 grid min-w-0 items-start min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1024px]:grid-rows-[auto_1fr] min-[1536px]:grid-cols-[160px_minmax(0,1fr)_416px]">
+          <div className={detailGrid} data-content-reveal>
             <nav
               aria-label={t('toc')}
               className="sticky top-24 hidden min-[1536px]:col-start-1 min-[1536px]:row-span-2 min-[1536px]:block"

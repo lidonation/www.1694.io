@@ -1,5 +1,6 @@
 'use client';
 
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
@@ -320,7 +321,17 @@ function SignedInDonations({
       </div>
     );
   } else {
-    content = <p role="status">{t('loading')}</p>;
+    content = (
+      <div>
+        <p role="status" className="sr-only">
+          {t('loading')}
+        </p>
+        <div aria-hidden="true" aria-busy="true" className="grid gap-4">
+          <PlaceholderPanel className="min-h-40" />
+          <PlaceholderPanel className="min-h-40" />
+        </div>
+      </div>
+    );
   }
   function renderDialog() {
     if (!dialog) return null;
@@ -371,7 +382,9 @@ function SignedInDonations({
           {stake}
         </p>
       </div>
-      {content}
+      <div data-content-reveal={query.isSuccess ? '' : undefined}>
+        {content}
+      </div>
       {renderDialog()}
     </>
   );

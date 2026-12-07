@@ -1,5 +1,6 @@
 'use client';
 
+import { TimelineSkeleton } from '@/components/ui/ShapedLoader';
 import { useRef } from 'react';
 import { useTimelineHeadingClearance } from '@/hooks/useTimelineHeadingClearance';
 import { useNow, useTranslations } from 'next-intl';
@@ -9,10 +10,6 @@ import { useGetHomeActivityQuery } from '@/hooks/useGetHomeActivityQuery';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import { Link } from '@/components/ui/Link';
 import { StatePanel } from '@/components/ui/StatePanel';
-import {
-  LoadingPlaceholder,
-  Skeleton,
-} from '@/components/ui/LoadingPlaceholder';
 import { TimelineEpochGroup } from '@/components/timeline/TimelineEpochGroup';
 import { TimelineEntry } from '@/components/timeline/TimelineEntry';
 import { homeTimelineEntry, homeVoteReference } from '@/lib/homeActivity';
@@ -72,23 +69,7 @@ export function HomeActivity({
       <p className="type-body text-text-secondary mt-space-2 mb-space-4">
         {t('recentBody')}
       </p>
-      {isLoading ? (
-        <LoadingPlaceholder label={t('loading')}>
-          <div data-epoch-skeleton="">
-            <Skeleton className="h-16 w-full" />
-          </div>
-          {Array.from({ length: 3 }, (_, index) => (
-            <div
-              key={index}
-              data-activity-skeleton=""
-              className="flex min-h-32 flex-col gap-3"
-            >
-              <Skeleton className="h-6 w-24" />
-              <Skeleton className="h-20 w-full" />
-            </div>
-          ))}
-        </LoadingPlaceholder>
-      ) : null}
+      {isLoading ? <TimelineSkeleton label={t('loading')} /> : null}
       {!isLoading && isError && !data?.items.length ? (
         <div className="bg-surface-sunken rounded-large p-5">
           <StatePanel
@@ -111,8 +92,9 @@ export function HomeActivity({
       {!isLoading && !isError && !data?.items.length ? (
         <StatePanel title={t('empty')}>{t('emptyBody')}</StatePanel>
       ) : null}
-      {!isLoading
-        ? epochs.map((epochNo) => {
+      {epochs.length > 0 && !isLoading ? (
+        <div data-content-reveal>
+          {epochs.map((epochNo) => {
             const items = groups.get(epochNo)!;
             return (
               <TimelineEpochGroup
@@ -134,8 +116,9 @@ export function HomeActivity({
                 ))}
               </TimelineEpochGroup>
             );
-          })
-        : null}
+          })}
+        </div>
+      ) : null}
       <div className="border-border-subtle py-space-5 border-t">
         <Link href={routes.pulse} arrow>
           {t('all')}

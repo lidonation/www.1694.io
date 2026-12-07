@@ -1,5 +1,6 @@
 'use client';
 
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import {
   useCallback,
   useEffect,
@@ -89,9 +90,12 @@ export function GlobalNotesContent({
     if (!list)
       return (
         <LoadingPlaceholder label={t('loading')}>
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-64 w-full" />
-          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-5 w-40" />
+          <div className="grid grid-cols-1 gap-6 min-[1536px]:grid-cols-2">
+            {['first', 'second', 'third'].map((slot) => (
+              <PlaceholderPanel key={slot} className="min-h-48" />
+            ))}
+          </div>
         </LoadingPlaceholder>
       );
     if (list.notes.length === 0)
@@ -108,6 +112,7 @@ export function GlobalNotesContent({
           {t('showing', { shown: list.notes.length, total: list.total })}
         </p>
         <ol
+          data-content-reveal
           role="list"
           className="grid list-none grid-cols-1 gap-6 min-[1536px]:grid-cols-2"
         >

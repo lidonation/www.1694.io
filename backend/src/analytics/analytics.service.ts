@@ -1,8 +1,4 @@
 import {
-  treasuryDonorWallets,
-  type DonorNameRow,
-} from './treasury-donor-wallets';
-import {
   Inject,
   Injectable,
   Logger,
@@ -11,15 +7,18 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { cachedChainEpoch } from '../governance/profile-metrics';
+import {
+  actionRef,
+  GatewayActions,
+  mapBounded,
+  type ActionSnapshot,
+  type GatewayAction,
+} from '../governance/gateway-actions';
+import { gatewayFailureReason } from '../governance/gateway-failure';
 import { clampedPeriod } from './analytics-period';
 import { MAINNET_NET_CHANGE_LIMIT } from './net-change-limit';
-import {
-  TREASURY_GROUPS_SQL,
-  TREASURY_HISTORY_SQL,
-  TREASURY_WITHDRAWALS_SQL,
-} from './analytics.sql';
+import { TREASURY_GROUPS_SQL } from './analytics.sql';
+import { ACTIONS_ON_RECORD_FROM, GatewayTreasury } from './gateway-treasury';
 import type { TreasuryQuery } from './analytics.schemas';
 import type {
   AnalyticsPart,
@@ -30,69 +29,33 @@ import type {
   TreasuryWithdrawalData,
 } from './analytics.types';
 
-type EpochRow = {
-  epoch: number;
-  treasury: string;
-  reserves: string;
-  fees: string;
-  deposits_stake: string;
-  deposits_drep: string;
-  deposits_proposal: string;
-  income_fees: string | null;
-  income_reserves: string | null;
-  withdrawals_paid: string;
-  withdrawals_unpaid: string;
-  legacy_treasury_rewards: string;
-  complete: boolean;
-  income_derived: boolean;
-  incomplete_reason: string | null;
-};
-type MovementRow = {
-  donor_names: DonorNameRow[];
-  epoch: number;
-  kind: 'donation' | 'proposal_deposit' | 'pool_deposit' | 'pot_transfer';
-  reference: string;
+/** A treasury withdrawal action with its exact requested total. */
+export type WithdrawalAction = {
+  ref: string;
+  submittedEpoch: number;
+  enactedEpoch: number | null;
+  ratifiedEpoch: number | null;
+  droppedEpoch: number | null;
+  expiredEpoch: number | null;
+  expiration: number | null;
   amount: string;
-  tx_hash: string;
-  occurred_at: string;
-  paying_addresses: { address: string; stake_address: string | null }[] | null;
-};
-type HistoryRow = {
-  first_epoch: number | null;
-  latest_epoch: number | null;
-  read_at: string | null;
-  epochs: EpochRow[];
-  movements: MovementRow[];
-};
-type WithdrawalRow = {
-  id: string;
-  tx_hash: string;
-  cert_index: number;
-  submission_epoch: number | null;
-  enacted_epoch: number | null;
-  ratified_epoch: number | null;
-  dropped_epoch: number | null;
-  expired_epoch: number | null;
-  expiration_epoch: number | null;
-  facts_version: number;
-  withdrawal_total_lovelace: string | null;
-  amount: string | null;
-};
-type WithdrawalSnapshot = {
-  latest_epoch: number | null;
-  read_at: string | null;
-  rows: WithdrawalRow[];
 };
 type GroupRow = {
   slug: string;
   name: string;
   links: { action: string; url: string; readAt: string }[];
 };
-const HISTORY_SOURCE = 'db-sync / treasury history';
-const WITHDRAWAL_SOURCE = 'proposals / proposal_withdrawals';
-const GROUP_SOURCE = 'curated funding groups / proposals';
-const timestamp = (value: string | null) =>
-  value ? new Date(value).toISOString() : null;
+const POTS_SOURCE = 'Cardano gateway / treasury';
+const WITHDRAWAL_SOURCE = 'Cardano gateway / proposals';
+const GROUP_SOURCE = 'curated funding groups / Cardano gateway proposals';
+/**
+ * The gateway serves ledger pots and governance withdrawals only. These parts
+ * were reconstructed by the removed chain sync and have no native equivalent;
+ * the Koios treasury client reads the balance alone.
+ */
+export const INCOME_UNAVAILABLE = 'income_breakdown_not_served_by_gateway';
+export const MOVEMENTS_UNAVAILABLE = 'treasury_movements_not_served_by_gateway';
+export const PAYOUTS_UNAVAILABLE = 'withdrawal_payouts_not_served_by_gateway';
 const amountCount = (): AmountCount => ({ amount: '0', count: 0 });
 function add(target: AmountCount, amount: string) {
   target.amount = (BigInt(target.amount) + BigInt(amount)).toString();
@@ -107,13 +70,7 @@ function part<T>(
   let status: AnalyticsPart<T>['status'] = 'complete';
   if (data === null) status = 'unavailable';
   else if (reasons.length) status = 'partial';
-  return {
-    status,
-    source,
-    onRecordFrom,
-    data,
-    reasons,
-  };
+  return { status, source, onRecordFrom, data, reasons };
 }
 const failed = <T>(name: string, reason: string): AnalyticsPart<T> =>
   part<T>(
@@ -122,23 +79,12 @@ const failed = <T>(name: string, reason: string): AnalyticsPart<T> =>
     null,
     [reason],
   );
-const enactedAt = (p: WithdrawalRow, to: number) =>
-  p.enacted_epoch !== null && p.enacted_epoch <= to;
 const occurred = (epoch: number | null, to: number) =>
   epoch !== null && epoch <= to;
-function knownWithdrawals(rows: WithdrawalRow[]) {
-  return rows.every(
-    (p) =>
-      p.facts_version >= 1 &&
-      p.submission_epoch !== null &&
-      p.amount !== null &&
-      /^\d+$/.test(p.amount) &&
-      p.withdrawal_total_lovelace !== null &&
-      BigInt(p.amount) === BigInt(p.withdrawal_total_lovelace),
-  );
-}
-function withdrawalData(
-  rows: WithdrawalRow[],
+
+/** Buckets each action by its lifecycle as of `to`, never counting later events. */
+export function withdrawalData(
+  rows: WithdrawalAction[],
   from: number,
   to: number,
   start: number,
@@ -155,28 +101,28 @@ function withdrawalData(
   const perEpoch = new Map<number, AmountCount>();
   let running = 0n;
   for (const p of rows) {
-    const amount = p.amount;
-    add(data.requested, amount);
-    if (enactedAt(p, to)) {
-      add(data.enacted, amount);
-      if (p.enacted_epoch < from) running += BigInt(amount);
+    if (p.submittedEpoch > to) continue;
+    add(data.requested, p.amount);
+    if (p.enactedEpoch !== null && p.enactedEpoch <= to) {
+      add(data.enacted, p.amount);
+      if (p.enactedEpoch < from) running += BigInt(p.amount);
       else {
-        const bucket = perEpoch.get(p.enacted_epoch) ?? amountCount();
-        add(bucket, amount);
-        perEpoch.set(p.enacted_epoch, bucket);
-        add(data.period, amount);
+        const bucket = perEpoch.get(p.enactedEpoch) ?? amountCount();
+        add(bucket, p.amount);
+        perEpoch.set(p.enactedEpoch, bucket);
+        add(data.period, p.amount);
       }
     } else if (
-      occurred(p.expired_epoch, to) ||
-      (p.expiration_epoch !== null &&
-        p.expiration_epoch < to &&
-        !occurred(p.ratified_epoch, to) &&
-        !occurred(p.dropped_epoch, to))
+      occurred(p.expiredEpoch, to) ||
+      (p.expiration !== null &&
+        p.expiration < to &&
+        !occurred(p.ratifiedEpoch, to) &&
+        !occurred(p.droppedEpoch, to))
     )
-      add(data.expired, amount);
-    else if (!occurred(p.ratified_epoch, to) && !occurred(p.dropped_epoch, to))
-      add(data.inVoting, amount);
-    else add(data.other, amount);
+      add(data.expired, p.amount);
+    else if (!occurred(p.ratifiedEpoch, to) && !occurred(p.droppedEpoch, to))
+      add(data.inVoting, p.amount);
+    else add(data.other, p.amount);
   }
   for (let epoch = Math.max(from, start); epoch <= to; epoch++) {
     const bucket = perEpoch.get(epoch) ?? amountCount();
@@ -193,7 +139,8 @@ export class AnalyticsService {
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     @Inject(ConfigService) private readonly config: ConfigService,
-    @Inject(BlockfrostService) private readonly chain: BlockfrostService,
+    @Inject(GatewayTreasury) private readonly treasuryReader: GatewayTreasury,
+    @Inject(GatewayActions) private readonly actions: GatewayActions,
   ) {}
 
   async treasury(query: TreasuryQuery): Promise<TreasuryAnalytics> {
@@ -202,83 +149,79 @@ export class AnalyticsService {
       throw new ServiceUnavailableException(
         'Treasury analytics is not configured for this network',
       );
-    // The shared epoch is cached and coalesced; it bounds the history read to the period.
-    const chainEpoch = await cachedChainEpoch(this.chain);
+    const chainEpoch = await this.treasuryReader.tip();
     if (chainEpoch === null)
-      this.logger.warn(
-        'Chain epoch unavailable; using the treasury checkpoint',
-      );
-    // Query only held records; an arbitrarily distant requested end cannot allocate a huge series.
-    const historyResult = await this.db
-      .query<HistoryRow[]>(TREASURY_HISTORY_SQL, [
-        network,
-        query.from ?? null,
-        query.to ?? 2147483647,
-        chainEpoch,
-      ])
-      .then((rows) => rows[0] ?? null)
-      .catch<HistoryRow | null>((error: unknown) => {
-        this.sourceFailed(HISTORY_SOURCE, error);
-        return null;
-      });
-    const horizon = chainEpoch ?? historyResult?.latest_epoch;
-    if (horizon === null || horizon === undefined)
-      throw new ServiceUnavailableException(
-        'The current epoch and treasury history are unavailable',
-      );
-    const clamped = clampedPeriod(query, horizon);
+      throw new ServiceUnavailableException('The current epoch is unavailable');
+    const clamped = clampedPeriod(query, chainEpoch);
     const { from, to } = clamped;
-    const period = {
-      ...clamped,
-      horizonSource:
-        chainEpoch === null
-          ? ('treasury_history' as const)
-          : ('chain' as const),
-    };
-    const [withdrawalResult, groupResult] = await Promise.allSettled([
-      this.db.query<WithdrawalSnapshot[]>(TREASURY_WITHDRAWALS_SQL, [to]),
-      this.db.query<GroupRow[]>(TREASURY_GROUPS_SQL),
+    const period = { ...clamped, horizonSource: 'chain' as const };
+    const [potRows, snapshotResult, groupResult] = await Promise.all([
+      this.treasuryReader.pots(from, to),
+      this.actions.snapshot().then(
+        (value) => ({ ok: true as const, value }),
+        (error: unknown) => {
+          this.sourceFailed(WITHDRAWAL_SOURCE, error);
+          return { ok: false as const };
+        },
+      ),
+      this.db.query<GroupRow[]>(TREASURY_GROUPS_SQL).then(
+        (value) => ({ ok: true as const, value }),
+        (error: unknown) => {
+          this.sourceFailed(GROUP_SOURCE, error);
+          return { ok: false as const };
+        },
+      ),
     ]);
-    if (withdrawalResult.status === 'rejected')
-      this.sourceFailed(WITHDRAWAL_SOURCE, withdrawalResult.reason);
-    if (groupResult.status === 'rejected')
-      this.sourceFailed(GROUP_SOURCE, groupResult.reason);
-    const snapshot =
-      withdrawalResult.status === 'fulfilled'
-        ? withdrawalResult.value[0]
-        : null;
-    const hasReceipt =
-      snapshot?.latest_epoch !== null &&
-      snapshot?.latest_epoch !== undefined &&
-      snapshot?.read_at !== null;
-    const proposalTo = hasReceipt ? Math.min(to, snapshot.latest_epoch) : to;
-    const proposals = hasReceipt
-      ? snapshot.rows.filter(
-          (p) =>
-            p.submission_epoch === null || p.submission_epoch <= proposalTo,
+
+    const latestPot = potRows.at(-1);
+    const potSource: AnalyticsSource = {
+      name: POTS_SOURCE,
+      readAtKind: 'record_update',
+      latestEpoch: latestPot?.tipEpoch ?? null,
+      readAt: latestPot ? new Date(latestPot.updatedAt).toISOString() : null,
+    };
+    const potReasons = potRows.length !== to - from + 1 ? ['history_gap'] : [];
+    const pots = potRows.length
+      ? part(
+          potSource,
+          null,
+          potRows.map((p) => ({
+            epoch: p.epoch,
+            balance: p.treasury,
+            reserves: p.reserves,
+            fees: p.fees,
+            depositsStake: p.depositsStake,
+            depositsDrep: p.depositsDrep,
+            depositsProposal: p.depositsProposal,
+          })),
+          potReasons,
         )
-      : null;
+      : failed<TreasuryAnalytics['pots']['data']>(
+          POTS_SOURCE,
+          'source_unavailable',
+        );
+
+    const snapshot = snapshotResult.ok ? snapshotResult.value : null;
+    const actionRows = snapshot ? await this.withdrawalActions(snapshot) : null;
     const proposalSource: AnalyticsSource = {
       name: WITHDRAWAL_SOURCE,
-      readAtKind: 'successful_sync',
-      latestEpoch: snapshot?.latest_epoch ?? null,
-      readAt: timestamp(snapshot?.read_at ?? null),
+      readAtKind: 'record_update',
+      latestEpoch: snapshot?.epoch ?? null,
+      readAt: snapshot ? new Date(snapshot.updatedAt).toISOString() : null,
     };
-    const proposalReasons =
-      hasReceipt && to > proposalTo ? ['proposals_behind'] : [];
+    const proposalTo = snapshot ? Math.min(to, snapshot.epoch) : to;
+    const proposalReasons = [
+      ...(snapshot && to > snapshot.epoch ? ['proposals_behind'] : []),
+      ...(actionRows?.missing
+        ? [`withdrawal_amount_gap:${actionRows.missing}`]
+        : []),
+    ];
+    const proposals = actionRows?.rows ?? null;
     const governanceStart =
       network === 'mainnet'
-        ? 507
-        : Math.min(
-            ...(proposals ?? []).map((p) => p.submission_epoch ?? to),
-            to,
-          );
-    const known = proposals !== null && knownWithdrawals(proposals);
-    const withdrawalFailure =
-      withdrawalResult.status === 'rejected'
-        ? 'source_read_failed'
-        : 'proposal_receipt_or_facts_incomplete';
-    const withdrawals = known
+        ? ACTIONS_ON_RECORD_FROM
+        : Math.min(...(proposals ?? []).map((p) => p.submittedEpoch), to);
+    const withdrawals = proposals
       ? part(
           proposalSource,
           governanceStart,
@@ -286,217 +229,119 @@ export class AnalyticsService {
           proposalReasons,
         )
       : part<TreasuryWithdrawalData>(proposalSource, governanceStart, null, [
-          withdrawalFailure,
+          'source_read_failed',
         ]);
-    const history =
-      historyResult &&
-      historyResult.latest_epoch !== null &&
-      historyResult.read_at !== null &&
-      historyResult.first_epoch !== null
-        ? historyResult
-        : null;
-    const hSource: AnalyticsSource = {
-      name: HISTORY_SOURCE,
-      readAtKind: 'successful_sync',
-      latestEpoch: history?.latest_epoch ?? null,
-      readAt: timestamp(history?.read_at ?? null),
-    };
-    const epochs =
-      history?.epochs.filter((e) => e.epoch >= from && e.epoch <= to) ?? [];
-    const movements =
-      history?.movements.filter((m) => m.epoch >= from && m.epoch <= to) ?? [];
-    const reasons: string[] = [];
-    if (history) {
-      const first = Math.max(from, history.first_epoch);
-      const end = Math.min(to, history.latest_epoch);
-      if (epochs.length !== Math.max(0, end - first + 1))
-        reasons.push('history_gap');
-      if (to > history.latest_epoch) reasons.push('history_behind');
-    } else reasons.push('source_unavailable');
-    const incomplete = epochs
-      .filter((e) => !e.complete)
-      .map((e) => `epoch_${e.epoch}:${e.incomplete_reason}`);
-    const movementTotals = new Map<
-      number,
-      { donations: bigint; transfers: bigint }
-    >();
-    for (const m of movements) {
-      const sums = movementTotals.get(m.epoch) ?? {
-        donations: 0n,
-        transfers: 0n,
-      };
-      if (m.kind === 'pot_transfer') sums.transfers += BigInt(m.amount);
-      else sums.donations += BigInt(m.amount);
-      movementTotals.set(m.epoch, sums);
-    }
-    const sumMovements = (epoch: number, transfers = false) =>
-      (
-        movementTotals.get(epoch)?.[transfers ? 'transfers' : 'donations'] ?? 0n
-      ).toString();
-    const pots = part(
-      hSource,
-      history?.first_epoch ?? null,
-      history
-        ? epochs.map((e) => ({
-            epoch: e.epoch,
-            balance: e.treasury,
-            reserves: e.reserves,
-            fees: e.fees,
-            depositsStake: e.deposits_stake,
-            depositsDrep: e.deposits_drep,
-            depositsProposal: e.deposits_proposal,
-          }))
-        : null,
-      reasons,
-    );
-    const income = part(
-      hSource,
-      history?.first_epoch ?? null,
-      history
-        ? epochs.map((e) => ({
-            epoch: e.epoch,
-            fromFees: e.income_fees,
-            fromReserves: e.income_reserves,
-            derived: e.income_derived,
-            donations: sumMovements(e.epoch),
-            potTransfers: sumMovements(e.epoch, true),
-            complete: e.complete,
-          }))
-        : null,
-      [...reasons, ...incomplete],
-    );
-    const donations: TreasuryAnalytics['donations'] = part(
-      hSource,
-      history?.first_epoch ?? null,
-      history
-        ? {
-            series: epochs.map((e) => ({
-              epoch: e.epoch,
-              amount: sumMovements(e.epoch),
-            })),
-            rows: movements
-              .filter((m) => m.kind !== 'pot_transfer')
-              .map((m) => ({
-                epoch: m.epoch,
-                reference: m.reference,
-                transaction: m.tx_hash,
-                amount: m.amount,
-                occurredAt: timestamp(m.occurred_at),
-                payingAddresses: m.paying_addresses,
-                kind:
-                  m.kind === 'donation' ? 'donation' : 'deposit_not_returned',
-                depositKind:
-                  m.kind === 'proposal_deposit' || m.kind === 'pool_deposit'
-                    ? m.kind
-                    : null,
-                wallets:
-                  m.kind === 'donation'
-                    ? treasuryDonorWallets(m.paying_addresses, m.donor_names)
-                    : [],
-              })),
-          }
-        : null,
-      [...reasons, ...incomplete],
-    );
-    const enactedByEpoch = new Map(
-      withdrawals.data?.series.map((s) => [
-        s.epoch,
-        { amount: s.amount, count: s.count },
-      ]) ?? [],
-    );
-    const out = part(
-      { ...hSource, name: `${HISTORY_SOURCE} / ${WITHDRAWAL_SOURCE}` },
-      history?.first_epoch ?? null,
-      history
-        ? epochs.map((e) => ({
-            epoch: e.epoch,
-            paid: e.withdrawals_paid,
-            unpaid: e.withdrawals_unpaid,
-            legacyTreasuryRewards: e.legacy_treasury_rewards,
-            enacted:
-              enactedByEpoch.get(e.epoch) ??
-              (e.epoch < governanceStart && known ? amountCount() : null),
-          }))
-        : null,
-      [
-        ...reasons,
-        ...incomplete,
-        ...(!known ? ['withdrawals_unavailable'] : proposalReasons),
-      ],
-    );
+    if (pots.data === null && withdrawals.data === null)
+      throw new ServiceUnavailableException(
+        'Treasury pots and withdrawals are unavailable',
+      );
+
     const limit = MAINNET_NET_CHANGE_LIMIT;
+    const complete = proposals !== null && !actionRows?.missing;
     const netChangeLimit: TreasuryAnalytics['netChangeLimit'] =
       network !== 'mainnet'
         ? failed('curated Net Change Limit', 'no_curated_limit_for_network')
         : part(
             {
-              name: 'curated Net Change Limit / proposals',
-              readAtKind: 'successful_sync',
-              latestEpoch: proposalSource.latestEpoch,
-              readAt: proposalSource.readAt,
+              ...proposalSource,
+              name: `curated Net Change Limit / ${WITHDRAWAL_SOURCE}`,
             },
             limit.firstEpoch,
             {
               ...limit,
               inForce: to >= limit.firstEpoch && to <= limit.lastEpoch,
               throughEpoch: Math.min(proposalTo, limit.lastEpoch),
-              withdrawn: known
+              // A sum with a missing amount would understate the limit's use.
+              withdrawn: complete
                 ? proposals
                     .filter(
                       (p) =>
-                        p.enacted_epoch !== null &&
-                        p.enacted_epoch >= limit.firstEpoch &&
-                        p.enacted_epoch <=
-                          Math.min(proposalTo, limit.lastEpoch),
+                        p.enactedEpoch !== null &&
+                        p.enactedEpoch >= limit.firstEpoch &&
+                        p.enactedEpoch <= Math.min(proposalTo, limit.lastEpoch),
                     )
                     .reduce((n, p) => n + BigInt(p.amount), 0n)
                     .toString()
                 : null,
             },
-            known ? proposalReasons : ['withdrawals_unavailable'],
+            proposals ? proposalReasons : ['withdrawals_unavailable'],
           );
-    const byGroup = this.groups(
-      groupResult,
-      known ? proposals : null,
-      from,
-      proposalTo,
-      proposalSource,
-      proposalReasons,
-      network === 'mainnet' ? 571 : governanceStart,
-    );
     return {
       network,
       chainEpoch,
       period,
       pots,
-      income,
-      donations,
-      out,
+      income: failed(POTS_SOURCE, INCOME_UNAVAILABLE),
+      donations: failed(POTS_SOURCE, MOVEMENTS_UNAVAILABLE),
+      out: failed(POTS_SOURCE, PAYOUTS_UNAVAILABLE),
       withdrawals,
       netChangeLimit,
-      byGroup,
+      byGroup: this.groups(
+        groupResult.ok ? groupResult.value : null,
+        proposals,
+        from,
+        proposalTo,
+        proposalSource,
+        proposalReasons,
+        network === 'mainnet' ? 571 : governanceStart,
+      ),
+    };
+  }
+
+  /** Amounts come from the shared per-action cache; a failed one is a counted gap. */
+  private async withdrawalActions(snapshot: ActionSnapshot) {
+    const actions = snapshot.actions.filter(
+      (a): a is GatewayAction & { submitted_epoch: number } =>
+        a.governance_type === 'treasury_withdrawals' &&
+        a.submitted_epoch !== null,
+    );
+    let missing = 0;
+    const rows = await mapBounded(actions, async (a) => {
+      try {
+        const amount = (await this.actions.withdrawals(a)).reduce(
+          (n, w) => n + BigInt(w.amountLovelace),
+          0n,
+        );
+        return {
+          ref: actionRef(a),
+          submittedEpoch: a.submitted_epoch,
+          enactedEpoch: a.enacted_epoch,
+          ratifiedEpoch: a.ratified_epoch,
+          droppedEpoch: a.dropped_epoch,
+          expiredEpoch: a.expired_epoch,
+          expiration: a.expiration,
+          amount: amount.toString(),
+        } satisfies WithdrawalAction;
+      } catch (error) {
+        missing++;
+        this.sourceFailed(WITHDRAWAL_SOURCE, error);
+        return null;
+      }
+    });
+    return {
+      rows: rows.filter((r): r is WithdrawalAction => r !== null),
+      missing,
     };
   }
 
   /** Responses carry only a bounded reason; the cause stays in the server log. */
   private sourceFailed(source: string, error: unknown) {
-    const reason = error instanceof Error ? error.message : 'unknown error';
-    this.logger.warn(`Treasury analytics source ${source} failed: ${reason}`);
+    this.logger.warn(
+      `Treasury analytics source ${source} failed: ${gatewayFailureReason(error)}`,
+    );
   }
 
   private groups(
-    result: PromiseSettledResult<GroupRow[]>,
-    proposals: WithdrawalRow[] | null,
+    rows: GroupRow[] | null,
+    proposals: WithdrawalAction[] | null,
     from: number,
     to: number,
     source: AnalyticsSource,
     reasons: string[],
     start: number,
   ): AnalyticsPart<TreasuryGroupData> {
-    if (result.status === 'rejected')
-      return failed(GROUP_SOURCE, 'source_read_failed');
+    if (!rows) return failed(GROUP_SOURCE, 'source_read_failed');
     if (!proposals) return failed(GROUP_SOURCE, 'withdrawals_unavailable');
-    const rows = result.value;
     const groups = rows.map((g) => ({
       slug: g.slug,
       name: g.name,
@@ -523,12 +368,11 @@ export class AnalyticsService {
     let ambiguous = false;
     for (const p of proposals.filter(
       (p) =>
-        p.enacted_epoch !== null &&
-        p.enacted_epoch >= from &&
-        p.enacted_epoch <= to,
+        p.enactedEpoch !== null &&
+        p.enactedEpoch >= from &&
+        p.enactedEpoch <= to,
     )) {
-      const key = `${p.tx_hash}#${p.cert_index}`;
-      const links = [...(groupsByAction.get(key) ?? [])];
+      const links = [...(groupsByAction.get(p.ref) ?? [])];
       if (links.length === 1) add(groupAmounts.get(links[0]), p.amount);
       else {
         add(noGroupLinked, p.amount);
@@ -537,12 +381,7 @@ export class AnalyticsService {
       total += BigInt(p.amount);
     }
     return part(
-      {
-        name: GROUP_SOURCE,
-        latestEpoch: source.latestEpoch,
-        readAt: source.readAt,
-        readAtKind: source.readAtKind,
-      },
+      { ...source, name: GROUP_SOURCE },
       start,
       { groups, noGroupLinked, total: total.toString() },
       [...reasons, ...(ambiguous ? ['ambiguous_group_links'] : [])],

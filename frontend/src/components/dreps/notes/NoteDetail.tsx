@@ -151,22 +151,24 @@ function NoteReader({
       );
     if (result.status === 'readable')
       return (
-        <NoteReading
-          note={result.note}
-          author={author}
-          actions={
-            signedIn && (
-              <NoteOwnerActions
-                panel
-                drepId={author.id}
-                noteId={result.note.id}
-                title={result.note.title}
-                responseCount={result.note.responseCount}
-                sharing={result.note.visibility}
-              />
-            )
-          }
-        />
+        <div data-content-reveal>
+          <NoteReading
+            note={result.note}
+            author={author}
+            actions={
+              signedIn && (
+                <NoteOwnerActions
+                  panel
+                  drepId={author.id}
+                  noteId={result.note.id}
+                  title={result.note.title}
+                  responseCount={result.note.responseCount}
+                  sharing={result.note.visibility}
+                />
+              )
+            }
+          />
+        </div>
       );
     if (result.status === 'for_delegators')
       return (
