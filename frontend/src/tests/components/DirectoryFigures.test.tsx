@@ -290,32 +290,9 @@ test('the first two figures are the components the home page uses', () => {
   expect(names(home.container)).toEqual(['active', 'voting']);
 });
 
-test('states the source, the epoch and the update age, and leaves the stale variant out', () => {
-  const { container, unmount } = renderUi(<DirectoryFigures />);
-  expect(screen.getByText('Source: Cardano')).toBeVisible();
-  expect(screen.getByText(/Epoch 594/)).toBeVisible();
-  expect(container.querySelector('time')).toHaveTextContent(
-    new Intl.DateTimeFormat('en', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(
-      new Date((state.metrics as ReturnType<typeof fixture>).updatedAt),
-    ),
-  );
-  expect(container.querySelector('time')).toHaveAttribute(
-    'datetime',
-    (state.metrics as ReturnType<typeof fixture>).updatedAt,
-  );
-  unmount();
-  state.metrics = { ...fixture(), epoch: 590 };
+test('does not repeat the directory results source line', () => {
   renderUi(<DirectoryFigures />);
-  expect(screen.getByText(/Epoch 590/)).toBeVisible();
-  expect(screen.queryByText('Data may be stale')).not.toBeInTheDocument();
-  expect(
-    screen.queryByRole('button', { name: 'Check again' }),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByText('Source: Cardano')).not.toBeInTheDocument();
 });
 
 test('while loading it announces once, keeps the labels and holds the update line back', async () => {
@@ -332,7 +309,7 @@ test('while loading it announces once, keeps the labels and holds the update lin
     concentration.getAllByRole('term').map((term) => term.textContent),
   ).toEqual(['Top 10', 'Top 25', 'Top 50', 'Top 100']);
   expect(container.textContent).not.toMatch(/—|Epoch/);
-  expect(screen.getByText('Source: Cardano')).toBeVisible();
+  expect(screen.queryByText('Source: Cardano')).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
 

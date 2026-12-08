@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
@@ -10,7 +10,6 @@ import {
   ActiveDRepsFigure,
   MetricRow,
   MetricValue,
-  MetricsSource,
   VotingPowerFigure,
   formatCount,
   phoneFoldClass,
@@ -106,7 +105,6 @@ export function DirectoryFigures() {
     isMetricsLoading: loading,
     isMetricsError: error,
   } = useGetMetricsQuery('directory');
-  const now = useNow({ updateInterval: 60000 }).getTime();
   const [open, setOpen] = useState(false);
   const data = error || loading ? undefined : metrics;
   const fold: PhoneFold = open ? 'open' : 'closed';
@@ -196,14 +194,6 @@ export function DirectoryFigures() {
         >
           {t(open ? 'showFewer' : 'showAll')}
         </Button>
-      </div>
-      <div className="mt-space-3 flex flex-col items-start gap-x-3 gap-y-2 md:flex-row md:flex-wrap md:items-center">
-        <MetricsSource metrics={data} loading={loading} now={now} />
-        {loading && (
-          <div className="flex h-4 items-center" aria-hidden="true">
-            <Skeleton className="h-3 w-40" />
-          </div>
-        )}
       </div>
     </div>
   );
