@@ -103,6 +103,7 @@ function setup(
     figuresOnAnotherCapture?: boolean;
     wrongNetwork?: boolean;
     badPage?: boolean;
+    missingLocalFreshness?: boolean;
     gate?: Promise<void>;
   } = {},
 ) {
@@ -110,7 +111,12 @@ function setup(
     if (sql === TOTAL_LIVE_STAKE_SQL)
       return Promise.resolve([{ total_lovelace: '13000000' }]);
     if (sql.includes('sync_state'))
-      return Promise.resolve([{ updated_at: localTime, epoch: 1198 }]);
+      return Promise.resolve([
+        {
+          updated_at: opts.missingLocalFreshness ? null : localTime,
+          epoch: 1198,
+        },
+      ]);
     if (sql.includes('FROM drep_delegators'))
       return Promise.resolve([
         {
@@ -249,6 +255,23 @@ describe('pinned gateway directory', () => {
     expect(
       query.mock.calls.some(([sql]) => sql.includes('FROM proposal_votes')),
     ).toBe(false);
+  });
+
+  it('uses gateway provenance and hides unverified local stake when the sync marker is missing', async () => {
+    const { service, query } = setup({ missingLocalFreshness: true });
+    const list = await service.getAllDReps('', 1, 1);
+    expect(list).toMatchObject({
+      epoch: 1199,
+      chainEpoch: 1200,
+      updatedAt: new Date(time).toISOString(),
+      data: [{ view: keyId, live_stake: null, voting_power: 4 }],
+    });
+    expect(
+      query.mock.calls.some(([sql]) => sql.includes('FROM drep_delegators')),
+    ).toBe(false);
+    await expect(service.getAllDReps('', 1, 1, 'live_stake')).rejects.toThrow(
+      'Live stake is unavailable.',
+    );
   });
 
   it('pushes the script filter down without merging it with a same-hash key, and preserves an empty page', async () => {

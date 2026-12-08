@@ -100,17 +100,21 @@ export class GovernanceService {
         );
     const { keyForId } = gateway;
     const pinned = gateway.pinnedFreshness;
+    const freshness = await getDRepFreshness(this.governanceDataSource);
+    const localStakeAvailable = !pinned || !!freshness.updatedAt;
+    if (!localStakeAvailable && sortCol === 'liveStakeAda')
+      throw new ServiceUnavailableException('Live stake is unavailable.');
 
     const delegatorSql =
       'SELECT drep_id, stake_address, amount_lovelace, updated_at FROM drep_delegators';
     const localIds = gateway.localIds;
     let delegatorsQuery: DelegatorRow[] = [];
-    if (localIds?.length) {
+    if (localStakeAvailable && localIds?.length) {
       delegatorsQuery = await this.governanceDataSource.query<DelegatorRow[]>(
         `${delegatorSql} WHERE drep_id=ANY($1::text[])`,
         [localIds],
       );
-    } else if (!localIds) {
+    } else if (localStakeAvailable && !localIds) {
       delegatorsQuery =
         await this.governanceDataSource.query<DelegatorRow[]>(delegatorSql);
     }
@@ -169,7 +173,8 @@ export class GovernanceService {
       }
 
       const indexed = gateway.hasIndexedDRep(primary.drepId);
-      const hasDelegatorData = indexed || uniqueDelegators.size > 0;
+      const hasDelegatorData =
+        localStakeAvailable && (indexed || uniqueDelegators.size > 0);
       const localDelegatorCount = hasDelegatorData
         ? uniqueDelegators.size
         : null;
@@ -219,13 +224,11 @@ export class GovernanceService {
       ? consolidatedDReps
       : consolidatedDReps.slice((page - 1) * perPage, page * perPage);
 
-    const [freshness, chainEpoch] = await Promise.all([
-      getDRepFreshness(this.governanceDataSource),
-      pinned?.chainEpoch ?? this.getChainEpoch(),
-    ]);
-    // The rows include local live stake. Do not give it a fresher timestamp than its index.
-    const updatedAt =
-      pinned && freshness.updatedAt && pinned.updatedAt < freshness.updatedAt
+    const chainEpoch = pinned?.chainEpoch ?? (await this.getChainEpoch());
+    // Local stake must not inherit a newer gateway timestamp.
+    const updatedAt = !localStakeAvailable
+      ? pinned.updatedAt
+      : pinned && freshness.updatedAt && pinned.updatedAt < freshness.updatedAt
         ? pinned.updatedAt
         : freshness.updatedAt;
     return {
