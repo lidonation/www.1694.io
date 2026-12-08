@@ -21,6 +21,7 @@ import {
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Link } from '@/components/ui/Link';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
+import { LiveIndicator } from '@/components/ui/LiveIndicator';
 import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 import { TimelineEpochGroup } from '@/components/timeline/TimelineEpochGroup';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
@@ -312,7 +313,6 @@ function PulseSession({
   if (s.failures >= 3 || s.error) liveState = 'unavailable';
   if (paused) liveState = 'paused';
   const stateShape: Record<string, string> = {
-    live: '●',
     paused: 'Ⅱ',
     holding: '◇',
     reconnecting: '△',
@@ -582,8 +582,14 @@ function PulseSession({
         className="pulse-bar border-border-subtle bg-surface-page sticky top-0 z-30 flex flex-wrap items-center gap-2 border-y py-2"
       >
         <p className="type-label flex min-h-11 items-center gap-2">
-          <span aria-hidden="true">{stateShape[liveState]}</span>
-          {t(liveState)}
+          {liveState === 'live' ? (
+            <LiveIndicator>{t('live')}</LiveIndicator>
+          ) : (
+            <>
+              <span aria-hidden="true">{stateShape[liveState]}</span>
+              {t(liveState)}
+            </>
+          )}
         </p>
         <p className="type-body-small text-text-secondary hidden flex-1 md:block">
           {liveState !== 'live' ? t(`${liveState}Body`) : null}

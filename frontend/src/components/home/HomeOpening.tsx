@@ -10,6 +10,7 @@ import { SearchField } from '@/components/ui/SearchField';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Alert } from '@/components/ui/Alert';
+import { LiveIndicator } from '@/components/ui/LiveIndicator';
 import {
   ActiveDRepsFigure,
   VotingPowerFigure,
@@ -18,7 +19,6 @@ import {
   formatCount,
   shortAda,
 } from '@/components/metrics/GovernanceFigures';
-import './home.css';
 
 function RefetchButton({
   label,
@@ -87,12 +87,9 @@ export function GovernanceOutlook({
         <div>
           <dl>
             <MetricRow label={t('actions')} loading={loading}>
-              <span data-live={live} className="home-live">
-                <span aria-hidden="true" className="home-live-dot" />
-                <span className="home-live-number">
-                  {formatCount(data?.liveProposals, format)}
-                </span>
-              </span>{' '}
+              <LiveIndicator active={live}>
+                {formatCount(data?.liveProposals, format)}
+              </LiveIndicator>{' '}
               <span>/ {formatCount(data?.totalProposals, format)}</span>
             </MetricRow>
           </dl>

@@ -142,9 +142,15 @@ test('opening at a position focuses that article, preserves Back history and exp
   ).toHaveLength(2);
 });
 test('Pause precedes the feed, Skip pauses and focuses the reachable footer', () => {
-  show(page([row('1')], { nextCursor: 'down' }));
+  const { container } = show(page([row('1')], { nextCursor: 'down' }));
+  expect(screen.getByText('Live').closest('[data-live="true"]')).toBeVisible();
+  expect(container.querySelector('.home-live-dot')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }));
   expect(screen.getByText('Paused')).toBeVisible();
+  expect(container.querySelector('[data-live="true"]')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Skip the feed' }));
   expect(document.activeElement?.tagName).toBe('FOOTER');
   expect(screen.getByRole('button', { name: 'Resume updates' })).toBeVisible();
