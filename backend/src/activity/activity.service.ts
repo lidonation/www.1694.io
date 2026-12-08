@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
@@ -8,6 +8,7 @@ import { cachedChainEpoch } from '../governance/profile-metrics';
 import { GatewayActions } from '../governance/gateway-actions';
 import { GatewayVotes } from '../governance/gateway-votes';
 import { readActionSummaries } from '../governance-actions/action-summaries';
+import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 import {
   filterVotes,
   latestVotes,
@@ -105,6 +106,7 @@ export class ActivityService {
     private readonly chain: BlockfrostService,
     private readonly votes: GatewayVotes,
     private readonly gateway: GatewayActions,
+    @Optional() private readonly dreps?: DrepGatewayReads,
   ) {}
 
   private calendar() {
@@ -322,6 +324,7 @@ export class ActivityService {
       JSON.stringify(voterHashes(windowed)),
     ]);
     const row = rows[0];
+    await this.resolveNames([...row.items, ...row.updated_groups]);
     const withCursor = (item: Omit<ActivityItem, 'cursor'>): ActivityItem => ({
       ...item,
       cursor: encodeActivityCursor(
@@ -359,6 +362,18 @@ export class ActivityService {
       votes,
     );
     return page;
+  }
+
+  private async resolveNames(items: Omit<ActivityItem, 'cursor'>[]) {
+    if (!this.dreps) return;
+    const ids = items.flatMap((item) => (item.drep ? [item.drep.id] : []));
+    if (!ids.length) return;
+    const names = await this.dreps
+      .names(ids)
+      .catch(() => new Map<string, null>());
+    for (const item of items) {
+      if (item.drep) item.drep.name = names.get(item.drep.id) ?? item.drep.name;
+    }
   }
 
   /** DRep votes the feed's filters keep, read from the gateway's vote log. */
@@ -490,6 +505,7 @@ export class ActivityService {
         day,
       ],
     );
+    await this.resolveNames(rows.slice(0, query.limit));
     const items = rows.slice(0, query.limit).map((item) => ({
       ...item,
       cursor: encodeActivityCursor(
