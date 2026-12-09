@@ -15,6 +15,13 @@ import {
 } from './drep-stake.util';
 import { snapshotDrepAlias } from './delegator-stake.sql';
 import { gatewayFailureReason } from './gateway-failure';
+import { mapBounded } from './gateway-actions';
+import {
+  searchGovernance,
+  searchUnavailable,
+  type DRepSearchHit,
+  type SearchFilters,
+} from './gateway-governance-search';
 import {
   DIRECTORY_UNAVAILABLE,
   gatewayDrepRow,
@@ -108,9 +115,34 @@ async function cachedDirectory(
   return current.value ?? current.inFlight;
 }
 
-export const DREP_DIRECTORY_NAME_SQL = `COALESCE(drep.metadata->'json_metadata'->'body'->'givenName'->>'@value', drep.metadata->'json_metadata'->'body'->>'givenName', '')`;
+const searchDetail = z.object({
+  drep_id: z.string(),
+  amount: z.string().regex(/^\d{1,17}$/),
+  has_script: z.boolean(),
+});
 
-function pageAliases(rows: PinnedDRepRow[]): string[] {
+type Search = {
+  q: string;
+  filters: Extract<SearchFilters, { type: 'drep' }>;
+  range?: { offset: number; size: number };
+};
+
+function hitCredential(hit: DRepSearchHit) {
+  try {
+    const { words } = bech32.decode(hit.id);
+    const hex = Buffer.from(bech32.fromWords(words)).toString('hex');
+    const has_script = hit.credential === 'script';
+    if (hex.length === 58 && hex.startsWith(has_script ? '23' : '22'))
+      return { drep_id: hit.id, hex, has_script };
+  } catch {
+    // Reject malformed credentials rather than joining their app records.
+  }
+  throw searchUnavailable();
+}
+
+function pageAliases(
+  rows: Pick<GatewayDrep, 'drep_id' | 'hex' | 'has_script'>[],
+): string[] {
   return rows.flatMap((row) => {
     if (isVotingOption(row.drep_id)) return [row.drep_id];
     const words = bech32.toWords(Buffer.from(row.hex.slice(2), 'hex'));
@@ -122,23 +154,58 @@ function pageAliases(rows: PinnedDRepRow[]): string[] {
   });
 }
 
+export async function readSearchVotingPower(
+  gateway: BlockfrostService,
+  rows: Drep[],
+) {
+  const signal = AbortSignal.timeout(DIRECTORY_READ_TIMEOUT_MS);
+  return mapBounded(rows, async (row) => {
+    const detail = searchDetail.safeParse(
+      await gateway
+        .readGatewayDrepProfile(row.drepId, 'detail', signal)
+        .catch(() => null),
+    );
+    if (
+      !detail.success ||
+      snapshotDrepAlias(detail.data.drep_id) !== row.drepId ||
+      detail.data.has_script !== row.hasScript
+    )
+      throw searchUnavailable();
+    return formatLovelaceAsAda(BigInt(detail.data.amount));
+  });
+}
+
 export async function loadGatewayDirectoryRows(
   gateway: BlockfrostService,
   db: DataSource,
-  search: string,
+  search: Search | null,
   query?: PinnedPageQuery,
 ) {
   const network = gateway.gatewayDrepDirectorySnapshotNetwork;
+  const found = search
+    ? await searchGovernance(gateway, search.q, search.filters, search.range)
+    : null;
+  const hits = new Map(found?.hits.map((hit) => [hit.id, hit]));
+  const searchedKeys = found?.hits.map(hitCredential);
   const page =
     query && network ? await getPinnedDRepPage(gateway, query) : null;
   const pinned =
-    !query && network ? await getPinnedDRepDirectory(gateway) : null;
-  const snapshot: (GatewayDrep | PinnedDRepRow)[] | null | undefined = network
-    ? (page?.rows ?? pinned?.rows)
-    : await cachedDirectory(gateway);
+    !query && network && !found ? await getPinnedDRepDirectory(gateway) : null;
+  const snapshot =
+    searchedKeys?.map((credential) => ({
+      ...credential,
+      amount: null,
+      retired: hits.get(credential.drep_id)?.status === 'retired',
+      metadata: null,
+      voted_actions: undefined,
+      delegating_addresses: undefined,
+      active: undefined,
+    })) ??
+    (network ? (page?.rows ?? pinned?.rows) : await cachedDirectory(gateway));
   if (!snapshot) throw directoryUnavailable();
-  const joinKey = network ? pinnedDirectoryKey : drepAliasKey;
-  const localIds = page ? pageAliases(page.rows) : null;
+  const joinKey = network || found ? pinnedDirectoryKey : drepAliasKey;
+  const aliasRows = searchedKeys ?? page?.rows;
+  const localIds = aliasRows ? pageAliases(aliasRows) : null;
 
   const indexed =
     localIds?.length === 0
@@ -153,19 +220,17 @@ export async function loadGatewayDirectoryRows(
             voltaireDrepId: true,
             updatedAt: true,
             createdAt: true,
+            ...(found ? { governanceVoteCount: true } : {}),
           },
           order: { updatedAt: 'DESC', drepId: 'ASC' },
         });
   const aliases = new Map<string, string>();
-  const idsByKey = new Map<string, string[]>();
   const campaignByKey = new Map<string, Drep>();
   const latestByKey = new Map<string, Drep>();
   for (const row of indexed) {
     const key = joinKey(row);
-    if (network && snapshotDrepAlias(row.drepId) !== key) continue;
+    if ((network || found) && snapshotDrepAlias(row.drepId) !== key) continue;
     aliases.set(row.drepId, key);
-    if (!idsByKey.has(key)) idsByKey.set(key, []);
-    idsByKey.get(key).push(row.drepId);
     if (!latestByKey.has(key)) latestByKey.set(key, row);
     if (row.isClaimed && !campaignByKey.has(key)) campaignByKey.set(key, row);
   }
@@ -180,15 +245,19 @@ export async function loadGatewayDirectoryRows(
     aliases.set(row.drep_id, key);
     const campaign = campaignByKey.get(key);
     const local = latestByKey.get(key);
+    const hit = hits.get(row.drep_id);
     return Object.assign(new Drep(), {
       drepId: row.drep_id,
       hex: row.hex,
-      active: native?.active ?? !row.retired,
-      retired: row.retired,
+      active: hit ? hit.status === 'active' : (native?.active ?? !row.retired),
+      retired: hit ? hit.status === 'retired' : row.retired,
       hasScript: row.has_script,
       delegationVoteCount: native?.delegating_addresses,
-      governanceVoteCount: native?.voted_actions,
-      votingPowerAda: formatLovelaceAsAda(BigInt(row.amount)),
+      governanceVoteCount:
+        native?.voted_actions ??
+        (hit ? (local?.governanceVoteCount ?? null) : undefined),
+      votingPowerAda:
+        row.amount === null ? null : formatLovelaceAsAda(BigInt(row.amount)),
       metadata: row.metadata,
       isClaimed: !!campaign,
       voltaireDrepId: campaign?.voltaireDrepId ?? null,
@@ -199,7 +268,7 @@ export async function loadGatewayDirectoryRows(
   const keyForId = (id: string) => {
     let key = aliases.get(id);
     if (key === undefined) {
-      key = network ? snapshotDrepAlias(id) : drepIdAliasKey(id);
+      key = network || found ? snapshotDrepAlias(id) : drepIdAliasKey(id);
       aliases.set(id, key);
     }
     return key;
@@ -214,37 +283,14 @@ export async function loadGatewayDirectoryRows(
           chainEpoch: pinned.figures.chainEpoch,
         }
       : null);
-  const source = {
+  return {
+    rows,
     keyForId,
     hasIndexedDRep,
     pinnedFreshness,
+    hits,
+    searchTotal: found?.total,
     pagination: page?.pagination,
     localIds,
-  };
-  if (!search) return { rows, ...source };
-
-  // Keep Postgres's ILIKE and pg_trgm semantics when the metadata is not local.
-  const searchRows = rows.map((row) => ({
-    drep_id: row.drepId,
-    hex: row.hex,
-    aliases: idsByKey.get(keyForId(row.drepId)) ?? [],
-    metadata: {
-      json_metadata: {
-        body: { givenName: row.metadata?.json_metadata?.body?.givenName },
-      },
-    },
-  }));
-  const matches = await db.query<{ drep_id: string }[]>(
-    `SELECT drep_id FROM jsonb_to_recordset($1::jsonb)
-       AS drep(drep_id text, hex text, aliases text[], metadata jsonb)
-     WHERE drep_id ILIKE $2 OR hex ILIKE $2
-        OR EXISTS (SELECT 1 FROM unnest(aliases) AS alias(id) WHERE alias.id ILIKE $2)
-        OR ${DREP_DIRECTORY_NAME_SQL} ILIKE $2 OR ${DREP_DIRECTORY_NAME_SQL} % $3`,
-    [JSON.stringify(searchRows), `%${search}%`, search],
-  );
-  const matched = new Set(matches.map(({ drep_id }) => drep_id));
-  return {
-    rows: rows.filter((row) => matched.has(row.drepId)),
-    ...source,
   };
 }

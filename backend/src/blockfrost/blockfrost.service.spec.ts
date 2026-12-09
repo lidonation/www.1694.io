@@ -488,6 +488,24 @@ describe('native gateway governance reads', () => {
     },
   );
 
+  it('encodes search action references and accepts the search-only nullable height', async () => {
+    const { service, http, budget } = setup();
+    const reply = { ...tip, data: [], block_height: null };
+    const q = `${'a'.repeat(64)}#256`;
+    http.get.mockReturnValue(of({ data: reply }));
+    await expect(service.readGatewayGovernance('search', { q })).resolves.toBe(
+      reply,
+    );
+    expect(http.get).toHaveBeenCalledWith(
+      `${new URL(gateway).origin}/api/v2/governance/search?q=${'a'.repeat(64)}%23256`,
+      expect.objectContaining({ headers: { project_id: 'gateway-key' } }),
+    );
+    await expect(service.readGatewayGovernance('tip')).rejects.toBeInstanceOf(
+      GatewayGovernanceUnavailable,
+    );
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
+
   it('passes the directory deadline and encodes opaque tokens on the internal gateway', async () => {
     const { service, http, budget } = setup();
     http.get.mockReturnValue(of({ data: tip }));

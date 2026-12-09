@@ -28,7 +28,7 @@ test('permanent alias redirects keep locale, votes suffix and exact query state 
 test('malformed paths are actual noindex 404s before any upstream read, including HEAD and bare', async () => {
   const fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
-  for (const path of ['bad', `${hash}%23256`, `${id}/nope`])
+  for (const path of ['bad', `${hash}%2365536`, `${id}/nope`])
     for (const prefix of ['', '/en']) {
       // Rendering the shell may make one local read, but never a service read.
       fetchMock.mockRejectedValue(new Error('no local renderer in unit test'));

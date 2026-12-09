@@ -55,6 +55,7 @@ function setup(
           : { state: 'mismatch', document: null },
       ),
     ),
+    searchProposals: vi.fn(),
     knownAnchor: vi.fn(() =>
       Promise.resolve(
         anchorState === 'match'
@@ -199,29 +200,31 @@ describe('canonical action detail from the gateway (#372)', () => {
 });
 
 describe('action search from the gateway', () => {
-  it('searches only titles already known and reads the title of a returned result', async () => {
+  it('uses the gateway title and bounds the newest-first lookup to 20 hits', async () => {
     const { service, gateway } = setup();
-    gateway.knownAnchor.mockResolvedValue({ state: null, document: null });
-    expect(await service.getProposalByQuery('exact title')).toEqual([]);
-    expect(
-      (await service.getProposalByQuery('gov_action')).map((r) => r.title),
-    ).toEqual(['Exact title']);
-    expect(gateway.anchor).toHaveBeenCalledTimes(1);
-  });
-
-  it('matches id, transaction, type and trusted title, newest first, at most 20', async () => {
-    const { service, gateway } = setup();
-    for (const query of [
-      'exact TITLE',
-      'gov_action',
-      hash.slice(0, 8),
-      'treasury',
-    ])
-      expect(
-        (await service.getProposalByQuery(query)).map((r) => [r.id, r.title]),
-      ).toEqual([[id, 'Exact title']]);
-    expect(gateway.anchor).not.toHaveBeenCalled();
+    gateway.searchProposals
+      .mockResolvedValueOnce({
+        hits: [
+          {
+            id,
+            tx_hash: hash,
+            cert_index: 2,
+            action_type: 'treasury_withdrawals',
+            title: 'Indexed title',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ hits: [] });
+    expect(await service.getProposalByQuery('exact title')).toMatchObject([
+      { id, title: 'Indexed title' },
+    ]);
+    expect(gateway.searchProposals).toHaveBeenCalledWith(
+      'exact title',
+      { sort: 'newest' },
+      { offset: 0, size: 20 },
+    );
     expect(await service.getProposalByQuery('nothing')).toEqual([]);
-    expect(await service.getProposalByQuery('%')).toEqual([]);
+    expect(gateway.knownAnchor).not.toHaveBeenCalled();
+    expect(gateway.anchor).not.toHaveBeenCalled();
   });
 });

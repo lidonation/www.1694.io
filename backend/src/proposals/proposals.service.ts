@@ -14,6 +14,7 @@ import {
   type GatewayAction,
 } from 'src/governance/gateway-actions';
 import { anchorText } from 'src/governance-actions/action-text';
+import { searchUnavailable } from 'src/governance/gateway-governance-search';
 import { resolveActionId } from './proposal-votes.service';
 
 /** Indexed governance action reference: `<tx hash>#<index>`. */
@@ -34,36 +35,25 @@ export class ProposalsService {
     private readonly gateway: GatewayActions,
   ) {}
 
-  /** Actions whose id, transaction, type or trusted title contains `query`, newest first. */
   async getProposalByQuery(query: string) {
-    const needle = query.toLowerCase();
-    const { actions, updatedAt } = await this.gateway.snapshot();
-    // Only titles already known are searched, so a search never fans out to the gateway.
-    const matches = await mapBounded(actions, async (action) => {
-      const title = anchorText(await this.gateway.knownAnchor(action), 'title');
-      return [
-        action.id,
-        action.tx_hash,
-        action.governance_type,
-        title ?? '',
-      ].some((text) => text.toLowerCase().includes(needle))
-        ? { action, title }
-        : null;
+    const { hits } = await this.gateway.searchProposals(
+      query,
+      { sort: 'newest' },
+      {
+        offset: 0,
+        size: SEARCH_LIMIT,
+      },
+    );
+    return mapBounded(hits, async (hit) => {
+      const action = await this.gateway.find(actionRef(hit));
+      if (!action || action.governance_type !== hit.action_type)
+        throw searchUnavailable();
+      return {
+        ...(await this.serializeProposal(action)),
+        id: hit.id,
+        title: hit.title,
+      };
     });
-    const found = matches
-      .filter((m): m is { action: GatewayAction; title: string | null } => !!m)
-      .sort(
-        (a, b) =>
-          (date(b.action.submitted_at) ?? '').localeCompare(
-            date(a.action.submitted_at) ?? '',
-          ) || a.action.id.localeCompare(b.action.id),
-      )
-      .slice(0, SEARCH_LIMIT);
-    return mapBounded(found, async ({ action, title }) => ({
-      ...(await this.serializeProposal(action, updatedAt)),
-      // The few returned results may read a title the search could not see yet.
-      title: title ?? anchorText(await this.gateway.anchor(action), 'title'),
-    }));
   }
 
   async getProposalById(id: string) {

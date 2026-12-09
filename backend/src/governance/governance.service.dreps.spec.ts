@@ -124,6 +124,17 @@ describe('GovernanceService DRep list', () => {
           useValue: {
             gatewayDrepDirectorySnapshotNetwork: null,
             readGatewayDrepDirectoryPage: readPage,
+            readGatewayGovernance: vi.fn().mockResolvedValue({
+              source: 'dbsync',
+              epoch: 600,
+              slot: 100,
+              block_height: null,
+              updated_at: '2026-11-20T10:00:00Z',
+              metadata_coverage: 'indexed_only',
+              total: 0,
+              next_cursor: null,
+              data: [],
+            }),
           },
         },
       ],

@@ -3,20 +3,22 @@ import { bech32 } from 'bech32';
 export function canonicalGovernanceActionId(input: string): string | null {
   try {
     let bytes: number[];
-    if (/^[a-f\d]{64}(#\d{1,3})?$/i.test(input)) {
+    if (/^[a-f\d]{64}(#\d{1,5})?$/i.test(input)) {
       const [hash, index = '0'] = input.split('#');
-      if (Number(index) > 255) return null;
+      const n = Number(index);
+      if (n > 65535) return null;
       bytes = [
         ...Array.from({ length: 32 }, (_, i) =>
           Number.parseInt(hash.slice(i * 2, i * 2 + 2), 16),
         ),
-        Number(index),
+        ...(n <= 255 ? [n] : [n >> 8, n & 255]),
       ];
     } else {
       const decoded = bech32.decode(input, 128);
       if (decoded.prefix !== 'gov_action') return null;
       bytes = bech32.fromWords(decoded.words);
-      if (bytes.length !== 33) return null;
+      if (bytes.length !== 33 && (bytes.length !== 34 || bytes[32] === 0))
+        return null;
     }
     return bech32.encode('gov_action', bech32.toWords(bytes), 128);
   } catch {
@@ -33,5 +35,5 @@ export function governanceActionRef(input: string): string | null {
     .slice(0, 32)
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
-  return `${hash}#${bytes[32]}`;
+  return `${hash}#${bytes.slice(32).reduce((index, byte) => index * 256 + byte, 0)}`;
 }

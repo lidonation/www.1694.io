@@ -7,7 +7,7 @@ export interface GatewayGovernanceEnvelope<T> {
   source: 'dbsync';
   /** Indexed tip the whole answer was read at. */
   epoch: number;
-  block_height: number;
+  block_height: number | null;
   slot: number;
   updated_at: string;
   data: T;
@@ -41,7 +41,8 @@ export function gatewayEnvelope<T>(
     typeof e !== 'object' ||
     e.source !== 'dbsync' ||
     !tipNumber(e.epoch) ||
-    !tipNumber(e.block_height) ||
+    (!tipNumber(e.block_height) &&
+      !(route === 'search' && e.block_height === null)) ||
     !tipNumber(e.slot) ||
     typeof e.updated_at !== 'string' ||
     !('data' in e) ||

@@ -8,12 +8,18 @@ const hash = 'ab'.repeat(32);
 const encoded = (index: number) =>
   bech32.encode(
     'gov_action',
-    bech32.toWords([...Buffer.from(hash, 'hex'), index]),
+    bech32.toWords([
+      ...Buffer.from(hash, 'hex'),
+      ...Buffer.from(
+        index.toString(16).padStart(index > 255 ? 4 : 2, '0'),
+        'hex',
+      ),
+    ]),
     128,
   );
 test('canonicalizes CIP-129, uppercase, bare hashes and decoded hash#index aliases', () => {
   expect(canonicalGovernanceActionId(hash)).toBe(encoded(0));
-  for (const index of [0, 1, 255]) {
+  for (const index of [0, 1, 255, 256, 65535]) {
     expect(canonicalGovernanceActionId(`${hash.toUpperCase()}#${index}`)).toBe(
       encoded(index),
     );
@@ -27,7 +33,7 @@ test('rejects bad checksum/prefix/length, wrong index and undecoded locators', (
     '',
     'bad',
     hash.slice(1),
-    `${hash}#256`,
+    `${hash}#65536`,
     `${hash}#-1`,
     `${hash}#1.5`,
     `${hash}%231`,
@@ -62,7 +68,7 @@ test('canonical locator parsing works without a Node Buffer global in a browser'
 });
 
 test('a gov_action id and its transaction reference convert both ways', () => {
-  for (const index of [0, 3, 255]) {
+  for (const index of [0, 3, 255, 256, 65535]) {
     expect(governanceActionRef(encoded(index))).toBe(`${hash}#${index}`);
     expect(governanceActionRef(encoded(index).toUpperCase())).toBe(
       `${hash}#${index}`,
@@ -70,5 +76,5 @@ test('a gov_action id and its transaction reference convert both ways', () => {
   }
   expect(governanceActionRef(`${hash}#7`)).toBe(`${hash}#7`);
   expect(governanceActionRef('gov_action1nope')).toBeNull();
-  expect(governanceActionRef(`${hash}#300`)).toBeNull();
+  expect(governanceActionRef(`${hash}#65536`)).toBeNull();
 });

@@ -38,6 +38,11 @@ const totals: Record<string, string> = { hash1: '50', hash4: '900' };
 
 function setup(actions: GatewayAction[]) {
   const gateway = {
+    searchProposals: vi.fn(),
+    find: vi.fn(
+      async (ref: string) =>
+        actions.find((a) => `${a.tx_hash}#${a.cert_index}` === ref) ?? null,
+    ),
     snapshot: vi.fn(() =>
       Promise.resolve({
         actions,
@@ -181,7 +186,7 @@ describe('GovernanceActionsService.list', () => {
     expect(gateway.withdrawals).toHaveBeenCalledTimes(2);
   });
 
-  it('filters by type and status, and searches id, transaction and title', async () => {
+  it('filters browse results by type and status', async () => {
     const { service } = setup(four());
     const ids = async (q: Record<string, unknown>) =>
       (await service.list(query(q))).data.map((r) => r.id);
@@ -193,17 +198,52 @@ describe('GovernanceActionsService.list', () => {
       'gov_action2',
       'gov_action1',
     ]);
-    expect(await ids({ q: 'EXPLORER' })).toEqual(['gov_action1']);
-    expect(await ids({ q: 'gov_action3' })).toEqual(['gov_action3']);
-    expect(await ids({ q: TX(2).slice(-6) })).toEqual(['gov_action2']);
-    expect(await ids({ q: '%' })).toEqual([]);
   });
 
-  it('searches only titles already known, asking the gateway for the returned page alone', async () => {
+  it('uses the gateway search order, filters, total and title without rescanning anchors', async () => {
     const { service, gateway } = setup(four());
-    await service.list(query({ q: 'gov_action', pageSize: 2 }));
-    expect(gateway.knownAnchor).toHaveBeenCalledTimes(4);
-    expect(gateway.anchor).toHaveBeenCalledTimes(0);
+    gateway.searchProposals.mockResolvedValue({
+      hits: [
+        {
+          id: 'gov_action1',
+          tx_hash: TX(1),
+          cert_index: 0,
+          action_type: 'treasury_withdrawals',
+          status: 'voting_open',
+          title: 'Indexed title',
+        },
+      ],
+      total: 57,
+      epoch: 1201,
+      updatedAt: '2026-02-07T00:00:00Z',
+    });
+    const page = await service.list(
+      query({
+        q: 'explorer',
+        type: 'treasury-withdrawal',
+        status: 'voting',
+        sort: 'ending',
+        page: 2,
+        pageSize: 2,
+      }),
+    );
+    expect(page).toMatchObject({
+      data: [{ title: 'Indexed title', status: 'voting' }],
+      totalItems: 57,
+      totalPages: 29,
+    });
+    expect(gateway.searchProposals).toHaveBeenCalledWith(
+      'explorer',
+      {
+        sort: 'ending',
+        action_type: 'treasury_withdrawals',
+        action_status: 'voting_open',
+      },
+      { offset: 2, size: 2 },
+    );
+    expect(gateway.snapshot).not.toHaveBeenCalled();
+    expect(gateway.knownAnchor).not.toHaveBeenCalled();
+    expect(gateway.anchor).not.toHaveBeenCalled();
   });
 
   it('sorts oldest, by voting end, and by withdrawal size', async () => {
