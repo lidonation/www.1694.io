@@ -1,3 +1,8 @@
+import { staysInView } from '../../support/stickyRail';
+import {
+  claim as railClaim,
+  counts as railCounts,
+} from '../../../src/tests/fixtures/review';
 import 'cypress-axe';
 import { wcagAaScan } from '../../support/axe';
 import { nativeEnter } from '../../support/nativeKeyboard';
@@ -388,6 +393,29 @@ function reviewApi(reviewer: boolean) {
     throw new Error('A review decision was sent');
   });
 }
+
+it('holds the left queue navigation and the right decision panel on the item route', () => {
+  cy.viewport(1280, 520);
+  cy.intercept('GET', '**/auth/session', { statusCode: 401 });
+  cy.intercept('GET', '**/entity-review/queues', railCounts);
+  cy.intercept('GET', '**/entity-review/claims?*', {
+    data: Array.from({ length: 12 }, (_, i) => ({
+      ...railClaim,
+      id: railClaim.id.slice(0, -2) + String(i).padStart(2, '0'),
+    })),
+    totalPages: 1,
+  }).as('rows');
+  cy.intercept('GET', '**/entity-review/claims/' + railClaim.id, {
+    body: railClaim,
+  });
+  cy.visit('/en/review/claims');
+  cy.wait('@rows');
+  staysInView('nav[aria-label="Review queues"]');
+  cy.visit('/en/review/claims/' + railClaim.id);
+  staysInView('[data-review-panel]');
+  cy.viewport(390, 844);
+  cy.get('[data-review-panel]').should('have.css', 'position', 'static');
+});
 
 describe('the review area (#615, spec 18 section 3)', () => {
   it('an account off the list gets the site not-found page at every address', () => {

@@ -39,7 +39,10 @@ export function VoterCurrentDelegation({
       </>
     );
   return (
-    <section aria-labelledby="voter-target" className="min-w-0">
+    <section
+      aria-labelledby="voter-target"
+      className="wide:sticky-rail min-w-0"
+    >
       <h3 id="voter-target" className="type-title-md mb-4">
         {t('delegatesTo')}
       </h3>

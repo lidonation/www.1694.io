@@ -18,6 +18,8 @@ function fixture() {
     data.totalItems = 0;
     data.totalPages = 0;
   }
+  if (state === 'long')
+    data.data = Array.from({ length: 8 }, (_, i) => impactRow(i + 1));
   if (state === 'never') data.history.state = 'never_delegated';
   if (state === 'unknown') {
     data.history.state = 'unknown';
@@ -136,6 +138,32 @@ for (const width of [320, 375, 768, 1024, 1280, 1536])
       cy.screenshot(`impact-${width}-${theme}`, { capture: 'fullPage' });
     });
   }
+it('holds the Impact rail as votes scroll and releases it on mobile', () => {
+  state = 'long';
+  cy.viewport(1280, 640);
+  cy.visit(path);
+  cy.wait('@impact');
+  cy.get('[data-impact-main] article').should('have.length', 8);
+  const rail = '[data-impact-side]';
+  cy.get(rail).then(($rail) => {
+    const win = $rail[0].ownerDocument.defaultView!;
+    const start = win.scrollY + $rail[0].getBoundingClientRect().top;
+    for (const distance of [200, 600]) {
+      cy.scrollTo(0, start + distance);
+      cy.get(rail).should(([el]) => {
+        const box = el.getBoundingClientRect();
+        expect(box.top).to.be.closeTo(24, 1);
+        expect(box.bottom).to.be.at.most(win.innerHeight);
+      });
+    }
+  });
+  cy.get(rail).scrollTo('bottom', { ensureScrollable: false });
+  cy.get('.impact-sources').should('be.visible');
+  cy.viewport(390, 844);
+  cy.get(rail).should('have.css', 'position', 'static');
+  cy.get(rail).should('have.css', 'display', 'contents');
+});
+
 it('filter resets page, survives reload and back, and By DRep keeps all DReps', () => {
   cy.visit(`${path}?page=3&keep=yes`);
   cy.wait('@impact');

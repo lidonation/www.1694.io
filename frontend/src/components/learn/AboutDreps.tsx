@@ -107,7 +107,7 @@ export default function Page() {
       <div className="mt-space-5 lg:gap-space-7 relative lg:grid lg:grid-cols-[256px_minmax(0,720px)] min-[96rem]:grid-cols-[minmax(256px,1fr)_720px_minmax(256px,1fr)]">
         <nav
           aria-label={t('contents')}
-          className="mb-space-6 lg:sticky lg:top-24 lg:mb-0 lg:self-start min-[96rem]:w-64"
+          className="mb-space-6 lg:sticky lg:top-24 lg:-mx-1 lg:mb-0 lg:max-h-[calc(100dvh-7.5rem)] lg:self-start lg:overflow-y-auto lg:p-1 min-[96rem]:w-64"
         >
           <div className="lg:hidden">
             <Menu

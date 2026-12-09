@@ -176,8 +176,8 @@ export function NoteReading({
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: 'medium', timeZone: 'UTC' });
   return (
-    <div className="wide:grid-cols-[45rem_35rem] wide:justify-between grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,45rem)_minmax(0,18.75rem)] lg:grid-rows-[auto_1fr] lg:justify-center">
-      <article className="wide:row-span-2 w-full max-w-180 min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+    <div className="wide:grid-cols-[45rem_35rem] wide:justify-between lg:max-wide:grid-rows-[auto_1fr] grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,45rem)_minmax(0,18.75rem)] lg:justify-center">
+      <article className="w-full max-w-180 min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
         <header className="space-y-3">
           <p className="type-caption text-text-secondary">{t('source')}</p>
           <h1
@@ -297,34 +297,38 @@ export function NoteReading({
           </section>
         )}
       </article>
-      <div className="wide:row-span-1 min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <NoteAudience
-          sharing={note.visibility}
-          name={author.name}
-          controls={
-            actions && (
-              <NoteOwnerActions
-                audience
-                drepId={author.id}
-                noteId={note.id}
-                title={note.title}
-                sharing={note.visibility}
-              />
-            )
-          }
-        />
-        {actions}
-      </div>
-      <div
-        data-note-conversation=""
-        className="wide:col-start-2 wide:max-w-140 w-full max-w-180 min-w-0 lg:col-start-1 lg:row-start-2"
-      >
-        {note.visibility !== 'myself' && <NoteConversation noteId={note.id} />}
-        {note.visibility === 'myself' && (
-          <p className="type-body-small text-text-secondary">
-            {t('privateInteractions')}
-          </p>
-        )}
+      <div className="wide:sticky-rail wide:flex wide:flex-col wide:gap-6 contents min-w-0">
+        <div className="lg:max-wide:sticky-rail min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <NoteAudience
+            sharing={note.visibility}
+            name={author.name}
+            controls={
+              actions && (
+                <NoteOwnerActions
+                  audience
+                  drepId={author.id}
+                  noteId={note.id}
+                  title={note.title}
+                  sharing={note.visibility}
+                />
+              )
+            }
+          />
+          {actions}
+        </div>
+        <div
+          data-note-conversation=""
+          className="wide:col-start-2 wide:max-w-140 w-full max-w-180 min-w-0 lg:col-start-1 lg:row-start-2"
+        >
+          {note.visibility !== 'myself' && (
+            <NoteConversation noteId={note.id} />
+          )}
+          {note.visibility === 'myself' && (
+            <p className="type-body-small text-text-secondary">
+              {t('privateInteractions')}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

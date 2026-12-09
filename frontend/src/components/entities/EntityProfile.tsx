@@ -1,5 +1,7 @@
 'use client';
 
+import { SplitReadingRail } from '@/components/layout/SplitReadingRail';
+
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -523,28 +525,30 @@ function Loaded({ profile }: { profile: Profile }) {
     <>
       <EntityProfileHeader profile={profile} />
       {/* From 1024 px: Identity, then the rest of the side column, beside the main column. */}
-      <div className="gap-space-6 shell:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] shell:grid-rows-[auto_1fr] grid min-w-0 grid-cols-1">
-        <div className="shell:col-start-2 shell:row-start-1 min-w-0">
-          <Identity profile={profile} />
-        </div>
-        <div className="gap-space-6 shell:col-start-1 shell:row-span-2 shell:row-start-1 shell:flex shell:flex-col contents min-w-0">
-          <Actions profile={profile} />
-          {hasOwnFigures(profile) ? (
-            <>
-              <Proposals profile={profile} page={profile.proposals} />
-              <Section name="funds" title={t('funds.title')}>
-                <EntityFundsFigures funds={profile.funds} entity={stub} />
-              </Section>
-            </>
-          ) : (
-            <GroupBlock groups={profile.alsoOn1694.groups} />
-          )}
-        </div>
-        <div className="gap-space-6 shell:col-start-2 shell:row-start-2 shell:flex shell:flex-col contents min-w-0 self-start">
-          <Wallets profile={profile} />
-          <AlsoOn profile={profile} />
-          <Dispute slug={profile.slug} />
-        </div>
+      <div className="gap-space-6 shell:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid min-w-0 grid-cols-1">
+        <SplitReadingRail className="gap-space-6 shell:sticky-rail shell:col-start-2 shell:row-start-1 shell:flex shell:flex-col contents min-w-0">
+          <div className="min-w-0">
+            <Identity profile={profile} />
+          </div>
+          <div className="gap-space-6 shell:col-start-1 shell:row-start-1 shell:flex shell:flex-col contents min-w-0">
+            <Actions profile={profile} />
+            {hasOwnFigures(profile) ? (
+              <>
+                <Proposals profile={profile} page={profile.proposals} />
+                <Section name="funds" title={t('funds.title')}>
+                  <EntityFundsFigures funds={profile.funds} entity={stub} />
+                </Section>
+              </>
+            ) : (
+              <GroupBlock groups={profile.alsoOn1694.groups} />
+            )}
+          </div>
+          <div className="gap-space-6 shell:flex shell:flex-col contents min-w-0">
+            <Wallets profile={profile} />
+            <AlsoOn profile={profile} />
+            <Dispute slug={profile.slug} />
+          </div>
+        </SplitReadingRail>
       </div>
     </>
   );

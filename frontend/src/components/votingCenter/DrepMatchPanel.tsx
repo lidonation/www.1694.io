@@ -43,7 +43,7 @@ export function DrepMatchPanel({
   return (
     <section
       aria-labelledby={heading}
-      className="rounded-large border-border-subtle bg-surface-raised grid min-w-0 content-start gap-4 border p-4 wrap-anywhere sm:p-6"
+      className="lg:sticky-rail rounded-large border-border-subtle bg-surface-raised grid min-w-0 content-start gap-4 border p-4 wrap-anywhere sm:p-6"
     >
       <h2 id={heading} className="type-title-m">
         {t('title')}

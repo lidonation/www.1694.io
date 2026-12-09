@@ -593,7 +593,7 @@ export function VotesComposition({
           </p>
         </div>
         <aside
-          className="order-first flex min-w-0 flex-col gap-4 lg:order-none lg:col-start-2 lg:row-start-1"
+          className="lg:sticky-rail order-first flex min-w-0 flex-col gap-4 lg:order-none lg:col-start-2 lg:row-start-1"
           aria-label={t('record')}
         >
           {!data && busy && !error ? (

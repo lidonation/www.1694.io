@@ -282,7 +282,7 @@ export function EntityDispute({
                 ) : null}
               </div>
             </form>
-            <aside className="gap-space-3 border-border-subtle bg-surface-raised flex min-w-0 flex-col rounded-lg border p-5">
+            <aside className="lg:sticky-rail gap-space-3 border-border-subtle bg-surface-raised flex min-w-0 flex-col rounded-lg border p-5">
               <h2 className="type-title-sm">{t('nextTitle')}</h2>
               <p className="type-body-small text-text-secondary">
                 {t('nextBody')}

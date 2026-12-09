@@ -1,4 +1,6 @@
 'use client';
+
+import { SplitReadingRail } from '@/components/layout/SplitReadingRail';
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { AttributedEntityLine } from '@/components/entities/AttributedEntityLine';
@@ -47,7 +49,7 @@ export type PollState = 'loading' | 'none' | 'available' | 'failed';
 const fields = ['problem', 'benefit', 'costs', 'links', 'who'] as const;
 
 const detailGrid =
-  'gap-space-6 grid min-w-0 items-start min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1024px]:grid-rows-[auto_1fr] min-[1536px]:grid-cols-[160px_minmax(0,1fr)_416px]';
+  'gap-space-6 grid min-w-0 items-start min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1536px]:grid-cols-[160px_minmax(0,1fr)_416px]';
 
 export function ProposalPage({
   id,
@@ -463,10 +465,10 @@ export function ProposalPage({
               </div>
             </dl>
           )}
-          <div className={detailGrid} data-content-reveal>
+          <div className={detailGrid}>
             <nav
               aria-label={t('toc')}
-              className="sticky top-24 hidden min-[1536px]:col-start-1 min-[1536px]:row-span-2 min-[1536px]:block"
+              className="min-[1536px]:sticky-rail hidden min-[1536px]:col-start-1 min-[1536px]:row-start-1 min-[1536px]:block"
             >
               <ul className="space-y-space-3">
                 {(onchain ? onchainSections : fields).map((name) => (
@@ -483,209 +485,208 @@ export function ProposalPage({
                 ))}
               </ul>
             </nav>
-            <div
-              data-slot="decision-stack"
-              className="space-y-space-4 min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1536px]:col-start-3"
-            >
-              <div data-slot="response">
-                {hasPollMechanism ? responseSlot : null}
-              </div>
-              <div id="decision" data-slot="decision" className={panel}>
-                {slots.decision ?? (
-                  <DecisionCard
-                    group={record?.group ?? { name: '' }}
-                    figures={record?.roundReportedFigures}
-                    poll={fallbackPoll}
-                  />
-                )}
-              </div>
-            </div>
-            <div
-              data-slot="proposal-body"
-              className="space-y-space-7 type-body max-w-[720px] min-w-0 min-[1024px]:col-start-1 min-[1024px]:row-span-2 min-[1024px]:row-start-1 min-[1536px]:col-start-2"
-            >
-              {onchain && record ? (
-                <div data-slot="onchain" className="space-y-space-6">
-                  {slots.onchain ?? <ProposalOnchain record={record} />}
+            <SplitReadingRail className="gap-space-6 min-[1024px]:sticky-rail contents min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1024px]:flex min-[1024px]:flex-col min-[1536px]:col-start-3">
+              <div
+                data-slot="decision-stack"
+                className="space-y-space-4 min-w-0"
+              >
+                <div data-slot="response">
+                  {hasPollMechanism ? responseSlot : null}
                 </div>
-              ) : (
-                <>
-                  {heading('problem', text(summary?.problem_statement))}
-                  {heading('benefit', text(summary?.proposal_benefit))}
-                  {heading(
-                    'costs',
-                    <div
-                      role="region"
-                      tabIndex={0}
-                      aria-labelledby="costs-title"
-                      className="border-border-subtle rounded-large min-w-0 overflow-auto border focus-visible:outline-2"
-                    >
-                      <table className="w-full min-w-[400px] border-collapse text-start">
-                        <thead className="bg-surface-sunken">
-                          <tr>
-                            <th
-                              scope="col"
-                              className="type-label p-space-3 text-start"
-                            >
-                              {t('costDescription')}
-                            </th>
-                            <th
-                              scope="col"
-                              className="type-label p-space-3 text-end"
-                            >
-                              {t('costAmount')}
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td className="p-space-3">
-                              {text(costing?.cost_breakdown)}
-                            </td>
-                            <td className="p-space-3 text-end">
-                              {requestedAmount}
-                            </td>
-                          </tr>
-                        </tbody>
-                        <tfoot className="border-border-subtle border-t">
-                          <tr>
-                            <th
-                              scope="row"
-                              className="type-label p-space-3 text-start"
-                            >
-                              {t('total')}
-                            </th>
-                            <td className="p-space-3 text-end">
-                              {requestedAmount}
-                            </td>
-                          </tr>
-                        </tfoot>
-                      </table>
-                    </div>,
-                  )}
-                  {heading(
-                    'links',
-                    sourceLinks.length ? (
-                      <ul className="space-y-space-3">
-                        {sourceLinks.map((source, i) => (
-                          <li key={`${source.prop_link}-${i}`}>
-                            {source.prop_link &&
-                            httpsDestination(source.prop_link) ? (
-                              <Link external href={source.prop_link}>
-                                {source.prop_link_text || source.prop_link}
-                              </Link>
-                            ) : (
-                              <span translate="no">
-                                {[source.prop_link_text, source.prop_link]
-                                  .filter(Boolean)
-                                  .join(' — ')}
-                              </span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="type-body-small text-text-secondary">
-                        {t('notPublished')}
-                      </p>
-                    ),
-                  )}
-                  {heading(
-                    'who',
-                    <>
-                      {proposer && <p translate="no">{proposer}</p>}
-                      {text(
-                        attributes?.bd_proposal_ownership?.data?.attributes
-                          .social_handles,
-                      )}
-                      {detailFields?.experience &&
-                        text(detailFields.experience)}
-                    </>,
-                  )}
-                </>
-              )}
-            </div>
-            <div
-              data-slot="source-stack"
-              className="space-y-space-4 min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-2 min-[1536px]:col-start-3"
-            >
-              {record?.mandateAction && (
-                <div data-slot="mandate">
-                  {slots.mandate ?? (
-                    <MandateActionCard mandate={record.mandateAction} />
+                <div id="decision" data-slot="decision" className={panel}>
+                  {slots.decision ?? (
+                    <DecisionCard
+                      group={record?.group ?? { name: '' }}
+                      figures={record?.roundReportedFigures}
+                      poll={fallbackPoll}
+                    />
                   )}
                 </div>
-              )}
-              <section className={panel} aria-labelledby="catalyst-title">
-                <h2 id="catalyst-title" className="type-title-sm mb-space-3">
-                  {t('catalyst')}
-                </h2>
-                {catalyst ? (
-                  <dl className="type-body-small space-y-space-2">
-                    <div>
-                      <dt className="inline">{t('funded')}: </dt>
-                      <dd className="inline">
-                        {format.number(catalyst.funded_proposals)} /{' '}
-                        {format.number(catalyst.proposals)}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="inline">{t('completed')}: </dt>
-                      <dd className="inline">
-                        {format.number(catalyst.completed_proposals)}
-                      </dd>
-                    </div>
-                  </dl>
+              </div>
+              <div
+                data-slot="proposal-body"
+                className="space-y-space-7 type-body max-w-[720px] min-w-0 min-[1024px]:col-start-1 min-[1024px]:row-start-1 min-[1536px]:col-start-2"
+              >
+                {onchain && record ? (
+                  <div data-slot="onchain" className="space-y-space-6">
+                    {slots.onchain ?? <ProposalOnchain record={record} />}
+                  </div>
                 ) : (
-                  <p className="type-body-small text-text-secondary">
-                    {t('catalystMissing')}
-                  </p>
+                  <>
+                    {heading('problem', text(summary?.problem_statement))}
+                    {heading('benefit', text(summary?.proposal_benefit))}
+                    {heading(
+                      'costs',
+                      <div
+                        role="region"
+                        tabIndex={0}
+                        aria-labelledby="costs-title"
+                        className="border-border-subtle rounded-large min-w-0 overflow-auto border focus-visible:outline-2"
+                      >
+                        <table className="w-full min-w-[400px] border-collapse text-start">
+                          <thead className="bg-surface-sunken">
+                            <tr>
+                              <th
+                                scope="col"
+                                className="type-label p-space-3 text-start"
+                              >
+                                {t('costDescription')}
+                              </th>
+                              <th
+                                scope="col"
+                                className="type-label p-space-3 text-end"
+                              >
+                                {t('costAmount')}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td className="p-space-3">
+                                {text(costing?.cost_breakdown)}
+                              </td>
+                              <td className="p-space-3 text-end">
+                                {requestedAmount}
+                              </td>
+                            </tr>
+                          </tbody>
+                          <tfoot className="border-border-subtle border-t">
+                            <tr>
+                              <th
+                                scope="row"
+                                className="type-label p-space-3 text-start"
+                              >
+                                {t('total')}
+                              </th>
+                              <td className="p-space-3 text-end">
+                                {requestedAmount}
+                              </td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>,
+                    )}
+                    {heading(
+                      'links',
+                      sourceLinks.length ? (
+                        <ul className="space-y-space-3">
+                          {sourceLinks.map((source, i) => (
+                            <li key={`${source.prop_link}-${i}`}>
+                              {source.prop_link &&
+                              httpsDestination(source.prop_link) ? (
+                                <Link external href={source.prop_link}>
+                                  {source.prop_link_text || source.prop_link}
+                                </Link>
+                              ) : (
+                                <span translate="no">
+                                  {[source.prop_link_text, source.prop_link]
+                                    .filter(Boolean)
+                                    .join(' — ')}
+                                </span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="type-body-small text-text-secondary">
+                          {t('notPublished')}
+                        </p>
+                      ),
+                    )}
+                    {heading(
+                      'who',
+                      <>
+                        {proposer && <p translate="no">{proposer}</p>}
+                        {text(
+                          attributes?.bd_proposal_ownership?.data?.attributes
+                            .social_handles,
+                        )}
+                        {detailFields?.experience &&
+                          text(detailFields.experience)}
+                      </>,
+                    )}
+                  </>
                 )}
-                {proposer && (
-                  <div className="mt-space-3">
-                    <Link external href={catalystExplorerSearch(proposer)}>
-                      {t('catalystLink')}
-                    </Link>
+              </div>
+              <div data-slot="source-stack" className="space-y-space-4 min-w-0">
+                {record?.mandateAction && (
+                  <div data-slot="mandate">
+                    {slots.mandate ?? (
+                      <MandateActionCard mandate={record.mandateAction} />
+                    )}
                   </div>
                 )}
-              </section>
-              <section className={panel} aria-labelledby="sources-title">
-                <h2 id="sources-title" className="type-title-sm mb-space-3">
-                  {t('sources')}
-                </h2>
-                {onchain && record && (
-                  <ProposalOnchainSources record={record} />
-                )}
-                {record?.sources.length ? (
-                  <ul className="space-y-space-4">
-                    {record.sources.map((source, i) => (
-                      <li
-                        key={`${source.url}-${i}`}
-                        className="type-body-small"
-                      >
-                        {httpsDestination(source.url) ? (
-                          <Link external href={source.url}>
-                            {source.name}
-                          </Link>
-                        ) : (
-                          <span>
-                            {source.name}: {source.url}
-                          </span>
-                        )}
-                        <p className="text-text-secondary mt-space-1">
-                          {t('readAt')}:{' '}
-                          <DateValue value={source.readAt} hideEpoch />
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="type-body-small text-text-secondary">
-                    {t('sourcesMissing')}
-                  </p>
-                )}
-              </section>
-            </div>
+                <section className={panel} aria-labelledby="catalyst-title">
+                  <h2 id="catalyst-title" className="type-title-sm mb-space-3">
+                    {t('catalyst')}
+                  </h2>
+                  {catalyst ? (
+                    <dl className="type-body-small space-y-space-2">
+                      <div>
+                        <dt className="inline">{t('funded')}: </dt>
+                        <dd className="inline">
+                          {format.number(catalyst.funded_proposals)} /{' '}
+                          {format.number(catalyst.proposals)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="inline">{t('completed')}: </dt>
+                        <dd className="inline">
+                          {format.number(catalyst.completed_proposals)}
+                        </dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <p className="type-body-small text-text-secondary">
+                      {t('catalystMissing')}
+                    </p>
+                  )}
+                  {proposer && (
+                    <div className="mt-space-3">
+                      <Link external href={catalystExplorerSearch(proposer)}>
+                        {t('catalystLink')}
+                      </Link>
+                    </div>
+                  )}
+                </section>
+                <section className={panel} aria-labelledby="sources-title">
+                  <h2 id="sources-title" className="type-title-sm mb-space-3">
+                    {t('sources')}
+                  </h2>
+                  {onchain && record && (
+                    <ProposalOnchainSources record={record} />
+                  )}
+                  {record?.sources.length ? (
+                    <ul className="space-y-space-4">
+                      {record.sources.map((source, i) => (
+                        <li
+                          key={`${source.url}-${i}`}
+                          className="type-body-small"
+                        >
+                          {httpsDestination(source.url) ? (
+                            <Link external href={source.url}>
+                              {source.name}
+                            </Link>
+                          ) : (
+                            <span>
+                              {source.name}: {source.url}
+                            </span>
+                          )}
+                          <p className="text-text-secondary mt-space-1">
+                            {t('readAt')}:{' '}
+                            <DateValue value={source.readAt} hideEpoch />
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="type-body-small text-text-secondary">
+                      {t('sourcesMissing')}
+                    </p>
+                  )}
+                </section>
+              </div>
+            </SplitReadingRail>
           </div>
           <div data-slot="comments" className="empty:hidden">
             {slots.comments}

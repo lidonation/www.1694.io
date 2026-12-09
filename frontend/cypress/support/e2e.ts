@@ -28,6 +28,10 @@ beforeEach(() => {
     throw new Error(`Unstubbed API request: ${request.method} ${request.url}`);
   });
   cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });
+  cy.intercept('GET', `${backend}/auth/governance/session`, {
+    statusCode: 401,
+    body: { code: 'governance_sign_in_required' },
+  });
   cy.intercept(
     'POST',
     `${backend}/auth/browser-wallet/challenge`,

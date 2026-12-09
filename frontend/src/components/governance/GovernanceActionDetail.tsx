@@ -180,7 +180,10 @@ export function GovernanceActionDetail({
           />
           <ActionAbstract record={record} />
         </div>
-        <div className="gap-space-6 flex min-w-0 flex-col" data-action-side>
+        <div
+          className="lg:sticky-rail gap-space-6 flex min-w-0 flex-col"
+          data-action-side
+        >
           {identity ?? <ActionIdentity record={record} />}
           {source}
         </div>

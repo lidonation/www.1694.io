@@ -18,7 +18,7 @@ export function HomeLearning() {
     { title: 'cip', body: 'cipBody', href: routes.cip1694 },
   ] as const;
   return (
-    <div className="home-learning min-w-0">
+    <div className="home-learning wide:sticky-rail min-w-0">
       <section aria-labelledby="home-learn" data-home-learn="">
         <h2
           id="home-learn"

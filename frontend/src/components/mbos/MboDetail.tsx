@@ -177,7 +177,7 @@ function Sources({
   return (
     <aside
       aria-labelledby={id}
-      className={`${panel} gap-space-5 flex flex-col`}
+      className={`${panel} lg:sticky-rail gap-space-5 flex flex-col`}
     >
       <h2 id={id} className="type-title-sm">
         {t('sources')}

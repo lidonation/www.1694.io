@@ -31,10 +31,21 @@ describe('entity profile (#504)', () => {
         .and('have.text', 'Kijani Labs');
       cy.get('[data-entity-section]')
         .should('have.length', order.length)
-        .then(($sections) => {
+        .should(($sections) => {
           expect(
             [...$sections].map((s) => s.getAttribute('data-entity-section')),
-          ).to.deep.equal(order);
+          ).to.deep.equal(
+            width < 1024
+              ? order
+              : [
+                  'identity',
+                  'linked-wallets',
+                  'dispute',
+                  'governance-actions',
+                  'proposals',
+                  'funds',
+                ],
+          );
           for (const section of $sections)
             expect(section.querySelector('h2'), section.id).not.to.equal(null);
         });
@@ -70,6 +81,35 @@ describe('entity profile (#504)', () => {
       cy.checkA11y('main', wcagAaScan);
     });
   }
+
+  it('keeps identity, wallets and dispute together without covering the action list', () => {
+    cy.viewport(1280, 540);
+    cy.visit(profile);
+    const rail = '[data-entity-section="identity"]';
+    cy.get(rail).then(([identity]) => {
+      const win = identity.ownerDocument.defaultView!;
+      cy.scrollTo(0, win.scrollY + identity.getBoundingClientRect().top + 200);
+    });
+    cy.get(rail).should(([identity]) => {
+      expect(identity.getBoundingClientRect().top).to.be.closeTo(24, 1);
+      const column = identity.closest('[data-reading-rail]')!;
+      expect(
+        column.contains(
+          identity.ownerDocument.querySelector(
+            '[data-entity-section="linked-wallets"]',
+          ),
+        ),
+      ).to.equal(true);
+      expect(
+        column.contains(
+          identity.ownerDocument.querySelector(
+            '[data-entity-section="dispute"]',
+          ),
+        ),
+      ).to.equal(true);
+      expect(column.getBoundingClientRect().bottom).to.be.at.most(540);
+    });
+  });
 
   it('profile to a governance action and back', () => {
     cy.viewport(1280, 900);
