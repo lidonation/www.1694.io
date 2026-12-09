@@ -25,12 +25,7 @@ import {
 } from '@ui-sdk/react/collapsible';
 import { TimelineShowFilters } from '@/components/timeline/TimelineShowFilters';
 import { FilterChip } from '@/components/ui/FilterChip';
-import {
-  cx,
-  outlinedControl,
-  inputBase,
-  focusRing,
-} from '@/components/ui/classes';
+import { cx, inputBase, focusRing } from '@/components/ui/classes';
 import { timelineCategories, toggleTimelineCategory } from '@/lib/timeline';
 import { pulseCategoryUrl } from '@/lib/pulseFilterAddress';
 import { searchPulseSelections } from '@/services/requests/pulseSelections';
@@ -159,20 +154,19 @@ export function PulseFiltersControls({
       <Collapsible open={wide || expanded} onOpenChange={onExpandedChange}>
         <CollapsibleTrigger
           className={cx(
-            'type-label rounded-pill mb-3 min-h-11 px-3 md:hidden',
-            outlinedControl,
+            'type-label text-action-primary mb-3 min-h-11 cursor-pointer underline md:hidden',
+            focusRing,
           )}
           data-filter-focus="more"
         >
           {t('moreFilters')}
-          {count ? ` (${t('filtersOn', { count })})` : ''}{' '}
-          <span aria-hidden="true">⌄</span>
+          {count ? ` (${t('filtersOn', { count })})` : ''}
         </CollapsibleTrigger>
         <CollapsiblePanel
           className="pulse-filter-panel"
           data-mobile-open={expanded}
         >
-          <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)]">
+          <div className="grid min-w-0 gap-4 md:max-w-[46rem] md:grid-cols-2">
             <Select
               items={typeItems}
               value={filters.type ?? 'all'}

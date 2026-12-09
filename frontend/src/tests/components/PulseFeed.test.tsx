@@ -141,6 +141,16 @@ test('opening at a position focuses that article, preserves Back history and exp
     screen.getAllByRole('button', { name: 'Back to latest ↑' }),
   ).toHaveLength(2);
 });
+test('live bar keeps Pause before the link-styled Skip control', () => {
+  const { container } = show(page([row('1')]));
+  const bar = container.querySelector('.pulse-bar')!;
+  const buttons = within(bar as HTMLElement).getAllByRole('button');
+  expect(buttons.map((button) => button.textContent)).toEqual([
+    'Pause updates',
+    'Skip the feed',
+  ]);
+  expect(buttons[1]).toHaveClass('pulse-skip');
+});
 test('Pause precedes the feed, Skip pauses and focuses the reachable footer', () => {
   const { container } = show(page([row('1')], { nextCursor: 'down' }));
   expect(screen.getByText('Live').closest('[data-live="true"]')).toBeVisible();

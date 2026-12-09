@@ -560,7 +560,7 @@ function PulseSession({
       <Breadcrumbs
         items={[{ label: shell('home'), href: '/' }, { label: shell('pulse') }]}
       />
-      <header className="mt-space-8 mb-space-6">
+      <header className="mt-space-5 mb-space-4">
         <h1 className="type-title-xl">{t('title')}</h1>
         <p className="type-body-large text-text-secondary mt-space-3">
           {t('description')}
@@ -579,7 +579,7 @@ function PulseSession({
       {controls}
       <div
         ref={bar}
-        className="pulse-bar border-border-subtle bg-surface-page sticky top-0 z-30 flex flex-wrap items-center gap-2 border-y py-2"
+        className="pulse-bar border-border-subtle bg-surface-page sticky top-0 z-30 flex flex-wrap items-center gap-4 border-b py-2"
       >
         <p className="type-label flex min-h-11 items-center gap-2">
           {liveState === 'live' ? (
@@ -591,9 +591,11 @@ function PulseSession({
             </>
           )}
         </p>
-        <p className="type-body-small text-text-secondary hidden flex-1 md:block">
-          {liveState !== 'live' ? t(`${liveState}Body`) : null}
-        </p>
+        {liveState !== 'live' ? (
+          <p className="type-body-small text-text-secondary hidden md:block">
+            {t(`${liveState}Body`)}
+          </p>
+        ) : null}
         <Button className={control} onClick={() => setPaused((p) => !p)}>
           {t(paused ? 'resume' : 'pause')}
         </Button>
@@ -612,7 +614,13 @@ function PulseSession({
         <div className="ms-auto hidden md:block">
           {s.waiting || s.prevCursor ? waiting : null}
         </div>
-        <Button className={cx(control, 'ms-auto md:ms-0')} onClick={skip}>
+        <Button
+          className={cx(
+            'pulse-skip type-label ms-auto min-h-11 cursor-pointer underline',
+            focusRing,
+          )}
+          onClick={skip}
+        >
           {t('skip')}
         </Button>
       </div>
