@@ -47,7 +47,7 @@ export async function signChallenge(
 /** The JSON file `cardano-signer sign --json` writes, as the same proof object. */
 export function offlineProof(
   json: string,
-  challenge: SigningChallenge,
+  challenge: Pick<SigningChallenge, 'challengeId'>,
 ): SignedProof {
   const { signature, key } = parseSignerJSON(json);
   return {
@@ -73,14 +73,19 @@ export function signerStakeAddress(
   }
 }
 
-export function challengeFile(challenge: SigningChallenge): Blob {
+export function challengeFile(
+  challenge: Pick<SigningChallenge, 'dataHex'>,
+): Blob {
   const bytes = new Uint8Array(
     (challenge.dataHex.match(/../g) ?? []).map((pair) => parseInt(pair, 16)),
   );
   return new Blob([bytes], { type: 'text/plain' });
 }
 
-export function offlineCommand(challenge: SigningChallenge): string {
+export function offlineCommand(
+  challenge: Pick<SigningChallenge, 'networkId' | 'stakeAddress'>,
+  keyFile: 'stake.skey' | 'drep.skey' = 'stake.skey',
+): string {
   // CIP-30 mode is the CIP-8 structure wallets return; sign-in verifies the same shape.
   const network = challenge.networkId === 1 ? '' : ' --testnet-magic';
   // The reader pastes this into a shell: keep only bech32 characters from the server's address.
@@ -88,7 +93,7 @@ export function offlineCommand(challenge: SigningChallenge): string {
   return [
     'cardano-signer sign --cip30 --json \\',
     '  --data-file challenge.txt \\',
-    '  --secret-key stake.skey \\',
+    `  --secret-key ${keyFile} \\`,
     `  --address ${address}${network} \\`,
     '  --out-file signature.json',
   ].join('\n');

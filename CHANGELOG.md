@@ -98,6 +98,7 @@ changes.
 
 ### Fixed
 
+- The Voting Center reuses the normal account login and connected browser wallet. Role verification still requires a separate signature, which Cardano Signer users can provide offline.
 - Signing in no longer claims a DRep profile. The old login path linked a profile from a stake-key signature alone, which does not prove control of the DRep key; a profile is now claimed only with a DRep-key proof. Existing claims are unchanged.
 - DRep directory and Home figures read faster from the db-sync gateway: the default voting-power order (optionally active, inactive or script only) reads one numbered gateway page and joins only that page's local claims and live stake, and Directory and Home figures read the standalone figures route instead of walking the whole list. Search, claim filters and other sorts keep the existing path, and every failed or inconsistent gateway read falls back to the indexed directory. Uses the existing `DREP_DIRECTORY_SNAPSHOT_GATEWAY` flag; needs the gateway from [infrastructure !469](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/469).
 - The Treasury DRep turnout switch reaches the API and frontend pods from a chart-owned ConfigMap via `envFrom`, ignores stale copies in env files and preserved Secrets, never reaches the queue, and rolls both pods when only the switch changes (#601).

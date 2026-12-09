@@ -97,7 +97,21 @@ export class CardanoMeshProvider implements AuthenticationProvider {
         };
       }
 
-      const info = await this.fetchAccountInfo(wallet, walletName, {
+      const extension = window.cardano[walletName];
+      let walletApi: CardanoApiWallet;
+      if (extension.supportedExtensions?.some(({ cip }) => cip === 95)) {
+        try {
+          walletApi = await extension.enable({ extensions: [{ cip: 95 }] });
+        } catch (error) {
+          if (isDeclined(error)) throw error;
+          checkCancelled();
+          walletApi = await extension.enable();
+        }
+      } else {
+        walletApi = await extension.enable();
+      }
+      checkCancelled();
+      const info = await this.fetchAccountInfo(wallet, walletApi, {
         ...options,
         onSigning: (stakeAddress: string) => {
           checkCancelled();
@@ -105,10 +119,6 @@ export class CardanoMeshProvider implements AuthenticationProvider {
           onProgress?.({ step, stakeAddress });
         },
       });
-      checkCancelled();
-      const walletApi = (await window.cardano[
-        walletName
-      ].enable()) as CardanoApiWallet;
       checkCancelled();
       this.accountInfo = info;
       this.connected = true;
@@ -170,15 +180,12 @@ export class CardanoMeshProvider implements AuthenticationProvider {
 
   private async fetchAccountInfo(
     wallet: BrowserWallet,
-    walletName: string,
+    walletApi: CardanoApiWallet,
     params: WalletConnectOptions & {
       onSigning: (stakeAddress: string) => void;
     },
   ): Promise<AccountInfo> {
     const { convertAddressToBech32 } = await import('@/lib');
-
-    // Use the low-level wallet API for signing to avoid Bech32 issues in high-level SDKs
-    const walletApi = await window.cardano[walletName].enable();
 
     const rawAddress = await walletApi.getChangeAddress();
 
@@ -214,11 +221,11 @@ export class CardanoMeshProvider implements AuthenticationProvider {
     }
 
     // CIP-95 specific data
-    const dRepKey = await walletApi.cip95?.getPubDRepKey();
+    const dRepKey = await walletApi.cip95?.getPubDRepKey?.();
     const dRepIDBech32 = dRepKey ? await this.getDRepIdentifier(walletApi) : '';
 
     const registeredStakeKeys =
-      (await walletApi.cip95?.getRegisteredPubStakeKeys()) || [];
+      (await walletApi.cip95?.getRegisteredPubStakeKeys?.()) || [];
 
     // Fetch DRep registration status from backend
     let dRepRegistration = null;

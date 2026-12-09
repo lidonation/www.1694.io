@@ -36,11 +36,18 @@ export function OfflineSigning({
   onProof,
   footnote,
   busy = false,
+  keyFile,
+  intro,
 }: {
-  challenge: SigningChallenge;
+  challenge: Pick<
+    SigningChallenge,
+    'challengeId' | 'networkId' | 'dataHex' | 'stakeAddress'
+  >;
   onProof: (proof: SignedProof) => void;
   footnote?: React.ReactNode;
   busy?: boolean;
+  keyFile?: 'stake.skey' | 'drep.skey';
+  intro?: string;
 }) {
   const t = useTranslations('signedMessage');
   const input = useRef<HTMLInputElement>(null);
@@ -71,7 +78,7 @@ export function OfflineSigning({
   return (
     <div className="grid min-w-0 gap-4">
       <SigningBadges networkId={challenge.networkId} />
-      <p>{t('offlineIntro')}</p>
+      <p>{intro ?? t('offlineIntro')}</p>
       <ol className="grid gap-5">
         <Step number={1} title={t('offlineDownloadStep')}>
           <Button variant="secondary" onClick={download}>
@@ -89,7 +96,7 @@ export function OfflineSigning({
               focusRing,
             )}
           >
-            {offlineCommand(challenge)}
+            {offlineCommand(challenge, keyFile)}
           </pre>
         </Step>
         <Step number={3} title={t('offlineUploadStep')}>

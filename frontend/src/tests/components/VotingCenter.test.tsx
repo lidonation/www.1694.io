@@ -4,7 +4,8 @@ import {
   writeVoteReceipt,
 } from '@/lib/votingCenterVoteReceipt';
 import { readDraft } from '@/lib/votingCenter';
-import { drepKeyHashToBech32 } from '@/lib/cardano/address';
+import { addressHexToBech32, drepKeyHashToBech32 } from '@/lib/cardano/address';
+import { AuthMethod } from '../../../types/auth';
 import { blake2bHex } from 'blakejs';
 import { drepVote } from '@/lib/cardano/governance';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
@@ -29,12 +30,19 @@ import { saveDraft } from '@/lib/votingCenter';
 import en from '../../../messages/en.json';
 import { expectNoAxeViolations } from './ui/helpers';
 
+vi.mock('@/constants', async (original) => ({
+  ...(await original<typeof import('@/constants')>()),
+  CONFIGURED_NETWORK_ID: 0,
+}));
+
 const api = vi.hoisted(() => ({
   session: null as null | { role: string; credential: string },
   get: vi.fn(),
   delete: vi.fn(),
   post: vi.fn(),
   owner: null as string | null,
+  account: null as null | { stake: string; method: string; wallet?: object },
+  requestSignIn: vi.fn(),
   getNote: vi.fn(),
 }));
 vi.mock('@/services/axiosInstance', () => ({
@@ -42,10 +50,15 @@ vi.mock('@/services/axiosInstance', () => ({
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
-    isAuthenticated: Boolean(api.owner),
+    isAuthenticated: Boolean(api.owner || api.account),
     isAuthenticating: false,
-    accountInfo: { dRepInfo: { dRepIdBech32: api.owner } },
-    requestSignIn: vi.fn(),
+    activeProvider: api.account?.method,
+    walletApi: api.account?.wallet,
+    accountInfo: {
+      stakeKeyBech32: api.account?.stake,
+      dRepInfo: { dRepIdBech32: api.owner },
+    },
+    requestSignIn: api.requestSignIn,
   }),
 }));
 vi.mock('@/services/requests/getRationaleNotes', () => ({
@@ -219,6 +232,7 @@ afterEach(() => {
   localStorage.clear();
   api.session = null;
   api.owner = null;
+  api.account = null;
   api.getNote.mockReset();
   api.post.mockReset();
   vi.clearAllMocks();
@@ -277,17 +291,124 @@ test('a DRep session sees the queue closing soonest first with each status', asy
   await expectNoAxeViolations(container);
 });
 
-test('a delegator session keeps the sign-in at the Voting Center and never reads the queue', async () => {
+test('a signed-out visitor opens the normal account sign-in', async () => {
+  renderPage(<VotingCenter />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
+  expect(api.requestSignIn).toHaveBeenCalledOnce();
+  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('a verified delegator stays signed in without reconnecting and never reads the DRep queue', async () => {
   api.session = { role: 'delegator', credential: 'stake_test1fixture' };
   renderPage(<VotingCenter />);
   expect(
-    await screen.findByRole('heading', { name: 'Voting Center' }),
+    await screen.findByText('Signed in as a delegator'),
   ).toBeInTheDocument();
-  expect(screen.getByLabelText('Browser wallet')).toBeInTheDocument();
-  expect(api.get).not.toHaveBeenCalledWith(
-    '/voting-center/queue',
-    expect.anything(),
+  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+  expect(
+    api.get.mock.calls.some(([url]) => url === '/voting-center/queue'),
+  ).toBe(false);
+});
+
+const reward = `e${CONFIGURED_NETWORK_ID}${'11'.repeat(28)}`;
+const stake = addressHexToBech32(reward);
+const governanceChallenge = {
+  challengeId: 'fixture-challenge',
+  dataHex: 'aabb',
+  networkId: CONFIGURED_NETWORK_ID,
+};
+
+function stubRoleProof() {
+  api.post.mockImplementation(async (url: string, body) => ({
+    data: url.endsWith('/challenge')
+      ? { ...body, ...governanceChallenge }
+      : { role: body.role, credential: body.credential },
+  }));
+}
+
+test('a verified role from another account is ended when a different account signs in', async () => {
+  api.session = { role: 'delegator', credential: 'stake_test1previous' };
+  api.account = {
+    stake,
+    method: AuthMethod.HOT_WALLET,
+    wallet: { cip95: { signData: vi.fn() } },
+  };
+  api.delete.mockResolvedValue({});
+  renderPage(<VotingCenter />);
+  expect(
+    await screen.findByText(en.governanceSignIn.intro),
+  ).toBeInTheDocument();
+  expect(api.delete).toHaveBeenCalledOnce();
+  expect(
+    screen.queryByText('Signed in as a delegator'),
+  ).not.toBeInTheDocument();
+});
+
+test('a signed-in wallet verifies its governance role without a second connection', async () => {
+  const signData = vi.fn().mockResolvedValue({ signature: '84', key: 'a4' });
+  api.account = {
+    stake,
+    method: AuthMethod.HOT_WALLET,
+    wallet: {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getRewardAddresses: async () => [reward],
+      cip95: { signData },
+    },
+  };
+  stubRoleProof();
+  renderPage(<VotingCenter />);
+  const button = await screen.findByRole('button', {
+    name: 'Sign in as a delegator',
+  });
+  expect(api.post).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+  fireEvent.click(button);
+  expect(
+    await screen.findByText('Signed in as a delegator'),
+  ).toBeInTheDocument();
+  expect(signData).toHaveBeenCalledExactlyOnceWith(reward, 'aabb');
+  expect(api.requestSignIn).not.toHaveBeenCalled();
+});
+
+test('a Cardano Signer account can verify a DRep key offline without a browser wallet', async () => {
+  api.account = { stake, method: AuthMethod.CARDANO_SIGNER };
+  const roleDrep = drepKeyHashToBech32('11'.repeat(28));
+  api.owner = roleDrep;
+  stubRoleProof();
+  const { container } = renderPage(<VotingCenter />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sign in as a DRep' }),
   );
+  expect(
+    await screen.findByRole('region', {
+      name: en.signedMessage.offlineCommand,
+    }),
+  ).toHaveTextContent(/--secret-key drep.skey/);
+  expect(api.post).toHaveBeenCalledExactlyOnceWith(
+    '/auth/governance/challenge',
+    { role: 'drep', credential: roleDrep },
+  );
+  expect(
+    api.get.mock.calls.some(([url]) => url === '/voting-center/queue'),
+  ).toBe(false);
+  const file = new File([], 'signature.json');
+  Object.defineProperty(file, 'text', {
+    value: async () => '{"COSE_Sign1_hex":"84","COSE_Key_hex":"a4"}',
+  });
+  fireEvent.change(container.querySelector('input[type=file]')!, {
+    target: { files: [file] },
+  });
+  expect(
+    await screen.findByRole('table', { name: 'Live actions you can vote on' }),
+  ).toBeInTheDocument();
+  expect(api.post).toHaveBeenLastCalledWith('/auth/governance/login', {
+    role: 'drep',
+    credential: roleDrep,
+    challengeId: 'fixture-challenge',
+    signature: '84',
+    signatureKey: 'a4',
+  });
 });
 
 test.each([
@@ -457,7 +578,9 @@ test('signing out shows the sign-in; a failed sign-out keeps what the server sti
   fireEvent.click(
     screen.getByRole('button', { name: 'Sign out / switch wallet' }),
   );
-  expect(await screen.findByLabelText('Browser wallet')).toBeInTheDocument();
+  expect(
+    await screen.findByRole('button', { name: 'Sign in' }),
+  ).toBeInTheDocument();
 });
 
 test('reopens the draft from the queue and uploads only the reviewed bytes before the separate vote', async () => {
