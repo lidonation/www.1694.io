@@ -146,7 +146,7 @@ describe('Expired Treasury DRep turnout API', () => {
     const { api, get, budget } = await setup(flags);
     await api
       .get(path)
-      .query({ action: `${hash}#256` })
+      .query({ action: `${hash}#65536` })
       .expect(400);
     await api
       .get(`${path}?action=${canonical}&action=${canonical}`)

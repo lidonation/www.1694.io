@@ -9,6 +9,10 @@ import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { rewardCredential } from '../entity-wallet-links/wallet-link-chain';
 import { gatewayFailureReason } from './gateway-failure';
+import {
+  searchGovernance,
+  type SearchFilters,
+} from './gateway-governance-search';
 
 /** Open actions change each epoch boundary; re-read them at most this often. */
 export const ACTION_OPEN_REFRESH_MS = 60_000;
@@ -208,6 +212,20 @@ export class GatewayActions implements OnApplicationBootstrap {
     if (now - this.openAt >= ACTION_OPEN_REFRESH_MS)
       return this.coalesce(() => this.loadOpen());
     return this.state;
+  }
+
+  /** A numbered window of the gateway's pinned proposal search results. */
+  searchProposals(
+    input: string,
+    filters: Omit<Extract<SearchFilters, { type: 'proposal' }>, 'type'>,
+    range: { offset: number; size: number },
+  ) {
+    return searchGovernance(
+      this.chain,
+      input,
+      { ...filters, type: 'proposal' },
+      range,
+    );
   }
 
   /** One action by `<tx hash>#<index>`; an unknown one may have been submitted since the last read. */

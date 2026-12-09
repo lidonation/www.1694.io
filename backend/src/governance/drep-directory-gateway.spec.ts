@@ -1,16 +1,8 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DataSource } from 'typeorm';
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { bech32 } from 'bech32';
+import type { DataSource } from 'typeorm';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GovernanceService } from './governance.service';
 import {
@@ -45,9 +37,7 @@ const bob = {
   retired: true,
 };
 
-function setup(
-  searchQuery?: (sql: string, params: unknown[]) => Promise<unknown>,
-) {
+function setup() {
   const localAlice = {
     drepId: aliceLegacy,
     hex: aliceHex,
@@ -58,9 +48,7 @@ function setup(
     updatedAt,
     createdAt: updatedAt,
   };
-  const query = vi.fn(async (sql: string, params?: unknown[]) => {
-    if (sql.includes('FROM jsonb_to_recordset') && searchQuery)
-      return searchQuery(sql, params);
+  const query = vi.fn(async (sql: string) => {
     if (sql.includes('FROM drep_delegators')) {
       return [
         {
@@ -90,8 +78,16 @@ function setup(
   const readPage =
     vi.fn<(page: number, signal: AbortSignal) => Promise<unknown>>();
   readPage.mockResolvedValue([alice, bob]);
+  const tip = gatewayAtEpoch(52);
+  const search = vi.fn<(...args: unknown[]) => Promise<unknown>>();
+  const detail = vi.fn<(...args: unknown[]) => Promise<unknown>>();
   const gateway = {
-    ...gatewayAtEpoch(52),
+    ...tip,
+    readGatewayGovernance: (route: string, ...args: unknown[]) =>
+      route === 'search'
+        ? search(route, ...args)
+        : tip.readGatewayGovernance(route),
+    readGatewayDrepProfile: detail,
     gatewayDrepDirectorySnapshotNetwork: null,
     readGatewayDrepDirectoryPage: readPage,
   };
@@ -100,7 +96,7 @@ function setup(
     new ConfigService(),
     gateway as unknown as BlockfrostService,
   );
-  return { service, readPage };
+  return { service, readPage, search, detail, query };
 }
 
 describe('gateway-backed DRep directory', () => {
@@ -331,26 +327,101 @@ describe('gateway-backed DRep directory', () => {
   });
 });
 
-const url = process.env.METRICS_TEST_DATABASE_URL;
-describe.skipIf(!url)(
-  'gateway directory search (disposable PostgreSQL)',
-  () => {
-    let db: DataSource;
-    beforeAll(async () => {
-      db = await new DataSource({ type: 'postgres', url }).initialize();
-      await db.query('CREATE EXTENSION IF NOT EXISTS pg_trgm');
-    });
-    afterAll(async () => {
-      if (db?.isInitialized) await db.destroy();
-    });
-
-    it.each(['ALICE', 'Alce', aliceLegacy, aliceHex])(
-      'matches %s using the gateway name and credential or a known alias',
-      async (search) => {
-        const { service } = setup((sql, params) => db.query(sql, params));
-        const { data } = await service.getAllDReps(search);
-        expect(data.map((row) => row.view)).toEqual([aliceId]);
+describe('native DRep search', () => {
+  const id = bech32.encode(
+    'drep',
+    bech32.toWords(Buffer.from(`23${aliceHex}`, 'hex')),
+  );
+  const result = {
+    source: 'dbsync',
+    epoch: 51,
+    slot: 100,
+    block_height: null,
+    updated_at: '2026-11-20T10:00:00Z',
+    metadata_coverage: 'indexed_only',
+    total: 1,
+    next_cursor: null,
+    data: [
+      {
+        type: 'drep',
+        id,
+        credential: 'script',
+        status: 'active',
+        title: 'Alice from search',
+        metadata_status: 'available',
       },
+    ],
+  };
+
+  it('uses the returned name and credential while reading only the requested DRep detail', async () => {
+    const { service, readPage, search, detail, query } = setup();
+    search.mockResolvedValue(result);
+    detail.mockResolvedValue({
+      drep_id: id,
+      has_script: true,
+      amount: '2000000',
+    });
+    const response = await service.getAllDReps(
+      'Alice',
+      1,
+      24,
+      'name',
+      'asc',
+      'active',
+      undefined,
+      false,
+      'has_script',
     );
-  },
-);
+    expect(response).toMatchObject({
+      data: [
+        {
+          view: id,
+          given_name: 'Alice from search',
+          metadataStatus: 'loaded',
+          votingPower: 2,
+        },
+      ],
+      pagination: { total: 1, totalPages: 1 },
+    });
+    expect(search).toHaveBeenCalledWith(
+      'search',
+      {
+        q: 'Alice',
+        limit: 24,
+        type: 'drep',
+        sort: 'name',
+        order: 'asc',
+        credential: 'script',
+        drep_status: 'active',
+        include_retired: 'false',
+      },
+      expect.any(AbortSignal),
+    );
+    expect(detail).toHaveBeenCalledOnce();
+    expect(readPage).not.toHaveBeenCalled();
+    expect(query.mock.calls.some(([sql]) => sql.includes('ILIKE'))).toBe(false);
+  });
+
+  it('recomputes the total after the app-only claim filter', async () => {
+    const { service, search, detail } = setup();
+    search.mockResolvedValue(result);
+    detail.mockResolvedValue({
+      drep_id: id,
+      has_script: true,
+      amount: '2000000',
+    });
+    const response = await service.getAllDReps(
+      'Alice',
+      1,
+      24,
+      'name',
+      'asc',
+      undefined,
+      'claimed',
+    );
+    expect(response).toMatchObject({
+      data: [],
+      pagination: { total: 0, totalPages: 0 },
+    });
+  });
+});

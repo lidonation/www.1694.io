@@ -9,6 +9,7 @@ import {
   type GatewayAction,
 } from 'src/governance/gateway-actions';
 import { GovernanceService } from 'src/governance/governance.service';
+import { searchUnavailable } from 'src/governance/gateway-governance-search';
 import { anchorText } from './action-text';
 import { publicActionType } from './action-record';
 import { actionFreshness } from './governance-action-freshness';
@@ -68,31 +69,47 @@ export class GovernanceActionsService {
   ) {}
 
   async list(query: GovernanceActionsQuery): Promise<GovernanceActionsPage> {
+    const start = (query.page - 1) * query.pageSize;
+    const type = query.type ? governanceActionTypes[query.type] : null;
+    const search = query.q.trim()
+      ? await this.gateway.searchProposals(
+          query.q,
+          {
+            sort: query.sort,
+            ...(type ? { action_type: type } : {}),
+            ...(query.status
+              ? {
+                  action_status:
+                    query.status === 'voting' ? 'voting_open' : query.status,
+                }
+              : {}),
+          },
+          { offset: start, size: query.pageSize },
+        )
+      : null;
     const [snapshot, chainEpoch] = await Promise.all([
-      this.gateway.snapshot(),
+      search ? null : this.gateway.snapshot(),
       this.governance.getChainEpoch(),
     ]);
-    const type = query.type ? governanceActionTypes[query.type] : null;
-    let rows: Row[] = snapshot.actions
-      .map((a) => ({ ...a, lifecycle: actionStatus(a, chainEpoch) }))
-      .filter(
-        (a) =>
-          (!type || a.governance_type === type) &&
-          (!query.status || a.lifecycle === query.status),
-      );
-    const titles = new Map<string, string | null>();
-    if (query.q) {
-      const needle = query.q.toLowerCase();
-      // Only titles already known are searched, so a search never fans out to the gateway.
-      const read = await mapBounded(rows, async (row) => {
-        const title = anchorText(await this.gateway.knownAnchor(row), 'title');
-        titles.set(row.id, title);
-        return [row.id, row.tx_hash, title ?? ''].some((text) =>
-          text.toLowerCase().includes(needle),
-        );
-      });
-      rows = rows.filter((_, i) => read[i]);
-    }
+    const rows: Row[] = search
+      ? await mapBounded(search.hits, async (hit) => {
+          const row = await this.gateway.find(actionRef(hit));
+          if (!row || row.governance_type !== hit.action_type)
+            throw searchUnavailable();
+          let lifecycle: Row['lifecycle'];
+          if (hit.status === 'unknown')
+            lifecycle = actionStatus(row, search.epoch, true);
+          else if (hit.status === 'voting_open') lifecycle = 'voting';
+          else lifecycle = hit.status;
+          return { ...row, id: hit.id, lifecycle };
+        })
+      : snapshot.actions
+          .map((a) => ({ ...a, lifecycle: actionStatus(a, chainEpoch) }))
+          .filter(
+            (a) =>
+              (!type || a.governance_type === type) &&
+              (!query.status || a.lifecycle === query.status),
+          );
     const totals = new Map<string, string>();
     const withdrawalTotal = async (row: Row) => {
       if (row.governance_type !== 'treasury_withdrawals') return null;
@@ -105,15 +122,15 @@ export class GovernanceActionsService {
         );
       return totals.get(row.id) ?? null;
     };
-    if (query.sort === 'withdrawal')
-      await mapBounded(
-        rows.filter((r) => r.governance_type === 'treasury_withdrawals'),
-        withdrawalTotal,
-      );
-    rows.sort(this.order(query.sort, totals));
-
-    const start = (query.page - 1) * query.pageSize;
-    const page = rows.slice(start, start + query.pageSize);
+    if (!search) {
+      if (query.sort === 'withdrawal')
+        await mapBounded(
+          rows.filter((r) => r.governance_type === 'treasury_withdrawals'),
+          withdrawalTotal,
+        );
+      rows.sort(this.order(query.sort, totals));
+    }
+    const page = search ? rows : rows.slice(start, start + query.pageSize);
     const points = page.map(statusPoint);
     const [bounds, links, pageTotals, pageTitles] = await Promise.all([
       this.gateway.epochBounds(
@@ -121,12 +138,11 @@ export class GovernanceActionsService {
       ),
       this.curatedLinks(page.map(actionRef)),
       mapBounded(page, withdrawalTotal),
-      mapBounded(
-        page,
-        async (row) =>
-          titles.get(row.id) ??
-          anchorText(await this.gateway.anchor(row), 'title'),
-      ),
+      search
+        ? search.hits.map((hit) => hit.title)
+        : mapBounded(page, async (row) =>
+            anchorText(await this.gateway.anchor(row), 'title'),
+          ),
     ]);
     const data = page.map((row, i): GovernanceActionListRow => {
       const { epoch, atEnd } = points[i];
@@ -156,14 +172,16 @@ export class GovernanceActionsService {
         isMandate: link?.isMandate ?? null,
       };
     });
+    const total = search?.total ?? rows.length;
+    const point = search ?? snapshot;
     return {
       data,
-      totalItems: rows.length,
+      totalItems: total,
       currentPage: query.page,
       itemsPerPage: query.pageSize,
-      totalPages: Math.ceil(rows.length / query.pageSize),
+      totalPages: Math.ceil(total / query.pageSize),
       ...actionFreshness(
-        { updated_at: snapshot.updatedAt, epoch: snapshot.epoch },
+        { updated_at: point.updatedAt, epoch: point.epoch },
         chainEpoch,
       ),
     };

@@ -8,8 +8,12 @@ import { cachedChainEpoch } from './profile-metrics';
 import { timelineCoverageNetwork } from './timeline-coverage';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { getDRepFreshness } from './drep-freshness';
-import { loadGatewayDirectoryRows } from './drep-directory-gateway';
+import {
+  loadGatewayDirectoryRows,
+  readSearchVotingPower,
+} from './drep-directory-gateway';
 import { MAX_NUMBERED_PAGE } from './pinned-drep-directory';
+import type { SearchFilters } from './gateway-governance-search';
 import type { DRepMetadataStatus } from 'src/common/types';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -61,11 +65,34 @@ export class GovernanceService {
     type?: 'has_script',
     matches?: DrepMatches,
   ) {
+    search = search.trim();
     const byMatch = sort === 'match' && matches !== undefined;
     const sortCol = this.getSortColumn(sort === 'match' ? undefined : sort);
     const sortOrder = String(
       sort === 'match' && !byMatch ? 'DESC' : (order ?? 'DESC'),
     ).toUpperCase();
+    const searchSorts: Record<
+      string,
+      Extract<SearchFilters, { type: 'drep' }>['sort']
+    > = {
+      votingPowerAda: 'voting_power',
+      givenName: 'name',
+      liveStakeAda: 'live_stake',
+    };
+    const gatewaySort = searchSorts[sortCol];
+    const searchFilters: Extract<SearchFilters, { type: 'drep' }> = {
+      type: 'drep',
+      include_retired: includeRetired ? 'true' : 'false',
+      ...(onChainStatus === 'active' || onChainStatus === 'inactive'
+        ? { drep_status: onChainStatus }
+        : {}),
+      ...(type === 'has_script' ? { credential: 'script' } : {}),
+      ...(gatewaySort && !byMatch
+        ? { sort: gatewaySort, order: sortOrder === 'ASC' ? 'asc' : 'desc' }
+        : {}),
+    };
+    const useSearchPage =
+      !!search && !!gatewaySort && !campaignStatus && !byMatch;
     const useNumberedPage =
       !byMatch &&
       page <= MAX_NUMBERED_PAGE &&
@@ -79,7 +106,15 @@ export class GovernanceService {
     const gateway = await loadGatewayDirectoryRows(
       this.blockfrostService,
       this.governanceDataSource,
-      search,
+      search
+        ? {
+            q: search,
+            filters: searchFilters,
+            ...(useSearchPage
+              ? { range: { offset: (page - 1) * perPage, size: perPage } }
+              : {}),
+          }
+        : null,
       useNumberedPage
         ? {
             page,
@@ -93,7 +128,9 @@ export class GovernanceService {
       ? gateway.rows
       : gateway.rows.filter(
           (row) =>
-            (!onChainStatus || row.active === (onChainStatus === 'active')) &&
+            (search ||
+              !onChainStatus ||
+              row.active === (onChainStatus === 'active')) &&
             (!campaignStatus ||
               row.isClaimed === (campaignStatus === 'claimed')) &&
             (type !== 'has_script' || row.hasScript),
@@ -140,7 +177,8 @@ export class GovernanceService {
     const groups = new Map<string, Drep[]>();
 
     for (const drep of allDreps) {
-      const suffix = pinned ? keyForId(drep.drepId) : drepAliasKey(drep);
+      const suffix =
+        pinned || search ? keyForId(drep.drepId) : drepAliasKey(drep);
 
       if (!groups.has(suffix)) {
         groups.set(suffix, []);
@@ -205,7 +243,7 @@ export class GovernanceService {
         ]),
       );
     // Numbered gateway pages already have their order and count.
-    if (!gateway.pagination)
+    if (!gateway.pagination && !(search && gatewaySort && !byMatch))
       consolidatedDReps.sort((a, b) =>
         byMatch
           ? compareDrepMatches(
@@ -219,12 +257,23 @@ export class GovernanceService {
       );
 
     // 5. Paginate
-    const total = consolidatedDReps.length;
-    const paginated = gateway.pagination
-      ? consolidatedDReps
-      : consolidatedDReps.slice((page - 1) * perPage, page * perPage);
+    const total =
+      (useSearchPage ? gateway.searchTotal : undefined) ??
+      consolidatedDReps.length;
+    const paginated =
+      gateway.pagination || useSearchPage
+        ? consolidatedDReps
+        : consolidatedDReps.slice((page - 1) * perPage, page * perPage);
 
-    const chainEpoch = pinned?.chainEpoch ?? (await this.getChainEpoch());
+    const [chainEpoch, searchPower] = await Promise.all([
+      pinned?.chainEpoch ?? this.getChainEpoch(),
+      search
+        ? readSearchVotingPower(
+            this.blockfrostService,
+            paginated.map(({ drep }) => drep),
+          )
+        : [],
+    ]);
     // Local stake must not inherit a newer gateway timestamp.
     const updatedAt = !localStakeAvailable
       ? pinned.updatedAt
@@ -236,10 +285,24 @@ export class GovernanceService {
       // Only the native route attests to the voting-power epoch across pages.
       epoch: pinned?.epoch ?? null,
       chainEpoch,
-      data: paginated.map(({ drep, liveStakeAda }) => ({
-        ...this.formatDRepForAPI(drep, liveStakeAda),
-        ...(scores ? { match: scores.get(drep.drepId) ?? null } : {}),
-      })),
+      data: paginated.map(({ drep, liveStakeAda }, i) => {
+        const hit = gateway.hits.get(drep.drepId);
+        if (hit) drep.votingPowerAda = searchPower[i];
+        return {
+          ...this.formatDRepForAPI(drep, liveStakeAda),
+          ...(hit
+            ? {
+                givenName: hit.title,
+                given_name: hit.title,
+                metadataStatus:
+                  hit.metadata_status === 'available'
+                    ? ('loaded' as const)
+                    : ('unavailable' as const),
+              }
+            : {}),
+          ...(scores ? { match: scores.get(drep.drepId) ?? null } : {}),
+        };
+      }),
       pagination: gateway.pagination ?? {
         page,
         perPage,
