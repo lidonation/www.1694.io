@@ -166,7 +166,7 @@ export function TimelineFiguresLayout({
       <div className="min-w-0">{children}</div>
       {showSidebar && (
         <aside
-          className="min-w-0 space-y-4 lg:sticky lg:top-6"
+          className="lg:sticky-rail min-w-0 space-y-4"
           aria-label="Timeline guide and figures"
         >
           <ReadingTimeline key={String(id)} />

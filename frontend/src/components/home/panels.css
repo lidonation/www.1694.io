@@ -28,9 +28,6 @@
   }
   .home-lower-columns > .home-learning {
     grid-column: span 4;
-    position: sticky;
-    top: 24px;
-    align-self: start;
   }
 }
 .home-learning {

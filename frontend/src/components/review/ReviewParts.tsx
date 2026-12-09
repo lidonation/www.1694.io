@@ -247,7 +247,7 @@ export function DecisionPanel({
   return (
     <section
       aria-labelledby={decisionHeading}
-      className="border-border-subtle bg-surface-raised rounded-medium gap-space-4 flex h-fit min-w-0 flex-col border p-4"
+      className="border-border-subtle bg-surface-raised rounded-medium gap-space-4 lg:sticky-rail flex h-fit min-w-0 flex-col border p-4"
       data-review-panel
     >
       <h2 id={decisionHeading} tabIndex={-1} className="type-title-lg">

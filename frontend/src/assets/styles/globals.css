@@ -25,6 +25,15 @@
   }
 }
 
+/* Apply only at the breakpoint where the page actually has side columns. */
+@utility sticky-rail {
+  position: sticky;
+  inset-block-start: var(--spacing-space-5);
+  align-self: start;
+  max-block-size: calc(100dvh - 2 * var(--spacing-space-5));
+  overflow-y: auto;
+}
+
 @theme {
   --breakpoint-3xl: 1840px;
   --breakpoint-4xl: 2160px;

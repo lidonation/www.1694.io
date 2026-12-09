@@ -78,7 +78,7 @@ export function ProfileDetails({
       <div
         ref={cards}
         data-profile-cards=""
-        className="profile-side-cards wide:grid-cols-2 tablet:gap-6 grid min-w-0 items-start gap-5"
+        className="profile-side-cards lg:sticky-rail wide:grid-cols-2 tablet:gap-6 grid min-w-0 items-start gap-5"
       >
         {votingCards}
         {state.kind === 'present' && (

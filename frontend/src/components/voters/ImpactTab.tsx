@@ -413,7 +413,7 @@ export function ImpactComposition({
             {body}
           </div>
         </div>
-        <aside className="impact-side" data-impact-side="">
+        <aside className="impact-side lg:sticky-rail" data-impact-side="">
           {showSummary && (
             <section
               aria-label={t('byDrep')}

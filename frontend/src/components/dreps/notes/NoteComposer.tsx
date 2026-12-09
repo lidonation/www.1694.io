@@ -1004,7 +1004,7 @@ export function NoteComposer({
           {busy ? t(edit ? 'savingLine' : 'publishingLine') : null}
         </p>
       </form>
-      <div className="min-w-0 space-y-6">
+      <div className="lg:sticky-rail min-w-0 space-y-6">
         {wide && (
           <section
             aria-labelledby="note-wide-preview"

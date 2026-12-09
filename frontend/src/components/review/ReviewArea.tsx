@@ -178,7 +178,7 @@ function QueueColumn({
     <>
       <nav
         aria-label="Review queues"
-        className="hidden content-start lg:flex lg:flex-col lg:gap-2"
+        className="lg:sticky-rail hidden content-start lg:-mx-1 lg:flex lg:flex-col lg:gap-2 lg:p-1"
       >
         <h2 className="type-label text-text-secondary px-3">Waiting for you</h2>
         <ul className="flex flex-col gap-1">{reviewQueues.map(link)}</ul>

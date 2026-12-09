@@ -197,7 +197,7 @@ export function HomeOpening({
           <Link href={routes.aboutDreps}>{t('about')}</Link>
         </div>
       </section>
-      <div className="min-w-0 lg:col-span-5">
+      <div className="lg:sticky-rail min-w-0 lg:col-span-5">
         <GovernanceOutlook initialUnavailable={initialUnavailable} />
       </div>
     </div>

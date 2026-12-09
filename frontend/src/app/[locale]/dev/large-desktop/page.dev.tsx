@@ -72,7 +72,7 @@ export default function LargeDesktopGallery() {
             <TimelineEntry entry={note} drepId={TIMELINE_TEST_ID} />
           </ul>
         </div>
-        <aside className="min-w-0">
+        <aside className="lg:sticky-rail min-w-0">
           <h2>Side column fixture</h2>
         </aside>
       </div>

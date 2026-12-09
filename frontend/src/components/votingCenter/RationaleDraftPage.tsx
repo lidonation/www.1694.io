@@ -452,7 +452,7 @@ export function RationaleDraftPage({
       </section>
       <section
         aria-label={t('signals')}
-        className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
+        className="xl:sticky-rail border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
       >
         <h2 className="type-title-md">{t('signals')}</h2>
         {action.signals.count ? (
