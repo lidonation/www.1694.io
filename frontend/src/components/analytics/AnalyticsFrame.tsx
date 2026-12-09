@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
+import { useLocale, useNow, useTranslations } from 'next-intl';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/navigation';
@@ -235,15 +235,6 @@ export function AnalyticsFrame({
                 {t('viewDropped', { input: reportedView })}
               </Alert>
             ) : null}
-            {data.status === 'ready' && data.unavailableSources?.length ? (
-              <Alert
-                kind="warning"
-                announce={false}
-                title={t('sourceUnavailable')}
-              >
-                <UnavailableSources sources={data.unavailableSources} />
-              </Alert>
-            ) : null}
           </div>
           <div
             className="gap-space-4 shell:flex-row shell:justify-between flex flex-col"
@@ -360,13 +351,5 @@ function StaleDescription({
   return t.rich('staleDescription', {
     epoch,
     update: () => <DateValue value={date} now={now} hideEpoch />,
-  });
-}
-
-function UnavailableSources({ sources }: { sources: readonly string[] }) {
-  const t = useTranslations('analytics');
-  const format = useFormatter();
-  return t('failedSources', {
-    sources: format.list([...sources], { type: 'conjunction' }),
   });
 }

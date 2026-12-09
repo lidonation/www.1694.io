@@ -137,6 +137,9 @@ test('stale provenance caps remaining chart data and the partial failure does no
   });
   expect(screen.getByText('Data may be stale')).toBeInTheDocument();
   expect(
+    screen.queryByText('Some figures could not be loaded'),
+  ).not.toBeInTheDocument();
+  expect(
     screen.getByText('This chart could not be loaded'),
   ).toBeInTheDocument();
   expect(screen.getByText('—')).toBeInTheDocument();
