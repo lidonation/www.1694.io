@@ -1008,6 +1008,10 @@ export class DrepService {
     }
   }
 
+  async getSessionClaimedProfiles(stakeKey: string) {
+    return this.drepRepository.getSessionClaimedProfiles(stakeKey);
+  }
+
   async getClaimedProfiles(voterId: string) {
     return this.drepRepository.getClaimedProfiles(voterId);
   }

@@ -11,6 +11,8 @@ import {
   vi,
 } from 'vitest';
 import { INestApplication } from '@nestjs/common';
+import { GUARDS_METADATA } from '@nestjs/common/constants';
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import request from 'supertest';
 import { of } from 'rxjs';
 import { DrepController } from './drep.controller';
@@ -28,6 +30,7 @@ describe('DrepController request validation', () => {
   const drepService = {
     getAllDReps: vi.fn(async () => ({})),
     verifyOwnership: vi.fn(async () => ({ result: true })),
+    getSessionClaimedProfiles: vi.fn(async () => []),
     getSingleDrepViaID: vi.fn(async () => ({})),
     getSingleDrepViaVoterID: vi.fn(async () => ({})),
     getVoltaireDRepViaVoterID: vi.fn(async () => ({ id: 1 })),
@@ -68,6 +71,23 @@ describe('DrepController request validation', () => {
   });
   afterAll(() => app.close());
   beforeEach(() => vi.clearAllMocks());
+
+  it('limits session claims to the authenticated stake key and prevents caching', async () => {
+    expect(
+      Reflect.getMetadata(
+        GUARDS_METADATA,
+        DrepController.prototype.getMyClaimedProfiles,
+      ),
+    ).toContain(JwtAuthGuard);
+    await http()
+      .get('/dreps/my-claimed-profiles')
+      .query({ stakeKey: 'attacker' })
+      .expect('Cache-Control', 'private, no-store')
+      .expect(200);
+    expect(drepService.getSessionClaimedProfiles).toHaveBeenCalledWith(
+      'stake_session',
+    );
+  });
 
   describe('GET /dreps', () => {
     it('applies the defaults of the former DefaultValuePipe/ParseIntPipe', async () => {

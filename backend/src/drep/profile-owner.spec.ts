@@ -58,6 +58,20 @@ describe('profile ownership (PostgreSQL)', () => {
     await expect(ownedProfileIds(db, undefined)).resolves.toEqual([]);
   });
 
+  it('returns only completed live claims belonging to the requested session stake key', async () => {
+    const repository = Object.assign(Object.create(DRepRepository.prototype), {
+      voltaireDb: db,
+    }) as DRepRepository;
+    const owned = await repository.getSessionClaimedProfiles('stake_owner');
+    expect(
+      owned.map((row: { claimedDRepId: number }) => row.claimedDRepId),
+    ).toEqual([1]);
+    await expect(
+      repository.getSessionClaimedProfiles('stake_other'),
+    ).resolves.toEqual([]);
+    await expect(repository.getSessionClaimedProfiles('')).resolves.toEqual([]);
+  });
+
   it('POST /dreps/:id/update is refused for a signed-in user who does not own the profile', async () => {
     await expect(
       drepService.updateDrepInfo(1, {} as never, 'stake_other'),

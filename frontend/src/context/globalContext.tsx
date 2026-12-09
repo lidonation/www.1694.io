@@ -480,7 +480,10 @@ const AccountGlobalProvider: React.FC<
     error: null,
   });
   const { claimedProfiles, isClaimedProfilesLoading } =
-    useGetVoterClaimedProfilesQuery(wallet.dRepIdBech32);
+    useGetVoterClaimedProfilesQuery(
+      wallet.dRepIdBech32,
+      wallet.isConnected ? wallet.stakeKeyBech32 || undefined : undefined,
+    );
   const [currentLocale, setCurrentLocale] = useState<string | null>('en');
   const [latestEpoch, setLatestEpoch] = useState<number | undefined>(undefined);
   const [firstEpoch, setFirstEpoch] = useState<number | undefined>(undefined);

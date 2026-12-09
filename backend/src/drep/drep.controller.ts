@@ -132,6 +132,13 @@ export class DrepController {
     return PROFILE_LIMITS;
   }
 
+  @Get('my-claimed-profiles')
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  getMyClaimedProfiles(@Req() request: SessionRequest) {
+    return this.drepService.getSessionClaimedProfiles(request.user.stakeKey);
+  }
+
   @Get('verify-ownership')
   verifyDrepOwnership(
     @Query(new ZodValidationPipe(verifyOwnershipQuerySchema))

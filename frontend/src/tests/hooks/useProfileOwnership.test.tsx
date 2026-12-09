@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   claims: {
     claimedProfiles: [],
     isClaimedProfilesLoading: false,
+    isClaimedProfilesFetching: false,
     fetchError: null,
     refetch: vi.fn(),
   },
@@ -38,6 +39,10 @@ vi.mock('@/lib', () => ({
 
 beforeEach(() => {
   mocks.auth.isAuthenticated = true;
+  Object.assign(mocks.auth.accountInfo, { stakeKeyBech32: '' });
+  Object.assign(mocks.auth.accountInfo.dRepInfo, {
+    dRepIdBech32: 'drep_current',
+  });
   mocks.auth.isAuthenticating = false;
   Object.assign(mocks.ownership, {
     ownership: { result: true },
@@ -48,6 +53,7 @@ beforeEach(() => {
   Object.assign(mocks.claims, {
     claimedProfiles: [],
     isClaimedProfilesLoading: false,
+    isClaimedProfilesFetching: false,
     fetchError: null,
   });
 });
@@ -118,6 +124,36 @@ test('waits for claims and fails closed when they fail or ownership is malformed
   expect(result.current.state).toBe('unavailable');
   mocks.claims.fetchError = null;
   Object.assign(mocks.ownership, { ownership: null });
+  rerender();
+  expect(result.current.state).toBe('unavailable');
+});
+
+test('recognizes a session claim without a registered session DRep ID', () => {
+  Object.assign(mocks.auth.accountInfo, { stakeKeyBech32: 'stake_current' });
+  Object.assign(mocks.auth.accountInfo.dRepInfo, { dRepIdBech32: '' });
+  Object.assign(mocks.claims, {
+    claimedProfiles: [{ claimedDRepBech32: 'target' }],
+  });
+  const { result } = renderHook(() => useProfileOwnership('target'));
+  expect(result.current.state).toBe('owner-claimed');
+});
+
+test('accepts a session-owned profile even when a different DRep is active', () => {
+  Object.assign(mocks.auth.accountInfo, { stakeKeyBech32: 'stake_current' });
+  Object.assign(mocks.ownership, { ownership: { result: false } });
+  Object.assign(mocks.claims, {
+    claimedProfiles: [{ claimedDRepBech32: 'target' }],
+  });
+  const { result } = renderHook(() => useProfileOwnership('target'));
+  expect(result.current.state).toBe('owner-claimed');
+});
+
+test('does not grant ownership without a session claim', () => {
+  Object.assign(mocks.auth.accountInfo, { stakeKeyBech32: 'stake_current' });
+  Object.assign(mocks.auth.accountInfo.dRepInfo, { dRepIdBech32: '' });
+  const { result, rerender } = renderHook(() => useProfileOwnership('target'));
+  expect(result.current.state).toBe('not-owner');
+  Object.assign(mocks.claims, { fetchError: new Error('offline') });
   rerender();
   expect(result.current.state).toBe('unavailable');
 });
