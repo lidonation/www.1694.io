@@ -1,12 +1,28 @@
 import type { CardanoBrowserWallet } from '@/models/wallet';
+import { fixtureStake, stubAccountReads } from '../../support/accountFixtures';
 
-const reward = `e0${'11'.repeat(28)}`;
+const reward = `e0${'02'.repeat(28)}`;
 const publicDrepKey = '37'.repeat(32);
 
 function connect(cip95: boolean) {
   const signData = Cypress.sinon
     .stub()
     .resolves({ key: 'a4', signature: '84' });
+  stubAccountReads();
+  cy.intercept('GET', '**/auth/oauth/providers*', []);
+  cy.intercept('GET', '**/dreps/*/is-registered', { registered: true });
+  cy.intercept('GET', '**/dreps/verify-ownership*', { result: false });
+  cy.intercept('GET', '**/entity-review/queues', { statusCode: 404, body: {} });
+  cy.intercept('GET', '**/donor-names/mine', []);
+  cy.intercept('GET', '**/notifications/*/all', []);
+  cy.intercept('GET', '**/voting-center/notifications', { statusCode: 401 });
+  cy.intercept('POST', '**/auth/login', {
+    session: {
+      stakeKey: fixtureStake,
+      loginMethod: 'hot_wallet',
+      expiresAt: '2099-01-01',
+    },
+  }).as('login');
   cy.intercept('GET', '**/auth/governance/session', { statusCode: 401 });
   cy.intercept('POST', '**/auth/governance/challenge', (request) => {
     request.reply({
@@ -31,15 +47,25 @@ function connect(cip95: boolean) {
   cy.visit('/en/voting-center', {
     onBeforeLoad(win) {
       win.cardano = {
-        fixture: {
-          name: 'Fixture wallet',
-          supportedExtensions: cip95 ? [{ cip: 95 }] : [],
-          enable: async () => ({
+        eternl: {
+          name: 'Eternl',
+          apiVersion: '1.0.0',
+          icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
+          supportedExtensions: [{ cip: 95 }],
+          isEnabled: async () => false,
+          enable: async (options?: { extensions: { cip: number }[] }) => ({
             getNetworkId: async () => 0,
+            getBalance: async () => '1a000f4240',
+            getChangeAddress: async () => `60${'00'.repeat(28)}`,
             getRewardAddresses: async () => [reward],
-            ...(cip95
+            signData: async () => ({ key: 'a4', signature: '84' }),
+            ...(cip95 && options?.extensions.some(({ cip }) => cip === 95)
               ? {
-                  cip95: { getPubDRepKey: async () => publicDrepKey, signData },
+                  cip95: {
+                    getPubDRepKey: async () => publicDrepKey,
+                    getRegisteredPubStakeKeys: async () => [],
+                    signData,
+                  },
                 }
               : {}),
           }),
@@ -47,8 +73,15 @@ function connect(cip95: boolean) {
       };
     },
   });
-  cy.get('#governance-wallet').select('Fixture wallet');
-  cy.contains('button', /^Connect wallet$/).click();
+  cy.contains('button', /^Sign in$/).click();
+  cy.contains('[role="tab"]', 'CardanoSigner').should('be.visible');
+  cy.contains('button', 'Eternl').click();
+  cy.wait('@login');
+  cy.get('[role="dialog"]').should('not.exist');
+  cy.contains('[role="status"]', 'You are signed in')
+    .parent()
+    .find('button')
+    .click();
   return signData;
 }
 

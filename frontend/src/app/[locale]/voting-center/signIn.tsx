@@ -1,18 +1,22 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { OfflineSigning } from '@/components/signing/OfflineSigning';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/context/authContext';
 import { Link } from '@/navigation';
 import type { CardanoApiWallet } from '@/models/wallet';
+import { AuthMethod } from '../../../../types/auth';
 import {
   endGovernanceSession,
-  getGovernanceSession,
-  readGovernanceIdentity,
+  requestOfflineGovernanceChallenge,
   signInForGovernance,
+  verifyGovernanceProof,
   walletSupportsGovernance,
   type GovernanceRole,
   type GovernanceSession,
+  type OfflineGovernanceChallenge,
 } from '@/auth/governanceSession';
 
 const delegationErrors = [
@@ -38,195 +42,196 @@ function errorCode(error: unknown) {
   if (error instanceof Error) return error.message;
 }
 
-const emptyWallets: typeof window.cardano = {};
-const readWallets = () => window.cardano ?? emptyWallets;
-const serverWallets = () => emptyWallets;
-function subscribeWallets(listener: () => void) {
-  window.addEventListener('focus', listener);
-  window.addEventListener('load', listener);
-  return () => {
-    window.removeEventListener('focus', listener);
-    window.removeEventListener('load', listener);
-  };
-}
+type SessionProps = {
+  session: GovernanceSession | null;
+  onSession: (session: GovernanceSession | null) => void;
+};
 
-export function GovernanceSignIn({
-  onSession,
-}: {
-  onSession?: (session: GovernanceSession | undefined) => void;
-}) {
+export function GovernanceSignIn({ session, onSession }: SessionProps) {
   const t = useTranslations('governanceSignIn');
-  const extensions = useSyncExternalStore(
-    subscribeWallets,
-    readWallets,
-    serverWallets,
-  );
-  const wallets = Object.entries(extensions).flatMap(([id, extension]) =>
-    typeof extension.enable === 'function' && extension.name
-      ? [{ id, name: extension.name }]
-      : [],
-  );
-  const [walletId, setWalletId] = useState('');
-  const [wallet, setWallet] = useState<CardanoApiWallet>();
-  const [canDrep, setCanDrep] = useState(false);
-  const [session, setSession] = useState<GovernanceSession>();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string>();
-  const acceptWallet = async () => {
-    setPending(true);
-    setError(undefined);
-    try {
-      const extension = window.cardano?.[walletId];
-      if (!extension) throw new Error('wallet_credential_missing');
-      const supportsCip95 = extension.supportedExtensions?.some(
-        ({ cip }) => cip === 95,
-      );
-      const nextWallet = await extension.enable(
-        supportsCip95 ? { extensions: [{ cip: 95 }] } : undefined,
-      );
-      setWallet(nextWallet);
-      if (!walletSupportsGovernance(nextWallet))
-        throw new Error('cip95_required');
-      setCanDrep(
-        await readGovernanceIdentity(nextWallet, 'drep').then(
-          () => true,
-          () => false,
-        ),
-      );
-      const existing = await getGovernanceSession().catch(() => undefined);
-      if (existing) {
-        const identity = await readGovernanceIdentity(
-          nextWallet,
-          existing.role,
-        ).catch(() => undefined);
-        if (identity?.credential === existing.credential) setSession(existing);
-        else await endGovernanceSession();
-      }
-    } catch (failure) {
-      setError(errorCode(failure) ?? 'failed');
-    } finally {
-      setPending(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!wallet || !session) return;
-    let closed = false;
-    const invalidate = async () => {
-      if (closed) return;
-      setSession(undefined);
-      setWallet(undefined);
-      setError('account_changed');
-      await endGovernanceSession().catch(() => undefined);
-    };
-    const check = () => {
-      void readGovernanceIdentity(wallet, session.role).then((identity) => {
-        if (identity.credential !== session.credential) void invalidate();
-      }, invalidate);
-    };
-    window.addEventListener('focus', check);
-    const events = wallet.experimental;
-    const cleanups = (['accountChange', 'networkChange'] as const).map(
-      (event) => {
-        try {
-          const dispose = events?.on?.(event, check);
-          return typeof dispose === 'function'
-            ? dispose
-            : () => events?.off?.(event, check);
-        } catch {
-          return undefined;
-        }
-      },
-    );
-    return () => {
-      closed = true;
-      window.removeEventListener('focus', check);
-      for (const cleanup of cleanups) cleanup?.();
-    };
-  }, [wallet, session]);
-
-  const signIn = async (role: GovernanceRole) => {
-    if (!wallet) return;
-    setPending(true);
-    setError(undefined);
-    try {
-      const next = await signInForGovernance(wallet, role);
-      setSession(next);
-      onSession?.(next);
-    } catch (failure) {
-      setError(errorCode(failure) ?? 'failed');
-    } finally {
-      setPending(false);
-    }
-  };
+  const {
+    isAuthenticated,
+    isAuthenticating,
+    accountInfo,
+    activeProvider,
+    walletApi,
+    requestSignIn,
+  } = useAuth();
+  const stakeAddress = isAuthenticated
+    ? accountInfo?.stakeKeyBech32
+    : undefined;
+  const drepId = stakeAddress ? accountInfo?.dRepInfo?.dRepIdBech32 : undefined;
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-8">
-      <h1 className="text-3xl font-semibold">{t('title')}</h1>
-      <p>{t('intro')}</p>
-      {!wallet && (
-        <>
-          <label htmlFor="governance-wallet">{t('wallet')}</label>
-          <select
-            className="rounded border p-2"
-            id="governance-wallet"
-            value={walletId}
-            onChange={(event) => setWalletId(event.target.value)}
-            disabled={pending}
-          >
-            <option value="">{t('chooseWallet')}</option>
-            {wallets.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <Button disabled={!walletId || pending} onClick={acceptWallet}>
-            {t('connect')}
+    <div className="base_container py-space-6 grid gap-4">
+      <h1 className="type-title-xl">{t('title')}</h1>
+      {!stakeAddress && !session ? (
+        <div className="flex flex-col items-start gap-4">
+          <p>{t('accountIntro')}</p>
+          <Button disabled={isAuthenticating} onClick={() => requestSignIn()}>
+            {t('signIn')}
           </Button>
+        </div>
+      ) : (
+        <RoleProof
+          key={`${activeProvider}:${stakeAddress}:${drepId}`}
+          stakeAddress={stakeAddress}
+          drepId={drepId}
+          wallet={walletApi}
+          offline={activeProvider === AuthMethod.CARDANO_SIGNER}
+          session={session}
+          onSession={onSession}
+        />
+      )}
+    </div>
+  );
+}
+
+function RoleProof({
+  stakeAddress,
+  drepId,
+  wallet,
+  offline,
+  session,
+  onSession,
+}: SessionProps & {
+  stakeAddress?: string;
+  drepId?: string | null;
+  wallet?: CardanoApiWallet;
+  offline: boolean;
+}) {
+  const t = useTranslations('governanceSignIn');
+  const [challenge, setChallenge] = useState<OfflineGovernanceChallenge>();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
+  const attempt = useRef<AbortController | null>(null);
+  const activeChallenge = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      activeChallenge.current = null;
+      attempt.current?.abort();
+    },
+    [],
+  );
+
+  const run = async (perform: (signal: AbortSignal) => Promise<void>) => {
+    if (attempt.current) return;
+    const current = new AbortController();
+    attempt.current = current;
+    setPending(true);
+    setError(undefined);
+    try {
+      await perform(current.signal);
+    } catch (failure) {
+      if (!current.signal.aborted) setError(errorCode(failure) ?? 'failed');
+    } finally {
+      attempt.current = null;
+      if (!current.signal.aborted) setPending(false);
+    }
+  };
+
+  const signIn = (role: GovernanceRole) =>
+    run(async (signal) => {
+      if (!stakeAddress) return;
+      if (offline) {
+        const credential = role === 'drep' ? drepId : stakeAddress;
+        if (!credential) throw new Error('wallet_credential_missing');
+        const next = await requestOfflineGovernanceChallenge(role, credential);
+        signal.throwIfAborted();
+        activeChallenge.current = next.challengeId;
+        setChallenge(next);
+      } else if (wallet) {
+        const next = await signInForGovernance(wallet, role, {
+          stakeAddress,
+          signal,
+        });
+        signal.throwIfAborted();
+        onSession(next);
+      }
+    });
+
+  const canSign = Boolean(
+    stakeAddress && (offline || (wallet && walletSupportsGovernance(wallet))),
+  );
+  const roles: GovernanceRole[] = [];
+  if (canSign && drepId) roles.push('drep');
+  if (canSign && !session) roles.push('delegator');
+
+  return (
+    <div className="grid max-w-xl gap-4">
+      {session && <p role="status">{t('delegatorSession')}</p>}
+      {roles.length > 0 && !challenge && (
+        <>
+          <p>{t('intro')}</p>
+          <div className="flex flex-wrap gap-2">
+            {roles.map((role) => (
+              <Button
+                key={role}
+                disabled={pending}
+                onClick={() => void signIn(role)}
+              >
+                {t(role)}
+              </Button>
+            ))}
+          </div>
         </>
       )}
-      {wallet && walletSupportsGovernance(wallet) && (
-        <div className="flex flex-wrap gap-2">
-          {canDrep && (
-            <Button disabled={pending} onClick={() => signIn('drep')}>
-              {t('drep')}
+      {challenge && (
+        <>
+          <OfflineSigning
+            challenge={{ ...challenge, stakeAddress: challenge.signingAddress }}
+            keyFile={challenge.role === 'drep' ? 'drep.skey' : 'stake.skey'}
+            busy={pending}
+            intro={t('offlineIntro')}
+            onProof={(proof) => {
+              if (activeChallenge.current !== challenge.challengeId) return;
+              void run(async (signal) => {
+                const next = await verifyGovernanceProof(challenge, proof);
+                if (signal.aborted) {
+                  await endGovernanceSession();
+                  return;
+                }
+                activeChallenge.current = null;
+                setChallenge(undefined);
+                onSession(next);
+              });
+            }}
+          />
+          <div>
+            <Button
+              variant="text"
+              disabled={pending}
+              onClick={() => {
+                activeChallenge.current = null;
+                setChallenge(undefined);
+                setError(undefined);
+              }}
+            >
+              {t('backToRoles')}
             </Button>
-          )}
-          <Button disabled={pending} onClick={() => signIn('delegator')}>
-            {t('delegator')}
+          </div>
+        </>
+      )}
+      {session && !challenge && (
+        <div>
+          <Button
+            variant="text"
+            disabled={pending}
+            onClick={() =>
+              void run(async (signal) => {
+                await endGovernanceSession();
+                if (!signal.aborted) onSession(null);
+              })
+            }
+          >
+            {t('disconnect')}
           </Button>
         </div>
       )}
-      {wallet && (
-        <Button
-          disabled={pending}
-          variant="text"
-          onClick={async () => {
-            setPending(true);
-            try {
-              await endGovernanceSession();
-              setSession(undefined);
-              setWallet(undefined);
-              setError(undefined);
-              onSession?.(undefined);
-            } catch {
-              setError('failed');
-            } finally {
-              setPending(false);
-            }
-          }}
-        >
-          {t('disconnect')}
-        </Button>
+      {pending && <p role="status">{t('waiting')}</p>}
+      {stakeAddress && !canSign && !session && (
+        <p role="alert">{t('cip95_required')}</p>
       )}
-      <p role="status">
-        {pending
-          ? t('waiting')
-          : session
-            ? t(session.role === 'drep' ? 'drepSession' : 'delegatorSession')
-            : ''}
-      </p>
       {error && (
         <p role="alert">
           {t(errors.find((code) => code === error) ?? 'failed')}

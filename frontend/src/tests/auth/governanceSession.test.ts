@@ -15,6 +15,7 @@ import {
   readGovernanceIdentity,
   signInForGovernance,
 } from '@/auth/governanceSession';
+import { addressHexToBech32 } from '@/lib/cardano/address';
 import type { CardanoApiWallet } from '@/models/wallet';
 
 const reward = `e0${'11'.repeat(28)}`;
@@ -38,6 +39,18 @@ test('reports a missing stake key instead of a decoding failure', async () => {
   await expect(readGovernanceIdentity(wallet, 'delegator')).rejects.toThrow(
     'wallet_credential_missing',
   );
+});
+
+test('does not ask a different wallet account for a role signature', async () => {
+  const stakeAddress = addressHexToBech32(`e0${'22'.repeat(28)}`);
+  await expect(
+    signInForGovernance(wallet, 'delegator', {
+      stakeAddress,
+      signal: new AbortController().signal,
+    }),
+  ).rejects.toThrow('account_changed');
+  expect(mocks.post).not.toHaveBeenCalled();
+  expect(mocks.signData).not.toHaveBeenCalled();
 });
 
 test('signs the challenge with the key behind the proven credential', async () => {
