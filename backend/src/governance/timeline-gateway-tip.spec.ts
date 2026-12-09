@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GovernanceService } from './governance.service';
 import { resetProfileMetricsCache } from './profile-metrics';
-import { TIMELINE_FIGURES_SQL } from './drep-timeline.sql';
 import { VOTE_FRESHNESS_SQL } from './vote-freshness';
 
 const drep = 'drep_always_abstain';
@@ -18,58 +17,12 @@ const tip = {
   next_cursor: null,
 };
 
-function setup(receiptEpoch?: number) {
-  const coverage =
-    receiptEpoch === undefined
-      ? []
-      : ['delegation', 'undelegation', 'stake_changes'].map((source) => ({
-          source,
-          state: 'verified',
-          range_basis: 'earliest_delegation',
-          from_epoch: 1480,
-          through_epoch: receiptEpoch,
-          through_slot: '5000',
-          through_hash: 'f'.repeat(64),
-          successful_at: new Date().toISOString(),
-        }));
+function setup() {
   const chain = {
     readGatewayGovernance: vi.fn().mockResolvedValue(tip),
   };
-  const query = vi.fn((sql: string): Promise<unknown> => {
-    if (sql === TIMELINE_FIGURES_SQL) return Promise.resolve([{ summary: {} }]);
-    if (sql.includes('FROM timeline_figures_revision r WHERE r.id=1')) {
-      return Promise.resolve([
-        { revision: 'test:1', aliases: [drep], updated_at: null },
-      ]);
-    }
-    if (sql.includes('AS counts')) {
-      return Promise.resolve([
-        {
-          first_epoch: 1480,
-          first_join_epoch: 1480,
-          counts: [],
-          unplaced_vote_count: '0',
-          matching_count: '0',
-        },
-      ]);
-    }
-    if (sql.includes('AS coverage_rows'))
-      return Promise.resolve([
-        {
-          entries: [],
-          coverage_rows: coverage,
-          coverage_first_join_epoch: 1480,
-        },
-      ]);
-    return Promise.resolve([]);
-  });
-  const db = {
-    query,
-    transaction: (
-      _level: string,
-      callback: (manager: { query: typeof query }) => Promise<unknown>,
-    ) => callback({ query }),
-  } as unknown as DataSource;
+  const query = vi.fn((_sql: string): Promise<unknown> => Promise.resolve([]));
+  const db = { query } as unknown as DataSource;
   const service = new GovernanceService(
     db,
     new ConfigService(),
@@ -118,22 +71,13 @@ describe('DRep Timeline chain tip', () => {
     );
   });
 
-  it.each([
-    {
-      epoch: 1501,
-      coverage: { state: 'complete', throughEpoch: 1501, stale: false },
-    },
-    {
-      epoch: 1503,
+  it('never claims complete coverage: the gateway route is not a history attestation', async () => {
+    const { service, query } = setup();
+    expect(await service.getDRepTimeline(drep)).toMatchObject({
       coverage: { state: 'unknown', throughEpoch: null, stale: null },
-    },
-  ])(
-    'checks receipt epoch $epoch against the tip rather than the stake snapshot',
-    async ({ epoch, coverage }) => {
-      const { service } = setup(epoch);
-      expect(await service.getDRepTimeline(drep)).toMatchObject({ coverage });
-    },
-  );
+    });
+    expect(query).not.toHaveBeenCalled();
+  });
 
   it.each(['wrong network', 'unavailable'])(
     'answers 503 without inventing pagination when the gateway tip is %s',
@@ -157,6 +101,30 @@ describe('DRep Timeline chain tip', () => {
       expect(query).not.toHaveBeenCalled();
     },
   );
+
+  it('serves site-only windows without asking the gateway tip', async () => {
+    const { service, chain } = setup();
+    const now = vi
+      .spyOn(Date, 'now')
+      .mockReturnValue(Date.parse('2026-12-05T05:00:00Z'));
+    try {
+      chain.readGatewayGovernance.mockRejectedValue(
+        new Error('gateway offline'),
+      );
+      expect(
+        await service.getDRepTimeline(drep, { sources: 'site' }),
+      ).toMatchObject({
+        source: 'site',
+        firstEpoch: 1502,
+        chainEpoch: null,
+        windowEpoch: 1502,
+        updatedAt: null,
+      });
+      expect(chain.readGatewayGovernance).not.toHaveBeenCalled();
+    } finally {
+      now.mockRestore();
+    }
+  });
 
   it('reads the gateway tip on mainnet too', async () => {
     vi.stubEnv('CARDANO_NETWORK', 'mainnet');

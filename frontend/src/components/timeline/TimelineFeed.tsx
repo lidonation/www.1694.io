@@ -46,6 +46,11 @@ import type { TimelineOpening } from '@/services/requests/getPublicTimeline';
 import { TimelineEntry } from './TimelineEntry';
 import { TimelineEpochGroup } from './TimelineEpochGroup';
 import { TimelineSideColumn } from './TimelineSideColumn';
+import {
+  useArrivalAnchor,
+  useTimelineArrivals,
+} from '@/hooks/useTimelineArrivals';
+import './timeline.css';
 
 const categoryLabels = { va: 'votes', d: 'delegations', n: 'notes' } as const;
 type Direction = 'older' | 'newer';
@@ -146,9 +151,32 @@ function TimelineFeedSession({
     [result.epochs, automatic, selected],
   );
   const displayEpochs = groupEmptyEpochs(epochs);
+  const visibleEntries = useMemo(
+    () => epochs.flatMap((epoch) => epoch.items),
+    [epochs],
+  );
+  const arrivals = useTimelineArrivals(
+    visibleEntries,
+    `${drepId}|${category ?? ''}|${position ?? ''}`,
+  );
+  useArrivalAnchor(feed, visibleEntries.map((entry) => entry.id).join('\n'));
   const ready = !result.isInitialLoad && !!page;
   const hasList =
     ready && page.hasActivity === true && (page.matchingEventCount ?? 0) > 0;
+  const { failedSources = [], pendingSources = [] } = result;
+  const sourceName = (source: string) =>
+    t(source === 'chain' ? 'chainSource' : 'siteSource');
+  const delegationsUnavailable =
+    ready &&
+    !pendingSources.includes('chain') &&
+    !failedSources.includes('chain') &&
+    page.completeness?.delegations?.state === 'unavailable' &&
+    (automatic || selected.includes('d'));
+  // Only unavailable delegations were asked for: that is unknown, not empty.
+  const onlyUnavailable =
+    delegationsUnavailable &&
+    (automatic || (selected.length === 1 && selected[0] === 'd')) &&
+    !page.matchingEventCount;
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -164,8 +192,11 @@ function TimelineFeedSession({
   const missingDetails = hasList && timelineMissingDetails(epochs);
   let status = '';
   if (query.isError && !page) status = t('listError');
-  else if (ready && !page.hasActivity) status = t('noActivity');
+  else if (onlyUnavailable) status = t('delegationsUnavailable');
+  else if (ready && page.hasActivity === false) status = t('noActivity');
   else if (ready && page.matchingEventCount === 0) status = t('noMatches');
+  else if (failedSources.length)
+    status = t('sourceFailed', { source: sourceName(failedSources[0]) });
   else if (query.isFetchNextPageError) status = t('failedOlder');
   else if (query.isFetchPreviousPageError) status = t('failedNewer');
   useEffect(() => {
@@ -498,7 +529,9 @@ function TimelineFeedSession({
           {t('errorHelp')}
         </StatePanel>
       );
-    if (!page?.hasActivity)
+    // Unknown while a source is loading or has failed: never an empty history.
+    if (page?.hasActivity === undefined || onlyUnavailable) return null;
+    if (!page.hasActivity)
       return <StatePanel title={t('noActivity')}>{t('emptyHelp')}</StatePanel>;
     if (page.matchingEventCount === 0)
       return (
@@ -539,6 +572,7 @@ function TimelineFeedSession({
               entry={entry}
               drepId={drepId}
               chainEpoch={page.chainEpoch}
+              arrival={arrivals.get(entry.id)}
             />
           ))}
         </TimelineEpochGroup>
@@ -647,6 +681,33 @@ function TimelineFeedSession({
               </Alert>
             </div>
           )}
+          {failedSources.map((source) => (
+            <div key={source} className="mb-4">
+              <Alert
+                kind="warning"
+                title={t('sourceFailed', { source: sourceName(source) })}
+              >
+                {t('sourceFailedHelp')}{' '}
+                <UiButton
+                  className={control}
+                  disabled={query.isFetching}
+                  onClick={() => void query.refetch()}
+                >
+                  {t('retry')}
+                </UiButton>
+              </Alert>
+            </div>
+          ))}
+          {ready && pendingSources.length ? (
+            <p className="type-caption text-text-secondary mb-4">
+              {t('sourceLoading', { source: sourceName(pendingSources[0]) })}
+            </p>
+          ) : null}
+          {delegationsUnavailable ? (
+            <p className="type-body-small text-text-secondary mb-4">
+              {t('delegationsUnavailable')}
+            </p>
+          ) : null}
           {query.isRefetchError && page && (
             <div className="mb-4">
               <Alert kind="warning" title={t('listError')}>

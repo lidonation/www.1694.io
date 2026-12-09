@@ -1,5 +1,5 @@
 import React from 'react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi, beforeEach } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
@@ -13,6 +13,17 @@ vi.mock('@/lib', () => ({ convertDrepPhraseToCIP105: (id: string) => id }));
 vi.mock('@/services/requests/getDRepTimeline', () => ({
   getDRepTimeline: vi.fn(),
 }));
+
+/** The site source answers empty; each test scripts the chain source. */
+const emptySource = { epochs: [], nextCursor: null, prevCursor: null };
+const chain = vi.fn<typeof getDRepTimeline>();
+beforeEach(() => {
+  vi.mocked(getDRepTimeline).mockImplementation((id, options) =>
+    options?.sources === 'site'
+      ? Promise.resolve(emptySource)
+      : chain(id, options),
+  );
+});
 vi.mock('@/services/requests/getDRepTimelineFigures', () => ({
   getDRepTimelineFigures: vi.fn(),
 }));
@@ -49,7 +60,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 test('starts in parallel; a held figures promise cannot delay list/paging/filter changes', async () => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  vi.mocked(getDRepTimeline).mockResolvedValue(page);
+  chain.mockResolvedValue(page);
   const held = Promise.withResolvers<typeof figures>();
   vi.mocked(getDRepTimelineFigures).mockReturnValue(held.promise);
   const { result, rerender } = renderHook(
@@ -67,16 +78,16 @@ test('starts in parallel; a held figures promise cannot delay list/paging/filter
   expect(getDRepTimelineFigures).toHaveBeenCalledTimes(1);
   expect(result.current.stats.isPending).toBe(true);
   act(() => result.current.list.setCursor('608'));
-  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(chain).toHaveBeenCalledTimes(2));
   rerender({ filter: ['n'] });
-  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(3));
+  await waitFor(() => expect(chain).toHaveBeenCalledTimes(3));
   expect(getDRepTimelineFigures).toHaveBeenCalledTimes(1);
   await act(async () => held.resolve(figures));
   await waitFor(() => expect(result.current.stats.data).toEqual(figures));
 });
 test('failure/retry affects figures only, and a newer list revision invalidates once', async () => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  vi.mocked(getDRepTimeline).mockResolvedValue(page);
+  chain.mockResolvedValue(page);
   vi.mocked(getDRepTimelineFigures)
     .mockRejectedValueOnce(Error('offline'))
     .mockResolvedValueOnce(figures)
@@ -93,7 +104,7 @@ test('failure/retry affects figures only, and a newer list revision invalidates 
   await act(async () => {
     await result.current.stats.refetch();
   });
-  expect(getDRepTimeline).toHaveBeenCalledTimes(1);
+  expect(chain).toHaveBeenCalledTimes(1);
   await waitFor(() =>
     expect(result.current.stats.data?.sourceUpdatedAt).toBe(
       figures.sourceUpdatedAt,
@@ -160,7 +171,7 @@ test('a source change observed while paging refreshes figures, including a gener
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const old = 'a'.repeat(32) + ':20';
   const fresh = 'b'.repeat(32) + ':0';
-  vi.mocked(getDRepTimeline)
+  chain
     .mockResolvedValueOnce({ ...page, figuresRevision: old, chainEpoch: 609 })
     .mockResolvedValueOnce({
       ...page,
@@ -188,7 +199,7 @@ test('a source change observed while paging refreshes figures, including a gener
     expect(result.current.stats.data?.sourceRevision).toBe(old),
   );
   act(() => result.current.list.setCursor('608'));
-  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(chain).toHaveBeenCalledTimes(2));
   await waitFor(() =>
     expect(result.current.stats.data?.sourceRevision).toBe(fresh),
   );

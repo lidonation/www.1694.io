@@ -93,25 +93,33 @@ export function TimelineNumbers({
       )}
       <section className="flex flex-col gap-2">
         <h4 className="type-label">{t('changes')}</h4>
-        <p className="type-caption text-text-secondary">
-          {t('epochRange', {
-            newest: changes.toEpoch,
-            oldest: changes.fromEpoch,
-          })}
-        </p>
-        <FigureBar
-          label={t('joined')}
-          value={changes.joined}
-          total={changes.joined + changes.left}
-        />
-        <FigureBar
-          label={t('left')}
-          value={changes.left}
-          total={changes.joined + changes.left}
-        />
-        <p className="type-body-small">
-          {t('net')} <SignedAdaAmount lovelace={changes.netLovelace} />
-        </p>
+        {changes ? (
+          <>
+            <p className="type-caption text-text-secondary">
+              {t('epochRange', {
+                newest: changes.toEpoch,
+                oldest: changes.fromEpoch,
+              })}
+            </p>
+            <FigureBar
+              label={t('joined')}
+              value={changes.joined}
+              total={changes.joined + changes.left}
+            />
+            <FigureBar
+              label={t('left')}
+              value={changes.left}
+              total={changes.joined + changes.left}
+            />
+            <p className="type-body-small">
+              {t('net')} <SignedAdaAmount lovelace={changes.netLovelace} />
+            </p>
+          </>
+        ) : (
+          <p className="type-body-small text-text-secondary">
+            {t('changesUnavailable')}
+          </p>
+        )}
       </section>
     </div>
   );

@@ -1590,7 +1590,14 @@
     "detailsTitle": "Maelezo hayapo",
     "detailsHelp": "Baadhi ya vichwa au rekodi za hatua hazipatikani. Ukamilifu wa historia ya matukio haujathibitishwa.",
     "refreshHelp": "Maingizo yaliyoonyeshwa yamehifadhiwa. Sasisho halikuweza kupakiwa.",
-    "readNoteByName": "Soma dokezo: {title} na {author}"
+    "readNoteByName": "Soma dokezo: {title} na {author}",
+    "chainSource": "Shughuli za kwenye mnyororo",
+    "siteSource": "Shughuli za 1694.io",
+    "sourceFailed": "{source} hazikuweza kupakiwa.",
+    "sourceFailedHelp": "Baadhi ya shughuli hazikuweza kupakiwa. Maingizo yanayokosekana hayaonyeshwi kama enzi tupu.",
+    "sourceLoading": "Inapakia {source}…",
+    "delegationsUnavailable": "Mabadiliko ya ukabidhi hayaonyeshwi: bado hakuna historia iliyothibitishwa ya kwenye mnyororo kuhusu mabadiliko hayo.",
+    "changesUnavailable": "Haipatikani: bado hakuna historia iliyothibitishwa ya kwenye mnyororo ya mabadiliko ya ukabidhi."
   },
   "votesTab": {
     "title": "Kura",

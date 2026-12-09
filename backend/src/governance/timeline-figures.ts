@@ -1,124 +1,158 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import { ServiceUnavailableException } from '@nestjs/common';
-import type { DataSource } from 'typeorm';
+import { z } from 'zod';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type {
   TimelineFiguresResponse,
   TimelineSummary,
 } from '../common/drep-timeline.contract';
-import { drepIdAliasKey, isVotingOption } from './drep-stake.util';
-import { TIMELINE_FIGURES_SQL } from './drep-timeline.sql';
+import { isVotingOption } from './drep-stake.util';
+import { gatewayFailureReason } from './gateway-failure';
 import { TimelineFiguresCache } from './timeline-figures-cache';
 
-// 1s is ~50x the large fixture's 20ms p95; see the #448 measurement runbook.
-export const FIGURES_STATEMENT_TIMEOUT_MS = 1_000;
+/** Six epochs, the newest being the current one, as the list and the Votes tab count them. */
+export const FIGURE_EPOCHS = 6;
+const PAGE = 100;
+/** 5,000 cast votes per choice; a longer record fails loudly rather than undercount. */
+const MAX_PAGES = 50;
+/** A held answer is re-read after this, so a new vote shows within a minute. */
+export const FIGURES_HOLD_MS = 60_000;
+
+const count = z.number().int().nonnegative();
+const castRow = z.object({
+  vote: z.enum(['yes', 'no', 'abstain']),
+  vote_epoch: count.nullable(),
+  anchor_url: z.string().nullable(),
+});
+const record = z.object({
+  total_items: count,
+  rows: z.array(castRow).max(PAGE),
+});
+
 const caches = new WeakMap<
-  DataSource,
+  BlockfrostService,
   TimelineFiguresCache<TimelineFiguresResponse>
 >();
-interface Context {
-  revision: string;
-  updated_at: Date | string | null;
-  aliases: string[];
-}
-const contextSql = `SELECT r.generation||':'||r.revision::text AS revision,r.updated_at,
-  ARRAY(SELECT DISTINCT drep_id FROM dreps WHERE drep_id=$1 OR
-    ($2::text IS NOT NULL AND length(hex)>=56 AND lower(right(hex,56))=$2)) AS aliases
-  FROM timeline_figures_revision r WHERE r.id=1`;
-class SourceChanged extends Error {}
 
-function figuresIdentity(id: string): { key: string; aliases: string[] } {
+/** CIP-105 key for cache identity; the gateway accepts either form. */
+function figuresIdentity(id: string): string {
   try {
     const drep = DRep.from_bech32(id);
     try {
-      const key = drep.to_bech32(false);
-      return { key, aliases: [...new Set([key, drep.to_bech32(true)])] };
+      return drep.to_bech32(false);
     } finally {
       drep.free();
     }
   } catch {
-    return { key: `id:${id}`, aliases: [id] };
+    return id;
   }
 }
 
+/** Every cast vote of one choice, from the voting record the Votes tab reads. */
+async function castVotes(
+  chain: BlockfrostService,
+  drepId: string,
+  vote: 'yes' | 'no' | 'abstain',
+) {
+  const rows: z.infer<typeof castRow>[] = [];
+  let slot = Number.POSITIVE_INFINITY;
+  let updatedAt = '';
+  let total = 0;
+  for (let page = 0; ; page++) {
+    if (page === MAX_PAGES)
+      throw new Error('DRep voting record exceeds the read bound');
+    const answer = await chain.readGatewayGovernance<unknown>(
+      `drep-voting-record/${drepId}`,
+      { limit: PAGE, offset: page * PAGE, vote },
+    );
+    const data = record.parse(answer.data);
+    if (data.rows.some((row) => row.vote !== vote))
+      throw new Error('DRep voting record ignored its vote filter');
+    if (answer.slot < slot) {
+      slot = answer.slot;
+      updatedAt = answer.updated_at;
+    }
+    if (page > 0 && data.total_items !== total)
+      throw new Error('DRep voting record changed while it was read');
+    total = data.total_items;
+    rows.push(...data.rows);
+    if (rows.length >= total || data.rows.length < PAGE) break;
+  }
+  if (rows.length !== total)
+    throw new Error('DRep voting record changed while it was read');
+  return { rows, slot, updatedAt };
+}
+
+/**
+ * DRep vote figures from the gateway's DRep voting record, the source of the
+ * Votes tab, so the two never disagree. Delegation changes have no verified
+ * gateway history and are reported unavailable, never as zero.
+ */
 export async function loadTimelineFigures(
-  db: DataSource,
+  chain: BlockfrostService,
   network: string,
   voterId: string,
   epoch: number,
 ): Promise<TimelineFiguresResponse> {
-  let cache = caches.get(db);
+  let cache = caches.get(chain);
   if (!cache) {
-    cache = new TimelineFiguresCache();
-    caches.set(db, cache);
+    cache = new TimelineFiguresCache(FIGURES_HOLD_MS);
+    caches.set(chain, cache);
   }
-  const identity = figuresIdentity(voterId);
-  const canonicalDrepId = identity.key;
-  const aliasKey = drepIdAliasKey(voterId);
-  const parameters = [
-    voterId,
-    aliasKey.startsWith('hex:') ? aliasKey.slice(4) : null,
-  ];
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const [context] = await db.query<Context[]>(contextSql, parameters);
-    if (!context)
-      throw new ServiceUnavailableException(
-        'Figures source revision is unavailable',
-      );
-    const key = JSON.stringify([
-      network,
-      canonicalDrepId,
-      epoch,
-      context.revision,
-      'unknown',
-    ]);
-    try {
-      return await cache.get(key, () =>
-        db.transaction('REPEATABLE READ', async (manager) => {
-          await manager.query(
-            `SET LOCAL statement_timeout = '${FIGURES_STATEMENT_TIMEOUT_MS}ms'`,
-          );
-          const [snapshot] = await manager.query<Context[]>(
-            contextSql,
-            parameters,
-          );
-          if (!snapshot || snapshot.revision !== context.revision)
-            throw new SourceChanged();
-          const aliases = [
-            ...new Set([
-              ...identity.aliases,
-              ...snapshot.aliases.filter(
-                (id) => figuresIdentity(id).key === canonicalDrepId,
-              ),
-            ]),
-          ];
-          const [figures] = await manager.query<{ summary: TimelineSummary }[]>(
-            TIMELINE_FIGURES_SQL,
-            [aliases, epoch, isVotingOption(voterId)],
-          );
-          if (!figures?.summary)
-            throw new ServiceUnavailableException(
-              'Figures could not be loaded',
-            );
-          return {
-            summary: figures.summary,
-            network,
-            canonicalDrepId,
-            sourceRevision: snapshot.revision,
-            sourceUpdatedAt:
-              snapshot.updated_at === null
-                ? null
-                : new Date(snapshot.updated_at).toISOString(),
-            epoch,
-            coverage: 'unknown',
-          };
-        }),
-      );
-    } catch (error) {
-      if (error instanceof SourceChanged) continue;
-      throw error;
-    }
-  }
-  throw new ServiceUnavailableException(
-    'Figures source changed; retry shortly',
+  const canonicalDrepId = figuresIdentity(voterId);
+  const fromEpoch = Math.max(0, epoch - (FIGURE_EPOCHS - 1));
+  return cache.get(
+    JSON.stringify([network, canonicalDrepId, epoch]),
+    async () => {
+      if (isVotingOption(voterId))
+        return {
+          summary: { delegationChanges: null },
+          network,
+          canonicalDrepId,
+          sourceRevision: null,
+          sourceUpdatedAt: null,
+          epoch,
+          coverage: 'unknown',
+        };
+      let reads: Awaited<ReturnType<typeof castVotes>>[];
+      try {
+        reads = await Promise.all(
+          (['yes', 'no', 'abstain'] as const).map((vote) =>
+            castVotes(chain, voterId, vote),
+          ),
+        );
+      } catch (error) {
+        throw new ServiceUnavailableException(
+          `Timeline figures are unavailable (${gatewayFailureReason(error)}).`,
+        );
+      }
+      const [yes, no, abstain] = reads.map((read) => read.rows);
+      const cast = [...yes, ...no, ...abstain];
+      const summary: TimelineSummary = {
+        delegationChanges: null,
+        votes: {
+          total: cast.length,
+          yes: yes.length,
+          no: no.length,
+          abstain: abstain.length,
+          withRationale: cast.filter((row) => row.anchor_url !== null).length,
+          byEpoch: Array.from({ length: epoch - fromEpoch + 1 }, (_, i) => ({
+            epoch: fromEpoch + i,
+            count: cast.filter((row) => row.vote_epoch === fromEpoch + i)
+              .length,
+          })),
+        },
+      };
+      const oldest = reads.reduce((a, b) => (b.slot < a.slot ? b : a));
+      return {
+        summary,
+        network,
+        canonicalDrepId,
+        sourceRevision: String(oldest.slot),
+        sourceUpdatedAt: new Date(oldest.updatedAt).toISOString(),
+        epoch,
+        coverage: 'unknown',
+      };
+    },
   );
 }

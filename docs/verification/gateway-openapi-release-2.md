@@ -22,7 +22,7 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 4 | `/api/v0/governance/voting-power/{role}/{credential}` | none | Analytics DRep power history |
 | 5 | `/api/v0/governance/voting-power/drep-summary` | none | Analytics network power history |
 | 6 | `/api/v0/governance/proposals/{tx_hash}/{cert_index}/drep-turnout` | none | Analytics treasury turnout |
-| 7 | `/api/v2/governance/drep-voting-record/{id}` | offset | DRep vote list, locator and participation |
+| 7 | `/api/v2/governance/drep-voting-record/{id}` | offset | DRep vote list, locator and participation; Timeline vote figures |
 | 8 | `/api/v2/governance/drep-vote-anchor` | none | DRep rationale anchor authorization |
 | 9 | `/api/v0/metadata/txs/labels/{label}` | upstream | Worker wallet-link proof label scan |
 | 10 | `/api/v0/metadata/txs/labels/{label}/cbor` | upstream | — |
@@ -62,7 +62,7 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 44 | `/api/v2/governance/note-keys` | live | — |
 | 45 | `/api/v2/governance/dreps/{drep_id}/note-keys` | none | Voting Center note-key publication |
 | 46 | `/api/v2/governance/dreps/{drep_id}/history` | none | — |
-| 47 | `/api/v2/governance/dreps/{drep_id}/timeline` | live | — |
+| 47 | `/api/v2/governance/dreps/{drep_id}/timeline` | live | DRep Timeline chain events |
 | 48 | `/api/v2/governance/dreps/{drep_id}/delegators` | live | — |
 | 49 | `/api/v2/governance/stake/{stake_address}/history` | none | — |
 | 50 | `/api/v2/governance/stake/{stake_address}/delegations` | live | Voter delegation certificates |
@@ -149,8 +149,8 @@ Static inventory of 205 decorated Nest HTTP handlers in `backend/src`. Numbers r
 | GET `/dreps/:id/drep` | — | `drep/drep.controller.ts#getSingle` |
 | POST `/dreps/:id/update` | — | `drep/drep.controller.ts#updateDetails` |
 | GET `/dreps/:stakeKey/profile-data` | — | `drep/drep.controller.ts#getVoterProfileData` |
-| GET `/dreps/:voterId/activity` | 27 | `drep/drep.controller.ts#getDrepActivity` |
-| GET `/dreps/:voterId/activity/figures` | 27 | `drep/drep.controller.ts#getDrepActivityFigures` |
+| GET `/dreps/:voterId/activity` | 3, 27, 34, 35, 37, 47 | `drep/drep.controller.ts#getDrepActivity` |
+| GET `/dreps/:voterId/activity/figures` | 7, 27 | `drep/drep.controller.ts#getDrepActivityFigures` |
 | GET `/dreps/:voterId/claimed-profiles` | — | `drep/drep.controller.ts#getClaimedProfiles` |
 | GET `/dreps/:voterId/delegators` | 27 | `drep/drep.controller.ts#getDrepDelegators` |
 | GET `/dreps/:voterId/gov-actions-votes` | 7 | `drep/drep.controller.ts#getDRepGovActionsVotes` |

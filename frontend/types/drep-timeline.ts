@@ -1,4 +1,7 @@
-import type { DelegationTarget } from '../../backend/src/common/drep-timeline.contract';
+import type {
+  DelegationTarget,
+  TimelineDelegationAvailability,
+} from '../../backend/src/common/drep-timeline.contract';
 
 export interface TimelineApiEntry {
   id: string;
@@ -43,6 +46,11 @@ export interface DRepTimelinePage {
   updatedAt?: string | null;
   epoch?: number | null;
   chainEpoch?: number | null;
+  windowEpoch?: number;
   figuresRevision?: string | null;
-  completeness?: { stakeChanges?: string; unplacedVoteCount?: number };
+  completeness?: {
+    stakeChanges?: string;
+    unplacedVoteCount?: number;
+    delegations?: TimelineDelegationAvailability;
+  };
 }

@@ -16,6 +16,12 @@ const page = (
   firstEpoch: epoch,
   lastEpoch: epoch,
 });
+test('a normal opening does not wait for a merged anonymous response', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json(page(594)));
+  vi.stubGlobal('fetch', fetch);
+  expect(await getPublicTimeline('drep')).toEqual({});
+  expect(fetch).not.toHaveBeenCalled();
+});
 test('server opening uses anonymous no-store transport, exact cursor and translated filters, never forwarding identity', async () => {
   const fetch = vi.fn().mockResolvedValue(
     Response.json(

@@ -2016,7 +2016,14 @@
     "detailsTitle": "Details missing",
     "detailsHelp": "Some action titles or action records are unavailable. Event history coverage has not been verified.",
     "refreshHelp": "The displayed entries have been kept. The update could not be loaded.",
-    "readNoteByName": "Read note: {title} by {author}"
+    "readNoteByName": "Read note: {title} by {author}",
+    "chainSource": "On-chain activity",
+    "siteSource": "1694.io activity",
+    "sourceFailed": "{source} could not be loaded.",
+    "sourceFailedHelp": "Some activity could not be loaded. Missing entries are not shown as empty epochs.",
+    "sourceLoading": "Loading {source}…",
+    "delegationsUnavailable": "Delegation changes are not shown: no verified on-chain history of them is available yet.",
+    "changesUnavailable": "Not available: no verified on-chain history of delegation changes yet."
   },
   "votesTab": {
     "title": "Votes",

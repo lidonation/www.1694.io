@@ -4,6 +4,8 @@ import { snapshotDrepAlias } from './delegator-stake.sql';
 import { loadTimelineFigures } from './timeline-figures';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { loadDRepTimeline } from './drep-timeline';
+import { GatewayDRepTimeline } from './gateway-drep-timeline';
+import { GatewayActions } from './gateway-actions';
 import { cachedChainEpoch } from './profile-metrics';
 import { timelineCoverageNetwork } from './timeline-coverage';
 import type { TimelineOptions } from '../common/drep-timeline.types';
@@ -15,7 +17,7 @@ import {
 import { MAX_NUMBERED_PAGE } from './pinned-drep-directory';
 import type { SearchFilters } from './gateway-governance-search';
 import type { DRepMetadataStatus } from 'src/common/types';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { Drep } from '../entities/governance/drep.entity';
@@ -50,6 +52,10 @@ export class GovernanceService {
     private governanceDataSource: DataSource,
     private configService: ConfigService,
     private blockfrostService: BlockfrostService,
+    @Optional()
+    private drepTimeline = new GatewayDRepTimeline(blockfrostService),
+    /** Action titles are display enrichment; without the reader a vote keeps its ID. */
+    @Optional() private gatewayActions?: GatewayActions,
   ) {}
 
   async getAllDReps(
@@ -313,21 +319,29 @@ export class GovernanceService {
   }
 
   async getDRepTimeline(voterId: string, options: TimelineOptions = {}) {
-    const epoch = await this.gatewayEpoch();
+    const calendar = epochCalendar(this.configService);
+    // Site timestamps can be placed without the gateway or its indexed tip.
+    const epoch =
+      options?.sources === 'site'
+        ? Math.max(0, Math.floor((Date.now() - calendar[0]) / calendar[1]))
+        : await this.gatewayEpoch();
     return loadDRepTimeline(
       this.governanceDataSource,
-      this.blockfrostService,
+      {
+        chain: this.blockfrostService,
+        timeline: this.drepTimeline,
+        actions: this.gatewayActions,
+      },
       voterId,
       epoch,
-      epochCalendar(this.configService),
+      calendar,
       options,
-      epoch,
     );
   }
 
   async getDRepTimelineFigures(voterId: string) {
     return loadTimelineFigures(
-      this.governanceDataSource,
+      this.blockfrostService,
       timelineCoverageNetwork() ?? 'unknown',
       voterId,
       await this.gatewayEpoch(),

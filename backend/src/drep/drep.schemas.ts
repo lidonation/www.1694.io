@@ -2,6 +2,7 @@ import { bech32 } from 'bech32';
 import {
   TIMELINE_DEFAULT_MIN_ITEMS,
   TIMELINE_FILTERS,
+  TIMELINE_SOURCES,
   TIMELINE_MAX_MIN_ITEMS,
 } from '../common/drep-timeline.types';
 import {
@@ -71,6 +72,8 @@ export const drepActivityQuerySchema = z.object({
     .transform((value) => Math.min(value, TIMELINE_MAX_MIN_ITEMS))
     .default(TIMELINE_DEFAULT_MIN_ITEMS),
   loadDirection: z.enum(['older', 'newer']).default('older'),
+  sources: z.enum(TIMELINE_SOURCES).optional(),
+  throughEpoch: intLike.pipe(z.number().int().min(0)).optional(),
 });
 export type DRepActivityQuery = z.output<typeof drepActivityQuerySchema>;
 

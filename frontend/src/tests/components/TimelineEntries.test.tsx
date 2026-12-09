@@ -275,4 +275,16 @@ describe('Timeline entries', () => {
     );
     expect(screen.getByText(/Net voting power/).textContent).toContain('+');
   });
+  test('an arriving entry carries its source for motion, and is otherwise unmarked', () => {
+    const entry = { id: 'chain-registration-a', type: 'registration', ...at };
+    const { container, unmount } = show(entry, { arrival: 'chain' });
+    expect(
+      container.querySelector('[data-entry-id="chain-registration-a"]'),
+    ).toHaveAttribute('data-timeline-arrival', 'chain');
+    unmount();
+    const still = show(entry);
+    expect(
+      still.container.querySelector('[data-entry-id="chain-registration-a"]'),
+    ).not.toHaveAttribute('data-timeline-arrival');
+  });
 });

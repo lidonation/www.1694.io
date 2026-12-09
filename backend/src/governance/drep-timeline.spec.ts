@@ -3,6 +3,7 @@ import {
   parseTimelineCursor,
   selectTimelineEpochs,
   groupTimelineEntries,
+  latestChainVotes,
 } from './drep-timeline';
 import { drepActivityQuerySchema } from '../drep/drep.schemas';
 
@@ -136,5 +137,62 @@ describe('timeline epoch contract', () => {
     expect(groups[0].items.find((i) => i.id === 'c')).toMatchObject({
       total_stake: null,
     });
+  });
+});
+
+describe('independent source windows', () => {
+  const counts = [
+    { epoch: 608, count: 3 },
+    { epoch: 604, count: 1 },
+  ];
+  it('fills exactly to a requested epoch in either direction, clamped to the record', () => {
+    expect(
+      selectTimelineEpochs(counts, 600, 609, 606, 'older', 20, 601),
+    ).toEqual({ start: 601, end: 606 });
+    expect(
+      selectTimelineEpochs(counts, 600, 609, 602, 'newer', 1, 607),
+    ).toEqual({ start: 602, end: 607 });
+    expect(
+      selectTimelineEpochs(counts, 603, 609, 606, 'older', 1, 590),
+    ).toEqual({ start: 603, end: 606 });
+  });
+  it('accepts one source and an exact window, rejects anything else', () => {
+    expect(
+      drepActivityQuerySchema.parse({ sources: 'chain', throughEpoch: '601' }),
+    ).toMatchObject({ sources: 'chain', throughEpoch: 601 });
+    for (const bad of [{ sources: 'both' }, { throughEpoch: '-1' }])
+      expect(() => drepActivityQuerySchema.parse(bad)).toThrow();
+  });
+});
+
+describe('latest chain votes', () => {
+  const event = (n: number, proposal: string) => ({
+    kind: 'vote' as const,
+    key: `k${n}`,
+    tx_hash: 'a'.repeat(64),
+    epoch: 600 + n,
+    slot: n,
+    at: new Date(n).toISOString(),
+    anchor_url: null,
+    anchor_hash: null,
+    proposal_id: proposal,
+    vote: 'yes' as const,
+  });
+  it('keeps only the last vote per action in chain order, and every certificate', () => {
+    const certificate = {
+      ...event(0, 'x'),
+      kind: 'registration' as const,
+      key: 'r',
+      proposal_id: null,
+      vote: null,
+    };
+    expect(
+      latestChainVotes([
+        certificate,
+        event(1, 'a'),
+        event(2, 'b'),
+        event(3, 'a'),
+      ]).map((e) => e.key),
+    ).toEqual(['r', 'k2', 'k3']);
   });
 });

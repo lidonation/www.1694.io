@@ -24,9 +24,11 @@ export async function getPublicTimeline(
   category?: string,
   cursor?: string,
 ): Promise<TimelineOpening> {
+  // Only shared positions need a merged server seed to resolve their epoch.
+  if (!cursor) return {};
+  const requested = timelineCursor(cursor);
+  if (!requested) return { requested: cursor };
   const id = profileLookupId(drepId);
-  const requested = timelineCursor(cursor) ?? cursor;
-  if (cursor && !timelineCursor(cursor)) return { requested: cursor };
   if (!id) return { requested };
   const chips = isVotingOptionView(id)
     ? (['d'] as const)
@@ -59,12 +61,10 @@ export async function getPublicTimeline(
     try {
       page = await read(requested);
     } catch (error) {
-      if (!requested) throw error;
       const latest = await read(undefined);
       if (Number(requested) <= (latest.chainEpoch ?? 0)) throw error;
       page = latest;
     }
-    if (!requested) return { page };
     const requestedEpoch = Number(requested);
     let target = page.epochs.find(
       (epoch) => epoch.epochNo === requestedEpoch && epoch.items.length,

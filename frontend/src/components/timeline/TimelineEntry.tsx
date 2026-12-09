@@ -67,6 +67,8 @@ export interface TimelineEntryProps {
   voteReference?: GovernanceReference;
   omitUnknownStatus?: boolean;
   articleProps?: HTMLAttributes<HTMLElement>;
+  /** Set once when the entry lands after the view first rendered. */
+  arrival?: 'chain' | 'site';
 }
 const short = (value: string) =>
   value.length > 30 ? `${value.slice(0, 16)}…${value.slice(-10)}` : value;
@@ -392,6 +394,7 @@ export function TimelineEntry({
   voteReference,
   omitUnknownStatus = false,
   articleProps,
+  arrival,
 }: TimelineEntryProps) {
   const headingId = useId();
   const Root = articleProps ? 'article' : 'li';
@@ -519,6 +522,7 @@ export function TimelineEntry({
       {...articleProps}
       aria-labelledby={articleProps ? headingId : undefined}
       data-entry-id={entry.id}
+      data-timeline-arrival={arrival}
       className={cx(
         'grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]',
         showAllTimes && 'relative',

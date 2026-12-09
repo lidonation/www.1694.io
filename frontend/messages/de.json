@@ -1590,7 +1590,14 @@
     "detailsTitle": "Details fehlen",
     "detailsHelp": "Einige Aktionstitel oder Aktionsdatensätze sind nicht verfügbar. Die Vollständigkeit des Ereignisverlaufs wurde nicht überprüft.",
     "refreshHelp": "Die angezeigten Einträge bleiben erhalten. Die Aktualisierung konnte nicht geladen werden.",
-    "readNoteByName": "Notiz lesen: {title} von {author}"
+    "readNoteByName": "Notiz lesen: {title} von {author}",
+    "chainSource": "On-Chain-Aktivität",
+    "siteSource": "1694.io-Aktivität",
+    "sourceFailed": "{source} konnte nicht geladen werden.",
+    "sourceFailedHelp": "Ein Teil der Aktivität konnte nicht geladen werden. Fehlende Einträge werden nicht als leere Epochen angezeigt.",
+    "sourceLoading": "{source} wird geladen…",
+    "delegationsUnavailable": "Delegationsänderungen werden nicht angezeigt: Es gibt noch keine verifizierte On-Chain-Historie dafür.",
+    "changesUnavailable": "Nicht verfügbar: Es gibt noch keine verifizierte On-Chain-Historie der Delegationsänderungen."
   },
   "votesTab": {
     "title": "Abstimmungen",
