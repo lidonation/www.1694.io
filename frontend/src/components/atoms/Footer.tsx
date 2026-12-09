@@ -46,7 +46,7 @@ const Footer = () => {
             <Logo variant="stacked" size={64} theme="dark" />
             <p className="type-body-small">{t('siteLine')}</p>
           </div>
-          <nav aria-label={t('explore')}>
+          <nav className="footer-explore" aria-label={t('explore')}>
             <h2 className="type-label">{t('explore')}</h2>
             <ul>
               {footerExploreLinks

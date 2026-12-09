@@ -605,8 +605,15 @@ table.dreps-table .drep_always_no_confidence > td {
   min-width: 0;
 }
 
-.footer-brand {
+.footer-brand,
+.footer-explore {
   grid-column: 1 / -1;
+}
+
+.footer-explore ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
 }
 
 .footer-brand p {
@@ -654,7 +661,7 @@ table.dreps-table .drep_always_no_confidence > td {
 
 @media (min-width: 48rem) {
   .footer-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: 0;
   }
 
@@ -664,6 +671,10 @@ table.dreps-table .drep_always_no_confidence > td {
 
   .footer-brand {
     grid-column: auto;
+  }
+
+  .footer-explore {
+    grid-column: span 2;
   }
 }
 
