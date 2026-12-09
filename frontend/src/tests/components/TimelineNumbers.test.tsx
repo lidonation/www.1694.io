@@ -61,3 +61,18 @@ test('a negative net uses the typographic minus shared with Timeline entries', (
   expect(net.textContent).toContain('\u2212');
   expect(net.textContent).not.toMatch(/-\d/);
 });
+test('delegation changes without a verified source read as unavailable, never as zero', () => {
+  renderUi(
+    <TimelineNumbers summary={{ ...summary, delegationChanges: null }} />,
+  );
+  expect(
+    screen.getByRole('heading', { name: 'Delegation changes' }),
+  ).toBeVisible();
+  expect(
+    screen.getByText(
+      'Not available: no verified on-chain history of delegation changes yet.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText('Joined')).toBeNull();
+  expect(screen.getByText('41')).toBeVisible();
+});

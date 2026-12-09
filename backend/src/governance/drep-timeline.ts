@@ -1,8 +1,9 @@
-import { STAKE_CHANGE_COVERAGE_SQL } from './delegator-stake.sql';
 import { loadGovernanceTallies } from './governance-tally-source';
-import { drepReadNetwork } from './stake-epoch-source';
 import type { EpochCalendar } from '../common/epoch-calendar';
-import { BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { EpochGroup } from '../common/types';
@@ -11,21 +12,25 @@ import {
   TIMELINE_MAX_MIN_ITEMS,
   type TimelineOptions,
   type DRepTimelineEntry,
+  type TimelineDelegationAvailability,
+  type TimelineFilter,
 } from '../common/drep-timeline.types';
+import type { TimelineCoverage } from '../common/timeline-coverage.contract';
 import { isVotingOption } from './drep-stake.util';
 import { resolveTimelineAliases } from './timeline-aliases';
 import { resolveNoteVisibility } from '../note/note-visibility';
-import { timelineRecordSql } from './drep-timeline.sql';
-import { getVoteFreshness } from './vote-freshness';
+import { TIMELINE_SITE_SQL } from './drep-timeline.sql';
+import type {
+  ChainTimelineEvent,
+  ChainTimelineRead,
+  GatewayDRepTimeline,
+} from './gateway-drep-timeline';
+import type { GatewayActions } from './gateway-actions';
 import {
-  aggregateTimelineCoverage,
-  timelineCoverageNetwork,
-} from './timeline-coverage';
-import type { TimelineSourceCoverage } from '../common/timeline-coverage.contract';
-
-// Record start and coverage start must use the same public first-event boundary.
-const FIRST_REGISTRATION_EPOCH_SQL = `(SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='registration' AND epoch <= $4::integer)`;
-const FIRST_DELEGATION_EPOCH_SQL = `(SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='delegation' AND epoch <= $4::integer)`;
+  readActionSummaries,
+  type ActionSummary,
+} from '../governance-actions/action-summaries';
+import { canonicalActionId, resolveActionId } from './action-id';
 
 export function parseTimelineCursor(
   cursor: string | undefined,
@@ -40,6 +45,11 @@ export function parseTimelineCursor(
   return epoch;
 }
 
+/**
+ * The epoch window of one page. `through` asks for an exact window from the
+ * anchor to that epoch, so a second source can fill the same epochs another
+ * source already returned.
+ */
 export function selectTimelineEpochs(
   counts: { epoch: number; count: number }[],
   first: number,
@@ -47,9 +57,14 @@ export function selectTimelineEpochs(
   anchor: number,
   direction: 'older' | 'newer',
   minimum: number,
+  through?: number,
 ): { start: number; end: number } {
   const step = direction === 'older' ? -1 : 1;
   const from = Math.max(first, anchor);
+  if (through !== undefined) {
+    const to = Math.min(current, Math.max(first, through));
+    return { start: Math.min(from, to), end: Math.max(from, to) };
+  }
   const byEpoch = new Map(counts.map((row) => [row.epoch, row.count]));
   let count = 0;
   let last = from;
@@ -151,58 +166,120 @@ export function groupTimelineEntries(
   return groups;
 }
 
-interface RecordInfo {
-  figures_revision: string | null;
-  registration_epoch: number | null;
-  first_epoch: number | null;
-  first_join_epoch: number | null;
-  unplaced_vote_count: string;
-  has_activity: boolean;
-  matching_count: string;
-  counts: { epoch: number; count: number }[];
+/** A placed entry with the Show filter it answers to; `null` matches only an unfiltered view. */
+interface Placed {
+  entry: DRepTimelineEntry;
+  filter: TimelineFilter | null;
 }
-export async function loadDRepTimeline(
-  db: DataSource,
-  chain: BlockfrostService,
-  voterId: string,
-  current: number,
-  calendar: EpochCalendar,
-  options: TimelineOptions = {},
-  observedGatewayEpoch?: number,
-) {
-  const cursor = parseTimelineCursor(options.cursor, current);
-  const aliases = await resolveTimelineAliases(db, voterId);
-  const automatic = isVotingOption(voterId);
-  const visibility = automatic
-    ? ['everyone']
-    : await resolveNoteVisibility(db, aliases, options.readerStakeKey);
-  const parameters = [
-    aliases,
-    visibility,
-    options.filterValues ?? [],
-    current,
-    calendar,
-    automatic,
-    drepReadNetwork() ?? null,
-  ];
-  const [record] = await db.query<RecordInfo[]>(
-    `${timelineRecordSql()}
-    SELECT (SELECT generation||':'||revision::text FROM timeline_figures_revision WHERE id=1) AS figures_revision,
-      ${FIRST_REGISTRATION_EPOCH_SQL} AS registration_epoch,
-      (SELECT MIN(epoch) FROM canonical WHERE epoch BETWEEN 0 AND $4::integer) AS first_epoch,
-      ${FIRST_DELEGATION_EPOCH_SQL} AS first_join_epoch,
-      (EXISTS(SELECT 1 FROM canonical) OR (NOT $6::boolean AND EXISTS(SELECT 1 FROM proposal_votes WHERE voter=ANY($1) AND lower(voter_role)='drep' AND lower(vote) IN ('yes','no','abstain')))) AS has_activity,
-      (SELECT COUNT(DISTINCT proposal_id)::text FROM proposal_votes WHERE NOT $6::boolean AND voter=ANY($1) AND lower(voter_role)='drep' AND block_time IS NULL) AS unplaced_vote_count,
-      (SELECT COUNT(*)::text FROM filtered) AS matching_count,
-      COALESCE((SELECT JSON_AGG(c ORDER BY epoch DESC) FROM (SELECT epoch,COUNT(*)::integer AS count FROM filtered GROUP BY epoch) c),'[]') AS counts`,
-    parameters,
+const PROFILE_TYPES: Record<
+  Exclude<ChainTimelineEvent['kind'], 'vote'>,
+  string
+> = {
+  registration: 'registration',
+  retirement: 'retirement',
+  update: 'metadata_update',
+};
+const STATUS: Record<ActionSummary['status'], string> = {
+  voting: 'voting_open',
+  ratified: 'ratified',
+  enacted: 'enacted',
+  expired: 'expired',
+  dropped: 'dropped',
+};
+const titleCase = (vote: string) => vote[0].toUpperCase() + vote.slice(1);
+
+/** The latest vote per action; a replaced vote is superseded, as on the Votes tab. */
+export function latestChainVotes(
+  events: ChainTimelineEvent[],
+): ChainTimelineEvent[] {
+  const latest = new Map<string, ChainTimelineEvent>();
+  for (const event of events)
+    if (event.kind === 'vote') latest.set(event.proposal_id, event);
+  return events.filter(
+    (event) => event.kind !== 'vote' || latest.get(event.proposal_id) === event,
   );
-  const registrationEpoch = automatic ? null : record.registration_epoch;
-  const recordStart = automatic
-    ? record.first_join_epoch
-    : (registrationEpoch ?? record.first_epoch);
-  const start = Math.min(current, recordStart ?? record.first_epoch ?? current);
-  const direction = options.loadDirection ?? 'older';
+}
+
+/** Chain entries in the shape the Timeline already renders. */
+export function chainTimelineEntries(
+  events: ChainTimelineEvent[],
+  actions: Map<string, ActionSummary>,
+): Placed[] {
+  return latestChainVotes(events).map((event) => {
+    const base = {
+      id: event.key,
+      eventType: event.kind === 'vote' ? 'vote' : PROFILE_TYPES[event.kind],
+      origin: 'chain' as const,
+      timestamp: new Date(event.at).toISOString(),
+      epochNo: event.epoch,
+      epoch: event.epoch,
+      txHash: event.tx_hash,
+    };
+    if (event.kind !== 'vote')
+      return {
+        filter: null,
+        entry: {
+          ...base,
+          type: PROFILE_TYPES[event.kind],
+          tx_hash: event.tx_hash,
+        },
+      };
+    const ref = resolveActionId(event.proposal_id);
+    const action = actions.get(ref);
+    const id = canonicalActionId(ref);
+    return {
+      filter: 'voting_activity',
+      entry: {
+        ...base,
+        type: 'voting_activity',
+        time_voted: base.timestamp,
+        vote: titleCase(event.vote),
+        gov_action_proposal_id: id,
+        governance_type: action?.governanceType ?? null,
+        rationale:
+          event.anchor_url === null
+            ? null
+            : { url: event.anchor_url, hash: event.anchor_hash },
+        action: {
+          id,
+          type: action?.governanceType ?? null,
+          title: action?.title ?? null,
+          status: action ? STATUS[action.status] : 'unknown',
+        },
+        proposal: {
+          title: action?.title ?? null,
+          abstract: null,
+          type: action?.governanceType ?? null,
+          txHash: action?.txHash ?? ref.split('#')[0],
+        },
+        expiration_epoch: action?.expirationEpoch ?? null,
+        ratified_epoch: action?.ratifiedEpoch ?? null,
+        enacted_epoch: action?.enactedEpoch ?? null,
+        dropped_epoch: action?.droppedEpoch ?? null,
+        expired_epoch: action?.expiredEpoch ?? null,
+      },
+    };
+  });
+}
+
+/** Window, filter and group placed entries into one page of epochs. */
+function windowEntries(
+  placed: Placed[],
+  filters: string[],
+  start: number,
+  current: number,
+  cursor: number,
+  options: TimelineOptions,
+) {
+  const matching = placed.filter(
+    ({ entry, filter }) =>
+      entry.epochNo >= start &&
+      entry.epochNo <= current &&
+      (!filters.length || (filter !== null && filters.includes(filter))),
+  );
+  const byEpoch = new Map<number, number>();
+  for (const { entry } of matching)
+    byEpoch.set(entry.epochNo, (byEpoch.get(entry.epochNo) ?? 0) + 1);
   const minimum = Math.max(
     1,
     Math.min(
@@ -211,71 +288,183 @@ export async function loadDRepTimeline(
     ),
   );
   const range = selectTimelineEpochs(
-    record.counts,
+    [...byEpoch].map(([epoch, count]) => ({ epoch, count })),
     start,
     current,
     cursor,
-    direction,
+    options.loadDirection ?? 'older',
     minimum,
+    options.throughEpoch,
   );
-  // Figures are delivered by their own API, never on the list critical path.
-  const [[snapshot], chainEpoch] = await Promise.all([
-    db.query<
-      {
-        entries: { entry: DRepTimelineEntry }[];
-        stake_complete: boolean;
-        coverage_rows: TimelineSourceCoverage[];
-        coverage_registration_epoch: number | null;
-        coverage_first_join_epoch: number | null;
-      }[]
-    >(
-      `${timelineRecordSql()}
-    SELECT COALESCE((SELECT JSON_AGG(JSON_BUILD_OBJECT('entry',entry) ORDER BY timestamp DESC,id DESC)
-      FROM filtered WHERE epoch BETWEEN $8::integer AND $9::integer),'[]') AS entries,
-      (${STAKE_CHANGE_COVERAGE_SQL}) AS stake_complete,
-      ${FIRST_REGISTRATION_EPOCH_SQL} AS coverage_registration_epoch,
-      ${FIRST_DELEGATION_EPOCH_SQL} AS coverage_first_join_epoch,
-      COALESCE((SELECT jsonb_agg(c) FROM (SELECT source,state,range_basis,from_epoch,through_epoch,through_slot::text AS through_slot,through_hash,successful_at
-        FROM timeline_source_coverage WHERE network=$10::text AND drep_id=ANY($1::text[])) c),'[]'::jsonb) AS coverage_rows`,
-      [...parameters, range.start, range.end, timelineCoverageNetwork()],
-    ),
-    observedGatewayEpoch ??
-      getVoteFreshness(db, chain).then((freshness) => freshness.chainEpoch),
+  return {
+    range,
+    matching: matching.length,
+    entries: matching
+      .filter(
+        ({ entry }) =>
+          entry.epochNo >= range.start && entry.epochNo <= range.end,
+      )
+      .map(({ entry }) => entry),
+  };
+}
+
+interface SiteRow {
+  epoch: number;
+  filter: 'profile' | 'note';
+  entry: DRepTimelineEntry;
+}
+/** Site claims and notes; a note is read only within the reader's resolved audience. */
+export const TIMELINE_SITE_MAX = 10_000;
+async function loadSiteEntries(
+  db: DataSource,
+  voterId: string,
+  current: number,
+  calendar: EpochCalendar,
+  options: TimelineOptions,
+): Promise<Placed[]> {
+  if (isVotingOption(voterId)) return [];
+  const aliases = await resolveTimelineAliases(db, voterId);
+  const visibility = await resolveNoteVisibility(
+    db,
+    aliases,
+    options.readerStakeKey,
+  );
+  const rows = await db.query<SiteRow[]>(TIMELINE_SITE_SQL, [
+    aliases,
+    visibility,
+    current,
+    calendar,
+    TIMELINE_SITE_MAX + 1,
   ]);
-  const entries = snapshot.entries;
+  if (rows.length > TIMELINE_SITE_MAX)
+    throw new ServiceUnavailableException(
+      'This DRep has more 1694.io events than one Timeline read allows.',
+    );
+  return rows.map((row) => ({
+    entry: row.entry,
+    filter: row.filter === 'note' ? 'note' : null,
+  }));
+}
+
+async function loadChainEntries(
+  timeline: GatewayDRepTimeline,
+  actions: GatewayActions | undefined,
+  voterId: string,
+  current: number,
+): Promise<{ read: ChainTimelineRead | null; placed: Placed[] }> {
+  // Automatic options have only delegations, which have no verified gateway history.
+  if (isVotingOption(voterId)) return { read: null, placed: [] };
+  const read = await timeline.read(voterId);
+  const refs = latestChainVotes(read.events).flatMap((event) =>
+    event.kind === 'vote' ? [resolveActionId(event.proposal_id)] : [],
+  );
+  const summaries =
+    refs.length && actions
+      ? await readActionSummaries(actions, refs, current).catch(
+          () => new Map<string, ActionSummary>(),
+        )
+      : new Map<string, ActionSummary>();
+  return { read, placed: chainTimelineEntries(read.events, summaries) };
+}
+
+export interface TimelineSources {
+  chain: BlockfrostService;
+  timeline: GatewayDRepTimeline;
+  actions?: GatewayActions;
+}
+/** Neither the gateway nor any app table has a verified delegation-movement history. */
+const DELEGATIONS_UNAVAILABLE: TimelineDelegationAvailability = {
+  state: 'unavailable',
+};
+
+export async function loadDRepTimeline(
+  db: DataSource,
+  sources: TimelineSources,
+  voterId: string,
+  current: number,
+  calendar: EpochCalendar,
+  options: TimelineOptions = {},
+) {
+  const cursor = parseTimelineCursor(options.cursor, current);
+  const source = options.sources ?? 'all';
+  const direction = options.loadDirection ?? 'older';
+  if (options.throughEpoch !== undefined) {
+    if (
+      options.throughEpoch > current ||
+      (direction === 'older'
+        ? options.throughEpoch > cursor
+        : options.throughEpoch < cursor)
+    )
+      throw new BadRequestException(
+        'throughEpoch must lie beyond the cursor in the load direction',
+      );
+  }
+  const [chain, site] = await Promise.all([
+    source === 'site'
+      ? null
+      : loadChainEntries(sources.timeline, sources.actions, voterId, current),
+    source === 'chain'
+      ? null
+      : loadSiteEntries(db, voterId, current, calendar, options),
+  ]);
+  const placed = [...(chain?.placed ?? []), ...(site ?? [])];
+  const registrations = (chain?.read?.events ?? []).filter(
+    (event) => event.kind === 'registration',
+  );
+  const registrationEpoch = registrations.length
+    ? Math.min(...registrations.map((event) => event.epoch))
+    : null;
+  const firstEpoch = placed.length
+    ? Math.min(...placed.map(({ entry }) => entry.epochNo))
+    : null;
+  // A chain record starts at registration; 1694.io events alone start at their first.
+  const recordStart = chain ? registrationEpoch : firstEpoch;
+  const start = Math.max(
+    0,
+    Math.min(current, recordStart ?? firstEpoch ?? current),
+  );
+  const page = windowEntries(
+    placed,
+    options.filterValues ?? [],
+    start,
+    current,
+    cursor,
+    options,
+  );
+  const { range } = page;
   const tallies = await loadGovernanceTallies(
     db,
-    chain,
-    entries
-      .map(({ entry }) => entry.action?.id)
-      .filter((id): id is string => id !== undefined),
+    sources.chain,
+    page.entries.flatMap((entry) => (entry.action ? [entry.action.id] : [])),
   );
-  for (const { entry } of entries) {
+  for (const entry of page.entries) {
     const tally = entry.action && tallies.get(entry.action.id);
     if (tally) Object.assign(entry, tally);
   }
   const epochs = groupTimelineEntries(
-    entries.map((row) => row.entry),
+    page.entries,
     range.start,
     range.end,
     calendar,
   );
-  const evidence = snapshot.coverage_rows ?? [];
-  const coverage = aggregateTimelineCoverage(
-    evidence,
-    automatic
-      ? (snapshot.coverage_first_join_epoch ?? null)
-      : (snapshot.coverage_registration_epoch ?? null),
-    chainEpoch,
-    automatic,
-  );
+  const read = chain?.read ?? null;
+  const coverage: TimelineCoverage = {
+    // The DRep route is not a history attestation; nothing here proves completeness.
+    state: 'unknown',
+    fromEpoch: recordStart,
+    throughEpoch: null,
+    updatedAt: null,
+    stale: null,
+  };
   return {
-    updatedAt: coverage.updatedAt,
-    epoch: coverage.throughEpoch,
+    source,
+    updatedAt: read?.updatedAt ?? null,
+    epoch: read?.epoch ?? null,
     coverage,
-    chainEpoch,
+    chainEpoch: source === 'site' ? null : current,
+    windowEpoch: current,
     freshnessReason:
-      coverage.updatedAt === null
+      chain && read === null
         ? ('timeline_sync_marker_unavailable' as const)
         : null,
     epochs: direction === 'newer' ? epochs.toReversed() : epochs,
@@ -286,19 +475,19 @@ export async function loadDRepTimeline(
     emptyEpochs: epochs
       .filter((epoch) => epoch.items.length === 0)
       .map((epoch) => epoch.epochNo),
-    hasActivity: record.has_activity,
-    matchingEventCount: Number(record.matching_count),
-    figuresRevision: record.figures_revision,
+    hasActivity: placed.length > 0,
+    matchingEventCount: page.matching,
+    // The figures hook re-reads its source when the list was read at a later slot.
+    figuresRevision: read ? String(read.slot) : null,
     nextCursor: range.start > start ? String(range.start - 1) : null,
     prevCursor: range.end < current ? String(range.end + 1) : null,
     appliedStartTime: calendar[0] + range.start * calendar[1],
     appliedEndTime: calendar[0] + (range.end + 1) * calendar[1],
     entries: [] as DRepTimelineEntry[],
     completeness: {
-      stakeChanges: snapshot.stake_complete
-        ? ('available' as const)
-        : ('unavailable' as const),
-      unplacedVoteCount: Number(record.unplaced_vote_count),
+      stakeChanges: 'unavailable' as const,
+      delegations: DELEGATIONS_UNAVAILABLE,
+      unplacedVoteCount: 0,
     },
   };
 }

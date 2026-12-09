@@ -3,6 +3,7 @@ import type {
   DelegationTarget,
   StakeChangeFields,
   TimelineOrigin,
+  TimelineSource,
 } from './drep-timeline.contract';
 import type {
   ActivityItem,
@@ -18,6 +19,10 @@ export interface TimelineOptions {
   filterValues?: string[];
   minItems?: number;
   loadDirection?: 'older' | 'newer';
+  /** One independent source; both, merged, when absent. */
+  sources?: TimelineSource;
+  /** Exact window from the cursor to this epoch, so a second source can fill the same epochs. */
+  throughEpoch?: number;
   /** Resolved only by JwtStrategy, never from a query parameter. */
   readerStakeKey?: string;
 }

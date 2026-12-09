@@ -145,7 +145,21 @@ describe('canonical tally across API consumers', () => {
                 }
               : route === 'votes'
                 ? []
-                : { network: 'preview' },
+                : route === 'dreps/d/timeline'
+                  ? [
+                      {
+                        kind: 'vote',
+                        tx_hash: 'b'.repeat(64),
+                        epoch: 30,
+                        slot: 1,
+                        at: event.timestamp.toISOString(),
+                        anchor_url: null,
+                        anchor_hash: null,
+                        proposal_id: id,
+                        vote: 'yes',
+                      },
+                    ]
+                  : { network: 'preview' },
           ),
         ),
       ),

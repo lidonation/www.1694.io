@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -21,6 +21,17 @@ vi.mock('@/lib', () => ({ convertDrepPhraseToCIP105: (id: string) => id }));
 vi.mock('@/services/requests/getDRepTimeline', () => ({
   getDRepTimeline: vi.fn(),
 }));
+
+/** The site source answers empty; each test scripts the chain source. */
+const emptySource = { epochs: [], nextCursor: null, prevCursor: null };
+const chain = vi.fn<typeof getDRepTimeline>();
+beforeEach(() => {
+  vi.mocked(getDRepTimeline).mockImplementation((id, options) =>
+    options?.sources === 'site'
+      ? Promise.resolve(emptySource)
+      : chain(id, options),
+  );
+});
 let client: QueryClient;
 afterEach(() => {
   client?.clear();
@@ -60,7 +71,7 @@ test('signing out clears restricted entries immediately, and ignores a late olde
     expiresAt: '2030-01-01T00:00:00Z',
   });
   const pending = Promise.withResolvers<ReturnType<typeof response>>();
-  vi.mocked(getDRepTimeline)
+  chain
     .mockResolvedValueOnce({ ...response('restricted'), nextCursor: '608' })
     .mockReturnValueOnce(pending.promise)
     .mockResolvedValueOnce(response('public'));
@@ -72,7 +83,7 @@ test('signing out clears restricted entries immediately, and ignores a late olde
     expect(result.current.epochs[0]?.items[0]?.id).toBe('restricted'),
   );
   act(() => result.current.setCursor('608'));
-  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(chain).toHaveBeenCalledTimes(2));
   act(() => {
     clearSession();
     auth.isAuthenticated = false;
@@ -87,7 +98,7 @@ test('signing out clears restricted entries immediately, and ignores a late olde
 });
 test('sign-in, wallet switch and a renewed same-wallet session each refetch independently', async () => {
   auth.isAuthenticated = false;
-  vi.mocked(getDRepTimeline)
+  chain
     .mockResolvedValueOnce(response('public'))
     .mockResolvedValueOnce(response('owner'))
     .mockResolvedValueOnce(response('other'))
@@ -114,14 +125,12 @@ test('sign-in, wallet switch and a renewed same-wallet session each refetch inde
       expect(result.current.epochs[0]?.items[0]?.id).toBe(id),
     );
   }
-  expect(getDRepTimeline).toHaveBeenCalledTimes(4);
+  expect(chain).toHaveBeenCalledTimes(4);
 });
 
 test('signed-out rendering withholds a restricted response while cookie logout is still completing', async () => {
   auth.isAuthenticated = false;
-  vi.mocked(getDRepTimeline).mockResolvedValueOnce(
-    response('stale-cookie-secret'),
-  );
+  chain.mockResolvedValueOnce(response('stale-cookie-secret'));
   const { result } = renderHook(() => useGetDRepTimelineQuery('drep'), {
     wrapper: harness(),
   });
@@ -135,7 +144,7 @@ test('anonymous server seed opens at its cursor and is never reused after a sign
   auth.isAuthenticated = false;
   const seed = { ...response('public'), nextCursor: '608' };
   const pending = Promise.withResolvers<ReturnType<typeof response>>();
-  vi.mocked(getDRepTimeline).mockReturnValue(pending.promise);
+  chain.mockReturnValue(pending.promise);
   const { result, rerender } = renderHook(
     () =>
       useGetDRepTimelineQuery('drep', undefined, 20, {
@@ -145,7 +154,7 @@ test('anonymous server seed opens at its cursor and is never reused after a sign
     { wrapper: harness() },
   );
   expect(result.current.epochs[0]?.items[0]?.id).toBe('public');
-  expect(getDRepTimeline).not.toHaveBeenCalled();
+  expect(chain).not.toHaveBeenCalled();
   act(() => {
     startSession({
       stakeKey: 'owner',
@@ -161,20 +170,20 @@ test('anonymous server seed opens at its cursor and is never reused after a sign
     expect(result.current.epochs[0]?.items[0]?.id).toBe('owner-secret'),
   );
   const logout = Promise.withResolvers<ReturnType<typeof response>>();
-  vi.mocked(getDRepTimeline).mockReturnValue(logout.promise);
+  chain.mockReturnValue(logout.promise);
   act(() => {
     clearSession();
     auth.isAuthenticated = false;
     rerender();
   });
   expect(result.current.epochs).toEqual([]);
-  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(chain).toHaveBeenCalledTimes(2));
 });
 
 test('changing filters from a latest-page server seed fetches the filtered record instead of reseeding unfiltered counts', async () => {
   auth.isAuthenticated = false;
   const seed = { ...response('public'), matchingEventCount: 500 };
-  vi.mocked(getDRepTimeline).mockResolvedValue({
+  chain.mockResolvedValue({
     ...response('filtered'),
     matchingEventCount: 2,
   });
@@ -193,7 +202,7 @@ test('changing filters from a latest-page server seed fetches the filtered recor
   );
   expect(result.current.firstPage?.matchingEventCount).toBe(500);
   rerender({ filters: ['n'], initialPage: undefined });
-  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledOnce());
+  await waitFor(() => expect(chain).toHaveBeenCalledOnce());
   await waitFor(() =>
     expect(result.current.firstPage?.matchingEventCount).toBe(2),
   );

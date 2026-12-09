@@ -1,4 +1,4 @@
-import { test, expect, afterEach, vi } from 'vitest';
+import { test, expect, afterEach, vi, beforeEach } from 'vitest';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
@@ -36,6 +36,17 @@ vi.mock('@/services/requests/oAuthQueries', () => ({
 vi.mock('@/services/requests/getDRepTimeline', () => ({
   getDRepTimeline: vi.fn(),
 }));
+
+/** The site source answers empty; each test scripts the chain source. */
+const emptySource = { epochs: [], nextCursor: null, prevCursor: null };
+const chain = vi.fn<typeof getDRepTimeline>();
+beforeEach(() => {
+  vi.mocked(getDRepTimeline).mockImplementation((id, options) =>
+    options?.sources === 'site'
+      ? Promise.resolve(emptySource)
+      : chain(id, options),
+  );
+});
 
 const clients: QueryClient[] = [];
 function harness() {
@@ -91,12 +102,12 @@ test('an enabled query reports loading until its first result arrives', async ()
 
 test('timeline pages still merge and deduplicate epochs/items after query callback removal', async () => {
   const { wrapper, client } = harness();
-  vi.mocked(getDRepTimeline)
+  chain
     .mockResolvedValueOnce({
       epochs: [
         Object.freeze({ epochNo: 10, items: Object.freeze([{ id: 'a' }]) }),
       ],
-      nextCursor: 'older',
+      nextCursor: '9',
       prevCursor: null,
     })
     .mockResolvedValueOnce({
@@ -111,7 +122,7 @@ test('timeline pages still merge and deduplicate epochs/items after query callba
     wrapper,
   });
   await waitFor(() => expect(result.current.epochs).toHaveLength(1));
-  act(() => result.current.setCursor('older'));
+  act(() => result.current.setCursor('9'));
   await waitFor(() => expect(result.current.epochs).toHaveLength(2));
   expect(result.current.epochs[0].items.map((item) => item.id)).toEqual([
     'a',

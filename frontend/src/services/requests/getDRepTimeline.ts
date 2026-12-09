@@ -2,6 +2,7 @@ import {
   TIMELINE_DEFAULT_MIN_ITEMS,
   TIMELINE_FILTERS,
   type TimelineFilter,
+  type TimelineSource,
 } from '../../../../backend/src/common/drep-timeline.contract';
 import axiosInstance from '../axiosInstance';
 import { urls } from '@/constants/urls';
@@ -24,6 +25,10 @@ export interface TimelineRequestOptions {
   filterValues?: string[];
   minItems?: number;
   loadDirection?: 'older' | 'newer';
+  /** One independent source; the API merges both when absent. */
+  sources?: TimelineSource;
+  /** Exact window from the cursor to this epoch, to fill what another source returned. */
+  throughEpoch?: number;
   signal?: AbortSignal;
 }
 export const getDRepTimeline = async (
@@ -35,6 +40,9 @@ export const getDRepTimeline = async (
     loadDirection: options.loadDirection ?? 'older',
   });
   if (options.cursor !== undefined) params.set('cursor', options.cursor);
+  if (options.sources) params.set('sources', options.sources);
+  if (options.throughEpoch !== undefined)
+    params.set('throughEpoch', String(options.throughEpoch));
   // Unknown chips (stale or hand-edited URLs) are dropped: the API rejects them.
   for (const chip of options.filterValues?.flatMap((value) =>
     value.split(','),

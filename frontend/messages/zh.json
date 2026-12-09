@@ -1590,7 +1590,14 @@
     "detailsTitle": "缺少详情",
     "detailsHelp": "部分行动标题或行动记录不可用。事件历史的覆盖范围尚未核实。",
     "refreshHelp": "已保留当前显示的条目。无法加载更新。",
-    "readNoteByName": "阅读笔记：{title}，作者：{author}"
+    "readNoteByName": "阅读笔记：{title}，作者：{author}",
+    "chainSource": "链上活动",
+    "siteSource": "1694.io 活动",
+    "sourceFailed": "无法加载{source}。",
+    "sourceFailedHelp": "部分活动无法加载。缺失的条目不会显示为空的纪元。",
+    "sourceLoading": "正在加载{source}…",
+    "delegationsUnavailable": "未显示委托变更：目前还没有经过验证的链上委托变更历史。",
+    "changesUnavailable": "不可用：目前还没有经过验证的链上委托变更历史。"
   },
   "votesTab": {
     "title": "投票",
