@@ -10,6 +10,7 @@ import { isAxiosError } from 'axios';
 import { bech32 } from 'bech32';
 import { firstValueFrom } from 'rxjs';
 import { z } from 'zod';
+import { gatewayEnvelope } from '../blockfrost/gateway-governance';
 import { RequestBudget } from '../blockfrost/request-budget';
 import { MAX_ADA_SUPPLY_LOVELACE } from '../common/ada-supply';
 import { nonNegativeIntLike } from '../common/validation/primitives';
@@ -320,7 +321,17 @@ export class DRepVotingPowerHistoryService {
           maxContentLength: 65536,
         }),
       );
-      const result = decode(data);
+      const envelope = gatewayEnvelope<Record<string, unknown> | unknown[]>(
+        path,
+        data,
+        this.config.get<string>('CARDANO_NETWORK'),
+      );
+      const payload = period ? { epochs: envelope.data } : envelope.data;
+      const result = decode({
+        ...payload,
+        source: envelope.source,
+        unit: 'lovelace',
+      });
       if (result === undefined) throw unavailableError();
       this.remember(key, result, Date.now());
       return result;

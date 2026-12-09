@@ -8,9 +8,22 @@ import { of, throwError } from 'rxjs';
 import { BlockfrostService } from './blockfrost.service';
 import { GatewayGovernanceUnavailable } from './gateway-governance';
 
+const wire = (data: unknown, network = 'preview') => ({
+  source: 'dbsync',
+  network,
+  history: 'verified',
+  freshness: 'current',
+  epoch: 1200,
+  slot: 2400,
+  block_height: null,
+  updated_at: '2026-02-06T00:00:20Z',
+  data,
+});
+
 const gateway =
   'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0';
 const settings = {
+  CARDANO_NETWORK: 'preview',
   CARDANO_API_URL: `${gateway}/`,
   CARDANO_API_PROJECT_ID: 'gateway-key',
 };
@@ -57,7 +70,7 @@ describe('Cardano gateway routing', () => {
     };
     const budget = new RequestBudget(config, db as unknown as DataSource);
     const tip = {
-      source: 'dbsync',
+      ...wire({}),
       epoch: 1504,
       block_height: 4937351,
       slot: 1,
@@ -119,8 +132,16 @@ describe('Cardano gateway routing', () => {
       const payload =
         method === 'getDRepInfo'
           ? { amount: '9007199254740993' }
-          : [{ amount: '9007199254740993', tx_hash: 'hash' }];
-      http.get.mockReturnValue(of({ data: payload }));
+          : endpoint.startsWith('/epochs/')
+            ? { epoch: 1200 }
+            : [{ amount: '9007199254740993', tx_hash: 'hash' }];
+      const contract =
+        endpoint.startsWith('/epochs/') ||
+        endpoint.startsWith('/governance/') ||
+        endpoint.startsWith('/metadata/');
+      http.get.mockReturnValue(
+        of({ data: contract ? wire(payload) : payload }),
+      );
       // A heterogeneous table exercises the same transport contract for each public method.
       const call = service[method] as (
         ...params: (string | number)[]
@@ -133,6 +154,46 @@ describe('Cardano gateway routing', () => {
       );
     },
   );
+
+  it('adapts vote-record freshness and anchor evidence from native envelopes', async () => {
+    const { service, http } = setup();
+    http.get
+      .mockReturnValueOnce(of({ data: wire({ rows: [], total_items: 0 }) }))
+      .mockReturnValueOnce(of({ data: wire({ known: false }) }));
+    await expect(
+      service.getGatewayDrepVotingData('drep-voting-record', '', 'drep1test'),
+    ).resolves.toEqual({
+      rows: [],
+      total_items: 0,
+      epoch: 1200,
+      updated_at: '2026-02-06T00:00:20Z',
+    });
+    await expect(
+      service.getGatewayDrepVotingData('drep-vote-anchor', ''),
+    ).resolves.toEqual({ known: false });
+  });
+
+  it('distinguishes a contract not_found from an ordinary HTTP 404', async () => {
+    const { service, http } = setup();
+    http.get
+      .mockReturnValueOnce(
+        throwError(() => ({
+          response: {
+            status: 404,
+            data: { status_code: 404, code: 'not_found' },
+          },
+        })),
+      )
+      .mockReturnValueOnce(
+        throwError(() => ({ response: { status: 404, data: {} } })),
+      );
+    await expect(
+      service.readGatewayGovernance('note-keys'),
+    ).rejects.toMatchObject({ status: 404, code: 'not_found' });
+    await expect(
+      service.readGatewayGovernance('note-keys'),
+    ).rejects.toMatchObject({ status: 404, code: undefined });
+  });
 
   it('reports a failed gateway vote record as unavailable', async () => {
     const { service, http, budget } = setup();
@@ -181,6 +242,26 @@ describe('Cardano gateway routing', () => {
       ),
     ).rejects.toMatchObject({ status: 400 });
     expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it('accepts a permitted provider epoch without borrowing a db-sync tip', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      of({
+        data: {
+          source: 'koios',
+          network: 'preview',
+          history: 'unknown',
+          freshness: 'unknown',
+          epoch: null,
+          block_height: null,
+          slot: null,
+          updated_at: null,
+          data: { epoch: 1200 },
+        },
+      }),
+    );
+    await expect(service.getLatestEpoch()).resolves.toEqual({ epoch: 1200 });
   });
 
   it('keeps CBOR submission binary and authenticated', async () => {
@@ -337,7 +418,7 @@ describe('Cardano gateway routing', () => {
       CARDANO_API_URL: `  ${gateway}///  `,
       CARDANO_API_PROJECT_ID: '  gateway-key  ',
     });
-    http.get.mockReturnValue(of({ data: { epoch: 500 } }));
+    http.get.mockReturnValue(of({ data: wire({ epoch: 500 }) }));
     await service.getLatestEpoch();
     expect(http.get).toHaveBeenCalledWith(
       `${gateway}/epochs/latest`,
@@ -350,7 +431,7 @@ describe('gateway DRep directory transport', () => {
     const { service, http, budget } = setup();
     const signal = new AbortController().signal;
     const data = [{ drep_id: 'drep1test' }];
-    http.get.mockReturnValue(of({ data }));
+    http.get.mockReturnValue(of({ data: wire(data) }));
     await expect(service.readGatewayDrepDirectoryPage(2, signal)).resolves.toBe(
       data,
     );
@@ -394,7 +475,7 @@ describe('gateway DRep profile transport', () => {
     const payload = { drep_id: drepId };
     const error = { response: { status: 404 } };
     http.get
-      .mockReturnValueOnce(of({ data: payload }))
+      .mockReturnValueOnce(of({ data: wire(payload) }))
       .mockReturnValueOnce(throwError(() => error));
     await expect(
       service.readGatewayDrepProfile(drepId, 'detail', signal),
@@ -432,7 +513,7 @@ describe('gateway DRep profile transport', () => {
 
 describe('native gateway governance reads', () => {
   const tip = {
-    source: 'dbsync',
+    ...wire({}),
     epoch: 1200,
     block_height: 2000,
     slot: 100,
@@ -482,15 +563,15 @@ describe('native gateway governance reads', () => {
     'serves the native directory only on a supported network (%s)',
     (network, expected) => {
       expect(
-        setup(network ? { CARDANO_NETWORK: network } : {}).service
+        setup({ CARDANO_NETWORK: network ?? '' }).service
           .gatewayDrepDirectorySnapshotNetwork,
       ).toBe(expected);
     },
   );
 
-  it('encodes search action references and accepts the search-only nullable height', async () => {
+  it('encodes search action references and accepts a nullable indexed height', async () => {
     const { service, http, budget } = setup();
-    const reply = { ...tip, data: [], block_height: null };
+    const reply = { ...tip, data: [], next_cursor: null, block_height: null };
     const q = `${'a'.repeat(64)}#256`;
     http.get.mockReturnValue(of({ data: reply }));
     await expect(service.readGatewayGovernance('search', { q })).resolves.toBe(
@@ -500,10 +581,21 @@ describe('native gateway governance reads', () => {
       `${new URL(gateway).origin}/api/v2/governance/search?q=${'a'.repeat(64)}%23256`,
       expect.objectContaining({ headers: { project_id: 'gateway-key' } }),
     );
-    await expect(service.readGatewayGovernance('tip')).rejects.toBeInstanceOf(
+    await expect(service.readGatewayGovernance('tip')).resolves.toBe(reply);
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['wrong network', { network: 'mainnet', next_cursor: null }],
+    ['stale reader', { freshness: 'stale', next_cursor: null }],
+    ['unverified history', { history: 'unverified', next_cursor: null }],
+    ['missing continuation', {}],
+  ])('does not publish a votes page with %s', async (_, fields) => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(of({ data: { ...wire([]), ...fields } }));
+    await expect(service.readGatewayGovernance('votes')).rejects.toBeInstanceOf(
       GatewayGovernanceUnavailable,
     );
-    expect(budget.failure).not.toHaveBeenCalled();
   });
 
   it('passes the directory deadline and encodes opaque tokens on the internal gateway', async () => {

@@ -7,6 +7,7 @@ import {
   GatewayGovernanceUnavailable,
   type GatewayGovernanceEnvelope,
 } from './gateway-governance';
+import { hasGatewayProvenance } from './gateway-provenance';
 import { RequestBudget } from './request-budget';
 import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
 
@@ -20,6 +21,8 @@ interface BlockfrostConfig {
 }
 
 interface RequestOptions {
+  /** This GET is one of the OpenAPI Blockfrost-compatible reads. */
+  compatibility?: 'list' | 'item';
   method: 'GET' | 'POST';
   endpoint: string;
   data?: any;
@@ -88,11 +91,21 @@ export class BlockfrostService {
               ? this.httpService.get(url, settings)
               : this.httpService.post(url, options.data, settings),
           );
-          const listRequest =
-            /^\/governance\/(dreps|proposals)(\?|$)/.test(options.endpoint) ||
-            /\/(delegators|votes|withdrawals)\?/.test(options.endpoint);
-          if (listRequest && !Array.isArray(response.data))
-            throw new HttpException('Invalid Cardano list response', 503);
+          const body = response.data;
+          if (
+            options.compatibility &&
+            !hasGatewayProvenance(
+              body,
+              this.configService.get<string>('CARDANO_NETWORK'),
+            )
+          )
+            throw new HttpException('Invalid Cardano gateway envelope', 503);
+          const data = options.compatibility ? body.data : body;
+          if (
+            options.compatibility &&
+            Array.isArray(data) !== (options.compatibility === 'list')
+          )
+            throw new HttpException('Invalid Cardano gateway payload', 503);
           const amountField = /^\/governance\/dreps\/[^/?]+$/.test(
             options.endpoint,
           )
@@ -102,11 +115,13 @@ export class BlockfrostService {
               : undefined;
           if (
             amountField &&
-            (!/^\d+$/.test(String(response.data?.[amountField])) ||
-              !Number.isFinite(Number(response.data[amountField])))
+            ((options.compatibility &&
+              typeof data?.[amountField] !== 'string') ||
+              !/^\d+$/.test(String(data?.[amountField])) ||
+              !Number.isFinite(Number(data[amountField])))
           )
             throw new HttpException('Invalid Cardano amount response', 503);
-          return response.data as T;
+          return data as T;
         } catch (error) {
           const status = error?.response?.status;
           const transient = !status || (status >= 500 && status < 600);
@@ -172,14 +187,31 @@ export class BlockfrostService {
       );
       data = response.data;
     } catch (error: unknown) {
-      const status = (error as { response?: { status?: unknown } } | null)
-        ?.response?.status;
+      const response = (
+        error as {
+          response?: {
+            status?: unknown;
+            data?: { status_code?: unknown; code?: unknown };
+          };
+        } | null
+      )?.response;
+      const status = response?.status;
+      const code = response?.data?.code;
       throw new GatewayGovernanceUnavailable(
         route,
         typeof status === 'number' ? status : null,
+        response?.data?.status_code === status &&
+          typeof code === 'string' &&
+          /^[a-z_]{1,64}$/.test(code)
+          ? code
+          : undefined,
       );
     }
-    return gatewayEnvelope<T>(route, data);
+    return gatewayEnvelope<T>(
+      route,
+      data,
+      this.configService.get<string>('CARDANO_NETWORK'),
+    );
   }
 
   async getGatewayDrepVotingData(
@@ -207,7 +239,18 @@ export class BlockfrostService {
           maxContentLength: 2 * 1024 * 1024,
         }),
       );
-      return response.data;
+      const envelope = gatewayEnvelope<Record<string, unknown>>(
+        route,
+        response.data,
+        this.configService.get<string>('CARDANO_NETWORK'),
+      );
+      return route === 'drep-vote-anchor'
+        ? envelope.data
+        : {
+            ...envelope.data,
+            epoch: envelope.epoch,
+            updated_at: envelope.updated_at,
+          };
     } catch (error: unknown) {
       // This dedicated reader returns 503 when busy or unattested; recording that
       // as a provider deferral would block every other Cardano read for a minute.
@@ -272,7 +315,14 @@ export class BlockfrostService {
         maxContentLength: 4 * 1024 * 1024,
       }),
     );
-    return response.data;
+    if (
+      !hasGatewayProvenance(
+        response.data,
+        this.configService.get<string>('CARDANO_NETWORK'),
+      )
+    )
+      throw new GatewayGovernanceUnavailable('drep-profile-or-directory', 200);
+    return response.data.data;
   }
 
   async getLatestBlock() {
@@ -293,6 +343,7 @@ export class BlockfrostService {
   async getLatestEpoch() {
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: '/epochs/latest',
     });
   }
@@ -310,6 +361,7 @@ export class BlockfrostService {
     }
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: `/epochs/${epoch ?? 'latest'}/parameters`,
     });
   }
@@ -356,6 +408,7 @@ export class BlockfrostService {
   async getAllDReps() {
     return this.request({
       method: 'GET',
+      compatibility: 'list',
       endpoint: '/governance/dreps',
     });
   }
@@ -363,6 +416,7 @@ export class BlockfrostService {
   async getDRepInfo(drepId: string) {
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: `/governance/dreps/${drepId}`,
     });
   }
@@ -370,6 +424,7 @@ export class BlockfrostService {
   async getDRepMetadata(drepId: string) {
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: `/governance/dreps/${drepId}/metadata`,
     });
   }
@@ -382,6 +437,7 @@ export class BlockfrostService {
   ) {
     return this.request({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/dreps/${drepId}/delegators?page=${page}&count=${count}&order=${order}`,
     });
   }
@@ -389,6 +445,7 @@ export class BlockfrostService {
   async getAllProposals(page = 1, count = 100, order = 'asc') {
     return this.request({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/proposals?page=${page}&count=${count}&order=${order}`,
     });
   }
@@ -396,6 +453,7 @@ export class BlockfrostService {
   async getProposal(txHash: string, certIndex: number) {
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: `/governance/proposals/${txHash}/${certIndex}`,
     });
   }
@@ -409,6 +467,7 @@ export class BlockfrostService {
   ): Promise<unknown[]> {
     return this.request<unknown[]>({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=${count}`,
     });
   }
@@ -416,6 +475,7 @@ export class BlockfrostService {
   async getProposalMetadata(txHash: string, certIndex: number) {
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/metadata`,
     });
   }
@@ -429,6 +489,7 @@ export class BlockfrostService {
   ) {
     return this.request({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/votes?page=${page}&count=${count}&order=${order}`,
     });
   }
@@ -436,6 +497,7 @@ export class BlockfrostService {
   async getAllDRepsWithPagination(page = 1, count = 100, order = 'asc') {
     return this.request({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/dreps?page=${page}&count=${count}&order=${order}`,
     });
   }
@@ -443,6 +505,7 @@ export class BlockfrostService {
   async getDRepVotes(drepId: string, page = 1, count = 100, order = 'asc') {
     return this.request({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/dreps/${drepId}/votes?page=${page}&count=${count}&order=${order}`,
     });
   }
@@ -457,6 +520,7 @@ export class BlockfrostService {
   async getEpoch(epochNumber: number | 'latest') {
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: `/epochs/${epochNumber}`,
     });
   }

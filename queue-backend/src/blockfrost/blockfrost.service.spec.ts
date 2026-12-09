@@ -7,9 +7,22 @@ import { ConfigService } from '@nestjs/config';
 import { of, throwError } from 'rxjs';
 import { BlockfrostService } from './blockfrost.service';
 
+const wire = (data: unknown, network = 'preview') => ({
+  source: 'dbsync',
+  network,
+  history: 'verified',
+  freshness: 'current',
+  epoch: 1200,
+  slot: 2400,
+  block_height: null,
+  updated_at: '2026-02-06T00:00:20Z',
+  data,
+});
+
 const gateway =
   'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0';
 const settings = {
+  CARDANO_NETWORK: 'preview',
   CARDANO_API_URL: `${gateway}/`,
   CARDANO_API_PROJECT_ID: 'gateway-key',
 };
@@ -102,6 +115,11 @@ describe('Cardano gateway routing', () => {
       '/governance/proposals/hash/3/withdrawals?page=2&count=100&order=asc',
     ],
     ['getTransaction', ['hash'], '/txs/hash'],
+    [
+      'getTransactionsByMetadataLabel',
+      ['16941'],
+      '/metadata/txs/labels/16941?page=1&count=100&order=desc',
+    ],
     ['getTransactionCbor', ['hash'], '/txs/hash/cbor'],
     ['getBlock', ['block'], '/blocks/block'],
   ] as const)(
@@ -111,8 +129,16 @@ describe('Cardano gateway routing', () => {
       const payload =
         method === 'getDRepInfo'
           ? { amount: '9007199254740993' }
-          : [{ amount: '9007199254740993', tx_hash: 'hash' }];
-      http.get.mockReturnValue(of({ data: payload }));
+          : endpoint.startsWith('/epochs/')
+            ? { epoch: 1200 }
+            : [{ amount: '9007199254740993', tx_hash: 'hash' }];
+      const contract =
+        endpoint.startsWith('/epochs/') ||
+        endpoint.startsWith('/governance/') ||
+        endpoint.startsWith('/metadata/');
+      http.get.mockReturnValue(
+        of({ data: contract ? wire(payload) : payload }),
+      );
       // A heterogeneous table exercises the same transport contract for each public method.
       const call = service[method] as (
         ...params: (string | number)[]
@@ -125,6 +151,26 @@ describe('Cardano gateway routing', () => {
       );
     },
   );
+
+  it('accepts a permitted provider epoch without borrowing a db-sync tip', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      of({
+        data: {
+          source: 'koios',
+          network: 'preview',
+          history: 'unknown',
+          freshness: 'unknown',
+          epoch: null,
+          block_height: null,
+          slot: null,
+          updated_at: null,
+          data: { epoch: 1200 },
+        },
+      }),
+    );
+    await expect(service.getLatestEpoch()).resolves.toEqual({ epoch: 1200 });
+  });
 
   it('keeps CBOR submission binary and authenticated', async () => {
     const { service, http } = setup();
@@ -269,7 +315,7 @@ describe('Cardano gateway routing', () => {
       CARDANO_API_URL: `  ${gateway}///  `,
       CARDANO_API_PROJECT_ID: '  gateway-key  ',
     });
-    http.get.mockReturnValue(of({ data: { epoch: 500 } }));
+    http.get.mockReturnValue(of({ data: wire({ epoch: 500 }) }));
     await service.getLatestEpoch();
     expect(http.get).toHaveBeenCalledWith(
       `${gateway}/epochs/latest`,
@@ -378,7 +424,12 @@ describe('claim lookups stay on their own gateway route', () => {
     async (method, endpoint) => {
       const { service, http } = setup();
       http.get.mockReturnValue(
-        of({ data: { amount: '1', controlled_amount: '1' } }),
+        of({
+          data:
+            method === 'getDRepInfo'
+              ? wire({ amount: '1' })
+              : { controlled_amount: '1' },
+        }),
       );
       const id =
         method === 'getDRepInfo'

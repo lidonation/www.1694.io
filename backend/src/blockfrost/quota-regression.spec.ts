@@ -6,6 +6,7 @@ import { BlockfrostService } from './blockfrost.service';
 import { ProviderDeferred, retryAfter } from './request-budget';
 
 const settings = {
+  CARDANO_NETWORK: 'preview',
   CARDANO_API_URL: 'http://gateway.test/api/v0',
   CARDANO_API_PROJECT_ID: 'primary-secret',
 };
@@ -113,7 +114,21 @@ describe('quota-aware physical dispatch', () => {
     vi.useFakeTimers();
     try {
       const { service, http } = setup();
-      http.get.mockReturnValue(of({ data: { amount: '' } }));
+      http.get.mockReturnValue(
+        of({
+          data: {
+            source: 'dbsync',
+            network: 'preview',
+            history: 'verified',
+            freshness: 'current',
+            epoch: 1500,
+            slot: 3000,
+            block_height: null,
+            updated_at: '2026-12-01T00:00:00Z',
+            data: { amount: 9007199254740992 },
+          },
+        }),
+      );
       const result = service.getDRepInfo('private-wallet').catch((e) => e);
       await vi.runAllTimersAsync();
       expect(await result).toBeInstanceOf(ProviderDeferred);

@@ -3,6 +3,7 @@ import { Body, Controller, Header, Post, Req } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { GovernanceSessionService } from '../auth/governance-session.service';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { ZodValidationPipe } from '../common/validation';
 import { feeError } from '../voting-center-fees/fees.contract';
@@ -42,13 +43,21 @@ export class NoteKeyAnnouncementController {
     let indexed: unknown;
     try {
       indexed = (
-        await this.chain.readGatewayGovernance(`dreps/${hash}/note-keys`, {
-          kind: 0,
-          latest: 'true',
-        })
+        await this.chain.readGatewayGovernance(
+          `dreps/${credential}/note-keys`,
+          {
+            latest: 'true',
+          },
+        )
       ).data;
-    } catch {
-      return feeError('note_key_index_unavailable', 503);
+    } catch (error) {
+      if (
+        error instanceof GatewayGovernanceUnavailable &&
+        error.status === 404 &&
+        error.code === 'not_found'
+      )
+        indexed = [];
+      else return feeError('note_key_index_unavailable', 503);
     }
     const history = latestAnnouncement.safeParse(indexed);
     if (

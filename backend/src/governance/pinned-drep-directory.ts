@@ -1,3 +1,4 @@
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
@@ -46,26 +47,59 @@ const amount = z
     (value) =>
       /^\d{1,17}$/.test(value) && BigInt(value) <= MAX_ADA_SUPPLY_LOVELACE,
   );
-const token = z.string().min(1).max(512);
+const token = z.string().regex(/^[A-Za-z0-9._~-]{1,1024}$/);
 const share = z.number().min(0).max(100);
 const capture = z.object({
   source: z.literal('dbsync'),
   network: z.enum(['preview', 'mainnet']),
-  block_hash: z.string().regex(/^[0-9a-f]{64}$/),
+  block_hash: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
   snapshot: token,
   epoch: count,
-  voting_power_epoch: count,
+  voting_power_epoch: count.nullable(),
   slot: count,
-  block_height: count,
+  block_height: count.nullable(),
   updated_at: z.iso.datetime({ offset: true }),
 });
-const pinnedRow = gatewayDrepRow.extend({
-  amount,
-  registered: z.boolean(),
-  active: z.boolean(),
-  voted_actions: count,
-  delegating_addresses: count,
-});
+// DirectoryRow permits null credential fields. Only derive them from the
+// canonical ID (never default an unknown script credential to a key).
+const pinnedRow = z.preprocess(
+  (value) => {
+    if (
+      !value ||
+      typeof value !== 'object' ||
+      !('drep_id' in value) ||
+      typeof value.drep_id !== 'string'
+    )
+      return value;
+    const row = value as Record<string, unknown>;
+    if (row.hex !== null && row.has_script !== null) return value;
+    try {
+      const hex = isVotingOption(value.drep_id)
+        ? ''
+        : Buffer.from(
+            bech32.fromWords(bech32.decode(value.drep_id).words),
+          ).toString('hex');
+      return {
+        ...row,
+        hex: row.hex === null ? hex : row.hex,
+        has_script:
+          row.has_script === null ? hex.startsWith('23') : row.has_script,
+      };
+    } catch {
+      return value;
+    }
+  },
+  gatewayDrepRow.extend({
+    amount,
+    registered: z.boolean(),
+    active: z.boolean(),
+    voted_actions: count,
+    delegating_addresses: count,
+  }),
+);
 const page = capture.extend({
   data: z.array(pinnedRow).max(DREP_DIRECTORY_PAGE_SIZE),
   next_cursor: token.nullable(),
@@ -389,6 +423,23 @@ async function load(
   network: 'preview' | 'mainnet',
 ): Promise<Directory> {
   const signal = AbortSignal.timeout(readTimeoutMs);
+  try {
+    return await walkCapture(gateway, network, signal);
+  } catch (error) {
+    if (!(
+      error instanceof GatewayGovernanceUnavailable && error.status === 409
+    ))
+      throw error;
+    // Discard every row from the invalidated capture. Keep the original deadline.
+    return walkCapture(gateway, network, signal);
+  }
+}
+
+async function walkCapture(
+  gateway: BlockfrostService,
+  network: 'preview' | 'mainnet',
+  signal: AbortSignal,
+): Promise<Directory> {
   const ids = new Set<string>();
   const cursors = new Set<string>();
   const rows: Row[] = [];

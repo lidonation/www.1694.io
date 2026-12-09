@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { z } from 'zod';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type {
   TallyAction,
@@ -258,8 +259,8 @@ export class GatewayVotes implements OnApplicationBootstrap {
     return this.logInFlight;
   }
 
-  private async refreshLog(): Promise<GatewayVote[]> {
-    const previous = this.log;
+  private async refreshLog(restarted = false): Promise<GatewayVote[]> {
+    const previous = restarted ? undefined : this.log;
     const generation = Math.floor(Date.now() / VOTE_LOG_MAX_AGE_MS);
     const expiresAt = (generation + 1) * VOTE_LOG_MAX_AGE_MS;
     try {
@@ -270,9 +271,10 @@ export class GatewayVotes implements OnApplicationBootstrap {
       let settling = true;
       const seen = new Set<string>();
       for (;;) {
-        const key = `votes:drep:v2:${generation}:after:${after ?? 'start'}`;
+        const key = `votes:drep:v3:${generation}:after:${after ?? 'start'}`;
         const page =
-          (settling &&
+          (!restarted &&
+            settling &&
             (await this.cached<{ rows: GatewayVote[]; next: string | null }>(
               key,
             ))) ||
@@ -292,6 +294,14 @@ export class GatewayVotes implements OnApplicationBootstrap {
       this.log = { rows, settled, cursor, at: Date.now(), expiresAt };
       return rows;
     } catch (error) {
+      if (
+        !restarted &&
+        error instanceof GatewayGovernanceUnavailable &&
+        error.status === 409
+      ) {
+        this.log = undefined;
+        return this.refreshLog(true);
+      }
       this.logger.warn(
         `DRep votes unavailable (${gatewayFailureReason(error)})`,
       );
@@ -310,6 +320,7 @@ export class GatewayVotes implements OnApplicationBootstrap {
   ) {
     const answer = await this.chain.readGatewayGovernance<unknown>('votes', {
       voter_role: 'drep',
+      order: 'asc',
       limit: PAGE,
       ...(after ? { after } : {}),
     });

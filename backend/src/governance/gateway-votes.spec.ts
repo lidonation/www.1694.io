@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { Logger } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -517,6 +518,28 @@ describe('DRep vote log', () => {
     expect(drepPages(f).slice(-3)).toEqual(['start', '100', '200']);
   });
 
+  it('replaces a rolled-back vote log instead of appending to its old prefix', async () => {
+    const f = setup([a], rows);
+    await f.service.drepVotes();
+    const read = f.read.getMockImplementation();
+    let discarded = false;
+    f.read.mockImplementation((route, q) => {
+      if (!discarded && route === 'votes' && q?.after) {
+        discarded = true;
+        throw new GatewayGovernanceUnavailable(route, 409);
+      }
+      return read(route, q);
+    });
+    vi.setSystemTime(Date.now() + 61_000);
+    expect(await f.service.drepVotes()).toHaveLength(rows.length);
+    expect(drepPages(f).slice(-3)).toEqual(['start', '100', '200']);
+    expect(
+      f.read.mock.calls
+        .filter(([route]) => route === 'votes')
+        .every(([, q]) => q.order === 'asc'),
+    ).toBe(true);
+  });
+
   it('does not resurrect expired shared pages after a restart', async () => {
     const f = setup([a], rows);
     await f.service.drepVotes();
@@ -558,7 +581,7 @@ describe('DRep vote log', () => {
 
   it('ignores legacy immortal cache entries and expires new full pages', async () => {
     const values = new Map<string, unknown>([
-      ['votes:drep:after:start', { rows, next: '200' }],
+      ['votes:drep:v2:1963584:after:start', { rows, next: '200' }],
     ]);
     const cache: ChainCache = {
       get: <T>(key: string) => Promise.resolve((values.get(key) as T) ?? null),
@@ -569,7 +592,7 @@ describe('DRep vote log', () => {
     expect(drepPages(f)).toEqual(['start', '100', '200']);
     expect(cache.set).toHaveBeenCalledTimes(2);
     expect(cache.set).toHaveBeenCalledWith(
-      expect.stringContaining('votes:drep:v2:'),
+      expect.stringContaining('votes:drep:v3:'),
       expect.any(Object),
       900,
     );

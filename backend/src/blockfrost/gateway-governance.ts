@@ -1,3 +1,5 @@
+import { hasGatewayProvenance } from './gateway-provenance';
+
 /**
  * The gateway's native `/api/v2/governance` reads, served only from our db-sync.
  * Unlike the Blockfrost-compatible `/api/v0` routes they never fall back to an
@@ -19,6 +21,7 @@ export class GatewayGovernanceUnavailable extends Error {
   constructor(
     readonly route: string,
     readonly status: number | null,
+    readonly code?: string,
   ) {
     super(
       `Gateway governance route ${route} unavailable (${status ?? 'no response'})`,
@@ -27,28 +30,25 @@ export class GatewayGovernanceUnavailable extends Error {
   }
 }
 
-const tipNumber = (v: unknown) =>
-  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+/** The live list reads we consume must not turn a missing continuation into EOF. */
+const liveList =
+  /^(?:votes|proposals|spo-distribution\/\d+|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
 
-/** Rejects anything that is not a db-sync envelope, so a passthrough 200 cannot pass. */
 export function gatewayEnvelope<T>(
   route: string,
   value: unknown,
+  network: string | undefined,
 ): GatewayGovernanceEnvelope<T> {
-  const e = value as Partial<GatewayGovernanceEnvelope<T>> | null;
+  if (!hasGatewayProvenance(value, network, true))
+    throw new GatewayGovernanceUnavailable(route, 200);
   if (
-    !e ||
-    typeof e !== 'object' ||
-    e.source !== 'dbsync' ||
-    !tipNumber(e.epoch) ||
-    (!tipNumber(e.block_height) &&
-      !(route === 'search' && e.block_height === null)) ||
-    !tipNumber(e.slot) ||
-    typeof e.updated_at !== 'string' ||
-    !('data' in e) ||
-    e.data === null ||
-    typeof e.data !== 'object'
+    liveList.test(route) &&
+    value.next_cursor !== null &&
+    !(
+      typeof value.next_cursor === 'string' &&
+      /^[A-Za-z0-9._~-]{1,1024}$/.test(value.next_cursor)
+    )
   )
     throw new GatewayGovernanceUnavailable(route, 200);
-  return e as GatewayGovernanceEnvelope<T>;
+  return value as unknown as GatewayGovernanceEnvelope<T>;
 }

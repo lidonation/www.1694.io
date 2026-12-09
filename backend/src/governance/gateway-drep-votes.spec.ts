@@ -3,7 +3,9 @@ import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 
-const id = `gov_action1${'q'.repeat(59)}`;
+import { canonicalActionId } from './action-id';
+
+const id = canonicalActionId(`${'fa'.repeat(32)}#256`);
 const voter = 'drep1test';
 const hash = 'fa'.repeat(32);
 const updatedAt = '2026-12-05T04:57:48.000Z';
@@ -18,7 +20,7 @@ const record = {
     {
       id,
       tx_hash: hash,
-      cert_index: 0,
+      cert_index: 256,
       vote: null,
       vote_tx_hash: null,
       vote_time: null,

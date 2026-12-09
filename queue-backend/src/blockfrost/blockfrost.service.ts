@@ -2,6 +2,7 @@ import { HttpService } from '@nestjs/axios';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
+import { hasGatewayProvenance } from './gateway-provenance';
 import { RequestBudget } from './request-budget';
 import { staged, inBatch, batchAdmission } from './sync-run';
 import { BlockfrostUTXO } from './blockfrost.types';
@@ -12,6 +13,8 @@ interface BlockfrostConfig {
 }
 
 interface RequestOptions {
+  /** This GET is one of the OpenAPI Blockfrost-compatible reads. */
+  compatibility?: 'list' | 'item';
   method: 'GET' | 'POST';
   endpoint: string;
   data?: any;
@@ -101,11 +104,21 @@ export class BlockfrostService {
               ? this.httpService.get(url, settings)
               : this.httpService.post(url, options.data, settings),
           );
-          const listRequest =
-            /^\/governance\/(dreps|proposals)(\?|$)/.test(options.endpoint) ||
-            /\/(delegators|votes)\?/.test(options.endpoint);
-          if (listRequest && !Array.isArray(response.data))
-            throw new HttpException('Invalid Cardano list response', 503);
+          const body = response.data;
+          if (
+            options.compatibility &&
+            !hasGatewayProvenance(
+              body,
+              this.configService.get<string>('CARDANO_NETWORK'),
+            )
+          )
+            throw new HttpException('Invalid Cardano gateway envelope', 503);
+          const data = options.compatibility ? body.data : body;
+          if (
+            options.compatibility &&
+            Array.isArray(data) !== (options.compatibility === 'list')
+          )
+            throw new HttpException('Invalid Cardano gateway payload', 503);
           const amountField = /^\/governance\/dreps\/[^/?]+$/.test(
             options.endpoint,
           )
@@ -115,11 +128,13 @@ export class BlockfrostService {
               : undefined;
           if (
             amountField &&
-            (!/^\d+$/.test(String(response.data?.[amountField])) ||
-              !Number.isFinite(Number(response.data[amountField])))
+            ((options.compatibility &&
+              typeof data?.[amountField] !== 'string') ||
+              !/^\d+$/.test(String(data?.[amountField])) ||
+              !Number.isFinite(Number(data[amountField])))
           )
             throw new HttpException('Invalid Cardano amount response', 503);
-          return response.data as T;
+          return data as T;
         } catch (error) {
           const status = error?.response?.status;
           const transient = !status || (status >= 500 && status < 600);
@@ -164,6 +179,7 @@ export class BlockfrostService {
   async getLatestEpoch() {
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: '/epochs/latest',
     });
   }
@@ -178,6 +194,7 @@ export class BlockfrostService {
   async getEpochParameters() {
     return this.request({
       method: 'GET',
+      compatibility: 'item',
       endpoint: '/epochs/latest/parameters',
     });
   }
@@ -207,6 +224,7 @@ export class BlockfrostService {
   async getDRepInfo(drepId: string) {
     return this.request<any>({
       method: 'GET',
+      compatibility: 'item',
       endpoint: `/governance/dreps/${encodeURIComponent(drepId)}`,
     });
   }
@@ -219,6 +237,7 @@ export class BlockfrostService {
   ) {
     return this.request({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/dreps/${drepId}/delegators?page=${page}&count=${count}&order=${order}`,
     });
   }
@@ -226,6 +245,7 @@ export class BlockfrostService {
   async getProposalWithdrawals(txHash: string, certIndex: number, page = 1) {
     return this.request<Array<{ stake_address: string; amount: string }>>({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=100&order=asc`,
     });
   }
@@ -239,6 +259,7 @@ export class BlockfrostService {
   ) {
     return this.request({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/votes?page=${page}&count=${count}&order=${order}`,
     });
   }
@@ -246,6 +267,7 @@ export class BlockfrostService {
   async getAllDRepsWithPagination(page = 1, count = 100, order = 'asc') {
     return this.request<any>({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/governance/dreps?page=${page}&count=${count}&order=${order}`,
     });
   }
@@ -265,6 +287,7 @@ export class BlockfrostService {
   ): Promise<{ tx_hash: string; json_metadata: unknown }[]> {
     const rows = await this.request<unknown>({
       method: 'GET',
+      compatibility: 'list',
       endpoint: `/metadata/txs/labels/${encodeURIComponent(label)}?page=${page}&count=${count}&order=desc`,
       live: true,
     });

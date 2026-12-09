@@ -9,6 +9,8 @@ import {
 import { NoteKeyAnnouncementController } from './note-key-announcement.controller';
 
 const hash = 'a4'.repeat(28);
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
+
 const credential = C.DRep.new_key_hash(
   C.Ed25519KeyHash.from_hex(hash),
 ).to_bech32(false);
@@ -68,6 +70,10 @@ test('builds only sponsored DRep drafts; initial version and rotation follow ind
   const initial = fixture();
   await initial.controller.build(input, request);
   expect(initial.require).toHaveBeenCalledWith(request, 'drep');
+  expect(initial.readGatewayGovernance).toHaveBeenCalledWith(
+    `dreps/${credential}/note-keys`,
+    { latest: 'true' },
+  );
   expect(initial.build).toHaveBeenCalledWith(
     request,
     expect.objectContaining({ role: 'drep' }),
@@ -82,6 +88,20 @@ test('builds only sponsored DRep drafts; initial version and rotation follow ind
   await expect(
     initial.controller.build({ ...input, version: 2 }, request),
   ).rejects.toThrow('note_key_version_conflict');
+});
+
+test('permits a first key on a definitive ledger miss, not on a missing route', async () => {
+  const { controller, readGatewayGovernance, build } = fixture();
+  readGatewayGovernance
+    .mockRejectedValueOnce(
+      new GatewayGovernanceUnavailable('note-keys', 404, 'not_found'),
+    )
+    .mockRejectedValueOnce(new GatewayGovernanceUnavailable('note-keys', 404));
+  await controller.build(input, request);
+  await expect(controller.build(input, request)).rejects.toThrow(
+    'note_key_index_unavailable',
+  );
+  expect(build).toHaveBeenCalledTimes(1);
 });
 
 test('fails closed on unavailable, disabled and unproven gateway state', async () => {

@@ -1,5 +1,6 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { z } from 'zod';
+import { canonicalActionId } from './action-id';
 import type { DRepVotesFilters } from 'src/common/drep-votes.types';
 import type { DRepVotesQueryResult } from './drep-votes';
 
@@ -10,35 +11,44 @@ const text = z
   .nullish()
   .transform((value) => value ?? null);
 const timestamp = z.iso.datetime({ offset: true });
-const row = z.object({
-  id: z.string().regex(/^gov_action1[a-z0-9]{59}$/),
-  tx_hash: hash,
-  cert_index: count.max(255),
-  vote: z.enum(['yes', 'no', 'abstain']).nullable(),
-  vote_tx_hash: hash.nullable(),
-  vote_time: timestamp.nullable(),
-  vote_epoch: count.nullable(),
-  anchor_url: z.string().nullable(),
-  anchor_hash: hash.nullable(),
-  governance_type: z.string().nullable(),
-  status: z.enum([
-    'voting_open',
-    'ratified',
-    'enacted',
-    'dropped',
-    'expired',
-    'unknown',
-  ]),
-  expiration_epoch: count.nullable(),
-  ratified_epoch: count.nullable(),
-  enacted_epoch: count.nullable(),
-  dropped_epoch: count.nullable(),
-  expired_epoch: count.nullable(),
-  title: text,
-  abstract: text,
-  proposal_rationale: text,
-  proposal_anchor_hash: hash.nullable(),
-});
+const row = z
+  .object({
+    id: z.string(),
+    tx_hash: hash,
+    cert_index: count.max(65535),
+    vote: z.enum(['yes', 'no', 'abstain']).nullable(),
+    vote_tx_hash: hash.nullable(),
+    vote_time: timestamp.nullish().transform((value) => value ?? null),
+    vote_epoch: count.nullable(),
+    anchor_url: z.string().nullable(),
+    anchor_hash: hash.nullable(),
+    governance_type: z.string().nullable(),
+    status: z.enum([
+      'voting_open',
+      'ratified',
+      'enacted',
+      'dropped',
+      'expired',
+      'unknown',
+    ]),
+    expiration_epoch: count.nullish().transform((value) => value ?? null),
+    ratified_epoch: count.nullish().transform((value) => value ?? null),
+    enacted_epoch: count.nullish().transform((value) => value ?? null),
+    dropped_epoch: count.nullish().transform((value) => value ?? null),
+    expired_epoch: count.nullish().transform((value) => value ?? null),
+    title: text,
+    abstract: text,
+    proposal_rationale: text,
+    proposal_anchor_hash: hash.nullable(),
+  })
+  .refine(
+    (r) =>
+      hash.safeParse(r.tx_hash).success &&
+      Number.isInteger(r.cert_index) &&
+      r.cert_index >= 0 &&
+      r.cert_index <= 65535 &&
+      r.id === canonicalActionId(`${r.tx_hash}#${r.cert_index}`),
+  );
 
 const page = z.object({
   located_page: count.min(1).nullable(),

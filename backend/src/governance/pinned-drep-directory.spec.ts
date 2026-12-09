@@ -1,4 +1,5 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
 import type { DataSource } from 'typeorm';
@@ -379,6 +380,42 @@ describe('pinned gateway directory', () => {
       );
     },
   );
+
+  it('restarts an evicted capture once and discards its rows', async () => {
+    const { service, read } = setup();
+    read
+      .mockResolvedValueOnce({
+        ...envelope,
+        data: [script],
+        next_cursor: 'evicted',
+      })
+      .mockRejectedValueOnce(
+        new GatewayGovernanceUnavailable('drep-directory', 409),
+      );
+    const list = await service.getAllDReps('', 1, 24, 'live_stake');
+    expect(list.pagination.total).toBe(2);
+    expect(read.mock.calls.map(([, q]) => q.after)).toEqual([
+      undefined,
+      'evicted',
+      undefined,
+      'cursor-with-original-capture',
+      undefined,
+    ]);
+  });
+
+  it('reads a numbered contract capture with nullable tip height and credential fields', async () => {
+    const { service, read } = setup();
+    read.mockResolvedValueOnce({
+      ...envelope,
+      block_hash: undefined,
+      block_height: null,
+      voting_power_epoch: null,
+      data: [{ ...script, hex: null, has_script: null }],
+      pagination: { page: 1, limit: 1, total: 1, total_pages: 1 },
+    });
+    const list = await service.getAllDReps('', 1, 1);
+    expect(list.data.map((item) => item.view)).toEqual([scriptId]);
+  });
 
   it('keeps the verified cursor walk for unsupported sorts and preserves scoped figures', async () => {
     const {

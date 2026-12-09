@@ -19,13 +19,26 @@ const typed = (header: number) =>
   );
 const legacy = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 0xab)));
 const point = { epoch: 1200, voting_power_lovelace: '12345678901234567' };
+const wire = (data: unknown, network = 'preview') => ({
+  source: 'dbsync',
+  network,
+  history: 'verified',
+  freshness: 'current',
+  epoch: 1202,
+  slot: 12345,
+  block_height: null,
+  updated_at: '2026-02-06T00:00:20Z',
+  data,
+});
 const source = { source: 'dbsync', unit: 'lovelace', epochs: [point] };
 const route = (id: string, search = 'from=1199&to=1201') =>
   `/analytics/dreps/${id}/voting-power?${search}`;
 
 let app: INestApplication<Parameters<typeof request>[0]> | undefined;
 async function setup(extra: Record<string, string> = {}, gateway = true) {
-  const get = vi.fn().mockReturnValue(of({ data: source }));
+  const get = vi
+    .fn()
+    .mockReturnValue(of({ data: wire(source.epochs, extra.CARDANO_NETWORK) }));
   const budget = {
     scope: vi.fn().mockReturnValue('shared'),
     acquire: vi.fn().mockResolvedValue(undefined),
@@ -40,6 +53,9 @@ async function setup(extra: Record<string, string> = {}, gateway = true) {
       {
         provide: ConfigService,
         useValue: new ConfigService({
+          ...(extra.TREASURY_DREP_TURNOUT_ENABLED
+            ? {}
+            : { CARDANO_NETWORK: 'preview' }),
           ...extra,
           ...(gateway
             ? {
@@ -86,9 +102,7 @@ describe('Expired Treasury DRep turnout API', () => {
     CARDANO_NETWORK: 'preview',
     TREASURY_DREP_TURNOUT_ENABLED: 'true',
   };
-  const turnout = {
-    source: 'dbsync',
-    unit: 'lovelace',
+  const turnoutData = {
     observation_epoch: 1483,
     eligible_credentialed_lovelace: '12345678901234567',
     participating_lovelace: '0',
@@ -99,6 +113,8 @@ describe('Expired Treasury DRep turnout API', () => {
     always_abstain_lovelace: null,
     always_no_confidence_lovelace: '4',
   };
+
+  const turnout = { ...turnoutData, source: 'dbsync', unit: 'lovelace' };
 
   it.each([
     {},
@@ -121,7 +137,7 @@ describe('Expired Treasury DRep turnout API', () => {
         ...flags,
         CARDANO_NETWORK: network,
       });
-      get.mockReturnValueOnce(of({ data: turnout }));
+      get.mockReturnValueOnce(of({ data: wire(turnoutData, network) }));
       await api
         .get(path)
         .query({ action: `${hash}#7` })
@@ -153,11 +169,16 @@ describe('Expired Treasury DRep turnout API', () => {
       .expect(400);
     expect(get).not.toHaveBeenCalled();
     get.mockReturnValueOnce(
-      of({ data: { ...turnout, participating_lovelace: '7' } }),
+      of({ data: wire({ ...turnoutData, participating_lovelace: '7' }) }),
     );
     await api.get(path).query({ action: canonical }).expect(503);
     get.mockReturnValueOnce(
-      of({ data: { ...turnout, eligible_credentialed_lovelace: 'invalid' } }),
+      of({
+        data: wire({
+          ...turnoutData,
+          eligible_credentialed_lovelace: 'invalid',
+        }),
+      }),
     );
     await api.get(path).query({ action: canonical }).expect(503);
     get.mockReturnValueOnce(
@@ -170,7 +191,7 @@ describe('Expired Treasury DRep turnout API', () => {
     );
     await api.get(path).query({ action: canonical }).expect(503);
     expect(budget.failure).not.toHaveBeenCalled();
-    get.mockReturnValueOnce(of({ data: turnout }));
+    get.mockReturnValueOnce(of({ data: wire(turnoutData) }));
     await api.get(path).query({ action: canonical }).expect(200);
   });
 });
@@ -178,7 +199,7 @@ describe('Expired Treasury DRep turnout API', () => {
 describe('Network DRep gateway history API', () => {
   it('uses one authenticated aggregate request and preserves gaps, zero, null and exact amounts', async () => {
     const { api, get } = await setup();
-    get.mockReturnValueOnce(of({ data: networkSource }));
+    get.mockReturnValueOnce(of({ data: wire(networkSource.epochs) }));
     await api
       .get(networkRoute)
       .expect('Cache-Control', 'no-store')
@@ -211,7 +232,7 @@ describe('Network DRep gateway history API', () => {
       [{ ...networkPoint, always_abstain_lovelace: '45000000000000000' }],
       [{ ...networkPoint, always_no_confidence_lovelace: 0 }],
     ]) {
-      get.mockReturnValueOnce(of({ data: { ...networkSource, epochs } }));
+      get.mockReturnValueOnce(of({ data: wire(epochs) }));
       await api.get(networkRoute).expect(503);
     }
     expect(budget.failure).not.toHaveBeenCalled();
@@ -263,7 +284,7 @@ describe('DRep gateway history API', () => {
 
   it('rejects excess concurrent history reads without dispatching them to the gateway', async () => {
     const { get, api } = await setup();
-    const upstream = new Subject<{ data: typeof source }>();
+    const upstream = new Subject<{ data: ReturnType<typeof wire> }>();
     get.mockReturnValue(upstream);
     const first = api
       .get(route(legacy))
@@ -278,7 +299,7 @@ describe('DRep gateway history API', () => {
       await api.get(route(legacy)).expect(503);
       expect(get).toHaveBeenCalledTimes(2);
     } finally {
-      upstream.next({ data: source });
+      upstream.next({ data: wire(source.epochs) });
       upstream.complete();
       await Promise.all([first, second]);
     }
@@ -286,7 +307,7 @@ describe('DRep gateway history API', () => {
 
   it('preserves an empty result but rejects suspicious snapshots and unavailable history without blocking other gateway reads', async () => {
     const { get, budget, api } = await setup();
-    get.mockReturnValueOnce(of({ data: { ...source, epochs: [] } }));
+    get.mockReturnValueOnce(of({ data: wire([]) }));
     await api
       .get(route(legacy, 'from=1198&to=1201'))
       .expect(200, { ...source, from: 1198, to: 1201, epochs: [] });
@@ -296,7 +317,7 @@ describe('DRep gateway history API', () => {
       [{ ...point, voting_power_lovelace: 1000 }],
       [{ ...point, voting_power_lovelace: 'not-an-amount' }],
     ]) {
-      get.mockReturnValueOnce(of({ data: { ...source, epochs } }));
+      get.mockReturnValueOnce(of({ data: wire(epochs) }));
       await api.get(route(legacy)).expect(503);
     }
     const before = get.mock.calls.length;
