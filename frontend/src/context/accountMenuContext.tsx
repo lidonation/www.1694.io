@@ -28,6 +28,7 @@ function AccountMenuSession({ children }: { children: ReactNode }) {
   const { claimedProfiles, isClaimedProfilesLoading, fetchError } =
     useGetVoterClaimedProfilesQuery(
       isConnected ? dRepIdBech32 || undefined : undefined,
+      isConnected ? stakeKeyBech32 || undefined : undefined,
     );
   const profiles =
     isConnected &&
@@ -74,7 +75,7 @@ function AccountMenuSession({ children }: { children: ReactNode }) {
         canClaimProfile:
           ownership.state === 'owner-unclaimed' ||
           ownership.state === 'not-owner' ||
-          !profileId,
+          (!profileId && !isClaimedProfilesLoading && !fetchError),
         selectProfile: (id) => {
           if (profiles.some((profile) => profile.claimedDRepBech32 === id))
             setSelectedId(id);

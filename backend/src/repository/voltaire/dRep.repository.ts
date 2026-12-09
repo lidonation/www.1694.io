@@ -1,4 +1,7 @@
-import { ownedProfileIds } from '../../common/profile-owner';
+import {
+  OWNED_CLAIMS_FROM_SQL,
+  ownedProfileIds,
+} from '../../common/profile-owner';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import {
   gatewayDrepVotesQuery,
@@ -132,6 +135,30 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     return this.voltaireDb.getRepository(Signature).find({
       where: { voterId, drep_bech32: drepId },
     });
+  }
+
+  async getSessionClaimedProfiles(stakeKey: string) {
+    if (!stakeKey) return [];
+    return this.voltaireDb.query<
+      {
+        voterDRepBech32: string;
+        voterStakeKey: string;
+        claimedDRepId: number;
+        claimedDRepBech32: string;
+        voterSignatureType: string | null;
+        voterSignatureKey: string | null;
+        voterSignature: string | null;
+        claimMethod: string;
+      }[]
+    >(
+      `SELECT DISTINCT s."voterId" AS "voterDRepBech32", s."stakeKey" AS "voterStakeKey",
+        s."drepId" AS "claimedDRepId", s.drep_bech32 AS "claimedDRepBech32",
+        s.type AS "voterSignatureType", s."signatureKey" AS "voterSignatureKey",
+        s.signature AS "voterSignature",
+        CASE WHEN s."voterId" = s.drep_bech32 THEN 'hot_wallet' ELSE 'login_file' END AS "claimMethod"
+       ${OWNED_CLAIMS_FROM_SQL}`,
+      [stakeKey],
+    );
   }
 
   async getClaimedProfiles(voterId: string) {

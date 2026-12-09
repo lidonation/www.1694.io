@@ -8,6 +8,7 @@ import {
 const state = vi.hoisted(() => ({
   connected: true,
   address: 'stake1first',
+  drepId: 'own',
   provider: 'hot_wallet',
   claims: [{ claimedDRepBech32: 'one' }, { claimedDRepBech32: 'two' }],
   loading: false,
@@ -19,7 +20,7 @@ vi.mock('@/context/globalContext', () => ({
     wallet: {
       isConnected: state.connected,
       stakeKeyBech32: state.address,
-      dRepIdBech32: 'own',
+      dRepIdBech32: state.drepId,
     },
     activeWallet: state.provider,
   }),
@@ -51,6 +52,7 @@ beforeEach(() => {
   Object.assign(state, {
     connected: true,
     address: 'stake1first',
+    drepId: 'own',
     provider: 'hot_wallet',
     loading: false,
     error: null,
@@ -111,6 +113,20 @@ test('stale/error claims never supply profile choices; login file has no wallet 
   rerender();
   expect(result.current.loginFile).toBe(true);
   expect(result.current.walletName).toBe('');
+});
+
+test('does not offer a claim while session claims are unavailable', () => {
+  state.drepId = '';
+  state.claims = [];
+  state.loading = true;
+  const { result, rerender } = renderHook(() => useAccountMenu(), {
+    wrapper: AccountMenuProvider,
+  });
+  expect(result.current.canClaimProfile).toBe(false);
+  state.loading = false;
+  state.error = new Error('offline');
+  rerender();
+  expect(result.current.canClaimProfile).toBe(false);
 });
 
 test('multiple signatures for one claimed DRep do not create duplicate radio values', () => {

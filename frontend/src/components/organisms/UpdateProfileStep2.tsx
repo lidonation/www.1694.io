@@ -6,7 +6,11 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import ProfileSubmitArea from '../atoms/ProfileSubmitArea';
 import { Box, Typography } from '@mui/material';
-import { convertDrepPhraseToCIP105, convertString } from '@/lib';
+import {
+  compareDRepIDs,
+  convertDrepPhraseToCIP105,
+  convertString,
+} from '@/lib';
 import WalletConnectButton from '../molecules/WalletConnectButton';
 import CopyToClipboard from '../atoms/CopyToClipboard';
 import { useClaimProof } from '@/hooks/useClaimProof';
@@ -48,8 +52,8 @@ const UpdateProfileStep2 = () => {
     setUserInfo,
   } = useWallet();
   const { openModal } = useModals();
-  const hasClaimedProfile = dRepProfilesClaimed.find(
-    (profile) => profile.claimedDRepBech32 == dRepIDToClaimBech32,
+  const hasClaimedProfile = dRepProfilesClaimed.find((profile) =>
+    compareDRepIDs(profile.claimedDRepBech32, dRepIDToClaimBech32),
   );
   /** Claims the profile once, proving the DRep key on a fresh server challenge. */
   const handleCheck = async () => {

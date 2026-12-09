@@ -11,6 +11,10 @@ import type {
 
 export function useProfileOwnership(drepId: string): ProfileOwnership {
   const { isAuthenticated, isAuthenticating, accountInfo } = useAuth();
+  const sessionStake =
+    isAuthenticated && !isAuthenticating
+      ? accountInfo?.stakeKeyBech32 || ''
+      : '';
   const voterId =
     isAuthenticated && !isAuthenticating
       ? accountInfo?.dRepInfo?.dRepIdBech32 || ''
@@ -25,14 +29,33 @@ export function useProfileOwnership(drepId: string): ProfileOwnership {
   const {
     claimedProfiles,
     isClaimedProfilesLoading,
+    isClaimedProfilesFetching,
     fetchError,
     refetch: refetchClaims,
-  } = useGetVoterClaimedProfilesQuery(voterId || undefined);
+  } = useGetVoterClaimedProfilesQuery(
+    voterId || undefined,
+    sessionStake || undefined,
+  );
 
   let state: ProfileOwnershipState;
   if (isAuthenticating) state = 'checking';
   else if (!isAuthenticated) state = 'visitor';
-  else if (!voterId || !drepId) state = 'unavailable';
+  else if (!drepId) state = 'unavailable';
+  else if (
+    sessionStake &&
+    (isClaimedProfilesLoading || isClaimedProfilesFetching)
+  )
+    state = 'checking';
+  else if (sessionStake && (fetchError || !Array.isArray(claimedProfiles)))
+    state = 'unavailable';
+  else if (
+    sessionStake &&
+    claimedProfiles.some((profile) =>
+      compareDRepIDs(profile.claimedDRepBech32, drepId),
+    )
+  )
+    state = 'owner-claimed';
+  else if (!voterId) state = sessionStake ? 'not-owner' : 'unavailable';
   else if (isOwnershipLoading || isOwnershipFetching) state = 'checking';
   else if (isError || typeof ownership?.result !== 'boolean')
     state = 'unavailable';

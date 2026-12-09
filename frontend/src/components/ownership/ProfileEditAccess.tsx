@@ -33,7 +33,10 @@ export function ProfileEditAccess({ children }: { children: ReactNode }) {
   }, [linked]);
   const voter = accountInfo?.dRepInfo?.dRepIdBech32;
   const { claimedProfiles, isClaimedProfilesLoading, fetchError, refetch } =
-    useGetVoterClaimedProfilesQuery(isAuthenticated ? voter : undefined);
+    useGetVoterClaimedProfilesQuery(
+      isAuthenticated ? voter : undefined,
+      isAuthenticated ? accountInfo?.stakeKeyBech32 || undefined : undefined,
+    );
   if (isAuthenticating) return <p role="status">{t('sessionChecking')}</p>;
   if (linked && linked !== selected)
     return <p role="status">{t('ownershipChecking')}</p>;
