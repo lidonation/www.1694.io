@@ -44,10 +44,18 @@ function fixture(source?: DataSource, count = 6) {
     .mockResolvedValue({ hash: 'cc'.repeat(32), slot: 45, epoch: 5 });
   const getBlock = vi.fn().mockResolvedValue({ hash, slot: 40, epoch: 5 });
   const readGatewayGovernance = vi.fn(
-    async (_: string, { ids }: { ids?: string }) => ({
+    async (
+      _: string,
+      { ids }: { ids?: string },
+    ): Promise<{
+      block_height: number;
+      slot: number;
+      next_cursor: string | null | undefined;
+      data: { proposal_id: string; voter: string; vote: string }[];
+    }> => ({
       block_height: 1,
       slot: 45,
-      next_cursor: null as string | null | undefined,
+      next_cursor: null,
       data: (ids ?? '')
         .split(',')
         .filter(Boolean)
