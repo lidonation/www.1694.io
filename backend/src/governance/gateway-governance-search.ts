@@ -39,7 +39,11 @@ const proposal = z.object({
     'unknown',
   ]),
 });
-const pageSchema = z.object({
+const token = z
+  .string()
+  .max(1024)
+  .regex(/^[A-Za-z0-9._~-]+$/);
+const searchEnvelope = z.object({
   source: z.literal('dbsync'),
   epoch: unsigned,
   block_height: unsigned.nullable(),
@@ -47,12 +51,18 @@ const pageSchema = z.object({
   updated_at: z.iso.datetime({ offset: true }),
   metadata_coverage: z.literal('indexed_only'),
   total: unsigned,
-  next_cursor: z
-    .string()
-    .max(1024)
-    .regex(/^[A-Za-z0-9._~-]+$/)
-    .nullable(),
   data: z.array(z.discriminatedUnion('type', [drep, proposal])).max(50),
+});
+const pageSchema = searchEnvelope.extend({ next_cursor: token.nullable() });
+const numberedPageSchema = searchEnvelope.extend({
+  next_cursor: z.undefined(),
+  snapshot: token,
+  pagination: z.object({
+    page: unsigned.min(1),
+    limit: unsigned.min(1).max(50),
+    total: unsigned,
+    total_pages: unsigned,
+  }),
 });
 type Page = z.infer<typeof pageSchema>;
 type Hit = Page['data'][number];
@@ -97,7 +107,71 @@ function matchesFilters(hit: Hit, filters: SearchFilters) {
   return false;
 }
 
-/** Translate numbered app pages into bounded reads of one gateway cursor chain. */
+function validateHit(
+  hit: Hit,
+  filters: SearchFilters,
+  identities: Set<string>,
+) {
+  const identity =
+    hit.type === 'proposal' ? `${hit.tx_hash}#${hit.cert_index}` : hit.id;
+  if (
+    !matchesFilters(hit, filters) ||
+    identities.has(identity) ||
+    (hit.type === 'proposal' && hit.id !== canonicalActionId(identity)) ||
+    (hit.metadata_status !== 'available' && hit.title !== null)
+  )
+    throw searchUnavailable();
+  identities.add(identity);
+}
+
+function result<T extends SearchFilters>(
+  { total, epoch, updated_at }: Pick<Page, 'total' | 'epoch' | 'updated_at'>,
+  hits: Hit[],
+) {
+  return {
+    hits: hits as Extract<Hit, { type: T['type'] }>[],
+    total,
+    epoch,
+    updatedAt: updated_at,
+  };
+}
+
+async function readNumberedSearch<T extends SearchFilters>(
+  gateway: Pick<BlockfrostService, 'readGatewayGovernance'>,
+  q: string,
+  filters: T,
+  pageNumber: number,
+  limit: number,
+) {
+  try {
+    const reply = numberedPageSchema.parse(
+      await gateway.readGatewayGovernance(
+        'search',
+        { q, ...filters, page: pageNumber, limit },
+        AbortSignal.timeout(deadlineMs),
+      ),
+    );
+    const { page, limit: perPage, total, total_pages } = reply.pagination;
+    if (
+      page !== pageNumber ||
+      perPage !== limit ||
+      total !== reply.total ||
+      total_pages !== Math.ceil(total / limit) ||
+      reply.data.length !==
+        Math.min(limit, Math.max(0, total - (page - 1) * limit))
+    )
+      throw searchUnavailable();
+    const identities = new Set<string>();
+    for (const hit of reply.data) validateHit(hit, filters, identities);
+    return result<T>(reply, reply.data);
+  } catch (error) {
+    if (error instanceof GatewayGovernanceUnavailable && error.status === 400)
+      throw new BadRequestException('Invalid on-chain search query.');
+    throw searchUnavailable();
+  }
+}
+
+/** Read one proposal page when the window fits; keep cursor mode for other consumers. */
 export async function searchGovernance<T extends SearchFilters>(
   gateway: Pick<BlockfrostService, 'readGatewayGovernance'>,
   input: string,
@@ -113,6 +187,20 @@ export async function searchGovernance<T extends SearchFilters>(
     throw new BadRequestException(
       'Search requires 2–128 characters, including at least two letters or numbers.',
     );
+  if (
+    filters.type === 'proposal' &&
+    range &&
+    range.size >= 1 &&
+    range.size <= 50
+  ) {
+    const pageNumber = range.offset / range.size + 1;
+    if (
+      Number.isInteger(pageNumber) &&
+      pageNumber >= 1 &&
+      pageNumber <= 0xffff_ffff
+    )
+      return readNumberedSearch(gateway, q, filters, pageNumber, range.size);
+  }
   const limit = range?.offset ? 50 : Math.min(range?.size ?? 50, 50);
   const signal = AbortSignal.timeout(deadlineMs);
   let reads = 0;
@@ -149,19 +237,7 @@ export async function searchGovernance<T extends SearchFilters>(
         )
           throw searchUnavailable();
         for (const hit of page.data) {
-          const identity =
-            hit.type === 'proposal'
-              ? `${hit.tx_hash}#${hit.cert_index}`
-              : hit.id;
-          if (
-            !matchesFilters(hit, filters) ||
-            identities.has(identity) ||
-            (hit.type === 'proposal' &&
-              hit.id !== canonicalActionId(identity)) ||
-            (hit.metadata_status !== 'available' && hit.title !== null)
-          )
-            throw searchUnavailable();
-          identities.add(identity);
+          validateHit(hit, filters, identities);
           if (
             !range ||
             (seen >= range.offset && seen - range.offset < range.size)
@@ -177,12 +253,7 @@ export async function searchGovernance<T extends SearchFilters>(
         )
           break;
       } while (after);
-      return {
-        hits: selected as Extract<Hit, { type: T['type'] }>[],
-        total: first.total,
-        epoch: first.epoch,
-        updatedAt: first.updated_at,
-      };
+      return result<T>(first, selected);
     } catch (error) {
       if (error instanceof GatewayGovernanceUnavailable) {
         if (error.status === 409 && after && attempt === 0) continue;

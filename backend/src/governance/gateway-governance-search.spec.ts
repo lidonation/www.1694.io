@@ -32,34 +32,107 @@ const page = (
   total,
   next_cursor,
 });
+const numbered = (data: ReturnType<typeof hit>[], total: number) => {
+  return {
+    ...page(data, total, null),
+    next_cursor: undefined,
+    pagination: {
+      page: 5,
+      limit: 10,
+      total,
+      total_pages: Math.ceil(total / 10),
+    },
+    snapshot: 'signed-pin',
+  };
+};
 const mock = () => ({ readGatewayGovernance: vi.fn() });
 
 describe('v2 governance search consumer', () => {
-  it('reads past 50 for numbered pages and preserves exact totals and hit order', async () => {
+  it('reads page 5 once with all filters and preserves gateway totals and order', async () => {
+    const gateway = mock();
+    const query = {
+      ...filters,
+      action_type: 'info_action',
+      action_status: 'voting_open',
+    } as const;
+    gateway.readGatewayGovernance.mockResolvedValue(
+      numbered([hit(42), hit(41)], 42),
+    );
+    expect(
+      await searchGovernance(gateway, ' annual budget ', query, {
+        offset: 40,
+        size: 10,
+      }),
+    ).toMatchObject({ hits: [hit(42), hit(41)], total: 42, epoch: 50 });
+    expect(gateway.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+      'search',
+      { q: 'annual budget', ...query, page: 5, limit: 10 },
+      expect.any(AbortSignal),
+    );
+  });
+
+  it('keeps the gateway total for an empty page past the end', async () => {
+    const gateway = mock();
+    gateway.readGatewayGovernance.mockResolvedValue(numbered([], 19));
+    expect(
+      await searchGovernance(gateway, 'ab', filters, { offset: 40, size: 10 }),
+    ).toMatchObject({ hits: [], total: 19 });
+    expect(gateway.readGatewayGovernance).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    page([hit(1)], 1, null),
+    {
+      ...numbered([], 19),
+      pagination: { page: 4, limit: 10, total: 19, total_pages: 2 },
+    },
+    { ...numbered([], 19), total: 18 },
+    { ...numbered([], 19), next_cursor: null },
+    numbered([hit(1)], 42),
+    numbered([hit(1), hit(1)], 42),
+  ])(
+    'rejects a malformed numbered reply without a cursor retry',
+    async (reply) => {
+      const gateway = mock();
+      gateway.readGatewayGovernance.mockResolvedValue(reply);
+      await expect(
+        searchGovernance(gateway, 'ab', filters, { offset: 40, size: 10 }),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(gateway.readGatewayGovernance).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each([
+    [400, 400],
+    [409, 503],
+    [503, 503],
+  ])(
+    'maps a numbered gateway %i to %i without a cursor retry',
+    async (gatewayStatus, status) => {
+      const gateway = mock();
+      gateway.readGatewayGovernance.mockRejectedValue(
+        new GatewayGovernanceUnavailable('search', gatewayStatus),
+      );
+      await expect(
+        searchGovernance(gateway, 'ab', filters, { offset: 40, size: 10 }),
+      ).rejects.toMatchObject({ status });
+      expect(gateway.readGatewayGovernance).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('retains the cursor path for a public page size above the gateway cap', async () => {
     const gateway = mock();
     const first = Array.from({ length: 50 }, (_, i) => hit(i));
     gateway.readGatewayGovernance
       .mockResolvedValueOnce(page(first, 52, 'token'))
       .mockResolvedValueOnce(page([hit(51), hit(50)], 52, null));
     expect(
-      await searchGovernance(gateway, ' annual budget ', filters, {
-        offset: 50,
-        size: 50,
-      }),
-    ).toMatchObject({
-      hits: [hit(51), hit(50)],
-      total: 52,
-      epoch: 50,
-    });
+      await searchGovernance(gateway, 'ab', filters, { offset: 0, size: 100 }),
+    ).toMatchObject({ hits: [...first, hit(51), hit(50)], total: 52 });
     expect(gateway.readGatewayGovernance).toHaveBeenNthCalledWith(
       2,
       'search',
-      {
-        q: 'annual budget',
-        ...filters,
-        limit: 50,
-        after: 'token',
-      },
+      { q: 'ab', ...filters, limit: 50, after: 'token' },
       expect.any(AbortSignal),
     );
   });

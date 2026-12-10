@@ -8,6 +8,10 @@ import {
 import { MAX_ADA_SUPPLY_LOVELACE } from '../common/ada-supply';
 import type { Metrics } from '../common/types';
 import { isVotingOption, sumLovelaceAsAda } from './drep-stake.util';
+import {
+  gatewayConcentration,
+  gatewayShare as share,
+} from './gateway-concentration';
 import { gatewayFailureReason } from './gateway-failure';
 
 const readTimeoutMs = 3_500;
@@ -45,7 +49,6 @@ const amount = z
       /^\d{1,17}$/.test(value) && BigInt(value) <= MAX_ADA_SUPPLY_LOVELACE,
   );
 const token = z.string().regex(/^[A-Za-z0-9._~-]{1,1024}$/);
-const share = z.number().min(0).max(100);
 const capture = z.object({
   source: z.literal('dbsync'),
   network: z.enum(['preview', 'mainnet']),
@@ -117,12 +120,7 @@ const figures = capture.extend({
       always_no_confidence: amount,
       total: amount,
     }),
-    voting_power_concentration: z.object({
-      top10: share,
-      top25: share,
-      top50: share,
-      top100: share,
-    }),
+    voting_power_concentration: gatewayConcentration,
     drep_turnout: z.object({
       percentage: share.nullable(),
       action_count: count,

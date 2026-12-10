@@ -92,6 +92,12 @@ changes.
 
 ### Changed
 
+- DRep analytics take voting-power concentration (top 10, 25, 50 and 100) from the gateway's per-epoch DRep distribution summary instead of reading every DRep's power for each epoch: one gateway request per uncached epoch instead of up to 51. An epoch whose summary has no valid concentration shows a gap in that chart and is retried within a minute (#636).
+
+- Read counted DRep votes for up to 25 answered actions at once when building personalized match scores (#638).
+
+- Proposal searches on `/governance-actions` and `/proposals?query=` read one numbered gateway search page when the window fits the gateway's 50-row limit, and use its total instead of walking a cursor chain (#633). Gateway search replies marked `history: unverified`, as the search contract specifies, are accepted for search only; every other native gateway read still requires verified history.
+
 - Voting Center **Your record** reads an open action's DRep votes newest first, one gateway page at a time, and stops at the first vote in a delegation period; a closed action still uses its cached full vote list (#632). The public action votes table is unchanged.
 
 - Read DRep rationale counts from one gateway voting-record request instead of walking votes and fetching anchors (#637).
@@ -99,6 +105,8 @@ changes.
 - Voter Impact no longer stores DRep vote histories in Redis. It reads all vote pages for each DRep from the gateway and holds the results in memory for a minute (#630).
 
 - Governance actions, `/proposals/:id`, `/proposals?query=` and cycle mandate cards read from the Cardano gateway instead of the synced proposal tables (remove-chain-sync R4 slice 1). The action list is held in memory per backend process (open actions every 60 s, everything every 15 min); anchors, withdrawals and descriptions are cached in Redis under `chain:<network>:`. Searches match only titles already cached, so a search never fans out to one gateway request per action. A gateway failure marks only that mandate or linked action unavailable, and an action without a tally row reports `tallyState: 'unknown'`. See `docs/specs/remove-chain-sync.md`.
+
+- Action tallies take SPO default votes (silent pools whose reward account delegates to always-abstain or always-no-confidence) from the gateway tally's `spo.lovelace.always_abstain` and `always_no_confidence`, instead of reading every SPO vote on the action and the whole `spo-distribution/{epoch}` (#635). A tally without those fields shows SPO percentages as unavailable (unless no pool stake is silent), and a closed one is not kept in the shared cache, so it is read again once the gateway reports them. Closed-action tallies move to the `tally:v2:` cache key, so each is read again once. Needs the gateway from [infrastructure !548](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/548).
 
 - Entity pages, wallet links, entity review, action surveys, the constitution history and the Voting Center DRep queue read governance actions from the Cardano gateway instead of the synced `proposals`, `proposal_metadata`, `governance_epochs` and `cardano_sync_completion` tables (remove-chain-sync R4 slice 2). Checks that need the action (wallet-link challenges and proofs, tie requests and decisions, Plutus publishing, survey reads and pins, the DRep queue, constitution history, entity funding and the entity action list) answer 503 when the gateway cannot; display-only lists still load with titles unknown. `sharedWithActions` is now `number | null`, and the wallet card says the count could not be checked. The survey grace window counts from the action's on-chain submission, and the survey publisher defers its paid batch when it cannot read an action's anchor. Migration `SurveyActionsOffChainTables` drops the survey pin and definition foreign keys to `proposals`.
 
