@@ -1,5 +1,6 @@
 import { DRep, ScriptHash } from '@emurgo/cardano-serialization-lib-nodejs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Logger } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type {
@@ -153,10 +154,17 @@ describe('action votes from the Cardano gateway', () => {
     ] as const) {
       const f = service({} as BlockfrostService);
       f.read[method].mockRejectedValue(new Error('503'));
+      const warn = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
       await expect(
         f.s.list(id, proposalVotesQuerySchema.parse({ q: 'x' })),
       ).rejects.toMatchObject({ status: 503 });
       expect(f.sql).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('Action votes unavailable for'),
+      );
+      warn.mockRestore();
     }
   });
 

@@ -1,6 +1,7 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import {
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -23,6 +24,7 @@ import {
   type VotersPage,
 } from 'src/governance/gateway-votes';
 import { canonicalActionId, resolveActionId } from 'src/governance/action-id';
+import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import type { ProposalVotesQuery } from './proposal-votes.schemas';
 import { committeeVotesSql } from './proposal-votes.sql';
 
@@ -129,6 +131,8 @@ function memberCounts(members: Member[]): Count {
 
 @Injectable()
 export class ProposalVotesService {
+  private readonly logger = new Logger(ProposalVotesService.name);
+
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly chain: BlockfrostService,
@@ -173,7 +177,11 @@ export class ProposalVotesService {
         tab('pools'),
         this.votes.committeeVoters(action),
       ]);
-    } catch {
+    } catch (error) {
+      // Cached reads already warn; the uncached DRep or pool page would not.
+      this.logger.warn(
+        `Action votes unavailable for ${action.id} (${gatewayFailureReason(error)})`,
+      );
       throw new ServiceUnavailableException(
         'The Cardano gateway could not read the action votes.',
       );
