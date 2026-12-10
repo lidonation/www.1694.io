@@ -97,8 +97,8 @@ const NAME={drep:'DRep',spo:'stake pool',cc:'committee member'};
 const LABEL={yes:'Yes',no:'No',abstain:'Abstain'};
 let S; const $=id=>document.getElementById(id);
 function fresh(){S={role:$('role').value,choice:{},phase:'build',tx:[],landed:{},block:{}}}
-// DRep votes carry a survey answer (large); pool and committee votes do not.
-function size(a){return (S.role==='drep'?2654:190)+(a.rat?558:0)}
+// Every role's vote carries its survey answer, which is most of its size.
+function size(a){return 2654+(a.rat?558:0)}
 function pack(){const out=[];let cur=null;
   for(const a of A){ if(!S.choice[a.id]||S.landed[a.id]) continue; const b=size(a);
     if(!cur||cur.bytes+b>MAX){cur={votes:[],bytes:OVERHEAD};out.push(cur)} cur.votes.push(a);cur.bytes+=b}
