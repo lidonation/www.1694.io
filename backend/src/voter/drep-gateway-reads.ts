@@ -1,13 +1,9 @@
-import { HttpException, Inject, Injectable } from '@nestjs/common';
+import { HttpException, Injectable } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
-import {
-  CHAIN_CACHE,
-  mapBounded,
-  type ChainCache,
-} from 'src/governance/gateway-actions';
+import { mapBounded } from 'src/governance/gateway-actions';
 import { drepIdAliasKey, isVotingOption } from 'src/governance/drep-stake.util';
 import { normalizeJSONld } from 'src/common/normalizeJSONld';
 import type { ChainCertificate } from './chain-history.types';
@@ -96,9 +92,6 @@ export function drepHasScript(drepId: string): boolean {
   }
 }
 
-const voteKey = (v: Pick<DrepVote, 'tx_hash' | 'index'>) =>
-  `${v.tx_hash}#${v.index}`;
-
 /** Every DRep delegation certificate of a stake address, in ledger order. */
 export async function readDelegationCertificates(
   chain: GatewayReader,
@@ -161,9 +154,9 @@ export async function readDelegationCertificates(
 }
 
 /**
- * DRep votes and names read from the Cardano gateway. A vote never changes once
- * on chain, so each DRep's list is kept in the shared cache and only votes newer
- * than it are read; names are held in memory for a few minutes.
+ * DRep votes and names read from the Cardano gateway. Each DRep's votes are read
+ * whole from the gateway and held in memory for a minute; nothing is copied into
+ * a shared cache. Names are held in memory for a few minutes.
  */
 @Injectable()
 export class DrepGatewayReads {
@@ -176,17 +169,14 @@ export class DrepGatewayReads {
     { until: number; value: string | null }
   >();
 
-  constructor(
-    private readonly chain: BlockfrostService,
-    @Inject(CHAIN_CACHE) private readonly cache: ChainCache,
-  ) {}
+  constructor(private readonly chain: BlockfrostService) {}
 
   /** Every vote the DRep cast, in chain order. */
   votes(drepId: string): Promise<DrepVote[]> {
     const key = drepIdAliasKey(drepId);
     const memo = this.voteMemo.get(key);
     if (memo && Date.now() < memo.until) return memo.value;
-    const entry = { until: Infinity, value: this.readVotes(drepId, key) };
+    const entry = { until: Infinity, value: this.readVotes(drepId) };
     hold(this.voteMemo, key, entry);
     entry.value.then(
       () => (entry.until = Date.now() + DREP_VOTES_REFRESH_MS),
@@ -224,16 +214,26 @@ export class DrepGatewayReads {
     return value;
   }
 
-  private async readVotes(drepId: string, key: string): Promise<DrepVote[]> {
-    const cacheKey = `drep-votes:${key}`;
-    const cached = await this.cached(cacheKey);
-    const known = new Set(cached?.map(voteKey));
-    const fresh: DrepVote[] = [];
-    let overlap = false;
+  /**
+   * Every vote the DRep cast, oldest first. Impact matches each vote's slot to
+   * delegation periods and keeps revisions, which the paged voting record lacks.
+   */
+  private async readVotes(drepId: string): Promise<DrepVote[]> {
+    const votes: DrepVote[] = [];
+    const seen = new Set<string>();
     let after: string | null = null;
-    for (let page = 0; !overlap && (page === 0 || after); page++) {
+    for (let page = 0; page === 0 || after; page++) {
       if (page >= MAX_PAGES)
         throw new GatewayGovernanceUnavailable('votes', null);
+      if (after) {
+        if (seen.has(after))
+          throw new GatewayGovernanceUnavailable(
+            'votes',
+            200,
+            'repeated_cursor',
+          );
+        seen.add(after);
+      }
       const answer = await this.chain.readGatewayGovernance<unknown>('votes', {
         voter_role: 'drep',
         voter: drepId,
@@ -241,48 +241,11 @@ export class DrepGatewayReads {
         limit: PAGE,
         ...(after ? { after } : {}),
       });
-      for (const row of z.array(voteRow).parse(answer.data)) {
-        const vote = toVote(row);
-        fresh.push(vote);
-        if (known.has(voteKey(vote))) overlap = true;
-      }
+      for (const row of z.array(voteRow).parse(answer.data))
+        votes.push(toVote(row));
       after = answer.next_cursor ?? null;
     }
-    fresh.reverse();
-    let votes = fresh;
-    if (overlap && cached) {
-      // Cached votes newer than the re-read ones are gone after a rollback.
-      const oldest = BigInt(fresh[0].slot);
-      const seen = new Set(fresh.map(voteKey));
-      votes = [
-        ...cached.filter(
-          (v) =>
-            BigInt(v.slot) < oldest ||
-            (BigInt(v.slot) === oldest && !seen.has(voteKey(v))),
-        ),
-        ...fresh,
-      ];
-    }
-    // An ID with no votes is not kept: any DRep ID can be asked for, and an
-    // unknown one would otherwise leave a Redis key that never expires.
-    if (votes.length) await this.store(cacheKey, votes);
-    return votes;
-  }
-
-  private async cached(key: string): Promise<DrepVote[] | null> {
-    try {
-      return await this.cache.get<DrepVote[]>(key);
-    } catch {
-      return null;
-    }
-  }
-
-  private async store(key: string, value: DrepVote[]): Promise<void> {
-    try {
-      await this.cache.set(key, value);
-    } catch {
-      return;
-    }
+    return votes.reverse();
   }
 }
 
