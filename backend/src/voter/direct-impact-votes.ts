@@ -83,7 +83,9 @@ export async function readDirectImpactPage(
       }
       throw error;
     }
-    const { record, freshness } = parseGatewayDrepVotes(payload, size);
+    const { record, freshness, history } = parseGatewayDrepVotes(payload, size);
+    if (history === 'unverified')
+      throw new GatewayGovernanceUnavailable(ROUTE, 200, 'history_unverified');
     epoch ??= freshness.epoch;
     if (freshness.epoch !== epoch) throw inconsistent();
     for (const row of record.rows)

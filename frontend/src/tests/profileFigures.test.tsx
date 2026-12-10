@@ -229,3 +229,27 @@ test('an unknown participation reason cannot resolve a prototype property as cop
   );
   expect(screen.getByText(/Not available/)).toBeInTheDocument();
 });
+
+test('unverified participation identifies the coverage limit instead of showing a rate', () => {
+  renderUi(
+    <ProfileParticipation
+      loading={false}
+      data={
+        {
+          participation: null,
+          total_actions: null,
+          non_participation: null,
+          rate: null,
+          reason: 'history_unverified',
+          window: { kind: 'since_registration', registration_epoch: 500 },
+        } as unknown as DRepParticipation
+      }
+    />,
+  );
+  expect(
+    screen.getByText(/Voting history coverage is unverified/),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('progressbar', { hidden: true }),
+  ).not.toBeInTheDocument();
+});

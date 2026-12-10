@@ -24,6 +24,7 @@ export function ProfileParticipation({
   if (failed) return <p>{t('failedParticipation')}</p>;
   const reasons = {
     no_closed_actions: 'noClosed',
+    history_unverified: 'historyUnverified',
     registration_unavailable: 'registrationUnavailable',
     unknown_drep: 'unknownDRep',
   } as const;

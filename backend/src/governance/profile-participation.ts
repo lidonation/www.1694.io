@@ -53,7 +53,7 @@ export async function readProfileParticipation(
   chain: Pick<BlockfrostService, 'getGatewayDrepVotingData'>,
   drepId: string,
 ): Promise<DRepParticipation> {
-  const { record } = parseGatewayDrepVotes(
+  const { record, history } = parseGatewayDrepVotes(
     await chain.getGatewayDrepVotingData(
       'drep-voting-record',
       gatewayDrepVotesQuery(1, 0, {}),
@@ -62,6 +62,8 @@ export async function readProfileParticipation(
     1,
   );
   const epoch = record.registration_epoch;
+  if (history === 'unverified')
+    return unavailableParticipation('history_unverified');
   if (epoch === null || !record.totals)
     return unavailableParticipation(
       record.total_items === 0 ? 'unknown_drep' : 'registration_unavailable',

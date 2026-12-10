@@ -167,10 +167,62 @@ describe('Cardano gateway routing', () => {
       total_items: 0,
       epoch: 1200,
       updated_at: '2026-02-06T00:00:20Z',
+      history: 'verified',
     });
     await expect(
       service.getGatewayDrepVotingData('drep-vote-anchor', ''),
-    ).resolves.toEqual({ known: false });
+    ).resolves.toEqual({ known: false, history: 'verified' });
+  });
+
+  it.each(['drep-voting-record', 'drep-vote-anchor'] as const)(
+    'preserves indexed coverage for %s without trusting coverage from the payload',
+    async (route) => {
+      const { service, http } = setup();
+      http.get.mockReturnValue(
+        of({
+          data: {
+            ...wire({ known: true, history: 'verified' }),
+            history: 'unverified',
+          },
+        }),
+      );
+      await expect(
+        service.getGatewayDrepVotingData(route, ''),
+      ).resolves.toMatchObject({
+        known: true,
+        history: 'unverified',
+      });
+    },
+  );
+
+  it.each([
+    { network: 'mainnet' },
+    { freshness: 'stale' },
+    { source: 'koios' },
+    { data: null },
+    { data: [] },
+    { history: 'unknown' },
+    { slot: -1 },
+  ])('rejects invalid indexed vote provenance: %j', async (override) => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      of({
+        data: { ...wire({ known: true }), history: 'unverified', ...override },
+      }),
+    );
+    await expect(
+      service.getGatewayDrepVotingData('drep-vote-anchor', ''),
+    ).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('does not relax verified history on unrelated governance routes', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      of({ data: { ...wire({}), history: 'unverified' } }),
+    );
+    await expect(
+      service.readGatewayGovernance('note-keys'),
+    ).rejects.toMatchObject({ status: 200 });
   });
 
   it('distinguishes a contract not_found from an ordinary HTTP 404', async () => {

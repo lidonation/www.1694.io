@@ -189,6 +189,9 @@ function TargetVotes({
       rootRef={root}
       target={action}
       absent={location?.found === false}
+      indexedMiss={
+        location?.found === false && location.history === 'unverified'
+      }
       onRecordRecovery={onRecordRecovery}
       rationales={opening?.rationales}
     />
@@ -204,6 +207,7 @@ export interface VotesCompositionProps {
   retry: () => void;
   target?: string;
   absent?: boolean;
+  indexedMiss?: boolean;
   placeholder?: boolean;
   rationales?: Record<string, unknown>;
   recovery?: ReactNode;
@@ -221,6 +225,7 @@ export function VotesComposition({
   retry,
   target,
   absent,
+  indexedMiss,
   placeholder,
   rationales = {},
   recovery,
@@ -324,9 +329,13 @@ export function VotesComposition({
     const reference = drepVoteReference(row);
     return !reference.found || !reference.title;
   });
+  // An indexed record has no ledger-wide coverage; label it, never as complete.
+  const indexed = data?.history === 'unverified';
+  const emptyKey = indexed ? 'indexedEmpty' : 'empty';
   let countText = t('loading');
   if (data) {
     const notices = [t('count', { count: data.totalItems })];
+    if (indexed) notices.push(r('historyUnverified'));
     if (busy) notices.push(r('checking'));
     else {
       if (error) notices.push(r('refreshFailed'));
@@ -337,7 +346,7 @@ export function VotesComposition({
       if (current && rows.length === 0) {
         if (pageEnd) notices.push(t('pageUnavailable'));
         else if (noMatches) notices.push(r('noMatches'));
-        else notices.push(r('empty'));
+        else notices.push(r(emptyKey));
       }
     }
     countText = notices.join(' · ');
@@ -347,8 +356,8 @@ export function VotesComposition({
     if (absent) failure = t('actionUnavailable');
     countText = `${t('countUnavailable')} · ${failure}`;
   }
-  let emptyTitle = r('empty');
-  let emptyDetail = r('emptyDetail');
+  let emptyTitle = r(emptyKey);
+  let emptyDetail = r(indexed ? 'indexedEmptyDetail' : 'emptyDetail');
   if (noMatches) {
     emptyTitle = r('noMatches');
     emptyDetail = r('noMatchesDetail');
@@ -393,7 +402,7 @@ export function VotesComposition({
             },
           ]}
         >
-          {t('actionUnavailableDetail')}
+          {indexedMiss ? r('indexedMiss') : t('actionUnavailableDetail')}
         </StatePanel>
       );
     else if (!busy && current && rows.length === 0)
@@ -651,7 +660,9 @@ export function VotingRecord({ data }: { data?: DRepGovActionsVotes }) {
     >
       <h3 className="type-title-sm">{t('record')}</h3>
       <p className="type-caption-strong text-text-secondary">{t('scope')}</p>
-      <p className="type-body-small text-text-secondary">{t('scopeDetail')}</p>
+      <p className="type-body-small text-text-secondary">
+        {data?.history === 'unverified' ? r('indexedScope') : t('scopeDetail')}
+      </p>
       {totals && (
         <>
           <p className="type-body-strong">

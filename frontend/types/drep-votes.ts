@@ -68,6 +68,7 @@ export interface DRepGovActionsVotes {
   itemsPerPage: number;
   totalPages: number;
   totals: DRepVotingRecordTotals | null;
+  history?: 'verified' | 'unverified';
   totalsReason: 'registration_unavailable' | 'no_closed_actions' | null;
   updatedAt: string | null;
   epoch: number | null;
@@ -86,6 +87,7 @@ export type DRepVoteLocation =
   | {
       actionId: string;
       found: false;
+      history?: 'verified' | 'unverified';
       currentPage: null;
       itemsPerPage: typeof DREP_VOTES_PAGE_SIZE;
       page: null;

@@ -78,6 +78,21 @@ describe('profile participation from the gateway voting record', () => {
     });
   });
 
+  it.each([record(totals(3, 4), 12, 9), record(null, null, 0)])(
+    'does not infer ledger-wide participation or absence from an unverified record',
+    async (payload) => {
+      await expect(
+        read({ ...payload, history: 'unverified' }).result,
+      ).resolves.toMatchObject({
+        participation: null,
+        total_actions: null,
+        non_participation: null,
+        rate: null,
+        reason: 'history_unverified',
+      });
+    },
+  );
+
   it('fails with 503 instead of zero when the gateway cannot answer', async () => {
     await expect(
       read(new HttpException('Gateway voting data is unavailable', 503)).result,

@@ -82,6 +82,41 @@ describe('gateway DRep voting record', () => {
     expect(db.query).not.toHaveBeenCalled();
   });
 
+  it('preserves unverified coverage for an indexed empty page and locate miss', async () => {
+    const { repo } = setup({
+      ...record,
+      history: 'unverified',
+      total_items: 0,
+      rows: [],
+    });
+    await expect(repo.getDRepVotedGovActions(voter)).resolves.toMatchObject({
+      data: [],
+      totalItems: 0,
+      history: 'unverified',
+    });
+    await expect(repo.locateDRepGovAction(voter, id)).resolves.toMatchObject({
+      found: false,
+      page: null,
+      history: 'unverified',
+    });
+  });
+
+  it('allows positive indexed anchor evidence but does not assert absence', async () => {
+    const url = 'https://example.org/vote';
+    await expect(
+      setup({ known: true, history: 'unverified' }).repo.hasVoteAnchor(
+        url,
+        hash,
+      ),
+    ).resolves.toBe(true);
+    await expect(
+      setup({ known: false, history: 'unverified' }).repo.hasVoteAnchor(
+        url,
+        hash,
+      ),
+    ).rejects.toMatchObject({ status: 503 });
+  });
+
   it('locates a vote in the unfiltered gateway page', async () => {
     const { repo, gateway, db } = setup({
       ...record,

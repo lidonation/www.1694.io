@@ -288,6 +288,59 @@ describe('native DRep search', () => {
     expect(query.mock.calls.some(([sql]) => sql.includes('ILIKE'))).toBe(false);
   });
 
+  it('only includes retired search matches when selected and distinguishes search failure', async () => {
+    const { service, search, detail, directoryReads } = setup();
+    search.mockResolvedValueOnce({ ...result, total: 0, data: [] });
+    await expect(service.getAllDReps('lido')).resolves.toMatchObject({
+      data: [],
+      pagination: { total: 0 },
+    });
+    expect(search).toHaveBeenLastCalledWith(
+      'search',
+      expect.objectContaining({
+        q: 'lido',
+        include_retired: 'false',
+      }),
+      expect.any(AbortSignal),
+    );
+    expect(detail).not.toHaveBeenCalled();
+
+    search.mockResolvedValueOnce({
+      ...result,
+      data: [{ ...result.data[0], title: 'Lido match', status: 'retired' }],
+    });
+    detail.mockResolvedValue({ drep_id: id, has_script: true, amount: '0' });
+    await expect(
+      service.getAllDReps(
+        'lido',
+        1,
+        24,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      ),
+    ).resolves.toMatchObject({
+      data: [{ view: id, given_name: 'Lido match', retired: true }],
+      pagination: { total: 1 },
+    });
+    expect(search).toHaveBeenLastCalledWith(
+      'search',
+      expect.objectContaining({
+        q: 'lido',
+        include_retired: 'true',
+      }),
+      expect.any(AbortSignal),
+    );
+
+    search.mockRejectedValueOnce(new Error('unavailable'));
+    await expect(service.getAllDReps('lido')).rejects.toMatchObject({
+      status: 503,
+    });
+    expect(directoryReads()).toEqual([]);
+  });
+
   it('recomputes the total after the app-only claim filter', async () => {
     const { service, search, detail } = setup();
     search.mockResolvedValue(result);

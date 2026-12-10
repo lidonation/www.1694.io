@@ -245,10 +245,13 @@ export class BlockfrostService {
         response.data,
         this.configService.get<string>('CARDANO_NETWORK'),
       );
+      if (Array.isArray(envelope.data))
+        throw new GatewayGovernanceUnavailable(route, 200);
+      const indexed = { ...envelope.data, history: envelope.history };
       return route === 'drep-vote-anchor'
-        ? envelope.data
+        ? indexed
         : {
-            ...envelope.data,
+            ...indexed,
             epoch: envelope.epoch,
             updated_at: envelope.updated_at,
           };

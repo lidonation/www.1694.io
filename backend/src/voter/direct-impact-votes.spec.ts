@@ -44,7 +44,7 @@ function cast(n: number, choice: Choice, second: number): DirectImpactVote {
  * cast-only rows in the record's order. Unfiltered it would mix in missed
  * actions, so every read must name a choice.
  */
-function record(votes: DirectImpactVote[]) {
+function record(votes: DirectImpactVote[], history = 'verified') {
   const getGatewayDrepVotingData = vi.fn(
     (_route: string, query: string, _id?: string): Promise<unknown> => {
       const q = new URLSearchParams(query);
@@ -54,6 +54,7 @@ function record(votes: DirectImpactVote[]) {
         .sort(directImpactOrder);
       const offset = Number(q.get('offset'));
       return Promise.resolve({
+        history,
         located_page: null,
         total_items: rows.length,
         totals: null,
@@ -163,6 +164,15 @@ describe('direct DRep Impact pages from the voting record', () => {
     await expect(
       readDirectImpactPage(chain, 'drep1x', 0, 6),
     ).rejects.toMatchObject({ route: 'drep-voting-record', status: 503 });
+  });
+
+  it('does not present indexed history as an authoritative impact total', async () => {
+    const { chain } = record([], 'unverified');
+    await expect(
+      readDirectImpactPage(chain, 'drep1x', 0, 6),
+    ).rejects.toMatchObject({
+      code: 'history_unverified',
+    });
   });
 
   it('keeps a rejected DRep ID a client error', async () => {

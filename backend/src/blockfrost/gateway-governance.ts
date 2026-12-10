@@ -7,6 +7,7 @@ import { hasGatewayProvenance } from './gateway-provenance';
  */
 export interface GatewayGovernanceEnvelope<T> {
   source: 'dbsync';
+  history: 'verified' | 'unverified';
   /** Indexed tip the whole answer was read at. */
   epoch: number;
   block_height: number | null;
@@ -36,7 +37,7 @@ const liveList =
 
 /** Routes whose contract has no history completeness attestation. */
 const unverifiedHistory =
-  /^(?:search|activity\/events|activity\/epochs\/\d+|proposals\/[0-9a-f]{64}\/\d+\/voters)$/;
+  /^(?:drep-voting-record|drep-vote-anchor|search|activity\/events|activity\/epochs\/\d+|proposals\/[0-9a-f]{64}\/\d+\/voters)$/;
 
 export function gatewayEnvelope<T>(
   route: string,
@@ -44,9 +45,7 @@ export function gatewayEnvelope<T>(
   network: string | undefined,
   numbered = false,
 ): GatewayGovernanceEnvelope<T> {
-  // Search, the governance activity routes and an action's voters list serve
-  // the indexed view with `history: unverified`; every other native read
-  // still needs a verified history.
+  // Only routes with an indexed-view contract may return unverified history.
   if (
     !hasGatewayProvenance(value, network, true, unverifiedHistory.test(route))
   )
