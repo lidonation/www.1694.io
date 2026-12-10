@@ -1,0 +1,256 @@
+# 25 — The ballot, DRep registration, and voting for stake pools and committee members
+
+Draft for review, written 10 December 2026 against `release/2.0.0` at `29d350a61`. Requested by Darlington on 10 December 2026. No design ticket exists yet; one is proposed in section 12.
+
+It amends [spec 20](20-voting-center-drep.md) (section 10, the vote dialog; section 11, voting on several actions), [spec 19](19-voting-center.md) (section 2, who votes; section 7, fees), [spec 01](01-redesign-brief.md) ("What stays on 1694.io and what opens GovTool") and [`voting-center-role-sign-in.md`](../voting-center-role-sign-in.md) (two new roles). It builds on [spec 24](24-voting-center-team-and-script-dreps.md) (section 6, collecting signatures) and [spec 06](06-profiles-and-metadata.md) (the metadata a registration can carry).
+
+**Prototype:** [`assets/ballot-prototype.html`](assets/ballot-prototype.html). One self-contained page, light and dark, with a reduce-motion switch. Every action, size, block and wallet response in it is invented and simulated. It shows the ballot filling, the second transaction appearing, signing all, a declined second transaction, and votes landing in a block. It does not show the registration screens, the offline signing page, or the docked bar on a phone.
+
+**Penpot:** not drawn. Boards follow this spec's approval (section 12).
+
+## 1. What changes, in one table
+
+| Area | Today on `release/2.0.0` | After this spec |
+|---|---|---|
+| Choosing several votes | A separate "Batch: choose actions" step with a tick-list and one line of text for the number of transactions | A **ballot** that is always present in the Voting Center. Choosing a vote adds it. Each transaction is drawn as a bar that fills |
+| Signing several transactions | One after another; each is confirmed before the next is signed ("You will sign twice") | Every transaction is built first, then **all are signed in one step**, then all are sent |
+| Seeing the result | One status badge per transaction | Each vote is shown landing in its block, with motion |
+| Who can vote here | DReps | DReps, **stake pools** and **constitutional committee members** |
+| Becoming a DRep | "Registration happens on GovTool" | **Registration, update and retirement on 1694.io** |
+| Words about GovTool | Several places say voting and registration happen on GovTool | Removed. GovTool is named only where 1694.io really depends on it (section 9) |
+
+## 2. Decisions
+
+Settled by Darlington on 10 December 2026:
+
+| # | Question | Decision |
+|---|---|---|
+| D1 | Where the ballot lives | Persistent across the Voting Center: the queue, action review and the rationale page |
+| D2 | One-approval signing | Used where the wallet offers it; otherwise the prompts come back to back with no waiting between them |
+| D3 | Independence | Each transaction stands on its own. A declined or failed transaction never stops another |
+| D4 | Honesty of the motion | Votes in one transaction land in one block. The motion may stagger them; the words name the transaction and the block |
+| D5 | DRep registration | Moves onto 1694.io |
+| D6 | Stake pools and committee members | They vote and sign on 1694.io too |
+| D7 | Sponsored transactions | Unchanged: each transaction of a ballot counts as one of the wallet's ten |
+
+Proposed here, for approval with this spec:
+
+| # | Question | Proposal | Why |
+|---|---|---|---|
+| P1 | The name | "Your ballot" | Plain, and it reads correctly for all three roles |
+| P2 | One vote | The "Review and vote" dialog of spec 20 section 10 stays as "Vote now": it sends that one vote and leaves the rest of the ballot alone | A DRep with one urgent vote should not have to empty the ballot first |
+| P3 | How a pool or committee member signs | Offline: download the transaction, sign with the key where it is kept, upload the signature (section 7) | Pool cold keys and committee hot keys are not held in browser wallets. This is the main open risk of the spec (section 11) |
+| P4 | Pool and committee votes carry no survey answer and get no sentiment panel in this spec | Not in this release | Spec 19's survey and sentiment rules are written for DReps and their delegators |
+| P5 | Registration scope | Register, update the metadata anchor, and retire, for key-based DReps. Script DReps register through spec 24's signature collection | Retiring returns the deposit; offering the way in without the way out would be wrong |
+| P6 | Fee for registration | The person pays. Not sponsored | The deposit must come from their wallet anyway |
+
+## 3. The ballot
+
+### 3.1 What it is
+
+The ballot is the set of the signed-in voter's saved choices that are marked "in the ballot". It is stored on the server with the saved choice that already exists (spec 20, section 5), so it survives a refresh and follows the voter to another device. It belongs to one role and one credential; it is never shared between a person's DRep and pool roles.
+
+- Choosing Yes, No or Abstain on an action adds that vote. Changing the choice updates it in place. "Remove from ballot" takes it out and keeps the saved choice.
+- An action that closes, is enacted or is dropped leaves the ballot by itself, with a line saying so. It is never packed.
+- A vote already on chain can be added again with a different choice; the row says "Changes your vote from No to Yes".
+
+### 3.2 Where it sits
+
+| Width | Placement |
+|---|---|
+| 375 and 768 px | A bar docked to the bottom of the screen: "3 votes · 1 transaction · 58% full" and "Review". It opens a sheet with the full ballot. The bar is not shown while the ballot is empty |
+| 1024 px | The same bar; the sheet is a 480 px drawer from the right |
+| 1280 and 1536 px | On the queue, a 432 px column on the right. On action review and the rationale page, where that column is "Your vote", the docked bar is used |
+
+The docked bar never covers the last row of a page: the page gets bottom padding equal to the bar's height. Focus moves into the sheet when it opens and returns to the bar when it closes.
+
+### 3.3 The transaction bar
+
+Each transaction is a card: "Transaction 1 of 2", a bar, a line of figures, then its votes in order.
+
+- The bar is the transaction's size against the live maximum (`maxTxSize` from the protocol parameters, 16,384 bytes today). The first segment, hatched, is what every transaction carries (inputs, outputs, fee, signatures). Then one segment per vote, as wide as that vote's bytes: the vote, its rationale anchor, and for a DRep its survey answer.
+- The segment's colour is the choice. The choice is also written on the vote's row, so colour is never the only signal. The bar has a text alternative: "Transaction 1 is 97% full".
+- The figures: "5 votes · about 15,902 of 16,384 bytes · 97% full".
+- **Order** is unchanged from spec 20 decision 9: closing soonest first, so the most urgent votes are in the first transaction. Adding an urgent vote can push a later one into the next transaction; the rows move, they do not jump.
+- **A second transaction appears** the moment the next vote would not fit. The card enters below the first with its own bar. There is no limit on the number of transactions other than the live actions available.
+- **Sizes are the server's.** The browser shows an estimate at once and marks it "about"; `planDrepBatch` (and its pool and committee equivalents) returns the real plan, and the bar settles to it. The split shown before signing is always the server's plan, never the estimate.
+
+Under the cards: the count of votes and transactions; "Each transaction stands on its own" when there is more than one; and the fee line of section 6.
+
+### 3.4 States
+
+Empty ("No votes yet. Choose Yes, No or Abstain on an action and it appears here"); loading; one transaction; several; plan unavailable (the estimate is shown, signing is disabled, "Try again"); an action left the ballot; signing; sending; all confirmed; some declined; not accepted by the network; not confirmed in time. The words for the outcomes are those of spec 20 section 10.
+
+## 4. Signing everything at once
+
+1. **Build.** "Sign all 2 transactions" asks the server to build every transaction of the plan. Nothing is signed until all are built.
+2. **Check.** Immediately before signing, the server re-reads each action. A vote on an action that has closed makes its whole transaction invalid, so that vote is removed, the plan is rebuilt and the voter is told which vote left and why. Each transaction's validity ends no later than the earliest close among its actions.
+3. **Sign.** If the wallet offers signing several transactions in one approval, it is used. If not, `signTx(tx, true)` is called for each, back to back. Nothing is sent while prompts remain.
+4. **Send.** Every signed transaction is submitted. A declined one is not sent; its votes stay in the ballot with "Sign transaction 2 again".
+5. **Watch.** Section 5.
+
+**Independence (D3).** A sponsored transaction spends only the platform wallet's inputs, and the build reserves different inputs for each, so none depends on another. When the voter pays, the build picks separate inputs from their wallet for each transaction. If the wallet does not hold enough separate inputs, the later transaction spends the change of the earlier one; the review then says "Transaction 2 can only be sent after transaction 1 is confirmed", and it is held until then. This is the only case where one waits on another, and it is always stated before signing.
+
+The existing guarantees stay: a lost response is never shown as a rejection, and "Try again" never re-sends a submitted transaction.
+
+## 5. Showing each vote go on chain
+
+Each transaction moves through four steps, each written as text on its card: **Waiting for signature**, **Signed**, **Sent to the network**, **In block 11,482,195**. "In block" is shown only when 1694.io's reader has seen the transaction on chain.
+
+When a transaction is seen in a block:
+
+1. A block card appears in the "On chain" strip, headed with the block number.
+2. Each of the transaction's votes leaves its row in the ballot and travels to the block card, one after another in ballot order, and is stamped with a tick and its choice.
+3. The matching segment of the bar empties as its vote lands.
+4. On action review, that action's tally bar grows by the voter's voting power, marked "pending" until the tally itself reports it.
+
+Rules:
+
+- **Motion never holds information back.** The card's status text and the live-region message change at once; the motion follows.
+- **Time.** A vote's travel takes about 350 ms; votes start about 120 ms apart; a transaction of any size finishes within 1.5 seconds. Only position, scale and opacity are animated.
+- **Reduced motion.** With the system setting on, nothing travels or scales. Rows change place and state at once. Every word and figure is the same.
+- **Announcements.** One per transaction: "5 votes in transaction 1 are on chain, in block 11,482,195". Never one per vote.
+- **Leaving.** The work continues on the server if the voter closes the page. On return, the ballot shows where each transaction stands, with no replay.
+- **No flashing**, no sound, no confetti. This is a public record being written.
+- The build uses the `motion` package already in the frontend. The prototype uses the browser's view transitions to show intent only.
+
+When all are confirmed: "8 votes are on chain", each with a link to its transaction, and "Back to your queue".
+
+## 6. Fees
+
+Unchanged from spec 19 section 7, applied per transaction (D7). The ballot says, before signing, "Uses 2 of your 7 remaining sponsored transactions". When the ballot needs more than remain, the first transactions are sponsored and the rest are "I pay the fee", each labelled. The donation is offered once per ballot, not per transaction.
+
+Pool and committee transactions are sponsored on the same count, held per credential.
+
+## 7. Stake pools and committee members
+
+### 7.1 What each may vote on
+
+The queue shows a role only the actions it may vote on. Elsewhere an action says, in words, when the signed-in role does not vote on its type.
+
+| Action type | DRep | Stake pool | Committee member |
+|---|---|---|---|
+| No confidence | Yes | Yes | No |
+| Update committee | Yes | Yes | No |
+| New constitution | Yes | No | Yes |
+| Hard fork | Yes | Yes | Yes |
+| Parameter change | Yes | Security parameters only | Yes |
+| Treasury withdrawal | Yes | No | Yes |
+| Info | Yes | Yes | Yes |
+
+The table is to be checked against the ledger rules for the live protocol version before the build (section 11).
+
+### 7.2 Sign-in
+
+Two roles are added to `POST /auth/governance/challenge`: `spo` (credential: the pool id) and `committee` (credential: the hot credential). The offline path that exists for Cardano Signer is used: the challenge is downloaded, signed with the pool's cold key or the member's hot key, and the proof uploaded. Eligibility is re-read on every request: the pool is registered and not retired; the hot credential is authorised by a current, unexpired, unresigned committee member.
+
+A person can hold several roles. The account menu lists each verified role; the Voting Center shows one at a time with a switch, and each has its own ballot.
+
+### 7.3 Signing a vote
+
+These keys are not in a browser wallet, so the ballot's last step is different (P3):
+
+1. "Download to sign offline" gives one file per transaction in the format `cardano-cli` reads, and the exact command to make a witness.
+2. The page waits. It can be closed; the transactions are kept on 1694.io with their ids, as in spec 24 section 6.3.
+3. The voter uploads one witness file per transaction. Each is checked against the transaction's body hash and the role's key before it is stored. A wrong or mismatched file is refused with the reason, and nothing is sent.
+4. When a transaction has every signature it needs, it is sent, and section 5 applies.
+
+Validity is longer than for a wallet-signed transaction, by the rule of spec 24 section 5.3, and never beyond the earliest close among its actions. The page shows the time left.
+
+A committee hot credential that is a script (several signers) uses spec 24's collection page unchanged, with the committee voter in place of the DRep.
+
+If the connected browser wallet does hold the needed key, "Sign with this wallet" is offered as well. The check runs again after the wallet returns, as in spec 24 section 12.
+
+### 7.4 What they do not get here
+
+No survey answer in the transaction, no sentiment panel, no private notes, no match panel (P4). Rationale drafting and publishing work as for a DRep. Their votes appear in the tallies that already show these groups.
+
+## 8. DRep registration on 1694.io
+
+### 8.1 Entry points
+
+"Register as a DRep" replaces every "Register on GovTool" link: About DReps, the not-registered notice on profile ownership, the home panel "Are you a DRep?", and the Voting Center's "Not a DRep" screen.
+
+### 8.2 The flow
+
+One page, `/[locale]/dreps/register`, four steps:
+
+1. **Wallet.** The wallet must be connected, on the right network, and able to sign with a DRep key (CIP-95). If it cannot: "This wallet cannot register a DRep", with what to look for. If the DRep key is already registered: "This wallet is already registered as a DRep", with links to the profile and the Voting Center.
+2. **What it means.** The deposit, read live from the protocol parameters (₳ 500 today), stated as returned on retirement. That registration is public and permanent on chain. That a DRep who does not vote becomes inactive.
+3. **Profile, optional.** Name, objectives, motivations, qualifications, links, by the form of spec 06. It can be skipped; a registration without metadata is valid. If filled, the file is published and hashed by the existing flow before the transaction is built.
+4. **Review and sign.** The DRep ID, the deposit, the fee, the network, the metadata address if any. One transaction, one signature. Outcomes and words as in spec 20 section 10.
+
+After confirmation: "You are registered as a DRep", the DRep ID, then "Claim your profile" and "Open the Voting Center". The Voting Center role is not granted by registering; the person signs in to it as usual.
+
+### 8.3 Update and retire
+
+- **Update** is the existing metadata flow (`drepUpdateCertificate`); nothing changes but its entry from the new page.
+- **Retire** is on the owner's profile settings: it states that the deposit is returned to the wallet's reward account, that delegators' stake stops counting, and that votes already cast stay on chain. It needs the DRep ID typed to confirm. (`drepDeregistrationCertificate` exists; no screen uses it for retirement today.)
+
+### 8.4 States
+
+Wallet not connected; wrong network; no DRep key support; already registered; retired (can register again); not enough ada for deposit and fee; metadata could not be published; each signing outcome; confirmed.
+
+## 9. Words about GovTool
+
+Removed or rewritten, in all six catalogs:
+
+| Key | Today | After |
+|---|---|---|
+| `governanceReference.govtool.title`, `.body`, `.action` | "Voting happens on GovTool" … "Vote on GovTool" | For a signed-in voter who may vote on the action: "Vote on this action" → the Voting Center. For a voter whose role does not vote on it: section 7.1's line. For everyone else: nothing; the tally stands alone |
+| `ownerRationale.votingElsewhere` | "Voting happens on GovTool" | Removed; the owner's Votes tab links to the Voting Center |
+| `homePanels.govTitle`, `govBody`, `govOpen` | "Registering as a DRep, voting on governance actions and proposal discussion happen on GovTool." | The panel becomes "Take part": Register as a DRep, Open the Voting Center |
+| `homePanels.recentBody` | "…Governance actions open on GovTool." | Second sentence removed |
+| `preferences.govToolHelp` | "Voting, DRep registration and proposal discussion always open on GovTool, whatever you choose." | "Proposal discussion opens on GovTool, whatever you choose." |
+| `learn.aboutDreps.becomeBody`, `.register`, `.govtoolDisclosure` | "Registration happens on GovTool…" | "Register here in a few minutes…" · "Register as a DRep" |
+| `ownership.notRegistered.body`, `.register`, `.external` | "Registration happens on GovTool." | "…until the wallet is registered as a DRep." · "Register as a DRep" |
+
+`GovToolCta.tsx` is replaced by a Voting Center call to action. Spec 01's table changes: "Register as a DRep" and "Vote on a governance action" become "On 1694.io".
+
+**GovTool is still named**, because it is still true: proposal discussion and its comments; budget polls that start in GovTool (spec 19 section 10); the GovTool username and sign-in those need; GovTool as one of the external places to view an action; the footer line "Not affiliated with GovTool".
+
+## 10. Requirements the boards cannot show
+
+- The split shown at review is the server's plan and is the split that is signed. A plan older than the latest change to the ballot is never signed.
+- No transaction is built over the live maximum size.
+- A vote on a closed action is never signed (section 4, step 2).
+- A vote appears as "on chain" only from the reader, never from the submit response.
+- Role endpoints require the matching role and re-read eligibility; the ballot of one credential is never readable by another.
+- An uploaded witness is verified against the body hash and the expected key before it is stored.
+- Two tabs: a ballot being signed in one tab is locked in the other, with a line saying so.
+- All of section 5's motion is off under the reduced-motion setting, with no loss of content.
+- Every new string exists in the six catalogs before release.
+
+## 11. Risks and what is not verified
+
+| # | Risk | Standing |
+|---|---|---|
+| R1 | Offline signing is slow and unfamiliar; pool operators and committee members may not use it | Not tested with any operator or member. It is the honest option given where these keys are kept |
+| R2 | Which wallets can sign several transactions in one approval | Not surveyed. The site has only an optional `signTxs` type in `models/wallet.ts` and no call to it. The back-to-back fallback works with every wallet |
+| R3 | Section 7.1's table | Written from CIP-1694; not yet checked against the ledger for the live protocol version, nor the exact list of security parameters |
+| R4 | Signing a challenge with a pool cold key or committee hot key through Cardano Signer | Assumed from the existing DRep path; not tried |
+| R5 | Sponsoring pool and committee transactions raises the platform wallet's spend | No estimate made |
+| R6 | A committee member's or pool's vote is high-stakes; a wrong role check would be serious | Covered by re-reading eligibility on every request; needs its own review before Mainnet |
+| R7 | The sizes in the prototype | Taken from spec 20's worked example for DReps; the pool and committee sizes are invented |
+
+The prototype was run in a headless browser at 375 and 1280 px: eight votes split 5 and 3 (15,902 and 9,478 bytes), sign all, decline the second, sign it again, eight votes on chain, no script errors, no sideways scrolling. It was not checked with a screen reader, on a real phone, or in Firefox or Safari.
+
+## 12. Next steps, after this spec is approved
+
+Nothing below is filed yet.
+
+| # | Kind | Ticket |
+|---|---|---|
+| 1 | Design | UI/UX: draw the ballot (docked bar, sheet, column), the transaction bar, signing all, the on-chain sequence, in every state, width, theme and language |
+| 2 | Design | UI/UX: draw DRep registration, update entry and retirement |
+| 3 | Design | UI/UX: draw pool and committee sign-in, their queue, and the offline signing page |
+| 4 | Build | Ballot: persistent, server-stored, with the transaction bar on the server's plan |
+| 5 | Build | Build all, check, sign all (one approval or back to back), send all; independent inputs |
+| 6 | Build | On-chain sequence with motion and its reduced-motion form |
+| 7 | API | `spo` and `committee` roles: challenge, proof, eligibility |
+| 8 | API | Plan and build votes for pool and committee voters; store transactions and verify uploaded witnesses |
+| 9 | Build | Pool and committee queue and offline signing page |
+| 10 | Build | DRep registration page and `drepRegistrationCertificate` |
+| 11 | Build | DRep retirement |
+| 12 | Build | Remove and rewrite the GovTool wording in six catalogs; replace `GovToolCta` |
+| 13 | Docs | Amend specs 01, 19 and 20 and the role sign-in spec to point here |
