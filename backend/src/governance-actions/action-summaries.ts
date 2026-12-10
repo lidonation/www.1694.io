@@ -85,8 +85,9 @@ export async function readActionSummaries(
 }
 
 /**
- * How many actions return their deposit to each address. The gateway cannot
- * filter by return address, so this reads every action, and only when asked.
+ * How many actions return their deposit to each address: one filtered count
+ * per address from the gateway. A gateway without the `return_address` filter
+ * is answered from the whole action list instead.
  */
 export async function sharedReturnCounts(
   gateway: GatewayActions,
@@ -94,6 +95,12 @@ export async function sharedReturnCounts(
 ): Promise<Map<string, number>> {
   const counts = new Map(addresses.map((address) => [address, 0]));
   if (!counts.size) return counts;
+  const wanted = [...counts.keys()];
+  const filtered = await mapBounded(wanted, (address) =>
+    gateway.returnAddressCount(address),
+  );
+  if (filtered.every((count): count is number => count !== null))
+    return new Map(wanted.map((address, i) => [address, filtered[i]]));
   const { actions } = await gateway.listActions();
   for (const a of actions)
     if (a.return_address !== null && counts.has(a.return_address))

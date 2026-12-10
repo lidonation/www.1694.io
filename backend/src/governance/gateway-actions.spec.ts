@@ -1,4 +1,4 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import {
@@ -10,6 +10,7 @@ import {
 import {
   ACTION_LIST_TTL_SECONDS,
   GatewayActions,
+  RETURN_FILTER_RETRY_MS,
   actionStatus,
   type ChainCache,
 } from './gateway-actions';
@@ -124,6 +125,19 @@ function setup(pages: Record<string, unknown[][]> = {}) {
   };
 }
 
+/** A numbered `proposals` page as the gateway answers it. */
+function numberedPage(
+  data: unknown[],
+  total: number,
+  { page, limit }: { page: number; limit: number },
+) {
+  return {
+    ...envelope(data),
+    next_cursor: undefined,
+    pagination: { page, limit, total, total_pages: Math.ceil(total / limit) },
+  };
+}
+
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
 afterEach(() => vi.useRealTimers());
 
@@ -158,11 +172,8 @@ describe('GatewayActions', () => {
     type: 'info_action',
     status: 'voting_open',
   } as const;
-  const numbered = (data: unknown[], total = 10) => ({
-    ...envelope(data),
-    next_cursor: undefined,
-    pagination: { page: 5, limit: 2, total, total_pages: Math.ceil(total / 2) },
-  });
+  const numbered = (data: unknown[], total = 10) =>
+    numberedPage(data, total, { page: 5, limit: 2 });
 
   it('reads one numbered proposal page with the gateway count and preserves its order', async () => {
     const { actions, read } = setup();
@@ -309,6 +320,94 @@ describe('GatewayActions', () => {
     await expect(actions.listActions()).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
+  });
+
+  describe('return-address counts', () => {
+    const address = 'stake_test1uqret';
+    const page = (data: unknown[], total: number) =>
+      numberedPage(data, total, { page: 1, limit: 1 });
+
+    it('reads the total of a one-row filtered page', async () => {
+      const { actions, read } = setup();
+      read.mockResolvedValueOnce(page([row(1)], 3));
+      await expect(actions.returnAddressCount(address)).resolves.toBe(3);
+      expect(read).toHaveBeenCalledExactlyOnceWith(
+        'proposals',
+        { return_address: address, page: 1, limit: 1 },
+        expect.any(AbortSignal),
+      );
+      read.mockResolvedValueOnce(page([], 0));
+      await expect(actions.returnAddressCount('stake_test1none')).resolves.toBe(
+        0,
+      );
+    });
+
+    it('shares each count through the chain cache for the action-list TTL', async () => {
+      const { actions, read, cache } = setup();
+      read.mockResolvedValueOnce(page([row(1)], 3));
+      await expect(actions.returnAddressCount(address)).resolves.toBe(3);
+      expect(cache.spies.set).toHaveBeenCalledExactlyOnceWith(
+        `return-count:${address}`,
+        { total: 3 },
+        ACTION_LIST_TTL_SECONDS,
+      );
+      read.mockClear();
+      await expect(actions.returnAddressCount(address)).resolves.toBe(3);
+      expect(read).not.toHaveBeenCalled();
+      // A zero count is an answer too, not a cache miss.
+      read.mockResolvedValueOnce(page([], 0));
+      await actions.returnAddressCount('stake_test1none');
+      read.mockClear();
+      await expect(actions.returnAddressCount('stake_test1none')).resolves.toBe(
+        0,
+      );
+      expect(read).not.toHaveBeenCalled();
+    });
+
+    it('answers null, without asking again for a while, when the gateway rejects the filter', async () => {
+      const { actions, read } = setup();
+      const rejected = new GatewayGovernanceUnavailable(
+        'proposals',
+        400,
+        'invalid_request',
+      );
+      read.mockRejectedValueOnce(rejected).mockRejectedValueOnce(rejected);
+      const warn = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
+      // Two addresses in one batch are both rejected; the window warns once.
+      await expect(
+        Promise.all([
+          actions.returnAddressCount(address),
+          actions.returnAddressCount('stake_test1other'),
+        ]),
+      ).resolves.toEqual([null, null]);
+      await expect(actions.returnAddressCount(address)).resolves.toBeNull();
+      expect(read).toHaveBeenCalledTimes(2);
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('return_address'),
+      );
+      warn.mockRestore();
+      vi.setSystemTime(Date.now() + RETURN_FILTER_RETRY_MS);
+      read.mockResolvedValueOnce(page([row(1)], 1));
+      await expect(actions.returnAddressCount(address)).resolves.toBe(1);
+    });
+
+    it('fails a gateway outage or a row for another address instead of guessing', async () => {
+      const { actions, read } = setup();
+      read.mockRejectedValueOnce(
+        new GatewayGovernanceUnavailable('proposals', 503),
+      );
+      await expect(actions.returnAddressCount(address)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      read.mockResolvedValueOnce(
+        page([row(1, { return_address: 'stake_test1other' })], 7),
+      );
+      await expect(actions.returnAddressCount(address)).rejects.toThrow(
+        'unexpected return-address page',
+      );
+    });
   });
 
   it('reads the indexed point from the tip without reading any action', async () => {

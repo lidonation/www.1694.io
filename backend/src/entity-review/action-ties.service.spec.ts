@@ -105,6 +105,13 @@ describe.skipIf(!url)(
               ),
             ),
       ),
+      returnAddressCount: vi.fn((address: string) =>
+        down
+          ? unavailable()
+          : Promise.resolve(
+              onChain.filter((a) => a.return_address === address).length,
+            ),
+      ),
       listActions: vi.fn(() =>
         down
           ? unavailable()

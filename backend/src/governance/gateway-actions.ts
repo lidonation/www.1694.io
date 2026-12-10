@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { rewardCredential } from '../entity-wallet-links/wallet-link-chain';
 import { resolveActionId } from './action-id';
 import type { governanceActionTypes } from '../governance-actions/governance-actions.schemas';
@@ -26,6 +27,11 @@ import {
  * history views cost at most one list walk per filter in this window.
  */
 export const ACTION_LIST_TTL_SECONDS = 300;
+/**
+ * After the gateway rejects the `return_address` filter (a gateway without
+ * it), counts come from the action list until this has passed.
+ */
+export const RETURN_FILTER_RETRY_MS = 10 * 60_000;
 /** An anchor db-sync has not fetched, or could not, is asked about again after this. */
 export const ANCHOR_RETRY_MS = 10 * 60_000;
 const TIP_MS = 60_000;
@@ -207,6 +213,8 @@ const unavailable = (reason: string) =>
 @Injectable()
 export class GatewayActions {
   private readonly logger = new Logger(GatewayActions.name);
+  /** Until when the gateway is known not to support `return_address`. */
+  private returnFilterUnsupportedUntil = 0;
   /** List walks in flight, so concurrent requests share one; empty when idle. */
   private readonly listing = new Map<string, Promise<ActionList>>();
   /** Withdrawals never change once on chain; kept here so a page never re-reads them. */
@@ -336,6 +344,55 @@ export class GatewayActions {
     const value = await this.list(query);
     await this.store(key, value, ACTION_LIST_TTL_SECONDS);
     return value;
+  }
+
+  /**
+   * How many actions return their deposit to `address`: the total of a
+   * one-row `proposals?return_address=` page, shared through the chain cache
+   * for `ACTION_LIST_TTL_SECONDS` like the action list. Null while the gateway
+   * does not support the filter (it rejects unknown parameters with a 400), so
+   * the caller can count from the action list instead.
+   */
+  async returnAddressCount(address: string): Promise<number | null> {
+    if (Date.now() < this.returnFilterUnsupportedUntil) return null;
+    const key = `return-count:${address}`;
+    const cached = await this.cached<{ total: number }>(key);
+    if (cached) return cached.total;
+    const request = { return_address: address, page: 1, limit: 1 };
+    try {
+      const answer = await this.chain.readGatewayGovernance(
+        'proposals',
+        request,
+        AbortSignal.timeout(BROWSE_TIMEOUT_MS),
+      );
+      const { data, pagination } = proposalPage.parse(answer);
+      if (
+        !matchesNumberedPage(pagination, request, data.length) ||
+        data.some((row) => row.return_address !== address)
+      )
+        throw unavailable('unexpected return-address page');
+      await this.store(
+        key,
+        { total: pagination.total },
+        ACTION_LIST_TTL_SECONDS,
+      );
+      return pagination.total;
+    } catch (error) {
+      if (
+        error instanceof GatewayGovernanceUnavailable &&
+        error.status === 400
+      ) {
+        // Requests already in flight see the window and stay quiet: one warning per window.
+        if (Date.now() >= this.returnFilterUnsupportedUntil)
+          this.logger.warn(
+            `The gateway rejected the proposals return_address filter; shared return-address counts read the action list for ${RETURN_FILTER_RETRY_MS / 60_000} minutes.`,
+          );
+        this.returnFilterUnsupportedUntil = Date.now() + RETURN_FILTER_RETRY_MS;
+        return null;
+      }
+      if (error instanceof ServiceUnavailableException) throw error;
+      throw unavailable(gatewayFailureReason(error));
+    }
   }
 
   /** The gateway's indexed point, for a freshness label that reads no actions. */

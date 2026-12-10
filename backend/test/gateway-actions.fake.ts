@@ -71,6 +71,8 @@ export function actionReads(list: () => Promise<ActionList>) {
         ...point,
       };
     },
+    returnAddressCount: async (address: string) =>
+      (await list()).actions.filter((a) => a.return_address === address).length,
     point: async () => {
       const { updatedAt, epoch } = await list();
       return { updatedAt, epoch };

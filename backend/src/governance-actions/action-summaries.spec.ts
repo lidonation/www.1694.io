@@ -24,8 +24,19 @@ const action = (n: number, overrides: Partial<GatewayAction> = {}) =>
     ...overrides,
   }) as GatewayAction;
 
-function gateway(actions: GatewayAction[], late?: GatewayAction) {
+function gateway(
+  actions: GatewayAction[],
+  late?: GatewayAction,
+  filter: 'supported' | 'unsupported' = 'supported',
+) {
   return {
+    returnAddressCount: vi.fn((address: string) =>
+      Promise.resolve(
+        filter === 'supported'
+          ? actions.filter((a) => a.return_address === address).length
+          : null,
+      ),
+    ),
     listActions: vi.fn(() =>
       Promise.resolve({
         actions,
@@ -112,18 +123,28 @@ describe('readActionSummaries', () => {
 });
 
 describe('sharedReturnCounts', () => {
-  it('counts every action returning its deposit to each address', async () => {
+  const addresses = ['stake_shared', 'stake_other', 'stake_none'];
+  const expected = { stake_shared: 2, stake_other: 1, stake_none: 0 };
+
+  it('asks the gateway for one filtered count per address and never reads the list', async () => {
     const g = gateway([action(1), action(2), action(3)]);
     const counts = await sharedReturnCounts(g as never, [
+      ...addresses,
       'stake_shared',
-      'stake_other',
-      'stake_none',
     ]);
-    expect(Object.fromEntries(counts)).toEqual({
-      stake_shared: 2,
-      stake_other: 1,
-      stake_none: 0,
-    });
+    expect(Object.fromEntries(counts)).toEqual(expected);
+    expect(g.returnAddressCount.mock.calls.map(([a]) => a)).toEqual(addresses);
+    expect(g.listActions).not.toHaveBeenCalled();
+  });
+
+  it('counts from the whole action list while the gateway has no return-address filter', async () => {
+    const g = gateway(
+      [action(1), action(2), action(3)],
+      undefined,
+      'unsupported',
+    );
+    const counts = await sharedReturnCounts(g as never, addresses);
+    expect(Object.fromEntries(counts)).toEqual(expected);
     expect(g.listActions).toHaveBeenCalledExactlyOnceWith();
   });
 
@@ -133,5 +154,6 @@ describe('sharedReturnCounts', () => {
       new Map(),
     );
     expect(g.listActions).not.toHaveBeenCalled();
+    expect(g.returnAddressCount).not.toHaveBeenCalled();
   });
 });
