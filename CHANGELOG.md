@@ -92,6 +92,8 @@ changes.
 
 ### Changed
 
+- Proposal searches on `/governance-actions` and `/proposals?query=` read one numbered gateway search page when the window fits the gateway's 50-row limit, and use its total instead of walking a cursor chain (#633). Gateway search replies marked `history: unverified`, as the search contract specifies, are accepted for search only; every other native gateway read still requires verified history.
+
 - Voting Center **Your record** reads an open action's DRep votes newest first, one gateway page at a time, and stops at the first vote in a delegation period; a closed action still uses its cached full vote list (#632). The public action votes table is unchanged.
 
 - Voter Impact no longer stores DRep vote histories in Redis. It reads all vote pages for each DRep from the gateway and holds the results in memory for a minute (#630).
