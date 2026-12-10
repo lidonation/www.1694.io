@@ -126,13 +126,17 @@ export const activityFiguresSchema = z
     votes: z
       .object({
         total: z.number().int().nonnegative(),
-        yes: z.number().int().nonnegative(),
-        no: z.number().int().nonnegative(),
-        abstain: z.number().int().nonnegative(),
+        // Unknown (null) when the source counts votes but not their choices.
+        yes: z.number().int().nonnegative().nullable(),
+        no: z.number().int().nonnegative().nullable(),
+        abstain: z.number().int().nonnegative().nullable(),
       })
       .refine(
-        (votes) => votes.total === votes.yes + votes.no + votes.abstain,
-        'Vote choices must sum to total',
+        ({ total, yes, no, abstain }) =>
+          yes === null || no === null || abstain === null
+            ? yes === null && no === null && abstain === null
+            : total === yes + no + abstain,
+        'Vote choices must all be known and sum to total, or all be unknown',
       ),
     delegations: z
       .object({
@@ -157,6 +161,12 @@ export const activityFiguresSchema = z
   .transform((figures): ActivityFigures => ({
     ...figures,
     sourceUpdatedAt: figures.sourceUpdatedAt ?? null,
+    votes: {
+      total: figures.votes.total,
+      yes: figures.votes.yes ?? null,
+      no: figures.votes.no ?? null,
+      abstain: figures.votes.abstain ?? null,
+    },
   }));
 
 /** Response contract; the PostgreSQL E2E suite parses every page it reads. */

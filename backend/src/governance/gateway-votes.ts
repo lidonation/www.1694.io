@@ -1,12 +1,5 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  OnApplicationBootstrap,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
-import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type {
   TallyAction,
@@ -37,14 +30,10 @@ import {
   type TallyEnvelope,
 } from './governance-tally-source';
 
-/** Tallies and votes of an open action, and the DRep vote log, are re-read after this. */
+/** Tallies and votes of an open action are re-read after this. */
 export const OPEN_VOTES_MS = 60_000;
 /** Pool default votes of the current epoch follow re-delegations, so they are re-read after this. */
 const OPEN_DISTRIBUTION_MS = 15 * 60_000;
-/** Without any DRep vote log yet, a failed read is retried after this. */
-const LOG_RETRY_MS = 5_000;
-/** Full-page retention is bounded, not a chain-finality assertion. */
-export const VOTE_LOG_MAX_AGE_MS = 15 * 60_000;
 const PAGE = 100;
 const MAX_MEMO = 4096;
 
@@ -110,15 +99,6 @@ export type GatewayVote = z.infer<typeof voteRow>;
 export type VoterRole = GatewayVote['voter_role'];
 type Pool = z.infer<typeof poolRow>;
 type Held = { until: number; value: Promise<unknown> };
-interface VoteLog {
-  rows: GatewayVote[];
-  /** Rows retained until this log generation expires. */
-  settled: number;
-  /** The cursor after the last full page. */
-  cursor: string | null;
-  at: number;
-  expiresAt: number;
-}
 
 const POOL_TYPES = new Set([
   'no_confidence',
@@ -138,12 +118,9 @@ const closed = (a: GatewayAction) =>
  * a short while, so an outage costs one request per window, not per page.
  */
 @Injectable()
-export class GatewayVotes implements OnApplicationBootstrap {
+export class GatewayVotes {
   private readonly logger = new Logger(GatewayVotes.name);
   private readonly memo = new Map<string, Held>();
-  private log?: VoteLog;
-  private logRetryAt = 0;
-  private logInFlight?: Promise<GatewayVote[]>;
 
   constructor(
     private readonly chain: BlockfrostService,
@@ -151,15 +128,6 @@ export class GatewayVotes implements OnApplicationBootstrap {
     private readonly actions: GatewayActions,
   ) {
     registerTallySource(chain, this);
-  }
-
-  onApplicationBootstrap() {
-    void this.warm();
-  }
-
-  /** Loads the DRep vote log in the background; a failure is logged once by the load itself. */
-  async warm(): Promise<void> {
-    await this.drepVotes().catch(() => undefined);
   }
 
   /** Tallies keyed by the given IDs; an action the ledger lacks, or whose tally cannot be read, is left out. */
@@ -231,107 +199,6 @@ export class GatewayVotes implements OnApplicationBootstrap {
         final: closed(action),
       }),
     );
-  }
-
-  /**
-   * Every DRep vote, in chain order. Full pages are shared within a fixed
-   * 15-minute generation; the tail is re-read at most once a minute. A failed
-   * refresh may serve the previous log only until its generation expires.
-   * This bounds rollback staleness; it does not establish canonical finality.
-   *
-   * A row's `counted` flag is as of the page's first read: a later vote on the
-   * same action replaces it on chain but not in a cached page. Derive the
-   * latest vote from the log order (see `latestVotes`), never from `counted`.
-   */
-  async drepVotes(): Promise<GatewayVote[]> {
-    const now = Date.now();
-    if (this.log && now >= this.log.expiresAt) this.log = undefined;
-    if (
-      this.log &&
-      (now - this.log.at < OPEN_VOTES_MS || now < this.logRetryAt)
-    )
-      return this.log.rows;
-    if (!this.log && now < this.logRetryAt)
-      throw new ServiceUnavailableException('DRep votes are unavailable.');
-    this.logInFlight ??= this.refreshLog().finally(
-      () => (this.logInFlight = undefined),
-    );
-    return this.logInFlight;
-  }
-
-  private async refreshLog(restarted = false): Promise<GatewayVote[]> {
-    const previous = restarted ? undefined : this.log;
-    const generation = Math.floor(Date.now() / VOTE_LOG_MAX_AGE_MS);
-    const expiresAt = (generation + 1) * VOTE_LOG_MAX_AGE_MS;
-    try {
-      const rows = previous ? previous.rows.slice(0, previous.settled) : [];
-      let settled = rows.length;
-      let cursor = previous?.cursor ?? null;
-      let after = cursor;
-      let settling = true;
-      const seen = new Set<string>();
-      for (;;) {
-        const key = `votes:drep:v3:${generation}:after:${after ?? 'start'}`;
-        const page =
-          (!restarted &&
-            settling &&
-            (await this.cached<{ rows: GatewayVote[]; next: string | null }>(
-              key,
-            ))) ||
-          (await this.readLogPage(after, key, expiresAt));
-        rows.push(...page.rows);
-        if (settling && page.rows.length === PAGE && page.next) {
-          settled = rows.length;
-          cursor = page.next;
-        } else settling = false;
-        if (!page.next) break;
-        if (seen.has(page.next)) throw new Error('repeated vote cursor');
-        seen.add(page.next);
-        after = page.next;
-      }
-      if (Date.now() >= expiresAt)
-        throw new Error('Vote log generation expired during refresh');
-      this.log = { rows, settled, cursor, at: Date.now(), expiresAt };
-      return rows;
-    } catch (error) {
-      if (
-        !restarted &&
-        error instanceof GatewayGovernanceUnavailable &&
-        error.status === 409
-      ) {
-        this.log = undefined;
-        return this.refreshLog(true);
-      }
-      this.logger.warn(
-        `DRep votes unavailable (${gatewayFailureReason(error)})`,
-      );
-      const usable = previous && Date.now() < previous.expiresAt;
-      this.logRetryAt = Date.now() + (usable ? OPEN_VOTES_MS : LOG_RETRY_MS);
-      if (usable) return previous.rows;
-      this.log = undefined;
-      throw new ServiceUnavailableException('DRep votes are unavailable.');
-    }
-  }
-
-  private async readLogPage(
-    after: string | null,
-    key: string,
-    expiresAt: number,
-  ) {
-    const answer = await this.chain.readGatewayGovernance<unknown>('votes', {
-      voter_role: 'drep',
-      order: 'asc',
-      limit: PAGE,
-      ...(after ? { after } : {}),
-    });
-    const page = {
-      rows: z.array(voteRow).parse(answer.data),
-      next: answer.next_cursor ?? null,
-    };
-    const ttl = Math.ceil((expiresAt - Date.now()) / 1000);
-    if (page.rows.length === PAGE && page.next && ttl > 0)
-      await this.store(key, page, ttl);
-    return page;
   }
 
   private async tallyOf(

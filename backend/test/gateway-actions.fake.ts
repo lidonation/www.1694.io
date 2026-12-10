@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { canonicalActionId } from '../src/governance/action-id';
@@ -8,10 +9,13 @@ import {
   GatewayActions,
   type GatewayAction,
 } from '../src/governance/gateway-actions';
+import { GatewayVotes } from '../src/governance/gateway-votes';
 import {
-  GatewayVotes,
-  type GatewayVote,
-} from '../src/governance/gateway-votes';
+  GatewayActivity,
+  type ActivityVote,
+  type ActivityVoteParameters,
+} from '../src/governance/gateway-activity';
+import { drepIdAliasKey } from '../src/governance/drep-stake.util';
 
 /** An open info action at `<tx hash>#<index>`; overrides fill in the rest. */
 export const chainAction = (
@@ -76,16 +80,90 @@ export function fakeGateway(
   } as unknown as GatewayActions;
 }
 
-/** Gateway votes answering from `drepVotes`; no action has a tally or vote rows. */
-export function fakeVotes(
-  drepVotes: () => Promise<GatewayVote[]> = () =>
-    Promise.resolve<GatewayVote[]>([]),
-) {
+/** Gateway votes with no tally or vote rows for any action. */
+export function fakeVotes() {
   return {
     tallies: () => Promise.resolve(new Map()),
     actionVotes: () => Promise.resolve([]),
-    drepVotes,
   } as unknown as GatewayVotes;
+}
+
+/**
+ * The gateway's `activity/events` (votes only) and `activity/epochs` answering
+ * from `read`, re-read on every call: chain order, filters, `order`, an
+ * inclusive Unix-second `at`, `after` cursors and `limit`, as the route serves
+ * them. `calls` records each request's parameters.
+ */
+export function fakeActivity(
+  read: () => Promise<ActivityVote[]> = () =>
+    Promise.resolve<ActivityVote[]>([]),
+) {
+  const calls: Record<string, unknown>[] = [];
+  const matching = async (parameters: ActivityVoteParameters) =>
+    (await read())
+      .filter(
+        (v) =>
+          (!parameters.drep ||
+            drepIdAliasKey(v.voter) === drepIdAliasKey(parameters.drep)) &&
+          (!parameters.action || v.proposal_id === parameters.action) &&
+          (!parameters.type || v.governance_type === parameters.type),
+      )
+      .sort(
+        (a, b) => a.time - b.time || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
+  const activity = {
+    calls,
+    votes: vi.fn(
+      async (
+        parameters: ActivityVoteParameters,
+        page: {
+          order: 'asc' | 'desc';
+          limit: number;
+          at?: number;
+          after?: string;
+        },
+      ) => {
+        calls.push({ ...parameters, ...page });
+        let rows = await matching(parameters);
+        if (page.order === 'desc') rows = rows.reverse();
+        let start = 0;
+        if (page.after) start = Number(page.after);
+        else if (page.at !== undefined) {
+          const at = page.at * 1e6;
+          start = rows.findIndex((v) =>
+            page.order === 'desc' ? v.time < at + 1e6 : v.time >= at,
+          );
+          if (start < 0) start = rows.length;
+        }
+        const votes = rows.slice(start, start + page.limit);
+        return {
+          votes,
+          next:
+            start + page.limit < rows.length
+              ? String(start + page.limit)
+              : null,
+        };
+      },
+    ),
+    // The fake tip is the newest vote; an epoch past it is not reached yet (the route's 404).
+    epochVotes: vi.fn(
+      async (epoch: number, parameters: ActivityVoteParameters) => {
+        const tip = (await read()).reduce<ActivityVote | null>(
+          (newest, v) => (!newest || v.time > newest.time ? v : newest),
+          null,
+        );
+        const reached = !!tip && epoch <= tip.epoch;
+        return {
+          epoch,
+          votes: (await matching(parameters)).filter((v) => v.epoch === epoch)
+            .length,
+          closed: reached && epoch < tip.epoch,
+          updatedAt: reached ? tip.block_time : null,
+        };
+      },
+    ),
+  };
+  return activity as unknown as GatewayActivity & typeof activity;
 }
 
 /** Marks the fake gateway's reads of seeded tables, so specs can tell them from app SQL. */
@@ -161,45 +239,54 @@ export function seededGateway(db: Pick<DataSource, 'query'>) {
   } as unknown as GatewayActions;
 }
 
-/** A spec's seeded `proposal_votes` DRep rows, shaped as the gateway's vote log. */
+/** A spec's seeded `proposal_votes` DRep rows, shaped as the gateway's activity vote events. */
 export function seededDrepVotes(
   db: Pick<DataSource, 'query'>,
   anchor = MAINNET_CALENDAR[0],
   duration = MAINNET_CALENDAR[1],
 ) {
-  return async (): Promise<GatewayVote[]> => {
+  // Rows are re-read only when the seeded tables change, so large fixtures stay fast.
+  let held: { stamp: string; votes: ActivityVote[] } | undefined;
+  return async (): Promise<ActivityVote[]> => {
+    const [{ stamp }] = await db.query<{ stamp: string }[]>(
+      `${FAKE_GATEWAY_SQL} SELECT concat_ws(':',(SELECT count(*) || ':' || COALESCE(sum(hashtext(v::text)),0) FROM proposal_votes v),
+        (SELECT count(*) || ':' || COALESCE(sum(hashtext(p::text)),0) FROM proposals p)) AS stamp`,
+    );
+    if (held?.stamp === stamp) return held.votes;
     const rows = await db.query<
       Array<{
         id: string;
         proposal_id: string;
+        governance_type: string | null;
         voter: string;
         vote: string;
         block_time: string;
         anchor_url: string | null;
         anchor_hash: string | null;
       }>
-    >(`${FAKE_GATEWAY_SQL} SELECT id::text, proposal_id, voter, lower(vote) AS vote, anchor_url, anchor_hash,
-      to_char(block_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS block_time
-      FROM proposal_votes WHERE voter_role='drep' AND block_time IS NOT NULL ORDER BY block_time, id`);
-    return rows.map((row) => ({
-      tx_hash: row.id.padStart(64, '0'),
-      cert_index: 0,
-      proposal_id: seededActionId(row.proposal_id),
-      proposal_tx_hash: seededTxHash(row.proposal_id),
-      proposal_cert_index: 0,
-      voter_role: 'drep',
+    >(`${FAKE_GATEWAY_SQL} SELECT v.id::text, v.proposal_id, p.governance_type, v.voter, lower(v.vote) AS vote, v.anchor_url, v.anchor_hash,
+      to_char(v.block_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS block_time
+      FROM proposal_votes v LEFT JOIN proposals p ON p.id=v.proposal_id
+      WHERE v.voter_role='drep' AND v.block_time IS NOT NULL ORDER BY v.block_time, v.id`);
+    const votes = rows.map((row) => ({
+      id: `${row.id.padStart(64, '0')}:0`,
+      time:
+        Date.parse(row.block_time) * 1000 +
+        Number(/\.\d{3}(\d{3})/.exec(row.block_time)?.[1] ?? 0),
       voter: row.voter,
-      voter_has_script: false,
-      vote: row.vote as GatewayVote['vote'],
-      counted: true,
+      proposal_id: seededActionId(row.proposal_id),
+      ref: `${seededTxHash(row.proposal_id)}#0`,
+      vote: row.vote as ActivityVote['vote'],
+      block_time: row.block_time,
       epoch: Math.floor((Date.parse(row.block_time) - anchor) / duration),
-      slot: 0,
-      voted_at: row.block_time,
       anchor_url: row.anchor_url,
       anchor_hash: row.anchor_hash,
-      voting_power: null,
-      power_epoch: null,
+      governance_type: (row.governance_type ?? 'InfoAction')
+        .replace(/([a-z])([A-Z])/g, '$1_$2')
+        .toLowerCase(),
     }));
+    held = { stamp, votes };
+    return votes;
   };
 }
 
@@ -207,13 +294,15 @@ export function seededDrepVotes(
 export function fakeGatewayModule(
   gateway: GatewayActions,
   votes: GatewayVotes = fakeVotes(),
+  activity: GatewayActivity = fakeActivity(),
 ) {
   @Module({
     providers: [
       { provide: GatewayActions, useValue: gateway },
       { provide: GatewayVotes, useValue: votes },
+      { provide: GatewayActivity, useValue: activity },
     ],
-    exports: [GatewayActions, GatewayVotes],
+    exports: [GatewayActions, GatewayVotes, GatewayActivity],
   })
   class FakeGatewayActionsModule {}
   return FakeGatewayActionsModule;

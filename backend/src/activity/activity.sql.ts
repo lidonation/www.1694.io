@@ -49,7 +49,7 @@ const drepNameSql = `COALESCE(NULLIF(d.metadata->'json_metadata'->'body'->'given
 // Source predicates match the partial rollout indexes and the feed exactly.
 const kindEnabled = (kind: string) =>
   `($9::text[] IS NULL OR '${kind}' = ANY($9::text[]))`;
-/** DRep votes read from the gateway ($13): each voter's latest vote per action, already filtered and windowed. */
+/** DRep votes read from the gateway's activity events ($13): raw chain events, already filtered and windowed. */
 const feedVotes = `jsonb_to_recordset($13::jsonb) AS v(id text,voter text,proposal_id text,vote text,
   epoch integer,block_time timestamptz,anchor_url text,anchor_hash text,governance_type text,title text,expiration_epoch integer,
   ratified_epoch integer,enacted_epoch integer,dropped_epoch integer,expired_epoch integer)`;

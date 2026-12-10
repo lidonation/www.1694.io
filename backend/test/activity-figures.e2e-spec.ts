@@ -16,7 +16,7 @@ import type { Server } from 'node:http';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
 import {
-  fakeVotes,
+  fakeActivity,
   seededDrepVotes,
   seededGateway,
 } from './gateway-actions.fake';
@@ -48,7 +48,8 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
   const expected = {
     epoch: 650,
     sourceUpdatedAt: '2026-11-25T12:00:00.000Z',
-    votes: { total: 12, yes: 8, no: 2, abstain: 2 },
+    // Every vote cast in the epoch, as the gateway counts them: drep1's replaced vote included.
+    votes: { total: 13, yes: null, no: null, abstain: null },
     delegations: { count: 20, dreps: 2, lovelace: '9007206254741012' },
     notes: { count: 4, dreps: 4 },
   };
@@ -109,7 +110,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
       {
         getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
       } as unknown as BlockfrostService,
-      fakeVotes(seededDrepVotes(db, anchor)),
+      fakeActivity(seededDrepVotes(db, anchor)),
       seededGateway(db),
     );
     app = await createValidationTestApp(ActivityController, [
@@ -124,19 +125,19 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     await db?.destroy();
   });
 
-  it('counts latest choices, every small delegation, exact lovelace and only public notes', async () => {
+  it('counts every vote cast, every small delegation, exact lovelace and only public notes', async () => {
     const response = await http()
       .get('/misc/activity/figures')
       .expect(200)
       .expect('Cache-Control', 'no-store');
     expect(activityFiguresSchema.parse(response.body)).toEqual(expected);
   });
-  it('counts the same voter on different actions separately, ties by id, and distinct note identities', async () => {
+  it('counts each vote cast, on any action, and distinct note identities', async () => {
     await db.query(
       `INSERT INTO proposal_votes VALUES (16,'action2','drep1','drep','no','2026-11-25T10:00:00Z',null,null),(17,'action1','drep1','drep','abstain','2026-11-25T10:00:00Z',null,null); INSERT INTO note VALUES (9,5,'Another','text','everyone','2026-11-25T12:00:00Z',now(),null)`,
     );
     expect(await service.getFigures()).toMatchObject({
-      votes: { total: 13, yes: 7, no: 3, abstain: 3 },
+      votes: { total: 15, yes: null, no: null, abstain: null },
       notes: { count: 5, dreps: 4 },
     });
   });
@@ -219,7 +220,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     ]);
     expect(pages[1]).toEqual(expected);
     const figures = pages[1];
-    figures.votes.yes = 0;
+    figures.votes.total = 0;
     expect(await service.getFigures()).toEqual(expected);
     await db.query(
       `INSERT INTO proposal_votes VALUES (16,'action2','drep1','drep','yes','2026-11-25T14:00:00Z',null,null)`,
@@ -231,7 +232,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     ).toEqual(pages[0].items);
     now.mockReturnValue(start + 86400000 + ACTIVITY_CACHE_MS);
     expect(await service.getFigures()).toMatchObject({
-      votes: { total: 13 },
+      votes: { total: 14 },
       sourceUpdatedAt: '2026-11-25T14:00:00.000Z',
     });
     expect(
@@ -251,7 +252,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     expect(await service.getFigures()).toEqual({
       epoch: 651,
       sourceUpdatedAt: null,
-      votes: { total: 0, yes: 0, no: 0, abstain: 0 },
+      votes: { total: 0, yes: null, no: null, abstain: null },
       delegations: { count: 0, dreps: 0, lovelace: '0' },
       notes: { count: 0, dreps: 0 },
     });

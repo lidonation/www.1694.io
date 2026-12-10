@@ -6,17 +6,15 @@ import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { GatewayActions } from '../governance/gateway-actions';
-import { GatewayVotes } from '../governance/gateway-votes';
+import {
+  activityVoteParameters,
+  GatewayActivity,
+  type ActivityVote,
+  type ActivityVoteParameters,
+} from '../governance/gateway-activity';
 import { readActionSummaries } from '../governance-actions/action-summaries';
 import { DrepGatewayReads } from '../voter/drep-gateway-reads';
-import {
-  filterVotes,
-  latestVotes,
-  voterHashes,
-  votesPerEpoch,
-  windowVotes,
-  type FeedVote,
-} from './activity-votes';
+import { readVoteWindow, voterHashes } from './activity-votes';
 import {
   activityDrepJoinSql,
   activitySourceSql,
@@ -79,6 +77,8 @@ interface QueryResult {
   has_newer: boolean;
   head: ActivityPosition | null;
 }
+/** Every DRep vote, unfiltered: the figures count. */
+const VOTES: ActivityVoteParameters = { category: 'vote' };
 const key = (alias: string) => `(${alias}.time,${alias}.kind,${alias}.id)`;
 const requested = '($4::bigint,$5::text COLLATE "C",$6::text COLLATE "C")';
 
@@ -104,7 +104,7 @@ export class ActivityService {
     @InjectDataSource('default') private readonly source: DataSource,
     private readonly config: ConfigService,
     private readonly chain: BlockfrostService,
-    private readonly votes: GatewayVotes,
+    private readonly activity: GatewayActivity,
     private readonly gateway: GatewayActions,
     @Optional() private readonly dreps?: DrepGatewayReads,
   ) {}
@@ -128,25 +128,25 @@ export class ActivityService {
     if (this.pendingFigures?.epoch === epoch)
       return structuredClone(await this.pendingFigures.value);
     const end = start + duration;
-    const value = this.votes
-      .drepVotes()
-      .then((log) =>
-        this.source.query<{ figures: ActivityFigures }[]>(
-          activityFiguresSql(this.source),
-          [
-            new Date(start).toISOString(),
-            new Date(end).toISOString(),
-            epoch,
-            JSON.stringify(
-              latestVotes(log)
-                .filter((v) => v.epoch === epoch)
-                .map(({ vote, block_time }) => ({ vote, block_time })),
-            ),
-          ],
-        ),
-      )
-      .then(([row]) => {
-        const figures = activityFiguresSchema.parse(row.figures);
+    // One epoch count from the gateway; choices are not counted there, so they are unknown.
+    const value = this.activity
+      .epochVotes(epoch, VOTES)
+      .then(async (votes) => {
+        const [row] = await this.source.query<
+          { figures: Omit<ActivityFigures, 'votes'> }[]
+        >(activityFiguresSql(this.source), [
+          new Date(start).toISOString(),
+          new Date(end).toISOString(),
+          epoch,
+          votes.updatedAt,
+        ]);
+        return {
+          ...row.figures,
+          votes: { total: votes.votes, yes: null, no: null, abstain: null },
+        };
+      })
+      .then((row) => {
+        const figures = activityFiguresSchema.parse(row);
         // Do not let an old request that crossed an epoch boundary replace the new epoch.
         if (this.currentEpoch().epoch === epoch) {
           this.figuresCache = {
@@ -270,20 +270,19 @@ export class ActivityService {
       older: newer ? 2 : query.limit + 1,
       newer: newer ? query.limit + 2 : position ? 2 : null,
     };
-    const votes =
+    const voteFilter =
       !query.category || query.category.includes('va')
-        ? await this.feedVotes(query)
-        : [];
+        ? activityVoteParameters(query)
+        : null;
     const since = position ? Number(position.time) : null;
-    const windowed =
-      head && since === null
-        ? []
-        : windowVotes(votes, {
-            head,
-            since,
-            older: window.older,
-            newer: window.newer,
-          });
+    const windowed = voteFilter
+      ? await readVoteWindow(this.activity, voteFilter, {
+          head,
+          since,
+          older: window.older,
+          newer: window.newer,
+        })
+      : [];
     const drepJoin = activityDrepJoinSql('r', '$14::jsonb');
     const sql = `${activitySourceSql(this.source, head, window, !!query.drep)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
@@ -359,7 +358,7 @@ export class ActivityService {
       scope,
       parameters,
       chainEpoch,
-      votes,
+      voteFilter,
     );
     return page;
   }
@@ -376,18 +375,11 @@ export class ActivityService {
     }
   }
 
-  /** DRep votes the feed's filters keep, read from the gateway's vote log. */
-  private async feedVotes(query: ActivityQuery): Promise<FeedVote[]> {
-    const latest = latestVotes(await this.votes.drepVotes());
-    if (!query.type && !query.drep && !query.action) return latest;
-    const byRef = query.type
-      ? (await this.gateway.snapshot()).byRef
-      : new Map<string, never>();
-    return filterVotes(latest, query, (ref) => byRef.get(ref)?.governance_type);
-  }
-
   /** The action behind each vote, from the gateway; an unread action leaves its fields empty. */
-  private async describeVotes(votes: FeedVote[], chainEpoch: number | null) {
+  private async describeVotes(
+    votes: ActivityVote[],
+    chainEpoch: number | null,
+  ) {
     if (!votes.length) return [];
     const actions = await readActionSummaries(
       this.gateway,
@@ -405,7 +397,7 @@ export class ActivityService {
         epoch: v.epoch,
         anchor_url: v.anchor_url,
         anchor_hash: v.anchor_hash,
-        governance_type: action?.governanceType ?? null,
+        governance_type: action?.governanceType ?? v.governance_type,
         title: action?.title ?? null,
         expiration_epoch: action?.expirationEpoch ?? null,
         ratified_epoch: action?.ratifiedEpoch ?? null,
@@ -421,10 +413,9 @@ export class ActivityService {
     scope: string,
     parameters: unknown[],
     chainEpoch: number | null,
-    votes: FeedVote[],
+    voteFilter: ActivityVoteParameters | null,
   ): Promise<ActivityEpoch[]> {
     const [anchor, duration] = this.calendar();
-    const voteCounts = votesPerEpoch(votes);
     const { epoch: current } = this.currentEpoch();
     const closed = (epoch: number) => epoch < (chainEpoch ?? current);
     const summaries = new Map<number, ActivityEpoch>();
@@ -447,7 +438,20 @@ export class ActivityService {
           )
           .finally(() => this.pendingEpochs.delete(key));
       this.pendingEpochs.set(key, load);
-      for (const row of await load) {
+      // Votes per epoch are the gateway's raw counts under the same filter, as the feed lists them.
+      const [rows, voteCounts] = await Promise.all([
+        load,
+        Promise.all(
+          missing.map(async (epoch) =>
+            voteFilter
+              ? (await this.activity.epochVotes(epoch, voteFilter)).votes
+              : 0,
+          ),
+        ).then(
+          (counts) => new Map(missing.map((epoch, i) => [epoch, counts[i]])),
+        ),
+      ]);
+      for (const row of rows) {
         const start = anchor + row.epoch * duration;
         const value: ActivityEpoch = {
           epoch: row.epoch,

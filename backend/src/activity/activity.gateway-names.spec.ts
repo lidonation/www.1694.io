@@ -3,7 +3,7 @@ import type { DataSource } from 'typeorm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
-import type { GatewayVotes } from '../governance/gateway-votes';
+import type { GatewayActivity } from '../governance/gateway-activity';
 import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 import { ActivityService } from './activity.service';
 import {
@@ -67,7 +67,11 @@ describe('activity gateway names', () => {
       source,
       new ConfigService(),
       chain,
-      { drepVotes: vi.fn().mockResolvedValue([]) } as unknown as GatewayVotes,
+      {
+        votes: () => Promise.resolve({ votes: [], next: null }),
+        epochVotes: (epoch: number) =>
+          Promise.resolve({ epoch, votes: 0, closed: false, updatedAt: null }),
+      } as unknown as GatewayActivity,
       {} as GatewayActions,
       dreps,
     );

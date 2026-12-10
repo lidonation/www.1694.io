@@ -3,7 +3,7 @@ import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
-import type { GatewayVotes } from '../governance/gateway-votes';
+import type { GatewayActivity } from '../governance/gateway-activity';
 import {
   FAILED_TIP_MS,
   resetProfileMetricsCache,
@@ -85,7 +85,11 @@ function setup() {
       source,
       config,
       chain,
-      { drepVotes: () => Promise.resolve([]) } as unknown as GatewayVotes,
+      {
+        votes: () => Promise.resolve({ votes: [], next: null }),
+        epochVotes: (epoch: number) =>
+          Promise.resolve({ epoch, votes: 0, closed: false, updatedAt: null }),
+      } as unknown as GatewayActivity,
       {} as GatewayActions,
     ),
     query,

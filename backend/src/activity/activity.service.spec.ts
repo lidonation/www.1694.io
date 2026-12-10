@@ -5,7 +5,7 @@ import { ActivityService } from './activity.service';
 import { activityQuerySchema } from './activity.schemas';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
-import type { GatewayVotes } from '../governance/gateway-votes';
+import type { GatewayActivity } from '../governance/gateway-activity';
 import { VOTE_FRESHNESS_SQL } from '../governance/vote-freshness';
 import { resetProfileMetricsCache } from '../governance/profile-metrics';
 
@@ -88,7 +88,16 @@ describe('activity chain epoch', () => {
         source,
         new ConfigService(),
         chain,
-        { drepVotes: () => Promise.resolve([]) } as unknown as GatewayVotes,
+        {
+          votes: () => Promise.resolve({ votes: [], next: null }),
+          epochVotes: (epoch: number) =>
+            Promise.resolve({
+              epoch,
+              votes: 0,
+              closed: false,
+              updatedAt: null,
+            }),
+        } as unknown as GatewayActivity,
         {} as GatewayActions,
       );
       const page = await service.getActivity(activityQuerySchema.parse({}));
