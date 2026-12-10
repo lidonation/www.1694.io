@@ -2,7 +2,7 @@
 
 Draft for review, written 10 December 2026 against `release/2.0.0` at `29d350a61`. Requested by Darlington on 10 December 2026. No design ticket exists yet; one is proposed in section 12.
 
-It amends [spec 20](20-voting-center-drep.md) (section 10, the vote dialog; section 11, voting on several actions), [spec 19](19-voting-center.md) (section 2, who votes; section 3, who may signal; section 4, the roles our own survey admits; section 7, fees; section 9, sentiment), [spec 21](21-voting-center-delegator.md) (who may signal), [spec 01](01-redesign-brief.md) ("What stays on 1694.io and what opens GovTool") and [`voting-center-role-sign-in.md`](../voting-center-role-sign-in.md) (two new roles). It builds on [spec 24](24-voting-center-team-and-script-dreps.md) (section 6, collecting signatures) and [spec 06](06-profiles-and-metadata.md) (the metadata a registration can carry).
+It amends [spec 20](20-voting-center-drep.md) (section 10, the vote dialog; section 11, voting on several actions), [spec 19](19-voting-center.md) (section 2, who votes; section 3, who may signal; section 4, the roles our own survey admits; section 7, fees; section 9, sentiment), [spec 21](21-voting-center-delegator.md) (the signal screen names the pool as well as the DRep), [spec 01](01-redesign-brief.md) ("What stays on 1694.io and what opens GovTool") and [`voting-center-role-sign-in.md`](../voting-center-role-sign-in.md) (two new roles). It builds on [spec 24](24-voting-center-team-and-script-dreps.md) (section 6, collecting signatures) and [spec 06](06-profiles-and-metadata.md) (the metadata a registration can carry).
 
 **Prototype:** [`assets/ballot-prototype.html`](assets/ballot-prototype.html). One self-contained page, light and dark, with a reduce-motion switch. Every action, size, block and wallet response in it is invented and simulated. It shows the ballot filling, the second transaction appearing, signing all, a declined second transaction, and votes landing in a block. It does not show the registration screens, the Cardano Signer signing page, or the docked bar on a phone.
 
@@ -34,7 +34,7 @@ Settled by Darlington on 10 December 2026:
 | D7 | Sponsored transactions | Unchanged: each transaction of a ballot counts as one of the wallet's ten |
 | D8 | Surveys and sentiment for pools and committee members | In this release (section 7.5). This replaces the earlier proposal to leave them out |
 | D9 | Network sentiment | One network-wide aggregate of delegators' signals per action, with the confidence label, flags and trend. It is the third signal on a single action, beside the voter's own delegators and the voting bodies' votes, and it is the committee member's sentiment (section 7.6). Settled 10 December 2026 |
-| D10 | Who may signal | A stake credential delegated to a pool may signal even when it is not delegated to a DRep. The limit stays ten sponsored transactions per wallet; no extra allowance |
+| D10 | Who may signal | Only a wallet delegated to a DRep, as today (spec 19, section 3). A wallet delegated to a pool but to no DRep cannot signal; to signal to their pool, a person must also delegate to a DRep. The limit stays ten sponsored transactions per wallet. Settled 10 December 2026; this reverses the earlier proposal to admit pool-only wallets |
 | D11 | Notes for pools | A pool reads its delegators' public notes. Private notes stay DRep-only in this release |
 
 Proposed here, for approval with this spec:
@@ -181,15 +181,15 @@ A committee hot credential that is a script (several signers) uses spec 24's col
 
 **Which survey.** The rule of spec 19 section 4 applies with the voter's role in place of DRep. Our own surveys admit four roles from this release: DRep, Stake pool, Committee member and Stakeholder. When the action's survey does not admit the voter's role, they answer ours, and the page says which survey the answer went to. For actions that are live at release with one of our earlier two-role surveys, a second survey of ours is published once for the two new roles.
 
-**A pool's sentiment panel.** The same panel as a DRep's (spec 20, section 7), measured on the pool's delegators: answers from stake credentials delegated to that pool, by headcount and by stake, against the pool's live delegators and live stake while the survey is open and the snapshot at its end epoch after. Participation, the confidence label, the three flags and the trend follow spec 20 section 7.1 unchanged, with "delegators to your pool" in the words. A delegator who moves pool takes their signal with them, as with DReps.
+**A pool's sentiment panel.** The same panel as a DRep's (spec 20, section 7), measured on the pool's delegators who may signal: answers from stake credentials delegated to that pool and to a DRep, by headcount and by stake, against those delegators and their stake, live while the survey is open and the snapshot at its end epoch after. Under the base line the panel says how many of the pool's delegators are left out and why: "312 of your pool's 1,204 delegators are not delegated to a DRep and cannot signal". Participation, the confidence label, the three flags and the trend follow spec 20 section 7.1 unchanged, with "delegators to your pool" in the words. A delegator who moves pool takes their signal with them, as with DReps.
 
-A delegator signals once. The one answer counts in their DRep's panel and in their pool's panel. For that, the delegator's signal screen (spec 21) admits a stake credential that is delegated to a pool or to a DRep (D10); today it requires a DRep. Their signals are sponsored on the same ten transactions per wallet as everyone's. The screen names both: "Your signal is shown to your DRep, Ada Pool Party, and your pool, PARTY".
+A delegator signals once. The one answer counts in their DRep's panel and in their pool's panel. Who may signal does not change: the wallet must be delegated to a DRep (D10). A wallet delegated to a pool but to no DRep is refused on the signal screen as today, with the reason and a link to choose a DRep. When the wallet is also delegated to a pool, the screen names both: "Your signal is shown to your DRep, Ada Pool Party, and your pool, PARTY".
 
 A pool reads public notes in the panel's notes list. Private notes are not shown or counted for the pool; the panel says "3 private notes were sent to DReps only" so the figure is not hidden (D11).
 
 **A committee member's sentiment.** A committee member has no delegators, so they have no panel of their own. They read network sentiment (section 7.6), which every role sees.
 
-**States.** For a pool's panel: loading; no answers yet ("None of your pool's 1,204 delegators has signalled yet"); the survey does not admit this role and ours is not published yet; results unavailable.
+**States.** For a pool's panel: loading; no answers yet ("None of the 892 delegators to your pool who may signal has signalled yet"); the survey does not admit this role and ours is not published yet; results unavailable.
 
 **Still DRep-only.** The match panel, the directory Match column, alignment figures, replies to delegators and the note key. Rationale drafting and publishing, and the constitutionality checklist, work for all three roles.
 
@@ -203,15 +203,15 @@ On a single action, a voter of any role reads three signals, in this order:
 | 2 | Voting bodies' votes | The live tally of votes cast by DReps, pools and the committee, showing only the bodies that vote on this type of action | Everyone |
 | 3 | Network sentiment | Every delegator's signal on this action, across the whole network | Everyone |
 
-**What is counted.** A wallet signals once per action. That one response is read in three places: its DRep's panel, its pool's panel, and network sentiment. In network sentiment each stake credential counts once, however many panels its response appears in and whoever it is delegated to (settled 10 December 2026). Only Stakeholder answers are counted: the voting bodies' own survey answers are left out, because their votes are signal 2. Private notes' choices are counted like any other; their text is not shown.
+**What is counted.** A wallet signals once per action. That one response is read in three places: its DRep's panel, its pool's panel, and network sentiment. In network sentiment each stake credential counts once, however many panels its response appears in and whichever DRep and pool it is delegated to (settled 10 December 2026). Only Stakeholder answers are counted: the voting bodies' own survey answers are left out, because their votes are signal 2. Private notes' choices are counted like any other; their text is not shown.
 
-**What the panel shows.** The same parts as the delegator panel, on the network: each choice by headcount and by stake (stake under the label "1694.io weighting, stake at epoch N"); participation, as signals against all credentials that may signal and their stake; the confidence label; the flags; the trend. Live while the survey is open, the snapshot at its end epoch after.
+**What the panel shows.** The same parts as the delegator panel, on the network: each choice by headcount and by stake (stake under the label "1694.io weighting, stake at epoch N"); participation, as signals against all credentials delegated to a DRep and their stake; the confidence label; the flags; the trend. Live while the survey is open, the snapshot at its end epoch after.
 
 **Rules.** Those of spec 20 section 7.1, applied to the network aggregate:
 
 | Rule | On the network |
 |---|---|
-| Confidence | The same thresholds, against all credentials that may signal. Accepted as decided, 10 December 2026. See R11: with the whole network as the base, the label will read "Low confidence" for most actions |
+| Confidence | The same thresholds, against all credentials delegated to a DRep. Accepted as decided, 10 December 2026. See R11: with the whole network as the base, the label will read "Low confidence" for most actions |
 | F1. Large holders and headcount disagree | Unchanged |
 | F2. Too close to call | Unchanged |
 | F3. Your vote differs | "Your vote differs from the network": the signed-in voter's vote on chain is not the network's leading choice by headcount, and F2 is not raised. Not shown to someone who has no vote on the action |
@@ -291,7 +291,7 @@ Removed or rewritten, in all six catalogs:
 | R5 | Sponsoring pool and committee transactions raises the platform wallet's spend | No estimate made |
 | R6 | A committee member's or pool's vote is high-stakes; a wrong role check would be serious | Covered by re-reading eligibility on every request; needs its own review before Mainnet |
 | R7 | The sizes in the prototype | Taken from spec 20's worked example for DReps and reused for pools and committee members; not measured for those roles |
-| R8 | Letting pool-only delegators signal widens who can write to the survey and raises sponsored spend | Capped at ten per wallet as for everyone (D10); total not estimated. Spec 21's refusal states need redrawing |
+| R8 | A pool's panel leaves out its delegators who have no DRep, so it can look thin for a pool whose delegators mostly have not chosen one | Accepted with D10. The panel states how many are left out |
 | R9 | A second survey of ours for actions live at release splits answers across two surveys for those actions | Accepted for the changeover only; the page names the survey each answer came from |
 | R10 | The survey role numbers for Stake pool and Committee member, and that a pool cold key or committee hot key hash is accepted as the proof | Read from the survey index spec (#574), which already decides these roles; not tried on Preview |
 | R11 | Network confidence will read "Low" almost always, because 10% of every wallet that may signal is a very high bar | The rule is applied as decided. A network threshold of its own may be wanted once real participation is seen |
@@ -318,7 +318,7 @@ Nothing below is filed yet.
 | 9a | API | Our own surveys admit four roles; one-off second survey for actions live at release; survey answer in pool and committee vote transactions |
 | 9b | API | Sentiment for a pool from its delegators; the network aggregate per action with label, flags and trend, stored and kept live |
 | 9c | Build | Sentiment panel for pools; network sentiment panel on action review for all roles and on the public action page |
-| 9d | Build | Delegator signal: admit pool-delegated credentials, name the DRep and the pool |
+| 9d | Build | Delegator signal: name the pool as well as the DRep. Who may signal is unchanged |
 | 10 | Build | DRep registration page and `drepRegistrationCertificate` |
 | 11 | Build | DRep retirement |
 | 12 | Build | Remove and rewrite the GovTool wording in six catalogs; replace `GovToolCta` |
