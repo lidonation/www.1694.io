@@ -1,9 +1,11 @@
 import { bech32 } from 'bech32';
 import { describe, expect, it, vi } from 'vitest';
+import type { GatewayAction } from '../governance/gateway-actions';
 import type { GatewayVote } from '../governance/gateway-votes';
 import {
   chainOrder,
   periodVote,
+  readPeriodVote,
   type DelegationPeriod,
 } from './delegator-record.service';
 
@@ -79,9 +81,9 @@ describe('periodVote', () => {
     const chain = gateway();
     const order = chainOrder(chain);
     const votes = [
-      vote(20, 20, OLD, 'abstain', 'ipfs://fixture'),
-      vote(20, 21, NEW, 'yes'),
       vote(30, 31, OLD, 'no'),
+      vote(20, 21, NEW, 'yes'),
+      vote(20, 20, OLD, 'abstain', 'ipfs://fixture'),
     ];
     await expect(periodVote(order, periods, votes, '40')).resolves.toEqual({
       period: 'first',
@@ -103,6 +105,76 @@ describe('periodVote', () => {
     await expect(
       periodVote(chainOrder(gateway()), periods, votes, '40'),
     ).resolves.toBeNull();
+  });
+});
+
+describe('readPeriodVote', () => {
+  const action = { id: 'gov_action1x' } as GatewayAction;
+
+  it('stops at a matching first-page vote, even if the gateway has more pages', async () => {
+    const actionVotesPage = vi.fn().mockResolvedValueOnce({
+      rows: [
+        vote(45, 45, NEW, 'no'),
+        { ...vote(32, 32, NEW, 'yes'), counted: false },
+      ],
+      nextCursor: 'older',
+    });
+    await expect(
+      readPeriodVote(
+        { actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).resolves.toEqual({ period: 'second', vote: 'yes', rationale: null });
+    expect(actionVotesPage).toHaveBeenCalledExactlyOnceWith(action, 'drep', {
+      after: undefined,
+      limit: 100,
+    });
+  });
+
+  it('continues past ineligible votes but stops once the delegation history is exhausted', async () => {
+    const actionVotesPage = vi
+      .fn()
+      .mockResolvedValueOnce({
+        rows: [vote(40, 40, OLD, 'yes')],
+        nextCursor: 'older',
+      })
+      .mockResolvedValueOnce({
+        rows: [vote(9, 9, OLD, 'yes')],
+        nextCursor: 'too-old',
+      });
+    await expect(
+      readPeriodVote(
+        { actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).resolves.toBeNull();
+    expect(actionVotesPage).toHaveBeenCalledTimes(2);
+    expect(actionVotesPage).toHaveBeenLastCalledWith(action, 'drep', {
+      after: 'older',
+      limit: 100,
+    });
+  });
+
+  it('rejects a repeated continuation instead of reporting no vote', async () => {
+    const actionVotesPage = vi
+      .fn()
+      .mockResolvedValue({ rows: [], nextCursor: 'repeat' });
+    await expect(
+      readPeriodVote(
+        { actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).rejects.toThrow('repeated action vote cursor');
+    expect(actionVotesPage).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -212,6 +212,25 @@ export class GatewayVotes implements OnApplicationBootstrap {
     );
   }
 
+  /** One page of vote events, including replaced votes, newest first. */
+  async actionVotesPage(
+    action: GatewayAction,
+    role: VoterRole,
+    { after, limit }: { after?: string; limit: number },
+  ): Promise<{ rows: GatewayVote[]; nextCursor: string | null }> {
+    const page = await this.chain.readGatewayGovernance<unknown>('votes', {
+      proposal: canonicalActionId(actionRef(action)),
+      voter_role: role,
+      order: 'desc',
+      limit,
+      ...(after === undefined ? {} : { after }),
+    });
+    return {
+      rows: z.array(voteRow).parse(page.data),
+      nextCursor: page.next_cursor ?? null,
+    };
+  }
+
   /** Every vote cast on one action by one role, in chain order, replaced votes included. */
   actionVotes(action: GatewayAction, role: VoterRole): Promise<GatewayVote[]> {
     return this.remembered(

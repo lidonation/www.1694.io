@@ -368,6 +368,26 @@ describe('action tallies from the Cardano gateway', () => {
     expect(f.store.has('spo-distribution:17')).toBe(true);
   });
 
+  it('reads one action vote page and preserves the opaque continuation', async () => {
+    const a = action(0);
+    const row = vote(a, 'drep', 'drep1', 'yes', 15, 1);
+    const f = setup([a]);
+    f.read.mockResolvedValueOnce(envelope([row], 'opaque:next/+'));
+    await expect(
+      f.service.actionVotesPage(a, 'drep', {
+        after: 'opaque:start/+',
+        limit: 1,
+      }),
+    ).resolves.toEqual({ rows: [row], nextCursor: 'opaque:next/+' });
+    expect(f.read).toHaveBeenCalledExactlyOnceWith('votes', {
+      proposal: a.id,
+      voter_role: 'drep',
+      order: 'desc',
+      after: 'opaque:start/+',
+      limit: 1,
+    });
+  });
+
   it('follows every page of votes until the cursor ends', async () => {
     const a = action(0);
     const rows = Array.from({ length: 230 }, (_, i) =>

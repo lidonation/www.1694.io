@@ -11,6 +11,7 @@ import { drepIdAliasKey } from '../governance/drep-stake.util';
 import {
   actionStatus,
   GatewayActions,
+  type GatewayAction,
   mapBounded,
 } from '../governance/gateway-actions';
 import { GatewayVotes, type GatewayVote } from '../governance/gateway-votes';
@@ -121,7 +122,7 @@ async function periodOf(
   return undefined;
 }
 
-/** The newest vote on one action that a delegation period's DRep cast inside that period. */
+/** The first eligible vote in a newest-first page, including votes later replaced. */
 export async function periodVote(
   order: Order,
   periods: DelegationPeriod[],
@@ -133,8 +134,7 @@ export async function periodVote(
   rationale: string | null;
 } | null> {
   const dreps = new Set(periods.map((p) => drepIdAliasKey(p.drep)));
-  for (let i = votes.length - 1; i >= 0; i--) {
-    const v = votes[i];
+  for (const v of votes) {
     const drep = drepIdAliasKey(v.voter);
     if (!dreps.has(drep) || BigInt(v.slot) > BigInt(tipSlot)) continue;
     const period = await periodOf(
@@ -147,6 +147,34 @@ export async function periodVote(
       return { period: period.id, vote: v.vote, rationale: v.anchor_url };
   }
   return null;
+}
+
+/** Older pages are needed only until a vote in a delegation period is found. */
+export async function readPeriodVote(
+  gateway: Pick<GatewayVotes, 'actionVotesPage'>,
+  action: GatewayAction,
+  order: Order,
+  periods: DelegationPeriod[],
+  tipSlot: string,
+) {
+  const oldest = periods.at(-1);
+  if (!oldest) return null;
+  const firstSlot = BigInt(oldest.start.slot);
+  const seen = new Set<string>();
+  let after: string | undefined;
+  for (;;) {
+    const { rows, nextCursor } = await gateway.actionVotesPage(action, 'drep', {
+      after,
+      limit: 100,
+    });
+    const vote = await periodVote(order, periods, rows, tipSlot);
+    if (vote) return vote;
+    const last = rows.at(-1);
+    if (!nextCursor || (last && BigInt(last.slot) < firstSlot)) return null;
+    if (seen.has(nextCursor)) throw new Error('repeated action vote cursor');
+    seen.add(nextCursor);
+    after = nextCursor;
+  }
 }
 
 @Injectable()
@@ -187,10 +215,11 @@ export class DelegatorRecordService {
           const action = await this.gateway.find(answer.action);
           if (!action)
             throw new Error('Answer is ahead of the history snapshot');
-          const vote = await periodVote(
+          const vote = await readPeriodVote(
+            this.votes,
+            action,
             order,
             periods,
-            await this.votes.actionVotes(action, 'drep'),
             tip.slot,
           );
           return [
