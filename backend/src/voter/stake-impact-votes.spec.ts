@@ -73,8 +73,40 @@ describe('stake Impact vote pages', () => {
     expect(gateway.readGatewayGovernance).toHaveBeenCalledTimes(1);
   });
 
+  it('starts over once when a block lands between pages', async () => {
+    const moved = (answer: ReturnType<typeof page>) => ({
+      ...answer,
+      slot: 46,
+    });
+    const gateway = reader(first, moved(last), moved(first), moved(last));
+    await expect(
+      readStakeImpactVotes(gateway, 'stake_test1x'),
+    ).resolves.toHaveLength(101);
+    expect(gateway.readGatewayGovernance).toHaveBeenCalledTimes(4);
+  });
+
+  it('gives up when the tip moves again on the second read', async () => {
+    const moved = (answer: ReturnType<typeof page>, slot: number) => ({
+      ...answer,
+      slot,
+    });
+    await expect(
+      readStakeImpactVotes(
+        reader(first, moved(last, 46), moved(first, 46), moved(last, 47)),
+        'stake_test1x',
+      ),
+    ).rejects.toMatchObject({ code: 'inconsistent_page' });
+  });
+
+  it('refuses more pages than it will read before reading them', async () => {
+    const gateway = reader(page(1, 20_001, fullPage));
+    await expect(
+      readStakeImpactVotes(gateway, 'stake_test1x'),
+    ).rejects.toMatchObject({ code: 'inconsistent_page' });
+    expect(gateway.readGatewayGovernance).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
-    ['changed tip', { ...last, slot: 46 }],
     ['changed total', page(2, 100, [])],
     ['missing row', page(2, 101, [])],
     ['duplicate row', page(2, 101, [fullPage[0]])],

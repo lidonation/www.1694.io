@@ -201,16 +201,18 @@ gate or local receipt table is used, and the `VOTER_HISTORY_*` and
   `stake/{address}/drep-votes` route (Gateway G8, `stakeHistory`), which
   returns only the latest votes matched to that address. No per-DRep vote
   walk or vote cache is used here. The app reads up to 100 matches at a
-  time, follows the cast total if necessary, then merges automatic-option
-  rows and computes its filtered count and summaries before paging.
+  time and reads any further pages together once the cast total is known. A
+  block landing between pages starts the read over once. It then merges
+  automatic-option rows and computes its filtered count and summaries before
+  paging.
 - **Direct DRep Impact** still reads `votes?voter_role=drep&voter=…` and
   uses the existing bounded one-minute memo, not Redis. The voting-record
   endpoint has no single filter for cast votes only.
 - **Historical Impact totals** (`ImpactAggregateStore`) require complete
   certificate and vote revision history. The G8 cast list is not that
   history. The aggregate cards remain unavailable; the cast list does not
-  certify completeness of the displayed delegation periods.
-  When complete revisions are available, a withdrawal that cannot be read marks the treasury card
-  `treasury_amounts_unavailable`; the per-type rows stay.
+  certify completeness of the displayed delegation periods. When complete
+  revisions are available, a withdrawal that cannot be read marks the
+  treasury card `treasury_amounts_unavailable`; the per-type rows stay.
 - **Failures.** Impact answers `503` when delegations, votes or the action list
   cannot be read. It never falls back to indexed tables.

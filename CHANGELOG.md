@@ -102,7 +102,7 @@ changes.
 
 - Read DRep rationale counts from one gateway voting-record request instead of walking votes and fetching anchors (#637).
 
-- Stake-address Voter Impact reads the gateway’s paged delegation-scoped cast votes instead of downloading each DRep’s full vote history. Direct DRep Impact still uses its existing reader (#630).
+- Stake-address Voter Impact reads the gateway’s paged delegation-scoped cast votes instead of downloading each DRep’s full vote history, reading any pages after the first together and starting over once if a block lands mid-read. Direct DRep Impact still uses its existing reader (#630).
 
 - The activity feed on Home and Pulse reads DRep votes one filtered page at a time from the gateway's `activity/events` route, and epoch vote counts and the Pulse vote total from `activity/epochs/{epoch}`, instead of loading every DRep vote into memory at boot (#631). Votes are listed as cast, so a DRep who changes a vote appears twice. Pulse shows the vote total without yes/no/abstain bars, which the route does not count. Mainnet feed votes need the gateway's live-cursor contract there.
 

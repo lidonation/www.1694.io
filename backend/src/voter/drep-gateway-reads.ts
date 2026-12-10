@@ -75,7 +75,7 @@ export interface DrepVote {
 type GatewayReader = Pick<BlockfrostService, 'readGatewayGovernance'>;
 
 /** The 28-byte credential behind a DRep ID, or null for an automatic option. */
-function credentialHex(drepId: string): string | null {
+export function credentialHex(drepId: string): string | null {
   const key = drepIdAliasKey(drepId);
   return key.startsWith('hex:') ? key.slice(4) : null;
 }
