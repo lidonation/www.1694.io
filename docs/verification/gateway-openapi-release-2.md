@@ -74,6 +74,8 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 
 After this baseline, DRep matching moved off row 36 to `/api/v2/governance/votes/latest` (infrastructure [!551](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/551)): one complete page of counted DRep votes for up to 25 actions, read by `DrepMatchService` (#638).
 
+The public action votes list moved off row 36 to `/api/v2/governance/proposals/{tx_hash}/{cert_index}/voters` (infrastructure [!554](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/554), offset pagination, `history: unverified`): one numbered page per request for DReps and pools, a one-row read per tab count and one committee page (#632). Row 36 still serves the committee vote walk behind tallies and committee analytics (the voters route has no `counted` flag) and the newest-first DRep walk in Voting Center Your record. The route needs `proposalVoters`, which inventory enables on Preview only.
+
 ## Inbound app API routes
 
 Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 removed one) in `backend/src`. Numbers refer to the table above. The trace follows TypeScript-resolved method/function references, including conditional and cached reads. It records **possible** reads, not a network trace or a promise that every branch dispatches. “—” means no contract read identified on that handler's statically resolved path; independent worker jobs, guards, runtime injection and proxy-only requests are not inferred from a URL. The frontend calls the app API; Next health, CIP history, robots, sitemap and development capture handlers are not direct Cardano gateway clients. The separate worker’s `GET /` greeting also makes no gateway request; its background reads are listed in the operation table.
@@ -257,7 +259,7 @@ Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 
 | POST `/notifications/:recipientId/new` | — | `notifications/notifications.controller.ts#createNotification` |
 | GET `/proposals` | 3, 28, 34 | `proposals/proposals.controller.ts#getProposalByQuery` |
 | GET `/proposals/:id` | 3, 22, 27, 34, 37 | `proposals/proposals.controller.ts#getProposalById` |
-| GET `/proposals/:id/votes` | 3, 27, 34, 36, 38 | `proposals/proposals.controller.ts#getVotes` |
+| GET `/proposals/:id/votes` | 3, 27, 34, 38, voters (#632) | `proposals/proposals.controller.ts#getVotes` |
 | GET `/reactions/:parentId/:parentEntity` | — | `reactions/reactions.controller.ts#getReactions` |
 | POST `/reactions/add` | — | `reactions/reactions.controller.ts#createReaction` |
 | POST `/reactions/remove` | — | `reactions/reactions.controller.ts#removeReaction` |

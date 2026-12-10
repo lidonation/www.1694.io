@@ -622,6 +622,25 @@ describe('native gateway governance reads', () => {
     ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
   });
 
+  it("accepts an action voters page's unverified history, but not the tally's", async () => {
+    const { service, http } = setup();
+    const page = {
+      ...tip,
+      history: 'unverified',
+      data: [],
+      pagination: { page: 1, limit: 10, total: 0, total_pages: 0 },
+      counts: { yes: 0, no: 0, abstain: 0 },
+    };
+    http.get.mockReturnValue(of({ data: page }));
+    const action = `proposals/${'ab'.repeat(32)}/0`;
+    await expect(
+      service.readGatewayGovernance(`${action}/voters`, { page: 1 }),
+    ).resolves.toBe(page);
+    await expect(
+      service.readGatewayGovernance(`${action}/tally`),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+  });
+
   it.each([
     ['wrong network', { network: 'mainnet', next_cursor: null }],
     ['stale reader', { freshness: 'stale', next_cursor: null }],

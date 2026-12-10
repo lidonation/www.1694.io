@@ -116,7 +116,6 @@ describe('readPeriodVote', () => {
     dropped_epoch: null,
     expired_epoch: null,
   } as GatewayAction;
-  const unused = vi.fn();
 
   it('stops at a matching first-page vote, even if the gateway has more pages', async () => {
     const actionVotesPage = vi.fn().mockResolvedValueOnce({
@@ -129,7 +128,7 @@ describe('readPeriodVote', () => {
     });
     await expect(
       readPeriodVote(
-        { actionVotes: unused, actionVotesPage },
+        { actionVotesPage },
         action,
         chainOrder(gateway()),
         periods,
@@ -156,7 +155,7 @@ describe('readPeriodVote', () => {
       });
     await expect(
       readPeriodVote(
-        { actionVotes: unused, actionVotesPage },
+        { actionVotesPage },
         action,
         chainOrder(gateway()),
         periods,
@@ -177,7 +176,7 @@ describe('readPeriodVote', () => {
     });
     await expect(
       readPeriodVote(
-        { actionVotes: unused, actionVotesPage },
+        { actionVotesPage },
         action,
         chainOrder(gateway()),
         periods,
@@ -198,7 +197,7 @@ describe('readPeriodVote', () => {
       });
     await expect(
       readPeriodVote(
-        { actionVotes: unused, actionVotesPage },
+        { actionVotesPage },
         action,
         chainOrder(gateway()),
         periods,
@@ -220,7 +219,7 @@ describe('readPeriodVote', () => {
     }));
     await expect(
       readPeriodVote(
-        { actionVotes: unused, actionVotesPage },
+        { actionVotesPage },
         action,
         chainOrder(gateway()),
         periods,
@@ -230,23 +229,50 @@ describe('readPeriodVote', () => {
     expect(actionVotesPage).toHaveBeenCalledTimes(6);
   });
 
-  it('reads a closed action from the shared vote list without paging', async () => {
-    const actionVotes = vi
-      .fn()
-      .mockResolvedValue([vote(32, 32, NEW, 'no'), vote(35, 35, NEW, 'yes')]);
-    const actionVotesPage = vi.fn();
+  it('reads a closed action newest first and stops at the first page that answers', async () => {
+    const actionVotesPage = vi.fn().mockResolvedValueOnce({
+      rows: [vote(35, 35, NEW, 'yes'), vote(32, 32, NEW, 'no')],
+      nextCursor: 'older',
+      indexedSlot: 41,
+    });
     const closed = { ...action, expired_epoch: 7 };
     await expect(
       readPeriodVote(
-        { actionVotes, actionVotesPage },
+        { actionVotesPage },
         closed,
         chainOrder(gateway()),
         periods,
         '40',
       ),
     ).resolves.toEqual({ period: 'second', vote: 'yes', rationale: null });
-    expect(actionVotes).toHaveBeenCalledExactlyOnceWith(closed, 'drep');
-    expect(actionVotesPage).not.toHaveBeenCalled();
+    expect(actionVotesPage).toHaveBeenCalledExactlyOnceWith(closed, 'drep', {
+      after: undefined,
+    });
+  });
+
+  it('keeps walking a closed action while the indexed point moves, since its votes are final', async () => {
+    const actionVotesPage = vi
+      .fn()
+      .mockResolvedValueOnce({ indexedSlot: 40, rows: [], nextCursor: 'older' })
+      .mockResolvedValueOnce({
+        indexedSlot: 41,
+        rows: [vote(35, 35, NEW, 'yes')],
+        nextCursor: null,
+      });
+    const closed = { ...action, ratified_epoch: 7 };
+    await expect(
+      readPeriodVote(
+        { actionVotesPage },
+        closed,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).resolves.toEqual({ period: 'second', vote: 'yes', rationale: null });
+    expect(actionVotesPage).toHaveBeenCalledTimes(2);
+    expect(actionVotesPage).toHaveBeenLastCalledWith(closed, 'drep', {
+      after: 'older',
+    });
   });
 
   it('rejects a repeated continuation instead of reporting no vote', async () => {
@@ -255,7 +281,7 @@ describe('readPeriodVote', () => {
       .mockResolvedValue({ rows: [], nextCursor: 'repeat', indexedSlot: 40 });
     await expect(
       readPeriodVote(
-        { actionVotes: unused, actionVotesPage },
+        { actionVotesPage },
         action,
         chainOrder(gateway()),
         periods,

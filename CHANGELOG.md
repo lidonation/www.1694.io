@@ -98,7 +98,8 @@ changes.
 
 - Proposal searches on `/governance-actions` and `/proposals?query=` read one numbered gateway search page when the window fits the gateway's 50-row limit, and use its total instead of walking a cursor chain (#633). Gateway search replies marked `history: unverified`, as the search contract specifies, are accepted for search only; every other native gateway read still requires verified history.
 
-- Voting Center **Your record** reads an open action's DRep votes newest first, one gateway page at a time, and stops at the first vote in a delegation period; a closed action still uses its cached full vote list (#632). The public action votes table is unchanged.
+- An action's public votes list (`GET /proposals/:id/votes`) reads one numbered page of the gateway's `proposals/{tx_hash}/{cert_index}/voters` route per request, with its role, choice and search filters, power/newest/oldest order and filtered total, instead of collecting every vote of every role first (#632). Tab counts come from the same route, so they match the listed rows. DRep and pool names now come from the gateway only. The committee tab is built from one committee voters page. Votes searches are capped at 128 characters without control characters (was 200), as the gateway accepts. Voters replies are `history: unverified` by contract and are accepted for this route too. Needs `proposalVoters` on the network's gateway: it is off on Mainnet, where the list answers 503 until it is switched on.
+- Voting Center **Your record** reads an action's DRep votes newest first, one gateway page at a time, and stops at the first vote in a delegation period, for closed actions as well as open ones (#632).
 
 - Read DRep rationale counts from one gateway voting-record request instead of walking votes and fetching anchors (#637).
 
