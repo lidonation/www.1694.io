@@ -1,6 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
-import { Logger } from '@nestjs/common';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bech32 } from 'bech32';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { canonicalActionId } from 'src/proposals/proposal-votes.service';

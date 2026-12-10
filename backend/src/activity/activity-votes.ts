@@ -6,6 +6,19 @@ import {
   type GatewayActivity,
 } from '../governance/gateway-activity';
 
+/** Feed order of votes: time, then ID by code point (the feed's `COLLATE "C"`). */
+export const byTimeThenId = (
+  a: Pick<ActivityVote, 'time' | 'id'>,
+  b: Pick<ActivityVote, 'time' | 'id'>,
+) => a.time - b.time || Number(a.id > b.id) - Number(a.id < b.id);
+
+/** The anchor of one gateway read: the continuation cursor, else the Unix second, else none. */
+function anchorOf(after: string | undefined, at: number | undefined) {
+  if (after) return { after };
+  if (at !== undefined) return { at };
+  return {};
+}
+
 /** Pages one window may read in each direction; a head poll stops there. */
 export const VOTE_WINDOW_PAGES = 10;
 
@@ -54,7 +67,7 @@ async function collect(
     const page = await activity.votes(parameters, {
       order,
       limit,
-      ...(after ? { after } : at === undefined ? {} : { at }),
+      ...anchorOf(after, at),
     });
     for (const vote of page.votes) {
       if (!keep(vote)) continue;
@@ -124,7 +137,5 @@ export async function readVoteWindow(
   }
   const byId = new Map<string, ActivityVote>();
   for (const vote of (await Promise.all(reads)).flat()) byId.set(vote.id, vote);
-  return [...byId.values()].sort(
-    (a, b) => a.time - b.time || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  );
+  return [...byId.values()].sort(byTimeThenId);
 }

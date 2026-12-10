@@ -16,6 +16,7 @@ import {
   type ActivityVoteParameters,
 } from '../src/governance/gateway-activity';
 import { drepIdAliasKey } from '../src/governance/drep-stake.util';
+import { byTimeThenId } from '../src/activity/activity-votes';
 
 /** An open info action at `<tx hash>#<index>`; overrides fill in the rest. */
 export const chainAction = (
@@ -108,9 +109,7 @@ export function fakeActivity(
           (!parameters.action || v.proposal_id === parameters.action) &&
           (!parameters.type || v.governance_type === parameters.type),
       )
-      .sort(
-        (a, b) => a.time - b.time || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-      );
+      .sort(byTimeThenId);
   const activity = {
     calls,
     votes: vi.fn(
