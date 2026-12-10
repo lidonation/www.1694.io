@@ -126,7 +126,8 @@ const POOL_TYPES = new Set([
   'info_action',
   'parameter_change',
 ]);
-const closed = (a: GatewayAction) =>
+/** Votes on a closed action never change, so they are kept in the shared cache. */
+export const isClosedAction = (a: GatewayAction) =>
   [a.ratified_epoch, a.enacted_epoch, a.dropped_epoch, a.expired_epoch].some(
     (e) => e !== null,
   );
@@ -216,7 +217,7 @@ export class GatewayVotes implements OnApplicationBootstrap {
   async actionVotesPage(
     action: GatewayAction,
     role: VoterRole,
-    { after, limit }: { after?: string; limit: number },
+    { after, limit = PAGE }: { after?: string; limit?: number } = {},
   ): Promise<{
     rows: GatewayVote[];
     nextCursor: string | null;
@@ -260,7 +261,7 @@ export class GatewayVotes implements OnApplicationBootstrap {
             voteRow,
           )
         ).rows,
-        final: closed(action),
+        final: isClosedAction(action),
       }),
     );
   }

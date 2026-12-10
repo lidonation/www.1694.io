@@ -14,7 +14,11 @@ import {
   type GatewayAction,
   mapBounded,
 } from '../governance/gateway-actions';
-import { GatewayVotes, type GatewayVote } from '../governance/gateway-votes';
+import {
+  GatewayVotes,
+  isClosedAction,
+  type GatewayVote,
+} from '../governance/gateway-votes';
 import type { ChainCertificate } from '../voter/chain-history.types';
 import { readDelegationCertificates } from '../voter/drep-gateway-reads';
 import { actionFacts, drepNameSql, type ActionFacts } from './drep-queue.store';
@@ -149,9 +153,19 @@ export async function periodVote(
   return null;
 }
 
-/** Older pages are needed only until a vote in a delegation period is found. */
+/** A rollback or a new block moved the gateway's indexed point mid-walk. */
+class VoteSnapshotMoved extends Error {}
+
+/** Times a walk restarts from the newest page after the indexed point moves. */
+const SNAPSHOT_RESTARTS = 2;
+
+/**
+ * A closed action's votes are final and shared through the cache with the
+ * public list, so they are read whole. An open action's votes are read newest
+ * first, and older pages only until a vote in a delegation period is found.
+ */
 export async function readPeriodVote(
-  gateway: Pick<GatewayVotes, 'actionVotesPage'>,
+  gateway: Pick<GatewayVotes, 'actionVotes' | 'actionVotesPage'>,
   action: GatewayAction,
   order: Order,
   periods: DelegationPeriod[],
@@ -159,7 +173,41 @@ export async function readPeriodVote(
 ) {
   const oldest = periods.at(-1);
   if (!oldest) return null;
-  const firstSlot = BigInt(oldest.start.slot);
+  if (isClosedAction(action))
+    return periodVote(
+      order,
+      periods,
+      [...(await gateway.actionVotes(action, 'drep'))].reverse(),
+      tipSlot,
+    );
+  for (let restarts = 0; ; restarts++) {
+    try {
+      return await walkPeriodVote(
+        gateway,
+        action,
+        order,
+        periods,
+        BigInt(oldest.start.slot),
+        tipSlot,
+      );
+    } catch (error) {
+      if (
+        !(error instanceof VoteSnapshotMoved) ||
+        restarts >= SNAPSHOT_RESTARTS
+      )
+        throw error;
+    }
+  }
+}
+
+async function walkPeriodVote(
+  gateway: Pick<GatewayVotes, 'actionVotesPage'>,
+  action: GatewayAction,
+  order: Order,
+  periods: DelegationPeriod[],
+  firstSlot: bigint,
+  tipSlot: string,
+) {
   const seen = new Set<string>();
   let after: string | undefined;
   let firstIndexedSlot: number | undefined;
@@ -167,22 +215,19 @@ export async function readPeriodVote(
     const { rows, nextCursor, indexedSlot } = await gateway.actionVotesPage(
       action,
       'drep',
-      {
-        after,
-        limit: 100,
-      },
+      { after },
     );
     // An incomplete view cannot establish which vote was latest (or absent).
     if (BigInt(indexedSlot) < BigInt(tipSlot))
       throw new Error('Action votes are behind the record snapshot');
     if (firstIndexedSlot !== undefined && indexedSlot !== firstIndexedSlot)
-      throw new Error('Action vote snapshot changed');
+      throw new VoteSnapshotMoved('Action vote snapshot changed');
     firstIndexedSlot = indexedSlot;
     const vote = await periodVote(order, periods, rows, tipSlot);
     if (vote) return vote;
     const last = rows.at(-1);
     if (!nextCursor || (last && BigInt(last.slot) < firstSlot)) return null;
-    if (seen.has(nextCursor)) throw new Error('repeated action vote cursor');
+    if (seen.has(nextCursor)) throw new Error('Repeated action vote cursor');
     seen.add(nextCursor);
     after = nextCursor;
   }
