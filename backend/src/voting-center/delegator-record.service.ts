@@ -162,11 +162,22 @@ export async function readPeriodVote(
   const firstSlot = BigInt(oldest.start.slot);
   const seen = new Set<string>();
   let after: string | undefined;
+  let firstIndexedSlot: number | undefined;
   for (;;) {
-    const { rows, nextCursor } = await gateway.actionVotesPage(action, 'drep', {
-      after,
-      limit: 100,
-    });
+    const { rows, nextCursor, indexedSlot } = await gateway.actionVotesPage(
+      action,
+      'drep',
+      {
+        after,
+        limit: 100,
+      },
+    );
+    // An incomplete view cannot establish which vote was latest (or absent).
+    if (BigInt(indexedSlot) < BigInt(tipSlot))
+      throw new Error('Action votes are behind the record snapshot');
+    if (firstIndexedSlot !== undefined && indexedSlot !== firstIndexedSlot)
+      throw new Error('Action vote snapshot changed');
+    firstIndexedSlot = indexedSlot;
     const vote = await periodVote(order, periods, rows, tipSlot);
     if (vote) return vote;
     const last = rows.at(-1);

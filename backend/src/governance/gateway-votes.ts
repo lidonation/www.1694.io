@@ -217,16 +217,29 @@ export class GatewayVotes implements OnApplicationBootstrap {
     action: GatewayAction,
     role: VoterRole,
     { after, limit }: { after?: string; limit: number },
-  ): Promise<{ rows: GatewayVote[]; nextCursor: string | null }> {
+  ): Promise<{
+    rows: GatewayVote[];
+    nextCursor: string | null;
+    indexedSlot: number;
+  }> {
+    const proposal = canonicalActionId(actionRef(action));
     const page = await this.chain.readGatewayGovernance<unknown>('votes', {
-      proposal: canonicalActionId(actionRef(action)),
+      proposal,
       voter_role: role,
       order: 'desc',
       limit,
       ...(after === undefined ? {} : { after }),
     });
+    const rows = z.array(voteRow).parse(page.data);
+    if (
+      rows.some(
+        (row) => row.proposal_id !== proposal || row.voter_role !== role,
+      )
+    )
+      throw new Error('Unexpected action vote');
     return {
-      rows: z.array(voteRow).parse(page.data),
+      rows,
+      indexedSlot: page.slot,
       nextCursor: page.next_cursor ?? null,
     };
   }

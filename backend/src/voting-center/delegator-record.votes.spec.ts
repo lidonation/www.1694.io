@@ -118,6 +118,7 @@ describe('readPeriodVote', () => {
         { ...vote(32, 32, NEW, 'yes'), counted: false },
       ],
       nextCursor: 'older',
+      indexedSlot: 40,
     });
     await expect(
       readPeriodVote(
@@ -140,10 +141,12 @@ describe('readPeriodVote', () => {
       .mockResolvedValueOnce({
         rows: [vote(40, 40, OLD, 'yes')],
         nextCursor: 'older',
+        indexedSlot: 40,
       })
       .mockResolvedValueOnce({
         rows: [vote(9, 9, OLD, 'yes')],
         nextCursor: 'too-old',
+        indexedSlot: 40,
       });
     await expect(
       readPeriodVote(
@@ -161,10 +164,47 @@ describe('readPeriodVote', () => {
     });
   });
 
+  it('does not report no vote when the gateway is behind the record snapshot', async () => {
+    const actionVotesPage = vi.fn().mockResolvedValueOnce({
+      indexedSlot: 39,
+      rows: [],
+      nextCursor: null,
+    });
+    await expect(
+      readPeriodVote(
+        { actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).rejects.toThrow('Action votes are behind the record snapshot');
+  });
+
+  it('rejects a continuation from a different indexed point', async () => {
+    const actionVotesPage = vi
+      .fn()
+      .mockResolvedValueOnce({ indexedSlot: 40, rows: [], nextCursor: 'older' })
+      .mockResolvedValueOnce({
+        indexedSlot: 41,
+        rows: [vote(35, 35, NEW, 'yes')],
+        nextCursor: null,
+      });
+    await expect(
+      readPeriodVote(
+        { actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).rejects.toThrow('Action vote snapshot changed');
+  });
+
   it('rejects a repeated continuation instead of reporting no vote', async () => {
     const actionVotesPage = vi
       .fn()
-      .mockResolvedValue({ rows: [], nextCursor: 'repeat' });
+      .mockResolvedValue({ rows: [], nextCursor: 'repeat', indexedSlot: 40 });
     await expect(
       readPeriodVote(
         { actionVotesPage },

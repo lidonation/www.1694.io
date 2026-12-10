@@ -378,7 +378,11 @@ describe('action tallies from the Cardano gateway', () => {
         after: 'opaque:start/+',
         limit: 1,
       }),
-    ).resolves.toEqual({ rows: [row], nextCursor: 'opaque:next/+' });
+    ).resolves.toEqual({
+      rows: [row],
+      nextCursor: 'opaque:next/+',
+      indexedSlot: 1,
+    });
     expect(f.read).toHaveBeenCalledExactlyOnceWith('votes', {
       proposal: a.id,
       voter_role: 'drep',
@@ -386,6 +390,20 @@ describe('action tallies from the Cardano gateway', () => {
       after: 'opaque:start/+',
       limit: 1,
     });
+  });
+
+  it('rejects rows from another proposal or role', async () => {
+    const a = action(0);
+    const f = setup([a]);
+    for (const row of [
+      vote(action(1), 'drep', 'drep1', 'yes', 15, 1),
+      vote(a, 'spo', 'pool1', 'yes', 15, 1),
+    ]) {
+      f.read.mockResolvedValueOnce(envelope([row]));
+      await expect(
+        f.service.actionVotesPage(a, 'drep', { limit: 1 }),
+      ).rejects.toThrow('Unexpected action vote');
+    }
   });
 
   it('follows every page of votes until the cursor ends', async () => {
