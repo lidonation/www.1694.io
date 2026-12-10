@@ -12,6 +12,9 @@ import { connection } from 'next/server';
 import { LegacyCipRedirect } from '@/components/1694.io/LegacyCipRedirect';
 import { HomeOpening } from '@/components/home/HomeOpening';
 import { HomePanels } from '@/components/home/HomePanels';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { websiteData } from '@/lib/webpageStructuredData';
+import { locales } from '@/constants/locales';
 import { editorialMetadata } from '@/lib/editorialMetadata';
 
 export async function generateMetadata({
@@ -23,7 +26,12 @@ export async function generateMetadata({
   return editorialMetadata(locale, 'home');
 }
 
-export default async function Page() {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
   // Release images receive the public API URL at startup, after the build.
   await connection();
   const client = new QueryClient();
@@ -35,6 +43,9 @@ export default async function Page() {
   if (page) client.setQueryData(homeActivityQueryKey, page);
   return (
     <div className="py-space-8" data-content-reveal>
+      {locale === locales.defaultLocale && (
+        <WebpageJsonLd data={websiteData()} />
+      )}
       <LegacyCipRedirect />
       <HydrationBoundary state={dehydrate(client)}>
         <HomeOpening initialUnavailable={!metrics} />

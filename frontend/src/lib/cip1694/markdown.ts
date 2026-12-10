@@ -3,6 +3,9 @@ import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import type { CipDocument, CipHeading } from './types';
 
+/** The reader's visible title and current breadcrumb label. */
+export const CIP_NAME = 'CIP-1694';
+
 export const CIP_SOURCE =
   'https://github.com/cardano-foundation/CIPs/blob/master/CIP-1694/README.md';
 

@@ -35,6 +35,20 @@ export function publicRouteLanguages(path: string): readonly Locale[] {
   return ['/', '/dreps', '/dreps/list'].includes(path) ? locales.variants : [];
 }
 
+/** The canonical URL of a localized public route, without a query string. */
+export function publicCanonical(locale: Locale, path: PublicMetadataPath) {
+  return publicUrl(publicOrigin(), locale, path, '');
+}
+
+function publicUrl(
+  origin: string,
+  locale: Locale,
+  path: PublicMetadataPath,
+  query: string,
+) {
+  return `${origin}/${locale}${path === '/' ? '' : path}${query && `?${query}`}`;
+}
+
 export function publicRouteMetadata(
   locale: Locale,
   path: PublicMetadataPath,
@@ -46,7 +60,7 @@ export function publicRouteMetadata(
 ): Pick<Metadata, 'alternates' | 'robots'> {
   const origin = publicOrigin();
   const url = (language: Locale) =>
-    `${origin}/${language}${path === '/' ? '' : path}${variant.query && `?${variant.query}`}`;
+    publicUrl(origin, language, path, variant.query);
   const languages = variant.indexable ? publicRouteLanguages(path) : [];
   return {
     alternates: {

@@ -1,4 +1,9 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { isLocale } from '@/constants/locales';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { aboutDrepsData } from '@/lib/webpageStructuredData';
 import AboutDreps from '@/components/learn/AboutDreps';
 import { editorialMetadata } from '@/lib/editorialMetadata';
 
@@ -11,6 +16,18 @@ export async function generateMetadata({
   return editorialMetadata(locale, 'aboutDreps');
 }
 
-export default function Page() {
-  return <AboutDreps />;
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = await getTranslations({ locale, namespace: 'learn.aboutDreps' });
+  return (
+    <>
+      <WebpageJsonLd data={aboutDrepsData(locale, [t('home'), t('title')])} />
+      <AboutDreps />
+    </>
+  );
 }

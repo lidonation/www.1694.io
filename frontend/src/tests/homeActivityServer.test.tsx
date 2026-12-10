@@ -2,7 +2,15 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getPublicHomeActivity } from '@/services/requests/getPublicHomeActivity';
 import { homeActivityQueryKey } from '../../types/activity';
-import { QueryClient, dehydrate } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  dehydrate,
+} from '@tanstack/react-query';
+import { renderToString } from 'react-dom/server';
+import { NextIntlClientProvider } from 'next-intl';
+import Page from '@/app/[locale]/page';
+import messages from '../../messages/en.json';
 import { connection } from 'next/server';
 import { homeMetricsFixture as metrics } from './fixtures/homeMetrics';
 
@@ -79,16 +87,11 @@ test.each(['non-ok', 'malformed', 'throw', 'group'])(
   },
 );
 
-test('Home renders the hydrated entries and profile links in anonymous HTML without scripts', async () => {
+test('Home renders the hydrated entries and profile links in anonymous HTML without executable scripts', async () => {
   fetcher.mockImplementation(async (url) => ({
     ok: true,
     json: async () => (String(url).includes('/metrics') ? metrics : page),
   }));
-  const { default: Page } = await import('@/app/[locale]/page');
-  const { renderToString } = await import('react-dom/server');
-  const { NextIntlClientProvider } = await import('next-intl');
-  const { QueryClientProvider } = await import('@tanstack/react-query');
-  const messages = (await import('../../messages/en.json')).default;
   const html = renderToString(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider
@@ -97,7 +100,7 @@ test('Home renders the hydrated entries and profile links in anonymous HTML with
         now={new Date('2026-12-01T11:00:00Z')}
         messages={messages}
       >
-        {await Page()}
+        {await Page({ params: Promise.resolve({ locale: 'en' }) })}
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -108,7 +111,9 @@ test('Home renders the hydrated entries and profile links in anonymous HTML with
   expect(html).toContain('A note');
   expect(html).toContain('href="/dreps/alice/timeline"');
   expect(html).toContain('Epoch');
-  expect(html).not.toContain('<script');
+  expect(html.match(/<script[^>]*>/g)).toEqual([
+    '<script type="application/ld+json">',
+  ]);
 });
 vi.mock('@/components/home/HomePanels', async () => {
   const { HomeActivity } = await import('@/components/home/HomeActivity');
@@ -126,15 +131,10 @@ vi.mock('@/navigation', () => ({
 
 test('server outages are readable errors, not loading skeletons or successful empty snapshots', async () => {
   fetcher.mockRejectedValue(new Error('offline'));
-  const { default: Page } = await import('@/app/[locale]/page');
-  const { renderToString } = await import('react-dom/server');
-  const { NextIntlClientProvider } = await import('next-intl');
-  const { QueryClientProvider } = await import('@tanstack/react-query');
-  const messages = (await import('../../messages/en.json')).default;
   const html = renderToString(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
-        {await Page()}
+        {await Page({ params: Promise.resolve({ locale: 'en' }) })}
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -147,14 +147,13 @@ test('server outages are readable errors, not loading skeletons or successful em
 });
 
 test('Home waits for a request before starting both public reads concurrently', async () => {
-  const { default: Page } = await import('@/app/[locale]/page');
   const request = Promise.withResolvers<void>();
   const pending = Promise.withResolvers<{ ok: boolean }>();
   vi.mocked(connection).mockReturnValue(request.promise);
   fetcher.mockReturnValue(pending.promise);
-  const result = Page();
+  const result = Page({ params: Promise.resolve({ locale: 'en' }) });
   try {
-    expect(connection).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(connection).toHaveBeenCalledOnce());
     expect(fetcher).not.toHaveBeenCalled();
     request.resolve();
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
