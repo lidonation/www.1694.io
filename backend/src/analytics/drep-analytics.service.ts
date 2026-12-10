@@ -17,7 +17,6 @@ import type {
 } from './drep-analytics.types';
 
 const SUMMARY_SOURCE = 'Cardano gateway / drep-distribution';
-const MEMBERS_SOURCE = 'Cardano gateway / drep-distribution dreps';
 const ADDRESSES_SOURCE = 'DRep delegator reconciliation';
 const VOTES_SOURCE = 'Proposal votes and closing-epoch stake';
 
@@ -106,7 +105,7 @@ export class DRepAnalyticsService {
       period,
       chainEpoch,
       votingPower: series(SUMMARY_SOURCE, (e) => e.votingPower),
-      concentration: series(MEMBERS_SOURCE, (e) => e.concentration),
+      concentration: series(SUMMARY_SOURCE, (e) => e.concentration),
       registeredDReps: series(SUMMARY_SOURCE, (e) => ({ count: e.registered })),
       activeDReps: series(SUMMARY_SOURCE, (e) => ({ count: e.active })),
       // The gateway exposes per-DRep delegators only, not a network-wide

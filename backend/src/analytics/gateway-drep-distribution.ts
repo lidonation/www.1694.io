@@ -12,9 +12,6 @@ import { MAX_PERIOD_EPOCHS } from './analytics-period';
 import type { DRepVotingPowerLovelace } from './drep-analytics.types';
 
 export const DREP_DISTRIBUTION_CURRENT_TTL = 60;
-/** A distribution larger than this is not read page by page for concentration. */
-export const MAX_DISTRIBUTION_PAGES = 50;
-const PAGE = 100;
 const lovelace = z.string().regex(/^\d+$/);
 const summarySchema = z.object({
   epoch: z.number().int().nonnegative(),
@@ -24,40 +21,26 @@ const summarySchema = z.object({
   inactive_lovelace: lovelace,
   always_abstain_lovelace: lovelace,
   always_no_confidence_lovelace: lovelace,
+  concentration: z.unknown().optional(),
 });
-const memberSchema = z.object({
-  drep_id: z.string(),
-  amount: lovelace,
-  active: z.boolean().nullable(),
-});
+const percent = z.number().min(0).max(100);
+/** Percentages of active stake, ranked like the directory's figures. */
+const concentrationSchema = z
+  .object({ top10: percent, top25: percent, top50: percent, top100: percent })
+  .refine(
+    (c) => c.top10 <= c.top25 && c.top25 <= c.top50 && c.top50 <= c.top100,
+  );
 
 export type GatewayDRepEpoch = {
   epoch: number;
   registered: number;
   active: number;
   votingPower: DRepVotingPowerLovelace;
-  /** null when the per-DRep pages could not be read in full. */
+  /** null when the summary carries no valid concentration. */
   concentration: VotingPowerConcentration | null;
   updatedAt: string;
   tipEpoch: number;
 };
-
-function share(part: bigint, total: bigint): number {
-  // Same precision as the directory's concentration figures.
-  return total > 0n ? Number((part * 100_000_000n) / total) / 1_000_000 : 0;
-}
-
-/** Same ranking as the directory: active individual DReps only. */
-export function concentrationOf(amounts: bigint[]): VotingPowerConcentration {
-  const ranked = amounts.toSorted((a, b) => (a > b ? -1 : a < b ? 1 : 0));
-  const total = ranked.reduce((sum, n) => sum + n, 0n);
-  const top = (n: number) =>
-    share(
-      ranked.slice(0, n).reduce((sum, a) => sum + a, 0n),
-      total,
-    );
-  return { top10: top(10), top25: top(25), top50: top(50), top100: top(100) };
-}
 
 /**
  * Per-epoch DRep distribution from the gateway. Finished epochs are cached
@@ -139,12 +122,7 @@ export class GatewayDRepDistribution {
         alwaysNoConfidence: noConfidence.toString(),
         total: (active + abstain + noConfidence).toString(),
       },
-      concentration: await this.concentration(epoch, active).catch(
-        (error: unknown) => {
-          this.warn(error);
-          return null;
-        },
-      ),
+      concentration: this.concentration(s.concentration),
       updatedAt: envelope.updated_at,
       tipEpoch: envelope.epoch,
     };
@@ -156,29 +134,17 @@ export class GatewayDRepDistribution {
     return point;
   }
 
-  private async concentration(
-    epoch: number,
-    activeTotal: bigint,
-  ): Promise<VotingPowerConcentration> {
-    const amounts: bigint[] = [];
-    let after: string | null | undefined;
-    let pages = 0;
-    do {
-      if (++pages > MAX_DISTRIBUTION_PAGES)
-        throw new Error('DRep distribution exceeds the page budget');
-      const page = await this.chain.readGatewayGovernance<unknown>(
-        `drep-distribution/${epoch}/dreps`,
-        { limit: PAGE, ...(after ? { after } : {}) },
-      );
-      for (const row of z.array(memberSchema).parse(page.data))
-        if (row.active === true && row.drep_id.startsWith('drep1'))
-          amounts.push(BigInt(row.amount));
-      after = page.next_cursor;
-    } while (after);
-    // Guard against a page set from a different snapshot than the summary.
-    if (amounts.reduce((sum, n) => sum + n, 0n) !== activeTotal)
-      throw new Error('DRep distribution pages disagree with the summary');
-    return concentrationOf(amounts);
+  private concentration(given: unknown): VotingPowerConcentration | null {
+    const parsed = concentrationSchema.safeParse(given);
+    if (parsed.success) return parsed.data;
+    this.warn(
+      new Error(
+        given == null
+          ? 'summary has no concentration'
+          : 'summary concentration is invalid',
+      ),
+    );
+    return null;
   }
 
   private warn(error: unknown) {
