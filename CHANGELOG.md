@@ -92,6 +92,8 @@ changes.
 
 ### Changed
 
+- Read governance action browse order and totals from numbered gateway proposal pages, rather than downloading and sorting the catalogue (#633). Treasury amounts and anchor titles are still fetched only for visible rows.
+
 - DRep analytics take voting-power concentration (top 10, 25, 50 and 100) from the gateway's per-epoch DRep distribution summary instead of reading every DRep's power for each epoch: one gateway request per uncached epoch instead of up to 51. An epoch whose summary has no valid concentration shows a gap in that chart and is retried within a minute (#636).
 
 - Read counted DRep votes for up to 25 answered actions at once when building personalized match scores (#638).

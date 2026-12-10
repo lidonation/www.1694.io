@@ -592,7 +592,7 @@ describe('native gateway governance reads', () => {
     expect(budget.failure).not.toHaveBeenCalled();
   });
 
-  it('accepts a cursorless envelope only for explicit numbered search', async () => {
+  it('accepts a cursorless envelope only on supported numbered routes', async () => {
     const { service, http } = setup();
     const reply = {
       ...tip,
@@ -606,6 +606,14 @@ describe('native gateway governance reads', () => {
     ).resolves.toBe(reply);
     await expect(
       service.readGatewayGovernance('search', { q: 'ab' }),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+    await expect(
+      service.readGatewayGovernance('proposals', { page: 5, limit: 10 }),
+    ).resolves.toBe(reply);
+    await expect(
+      service.readGatewayGovernance('proposals', {
+        ids: `${'a'.repeat(64)}#0`,
+      }),
     ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
     await expect(
       service.readGatewayGovernance('votes', { page: 5 }),

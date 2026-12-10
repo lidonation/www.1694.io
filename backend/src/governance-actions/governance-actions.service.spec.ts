@@ -47,10 +47,11 @@ function setup(actions: GatewayAction[]) {
             .filter(([ref]) => refs.includes(ref)),
         ),
     ),
-    snapshot: vi.fn(() =>
+    snapshot: vi.fn(),
+    browseProposals: vi.fn(() =>
       Promise.resolve({
-        actions,
-        byRef: new Map(actions.map((a) => [`${a.tx_hash}#0`, a])),
+        rows: actions,
+        total: actions.length,
         updatedAt: '2026-02-07T00:00:00.000Z',
         epoch: 1201,
       }),
@@ -145,12 +146,16 @@ const four = () => [
     ratified_epoch: 1196,
     enacted_epoch: 1197,
   }),
-  action(4, { governance_type: 'treasury_withdrawals', expiration: 1199 }),
+  action(4, {
+    governance_type: 'treasury_withdrawals',
+    expiration: 1199,
+    status: 'unknown',
+  }),
 ];
 
 describe('GovernanceActionsService.list', () => {
   it('lists newest first with lifecycle status, dates and freshness from the gateway', async () => {
-    const { service, gateway } = setup(four());
+    const { service, gateway } = setup(four().reverse());
     const page = await service.list(query());
     expect(page.data.map((r) => [r.id, r.status])).toEqual([
       ['gov_action4', 'expired'],
@@ -190,19 +195,52 @@ describe('GovernanceActionsService.list', () => {
     expect(gateway.withdrawals).toHaveBeenCalledTimes(2);
   });
 
-  it('filters browse results by type and status', async () => {
-    const { service } = setup(four());
-    const ids = async (q: Record<string, unknown>) =>
-      (await service.list(query(q))).data.map((r) => r.id);
-    expect(await ids({ type: 'treasury-withdrawal' })).toEqual([
-      'gov_action4',
-      'gov_action1',
-    ]);
-    expect(await ids({ status: 'voting' })).toEqual([
-      'gov_action2',
-      'gov_action1',
-    ]);
-  });
+  it.each(['newest', 'oldest', 'ending', 'withdrawal'])(
+    'delegates %s browse with both filters and uses the gateway order and count',
+    async (sort) => {
+      const actions = [
+        action(2, { governance_type: 'parameter_change' }),
+        action(1, { governance_type: 'parameter_change' }),
+      ];
+      const { service, gateway } = setup(actions);
+      gateway.browseProposals.mockResolvedValueOnce({
+        rows: actions,
+        total: 17,
+        epoch: 1201,
+        updatedAt: '2026-02-07T00:00:00.000Z',
+      });
+      const page = await service.list(
+        query({
+          page: 5,
+          pageSize: 2,
+          sort,
+          type: 'parameter-change',
+          status: 'voting',
+          q: ' ',
+        }),
+      );
+      expect(page.data.map((r) => r.id)).toEqual([
+        'gov_action2',
+        'gov_action1',
+      ]);
+      expect(page).toMatchObject({
+        totalItems: 17,
+        totalPages: 9,
+        currentPage: 5,
+      });
+      expect(gateway.browseProposals).toHaveBeenCalledExactlyOnceWith({
+        page: 5,
+        limit: 2,
+        sort,
+        type: 'parameter_change',
+        status: 'voting_open',
+      });
+      expect(gateway.snapshot).not.toHaveBeenCalled();
+      expect(gateway.byIds).not.toHaveBeenCalled();
+      expect(gateway.withdrawals).not.toHaveBeenCalled();
+      expect(gateway.searchProposals).not.toHaveBeenCalled();
+    },
+  );
 
   it('uses the gateway search order, filters, total and title without rescanning anchors', async () => {
     const { service, gateway } = setup(four());
@@ -251,40 +289,33 @@ describe('GovernanceActionsService.list', () => {
     expect(gateway.anchor).not.toHaveBeenCalled();
   });
 
-  it('sorts oldest, by voting end, and by withdrawal size', async () => {
-    const { service } = setup(four());
-    const ids = async (sort: string) =>
-      (await service.list(query({ sort }))).data.map((r) => r.id);
-    expect(await ids('oldest')).toEqual([
-      'gov_action1',
-      'gov_action2',
-      'gov_action3',
-      'gov_action4',
+  it('reads titles and withdrawals only for visible rows even for withdrawal sort', async () => {
+    const [treasury] = four();
+    const { service, gateway } = setup([treasury]);
+    gateway.browseProposals.mockResolvedValueOnce({
+      rows: [treasury],
+      total: 4,
+      epoch: 1201,
+      updatedAt: '2026-02-07T00:00:00.000Z',
+    });
+    const page = await service.list(
+      query({ sort: 'withdrawal', page: 2, pageSize: 1 }),
+    );
+    expect(page.data).toMatchObject([
+      { id: treasury.id, withdrawalTotalLovelace: '51' },
     ]);
-    expect(await ids('ending')).toEqual([
-      'gov_action2',
-      'gov_action1',
-      'gov_action4',
-      'gov_action3',
-    ]);
-    expect(await ids('withdrawal')).toEqual([
-      'gov_action4',
-      'gov_action1',
-      'gov_action3',
-      'gov_action2',
-    ]);
-  });
-
-  it('pages, and reads titles only for the returned page when not searching', async () => {
-    const { service, gateway } = setup(four());
-    const page = await service.list(query({ page: 2, pageSize: 3 }));
-    expect(page.data.map((r) => r.id)).toEqual(['gov_action1']);
-    expect(page).toMatchObject({ totalItems: 4, totalPages: 2 });
-    expect(gateway.anchor).toHaveBeenCalledTimes(1);
+    expect(page).toMatchObject({ totalItems: 4, totalPages: 4 });
+    expect(gateway.anchor).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: treasury.id }),
+    );
+    expect(gateway.withdrawals).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: treasury.id }),
+    );
+    expect(gateway.snapshot).not.toHaveBeenCalled();
   });
 
   it('adds the single curated funding link of each row from the app tables', async () => {
-    const { service, db } = setup(four());
+    const { service, db } = setup(four().slice(0, 2));
     const page = await service.list(query({ sort: 'oldest', pageSize: 2 }));
     expect(db.query).toHaveBeenCalledWith(expect.any(String), [
       [`${TX(1)}#0`, `${TX(2)}#0`],
@@ -303,7 +334,7 @@ describe('GovernanceActionsService.list', () => {
 
   it('fails with 503 when the gateway cannot list actions', async () => {
     const { service, gateway } = setup([]);
-    gateway.snapshot.mockRejectedValueOnce(
+    gateway.browseProposals.mockRejectedValueOnce(
       new ServiceUnavailableException('down'),
     );
     await expect(service.list(query())).rejects.toBeInstanceOf(

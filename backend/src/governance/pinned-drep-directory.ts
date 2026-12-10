@@ -13,13 +13,15 @@ import {
   gatewayShare as share,
 } from './gateway-concentration';
 import { gatewayFailureReason } from './gateway-failure';
+import {
+  gatewayPagination,
+  matchesNumberedPage,
+} from './gateway-numbered-page';
 
 const readTimeoutMs = 3_500;
 const cacheMs = 5 * 60_000;
 const retryMs = 60_000;
 const route = 'drep-directory';
-/** The gateway reads `page` as an unsigned 32-bit number and refuses larger ones. */
-export const MAX_NUMBERED_PAGE = 0xffff_ffff;
 const logger = new Logger('PinnedDRepDirectory');
 
 const gatewayDrepRow = z.object({
@@ -102,12 +104,7 @@ const pinnedRow = z.preprocess(
 );
 const numberedPage = capture.extend({
   data: z.array(pinnedRow).max(DREP_DIRECTORY_PAGE_SIZE),
-  pagination: z.object({
-    page: count,
-    limit: count,
-    total: count,
-    total_pages: count,
-  }),
+  pagination: gatewayPagination,
 });
 const figures = capture.extend({
   data: z.object({
@@ -318,11 +315,7 @@ export async function getPinnedDRepPage(
     if (
       value.network !== network ||
       value.voting_power_epoch > value.epoch ||
-      page !== query.page ||
-      limit !== query.limit ||
-      total_pages !== Math.ceil(total / limit) ||
-      value.data.length !==
-        Math.min(limit, Math.max(0, total - (page - 1) * limit))
+      !matchesNumberedPage(value.pagination, query, value.data.length)
     )
       throw new Error('Inconsistent gateway directory page');
     validateRows(value.data);

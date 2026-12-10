@@ -53,7 +53,7 @@ export function gatewayEnvelope<T>(
     throw new GatewayGovernanceUnavailable(route, 200);
   if (
     liveList.test(route) &&
-    !(route === 'search' && numbered) &&
+    !(numbered && (route === 'search' || route === 'proposals')) &&
     value.next_cursor !== null &&
     !(
       typeof value.next_cursor === 'string' &&
