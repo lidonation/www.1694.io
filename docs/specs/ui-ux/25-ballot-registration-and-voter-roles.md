@@ -203,7 +203,7 @@ On a single action, a voter of any role reads three signals, in this order:
 | 2 | Voting bodies' votes | The live tally of votes cast by DReps, pools and the committee, showing only the bodies that vote on this type of action | Everyone |
 | 3 | Network sentiment | Every delegator's signal on this action, across the whole network | Everyone |
 
-**What is counted.** Each stake credential that may signal (delegated to a DRep or to a pool) counts once, whoever it is delegated to. Only Stakeholder answers are counted: the voting bodies' own survey answers are left out, because their votes are signal 2. Private notes' choices are counted like any other; their text is not shown.
+**What is counted.** A wallet signals once per action. That one response is read in three places: its DRep's panel, its pool's panel, and network sentiment. In network sentiment each stake credential counts once, however many panels its response appears in and whoever it is delegated to (settled 10 December 2026). Only Stakeholder answers are counted: the voting bodies' own survey answers are left out, because their votes are signal 2. Private notes' choices are counted like any other; their text is not shown.
 
 **What the panel shows.** The same parts as the delegator panel, on the network: each choice by headcount and by stake (stake under the label "1694.io weighting, stake at epoch N"); participation, as signals against all credentials that may signal and their stake; the confidence label; the flags; the trend. Live while the survey is open, the snapshot at its end epoch after.
 
@@ -211,12 +211,12 @@ On a single action, a voter of any role reads three signals, in this order:
 
 | Rule | On the network |
 |---|---|
-| Confidence | The same thresholds, against all credentials that may signal. See R11: with the whole network as the base, the label will read "Low confidence" for most actions |
+| Confidence | The same thresholds, against all credentials that may signal. Accepted as decided, 10 December 2026. See R11: with the whole network as the base, the label will read "Low confidence" for most actions |
 | F1. Large holders and headcount disagree | Unchanged |
 | F2. Too close to call | Unchanged |
 | F3. Your vote differs | "Your vote differs from the network": the signed-in voter's vote on chain is not the network's leading choice by headcount, and F2 is not raised. Not shown to someone who has no vote on the action |
 
-**Where.** On action review in the Voting Center, for all three roles, directly after the voting bodies' tally. On the public action page, beside the tally, without F3 for visitors. It is not repeated per row in the queue or the ballot.
+**Where.** On action review in the Voting Center, for all three roles, directly after the voting bodies' tally. On the public action page, beside the tally, without F3 for visitors (confirmed 10 December 2026). It is not repeated per row in the queue or the ballot.
 
 **Layout.** From 1280 px signals 1 and 3 share the sentiment column, own delegators first; a committee member's column holds network sentiment alone. Below 1024 px the order is action, your delegators, voting bodies' votes, network sentiment, your vote. The two sentiment panels use the same parts and differ in their heading and base line ("412 delegators to you" / "1,318,200 wallets that may signal"), so they cannot be mistaken for each other.
 
