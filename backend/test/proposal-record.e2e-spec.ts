@@ -6,10 +6,10 @@ import { createRequire } from 'node:module';
 import type { Server } from 'node:http';
 import lists from '../src/funding-groups/data/proposal-lists-2026-11-19.json';
 import type {
-  ActionSnapshot,
+  ActionList,
   GatewayAction,
 } from '../src/governance/gateway-actions';
-import { idReads } from './gateway-actions.fake';
+import { actionReads } from './gateway-actions.fake';
 const require = createRequire(__filename);
 const { AppModule } =
   require('../src/app.module') as typeof import('../src/app.module');
@@ -19,22 +19,19 @@ const { GatewayActions } =
 const MANDATE_TX =
   'e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee';
 const ledger = new Map<string, GatewayAction>();
-const snapshot = (): Promise<ActionSnapshot> =>
+const list = (): Promise<ActionList> =>
   Promise.resolve({
     actions: [...ledger.values()],
-    byRef: new Map(ledger),
     updatedAt: '2026-11-19T12:00:00.000Z',
     epoch: 600,
   });
 const gateway = {
-  snapshot,
-  ...idReads(snapshot),
+  ...actionReads(list),
   anchor: () => Promise.resolve({ state: null, document: null }),
   knownAnchor: () => Promise.resolve({ state: null, document: null }),
   withdrawals: () => Promise.resolve([]),
   description: () => Promise.resolve(null),
   epochBounds: () => Promise.resolve(new Map()),
-  warm: () => Promise.resolve(),
 };
 
 let app: INestApplication;

@@ -7,7 +7,8 @@ import type { DataSource } from 'typeorm';
 import {
   actionRef,
   GatewayActions,
-  type ActionSnapshot,
+  type ActionList,
+  type ActionListFilter,
   type GatewayAction,
 } from '../src/governance/gateway-actions';
 import { GatewayVotes } from '../src/governance/gateway-votes';
@@ -46,21 +47,34 @@ export const chainAction = (
   };
 };
 
-/** `byIds`, `findWithPoint` and `find` answered from a fake catalogue snapshot. */
-export function idReads(snapshot: () => Promise<ActionSnapshot>) {
-  const findWithPoint = async (ref: string) => {
-    const { byRef, updatedAt, epoch } = await snapshot();
-    const action = byRef.get(ref.toLowerCase());
-    return action ? { action, updatedAt, epoch } : null;
+/** Every request-time action read, answered from a fake gateway action list. */
+export function actionReads(list: () => Promise<ActionList>) {
+  const byRef = async () => {
+    const { actions, ...point } = await list();
+    return { byRef: new Map(actions.map((a) => [actionRef(a), a])), point };
   };
   return {
     byIds: async (refs: readonly string[]) => {
-      const { byRef } = await snapshot();
+      const { byRef: all } = await byRef();
       const wanted = new Set(refs.map((ref) => ref.toLowerCase()));
-      return new Map([...byRef].filter(([ref]) => wanted.has(ref)));
+      return new Map([...all].filter(([ref]) => wanted.has(ref)));
     },
-    findWithPoint,
-    find: async (ref: string) => (await findWithPoint(ref))?.action ?? null,
+    findWithPoint: async (ref: string) => {
+      const { byRef: all, point } = await byRef();
+      const action = all.get(ref.toLowerCase());
+      return action ? { action, ...point } : null;
+    },
+    listActions: async ({ type }: ActionListFilter = {}) => {
+      const { actions, ...point } = await list();
+      return {
+        actions: actions.filter((a) => !type || a.governance_type === type),
+        ...point,
+      };
+    },
+    point: async () => {
+      const { updatedAt, epoch } = await list();
+      return { updatedAt, epoch };
+    },
   };
 }
 
@@ -72,10 +86,9 @@ export function fakeGateway(
   actions: GatewayAction[] = [],
   documents: Record<string, unknown> = {},
 ) {
-  const snapshot = () =>
+  const list = () =>
     Promise.resolve({
       actions,
-      byRef: new Map(actions.map((a) => [actionRef(a), a])),
       updatedAt: new Date().toISOString(),
       epoch: 700,
     });
@@ -88,15 +101,13 @@ export function fakeGateway(
     );
   };
   return {
-    snapshot,
-    ...idReads(snapshot),
+    ...actionReads(list),
     openActions: () => Promise.resolve(actions),
     anchor,
     anchorOrThrow: anchor,
     withdrawals: () => Promise.resolve([]),
     description: () => Promise.resolve(null),
     epochBounds: () => Promise.resolve(new Map()),
-    warm: () => Promise.resolve(),
   } as unknown as GatewayActions;
 }
 
@@ -240,20 +251,15 @@ export function seededGateway(db: Pick<DataSource, 'query'>) {
       document: row.document,
     }));
   };
-  const snapshot = async () => {
-    const actions = (await read()).map((r) => r.action);
-    return {
-      actions,
-      byRef: new Map(actions.map((a) => [actionRef(a), a])),
-      updatedAt: new Date().toISOString(),
-      epoch: 700,
-    };
-  };
+  const list = async () => ({
+    actions: (await read()).map((r) => r.action),
+    updatedAt: new Date().toISOString(),
+    epoch: 700,
+  });
   return {
     ...fakeGateway(),
-    snapshot,
-    ...idReads(snapshot),
-    openActions: async () => (await snapshot()).actions,
+    ...actionReads(list),
+    openActions: async () => (await list()).actions,
     anchor: async (a: GatewayAction) => {
       const found = (await read()).find(
         (r) => actionRef(r.action) === actionRef(a),

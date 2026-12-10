@@ -192,7 +192,9 @@ export class ConstitutionTexts implements OnApplicationBootstrap {
   /** On-chain bodies of `new_constitution` actions; none while the gateway cannot answer. */
   private async descriptions(): Promise<unknown[]> {
     try {
-      const { actions } = await this.gateway.snapshot();
+      const { actions } = await this.gateway.listActions({
+        type: 'new_constitution',
+      });
       const bodies = await mapBounded(
         actions.filter((a) => a.governance_type === 'new_constitution'),
         (a) => this.gateway.description(a),

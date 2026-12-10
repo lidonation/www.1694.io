@@ -17,7 +17,7 @@ const { GatewayActions } =
   require('../src/governance/gateway-actions') as typeof import('../src/governance/gateway-actions');
 import type {
   ActionAnchor,
-  ActionSnapshot,
+  ActionList,
   ActionWithdrawal,
   GatewayAction,
   ProposalBrowsePage,
@@ -27,7 +27,7 @@ import type { GatewayCommittee } from '../src/governance/committee-gateway';
 import type { GovernanceActionsPage } from '../src/governance-actions/governance-actions.types';
 import type { GovernanceActionRecord } from '../src/governance-actions/governance-action-record.types';
 import type { ProposalDetailInput } from '../src/actions-proposals/proposal-detail.contract';
-import { idReads } from './gateway-actions.fake';
+import { actionReads } from './gateway-actions.fake';
 
 const actionId = (hash: string, index: number) =>
   bech32.encode(
@@ -50,16 +50,14 @@ const ledger = {
   epoch: 97,
 };
 const committees = new Map<number, GatewayCommittee>();
-const snapshot = (): Promise<ActionSnapshot> =>
+const list = (): Promise<ActionList> =>
   Promise.resolve({
     actions: [...ledger.actions.values()],
-    byRef: new Map(ledger.actions),
     updatedAt: ledger.updatedAt,
     epoch: ledger.epoch,
   });
 const gateway = {
-  snapshot,
-  ...idReads(snapshot),
+  ...actionReads(list),
   browseProposals:
     vi.fn<(query: ProposalBrowseQuery) => Promise<ProposalBrowsePage>>(),
   anchor: (a: GatewayAction) =>
@@ -82,7 +80,6 @@ const gateway = {
           .map((e) => [e, { start: day(e), end: day(e + 1) }]),
       ),
     ),
-  warm: () => Promise.resolve(),
 };
 
 let app: INestApplication;

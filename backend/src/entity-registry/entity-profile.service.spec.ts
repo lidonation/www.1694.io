@@ -63,15 +63,7 @@ function setup({
         ),
       ),
     ),
-    snapshot: vi.fn(() =>
-      Promise.resolve({
-        actions,
-        byRef: new Map(actions.map((a) => [`${a.tx_hash}#0`, a])),
-        updatedAt,
-        epoch,
-      }),
-    ),
-    find: vi.fn(() => Promise.resolve(null)),
+    point: vi.fn(() => Promise.resolve({ updatedAt, epoch })),
     anchor: vi.fn((a: GatewayAction) =>
       Promise.resolve(
         a.anchor_hash === 'hash1'
@@ -214,7 +206,7 @@ describe('EntityProfileService governance actions', () => {
     expect(
       await service.actions('solo', { page: 1, pageSize: 3 }),
     ).toMatchObject({ data: [], totalItems: 0 });
-    expect(gateway.snapshot).not.toHaveBeenCalled();
+    expect(gateway.byIds).not.toHaveBeenCalled();
   });
 
   it('fails the action list when the gateway cannot answer, instead of showing unindexed rows', async () => {
@@ -270,6 +262,6 @@ describe('EntityProfileService freshness', () => {
     const profile = (await service.read('solo')) as EntityProfile;
     expect(profile.stale).toBe(false);
     expect(profile.readAt).toBe('2026-12-01T00:00:00.000Z');
-    expect(gateway.snapshot).not.toHaveBeenCalled();
+    expect(gateway.point).not.toHaveBeenCalled();
   });
 });

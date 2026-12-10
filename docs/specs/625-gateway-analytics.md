@@ -6,11 +6,12 @@ three slices already landed.
 
 ## Shipped behavior
 
-- The existing `GatewayActions` snapshot supplies proposals and indexed
-  freshness; historical outcomes reuse `actionStatus`. No per-proposal gateway
+- `GatewayActions.listActions()` supplies proposals and indexed freshness
+  (the in-memory snapshot was removed by #634); historical outcomes reuse
+  `actionStatus`. No per-proposal gateway
   requests are made for analytics. The response retains `proposals_sync` as a
-  compatibility value for the horizon source when the proposals snapshot is used
-  instead of the tip; the source itself is named Cardano gateway.
+  compatibility value for the horizon source when the action list's indexed
+  point is used instead of the tip; the source itself is named Cardano gateway.
 - Treasury proposal deposits are exact lovelace strings from epoch pots, not
   reconstructed from active proposals. Missing epochs are omitted with a
   `deposit_history_gap` reason rather than represented as zero. A completely
@@ -56,10 +57,10 @@ No synced table is read. `BODY_ACTIONS_SQL` (proposals +
 distributions and `BODY_POOL_COVERAGE_SQL` are gone from this route, and so is
 its dependency on the DRep analytics service.
 
-- Closed actions come from the shared `GatewayActions` snapshot. The closing
+- Closed actions come from `GatewayActions.listActions()`. The closing
   epoch is the earliest of ratified/dropped/expired/enacted, as
   `CLOSED_EPOCH_SQL` defined it; actions closing after the tip are ignored.
-  The series' `latestEpoch`/`updatedAt` are the snapshot's indexed point.
+  The series' `latestEpoch`/`updatedAt` are the list's indexed point.
 - Per-body counts and lovelace come from `GatewayVotes.tallies`, i.e.
   `/proposals/{tx}/{idx}/tally` weighed at `power_epoch` and passed through the
   canonical `calculateTally` (thresholds, bootstrap, SPO default votes from
@@ -147,8 +148,8 @@ with chain sync, so those rows are frozen.
   routes share one request per epoch. Missing epochs are omitted with
   `history_gap`.
 - **Withdrawals, Net Change Limit and groups** use treasury withdrawal actions
-  from the shared `GatewayActions` snapshot, with each action's exact total
-  summed from its cached recipients (already warmed at boot and permanent).
+  from `GatewayActions.listActions({ type: 'treasury_withdrawals' })`, with
+  each action's exact total summed from its recipients (cached permanently).
   Lifecycle buckets are as of the period end. An amount that cannot be read
   drops that action and adds `withdrawal_amount_gap:<count>`; the Net Change
   Limit sum is then `null` rather than an understatement.
@@ -156,8 +157,8 @@ with chain sync, so those rows are frozen.
   requested, in-voting or expired totals and is not used.
 - **Groups** (`funding_groups`, `funding_cycle_actions`) are app-owned and stay
   in Postgres.
-- 503 when the tip is unavailable or when both the pots and the proposals
-  snapshot are.
+- 503 when the tip is unavailable or when both the pots and the treasury
+  withdrawal list are.
 
 ### Unavailable from this slice
 

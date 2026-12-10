@@ -21,17 +21,15 @@ import {
   type SearchFilters,
 } from './gateway-governance-search';
 
-/** Open actions change each epoch boundary; re-read them at most this often. */
-export const ACTION_OPEN_REFRESH_MS = 60_000;
-/** Closed actions never change; the whole list is re-read only this often. */
-export const ACTION_FULL_RELOAD_MS = 15 * 60_000;
-/** Retry a failed initial catalogue load after this delay. */
-export const ACTION_LOAD_RETRY_MS = 5_000;
+/**
+ * A whole-list read is shared through the chain cache for this long, so busy
+ * history views cost at most one list walk per filter in this window.
+ */
+export const ACTION_LIST_TTL_SECONDS = 300;
 /** An anchor db-sync has not fetched, or could not, is asked about again after this. */
 export const ANCHOR_RETRY_MS = 10 * 60_000;
 const TIP_MS = 60_000;
 const PAGE = 100;
-const WARM_CONCURRENCY = 4;
 const READ_CONCURRENCY = 8;
 /** One numbered browse page; matches the pinned DRep directory's read deadline. */
 const BROWSE_TIMEOUT_MS = 3_500;
@@ -92,7 +90,7 @@ const tipData = z.object({
 });
 
 export type GatewayAction = z.infer<typeof actionRow>;
-type Tip = z.infer<typeof tipData> & { epoch: number };
+type Tip = z.infer<typeof tipData> & ActionPoint;
 export type ActionStatus =
   'voting' | 'ratified' | 'enacted' | 'expired' | 'dropped';
 export type AnchorState = 'match' | 'mismatch' | 'unreachable';
@@ -122,9 +120,13 @@ export interface ProposalBrowsePage extends ActionPoint {
   rows: z.infer<typeof proposalPage>['data'];
   total: number;
 }
-export interface ActionSnapshot extends ActionPoint {
+/** Every action a filter matched, read page by page at request time. */
+export interface ActionList extends ActionPoint {
   actions: GatewayAction[];
-  byRef: Map<string, GatewayAction>;
+}
+/** Filters for reading every matching action. */
+export interface ActionListFilter {
+  type?: (typeof governanceActionTypes)[keyof typeof governanceActionTypes];
 }
 export interface ActionWithPoint extends ActionPoint {
   action: GatewayAction;
@@ -180,14 +182,6 @@ export function actionStatus(
   return 'voting';
 }
 
-function closedStatus(a: GatewayAction): string {
-  if (a.enacted_epoch !== null) return 'enacted';
-  if (a.ratified_epoch !== null) return 'ratified';
-  if (a.dropped_epoch !== null) return 'dropped';
-  if (a.expired_epoch !== null) return 'expired';
-  return 'unknown';
-}
-
 /** `<tx hash>#<index>` for a well-formed action ID; null for anything else. */
 function canonicalRef(input: string): string | null {
   try {
@@ -204,20 +198,17 @@ const unavailable = (reason: string) =>
   );
 
 /**
- * Governance actions read from the Cardano gateway at request time, by ID or
- * by status. Legacy catalogue consumers still share a lazily refreshed
- * snapshot; anchor documents, withdrawals and descriptions never change once
- * on chain, so they are kept in the shared cache. Nothing is written to the
- * app database.
+ * Governance actions read from the Cardano gateway at request time: by ID, by
+ * status, or every action of a filter for the few views that summarise the
+ * whole history. No copy of the action list is kept. Anchor documents,
+ * withdrawals and descriptions never change once on chain, so they are kept
+ * in the shared cache. Nothing is written to the app database.
  */
 @Injectable()
 export class GatewayActions {
   private readonly logger = new Logger(GatewayActions.name);
-  private state?: ActionSnapshot;
-  private fullAt = 0;
-  private openAt = 0;
-  private retryAt = 0;
-  private inFlight?: Promise<ActionSnapshot>;
+  /** List walks in flight, so concurrent requests share one; empty when idle. */
+  private readonly listing = new Map<string, Promise<ActionList>>();
   /** Withdrawals never change once on chain; kept here so a page never re-reads them. */
   private readonly withdrawalMemo = new Map<string, ActionWithdrawal[]>();
   private readonly pendingAnchors = new Map<
@@ -233,20 +224,6 @@ export class GatewayActions {
     private readonly chain: BlockfrostService,
     @Inject(CHAIN_CACHE) private readonly cache: ChainCache,
   ) {}
-
-  async snapshot(): Promise<ActionSnapshot> {
-    const now = Date.now();
-    if (now < this.retryAt) {
-      if (this.state) return this.state;
-      throw unavailable('retrying soon');
-    }
-    if (!this.state) return this.coalesce(() => this.loadAll());
-    if (now - this.fullAt >= ACTION_FULL_RELOAD_MS)
-      return this.coalesce(() => this.loadAll());
-    if (now - this.openAt >= ACTION_OPEN_REFRESH_MS)
-      return this.coalesce(() => this.loadOpen());
-    return this.state;
-  }
 
   async browseProposals(
     query: ProposalBrowseQuery,
@@ -325,15 +302,57 @@ export class GatewayActions {
     return action ? { action, ...point } : null;
   }
 
-  /** Compatibility wrapper for consumers that need only the row. */
-  async find(ref: string): Promise<GatewayAction | null> {
-    return (await this.findWithPoint(ref))?.action ?? null;
+  /** The open actions as the gateway has them now; never served from a cache. */
+  async openActions(): Promise<GatewayAction[]> {
+    return (await this.list({ status: 'voting_open' })).actions;
   }
 
-  async openActions(): Promise<GatewayAction[]> {
+  /**
+   * Every action matching `filter`, for views that summarise the whole
+   * history; anything keyed by action uses `byIds`. Nothing is kept in this
+   * process: the answer is shared through the chain cache for
+   * `ACTION_LIST_TTL_SECONDS`, and concurrent requests share one walk.
+   */
+  listActions(filter: ActionListFilter = {}): Promise<ActionList> {
+    const query: Record<string, string> = filter.type
+      ? { type: filter.type }
+      : {};
+    const key = `actions:${filter.type ?? 'all'}`;
+    const inFlight = this.listing.get(key);
+    if (inFlight !== undefined) return inFlight;
+    const pending = this.sharedList(key, query).finally(() =>
+      this.listing.delete(key),
+    );
+    this.listing.set(key, pending);
+    return pending;
+  }
+
+  private async sharedList(
+    key: string,
+    query: Record<string, string>,
+  ): Promise<ActionList> {
+    const cached = await this.cached<ActionList>(key);
+    if (cached) return cached;
+    const value = await this.list(query);
+    await this.store(key, value, ACTION_LIST_TTL_SECONDS);
+    return value;
+  }
+
+  /** The gateway's indexed point, for a freshness label that reads no actions. */
+  async point(): Promise<ActionPoint> {
     try {
-      const { rows } = await this.readPages({ status: 'voting_open' });
-      return rows;
+      const { updatedAt, epoch } = await this.readTip();
+      return { updatedAt, epoch };
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) throw error;
+      throw unavailable(gatewayFailureReason(error));
+    }
+  }
+
+  private async list(query: Record<string, string>): Promise<ActionList> {
+    try {
+      const { rows, ...point } = await this.readPages(query);
+      return { actions: rows, ...point };
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
       throw unavailable(gatewayFailureReason(error));
@@ -526,16 +545,12 @@ export class GatewayActions {
       .readGatewayGovernance<unknown>('tip')
       .then((answer) => ({
         ...tipData.parse(answer.data),
+        updatedAt: new Date(answer.updated_at).toISOString(),
         epoch: answer.epoch,
       }));
     this.tip = { until: Date.now() + TIP_MS, value };
     value.catch(() => (this.tip = undefined));
     return value;
-  }
-
-  private coalesce(load: () => Promise<ActionSnapshot>) {
-    this.inFlight ??= load().finally(() => (this.inFlight = undefined));
-    return this.inFlight;
   }
 
   private async readPages(
@@ -565,83 +580,6 @@ export class GatewayActions {
     };
   }
 
-  private publish(
-    actions: GatewayAction[],
-    updatedAt: string,
-    epoch: number,
-  ): ActionSnapshot {
-    this.state = {
-      actions,
-      byRef: new Map(actions.map((a) => [actionRef(a), a])),
-      updatedAt,
-      epoch,
-    };
-    return this.state;
-  }
-
-  private async loadAll(): Promise<ActionSnapshot> {
-    try {
-      const { rows, updatedAt, epoch } = await this.readPages({});
-      this.fullAt = this.openAt = Date.now();
-      return this.publish(rows, updatedAt, epoch);
-    } catch (error) {
-      return this.keepOrFail(error);
-    }
-  }
-
-  /** Re-reads the open actions; one that left the open list is re-read on its own. */
-  private async loadOpen(): Promise<ActionSnapshot> {
-    const previous = this.state;
-    if (!previous) return this.loadAll();
-    try {
-      const open = await this.readPages({ status: 'voting_open' });
-      const openRefs = new Set(open.rows.map(actionRef));
-      const leaving = previous.actions.filter(
-        (a) => a.status === 'voting_open' && !openRefs.has(actionRef(a)),
-      );
-      const closed: GatewayAction[] = [];
-      for (let i = 0; i < leaving.length; i += WARM_CONCURRENCY)
-        closed.push(
-          ...(await Promise.all(
-            leaving.slice(i, i + WARM_CONCURRENCY).map(async (a) => {
-              const detail = actionRow
-                .partial()
-                .parse(await this.chain.getProposal(a.tx_hash, a.cert_index));
-              const updated: GatewayAction = {
-                ...a,
-                ratified_epoch: detail.ratified_epoch ?? a.ratified_epoch,
-                enacted_epoch: detail.enacted_epoch ?? a.enacted_epoch,
-                dropped_epoch: detail.dropped_epoch ?? a.dropped_epoch,
-                expired_epoch: detail.expired_epoch ?? a.expired_epoch,
-              };
-              return { ...updated, status: closedStatus(updated) };
-            }),
-          )),
-        );
-      const replaced = new Map(
-        [...open.rows, ...closed].map((a) => [actionRef(a), a]),
-      );
-      const actions = previous.actions.map(
-        (a) => replaced.get(actionRef(a)) ?? a,
-      );
-      const known = new Set(previous.byRef.keys());
-      actions.push(...open.rows.filter((a) => !known.has(actionRef(a))));
-      this.openAt = Date.now();
-      return this.publish(actions, open.updatedAt, open.epoch);
-    } catch (error) {
-      return this.keepOrFail(error);
-    }
-  }
-
-  private keepOrFail(error: unknown): ActionSnapshot {
-    const reason = gatewayFailureReason(error);
-    this.logger.warn(`Governance action list unavailable (${reason})`);
-    this.retryAt =
-      Date.now() + (this.state ? ACTION_OPEN_REFRESH_MS : ACTION_LOAD_RETRY_MS);
-    if (this.state) return this.state;
-    throw unavailable(reason);
-  }
-
   private async cached<T>(key: string): Promise<T | null> {
     try {
       return await this.cache.get<T>(key);
@@ -650,9 +588,13 @@ export class GatewayActions {
     }
   }
 
-  private async store(key: string, value: unknown): Promise<void> {
+  private async store(
+    key: string,
+    value: unknown,
+    ttlSeconds?: number,
+  ): Promise<void> {
     try {
-      await this.cache.set(key, value);
+      await this.cache.set(key, value, ttlSeconds);
     } catch {
       return;
     }

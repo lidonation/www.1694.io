@@ -69,7 +69,9 @@ export async function activeActions(
   ref?: string,
   { strictAnchors = false }: { strictAnchors?: boolean } = {},
 ): Promise<Action[]> {
-  const listed = ref ? [await gateway.find(ref)] : await gateway.openActions();
+  const listed = ref
+    ? [(await gateway.findWithPoint(ref))?.action ?? null]
+    : await gateway.openActions();
   const open = listed
     .filter((a): a is GatewayAction => a !== null && isOpen(a, epoch))
     .sort(
@@ -226,7 +228,7 @@ export async function savePin(
   pin: Pin,
   reviewer: string,
 ) {
-  const current = await gateway.find(action.ref);
+  const current = (await gateway.findWithPoint(action.ref))?.action;
   if (!current || current.id !== action.id || !graceOpen(current)) return false;
   await db.query(
     `INSERT INTO voting_center_survey_pin (proposal_id, survey_tx_hash, survey_index, pinned_by)

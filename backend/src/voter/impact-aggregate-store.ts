@@ -9,7 +9,7 @@ import {
 import {
   GatewayActions,
   mapBounded,
-  type ActionSnapshot,
+  type ActionList,
   type GatewayAction,
 } from 'src/governance/gateway-actions';
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
@@ -29,7 +29,8 @@ export interface ImpactAggregateInput {
   /** Full revisions for boundary attribution, or null when only the list is available. */
   votes: DrepVote[] | null;
   filter?: string;
-  snapshot: ActionSnapshot;
+  /** Every action, read only when the totals can be computed. */
+  actions: () => Promise<ActionList>;
 }
 
 function lastKey(certificates: ChainCertificate[]): string | null {
@@ -59,7 +60,7 @@ export class ImpactAggregateStore {
     certificates,
     votes,
     filter,
-    snapshot,
+    actions: readActions,
   }: ImpactAggregateInput): Promise<ImpactAggregates> {
     if (coverage !== 'complete')
       return unavailableAggregates('delegation_history_unavailable');
@@ -69,7 +70,8 @@ export class ImpactAggregateStore {
       lastKey(certificates) !== currentImpactKey(current)
     )
       return unavailableAggregates('historical_votes_unavailable');
-    const typed = snapshot.actions.filter((a) => impactType(a.governance_type));
+    const list = await readActions();
+    const typed = list.actions.filter((a) => impactType(a.governance_type));
     const failures: unknown[] = [];
     const amounts = await mapBounded(typed, (a) =>
       this.withdrawn(a).catch((error: unknown) => {
@@ -93,7 +95,7 @@ export class ImpactAggregateStore {
       lovelace: amounts[i],
     }));
     return aggregateImpact(
-      { epoch: snapshot.epoch, certificates, actions, votes },
+      { epoch: list.epoch, certificates, actions, votes },
       filter,
     );
   }

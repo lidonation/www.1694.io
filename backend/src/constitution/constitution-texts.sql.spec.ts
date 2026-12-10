@@ -61,7 +61,7 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
   let db: DataSource;
   const fetch = vi.fn<(url: string) => Promise<Buffer>>();
   const gateway = {
-    snapshot: vi.fn(() => Promise.resolve({ actions: listed })),
+    listActions: vi.fn(() => Promise.resolve({ actions: listed })),
     description: vi.fn((a: GatewayAction) =>
       Promise.resolve(bodies.get(a.tx_hash)),
     ),
@@ -340,7 +340,7 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
     const warn = vi
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => undefined);
-    gateway.snapshot.mockRejectedValue(
+    gateway.listActions.mockRejectedValue(
       new Error('Governance actions are unavailable (timed out).'),
     );
     try {
@@ -348,8 +348,8 @@ describe.skipIf(!url)('constitution texts kept in Postgres', () => {
       await service.refresh();
       await service.refresh();
     } finally {
-      gateway.snapshot.mockReset();
-      gateway.snapshot.mockImplementation(() =>
+      gateway.listActions.mockReset();
+      gateway.listActions.mockImplementation(() =>
         Promise.resolve({ actions: listed }),
       );
     }

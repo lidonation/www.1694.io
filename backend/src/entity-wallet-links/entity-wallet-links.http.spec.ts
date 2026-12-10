@@ -203,19 +203,29 @@ describe.skipIf(!url || !redisUrl)(
         ),
       );
     const gateway = {
-      snapshot: vi.fn(() =>
+      listActions: vi.fn(() =>
         gatewayDown
           ? down()
           : Promise.resolve({
               actions: onChain,
-              byRef: new Map(
-                onChain.map((a) => [`${a.tx_hash}#${a.cert_index}`, a]),
-              ),
               updatedAt: '2026-12-02T00:00:00Z',
               epoch: 600,
             }),
       ),
-      find: vi.fn(() => (gatewayDown ? down() : Promise.resolve(null))),
+      byIds: vi.fn((refs: readonly string[]) =>
+        gatewayDown
+          ? down()
+          : Promise.resolve(
+              new Map(
+                onChain
+                  .map((a) => [`${a.tx_hash}#${a.cert_index}`, a] as const)
+                  .filter(([ref]) => refs.includes(ref)),
+              ),
+            ),
+      ),
+      findWithPoint: vi.fn(() =>
+        gatewayDown ? down() : Promise.resolve(null),
+      ),
       anchor: vi.fn((a: GatewayAction) =>
         Promise.resolve({
           state: 'match' as const,
@@ -672,8 +682,8 @@ describe.skipIf(!url || !redisUrl)(
       const c = await issue();
       const proof = await sign(c);
       const locked: number[] = [];
-      const read = gateway.snapshot.getMockImplementation();
-      gateway.snapshot.mockImplementation(async () => {
+      const read = gateway.listActions.getMockImplementation();
+      gateway.listActions.mockImplementation(async () => {
         const [{ n }] = await db.query<{ n: number }[]>(
           `SELECT count(*)::int AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid
           JOIN pg_class c ON c.oid=l.relation
@@ -686,7 +696,7 @@ describe.skipIf(!url || !redisUrl)(
       try {
         await prove(proof).expect(201);
       } finally {
-        gateway.snapshot.mockImplementation(read);
+        gateway.listActions.mockImplementation(read);
       }
       expect(locked.length).toBeGreaterThan(0);
       expect(locked.every((n) => n === 0)).toBe(true);

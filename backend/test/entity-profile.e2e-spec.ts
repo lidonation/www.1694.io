@@ -27,7 +27,7 @@ import {
   type GatewayAction,
 } from '../src/governance/gateway-actions';
 import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
-import { idReads } from './gateway-actions.fake';
+import { actionReads } from './gateway-actions.fake';
 const chainActions: GatewayAction[] = [];
 const chainRead = { updatedAt: new Date().toISOString(), epoch: 700 };
 const infoAction = (
@@ -51,17 +51,13 @@ const infoAction = (
   anchor_url: 'https://example.org/action.jsonld',
   anchor_hash: 'anchorhash',
 });
-const chainSnapshot = () =>
+const chainList = () =>
   Promise.resolve({
     actions: chainActions,
-    byRef: new Map(
-      chainActions.map((a) => [`${a.tx_hash}#${a.cert_index}`, a]),
-    ),
     ...chainRead,
   });
 const gateway = {
-  snapshot: chainSnapshot,
-  ...idReads(chainSnapshot),
+  ...actionReads(chainList),
   anchor: () =>
     Promise.resolve({
       state: 'match',

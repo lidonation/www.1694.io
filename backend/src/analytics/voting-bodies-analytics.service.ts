@@ -11,7 +11,7 @@ import { loadGatewayCommittees } from '../governance/committee-gateway';
 import {
   GatewayActions,
   mapBounded,
-  type ActionSnapshot,
+  type ActionList,
   type GatewayAction,
 } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
@@ -90,8 +90,9 @@ export function closedEpoch(a: GatewayAction): number | null {
 
 /**
  * Voting body analytics from the Cardano gateway only: closed actions from the
- * shared proposals snapshot, per-body counts and lovelace from each action's
- * tally (cached permanently once closed), seats from the committee route.
+ * action list read per request, per-body counts and lovelace from each
+ * action's tally (cached permanently once closed), seats from the committee
+ * route.
  */
 @Injectable()
 export class VotingBodiesAnalyticsService {
@@ -108,7 +109,7 @@ export class VotingBodiesAnalyticsService {
   ): Promise<VotingBodiesAnalytics> {
     const [tip, ledger] = await Promise.all([
       cachedChainEpoch(this.chain),
-      this.read<ActionSnapshot>('proposals', () => this.actions.snapshot()),
+      this.read<ActionList>('proposals', () => this.actions.listActions()),
     ]);
     const chainEpoch = tip ?? ledger?.epoch ?? null;
     if (chainEpoch === null)
@@ -255,7 +256,7 @@ export class VotingBodiesAnalyticsService {
 
   /** Canonical tallies with the raw lovelace they were weighed from; a failed action is left out, never zeroed. */
   private async counted(
-    ledger: ActionSnapshot,
+    ledger: ActionList,
     ids: string[],
   ): Promise<Map<string, Counted>> {
     const envelopes =
@@ -279,7 +280,7 @@ export class VotingBodiesAnalyticsService {
    * can require its own epoch to resolve the hot credential.
    */
   private async committeeVoteEpochs(
-    ledger: ActionSnapshot,
+    ledger: ActionList,
     actions: ClosedBodyAction[],
   ): Promise<{ vote_epoch: number }[] | null> {
     const byId = new Map(ledger.actions.map((a) => [a.id, a]));

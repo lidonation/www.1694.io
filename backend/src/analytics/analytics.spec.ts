@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
-  ActionSnapshot,
+  ActionList,
   GatewayAction,
   GatewayActions,
 } from '../governance/gateway-actions';
@@ -58,10 +58,10 @@ const pot = (epoch: number): GatewayPot => ({
 describe('Treasury analytics from the Cardano gateway', () => {
   const config = new ConfigService({ CARDANO_NETWORK: 'mainnet' });
   const amounts = new Map<string, string[] | Error>();
-  let snapshot: ActionSnapshot;
+  let list: ActionList;
   const treasury = { tip: vi.fn(), pots: vi.fn() };
   const actions = {
-    snapshot: vi.fn(() => Promise.resolve(snapshot)),
+    listActions: vi.fn(() => Promise.resolve(list)),
     withdrawals: vi.fn((a: GatewayAction) => {
       const value = amounts.get(a.id) ?? [];
       if (value instanceof Error) return Promise.reject(value);
@@ -91,7 +91,7 @@ describe('Treasury analytics from the Cardano gateway', () => {
         Array.from({ length: to - from + 1 }, (_, n) => pot(from + n)),
       ),
     );
-    snapshot = {
+    list = {
       actions: [
         action('c', 507, { enacted_epoch: 612 }),
         a,
@@ -102,7 +102,6 @@ describe('Treasury analytics from the Cardano gateway', () => {
         action('f', 616, { enacted_epoch: 617 }),
         action('i', 613, { governance_type: 'info_action' }),
       ],
-      byRef: new Map(),
       updatedAt: '2026-12-02T10:06:00Z',
       epoch: 615,
     };
@@ -226,7 +225,7 @@ describe('Treasury analytics from the Cardano gateway', () => {
     treasury.pots.mockImplementation((from: number) =>
       Promise.resolve([pot(from)]),
     );
-    actions.snapshot.mockRejectedValueOnce(new Error('down'));
+    actions.listActions.mockRejectedValueOnce(new Error('down'));
     r = await read(612, 612);
     expect(r.pots.data).toHaveLength(1);
     expect(r.withdrawals).toMatchObject({
@@ -250,12 +249,12 @@ describe('Treasury analytics from the Cardano gateway', () => {
     treasury.tip.mockResolvedValueOnce(null);
     await expect(read()).rejects.toBeInstanceOf(ServiceUnavailableException);
     treasury.pots.mockResolvedValue([]);
-    actions.snapshot.mockRejectedValueOnce(new Error('down'));
+    actions.listActions.mockRejectedValueOnce(new Error('down'));
     await expect(read()).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 
   it('marks proposals behind the requested end and has no preview limit', async () => {
-    snapshot = { ...snapshot, epoch: 613 };
+    list = { ...list, epoch: 613 };
     config.set('CARDANO_NETWORK', 'preview');
     const r = await read();
     expect(r.withdrawals.reasons).toEqual(['proposals_behind']);

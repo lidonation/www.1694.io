@@ -97,7 +97,7 @@ const tally = (spo: boolean) => ({
 function setup(
   actions: GatewayAction[],
   route: (r: string, q?: Record<string, unknown>) => unknown,
-  snapshot = true,
+  listed = true,
 ) {
   const read = vi.fn((r: string, q?: Record<string, unknown>) => {
     if (r === 'tip')
@@ -134,15 +134,13 @@ function setup(
       Promise.resolve(
         new Map([...byRef].filter(([ref]) => refs.includes(ref))),
       ),
-    snapshot: snapshot
+    listActions: listed
       ? vi.fn().mockResolvedValue({
           actions,
-          byRef,
           epoch: 12,
           updatedAt: '2026-12-05T00:00:00.000Z',
         })
       : vi.fn().mockRejectedValue(new Error('down')),
-    find: vi.fn().mockResolvedValue(null),
     description: vi.fn().mockResolvedValue(null),
   } as unknown as GatewayActions;
   const votes = new GatewayVotes(chain, cache, gateway);

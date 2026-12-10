@@ -99,10 +99,9 @@ async function startApp(
     return Promise.resolve([]);
   });
   const gateway = {
-    snapshot: vi.fn(() =>
+    listActions: vi.fn(() =>
       Promise.resolve({
         actions,
-        byRef: new Map(actions.map((a) => [a.id, a])),
         updatedAt: new Date().toISOString(),
         epoch: 1510,
       }),
@@ -189,7 +188,9 @@ it('serves the Preview interim version when the index is empty', async () => {
       },
     ],
   });
-  expect(gateway.snapshot).toHaveBeenCalledOnce();
+  expect(gateway.listActions).toHaveBeenCalledExactlyOnceWith({
+    type: 'new_constitution',
+  });
   expect(gateway.description).not.toHaveBeenCalled();
   expect(query).not.toHaveBeenCalled();
   expect(post).toHaveBeenCalledWith(

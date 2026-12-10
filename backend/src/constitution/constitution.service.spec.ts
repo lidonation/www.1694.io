@@ -68,10 +68,11 @@ describe('ConstitutionService.read', () => {
     const bodies = vi.fn((a: GatewayAction) =>
       Promise.resolve(description(Number.parseInt(a.tx_hash, 16))),
     );
-    const history = await service({
-      snapshot: () => Promise.resolve({ actions }),
-      description: bodies,
-    }).read();
+    const listActions = vi.fn(() => Promise.resolve({ actions }));
+    const history = await service({ listActions, description: bodies }).read();
+    expect(listActions).toHaveBeenCalledExactlyOnceWith({
+      type: 'new_constitution',
+    });
     expect(bodies).toHaveBeenCalledTimes(2);
     const proposed = history.versions.filter((v) => v.actionId);
     expect(proposed.map((v) => v.transactionReference)).toEqual([
@@ -96,11 +97,11 @@ describe('ConstitutionService.read', () => {
       'Governance actions are unavailable (timed out).',
     );
     await expect(
-      service({ snapshot: () => Promise.reject(down) }).read(),
+      service({ listActions: () => Promise.reject(down) }).read(),
     ).rejects.toMatchObject({ status: 503 });
     await expect(
       service({
-        snapshot: () => Promise.resolve({ actions: [action(1)] }),
+        listActions: () => Promise.resolve({ actions: [action(1)] }),
         description: () => Promise.reject(new Error('socket hang up')),
       }).read(),
     ).rejects.toMatchObject({ status: 503 });

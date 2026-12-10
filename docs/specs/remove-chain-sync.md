@@ -175,20 +175,25 @@ Redis with a TTL. Results for the current epoch or open actions use a short
 TTL. A cache entry is never written to Postgres, and a cache miss always goes
 to the gateway.
 
-**Governance action read layer** (`GatewayActions`, decided 2026-12-07).
-Preview has about 1,600 actions and mainnet about 170. Re-reading the whole
-list for each request would exceed the daily request budget, so the list is
-cached as follows:
+**Governance action read layer** (`GatewayActions`, decided 2026-12-07,
+revised by #634 on 2026-12-10). Preview has about 1,600 actions and mainnet
+about 170. No backend process keeps a copy of the action list:
 
-- **The action list** is held in memory in each backend process.
-  - The whole list is read every 15 minutes.
-  - The open actions are re-read every 60 seconds. An action that has left the
-    open list is re-read on its own.
-  - A lookup of an unknown action re-reads the open list at most every
-    5 seconds.
-  - A failed refresh keeps serving the last list and is retried after
-    60 seconds. With no list yet, the request returns `503` and the read is
-    retried after 5 seconds.
+- **Actions by ID.** Anything keyed by action reads only those actions with
+  `proposals?ids=` (at most 100 per request). Unknown IDs are simply absent.
+- **Open actions** (survey publishing, the DRep queue) walk
+  `proposals?status=voting_open` on every call and are never cached, because
+  a publish decision must see the gateway as it is now.
+- **Whole-history views** (governance-action, voting-body and treasury
+  analytics, the constitution history, automatic-option impact periods and the
+  shared return-address count) need every action of a filter. They read
+  `proposals` pages with a `type` filter where one fits. The answer is shared
+  through Redis for 5 minutes (`ACTION_LIST_TTL_SECONDS`), and concurrent
+  requests in a process share one walk. So a busy Preview costs at most one
+  16-page walk per filter every 5 minutes cluster-wide. Without Redis, each
+  request walks the pages itself.
+- **Freshness labels** that read no action use the gateway tip's indexed point.
+- There is no timer, refresh loop or start-up warm-up for actions.
 - **Unchanging gateway answers** are kept in Redis with no expiry, under
   `chain:<network>:` keys:
   - anchor documents (db-sync's fetched copy, keyed by hash and URL);
@@ -197,16 +202,12 @@ cached as follows:
 
   An anchor that db-sync has not fetched yet, or could not fetch, is held in
   memory for 10 minutes and then asked about again.
-- **Warm-up.** On boot, a background warm-up fills Redis with every anchor and
-  treasury withdrawal. It stops with a single warning at the first gateway
-  failure.
 - **Epoch dates** are computed from the tip's epoch length and start time.
   Without a tip they stay unknown (logged) and the rest of the read answers.
 - **Searches** match only titles already in Redis or memory, so one search
   never becomes a gateway request per action. Only the returned page or
   results read a missing title from the gateway. Withdrawals are also kept in
   process memory, so sorting by withdrawal size does not re-read them.
-- **Unknown lookups** wait for the failed-refresh retry like every other read.
 
 **DRep vote log** (`GatewayVotes`). Removed by #631: the activity feed reads
 one filtered page of the gateway's `activity/events` route and the epoch
