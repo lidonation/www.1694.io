@@ -60,17 +60,6 @@ function votesRoute(rows: () => unknown[], size = 2) {
     return Promise.resolve(envelope(desc.slice(start, start + size), next));
   });
 }
-function memoryCache() {
-  const store = new Map<string, unknown>();
-  return {
-    store,
-    get: vi.fn((key: string) => Promise.resolve(store.get(key) ?? null)),
-    set: vi.fn((key: string, value: unknown) => {
-      store.set(key, structuredClone(value));
-      return Promise.resolve();
-    }),
-  };
-}
 
 describe('delegation certificates from the gateway', () => {
   const delegation = (kind: string, to: string, tx: string, epoch: number) => ({
@@ -184,10 +173,9 @@ describe('DRep votes from the gateway', () => {
   it('reads every page once, in chain order, and serves repeats from memory', async () => {
     const rows = [vote(100), vote(200, 'no'), vote(300, 'abstain', 'c')];
     const read = votesRoute(() => rows);
-    const reads = new DrepGatewayReads(
-      { readGatewayGovernance: read } as never,
-      memoryCache() as never,
-    );
+    const reads = new DrepGatewayReads({
+      readGatewayGovernance: read,
+    } as never);
     const votes = await reads.votes(drep('b'));
     expect(votes.map((v) => [v.slot, v.vote, v.action])).toEqual([
       ['100', 'yes', `${hash('a')}#0`],
@@ -213,22 +201,23 @@ describe('DRep votes from the gateway', () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
-  it('after the refresh window reads only votes newer than the shared cache', async () => {
+  it('after the refresh window reads the whole history again', async () => {
     const rows = [vote(100), vote(200), vote(300), vote(400)];
-    const cache = memoryCache();
-    await new DrepGatewayReads(
-      { readGatewayGovernance: votesRoute(() => rows) } as never,
-      cache as never,
-    ).votes(drep('b'));
-    rows.push(vote(500, 'no'));
     const read = votesRoute(() => rows);
-    const reads = new DrepGatewayReads(
-      { readGatewayGovernance: read } as never,
-      cache as never,
-    );
+    const reads = new DrepGatewayReads({
+      readGatewayGovernance: read,
+    } as never);
+    await reads.votes(drep('b'));
+    expect(read).toHaveBeenCalledTimes(2);
+    rows.push(vote(500, 'no'));
     vi.advanceTimersByTime(DREP_VOTES_REFRESH_MS);
     const votes = await reads.votes(drep('b'));
-    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledTimes(5);
+    expect(read.mock.calls.slice(2).map(([, query]) => query.after)).toEqual([
+      undefined,
+      '2',
+      '4',
+    ]);
     expect(votes.map((v) => v.slot)).toEqual([
       '100',
       '200',
@@ -238,13 +227,11 @@ describe('DRep votes from the gateway', () => {
     ]);
   });
 
-  it('drops a cached vote that a rollback removed from the newest page', async () => {
+  it('drops a vote that a rollback removed once the memo expires', async () => {
     const rows = [vote(100), vote(200), vote(300)];
-    const cache = memoryCache();
-    const first = new DrepGatewayReads(
-      { readGatewayGovernance: votesRoute(() => rows, 100) } as never,
-      cache as never,
-    );
+    const first = new DrepGatewayReads({
+      readGatewayGovernance: votesRoute(() => rows, 100),
+    } as never);
     await first.votes(drep('b'));
     rows.splice(2, 1, vote(310, 'no'));
     vi.advanceTimersByTime(DREP_VOTES_REFRESH_MS);
@@ -261,32 +248,42 @@ describe('DRep votes from the gateway', () => {
       .fn()
       .mockRejectedValueOnce(new GatewayGovernanceUnavailable('votes', 503))
       .mockResolvedValue(envelope([vote(100)]));
-    const reads = new DrepGatewayReads(
-      { readGatewayGovernance: read } as never,
-      memoryCache() as never,
-    );
+    const reads = new DrepGatewayReads({
+      readGatewayGovernance: read,
+    } as never);
     await expect(reads.votes(drep('b'))).rejects.toBeInstanceOf(
       GatewayGovernanceUnavailable,
     );
     await expect(reads.votes(drep('b'))).resolves.toHaveLength(1);
   });
 
-  it('keeps no shared-cache entry for a DRep ID with no votes', async () => {
-    const cache = memoryCache();
-    const reads = new DrepGatewayReads(
-      { readGatewayGovernance: votesRoute(() => []) } as never,
-      cache as never,
+  it('rejects a cursor cycle without rereading pages or memoising partial votes', async () => {
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce(envelope([vote(300)], 'first'))
+      .mockResolvedValueOnce(envelope([vote(200)], 'second'))
+      .mockResolvedValueOnce(envelope([vote(100)], 'first'))
+      .mockResolvedValue(envelope([vote(400)]));
+    const reads = new DrepGatewayReads({
+      readGatewayGovernance: read,
+    } as never);
+
+    await expect(reads.votes(drep('b'))).rejects.toBeInstanceOf(
+      GatewayGovernanceUnavailable,
     );
-    await expect(reads.votes(drep('e'))).resolves.toEqual([]);
-    expect(cache.set).not.toHaveBeenCalled();
+    expect(read).toHaveBeenCalledTimes(3);
+    expect((await reads.votes(drep('b'))).map((v) => v.slot)).toEqual(['400']);
+    expect(read).toHaveBeenLastCalledWith(
+      'votes',
+      expect.not.objectContaining({ after: expect.anything() }),
+    );
   });
 
   it('holds a bounded number of DReps in memory, dropping the oldest first', async () => {
     const read = vi.fn(() => Promise.resolve(envelope([])));
-    const reads = new DrepGatewayReads(
-      { readGatewayGovernance: read } as never,
-      memoryCache() as never,
-    );
+    const reads = new DrepGatewayReads({
+      readGatewayGovernance: read,
+    } as never);
     const ids = Array.from({ length: MAX_HELD_DREPS + 1 }, (_, i) =>
       bech32.encode(
         'drep',
@@ -308,10 +305,9 @@ describe('DRep votes from the gateway', () => {
     const read = vi
       .fn()
       .mockResolvedValue(envelope([{ ...vote(100), slot: null }]));
-    const reads = new DrepGatewayReads(
-      { readGatewayGovernance: read } as never,
-      memoryCache() as never,
-    );
+    const reads = new DrepGatewayReads({
+      readGatewayGovernance: read,
+    } as never);
     await expect(reads.votes(drep('b'))).rejects.toThrow();
   });
 });
@@ -323,10 +319,7 @@ describe('DRep names from the gateway', () => {
         ? Promise.resolve({ json_metadata: { body: { givenName: 'Alice' } } })
         : Promise.reject(new Error('offline')),
     );
-    const reads = new DrepGatewayReads(
-      { getDRepMetadata } as never,
-      memoryCache() as never,
-    );
+    const reads = new DrepGatewayReads({ getDRepMetadata } as never);
     const names = await reads.names([drep('a'), drep('b'), drep('a')]);
     expect(names.get(drep('a'))).toBe('Alice');
     expect(names.get(drep('b'))).toBeNull();
@@ -336,10 +329,7 @@ describe('DRep names from the gateway', () => {
 
   it('never asks about automatic options', async () => {
     const getDRepMetadata = vi.fn();
-    const reads = new DrepGatewayReads(
-      { getDRepMetadata } as never,
-      memoryCache() as never,
-    );
+    const reads = new DrepGatewayReads({ getDRepMetadata } as never);
     expect(
       (await reads.names(['drep_always_abstain'])).get('drep_always_abstain'),
     ).toBeNull();
@@ -355,10 +345,7 @@ it('retains a JSON-LD given name without accepting a non-string value', async ()
       },
     }),
   );
-  const reads = new DrepGatewayReads(
-    { getDRepMetadata } as never,
-    memoryCache() as never,
-  );
+  const reads = new DrepGatewayReads({ getDRepMetadata } as never);
   const names = await reads.names([drep('a'), drep('b')]);
   expect(names.get(drep('a'))).toBe('Alice');
   expect(names.get(drep('b'))).toBeNull();
