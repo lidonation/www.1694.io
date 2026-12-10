@@ -1,9 +1,11 @@
 import { bech32 } from 'bech32';
 import { describe, expect, it, vi } from 'vitest';
+import type { GatewayAction } from '../governance/gateway-actions';
 import type { GatewayVote } from '../governance/gateway-votes';
 import {
   chainOrder,
   periodVote,
+  readPeriodVote,
   type DelegationPeriod,
 } from './delegator-record.service';
 
@@ -79,9 +81,9 @@ describe('periodVote', () => {
     const chain = gateway();
     const order = chainOrder(chain);
     const votes = [
-      vote(20, 20, OLD, 'abstain', 'ipfs://fixture'),
-      vote(20, 21, NEW, 'yes'),
       vote(30, 31, OLD, 'no'),
+      vote(20, 21, NEW, 'yes'),
+      vote(20, 20, OLD, 'abstain', 'ipfs://fixture'),
     ];
     await expect(periodVote(order, periods, votes, '40')).resolves.toEqual({
       period: 'first',
@@ -103,6 +105,164 @@ describe('periodVote', () => {
     await expect(
       periodVote(chainOrder(gateway()), periods, votes, '40'),
     ).resolves.toBeNull();
+  });
+});
+
+describe('readPeriodVote', () => {
+  const action = {
+    id: 'gov_action1x',
+    ratified_epoch: null,
+    enacted_epoch: null,
+    dropped_epoch: null,
+    expired_epoch: null,
+  } as GatewayAction;
+  const unused = vi.fn();
+
+  it('stops at a matching first-page vote, even if the gateway has more pages', async () => {
+    const actionVotesPage = vi.fn().mockResolvedValueOnce({
+      rows: [
+        vote(45, 45, NEW, 'no'),
+        { ...vote(32, 32, NEW, 'yes'), counted: false },
+      ],
+      nextCursor: 'older',
+      indexedSlot: 40,
+    });
+    await expect(
+      readPeriodVote(
+        { actionVotes: unused, actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).resolves.toEqual({ period: 'second', vote: 'yes', rationale: null });
+    expect(actionVotesPage).toHaveBeenCalledExactlyOnceWith(action, 'drep', {
+      after: undefined,
+    });
+  });
+
+  it('continues past ineligible votes but stops once the delegation history is exhausted', async () => {
+    const actionVotesPage = vi
+      .fn()
+      .mockResolvedValueOnce({
+        rows: [vote(40, 40, OLD, 'yes')],
+        nextCursor: 'older',
+        indexedSlot: 40,
+      })
+      .mockResolvedValueOnce({
+        rows: [vote(9, 9, OLD, 'yes')],
+        nextCursor: 'too-old',
+        indexedSlot: 40,
+      });
+    await expect(
+      readPeriodVote(
+        { actionVotes: unused, actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).resolves.toBeNull();
+    expect(actionVotesPage).toHaveBeenCalledTimes(2);
+    expect(actionVotesPage).toHaveBeenLastCalledWith(action, 'drep', {
+      after: 'older',
+    });
+  });
+
+  it('does not report no vote when the gateway is behind the record snapshot', async () => {
+    const actionVotesPage = vi.fn().mockResolvedValueOnce({
+      indexedSlot: 39,
+      rows: [],
+      nextCursor: null,
+    });
+    await expect(
+      readPeriodVote(
+        { actionVotes: unused, actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).rejects.toThrow('Action votes are behind the record snapshot');
+  });
+
+  it('restarts from the newest page when the indexed point moves mid-walk', async () => {
+    const actionVotesPage = vi
+      .fn()
+      .mockResolvedValueOnce({ indexedSlot: 40, rows: [], nextCursor: 'older' })
+      .mockResolvedValueOnce({ indexedSlot: 41, rows: [], nextCursor: null })
+      .mockResolvedValueOnce({
+        indexedSlot: 41,
+        rows: [vote(35, 35, NEW, 'yes')],
+        nextCursor: null,
+      });
+    await expect(
+      readPeriodVote(
+        { actionVotes: unused, actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).resolves.toEqual({ period: 'second', vote: 'yes', rationale: null });
+    expect(actionVotesPage).toHaveBeenCalledTimes(3);
+    expect(actionVotesPage).toHaveBeenLastCalledWith(action, 'drep', {
+      after: undefined,
+    });
+  });
+
+  it('rejects an indexed point that keeps moving instead of reporting no vote', async () => {
+    let slot = 40;
+    const actionVotesPage = vi.fn(async () => ({
+      indexedSlot: slot++,
+      rows: [],
+      nextCursor: 'older',
+    }));
+    await expect(
+      readPeriodVote(
+        { actionVotes: unused, actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).rejects.toThrow('Action vote snapshot changed');
+    expect(actionVotesPage).toHaveBeenCalledTimes(6);
+  });
+
+  it('reads a closed action from the shared vote list without paging', async () => {
+    const actionVotes = vi
+      .fn()
+      .mockResolvedValue([vote(32, 32, NEW, 'no'), vote(35, 35, NEW, 'yes')]);
+    const actionVotesPage = vi.fn();
+    const closed = { ...action, expired_epoch: 7 };
+    await expect(
+      readPeriodVote(
+        { actionVotes, actionVotesPage },
+        closed,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).resolves.toEqual({ period: 'second', vote: 'yes', rationale: null });
+    expect(actionVotes).toHaveBeenCalledExactlyOnceWith(closed, 'drep');
+    expect(actionVotesPage).not.toHaveBeenCalled();
+  });
+
+  it('rejects a repeated continuation instead of reporting no vote', async () => {
+    const actionVotesPage = vi
+      .fn()
+      .mockResolvedValue({ rows: [], nextCursor: 'repeat', indexedSlot: 40 });
+    await expect(
+      readPeriodVote(
+        { actionVotes: unused, actionVotesPage },
+        action,
+        chainOrder(gateway()),
+        periods,
+        '40',
+      ),
+    ).rejects.toThrow('Repeated action vote cursor');
+    expect(actionVotesPage).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -1,5 +1,4 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
-import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
 import type { DataSource } from 'typeorm';
@@ -99,9 +98,7 @@ const local = {
 function setup(
   opts: {
     enabled?: boolean;
-    changedBlock?: boolean;
     figuresUnavailable?: boolean;
-    figuresOnAnotherCapture?: boolean;
     wrongNetwork?: boolean;
     badPage?: boolean;
     missingLocalFreshness?: boolean;
@@ -146,39 +143,23 @@ function setup(
     if (route.endsWith('/figures')) {
       if (opts.figuresUnavailable) throw new Error('unavailable');
       if (opts.wrongNetwork) return { ...figures, network: 'mainnet' };
-      return opts.figuresOnAnotherCapture
-        ? { ...figures, snapshot: 'different-capture' }
-        : figures;
+      return figures;
     }
-    if (params.page) {
-      const page = Number(params.page);
-      const limit = Number(params.limit);
-      // The gateway reads the page as an unsigned 32-bit number.
-      if (page > 0xffff_ffff) throw new Error('Request failed with status 400');
-      return {
-        ...envelope,
-        network: opts.wrongNetwork ? 'mainnet' : 'preview',
-        data: page <= 6 ? [params.credential === 'script' ? script : row] : [],
-        pagination: {
-          page: opts.badPage ? page + 1 : page,
-          limit,
-          total: 6,
-          total_pages: Math.ceil(6 / limit),
-        },
-      };
-    }
-    if (params.after)
-      return {
-        ...envelope,
-        block_hash: opts.changedBlock ? 'c'.repeat(64) : envelope.block_hash,
-        data: [script],
-        next_cursor: null,
-      };
+    if (!params.page) throw new Error('Directory read without a page');
+    const page = Number(params.page);
+    const limit = Number(params.limit);
+    // The gateway reads the page as an unsigned 32-bit number.
+    if (page > 0xffff_ffff) throw new Error('Request failed with status 400');
     return {
       ...envelope,
       network: opts.wrongNetwork ? 'mainnet' : 'preview',
-      data: [row],
-      next_cursor: 'cursor-with-original-capture',
+      data: page <= 6 ? [params.credential === 'script' ? script : row] : [],
+      pagination: {
+        page: opts.badPage ? page + 1 : page,
+        limit,
+        total: 6,
+        total_pages: Math.ceil(6 / limit),
+      },
     };
   });
   const chain = {
@@ -270,9 +251,6 @@ describe('pinned gateway directory', () => {
     expect(
       query.mock.calls.some(([sql]) => sql.includes('FROM drep_delegators')),
     ).toBe(false);
-    await expect(service.getAllDReps('', 1, 1, 'live_stake')).rejects.toThrow(
-      'Live stake is unavailable.',
-    );
   });
 
   it('pushes the script filter down without merging it with a same-hash key, and preserves an empty page', async () => {
@@ -381,28 +359,6 @@ describe('pinned gateway directory', () => {
     },
   );
 
-  it('restarts an evicted capture once and discards its rows', async () => {
-    const { service, read } = setup();
-    read
-      .mockResolvedValueOnce({
-        ...envelope,
-        data: [script],
-        next_cursor: 'evicted',
-      })
-      .mockRejectedValueOnce(
-        new GatewayGovernanceUnavailable('drep-directory', 409),
-      );
-    const list = await service.getAllDReps('', 1, 24, 'live_stake');
-    expect(list.pagination.total).toBe(2);
-    expect(read.mock.calls.map(([, q]) => q.after)).toEqual([
-      undefined,
-      'evicted',
-      undefined,
-      'cursor-with-original-capture',
-      undefined,
-    ]);
-  });
-
   it('reads a numbered contract capture with nullable tip height and credential fields', async () => {
     const { service, read } = setup();
     read.mockResolvedValueOnce({
@@ -417,42 +373,17 @@ describe('pinned gateway directory', () => {
     expect(list.data.map((item) => item.view)).toEqual([scriptId]);
   });
 
-  it('keeps the verified cursor walk for unsupported sorts and preserves scoped figures', async () => {
-    const {
-      service,
-      controller,
-      existingMetrics,
-      read,
-      query,
-      indexedMetrics,
-    } = setup();
+  it('serves a first directory page with one page read and one figures read', async () => {
+    const { service, controller, existingMetrics, read, query } = setup();
     const [list, metrics] = await Promise.all([
-      service.getAllDReps('', 1, 24, 'governance_vote_count', 'desc'),
+      service.getAllDReps('', 1, 1),
       controller.getMetrics('directory'),
     ]);
     expect(list).toMatchObject({
       epoch: 1199,
       chainEpoch: 1200,
-      updatedAt: new Date(localTime).toISOString(),
-      pagination: { total: 2 },
-      data: [
-        {
-          view: keyId,
-          governance_vote_count: 5,
-          delegation_vote_count: 9,
-          voting_power: 4,
-          live_stake: 13,
-          isClaimed: true,
-        },
-        {
-          view: scriptId,
-          governance_vote_count: 2,
-          delegation_vote_count: 3,
-          live_stake: null,
-          isClaimed: false,
-          active: false,
-        },
-      ],
+      pagination: { page: 1, perPage: 1, total: 6, totalPages: 6 },
+      data: [{ view: keyId, voting_power: 4, live_stake: 13 }],
     });
     expect(metrics).toMatchObject({
       epoch: 1199,
@@ -472,87 +403,24 @@ describe('pinned gateway directory', () => {
       drepTurnout: { percentage: null, missingPowerVoteCount: 1 },
     });
     expect(existingMetrics).not.toHaveBeenCalled();
-    expect(await controller.getMetrics()).toBe(indexedMetrics);
     expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
-      ['drep-directory', { limit: 100 }],
+      ['drep-directory', { page: 1, limit: 1 }],
       ['drep-directory/figures', {}],
-      ['drep-directory', { after: 'cursor-with-original-capture', limit: 100 }],
-      ['drep-directory/figures', { snapshot: 'capture-token' }],
     ]);
     expect(
       query.mock.calls.some(([sql]) => sql.includes('FROM proposal_votes')),
     ).toBe(false);
   });
 
-  it.each([
-    { changedBlock: true },
-    { figuresUnavailable: true },
-    { figuresOnAnotherCapture: true },
-    { wrongNetwork: true },
-  ])('discards the whole capture and answers 503 on %j', async (options) => {
-    const { service, read } = setup(options);
-    await expect(
-      service.getAllDReps('', 1, 24, 'live_stake'),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
-    const completed = read.mock.calls.length;
-    await expect(
-      service.getAllDReps('', 1, 24, 'live_stake'),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
-    expect(read).toHaveBeenCalledTimes(completed);
-  });
-
-  it('restarts at the first page after a failed capture expires', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    try {
-      const options = { changedBlock: true };
-      const { service, read } = setup(options);
-      await expect(
-        service.getAllDReps('', 1, 24, 'live_stake'),
-      ).rejects.toBeInstanceOf(ServiceUnavailableException);
-      options.changedBlock = false;
-      vi.setSystemTime(Date.now() + 60_001);
-      expect(
-        (await service.getAllDReps('', 1, 24, 'live_stake')).pagination.total,
-      ).toBe(2);
-      expect(read.mock.calls[2]?.slice(0, 2)).toEqual([
-        'drep-directory',
-        { limit: 100 },
-      ]);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('serves the last complete capture while an expired one refreshes', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    try {
-      const options: { gate?: Promise<void> } = {};
-      const { service, read } = setup(options);
-      expect(
-        (await service.getAllDReps('', 1, 24, 'live_stake')).pagination.total,
-      ).toBe(2);
-      let release = () => {};
-      options.gate = new Promise((resolve) => (release = resolve));
-      vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
-      expect(
-        (await service.getAllDReps('', 1, 24, 'live_stake')).pagination.total,
-      ).toBe(2);
-      expect(read).toHaveBeenCalledTimes(4);
-      release();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('never sends the gateway a page number it would refuse, so one request cannot back off the native page', async () => {
+  it('reads the last page the gateway accepts for a page beyond its limit', async () => {
     const { service, read } = setup();
     const beyond = await service.getAllDReps('', 2 ** 32, 1);
-    expect(beyond).toMatchObject({ data: [], pagination: { page: 2 ** 32 } });
-    expect(read.mock.calls.some(([, params]) => 'page' in params)).toBe(false);
-    read.mockClear();
-    await service.getAllDReps('', 1, 1);
+    expect(beyond).toMatchObject({
+      data: [],
+      pagination: { page: 2 ** 32, total: 6, totalPages: 6 },
+    });
     expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
-      ['drep-directory', { page: 1, limit: 1 }],
+      ['drep-directory', { page: 0xffff_ffff, limit: 1 }],
     ]);
   });
 
@@ -577,17 +445,17 @@ describe('pinned gateway directory', () => {
     }
   });
 
-  it('logs why a native capture was discarded', async () => {
+  it('logs why a numbered page was discarded', async () => {
     const warn = vi
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => {});
     try {
-      const { service } = setup({ changedBlock: true });
-      await expect(
-        service.getAllDReps('', 1, 24, 'live_stake'),
-      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      const { service } = setup({ badPage: true });
+      await expect(service.getAllDReps('', 1, 1)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
       expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining('(Inconsistent gateway directory capture)'),
+        expect.stringContaining('(Inconsistent gateway directory page)'),
       );
     } finally {
       warn.mockRestore();

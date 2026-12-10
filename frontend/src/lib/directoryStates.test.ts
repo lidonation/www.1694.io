@@ -25,7 +25,13 @@ test.each([
 
 test('Match sort parses only for eligible viewers; both variants are noindex', () => {
   for (const order of ['asc', 'desc']) {
-    const params = { sort: 'match', order, page: '2', on_chain: 'active' };
+    const params = {
+      s: 'ada',
+      sort: 'match',
+      order,
+      page: '2',
+      on_chain: 'active',
+    };
     expect(parseDirectoryState(params)).toMatchObject({
       sort: 'voting_power',
       order: 'desc',
@@ -38,7 +44,7 @@ test('Match sort parses only for eligible viewers; both variants are noindex', (
     });
     expect(directoryRouteCanonical(params)).toEqual({
       indexable: false,
-      query: `on_chain=active&sort=match&order=${order}&page=2`,
+      query: `s=ada&on_chain=active&sort=match&order=${order}&page=2`,
     });
   }
 });

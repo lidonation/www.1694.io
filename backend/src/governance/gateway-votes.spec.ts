@@ -368,6 +368,44 @@ describe('action tallies from the Cardano gateway', () => {
     expect(f.store.has('spo-distribution:17')).toBe(true);
   });
 
+  it('reads one action vote page and preserves the opaque continuation', async () => {
+    const a = action(0);
+    const row = vote(a, 'drep', 'drep1', 'yes', 15, 1);
+    const f = setup([a]);
+    f.read.mockResolvedValueOnce(envelope([row], 'opaque:next/+'));
+    await expect(
+      f.service.actionVotesPage(a, 'drep', {
+        after: 'opaque:start/+',
+        limit: 1,
+      }),
+    ).resolves.toEqual({
+      rows: [row],
+      nextCursor: 'opaque:next/+',
+      indexedSlot: 1,
+    });
+    expect(f.read).toHaveBeenCalledExactlyOnceWith('votes', {
+      proposal: a.id,
+      voter_role: 'drep',
+      order: 'desc',
+      after: 'opaque:start/+',
+      limit: 1,
+    });
+  });
+
+  it('rejects rows from another proposal or role', async () => {
+    const a = action(0);
+    const f = setup([a]);
+    for (const row of [
+      vote(action(1), 'drep', 'drep1', 'yes', 15, 1),
+      vote(a, 'spo', 'pool1', 'yes', 15, 1),
+    ]) {
+      f.read.mockResolvedValueOnce(envelope([row]));
+      await expect(
+        f.service.actionVotesPage(a, 'drep', { limit: 1 }),
+      ).rejects.toThrow('Unexpected action vote');
+    }
+  });
+
   it('follows every page of votes until the cursor ends', async () => {
     const a = action(0);
     const rows = Array.from({ length: 230 }, (_, i) =>
