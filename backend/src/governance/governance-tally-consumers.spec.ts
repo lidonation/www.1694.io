@@ -163,6 +163,44 @@ describe('canonical tally across API consumers', () => {
           ),
         ),
       ),
+      // Direct DRep Impact: the DRep's voting record, filtered by choice.
+      getGatewayDrepVotingData: vi.fn((_route: string, query: string) => {
+        const yes = new URLSearchParams(query).get('vote') === 'yes';
+        return Promise.resolve({
+          located_page: null,
+          total_items: yes ? 1 : 0,
+          totals: null,
+          registration_epoch: 1,
+          rows: yes
+            ? [
+                {
+                  id,
+                  tx_hash: '0'.repeat(64),
+                  cert_index: 0,
+                  vote: 'yes',
+                  vote_tx_hash: 'b'.repeat(64),
+                  vote_time: event.timestamp.toISOString(),
+                  vote_epoch: 28,
+                  anchor_url: null,
+                  anchor_hash: null,
+                  governance_type: action.governance_type,
+                  status: 'ratified',
+                  expiration_epoch: null,
+                  ratified_epoch: action.ratified_epoch,
+                  enacted_epoch: null,
+                  dropped_epoch: null,
+                  expired_epoch: null,
+                  title: null,
+                  abstract: null,
+                  proposal_rationale: null,
+                  proposal_anchor_hash: null,
+                },
+              ]
+            : [],
+          epoch: 30,
+          updated_at: '2026-12-05T00:00:00Z',
+        });
+      }),
       getEpochParameters: vi.fn((epoch: number) =>
         Promise.resolve({
           epoch,
@@ -231,23 +269,7 @@ describe('canonical tally across API consumers', () => {
       db,
       chain,
       gateway as unknown as GatewayActions,
-      {
-        votes: () =>
-          Promise.resolve([
-            {
-              action: ref,
-              drep_id: 'drep1',
-              chain_id: 'drep1',
-              tx_hash: 'vote-tx',
-              index: 0,
-              slot: '1',
-              epoch: 28,
-              timestamp: event.timestamp.toISOString(),
-              vote: 'yes',
-            },
-          ]),
-        names: () => Promise.resolve(new Map()),
-      } as never,
+      { names: () => Promise.resolve(new Map()) } as never,
       { load: vi.fn() } as never,
     ).getGovActions('drep1', 1, 5);
     const timeline = await new GovernanceService(

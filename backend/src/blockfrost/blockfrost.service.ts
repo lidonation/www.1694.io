@@ -262,7 +262,13 @@ export class BlockfrostService {
       this.logger.warn(
         `Gateway ${route} unavailable status=${typeof status === 'number' ? status : 'none'}`,
       );
-      throw new HttpException('Gateway voting data is unavailable', 503);
+      // The cause keeps the gateway status, so a caller can tell an unknown DRep (404).
+      throw new HttpException('Gateway voting data is unavailable', 503, {
+        cause: new GatewayGovernanceUnavailable(
+          route,
+          typeof status === 'number' ? status : null,
+        ),
+      });
     }
   }
 

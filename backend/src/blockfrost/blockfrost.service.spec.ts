@@ -215,6 +215,21 @@ describe('Cardano gateway routing', () => {
     expect(budget.acquire).toHaveBeenCalledExactlyOnceWith('shared', false);
   });
 
+  it('keeps the gateway status of an unknown DRep behind the 503', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(throwError(() => ({ response: { status: 404 } })));
+    await expect(
+      service.getGatewayDrepVotingData(
+        'drep-voting-record',
+        'limit=5&offset=0',
+        'drep1test',
+      ),
+    ).rejects.toMatchObject({
+      status: 503,
+      cause: { route: 'drep-voting-record', status: 404 },
+    });
+  });
+
   it.each([
     ['a busy reader', { response: { status: 503 } }],
     ['a timeout', { code: 'ECONNABORTED' }],
