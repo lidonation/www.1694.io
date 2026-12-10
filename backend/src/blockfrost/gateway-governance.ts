@@ -32,17 +32,21 @@ export class GatewayGovernanceUnavailable extends Error {
 
 /** The live list reads we consume must not turn a missing continuation into EOF. */
 const liveList =
-  /^(?:votes|proposals|spo-distribution\/\d+|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
+  /^(?:votes|proposals|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
 
 export function gatewayEnvelope<T>(
   route: string,
   value: unknown,
   network: string | undefined,
+  numbered = false,
 ): GatewayGovernanceEnvelope<T> {
-  if (!hasGatewayProvenance(value, network, true))
+  // The search contract serves the indexed view with `history: unverified`;
+  // every other native read still needs a verified history.
+  if (!hasGatewayProvenance(value, network, true, route === 'search'))
     throw new GatewayGovernanceUnavailable(route, 200);
   if (
     liveList.test(route) &&
+    !(route === 'search' && numbered) &&
     value.next_cursor !== null &&
     !(
       typeof value.next_cursor === 'string' &&

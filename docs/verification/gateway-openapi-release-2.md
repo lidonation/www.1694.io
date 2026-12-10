@@ -1,6 +1,6 @@
 # Release 2.0 gateway consumer audit
 
-Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 34 have API or worker adapters here and 21 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
+Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 33 have API or worker adapters here and 22 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`; row 41 when #635 took SPO default votes from the tally). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
 
 ## Wire boundary
 
@@ -47,16 +47,16 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 29 | `/api/v2/governance/delegation-stake` | none | — |
 | 30 | `/api/v2/governance/activity/events` | live | — |
 | 31 | `/api/v2/governance/activity/epochs/{epoch}` | none | — |
-| 32 | `/api/v2/governance/drep-directory` | pinned | DRep directory numbered pages and capture walk |
+| 32 | `/api/v2/governance/drep-directory` | pinned | DRep directory numbered pages |
 | 33 | `/api/v2/governance/drep-directory/figures` | none | Directory capture figures and metrics |
 | 34 | `/api/v2/governance/proposals` | live | Governance action catalogue |
-| 35 | `/api/v2/governance/proposals/{tx_hash}/{cert_index}/tally` | none | Governance action vote tallies |
+| 35 | `/api/v2/governance/proposals/{tx_hash}/{cert_index}/tally` | none | Governance action vote tallies, including SPO default votes |
 | 36 | `/api/v2/governance/votes` | live | Vote log, action votes, rationale rate, voter histories and notifications |
 | 37 | `/api/v2/governance/anchors/{hash}` | none | Action and DRep rationale anchor reads |
 | 38 | `/api/v2/governance/committee` | none | Governance committee context |
 | 39 | `/api/v2/governance/drep-distribution/{epoch}` | none | DRep analytics distribution summary |
 | 40 | `/api/v2/governance/drep-distribution/{epoch}/dreps` | live | DRep analytics concentration walk |
-| 41 | `/api/v2/governance/spo-distribution/{epoch}` | live | SPO defaults for governance tallies |
+| 41 | `/api/v2/governance/spo-distribution/{epoch}` | live | — |
 | 42 | `/api/v2/governance/treasury` | none | Analytics treasury snapshots |
 | 43 | `/api/v2/governance/treasury/withdrawals` | live | — |
 | 44 | `/api/v2/governance/note-keys` | live | — |

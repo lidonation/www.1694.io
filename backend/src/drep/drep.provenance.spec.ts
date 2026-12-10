@@ -154,7 +154,7 @@ describe('directory chain epoch request budget', () => {
   );
 });
 
-it('sorts the filtered directory before slicing and keeps private scores out of public requests', async () => {
+it('keeps private scores out of public requests and refuses match ranking without a search', async () => {
   const ids = ['a', 'b', 'c', 'd'].map((digit) =>
     drepCredential(digit.repeat(56)),
   );
@@ -196,61 +196,89 @@ it('sorts the filtered directory before slicing and keeps private scores out of 
   ]);
   const http = () => request(app.getHttpServer());
   const cookie = `${GOVERNANCE_COOKIE}=delegator`;
+  const scored = (p: number) =>
+    http()
+      .get('/dreps')
+      .query({ includeMatch: true, page: p, perPage: 2 })
+      .set('Cookie', cookie)
+      .expect('Cache-Control', 'private, no-store')
+      .expect('Vary', /Cookie/i)
+      .expect(200);
   try {
     const publicResponse = await http()
-      .get('/dreps?sort=match&order=asc')
+      .get('/dreps?includeMatch=true')
       .expect(200);
     expect(publicResponse.body.data.map((row) => row.drepId)).toEqual(ids);
     expect(publicResponse.body.data[0]).not.toHaveProperty('match');
+    expect(publicResponse.body).not.toHaveProperty('matchEligible');
     await http().get('/dreps').set('Cookie', cookie).expect(200);
     expect(read).not.toHaveBeenCalled();
-    const page = (p: number, order: string) =>
-      http()
-        .get('/dreps')
-        .query({
-          sort: 'match',
-          order,
-          page: p,
-          perPage: 2,
-          onChainStatus: 'active',
-          credential: 'not-the-viewer',
-        })
-        .set('Cookie', cookie)
-        .expect('Cache-Control', 'private, no-store')
-        .expect('Vary', /Cookie/i)
-        .expect(200);
-    const best = await page(1, 'desc');
-    expect(best.body.data.map((row) => row.drepId)).toEqual([ids[2], ids[1]]);
-    expect(best.body.matchEligible).toBe(true);
-    expect((await page(999, 'desc')).body).toMatchObject({
-      data: [],
-      matchEligible: true,
-    });
-    expect(best.body.data[0].match.percentage).toBe(100);
-    expect((await page(1, 'asc')).body.data.map((row) => row.drepId)).toEqual([
-      ids[1],
-      ids[2],
+
+    const first = await scored(1);
+    expect(first.body.matchEligible).toBe(true);
+    expect(first.body.data.map((row) => [row.drepId, row.match])).toEqual([
+      [ids[0], { percentage: null, matchedActions: 0, sharedActions: 0 }],
+      [ids[1], { percentage: 80, matchedActions: 4, sharedActions: 5 }],
     ]);
-    expect((await page(2, 'asc')).body.data.map((row) => row.drepId)).toEqual([
-      ids[3],
-      ids[0],
-    ]);
-    expect((await page(2, 'desc')).body.data.map((row) => row.drepId)).toEqual([
-      ids[3],
-      ids[0],
-    ]);
+    expect(
+      (await scored(2)).body.data.map((row) => row.match?.percentage),
+    ).toEqual([100, null]);
     expect(read).toHaveBeenLastCalledWith('session-viewer');
-    const ordinary = await http()
-      .get('/dreps?includeMatch=true')
+
+    await http()
+      .get('/dreps')
+      .query({ sort: 'match', order: 'desc' })
       .set('Cookie', cookie)
-      .expect(200);
-    expect(ordinary.body.data[1].match.percentage).toBe(80);
+      .expect(400);
+
     requireSession.mockRejectedValueOnce(new ForbiddenException());
-    const wrongRole = await page(1, 'asc');
+    const wrongRole = await scored(1);
     expect(wrongRole.body).not.toHaveProperty('matchEligible');
     expect(wrongRole.body.data[0]).not.toHaveProperty('match');
     read.mockResolvedValueOnce(undefined);
-    expect((await page(1, 'asc')).body.data[0]).not.toHaveProperty('match');
+    expect((await scored(1)).body.data[0]).not.toHaveProperty('match');
+  } finally {
+    await app.close();
+  }
+});
+
+it('ignores list filter values it does not know instead of forwarding them to the gateway', async () => {
+  const ids = ['a', 'b'].map((digit) => drepCredential(digit.repeat(56)));
+  const chain = pinnedDirectoryGateway([
+    { drep_id: ids[0], amount: '2', active: true },
+    { drep_id: ids[1], amount: '1', active: false },
+  ]);
+  const governance = new GovernanceService(
+    {
+      query: vi.fn().mockResolvedValue([]),
+      getRepository: () => ({ find: async () => [] }),
+    } as never,
+    new ConfigService(),
+    chain as never,
+  );
+  const drep = Object.assign(Object.create(DrepService.prototype), {
+    governanceService: governance,
+  }) as DrepService;
+  const app = await createValidationTestApp(DrepController, [
+    { provide: DrepService, useValue: drep },
+    { provide: ClaimService, useValue: {} },
+    { provide: VoterService, useValue: {} },
+    { provide: MiscellaneousService, useValue: {} },
+    { provide: GovernanceSessionService, useValue: {} },
+    { provide: DrepMatchService, useValue: {} },
+  ]);
+  try {
+    const { body } = await request(app.getHttpServer())
+      .get('/dreps')
+      .query({ onChainStatus: 'retired', campaignStatus: 'everyone' })
+      .expect(200);
+    expect(body.data.map((row) => row.drepId)).toEqual(ids);
+    const pageReads = chain.readGatewayGovernance.mock.calls.filter(
+      ([route]) => route === 'drep-directory',
+    );
+    expect(pageReads).toEqual([
+      ['drep-directory', { page: 1, limit: 24 }, expect.anything()],
+    ]);
   } finally {
     await app.close();
   }

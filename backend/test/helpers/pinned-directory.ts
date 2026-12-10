@@ -49,7 +49,8 @@ function pinnedRow(input: PinnedRowInput) {
 
 /**
  * A gateway double that serves `rows` as one verified `drep-directory` capture:
- * the cursor walk, numbered pages in the gateway's order, and matching figures.
+ * numbered pages in the gateway's order and matching figures. A list read
+ * without a page number fails, so no test can lean on the removed cursor walk.
  * Other routes go to `fallback`.
  */
 export function pinnedDirectoryGateway(
@@ -127,7 +128,7 @@ export function pinnedDirectoryGateway(
       if (route === 'drep-directory/figures') return Promise.resolve(figures);
       if (route !== 'drep-directory') return fallback(route, params, ...rest);
       if (!params.page)
-        return Promise.resolve({ ...capture, data: rows, next_cursor: null });
+        return Promise.reject(new Error('Directory read without a page'));
       const page = Number(params.page);
       const limit = Number(params.limit);
       const matching = rows
