@@ -235,10 +235,10 @@ Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 
 | GET `/metrics` | — | `proposal-metrics/metrics-controller.ts#getMetrics` |
 | GET `/metrics/catalyst-proposals/:username` | — | `proposal-metrics/metrics-controller.ts#getCatalystParticipation` |
 | GET `/misc/metrics` | 27, 33 | `miscellaneous/miscellaneous.controller.ts#getMetrics` |
-| GET `/misc/activity` | 3, 14, 27, 34, 36, 37 | `activity/activity.controller.ts#getActivity` |
-| GET `/misc/activity/figures` | 36 | `activity/activity.controller.ts#getFigures` |
+| GET `/misc/activity` | 3, 14, 27, 30, 31, 34, 37 | `activity/activity.controller.ts#getActivity` |
+| GET `/misc/activity/figures` | 31 | `activity/activity.controller.ts#getFigures` |
 | GET `/misc/activity/groups/:day` | 14 | `activity/activity.controller.ts#getGroupMembers` |
-| GET `/misc/activity/head` | 3, 14, 27, 34, 36, 37 | `activity/activity.controller.ts#getHead` |
+| GET `/misc/activity/head` | 3, 14, 27, 30, 31, 34, 37 | `activity/activity.controller.ts#getHead` |
 | GET `/misc/address/:address/utxos` | — | `miscellaneous/miscellaneous.controller.ts#getAddressUtxos` |
 | GET `/misc/epochs/first` | 23 | `miscellaneous/miscellaneous.controller.ts#getFirstEpoch` |
 | GET `/misc/metadata` | — | `miscellaneous/miscellaneous.controller.ts#getMetadata` |
