@@ -122,6 +122,48 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
   },
 ];
 
+function webpageData(document: Document) {
+  return Array.from(
+    document.querySelectorAll('script[type="application/ld+json"]'),
+    (script) => JSON.parse(script.textContent ?? ''),
+  );
+}
+
+const breadcrumbCurrent = 'nav ol li [aria-current="page"]';
+
+// Raw HTML streams page content into hidden containers outside <main>, so
+// compare against the markup rendered beside the JSON-LD script instead.
+function pageRoot(document: Document) {
+  const script = document.querySelector('script[type="application/ld+json"]');
+  let root = script?.parentElement ?? null;
+  while (root && !root.querySelector(breadcrumbCurrent)) {
+    root = root.parentElement;
+  }
+  expect(root?.tagName, 'page content beside the JSON-LD').to.be.a('string');
+  return root as Element;
+}
+
+function expectedBreadcrumb(root: Element, canonical: string, label: string) {
+  const current = root.querySelector(breadcrumbCurrent);
+  expect(current?.textContent?.trim()).to.equal(label);
+  const home = current?.closest('ol')?.querySelector('a');
+  const homeHref = home?.getAttribute('href');
+  expect(homeHref).to.be.a('string');
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${canonical}#breadcrumbs`,
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: home?.textContent?.trim(),
+        item: new URL(homeHref ?? '', origin).href,
+      },
+      { '@type': 'ListItem', position: 2, name: label, item: canonical },
+    ],
+  };
+}
+
 function check(path: string, expected: ResponseExpectation) {
   return cy
     .request<string>({
@@ -183,13 +225,87 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
         window: { kind: 'since_registration', registration_epoch: 571 },
       },
     );
+    cy.intercept('GET', `${api}/dreps/${record.id}/rationale-rate`, {
+      snapshotEpoch: 612,
+      verified: 0,
+      votes: 0,
+    });
+    // The hydrated profile check only needs the published bio; the chart
+    // can show its unavailable state.
+    cy.intercept('GET', `${api}/analytics/dreps/${record.id}/voting-power*`, {
+      statusCode: 503,
+      body: {},
+    });
     cy.intercept('GET', `${api}/dreps?*`, {
       fixture: 'directoryAcceptance.json',
     });
   });
   for (const { path, expected } of cases) {
     it(`checks initial HTTP source and metadata: ${path}`, () => {
-      check(path, expected);
+      check(path, expected).then(({ body }) => {
+        const document = parse(body);
+        const data = webpageData(document);
+        const context = { '@context': 'https://schema.org' };
+        if (path === '/en?utm_source=regression') {
+          expect(
+            document
+              .querySelector('header .header-logo')
+              ?.getAttribute('aria-label'),
+          ).to.contain('1694.io');
+          expect(data).to.deep.equal([
+            {
+              ...context,
+              '@type': 'WebSite',
+              '@id': `${origin}/#website`,
+              url: `${origin}/`,
+              name: '1694.io',
+            },
+          ]);
+        } else if (path === '/de/dreps?utm_source=regression') {
+          const canonical = `${origin}/de/dreps`;
+          expect(data).to.deep.equal([
+            {
+              ...context,
+              ...expectedBreadcrumb(
+                pageRoot(document),
+                canonical,
+                german.learn.aboutDreps.title,
+              ),
+            },
+          ]);
+        } else if (path === '/en/learn/cip-1694') {
+          const canonical = `${origin}/en/learn/cip-1694`;
+          const root = pageRoot(document);
+          const source = root.querySelector('[data-cip-source]');
+          const href = source
+            ?.querySelector('a[href$="/CIP-1694/README.md"]')
+            ?.getAttribute('href');
+          const times = source?.querySelectorAll('time');
+          expect(href).to.be.a('string');
+          expect(times).to.have.length(3);
+          expect(data).to.deep.equal([
+            {
+              ...context,
+              '@type': 'WebPage',
+              '@id': canonical,
+              url: canonical,
+              name: 'CIP-1694',
+              breadcrumb: expectedBreadcrumb(root, canonical, 'CIP-1694'),
+              mainEntity: {
+                '@type': 'TechArticle',
+                '@id': href,
+                url: href,
+                headline: root.querySelector('h1 + p')?.textContent?.trim(),
+                inLanguage: 'en',
+                dateCreated: times?.[0].getAttribute('datetime'),
+                dateModified: times?.[1].getAttribute('datetime'),
+              },
+            },
+          ]);
+        } else {
+          expect(data).to.deep.equal([]);
+        }
+      });
       if (expected.status === 404) {
         cy.request({
           method: 'HEAD',

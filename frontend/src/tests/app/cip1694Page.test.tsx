@@ -12,6 +12,10 @@ import type { HistoryPage } from '@/lib/cip1694/history';
 import type { CipReaderState } from '@/lib/cip1694/types';
 import Page from '@/app/[locale]/learn/cip-1694/page';
 
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => (key: 'home') => messages.cipReader[key],
+}));
+
 vi.mock('@/navigation', async (original) => ({
   ...(await original<typeof import('@/navigation')>()),
   useRouter: () => ({ refresh: vi.fn() }),
@@ -77,7 +81,7 @@ for (const [label, state] of [
             timeZone="UTC"
             messages={messages}
           >
-            <Page />
+            <Page params={Promise.resolve({ locale: 'en' })} />
           </NextIntlClientProvider>,
           {
             onError: (error) => {
@@ -104,6 +108,15 @@ for (const [label, state] of [
           expect(html).not.toContain(messages.cipHistory.errorTitle);
           expect(warn).not.toHaveBeenCalled();
           if (state.kind === 'ready') {
+            const json = html.match(
+              /<script type="application\/ld\+json">([^<]+)<\/script>/,
+            );
+            expect(JSON.parse(json?.[1] ?? '')).toMatchObject({
+              mainEntity: {
+                dateCreated: document.created,
+                dateModified: document.changedAt,
+              },
+            });
             expect(html).toContain('id="abstract"');
             expect(html).toContain('We propose a revision of Cardano');
             expect(html).toContain('data-cip-source');
@@ -116,6 +129,7 @@ for (const [label, state] of [
           } else {
             expect(html).toContain(messages.cipReader.errorTitle);
             expect(html).not.toContain('data-cip-source');
+            expect(html).not.toContain('application/ld+json');
           }
           if (outcome === 'success') archive.resolve(history);
           else archive.reject(new Error('backend down'));
@@ -155,9 +169,9 @@ describe('CIP page archive request', () => {
     const archive = pending<HistoryPage>();
     vi.mocked(loadCip).mockReturnValue(source.promise);
     vi.mocked(loadHistoryPage).mockReturnValue(archive.promise);
-    const page = Page();
+    const page = Page({ params: Promise.resolve({ locale: 'en' }) });
     try {
-      expect(loadCip).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(loadCip).toHaveBeenCalledTimes(1));
       expect(loadHistoryPage).toHaveBeenCalledTimes(1);
     } finally {
       source.resolve({ kind: 'error' });

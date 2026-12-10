@@ -18,6 +18,7 @@ import TableOfContents from '@/components/molecules/table-of-contents';
 import { CipMarkdown } from '@/components/learn/CipMarkdown';
 import { CipRetryButton } from '@/components/1694.io/CipRetryButton';
 import {
+  CIP_NAME,
   CIP_SOURCE,
   contentsHeadings,
   getHeadings,
@@ -41,13 +42,13 @@ export default function CipReader({
   const document = state.kind === 'ready' ? state.document : null;
   return (
     <ReaderFrame
-      title="CIP-1694"
+      title={CIP_NAME}
       lead={document?.title ?? t('subtitle')}
       leadLang={document ? 'en' : undefined}
       breadcrumbs={[
         { label: t('home'), href: '/' },
         { label: t('learn') },
-        { label: 'CIP-1694' },
+        { label: CIP_NAME },
       ]}
       source={
         document ? (
