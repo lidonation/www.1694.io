@@ -87,13 +87,14 @@ export class GovernanceActionsService {
           { offset: start, size: query.pageSize },
         )
       : null;
-    const [snapshot, chainEpoch] = await Promise.all([
+    const [snapshot, found, chainEpoch] = await Promise.all([
       search ? null : this.gateway.snapshot(),
+      search ? this.gateway.byIds(search.hits.map(actionRef)) : null,
       this.governance.getChainEpoch(),
     ]);
     const rows: Row[] = search
-      ? await mapBounded(search.hits, async (hit) => {
-          const row = await this.gateway.find(actionRef(hit));
+      ? search.hits.map((hit) => {
+          const row = found?.get(actionRef(hit));
           if (!row || row.governance_type !== hit.action_type)
             throw searchUnavailable();
           let lifecycle: Row['lifecycle'];

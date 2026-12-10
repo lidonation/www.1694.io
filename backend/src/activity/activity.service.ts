@@ -380,10 +380,18 @@ export class ActivityService {
   private async feedVotes(query: ActivityQuery): Promise<FeedVote[]> {
     const latest = latestVotes(await this.votes.drepVotes());
     if (!query.type && !query.drep && !query.action) return latest;
-    const byRef = query.type
-      ? (await this.gateway.snapshot()).byRef
-      : new Map<string, never>();
-    return filterVotes(latest, query, (ref) => byRef.get(ref)?.governance_type);
+    // Narrow by DRep and action first, so the type filter reads only the actions left.
+    const candidates = filterVotes(latest, {
+      drep: query.drep,
+      action: query.action,
+    });
+    if (!query.type) return candidates;
+    const byRef = await this.gateway.byIds(candidates.map((vote) => vote.ref));
+    return filterVotes(
+      candidates,
+      { type: query.type },
+      (ref) => byRef.get(ref)?.governance_type,
+    );
   }
 
   /** The action behind each vote, from the gateway; an unread action leaves its fields empty. */

@@ -10,7 +10,7 @@ const db = {
     run({ query: () => Promise.resolve([]) }),
 } as unknown as DataSource;
 const gateway = {
-  snapshot: () => Promise.resolve({ actions: [], byRef: new Map() }),
+  openActions: () => Promise.resolve([]),
   find: () => Promise.resolve(null),
 } as unknown as GatewayActions;
 

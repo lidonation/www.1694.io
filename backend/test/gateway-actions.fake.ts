@@ -6,6 +6,7 @@ import type { DataSource } from 'typeorm';
 import {
   actionRef,
   GatewayActions,
+  type ActionSnapshot,
   type GatewayAction,
 } from '../src/governance/gateway-actions';
 import {
@@ -40,6 +41,24 @@ export const chainAction = (
   };
 };
 
+/** `byIds`, `findWithPoint` and `find` answered from a fake catalogue snapshot. */
+export function idReads(snapshot: () => Promise<ActionSnapshot>) {
+  const findWithPoint = async (ref: string) => {
+    const { byRef, updatedAt, epoch } = await snapshot();
+    const action = byRef.get(ref.toLowerCase());
+    return action ? { action, updatedAt, epoch } : null;
+  };
+  return {
+    byIds: async (refs: readonly string[]) => {
+      const { byRef } = await snapshot();
+      const wanted = new Set(refs.map((ref) => ref.toLowerCase()));
+      return new Map([...byRef].filter(([ref]) => wanted.has(ref)));
+    },
+    findWithPoint,
+    find: async (ref: string) => (await findWithPoint(ref))?.action ?? null,
+  };
+}
+
 /**
  * A gateway answering from `actions`, read on every call so a spec can change
  * them; `documents` holds the matching anchor document of each action by its reference.
@@ -65,8 +84,8 @@ export function fakeGateway(
   };
   return {
     snapshot,
-    find: async (ref: string) =>
-      (await snapshot()).byRef.get(ref.toLowerCase()) ?? null,
+    ...idReads(snapshot),
+    openActions: () => Promise.resolve(actions),
     anchor,
     anchorOrThrow: anchor,
     withdrawals: () => Promise.resolve([]),
@@ -148,8 +167,8 @@ export function seededGateway(db: Pick<DataSource, 'query'>) {
   return {
     ...fakeGateway(),
     snapshot,
-    find: async (ref: string) =>
-      (await snapshot()).byRef.get(ref.toLowerCase()) ?? null,
+    ...idReads(snapshot),
+    openActions: async () => (await snapshot()).actions,
     anchor: async (a: GatewayAction) => {
       const found = (await read()).find(
         (r) => actionRef(r.action) === actionRef(a),

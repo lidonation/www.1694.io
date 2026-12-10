@@ -188,14 +188,13 @@ export class GatewayVotes implements OnApplicationBootstrap {
     if (!wanted.length) return new Map();
     let byRef: Map<string, GatewayAction>;
     try {
-      ({ byRef } = await this.actions.snapshot());
+      byRef = await this.actions.byIds(wanted.map(({ ref }) => ref));
     } catch {
       return new Map();
     }
     const results = await mapBounded(wanted, async ({ id, ref }) => {
       try {
-        // An action missing from the snapshot is looked up; that read can fail too.
-        const action = byRef.get(ref) ?? (await this.actions.find(ref));
+        const action = byRef.get(ref);
         if (!action) return null;
         return [
           id,

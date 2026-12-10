@@ -266,9 +266,12 @@ export class DelegatorRecordService {
           'Current delegation does not match the history snapshot',
         );
       const order = chainOrder(this.chain);
+      const answered = await this.gateway.byIds(
+        answers.map((answer) => answer.action),
+      );
       const results = new Map(
         await mapBounded(answers, async (answer) => {
-          const action = await this.gateway.find(answer.action);
+          const action = answered.get(answer.action);
           if (!action)
             throw new Error('Answer is ahead of the history snapshot');
           const vote = await readPeriodVote(

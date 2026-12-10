@@ -69,9 +69,7 @@ export async function activeActions(
   ref?: string,
   { strictAnchors = false }: { strictAnchors?: boolean } = {},
 ): Promise<Action[]> {
-  const listed = ref
-    ? [await gateway.find(ref)]
-    : (await gateway.snapshot()).actions;
+  const listed = ref ? [await gateway.find(ref)] : await gateway.openActions();
   const open = listed
     .filter((a): a is GatewayAction => a !== null && isOpen(a, epoch))
     .sort(

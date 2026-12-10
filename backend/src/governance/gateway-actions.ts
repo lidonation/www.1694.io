@@ -1,13 +1,14 @@
 import {
+  BadRequestException,
   Inject,
   Injectable,
   Logger,
-  OnApplicationBootstrap,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { rewardCredential } from '../entity-wallet-links/wallet-link-chain';
+import { resolveActionId } from './action-id';
 import { gatewayFailureReason } from './gateway-failure';
 import {
   searchGovernance,
@@ -18,8 +19,8 @@ import {
 export const ACTION_OPEN_REFRESH_MS = 60_000;
 /** Closed actions never change; the whole list is re-read only this often. */
 export const ACTION_FULL_RELOAD_MS = 15 * 60_000;
-/** A lookup of an unknown action re-reads the open list at most this often. */
-export const ACTION_LOOKUP_REFRESH_MS = 5_000;
+/** Retry a failed initial catalogue load after this delay. */
+export const ACTION_LOAD_RETRY_MS = 5_000;
 /** An anchor db-sync has not fetched, or could not, is asked about again after this. */
 export const ANCHOR_RETRY_MS = 10 * 60_000;
 const TIP_MS = 60_000;
@@ -75,12 +76,17 @@ export interface ActionWithdrawal {
   amountLovelace: string;
   isScript: boolean;
 }
-export interface ActionSnapshot {
-  actions: GatewayAction[];
-  byRef: Map<string, GatewayAction>;
-  /** The gateway's indexed point the list was read at. */
+/** The gateway's indexed point a read was answered at. */
+export interface ActionPoint {
   updatedAt: string;
   epoch: number;
+}
+export interface ActionSnapshot extends ActionPoint {
+  actions: GatewayAction[];
+  byRef: Map<string, GatewayAction>;
+}
+export interface ActionWithPoint extends ActionPoint {
+  action: GatewayAction;
 }
 
 /** Shared gateway cache. Mutable answers must supply a bounded TTL. */
@@ -141,19 +147,30 @@ function closedStatus(a: GatewayAction): string {
   return 'unknown';
 }
 
+/** `<tx hash>#<index>` for a well-formed action ID; null for anything else. */
+function canonicalRef(input: string): string | null {
+  try {
+    return resolveActionId(input);
+  } catch (error) {
+    if (error instanceof BadRequestException) return null;
+    throw error;
+  }
+}
+
 const unavailable = (reason: string) =>
   new ServiceUnavailableException(
     `Governance actions are unavailable (${reason}).`,
   );
 
 /**
- * Governance actions read from the Cardano gateway at request time. The list is
- * held in memory and refreshed on a schedule; anchor documents, withdrawals and
- * descriptions never change once on chain, so they are kept in the shared
- * cache. Nothing is written to the app database.
+ * Governance actions read from the Cardano gateway at request time, by ID or
+ * by status. Legacy catalogue consumers still share a lazily refreshed
+ * snapshot; anchor documents, withdrawals and descriptions never change once
+ * on chain, so they are kept in the shared cache. Nothing is written to the
+ * app database.
  */
 @Injectable()
-export class GatewayActions implements OnApplicationBootstrap {
+export class GatewayActions {
   private readonly logger = new Logger(GatewayActions.name);
   private state?: ActionSnapshot;
   private fullAt = 0;
@@ -175,30 +192,6 @@ export class GatewayActions implements OnApplicationBootstrap {
     private readonly chain: BlockfrostService,
     @Inject(CHAIN_CACHE) private readonly cache: ChainCache,
   ) {}
-
-  onApplicationBootstrap() {
-    void this.warm();
-  }
-
-  /** Fills the shared cache with every anchor and treasury withdrawal, in the background. */
-  async warm(): Promise<void> {
-    try {
-      const { actions } = await this.snapshot();
-      const queue = [...actions];
-      await Promise.all(
-        Array.from({ length: WARM_CONCURRENCY }, async () => {
-          for (let action = queue.shift(); action; action = queue.shift()) {
-            await this.readAnchor(action);
-            await this.withdrawals(action);
-          }
-        }),
-      );
-    } catch (error) {
-      this.logger.warn(
-        `Governance action cache warm-up stopped (${gatewayFailureReason(error)})`,
-      );
-    }
-  }
 
   async snapshot(): Promise<ActionSnapshot> {
     const now = Date.now();
@@ -228,15 +221,70 @@ export class GatewayActions implements OnApplicationBootstrap {
     );
   }
 
-  /** One action by `<tx hash>#<index>`; an unknown one may have been submitted since the last read. */
+  /**
+   * Fetch only the requested actions, keyed by `<tx hash>#<index>`, in batches
+   * of at most 100 unique IDs. Unknown or malformed IDs are simply absent.
+   */
+  async byIds(refs: readonly string[]): Promise<Map<string, GatewayAction>> {
+    const ids = [...new Set(refs.flatMap((ref) => canonicalRef(ref) ?? []))];
+    const batches: string[][] = [];
+    for (let i = 0; i < ids.length; i += PAGE)
+      batches.push(ids.slice(i, i + PAGE));
+    const answers = await mapBounded(batches, (batch) =>
+      this.readActionBatch(batch),
+    );
+    return new Map(answers.flatMap(({ byRef }) => [...byRef]));
+  }
+
+  /** A single action and the indexed point of the same gateway response. */
+  async findWithPoint(input: string): Promise<ActionWithPoint | null> {
+    const ref = canonicalRef(input);
+    if (!ref) return null;
+    const { byRef, ...point } = await this.readActionBatch([ref]);
+    const action = byRef.get(ref);
+    return action ? { action, ...point } : null;
+  }
+
+  /** Compatibility wrapper for consumers that need only the row. */
   async find(ref: string): Promise<GatewayAction | null> {
-    const known = (await this.snapshot()).byRef.get(ref);
-    if (known) return known;
-    const now = Date.now();
-    // A failing gateway is retried on its own schedule, never once per unknown lookup.
-    if (now < this.retryAt || now - this.openAt < ACTION_LOOKUP_REFRESH_MS)
-      return null;
-    return (await this.coalesce(() => this.loadOpen())).byRef.get(ref) ?? null;
+    return (await this.findWithPoint(ref))?.action ?? null;
+  }
+
+  async openActions(): Promise<GatewayAction[]> {
+    try {
+      const { rows } = await this.readPages({ status: 'voting_open' });
+      return rows;
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) throw error;
+      throw unavailable(gatewayFailureReason(error));
+    }
+  }
+
+  private async readActionBatch(
+    ids: string[],
+  ): Promise<{ byRef: Map<string, GatewayAction> } & ActionPoint> {
+    try {
+      const answer = await this.chain.readGatewayGovernance<unknown>(
+        'proposals',
+        { ids: ids.join(',') },
+      );
+      if (answer.next_cursor !== null) throw unavailable('incomplete batch');
+      const wanted = new Set(ids);
+      const byRef = new Map<string, GatewayAction>();
+      for (const row of z.array(actionRow).max(ids.length).parse(answer.data)) {
+        const ref = actionRef(row);
+        if (!wanted.delete(ref)) throw unavailable('unexpected batch action');
+        byRef.set(ref, row);
+      }
+      return {
+        byRef,
+        updatedAt: new Date(answer.updated_at).toISOString(),
+        epoch: answer.epoch,
+      };
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) throw error;
+      throw unavailable(gatewayFailureReason(error));
+    }
   }
 
   /** The anchor document db-sync fetched; a gateway failure leaves it unknown. */
@@ -509,8 +557,7 @@ export class GatewayActions implements OnApplicationBootstrap {
     const reason = gatewayFailureReason(error);
     this.logger.warn(`Governance action list unavailable (${reason})`);
     this.retryAt =
-      Date.now() +
-      (this.state ? ACTION_OPEN_REFRESH_MS : ACTION_LOOKUP_REFRESH_MS);
+      Date.now() + (this.state ? ACTION_OPEN_REFRESH_MS : ACTION_LOAD_RETRY_MS);
     if (this.state) return this.state;
     throw unavailable(reason);
   }

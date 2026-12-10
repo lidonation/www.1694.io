@@ -60,6 +60,14 @@ const withdrawn: Record<string, string> = {
   [sharedAction]: '7000000',
 };
 const gateway = {
+  findWithPoint: vi.fn((ref: string) => {
+    const action = chain.find((a) => `${a.tx_hash}#0` === ref);
+    return Promise.resolve(
+      action
+        ? { action, updatedAt: '2026-12-03T10:00:00.000Z', epoch: 600 }
+        : null,
+    );
+  }),
   snapshot: vi.fn(() =>
     Promise.resolve({
       actions: chain,
@@ -68,8 +76,14 @@ const gateway = {
       epoch: 600,
     }),
   ),
-  find: vi.fn((ref: string) =>
-    Promise.resolve(chain.find((a) => `${a.tx_hash}#0` === ref) ?? null),
+  byIds: vi.fn((refs: readonly string[]) =>
+    Promise.resolve(
+      new Map(
+        chain
+          .map((a) => [`${a.tx_hash}#0`, a] as const)
+          .filter(([ref]) => refs.includes(ref)),
+      ),
+    ),
   ),
   anchor: vi.fn(() => Promise.resolve({ state: null, document: null })),
   withdrawals: vi.fn((a: GatewayAction) =>
@@ -380,7 +394,7 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
   it('fails the read when the gateway cannot answer, instead of guessing a total', async () => {
     await entity('ent_down');
     await tieAction('ent_down', enacted);
-    gateway.find.mockRejectedValueOnce(
+    gateway.byIds.mockRejectedValueOnce(
       new ServiceUnavailableException('Governance actions are unavailable.'),
     );
     await expect(read(['ent_down'])).rejects.toBeInstanceOf(

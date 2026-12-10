@@ -130,6 +130,10 @@ function setup(
   };
   const byRef = new Map(actions.map((a) => [actionRef(a), a]));
   const gateway = {
+    byIds: (refs: readonly string[]) =>
+      Promise.resolve(
+        new Map([...byRef].filter(([ref]) => refs.includes(ref))),
+      ),
     snapshot: snapshot
       ? vi.fn().mockResolvedValue({
           actions,

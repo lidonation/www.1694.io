@@ -24,14 +24,16 @@ const base: GatewayAction = {
 
 function gateway(action: GatewayAction | null) {
   return {
-    find: vi.fn(() => Promise.resolve(action)),
-    snapshot: vi.fn(() =>
-      Promise.resolve({
-        actions: [],
-        byRef: new Map(),
-        updatedAt: '2026-01-20T00:00:00.000Z',
-        epoch: 99,
-      }),
+    findWithPoint: vi.fn(() =>
+      Promise.resolve(
+        action
+          ? {
+              action,
+              updatedAt: '2026-01-20T00:00:00.000Z',
+              epoch: 99,
+            }
+          : null,
+      ),
     ),
     anchor: vi.fn(() =>
       Promise.resolve({
@@ -70,7 +72,7 @@ describe('readActionRecord', () => {
   it('builds the action record from the gateway', async () => {
     const g = gateway(base);
     const record = await readActionRecord(g as never, `${TX}#0`, 95);
-    expect(g.find).toHaveBeenCalledWith(`${TX}#0`);
+    expect(g.findWithPoint).toHaveBeenCalledWith(`${TX}#0`);
     expect(record).toMatchObject({
       id: 'gov_action1',
       tx_hash: TX,

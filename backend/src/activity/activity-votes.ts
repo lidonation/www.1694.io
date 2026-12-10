@@ -64,7 +64,7 @@ export function latestVotes(log: GatewayVote[]): FeedVote[] {
 export function filterVotes(
   votes: FeedVote[],
   filter: { drep?: string; action?: string; type?: string },
-  typeOf: (ref: string) => string | undefined,
+  typeOf: (ref: string) => string | undefined = () => undefined,
 ): FeedVote[] {
   const action = filter.action ? actionRef(filter.action) : undefined;
   if (filter.action && !action) return [];
