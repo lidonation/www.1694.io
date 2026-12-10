@@ -1,7 +1,6 @@
 import {
   actionStatus,
   type ActionWithdrawal,
-  type GatewayAction,
   type GatewayActions,
 } from 'src/governance/gateway-actions';
 import { anchorText } from './action-text';
@@ -27,8 +26,9 @@ export async function readActionRecord(
   ref: string,
   chainEpoch: number | null,
 ): Promise<IndexedAction | null> {
-  const action: GatewayAction | null = await gateway.find(ref);
-  if (!action) return null;
+  const match = await gateway.findWithPoint(ref);
+  if (!match) return null;
+  const { action, updatedAt, epoch } = match;
   const epochs = [
     ...new Set(
       [
@@ -44,8 +44,7 @@ export async function readActionRecord(
     ),
   ];
   const treasury = action.governance_type === 'treasury_withdrawals';
-  const [snapshot, anchor, withdrawals, bounds] = await Promise.all([
-    gateway.snapshot(),
+  const [anchor, withdrawals, bounds] = await Promise.all([
     gateway.anchor(action),
     treasury
       ? gateway.withdrawals(action)
@@ -86,7 +85,7 @@ export async function readActionRecord(
       const bound = bounds.get(epoch);
       return bound ? [{ epoch, ...bound }] : [];
     }),
-    updated_at: new Date(snapshot.updatedAt),
-    epoch: snapshot.epoch,
+    updated_at: new Date(updatedAt),
+    epoch,
   };
 }

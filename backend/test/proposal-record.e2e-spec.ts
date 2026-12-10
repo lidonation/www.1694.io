@@ -9,6 +9,7 @@ import type {
   ActionSnapshot,
   GatewayAction,
 } from '../src/governance/gateway-actions';
+import { idReads } from './gateway-actions.fake';
 const require = createRequire(__filename);
 const { AppModule } =
   require('../src/app.module') as typeof import('../src/app.module');
@@ -18,15 +19,16 @@ const { GatewayActions } =
 const MANDATE_TX =
   'e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee';
 const ledger = new Map<string, GatewayAction>();
+const snapshot = (): Promise<ActionSnapshot> =>
+  Promise.resolve({
+    actions: [...ledger.values()],
+    byRef: new Map(ledger),
+    updatedAt: '2026-11-19T12:00:00.000Z',
+    epoch: 600,
+  });
 const gateway = {
-  snapshot: (): Promise<ActionSnapshot> =>
-    Promise.resolve({
-      actions: [...ledger.values()],
-      byRef: new Map(ledger),
-      updatedAt: '2026-11-19T12:00:00.000Z',
-      epoch: 600,
-    }),
-  find: (ref: string) => Promise.resolve(ledger.get(ref) ?? null),
+  snapshot,
+  ...idReads(snapshot),
   anchor: () => Promise.resolve({ state: null, document: null }),
   knownAnchor: () => Promise.resolve({ state: null, document: null }),
   withdrawals: () => Promise.resolve([]),

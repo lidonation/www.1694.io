@@ -27,6 +27,7 @@ import {
   type GatewayAction,
 } from '../src/governance/gateway-actions';
 import { GatewayActionsModule } from '../src/governance/gateway-actions.module';
+import { idReads } from './gateway-actions.fake';
 const chainActions: GatewayAction[] = [];
 const chainRead = { updatedAt: new Date().toISOString(), epoch: 700 };
 const infoAction = (
@@ -60,7 +61,7 @@ const chainSnapshot = () =>
   });
 const gateway = {
   snapshot: chainSnapshot,
-  find: async (ref: string) => (await chainSnapshot()).byRef.get(ref) ?? null,
+  ...idReads(chainSnapshot),
   anchor: () =>
     Promise.resolve({
       state: 'match',

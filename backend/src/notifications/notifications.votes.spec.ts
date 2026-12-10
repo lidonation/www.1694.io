@@ -130,13 +130,15 @@ function fixture(pages: Record<string, unknown> | Error, lastSync = iso(60)) {
   };
   const actions = [action('c'), action('d')];
   const gateway = {
-    snapshot: vi.fn().mockResolvedValue({
-      actions,
-      byRef: new Map(actions.map((a) => [`${a.tx_hash}#0`, a])),
-      updatedAt: iso(1),
-      epoch: 20,
-    }),
-    find: vi.fn().mockResolvedValue(null),
+    byIds: vi.fn((refs: readonly string[]) =>
+      Promise.resolve(
+        new Map(
+          actions
+            .map((a) => [`${a.tx_hash}#${a.cert_index}`, a] as const)
+            .filter(([ref]) => refs.includes(ref)),
+        ),
+      ),
+    ),
     anchor: vi.fn((a: GatewayAction) =>
       Promise.resolve({
         state: 'match',
@@ -273,7 +275,7 @@ describe('hourly DRep vote notifications from the gateway', () => {
     const { service, notifications, gateway } = fixture({
       '': envelope([vote(drep('a'), 'c', 5)]),
     });
-    gateway.snapshot.mockRejectedValue(new Error('offline'));
+    gateway.byIds.mockRejectedValue(new Error('offline'));
     vi.spyOn(service['logger'], 'warn').mockImplementation(() => undefined);
     await service.processVoteNotifications();
     const [[value]] = notifications.createNotification.mock.calls as [

@@ -40,15 +40,8 @@ const outage = () =>
     ),
   );
 const gateway = {
-  snapshot: () =>
-    gatewayDown
-      ? outage()
-      : Promise.resolve({
-          actions: [...actions.values()],
-          byRef: new Map(actions),
-          updatedAt: new Date().toISOString(),
-          epoch: 5,
-        }),
+  openActions: () =>
+    gatewayDown ? outage() : Promise.resolve([...actions.values()]),
   find: (ref: string) =>
     gatewayDown ? outage() : Promise.resolve(actions.get(ref) ?? null),
   anchor: (a: GatewayAction) =>

@@ -25,6 +25,7 @@ import type { GatewayCommittee } from '../src/governance/committee-gateway';
 import type { GovernanceActionsPage } from '../src/governance-actions/governance-actions.types';
 import type { GovernanceActionRecord } from '../src/governance-actions/governance-action-record.types';
 import type { ProposalDetailInput } from '../src/actions-proposals/proposal-detail.contract';
+import { idReads } from './gateway-actions.fake';
 
 const actionId = (hash: string, index: number) =>
   bech32.encode(
@@ -47,15 +48,16 @@ const ledger = {
   epoch: 97,
 };
 const committees = new Map<number, GatewayCommittee>();
+const snapshot = (): Promise<ActionSnapshot> =>
+  Promise.resolve({
+    actions: [...ledger.actions.values()],
+    byRef: new Map(ledger.actions),
+    updatedAt: ledger.updatedAt,
+    epoch: ledger.epoch,
+  });
 const gateway = {
-  snapshot: (): Promise<ActionSnapshot> =>
-    Promise.resolve({
-      actions: [...ledger.actions.values()],
-      byRef: new Map(ledger.actions),
-      updatedAt: ledger.updatedAt,
-      epoch: ledger.epoch,
-    }),
-  find: (ref: string) => Promise.resolve(ledger.actions.get(ref) ?? null),
+  snapshot,
+  ...idReads(snapshot),
   anchor: (a: GatewayAction) =>
     Promise.resolve(
       ledger.anchors.get(a.id) ?? { state: null, document: null },
@@ -674,7 +676,7 @@ it('uses curated reverse links for carried proposals and mandate awards, and pre
 
 it('does not translate a failed gateway lookup into an unknown action', async () => {
   const find = vi
-    .spyOn(gateway, 'find')
+    .spyOn(gateway, 'findWithPoint')
     .mockRejectedValueOnce(new Error('Gateway read failed'));
   try {
     await http().get(`/governance-actions/${id}`).expect(500);

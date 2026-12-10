@@ -5,7 +5,7 @@ import { ActivityService } from './activity.service';
 import { activityQuerySchema } from './activity.schemas';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
-import type { GatewayVotes } from '../governance/gateway-votes';
+import type { GatewayVote, GatewayVotes } from '../governance/gateway-votes';
 import { VOTE_FRESHNESS_SQL } from '../governance/vote-freshness';
 import { resetProfileMetricsCache } from '../governance/profile-metrics';
 
@@ -104,4 +104,61 @@ describe('activity chain epoch', () => {
       expect(page.items).toEqual([]);
     },
   );
+});
+
+describe('activity vote filters', () => {
+  const hash = (n: number) => n.toString(16).padStart(64, '0');
+  const vote = (voter: string, action: number) =>
+    ({
+      tx_hash: hash(100 + action),
+      cert_index: 0,
+      voter,
+      voter_role: 'drep',
+      proposal_id: `gov_action${action}`,
+      proposal_tx_hash: hash(action),
+      proposal_cert_index: 0,
+      vote: 'yes',
+      voted_at: '2026-12-01T00:00:00Z',
+      epoch: 600,
+      anchor_url: null,
+      anchor_hash: null,
+    }) as unknown as GatewayVote;
+
+  it('reads the types of only the actions the DRep filter leaves, in one batch', async () => {
+    const byIds = vi.fn((refs: readonly string[]) =>
+      Promise.resolve(
+        new Map(
+          refs.map((ref) => [
+            ref,
+            {
+              governance_type:
+                ref === `${hash(1)}#0` ? 'info_action' : 'treasury_withdrawals',
+            },
+          ]),
+        ),
+      ),
+    );
+    const service = new ActivityService(
+      {} as DataSource,
+      new ConfigService(),
+      {} as BlockfrostService,
+      {
+        drepVotes: () =>
+          Promise.resolve([
+            vote('drep_a', 1),
+            vote('drep_a', 2),
+            vote('drep_b', 3),
+          ]),
+      } as unknown as GatewayVotes,
+      { byIds } as unknown as GatewayActions,
+    );
+    const votes = await service['feedVotes'](
+      activityQuerySchema.parse({ drep: 'drep_a', type: 'info_action' }),
+    );
+    expect(votes.map((v) => v.proposal_id)).toEqual(['gov_action1']);
+    expect(byIds).toHaveBeenCalledExactlyOnceWith([
+      `${hash(1)}#0`,
+      `${hash(2)}#0`,
+    ]);
+  });
 });

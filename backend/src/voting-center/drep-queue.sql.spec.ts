@@ -49,6 +49,11 @@ const outage = () =>
     ),
   );
 const gateway = {
+  byIds: (refs: readonly string[]) =>
+    Promise.resolve(
+      new Map([...actions].filter(([ref]) => refs.includes(ref))),
+    ),
+  openActions: () => Promise.resolve([...actions.values()]),
   snapshot: () =>
     Promise.resolve({
       actions: [...actions.values()],

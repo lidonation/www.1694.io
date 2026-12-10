@@ -39,9 +39,13 @@ const totals: Record<string, string> = { hash1: '50', hash4: '900' };
 function setup(actions: GatewayAction[]) {
   const gateway = {
     searchProposals: vi.fn(),
-    find: vi.fn(
-      async (ref: string) =>
-        actions.find((a) => `${a.tx_hash}#${a.cert_index}` === ref) ?? null,
+    byIds: vi.fn(
+      async (refs: readonly string[]) =>
+        new Map(
+          actions
+            .map((a) => [`${a.tx_hash}#${a.cert_index}`, a] as const)
+            .filter(([ref]) => refs.includes(ref)),
+        ),
     ),
     snapshot: vi.fn(() =>
       Promise.resolve({
@@ -241,6 +245,7 @@ describe('GovernanceActionsService.list', () => {
       },
       { offset: 2, size: 2 },
     );
+    expect(gateway.byIds).toHaveBeenCalledExactlyOnceWith([`${TX(1)}#0`]);
     expect(gateway.snapshot).not.toHaveBeenCalled();
     expect(gateway.knownAnchor).not.toHaveBeenCalled();
     expect(gateway.anchor).not.toHaveBeenCalled();

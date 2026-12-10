@@ -138,9 +138,10 @@ function setup(
   vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
   const byRef = new Map(actions.map((a) => [actionRef(a), a]));
   const gateway = {
-    snapshot: () =>
-      Promise.resolve({ actions, byRef, updatedAt: '', epoch: 30 }),
-    find: (ref: string) => Promise.resolve(byRef.get(ref) ?? null),
+    byIds: (refs: string[]) =>
+      Promise.resolve(
+        new Map([...byRef].filter(([ref]) => refs.includes(ref))),
+      ),
     description: () => Promise.resolve(null),
   } as unknown as GatewayActions;
   const read = vi.fn(
@@ -501,18 +502,22 @@ describe('action tallies from the Cardano gateway', () => {
     expect(f.routes().filter((r) => r === 'votes:drep')).toHaveLength(3);
   });
 
-  it('leaves every tally out while the action list cannot be read', async () => {
+  it('leaves every tally out while the action batch cannot be read', async () => {
     const f = setup([action(0)]);
-    vi.spyOn(f.gateway, 'snapshot').mockRejectedValue(new Error('503'));
+    vi.spyOn(f.gateway, 'byIds').mockRejectedValue(new Error('503'));
     expect(await f.service.tallies([action(0).id])).toEqual(new Map());
   });
 
-  it('leaves out an action whose lookup fails and keeps the ones already listed', async () => {
+  it('leaves unknown actions out and loads known ones in one batch', async () => {
     const a = action(0);
     const f = setup([a]);
-    vi.spyOn(f.gateway, 'find').mockRejectedValue(new Error('503'));
+    const readActions = vi.spyOn(f.gateway, 'byIds');
     const result = await f.service.tallies([a.id, `${TX}#9`]);
     expect([...result.keys()]).toEqual([a.id]);
+    expect(readActions).toHaveBeenCalledExactlyOnceWith([
+      actionRef(a),
+      `${TX}#9`,
+    ]);
   });
 
   it('reads nothing for no actions', async () => {

@@ -34,8 +34,17 @@ function gateway(actions: GatewayAction[], late?: GatewayAction) {
         epoch: 99,
       }),
     ),
-    find: vi.fn((ref: string) =>
-      Promise.resolve(late && ref === `${late.tx_hash}#0` ? late : null),
+    byIds: vi.fn((refs: string[]) =>
+      Promise.resolve(
+        new Map(
+          [...actions, ...(late ? [late] : [])]
+            .flatMap((a) => {
+              const ref = `${a.tx_hash}#0`;
+              return refs.includes(ref) ? [[ref, a] as const] : [];
+            })
+            .reverse(),
+        ),
+      ),
     ),
     anchor: vi.fn((a: GatewayAction) =>
       Promise.resolve({
@@ -80,7 +89,8 @@ describe('readActionSummaries', () => {
       submittedAt: '2026-01-01T12:00:00.000Z',
     });
     expect(summaries.get(`${TX(2)}#0`)?.status).toBe('ratified');
-    expect(g.find).toHaveBeenCalledTimes(2);
+    expect(g.byIds).toHaveBeenCalledTimes(1);
+    expect(g.snapshot).not.toHaveBeenCalled();
   });
 
   it('skips anchor reads when only lifecycle is needed', async () => {

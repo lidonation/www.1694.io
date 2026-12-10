@@ -34,16 +34,21 @@ function setup(
     anchor_hash: 'anchor-hash',
   };
   const gateway = {
-    find: vi.fn((ref: string) =>
-      Promise.resolve(ref === `${hash}#2` ? action : null),
+    byIds: vi.fn((refs: readonly string[]) =>
+      Promise.resolve(
+        new Map(refs.includes(`${hash}#2`) ? [[`${hash}#2`, action]] : []),
+      ),
     ),
-    snapshot: vi.fn(() =>
-      Promise.resolve({
-        actions: [action],
-        byRef: new Map([[`${hash}#2`, action]]),
-        updatedAt: '2026-12-01T00:00:00.000Z',
-        epoch: 20,
-      }),
+    findWithPoint: vi.fn((ref: string) =>
+      Promise.resolve(
+        ref === `${hash}#2`
+          ? {
+              action,
+              updatedAt: '2026-12-01T00:00:00.000Z',
+              epoch: 20,
+            }
+          : null,
+      ),
     ),
     anchor: vi.fn(() =>
       Promise.resolve(
@@ -124,7 +129,7 @@ describe('canonical action detail from the gateway (#372)', () => {
   it('resolves tx hash/index and returns lossless recipients, metadata, epoch dates and the one tally', async () => {
     const { service, gateway } = setup();
     const result = await service.getProposalById(`${hash}#2`);
-    expect(gateway.find).toHaveBeenCalledWith(`${hash}#2`);
+    expect(gateway.findWithPoint).toHaveBeenCalledWith(`${hash}#2`);
     expect(result).toMatchObject({
       id,
       actionRef: `${hash}#2`,
@@ -223,6 +228,7 @@ describe('action search from the gateway', () => {
       { sort: 'newest' },
       { offset: 0, size: 20 },
     );
+    expect(gateway.byIds).toHaveBeenCalledExactlyOnceWith([`${hash}#2`]);
     expect(await service.getProposalByQuery('nothing')).toEqual([]);
     expect(gateway.knownAnchor).not.toHaveBeenCalled();
     expect(gateway.anchor).not.toHaveBeenCalled();

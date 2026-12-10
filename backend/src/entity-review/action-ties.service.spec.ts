@@ -94,6 +94,17 @@ describe.skipIf(!url)(
         ),
       );
     const fake = {
+      byIds: vi.fn((refs: readonly string[]) =>
+        down
+          ? unavailable()
+          : Promise.resolve(
+              new Map(
+                onChain
+                  .map((a) => [`${a.tx_hash}#${a.cert_index}`, a] as const)
+                  .filter(([ref]) => refs.includes(ref)),
+              ),
+            ),
+      ),
       snapshot: vi.fn(() =>
         down
           ? unavailable()

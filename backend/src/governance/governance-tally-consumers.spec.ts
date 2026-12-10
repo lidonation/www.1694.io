@@ -198,6 +198,13 @@ describe('canonical tally across API consumers', () => {
           epoch: 0,
           byRef: new Map([[ref, chainAction]]),
         }),
+      byIds: () => Promise.resolve(new Map([[ref, chainAction]])),
+      findWithPoint: () =>
+        Promise.resolve({
+          action: chainAction,
+          updatedAt: new Date(0).toISOString(),
+          epoch: 0,
+        }),
       anchor: () => Promise.resolve({ state: null, document: null }),
       withdrawals: () => Promise.resolve([]),
       description: () => Promise.resolve(null),

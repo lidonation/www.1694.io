@@ -92,19 +92,25 @@ export async function actionFacts(
     const treasury = [...summaries.values()].filter(
       (s) => s.governanceType === 'treasury_withdrawals',
     );
+    const unavailable = (error: unknown): never => {
+      logger.warn(
+        `Treasury withdrawal unavailable (${gatewayFailureReason(error)})`,
+      );
+      throw new ServiceUnavailableException(
+        'Treasury withdrawal is unavailable',
+      );
+    };
+    const actions = await gateway
+      .byIds(treasury.map((s) => s.ref))
+      .catch(unavailable);
     const sums = await mapBounded(treasury, async (s) => {
       try {
-        const action = await gateway.find(s.ref);
+        const action = actions.get(s.ref);
         if (!action) throw new Error('action not listed');
         const rows = await gateway.withdrawals(action);
         return rows.reduce((sum, w) => sum + BigInt(w.amountLovelace), 0n);
       } catch (error) {
-        logger.warn(
-          `Treasury withdrawal unavailable (${gatewayFailureReason(error)})`,
-        );
-        throw new ServiceUnavailableException(
-          'Treasury withdrawal is unavailable',
-        );
+        return unavailable(error);
       }
     });
     treasury.forEach((s, i) => totals.set(s.ref, sums[i].toString()));
