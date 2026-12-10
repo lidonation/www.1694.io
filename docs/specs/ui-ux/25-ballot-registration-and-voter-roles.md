@@ -37,6 +37,9 @@ Settled by Darlington on 10 December 2026:
 | D10 | Who may signal | Only a wallet delegated to a DRep, as today (spec 19, section 3). A wallet delegated to a pool but to no DRep cannot signal; to signal to their pool, a person must also delegate to a DRep. The limit stays ten sponsored transactions per wallet. Settled 10 December 2026; this reverses the earlier proposal to admit pool-only wallets |
 | D11 | Notes for pools | A pool reads its delegators' public notes. Private notes stay DRep-only in this release |
 | D12 | Committee members that are a group | A committee member whose votes are made by several people gets the full team treatment of spec 24: roles, a shared draft, approval, then signatures. Action review also lists each committee member's vote (section 7.7). Settled 10 December 2026 |
+| D13 | A pool's panel when the pool cannot answer the survey | The panel is shown whenever a survey that matches the action exists, even when that survey does not admit pools and ours for pools is not published yet. With no answers it shows the no-response message. Only the pool's own survey answer is left out (section 7.5). Settled 10 December 2026 |
+| D14 | Fees for pools and committee members | They can pay their own fee, like a DRep: "1694.io pays the fee" or "I pay the fee", with the donation (section 6). Settled 10 December 2026 |
+| D15 | Choices made while drawing Penpot file 41, approved 10 December 2026 | Every sentiment panel opens with a "Measured among" line naming its base; the voting bodies' votes are their own section with one row per body; on the public action page the GovTool panel is removed and a signed-in voter gets a Voting Center card (sections 7.6 and 9) |
 
 Proposed here, for approval with this spec:
 
@@ -124,7 +127,7 @@ When all are confirmed: "8 votes are on chain", each with a link to its transact
 
 Unchanged from spec 19 section 7, applied per transaction (D7). The ballot says, before signing, "Uses 2 of your 7 remaining sponsored transactions". When the ballot needs more than remain, the first transactions are sponsored and the rest are "I pay the fee", each labelled. The donation is offered once per ballot, not per transaction.
 
-Pool and committee transactions are sponsored on the same count, held per credential.
+Pool and committee transactions are sponsored on the same count, held per credential, and offer the same two choices as a DRep's: "1694.io pays the fee" while sponsored transactions remain, or "I pay the fee" with the estimate and the donation (D14). A pool's cold key and a committee member's hot key hold no ada, so "I pay the fee" needs a connected browser wallet: its inputs pay, and it signs for them in the browser, beside the role key's signature collected by section 7.4. Without a connected wallet the choice is shown disabled with that reason. For a team, the wallet of the signer who builds the transaction pays.
 
 ## 7. Stake pools and committee members
 
@@ -190,7 +193,9 @@ A pool reads public notes in the panel's notes list. Private notes are not shown
 
 **A committee member's sentiment.** A committee member has no delegators, so they have no panel of their own. They read network sentiment (section 7.6), which every role sees.
 
-**States.** For a pool's panel: loading; no answers yet ("None of the 892 delegators to your pool who may signal has signalled yet"); the survey does not admit this role and ours is not published yet; results unavailable.
+**States.** For a pool's panel: loading; no answers yet ("None of the 892 delegators to your pool who may signal has signalled yet"); results unavailable.
+
+**When the pool cannot answer the survey (D13).** The panel depends on the delegators' answers, not on the pool's. Whenever a survey matching the action exists, the panel is shown with whatever answers the pool's delegators have given to it, or the no-answers message when there are none, even if that survey does not admit pools and ours for pools is not published yet. In that case the vote dialog leaves out the pool's own survey answer and says "This action's survey does not take answers from stake pools yet. Your vote is sent without a survey answer." The panel is absent only when no survey matches the action at all.
 
 **Still DRep-only.** The match panel, the directory Match column, alignment figures, replies to delegators and the note key. Rationale drafting and publishing, and the constitutionality checklist, work for all three roles.
 
@@ -208,6 +213,10 @@ On a single action, a voter of any role reads three signals, in this order:
 
 **What the panel shows.** The same parts as the delegator panel, on the network: each choice by headcount and by stake (stake under the label "1694.io weighting, stake at epoch N"); participation, as signals against all credentials delegated to a DRep and their stake; the confidence label; the flags; the trend. Live while the survey is open, the snapshot at its end epoch after.
 
+**Measured among.** Every sentiment panel, the DRep's of spec 20 included, opens with one line naming its base in bold: "Measured among **412 delegators to you**", "Measured among **892 delegators to your pool who may signal**", "Measured among **1,318,200 wallets that may signal**".
+
+**Voting bodies' votes** is a section of its own on action review, headed so, with one row per body that votes on this type of action, in the sentence-and-bar form of the public action page. Spec 20's action block showed DReps only.
+
 **Rules.** Those of spec 20 section 7.1, applied to the network aggregate:
 
 | Rule | On the network |
@@ -217,7 +226,7 @@ On a single action, a voter of any role reads three signals, in this order:
 | F2. Too close to call | Unchanged |
 | F3. Your vote differs | "Your vote differs from the network": the signed-in voter's vote on chain is not the network's leading choice by headcount, and F2 is not raised. Not shown to someone who has no vote on the action |
 
-**Where.** On action review in the Voting Center, for all three roles, directly after the voting bodies' tally. On the public action page, beside the tally, without F3 for visitors (confirmed 10 December 2026). It is not repeated per row in the queue or the ballot.
+**Where.** On action review in the Voting Center, for all three roles, directly after the voting bodies' tally. On the public action page it is a card of its own directly after the Votes card in the main column, without F3 for visitors (confirmed 10 December 2026). It is not repeated per row in the queue or the ballot.
 
 **Layout.** From 1280 px signals 1 and 3 share the sentiment column, own delegators first; a committee member's column holds network sentiment alone. Below 1024 px the order is action, your delegators, voting bodies' votes, network sentiment, your vote. The two sentiment panels use the same parts and differ in their heading and base line ("412 delegators to you" / "1,318,200 wallets that may signal"), so they cannot be mistaken for each other.
 
@@ -286,7 +295,7 @@ Removed or rewritten, in all six catalogs:
 
 | Key | Today | After |
 |---|---|---|
-| `governanceReference.govtool.title`, `.body`, `.action` | "Voting happens on GovTool" … "Vote on GovTool" | For a signed-in voter who may vote on the action: "Vote on this action" → the Voting Center. For a voter whose role does not vote on it: section 7.1's line. For everyone else: nothing; the tally stands alone |
+| `governanceReference.govtool.title`, `.body`, `.action` | "Voting happens on GovTool" … "Vote on GovTool" | For a signed-in voter who may vote on the action: "Vote on this action" → the Voting Center. For a voter whose role does not vote on it: section 7.1's line. For everyone else: nothing; the tally stands alone. A signed-in voter's card reads "Vote on this action", or "You voted No on this action" once they have, with "Open in the Voting Center" (D15) |
 | `ownerRationale.votingElsewhere` | "Voting happens on GovTool" | Removed; the owner's Votes tab links to the Voting Center |
 | `homePanels.govTitle`, `govBody`, `govOpen` | "Registering as a DRep, voting on governance actions and proposal discussion happen on GovTool." | The panel becomes "Take part": Register as a DRep, Open the Voting Center |
 | `homePanels.recentBody` | "…Governance actions open on GovTool." | Second sentence removed |
