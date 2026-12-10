@@ -9,7 +9,9 @@ export const proposalVotesQuerySchema = z.object({
     .string()
     .trim()
     .max(128)
-    .refine((q) => !/\p{Cc}/u.test(q))
+    .refine((q) => !/\p{Cc}/u.test(q), {
+      message: 'Search cannot contain control characters',
+    })
     .default(''),
   sort: z.enum(['power', 'newest', 'oldest']).default('power'),
   page: pageNumber(1).pipe(z.number().max(1000000)),
