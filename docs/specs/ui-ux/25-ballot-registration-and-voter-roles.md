@@ -40,6 +40,7 @@ Settled by Darlington on 10 December 2026:
 | D13 | A pool's panel when the pool cannot answer the survey | The panel is shown whenever a survey that matches the action exists, even when that survey does not admit pools and ours for pools is not published yet. With no answers it shows the no-response message. Only the pool's own survey answer is left out (section 7.5). Settled 10 December 2026 |
 | D14 | Fees for pools and committee members | They can pay their own fee, like a DRep: "1694.io pays the fee" or "I pay the fee", with the donation (section 6). Settled 10 December 2026 |
 | D15 | Choices made while drawing Penpot file 41, approved 10 December 2026 | Every sentiment panel opens with a "Measured among" line naming its base; the voting bodies' votes are their own section with one row per body; on the public action page the GovTool panel is removed and a signed-in voter gets a Voting Center card (sections 7.6 and 9) |
+| D16 | Four more choices from Penpot file 41, approved 11 December 2026 | A "Voting as" line under the page title; the "You answer once per action" sentence on the signal screen; a "Not counted" line under network sentiment; the order of the three signals at 1280 and 1536 px (sections 7.3, 7.5 and 7.6) |
 
 Proposed here, for approval with this spec:
 
@@ -163,7 +164,7 @@ Two roles are added to `POST /auth/governance/challenge`: `spo` (credential: the
 
 Eligibility is re-read on every request: the pool is registered and not retired; the hot credential is authorised by a current, unexpired, unresigned committee member.
 
-A person can hold several roles. The account menu lists each verified role; the Voting Center shows one at a time with a switch, and each has its own ballot.
+A person can hold several roles. The account menu lists each verified role; the Voting Center shows one at a time with a switch, and each has its own ballot. Under the page title of every Voting Center screen a line names the role in use: "Voting as Baobab Stake Pool (BAOB) · stake pool" (D16).
 
 ### 7.4 Signing a vote
 
@@ -187,7 +188,7 @@ A committee hot credential that is a script (several signers) uses spec 24's col
 
 **A pool's sentiment panel.** The same panel as a DRep's (spec 20, section 7), measured on the pool's delegators who may signal: answers from stake credentials delegated to that pool and to a DRep, by headcount and by stake, against those delegators and their stake, live while the survey is open and the snapshot at its end epoch after. Under the base line the panel says how many of the pool's delegators are left out and why: "312 of your pool's 1,204 delegators are not delegated to a DRep and cannot signal". Participation, the confidence label, the three flags and the trend follow spec 20 section 7.1 unchanged, with "delegators to your pool" in the words. A delegator who moves pool takes their signal with them, as with DReps.
 
-A delegator signals once. The one answer counts in their DRep's panel and in their pool's panel. Who may signal does not change: the wallet must be delegated to a DRep (D10). A wallet delegated to a pool but to no DRep is refused on the signal screen as today, with the reason and a link to choose a DRep. When the wallet is also delegated to a pool, the screen names both: "Your signal is shown to your DRep, Ada Pool Party, and your pool, PARTY".
+A delegator signals once. The one answer counts in their DRep's panel and in their pool's panel. Who may signal does not change: the wallet must be delegated to a DRep (D10). A wallet delegated to a pool but to no DRep is refused on the signal screen as today, with the reason and a link to choose a DRep. When the wallet is also delegated to a pool, the screen names both: "Your signal is shown to your DRep, Ada Pool Party, and your pool, PARTY". Under the choice the screen says: "You answer once per action. The one answer counts for your DRep, for your pool and in network sentiment." The option for a note to the DRep only adds: "Your pool, PARTY, sees your answer and not this note." (D16)
 
 A pool reads public notes in the panel's notes list. Private notes are not shown or counted for the pool; the panel says "3 private notes were sent to DReps only" so the figure is not hidden (D11).
 
@@ -228,7 +229,9 @@ On a single action, a voter of any role reads three signals, in this order:
 
 **Where.** On action review in the Voting Center, for all three roles, directly after the voting bodies' tally. On the public action page it is a card of its own directly after the Votes card in the main column, without F3 for visitors (confirmed 10 December 2026). It is not repeated per row in the queue or the ballot.
 
-**Layout.** From 1280 px signals 1 and 3 share the sentiment column, own delegators first; a committee member's column holds network sentiment alone. Below 1024 px the order is action, your delegators, voting bodies' votes, network sentiment, your vote. The two sentiment panels use the same parts and differ in their heading and base line ("412 delegators to you" / "1,318,200 wallets that may signal"), so they cannot be mistaken for each other.
+**Layout.** At 1280 px the left column runs action, voting bodies' votes, your delegators, network sentiment, beside the "Your vote" column. At 1536 px the middle column holds your delegators then network sentiment. A committee member has network sentiment alone in that place. Below 1024 px the order is action, your delegators, voting bodies' votes, network sentiment, your vote. The two sentiment panels use the same parts and differ in their heading and "Measured among" line, so they cannot be mistaken for each other (D16).
+
+**Not counted.** Under the panel, one line says what is left out and how many: wallets that signalled but are not delegated to a DRep, and the voting bodies' own survey answers (D16).
 
 **Notes.** Public notes from the whole network are listed under the panel, newest first, 20 at a time, with the same Hide and Report links.
 
