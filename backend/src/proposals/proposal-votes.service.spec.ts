@@ -1,5 +1,6 @@
 import { DRep, ScriptHash } from '@emurgo/cardano-serialization-lib-nodejs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Logger } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type {
@@ -133,7 +134,10 @@ function service(
   const parameters = () => sql.mock.calls[0][1] as unknown[];
   return { s, sql, read, parameters };
 }
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 describe('action votes from the Cardano gateway', () => {
   it('unknown action is 404, never an empty page or a vote read', async () => {
     const f = service({} as BlockfrostService);
@@ -153,10 +157,21 @@ describe('action votes from the Cardano gateway', () => {
     ] as const) {
       const f = service({} as BlockfrostService);
       f.read[method].mockRejectedValue(new Error('503'));
+      const warn = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
       await expect(
         f.s.list(id, proposalVotesQuerySchema.parse({ q: 'x' })),
       ).rejects.toMatchObject({ status: 503 });
       expect(f.sql).not.toHaveBeenCalled();
+      // The cached counts and committee reads warn in GatewayVotes; only the
+      // uncached voters page is logged here, so a failure warns once.
+      if (method === 'actionVoters')
+        expect(warn).toHaveBeenCalledExactlyOnceWith(
+          `Action votes unavailable for ${action.id} (503)`,
+        );
+      else expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
     }
   });
 

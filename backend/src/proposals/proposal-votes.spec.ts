@@ -12,6 +12,12 @@ describe('action vote contract', () => {
     });
     expect(proposalVotesQuerySchema.parse({ pageSize: '5' }).pageSize).toBe(5);
   });
+  it('names the refused control character in the search error', () => {
+    const result = proposalVotesQuerySchema.safeParse({ q: 'a\tb' });
+    expect(result.error?.issues[0]?.message).toBe(
+      'Search cannot contain control characters',
+    );
+  });
   it('accepts the longest search the gateway serves, trimmed', () => {
     const q = 'x'.repeat(128);
     expect(proposalVotesQuerySchema.parse({ q: ` ${q} ` }).q).toBe(q);

@@ -1,6 +1,7 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import {
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -23,6 +24,7 @@ import {
   type VotersPage,
 } from 'src/governance/gateway-votes';
 import { canonicalActionId, resolveActionId } from 'src/governance/action-id';
+import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import type { ProposalVotesQuery } from './proposal-votes.schemas';
 import { committeeVotesSql } from './proposal-votes.sql';
 
@@ -129,6 +131,8 @@ function memberCounts(members: Member[]): Count {
 
 @Injectable()
 export class ProposalVotesService {
+  private readonly logger = new Logger(ProposalVotesService.name);
+
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly chain: BlockfrostService,
@@ -148,14 +152,23 @@ export class ProposalVotesService {
     const read =
       query.body === 'committee'
         ? null
-        : this.votes.actionVoters(action, {
-            role: ROLE[query.body],
-            vote: query.vote,
-            q: query.q,
-            sort: query.sort,
-            page: query.page,
-            limit: query.pageSize,
-          });
+        : this.votes
+            .actionVoters(action, {
+              role: ROLE[query.body],
+              vote: query.vote,
+              q: query.q,
+              sort: query.sort,
+              page: query.page,
+              limit: query.pageSize,
+            })
+            .catch((error: unknown) => {
+              // The counts and committee reads are cached and warn in
+              // GatewayVotes; this page is not, so its failure is logged here.
+              this.logger.warn(
+                `Action votes unavailable for ${action.id} (${gatewayFailureReason(error)})`,
+              );
+              throw error;
+            });
     // An unfiltered page already counts its own tab.
     const filtered = query.vote !== undefined || query.q !== '';
     const tab = (body: 'dreps' | 'pools') =>

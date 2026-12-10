@@ -39,6 +39,8 @@ const count = z.number().int().nonnegative();
 const lovelace = z.string().regex(/^\d+$/);
 const epoch = z.number().int().nonnegative();
 const counts = z.object({ yes: count, no: count, abstain: count });
+const choice = z.enum(['yes', 'no', 'abstain']);
+const voterRole = z.enum(['drep', 'spo', 'constitutional_committee']);
 const tallyData = z.object({
   open: z.boolean(),
   power_epoch: epoch,
@@ -76,10 +78,10 @@ const voteRow = z.object({
   proposal_id: z.string().min(1),
   proposal_tx_hash: z.string().regex(/^[0-9a-f]{64}$/),
   proposal_cert_index: z.number().int().nonnegative(),
-  voter_role: z.enum(['drep', 'spo', 'constitutional_committee']),
+  voter_role: voterRole,
   voter: z.string().min(1),
   voter_has_script: z.boolean().nullable(),
-  vote: z.enum(['yes', 'no', 'abstain']),
+  vote: choice,
   counted: z.boolean(),
   epoch,
   slot: z.number().int().nonnegative(),
@@ -89,9 +91,8 @@ const voteRow = z.object({
   voting_power: lovelace.nullable(),
   power_epoch: epoch.nullable(),
 });
-const choice = z.enum(['yes', 'no', 'abstain']);
 const voterRow = z.object({
-  voter_role: z.enum(['drep', 'spo', 'constitutional_committee']),
+  voter_role: voterRole,
   voter: z.string().min(1),
   voter_has_script: z.boolean().nullable(),
   vote: choice,
@@ -299,6 +300,7 @@ export class GatewayVotes {
       pagination.limit !== limit ||
       data.length > limit ||
       counts.yes + counts.no + counts.abstain !== pagination.total ||
+      (vote && counts[vote] !== pagination.total) ||
       data.some((row) => row.voter_role !== role || (vote && row.vote !== vote))
     )
       throw new Error('Unexpected action voters page');

@@ -44,8 +44,9 @@ export function gatewayEnvelope<T>(
   network: string | undefined,
   numbered = false,
 ): GatewayGovernanceEnvelope<T> {
-  // Search and the governance activity routes serve the indexed view with
-  // `history: unverified`; every other native read still needs a verified history.
+  // Search, the governance activity routes and an action's voters list serve
+  // the indexed view with `history: unverified`; every other native read
+  // still needs a verified history.
   if (
     !hasGatewayProvenance(value, network, true, unverifiedHistory.test(route))
   )

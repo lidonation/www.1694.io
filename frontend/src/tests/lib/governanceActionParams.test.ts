@@ -8,6 +8,7 @@ import {
   actionVoteSorts,
   parseActionListParams,
   parseActionVotesParams,
+  votesSearch,
   writeActionListParams,
   writeActionVotesParams,
 } from '@/lib/governanceActionParams';
@@ -134,5 +135,16 @@ describe('governance action address state', () => {
     ).toBe('');
     const state = parseActionListParams({ q: 'ada', page: '2' }).state;
     expect(writeActionListParams(state, { q: 'ada' }).get('page')).toBe('2');
+  });
+
+  test('turns a pasted control character into a space the votes URL keeps', () => {
+    for (const [typed, q] of [
+      ['Ali\tce', 'Ali ce'],
+      ['\tAlice\u0000', 'Alice'],
+      ['  drep1x  ', 'drep1x'],
+    ]) {
+      expect(votesSearch(typed)).toBe(q);
+      expect(parseActionVotesParams({ q: votesSearch(typed) }).state.q).toBe(q);
+    }
   });
 });

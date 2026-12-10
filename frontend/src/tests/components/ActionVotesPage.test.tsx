@@ -253,3 +253,22 @@ test('surrounding search whitespace never navigates, resets paging or erases the
     vi.useRealTimers();
   }
 });
+
+test('a pasted control character searches as a space instead of erasing the draft', async () => {
+  vi.useFakeTimers();
+  try {
+    view();
+    const input = screen.getByRole('searchbox', {
+      name: 'Search by name or ID',
+    });
+    fireEvent.input(input, { target: { value: 'Ali\tce' } });
+    act(() => vi.advanceTimersByTime(400));
+    expect(nav.push).toHaveBeenLastCalledWith(
+      expect.stringContaining('?q=Ali+ce'),
+      { scroll: false },
+    );
+    expect(input).toHaveValue('Ali\tce');
+  } finally {
+    vi.useRealTimers();
+  }
+});
