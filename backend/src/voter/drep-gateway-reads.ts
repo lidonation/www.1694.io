@@ -18,14 +18,12 @@ export const DELEGATION_HISTORY_COVERAGE = {
   reason: 'deregistrations_unavailable',
 } as const;
 
-/** A DRep's newest votes are asked about again at most this often. */
-export const DREP_VOTES_REFRESH_MS = 60_000;
 const NAME_TTL_MS = 10 * 60_000;
 const PAGE = 100;
 const MAX_PAGES = 200;
 /**
- * DReps whose votes or name are held in memory. Impact pages accept any DRep ID,
- * so the oldest entry makes room rather than letting the maps grow per ID asked.
+ * DReps whose name is held in memory. Impact pages accept any DRep ID, so the
+ * oldest entry makes room rather than letting the map grow per ID asked.
  */
 export const MAX_HELD_DREPS = 2048;
 
@@ -45,17 +43,6 @@ const delegationRow = z.object({
   epoch: count,
   slot: count,
   at: z.string().min(1),
-});
-const voteRow = z.object({
-  tx_hash: hash,
-  cert_index: count,
-  proposal_tx_hash: hash,
-  proposal_cert_index: count,
-  voter: z.string().min(1),
-  vote: z.enum(['yes', 'no', 'abstain']),
-  epoch: count,
-  slot: count,
-  voted_at: z.string().min(1),
 });
 
 /** One DRep vote as cast on chain; a later vote on the same action replaces it. */
@@ -154,38 +141,18 @@ export async function readDelegationCertificates(
 }
 
 /**
- * DRep votes and names read from the Cardano gateway. Each DRep's votes are read
- * whole from the gateway and held in memory for a minute; nothing is copied into
- * a shared cache. Names are held in memory for a few minutes.
+ * DRep names read from the Cardano gateway and held in memory for a few
+ * minutes. Votes are not read here: Impact asks the gateway for just the page
+ * it shows (`direct-impact-votes.ts`, `stake-impact-votes.ts`).
  */
 @Injectable()
 export class DrepGatewayReads {
-  private readonly voteMemo = new Map<
-    string,
-    { until: number; value: Promise<DrepVote[]> }
-  >();
   private readonly nameMemo = new Map<
     string,
     { until: number; value: string | null }
   >();
 
   constructor(private readonly chain: BlockfrostService) {}
-
-  /** Every vote the DRep cast, in chain order. */
-  votes(drepId: string): Promise<DrepVote[]> {
-    const key = drepIdAliasKey(drepId);
-    const memo = this.voteMemo.get(key);
-    if (memo && Date.now() < memo.until) return memo.value;
-    const entry = { until: Infinity, value: this.readVotes(drepId) };
-    hold(this.voteMemo, key, entry);
-    entry.value.then(
-      () => (entry.until = Date.now() + DREP_VOTES_REFRESH_MS),
-      () => {
-        if (this.voteMemo.get(key) === entry) this.voteMemo.delete(key);
-      },
-    );
-    return entry.value;
-  }
 
   /** Given names by DRep ID; one that cannot be read is null. */
   async names(ids: string[]): Promise<Map<string, string | null>> {
@@ -213,54 +180,4 @@ export class DrepGatewayReads {
     hold(this.nameMemo, id, { until: Date.now() + NAME_TTL_MS, value });
     return value;
   }
-
-  /**
-   * Every vote the DRep cast, oldest first. Impact matches each vote's slot to
-   * delegation periods and keeps revisions, which the paged voting record lacks.
-   */
-  private async readVotes(drepId: string): Promise<DrepVote[]> {
-    const votes: DrepVote[] = [];
-    const seen = new Set<string>();
-    let after: string | null = null;
-    for (let page = 0; page === 0 || after; page++) {
-      if (page >= MAX_PAGES)
-        throw new GatewayGovernanceUnavailable('votes', null);
-      if (after) {
-        if (seen.has(after))
-          throw new GatewayGovernanceUnavailable(
-            'votes',
-            200,
-            'repeated_cursor',
-          );
-        seen.add(after);
-      }
-      const answer = await this.chain.readGatewayGovernance<unknown>('votes', {
-        voter_role: 'drep',
-        voter: drepId,
-        order: 'desc',
-        limit: PAGE,
-        ...(after ? { after } : {}),
-      });
-      for (const row of z.array(voteRow).parse(answer.data))
-        votes.push(toVote(row));
-      after = answer.next_cursor ?? null;
-    }
-    return votes.reverse();
-  }
-}
-
-function toVote(row: z.infer<typeof voteRow>): DrepVote {
-  const chainId = credentialHex(row.voter);
-  if (!chainId) throw new GatewayGovernanceUnavailable('votes', 200);
-  return {
-    action: `${row.proposal_tx_hash}#${row.proposal_cert_index}`,
-    drep_id: row.voter,
-    chain_id: chainId,
-    tx_hash: row.tx_hash,
-    index: row.cert_index,
-    slot: String(row.slot),
-    epoch: row.epoch,
-    timestamp: new Date(row.voted_at).toISOString(),
-    vote: row.vote,
-  };
 }

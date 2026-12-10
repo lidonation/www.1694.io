@@ -259,10 +259,18 @@ export class BlockfrostService {
         ?.response?.status;
       if (status === 400)
         throw new HttpException('Cardano request rejected', 400);
-      this.logger.warn(
-        `Gateway ${route} unavailable status=${typeof status === 'number' ? status : 'none'}`,
-      );
-      throw new HttpException('Gateway voting data is unavailable', 503);
+      // A 404 is an answer (a DRep the record has never seen), not an outage.
+      if (status !== 404)
+        this.logger.warn(
+          `Gateway ${route} unavailable status=${typeof status === 'number' ? status : 'none'}`,
+        );
+      // The cause keeps the gateway status, so a caller can tell an unknown DRep (404).
+      throw new HttpException('Gateway voting data is unavailable', 503, {
+        cause: new GatewayGovernanceUnavailable(
+          route,
+          typeof status === 'number' ? status : null,
+        ),
+      });
     }
   }
 

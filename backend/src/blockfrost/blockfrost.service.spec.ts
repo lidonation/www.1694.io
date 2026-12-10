@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import type { DataSource } from 'typeorm';
-import { HttpException } from '@nestjs/common';
+import { HttpException, Logger } from '@nestjs/common';
 import { RequestBudget, ProviderDeferred } from './request-budget';
 import { ConfigService } from '@nestjs/config';
 import { of, throwError } from 'rxjs';
@@ -213,6 +213,24 @@ describe('Cardano gateway routing', () => {
       }),
     );
     expect(budget.acquire).toHaveBeenCalledExactlyOnceWith('shared', false);
+  });
+
+  it('keeps the gateway status of an unknown DRep behind the 503, without an outage warning', async () => {
+    const { service, http } = setup();
+    const warn = vi.spyOn(Logger.prototype, 'warn');
+    http.get.mockReturnValue(throwError(() => ({ response: { status: 404 } })));
+    await expect(
+      service.getGatewayDrepVotingData(
+        'drep-voting-record',
+        'limit=5&offset=0',
+        'drep1test',
+      ),
+    ).rejects.toMatchObject({
+      status: 503,
+      cause: { route: 'drep-voting-record', status: 404 },
+    });
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it.each([

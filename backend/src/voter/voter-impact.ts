@@ -6,6 +6,7 @@ import type {
 import { drepAliasKey, drepIdAliasKey } from 'src/governance/drep-stake.util';
 import type { GatewayAction } from 'src/governance/gateway-actions';
 import type { DrepVote } from './drep-gateway-reads';
+import type { DirectImpactPage, DirectImpactVote } from './direct-impact-votes';
 
 export interface QueryPeriod extends ImpactPeriod {
   key: string;
@@ -79,8 +80,6 @@ export interface ImpactMatchInput {
   votes: DrepVote[];
   actions: Map<string, GatewayAction>;
   names: Map<string, string | null>;
-  /** A DRep read directly, without delegation periods. */
-  direct: string | null;
   filter: string | null;
   chainEpoch: number | null;
   limit: number;
@@ -170,7 +169,7 @@ const byNewest = (a: Matched, b: Matched) =>
  * plus the actions automatic-option periods counted, newest first.
  */
 export function matchImpactVotes(input: ImpactMatchInput): ImpactQueryResult {
-  const { periods, actions, names, direct, filter, chainEpoch } = input;
+  const { periods, actions, names, filter, chainEpoch } = input;
   const filterKey = filter ? drepIdAliasKey(filter) : null;
   const latest = new Map<string, DrepVote>();
   for (const vote of input.votes)
@@ -181,14 +180,13 @@ export function matchImpactVotes(input: ImpactMatchInput): ImpactQueryResult {
     const action = actions.get(vote.action);
     if (!action) continue;
     const voterKey = eventKey(vote);
-    const matches: Array<QueryPeriod | null> = direct
-      ? [null]
-      : periods.filter((p) => withinPeriod(vote, voterKey, p));
-    for (const period of matches) {
+    for (const period of periods.filter((p) =>
+      withinPeriod(vote, voterKey, p),
+    )) {
       if (
         filter &&
         vote.drep_id !== filter &&
-        period?.drep_id !== filter &&
+        period.drep_id !== filter &&
         voterKey !== filterKey
       )
         continue;
@@ -201,9 +199,9 @@ export function matchImpactVotes(input: ImpactMatchInput): ImpactQueryResult {
         block_time: vote.timestamp,
         vote_epoch: vote.epoch,
         tx_hash: vote.tx_hash,
-        drep_id: period?.drep_id ?? vote.drep_id,
-        drep_name: period?.drep_name ?? names.get(vote.drep_id) ?? null,
-        period_id: period?.id ?? null,
+        drep_id: period.drep_id,
+        drep_name: period.drep_name ?? names.get(vote.drep_id) ?? null,
+        period_id: period.id,
         voter_key: voterKey,
         automatic_kind: null,
         sort_epoch: vote.epoch,
@@ -212,7 +210,7 @@ export function matchImpactVotes(input: ImpactMatchInput): ImpactQueryResult {
   }
 
   const counted: Matched[] = [];
-  if (!direct && !filter)
+  if (!filter)
     for (const period of periods) {
       if (!period.usable || period.kind === 'drep') continue;
       for (const action of actions.values()) {
@@ -288,6 +286,79 @@ export function matchImpactVotes(input: ImpactMatchInput): ImpactQueryResult {
           ...row
         }) => row,
       ),
+  };
+}
+
+/**
+ * Lifecycle and proposal text from the voting record, for an action the action
+ * list does not have yet. Its `anchor_url` is the vote's rationale, not the
+ * proposal's, so there is no metadata URL.
+ */
+const recordLifecycle = (v: DirectImpactVote) => ({
+  proposal_id: v.id,
+  proposal_tx_hash: v.tx_hash,
+  cert_index: v.cert_index,
+  governance_type: v.governance_type,
+  metadata:
+    v.title || v.abstract || v.proposal_rationale
+      ? {
+          body: {
+            title: v.title,
+            abstract: v.abstract,
+            rationale: v.proposal_rationale,
+          },
+        }
+      : null,
+  metadata_url: null,
+  expiration_epoch: v.expiration_epoch,
+  ratified_epoch: v.ratified_epoch,
+  enacted_epoch: v.enacted_epoch,
+  dropped_epoch: v.dropped_epoch,
+  expired_epoch: v.expired_epoch,
+});
+
+/**
+ * Impact for a DRep read directly. The gateway already paged its latest cast
+ * votes and counted them, so rows keep that order and the total is the
+ * gateway's; there are no delegation periods or automatic rows.
+ */
+export function directImpactResult(input: {
+  drepId: string;
+  page: DirectImpactPage;
+  actions: Map<string, GatewayAction>;
+  name: string | null;
+}): ImpactQueryResult {
+  const { drepId, page, actions, name } = input;
+  return {
+    total_items: page.total,
+    actions: page.total,
+    by_drep: page.total
+      ? [
+          {
+            voter_key: drepIdAliasKey(drepId),
+            drep_id: drepId,
+            drep_name: name,
+            actions: page.total,
+          },
+        ]
+      : [],
+    by_automatic: [],
+    rows: page.rows.map((vote) => {
+      const action = actions.get(`${vote.tx_hash}#${vote.cert_index}`);
+      return {
+        ...(action ? lifecycle(action) : recordLifecycle(vote)),
+        row_kind: 'cast',
+        voter: drepId,
+        counted_epoch: null,
+        vote: vote.vote,
+        block_time: new Date(vote.vote_time).toISOString(),
+        vote_epoch: vote.vote_epoch,
+        tx_hash: vote.vote_tx_hash,
+        drep_id: drepId,
+        drep_name: name,
+        period_id: null,
+      };
+    }),
   };
 }
 

@@ -14,9 +14,11 @@ import {
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import {
   currentImpactKey,
+  directImpactResult,
   matchImpactVotes,
   mapImpactVote,
 } from './voter-impact';
+import { readDirectImpactPage } from './direct-impact-votes';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { loadStakeVoter } from './stake-voter';
 import { stakeAddressBech32 } from './stake-address';
@@ -291,11 +293,23 @@ export class VoterService {
         (p) =>
           p.usable && p.kind === 'drep' && (!filterKey || p.key === filterKey),
       );
+      const offset = (currentPage - 1) * itemsPerPage;
+      // A filter naming another DRep leaves a direct DRep nothing to show.
+      const directPage =
+        direct && (!filterKey || filterKey === drepIdAliasKey(direct))
+          ? readDirectImpactPage(
+              this.blockfrostService,
+              direct,
+              offset,
+              itemsPerPage,
+            )
+          : { rows: [], total: 0 };
       const stakeVotes = hasDrepPeriod
         ? readStakeImpactVotes(this.blockfrostService, voterIdentity)
         : [];
-      const [votes, names] = await Promise.all([
-        direct ? this.dreps.votes(direct) : stakeVotes,
+      const [votes, page, names] = await Promise.all([
+        stakeVotes,
+        directPage,
         this.dreps.names(
           direct ? [direct] : queryPeriods.map((p) => p.drep_id),
         ),
@@ -306,17 +320,23 @@ export class VoterService {
         ({ key: _key, start_slot: _start, end_slot: _end, ...period }) =>
           period,
       );
-      const result = matchImpactVotes({
-        periods: queryPeriods,
-        votes,
-        actions: snapshot.byRef,
-        names,
-        direct,
-        filter: drep ?? null,
-        chainEpoch: snapshot.epoch,
-        limit: itemsPerPage,
-        offset: (currentPage - 1) * itemsPerPage,
-      });
+      const result = direct
+        ? directImpactResult({
+            drepId: direct,
+            page,
+            actions: snapshot.byRef,
+            name: names.get(direct) ?? null,
+          })
+        : matchImpactVotes({
+            periods: queryPeriods,
+            votes,
+            actions: snapshot.byRef,
+            names,
+            filter: drep ?? null,
+            chainEpoch: snapshot.epoch,
+            limit: itemsPerPage,
+            offset,
+          });
       const pageActions = [
         ...new Map(
           result.rows.map((row) => [
@@ -387,7 +407,12 @@ export class VoterService {
         data: result.rows.map((row) => ({
           ...tallies.get(row.proposal_id),
           ...mapImpactVote(
-            { ...row, metadata: documentOf(documents.get(row.proposal_id)) },
+            {
+              ...row,
+              // An unlisted action has no anchor read; keep the record's text.
+              metadata:
+                documentOf(documents.get(row.proposal_id)) ?? row.metadata,
+            },
             periods,
           ),
         })),
