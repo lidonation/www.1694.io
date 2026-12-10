@@ -6,7 +6,7 @@ import type {
   GatewayAction,
   GatewayActions,
 } from 'src/governance/gateway-actions';
-import type { GatewayVote, GatewayVotes } from 'src/governance/gateway-votes';
+import type { GatewayVoter, GatewayVotes } from 'src/governance/gateway-votes';
 import { ProposalVotesService } from './proposal-votes.service';
 import { proposalVotesQuerySchema } from './proposal-votes.schemas';
 import { bech32 } from 'bech32';
@@ -81,45 +81,48 @@ const committeeAt = (epoch: number, members: Member[]) => ({
   proposal_id: null,
   members,
 });
-const cast = (
-  role: GatewayVote['voter_role'],
-  voter: string,
-  vote: GatewayVote['vote'],
+const voter = (
+  role: GatewayVoter['voter_role'],
+  id: string,
+  vote: GatewayVoter['vote'],
   epoch: number,
-  overrides: Partial<GatewayVote> = {},
-): GatewayVote => ({
-  tx_hash: 'cd'.repeat(32),
-  cert_index: 0,
-  proposal_id: action.id,
-  proposal_tx_hash: hash,
-  proposal_cert_index: 0,
+  overrides: Partial<GatewayVoter> = {},
+): GatewayVoter => ({
   voter_role: role,
-  voter,
+  voter: id,
   voter_has_script: role === 'spo' ? null : false,
   vote,
-  counted: true,
+  block_time: `2026-01-0${epoch}T00:00:00Z`,
   epoch,
-  slot: epoch,
-  voted_at: '2026-01-01T00:00:00Z',
+  tx_hash: 'cd'.repeat(32),
   anchor_url: null,
   anchor_hash: null,
   voting_power: role === 'drep' ? '100' : null,
   power_epoch: 5,
+  replaced: null,
+  name: null,
+  ticker: null,
   ...overrides,
 });
+const tally = (yes: number, no = 0, abstain = 0) => ({ yes, no, abstain });
 function service(
   chain: BlockfrostService,
-  votes: GatewayVote[] = [],
-  rows: unknown = { total: 0, items: [], counts: {} },
+  {
+    page = { rows: [], total: 0, counts: tally(0) },
+    committee = [] as GatewayVoter[],
+    rows = { total: 0, items: [] },
+  } = {},
 ) {
   const sql = vi.fn().mockResolvedValue([rows]);
   const actions = {
     find: vi.fn((ref: string) => Promise.resolve(ref === id ? action : null)),
   };
   const read = {
-    actionVotes: vi.fn((_: GatewayAction, role: string) =>
-      Promise.resolve(votes.filter((v) => v.voter_role === role)),
+    actionVoters: vi.fn(() => Promise.resolve(page)),
+    voterCounts: vi.fn((_: GatewayAction, role: string) =>
+      Promise.resolve(role === 'drep' ? tally(4, 2) : tally(1)),
     ),
+    committeeVoters: vi.fn(() => Promise.resolve(committee)),
   };
   const s = new ProposalVotesService(
     { query: sql } as unknown as DataSource,
@@ -137,44 +140,148 @@ describe('action votes from the Cardano gateway', () => {
     await expect(f.s.list(`${'cd'.repeat(32)}#1`, query)).rejects.toMatchObject(
       { status: 404 },
     );
-    expect(f.read.actionVotes).not.toHaveBeenCalled();
+    expect(f.read.actionVoters).not.toHaveBeenCalled();
+    expect(f.read.committeeVoters).not.toHaveBeenCalled();
   });
 
-  it('answers 503 when the gateway cannot read the votes', async () => {
-    const f = service({} as BlockfrostService);
-    f.read.actionVotes.mockRejectedValue(new Error('503'));
-    await expect(f.s.list(id, query)).rejects.toMatchObject({ status: 503 });
-    expect(f.sql).not.toHaveBeenCalled();
+  it('answers 503 when the gateway cannot read the voters', async () => {
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
+    for (const method of [
+      'actionVoters',
+      'voterCounts',
+      'committeeVoters',
+    ] as const) {
+      const f = service({} as BlockfrostService);
+      f.read[method].mockRejectedValue(new Error('503'));
+      await expect(
+        f.s.list(id, proposalVotesQuerySchema.parse({ q: 'x' })),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(f.sql).not.toHaveBeenCalled();
+    }
   });
 
-  it('pages each voter by its latest vote and the vote it replaced', async () => {
+  it('serves a DRep page from one gateway voters page, never a vote walk', async () => {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
     const drep = key('drep', 0x22, 3);
-    const f = service({} as BlockfrostService, [
-      cast('drep', drep, 'no', 4),
-      cast('drep', drep, 'yes', 5, { voting_power: '7' }),
-      cast('spo', 'pool1', 'abstain', 5),
-    ]);
-    const result = await f.s.list(id, proposalVotesQuerySchema.parse({}));
-    expect(result).toMatchObject({ id: action.id });
-    const [rows, members] = f.parameters() as [string, string];
-    expect(JSON.parse(rows)).toEqual([
-      expect.objectContaining({
-        voter: drep,
-        voter_hash: '03'.repeat(28),
+    const f = service({} as BlockfrostService, {
+      page: {
+        rows: [
+          voter('drep', drep, 'yes', 5, {
+            voting_power: '7',
+            replaced: { vote: 'no', epoch: 4 },
+            name: 'Ada',
+            anchor_url: 'ipfs://why',
+            anchor_hash: 'ef'.repeat(32),
+          }),
+          voter('drep', key('drep', 0x22, 4), 'no', 5, { voting_power: null }),
+        ],
+        total: 12,
+        counts: tally(7, 5),
+      },
+    });
+    const result = await f.s.list(
+      id,
+      proposalVotesQuerySchema.parse({
+        page: '2',
+        pageSize: '2',
+        sort: 'newest',
+      }),
+    );
+    expect(f.read.actionVoters).toHaveBeenCalledExactlyOnceWith(action, {
+      role: 'drep',
+      vote: undefined,
+      q: '',
+      sort: 'newest',
+      page: 2,
+      limit: 2,
+    });
+    expect(f.sql).not.toHaveBeenCalled();
+    expect(result).toMatchObject({
+      id: action.id,
+      meta: { totalItems: 12, currentPage: 2, itemsPerPage: 2, totalPages: 6 },
+      counts: {
+        dreps: { yes: 7, no: 5, abstain: 0, didNotVote: 0 },
+        pools: { yes: 1, didNotVote: 0 },
+        committee: null,
+      },
+      committeeState: 'unavailable',
+    });
+    expect(result.items).toEqual([
+      {
+        voterId: drep,
+        name: 'Ada',
+        ticker: null,
+        isScript: false,
         vote: 'yes',
-        power: '7',
-        power_epoch: 5,
-        script: false,
-        replaced: { vote: 'no', epoch: 4 },
-      }),
+        votingPowerLovelace: '7',
+        powerEpoch: 5,
+        powerSource: 'stored_vote',
+        epoch: 5,
+        date: '2026-01-05T00:00:00Z',
+        txHash: 'cd'.repeat(32),
+        rationale: { url: 'ipfs://why', hash: 'ef'.repeat(32) },
+        replacedVote: { vote: 'no', epoch: 4 },
+      },
       expect.objectContaining({
-        voter: 'pool1',
-        vote: 'abstain',
-        replaced: null,
+        vote: 'no',
+        votingPowerLovelace: null,
+        powerEpoch: null,
+        powerSource: null,
       }),
     ]);
-    expect(JSON.parse(members)).toEqual([]);
+    // The unfiltered page counts its own tab; only the other tab is counted.
+    expect(f.read.voterCounts).toHaveBeenCalledExactlyOnceWith(action, 'spo');
+  });
+
+  it('passes filters to the gateway and keeps every tab count unfiltered', async () => {
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
+    const f = service({} as BlockfrostService, {
+      page: {
+        rows: [voter('spo', 'pool1x', 'abstain', 5, { ticker: 'ADA' })],
+        total: 1,
+        counts: tally(0, 0, 1),
+      },
+    });
+    const result = await f.s.list(
+      id,
+      proposalVotesQuerySchema.parse({
+        body: 'pools',
+        vote: 'abstain',
+        q: ' ada ',
+      }),
+    );
+    expect(f.read.actionVoters).toHaveBeenCalledExactlyOnceWith(
+      action,
+      expect.objectContaining({ role: 'spo', vote: 'abstain', q: 'ada' }),
+    );
+    expect(
+      f.read.voterCounts.mock.calls.map(([, role]) => role).sort(),
+    ).toEqual(['drep', 'spo']);
+    expect(result).toMatchObject({
+      meta: { totalItems: 1 },
+      counts: { dreps: { yes: 4, no: 2 }, pools: { yes: 1, abstain: 0 } },
+      items: [{ voterId: 'pool1x', ticker: 'ADA', isScript: null }],
+    });
+  });
+
+  it('decodes the script flag when the gateway row carries none', async () => {
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
+    const script = ScriptHash.from_hex('11'.repeat(28));
+    const drep = DRep.new_script_hash(script);
+    const voterId = drep.to_bech32(true);
+    drep.free();
+    script.free();
+    const f = service({} as BlockfrostService, {
+      page: {
+        rows: [voter('drep', voterId, 'yes', 5, { voter_has_script: null })],
+        total: 1,
+        counts: tally(1),
+      },
+    });
+    expect(
+      (await f.s.list(id, proposalVotesQuerySchema.parse({}))).items[0]
+        .isScript,
+    ).toBe(true);
   });
 
   it('missing membership is explicitly unavailable rather than a false zero', async () => {
@@ -186,9 +293,11 @@ describe('action votes from the Cardano gateway', () => {
     );
     expect(await f.s.list(id, query)).toMatchObject({
       committeeState: 'unavailable',
-      counts: { committee: null, dreps: { yes: 0 } },
+      counts: { committee: null, dreps: { yes: 4 } },
       items: [],
     });
+    expect(f.read.actionVoters).not.toHaveBeenCalled();
+    expect(f.sql).not.toHaveBeenCalled();
   });
 
   it('uses the deciding epoch and filters out expired and resigned members only', async () => {
@@ -205,31 +314,14 @@ describe('action votes from the Cardano gateway', () => {
     );
     expect(await f.s.list(id, query)).toMatchObject({
       committeeState: 'available',
-      counts: { committee: { didNotVote: 0 } },
+      counts: { committee: { yes: 0, didNotVote: 1 } },
     });
-    const [, members, network, epoch] = f.parameters();
+    expect(f.read.actionVoters).not.toHaveBeenCalled();
+    const [members, network, epoch] = f.parameters();
     expect([network, epoch]).toEqual(['preview', 5]);
     expect(JSON.parse(members as string)).toEqual([
       expect.objectContaining({ voter: cold1.cold_id, vote: null }),
     ]);
-  });
-
-  it('decodes the script flag when the gateway row carries none', async () => {
-    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
-    const script = ScriptHash.from_hex('11'.repeat(28));
-    const drep = DRep.new_script_hash(script);
-    const voterId = drep.to_bech32(true);
-    drep.free();
-    script.free();
-    const f = service({} as BlockfrostService, [], {
-      total: 1,
-      items: [{ voterId, isScript: null }],
-      counts: {},
-    });
-    expect(
-      (await f.s.list(id, proposalVotesQuerySchema.parse({}))).items[0]
-        .isScript,
-    ).toBe(true);
   });
 
   it('resolves a vote cast with a since-rotated hot key to its member', async () => {
@@ -249,14 +341,22 @@ describe('action votes from the Cardano gateway', () => {
     );
     const f = service(
       { readGatewayGovernance: read } as unknown as BlockfrostService,
-      [
-        cast('constitutional_committee', hotAt(3), 'no', 3),
-        cast('constitutional_committee', hotAt(4), 'yes', 4),
-      ],
+      {
+        committee: [
+          voter('constitutional_committee', hotAt(3), 'no', 3),
+          voter('constitutional_committee', hotAt(4), 'yes', 4, {
+            replaced: { vote: 'abstain', epoch: 2 },
+          }),
+        ],
+      },
     );
-    expect((await f.s.list(id, query)).committeeState).toBe('available');
+    const result = await f.s.list(id, query);
+    expect(result).toMatchObject({
+      committeeState: 'available',
+      counts: { committee: { yes: 1, no: 0, didNotVote: 0 } },
+    });
     expect(read).toHaveBeenCalledWith('committee', { epoch: 4 });
-    const [row] = JSON.parse(f.parameters()[1] as string) as Array<{
+    const [row] = JSON.parse(f.parameters()[0] as string) as Array<{
       voter: string;
       vote: string;
       replaced: unknown;

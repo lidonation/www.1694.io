@@ -69,9 +69,11 @@ describe('governance action address state', () => {
         q: 'a'.repeat(513),
       }).dropped.sort(),
     ).toEqual(['q', 'type']);
-    expect(parseActionVotesParams({ q: 'a'.repeat(201) }).dropped).toEqual([
-      'q',
-    ]);
+    for (const q of ['a'.repeat(129), 'a\u0007b'])
+      expect(parseActionVotesParams({ q }).dropped).toEqual(['q']);
+    expect(parseActionVotesParams({ q: ` ${'a'.repeat(128)} ` }).state.q).toBe(
+      'a'.repeat(128),
+    );
   });
   test.each([
     '0',

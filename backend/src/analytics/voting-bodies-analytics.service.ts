@@ -274,8 +274,9 @@ export class VotingBodiesAnalyticsService {
   }
 
   /**
-   * The tally has committee counts but not vote epochs. Keep the cached walk:
-   * every counted vote can require its own epoch to resolve the hot credential.
+   * The tally has committee counts but not vote epochs, and the voters list
+   * has no `counted` flag. Keep the cached committee walk: every counted vote
+   * can require its own epoch to resolve the hot credential.
    */
   private async committeeVoteEpochs(
     ledger: ActionSnapshot,
@@ -286,7 +287,7 @@ export class VotingBodiesAnalyticsService {
       const lists = await mapBounded(actions, (a) => {
         const action = byId.get(a.id);
         return action
-          ? this.votes.actionVotes(action, 'constitutional_committee')
+          ? this.votes.committeeVotes(action)
           : Promise.resolve<GatewayVote[]>([]);
       });
       return lists

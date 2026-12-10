@@ -18,6 +18,7 @@ import {
   actionVotes,
   writeActionVotesParams,
   type ActionVotesState,
+  VOTES_QUERY_MAX,
 } from '@/lib/governanceActionParams';
 import { votesCast } from '@/lib/actionVoters';
 import { VotingBodySwitch } from './VotingBodySwitch';
@@ -183,7 +184,7 @@ export function ActionVotesPage({
             label={t('search')}
             placeholder={t('search')}
             value={draft}
-            maxLength={200}
+            maxLength={VOTES_QUERY_MAX}
             onValueChange={(value) => {
               setDraft(value);
               if (!composing.current) search(value);

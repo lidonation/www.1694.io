@@ -8,7 +8,11 @@ import {
   type GatewayAction,
   type GatewayActions,
 } from './gateway-actions';
-import { GatewayVotes, type GatewayVote } from './gateway-votes';
+import {
+  GatewayVotes,
+  type GatewayVote,
+  type GatewayVoter,
+} from './gateway-votes';
 import { loadGovernanceTallies } from './governance-tally-source';
 
 const TX = 'ab'.repeat(32);
@@ -105,6 +109,43 @@ const vote = (
   anchor_hash: null,
   voting_power: role === 'drep' ? '100' : null,
   power_epoch: epoch,
+});
+const voter = (
+  role: GatewayVoter['voter_role'],
+  id: string,
+  choice: GatewayVoter['vote'],
+  overrides: Partial<GatewayVoter> = {},
+): GatewayVoter => ({
+  voter_role: role,
+  voter: id,
+  voter_has_script: role === 'spo' ? null : false,
+  vote: choice,
+  block_time: '2026-01-01T00:00:00Z',
+  epoch: 15,
+  tx_hash: 'cd'.repeat(32),
+  anchor_url: null,
+  anchor_hash: null,
+  voting_power: role === 'drep' ? '100' : null,
+  power_epoch: 17,
+  replaced: null,
+  name: null,
+  ticker: null,
+  ...overrides,
+});
+const choices = (data: GatewayVoter[]) => ({
+  yes: data.filter((v) => v.vote === 'yes').length,
+  no: data.filter((v) => v.vote === 'no').length,
+  abstain: data.filter((v) => v.vote === 'abstain').length,
+});
+const voters = (
+  data: GatewayVoter[],
+  { page = 1, limit = 100, total = data.length, counts = choices(data) } = {},
+) => ({
+  ...envelope(data),
+  next_cursor: undefined,
+  history: 'unverified',
+  pagination: { page, limit, total, total_pages: Math.ceil(total / limit) },
+  counts,
 });
 const member = (cold: number, h: number) => ({
   cold_id: key('cc_cold', 0x12, cold),
@@ -490,14 +531,119 @@ describe('action tallies from the Cardano gateway', () => {
     }
   });
 
-  it('follows every page of votes until the cursor ends', async () => {
+  it('walks every committee vote page, for the counted flag the voters list lacks', async () => {
     const a = action(0);
     const rows = Array.from({ length: 230 }, (_, i) =>
-      vote(a, 'drep', `drep${i}`, 'yes', 15, i + 1),
+      vote(a, 'constitutional_committee', hot(i % 7), 'yes', 15, i + 1),
     );
     const f = setup([a], rows);
-    expect(await f.service.actionVotes(a, 'drep')).toHaveLength(230);
-    expect(f.routes().filter((r) => r === 'votes:drep')).toHaveLength(3);
+    expect(await f.service.committeeVotes(a)).toHaveLength(230);
+    expect(
+      f.routes().filter((r) => r === 'votes:constitutional_committee'),
+    ).toHaveLength(3);
+  });
+
+  it('reads one numbered voters page with every filter in a single request', async () => {
+    const a = open(0);
+    const f = setup([a]);
+    const row = voter('drep', 'drep1x', 'no', {
+      replaced: { vote: 'yes', epoch: 14 },
+      name: 'Ada',
+    });
+    f.read.mockResolvedValueOnce(
+      voters([row], {
+        page: 3,
+        limit: 10,
+        total: 21,
+        counts: { yes: 0, no: 1, abstain: 20 },
+      }),
+    );
+    await expect(
+      f.service.actionVoters(a, {
+        role: 'drep',
+        vote: 'no',
+        q: 'ada',
+        sort: 'newest',
+        page: 3,
+        limit: 10,
+      }),
+    ).resolves.toEqual({
+      rows: [row],
+      total: 21,
+      counts: { yes: 0, no: 1, abstain: 20 },
+    });
+    expect(f.read).toHaveBeenCalledExactlyOnceWith(`proposals/${TX}/0/voters`, {
+      role: 'drep',
+      vote: 'no',
+      q: 'ada',
+      sort: 'newest',
+      page: 3,
+      limit: 10,
+    });
+  });
+
+  it('rejects a voters page that does not answer the request', async () => {
+    const a = open(0);
+    const f = setup([a]);
+    const yes = voter('drep', 'drep1x', 'yes');
+    const answers = [
+      voters([voter('spo', 'pool1x', 'yes')]),
+      voters([yes], { page: 2 }),
+      { ...voters([yes]), counts: { yes: 2, no: 0, abstain: 0 } },
+      voters([yes, yes], { limit: 1 }),
+    ];
+    for (const answer of answers) {
+      f.read.mockResolvedValueOnce(answer);
+      await expect(
+        f.service.actionVoters(a, { role: 'drep', limit: 100 }),
+      ).rejects.toThrow('Unexpected action voters page');
+    }
+    f.read.mockResolvedValueOnce(voters([yes]));
+    await expect(
+      f.service.actionVoters(a, { role: 'drep', vote: 'no' }),
+    ).rejects.toThrow('Unexpected action voters page');
+  });
+
+  it('counts a tab with one one-row read, kept for good once the action closes', async () => {
+    const a = action(0);
+    const f = setup([a]);
+    f.read.mockResolvedValueOnce(
+      voters([voter('spo', 'pool1x', 'yes')], { limit: 1, total: 1 }),
+    );
+    const counts = { yes: 1, no: 0, abstain: 0 };
+    expect(await f.service.voterCounts(a, 'spo')).toEqual(counts);
+    expect(await f.service.voterCounts(a, 'spo')).toEqual(counts);
+    expect(f.read).toHaveBeenCalledExactlyOnceWith(`proposals/${TX}/0/voters`, {
+      role: 'spo',
+      sort: 'power',
+      page: 1,
+      limit: 1,
+    });
+    expect(f.store.get(`voter-counts:${actionRef(a)}:spo`)).toEqual(counts);
+  });
+
+  it('reads every committee voter in one page and refuses a list that needs more', async () => {
+    const a = open(0);
+    const f = setup([a]);
+    const row = voter('constitutional_committee', hot(7), 'yes');
+    f.read.mockResolvedValueOnce(voters([row]));
+    expect(await f.service.committeeVoters(a)).toEqual([row]);
+    expect(f.read).toHaveBeenCalledExactlyOnceWith(`proposals/${TX}/0/voters`, {
+      role: 'constitutional_committee',
+      sort: 'oldest',
+      page: 1,
+      limit: 100,
+    });
+    const b = open(1);
+    f.read.mockResolvedValueOnce(
+      voters([row], {
+        total: 101,
+        counts: { yes: 101, no: 0, abstain: 0 },
+      }),
+    );
+    await expect(f.service.committeeVoters(b)).rejects.toThrow(
+      'Committee voters exceed one page',
+    );
   });
 
   it('leaves every tally out while the action batch cannot be read', async () => {
@@ -579,11 +725,12 @@ describe('no DRep vote log', () => {
     const actions = [action(0), action(1)];
     const f = setup(actions);
     await f.service.tallies(actions.map((a) => a.id));
-    await f.service.actionVotes(actions[0], 'drep');
+    await f.service.committeeVotes(actions[0]);
     const votes = f.read.mock.calls.filter(([route]) => route === 'votes');
     expect(votes.length).toBeGreaterThan(0);
     for (const [, q] of votes) expect(q?.proposal ?? q?.voter).toBeTruthy();
     expect('drepVotes' in f.service).toBe(false);
+    expect('actionVotes' in f.service).toBe(false);
     expect('onApplicationBootstrap' in f.service).toBe(false);
   });
 });
