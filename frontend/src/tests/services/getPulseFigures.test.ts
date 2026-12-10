@@ -31,6 +31,8 @@ test.each([
   null,
   {},
   { ...figures, votes: { total: 13, yes: 8, no: 2, abstain: 2 } },
+  { ...figures, votes: { total: 12, yes: 8, no: null, abstain: null } },
+  { ...figures, votes: { total: -1, yes: null, no: null, abstain: null } },
   {
     ...figures,
     delegations: { ...figures.delegations, lovelace: 9007199254740992 },
@@ -40,6 +42,13 @@ test.each([
 ])('rejects malformed or inexact figures: %j', (value) =>
   expect(isPulseFigures(value)).toBe(false),
 );
+test('accepts a vote total whose choices are unknown, never as zero choices', () => {
+  const total = {
+    ...figures,
+    votes: { total: 12, yes: null, no: null, abstain: null },
+  };
+  expect(isPulseFigures(total)).toBe(true);
+});
 test('does not expose malformed data as a zero-activity success', async () => {
   vi.stubGlobal(
     'fetch',

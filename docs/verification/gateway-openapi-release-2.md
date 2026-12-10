@@ -1,6 +1,6 @@
 # Release 2.0 gateway consumer audit
 
-Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 32 have API or worker adapters here and 23 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`; row 40 when #636 moved DRep analytics concentration onto the row 39 summary; row 41 when #635 took SPO default votes from the tally). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
+Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 34 have API or worker adapters here and 21 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`; row 40 when #636 moved DRep analytics concentration onto the row 39 summary; row 41 when #635 took SPO default votes from the tally; rows 30 and 31 gained the activity feed in #631). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
 
 ## Wire boundary
 
@@ -45,13 +45,13 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 27 | `/api/v2/governance/tip` | none | Profile metrics, epoch dates, committee and action reads |
 | 28 | `/api/v2/governance/search` | pinned | Directory and governance action search |
 | 29 | `/api/v2/governance/delegation-stake` | none | — |
-| 30 | `/api/v2/governance/activity/events` | live | — |
-| 31 | `/api/v2/governance/activity/epochs/{epoch}` | none | — |
+| 30 | `/api/v2/governance/activity/events` | live | Activity feed votes (Home, Pulse) |
+| 31 | `/api/v2/governance/activity/epochs/{epoch}` | none | Activity epoch vote counts and Pulse vote figures |
 | 32 | `/api/v2/governance/drep-directory` | pinned | DRep directory numbered pages |
 | 33 | `/api/v2/governance/drep-directory/figures` | none | Directory capture figures and metrics |
 | 34 | `/api/v2/governance/proposals` | live | Governance action catalogue |
 | 35 | `/api/v2/governance/proposals/{tx_hash}/{cert_index}/tally` | none | Governance action vote tallies, including SPO default votes |
-| 36 | `/api/v2/governance/votes` | live | Vote log, action votes, voter histories and notifications |
+| 36 | `/api/v2/governance/votes` | live | Action votes, voter histories and notifications |
 | 37 | `/api/v2/governance/anchors/{hash}` | none | Action rationale anchor reads |
 | 38 | `/api/v2/governance/committee` | none | Governance committee context |
 | 39 | `/api/v2/governance/drep-distribution/{epoch}` | none | DRep analytics distribution summary and concentration |
@@ -235,10 +235,10 @@ Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 
 | GET `/metrics` | — | `proposal-metrics/metrics-controller.ts#getMetrics` |
 | GET `/metrics/catalyst-proposals/:username` | — | `proposal-metrics/metrics-controller.ts#getCatalystParticipation` |
 | GET `/misc/metrics` | 27, 33 | `miscellaneous/miscellaneous.controller.ts#getMetrics` |
-| GET `/misc/activity` | 3, 14, 27, 34, 36, 37 | `activity/activity.controller.ts#getActivity` |
-| GET `/misc/activity/figures` | 36 | `activity/activity.controller.ts#getFigures` |
+| GET `/misc/activity` | 3, 14, 27, 30, 31, 34, 37 | `activity/activity.controller.ts#getActivity` |
+| GET `/misc/activity/figures` | 31 | `activity/activity.controller.ts#getFigures` |
 | GET `/misc/activity/groups/:day` | 14 | `activity/activity.controller.ts#getGroupMembers` |
-| GET `/misc/activity/head` | 3, 14, 27, 34, 36, 37 | `activity/activity.controller.ts#getHead` |
+| GET `/misc/activity/head` | 3, 14, 27, 30, 31, 34, 37 | `activity/activity.controller.ts#getHead` |
 | GET `/misc/address/:address/utxos` | — | `miscellaneous/miscellaneous.controller.ts#getAddressUtxos` |
 | GET `/misc/epochs/first` | 23 | `miscellaneous/miscellaneous.controller.ts#getFirstEpoch` |
 | GET `/misc/metadata` | — | `miscellaneous/miscellaneous.controller.ts#getMetadata` |

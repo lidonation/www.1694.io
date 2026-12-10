@@ -54,7 +54,13 @@ export interface ActivityGroupPage {
 export interface ActivityFigures {
   epoch: number;
   sourceUpdatedAt: string | null;
-  votes: { total: number; yes: number; no: number; abstain: number };
+  /** Every vote cast in the epoch; choices are null when the source does not count them. */
+  votes: {
+    total: number;
+    yes: number | null;
+    no: number | null;
+    abstain: number | null;
+  };
   delegations: { count: number; dreps: number; lovelace: string };
   notes: { count: number; dreps: number };
 }

@@ -20,7 +20,7 @@ import type { BlockfrostService } from '../src/blockfrost/blockfrost.service';
 import { VOTE_FRESHNESS_SQL } from '../src/governance/vote-freshness';
 import { timelineVoteReferenceSql } from '../src/governance/timeline.queries';
 import {
-  fakeVotes,
+  fakeActivity,
   seededDrepVotes,
   FAKE_GATEWAY_SQL,
   seededActionId,
@@ -82,7 +82,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       source,
       new ConfigService(),
       gatewayAtEpoch(650) as unknown as BlockfrostService,
-      fakeVotes(seededDrepVotes(source)),
+      fakeActivity(seededDrepVotes(source)),
       seededGateway(source),
     );
   beforeAll(async () => {
@@ -152,7 +152,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       source,
       new ConfigService(),
       gatewayAtEpoch(1504) as unknown as BlockfrostService,
-      fakeVotes(() =>
+      fakeActivity(() =>
         Promise.resolve(log.map((v, i) => ({ ...v, epoch: 1503 + i }))),
       ),
       seededGateway(source),
@@ -187,9 +187,23 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       voteId(2),
     ]);
     await source.query("UPDATE proposals SET governance_type='info_action'");
+    // The gateway filters by ledger DRep ID; an ID no ledger can name matches no vote.
+    const keyed = bech32.encode(
+      'drep',
+      bech32.toWords(Buffer.from('ab'.repeat(28), 'hex')),
+    );
+    await source.query(
+      `INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) VALUES (5,'action1',$1,'drep','abstain','2026-11-25T09:00:00Z')`,
+      [keyed],
+    );
     expect(
-      ids((await feed({ type: 'info_action', drep: 'drep2' })).items),
-    ).toEqual([voteId(2)]);
+      ids((await feed({ type: 'info_action', drep: keyed })).items),
+    ).toEqual([voteId(5)]);
+    expect((await feed({ type: 'info_action', drep: 'drep2' })).items).toEqual(
+      [],
+    );
+    expect((await feed({ type: 'treasury_withdrawals' })).items).toEqual([]);
+    await source.query('DELETE FROM proposal_votes WHERE id=5');
     expect((await feed({ category: 'n', type: 'info_action' })).items).toEqual(
       [],
     );
@@ -549,10 +563,11 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     expect(status).toBe('unknown');
     await source.query('DELETE FROM proposals');
     const page = await feed({ limit: '100' });
+    // The vote event itself names the action's ledger type.
     expect(page.items.find((item) => item.kind === 'vote')?.action).toEqual({
       id: ACTION,
       title: null,
-      type: null,
+      type: 'info_action',
       status: 'unknown',
     });
   });
@@ -712,7 +727,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       source,
       config,
       gatewayAtEpoch(650) as unknown as BlockfrostService,
-      fakeVotes(
+      fakeActivity(
         seededDrepVotes(source, Number(config.get('CARDANO_EPOCH_ANCHOR_MS'))),
       ),
       seededGateway(source),

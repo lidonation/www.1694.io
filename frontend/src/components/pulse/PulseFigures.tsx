@@ -21,6 +21,11 @@ export function PulseFigures({
   const count = (n: number | undefined) =>
     n === undefined ? missing : format.number(n);
   const heading = useId();
+  // The gateway counts every vote cast but not each choice; unknown choices are not drawn as zero.
+  const votes = figures?.votes;
+  const choicesKnown =
+    !votes ||
+    (votes.yes !== null && votes.no !== null && votes.abstain !== null);
   const choices = [
     { key: 'yes', label: 'figuresYes', tone: 'bg-status-success' },
     { key: 'no', label: 'figuresNo', tone: 'bg-status-danger' },
@@ -52,17 +57,19 @@ export function PulseFigures({
           <p className="type-title-md tabular-nums">
             {count(figures?.votes.total)}
           </p>
-          <div className="hidden flex-col gap-1 lg:flex">
-            {choices.map(({ key, label, tone }) => (
-              <FigureBar
-                key={key}
-                label={t(label)}
-                value={figures?.votes[key] ?? 0}
-                total={figures?.votes.total ?? 0}
-                tone={tone}
-              />
-            ))}
-          </div>
+          {choicesKnown && (
+            <div className="hidden flex-col gap-1 lg:flex">
+              {choices.map(({ key, label, tone }) => (
+                <FigureBar
+                  key={key}
+                  label={t(label)}
+                  value={votes?.[key] ?? 0}
+                  total={votes?.total ?? 0}
+                  tone={tone}
+                />
+              ))}
+            </div>
+          )}
         </section>
         <section className="pulse-figure-card border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-1 border p-2 lg:p-4">
           <h3 className="type-caption lg:type-label">

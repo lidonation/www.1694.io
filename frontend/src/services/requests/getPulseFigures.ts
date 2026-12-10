@@ -4,12 +4,13 @@ import { urls } from '@/constants/urls';
 export function isPulseFigures(value: unknown): value is ActivityFigures {
   if (!value || typeof value !== 'object') return false;
   const f = value as ActivityFigures;
+  const choices = [f.votes?.yes, f.votes?.no, f.votes?.abstain];
+  // Choices are all counted, or all unknown (null) when the source counts only votes cast.
+  const unknownChoices = choices.every((n) => n === null);
   const counts = [
     f.epoch,
     f.votes?.total,
-    f.votes?.yes,
-    f.votes?.no,
-    f.votes?.abstain,
+    ...(unknownChoices ? [] : choices),
     f.delegations?.count,
     f.delegations?.dreps,
     f.notes?.count,
@@ -17,7 +18,9 @@ export function isPulseFigures(value: unknown): value is ActivityFigures {
   ];
   return (
     counts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
-    f.votes.yes + f.votes.no + f.votes.abstain === f.votes.total &&
+    (unknownChoices ||
+      (f.votes.yes ?? 0) + (f.votes.no ?? 0) + (f.votes.abstain ?? 0) ===
+        f.votes.total) &&
     typeof f.delegations.lovelace === 'string' &&
     /^\d+$/.test(f.delegations.lovelace) &&
     (f.sourceUpdatedAt === null ||

@@ -6,15 +6,14 @@ import {
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 
 /**
- * Parameters: epoch start/end (UTC), epoch number, and the epoch's DRep votes
- * read from the gateway (each voter's latest vote per action). No feed filters
- * or history-wide union.
+ * Parameters: epoch start/end (UTC), epoch number, and the gateway tip time
+ * the epoch's vote count was read at (null before the indexed chain reaches
+ * the epoch). Votes are counted by the gateway; this reads delegations and
+ * notes. No feed filters or history-wide union.
  */
 export function activityFiguresSql(source: DataSource): string {
   const events = source.getMetadata(DrepTimelineEvent).tableName;
-  return `/* activity figures */ WITH votes AS MATERIALIZED (
-    SELECT v.vote,v.block_time FROM jsonb_to_recordset($4::jsonb) AS v(vote text,block_time timestamptz)
-  ), delegations AS MATERIALIZED (
+  return `/* activity figures */ WITH delegations AS MATERIALIZED (
     SELECT e.drep_id,e.timestamp,
       ${activityDelegationAmountSql('e')} AS lovelace
     FROM ${events} e
@@ -34,11 +33,9 @@ export function activityFiguresSql(source: DataSource): string {
   ) SELECT jsonb_build_object(
     'epoch',$3::integer,
     'sourceUpdatedAt',(SELECT to_char(max(timestamp) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') FROM (
-      SELECT max(block_time) AS timestamp FROM votes UNION ALL
+      SELECT $4::timestamptz AS timestamp UNION ALL
       SELECT max(timestamp) FROM delegations UNION ALL SELECT max(timestamp) FROM notes
     ) times),
-    'votes',(SELECT jsonb_build_object('total',count(*),'yes',count(*) FILTER (WHERE lower(vote)='yes'),
-      'no',count(*) FILTER (WHERE lower(vote)='no'),'abstain',count(*) FILTER (WHERE lower(vote)='abstain')) FROM votes),
     'delegations',(SELECT jsonb_build_object('count',count(*),'dreps',count(DISTINCT drep_id),'lovelace',COALESCE(sum(lovelace),0)::text) FROM delegations),
     'notes',(SELECT jsonb_build_object('count',count(*),'dreps',count(DISTINCT drep_id)) FROM notes)
   ) AS figures`;
