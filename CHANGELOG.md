@@ -92,6 +92,8 @@ changes.
 
 ### Changed
 
+- Voting Center **Your record** reads an open action's DRep votes newest first, one gateway page at a time, and stops at the first vote in a delegation period; a closed action still uses its cached full vote list (#632). The public action votes table is unchanged.
+
 - Read DRep rationale counts from one gateway voting-record request instead of walking votes and fetching anchors (#637).
 
 - Voter Impact no longer stores DRep vote histories in Redis. It reads all vote pages for each DRep from the gateway and holds the results in memory for a minute (#630).

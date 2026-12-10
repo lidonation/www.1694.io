@@ -143,28 +143,38 @@ describe('filter row', () => {
   ])(
     '%s: %s sets %s, shows it in the label, and Any clears it',
     (name, option, param) => {
-      const first = renderToolbar('page=3');
+      const first = renderToolbar('s=ada&page=3');
       expect(screen.getByRole('combobox', { name })).toHaveTextContent(
         `${name}: Any`,
       );
       choose(name, option);
       expect(navigation.replace).toHaveBeenLastCalledWith(
-        `${path}?page=1&${param}`,
+        `${path}?s=ada&page=1&${param}`,
         keepScroll,
       );
       first.unmount();
 
-      renderToolbar(`page=3&${param}`);
+      renderToolbar(`s=ada&page=3&${param}`);
       expect(screen.getByRole('combobox', { name })).toHaveTextContent(
         `${name}: ${option}`,
       );
       choose(name, 'Any');
       expect(navigation.replace).toHaveBeenLastCalledWith(
-        `${path}?page=1`,
+        `${path}?s=ada&page=1`,
         keepScroll,
       );
     },
   );
+
+  test('offers no Profile filter and ignores a campaign in the URL without a search', async () => {
+    renderToolbar('page=3&campaign=claimed');
+    expect(row().queryByRole('combobox', { name: 'Profile' })).toBeNull();
+    expect(
+      compact().queryByRole('button', { name: /^Remove filter/ }),
+    ).toBeNull();
+    const sheet = await openSheet();
+    expect(sheet.queryByRole('radiogroup', { name: 'Profile' })).toBeNull();
+  });
 
   test('the checkbox sets and clears include_retired', () => {
     const first = renderToolbar('page=3');
@@ -270,8 +280,21 @@ describe('sort', () => {
     );
   });
 
-  test('offers exactly the eight named options with the current one selected', () => {
+  test('offers only voting power, high to low, without a search', () => {
     renderToolbar('sort=delegators&order=asc');
+    const trigger = screen.getByRole('combobox', { name: 'Sort by' });
+    expect(trigger).toHaveTextContent(/^Voting power, high to low$/);
+    trigger.focus();
+    act(() => {
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    });
+    expect(
+      screen.getAllByRole('option').map((option) => option.textContent),
+    ).toEqual(['Voting power, high to low']);
+  });
+
+  test('offers exactly the eight named options with the current one selected', () => {
+    renderToolbar('s=ada&sort=delegators&order=asc');
     const trigger = screen.getByRole('combobox', { name: 'Sort by' });
     expect(trigger).toHaveTextContent('Delegators, fewest first');
     trigger.focus();
@@ -292,7 +315,7 @@ describe('filters below 1024 px', () => {
     ['on_chain=inactive', 'Filters · 1'],
     ['on_chain=inactive&include_retired=true', 'Filters · 2'],
     [
-      'on_chain=active&campaign=claimed&type=has_script&include_retired=true',
+      's=ada&on_chain=active&campaign=claimed&type=has_script&include_retired=true',
       'Filters · 4',
     ],
   ])('the Filters button for "%s" reads "%s"', (params, name) => {
@@ -301,7 +324,7 @@ describe('filters below 1024 px', () => {
   });
 
   test('the sheet holds three radio groups and a checkbox set from the URL', async () => {
-    renderToolbar('on_chain=inactive&include_retired=true');
+    renderToolbar('s=ada&on_chain=inactive&include_retired=true');
     const sheet = await openSheet();
     for (const [group, options, checked] of [
       ['Status', ['Any', 'Active', 'Inactive'], 'Inactive'],
@@ -376,7 +399,7 @@ describe('filters below 1024 px', () => {
   });
 
   test('closing the sheet discards the choices', async () => {
-    renderToolbar('on_chain=active');
+    renderToolbar('s=ada&on_chain=active');
     let sheet = await openSheet();
     fireEvent.click(sheet.getByRole('radio', { name: 'Inactive' }));
     fireEvent.click(sheet.getByRole('radio', { name: 'Claimed' }));
@@ -486,7 +509,7 @@ test('a change after the URL moved on builds on the URL, not on an earlier chang
 test('search, filter and sort changes never touch device storage', () => {
   const write = vi.spyOn(Storage.prototype, 'setItem');
   const read = vi.spyOn(Storage.prototype, 'getItem');
-  renderToolbar('page=3');
+  renderToolbar('s=ada&page=3');
   choose('Status', 'Inactive');
   choose('Sort by', 'Votes, most first');
   expect(navigation.replace).toHaveBeenCalledTimes(2);
@@ -505,16 +528,16 @@ test.each(['', 's=ada&on_chain=inactive&include_retired=true'])(
 );
 
 test('an intermediate URL acknowledgement keeps newer choices for the next write', () => {
-  navigation.params = '';
+  navigation.params = 's=ada';
   const queryClient = client();
   const view = render(toolbar(queryClient));
   choose('Status', 'Inactive');
   fireEvent.click(row().getByRole('checkbox'));
-  navigation.params = 'on_chain=inactive&page=1';
+  navigation.params = 's=ada&on_chain=inactive&page=1';
   view.rerender(toolbar(queryClient));
   choose('Profile', 'Claimed');
   expect(navigation.replace).toHaveBeenLastCalledWith(
-    `${path}?on_chain=inactive&page=1&include_retired=true&campaign=claimed`,
+    `${path}?s=ada&on_chain=inactive&page=1&include_retired=true&campaign=claimed`,
     keepScroll,
   );
 });

@@ -1,4 +1,7 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
@@ -86,10 +89,9 @@ const gatewayRows = [
     delegating_addresses: 1,
   },
 ];
-// The whole table, or the aliases of one numbered gateway page.
+// The aliases of one numbered gateway page.
 const listsDelegators = (sql: string) =>
-  sql.includes('FROM drep_delegators') &&
-  (!sql.includes('$1') || sql.includes('=ANY($1'));
+  sql.includes('FROM drep_delegators') && sql.includes('=ANY($1');
 const emptySearch = {
   source: 'dbsync',
   epoch: 600,
@@ -189,6 +191,9 @@ describe('GovernanceService DRep list', () => {
     expect(a.liveStake).toBe(110);
     expect(a.delegation_vote_count).toBe(2);
     expect(data.find((d) => d.view === B_ID).live_stake).toBe(40);
+    expect(
+      query.mock.calls.filter(([sql]) => sql.includes('FROM drep_delegators')),
+    ).toEqual([[expect.stringContaining('=ANY($1'), [expect.any(Array)]]]);
   });
 
   it('keeps the latest amount when two aliases list the same stake address', async () => {
@@ -242,28 +247,30 @@ describe('GovernanceService DRep list', () => {
     expect(data.find((d) => d.view === A_ID).type).toBe('drep');
   });
 
-  it('sorts by the snake_case keys the web app sends, case-insensitively', async () => {
-    const byLive = await service.getAllDReps('', 1, 24, 'live_stake', 'desc');
-    expect(byLive.data.map((d) => d.view)).toEqual([
-      'drep_always_abstain',
-      A_ID,
-      'drep_always_no_confidence',
-      B_ID,
-    ]);
-
-    const byPowerAsc = await service.getAllDReps(
+  it('reads voting_power-desc from the web app as a numbered page, and refuses other sorts without a search', async () => {
+    const byPower = await service.getAllDReps(
       '',
       1,
       24,
       'voting_power',
-      'asc',
+      'desc',
     );
-    expect(byPowerAsc.data.map((d) => d.view)).toEqual([
-      B_ID,
-      'drep_always_no_confidence',
-      A_ID,
+    expect(byPower.data.map((d) => d.view)).toEqual([
       'drep_always_abstain',
+      A_ID,
+      'drep_always_no_confidence',
+      B_ID,
     ]);
+    for (const [sort, order] of [
+      ['live_stake', 'desc'],
+      ['voting_power', 'asc'],
+    ])
+      await expect(
+        service.getAllDReps('', 1, 24, sort, order),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    expect(
+      gateway.readGatewayGovernance.mock.calls.map(([, params]) => params),
+    ).toEqual([{ page: 1, limit: 24 }]);
   });
 
   it('computes live stake for a single DRep and its stats', async () => {

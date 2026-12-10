@@ -293,9 +293,20 @@ test('automatic option has explicit identity, no copy or ID, and a votes dash', 
   expect(option.querySelector('td:last-child')).toHaveTextContent('—');
 });
 
+test('without a search the headings show the voting-power order but do not sort', () => {
+  render(<DRepsTable sort="voting_power" order="desc" />);
+  const table = screen.getByRole('table');
+  expect(within(table).queryAllByRole('button', { name: 'Votes' })).toEqual([]);
+  expect(
+    within(table).getByRole('columnheader', { name: 'Voting power' }),
+  ).toHaveAttribute('aria-sort', 'descending');
+});
+
 test('the four numeric headings sort the API and URL, preserving filters and resetting page', () => {
   navigation.params = 's=ada&on_chain=inactive&page=3';
-  const { rerender } = render(<DRepsTable sort="voting_power" order="desc" />);
+  const { rerender } = render(
+    <DRepsTable query="ada" sort="voting_power" order="desc" />,
+  );
   const table = screen.getByRole('table');
   expect(within(table).getAllByRole('columnheader')).toHaveLength(8);
   fireEvent.click(within(table).getByRole('button', { name: 'Voting power' }));
@@ -309,7 +320,7 @@ test('the four numeric headings sort the API and URL, preserving filters and res
     sort: 'voting_power',
     order: 'asc',
   });
-  rerender(<DRepsTable sort="voting_power" order="asc" />);
+  rerender(<DRepsTable query="ada" sort="voting_power" order="asc" />);
   expect(
     within(table).getByRole('columnheader', { name: 'Voting power' }),
   ).toHaveAttribute('aria-sort', 'ascending');

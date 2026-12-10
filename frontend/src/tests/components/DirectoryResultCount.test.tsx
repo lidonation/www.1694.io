@@ -41,10 +41,11 @@ test('count region survives page, sort and filter changes even when the total is
   let before = region.textContent;
   for (const params of [
     { page: '2' },
-    { page: '2', sort: 'votes' },
-    { page: '2', sort: 'votes', order: 'asc' },
-    { page: '2', sort: 'votes', order: 'asc', campaign: 'claimed' },
-    { page: '2', sort: 'votes', order: 'asc', campaign: 'unclaimed' },
+    { page: '2', s: 'ada' },
+    { page: '2', s: 'ada', sort: 'votes' },
+    { page: '2', s: 'ada', sort: 'votes', order: 'asc' },
+    { page: '2', s: 'ada', sort: 'votes', order: 'asc', campaign: 'claimed' },
+    { page: '2', s: 'ada', sort: 'votes', order: 'asc', campaign: 'unclaimed' },
   ]) {
     rerender(<Count params={params} />);
     expect(container.querySelector('[aria-live]')).toBe(region);

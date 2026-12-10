@@ -11,7 +11,7 @@ describe('Directory search, filters and sort (#293)', () => {
     cy.intercept('GET', '**/auth/governance/session', { statusCode: 401 });
   });
 
-  it('filters, sorts and clears from the row at 1280 px without adding history', () => {
+  it('filters and clears from the row at 1280 px without adding history', () => {
     cy.viewport(1280, 900);
     cy.visit('/en/dreps');
     cy.visit('/en/dreps/list?page=3');
@@ -31,15 +31,14 @@ describe('Directory search, filters and sort (#293)', () => {
       '?page=1&on_chain=inactive&include_retired=true',
     );
 
-    choose('Voting power, high to low', 'Votes, fewest first');
-    cy.location('search').should('include', 'sort=votes&order=asc');
-    trigger('Votes, fewest first').should('be.visible');
+    // Without a search the list keeps the gateway's voting-power order.
+    trigger('Voting power, high to low').should('be.visible');
 
     frame()
       .find('[data-directory-filters="row"]')
       .contains('button', 'Clear filters')
       .click();
-    cy.location('search').should('eq', '?page=1&sort=votes&order=asc');
+    cy.location('search').should('eq', '?page=1');
     trigger('Status: Any').should('be.visible');
 
     cy.go('back');
@@ -250,7 +249,7 @@ describe('Directory search, filters and sort (#293)', () => {
     });
 
     frame().contains('button', 'Filters · 2').click();
-    cy.get('[role="dialog"]').contains('label', 'Claimed').click();
+    cy.get('[role="dialog"]').contains('label', 'Script-based').click();
     cy.focused().type('{esc}');
     cy.get('[role="dialog"]').should('not.exist');
     cy.focused().should('contain.text', 'Filters · 2');
