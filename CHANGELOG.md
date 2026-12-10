@@ -110,6 +110,10 @@ changes.
 - Include the shared proposal catalogue in the frontend Docker builder so proposal contract tests pass the production TypeScript check.
 - Include the v2 proposal catalogue in the frontend Docker builder so its contract tests pass the production TypeScript check.
 
+### Removed
+
+- Remove the unused `GET /misc/proposal/:hash/metadata` route, which read only the first 100 governance actions and returned null for any later one, with its backend helpers (including the now-unused `getProposalMetadata` gateway adapter) and the unused frontend hook (#628). Action metadata comes from the gateway action anchor.
+
 ### Added
 
 - Show an opt-in Preview DRep profile chart and table of voting power over the last 30 completed epochs, read through the authenticated Cardano gateway. Answers are cached per API instance and gateway reads are capped hourly (`DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT`) so anonymous profile views cannot exhaust the shared Cardano request budget.

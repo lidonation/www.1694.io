@@ -424,14 +424,6 @@ export class BlockfrostService {
     });
   }
 
-  async getAllProposals(page = 1, count = 100, order = 'asc') {
-    return this.request({
-      method: 'GET',
-      compatibility: 'list',
-      endpoint: `/governance/proposals?page=${page}&count=${count}&order=${order}`,
-    });
-  }
-
   async getProposal(txHash: string, certIndex: number) {
     return this.request({
       method: 'GET',
@@ -451,14 +443,6 @@ export class BlockfrostService {
       method: 'GET',
       compatibility: 'list',
       endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=${count}`,
-    });
-  }
-
-  async getProposalMetadata(txHash: string, certIndex: number) {
-    return this.request({
-      method: 'GET',
-      compatibility: 'item',
-      endpoint: `/governance/proposals/${txHash}/${certIndex}/metadata`,
     });
   }
 
