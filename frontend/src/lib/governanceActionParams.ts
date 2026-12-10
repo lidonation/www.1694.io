@@ -51,11 +51,15 @@ const choice =
   (value) =>
     values.includes(value) ? value : undefined;
 const query =
-  (limit: number, trim = false): Rule =>
-  (value) => {
-    const text = trim ? value.trim() : value;
-    return text.length <= limit ? text : undefined;
-  };
+  (limit: number): Rule =>
+  (value) =>
+    value.length <= limit ? value : undefined;
+const votesQuery: Rule = (value) => {
+  const text = value.trim();
+  return text.length <= VOTES_QUERY_MAX && !/\p{Cc}/u.test(text)
+    ? text
+    : undefined;
+};
 const page =
   (max: number): Rule =>
   (value) => {
@@ -69,10 +73,11 @@ const page =
   };
 // Mirror the backend query limits so a valid URL never fails upstream: list
 // search 512 raw characters and a page whose 100-row offset is a safe integer;
-// votes search 200 trimmed characters and at most a million pages.
+// votes search 128 trimmed characters without control characters and at most
+// a million pages.
 const LIST_QUERY_MAX = 512;
 const LIST_PAGE_MAX = Math.floor(Number.MAX_SAFE_INTEGER / 100);
-const VOTES_QUERY_MAX = 200;
+export const VOTES_QUERY_MAX = 128;
 const VOTES_PAGE_MAX = 1_000_000;
 const listRules = {
   q: query(LIST_QUERY_MAX),
@@ -84,7 +89,7 @@ const listRules = {
 const votesRules = {
   body: choice(actionBodies),
   vote: choice(actionVotes),
-  q: query(VOTES_QUERY_MAX, true),
+  q: votesQuery,
   sort: choice(actionVoteSorts),
   page: page(VOTES_PAGE_MAX),
 };

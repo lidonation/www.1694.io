@@ -160,12 +160,12 @@ class VoteSnapshotMoved extends Error {}
 const SNAPSHOT_RESTARTS = 2;
 
 /**
- * A closed action's votes are final and shared through the cache with the
- * public list, so they are read whole. An open action's votes are read newest
- * first, and older pages only until a vote in a delegation period is found.
+ * An action's DRep votes are read newest first, and older pages only until a
+ * vote in a delegation period is found. A closed action's votes cannot change,
+ * so its walk need not restart when the indexed point moves.
  */
 export async function readPeriodVote(
-  gateway: Pick<GatewayVotes, 'actionVotes' | 'actionVotesPage'>,
+  gateway: Pick<GatewayVotes, 'actionVotesPage'>,
   action: GatewayAction,
   order: Order,
   periods: DelegationPeriod[],
@@ -173,13 +173,7 @@ export async function readPeriodVote(
 ) {
   const oldest = periods.at(-1);
   if (!oldest) return null;
-  if (isClosedAction(action))
-    return periodVote(
-      order,
-      periods,
-      [...(await gateway.actionVotes(action, 'drep'))].reverse(),
-      tipSlot,
-    );
+  const closed = isClosedAction(action);
   for (let restarts = 0; ; restarts++) {
     try {
       return await walkPeriodVote(
@@ -189,6 +183,7 @@ export async function readPeriodVote(
         periods,
         BigInt(oldest.start.slot),
         tipSlot,
+        closed,
       );
     } catch (error) {
       if (
@@ -207,6 +202,7 @@ async function walkPeriodVote(
   periods: DelegationPeriod[],
   firstSlot: bigint,
   tipSlot: string,
+  final: boolean,
 ) {
   const seen = new Set<string>();
   let after: string | undefined;
@@ -220,7 +216,11 @@ async function walkPeriodVote(
     // An incomplete view cannot establish which vote was latest (or absent).
     if (BigInt(indexedSlot) < BigInt(tipSlot))
       throw new Error('Action votes are behind the record snapshot');
-    if (firstIndexedSlot !== undefined && indexedSlot !== firstIndexedSlot)
+    if (
+      !final &&
+      firstIndexedSlot !== undefined &&
+      indexedSlot !== firstIndexedSlot
+    )
       throw new VoteSnapshotMoved('Action vote snapshot changed');
     firstIndexedSlot = indexedSlot;
     const vote = await periodVote(order, periods, rows, tipSlot);

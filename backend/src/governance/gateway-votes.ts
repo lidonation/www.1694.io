@@ -89,6 +89,33 @@ const voteRow = z.object({
   voting_power: lovelace.nullable(),
   power_epoch: epoch.nullable(),
 });
+const choice = z.enum(['yes', 'no', 'abstain']);
+const voterRow = z.object({
+  voter_role: z.enum(['drep', 'spo', 'constitutional_committee']),
+  voter: z.string().min(1),
+  voter_has_script: z.boolean().nullable(),
+  vote: choice,
+  block_time: z.iso.datetime(),
+  epoch,
+  tx_hash: z.string().regex(/^[0-9a-f]{64}$/),
+  anchor_url: z.string().nullable(),
+  anchor_hash: z.string().nullable(),
+  voting_power: lovelace.nullable(),
+  power_epoch: epoch,
+  replaced: z.object({ vote: choice, epoch }).nullable(),
+  name: z.string().nullable(),
+  ticker: z.string().nullable(),
+});
+const votersPage = z.object({
+  data: z.array(voterRow),
+  pagination: z.object({
+    page: count.min(1),
+    limit: count.min(1).max(PAGE),
+    total: count,
+    total_pages: count,
+  }),
+  counts,
+});
 
 export type GatewayTally = z.infer<typeof tallyData>;
 type PoolLovelace = NonNullable<GatewayTally['spo']['lovelace']>;
@@ -108,6 +135,22 @@ const poolDefaults = (pools: PoolLovelace) =>
       : null;
 export type GatewayVote = z.infer<typeof voteRow>;
 export type VoterRole = GatewayVote['voter_role'];
+/** A voter's latest cast vote on one action and the vote it replaced. */
+export type GatewayVoter = z.infer<typeof voterRow>;
+export type VoteCounts = z.infer<typeof counts>;
+export type VotersQuery = {
+  role: VoterRole;
+  vote?: GatewayVote['vote'];
+  q?: string;
+  sort?: 'power' | 'newest' | 'oldest';
+  page?: number;
+  limit?: number;
+};
+export type VotersPage = {
+  rows: GatewayVoter[];
+  total: number;
+  counts: VoteCounts;
+};
 type Held = { until: number; value: Promise<unknown> };
 
 const POOL_TYPES = new Set([
@@ -230,8 +273,78 @@ export class GatewayVotes {
     };
   }
 
-  /** Every vote cast on one action by one role, in chain order, replaced votes included. */
-  actionVotes(action: GatewayAction, role: VoterRole): Promise<GatewayVote[]> {
+  /**
+   * One numbered page of an action's voters, newest vote per voter, with the
+   * total and per-choice counts after every filter. The gateway collapses the
+   * history, so no caller walks every vote event to build the list.
+   */
+  async actionVoters(
+    action: GatewayAction,
+    { role, vote, q = '', sort = 'power', page = 1, limit = PAGE }: VotersQuery,
+  ): Promise<VotersPage> {
+    const answer = await this.chain.readGatewayGovernance<unknown>(
+      `proposals/${action.tx_hash}/${action.cert_index}/voters`,
+      {
+        role,
+        sort,
+        page,
+        limit,
+        ...(vote ? { vote } : {}),
+        ...(q ? { q } : {}),
+      },
+    );
+    const { data, pagination, counts } = votersPage.parse(answer);
+    if (
+      pagination.page !== page ||
+      pagination.limit !== limit ||
+      data.length > limit ||
+      counts.yes + counts.no + counts.abstain !== pagination.total ||
+      data.some((row) => row.voter_role !== role || (vote && row.vote !== vote))
+    )
+      throw new Error('Unexpected action voters page');
+    return { rows: data, total: pagination.total, counts };
+  }
+
+  /** Each choice's voter count for one role, as the votes list tabs show it. */
+  voterCounts(action: GatewayAction, role: VoterRole): Promise<VoteCounts> {
+    return this.remembered(
+      `voter-counts:${actionRef(action)}:${role}`,
+      OPEN_VOTES_MS,
+      async () => ({
+        value: (await this.actionVoters(action, { role, limit: 1 })).counts,
+        final: isClosedAction(action),
+      }),
+    );
+  }
+
+  /**
+   * Every committee voter on one action. A committee has a few seats, so one
+   * page holds every hot credential that voted; more is a broken answer.
+   */
+  committeeVoters(action: GatewayAction): Promise<GatewayVoter[]> {
+    return this.remembered(
+      `voters:${actionRef(action)}:constitutional_committee`,
+      OPEN_VOTES_MS,
+      async () => {
+        const { rows, total } = await this.actionVoters(action, {
+          role: 'constitutional_committee',
+          sort: 'oldest',
+        });
+        if (total > rows.length)
+          throw new Error('Committee voters exceed one page');
+        return { value: rows, final: isClosedAction(action) };
+      },
+    );
+  }
+
+  /**
+   * Every committee vote event on one action, in chain order. This walk stays:
+   * the tally and the committee analytics need the ledger's `counted` flag,
+   * which only the votes route carries, and the events are bounded by the
+   * committee's few seats.
+   */
+  committeeVotes(action: GatewayAction): Promise<GatewayVote[]> {
+    const role = 'constitutional_committee';
     return this.remembered(
       `votes:${actionRef(action)}:${role}`,
       OPEN_VOTES_MS,
@@ -263,7 +376,7 @@ export class GatewayVotes {
       action.governance_type === 'parameter_change'
         ? this.actions.description(action).catch(() => null)
         : null,
-      this.part(this.actionVotes(action, 'constitutional_committee')),
+      this.part(this.committeeVotes(action)),
     ]);
     const committee =
       network && committeeVotes

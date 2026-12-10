@@ -12,6 +12,10 @@ describe('action vote contract', () => {
     });
     expect(proposalVotesQuerySchema.parse({ pageSize: '5' }).pageSize).toBe(5);
   });
+  it('accepts the longest search the gateway serves, trimmed', () => {
+    const q = 'x'.repeat(128);
+    expect(proposalVotesQuerySchema.parse({ q: ` ${q} ` }).q).toBe(q);
+  });
   it.each([
     { body: 'x' },
     { vote: 'did_not_vote' },
@@ -20,6 +24,8 @@ describe('action vote contract', () => {
     { pageSize: '101' },
     { page: ['1', '2'] },
     { q: ['x'] },
+    { q: 'x'.repeat(129) },
+    { q: 'a\u0000b' },
   ])('rejects malformed queries %j', (q) => {
     expect(proposalVotesQuerySchema.safeParse(q).success).toBe(false);
   });

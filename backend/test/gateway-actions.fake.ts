@@ -104,7 +104,15 @@ export function fakeGateway(
 export function fakeVotes() {
   return {
     tallies: () => Promise.resolve(new Map()),
-    actionVotes: () => Promise.resolve([]),
+    actionVoters: () =>
+      Promise.resolve({
+        rows: [],
+        total: 0,
+        counts: { yes: 0, no: 0, abstain: 0 },
+      }),
+    voterCounts: () => Promise.resolve({ yes: 0, no: 0, abstain: 0 }),
+    committeeVoters: () => Promise.resolve([]),
+    committeeVotes: () => Promise.resolve([]),
   } as unknown as GatewayVotes;
 }
 
