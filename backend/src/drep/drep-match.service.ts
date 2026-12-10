@@ -1,18 +1,19 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
-import type { GatewayGovernanceEnvelope } from '../blockfrost/gateway-governance';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { canonicalActionId } from '../governance/action-id';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import type { DrepMatches } from '../governance/drep-match.contract';
 import { matchScore } from '../governance/drep-match';
 import { isVotingOption } from '../governance/drep-stake.util';
+import { mapBounded } from '../governance/gateway-actions';
 import {
   readIndexedSignals,
   verifySignalSnapshot,
 } from '../voting-center/delegator-signals';
 
+/** The gateway caps a `votes/latest` request at 25 action IDs. */
 const MAX_VOTE_BATCH = 25;
 const votes = z.array(
   z.object({
@@ -38,37 +39,39 @@ export class DrepMatchService {
       await verifySignalSnapshot(this.gateway, cursor, answers);
       if (!answers.length) return undefined;
       const signal = AbortSignal.timeout(8_000);
-      let point:
-        | Pick<GatewayGovernanceEnvelope<unknown>, 'block_height' | 'slot'>
-        | undefined;
+      const batches: (typeof answers)[] = [];
+      for (let start = 0; start < answers.length; start += MAX_VOTE_BATCH)
+        batches.push(answers.slice(start, start + MAX_VOTE_BATCH));
+      // Read the batches concurrently; every page must share one snapshot.
+      const reads = await mapBounded(batches, async (actions) => ({
+        actions,
+        page: await this.gateway.readGatewayGovernance(
+          'votes/latest',
+          { ids: actions.map(({ action }) => action).join(',') },
+          signal,
+        ),
+      }));
+      const point = reads[0].page;
       const counts = new Map<string, { matched: number; shared: number }>();
-      for (let start = 0; start < answers.length; start += MAX_VOTE_BATCH) {
-        const actions = answers.slice(start, start + MAX_VOTE_BATCH);
+      for (const { actions, page } of reads) {
+        if (BigInt(page.slot) < BigInt(cursor.slot))
+          throw new Error('DRep votes are behind the signal snapshot');
+        if (
+          point.block_height !== page.block_height ||
+          point.slot !== page.slot
+        )
+          throw new Error('DRep vote snapshot changed');
+        if (page.next_cursor !== null)
+          throw new Error('Incomplete compact DRep votes');
+
         const choices = new Map(
           actions.map(({ action, choice }) => [
             canonicalActionId(action),
             choice,
           ]),
         );
-        const batch = await this.gateway.readGatewayGovernance(
-          'votes/latest',
-          { ids: actions.map(({ action }) => action).join(',') },
-          signal,
-        );
-        if (BigInt(batch.slot) < BigInt(cursor.slot))
-          throw new Error('DRep votes are behind the signal snapshot');
-        if (
-          point &&
-          (point.block_height !== batch.block_height ||
-            point.slot !== batch.slot)
-        )
-          throw new Error('DRep vote snapshot changed');
-        if (batch.next_cursor !== null)
-          throw new Error('Incomplete compact DRep votes');
-        point = { block_height: batch.block_height, slot: batch.slot };
-
         const seen = new Set<string>();
-        for (const row of votes.parse(batch.data)) {
+        for (const row of votes.parse(page.data)) {
           const choice = choices.get(row.proposal_id);
           if (!choice) throw new Error('Unexpected DRep vote');
           if (isVotingOption(row.voter)) continue;

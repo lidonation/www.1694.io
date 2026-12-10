@@ -150,6 +150,21 @@ it('keeps all answers beyond the gateway limit of 25', async () => {
   ]);
 });
 
+it('reads the vote batches concurrently, not one round trip after another', async () => {
+  const { readGatewayGovernance, service } = fixture(undefined, 26);
+  const read = readGatewayGovernance.getMockImplementation();
+  let inFlight = 0;
+  let peak = 0;
+  readGatewayGovernance.mockImplementation(async (...args) => {
+    peak = Math.max(peak, ++inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    inFlight--;
+    return read(...args);
+  });
+  expect((await service.read(stake))?.get('a')?.sharedActions).toBe(26);
+  expect(peak).toBe(2);
+});
+
 it.each([
   { slot: 46, block_height: 1 },
   { slot: 45, block_height: 2 },
