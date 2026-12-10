@@ -1,4 +1,4 @@
-import { Logger, ServiceUnavailableException } from '@nestjs/common';
+import { ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
 import type { DataSource } from 'typeorm';
@@ -9,38 +9,42 @@ import {
   gatewayAtEpoch,
   useGatewayNetwork,
 } from '../../test/helpers/gateway-tip';
+import {
+  drepCredential,
+  pinnedDirectoryGateway,
+  type PinnedRowInput,
+} from '../../test/helpers/pinned-directory';
 
 const updatedAt = new Date('2026-11-14T14:00:00Z');
 const aliceHex = 'a'.repeat(56);
 const bobHex = 'b'.repeat(56);
-const aliceId = 'drep1alice';
-const aliceLegacy = 'drep1legacy';
-const bobId = 'drep1bob';
-const gatewayDrep = (drep_id: string, hex: string, amount: string) => ({
-  drep_id,
-  hex: `22${hex}`,
-  amount,
-  retired: false,
-  has_script: false,
-  metadata: null,
-});
-const alice = {
-  ...gatewayDrep(aliceId, aliceHex, '9000000'),
+const aliceId = drepCredential(aliceHex);
+const aliceLegacy = drepCredential(aliceHex, 'legacy');
+const bobId = drepCredential(bobHex);
+const alice: PinnedRowInput = {
+  drep_id: aliceId,
+  amount: '9000000',
+  delegating_addresses: 1,
   metadata: {
     url: 'https://example.test/alice.jsonld',
     hash: 'a'.repeat(64),
     json_metadata: { body: { givenName: { '@value': 'Alice' } } },
   },
 };
-const bob = {
-  ...gatewayDrep(bobId, bobHex, '11000000'),
+const bob: PinnedRowInput = {
+  drep_id: bobId,
+  amount: '11000000',
   retired: true,
 };
 
-function setup() {
+function setup({
+  network = 'preview',
+  rows = [alice, bob],
+}: { network?: 'preview' | null; rows?: PinnedRowInput[] } = {}) {
   const localAlice = {
     drepId: aliceLegacy,
     hex: aliceHex,
+    hasScript: false,
     isClaimed: true,
     voltaireDrepId: 42,
     votingPowerAda: '99',
@@ -69,39 +73,63 @@ function setup() {
       return [{ updated_at: updatedAt, epoch: 50 }];
     throw new Error(`Unexpected query: ${sql}`);
   });
+  const find = vi.fn().mockResolvedValue([localAlice]);
   const db = {
-    getRepository: () => ({
-      find: vi.fn().mockResolvedValue([localAlice]),
-    }),
+    getRepository: () => ({ find }),
     query,
   } as unknown as DataSource;
-  const readPage =
-    vi.fn<(page: number, signal: AbortSignal) => Promise<unknown>>();
-  readPage.mockResolvedValue([alice, bob]);
   const tip = gatewayAtEpoch(52);
   const search = vi.fn<(...args: unknown[]) => Promise<unknown>>();
   const detail = vi.fn<(...args: unknown[]) => Promise<unknown>>();
-  const gateway = {
-    ...tip,
-    readGatewayGovernance: (route: string, ...args: unknown[]) =>
+  const directory = pinnedDirectoryGateway(rows, {
+    epoch: 52,
+    votingPowerEpoch: 51,
+    updatedAt: '2026-11-14T15:00:00Z',
+    fallback: (route, ...args) =>
       route === 'search'
         ? search(route, ...args)
         : tip.readGatewayGovernance(route),
+  });
+  const gateway = {
+    ...directory,
     readGatewayDrepProfile: detail,
-    gatewayDrepDirectorySnapshotNetwork: null,
-    readGatewayDrepDirectoryPage: readPage,
+    gatewayDrepDirectorySnapshotNetwork: network,
   };
   const service = new GovernanceService(
     db,
     new ConfigService(),
     gateway as unknown as BlockfrostService,
   );
-  return { service, readPage, search, detail, query };
+  const directoryReads = () =>
+    directory.readGatewayGovernance.mock.calls.filter(([route]) =>
+      route.startsWith('drep-directory'),
+    );
+  return { service, search, detail, query, find, directoryReads, gateway };
 }
 
 describe('gateway-backed DRep directory', () => {
   beforeEach(() => useGatewayNetwork());
   afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    { name: 'list', args: [] as const },
+    { name: 'search', args: ['Alice'] as const },
+  ])(
+    'answers 503 without a pinned network and reads nothing ($name)',
+    async ({ args }) => {
+      const { service, gateway, search, detail, find, query } = setup({
+        network: null,
+      });
+      await expect(service.getAllDReps(...args)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      expect(gateway.readGatewayGovernance).not.toHaveBeenCalled();
+      expect(search).not.toHaveBeenCalled();
+      expect(detail).not.toHaveBeenCalled();
+      expect(find).not.toHaveBeenCalled();
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
 
   it('uses gateway membership and sorts and paginates by gateway voting power', async () => {
     const { service } = setup();
@@ -114,24 +142,16 @@ describe('gateway-backed DRep directory', () => {
           retired: true,
           voting_power: 11,
           live_stake: null,
-          delegation_vote_count: null,
-          governance_vote_count: null,
+          delegation_vote_count: 0,
+          governance_vote_count: 0,
         },
       ],
       pagination: { total: 2, page: 1, totalPages: 2 },
-      epoch: null,
+      epoch: 51,
       chainEpoch: 52,
       updatedAt: updatedAt.toISOString(),
     });
     const second = await service.getAllDReps('', 2, 1, 'voting_power', 'desc');
-    const byLiveStake = await service.getAllDReps(
-      '',
-      1,
-      24,
-      'live_stake',
-      'asc',
-    );
-    expect(byLiveStake.data.map(({ view }) => view)).toEqual([aliceId, bobId]);
     expect(second.data).toMatchObject([
       {
         view: aliceId,
@@ -141,11 +161,18 @@ describe('gateway-backed DRep directory', () => {
         voting_power: 9,
         live_stake: 18,
         delegation_vote_count: 1,
-        governance_vote_count: null,
         isClaimed: true,
         voltaireDrepId: 42,
       },
     ]);
+    const byLiveStake = await service.getAllDReps(
+      '',
+      1,
+      24,
+      'live_stake',
+      'asc',
+    );
+    expect(byLiveStake.data.map(({ view }) => view)).toEqual([aliceId, bobId]);
     expect(
       (
         await service.getAllDReps(
@@ -175,155 +202,20 @@ describe('gateway-backed DRep directory', () => {
   });
 
   it('keeps the directory sortable when an on-chain name is not text', async () => {
-    const { service, readPage } = setup();
-    readPage.mockResolvedValue([
-      alice,
-      {
-        ...bob,
-        metadata: {
-          ...alice.metadata,
-          json_metadata: { body: { givenName: { '@value': 123 } } },
+    const { service } = setup({
+      rows: [
+        alice,
+        {
+          ...bob,
+          metadata: {
+            ...(alice.metadata as object),
+            json_metadata: { body: { givenName: { '@value': 123 } } },
+          },
         },
-      },
-    ]);
+      ],
+    });
     const { data } = await service.getAllDReps('', 1, 24, 'name', 'asc');
     expect(data.map((row) => row.given_name)).toEqual([null, 'Alice']);
-  });
-
-  it('coalesces a multi-page load and reuses it across directory requests', async () => {
-    const { service, readPage } = setup();
-    const page = Array.from({ length: 100 }, (_, i) =>
-      gatewayDrep(`drep1sample${i}`, i.toString(16).padStart(56, '0'), '1'),
-    );
-    readPage.mockResolvedValueOnce(page).mockResolvedValueOnce([alice]);
-    const [first, second] = await Promise.all([
-      service.getAllDReps(),
-      service.getAllDReps('', 2),
-    ]);
-    expect(first.pagination.total).toBe(101);
-    expect(second.pagination.total).toBe(101);
-    expect(readPage.mock.calls.map(([page]) => page)).toEqual([1, 2]);
-    await service.getAllDReps();
-    expect(readPage).toHaveBeenCalledTimes(2);
-  });
-
-  it.each([
-    { reason: 'empty', rows: [] },
-    {
-      reason: 'plain compatible shape',
-      rows: [{ drep_id: aliceId, hex: aliceHex }],
-    },
-    { reason: 'duplicate credentials', rows: [alice, alice] },
-  ])(
-    'answers 503 when the enhanced list is invalid: $reason',
-    async ({ rows }) => {
-      const { service, readPage } = setup();
-      readPage.mockResolvedValue(rows);
-      await expect(service.getAllDReps()).rejects.toBeInstanceOf(
-        ServiceUnavailableException,
-      );
-    },
-  );
-
-  it('answers 503 on gateway failure without retrying for every request', async () => {
-    const { service, readPage } = setup();
-    readPage.mockRejectedValue(new Error('unavailable'));
-    await expect(service.getAllDReps()).rejects.toThrow(
-      'The DRep directory is unavailable.',
-    );
-    await expect(service.getAllDReps()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-    expect(readPage).toHaveBeenCalledOnce();
-  });
-
-  it('answers 503 when the list never ends within the page limit', async () => {
-    const { service, readPage } = setup();
-    readPage.mockImplementation((page) =>
-      Promise.resolve(
-        Array.from({ length: 100 }, (_, i) =>
-          gatewayDrep(
-            `drep1p${page}x${i}`,
-            (page * 100 + i).toString(16).padStart(56, '0'),
-            '1',
-          ),
-        ),
-      ),
-    );
-    await expect(service.getAllDReps()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-    expect(readPage).toHaveBeenCalledTimes(50);
-  });
-
-  it('names why the enriched list was rejected', async () => {
-    const warn = vi
-      .spyOn(Logger.prototype, 'warn')
-      .mockImplementation(() => {});
-    const { service, readPage } = setup();
-    readPage.mockResolvedValue([{ drep_id: aliceId, hex: aliceHex }]);
-    await expect(service.getAllDReps()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-    expect(warn).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining('(unexpected list shape)'),
-    );
-  });
-
-  describe('cache lifetime', () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('serves the expired list while it refreshes, then the new one', async () => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      const { service, readPage } = setup();
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
-      let release: (rows: unknown) => void = () => {};
-      readPage.mockReturnValueOnce(
-        new Promise((resolve) => {
-          release = resolve;
-        }),
-      );
-      vi.advanceTimersByTime(5 * 60_000 + 1);
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
-      expect(readPage).toHaveBeenCalledTimes(2);
-      release([alice]);
-      await vi.waitFor(async () =>
-        expect((await service.getAllDReps()).pagination.total).toBe(1),
-      );
-      expect(readPage).toHaveBeenCalledTimes(2);
-    });
-
-    it('retries a failed load only after the retry window', async () => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      const { service, readPage } = setup();
-      readPage.mockRejectedValueOnce(new Error('unavailable'));
-      await expect(service.getAllDReps()).rejects.toBeInstanceOf(
-        ServiceUnavailableException,
-      );
-      vi.advanceTimersByTime(59_000);
-      await expect(service.getAllDReps()).rejects.toBeInstanceOf(
-        ServiceUnavailableException,
-      );
-      expect(readPage).toHaveBeenCalledOnce();
-      vi.advanceTimersByTime(2_000);
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
-      expect(readPage).toHaveBeenCalledTimes(2);
-    });
-
-    it('keeps serving the last good list when a refresh fails', async () => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
-      const { service, readPage } = setup();
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
-      readPage.mockRejectedValueOnce(new Error('unavailable'));
-      vi.advanceTimersByTime(5 * 60_000 + 1);
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
-      await vi.waitFor(() => expect(readPage).toHaveBeenCalledTimes(2));
-      expect((await service.getAllDReps()).pagination.total).toBe(2);
-      expect(readPage).toHaveBeenCalledTimes(2);
-    });
   });
 });
 
@@ -354,7 +246,7 @@ describe('native DRep search', () => {
   };
 
   it('uses the returned name and credential while reading only the requested DRep detail', async () => {
-    const { service, readPage, search, detail, query } = setup();
+    const { service, search, detail, query, directoryReads } = setup();
     search.mockResolvedValue(result);
     detail.mockResolvedValue({
       drep_id: id,
@@ -398,7 +290,7 @@ describe('native DRep search', () => {
       expect.any(AbortSignal),
     );
     expect(detail).toHaveBeenCalledOnce();
-    expect(readPage).not.toHaveBeenCalled();
+    expect(directoryReads()).toEqual([]);
     expect(query.mock.calls.some(([sql]) => sql.includes('ILIKE'))).toBe(false);
   });
 

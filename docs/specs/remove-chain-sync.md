@@ -160,7 +160,7 @@ Native `/api/v2/governance` routes return an envelope with `epoch`,
 | Treasury withdrawal amounts | `GET /api/v0/governance/proposals/{tx}/{index}/withdrawals`, `GET /api/v2/governance/treasury/withdrawals` |
 | Treasury pots and history | `GET /api/v2/governance/treasury` (`from`, `to`), Koios `/totals` |
 | Committee and its epoch state | `GET /api/v2/governance/committee?epoch=` |
-| DRep directory and profile | `GET /api/v0/governance/dreps`, `…/dreps/{id}`, existing `drep-directory` routes |
+| DRep directory and profile | Pinned `drep-directory` routes (never the full `GET /api/v0/governance/dreps` list), `GET /api/v0/governance/dreps/{id}` |
 | DRep stake per epoch, network DRep power | `GET /api/v2/governance/drep-distribution/{epoch}` (and `/dreps`), `GET /api/v0/governance/voting-power/drep-summary` |
 | DRep history and timeline | `GET /api/v2/governance/dreps/{id}/history`, `…/dreps/{id}/timeline` |
 | DRep delegators | `GET /api/v2/governance/dreps/{id}/delegators` |

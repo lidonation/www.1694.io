@@ -6,10 +6,17 @@ import { ConfigService } from '@nestjs/config';
 import { GovernanceService } from './governance.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
+import {
+  drepCredential,
+  pinnedDirectoryGateway,
+} from '../../test/helpers/pinned-directory';
 
 const HEX_A = '22' + 'a'.repeat(56);
 const HEX_A_LEGACY = 'a'.repeat(56);
 const HEX_B = '22' + 'b'.repeat(56);
+const A_ID = drepCredential('a'.repeat(56));
+const A_LEGACY_ID = drepCredential('a'.repeat(56), 'legacy');
+const B_ID = drepCredential('b'.repeat(56));
 
 const drep = (overrides: Record<string, any>): Record<string, any> => ({
   hasScript: false,
@@ -26,10 +33,10 @@ const drep = (overrides: Record<string, any>): Record<string, any> => ({
 });
 
 const allDreps = [
-  drep({ drepId: 'drep1a', hex: HEX_A, votingPowerAda: '100' }),
+  drep({ drepId: A_ID, hex: HEX_A, votingPowerAda: '100' }),
   // Legacy alias of drep1a: same 56-char suffix, shorter hex.
-  drep({ drepId: 'drep1alegacy', hex: HEX_A_LEGACY, votingPowerAda: '100' }),
-  drep({ drepId: 'drep1b', hex: HEX_B, votingPowerAda: '50' }),
+  drep({ drepId: A_LEGACY_ID, hex: HEX_A_LEGACY, votingPowerAda: '100' }),
+  drep({ drepId: B_ID, hex: HEX_B, votingPowerAda: '50' }),
   // The voting options are stored with an empty hex in production.
   drep({
     drepId: 'drep_always_no_confidence',
@@ -44,15 +51,15 @@ const allDreps = [
 ];
 
 const delegators = [
-  { drep_id: 'drep1a', stake_address: 'stake1', amount_lovelace: '60000000' },
+  { drep_id: A_ID, stake_address: 'stake1', amount_lovelace: '60000000' },
   // stake1 also listed under the legacy alias: must count once.
   {
-    drep_id: 'drep1alegacy',
+    drep_id: A_LEGACY_ID,
     stake_address: 'stake1',
     amount_lovelace: '60000000',
   },
-  { drep_id: 'drep1a', stake_address: 'stake2', amount_lovelace: '50000000' },
-  { drep_id: 'drep1b', stake_address: 'stake3', amount_lovelace: '40000000' },
+  { drep_id: A_ID, stake_address: 'stake2', amount_lovelace: '50000000' },
+  { drep_id: B_ID, stake_address: 'stake3', amount_lovelace: '40000000' },
   {
     drep_id: 'drep_always_no_confidence',
     stake_address: 'stake4',
@@ -65,40 +72,54 @@ const delegators = [
   },
 ];
 
-type IndexedDRep = {
-  drepId: string;
-  hex: string;
-  hasScript: boolean;
-  votingPowerAda: string;
-  retired: boolean;
+const gatewayRows = [
+  { drep_id: A_ID, amount: '100000000', delegating_addresses: 2 },
+  { drep_id: B_ID, amount: '50000000', delegating_addresses: 1 },
+  {
+    drep_id: 'drep_always_no_confidence',
+    amount: '75000000',
+    delegating_addresses: 1,
+  },
+  {
+    drep_id: 'drep_always_abstain',
+    amount: '1000000000',
+    delegating_addresses: 1,
+  },
+];
+// The whole table, or the aliases of one numbered gateway page.
+const listsDelegators = (sql: string) =>
+  sql.includes('FROM drep_delegators') &&
+  (!sql.includes('$1') || sql.includes('=ANY($1'));
+const emptySearch = {
+  source: 'dbsync',
+  epoch: 600,
+  slot: 100,
+  block_height: null,
+  updated_at: '2026-11-20T10:00:00Z',
+  metadata_coverage: 'indexed_only',
+  total: 0,
+  next_cursor: null,
+  data: [],
 };
-const gatewayRows = () =>
-  (allDreps as IndexedDRep[]).map((d) => ({
-    drep_id: d.drepId,
-    hex: d.hex,
-    has_script: d.hasScript,
-    amount: `${d.votingPowerAda}000000`,
-    retired: d.retired,
-    metadata: null,
-  }));
 
 describe('GovernanceService DRep list', () => {
   let service: GovernanceService;
   let query: Mock;
   let find: Mock;
-  let readPage: Mock;
+  let gateway: ReturnType<typeof pinnedDirectoryGateway>;
 
   beforeEach(async () => {
     query = vi.fn(async (sql: string) => {
-      if (sql.includes('FROM drep_delegators') && !sql.includes('$1'))
-        return delegators;
+      if (sql.includes('sync_state'))
+        return [{ updated_at: '2026-11-19T10:00:00Z', epoch: 599 }];
+      if (listsDelegators(sql)) return delegators;
       if (sql.includes('$1')) return [{ live_stake_lovelace: '110000000' }];
       return [];
     });
     find = vi.fn().mockResolvedValue(allDreps);
-    readPage = vi.fn((page: number) =>
-      Promise.resolve(page === 1 ? gatewayRows() : []),
-    );
+    gateway = pinnedDirectoryGateway(gatewayRows, {
+      fallback: () => Promise.resolve(emptySearch),
+    });
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GovernanceService,
@@ -121,21 +142,7 @@ describe('GovernanceService DRep list', () => {
         },
         {
           provide: BlockfrostService,
-          useValue: {
-            gatewayDrepDirectorySnapshotNetwork: null,
-            readGatewayDrepDirectoryPage: readPage,
-            readGatewayGovernance: vi.fn().mockResolvedValue({
-              source: 'dbsync',
-              epoch: 600,
-              slot: 100,
-              block_height: null,
-              updated_at: '2026-11-20T10:00:00Z',
-              metadata_coverage: 'indexed_only',
-              total: 0,
-              next_cursor: null,
-              data: [],
-            }),
-          },
+          useValue: gateway,
         },
       ],
     }).compile();
@@ -144,7 +151,7 @@ describe('GovernanceService DRep list', () => {
   });
 
   it('answers 503 when the gateway list is unavailable and never serves indexed rows', async () => {
-    readPage.mockRejectedValue(new Error('timeout'));
+    gateway.readGatewayGovernance.mockRejectedValue(new Error('timeout'));
     await expect(service.getAllDReps()).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
@@ -175,28 +182,28 @@ describe('GovernanceService DRep list', () => {
 
   it('reports live stake from current delegators, not voting power', async () => {
     const { data } = await service.getAllDReps();
-    const a = data.find((d) => d.view === 'drep1a');
+    const a = data.find((d) => d.view === A_ID);
     expect(a.voting_power).toBe(100);
     // stake1 (60) counted once across aliases + stake2 (50).
     expect(a.live_stake).toBe(110);
     expect(a.liveStake).toBe(110);
     expect(a.delegation_vote_count).toBe(2);
-    expect(data.find((d) => d.view === 'drep1b').live_stake).toBe(40);
+    expect(data.find((d) => d.view === B_ID).live_stake).toBe(40);
   });
 
   it('keeps the latest amount when two aliases list the same stake address', async () => {
     const base = query.getMockImplementation();
     query.mockImplementation(async (sql: string, params?: unknown[]) =>
-      sql.includes('FROM drep_delegators') && !sql.includes('$1')
+      listsDelegators(sql)
         ? [
             {
-              drep_id: 'drep1a',
+              drep_id: A_ID,
               stake_address: 'stake1',
               amount_lovelace: '70000000',
               updated_at: new Date('2026-02-02T00:00:00Z'),
             },
             {
-              drep_id: 'drep1alegacy',
+              drep_id: A_LEGACY_ID,
               stake_address: 'stake1',
               amount_lovelace: '60000000',
               updated_at: new Date('2026-01-01T00:00:00Z'),
@@ -205,7 +212,7 @@ describe('GovernanceService DRep list', () => {
         : base(sql, params),
     );
     const { data } = await service.getAllDReps();
-    expect(data.find((d) => d.view === 'drep1a').live_stake).toBe(70);
+    expect(data.find((d) => d.view === A_ID).live_stake).toBe(70);
   });
 
   it('keeps the two voting options apart even though both have an empty hex', async () => {
@@ -232,16 +239,16 @@ describe('GovernanceService DRep list', () => {
     const { data } = await service.getAllDReps();
     const option = data.find((d) => d.view === 'drep_always_no_confidence');
     expect(option.type).toBe('voting_option');
-    expect(data.find((d) => d.view === 'drep1a').type).toBe('drep');
+    expect(data.find((d) => d.view === A_ID).type).toBe('drep');
   });
 
   it('sorts by the snake_case keys the web app sends, case-insensitively', async () => {
     const byLive = await service.getAllDReps('', 1, 24, 'live_stake', 'desc');
     expect(byLive.data.map((d) => d.view)).toEqual([
       'drep_always_abstain',
-      'drep1a',
+      A_ID,
       'drep_always_no_confidence',
-      'drep1b',
+      B_ID,
     ]);
 
     const byPowerAsc = await service.getAllDReps(
@@ -252,23 +259,23 @@ describe('GovernanceService DRep list', () => {
       'asc',
     );
     expect(byPowerAsc.data.map((d) => d.view)).toEqual([
-      'drep1b',
+      B_ID,
       'drep_always_no_confidence',
-      'drep1a',
+      A_ID,
       'drep_always_abstain',
     ]);
   });
 
   it('computes live stake for a single DRep and its stats', async () => {
-    const single = await service.getSingleDRep('drep1a');
+    const single = await service.getSingleDRep(A_ID);
     expect(single.live_stake).toBe(110);
     expect(single.voting_power).toBe(100);
 
-    const stats = await service.getDRepStats('drep1a');
+    const stats = await service.getDRepStats(A_ID);
     expect(stats.liveStake).toBe(110);
     expect(stats.votingPower).toBe(100);
     expect(query).toHaveBeenCalledWith(expect.stringContaining('$1'), [
-      'drep1a',
+      A_ID,
       HEX_A,
     ]);
   });

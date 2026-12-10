@@ -1,20 +1,11 @@
-import { Logger, ServiceUnavailableException } from '@nestjs/common';
+import { ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
 import { In, type DataSource } from 'typeorm';
-import {
-  DREP_DIRECTORY_PAGE_SIZE,
-  type BlockfrostService,
-} from '../blockfrost/blockfrost.service';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { Drep } from '../entities/governance/drep.entity';
-import {
-  drepAliasKey,
-  drepIdAliasKey,
-  formatLovelaceAsAda,
-  isVotingOption,
-} from './drep-stake.util';
+import { formatLovelaceAsAda, isVotingOption } from './drep-stake.util';
 import { snapshotDrepAlias } from './delegator-stake.sql';
-import { gatewayFailureReason } from './gateway-failure';
 import { mapBounded } from './gateway-actions';
 import {
   searchGovernance,
@@ -24,7 +15,6 @@ import {
 } from './gateway-governance-search';
 import {
   DIRECTORY_UNAVAILABLE,
-  gatewayDrepRow,
   getPinnedDRepDirectory,
   getPinnedDRepPage,
   pinnedDirectoryKey,
@@ -32,88 +22,10 @@ import {
   type PinnedPageQuery,
 } from './pinned-drep-directory';
 
-const DIRECTORY_MAX_PAGES = 50;
 const DIRECTORY_READ_TIMEOUT_MS = 3_000;
-const DIRECTORY_CACHE_MS = 5 * 60_000;
-const DIRECTORY_RETRY_MS = 60_000;
-
-// These fields are from the enriched db-sync list, not its plain v0 fallback.
-const gatewayPage = z.array(gatewayDrepRow).max(DREP_DIRECTORY_PAGE_SIZE);
-
-type GatewayDrep = z.infer<typeof gatewayPage>[number];
-const logger = new Logger('GatewayDRepDirectory');
-const cache = new WeakMap<
-  BlockfrostService,
-  {
-    value?: GatewayDrep[];
-    expiresAt: number;
-    inFlight?: Promise<GatewayDrep[]>;
-  }
->();
-
-async function readDirectory(
-  gateway: BlockfrostService,
-): Promise<GatewayDrep[]> {
-  const signal = AbortSignal.timeout(DIRECTORY_READ_TIMEOUT_MS);
-  const result = new Map<string, GatewayDrep>();
-  for (let page = 1; page <= DIRECTORY_MAX_PAGES; page++) {
-    const rows = gatewayPage.parse(
-      await gateway.readGatewayDrepDirectoryPage(page, signal),
-    );
-    for (const row of rows) {
-      if (result.has(row.drep_id) || (!row.hex && !isVotingOption(row.drep_id)))
-        throw new Error('Inconsistent gateway DRep list');
-      result.set(row.drep_id, row);
-    }
-    if (rows.length < DREP_DIRECTORY_PAGE_SIZE && result.size) {
-      return [...result.values()];
-    }
-    if (!result.size) break;
-  }
-  throw new Error('Gateway DRep list is empty or exceeds the directory limit');
-}
 
 const directoryUnavailable = () =>
   new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
-
-/**
- * The gateway's DRep list, cached in memory. A failed refresh keeps serving the
- * last list it read; with none, the directory is unavailable.
- */
-async function cachedDirectory(
-  gateway: BlockfrostService,
-): Promise<GatewayDrep[]> {
-  let entry = cache.get(gateway);
-  if (!entry) {
-    entry = { expiresAt: 0 };
-    cache.set(gateway, entry);
-  }
-  if (entry.expiresAt > Date.now()) {
-    if (entry.value) return entry.value;
-    throw directoryUnavailable();
-  }
-  const current = entry;
-  current.inFlight ??= readDirectory(gateway)
-    .then((value) => {
-      current.value = value;
-      current.expiresAt = Date.now() + DIRECTORY_CACHE_MS;
-      return value;
-    })
-    .catch((error: unknown) => {
-      current.expiresAt = Date.now() + DIRECTORY_RETRY_MS;
-      logger.warn(
-        `Enriched DRep list unavailable (${gatewayFailureReason(error)})`,
-      );
-      if (current.value) return current.value;
-      throw directoryUnavailable();
-    })
-    .finally(() => {
-      current.inFlight = undefined;
-    });
-  // An expired list keeps serving until its refresh settles, so only a cold or
-  // failed load makes a directory request wait on the gateway.
-  return current.value ?? current.inFlight;
-}
 
 const searchDetail = z.object({
   drep_id: z.string(),
@@ -141,7 +53,7 @@ function hitCredential(hit: DRepSearchHit) {
 }
 
 function pageAliases(
-  rows: Pick<GatewayDrep, 'drep_id' | 'hex' | 'has_script'>[],
+  rows: Pick<PinnedDRepRow, 'drep_id' | 'hex' | 'has_script'>[],
 ): string[] {
   return rows.flatMap((row) => {
     if (isVotingOption(row.drep_id)) return [row.drep_id];
@@ -181,16 +93,17 @@ export async function loadGatewayDirectoryRows(
   search: Search | null,
   query?: PinnedPageQuery,
 ) {
-  const network = gateway.gatewayDrepDirectorySnapshotNetwork;
+  // Without a pinned network there is no paged gateway read to answer from.
+  if (!gateway.gatewayDrepDirectorySnapshotNetwork)
+    throw directoryUnavailable();
   const found = search
     ? await searchGovernance(gateway, search.q, search.filters, search.range)
     : null;
   const hits = new Map(found?.hits.map((hit) => [hit.id, hit]));
   const searchedKeys = found?.hits.map(hitCredential);
-  const page =
-    query && network ? await getPinnedDRepPage(gateway, query) : null;
+  const page = query ? await getPinnedDRepPage(gateway, query) : null;
   const pinned =
-    !query && network && !found ? await getPinnedDRepDirectory(gateway) : null;
+    !query && !found ? await getPinnedDRepDirectory(gateway) : null;
   const snapshot =
     searchedKeys?.map((credential) => ({
       ...credential,
@@ -201,9 +114,9 @@ export async function loadGatewayDirectoryRows(
       delegating_addresses: undefined,
       active: undefined,
     })) ??
-    (network ? (page?.rows ?? pinned?.rows) : await cachedDirectory(gateway));
+    page?.rows ??
+    pinned?.rows;
   if (!snapshot) throw directoryUnavailable();
-  const joinKey = network || found ? pinnedDirectoryKey : drepAliasKey;
   const aliasRows = searchedKeys ?? page?.rows;
   const localIds = aliasRows ? pageAliases(aliasRows) : null;
 
@@ -228,8 +141,8 @@ export async function loadGatewayDirectoryRows(
   const campaignByKey = new Map<string, Drep>();
   const latestByKey = new Map<string, Drep>();
   for (const row of indexed) {
-    const key = joinKey(row);
-    if ((network || found) && snapshotDrepAlias(row.drepId) !== key) continue;
+    const key = pinnedDirectoryKey(row);
+    if (snapshotDrepAlias(row.drepId) !== key) continue;
     aliases.set(row.drepId, key);
     if (!latestByKey.has(key)) latestByKey.set(key, row);
     if (row.isClaimed && !campaignByKey.has(key)) campaignByKey.set(key, row);
@@ -240,8 +153,7 @@ export async function loadGatewayDirectoryRows(
       hex: row.hex,
       hasScript: row.has_script,
     };
-    const key = joinKey(credential);
-    const native = 'voted_actions' in row ? row : undefined;
+    const key = pinnedDirectoryKey(credential);
     aliases.set(row.drep_id, key);
     const campaign = campaignByKey.get(key);
     const local = latestByKey.get(key);
@@ -249,12 +161,12 @@ export async function loadGatewayDirectoryRows(
     return Object.assign(new Drep(), {
       drepId: row.drep_id,
       hex: row.hex,
-      active: hit ? hit.status === 'active' : (native?.active ?? !row.retired),
+      active: hit ? hit.status === 'active' : (row.active ?? !row.retired),
       retired: hit ? hit.status === 'retired' : row.retired,
       hasScript: row.has_script,
-      delegationVoteCount: native?.delegating_addresses,
+      delegationVoteCount: row.delegating_addresses,
       governanceVoteCount:
-        native?.voted_actions ??
+        row.voted_actions ??
         (hit ? (local?.governanceVoteCount ?? null) : undefined),
       votingPowerAda:
         row.amount === null ? null : formatLovelaceAsAda(BigInt(row.amount)),
@@ -268,7 +180,7 @@ export async function loadGatewayDirectoryRows(
   const keyForId = (id: string) => {
     let key = aliases.get(id);
     if (key === undefined) {
-      key = network || found ? snapshotDrepAlias(id) : drepIdAliasKey(id);
+      key = snapshotDrepAlias(id);
       aliases.set(id, key);
     }
     return key;
