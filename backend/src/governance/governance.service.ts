@@ -2,7 +2,10 @@ import { compareDrepMatches, matchForDrep } from './drep-match';
 import type { DrepMatches } from './drep-match.contract';
 import { snapshotDrepAlias } from './delegator-stake.sql';
 import { loadTimelineFigures } from './timeline-figures';
-import { ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { loadDRepTimeline } from './drep-timeline';
 import { GatewayDRepTimeline } from './gateway-drep-timeline';
 import { GatewayActions } from './gateway-actions';
@@ -11,6 +14,7 @@ import { timelineCoverageNetwork } from './timeline-coverage';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { getDRepFreshness } from './drep-freshness';
 import {
+  DIRECTORY_NEEDS_SEARCH,
   loadGatewayDirectoryRows,
   readSearchVotingPower,
 } from './drep-directory-gateway';
@@ -98,44 +102,42 @@ export class GovernanceService {
     };
     const useSearchPage =
       !!search && !!gatewaySort && !campaignStatus && !byMatch;
-    const useNumberedPage =
-      !byMatch &&
-      page <= MAX_NUMBERED_PAGE &&
+    // The gateway pages the directory in one order only; other views need a search.
+    if (
       !search &&
-      !campaignStatus &&
-      sortCol === 'votingPowerAda' &&
-      sortOrder === 'DESC' &&
-      (!onChainStatus ||
-        onChainStatus === 'active' ||
-        onChainStatus === 'inactive');
+      (byMatch ||
+        !!campaignStatus ||
+        sortCol !== 'votingPowerAda' ||
+        sortOrder !== 'DESC')
+    )
+      throw new BadRequestException(DIRECTORY_NEEDS_SEARCH);
     const gateway = await loadGatewayDirectoryRows(
       this.blockfrostService,
       this.governanceDataSource,
       search
         ? {
-            q: search,
-            filters: searchFilters,
-            ...(useSearchPage
-              ? { range: { offset: (page - 1) * perPage, size: perPage } }
-              : {}),
+            search: {
+              q: search,
+              filters: searchFilters,
+              ...(useSearchPage
+                ? { range: { offset: (page - 1) * perPage, size: perPage } }
+                : {}),
+            },
           }
-        : null,
-      useNumberedPage
-        ? {
-            page,
-            limit: perPage,
-            ...(onChainStatus ? { status: onChainStatus } : {}),
-            ...(type === 'has_script' ? { credential: 'script' } : {}),
-          }
-        : undefined,
+        : {
+            page: {
+              // Any page past the gateway's limit is past the end of the list.
+              page: Math.min(page, MAX_NUMBERED_PAGE),
+              limit: perPage,
+              ...(onChainStatus ? { status: onChainStatus } : {}),
+              ...(type === 'has_script' ? { credential: 'script' } : {}),
+            },
+          },
     );
     const allDreps = gateway.pagination
       ? gateway.rows
       : gateway.rows.filter(
           (row) =>
-            (search ||
-              !onChainStatus ||
-              row.active === (onChainStatus === 'active')) &&
             (!campaignStatus ||
               row.isClaimed === (campaignStatus === 'claimed')) &&
             (type !== 'has_script' || row.hasScript),
@@ -144,21 +146,16 @@ export class GovernanceService {
     const pinned = gateway.pinnedFreshness;
     const freshness = await getDRepFreshness(this.governanceDataSource);
     const localStakeAvailable = !pinned || !!freshness.updatedAt;
-    if (!localStakeAvailable && sortCol === 'liveStakeAda')
-      throw new ServiceUnavailableException('Live stake is unavailable.');
 
     const delegatorSql =
       'SELECT drep_id, stake_address, amount_lovelace, updated_at FROM drep_delegators';
     const localIds = gateway.localIds;
     let delegatorsQuery: DelegatorRow[] = [];
-    if (localStakeAvailable && localIds?.length) {
+    if (localStakeAvailable && localIds.length) {
       delegatorsQuery = await this.governanceDataSource.query<DelegatorRow[]>(
         `${delegatorSql} WHERE drep_id=ANY($1::text[])`,
         [localIds],
       );
-    } else if (localStakeAvailable && !localIds) {
-      delegatorsQuery =
-        await this.governanceDataSource.query<DelegatorRow[]>(delegatorSql);
     }
 
     // drep_id -> (stake_address -> currently delegated lovelace)
@@ -307,12 +304,14 @@ export class GovernanceService {
           ...(scores ? { match: scores.get(drep.drepId) ?? null } : {}),
         };
       }),
-      pagination: gateway.pagination ?? {
-        page,
-        perPage,
-        total,
-        totalPages: Math.ceil(total / perPage),
-      },
+      pagination: gateway.pagination
+        ? { ...gateway.pagination, page }
+        : {
+            page,
+            perPage,
+            total,
+            totalPages: Math.ceil(total / perPage),
+          },
     };
   }
 
@@ -403,30 +402,20 @@ export class GovernanceService {
   ): number {
     const a = rowA.drep;
     const b = rowB.drep;
-    let valA: any, valB: any;
+    let valA: number | Date | null;
+    let valB: number | Date | null;
 
+    // Searches send voting power, live stake and name to the gateway, so only
+    // the local delegator, vote and updated sorts are ordered here.
     if (sortCol === 'delegationVoteCount') {
       valA = a.delegationVoteCount;
       valB = b.delegationVoteCount;
     } else if (sortCol === 'governanceVoteCount') {
       valA = a.governanceVoteCount;
       valB = b.governanceVoteCount;
-    } else if (sortCol === 'liveStakeAda') {
-      valA = rowA.liveStakeAda;
-      valB = rowB.liveStakeAda;
-    } else if (sortCol === 'votingPowerAda') {
-      valA = parseFloat(a.votingPowerAda || '0');
-      valB = parseFloat(b.votingPowerAda || '0');
-    } else if (sortCol === 'givenName') {
-      valA = (
-        this.cipValue(a.metadata?.json_metadata?.body?.givenName) || ''
-      ).toLowerCase();
-      valB = (
-        this.cipValue(b.metadata?.json_metadata?.body?.givenName) || ''
-      ).toLowerCase();
     } else {
-      valA = (a as any)[sortCol];
-      valB = (b as any)[sortCol];
+      valA = a.updatedAt;
+      valB = b.updatedAt;
     }
 
     // New gateway credentials might not yet have locally indexed figures.

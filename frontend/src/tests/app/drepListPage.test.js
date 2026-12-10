@@ -131,7 +131,12 @@ test.each([
     false,
   ],
   [{ s: 'https://evil.example' }, '?s=https%3A%2F%2Fevil.example', false],
-  [{ sort: 'votes', order: 'asc' }, '?sort=votes&order=asc', false],
+  [
+    { s: 'ada', sort: 'votes', order: 'asc' },
+    '?s=ada&sort=votes&order=asc',
+    false,
+  ],
+  [{ sort: 'votes', order: 'asc', page: '2' }, '?page=2', true],
 ])(
   'metadata for %o keeps the state in its canonical and indexes only plain pages',
   async (search, query, index) => {
