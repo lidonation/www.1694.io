@@ -273,7 +273,10 @@ export class VotingBodiesAnalyticsService {
     return new Map(rows.filter((r) => r !== null));
   }
 
-  /** Vote epochs of counted committee votes, so hot keys resolve against the committee they voted under. */
+  /**
+   * The tally has committee counts but not vote epochs. Keep the cached walk:
+   * every counted vote can require its own epoch to resolve the hot credential.
+   */
   private async committeeVoteEpochs(
     ledger: ActionSnapshot,
     actions: ClosedBodyAction[],
