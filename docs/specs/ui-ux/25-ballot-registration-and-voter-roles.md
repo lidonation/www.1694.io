@@ -36,6 +36,7 @@ Settled by Darlington on 10 December 2026:
 | D9 | Network sentiment | One network-wide aggregate of delegators' signals per action, with the confidence label, flags and trend. It is the third signal on a single action, beside the voter's own delegators and the voting bodies' votes, and it is the committee member's sentiment (section 7.6). Settled 10 December 2026 |
 | D10 | Who may signal | Only a wallet delegated to a DRep, as today (spec 19, section 3). A wallet delegated to a pool but to no DRep cannot signal; to signal to their pool, a person must also delegate to a DRep. The limit stays ten sponsored transactions per wallet. Settled 10 December 2026; this reverses the earlier proposal to admit pool-only wallets |
 | D11 | Notes for pools | A pool reads its delegators' public notes. Private notes stay DRep-only in this release |
+| D12 | Committee members that are a group | A committee member whose votes are made by several people gets the full team treatment of spec 24: roles, a shared draft, approval, then signatures. Action review also lists each committee member's vote (section 7.7). Settled 10 December 2026 |
 
 Proposed here, for approval with this spec:
 
@@ -173,7 +174,7 @@ The ballot's last step, for each transaction:
 
 The page can be closed while the voter signs elsewhere; the transactions are kept on 1694.io with their ids, as in spec 24 section 6.3. Validity is longer than for a wallet-signed transaction, by the rule of spec 24 section 5.3, and never beyond the earliest close among its actions. The page shows the time left.
 
-A committee hot credential that is a script (several signers) uses spec 24's collection page, with the committee voter in place of the DRep and the same three methods for each signer.
+A committee hot credential that is a script (several signers) uses spec 24's collection page, with the committee voter in place of the DRep and the same three methods for each signer. Section 7.7 covers everything that comes before the signatures.
 
 ### 7.5 Survey answer and sentiment
 
@@ -223,6 +224,35 @@ On a single action, a voter of any role reads three signals, in this order:
 **Notes.** Public notes from the whole network are listed under the panel, newest first, 20 at a time, with the same Hide and Report links.
 
 **States.** Loading; no one has signalled yet ("No one has signalled on this action yet", no label, flag or trend); results unavailable; the survey closed (snapshot, with its epoch).
+
+### 7.7 Committee members that are a group
+
+On chain the committee does not vote as one body. Each member casts their own vote with their own hot credential, and the tally counts members. A member can still be a group: an organisation whose hot credential is a script that several people must sign, or one key held by one person on behalf of a team. Those members work as a team here, by [spec 24](24-voting-center-team-and-script-dreps.md), with "committee member" where it says "DRep".
+
+**Three kinds**, read from the chain (the hot credential's type and its script), never pasted by the team:
+
+| Kind | Its vote is signed by | Drawn as |
+|---|---|---|
+| Native script | Enough of the script's keys to satisfy it, for example any 3 of 5 | The team screens with the script's rule |
+| Plutus script | Whatever the script checks, through a redeemer 1694.io adds | Spec 24 section 7's set-up and test, for a committee vote |
+| Key with a team | Its one hot key, held by one person | The same screens with "Votes need the hot key" and one signer |
+
+**What is reused unchanged from spec 24:** the roles Drafter, Approver and Signer (section 3.2); joining, invitations, leaving and the history (3.3); the approval rule (3.4); a draft's way to a vote and the Team status column (section 4); the team draft kept on 1694.io with its versions and the constitutionality checklist saved with it (4.1); building the transaction, expiry and several votes (section 5); collecting signatures and its states (section 6).
+
+**What differs for a committee member:**
+
+- **Signers** join by proving one of the script's keys, by the three methods of section 7.2 in that order: Cardano Signer, a browser wallet that holds the key, or `cardano-cli`.
+- **Each signer signs** by the same three methods on the collection page (section 7.4).
+- **The team belongs to the member's cold credential**, not the hot one. When the member authorises a new hot credential, the team, its drafters, approvers, drafts and history stay; the signers are read again from the new credential, and a transaction being signed under the old one is discarded with a line saying why.
+- **No team note key.** A committee member receives no private notes (section 7.5), so spec 24 section 8 does not apply.
+- **Sentiment** is network sentiment (section 7.6), read by every member of the team.
+- **Survey answer** follows spec 24 section 3.1: a native script proves it by its required signers or by the vote; a Plutus script only by the vote, on a survey the action links.
+- **A member who can no longer vote** (term expired, resigned, removed, or no hot credential authorised) keeps the team and its history read-only, with the reason and the date, as spec 24's "a script that can no longer vote".
+- **The ballot** of a team holds approved drafts only. "Sign all" opens the collection page for every transaction of the ballot at once; each signer signs all of them in one visit.
+
+**Committee members' votes.** On action review, for a signed-in committee member or a member of a committee team, a list under the voting bodies' tally: every seated member, by name where 1694.io has one and by credential otherwise, with their vote (Yes, No, Abstain, or "Not voted yet"), the date, and a link to their rationale; above it "4 of 7 members have voted" and the threshold for this action type. The signed-in member's own row is marked "You" or "Your team". States: loading; no member has voted yet; the committee is below its minimum size; unavailable. It shows only what is on chain; another team's drafts are never shown.
+
+**Stake pools** are not given teams here. A pool's vote is always signed by its one cold key.
 
 ## 8. DRep registration on 1694.io
 
@@ -296,6 +326,9 @@ Removed or rewritten, in all six catalogs:
 | R10 | The survey role numbers for Stake pool and Committee member, and that a pool cold key or committee hot key hash is accepted as the proof | Read from the survey index spec (#574), which already decides these roles; not tried on Preview |
 | R11 | Network confidence will read "Low" almost always, because 10% of every wallet that may signal is a very high bar | The rule is applied as decided. A network threshold of its own may be wanted once real participation is seen |
 | R12 | One aggregate over every signalling credential per action, live, is a heavier read than a per-DRep panel | Not measured; needs a stored aggregate rather than a count on request |
+| R13 | Voting with a committee hot credential that is a Plutus script, through a redeemer 1694.io adds | Assumed to work as for a Plutus script DRep (spec 24, section 7); not built or tried for a committee vote |
+| R14 | Binding a team to the cold credential so it survives a change of hot credential | A proposal of this spec; the role sign-in proves the hot credential, so the link from hot to cold must be re-read from the chain on every request |
+| R15 | Names for committee members | 1694.io has no confirmed source of names for every seated member; the list falls back to the credential |
 | R11 | Signing a bare transaction hash is blind signing | Reduced by section 7.4 step 2; a voter who skips that step trusts 1694.io for what the hash contains |
 
 The prototype was run in a headless browser at 375 and 1280 px: eight votes split 5 and 3 (15,902 and 9,478 bytes), sign all, decline the second, sign it again, eight votes on chain, no script errors, no sideways scrolling. It was not checked with a screen reader, on a real phone, or in Firefox or Safari.
@@ -308,7 +341,7 @@ Nothing below is filed yet.
 |---|---|---|
 | 1 | Design | UI/UX: draw the ballot (docked bar, sheet, column), the transaction bar, signing all, the on-chain sequence, in every state, width, theme and language |
 | 2 | Design | UI/UX: draw DRep registration, update entry and retirement |
-| 3 | Design | UI/UX: draw pool and committee sign-in, their queue, their sentiment panels, the signing page with its three methods, and the changed delegator signal screen |
+| 3 | Design | UI/UX: draw pool and committee sign-in, their queue, their sentiment panels, the signing page with its three methods, and the changed delegator signal screen, and committee teams with the committee members' votes list |
 | 4 | Build | Ballot: persistent, server-stored, with the transaction bar on the server's plan |
 | 5 | Build | Build all, check, sign all (one approval or back to back), send all; independent inputs |
 | 6 | Build | On-chain sequence with motion and its reduced-motion form |
@@ -319,6 +352,8 @@ Nothing below is filed yet.
 | 9b | API | Sentiment for a pool from its delegators; the network aggregate per action with label, flags and trend, stored and kept live |
 | 9c | Build | Sentiment panel for pools; network sentiment panel on action review for all roles and on the public action page |
 | 9d | Build | Delegator signal: name the pool as well as the DRep. Who may signal is unchanged |
+| 9e | API and build | Teams for committee members on spec 24: the three kinds, roles, drafts, approval, signature collection, bound to the cold credential |
+| 9f | Build | Committee members' votes list on action review |
 | 10 | Build | DRep registration page and `drepRegistrationCertificate` |
 | 11 | Build | DRep retirement |
 | 12 | Build | Remove and rewrite the GovTool wording in six catalogs; replace `GovToolCta` |
