@@ -50,7 +50,7 @@ it('keeps Your record visible when no DRep reaches five shared actions', () => {
   cy.contains('a', 'Compare every DRep in the directory').should(
     'have.attr',
     'href',
-    '/en/dreps/list?sort=match&order=desc',
+    '/en/dreps/list',
   );
 });
 

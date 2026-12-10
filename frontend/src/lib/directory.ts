@@ -24,7 +24,7 @@ export const directoryPageSize = 24;
 const sorts = ['voting_power', 'live_stake', 'delegators', 'votes'] as const;
 export const directoryMatchSortOptions = ['match-desc', 'match-asc'] as const;
 const orders = ['desc', 'asc'] as const;
-const defaultSort = 'voting_power-desc';
+const defaultSort = 'voting_power-desc' as const;
 
 export const directorySortOptions = sorts.flatMap((sort) =>
   orders.map((order) => `${sort}-${order}` as const),
@@ -35,27 +35,55 @@ const first = (value: string | string[] | undefined) =>
 const choice = (value: string | undefined, values: readonly string[]) =>
   values.includes(value) ? value : undefined;
 
+/**
+ * Without a search the API reads one gateway page in voting-power order, so
+ * other sorts, match ranking and the campaign filter need a search term. The
+ * API trims the term, so a blank one is no search.
+ */
+export const hasDirectorySearch = (query?: string) => !!query?.trim();
+
+type DirectorySortChoice =
+  | (typeof directorySortOptions)[number]
+  | (typeof directoryMatchSortOptions)[number];
+
+/** Sort menu choices: one gateway order until a search is entered. */
+export function directorySortChoices(
+  query: string,
+  allowMatch: boolean,
+): readonly DirectorySortChoice[] {
+  if (!hasDirectorySearch(query)) return [defaultSort];
+  return allowMatch
+    ? [...directorySortOptions, ...directoryMatchSortOptions]
+    : directorySortOptions;
+}
+
 export function parseDirectoryState(
   params: DirectorySearchParams,
   matchEligible = false,
 ) {
-  const requestedSort = first(params.sort);
+  const query = first(params.s) || '';
+  const searched = hasDirectorySearch(query);
+  const requestedSort = searched ? first(params.sort) : undefined;
   const matchByDefault = requestedSort === 'match' && !matchEligible;
   const page = Number(first(params.page));
   const filters = Object.fromEntries(
     directoryFilters.map(({ key, param, values }) => [
       key,
-      choice(first(params[param]), values),
+      key === 'campaignStatus' && !searched
+        ? undefined
+        : choice(first(params[param]), values),
     ]),
   ) as Record<DirectoryFilterKey, string | undefined>;
   return {
-    query: first(params.s) || '',
+    query,
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
     sort:
       requestedSort === 'match' && matchEligible
         ? 'match'
         : choice(requestedSort, sorts) || 'voting_power',
-    order: (!matchByDefault && choice(first(params.order), orders)) || 'desc',
+    order:
+      (searched && !matchByDefault && choice(first(params.order), orders)) ||
+      'desc',
     ...filters,
   };
 }

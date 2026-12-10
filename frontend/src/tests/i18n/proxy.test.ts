@@ -166,7 +166,7 @@ test.each([
   '/en/dreps/drep_always_abstain',
   '/en/dreps/list?s=Alice&page=2',
   '/en/dreps/list?on_chain=inactive',
-  '/en/dreps/list?sort=votes&order=asc',
+  '/en/dreps/list?s=ada&sort=votes&order=asc',
 ])(
   'unverified, placeholder, missing or noindex route %s has no HTTP language inventory',
   async (path) => {
