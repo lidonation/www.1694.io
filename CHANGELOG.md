@@ -92,6 +92,8 @@ changes.
 
 ### Changed
 
+- Read DRep rationale counts from one gateway voting-record request instead of walking votes and fetching anchors (#637).
+
 - Voter Impact no longer stores DRep vote histories in Redis. It reads all vote pages for each DRep from the gateway and holds the results in memory for a minute (#630).
 
 - Governance actions, `/proposals/:id`, `/proposals?query=` and cycle mandate cards read from the Cardano gateway instead of the synced proposal tables (remove-chain-sync R4 slice 1). The action list is held in memory per backend process (open actions every 60 s, everything every 15 min); anchors, withdrawals and descriptions are cached in Redis under `chain:<network>:`. Searches match only titles already cached, so a search never fans out to one gateway request per action. A gateway failure marks only that mandate or linked action unavailable, and an action without a tally row reports `tallyState: 'unknown'`. See `docs/specs/remove-chain-sync.md`.
