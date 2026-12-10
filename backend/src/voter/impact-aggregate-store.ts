@@ -26,7 +26,8 @@ export interface ImpactAggregateInput {
   current: CurrentDelegation;
   coverage: ImpactContext['history']['coverage'];
   certificates: ChainCertificate[];
-  votes: DrepVote[];
+  /** Full revisions for boundary attribution, or null when only the list is available. */
+  votes: DrepVote[] | null;
   filter?: string;
   snapshot: ActionSnapshot;
 }
@@ -63,6 +64,7 @@ export class ImpactAggregateStore {
     if (coverage !== 'complete')
       return unavailableAggregates('delegation_history_unavailable');
     if (
+      votes === null ||
       current.source !== 'blockfrost' ||
       lastKey(certificates) !== currentImpactKey(current)
     )

@@ -166,6 +166,19 @@ describe('impact aggregates from gateway reads', () => {
     expect(withdrawals).not.toHaveBeenCalled();
   });
 
+  it('withholds boundary totals even with complete certificates if only latest votes are available', async () => {
+    const { store: aggregates, snapshot, withdrawals } = store();
+    const result = await aggregates.load({
+      current,
+      certificates: [certificate('b', 1)],
+      votes: null,
+      snapshot,
+      coverage: 'complete',
+    });
+    expect(result.reason).toBe('historical_votes_unavailable');
+    expect(withdrawals).not.toHaveBeenCalled();
+  });
+
   it('refuses totals without a live delegation from the provider', async () => {
     const { store: aggregates, snapshot } = store();
     const result = await aggregates.load({

@@ -3,6 +3,7 @@ import { bech32 } from 'bech32';
 import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
 import type { GatewayAction } from 'src/governance/gateway-actions';
 import { drepIdAliasKey } from 'src/governance/drep-stake.util';
+import { canonicalActionId } from 'src/governance/action-id';
 import { VoterService } from './voter.service';
 import type { DrepVote } from './drep-gateway-reads';
 import { voterGovActionsQuerySchema } from './voter.schemas';
@@ -65,6 +66,20 @@ function vote(
     vote: choice,
   };
 }
+const stakeEvent = (v: DrepVote) => ({
+  tx_hash: v.tx_hash,
+  cert_index: v.index,
+  slot: Number(v.slot),
+  epoch: v.epoch,
+  block_time: v.timestamp,
+  vote: v.vote,
+});
+const stakeVote = (v: DrepVote, previous?: DrepVote) => ({
+  ...stakeEvent(v),
+  drep_id: v.drep_id,
+  proposal_id: canonicalActionId(v.action),
+  replaced_vote: previous ? stakeEvent(previous) : null,
+});
 const delegation = (to: string, tx: string, slot: number) => ({
   kind: 'drep',
   delegated_to: to,
@@ -78,6 +93,8 @@ function fixture({
   target = null,
   delegations = [] as unknown[],
   votes = {},
+  matched = [] as ReturnType<typeof stakeVote>[],
+  failedVoteRead = false,
   actions = [action('a'), action('b')],
 } = {}) {
   const query = vi.fn();
@@ -85,18 +102,36 @@ function fixture({
     getStakeAddressInfo: vi
       .fn()
       .mockResolvedValue({ drep_id: target, controlled_amount: '0' }),
-    readGatewayGovernance: vi.fn((route: string) =>
-      route.endsWith('/delegations')
-        ? Promise.resolve({
-            source: 'dbsync',
-            epoch: 20,
-            block_height: 1,
-            slot: 1,
-            updated_at: '2026-02-06T00:00:20Z',
+    readGatewayGovernance: vi.fn(
+      (route: string, query?: { page?: number; limit: number }) => {
+        const tip = {
+          source: 'dbsync',
+          epoch: 20,
+          block_height: 1,
+          slot: 1,
+          updated_at: '2026-02-06T00:00:20Z',
+        };
+        if (route.endsWith('/delegations'))
+          return Promise.resolve({
+            ...tip,
             data: delegations,
             next_cursor: null,
-          })
-        : Promise.reject(new GatewayGovernanceUnavailable(route, 404)),
+          });
+        if (route.endsWith('/drep-votes') && query?.page && !failedVoteRead) {
+          const { page, limit } = query;
+          return Promise.resolve({
+            ...tip,
+            data: matched.slice((page - 1) * limit, page * limit),
+            pagination: {
+              page,
+              limit,
+              total: matched.length,
+              total_pages: Math.ceil(matched.length / limit),
+            },
+          });
+        }
+        return Promise.reject(new GatewayGovernanceUnavailable(route, 503));
+      },
     ),
   };
   const gateway = {
@@ -151,22 +186,19 @@ beforeEach(() => {
 
 describe('impact API from the Cardano gateway', () => {
   it('matches the latest vote of each delegated DRep inside its certified period', async () => {
-    const { service, query, aggregates } = fixture({
+    const { service, query, aggregates, dreps, chain } = fixture({
       target: drep('b'),
       delegations: [
         delegation(drep('a'), '1', 100),
         delegation(drep('b'), '2', 400),
       ],
-      votes: {
-        [drep('a')]: [
-          vote(drep('a'), 'a', 200, 'yes'),
-          vote(drep('a'), 'b', 450, 'no'),
-        ],
-        [drep('b')]: [
-          vote(drep('b'), 'a', 500, 'no'),
+      matched: [
+        stakeVote(
           vote(drep('b'), 'a', 600, 'abstain'),
-        ],
-      },
+          vote(drep('b'), 'a', 500, 'no'),
+        ),
+        stakeVote(vote(drep('a'), 'a', 200, 'yes')),
+      ],
     });
     const result = await service.getGovActions('stake_test1x', 1, 10);
     expect(
@@ -222,12 +254,16 @@ describe('impact API from the Cardano gateway', () => {
     expect(aggregates.load).toHaveBeenCalledWith(
       expect.objectContaining({
         current: expect.objectContaining({ drep_id: drep('b') }),
-        votes: expect.arrayContaining([
-          expect.objectContaining({ slot: '600' }),
-        ]),
+        votes: null,
       }),
     );
     expect(query).not.toHaveBeenCalled();
+    expect(dreps.votes).not.toHaveBeenCalled();
+    expect(
+      chain.readGatewayGovernance.mock.calls.filter(([route]) =>
+        route.endsWith('/drep-votes'),
+      ),
+    ).toEqual([['stake/stake_test1x/drep-votes', { page: 1, limit: 100 }]]);
   });
 
   it('counts every action a period of automatic abstention covered', async () => {
@@ -254,6 +290,44 @@ describe('impact API from the Cardano gateway', () => {
       { kind: 'always_abstain', actions: 3, is_current: true },
     ]);
     expect(dreps.votes).not.toHaveBeenCalled();
+  });
+
+  it('merges automatic rows before paging and counting across gateway pages', async () => {
+    const actions = Array.from({ length: 102 }, (_, i) =>
+      action(i.toString(16).padStart(2, '0')),
+    );
+    // Only the last action falls in the period of automatic abstention.
+    actions.at(-1).ratified_epoch = 2;
+    const { service, chain } = fixture({
+      target: drep('a'),
+      delegations: [
+        delegation('drep_always_abstain', '1', 100),
+        delegation(drep('a'), '2', 300),
+      ],
+      actions,
+      matched: actions
+        .slice(0, 101)
+        .map((_, i) =>
+          stakeVote(
+            vote(drep('a'), i.toString(16).padStart(2, '0'), 600 - i, 'yes'),
+          ),
+        ),
+    });
+    const result = await service.getGovActions('stake_test1x', 102, 1);
+    expect(result).toMatchObject({
+      data: [{ row_kind: 'counted', vote: 'counted_abstain' }],
+      totalItems: 102,
+      totalPages: 102,
+      summary: { actions: 102, dreps: 1 },
+    });
+    expect(
+      chain.readGatewayGovernance.mock.calls.filter(([route]) =>
+        route.endsWith('/drep-votes'),
+      ),
+    ).toEqual([
+      ['stake/stake_test1x/drep-votes', { page: 1, limit: 100 }],
+      ['stake/stake_test1x/drep-votes', { page: 2, limit: 100 }],
+    ]);
   });
 
   it('serves a DRep directly with no delegation periods and paginates', async () => {
@@ -291,10 +365,10 @@ describe('impact API from the Cardano gateway', () => {
         delegation(drep('a'), '1', 100),
         delegation(drep('b'), '2', 400),
       ],
-      votes: {
-        [drep('a')]: [vote(drep('a'), 'a', 200, 'yes')],
-        [drep('b')]: [vote(drep('b'), 'b', 500, 'no')],
-      },
+      matched: [
+        stakeVote(vote(drep('b'), 'b', 500, 'no')),
+        stakeVote(vote(drep('a'), 'a', 200, 'yes')),
+      ],
     });
     const result = await service.getGovActions(
       'stake_test1x',
@@ -303,6 +377,7 @@ describe('impact API from the Cardano gateway', () => {
       drep('a'),
     );
     expect(result.data.map((row) => row.drep_id)).toEqual([drep('a')]);
+    expect(result.totalItems).toBe(1);
   });
 
   it('reports a ledger-confirmed absence of delegation as never delegated', async () => {
@@ -324,6 +399,7 @@ describe('impact API from the Cardano gateway', () => {
     const { service } = fixture({
       target: drep('a'),
       delegations: [delegation(drep('a'), '1', 100)],
+      failedVoteRead: true,
     });
     await expect(
       service.getGovActions('stake_test1x', 1, 10),

@@ -4,7 +4,6 @@ import { certifiedPeriods } from './certified-periods';
 import type { ImpactContext } from 'src/common/voter-impact.types';
 import {
   drepIdAliasKey,
-  isVotingOption,
   lovelaceAsAdaOrNull,
 } from 'src/governance/drep-stake.util';
 import {
@@ -12,6 +11,7 @@ import {
   mapBounded,
   type GatewayAction,
 } from 'src/governance/gateway-actions';
+import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import {
   currentImpactKey,
@@ -21,6 +21,7 @@ import {
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { loadStakeVoter } from './stake-voter';
 import { stakeAddressBech32 } from './stake-address';
+import { readStakeImpactVotes } from './stake-impact-votes';
 import {
   DELEGATION_HISTORY_COVERAGE,
   DrepGatewayReads,
@@ -286,19 +287,19 @@ export class VoterService {
         source: 'not_applicable' as const,
       };
       const queryPeriods = direct ? [] : certifiedPeriods(history, current);
-      const candidates = new Map<string, string>();
-      for (const id of direct
-        ? [direct]
-        : history
-            .map((c) => c.drep_id)
-            .filter((id) => id && !isVotingOption(id)))
-        candidates.set(drepIdAliasKey(id), id);
+      const filterKey = drep ? drepIdAliasKey(drep) : null;
+      const hasDrepPeriod = queryPeriods.some(
+        (p) =>
+          p.usable && p.kind === 'drep' && (!filterKey || p.key === filterKey),
+      );
+      const stakeVotes = hasDrepPeriod
+        ? readStakeImpactVotes(this.blockfrostService, voterIdentity)
+        : [];
       const [votes, names] = await Promise.all([
-        mapBounded([...candidates.values()], (id) => this.dreps.votes(id)),
-        this.dreps.names([
-          ...candidates.values(),
-          ...queryPeriods.map((p) => p.drep_id),
-        ]),
+        direct ? this.dreps.votes(direct) : stakeVotes,
+        this.dreps.names(
+          direct ? [direct] : queryPeriods.map((p) => p.drep_id),
+        ),
       ]);
       for (const period of queryPeriods)
         period.drep_name = names.get(period.drep_id) ?? null;
@@ -308,7 +309,7 @@ export class VoterService {
       );
       const result = matchImpactVotes({
         periods: queryPeriods,
-        votes: votes.flat(),
+        votes,
         actions: snapshot.byRef,
         names,
         direct,
@@ -338,7 +339,7 @@ export class VoterService {
               current,
               certificates: history,
               coverage: DELEGATION_HISTORY_COVERAGE.coverage,
-              votes: votes.flat(),
+              votes: null,
               filter: drep,
               snapshot,
             }),
@@ -398,9 +399,11 @@ export class VoterService {
       };
     } catch (error) {
       if (error instanceof HttpException) throw error;
-      this.logger.warn(
-        `Voter impact unavailable (${gatewayFailureReason(error)})`,
-      );
+      const reason =
+        error instanceof GatewayGovernanceUnavailable
+          ? `gateway ${error.status ?? 'no response'}${error.code ? `: ${error.code}` : ''}`
+          : gatewayFailureReason(error);
+      this.logger.warn(`Voter impact unavailable (${reason})`);
       throw new ServiceUnavailableException(
         'Voter impact is unavailable: the Cardano gateway could not answer.',
         { cause: error },
