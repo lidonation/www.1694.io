@@ -139,7 +139,7 @@ export class GatewayDRepDistribution {
     if (parsed.success) return parsed.data;
     this.warn(
       new Error(
-        given == null
+        given === undefined || given === null
           ? 'summary has no concentration'
           : 'summary concentration is invalid',
       ),
