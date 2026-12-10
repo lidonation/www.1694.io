@@ -31,6 +31,7 @@ import { actionStatusBadges, actionTypeKeys } from './actionPresentation';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { Alert } from '@/components/ui/Alert';
 import { ActionListLoading } from './ActionListLoading';
+import { ActionFreshness } from './ActionSource';
 import type { ActionListProps } from './actionListStates.types';
 
 const governanceActionPath = headerDestinations.onChain;
@@ -40,7 +41,6 @@ type Action = GovernanceActionsPage['data'][number];
 export function OnChainActionList({
   state: observedState,
   result,
-  network = 'mainnet',
   loading = false,
   dropped = [],
 }: ActionListProps) {
@@ -260,17 +260,6 @@ export function OnChainActionList({
       state.page !== observedState.page ? 'loadingPage' : 'loading',
       { page: state.page },
     );
-  const freshness = data && (
-    <span>
-      {data.epoch === null
-        ? t('epochUnavailable')
-        : t('epoch', { epoch: data.epoch })}
-      {' · '}
-      {t.rich('updated', {
-        date: () => <DateValue value={data.updatedAt} hideEpoch />,
-      })}
-    </span>
-  );
   const renderResults = () => {
     if (loading) return <ActionListLoading label={t('loading')} />;
     if (!data)
@@ -348,20 +337,6 @@ export function OnChainActionList({
           {t('what')}
         </Link>
       </header>
-      {data && !failed && (
-        <div
-          className="type-caption text-text-secondary gap-space-2 flex flex-wrap items-center"
-          data-action-source
-        >
-          <Badge
-            kind={network === 'preview' ? 'warning' : 'info'}
-            mark="square"
-          >
-            {t(network === 'preview' ? 'sourcePreview' : 'sourceMainnet')}
-          </Badge>
-          {!stale && freshness}
-        </div>
-      )}
       {data && stale && (
         <div
           className="gap-space-3 flex flex-col items-start"
@@ -371,7 +346,9 @@ export function OnChainActionList({
           <p className="type-body-small text-text-secondary">
             {t('staleHelp')}
           </p>
-          <p className="type-caption text-text-secondary">{freshness}</p>
+          <p className="type-caption text-text-secondary">
+            <ActionFreshness freshness={data} />
+          </p>
           <Button variant="secondary" onClick={retry} disabled={busy}>
             {t('checkAgain')}
           </Button>

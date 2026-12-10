@@ -8,9 +8,7 @@ import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { Button } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
-import { Badge } from '@/components/ui/Badge';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { DateValue } from '@/components/formatting/Values';
 import { useActionVotesUrl } from '@/hooks/useActionVotesUrl';
 import type { ActionVotesPageProps } from '@/lib/actionVotesPage.types';
 import {
@@ -32,8 +30,7 @@ export function ActionVotesPage({
   state: observed,
   result,
   loading = false,
-  freshness,
-  network = 'mainnet',
+  stale = false,
 }: ActionVotesPageProps) {
   const t = useTranslations('governanceActionVotes');
   const shared = useTranslations('governanceActionVoters');
@@ -263,33 +260,10 @@ export function ActionVotesPage({
       className="gap-space-6 pb-space-9 flex min-w-0 flex-col"
       data-action-votes
     >
-      {!failed && freshness && (
-        <div
-          className="gap-space-2 flex flex-wrap items-center"
-          data-action-source
-        >
-          <Badge
-            mark="square"
-            kind={network === 'preview' ? 'warning' : 'info'}
-          >
-            {list(network === 'preview' ? 'sourcePreview' : 'sourceMainnet')}
-          </Badge>
-          <span className="type-caption text-text-secondary">
-            {freshness.epoch === null
-              ? list('epochUnavailable')
-              : list('epoch', { epoch: freshness.epoch })}
-            {' · '}
-            {list.rich('updated', {
-              date: () => <DateValue value={freshness.updatedAt} hideEpoch />,
-            })}
-          </span>
-          {freshness.stale && (
-            <>
-              <Badge kind="warning">{list('stale')}</Badge>
-              <p className="type-body-small w-full">{t('staleHelp')}</p>
-            </>
-          )}
-        </div>
+      {!failed && stale && (
+        <p className="type-body-small text-text-secondary" data-action-stale>
+          {t('staleHelp')}
+        </p>
       )}
       {!busy && !failed && empty ? (
         <StatePanel headingLevel={2} title={t('noVotes')}>

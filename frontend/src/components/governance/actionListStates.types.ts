@@ -7,7 +7,6 @@ import type {
 export type ActionListProps = {
   state: ActionListState;
   result: ActionRead<GovernanceActionsPage>;
-  network?: 'mainnet' | 'preview';
   loading?: boolean;
   dropped?: string[];
 };

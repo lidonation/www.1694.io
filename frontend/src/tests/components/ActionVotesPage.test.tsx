@@ -148,23 +148,15 @@ for (const state of ['empty', 'no-match', 'failed', 'loading'] as const)
   });
 
 test('successful page and stale head are accessible; source disappears on failed reads', async () => {
-  const freshness = {
-    updatedAt: '2026-11-25T00:00:00Z',
-    epoch: 644,
-    stale: true,
-  };
-  const { container, unmount } = view({ freshness });
-  expect(screen.getByText('Data may be stale')).toBeInTheDocument();
-  expect(container.querySelector('[data-action-source]')).toBeInTheDocument();
+  const { container, unmount } = view({ stale: true });
+  expect(container.querySelector('[data-action-stale]')).toBeInTheDocument();
   for (const theme of ['light', 'dark']) {
     document.documentElement.dataset.theme = theme;
     await expectNoAxeViolations(container);
   }
   unmount();
-  view({ freshness, result: { kind: 'unavailable' } });
-  expect(
-    document.querySelector('[data-action-source]'),
-  ).not.toBeInTheDocument();
+  view({ stale: true, result: { kind: 'unavailable' } });
+  expect(document.querySelector('[data-action-stale]')).not.toBeInTheDocument();
   act(() => screen.getByRole('button', { name: 'Try again' }).click());
   expect(nav.refresh).toHaveBeenCalledOnce();
 });

@@ -8,6 +8,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
 import { GovernanceActionFrame } from '@/components/governance/GovernanceActionFrame';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
+import { ActionSource } from '@/components/governance/ActionSource';
 import {
   actionFrameLabels,
   actionFrameMetadata,
@@ -91,6 +92,8 @@ export default async function Page({ params, searchParams }: Props) {
     locale,
     namespace: 'governanceActionRoutes',
   });
+  const freshness = detail?.kind === 'ok' ? detail.data : null;
+  const read = loaded.result.kind === 'ok' && freshness;
   return (
     <div className="[&_[data-action-frame]]:pb-space-3">
       <GovernanceActionFrame
@@ -99,6 +102,15 @@ export default async function Page({ params, searchParams }: Props) {
         actionTitle={record.title}
         actionPath={`${governanceActionPath}/${record.id}`}
         labels={labels}
+        aside={
+          read && (
+            <ActionSource
+              network={CONFIGURED_NETWORK}
+              freshness={freshness}
+              stale={freshness.stale === true}
+            />
+          )
+        }
       />
       <p className="type-body text-text-secondary mb-space-6">
         {t('actionTitle')}
@@ -116,16 +128,7 @@ export default async function Page({ params, searchParams }: Props) {
       <ActionVotesPage
         actionId={record.id}
         {...loaded}
-        freshness={
-          detail?.kind === 'ok'
-            ? {
-                updatedAt: detail.data.updatedAt ?? null,
-                epoch: detail.data.epoch ?? null,
-                stale: detail.data.stale ?? null,
-              }
-            : undefined
-        }
-        network={CONFIGURED_NETWORK}
+        stale={freshness?.stale === true}
       />
     </div>
   );

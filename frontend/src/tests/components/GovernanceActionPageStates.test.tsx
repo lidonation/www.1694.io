@@ -1,12 +1,13 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { ActionPageFreshness } from '@/components/governance/ActionPageFreshness';
+import { ActionSource } from '@/components/governance/ActionSource';
+import { GovernanceActionFrame } from '@/components/governance/GovernanceActionFrame';
 import { ActionId } from '@/components/governance/ActionId';
 import { ActionPageLoading } from '@/components/governance/ActionPageLoading';
 import { ActionPageError } from '@/components/governance/ActionPageError';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 import { NextIntlClientProvider } from 'next-intl';
-import messages from '../../../messages/en.json';
 import german from '../../../messages/de.json';
 import { render } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -74,18 +75,40 @@ for (const theme of ['light', 'dark'])
       await expectNoAxeViolations(container);
     });
 
-const freshness = {
-  epoch: 643,
-  updatedAt: '2026-01-01T00:00:00Z',
-  stale: true,
+const labels = {
+  home: 'Home',
+  proposals: 'Proposals',
+  onChain: 'On-chain',
+  action: 'Action',
+  votes: 'Votes',
 };
-test('stale state trusts the API flag, keeps the epoch, and retries; old dates alone are not stale', () => {
-  const { rerender } = renderUi(
-    <ActionPageFreshness freshness={freshness} network="preview" />,
+const freshness = { epoch: 643, updatedAt: '2026-01-01T00:00:00Z' };
+test('source sits opposite the breadcrumbs with epoch, update date and the API stale flag', () => {
+  const { container } = renderUi(
+    <GovernanceActionFrame
+      kind="list"
+      title="Governance actions"
+      labels={labels}
+      aside={<ActionSource network="preview" freshness={freshness} stale />}
+    />,
   );
-  expect(screen.getByText('Source: Cardano preview')).toBeInTheDocument();
-  expect(screen.getByText(/Epoch 643/)).toBeInTheDocument();
-  expect(screen.getByText('Data may be stale')).toBeInTheDocument();
+  const row = container.querySelector('nav')!.parentElement!.parentElement!;
+  const source = container.querySelector('[data-action-source]')!;
+  expect(source.parentElement).toBe(row);
+  expect(row.lastElementChild).toBe(source);
+  expect(row).toHaveClass('justify-between');
+  expect(source).toHaveTextContent('Source: Cardano preview');
+  expect(source).toHaveTextContent(/Epoch 643 · updated .*2026/);
+  expect(source).toHaveTextContent('Data may be stale');
+});
+test('source without freshness or staleness shows only the network', () => {
+  renderUi(<ActionSource network="mainnet" />);
+  expect(screen.getByText('Source: Cardano mainnet')).toBeInTheDocument();
+  expect(screen.queryByText(/Epoch/)).toBeNull();
+  expect(screen.queryByText('Data may be stale')).toBeNull();
+});
+test('stale notice explains the last read and retries', () => {
+  renderUi(<ActionPageFreshness />);
   expect(
     screen.getByText(
       'This page shows the last data read. The action’s status and votes may have changed since then.',
@@ -93,16 +116,6 @@ test('stale state trusts the API flag, keeps the epoch, and retries; old dates a
   ).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
   expect(navigation.refresh).toHaveBeenCalled();
-  rerender(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      <ActionPageFreshness
-        freshness={{ ...freshness, stale: false }}
-        network="mainnet"
-      />
-    </NextIntlClientProvider>,
-  );
-  expect(screen.queryByText('Data may be stale')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
 });
 test('ID copying confirms the full ID beside the button in a polite live region', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
@@ -126,10 +139,8 @@ for (const theme of ['light', 'dark'])
       const { container } = renderUi(
         <>
           <h1>Action title</h1>
-          <ActionPageFreshness
-            freshness={{ ...freshness, stale }}
-            network="preview"
-          />
+          <ActionSource network="preview" freshness={freshness} stale={stale} />
+          {stale && <ActionPageFreshness />}
           <ActionId id="action-id" />
         </>,
       );

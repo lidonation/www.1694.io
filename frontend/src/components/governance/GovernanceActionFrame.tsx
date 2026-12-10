@@ -18,6 +18,8 @@ type Props = {
   labels: ActionFrameLabels;
   actionTitle?: string | null;
   beforeTitle?: ReactNode;
+  /** Sits at the far end of the breadcrumb row. */
+  aside?: ReactNode;
 } & (
   | { kind: Exclude<ActionFrameKind, 'votes'>; actionPath?: never }
   // The votes trail links back to its action, so the path is required.
@@ -31,6 +33,7 @@ export function GovernanceActionFrame({
   actionPath,
   actionTitle,
   beforeTitle,
+  aside,
 }: Props) {
   const listPath = headerDestinations.onChain;
   let bottomSpace = 'pb-space-9';
@@ -55,18 +58,23 @@ export function GovernanceActionFrame({
       : [{ label: labels.action, href: actionPath }, { label: labels.votes }];
   return (
     <div className={cx('pt-space-6', bottomSpace)} data-action-frame={kind}>
-      {kind === 'list' ? (
-        <Breadcrumbs items={root} />
-      ) : (
-        <>
-          <div className="hidden md:block [&_li]:max-w-72 [&_li]:min-w-0 [&_li>a]:truncate [&_li>span]:truncate">
-            <Breadcrumbs items={desktop} />
-          </div>
-          <div className="md:hidden">
-            <Breadcrumbs items={mobile} />
-          </div>
-        </>
-      )}
+      <div className="gap-x-space-6 gap-y-space-2 flex flex-wrap items-center justify-between">
+        <div className="min-w-0 flex-1 basis-64">
+          {kind === 'list' ? (
+            <Breadcrumbs items={root} />
+          ) : (
+            <>
+              <div className="hidden md:block [&_li]:max-w-72 [&_li]:min-w-0 [&_li>a]:truncate [&_li>span]:truncate">
+                <Breadcrumbs items={desktop} />
+              </div>
+              <div className="md:hidden">
+                <Breadcrumbs items={mobile} />
+              </div>
+            </>
+          )}
+        </div>
+        {aside}
+      </div>
       {beforeTitle}
       <h1
         className={cx(

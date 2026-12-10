@@ -64,6 +64,12 @@ test('raw server HTML contains named/statused rows, action hrefs and next-page l
   expect(html).toContain('Ratified');
   expect(html).toContain(`href="/en/cardano-governance-actions/${id}"`);
   expect(html).toContain('href="/en/cardano-governance-actions?page=2"');
+  const frame = html.slice(
+    html.indexOf('data-action-frame'),
+    html.indexOf('<h1'),
+  );
+  expect(frame).toContain('<nav');
+  expect(frame).toMatch(/data-action-source.*Source: Cardano/);
   expect(
     (await generateMetadata({ params, searchParams: Promise.resolve({}) }))
       .robots,

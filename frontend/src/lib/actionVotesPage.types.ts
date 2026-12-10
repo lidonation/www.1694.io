@@ -11,10 +11,6 @@ export type ActionVotesPageProps = {
   state: ActionVotesState;
   result: ActionRead<GovernanceActionVotesPage>;
   loading?: boolean;
-  freshness?: {
-    updatedAt: string | null;
-    epoch: number | null;
-    stale: boolean | null;
-  };
-  network?: 'preview' | 'mainnet';
+  /** The action read behind this page may be out of date. */
+  stale?: boolean;
 };

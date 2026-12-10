@@ -38,7 +38,6 @@ function view(
     <OnChainActionList
       state={parseActionListParams({ q: query }).state}
       result={result}
-      network="preview"
       dropped={dropped}
     />,
   );
@@ -247,7 +246,7 @@ test('pagination keeps old rows while pending then focuses the first new action'
 });
 
 test('initial loading preserves filters from the direct address', () => {
-  renderUi(<ActionListPending network="preview" />);
+  renderUi(<ActionListPending />);
   expect(screen.getByRole('searchbox')).toHaveValue('Amaru');
   expect(screen.getByRole('combobox', { name: /Status/ })).toHaveTextContent(
     'Enacted',
@@ -279,7 +278,6 @@ test('tracking keys are removed from the address without a filter warning', () =
     <OnChainActionList
       state={parseActionListParams({ status: 'voting' }).state}
       result={{ kind: 'ok', data: empty }}
-      network="preview"
     />,
   );
   expect(replace).toHaveBeenLastCalledWith(

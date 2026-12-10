@@ -20,6 +20,7 @@ import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
 import { ActionPageFreshness } from './ActionPageFreshness';
+import { ActionSource } from './ActionSource';
 import { actionStatusBadges, actionTypeKeys } from './actionPresentation';
 
 const subscribeHydration = () => () => {};
@@ -93,6 +94,13 @@ export function GovernanceActionDetail({
         }
         labels={labels}
         beforeTitle={badges}
+        aside={
+          <ActionSource
+            network={network}
+            freshness={record}
+            stale={record.stale === true}
+          />
+        }
       />
       <div className="gap-space-3 mb-space-8 flex min-w-0 flex-col items-start">
         <ActionId id={record.id} />
@@ -141,16 +149,7 @@ export function GovernanceActionDetail({
         >
           {copyResult}
         </span>
-        <div data-action-source>
-          <ActionPageFreshness
-            freshness={{
-              epoch: record.epoch ?? null,
-              updatedAt: record.updatedAt ?? null,
-              stale: record.stale ?? null,
-            }}
-            network={network}
-          />
-        </div>
+        {record.stale === true && <ActionPageFreshness />}
       </div>
       <div
         className="gap-space-6 grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_400px]"

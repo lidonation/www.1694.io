@@ -5,6 +5,7 @@ import { readActionList } from '@/lib/onChainActionPage';
 import { actionListCanonical } from '@/lib/onChainActionList';
 import { publicRouteMetadata } from '@/lib/publicMetadata';
 import { GovernanceActionFrame } from '@/components/governance/GovernanceActionFrame';
+import { ActionSource } from '@/components/governance/ActionSource';
 import { actionFrameLabels } from '@/lib/governanceActionPage';
 import {
   parseActionListParams,
@@ -61,11 +62,18 @@ export default async function Page({ params, searchParams }: Props) {
         kind="list"
         title={result.kind === 'ok' ? t('listTitle') : states('unavailable')}
         labels={await actionFrameLabels(locale)}
+        aside={
+          result.kind === 'ok' && (
+            <ActionSource
+              network={CONFIGURED_NETWORK}
+              freshness={result.data.stale === true ? null : result.data}
+            />
+          )
+        }
       />
       <OnChainActionList
         state={state}
         result={result}
-        network={CONFIGURED_NETWORK}
         dropped={actionListDroppedValues(input, dropped)}
       />
     </>
