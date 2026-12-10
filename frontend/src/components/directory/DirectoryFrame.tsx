@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { DirectoryFigures } from './DirectoryFigures';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
 import { cx, focusRing } from '@/components/ui/classes';
 import DirectoryToolbar from '@/components/molecules/DirectoryToolbar';
 import { Link } from '@/navigation';
@@ -26,16 +27,18 @@ export function DirectoryFrame({
 }) {
   const t = useTranslations('directory');
   return (
-    <div
+    <BreadcrumbNoticeFrame
       data-directory-frame
       className="text-text-primary gap-space-6 py-space-6 flex min-w-0 flex-col"
+      trail={
+        <Breadcrumbs
+          items={[
+            { label: content?.home ?? t('home'), href: '/' },
+            { label: content?.title ?? t('title') },
+          ]}
+        />
+      }
     >
-      <Breadcrumbs
-        items={[
-          { label: content?.home ?? t('home'), href: '/' },
-          { label: content?.title ?? t('title') },
-        ]}
-      />
       <header className="gap-space-3 flex flex-col items-start">
         <h1 className="type-title-xl">{content?.title ?? t('title')}</h1>
         <p className="type-body text-text-secondary max-w-[72ch]">
@@ -84,6 +87,6 @@ export function DirectoryFrame({
         </h2>
         {children}
       </section>
-    </div>
+    </BreadcrumbNoticeFrame>
   );
 }

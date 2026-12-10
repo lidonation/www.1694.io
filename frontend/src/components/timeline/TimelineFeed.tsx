@@ -16,7 +16,6 @@ import { Button as UiButton } from '@ui-sdk/react/button';
 import type { ReactNode } from 'react';
 import { TIMELINE_DEFAULT_MIN_ITEMS } from '../../../../backend/src/common/drep-timeline.contract';
 import { profileTabPath } from '@/lib/profileTabs';
-import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
 import { Alert } from '@/components/ui/Alert';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -26,7 +25,7 @@ import {
 } from '@/components/ui/LoadingPlaceholder';
 import { timelineIsStale, timelineMissingDetails } from '@/lib/timelineStates';
 import { DateValue } from '@/components/formatting/Values';
-import { NetworkLabel } from '@/components/ui/NetworkLabel';
+import { ChainSourceNotice } from './ChainSourceNotice';
 import { TimelineShowFilters } from './TimelineShowFilters';
 import { pulseCategoryUrl } from '@/lib/pulseFilterAddress';
 import { Link } from '@/components/ui/Link';
@@ -609,15 +608,7 @@ function TimelineFeedSession({
           ) : null}
         </div>
       )}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="type-caption-strong bg-status-info-bg text-status-info rounded-pill px-3 py-1">
-          {t('source', { network: CONFIGURED_NETWORK })}
-        </span>
-        {CONFIGURED_NETWORK === 'preview' ? (
-          <NetworkLabel network="preview" />
-        ) : null}
-        <p className="type-caption text-text-secondary">{source}</p>
-      </div>
+      <ChainSourceNotice update={source} />
       {!automatic ? (
         <TimelineShowFilters selected={selected} onToggle={filter} />
       ) : null}

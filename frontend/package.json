@@ -26,6 +26,7 @@
     "test:timeline-browser": "node scripts/test-timeline-browser.mjs",
     "test:home-activity-browser": "node scripts/test-home-activity-browser.mjs",
     "test:home-snapshot-browser": "node scripts/test-home-snapshot.mjs",
+    "test:breadcrumb-notices-browser": "VOTES_BROWSER_SPEC=cypress/dev/breadcrumbNotices.cy.ts node scripts/test-votes-browser.mjs",
     "test:rationale-browser": "VOTES_BROWSER_RATIONALE=1 VOTES_BROWSER_SPEC=cypress/dev/rationale.cy.ts node scripts/test-votes-browser.mjs",
     "capture:weblate": "node scripts/weblate/capture.mjs",
     "upload:weblate": "node scripts/weblate/upload-cli.mjs",

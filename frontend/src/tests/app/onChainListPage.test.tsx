@@ -69,7 +69,9 @@ test('raw server HTML contains named/statused rows, action hrefs and next-page l
     html.indexOf('<h1'),
   );
   expect(frame).toContain('<nav');
-  expect(frame).toMatch(/data-action-source.*Source: Cardano/);
+  expect(frame).toMatch(
+    /data-breadcrumb-notices[^>]*>.*data-action-source.*Source: Cardano/,
+  );
   expect(
     (await generateMetadata({ params, searchParams: Promise.resolve({}) }))
       .robots,

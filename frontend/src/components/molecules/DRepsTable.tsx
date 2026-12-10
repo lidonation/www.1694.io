@@ -57,6 +57,7 @@ import { StatePanel } from '../ui/StatePanel';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { NetworkLabel } from '../ui/NetworkLabel';
+import { BreadcrumbNotice } from '@/components/ui/BreadcrumbRow';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { isMetricsStale } from '@/lib/metricsFreshness';
 import {
@@ -638,49 +639,53 @@ export default function DRepsTable(props: DRepsTableProps) {
         />
       </div>
       {!busy && rows.length > 0 && (
-        <div className="mb-space-4 flex min-w-0 flex-col gap-3">
-          <div className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
-            <span>{t('source')}</span>
-            <NetworkLabel network={CONFIGURED_NETWORK} />
-            {stale && <Badge kind="warning">{t('stale')}</Badge>}
-            {Number.isFinite(updatedAt) && updatedAt <= now ? (
-              <>
-                <DateValue value={DReps.updatedAt} epoch={DReps.epoch} /> ·{' '}
-                <TimeOfDay value={DReps.updatedAt} />
-              </>
-            ) : (
-              <span>
-                {Number.isInteger(DReps?.epoch) && DReps.epoch >= 0
-                  ? t('epoch', { epoch: DReps.epoch })
-                  : t('unknownEpoch')}{' '}
-                · {t('unknownUpdate')}
-              </span>
+        <>
+          <BreadcrumbNotice>
+            <div className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
+              <span>{t('source')}</span>
+              <NetworkLabel network={CONFIGURED_NETWORK} />
+              {stale && <Badge kind="warning">{t('stale')}</Badge>}
+              {Number.isFinite(updatedAt) && updatedAt <= now ? (
+                <>
+                  <DateValue value={DReps.updatedAt} epoch={DReps.epoch} /> ·{' '}
+                  <TimeOfDay value={DReps.updatedAt} />
+                </>
+              ) : (
+                <span>
+                  {Number.isInteger(DReps?.epoch) && DReps.epoch >= 0
+                    ? t('epoch', { epoch: DReps.epoch })
+                    : t('unknownEpoch')}{' '}
+                  · {t('unknownUpdate')}
+                </span>
+              )}
+            </div>
+          </BreadcrumbNotice>
+          <div className="mb-space-4 flex min-w-0 flex-col gap-3 empty:hidden">
+            {stale && (
+              <div role="status" className="flex flex-wrap items-center gap-3">
+                <p className="type-body-small text-text-secondary">
+                  {t(isError ? 'refreshFailed' : 'staleDescription')}
+                </p>
+                <Button
+                  variant="secondary"
+                  disabled={isDRepsFetching}
+                  onClick={() => void refetchDReps()}
+                >
+                  {t(isDRepsFetching ? 'checking' : 'checkAgain')}
+                </Button>
+              </div>
+            )}
+            {hasUnavailableNames(rows) && (
+              <Alert kind="warning" title={t('namesUnavailable')}>
+                {t(
+                  stale
+                    ? 'namesUnavailableStaleDescription'
+                    : 'namesUnavailableDescription',
+                )}
+              </Alert>
             )}
           </div>
-          {stale && (
-            <div role="status" className="flex flex-wrap items-center gap-3">
-              <p className="type-body-small text-text-secondary">
-                {t(isError ? 'refreshFailed' : 'staleDescription')}
-              </p>
-              <Button
-                variant="secondary"
-                disabled={isDRepsFetching}
-                onClick={() => void refetchDReps()}
-              >
-                {t(isDRepsFetching ? 'checking' : 'checkAgain')}
-              </Button>
-            </div>
-          )}
-          {hasUnavailableNames(rows) && (
-            <Alert kind="warning" title={t('namesUnavailable')}>
-              {t(
-                stale
-                  ? 'namesUnavailableStaleDescription'
-                  : 'namesUnavailableDescription',
-              )}
-            </Alert>
-          )}
-        </div>
+        </>
       )}
       {offPageId && (
         <div className="bg-action-primary/10 border-action-primary rounded-medium mb-4 min-w-0 border-s-4 p-4">

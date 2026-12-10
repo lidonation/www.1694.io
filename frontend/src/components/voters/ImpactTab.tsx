@@ -21,6 +21,7 @@ import { Link } from '@/components/ui/Link';
 import { Alert } from '@/components/ui/Alert';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
+import { BreadcrumbNotice } from '@/components/ui/BreadcrumbRow';
 import { focusRing } from '@/components/ui/classes';
 import { shortenDRepId } from '@/lib/drepListIdentity';
 import { drepLinkPath } from '@/lib/profileTabs';
@@ -503,26 +504,28 @@ export function ImpactComposition({
           </section>
         </aside>
       </div>
-      {data && (
-        <p className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
-          {t('onChain')} · <NetworkLabel network={CONFIGURED_NETWORK} /> ·{' '}
-          {data.updatedAt ? (
-            <>
-              <DateValue value={data.updatedAt} />
-              {' · '}
-              <TimeOfDay value={data.updatedAt} />
-            </>
-          ) : (
-            t('updateUnknown')
-          )}
-          {data.epoch !== null
-            ? ` · ${t('recordEpoch', { epoch: data.epoch })}`
-            : ''}
-          {data.chainEpoch !== null
-            ? ` · ${t('chainEpoch', { epoch: data.chainEpoch })}`
-            : ''}
-        </p>
-      )}
+      <BreadcrumbNotice>
+        {data && (
+          <p className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
+            {t('onChain')} · <NetworkLabel network={CONFIGURED_NETWORK} /> ·{' '}
+            {data.updatedAt ? (
+              <>
+                <DateValue value={data.updatedAt} />
+                {' · '}
+                <TimeOfDay value={data.updatedAt} />
+              </>
+            ) : (
+              t('updateUnknown')
+            )}
+            {data.epoch !== null
+              ? ` · ${t('recordEpoch', { epoch: data.epoch })}`
+              : ''}
+            {data.chainEpoch !== null
+              ? ` · ${t('chainEpoch', { epoch: data.chainEpoch })}`
+              : ''}
+          </p>
+        )}
+      </BreadcrumbNotice>
     </section>
   );
 }
