@@ -81,7 +81,14 @@ const tally = (spo: boolean) => ({
   spo: {
     votes: { yes: 1, no: 0, abstain: 0 },
     lovelace: spo
-      ? { yes: '20', no: '0', abstain: '0', not_voted: '80' }
+      ? {
+          yes: '20',
+          no: '0',
+          abstain: '0',
+          not_voted: '80',
+          always_abstain: '0',
+          always_no_confidence: '0',
+        }
       : null,
   },
   constitutional_committee: { yes: 1, no: 0, abstain: 0 },
@@ -97,8 +104,7 @@ function setup(
       return Promise.resolve(envelope({ network: 'preview' }, 12));
     if (r === 'committee')
       return Promise.resolve(envelope(committee(q?.epoch as number), 12));
-    if (r === 'votes' || r.startsWith('spo-distribution/'))
-      return Promise.resolve(envelope([], 12));
+    if (r === 'votes') return Promise.resolve(envelope([], 12));
     const answer = route(r, q);
     return answer instanceof Error
       ? Promise.reject(answer)
@@ -124,6 +130,10 @@ function setup(
   };
   const byRef = new Map(actions.map((a) => [actionRef(a), a]));
   const gateway = {
+    byIds: (refs: readonly string[]) =>
+      Promise.resolve(
+        new Map([...byRef].filter(([ref]) => refs.includes(ref))),
+      ),
     snapshot: snapshot
       ? vi.fn().mockResolvedValue({
           actions,

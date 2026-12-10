@@ -32,7 +32,7 @@ export class GatewayGovernanceUnavailable extends Error {
 
 /** The live list reads we consume must not turn a missing continuation into EOF. */
 const liveList =
-  /^(?:activity\/events|votes|proposals|spo-distribution\/\d+|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
+  /^(?:activity\/events|votes|proposals|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
 
 /** Routes whose contract has no history completeness attestation. */
 const unverifiedHistory = /^(?:search|activity\/events|activity\/epochs\/\d+)$/;

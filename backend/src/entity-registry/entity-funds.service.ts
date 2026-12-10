@@ -7,7 +7,10 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { proposalListSchema } from 'src/actions-proposals/proposal-list.contract';
-import { GatewayActions } from 'src/governance/gateway-actions';
+import {
+  GatewayActions,
+  type GatewayAction,
+} from 'src/governance/gateway-actions';
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { GovernanceService } from 'src/governance/governance.service';
 import {
@@ -131,18 +134,25 @@ export async function readEntityFunds(
         .map((t) => t.action_ref),
     ),
   ];
+  const tied = refs.length
+    ? await gatewayRead(() => gateway.byIds(refs))
+    : new Map<string, GatewayAction>();
+  const readPart = (ref: string) =>
+    readActionPart(
+      db,
+      gateway,
+      ref,
+      tied.get(ref.toLowerCase()) ?? null,
+      chainEpoch,
+    );
   const actionParts = new Map<string, FundsPart | null>();
   if (db instanceof DataSource) {
     const parts = await Promise.all(
-      refs.map(
-        async (ref) =>
-          [ref, await readActionPart(db, gateway, ref, chainEpoch)] as const,
-      ),
+      refs.map(async (ref) => [ref, await readPart(ref)] as const),
     );
     for (const [ref, part] of parts) actionParts.set(ref, part);
   } else {
-    for (const ref of refs)
-      actionParts.set(ref, await readActionPart(db, gateway, ref, chainEpoch));
+    for (const ref of refs) actionParts.set(ref, await readPart(ref));
   }
   const actionTiesOf = groupBy(actionTies);
   const proposalTiesOf = groupBy(proposalTies);
@@ -213,21 +223,10 @@ function groupBy<T extends { entity_id: string }>(rows: T[]) {
   return byEntity;
 }
 
-/** Null for an action that moves no treasury money; unknown when the ledger does not have it. */
-async function readActionPart(
-  db: Pick<DataSource, 'query'>,
-  gateway: GatewayActions,
-  ref: string,
-  chainEpoch: number | null,
-): Promise<FundsPart | null> {
-  const normalised = ref.toLowerCase();
-  let action: IndexedAction | null;
+/** A gateway read whose non-HTTP failure is reported as entity funding being unavailable. */
+async function gatewayRead<T>(read: () => Promise<T>): Promise<T> {
   try {
-    const found = await gateway.find(normalised);
-    if (!found) return unknownPart;
-    if (publicActionType.get(found.governance_type) !== 'treasury-withdrawal')
-      return null;
-    action = await readActionRecord(gateway, normalised, chainEpoch);
+    return await read();
   } catch (error) {
     if (error instanceof HttpException) throw error;
     logger.warn(
@@ -235,6 +234,22 @@ async function readActionPart(
     );
     throw new ServiceUnavailableException('Entity funding is unavailable.');
   }
+}
+
+/** Null for an action that moves no treasury money; unknown when the ledger does not have it. */
+async function readActionPart(
+  db: Pick<DataSource, 'query'>,
+  gateway: GatewayActions,
+  ref: string,
+  found: GatewayAction | null,
+  chainEpoch: number | null,
+): Promise<FundsPart | null> {
+  if (!found) return unknownPart;
+  if (publicActionType.get(found.governance_type) !== 'treasury-withdrawal')
+    return null;
+  const action: IndexedAction | null = await gatewayRead(() =>
+    readActionRecord(gateway, ref.toLowerCase(), chainEpoch),
+  );
   if (!action?.updated_at) return unknownPart;
   const { proposals } = await readActionFunding(db, ref);
   const treasury = actionTreasury(action, proposals);

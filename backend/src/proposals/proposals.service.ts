@@ -44,8 +44,9 @@ export class ProposalsService {
         size: SEARCH_LIMIT,
       },
     );
+    const found = await this.gateway.byIds(hits.map(actionRef));
     return mapBounded(hits, async (hit) => {
-      const action = await this.gateway.find(actionRef(hit));
+      const action = found.get(actionRef(hit));
       if (!action || action.governance_type !== hit.action_type)
         throw searchUnavailable();
       return {
@@ -65,8 +66,9 @@ export class ProposalsService {
         throw new NotFoundException(`Proposal ${id} not found`);
       throw error;
     }
-    const action = await this.gateway.find(ref);
-    if (!action) throw new NotFoundException(`Proposal ${id} not found`);
+    const match = await this.gateway.findWithPoint(ref);
+    if (!match) throw new NotFoundException(`Proposal ${id} not found`);
+    const { action, updatedAt } = match;
 
     const treasury = action.governance_type === 'treasury_withdrawals';
     const epochs = [
@@ -76,17 +78,15 @@ export class ProposalsService {
       action.dropped_epoch,
       action.expiration,
     ].filter((e): e is number => e !== null);
-    const [snapshot, anchor, withdrawals, bounds, tallies, base] =
-      await Promise.all([
-        this.gateway.snapshot(),
-        this.gateway.anchor(action),
-        treasury ? this.gateway.withdrawals(action) : Promise.resolve([]),
-        this.gateway.epochBounds(epochs),
-        loadGovernanceTallies(this.dataSource, this.blockfrostService, [
-          action.id,
-        ]),
-        this.serializeProposal(action),
-      ]);
+    const [anchor, withdrawals, bounds, tallies, base] = await Promise.all([
+      this.gateway.anchor(action),
+      treasury ? this.gateway.withdrawals(action) : Promise.resolve([]),
+      this.gateway.epochBounds(epochs),
+      loadGovernanceTallies(this.dataSource, this.blockfrostService, [
+        action.id,
+      ]),
+      this.serializeProposal(action),
+    ]);
     const tally = tallies.get(action.id);
     const point = (epoch: number | null, end = false) => ({
       epoch,
@@ -125,9 +125,9 @@ export class ProposalsService {
 
     return {
       ...base,
-      updatedAt: snapshot.updatedAt,
+      updatedAt,
       actionRef: actionRef(action),
-      readAt: snapshot.updatedAt,
+      readAt: updatedAt,
       title: anchorText(anchor, 'title'),
       status,
       meaning,

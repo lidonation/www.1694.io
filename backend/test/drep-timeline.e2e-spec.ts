@@ -174,33 +174,34 @@ function gatewayDouble(tip: number) {
 
 /** Action titles from a matching anchor; one action is unknown to the ledger. */
 const actions = {
-  snapshot: () =>
-    Promise.resolve({
-      byRef: new Map(
-        [1, 2, 3].map((n) => [
-          `${hex(1000 + n)}#0`,
-          {
-            id: action(n),
-            tx_hash: hex(1000 + n),
-            cert_index: 0,
-            governance_type: 'info_action',
-            status: null,
-            deposit: null,
-            return_address: null,
-            submitted_epoch: 600,
-            submitted_at: null,
-            expiration: 620,
-            ratified_epoch: n === 2 ? 607 : null,
-            enacted_epoch: null,
-            dropped_epoch: null,
-            expired_epoch: null,
-            anchor_url: null,
-            anchor_hash: null,
-          },
-        ]),
+  byIds: (refs: readonly string[]) =>
+    Promise.resolve(
+      new Map(
+        [1, 2, 3]
+          .filter((n) => refs.includes(`${hex(1000 + n)}#0`))
+          .map((n) => [
+            `${hex(1000 + n)}#0`,
+            {
+              id: action(n),
+              tx_hash: hex(1000 + n),
+              cert_index: 0,
+              governance_type: 'info_action',
+              status: null,
+              deposit: null,
+              return_address: null,
+              submitted_epoch: 600,
+              submitted_at: null,
+              expiration: 620,
+              ratified_epoch: n === 2 ? 607 : null,
+              enacted_epoch: null,
+              dropped_epoch: null,
+              expired_epoch: null,
+              anchor_url: null,
+              anchor_hash: null,
+            },
+          ]),
       ),
-    }),
-  find: () => Promise.resolve(null),
+    ),
   anchor: (a: { tx_hash: string }) =>
     Promise.resolve({
       state: 'match',

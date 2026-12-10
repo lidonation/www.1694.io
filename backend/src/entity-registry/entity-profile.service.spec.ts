@@ -54,6 +54,15 @@ function setup({
   updatedAt?: string;
 } = {}) {
   const gateway = {
+    byIds: vi.fn((refs: readonly string[]) =>
+      Promise.resolve(
+        new Map(
+          actions
+            .map((a) => [`${a.tx_hash}#${a.cert_index}`, a] as const)
+            .filter(([ref]) => refs.includes(ref)),
+        ),
+      ),
+    ),
     snapshot: vi.fn(() =>
       Promise.resolve({
         actions,
@@ -212,7 +221,7 @@ describe('EntityProfileService governance actions', () => {
     const { service, gateway } = setup({
       ties: [tie(`${TX(1)}#0`, '2026-12-02')],
     });
-    gateway.snapshot.mockRejectedValueOnce(
+    gateway.byIds.mockRejectedValueOnce(
       new ServiceUnavailableException('Governance actions are unavailable.'),
     );
     await expect(

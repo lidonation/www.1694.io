@@ -5,7 +5,6 @@ import {
   type ActionAnchor,
   type ActionStatus,
   type AnchorState,
-  type GatewayAction,
   type GatewayActions,
 } from 'src/governance/gateway-actions';
 import { anchorAuthors, anchorText } from './action-text';
@@ -46,12 +45,11 @@ export async function readActionSummaries(
   { anchors = true }: { anchors?: boolean } = {},
 ): Promise<Map<string, ActionSummary>> {
   const wanted = [...new Set(refs.map((ref) => ref.toLowerCase()))];
-  const { byRef } = await gateway.snapshot();
-  const found = await mapBounded(
-    wanted,
-    async (ref) => byRef.get(ref) ?? (await gateway.find(ref)),
-  );
-  const actions = found.filter((a): a is GatewayAction => a !== null);
+  const byRef = await gateway.byIds(wanted);
+  const actions = wanted.flatMap((ref) => {
+    const action = byRef.get(ref);
+    return action ? [action] : [];
+  });
   const documents: ActionAnchor[] = anchors
     ? await mapBounded(actions, (a) => gateway.anchor(a))
     : actions.map(() => ({ state: null, document: null }));

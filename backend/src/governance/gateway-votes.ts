@@ -32,8 +32,6 @@ import {
 
 /** Tallies and votes of an open action are re-read after this. */
 export const OPEN_VOTES_MS = 60_000;
-/** Pool default votes of the current epoch follow re-delegations, so they are re-read after this. */
-const OPEN_DISTRIBUTION_MS = 15 * 60_000;
 const PAGE = 100;
 const MAX_MEMO = 4096;
 
@@ -64,6 +62,9 @@ const tallyData = z.object({
         no: lovelace,
         abstain: lovelace,
         not_voted: lovelace,
+        /** Silent pools by their reward account's default vote, within `not_voted`. */
+        always_abstain: lovelace.optional(),
+        always_no_confidence: lovelace.optional(),
       })
       .nullable(),
   }),
@@ -88,16 +89,25 @@ const voteRow = z.object({
   voting_power: lovelace.nullable(),
   power_epoch: epoch.nullable(),
 });
-const poolRow = z.object({
-  pool_id: z.string().min(1),
-  voting_power: lovelace.nullable(),
-  default_vote: z.string().nullable(),
-});
 
 export type GatewayTally = z.infer<typeof tallyData>;
+type PoolLovelace = NonNullable<GatewayTally['spo']['lovelace']>;
+
+/**
+ * Silent pool stake by its default vote. Without silent stake none is needed;
+ * otherwise `null` while the gateway does not report the split.
+ */
+const poolDefaults = (pools: PoolLovelace) =>
+  pools.always_abstain !== undefined && pools.always_no_confidence !== undefined
+    ? {
+        abstain: pools.always_abstain,
+        noConfidence: pools.always_no_confidence,
+      }
+    : BigInt(pools.not_voted) === 0n
+      ? { abstain: '0', noConfidence: '0' }
+      : null;
 export type GatewayVote = z.infer<typeof voteRow>;
 export type VoterRole = GatewayVote['voter_role'];
-type Pool = z.infer<typeof poolRow>;
 type Held = { until: number; value: Promise<unknown> };
 
 const POOL_TYPES = new Set([
@@ -146,14 +156,13 @@ export class GatewayVotes {
     if (!wanted.length) return new Map();
     let byRef: Map<string, GatewayAction>;
     try {
-      ({ byRef } = await this.actions.snapshot());
+      byRef = await this.actions.byIds(wanted.map(({ ref }) => ref));
     } catch {
       return new Map();
     }
     const results = await mapBounded(wanted, async ({ id, ref }) => {
       try {
-        // An action missing from the snapshot is looked up; that read can fail too.
-        const action = byRef.get(ref) ?? (await this.actions.find(ref));
+        const action = byRef.get(ref);
         if (!action) return null;
         return [
           id,
@@ -169,14 +178,22 @@ export class GatewayVotes {
   /** The counted totals of one action, as the gateway weighs them. */
   tally(action: GatewayAction): Promise<GatewayTally> {
     return this.remembered(
-      `tally:${actionRef(action)}`,
+      // v2: tallies cached before the pool defaults were read from the tally lack them.
+      `tally:v2:${actionRef(action)}`,
       OPEN_VOTES_MS,
       async () => {
         const answer = await this.chain.readGatewayGovernance<unknown>(
           `proposals/${action.tx_hash}/${action.cert_index}/tally`,
         );
         const value = tallyData.parse(answer.data);
-        return { value, final: !value.open };
+        // A closed tally lacking pool defaults is not kept for good, so it is
+        // read again once the gateway reports them.
+        const pools = value.spo.lovelace;
+        return {
+          value,
+          final:
+            !value.open && (pools === null || poolDefaults(pools) !== null),
+        };
       },
     );
   }
@@ -273,10 +290,7 @@ export class GatewayVotes {
       major >= 10 &&
       POOL_TYPES.has(action.governance_type)
     )
-      defaults =
-        pools.not_voted === '0'
-          ? { abstain: '0', noConfidence: '0' }
-          : await this.part(this.poolDefaults(action, at));
+      defaults = poolDefaults(pools);
     const aggregate: TallyAggregate = {
       drep: {
         votes: counted.drep.votes,
@@ -334,39 +348,6 @@ export class GatewayVotes {
         },
         includeCommitteeNonVoters,
       ),
-    );
-  }
-
-  /** Stake of the pools that did not vote, by the default their reward account gives them. */
-  private async poolDefaults(action: GatewayAction, at: number) {
-    const [voters, pools] = await Promise.all([
-      this.actionVotes(action, 'spo'),
-      this.spoDistribution(at),
-    ]);
-    const voted = new Set(voters.filter((v) => v.counted).map((v) => v.voter));
-    let abstain = 0n;
-    let noConfidence = 0n;
-    for (const pool of pools) {
-      if (voted.has(pool.pool_id) || pool.voting_power === null) continue;
-      if (pool.default_vote === 'abstain') abstain += BigInt(pool.voting_power);
-      else if (pool.default_vote === 'no_confidence')
-        noConfidence += BigInt(pool.voting_power);
-    }
-    return { abstain: String(abstain), noConfidence: String(noConfidence) };
-  }
-
-  private spoDistribution(at: number): Promise<Pool[]> {
-    return this.remembered(
-      `spo-distribution:${at}`,
-      OPEN_DISTRIBUTION_MS,
-      async () => {
-        const { rows, epoch: tip } = await this.readPages(
-          `spo-distribution/${at}`,
-          {},
-          poolRow,
-        );
-        return { value: rows, final: at < tip };
-      },
     );
   }
 

@@ -1,6 +1,6 @@
 # Release 2.0 gateway consumer audit
 
-Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 36 have API or worker adapters here and 19 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`; rows 30 and 31 gained the activity feed in #631). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
+Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 34 have API or worker adapters here and 21 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`; row 40 when #636 moved DRep analytics concentration onto the row 39 summary; row 41 when #635 took SPO default votes from the tally; rows 30 and 31 gained the activity feed in #631). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
 
 ## Wire boundary
 
@@ -22,7 +22,7 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 4 | `/api/v0/governance/voting-power/{role}/{credential}` | none | Analytics DRep power history |
 | 5 | `/api/v0/governance/voting-power/drep-summary` | none | Analytics network power history |
 | 6 | `/api/v0/governance/proposals/{tx_hash}/{cert_index}/drep-turnout` | none | Analytics treasury turnout |
-| 7 | `/api/v2/governance/drep-voting-record/{id}` | offset | DRep vote list, locator and participation; Timeline vote figures |
+| 7 | `/api/v2/governance/drep-voting-record/{id}` | offset | DRep vote list, locator, participation and rationale rate; Timeline vote figures |
 | 8 | `/api/v2/governance/drep-vote-anchor` | none | DRep rationale anchor authorization |
 | 9 | `/api/v0/metadata/txs/labels/{label}` | upstream | Worker wallet-link proof label scan |
 | 10 | `/api/v0/metadata/txs/labels/{label}/cbor` | upstream | — |
@@ -50,13 +50,13 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 32 | `/api/v2/governance/drep-directory` | pinned | DRep directory numbered pages |
 | 33 | `/api/v2/governance/drep-directory/figures` | none | Directory capture figures and metrics |
 | 34 | `/api/v2/governance/proposals` | live | Governance action catalogue |
-| 35 | `/api/v2/governance/proposals/{tx_hash}/{cert_index}/tally` | none | Governance action vote tallies |
-| 36 | `/api/v2/governance/votes` | live | Action votes, rationale rate, voter histories, notifications and DRep matching |
-| 37 | `/api/v2/governance/anchors/{hash}` | none | Action and DRep rationale anchor reads |
+| 35 | `/api/v2/governance/proposals/{tx_hash}/{cert_index}/tally` | none | Governance action vote tallies, including SPO default votes |
+| 36 | `/api/v2/governance/votes` | live | Action votes, voter histories and notifications |
+| 37 | `/api/v2/governance/anchors/{hash}` | none | Action rationale anchor reads |
 | 38 | `/api/v2/governance/committee` | none | Governance committee context |
-| 39 | `/api/v2/governance/drep-distribution/{epoch}` | none | DRep analytics distribution summary |
-| 40 | `/api/v2/governance/drep-distribution/{epoch}/dreps` | live | DRep analytics concentration walk |
-| 41 | `/api/v2/governance/spo-distribution/{epoch}` | live | SPO defaults for governance tallies |
+| 39 | `/api/v2/governance/drep-distribution/{epoch}` | none | DRep analytics distribution summary and concentration |
+| 40 | `/api/v2/governance/drep-distribution/{epoch}/dreps` | live | — (funding-group seed script only) |
+| 41 | `/api/v2/governance/spo-distribution/{epoch}` | live | — |
 | 42 | `/api/v2/governance/treasury` | none | Analytics treasury snapshots |
 | 43 | `/api/v2/governance/treasury/withdrawals` | live | — |
 | 44 | `/api/v2/governance/note-keys` | live | — |
@@ -71,6 +71,8 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 53 | `/api/v2/governance/surveys/malformed` | live | — |
 | 54 | `/api/v2/governance/surveys/{tx_hash}/{index}` | none | — |
 | 55 | `/api/v2/governance/surveys/{tx_hash}/{index}/responses` | live | — |
+
+After this baseline, DRep matching moved off row 36 to `/api/v2/governance/votes/latest` (infrastructure [!551](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/551)): one complete page of counted DRep votes for up to 25 actions, read by `DrepMatchService` (#638).
 
 ## Inbound app API routes
 
@@ -158,7 +160,7 @@ Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 
 | GET `/dreps/:voterId/governance-participation` | 7 | `drep/drep.controller.ts#getGovernanceParticipation` |
 | GET `/dreps/:voterId/is-registered` | — | `drep/drep.controller.ts#isRegistered` |
 | GET `/dreps/:voterId/metadata` | 13, 14 | `drep/drep.controller.ts#getMetadata` |
-| GET `/dreps/:voterId/rationale-rate` | 36, 37 | `drep/drep.controller.ts#getRationaleRate` |
+| GET `/dreps/:voterId/rationale-rate` | 7 | `drep/drep.controller.ts#getRationaleRate` |
 | GET `/dreps/:voterId/stats` | — | `drep/drep.controller.ts#getStats` |
 | GET `/dreps/:voterId/voter` | 13, 14, 27 | `drep/drep.controller.ts#getSingleViaVoterId` |
 | GET `/dreps/media` | — | `drep/drep.controller.ts#getMedia` |

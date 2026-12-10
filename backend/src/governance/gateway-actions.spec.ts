@@ -9,7 +9,7 @@ import {
 } from '@emurgo/cardano-serialization-lib-nodejs';
 import {
   ACTION_FULL_RELOAD_MS,
-  ACTION_LOOKUP_REFRESH_MS,
+  ACTION_LOAD_RETRY_MS,
   ACTION_OPEN_REFRESH_MS,
   GatewayActions,
   actionStatus,
@@ -220,7 +220,7 @@ describe('GatewayActions', () => {
     );
     await expect(actions.snapshot()).rejects.toThrow('retrying soon');
     expect(read).toHaveBeenCalledTimes(1);
-    vi.setSystemTime(Date.now() + ACTION_LOOKUP_REFRESH_MS);
+    vi.setSystemTime(Date.now() + ACTION_LOAD_RETRY_MS);
     const first = await actions.snapshot();
     read.mockRejectedValue(new GatewayGovernanceUnavailable('proposals', 503));
     vi.setSystemTime(Date.now() + ACTION_FULL_RELOAD_MS);
@@ -230,20 +230,94 @@ describe('GatewayActions', () => {
     expect(read).toHaveBeenCalledTimes(calls);
   });
 
-  it('finds an action submitted since the last refresh, re-reading the open list at most every 5 seconds', async () => {
-    const pages = { all: [[row(1)]], voting_open: [[row(5)]] };
-    const { actions, read } = setup(pages);
-    await actions.snapshot();
-    vi.setSystemTime(Date.now() + ACTION_LOOKUP_REFRESH_MS);
-    await expect(actions.find(`${TX(5)}#0`)).resolves.toMatchObject({
-      id: 'gov_action5',
+  it.each([3, 150])(
+    'loads %i IDs in batches of no more than 100',
+    async (size) => {
+      const { actions, read } = setup();
+      const refs = Array.from({ length: size }, (_, i) => `${TX(i + 1)}#0`);
+      read.mockImplementation((_route, { ids }) =>
+        Promise.resolve(
+          envelope(
+            ids
+              .split(',')
+              .filter((ref) => ref !== refs.at(-1))
+              .reverse()
+              .map((ref) => row(parseInt(ref.split('#')[0], 16))),
+          ),
+        ),
+      );
+      const result = await actions.byIds([...refs, refs[0]]);
+      expect(result.size).toBe(size - 1);
+      expect(result.has(refs[size - 1])).toBe(false);
+      const queries = read.mock.calls.map(([route, query]) => {
+        expect(route).toBe('proposals');
+        expect(Object.keys(query)).toEqual(['ids']);
+        expect(query.ids.split(',').length).toBeLessThanOrEqual(100);
+        return query.ids.split(',');
+      });
+      expect(queries).toHaveLength(Math.ceil(size / 100));
+      expect(queries.flat()).toEqual(refs);
+    },
+  );
+
+  it('does not warm the catalogue on startup or read it for an empty batch', async () => {
+    const { actions, read } = setup();
+    expect(actions).not.toHaveProperty('onApplicationBootstrap');
+    await expect(actions.byIds([])).resolves.toEqual(new Map());
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('treats malformed IDs as unknown instead of failing the batch', async () => {
+    const { actions, read } = setup();
+    read.mockResolvedValue(envelope([row(1)]));
+    const result = await actions.byIds([`${TX(1)}#0`, 'not-an-action']);
+    expect([...result.keys()]).toEqual([`${TX(1)}#0`]);
+    expect(read).toHaveBeenCalledExactlyOnceWith('proposals', {
+      ids: `${TX(1)}#0`,
     });
     read.mockClear();
-    await expect(actions.find(`${TX(9)}#0`)).resolves.toBeNull();
+    await expect(actions.find('not-an-action')).resolves.toBeNull();
     expect(read).not.toHaveBeenCalled();
-    vi.setSystemTime(Date.now() + ACTION_LOOKUP_REFRESH_MS);
-    await expect(actions.find(`${TX(9)}#0`)).resolves.toBeNull();
-    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the single batch response for an action and its indexed point', async () => {
+    const { actions, read } = setup();
+    read.mockResolvedValue(envelope([row(5)]));
+    await expect(actions.findWithPoint(`${TX(5)}#0`)).resolves.toEqual({
+      action: row(5),
+      epoch: 1201,
+      updatedAt: '2026-02-07T00:00:00.000Z',
+    });
+    expect(read).toHaveBeenCalledExactlyOnceWith('proposals', {
+      ids: `${TX(5)}#0`,
+    });
+  });
+
+  it('walks only voting-open pages when asked for open actions', async () => {
+    const { actions, read } = setup({ voting_open: [[row(1)], [row(2)]] });
+    await expect(actions.openActions()).resolves.toEqual([row(1), row(2)]);
+    expect(read.mock.calls).toEqual([
+      ['proposals', { status: 'voting_open', limit: 100, order: 'asc' }],
+      [
+        'proposals',
+        { status: 'voting_open', limit: 100, order: 'asc', after: '1' },
+      ],
+    ]);
+  });
+
+  it('reports an open-list outage without retrying the unfiltered catalogue', async () => {
+    const { actions, read } = setup();
+    read.mockRejectedValueOnce(
+      new GatewayGovernanceUnavailable('proposals', 503),
+    );
+    await expect(actions.openActions()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(read).toHaveBeenCalledExactlyOnceWith('proposals', {
+      status: 'voting_open',
+      limit: 100,
+      order: 'asc',
+    });
   });
 
   it('reads the anchor document db-sync fetched, caching only settled answers', async () => {
@@ -346,17 +420,22 @@ describe('GatewayActions', () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 
-  it('does not re-read the open list for unknown lookups while a failed refresh waits to retry', async () => {
-    const { actions, read } = setup({ all: [[row(1)]] });
-    await actions.snapshot();
-    read.mockRejectedValue(new GatewayGovernanceUnavailable('proposals', 503));
-    vi.setSystemTime(Date.now() + ACTION_OPEN_REFRESH_MS);
-    await actions.snapshot();
-    const calls = read.mock.calls.length;
-    vi.setSystemTime(Date.now() + ACTION_LOOKUP_REFRESH_MS);
-    await expect(actions.find(`${TX(9)}#0`)).resolves.toBeNull();
-    await expect(actions.find(`${TX(8)}#0`)).resolves.toBeNull();
-    expect(read).toHaveBeenCalledTimes(calls);
+  it('does not fall back to the catalogue on a failed or incomplete batch', async () => {
+    const { actions, read } = setup();
+    const ref = `${TX(1)}#0`;
+    read.mockRejectedValueOnce(
+      new GatewayGovernanceUnavailable('proposals', 503),
+    );
+    read.mockResolvedValueOnce(envelope([row(1)], 'next'));
+    read.mockResolvedValueOnce(envelope([row(2)]));
+    await expect(actions.find(ref)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    await expect(actions.find(ref)).rejects.toThrow('incomplete batch');
+    await expect(actions.find(ref)).rejects.toThrow('unexpected batch action');
+    expect(read.mock.calls).toEqual(
+      Array.from({ length: 3 }, () => ['proposals', { ids: ref }]),
+    );
   });
 
   it('fails a list read whose cursor repeats instead of looping', async () => {
