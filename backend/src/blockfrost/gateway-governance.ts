@@ -40,7 +40,9 @@ export function gatewayEnvelope<T>(
   network: string | undefined,
   numbered = false,
 ): GatewayGovernanceEnvelope<T> {
-  if (!hasGatewayProvenance(value, network, true))
+  // The search contract serves the indexed view with `history: unverified`;
+  // every other native read still needs a verified history.
+  if (!hasGatewayProvenance(value, network, true, route === 'search'))
     throw new GatewayGovernanceUnavailable(route, 200);
   if (
     liveList.test(route) &&

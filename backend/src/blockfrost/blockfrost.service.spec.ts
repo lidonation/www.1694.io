@@ -594,6 +594,34 @@ describe('native gateway governance reads', () => {
     ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
   });
 
+  it("accepts the search contract's unverified history on search only", async () => {
+    const { service, http } = setup();
+    const cursor = { ...tip, history: 'unverified', next_cursor: null };
+    const numbered = {
+      ...tip,
+      history: 'unverified',
+      pagination: { page: 1, limit: 10, total: 0, total_pages: 0 },
+      snapshot: 'pin',
+    };
+    http.get
+      .mockReturnValueOnce(of({ data: cursor }))
+      .mockReturnValueOnce(of({ data: numbered }))
+      .mockReturnValueOnce(of({ data: { ...cursor, freshness: 'stale' } }))
+      .mockReturnValueOnce(of({ data: cursor }));
+    await expect(
+      service.readGatewayGovernance('search', { q: 'ab' }),
+    ).resolves.toBe(cursor);
+    await expect(
+      service.readGatewayGovernance('search', { q: 'ab', page: 1 }),
+    ).resolves.toBe(numbered);
+    await expect(
+      service.readGatewayGovernance('search', { q: 'ab' }),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+    await expect(
+      service.readGatewayGovernance('proposals'),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+  });
+
   it.each([
     ['wrong network', { network: 'mainnet', next_cursor: null }],
     ['stale reader', { freshness: 'stale', next_cursor: null }],
