@@ -1402,6 +1402,7 @@
     "status": {
       "voting_open": "投票开放至第 {epoch} 纪元",
       "votingOpen": "投票开放中",
+      "pending": "结果待定",
       "ratified": "已批准",
       "enacted": "已生效",
       "expired": "已过期",
@@ -2219,6 +2220,7 @@
     "queryCount": "“{query}”共 {count, plural, one {# 条结果} other {# 条结果}}",
     "date": {
       "voting": "投票于第 {epoch, number, ::group-off} 纪元结束",
+      "pending": "投票已于第 {epoch, number, ::group-off} 纪元结束",
       "ratified": "在第 {epoch, number, ::group-off} 纪元批准",
       "enacted": "在第 {epoch, number, ::group-off} 纪元生效",
       "expired": "在第 {epoch, number, ::group-off} 纪元过期",

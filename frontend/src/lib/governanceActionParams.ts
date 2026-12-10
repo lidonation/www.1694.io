@@ -9,6 +9,7 @@ export const actionTypes = [
 ] as const;
 export const actionStatuses = [
   'voting',
+  'pending',
   'ratified',
   'enacted',
   'expired',

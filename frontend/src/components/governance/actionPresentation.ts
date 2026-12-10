@@ -20,6 +20,8 @@ export const actionStatusBadges: Record<
   { kind: StatusKind; mark: BadgeMark }
 > = {
   voting: { kind: 'info', mark: 'ring' },
+  // Voting closed; the outcome is not on chain yet.
+  pending: { kind: 'warning', mark: 'ring' },
   ratified: { kind: 'success', mark: 'dot' },
   enacted: { kind: 'success', mark: 'dot' },
   expired: { kind: 'neutral', mark: 'dash' },

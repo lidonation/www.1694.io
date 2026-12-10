@@ -114,6 +114,29 @@ test('table and cards show authoritative facts, internal links, missing titles a
   for (const card of container.querySelectorAll('section>ul>li'))
     expect(card).toHaveClass('bg-surface-raised');
 });
+test('a closed vote without an outcome reads as result pending, not expired', () => {
+  renderUi(
+    <OnChainActionList
+      state={parseActionListParams({}).state}
+      result={{
+        kind: 'ok',
+        data: {
+          ...data,
+          data: [{ ...row, status: 'pending', statusEpoch: 669 }],
+        },
+      }}
+    />,
+  );
+  const [pending] = within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1);
+  expect(pending).toHaveTextContent('Result pending');
+  expect(pending).toHaveTextContent('Voting ended in epoch 669');
+  expect(pending).not.toHaveTextContent('Expired');
+  expect(parseActionListParams({ status: 'pending' }).state.status).toBe(
+    'pending',
+  );
+});
 test('a copy target is separate from the stretched title link and copies the canonical full ID', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', {

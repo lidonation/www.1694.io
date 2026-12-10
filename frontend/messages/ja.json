@@ -1402,6 +1402,7 @@
     "status": {
       "voting_open": "エポック {epoch} まで投票受付中",
       "votingOpen": "投票受付中",
+      "pending": "結果待ち",
       "ratified": "批准済み",
       "enacted": "施行済み",
       "expired": "期限切れ",
@@ -2219,6 +2220,7 @@
     "queryCount": "「{query}」の検索結果: {count, plural, one {#件} other {#件}}",
     "date": {
       "voting": "エポック {epoch, number, ::group-off} で投票終了",
+      "pending": "エポック {epoch, number, ::group-off} で投票終了済み",
       "ratified": "エポック {epoch, number, ::group-off} で批准",
       "enacted": "エポック {epoch, number, ::group-off} で施行",
       "expired": "エポック {epoch, number, ::group-off} で期限切れ",

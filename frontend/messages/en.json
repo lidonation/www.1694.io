@@ -1828,6 +1828,7 @@
     "status": {
       "voting_open": "Voting open until epoch {epoch}",
       "votingOpen": "Voting open",
+      "pending": "Result pending",
       "ratified": "Ratified",
       "enacted": "Enacted",
       "expired": "Expired",
@@ -2645,6 +2646,7 @@
     "queryCount": "{count, plural, one {# result} other {# results}} for “{query}”",
     "date": {
       "voting": "Voting ends in epoch {epoch, number, ::group-off}",
+      "pending": "Voting ended in epoch {epoch, number, ::group-off}",
       "ratified": "Ratified in epoch {epoch, number, ::group-off}",
       "enacted": "Enacted in epoch {epoch, number, ::group-off}",
       "expired": "Expired in epoch {epoch, number, ::group-off}",
