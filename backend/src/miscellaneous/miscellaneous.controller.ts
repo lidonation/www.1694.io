@@ -41,13 +41,6 @@ export class MiscellaneousController {
     return this.miscService.getMetrics();
   }
 
-  @Get('/proposal/:hash/metadata')
-  getProposal(
-    @Param('hash', new ZodValidationPipe(miscRouteParam)) hash: string,
-  ) {
-    return this.miscService.getProposalMetadataByHash(hash);
-  }
-
   @Get('metadata')
   getMetadata(
     @Query(new ZodValidationPipe(metadataQuerySchema))

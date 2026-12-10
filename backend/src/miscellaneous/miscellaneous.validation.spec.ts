@@ -47,6 +47,12 @@ describe('MiscellaneousController request validation', () => {
     },
   );
 
+  it('GET /misc/proposal/:hash/metadata is no longer served', async () => {
+    await http()
+      .get(`/misc/proposal/${'a'.repeat(64)}/metadata`)
+      .expect(404);
+  });
+
   it('GET /misc/metadata keeps answering for a missing url', async () => {
     await http().get('/misc/metadata').expect(200);
     expect(miscService.fetchExternalMetadata).not.toHaveBeenCalled();

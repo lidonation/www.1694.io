@@ -88,28 +88,6 @@ export class MiscellaneousService {
     }
   }
 
-  async getProposalMetadataByHash(hash: string) {
-    // Use Blockfrost to get proposal metadata
-    try {
-      const proposals = await this.blockfrostService.getAllProposals();
-      const proposal = proposals.find((p) => p.tx_hash === hash);
-
-      if (!proposal) {
-        return null;
-      }
-
-      // Try to get metadata for the specific proposal
-      const metadata = await this.blockfrostService.getProposalMetadata(
-        proposal.tx_hash,
-        proposal.cert_index,
-      );
-      return metadata;
-    } catch (error) {
-      console.log(error);
-      throw new HttpException('Failed to get the proposal metadata', 500);
-    }
-  }
-
   async fetchExternalMetadata(url: string) {
     try {
       const urlProtocol = this.getUrlProtocol(url);

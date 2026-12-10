@@ -1,6 +1,6 @@
 # Release 2.0 gateway consumer audit
 
-Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 35 have API or worker adapters here and 20 have no direct consumer. The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
+Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 34 have API or worker adapters here and 21 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
 
 ## Wire boundary
 
@@ -33,9 +33,9 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 15 | `/api/v0/governance/dreps/{drep_id}/delegators` | upstream | API and worker `getDRepDelegators` |
 | 16 | `/api/v0/governance/dreps/{drep_id}/updates` | upstream | — |
 | 17 | `/api/v0/governance/dreps/{drep_id}/votes` | upstream | API `getDRepVotes` |
-| 18 | `/api/v0/governance/proposals` | upstream | API `getAllProposals` |
+| 18 | `/api/v0/governance/proposals` | upstream | — |
 | 19 | `/api/v0/governance/proposals/{tx_hash}/{cert_index}/votes` | upstream | API and worker `getProposalVotes` |
-| 20 | `/api/v0/governance/proposals/{tx_hash}/{cert_index}/metadata` | none | API `getProposalMetadata` |
+| 20 | `/api/v0/governance/proposals/{tx_hash}/{cert_index}/metadata` | none | — |
 | 21 | `/api/v0/governance/proposals/{tx_hash}/{cert_index}/parameters` | none | — |
 | 22 | `/api/v0/governance/proposals/{tx_hash}/{cert_index}/withdrawals` | upstream | API and worker `getProposalWithdrawals` |
 | 23 | `/api/v0/epochs/latest` | none | API and worker latest epoch |
@@ -74,7 +74,7 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 
 ## Inbound app API routes
 
-Static inventory of 205 decorated Nest HTTP handlers in `backend/src`. Numbers refer to the table above. The trace follows TypeScript-resolved method/function references, including conditional and cached reads. It records **possible** reads, not a network trace or a promise that every branch dispatches. “—” means no contract read identified on that handler's statically resolved path; independent worker jobs, guards, runtime injection and proxy-only requests are not inferred from a URL. The frontend calls the app API; Next health, CIP history, robots, sitemap and development capture handlers are not direct Cardano gateway clients. The separate worker’s `GET /` greeting also makes no gateway request; its background reads are listed in the operation table.
+Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 removed one) in `backend/src`. Numbers refer to the table above. The trace follows TypeScript-resolved method/function references, including conditional and cached reads. It records **possible** reads, not a network trace or a promise that every branch dispatches. “—” means no contract read identified on that handler's statically resolved path; independent worker jobs, guards, runtime injection and proxy-only requests are not inferred from a URL. The frontend calls the app API; Next health, CIP history, robots, sitemap and development capture handlers are not direct Cardano gateway clients. The separate worker’s `GET /` greeting also makes no gateway request; its background reads are listed in the operation table.
 
 | App method and route | Possible gateway reads | Handler under `backend/src/` |
 |---|---|---|
@@ -233,7 +233,6 @@ Static inventory of 205 decorated Nest HTTP handlers in `backend/src`. Numbers r
 | GET `/metrics` | — | `proposal-metrics/metrics-controller.ts#getMetrics` |
 | GET `/metrics/catalyst-proposals/:username` | — | `proposal-metrics/metrics-controller.ts#getCatalystParticipation` |
 | GET `/misc/metrics` | 27, 33 | `miscellaneous/miscellaneous.controller.ts#getMetrics` |
-| GET `/misc/proposal/:hash/metadata` | 18, 20 | `miscellaneous/miscellaneous.controller.ts#getProposal` |
 | GET `/misc/activity` | 3, 14, 27, 34, 36, 37 | `activity/activity.controller.ts#getActivity` |
 | GET `/misc/activity/figures` | 36 | `activity/activity.controller.ts#getFigures` |
 | GET `/misc/activity/groups/:day` | 14 | `activity/activity.controller.ts#getGroupMembers` |

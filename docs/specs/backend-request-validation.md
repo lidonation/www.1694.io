@@ -93,7 +93,7 @@ This covers `backend/` only. `queue-backend` takes no HTTP input and keeps no va
 | `GET /attachments/:attachmentName`, `/ipfs/:ipfsHash` | non-empty ≤ 512 | — | attachment URLs |
 | `POST /misc/submit-tx` | `tx` even-length hex | strip | `postSubmitTx` |
 | `GET /misc/metadata` | `url?` single string (absent still returns `null`) | strip | `getExternalMetadataByUrl` |
-| `GET /misc/tx/:hash/exists`, `/address/:address/utxos`, `/stake-addr/:address/payment`, `/proposal/:hash/metadata` | non-empty ≤ 512 | — | matching getters |
+| `GET /misc/tx/:hash/exists`, `/address/:address/utxos`, `/stake-addr/:address/payment` | non-empty ≤ 512 | — | matching getters |
 | `GET /actions-proposals` | `page` (1), `pageSize` 1..100 (12), `s` (''), `sortBy?`, `sortOrder` `asc`/`desc` (asc, any case), `category?`/`committee?` comma lists | strip | `getActionsProposals` |
 | `GET /actions-proposals/freshness` | `thresholdDays?` single string; clamped in the handler as before | — | dashboard |
 | `GET /actions-proposals/:id[/comments\|/polls]` | non-empty ≤ 512 | — | `getActionProposal*` |
