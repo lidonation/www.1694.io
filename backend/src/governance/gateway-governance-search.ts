@@ -124,6 +124,18 @@ function validateHit(
   identities.add(identity);
 }
 
+function result<T extends SearchFilters>(
+  { total, epoch, updated_at }: Pick<Page, 'total' | 'epoch' | 'updated_at'>,
+  hits: Hit[],
+) {
+  return {
+    hits: hits as Extract<Hit, { type: T['type'] }>[],
+    total,
+    epoch,
+    updatedAt: updated_at,
+  };
+}
+
 async function readNumberedSearch<T extends SearchFilters>(
   gateway: Pick<BlockfrostService, 'readGatewayGovernance'>,
   q: string,
@@ -151,12 +163,7 @@ async function readNumberedSearch<T extends SearchFilters>(
       throw searchUnavailable();
     const identities = new Set<string>();
     for (const hit of reply.data) validateHit(hit, filters, identities);
-    return {
-      hits: reply.data as Extract<Hit, { type: T['type'] }>[],
-      total,
-      epoch: reply.epoch,
-      updatedAt: reply.updated_at,
-    };
+    return result<T>(reply, reply.data);
   } catch (error) {
     if (error instanceof GatewayGovernanceUnavailable && error.status === 400)
       throw new BadRequestException('Invalid on-chain search query.');
@@ -246,12 +253,7 @@ export async function searchGovernance<T extends SearchFilters>(
         )
           break;
       } while (after);
-      return {
-        hits: selected as Extract<Hit, { type: T['type'] }>[],
-        total: first.total,
-        epoch: first.epoch,
-        updatedAt: first.updated_at,
-      };
+      return result<T>(first, selected);
     } catch (error) {
       if (error instanceof GatewayGovernanceUnavailable) {
         if (error.status === 409 && after && attempt === 0) continue;

@@ -102,6 +102,24 @@ describe('v2 governance search consumer', () => {
     },
   );
 
+  it.each([
+    [400, 400],
+    [409, 503],
+    [503, 503],
+  ])(
+    'maps a numbered gateway %i to %i without a cursor retry',
+    async (gatewayStatus, status) => {
+      const gateway = mock();
+      gateway.readGatewayGovernance.mockRejectedValue(
+        new GatewayGovernanceUnavailable('search', gatewayStatus),
+      );
+      await expect(
+        searchGovernance(gateway, 'ab', filters, { offset: 40, size: 10 }),
+      ).rejects.toMatchObject({ status });
+      expect(gateway.readGatewayGovernance).toHaveBeenCalledOnce();
+    },
+  );
+
   it('retains the cursor path for a public page size above the gateway cap', async () => {
     const gateway = mock();
     const first = Array.from({ length: 50 }, (_, i) => hit(i));
