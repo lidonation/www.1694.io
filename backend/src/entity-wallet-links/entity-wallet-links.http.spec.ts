@@ -203,6 +203,13 @@ describe.skipIf(!url || !redisUrl)(
         ),
       );
     const gateway = {
+      returnAddressCount: vi.fn((address: string) =>
+        gatewayDown
+          ? down()
+          : Promise.resolve(
+              onChain.filter((a) => a.return_address === address).length,
+            ),
+      ),
       listActions: vi.fn(() =>
         gatewayDown
           ? down()
@@ -678,28 +685,42 @@ describe.skipIf(!url || !redisUrl)(
       ).toHaveLength(1);
     });
 
-    it('reads the action from the gateway before it locks the entity for a proof', async () => {
+    it('reads the action and its shared count from the gateway before it locks the entity for a proof', async () => {
       const c = await issue();
       const proof = await sign(c);
-      const locked: number[] = [];
-      const read = gateway.listActions.getMockImplementation();
-      gateway.listActions.mockImplementation(async () => {
+      const locked: Record<'byIds' | 'returnAddressCount', number[]> = {
+        byIds: [],
+        returnAddressCount: [],
+      };
+      const entityLocks = async () => {
         const [{ n }] = await db.query<{ n: number }[]>(
           `SELECT count(*)::int AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid
           JOIN pg_class c ON c.oid=l.relation
           WHERE a.application_name=$1 AND c.relname='entities' AND l.mode='RowShareLock'`,
           [schema],
         );
-        locked.push(n);
-        return read();
+        return n;
+      };
+      const byIds = gateway.byIds.getMockImplementation();
+      const count = gateway.returnAddressCount.getMockImplementation();
+      gateway.byIds.mockImplementation(async (refs: readonly string[]) => {
+        locked.byIds.push(await entityLocks());
+        return byIds(refs);
+      });
+      gateway.returnAddressCount.mockImplementation(async (address: string) => {
+        locked.returnAddressCount.push(await entityLocks());
+        return count(address);
       });
       try {
         await prove(proof).expect(201);
       } finally {
-        gateway.listActions.mockImplementation(read);
+        gateway.byIds.mockImplementation(byIds);
+        gateway.returnAddressCount.mockImplementation(count);
       }
-      expect(locked.length).toBeGreaterThan(0);
-      expect(locked.every((n) => n === 0)).toBe(true);
+      for (const reads of Object.values(locked)) {
+        expect(reads.length).toBeGreaterThan(0);
+        expect(reads.every((n) => n === 0)).toBe(true);
+      }
     });
 
     it('links with a signed message, publishes the statement data and records the method', async () => {

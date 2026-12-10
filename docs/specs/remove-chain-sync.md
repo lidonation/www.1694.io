@@ -184,9 +184,16 @@ about 170. No backend process keeps a copy of the action list:
 - **Open actions** (survey publishing, the DRep queue) walk
   `proposals?status=voting_open` on every call and are never cached, because
   a publish decision must see the gateway as it is now.
+- **Shared return-address count.** One `proposals?return_address=<address>&page=1&limit=1`
+  read per address, taking `pagination.total`
+  ([infrastructure#103](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/103)).
+  Each count is shared through Redis for 5 minutes (`ACTION_LIST_TTL_SECONDS`),
+  like the action list. A gateway without the filter answers 400; the backend
+  logs a warning, the count then comes from the action list below, and the
+  filter is tried again after 10 minutes (`RETURN_FILTER_RETRY_MS`).
 - **Whole-history views** (governance-action, voting-body and treasury
-  analytics, the constitution history, automatic-option impact periods and the
-  shared return-address count) need every action of a filter. They read
+  analytics, the constitution history and automatic-option impact periods)
+  need every action of a filter. They read
   `proposals` pages with a `type` filter where one fits. The answer is shared
   through Redis for 5 minutes (`ACTION_LIST_TTL_SECONDS`), and concurrent
   requests in a process share one walk. So a busy Preview costs at most one
