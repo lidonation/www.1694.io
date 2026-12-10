@@ -211,6 +211,7 @@ export class BlockfrostService {
       route,
       data,
       this.configService.get<string>('CARDANO_NETWORK'),
+      query.page !== undefined,
     );
   }
 

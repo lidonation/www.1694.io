@@ -574,6 +574,26 @@ describe('native gateway governance reads', () => {
     expect(budget.failure).not.toHaveBeenCalled();
   });
 
+  it('accepts a cursorless envelope only for explicit numbered search', async () => {
+    const { service, http } = setup();
+    const reply = {
+      ...tip,
+      data: [],
+      pagination: { page: 5, limit: 10, total: 0, total_pages: 0 },
+      snapshot: 'pin',
+    };
+    http.get.mockReturnValue(of({ data: reply }));
+    await expect(
+      service.readGatewayGovernance('search', { q: 'ab', page: 5, limit: 10 }),
+    ).resolves.toBe(reply);
+    await expect(
+      service.readGatewayGovernance('search', { q: 'ab' }),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+    await expect(
+      service.readGatewayGovernance('votes', { page: 5 }),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+  });
+
   it.each([
     ['wrong network', { network: 'mainnet', next_cursor: null }],
     ['stale reader', { freshness: 'stale', next_cursor: null }],

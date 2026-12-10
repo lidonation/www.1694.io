@@ -38,11 +38,13 @@ export function gatewayEnvelope<T>(
   route: string,
   value: unknown,
   network: string | undefined,
+  numbered = false,
 ): GatewayGovernanceEnvelope<T> {
   if (!hasGatewayProvenance(value, network, true))
     throw new GatewayGovernanceUnavailable(route, 200);
   if (
     liveList.test(route) &&
+    !(route === 'search' && numbered) &&
     value.next_cursor !== null &&
     !(
       typeof value.next_cursor === 'string' &&
