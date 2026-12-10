@@ -73,23 +73,25 @@ function memoryCache(): ChainCache & { store: Map<string, unknown> } {
 }
 
 function setup(pages: Record<string, unknown[][]> = {}) {
-  const read = vi.fn((route: string, query: Record<string, string> = {}) => {
-    if (route === 'tip') return Promise.resolve(tip);
-    if (route === 'proposals') {
-      const key = query.status ?? 'all';
-      const list = pages[key] ?? [[]];
-      const index = query.after ? Number(query.after) : 0;
-      return Promise.resolve(
-        envelope(
-          list[index] ?? [],
-          index + 1 < list.length ? String(index + 1) : null,
-        ),
-      );
-    }
-    if (route.startsWith('anchors/'))
-      return Promise.resolve(envelope(anchors.get(route.slice(8)) ?? []));
-    return Promise.reject(new Error(`unexpected ${route}`));
-  });
+  const read = vi.fn(
+    (route: string, query: Record<string, string> = {}): Promise<unknown> => {
+      if (route === 'tip') return Promise.resolve(tip);
+      if (route === 'proposals') {
+        const key = query.status ?? 'all';
+        const list = pages[key] ?? [[]];
+        const index = query.after ? Number(query.after) : 0;
+        return Promise.resolve(
+          envelope(
+            list[index] ?? [],
+            index + 1 < list.length ? String(index + 1) : null,
+          ),
+        );
+      }
+      if (route.startsWith('anchors/'))
+        return Promise.resolve(envelope(anchors.get(route.slice(8)) ?? []));
+      return Promise.reject(new Error(`unexpected ${route}`));
+    },
+  );
   const anchors = new Map<string, unknown[]>();
   const chain = {
     readGatewayGovernance: read,
@@ -149,6 +151,90 @@ describe('actionStatus', () => {
 });
 
 describe('GatewayActions', () => {
+  const query = {
+    page: 5,
+    limit: 2,
+    sort: 'withdrawal',
+    type: 'info_action',
+    status: 'voting_open',
+  } as const;
+  const numbered = (data: unknown[], total = 10) => ({
+    ...envelope(data),
+    next_cursor: undefined,
+    pagination: { page: 5, limit: 2, total, total_pages: Math.ceil(total / 2) },
+  });
+
+  it('reads one numbered proposal page with the gateway count and preserves its order', async () => {
+    const { actions, read } = setup();
+    const rows = [row(3), row(2)];
+    read.mockResolvedValueOnce(numbered(rows));
+    await expect(actions.browseProposals(query)).resolves.toMatchObject({
+      rows,
+      total: 10,
+      epoch: 1201,
+    });
+    expect(read).toHaveBeenCalledExactlyOnceWith(
+      'proposals',
+      query,
+      expect.any(AbortSignal),
+    );
+  });
+
+  it('preserves the total for a page past the end', async () => {
+    const { actions, read } = setup();
+    read.mockResolvedValueOnce(numbered([], 3));
+    await expect(actions.browseProposals(query)).resolves.toMatchObject({
+      rows: [],
+      total: 3,
+    });
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps huge past-end page numbers compatible without sending them to the gateway', async () => {
+    const { actions, read } = setup();
+    const last = 0xffff_ffff;
+    const lastPage = { ...query, page: last };
+    read.mockResolvedValueOnce({
+      ...numbered([], 3),
+      pagination: { ...numbered([], 3).pagination, page: last },
+    });
+    await expect(
+      actions.browseProposals({ ...query, page: last + 1 }),
+    ).resolves.toMatchObject({ rows: [], total: 3 });
+    expect(read).toHaveBeenCalledExactlyOnceWith(
+      'proposals',
+      lastPage,
+      expect.any(AbortSignal),
+    );
+  });
+
+  it.each([
+    numbered([row(1), row(1)]),
+    numbered([row(1), row(2, { governance_type: 'parameter_change' })]),
+    numbered([row(1), row(2, { status: 'expired' })]),
+    numbered([row(1), row(2, { submitted_at: 'not a date' })]),
+    numbered([row(1)]),
+    {
+      ...numbered([]),
+      pagination: { page: 4, limit: 2, total: 0, total_pages: 0 },
+    },
+    {
+      ...numbered([], 0),
+      pagination: { page: 5, limit: 2, total: 0, total_pages: 1 },
+    },
+    envelope([]),
+  ])(
+    'fails closed on an inconsistent proposal page without a cursor retry (%#)',
+    async (answer) => {
+      const { actions, read } = setup();
+      read.mockResolvedValueOnce(answer);
+      await expect(actions.browseProposals(query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      expect(read).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('loads every page of the action list and indexes it by reference', async () => {
     const { actions, read } = setup({ all: [[row(1), row(2)], [row(3)]] });
     const snapshot = await actions.snapshot();

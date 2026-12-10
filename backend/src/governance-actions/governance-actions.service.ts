@@ -30,15 +30,6 @@ type CuratedLink = Pick<
   'group' | 'cycle' | 'isMandate'
 >;
 
-const time = (value: string | null) =>
-  value === null ? null : new Date(value).getTime();
-const newest = (a: Row, b: Row) =>
-  (time(b.submitted_at) ?? -Infinity) - (time(a.submitted_at) ?? -Infinity) ||
-  a.id.localeCompare(b.id);
-const oldest = (a: Row, b: Row) =>
-  (time(a.submitted_at) ?? Infinity) - (time(b.submitted_at) ?? Infinity) ||
-  a.id.localeCompare(b.id);
-
 /** The epoch a status took effect in, and whether it took effect at that epoch's end. */
 function statusPoint(row: Row): { epoch: number | null; atEnd: boolean } {
   switch (row.lifecycle) {
@@ -57,6 +48,16 @@ function statusPoint(row: Row): { epoch: number | null; atEnd: boolean } {
   }
 }
 
+function listLifecycle(
+  status: GovernanceActionStatus | 'voting_open' | 'unknown',
+  row: GatewayAction,
+  epoch: number,
+  historical = false,
+): GovernanceActionStatus {
+  if (status === 'unknown') return actionStatus(row, epoch, historical);
+  return status === 'voting_open' ? 'voting' : status;
+}
+
 const sum = (amounts: string[]) =>
   amounts.reduce((total, amount) => total + BigInt(amount), 0n).toString();
 
@@ -69,76 +70,63 @@ export class GovernanceActionsService {
   ) {}
 
   async list(query: GovernanceActionsQuery): Promise<GovernanceActionsPage> {
-    const start = (query.page - 1) * query.pageSize;
-    const type = query.type ? governanceActionTypes[query.type] : null;
+    const type = query.type ? governanceActionTypes[query.type] : undefined;
+    const status = query.status === 'voting' ? 'voting_open' : query.status;
     const search = query.q.trim()
       ? await this.gateway.searchProposals(
           query.q,
           {
             sort: query.sort,
             ...(type ? { action_type: type } : {}),
-            ...(query.status
-              ? {
-                  action_status:
-                    query.status === 'voting' ? 'voting_open' : query.status,
-                }
-              : {}),
+            ...(status ? { action_status: status } : {}),
           },
-          { offset: start, size: query.pageSize },
+          { offset: (query.page - 1) * query.pageSize, size: query.pageSize },
         )
       : null;
-    const [snapshot, found, chainEpoch] = await Promise.all([
-      search ? null : this.gateway.snapshot(),
+    const [browse, found, chainEpoch] = await Promise.all([
+      search
+        ? null
+        : this.gateway.browseProposals({
+            page: query.page,
+            limit: query.pageSize,
+            sort: query.sort,
+            ...(type ? { type } : {}),
+            ...(status ? { status } : {}),
+          }),
       search ? this.gateway.byIds(search.hits.map(actionRef)) : null,
       this.governance.getChainEpoch(),
     ]);
-    const rows: Row[] = search
-      ? search.hits.map((hit) => {
+    const point = browse ?? search;
+    const page: Row[] = browse
+      ? browse.rows.map((row) => ({
+          ...row,
+          lifecycle: listLifecycle(row.status, row, browse.epoch),
+        }))
+      : search.hits.map((hit) => {
           const row = found?.get(actionRef(hit));
           if (!row || row.governance_type !== hit.action_type)
             throw searchUnavailable();
-          let lifecycle: Row['lifecycle'];
-          if (hit.status === 'unknown')
-            lifecycle = actionStatus(row, search.epoch, true);
-          else if (hit.status === 'voting_open') lifecycle = 'voting';
-          else lifecycle = hit.status;
-          return { ...row, id: hit.id, lifecycle };
-        })
-      : snapshot.actions
-          .map((a) => ({ ...a, lifecycle: actionStatus(a, chainEpoch) }))
-          .filter(
-            (a) =>
-              (!type || a.governance_type === type) &&
-              (!query.status || a.lifecycle === query.status),
-          );
-    const totals = new Map<string, string>();
-    const withdrawalTotal = async (row: Row) => {
-      if (row.governance_type !== 'treasury_withdrawals') return null;
-      if (!totals.has(row.id))
-        totals.set(
-          row.id,
-          sum(
-            (await this.gateway.withdrawals(row)).map((w) => w.amountLovelace),
-          ),
-        );
-      return totals.get(row.id) ?? null;
-    };
-    if (!search) {
-      if (query.sort === 'withdrawal')
-        await mapBounded(
-          rows.filter((r) => r.governance_type === 'treasury_withdrawals'),
-          withdrawalTotal,
-        );
-      rows.sort(this.order(query.sort, totals));
-    }
-    const page = search ? rows : rows.slice(start, start + query.pageSize);
+          return {
+            ...row,
+            id: hit.id,
+            lifecycle: listLifecycle(hit.status, row, search.epoch, true),
+          };
+        });
     const points = page.map(statusPoint);
     const [bounds, links, pageTotals, pageTitles] = await Promise.all([
       this.gateway.epochBounds(
         points.flatMap((p) => (p.epoch === null ? [] : [p.epoch])),
       ),
       this.curatedLinks(page.map(actionRef)),
-      mapBounded(page, withdrawalTotal),
+      mapBounded(page, async (row) =>
+        row.governance_type === 'treasury_withdrawals'
+          ? sum(
+              (await this.gateway.withdrawals(row)).map(
+                (w) => w.amountLovelace,
+              ),
+            )
+          : null,
+      ),
       search
         ? search.hits.map((hit) => hit.title)
         : mapBounded(page, async (row) =>
@@ -173,8 +161,7 @@ export class GovernanceActionsService {
         isMandate: link?.isMandate ?? null,
       };
     });
-    const total = search?.total ?? rows.length;
-    const point = search ?? snapshot;
+    const total = point.total;
     return {
       data,
       totalItems: total,
@@ -186,35 +173,6 @@ export class GovernanceActionsService {
         chainEpoch,
       ),
     };
-  }
-
-  private order(
-    sort: GovernanceActionsQuery['sort'],
-    totals: Map<string, string>,
-  ): (a: Row, b: Row) => number {
-    if (sort === 'oldest') return oldest;
-    if (sort === 'ending')
-      return (a, b) => {
-        const av = a.lifecycle === 'voting';
-        const bv = b.lifecycle === 'voting';
-        if (av !== bv) return av ? -1 : 1;
-        if (av && a.expiration !== b.expiration)
-          return (a.expiration ?? Infinity) - (b.expiration ?? Infinity);
-        return newest(a, b);
-      };
-    if (sort === 'withdrawal')
-      return (a, b) => {
-        const at = a.governance_type === 'treasury_withdrawals';
-        const bt = b.governance_type === 'treasury_withdrawals';
-        if (at !== bt) return at ? -1 : 1;
-        if (at) {
-          const diff =
-            BigInt(totals.get(b.id) ?? '-1') - BigInt(totals.get(a.id) ?? '-1');
-          if (diff !== 0n) return diff > 0n ? 1 : -1;
-        }
-        return newest(a, b);
-      };
-    return newest;
   }
 
   private async curatedLinks(

@@ -20,6 +20,8 @@ import type {
   ActionSnapshot,
   ActionWithdrawal,
   GatewayAction,
+  ProposalBrowsePage,
+  ProposalBrowseQuery,
 } from '../src/governance/gateway-actions';
 import type { GatewayCommittee } from '../src/governance/committee-gateway';
 import type { GovernanceActionsPage } from '../src/governance-actions/governance-actions.types';
@@ -58,6 +60,8 @@ const snapshot = (): Promise<ActionSnapshot> =>
 const gateway = {
   snapshot,
   ...idReads(snapshot),
+  browseProposals:
+    vi.fn<(query: ProposalBrowseQuery) => Promise<ProposalBrowsePage>>(),
   anchor: (a: GatewayAction) =>
     Promise.resolve(
       ledger.anchors.get(a.id) ?? { state: null, document: null },
@@ -218,6 +222,49 @@ afterAll(async () => {
     await db.query('DELETE FROM proposals WHERE id=ANY($1::text[])', [tallied]);
   }
   await app?.close();
+});
+
+it('passes browse filters to the gateway and returns its page and total', async () => {
+  const row = ledger.actions.get(`${hash}#0`);
+  if (!row) throw new Error('Missing browse fixture');
+  gateway.browseProposals.mockResolvedValueOnce({
+    rows: [
+      { ...row, status: 'voting_open', submitted_at: '2026-01-01T12:00:00Z' },
+    ],
+    total: 14,
+    epoch: 97,
+    updatedAt: ledger.updatedAt,
+  });
+  const response = await http()
+    .get('/governance-actions')
+    .query({
+      page: 5,
+      pageSize: 1,
+      type: 'treasury-withdrawal',
+      status: 'voting',
+      sort: 'withdrawal',
+    })
+    .expect(200);
+  expect(response.body as GovernanceActionsPage).toMatchObject({
+    currentPage: 5,
+    totalItems: 14,
+    totalPages: 14,
+    data: [
+      {
+        id,
+        title,
+        status: 'voting',
+        withdrawalTotalLovelace: '9007199254740993',
+      },
+    ],
+  });
+  expect(gateway.browseProposals).toHaveBeenCalledExactlyOnceWith({
+    page: 5,
+    limit: 1,
+    type: 'treasury_withdrawals',
+    status: 'voting_open',
+    sort: 'withdrawal',
+  });
 });
 
 it('serves the real registered list route from the gateway without changing the legacy search', async () => {

@@ -9,7 +9,13 @@ import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { rewardCredential } from '../entity-wallet-links/wallet-link-chain';
 import { resolveActionId } from './action-id';
+import type { governanceActionTypes } from '../governance-actions/governance-actions.schemas';
 import { gatewayFailureReason } from './gateway-failure';
+import {
+  gatewayPagination,
+  matchesNumberedPage,
+  MAX_NUMBERED_PAGE,
+} from './gateway-numbered-page';
 import {
   searchGovernance,
   type SearchFilters,
@@ -27,6 +33,8 @@ const TIP_MS = 60_000;
 const PAGE = 100;
 const WARM_CONCURRENCY = 4;
 const READ_CONCURRENCY = 8;
+/** One numbered browse page; matches the pinned DRep directory's read deadline. */
+const BROWSE_TIMEOUT_MS = 3_500;
 
 const epoch = z.number().int().nonnegative().nullable();
 const actionRow = z.object({
@@ -47,6 +55,28 @@ const actionRow = z.object({
   anchor_url: z.string().nullable(),
   anchor_hash: z.string().nullable(),
 });
+const proposalPageStatus = z.enum([
+  'voting_open',
+  'ratified',
+  'enacted',
+  'expired',
+  'dropped',
+  'unknown',
+]);
+const proposalPage = z.object({
+  next_cursor: z.undefined(),
+  pagination: gatewayPagination,
+  data: z
+    .array(
+      actionRow.extend({
+        status: proposalPageStatus,
+        cert_index: z.number().int().min(0).max(65535),
+        submitted_at: z.iso.datetime({ offset: true }),
+      }),
+    )
+    .max(PAGE),
+});
+
 const anchorRow = z.object({
   url: z.string().nullable().optional(),
   json_metadata: z.unknown().optional(),
@@ -80,6 +110,17 @@ export interface ActionWithdrawal {
 export interface ActionPoint {
   updatedAt: string;
   epoch: number;
+}
+export interface ProposalBrowseQuery {
+  page: number;
+  limit: number;
+  sort: 'newest' | 'oldest' | 'ending' | 'withdrawal';
+  type?: (typeof governanceActionTypes)[keyof typeof governanceActionTypes];
+  status?: z.infer<typeof proposalPageStatus>;
+}
+export interface ProposalBrowsePage extends ActionPoint {
+  rows: z.infer<typeof proposalPage>['data'];
+  total: number;
 }
 export interface ActionSnapshot extends ActionPoint {
   actions: GatewayAction[];
@@ -177,7 +218,7 @@ export class GatewayActions {
   private openAt = 0;
   private retryAt = 0;
   private inFlight?: Promise<ActionSnapshot>;
-  /** Withdrawals never change once on chain; kept here so sorting never re-reads them. */
+  /** Withdrawals never change once on chain; kept here so a page never re-reads them. */
   private readonly withdrawalMemo = new Map<string, ActionWithdrawal[]>();
   private readonly pendingAnchors = new Map<
     string,
@@ -205,6 +246,45 @@ export class GatewayActions {
     if (now - this.openAt >= ACTION_OPEN_REFRESH_MS)
       return this.coalesce(() => this.loadOpen());
     return this.state;
+  }
+
+  async browseProposals(
+    query: ProposalBrowseQuery,
+  ): Promise<ProposalBrowsePage> {
+    // The gateway's page is u32. Use the last representable page for the count.
+    const request = { ...query, page: Math.min(query.page, MAX_NUMBERED_PAGE) };
+    try {
+      const answer = await this.chain.readGatewayGovernance(
+        'proposals',
+        request,
+        AbortSignal.timeout(BROWSE_TIMEOUT_MS),
+      );
+      const { data, pagination } = proposalPage.parse(answer);
+      if (!matchesNumberedPage(pagination, request, data.length))
+        throw unavailable('inconsistent proposal page');
+      const refs = new Set<string>();
+      for (const row of data) {
+        const ref = actionRef(row);
+        if (
+          refs.has(ref) ||
+          (query.type && row.governance_type !== query.type) ||
+          (query.status && row.status !== query.status)
+        )
+          throw unavailable('unexpected proposal row');
+        refs.add(ref);
+      }
+      if (query.page !== request.page && query.page <= pagination.total_pages)
+        throw unavailable('proposal page exceeds gateway range');
+      return {
+        rows: query.page === request.page ? data : [],
+        total: pagination.total,
+        updatedAt: new Date(answer.updated_at).toISOString(),
+        epoch: answer.epoch,
+      };
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) throw error;
+      throw unavailable(gatewayFailureReason(error));
+    }
   }
 
   /** A numbered window of the gateway's pinned proposal search results. */

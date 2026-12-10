@@ -18,7 +18,7 @@ import {
   loadGatewayDirectoryRows,
   readSearchVotingPower,
 } from './drep-directory-gateway';
-import { MAX_NUMBERED_PAGE } from './pinned-drep-directory';
+import { MAX_NUMBERED_PAGE } from './gateway-numbered-page';
 import type { SearchFilters } from './gateway-governance-search';
 import type { DRepMetadataStatus } from 'src/common/types';
 import { Injectable, Optional } from '@nestjs/common';
