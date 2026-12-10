@@ -22,7 +22,7 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 4 | `/api/v0/governance/voting-power/{role}/{credential}` | none | Analytics DRep power history |
 | 5 | `/api/v0/governance/voting-power/drep-summary` | none | Analytics network power history |
 | 6 | `/api/v0/governance/proposals/{tx_hash}/{cert_index}/drep-turnout` | none | Analytics treasury turnout |
-| 7 | `/api/v2/governance/drep-voting-record/{id}` | offset | DRep vote list, locator and participation; Timeline vote figures |
+| 7 | `/api/v2/governance/drep-voting-record/{id}` | offset | DRep vote list, locator, participation and rationale rate; Timeline vote figures |
 | 8 | `/api/v2/governance/drep-vote-anchor` | none | DRep rationale anchor authorization |
 | 9 | `/api/v0/metadata/txs/labels/{label}` | upstream | Worker wallet-link proof label scan |
 | 10 | `/api/v0/metadata/txs/labels/{label}/cbor` | upstream | — |
@@ -51,8 +51,8 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 33 | `/api/v2/governance/drep-directory/figures` | none | Directory capture figures and metrics |
 | 34 | `/api/v2/governance/proposals` | live | Governance action catalogue |
 | 35 | `/api/v2/governance/proposals/{tx_hash}/{cert_index}/tally` | none | Governance action vote tallies |
-| 36 | `/api/v2/governance/votes` | live | Vote log, action votes, rationale rate, voter histories, notifications and DRep matching |
-| 37 | `/api/v2/governance/anchors/{hash}` | none | Action and DRep rationale anchor reads |
+| 36 | `/api/v2/governance/votes` | live | Vote log, action votes, voter histories, notifications and DRep matching |
+| 37 | `/api/v2/governance/anchors/{hash}` | none | Action rationale anchor reads |
 | 38 | `/api/v2/governance/committee` | none | Governance committee context |
 | 39 | `/api/v2/governance/drep-distribution/{epoch}` | none | DRep analytics distribution summary |
 | 40 | `/api/v2/governance/drep-distribution/{epoch}/dreps` | live | DRep analytics concentration walk |
@@ -158,7 +158,7 @@ Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 
 | GET `/dreps/:voterId/governance-participation` | 7 | `drep/drep.controller.ts#getGovernanceParticipation` |
 | GET `/dreps/:voterId/is-registered` | — | `drep/drep.controller.ts#isRegistered` |
 | GET `/dreps/:voterId/metadata` | 13, 14 | `drep/drep.controller.ts#getMetadata` |
-| GET `/dreps/:voterId/rationale-rate` | 36, 37 | `drep/drep.controller.ts#getRationaleRate` |
+| GET `/dreps/:voterId/rationale-rate` | 7 | `drep/drep.controller.ts#getRationaleRate` |
 | GET `/dreps/:voterId/stats` | — | `drep/drep.controller.ts#getStats` |
 | GET `/dreps/:voterId/voter` | 13, 14, 27 | `drep/drep.controller.ts#getSingleViaVoterId` |
 | GET `/dreps/media` | — | `drep/drep.controller.ts#getMedia` |
