@@ -169,8 +169,6 @@ export class GatewayActivity {
       const answer = await this.chain.readGatewayGovernance<unknown>(
         'activity/events',
         query,
-        undefined,
-        { history: 'unverified' },
       );
       return {
         votes: eventsPage.parse(answer.data).items.map((event) => {
@@ -236,8 +234,6 @@ export class GatewayActivity {
       const answer = await this.chain.readGatewayGovernance<unknown>(
         `activity/epochs/${epoch}`,
         parameters,
-        undefined,
-        { history: 'unverified' },
       );
       const data = epochCounts.parse(answer.data);
       if (data.epoch !== epoch) throw new Error('epoch mismatch');

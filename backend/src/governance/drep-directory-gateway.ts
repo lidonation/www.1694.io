@@ -15,7 +15,6 @@ import {
 } from './gateway-governance-search';
 import {
   DIRECTORY_UNAVAILABLE,
-  getPinnedDRepDirectory,
   getPinnedDRepPage,
   pinnedDirectoryKey,
   type PinnedDRepRow,
@@ -23,6 +22,10 @@ import {
 } from './pinned-drep-directory';
 
 const DIRECTORY_READ_TIMEOUT_MS = 3_000;
+
+/** The 400 for a list view the gateway's voting-power pages cannot serve. */
+export const DIRECTORY_NEEDS_SEARCH =
+  'Sort by voting power, highest first, or search to use other sorts, match ranking or the campaign filter.';
 
 const directoryUnavailable = () =>
   new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
@@ -87,23 +90,25 @@ export async function readSearchVotingPower(
   });
 }
 
+/** A list request is either one native search or one numbered gateway page. */
+export type DirectorySource =
+  { search: Search; page?: never } | { search?: never; page: PinnedPageQuery };
+
 export async function loadGatewayDirectoryRows(
   gateway: BlockfrostService,
   db: DataSource,
-  search: Search | null,
-  query?: PinnedPageQuery,
+  source: DirectorySource,
 ) {
   // Without a pinned network there is no paged gateway read to answer from.
   if (!gateway.gatewayDrepDirectorySnapshotNetwork)
     throw directoryUnavailable();
+  const { search, page: query } = source;
   const found = search
     ? await searchGovernance(gateway, search.q, search.filters, search.range)
     : null;
   const hits = new Map(found?.hits.map((hit) => [hit.id, hit]));
   const searchedKeys = found?.hits.map(hitCredential);
   const page = query ? await getPinnedDRepPage(gateway, query) : null;
-  const pinned =
-    !query && !found ? await getPinnedDRepDirectory(gateway) : null;
   const snapshot =
     searchedKeys?.map((credential) => ({
       ...credential,
@@ -113,30 +118,26 @@ export async function loadGatewayDirectoryRows(
       voted_actions: undefined,
       delegating_addresses: undefined,
       active: undefined,
-    })) ??
-    page?.rows ??
-    pinned?.rows;
+    })) ?? page?.rows;
   if (!snapshot) throw directoryUnavailable();
-  const aliasRows = searchedKeys ?? page?.rows;
-  const localIds = aliasRows ? pageAliases(aliasRows) : null;
+  const localIds = pageAliases(snapshot);
 
-  const indexed =
-    localIds?.length === 0
-      ? []
-      : await db.getRepository(Drep).find({
-          ...(localIds ? { where: { drepId: In(localIds) } } : {}),
-          select: {
-            drepId: true,
-            hex: true,
-            hasScript: true,
-            isClaimed: true,
-            voltaireDrepId: true,
-            updatedAt: true,
-            createdAt: true,
-            ...(found ? { governanceVoteCount: true } : {}),
-          },
-          order: { updatedAt: 'DESC', drepId: 'ASC' },
-        });
+  const indexed = !localIds.length
+    ? []
+    : await db.getRepository(Drep).find({
+        where: { drepId: In(localIds) },
+        select: {
+          drepId: true,
+          hex: true,
+          hasScript: true,
+          isClaimed: true,
+          voltaireDrepId: true,
+          updatedAt: true,
+          createdAt: true,
+          ...(found ? { governanceVoteCount: true } : {}),
+        },
+        order: { updatedAt: 'DESC', drepId: 'ASC' },
+      });
   const aliases = new Map<string, string>();
   const campaignByKey = new Map<string, Drep>();
   const latestByKey = new Map<string, Drep>();
@@ -186,15 +187,7 @@ export async function loadGatewayDirectoryRows(
     return key;
   };
   const hasIndexedDRep = (id: string) => latestByKey.has(keyForId(id));
-  const pinnedFreshness =
-    page?.freshness ??
-    (pinned
-      ? {
-          updatedAt: pinned.figures.updatedAt,
-          epoch: pinned.figures.epoch,
-          chainEpoch: pinned.figures.chainEpoch,
-        }
-      : null);
+  const pinnedFreshness = page?.freshness ?? null;
   return {
     rows,
     keyForId,

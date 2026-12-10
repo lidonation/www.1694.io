@@ -2,15 +2,11 @@
 // The API and queue worker are built in separate package roots.
 const uint = (v: unknown) => Number.isSafeInteger(v) && Number(v) >= 0;
 
-/**
- * `native` answers must be current and history-verified; `unverifiedHistory`
- * still requires a current tip but accepts a route that has no history
- * completeness attestation (the governance activity routes).
- */
 export function hasGatewayProvenance(
   value: unknown,
   network: string | undefined,
   native = false,
+  /** Indexed-view reads (governance search) carry no ledger-history attestation. */
   unverifiedHistory = false,
 ): value is Record<string, unknown> & { data: object } {
   if (!value || typeof value !== 'object') return false;

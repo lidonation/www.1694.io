@@ -107,10 +107,7 @@ export function DrepMatchPanel({
           })}
         </ol>
       )}
-      <Link
-        href="/dreps/list?sort=match&order=desc"
-        className="justify-self-start underline"
-      >
+      <Link href="/dreps/list" className="justify-self-start underline">
         {t('compare')}
       </Link>
     </section>

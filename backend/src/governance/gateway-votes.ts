@@ -106,7 +106,8 @@ const POOL_TYPES = new Set([
   'info_action',
   'parameter_change',
 ]);
-const closed = (a: GatewayAction) =>
+/** Votes on a closed action never change, so they are kept in the shared cache. */
+export const isClosedAction = (a: GatewayAction) =>
   [a.ratified_epoch, a.enacted_epoch, a.dropped_epoch, a.expired_epoch].some(
     (e) => e !== null,
   );
@@ -180,6 +181,38 @@ export class GatewayVotes {
     );
   }
 
+  /** One page of vote events, including replaced votes, newest first. */
+  async actionVotesPage(
+    action: GatewayAction,
+    role: VoterRole,
+    { after, limit = PAGE }: { after?: string; limit?: number } = {},
+  ): Promise<{
+    rows: GatewayVote[];
+    nextCursor: string | null;
+    indexedSlot: number;
+  }> {
+    const proposal = canonicalActionId(actionRef(action));
+    const page = await this.chain.readGatewayGovernance<unknown>('votes', {
+      proposal,
+      voter_role: role,
+      order: 'desc',
+      limit,
+      ...(after === undefined ? {} : { after }),
+    });
+    const rows = z.array(voteRow).parse(page.data);
+    if (
+      rows.some(
+        (row) => row.proposal_id !== proposal || row.voter_role !== role,
+      )
+    )
+      throw new Error('Unexpected action vote');
+    return {
+      rows,
+      indexedSlot: page.slot,
+      nextCursor: page.next_cursor ?? null,
+    };
+  }
+
   /** Every vote cast on one action by one role, in chain order, replaced votes included. */
   actionVotes(action: GatewayAction, role: VoterRole): Promise<GatewayVote[]> {
     return this.remembered(
@@ -196,7 +229,7 @@ export class GatewayVotes {
             voteRow,
           )
         ).rows,
-        final: closed(action),
+        final: isClosedAction(action),
       }),
     );
   }

@@ -73,6 +73,9 @@ export class ProposalVotesService {
     if (!action) throw new NotFoundException('Governance action not found');
     const id = action.id;
     const canonicalId = canonicalActionId(ref);
+    // The public list needs latest/replaced rows, global sort and name search,
+    // plus totals. A gateway votes page is raw chain events, not that result.
+    // Tally counts apply to the ledger outcome, not all latest displayed votes.
     let cast: GatewayVote[][];
     try {
       cast = await Promise.all(

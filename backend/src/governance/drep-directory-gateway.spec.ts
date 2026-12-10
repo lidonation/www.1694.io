@@ -1,9 +1,13 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { bech32 } from 'bech32';
 import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { DrepMatches } from './drep-match.contract';
 import { GovernanceService } from './governance.service';
 import {
   gatewayAtEpoch,
@@ -132,7 +136,7 @@ describe('gateway-backed DRep directory', () => {
   );
 
   it('uses gateway membership and sorts and paginates by gateway voting power', async () => {
-    const { service } = setup();
+    const { service, directoryReads } = setup();
     const first = await service.getAllDReps('', 1, 1, 'voting_power', 'desc');
     expect(first).toMatchObject({
       data: [
@@ -165,58 +169,48 @@ describe('gateway-backed DRep directory', () => {
         voltaireDrepId: 42,
       },
     ]);
-    const byLiveStake = await service.getAllDReps(
-      '',
-      1,
-      24,
-      'live_stake',
-      'asc',
-    );
-    expect(byLiveStake.data.map(({ view }) => view)).toEqual([aliceId, bobId]);
-    expect(
-      (
-        await service.getAllDReps(
-          '',
-          1,
-          24,
-          undefined,
-          undefined,
-          'active',
-          'claimed',
-        )
-      ).data.map((row) => row.view),
-    ).toEqual([aliceId]);
-    expect(
-      (
-        await service.getAllDReps(
-          '',
-          1,
-          24,
-          undefined,
-          undefined,
-          'active',
-          'unclaimed',
-        )
-      ).data,
-    ).toEqual([]);
+    expect(directoryReads().map(([route, params]) => [route, params])).toEqual([
+      ['drep-directory', { page: 1, limit: 1 }],
+      ['drep-directory', { page: 2, limit: 1 }],
+    ]);
   });
 
-  it('keeps the directory sortable when an on-chain name is not text', async () => {
-    const { service } = setup({
-      rows: [
-        alice,
-        {
-          ...bob,
-          metadata: {
-            ...(alice.metadata as object),
-            json_metadata: { body: { givenName: { '@value': 123 } } },
-          },
-        },
+  it.each([
+    { name: 'live stake', args: ['', 1, 24, 'live_stake', 'asc'] },
+    { name: 'delegators', args: ['', 1, 24, 'delegators', 'desc'] },
+    { name: 'name', args: ['', 1, 24, 'name', 'asc'] },
+    { name: 'ascending power', args: ['', 1, 24, 'voting_power', 'asc'] },
+    {
+      name: 'match',
+      args: [
+        '',
+        1,
+        24,
+        'match',
+        'desc',
+        undefined,
+        undefined,
+        false,
+        undefined,
+        {} as DrepMatches,
       ],
-    });
-    const { data } = await service.getAllDReps('', 1, 24, 'name', 'asc');
-    expect(data.map((row) => row.given_name)).toEqual([null, 'Alice']);
-  });
+    },
+    {
+      name: 'campaign filter',
+      args: ['', 1, 24, undefined, undefined, 'active', 'claimed'],
+    },
+  ] as { name: string; args: Parameters<GovernanceService['getAllDReps']> }[])(
+    'answers 400 for a $name view without a search and reads nothing',
+    async ({ args }) => {
+      const { service, directoryReads, find, query } = setup();
+      await expect(service.getAllDReps(...args)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(directoryReads()).toEqual([]);
+      expect(find).not.toHaveBeenCalled();
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('native DRep search', () => {

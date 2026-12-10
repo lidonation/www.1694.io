@@ -62,7 +62,7 @@ describe('activity gateway names', () => {
       readGatewayGovernance: vi.fn().mockRejectedValue(new Error('offline')),
       getLatestBlock: vi.fn().mockResolvedValue({ epoch: 1 }),
     } as unknown as BlockfrostService;
-    const dreps = new DrepGatewayReads(chain, {} as never);
+    const dreps = new DrepGatewayReads(chain);
     const service = new ActivityService(
       source,
       new ConfigService(),

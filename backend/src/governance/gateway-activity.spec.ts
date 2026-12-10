@@ -112,18 +112,13 @@ describe('GatewayActivity.votes', () => {
       { category: 'vote', drep: cip105 },
       { order: 'asc', limit: 500, after: 'preview.prev', at: 5 },
     );
-    expect(read).toHaveBeenCalledExactlyOnceWith(
-      'activity/events',
-      {
-        category: 'vote',
-        drep: cip105,
-        order: 'asc',
-        limit: 100,
-        after: 'preview.prev',
-      },
-      undefined,
-      { history: 'unverified' },
-    );
+    expect(read).toHaveBeenCalledExactlyOnceWith('activity/events', {
+      category: 'vote',
+      drep: cip105,
+      order: 'asc',
+      limit: 100,
+      after: 'preview.prev',
+    });
     expect(result).toEqual({
       next: 'preview.next',
       votes: [
@@ -197,12 +192,9 @@ describe('GatewayActivity.epochVotes', () => {
       updatedAt: '2026-12-10T06:00:00Z',
     });
     await service.epochVotes(1500, { category: 'vote' });
-    expect(read).toHaveBeenCalledExactlyOnceWith(
-      'activity/epochs/1500',
-      { category: 'vote' },
-      undefined,
-      { history: 'unverified' },
-    );
+    expect(read).toHaveBeenCalledExactlyOnceWith('activity/epochs/1500', {
+      category: 'vote',
+    });
     vi.setSystemTime(Date.now() + 60_000);
     await service.epochVotes(1500, { category: 'vote' });
     expect(read).toHaveBeenCalledTimes(2);
@@ -258,21 +250,19 @@ describe('gateway envelope history', () => {
     history,
     freshness,
   });
-  it('accepts unverified history only when the read asks for it, and never a stale tip', () => {
+  it('accepts unverified history on the activity routes only, and never a stale tip', () => {
+    for (const route of ['activity/events', 'activity/epochs/1500'])
+      expect(
+        gatewayEnvelope(route, answer('unverified'), 'preview').data,
+      ).toEqual({});
     expect(() =>
-      gatewayEnvelope('activity/events', answer('unverified'), 'preview'),
+      gatewayEnvelope('votes', answer('unverified'), 'preview'),
     ).toThrow(GatewayGovernanceUnavailable);
-    expect(
-      gatewayEnvelope('activity/events', answer('unverified'), 'preview', {
-        history: 'unverified',
-      }).data,
-    ).toEqual({});
     expect(() =>
       gatewayEnvelope(
         'activity/events',
         answer('unverified', 'stale'),
         'preview',
-        { history: 'unverified' },
       ),
     ).toThrow(GatewayGovernanceUnavailable);
   });

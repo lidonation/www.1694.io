@@ -17,8 +17,8 @@ import {
   directoryFilterParams,
   directoryFilterState,
   directoryFilters,
-  directorySortOptions,
-  directoryMatchSortOptions,
+  directorySortChoices,
+  hasDirectorySearch,
 } from '@/lib/directory';
 import {
   DirectoryFilterSheet,
@@ -34,9 +34,9 @@ export default function DirectoryToolbar() {
   const allowMatch = match?.canSort ?? false;
   const { state, write, externalSearch, isPending } =
     useDirectoryUrl(allowMatch);
-  const sortOptions = allowMatch
-    ? [...directorySortOptions, ...directoryMatchSortOptions]
-    : directorySortOptions;
+  // Without a search the API serves one order and no campaign filter.
+  const searched = hasDirectorySearch(state.query);
+  const sortOptions = directorySortChoices(state.query, allowMatch);
   const applied = appliedDirectoryFilters(state);
   const searchForm = useRef<HTMLFormElement>(null);
   const composing = useRef(false);
@@ -63,7 +63,8 @@ export default function DirectoryToolbar() {
   };
 
   const groups = directoryFilters.flatMap((filter) =>
-    filter.key === 'includeRetired'
+    filter.key === 'includeRetired' ||
+    (filter.key === 'campaignStatus' && !searched)
       ? []
       : [
           {

@@ -58,8 +58,8 @@ anchors, `relocated`, grouping and head polling keep their existing contract.
 - **Freshness.** `sourceUpdatedAt` takes the gateway tip time of the vote count
   instead of the newest vote time.
 - **Unverified history.** Both routes answer `history: unverified` because no
-  completeness attestation exists for activity history. These reads accept
-  that (`readGatewayGovernance(..., { history: 'unverified' })`); the tip
+  completeness attestation exists for activity history. `gatewayEnvelope`
+  accepts that for these two routes, as it does for `search` (#633); the tip
   must still be current and on the configured network. Other native reads
   still require verified history.
 - An epoch the indexed chain has not reached (`404`) has zero votes and no tip time.

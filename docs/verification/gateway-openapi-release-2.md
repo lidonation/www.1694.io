@@ -47,7 +47,7 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 29 | `/api/v2/governance/delegation-stake` | none | — |
 | 30 | `/api/v2/governance/activity/events` | live | Activity feed votes (Home, Pulse) |
 | 31 | `/api/v2/governance/activity/epochs/{epoch}` | none | Activity epoch vote counts and Pulse vote figures |
-| 32 | `/api/v2/governance/drep-directory` | pinned | DRep directory numbered pages and capture walk |
+| 32 | `/api/v2/governance/drep-directory` | pinned | DRep directory numbered pages |
 | 33 | `/api/v2/governance/drep-directory/figures` | none | Directory capture figures and metrics |
 | 34 | `/api/v2/governance/proposals` | live | Governance action catalogue |
 | 35 | `/api/v2/governance/proposals/{tx_hash}/{cert_index}/tally` | none | Governance action vote tallies |

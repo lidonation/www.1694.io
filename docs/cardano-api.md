@@ -197,10 +197,13 @@ gate or local receipt table is used, and the `VOTER_HISTORY_*` and
   so history is `coverage: 'observed'` with reason
   `deregistrations_unavailable`. A deregistration row already closes a period,
   so the switch to `complete` is `DELEGATION_HISTORY_COVERAGE` once #87 ships.
-- **DRep votes** come from `votes?voter_role=drep&voter=…`, newest first. Each
-  DRep's list is kept in the shared Redis cache, and later reads stop at the
-  first vote already held. An ID with no votes is not cached, and at most 2,048
-  DReps are held in memory.
+- **DRep votes** come from `votes?voter_role=drep&voter=…`, newest first, every
+  page followed. Nothing is copied into Redis: each DRep's list is held in
+  memory for a minute, for at most 2,048 DReps (#630). Impact needs the whole
+  list, every revision with its slot, to match votes to delegation periods and
+  count totals before paging. The paged `drep-voting-record/{id}` cannot serve
+  it: it holds only the latest vote per action, has no vote slot and mixes in
+  actions the DRep missed.
 - **Impact totals** (`ImpactAggregateStore`) are computed per request from
   those certificates and votes, the gateway action list and enacted treasury
   withdrawals only when delegation coverage is complete. While deregistrations

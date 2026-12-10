@@ -34,29 +34,24 @@ export class GatewayGovernanceUnavailable extends Error {
 const liveList =
   /^(?:activity\/events|votes|proposals|spo-distribution\/\d+|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
 
-/** How much provenance a native read accepts beyond a current, verified tip. */
-export interface GatewayReadOptions {
-  /** Accept a current answer whose history has no completeness attestation. */
-  history?: 'unverified';
-}
+/** Routes whose contract has no history completeness attestation. */
+const unverifiedHistory = /^(?:search|activity\/events|activity\/epochs\/\d+)$/;
 
 export function gatewayEnvelope<T>(
   route: string,
   value: unknown,
   network: string | undefined,
-  options: GatewayReadOptions = {},
+  numbered = false,
 ): GatewayGovernanceEnvelope<T> {
+  // Search and the governance activity routes serve the indexed view with
+  // `history: unverified`; every other native read still needs a verified history.
   if (
-    !hasGatewayProvenance(
-      value,
-      network,
-      true,
-      options.history === 'unverified',
-    )
+    !hasGatewayProvenance(value, network, true, unverifiedHistory.test(route))
   )
     throw new GatewayGovernanceUnavailable(route, 200);
   if (
     liveList.test(route) &&
+    !(route === 'search' && numbered) &&
     value.next_cursor !== null &&
     !(
       typeof value.next_cursor === 'string' &&

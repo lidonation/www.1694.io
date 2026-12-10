@@ -2,7 +2,9 @@ import { expect, test } from 'vitest';
 import {
   appliedDirectoryFilters,
   directoryCanonical,
+  directoryMatchSortOptions,
   directoryQuery,
+  directorySortChoices,
   directorySortOptions,
   parseDirectoryState,
 } from '@/lib/directory';
@@ -41,6 +43,36 @@ test('all eight URL controls round-trip into the API state', () => {
     includeRetired: 'true',
     type: 'has_script',
   });
+});
+test('without a search, sort, order, match and campaign fall back to the gateway order', () => {
+  for (const [sort, s] of [
+    ['votes', undefined],
+    ['live_stake', ''],
+    ['match', '  '],
+  ])
+    expect(
+      parseDirectoryState(
+        { s, sort, order: 'asc', campaign: 'claimed', on_chain: 'active' },
+        true,
+      ),
+    ).toMatchObject({
+      sort: 'voting_power',
+      order: 'desc',
+      campaignStatus: undefined,
+      onChainStatus: 'active',
+    });
+});
+test('the sort menu offers only the gateway order until a search is entered', () => {
+  for (const allowMatch of [false, true])
+    for (const query of ['', '   '])
+      expect(directorySortChoices(query, allowMatch)).toEqual([
+        'voting_power-desc',
+      ]);
+  expect(directorySortChoices('ada', false)).toEqual(directorySortOptions);
+  expect(directorySortChoices('ada', true)).toEqual([
+    ...directorySortOptions,
+    ...directoryMatchSortOptions,
+  ]);
 });
 test.each(['-1', '0', '1.5', 'Infinity', 'NaN', '9007199254740992'])(
   'invalid page %s falls back without a redirect',
@@ -95,6 +127,7 @@ test('applied filters are listed with their URL parameter, in toolbar order', ()
   expect(
     appliedDirectoryFilters(
       parseDirectoryState({
+        s: 'ada',
         include_retired: 'true',
         type: 'has_script',
         campaign: 'claimed',
@@ -118,7 +151,8 @@ test.each([
   [{ on_chain: 'inactive', page: '2' }, 'on_chain=inactive&page=2', false],
   [{ on_chain: 'bogus' }, '', true],
   [{ s: 'ada & co' }, 's=ada+%26+co', false],
-  [{ order: 'asc' }, 'sort=voting_power&order=asc', false],
+  [{ order: 'asc' }, '', true],
+  [{ s: 'x', order: 'asc' }, 's=x&sort=voting_power&order=asc', false],
   [
     {
       order: 'asc',
