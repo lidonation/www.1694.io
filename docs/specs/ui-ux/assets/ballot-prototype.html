@@ -134,8 +134,8 @@ function render(){
     ${st==='declined'?`<p style="margin-top:8px"><button data-k="again${i}" data-again="${i}">Sign transaction ${i+1} again</button></p>`:''}</div>`});
   if(txs.length&&building){const many=txs.length>1;
     h+=`<div class="sum"><p class="muted">${n} vote${n>1?'s':''} in ${txs.length} transaction${many?'s':''}. ${many?'Each transaction stands on its own.':''} Uses ${txs.length} sponsored transaction${many?'s':''}.</p>
-    <button class="primary" data-k="sign" id="sign">${S.role==='drep'?(many?'Sign all '+txs.length+' transactions':'Sign and submit'):'Download to sign offline'}</button></div>`;
-    if(S.role!=='drep') h+=`<p class="muted" style="margin-top:8px">A ${NAME[S.role]} key is not held in a browser wallet. You download the transaction${many?'s':''}, sign with your key offline and upload the signature${many?'s':''}. In this prototype the upload is simulated.</p>`}
+    <button class="primary" data-k="sign" id="sign">${S.role==='drep'?(many?'Sign all '+txs.length+' transactions':'Sign and submit'):'Sign with Cardano Signer'}</button></div>`;
+    if(S.role!=='drep') h+=`<p class="muted" style="margin-top:8px">A ${NAME[S.role]} key is not held in a browser wallet. You sign each transaction hash with Cardano Signer where your key is kept and paste the signature back. In this prototype that step is simulated.</p>`}
   if(S.phase==='done') h+=`<div class="sum"><p><strong>${Object.keys(S.landed).length} votes are on chain.</strong> ${txs.some(t=>t.state==='declined')?'Declined votes are kept in your ballot.':''}</p></div>`;
   $('tray').innerHTML=h;
   const bl=Object.entries(S.block);
