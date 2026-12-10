@@ -54,9 +54,10 @@ const query =
   (limit: number): Rule =>
   (value) =>
     value.length <= limit ? value : undefined;
+const controlCharacter = /\p{Cc}/u;
 const votesQuery: Rule = (value) => {
   const text = value.trim();
-  return text.length <= VOTES_QUERY_MAX && !/\p{Cc}/u.test(text)
+  return text.length <= VOTES_QUERY_MAX && !controlCharacter.test(text)
     ? text
     : undefined;
 };
@@ -79,6 +80,14 @@ const LIST_QUERY_MAX = 512;
 const LIST_PAGE_MAX = Math.floor(Number.MAX_SAFE_INTEGER / 100);
 export const VOTES_QUERY_MAX = 128;
 const VOTES_PAGE_MAX = 1_000_000;
+
+/**
+ * The votes search as the URL keeps it: trimmed, with each control character
+ * (a pasted tab) as a space, since the URL rule and the server refuse them.
+ */
+export function votesSearch(text: string): string {
+  return text.replace(new RegExp(controlCharacter, 'gu'), ' ').trim();
+}
 const listRules = {
   q: query(LIST_QUERY_MAX),
   type: choice(actionTypes),

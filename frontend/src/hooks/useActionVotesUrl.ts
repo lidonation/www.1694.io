@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import {
   parseActionVotesParams,
+  votesSearch,
   writeActionVotesParams,
   type ActionVotesState,
 } from '@/lib/governanceActionParams';
@@ -34,14 +35,13 @@ export function useActionVotesUrl(
     defaultBody,
   ).state;
   const write = (changes: Partial<ActionVotesState>) => {
-    // The URL holds the trimmed query the server reads back; writing the raw
-    // draft would never be acknowledged and would reset paging. Control
-    // characters (a pasted tab) become spaces, since the votes search refuses
-    // them and a refused query would come back empty and erase the draft.
+    // The URL holds the query the server reads back; writing the raw draft
+    // would never be acknowledged and would reset paging, and a refused
+    // control character would come back empty and erase the draft.
     const normalized =
       changes.q === undefined
         ? changes
-        : { ...changes, q: changes.q.replace(/\p{Cc}/gu, ' ').trim() };
+        : { ...changes, q: votesSearch(changes.q) };
     const next = writeActionVotesParams(
       state,
       normalized,
