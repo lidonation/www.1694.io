@@ -408,7 +408,12 @@ export class VoterService {
         data: result.rows.map((row) => ({
           ...tallies.get(row.proposal_id),
           ...mapImpactVote(
-            { ...row, metadata: documentOf(documents.get(row.proposal_id)) },
+            {
+              ...row,
+              // An unlisted action has no anchor read; keep the record's text.
+              metadata:
+                documentOf(documents.get(row.proposal_id)) ?? row.metadata,
+            },
             periods,
           ),
         })),

@@ -36,8 +36,10 @@ constitution and spec directory are not present in this checkout. See also
   deleted. Same-time votes now follow the record's tie order instead of the
   action ID. An unknown DRep (`404`) has no votes; reads that disagree on the
   tip epoch, a total, the order or an action's choice answer `503`, since the
-  gateway does not pin reads across requests. An action the action list does
-  not have yet keeps the record's lifecycle fields with no metadata URL.
+  gateway does not pin reads across requests. A page past the total is
+  answered from the first read of each list. An action the action list does
+  not have yet keeps the record's lifecycle fields and proposal title,
+  abstract and rationale, with no metadata URL.
 
 ## Rollout
 

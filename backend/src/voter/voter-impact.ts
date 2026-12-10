@@ -289,13 +289,26 @@ export function matchImpactVotes(input: ImpactMatchInput): ImpactQueryResult {
   };
 }
 
-/** Lifecycle from the voting record, for an action the action list does not have yet. */
+/**
+ * Lifecycle and proposal text from the voting record, for an action the action
+ * list does not have yet. Its `anchor_url` is the vote's rationale, not the
+ * proposal's, so there is no metadata URL.
+ */
 const recordLifecycle = (v: DirectImpactVote) => ({
   proposal_id: v.id,
   proposal_tx_hash: v.tx_hash,
   cert_index: v.cert_index,
   governance_type: v.governance_type,
-  metadata: null,
+  metadata:
+    v.title || v.abstract || v.proposal_rationale
+      ? {
+          body: {
+            title: v.title,
+            abstract: v.abstract,
+            rationale: v.proposal_rationale,
+          },
+        }
+      : null,
   metadata_url: null,
   expiration_epoch: v.expiration_epoch,
   ratified_epoch: v.ratified_epoch,

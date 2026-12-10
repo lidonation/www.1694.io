@@ -497,6 +497,30 @@ describe('impact API from the Cardano gateway', () => {
     expect(gateway.anchor).not.toHaveBeenCalled();
   });
 
+  it('titles a direct vote on an unlisted action from the voting record', async () => {
+    const { service } = fixture({
+      record: {
+        [drep('a')]: [
+          {
+            ...recordVote('c', 200, 'abstain'),
+            title: 'Fund the node',
+            abstract: 'Six months of node work',
+            proposal_rationale: 'It is needed',
+          },
+        ],
+      },
+    });
+    const result = await service.getGovActions(drep('a'), 1, 10);
+    expect(result.data[0]).toMatchObject({
+      proposal: {
+        title: 'Fund the node',
+        abstract: 'Six months of node work',
+        rationale: 'It is needed',
+      },
+      url: null,
+    });
+  });
+
   it('narrows rows to the filtered DRep', async () => {
     const { service } = fixture({
       target: drep('b'),
