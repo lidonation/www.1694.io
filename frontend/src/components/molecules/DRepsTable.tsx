@@ -35,6 +35,7 @@ import {
 import {
   directoryPageSize,
   directoryQuery,
+  hasDirectorySearch,
   parseDirectoryState,
   type DirectoryState,
 } from '@/lib/directory';
@@ -414,7 +415,8 @@ export default function DRepsTable(props: DRepsTableProps) {
     cell,
     mono: true,
     align: 'end',
-    sortable: true,
+    // Without a search the list keeps the gateway's voting-power order.
+    sortable: hasDirectorySearch(query),
     sortFromDesktop: true,
     className,
   });
@@ -533,7 +535,7 @@ export default function DRepsTable(props: DRepsTableProps) {
         (drep) => matchFigure(drep),
         'min-w-[7rem]',
       ),
-      sortable: match.canSort,
+      sortable: match.canSort && hasDirectorySearch(query),
     });
   }
   const tooFewOnPage =

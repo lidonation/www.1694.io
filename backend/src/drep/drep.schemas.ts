@@ -21,10 +21,21 @@ import {
   stringList,
 } from 'src/common/validation';
 
+/** A filter from a shareable list URL: a value outside `values` means no filter. */
+const listFilter = <const T extends readonly [string, ...string[]]>(
+  values: T,
+) =>
+  z
+    .string()
+    .optional()
+    .transform((value) =>
+      values.includes(value) ? (value as T[number]) : undefined,
+    );
+
 /**
- * Query of GET /dreps. Filters stay free strings: they come straight from
- * shareable list URLs (`?on_chain=…`) and unknown values are ignored
- * downstream, as before. Unknown keys are stripped.
+ * Query of GET /dreps. Filters come straight from shareable list URLs
+ * (`?on_chain=…`), so an unknown value is dropped here rather than rejected,
+ * and never reaches the gateway's numbered pages. Unknown keys are stripped.
  */
 export const listDRepsQuerySchema = z.object({
   s: z.string().optional().default(''),
@@ -33,8 +44,8 @@ export const listDRepsQuerySchema = z.object({
   sort: z.string().optional(),
   includeMatch: z.literal('true').optional(),
   order: z.string().optional(),
-  onChainStatus: z.string().optional(),
-  campaignStatus: z.string().optional(),
+  onChainStatus: listFilter(['active', 'inactive']),
+  campaignStatus: listFilter(['claimed', 'unclaimed']),
   // Kept as a string: the handler applies Boolean(), so any non-empty value
   // (including "false") means "include retired", exactly as before.
   includeRetired: z.string().optional(),

@@ -1,4 +1,3 @@
-import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
@@ -15,8 +14,6 @@ import {
 } from './gateway-concentration';
 import { gatewayFailureReason } from './gateway-failure';
 
-const maxPages = 100; // The gateway's 10,000-row capture limit.
-const maxCaptureBytes = 8 * 1024 * 1024;
 const readTimeoutMs = 3_500;
 const cacheMs = 5 * 60_000;
 const retryMs = 60_000;
@@ -103,10 +100,6 @@ const pinnedRow = z.preprocess(
     delegating_addresses: count,
   }),
 );
-const page = capture.extend({
-  data: z.array(pinnedRow).max(DREP_DIRECTORY_PAGE_SIZE),
-  next_cursor: token.nullable(),
-});
 const numberedPage = capture.extend({
   data: z.array(pinnedRow).max(DREP_DIRECTORY_PAGE_SIZE),
   pagination: z.object({
@@ -141,7 +134,6 @@ const figures = capture.extend({
   }),
 });
 
-type Capture = z.infer<typeof capture>;
 type Row = z.infer<typeof pinnedRow>;
 export type PinnedDRepRow = Row;
 type DirectoryFigures = Pick<
@@ -157,13 +149,11 @@ type DirectoryFigures = Pick<
   | 'chainEpoch'
   | 'updatedAt'
 >;
-type Directory = { rows: Row[]; figures: DirectoryFigures };
 type Cached<T> = {
   value?: T;
   expiresAt: number;
   inFlight?: Promise<T>;
 };
-const cache = new WeakMap<BlockfrostService, Cached<Directory>>();
 /** The public 503 text; failure reasons stay in the server log. */
 export const DIRECTORY_UNAVAILABLE = 'The DRep directory is unavailable.';
 const figuresCache = new WeakMap<BlockfrostService, Cached<DirectoryFigures>>();
@@ -228,34 +218,16 @@ export function pinnedDirectoryKey({
   );
 }
 
-function sameCapture(a: Capture, b: Capture) {
-  return (Object.keys(capture.shape) as (keyof Capture)[]).every(
-    (key) => a[key] === b[key],
-  );
-}
-
-function presentFigures(
-  value: z.infer<typeof figures>,
-  rows?: Row[],
-): DirectoryFigures {
+function presentFigures(value: z.infer<typeof figures>): DirectoryFigures {
   const data = value.data;
   const power = data.voting_power;
   const turnout = data.drep_turnout;
-  const countable = rows?.filter((row) => !isVotingOption(row.drep_id));
   if (
     BigInt(power.total) !==
       BigInt(power.delegated_to_dreps) +
         BigInt(power.always_abstain) +
         BigInt(power.always_no_confidence) ||
     data.active_dreps > data.registered_dreps ||
-    (countable !== undefined &&
-      (data.registered_dreps !==
-        countable.filter(({ registered }) => registered).length ||
-        data.active_dreps !==
-          countable.filter(({ active }) => active).length)) ||
-    (rows !== undefined &&
-      data.delegating_addresses !==
-        rows.reduce((total, row) => total + row.delegating_addresses, 0)) ||
     turnout.historical_action_count > turnout.action_count ||
     turnout.missing_power_vote_count + turnout.stored_power_vote_count >
       turnout.vote_count
@@ -288,7 +260,8 @@ function presentFigures(
   };
 }
 
-function validateRows(rows: Row[], ids: Set<string>) {
+function validateRows(rows: Row[]) {
+  const ids = new Set<string>();
   for (const row of rows) {
     const id = pinnedDirectoryKey({
       drepId: row.drep_id,
@@ -352,7 +325,7 @@ export async function getPinnedDRepPage(
         Math.min(limit, Math.max(0, total - (page - 1) * limit))
     )
       throw new Error('Inconsistent gateway directory page');
-    validateRows(value.data, new Set());
+    validateRows(value.data);
     for (const [index, row] of value.data.entries()) {
       const prior = value.data[index - 1];
       if (
@@ -413,87 +386,5 @@ export async function getStandaloneDRepFigures(
     () => loadFigures(gateway, network),
     (reason) => `Standalone DRep figures unavailable (${reason})`,
     'DRep figures are unavailable.',
-  );
-}
-
-async function load(
-  gateway: BlockfrostService,
-  network: 'preview' | 'mainnet',
-): Promise<Directory> {
-  const signal = AbortSignal.timeout(readTimeoutMs);
-  try {
-    return await walkCapture(gateway, network, signal);
-  } catch (error) {
-    if (!(
-      error instanceof GatewayGovernanceUnavailable && error.status === 409
-    ))
-      throw error;
-    // Discard every row from the invalidated capture. Keep the original deadline.
-    return walkCapture(gateway, network, signal);
-  }
-}
-
-async function walkCapture(
-  gateway: BlockfrostService,
-  network: 'preview' | 'mainnet',
-  signal: AbortSignal,
-): Promise<Directory> {
-  const ids = new Set<string>();
-  const cursors = new Set<string>();
-  const rows: Row[] = [];
-  let bytes = 0;
-  let first: Capture | undefined;
-  let after: string | null = null;
-  for (let n = 0; n < maxPages; n++) {
-    const params = after
-      ? { after, limit: DREP_DIRECTORY_PAGE_SIZE }
-      : { limit: DREP_DIRECTORY_PAGE_SIZE };
-    const next = page.parse(
-      await gateway.readGatewayGovernance(route, params, signal),
-    );
-    first ??= next;
-    if (
-      first.network !== network ||
-      first.voting_power_epoch > first.epoch ||
-      !sameCapture(first, next)
-    ) {
-      throw new Error('Inconsistent gateway directory capture');
-    }
-    bytes += Buffer.byteLength(JSON.stringify(next.data));
-    if (bytes > maxCaptureBytes)
-      throw new Error('Oversized gateway directory capture');
-    validateRows(next.data, ids);
-    rows.push(...next.data);
-    after = next.next_cursor;
-    if (after === null) {
-      const totals = figures.parse(
-        await gateway.readGatewayGovernance(
-          `${route}/figures`,
-          { snapshot: first.snapshot },
-          signal,
-        ),
-      );
-      if (!sameCapture(first, totals))
-        throw new Error('Gateway figures do not match the directory capture');
-      return { rows, figures: presentFigures(totals, rows) };
-    }
-    if (!next.data.length || cursors.has(after))
-      throw new Error('Gateway directory cursor did not advance');
-    cursors.add(after);
-  }
-  throw new Error('Gateway directory exceeds the maximum page count');
-}
-
-export async function getPinnedDRepDirectory(
-  gateway: BlockfrostService,
-): Promise<Directory | null> {
-  const network = gateway.gatewayDrepDirectorySnapshotNetwork;
-  if (!network) return null;
-  return cachedRead(
-    cache,
-    gateway,
-    () => load(gateway, network),
-    (reason) => `Pinned DRep directory unavailable (${reason})`,
-    DIRECTORY_UNAVAILABLE,
   );
 }

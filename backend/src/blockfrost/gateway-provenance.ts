@@ -6,6 +6,8 @@ export function hasGatewayProvenance(
   value: unknown,
   network: string | undefined,
   native = false,
+  /** Indexed-view reads (governance search) carry no ledger-history attestation. */
+  unverifiedHistory = false,
 ): value is Record<string, unknown> & { data: object } {
   if (!value || typeof value !== 'object') return false;
   const e = value as Record<string, unknown>;
@@ -23,7 +25,8 @@ export function hasGatewayProvenance(
       (e.block_height === null || uint(e.block_height)) &&
       typeof e.updated_at === 'string' &&
       Number.isFinite(Date.parse(e.updated_at)) &&
-      (e.history === 'verified' || (!native && e.history === 'unverified')) &&
+      (e.history === 'verified' ||
+        ((!native || unverifiedHistory) && e.history === 'unverified')) &&
       (e.freshness === 'current' || (!native && e.freshness === 'stale'))
     );
   return (

@@ -1,8 +1,8 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
-import type { GatewayGovernanceEnvelope } from '../blockfrost/gateway-governance';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { canonicalActionId } from '../governance/action-id';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import type { DrepMatches } from '../governance/drep-match.contract';
 import { matchScore } from '../governance/drep-match';
@@ -13,17 +13,15 @@ import {
   verifySignalSnapshot,
 } from '../voting-center/delegator-signals';
 
-const votes = z
-  .array(
-    z.object({
-      voter: z.string().min(1),
-      proposal_id: z.string().min(1),
-      voter_role: z.string(),
-      counted: z.boolean(),
-      vote: z.enum(['yes', 'no', 'abstain']),
-    }),
-  )
-  .max(100);
+/** The gateway caps a `votes/latest` request at 25 action IDs. */
+const MAX_VOTE_BATCH = 25;
+const votes = z.array(
+  z.object({
+    voter: z.string().min(1),
+    proposal_id: z.string().min(1),
+    vote: z.enum(['yes', 'no', 'abstain']),
+  }),
+);
 
 @Injectable()
 export class DrepMatchService {
@@ -41,30 +39,49 @@ export class DrepMatchService {
       await verifySignalSnapshot(this.gateway, cursor, answers);
       if (!answers.length) return undefined;
       const signal = AbortSignal.timeout(8_000);
-      let point: Pick<
-        GatewayGovernanceEnvelope<unknown>,
-        'block_height' | 'slot'
-      >;
-      const verifyPoint = (page: GatewayGovernanceEnvelope<unknown>) => {
+      const batches: (typeof answers)[] = [];
+      for (let start = 0; start < answers.length; start += MAX_VOTE_BATCH)
+        batches.push(answers.slice(start, start + MAX_VOTE_BATCH));
+      // Read the batches concurrently; every page must share one snapshot.
+      const reads = await mapBounded(batches, async (actions) => ({
+        actions,
+        page: await this.gateway.readGatewayGovernance(
+          'votes/latest',
+          { ids: actions.map(({ action }) => action).join(',') },
+          signal,
+        ),
+      }));
+      const point = reads[0].page;
+      const counts = new Map<string, { matched: number; shared: number }>();
+      for (const { actions, page } of reads) {
         if (BigInt(page.slot) < BigInt(cursor.slot))
           throw new Error('DRep votes are behind the signal snapshot');
         if (
-          point &&
-          (point.block_height !== page.block_height || point.slot !== page.slot)
+          point.block_height !== page.block_height ||
+          point.slot !== page.slot
         )
           throw new Error('DRep vote snapshot changed');
-        point = page;
-      };
-      const pages = await mapBounded(answers, async (answer) => ({
-        choice: answer.choice,
-        rows: await this.actionVotes(answer.id, signal, verifyPoint),
-      }));
-      const counts = new Map<string, { matched: number; shared: number }>();
-      for (const { choice, rows } of pages) {
-        for (const [id, vote] of rows) {
+        if (page.next_cursor !== null)
+          throw new Error('Incomplete compact DRep votes');
+
+        const choices = new Map(
+          actions.map(({ action, choice }) => [
+            canonicalActionId(action),
+            choice,
+          ]),
+        );
+        const seen = new Set<string>();
+        for (const row of votes.parse(page.data)) {
+          const choice = choices.get(row.proposal_id);
+          if (!choice) throw new Error('Unexpected DRep vote');
+          if (isVotingOption(row.voter)) continue;
+          const id = snapshotDrepAlias(row.voter);
+          const key = `${row.proposal_id}:${id}`;
+          if (seen.has(key)) throw new Error('Duplicate counted DRep vote');
+          seen.add(key);
           const count = counts.get(id) ?? { matched: 0, shared: 0 };
           count.shared++;
-          if (vote === choice) count.matched++;
+          if (row.vote === choice) count.matched++;
           counts.set(id, count);
         }
       }
@@ -79,42 +96,5 @@ export class DrepMatchService {
         cause: error,
       });
     }
-  }
-
-  private async actionVotes(
-    proposal: string,
-    signal: AbortSignal,
-    verifyPoint: (page: GatewayGovernanceEnvelope<unknown>) => void,
-  ) {
-    const result = new Map<string, 'yes' | 'no' | 'abstain'>();
-    const cursors = new Set<string>();
-    let after: string | undefined;
-    do {
-      const page = await this.gateway.readGatewayGovernance(
-        'votes',
-        {
-          proposal,
-          voter_role: 'drep',
-          limit: 100,
-          ...(after ? { after } : {}),
-        },
-        signal,
-      );
-      verifyPoint(page);
-      for (const row of votes.parse(page.data)) {
-        if (row.proposal_id !== proposal || row.voter_role !== 'drep')
-          throw new Error('Unexpected DRep vote');
-        if (!row.counted || isVotingOption(row.voter)) continue;
-        const id = snapshotDrepAlias(row.voter);
-        if (result.has(id)) throw new Error('Duplicate counted DRep vote');
-        result.set(id, row.vote);
-      }
-      after = page.next_cursor ?? undefined;
-      if (after) {
-        if (cursors.has(after)) throw new Error('DRep vote cursor repeated');
-        cursors.add(after);
-      }
-    } while (after);
-    return result;
   }
 }

@@ -63,10 +63,11 @@ its dependency on the DRep analytics service.
 - Per-body counts and lovelace come from `GatewayVotes.tallies`, i.e.
   `/proposals/{tx}/{idx}/tally` weighed at `power_epoch` and passed through the
   canonical `calculateTally` (thresholds, bootstrap, SPO default votes from
-  `/spo-distribution/{epoch}`, committee seats from `/committee` and the
-  action's committee `/votes`). A closed action's tally, votes and pool
-  distribution are final, so they sit in the network-scoped Redis cache
-  permanently; no extra request is made for the raw lovelace.
+  the tally's `spo.lovelace.always_abstain` / `always_no_confidence` since
+  #635, committee seats from `/committee` and the action's committee
+  `/votes`). A closed action's tally and votes are final, so they sit in the
+  network-scoped Redis cache permanently; no extra request is made for the
+  raw lovelace.
 - DRep and SPO turnout = cast lovelace / (cast + `not_voted`). That is the
   active stake of the body at `power_epoch`; inactive DReps and the
   `always_*` options are outside it, matching the directory turnout
@@ -91,9 +92,9 @@ Unavailable or changed:
 - `cast_power_exceeds_snapshot` can no longer occur (the denominator includes
   the cast stake) and `current_stake_denominator` / `drep_turnout_source_partial`
   are no longer emitted: there is no current-stake fallback.
-- Cost: on a cold cache, about four reads per closed action in the window
-  (tally, committee votes, and for pool-voted types the SPO votes plus a
-  paged `/spo-distribution` per power epoch) plus one `/committee` per epoch;
+- Cost: on a cold cache, about two reads per closed action in the window (tally
+  and committee votes; SPO default votes come with the tally since #635)
+  plus one `/committee` per epoch;
   afterwards closed actions cost nothing. Timings against the 350 ms cap are
   unmeasured.
 

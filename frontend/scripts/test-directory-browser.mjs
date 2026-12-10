@@ -371,8 +371,18 @@ try {
       '?s=lovelace&on_chain=inactive&include_retired=true&page=2',
       'noindex, follow',
     ],
-    ['?sort=votes&order=asc', '?sort=votes&order=asc', 'noindex, follow'],
-    ['?sort=match&order=asc', '?sort=match&order=asc', 'noindex, follow'],
+    // Without a search a sort is not a variant: the list keeps one order.
+    ['?sort=votes&order=asc', '', 'index, follow'],
+    [
+      '?s=lovelace&sort=votes&order=asc',
+      '?s=lovelace&sort=votes&order=asc',
+      'noindex, follow',
+    ],
+    [
+      '?s=lovelace&sort=match&order=asc',
+      '?s=lovelace&sort=match&order=asc',
+      'noindex, follow',
+    ],
   ]) {
     const dom = await html(`/en/dreps/list${search}`);
     const doc = dom.window.document;
