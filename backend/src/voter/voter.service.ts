@@ -4,7 +4,6 @@ import { certifiedPeriods } from './certified-periods';
 import type { ImpactContext } from 'src/common/voter-impact.types';
 import {
   drepIdAliasKey,
-  isVotingOption,
   lovelaceAsAdaOrNull,
 } from 'src/governance/drep-stake.util';
 import {
@@ -21,6 +20,7 @@ import {
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { loadStakeVoter } from './stake-voter';
 import { stakeAddressBech32 } from './stake-address';
+import { readStakeImpactVotes } from './stake-impact-votes';
 import {
   DELEGATION_HISTORY_COVERAGE,
   DrepGatewayReads,
@@ -286,19 +286,20 @@ export class VoterService {
         source: 'not_applicable' as const,
       };
       const queryPeriods = direct ? [] : certifiedPeriods(history, current);
-      const candidates = new Map<string, string>();
-      for (const id of direct
-        ? [direct]
-        : history
-            .map((c) => c.drep_id)
-            .filter((id) => id && !isVotingOption(id)))
-        candidates.set(drepIdAliasKey(id), id);
+      const filterKey = drep ? drepIdAliasKey(drep) : null;
+      const hasDrepPeriod = queryPeriods.some(
+        (p) =>
+          p.usable && p.kind === 'drep' && (!filterKey || p.key === filterKey),
+      );
       const [votes, names] = await Promise.all([
-        mapBounded([...candidates.values()], (id) => this.dreps.votes(id)),
-        this.dreps.names([
-          ...candidates.values(),
-          ...queryPeriods.map((p) => p.drep_id),
-        ]),
+        direct
+          ? this.dreps.votes(direct)
+          : hasDrepPeriod
+            ? readStakeImpactVotes(this.blockfrostService, voterIdentity)
+            : [],
+        this.dreps.names(
+          direct ? [direct] : queryPeriods.map((p) => p.drep_id),
+        ),
       ]);
       for (const period of queryPeriods)
         period.drep_name = names.get(period.drep_id) ?? null;
@@ -308,7 +309,7 @@ export class VoterService {
       );
       const result = matchImpactVotes({
         periods: queryPeriods,
-        votes: votes.flat(),
+        votes,
         actions: snapshot.byRef,
         names,
         direct,
@@ -338,7 +339,7 @@ export class VoterService {
               current,
               certificates: history,
               coverage: DELEGATION_HISTORY_COVERAGE.coverage,
-              votes: votes.flat(),
+              votes: null,
               filter: drep,
               snapshot,
             }),

@@ -197,19 +197,20 @@ gate or local receipt table is used, and the `VOTER_HISTORY_*` and
   so history is `coverage: 'observed'` with reason
   `deregistrations_unavailable`. A deregistration row already closes a period,
   so the switch to `complete` is `DELEGATION_HISTORY_COVERAGE` once #87 ships.
-- **DRep votes** come from `votes?voter_role=drep&voter=…`, newest first, every
-  page followed. Nothing is copied into Redis: each DRep's list is held in
-  memory for a minute, for at most 2,048 DReps (#630). Impact needs the whole
-  list, every revision with its slot, to match votes to delegation periods and
-  count totals before paging. The paged `drep-voting-record/{id}` cannot serve
-  it: it holds only the latest vote per action, has no vote slot and mixes in
-  actions the DRep missed.
-- **Impact totals** (`ImpactAggregateStore`) are computed per request from
-  those certificates and votes, the gateway action list and enacted treasury
-  withdrawals only when delegation coverage is complete. While deregistrations
-  are missing, both aggregate cards are unavailable with reason
-  `delegation_history_unavailable`; the explicitly observed vote list remains.
-  With complete coverage, a withdrawal that cannot be read marks the treasury card
+- **Stake-address Impact votes** come from the gateway's numbered
+  `stake/{address}/drep-votes` route (Gateway G8, `stakeHistory`), which
+  returns only the latest votes matched to that address. No per-DRep vote
+  walk or vote cache is used here. The app reads up to 100 matches at a
+  time, follows the cast total if necessary, then merges automatic-option
+  rows and computes its filtered count and summaries before paging.
+- **Direct DRep Impact** still reads `votes?voter_role=drep&voter=…` and
+  uses the existing bounded one-minute memo, not Redis. The voting-record
+  endpoint has no single filter for cast votes only.
+- **Historical Impact totals** (`ImpactAggregateStore`) require complete
+  certificate and vote revision history. The G8 cast list is not that
+  history. The aggregate cards remain unavailable; the cast list does not
+  certify completeness of the displayed delegation periods.
+  When complete revisions are available, a withdrawal that cannot be read marks the treasury card
   `treasury_amounts_unavailable`; the per-type rows stay.
 - **Failures.** Impact answers `503` when delegations, votes or the action list
   cannot be read. It never falls back to indexed tables.
