@@ -40,23 +40,17 @@ function cast(n: number, choice: Choice, second: number): DirectImpactVote {
 }
 
 /**
- * The gateway's `drep-voting-record` for one DRep: missed actions are mixed in
- * by proposal time, so only a `vote=` filter yields a cast-only list.
+ * The gateway's `drep-voting-record` for one DRep, as a `vote=` filter serves it:
+ * cast-only rows in the record's order. Unfiltered it would mix in missed
+ * actions, so every read must name a choice.
  */
-function record(votes: DirectImpactVote[], missed = 3) {
-  const misses = Array.from({ length: missed }, (_, i) => ({
-    ...cast(90_000 + i, 'yes', i),
-    vote: null,
-    vote_tx_hash: null,
-    vote_time: null,
-    vote_epoch: null,
-  }));
+function record(votes: DirectImpactVote[]) {
   const getGatewayDrepVotingData = vi.fn(
     (_route: string, query: string, _id?: string): Promise<unknown> => {
       const q = new URLSearchParams(query);
-      const choice = q.get('vote');
-      const rows = [...votes, ...misses]
-        .filter((v) => choice === null || (v.vote ?? 'did_not_vote') === choice)
+      expect(['yes', 'no', 'abstain']).toContain(q.get('vote'));
+      const rows = votes
+        .filter((v) => v.vote === q.get('vote'))
         .sort(directImpactOrder);
       const offset = Number(q.get('offset'));
       return Promise.resolve({
@@ -251,7 +245,7 @@ describe('direct DRep Impact pages from the voting record', () => {
       );
       const limit = 1 + pick(100);
       const offset = pick(votes.length + 20);
-      const { chain } = record(votes, pick(5));
+      const { chain } = record(votes);
       const page = await readDirectImpactPage(chain, 'drep1x', offset, limit);
       const expected = [...votes]
         .sort(directImpactOrder)

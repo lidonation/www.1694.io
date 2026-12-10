@@ -10,7 +10,7 @@ import type { DRepVoteRow } from 'src/governance/drep-votes';
 const ROUTE = 'drep-voting-record';
 const LIMIT = 100;
 /** Pages read per vote choice before the answer is treated as unavailable. */
-export const MAX_DIRECT_PAGES = 200;
+const MAX_PAGES = 200;
 const CHOICES = ['yes', 'no', 'abstain'] as const;
 
 /** A DRep's latest cast vote on one action, as its voting record lists it. */
@@ -29,13 +29,14 @@ export interface DirectImpactPage {
 }
 
 type Chain = Pick<BlockfrostService, 'getGatewayDrepVotingData'>;
+type CastOrder = Pick<DirectImpactVote, 'vote_time' | 'tx_hash' | 'cert_index'>;
 
 /**
  * The voting record's order: vote time newest first, then action transaction
  * hash and index ascending. Each `vote=` filtered list is already in it.
  */
-export function directImpactOrder(a: DRepVoteRow, b: DRepVoteRow): number {
-  const time = Date.parse(b.vote_time ?? '') - Date.parse(a.vote_time ?? '');
+export function directImpactOrder(a: CastOrder, b: CastOrder): number {
+  const time = Date.parse(b.vote_time) - Date.parse(a.vote_time);
   if (time) return time;
   if (a.tx_hash !== b.tx_hash) return a.tx_hash < b.tx_hash ? -1 : 1;
   return a.cert_index - b.cert_index;
@@ -102,7 +103,7 @@ export async function readDirectImpactPage(
     const want = Math.min(need, total);
     const rows = [...first.rows] as DirectImpactVote[];
     for (let page = 1; rows.length < want; page++) {
-      if (page >= MAX_DIRECT_PAGES) throw inconsistent();
+      if (page >= MAX_PAGES) throw inconsistent();
       const next = await read(
         vote,
         rows.length,
