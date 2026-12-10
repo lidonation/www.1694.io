@@ -92,6 +92,8 @@ changes.
 
 ### Changed
 
+- DRep analytics take voting-power concentration (top 10, 25, 50 and 100) from the gateway's per-epoch DRep distribution summary instead of reading every DRep's power for each epoch: one gateway request per uncached epoch instead of up to 51. An epoch whose summary has no valid concentration shows a gap in that chart and is retried within a minute (#636).
+
 - Voting Center **Your record** reads an open action's DRep votes newest first, one gateway page at a time, and stops at the first vote in a delegation period; a closed action still uses its cached full vote list (#632). The public action votes table is unchanged.
 
 - Voter Impact no longer stores DRep vote histories in Redis. It reads all vote pages for each DRep from the gateway and holds the results in memory for a minute (#630).
