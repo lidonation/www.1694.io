@@ -6,6 +6,7 @@ import {
   gatewayEnvelope,
   GatewayGovernanceUnavailable,
   type GatewayGovernanceEnvelope,
+  type GatewayReadOptions,
 } from './gateway-governance';
 import { hasGatewayProvenance } from './gateway-provenance';
 import { RequestBudget } from './request-budget';
@@ -164,6 +165,7 @@ export class BlockfrostService {
     route: string,
     query: Record<string, string | number> = {},
     signal?: AbortSignal,
+    options: GatewayReadOptions = {},
   ): Promise<GatewayGovernanceEnvelope<T>> {
     if (!/^[a-z0-9-]+(?:\/[A-Za-z0-9_-]+)*$/.test(route))
       throw new GatewayGovernanceUnavailable(route, null);
@@ -211,6 +213,7 @@ export class BlockfrostService {
       route,
       data,
       this.configService.get<string>('CARDANO_NETWORK'),
+      options,
     );
   }
 

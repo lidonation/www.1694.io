@@ -32,14 +32,28 @@ export class GatewayGovernanceUnavailable extends Error {
 
 /** The live list reads we consume must not turn a missing continuation into EOF. */
 const liveList =
-  /^(?:votes|proposals|spo-distribution\/\d+|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
+  /^(?:activity\/events|votes|proposals|spo-distribution\/\d+|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
+
+/** How much provenance a native read accepts beyond a current, verified tip. */
+export interface GatewayReadOptions {
+  /** Accept a current answer whose history has no completeness attestation. */
+  history?: 'unverified';
+}
 
 export function gatewayEnvelope<T>(
   route: string,
   value: unknown,
   network: string | undefined,
+  options: GatewayReadOptions = {},
 ): GatewayGovernanceEnvelope<T> {
-  if (!hasGatewayProvenance(value, network, true))
+  if (
+    !hasGatewayProvenance(
+      value,
+      network,
+      true,
+      options.history === 'unverified',
+    )
+  )
     throw new GatewayGovernanceUnavailable(route, 200);
   if (
     liveList.test(route) &&
