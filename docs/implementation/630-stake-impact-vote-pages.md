@@ -47,9 +47,10 @@ an automatic option. Check pagination, the DRep filter and the action/DRep
 summaries. The reader does not fall back to per-DRep histories if G8 is missing.
 
 For direct DRep Impact, open an active DRep's Impact on Preview and check that
-the total matches the Votes tab's cast count (yes + no + abstain), that the
-first and a later page are newest first with no repeats across the boundary,
-and that an unknown `drep1…` shows an empty Impact rather than an error.
+the total equals the sum of the DRep's Votes tab counts filtered to Yes, No
+and Abstain, that the first and a later page are newest first with no repeats
+across the boundary, and that an unknown `drep1…` shows an empty Impact rather
+than an error.
 
 [app-ticket]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/630
 [prior]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1033
