@@ -6,6 +6,7 @@ import {
   mapBounded,
   type ChainCache,
 } from '../governance/gateway-actions';
+import { gatewayConcentration } from '../governance/gateway-concentration';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import type { VotingPowerConcentration } from '../common/types';
 import { MAX_PERIOD_EPOCHS } from './analytics-period';
@@ -23,13 +24,10 @@ const summarySchema = z.object({
   always_no_confidence_lovelace: lovelace,
   concentration: z.unknown().optional(),
 });
-const percent = z.number().min(0).max(100);
 /** Percentages of active stake, ranked like the directory's figures. */
-const concentrationSchema = z
-  .object({ top10: percent, top25: percent, top50: percent, top100: percent })
-  .refine(
-    (c) => c.top10 <= c.top25 && c.top25 <= c.top50 && c.top50 <= c.top100,
-  );
+const concentrationSchema = gatewayConcentration.refine(
+  (c) => c.top10 <= c.top25 && c.top25 <= c.top50 && c.top50 <= c.top100,
+);
 
 export type GatewayDRepEpoch = {
   epoch: number;
