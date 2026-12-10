@@ -81,7 +81,7 @@ export function AnalyticsSections(props: Props) {
               <h2 id="analytics-charts" className="sr-only">
                 {t('charts')}
               </h2>
-              <div className="gap-space-5 shell:grid-cols-2 grid">
+              <div className="gap-space-5 shell:columns-2">
                 {charts.map((chart, index) => (
                   <section
                     key={chart.id}
@@ -89,8 +89,9 @@ export function AnalyticsSections(props: Props) {
                     tabIndex={-1}
                     aria-label={chart.title}
                     className={cx(
-                      'min-w-0 scroll-mt-24',
-                      (chart.fullWidth ?? index === 0) && 'shell:col-span-2',
+                      'mb-space-5 min-w-0 scroll-mt-24 break-inside-avoid',
+                      (chart.fullWidth ?? index === 0) &&
+                        'shell:[column-span:all]',
                       focusRing,
                     )}
                   >

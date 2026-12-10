@@ -58,7 +58,7 @@ test('five cards, four response figures, source lines and accessible charts', as
     container.querySelectorAll('#delegation-changes [data-legend]'),
   ).toHaveLength(2);
   expect(container.querySelector('#delegation-staked')).toHaveClass(
-    'shell:col-span-2',
+    'shell:[column-span:all]',
   );
   await expectNoAxeViolations(container.querySelector('#analytics-charts')!);
 });

@@ -105,6 +105,16 @@ test('links to built tabs and keeps epochs, view and locale on the destination',
   ).toBeInTheDocument();
 });
 
+test('chart layout packs cards in columns while keeping the lead chart full width', () => {
+  frame();
+  const lead = screen.getByRole('region', { name: 'Treasury balance' });
+  const next = screen.getByRole('region', { name: 'Fees' });
+  expect(lead.parentElement).toHaveClass('shell:columns-2');
+  expect(lead).toHaveClass('shell:[column-span:all]', 'break-inside-avoid');
+  expect(next).toHaveClass('break-inside-avoid', 'mb-space-5');
+  expect(next).not.toHaveClass('shell:[column-span:all]');
+});
+
 test('loading keeps scope controls and labelled chart placeholders', () => {
   const first = frame({ status: 'loading' });
   expect(

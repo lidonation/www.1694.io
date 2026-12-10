@@ -44,7 +44,7 @@ test('four cards, seven type rows, served bodies, no tally inflation, definition
   expect(container.querySelectorAll('[data-chart-card]')).toHaveLength(4);
   expect(container.querySelectorAll('[data-voting-type]')).toHaveLength(7);
   expect(container.querySelector('#bodies-turnout')).toHaveClass(
-    'shell:col-span-2',
+    'shell:[column-span:all]',
   );
   const info = container.querySelector(
     '[data-voting-type="info_action"]',
