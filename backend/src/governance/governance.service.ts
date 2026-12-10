@@ -26,7 +26,6 @@ import { ConfigService } from '@nestjs/config';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import {
   isVotingOption,
-  drepAliasKey,
   LIVE_STAKE_FOR_DREP_SQL,
   sumLovelaceAsAda,
 } from './drep-stake.util';
@@ -183,8 +182,7 @@ export class GovernanceService {
     const groups = new Map<string, Drep[]>();
 
     for (const drep of allDreps) {
-      const suffix =
-        pinned || search ? keyForId(drep.drepId) : drepAliasKey(drep);
+      const suffix = keyForId(drep.drepId);
 
       if (!groups.has(suffix)) {
         groups.set(suffix, []);

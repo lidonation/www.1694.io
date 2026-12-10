@@ -14,11 +14,13 @@ import { VoterService } from 'src/voter/voter.service';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
 import { createValidationTestApp } from '../../test/helpers/validation-test-app';
 import { useGatewayNetwork } from '../../test/helpers/gateway-tip';
+import {
+  drepCredential,
+  pinnedDirectoryGateway,
+} from '../../test/helpers/pinned-directory';
 import { FAILED_TIP_MS } from 'src/governance/profile-metrics';
-import { bech32 } from 'bech32';
 
-const hex = `22${'a'.repeat(56)}`;
-const drepId = bech32.encode('drep', bech32.toWords(Buffer.from(hex, 'hex')));
+const drepId = drepCredential('a'.repeat(56));
 const tip = (epoch: unknown) => ({ epoch, data: { network: 'preview' } });
 
 beforeEach(() => useGatewayNetwork());
@@ -26,36 +28,36 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe('public directory provenance over HTTP', () => {
   it.each([
-    ['2026-11-27T10:00:00Z', 600, 600],
-    ['2026-11-20T10:00:00Z', 598, 600],
-    [null, null, null],
+    ['2026-11-19T10:00:00Z', 600, '2026-11-19T10:00:00Z'],
+    ['2026-11-19T10:00:00Z', 598, '2026-11-19T10:00:00Z'],
+    [null, null, '2026-11-20T10:00:00Z'],
   ])(
     'preserves raw fresh/stale/unknown fields through GET /dreps (%s)',
-    async (updated_at, epoch, chainEpoch) => {
+    async (updated_at, votingPowerEpoch, updatedAt) => {
       const db = {
         query: vi.fn(async (sql: string) =>
-          sql.includes('sync_state') ? [{ updated_at, epoch }] : [],
+          sql.includes('sync_state') ? [{ updated_at, epoch: 598 }] : [],
         ),
         getRepository: () => ({ find: async () => [] }),
       };
-      const governance = new GovernanceService(db as any, new ConfigService(), {
-        gatewayDrepDirectorySnapshotNetwork: null,
-        readGatewayDrepDirectoryPage: vi.fn().mockResolvedValue([
-          {
-            drep_id: drepId,
-            hex,
-            has_script: false,
-            amount: '1000000',
-            retired: false,
-            metadata: {
-              url: 'https://example.test/metadata',
-              hash: 'b'.repeat(64),
-              json_metadata: null,
+      const governance = new GovernanceService(
+        db as any,
+        new ConfigService(),
+        pinnedDirectoryGateway(
+          [
+            {
+              drep_id: drepId,
+              amount: '1000000',
+              metadata: {
+                url: 'https://example.test/metadata',
+                hash: 'b'.repeat(64),
+                json_metadata: null,
+              },
             },
-          },
-        ]),
-        readGatewayGovernance: vi.fn().mockResolvedValue(tip(chainEpoch)),
-      } as any);
+          ],
+          { epoch: 600, votingPowerEpoch },
+        ) as any,
+      );
       const service = Object.assign(Object.create(DrepService.prototype), {
         governanceService: governance,
       }) as DrepService;
@@ -76,9 +78,9 @@ describe('public directory provenance over HTTP', () => {
           currentPage: 1,
           itemsPerPage: 24,
           totalPages: 1,
-          updatedAt: updated_at ? new Date(updated_at).toISOString() : null,
-          epoch: null,
-          chainEpoch,
+          updatedAt: new Date(updatedAt).toISOString(),
+          epoch: votingPowerEpoch,
+          chainEpoch: 600,
           data: [
             {
               givenName: null,
@@ -154,28 +156,15 @@ describe('directory chain epoch request budget', () => {
 
 it('sorts the filtered directory before slicing and keeps private scores out of public requests', async () => {
   const ids = ['a', 'b', 'c', 'd'].map((digit) =>
-    bech32.encode(
-      'drep',
-      bech32.toWords(Buffer.from(`22${digit.repeat(56)}`, 'hex')),
-    ),
+    drepCredential(digit.repeat(56)),
   );
-  const directory = ids.map((drep_id, i) => ({
-    drep_id,
-    hex: `22${['a', 'b', 'c', 'd'][i].repeat(56)}`,
-    has_script: false,
-    retired: false,
-    amount: String(4 - i),
-    metadata: null,
-  }));
   const db = {
     query: vi.fn().mockResolvedValue([]),
     getRepository: () => ({ find: async () => [] }),
   };
-  const chain = {
-    gatewayDrepDirectorySnapshotNetwork: null,
-    readGatewayDrepDirectoryPage: vi.fn().mockResolvedValue(directory),
-    readGatewayGovernance: vi.fn().mockResolvedValue(tip(600)),
-  };
+  const chain = pinnedDirectoryGateway(
+    ids.map((drep_id, i) => ({ drep_id, amount: String(4 - i) })),
+  );
   const governance = new GovernanceService(
     db as never,
     new ConfigService(),

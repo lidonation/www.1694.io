@@ -270,16 +270,6 @@ export class BlockfrostService {
     return network === 'preview' || network === 'mainnet' ? network : null;
   }
 
-  async readGatewayDrepDirectoryPage(
-    page: number,
-    signal: AbortSignal,
-  ): Promise<unknown> {
-    return this.readGatewayCompatibility(
-      `/governance/dreps?count=${DREP_DIRECTORY_PAGE_SIZE}&page=${page}&order=asc`,
-      signal,
-    );
-  }
-
   async readGatewayDrepProfile(
     drepId: string,
     resource: 'detail' | 'metadata',
@@ -321,7 +311,7 @@ export class BlockfrostService {
         this.configService.get<string>('CARDANO_NETWORK'),
       )
     )
-      throw new GatewayGovernanceUnavailable('drep-profile-or-directory', 200);
+      throw new GatewayGovernanceUnavailable('drep-profile', 200);
     return response.data.data;
   }
 
@@ -402,14 +392,6 @@ export class BlockfrostService {
       headers: {
         'Content-Type': 'application/cbor',
       },
-    });
-  }
-
-  async getAllDReps() {
-    return this.request({
-      method: 'GET',
-      compatibility: 'list',
-      endpoint: '/governance/dreps',
     });
   }
 

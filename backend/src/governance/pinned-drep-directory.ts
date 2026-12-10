@@ -21,7 +21,7 @@ const route = 'drep-directory';
 export const MAX_NUMBERED_PAGE = 0xffff_ffff;
 const logger = new Logger('PinnedDRepDirectory');
 
-export const gatewayDrepRow = z.object({
+const gatewayDrepRow = z.object({
   drep_id: z
     .string()
     .regex(

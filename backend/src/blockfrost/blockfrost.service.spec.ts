@@ -426,47 +426,6 @@ describe('Cardano gateway routing', () => {
     );
   });
 });
-describe('gateway DRep directory transport', () => {
-  it('uses the authenticated internal gateway with bounded, abortable reads', async () => {
-    const { service, http, budget } = setup();
-    const signal = new AbortController().signal;
-    const data = [{ drep_id: 'drep1test' }];
-    http.get.mockReturnValue(of({ data: wire(data) }));
-    await expect(service.readGatewayDrepDirectoryPage(2, signal)).resolves.toBe(
-      data,
-    );
-    expect(http.get).toHaveBeenCalledExactlyOnceWith(
-      `${gateway}/governance/dreps?count=100&page=2&order=asc`,
-      expect.objectContaining({
-        headers: { project_id: 'gateway-key' },
-        signal,
-        maxRedirects: 0,
-        maxContentLength: expect.any(Number),
-      }),
-    );
-    expect(budget.acquire).toHaveBeenCalledOnce();
-
-    const upstream = { response: { status: 503 } };
-    http.get.mockReset().mockReturnValue(throwError(() => upstream));
-    await expect(service.readGatewayDrepDirectoryPage(2, signal)).rejects.toBe(
-      upstream,
-    );
-    expect(http.get).toHaveBeenCalledTimes(1);
-    expect(budget.failure).not.toHaveBeenCalled();
-  });
-
-  it('does not spend request budget once the directory read has timed out', async () => {
-    const { service, http, budget } = setup();
-    const controller = new AbortController();
-    controller.abort();
-    await expect(
-      service.readGatewayDrepDirectoryPage(3, controller.signal),
-    ).rejects.toThrow();
-    expect(budget.acquire).not.toHaveBeenCalled();
-    expect(http.get).not.toHaveBeenCalled();
-  });
-});
-
 describe('gateway DRep profile transport', () => {
   it('reads both profile resources by default through the configured gateway', async () => {
     const { service, http, budget } = setup();
@@ -495,6 +454,36 @@ describe('gateway DRep profile transport', () => {
     ]);
     expect(budget.acquire).toHaveBeenCalledTimes(2);
     expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it('passes an upstream 503 through without charging the provider budget', async () => {
+    const { service, http, budget } = setup();
+    const upstream = { response: { status: 503 } };
+    http.get.mockReturnValue(throwError(() => upstream));
+    await expect(
+      service.readGatewayDrepProfile(
+        `drep1${'q'.repeat(53)}`,
+        'detail',
+        new AbortController().signal,
+      ),
+    ).rejects.toBe(upstream);
+    expect(http.get).toHaveBeenCalledOnce();
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it('does not spend request budget once the profile read has timed out', async () => {
+    const { service, http, budget } = setup();
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      service.readGatewayDrepProfile(
+        `drep1${'q'.repeat(53)}`,
+        'detail',
+        controller.signal,
+      ),
+    ).rejects.toThrow();
+    expect(budget.acquire).not.toHaveBeenCalled();
+    expect(http.get).not.toHaveBeenCalled();
   });
 
   it('does not dispatch profile reads on an unsafe ID', async () => {
