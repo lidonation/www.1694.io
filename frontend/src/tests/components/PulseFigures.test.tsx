@@ -68,6 +68,22 @@ test('keeps the same cards for loading, failure, stale and a new epoch without l
     );
   }
 });
+test('shows the vote total without drawing unknown choices as zero', () => {
+  renderUi(
+    <PulseFigures
+      figures={{
+        ...figures,
+        votes: { total: 15, yes: null, no: null, abstain: null },
+      }}
+      error={false}
+      stale={false}
+    />,
+  );
+  const section = screen.getByRole('region', { name: 'Epoch 594 so far' });
+  expect(within(section).getByText('15')).toBeVisible();
+  for (const word of ['Yes', 'No', 'Abstained'])
+    expect(within(section).queryByText(word)).toBeNull();
+});
 test('groups large whole-epoch counts with the locale formatter', () => {
   renderUi(
     <PulseFigures

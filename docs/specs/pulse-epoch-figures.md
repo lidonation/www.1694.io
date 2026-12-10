@@ -11,17 +11,17 @@ The ordinary feed's parameters and response remain compatible.
 {
   "epoch": 650,
   "sourceUpdatedAt": "2026-11-25T12:00:00.000Z",
-  "votes": { "total": 12, "yes": 8, "no": 2, "abstain": 2 },
+  "votes": { "total": 13, "yes": null, "no": null, "abstain": null },
   "delegations": { "count": 20, "dreps": 2, "lovelace": "9007206254741012" },
   "notes": { "count": 4, "dreps": 4 }
 }
 ```
 
-- Votes: DRep votes only, latest stored choice per `(voter, proposal_id)` in the
-  epoch, ordered by block time and then ID. A DRep voting on two actions counts
-  twice. The current storage has a unique action/voter constraint and upserts
-  revisions; the aggregate also defensively deduplicates legacy revisions. The
-  feed itself lists stored rows, without this additional deduplication.
+- Votes (#631): every DRep vote cast in the epoch, replaced votes included, from
+  one gateway `activity/epochs/{epoch}` read. The route counts votes, not
+  choices, so `yes`, `no` and `abstain` are `null` together; they are either all
+  counted and sum to `total`, or all unknown. See
+  [631](../implementation/631-activity-gateway-routes.md).
 - Delegations: the feed's incoming `delegation` events with a non-null DRep,
   counted individually, including all sub-500-ada entries. Undelegations and
   DRep-less events are excluded. Explicit event epochs take precedence; missing
@@ -35,7 +35,8 @@ The ordinary feed's parameters and response remain compatible.
   canonical DRep identity. The same signature selection as the feed prevents
   duplicate signatures from multiplying notes. Authors are distinct canonical
   voter IDs, including the legacy bech32 fallback, not signature IDs.
-- Freshness: the newest event counted, never query time or vote-sync completion.
+- Freshness: the newest delegation or note counted, or the gateway tip time of
+  the vote count, never query time.
   No events means `sourceUpdatedAt: null` and zero counts (`lovelace: "0"`).
 
 ## Epoch and cache decisions

@@ -208,28 +208,10 @@ cached as follows:
   process memory, so sorting by withdrawal size does not re-read them.
 - **Unknown lookups** wait for the failed-refresh retry like every other read.
 
-**DRep vote log** (`GatewayVotes`). The activity feed reads every DRep vote,
-which is about 400 gateway pages on mainnet.
-
-- Full pages are shared only within fixed 15-minute generations. The tail is
-  refreshed at most once a minute. Restarted replicas use the same generation;
-  legacy permanent page keys are ignored. New page keys expire in Redis.
-- Every new generation rebuilds from the first page. Tail refreshes and failed
-  reads cannot extend a generation. During an outage an unexpired log may be
-  served; after expiry the reader returns 503, with a five-second retry cooldown.
-  A load crossing its generation boundary is discarded rather than published.
-- This bounds cache retention, not finality. A rollback can remain visible until
-  the next generation, and live pages are not an atomic chain snapshot. Immediate
-  canonical recovery still requires a gateway checkpoint/rollback-aware cursor.
-  The native activity route has that cursor, but both networks currently have
-  `governanceActivity` and `activityHistoryComplete` disabled; this change does
-  not enable them or silently substitute another provider.
-- Capacity trade-off: roughly 400 cold reads per 15 minutes (about 27/minute
-  amortized per independently warming replica), plus tail reads. Shared Redis
-  pages reduce duplication, but simultaneous cold loads are not distributed-lock
-  coalesced. Verify capacity before making this mitigation ready for release.
-- `counted` on a retained row is only the value when that page was read. Consumers
-  derive the latest vote from chain order, never from that cached flag.
+**DRep vote log** (`GatewayVotes`). Removed by #631: the activity feed reads
+one filtered page of the gateway's `activity/events` route and the epoch
+counts from `activity/epochs/{epoch}` instead of mirroring every DRep vote. See
+[631](../implementation/631-activity-gateway-routes.md).
 
 **Survey, note-key and pool routes.** These were added on 2026-12-07
 (2lovelaces/infrastructure #83–#85, MRs !476, !477, !479):
@@ -407,8 +389,8 @@ table.
   - An unknown route (`404 Query not Found!`), a gateway `503` or a timeout
     returns `503` with the feature name. A ledger `404` returns `404`.
   - CIP-179 surveys, note keys and pool metadata come from their gateway routes.
-  - Boot warms the DRep vote log in the background. A request during the
-    warm-up shares that load, and a warm-up failure logs one warning.
+  - (#631) There is no DRep vote log to warm; the feed reads the gateway
+    activity routes per request.
   - The activity feed names a DRep whose gateway voter ID is CIP-129.
   - The frontend renders the error state, not an empty state.
 - **R3, partial failures.**
