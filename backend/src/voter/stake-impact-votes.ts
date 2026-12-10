@@ -19,7 +19,7 @@ const event = z.object({
 const pageSchema = z.object({
   data: z.array(
     event.extend({
-      drep_id: z.string().min(1),
+      drep_id: z.string().startsWith('drep1'),
       proposal_id: z.string().startsWith('gov_action1'),
       replaced_vote: event.nullable(),
     }),

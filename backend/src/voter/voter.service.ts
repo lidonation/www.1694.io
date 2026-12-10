@@ -11,6 +11,7 @@ import {
   mapBounded,
   type GatewayAction,
 } from 'src/governance/gateway-actions';
+import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import {
   currentImpactKey,
@@ -291,12 +292,11 @@ export class VoterService {
         (p) =>
           p.usable && p.kind === 'drep' && (!filterKey || p.key === filterKey),
       );
+      const stakeVotes = hasDrepPeriod
+        ? readStakeImpactVotes(this.blockfrostService, voterIdentity)
+        : [];
       const [votes, names] = await Promise.all([
-        direct
-          ? this.dreps.votes(direct)
-          : hasDrepPeriod
-            ? readStakeImpactVotes(this.blockfrostService, voterIdentity)
-            : [],
+        direct ? this.dreps.votes(direct) : stakeVotes,
         this.dreps.names(
           direct ? [direct] : queryPeriods.map((p) => p.drep_id),
         ),
@@ -399,9 +399,11 @@ export class VoterService {
       };
     } catch (error) {
       if (error instanceof HttpException) throw error;
-      this.logger.warn(
-        `Voter impact unavailable (${gatewayFailureReason(error)})`,
-      );
+      const reason =
+        error instanceof GatewayGovernanceUnavailable
+          ? `gateway ${error.status ?? 'no response'}${error.code ? `: ${error.code}` : ''}`
+          : gatewayFailureReason(error);
+      this.logger.warn(`Voter impact unavailable (${reason})`);
       throw new ServiceUnavailableException(
         'Voter impact is unavailable: the Cardano gateway could not answer.',
         { cause: error },
