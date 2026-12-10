@@ -46,7 +46,8 @@ export function directImpactOrder(a: CastOrder, b: CastOrder): number {
  * One page of the DRep's latest cast votes. The voting record mixes missed
  * actions into its order, so each cast choice is read as its own list, every
  * list only as deep as `offset + limit`, and the lists are merged. The total is
- * the sum of the three filtered totals. An unknown DRep has no votes.
+ * the sum of the three filtered totals; a page past it costs only the first
+ * read of each list. An unknown DRep has no votes.
  */
 export async function readDirectImpactPage(
   chain: Chain,
@@ -96,11 +97,19 @@ export async function readDirectImpactPage(
     return record;
   };
 
-  const list = async (vote: (typeof CHOICES)[number]) => {
-    const first = await read(vote, 0, Math.min(LIMIT, need));
-    if (!first) return null;
-    const total = first.total_items;
-    const want = Math.min(need, total);
+  // Totals come with the first page of each list. A page past their sum is
+  // answered from those reads, without walking any list to its end.
+  const firsts = await Promise.all(
+    CHOICES.map((vote) => read(vote, 0, Math.min(LIMIT, need))),
+  );
+  if (firsts.every((first) => first === null)) return { rows: [], total: 0 };
+  if (firsts.includes(null)) throw inconsistent();
+  const total = firsts.reduce((sum, first) => sum + first.total_items, 0);
+  if (offset >= total) return { rows: [], total };
+
+  const list = async (vote: (typeof CHOICES)[number], i: number) => {
+    const first = firsts[i];
+    const want = Math.min(need, first.total_items);
     const rows = [...first.rows] as DirectImpactVote[];
     for (let page = 1; rows.length < want; page++) {
       if (page >= MAX_PAGES) throw inconsistent();
@@ -109,27 +118,19 @@ export async function readDirectImpactPage(
         rows.length,
         Math.min(LIMIT, want - rows.length),
       );
-      if (!next || next.total_items !== total || !next.rows.length)
+      if (!next || next.total_items !== first.total_items || !next.rows.length)
         throw inconsistent();
       rows.push(...(next.rows as DirectImpactVote[]));
     }
     if (rows.length !== want) throw inconsistent();
-    for (let i = 1; i < rows.length; i++)
-      if (directImpactOrder(rows[i - 1], rows[i]) > 0) throw inconsistent();
-    return { total, rows };
+    for (let j = 1; j < rows.length; j++)
+      if (directImpactOrder(rows[j - 1], rows[j]) > 0) throw inconsistent();
+    return rows;
   };
 
-  const lists = (await Promise.all(CHOICES.map(list))).filter(
-    (l) => l !== null,
-  );
-  if (!lists.length) return { rows: [], total: 0 };
-  if (lists.length !== CHOICES.length) throw inconsistent();
-
-  const merged = lists.flatMap((l) => l.rows).sort(directImpactOrder);
+  const lists = await Promise.all(CHOICES.map(list));
+  const merged = lists.flat().sort(directImpactOrder);
   if (new Set(merged.map((row) => row.id)).size !== merged.length)
     throw inconsistent();
-  return {
-    rows: merged.slice(offset, need),
-    total: lists.reduce((sum, l) => sum + l.total, 0),
-  };
+  return { rows: merged.slice(offset, need), total };
 }

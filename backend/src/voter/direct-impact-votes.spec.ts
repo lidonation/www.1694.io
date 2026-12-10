@@ -129,6 +129,23 @@ describe('direct DRep Impact pages from the voting record', () => {
     expect(reads()).toHaveLength(3);
   });
 
+  it('answers a page past the end of a long history from the first reads alone', async () => {
+    const votes = Array.from({ length: 450 }, (_, i) =>
+      cast(i, 'yes', 1000 - i),
+    );
+    const { chain, reads } = record(votes);
+    await expect(
+      readDirectImpactPage(chain, 'drep1x', 1_000_000, 10),
+    ).resolves.toEqual({ rows: [], total: 450 });
+    expect(reads().map(([, q]) => q)).toEqual(
+      ['yes', 'no', 'abstain'].map((vote) => ({
+        limit: '100',
+        offset: '0',
+        vote,
+      })),
+    );
+  });
+
   it('treats a DRep the voting record has never seen as having no votes', async () => {
     const chain = {
       getGatewayDrepVotingData: vi.fn().mockRejectedValue(unavailable(404)),

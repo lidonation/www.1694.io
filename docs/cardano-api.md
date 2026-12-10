@@ -208,9 +208,10 @@ gate or local receipt table is used, and the `VOTER_HISTORY_*` and
   `offset + limit`, and merges them in the record's order: vote time newest
   first, then action transaction hash and index
   (`backend/src/voter/direct-impact-votes.ts`). The total is the sum of the
-  three filtered `total_items`. A DRep the record has never seen (`404`) has
-  no votes; a moved tip epoch, changed total or out-of-order page is a
-  retryable `503`. No vote history is walked or held in memory.
+  three filtered `total_items`; a page past it costs only the first read of
+  each list. A DRep the record has never seen (`404`) has no votes; a moved
+  tip epoch, changed total or out-of-order page is a retryable `503`. No
+  vote history is walked or held in memory.
 - **Historical Impact totals** (`ImpactAggregateStore`) require complete
   certificate and vote revision history. The G8 cast list is not that
   history. The aggregate cards remain unavailable; the cast list does not
