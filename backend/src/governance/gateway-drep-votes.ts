@@ -50,7 +50,9 @@ const row = z
       r.id === canonicalActionId(`${r.tx_hash}#${r.cert_index}`),
   );
 
+const history = z.enum(['verified', 'unverified']).optional();
 const page = z.object({
+  history,
   located_page: count.min(1).nullable(),
   total_items: count,
   totals: z
@@ -91,10 +93,11 @@ export function parseGatewayDrepVotes(payload: unknown, limit: number) {
   if (!result.success || result.data.rows.length > limit) {
     throw new ServiceUnavailableException('Invalid gateway voting record');
   }
-  const { epoch, updated_at, ...record } = result.data;
+  const { epoch, updated_at, history, ...record } = result.data;
   return {
     // Runtime validation requires the nullable keys; this project disables strictNullChecks.
     record: record as DRepVotesQueryResult,
+    history,
     freshness: {
       updatedAt: new Date(updated_at).toISOString(),
       epoch,
@@ -104,11 +107,14 @@ export function parseGatewayDrepVotes(payload: unknown, limit: number) {
 }
 
 export function parseGatewayVoteAnchor(payload: unknown): boolean {
-  const result = z.object({ known: z.boolean() }).safeParse(payload);
+  const result = z.object({ known: z.boolean(), history }).safeParse(payload);
   if (!result.success) {
     throw new ServiceUnavailableException(
       'Invalid gateway vote anchor response',
     );
+  }
+  if (!result.data.known && result.data.history === 'unverified') {
+    throw new ServiceUnavailableException('Vote anchor history is unverified');
   }
   return result.data.known;
 }

@@ -42,6 +42,17 @@ test('returns zero counts for the existing no-vote state', async () => {
   });
 });
 
+test('names unverified history instead of reporting a malformed record', async () => {
+  const chain = gateway({
+    epoch: 1200,
+    history: 'unverified',
+    rationale: { votes: 1, with_rationale: 1 },
+  });
+  await expect(readDRepRationaleRate(chain, voter)).rejects.toThrow(
+    'Gateway rationale record history is unverified',
+  );
+});
+
 test.each([
   { epoch: 1200 },
   { epoch: 1200, rationale: { votes: 1, with_rationale: 2 } },

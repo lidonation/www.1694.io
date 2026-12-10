@@ -843,7 +843,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     itemsPerPage = 5,
     filters: DRepVotesFilters = {},
   ) {
-    const { record, freshness } = await this.getGatewayDrepVotes(
+    const { record, freshness, history } = await this.getGatewayDrepVotes(
       voterId,
       itemsPerPage,
       (currentPage - 1) * itemsPerPage,
@@ -854,6 +854,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       currentPage,
       itemsPerPage,
       freshness,
+      history,
     );
   }
 
@@ -861,7 +862,11 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     voterId: string,
     actionId: string,
   ): Promise<DRepVoteLocation<DRepVotesPage>> {
-    const { record: result, freshness } = await this.getGatewayDrepVotes(
+    const {
+      record: result,
+      freshness,
+      history,
+    } = await this.getGatewayDrepVotes(
       voterId,
       DREP_VOTES_PAGE_SIZE,
       0,
@@ -873,6 +878,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       return {
         actionId,
         found: false,
+        history,
         currentPage: null,
         itemsPerPage,
         page: null,
@@ -888,6 +894,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
         result.located_page,
         itemsPerPage,
         freshness,
+        history,
       ),
     };
   }
@@ -913,6 +920,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     currentPage: number,
     itemsPerPage: number,
     freshness: Awaited<ReturnType<typeof getVoteFreshness>>,
+    history: ReturnType<typeof parseGatewayDrepVotes>['history'],
   ) {
     let totalsReason: 'registration_unavailable' | 'no_closed_actions' | null =
       null;
@@ -927,6 +935,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       totalPages: Math.ceil(result.total_items / itemsPerPage),
       totals: result.totals,
       totalsReason,
+      history,
       ...freshness,
     };
   }

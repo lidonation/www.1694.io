@@ -14,6 +14,7 @@ export type DRepParticipation = {
     | 'automatic_option'
     | 'registration_unavailable'
     | 'no_closed_actions'
+    | 'history_unverified'
     | null;
   window: { kind: 'since_registration'; registration_epoch: number | null };
 };

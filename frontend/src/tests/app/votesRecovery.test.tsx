@@ -193,3 +193,37 @@ test('local tally retry uses canonical proposal detail, retains all cards and ne
     screen.getByText('41 votes on 46 governance actions'),
   ).toBeInTheDocument();
 });
+
+test('labels an empty unverified record as an indexed result, not an outage', () => {
+  const data = {
+    ...votesPage(),
+    history: 'unverified' as const,
+    data: [],
+    totalItems: 0,
+    totalPages: 0,
+  };
+  show({ data });
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'History coverage is unverified',
+  );
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'No eligible actions in the index',
+  );
+  expect(
+    screen.getByText(/Totals and missed votes reflect indexed data only/),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', {
+      name: 'Could not load governance actions',
+    }),
+  ).not.toBeInTheDocument();
+});
+
+test('an unverified locate miss is scoped to the index', () => {
+  show({ target: 'action', absent: true, indexedMiss: true });
+  expect(
+    screen.getByText(
+      'This action was not found in the indexed voting record. History coverage is unverified.',
+    ),
+  ).toBeInTheDocument();
+});

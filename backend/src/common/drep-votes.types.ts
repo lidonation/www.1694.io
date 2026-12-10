@@ -58,6 +58,7 @@ export type DRepVoteLocation<Page> =
   | {
       actionId: string;
       found: false;
+      history?: 'verified' | 'unverified';
       currentPage: null;
       itemsPerPage: typeof DREP_VOTES_PAGE_SIZE;
       page: null;
