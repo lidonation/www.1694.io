@@ -92,6 +92,8 @@ changes.
 
 ### Changed
 
+- DRep analytics take voting-power concentration (top 10, 25, 50 and 100) from the gateway's per-epoch DRep distribution summary instead of reading every DRep's power for each epoch: one gateway request per uncached epoch instead of up to 51. An epoch whose summary has no valid concentration shows a gap in that chart and is retried within a minute (#636).
+
 - Read counted DRep votes for up to 25 answered actions at once when building personalized match scores (#638).
 
 - Proposal searches on `/governance-actions` and `/proposals?query=` read one numbered gateway search page when the window fits the gateway's 50-row limit, and use its total instead of walking a cursor chain (#633). Gateway search replies marked `history: unverified`, as the search contract specifies, are accepted for search only; every other native gateway read still requires verified history.

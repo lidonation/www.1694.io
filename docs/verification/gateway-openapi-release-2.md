@@ -1,6 +1,6 @@
 # Release 2.0 gateway consumer audit
 
-Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 33 have API or worker adapters here and 22 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`; row 41 when #635 took SPO default votes from the tally). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
+Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/0d262de3/wiki/reference/openapi/dbsync-gateway.yaml) at `0d262de3`, rechecked after the final-nine merge (`54776125`) and its review fixes. Of the 55 operations, 32 have API or worker adapters here and 23 have no direct consumer (rows 18 and 20 lost theirs when #628 removed `GET /misc/proposal/:hash/metadata`; row 40 when #636 moved DRep analytics concentration onto the row 39 summary; row 41 when #635 took SPO default votes from the tally). The 55 operations are gateway reads, not 55 frontend pages. This audit concerns the app as a **consumer**; it does not change public app URLs or expose gateway credentials to browsers.
 
 ## Wire boundary
 
@@ -54,8 +54,8 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 36 | `/api/v2/governance/votes` | live | Vote log, action votes, rationale rate, voter histories and notifications |
 | 37 | `/api/v2/governance/anchors/{hash}` | none | Action and DRep rationale anchor reads |
 | 38 | `/api/v2/governance/committee` | none | Governance committee context |
-| 39 | `/api/v2/governance/drep-distribution/{epoch}` | none | DRep analytics distribution summary |
-| 40 | `/api/v2/governance/drep-distribution/{epoch}/dreps` | live | DRep analytics concentration walk |
+| 39 | `/api/v2/governance/drep-distribution/{epoch}` | none | DRep analytics distribution summary and concentration |
+| 40 | `/api/v2/governance/drep-distribution/{epoch}/dreps` | live | — (funding-group seed script only) |
 | 41 | `/api/v2/governance/spo-distribution/{epoch}` | live | — |
 | 42 | `/api/v2/governance/treasury` | none | Analytics treasury snapshots |
 | 43 | `/api/v2/governance/treasury/withdrawals` | live | — |

@@ -189,18 +189,23 @@ recipient read, once.
 - `GatewayDRepDistribution` reads `drep-distribution/{epoch}` for voting power
   (exact lovelace strings: `active_lovelace` as delegated-to-DReps, the two
   always-options, and their total), registered (`dreps`) and active
-  (`active_dreps`) counts. Concentration pages
-  `drep-distribution/{epoch}/dreps` (active `drep1…` rows, at most 50 pages)
-  and is accepted only when the pages sum to the summary's `active_lovelace`.
+  (`active_dreps`) counts. Concentration is the same summary's
+  `concentration` (`top10`…`top100`, percent of `active_lovelace`, ranked by
+  the gateway with the directory's definition, #636); the per-DRep
+  `…/dreps` pages are not read. A summary without a valid `concentration`
+  (missing, null, incomplete, not numeric, out of 0–100 or out of order) keeps
+  its other figures and gives `concentration: null`.
 - Keys `analytics:drep-distribution:v1:{epoch}`; epochs at least two behind
-  the gateway tip are permanent once concentration is complete, otherwise a
+  the gateway tip are permanent once they carry a concentration, otherwise a
   60-second TTL. Reads are coalesced, failed epochs back off for 60 seconds,
   and the window starts at epoch 507 like the actions slice. Missing epochs are
   omitted with reason `gateway_epoch_gap`; when no epoch is available the route
   returns 503.
-- Cost: 1 + ceil(DReps/100) requests per uncached epoch (about 12 on mainnet
-  today), so a cold 73-epoch window is roughly 900 requests once; afterwards
-  only the two near-tip epochs refresh, at most once a minute per process.
+- Cost: one request per uncached epoch, so a cold 73-epoch window is 73
+  requests once; afterwards only the two near-tip epochs, and any epoch still
+  without a concentration, refresh, at most once a minute per process. A
+  gateway that does not serve `concentration` yet therefore costs up to 73
+  requests a minute per process while the page is viewed.
 - `delegatingAddresses` is `unavailable` (`no_gateway_source`): the gateway has
   per-DRep delegator lists only, no per-epoch network-wide distinct count.
 - `turnout` is `unavailable` (`not_migrated`): it needs per-action votes and
