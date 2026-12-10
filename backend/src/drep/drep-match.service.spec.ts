@@ -2,6 +2,7 @@ import { DataSource } from 'typeorm';
 import { Cip179Surveys1796425200000 } from '../migrations/1796425200000-Cip179Surveys';
 import { bech32 } from 'bech32';
 import { expect, it, vi } from 'vitest';
+import { canonicalActionId } from '../governance/action-id';
 import { DrepMatchService } from './drep-match.service';
 
 const stake = bech32.encode(
@@ -9,7 +10,7 @@ const stake = bech32.encode(
   bech32.toWords(Buffer.from(`e0${'aa'.repeat(28)}`, 'hex')),
 );
 const hash = 'bb'.repeat(32);
-const actions = Array.from({ length: 6 }, (_, index) => ({
+const actions = Array.from({ length: 26 }, (_, index) => ({
   id: `action-${index}`,
   action: `${hash}#${index}`,
   expiry: 10,
@@ -18,12 +19,12 @@ const actions = Array.from({ length: 6 }, (_, index) => ({
   slot: '30',
   answers: [{ tag: 1, question: 0, option: index % 3 }],
 }));
-function fixture(source?: DataSource) {
+function fixture(source?: DataSource, count = 6) {
   const query = vi.fn(async (sql: string) => {
     if (sql.includes('cip179_index_state'))
       return [{ slot: '40', block_hash: hash }];
-    if (sql.includes('cip179_responses')) return actions;
-    return actions.map(({ index }) => ({
+    if (sql.includes('cip179_responses')) return actions.slice(0, count);
+    return actions.slice(0, count).map(({ index }) => ({
       tx_hash: hash,
       survey_index: index,
       end_epoch: 10,
@@ -43,28 +44,24 @@ function fixture(source?: DataSource) {
     .mockResolvedValue({ hash: 'cc'.repeat(32), slot: 45, epoch: 5 });
   const getBlock = vi.fn().mockResolvedValue({ hash, slot: 40, epoch: 5 });
   const readGatewayGovernance = vi.fn(
-    async (
-      _: string,
-      { proposal, after }: { proposal: string; after?: string },
-    ) => {
-      const index = Number(proposal.split('-').at(-1));
-      const choice = ['yes', 'no', 'abstain'][index % 3];
-      const row = (voter: string, vote: string, counted = true) => ({
-        proposal_id: proposal,
-        voter_role: 'drep',
-        voter,
-        vote,
-        counted,
-      });
-      return after
-        ? { block_height: 1, slot: 45, data: index < 3 ? [row('c', 'no')] : [] }
-        : {
-            block_height: 1,
-            slot: 45,
-            next_cursor: 'next',
-            data: [row('a', 'no', false), row('a', choice), row('b', 'yes')],
-          };
-    },
+    async (_: string, { ids }: { ids?: string }) => ({
+      block_height: 1,
+      slot: 45,
+      next_cursor: null as string | null | undefined,
+      data: (ids ?? '')
+        .split(',')
+        .filter(Boolean)
+        .flatMap((action) => {
+          const index = Number(action.split('#')[1]);
+          const proposal_id = canonicalActionId(action);
+          const choice = ['yes', 'no', 'abstain'][index % 3];
+          return [
+            { proposal_id, voter: 'a', vote: choice },
+            { proposal_id, voter: 'b', vote: 'yes' },
+            ...(index < 3 ? [{ proposal_id, voter: 'c', vote: 'no' }] : []),
+          ];
+        }),
+    }),
   );
   return {
     query,
@@ -78,7 +75,7 @@ function fixture(source?: DataSource) {
   };
 }
 
-it('joins six signals across vote pages, excludes superseded votes and counts Abstain', async () => {
+it('preserves the six-signal fixture scores, including Abstain', async () => {
   const { query, service } = fixture();
   expect(await service.read(stake)).toEqual(
     new Map([
@@ -108,46 +105,111 @@ it('does not fetch votes if the cursor block sits at another slot', async () => 
   expect(readGatewayGovernance).not.toHaveBeenCalled();
 });
 
-it('refuses partial rankings on a vote snapshot change', async () => {
-  const { readGatewayGovernance, service } = fixture();
-  readGatewayGovernance.mockResolvedValueOnce({
-    block_height: 2,
-    slot: 46,
-    next_cursor: 'other',
-    data: [],
+it('reads ten answered actions in one compact call', async () => {
+  const { readGatewayGovernance, service } = fixture(undefined, 10);
+  expect((await service.read(stake))?.get('a')).toEqual({
+    percentage: 100,
+    matchedActions: 10,
+    sharedActions: 10,
   });
-  await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+  expect(readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+    'votes/latest',
+    {
+      ids: actions
+        .slice(0, 10)
+        .map(({ action }) => action)
+        .join(','),
+    },
+    expect.any(AbortSignal),
+  );
 });
 
-it('rejects different chain points across actions even without pagination', async () => {
-  const { readGatewayGovernance, service } = fixture();
-  readGatewayGovernance.mockImplementation(async (_, { proposal }) => ({
-    block_height: proposal.endsWith('-0') ? 1 : 2,
-    slot: proposal.endsWith('-0') ? 45 : 46,
-    data: [],
-  }));
-  await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+it('does not request votes for an empty answer set', async () => {
+  const { readGatewayGovernance, service } = fixture(undefined, 0);
+  await expect(service.read(stake)).resolves.toBeUndefined();
+  expect(readGatewayGovernance).not.toHaveBeenCalled();
 });
 
-it('rejects a gateway snapshot older than the verified signal cursor', async () => {
+it('keeps all answers beyond the gateway limit of 25', async () => {
+  const { readGatewayGovernance, service } = fixture(undefined, 26);
+  expect((await service.read(stake))?.get('a')?.sharedActions).toBe(26);
+  expect(
+    readGatewayGovernance.mock.calls.map(([, { ids }]) => ids?.split(',')),
+  ).toEqual([
+    actions.slice(0, 25).map(({ action }) => action),
+    [actions[25].action],
+  ]);
+});
+
+it.each([
+  { slot: 46, block_height: 1 },
+  { slot: 45, block_height: 2 },
+])('refuses a second batch at a different chain point: %j', async (point) => {
+  const { readGatewayGovernance, service } = fixture(undefined, 26);
+  const empty = { next_cursor: null, data: [] };
+  readGatewayGovernance
+    .mockResolvedValueOnce({ ...empty, slot: 45, block_height: 1 })
+    .mockResolvedValueOnce({ ...empty, ...point });
+  await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+  expect(readGatewayGovernance).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  { slot: 39, next_cursor: null },
+  { slot: 45, next_cursor: 'unexpected' },
+  { slot: 45, next_cursor: undefined },
+])('rejects a stale or incomplete vote response: %j', async (envelope) => {
   const { readGatewayGovernance, service } = fixture();
   readGatewayGovernance.mockResolvedValue({
     block_height: 1,
-    slot: 39,
     data: [],
+    ...envelope,
+  });
+  await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+  expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
+});
+
+const countedVote = {
+  proposal_id: canonicalActionId(actions[0].action),
+  voter: 'a',
+  vote: 'yes',
+};
+it.each([
+  {
+    reason: 'unrequested action',
+    rows: [
+      { ...countedVote, proposal_id: canonicalActionId(actions[6].action) },
+    ],
+  },
+  { reason: 'duplicate vote', rows: [countedVote, countedVote] },
+  { reason: 'invalid choice', rows: [{ ...countedVote, vote: 'invalid' }] },
+])('rejects invalid compact vote data: $reason', async ({ rows }) => {
+  const { readGatewayGovernance, service } = fixture();
+  readGatewayGovernance.mockResolvedValue({
+    block_height: 1,
+    slot: 45,
+    next_cursor: null,
+    data: rows,
   });
   await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
 });
 
-it('rejects a slot change even when block height stays unchanged', async () => {
+it('returns no scores when the answered actions have no counted votes', async () => {
   const { readGatewayGovernance, service } = fixture();
-  readGatewayGovernance.mockImplementation(async (_, { after }) => ({
+  readGatewayGovernance.mockResolvedValue({
     block_height: 1,
-    slot: after ? 46 : 45,
-    next_cursor: after ? undefined : 'next',
+    slot: 45,
+    next_cursor: null,
     data: [],
-  }));
+  });
+  await expect(service.read(stake)).resolves.toEqual(new Map());
+});
+
+it('does not fall back to vote history when the compact route is unavailable', async () => {
+  const { readGatewayGovernance, service } = fixture();
+  readGatewayGovernance.mockRejectedValue(new Error('unavailable'));
   await expect(service.read(stake)).rejects.toMatchObject({ status: 503 });
+  expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
 });
 
 const databaseUrl = process.env.METRICS_TEST_DATABASE_URL;
