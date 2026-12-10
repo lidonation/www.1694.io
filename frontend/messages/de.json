@@ -1402,6 +1402,7 @@
     "status": {
       "voting_open": "Abstimmung offen bis Epoche {epoch}",
       "votingOpen": "Abstimmung offen",
+      "pending": "Ergebnis ausstehend",
       "ratified": "Ratifiziert",
       "enacted": "In Kraft",
       "expired": "Abgelaufen",
@@ -2219,6 +2220,7 @@
     "queryCount": "{count, plural, one {# Ergebnis} other {# Ergebnisse}} für „{query}“",
     "date": {
       "voting": "Abstimmung endet in Epoche {epoch, number, ::group-off}",
+      "pending": "Abstimmung endete in Epoche {epoch, number, ::group-off}",
       "ratified": "Ratifiziert in Epoche {epoch, number, ::group-off}",
       "enacted": "In Kraft gesetzt in Epoche {epoch, number, ::group-off}",
       "expired": "Abgelaufen in Epoche {epoch, number, ::group-off}",

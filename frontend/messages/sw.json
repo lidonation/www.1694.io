@@ -1402,6 +1402,7 @@
     "status": {
       "voting_open": "Upigaji kura uko wazi hadi epoch {epoch}",
       "votingOpen": "Upigaji kura uko wazi",
+      "pending": "Matokeo yanasubiriwa",
       "ratified": "Imeidhinishwa",
       "enacted": "Imetekelezwa",
       "expired": "Imeisha muda",
@@ -2219,6 +2220,7 @@
     "queryCount": "{count, plural, one {Matokeo #} other {Matokeo #}} kwa “{query}”",
     "date": {
       "voting": "Upigaji kura unaisha katika epoch {epoch, number, ::group-off}",
+      "pending": "Upigaji kura uliisha katika epoch {epoch, number, ::group-off}",
       "ratified": "Imeidhinishwa katika epoch {epoch, number, ::group-off}",
       "enacted": "Imetekelezwa katika epoch {epoch, number, ::group-off}",
       "expired": "Imeisha muda katika epoch {epoch, number, ::group-off}",

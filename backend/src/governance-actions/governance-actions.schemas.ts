@@ -18,8 +18,13 @@ export const governanceActionTypeSchema = z.enum(
     ...PublicGovernanceActionType[],
   ],
 );
+/**
+ * `pending`: voting has closed but the chain has not recorded the outcome yet.
+ * An action can still be ratified at the boundary after its last voting epoch.
+ */
 export const governanceActionStatusSchema = z.enum([
   'voting',
+  'pending',
   'ratified',
   'enacted',
   'expired',

@@ -4,7 +4,6 @@ import { DataSource } from 'typeorm';
 import {
   GatewayActions,
   actionRef,
-  actionStatus,
   mapBounded,
   type GatewayAction,
 } from 'src/governance/gateway-actions';
@@ -43,18 +42,25 @@ function statusPoint(row: Row): { epoch: number | null; atEnd: boolean } {
       return row.expired_epoch === null
         ? { epoch: row.expiration, atEnd: true }
         : { epoch: row.expired_epoch, atEnd: false };
+    // Voting, or voting closed at the end of its last epoch (pending).
     default:
       return { epoch: row.expiration, atEnd: true };
   }
 }
 
-function listLifecycle(
-  status: GovernanceActionStatus | 'voting_open' | 'unknown',
-  row: GatewayAction,
-  epoch: number,
-  historical = false,
-): GovernanceActionStatus {
-  if (status === 'unknown') return actionStatus(row, epoch, historical);
+type GatewayStatus =
+  | Exclude<GovernanceActionStatus, 'voting' | 'pending'>
+  | 'voting_open'
+  | 'unknown';
+
+/** The gateway's `unknown` is a closed vote whose outcome is not on chain yet. */
+function gatewayStatus(status: GovernanceActionStatus): GatewayStatus {
+  if (status === 'voting') return 'voting_open';
+  return status === 'pending' ? 'unknown' : status;
+}
+
+function listLifecycle(status: GatewayStatus): GovernanceActionStatus {
+  if (status === 'unknown') return 'pending';
   return status === 'voting_open' ? 'voting' : status;
 }
 
@@ -71,7 +77,7 @@ export class GovernanceActionsService {
 
   async list(query: GovernanceActionsQuery): Promise<GovernanceActionsPage> {
     const type = query.type ? governanceActionTypes[query.type] : undefined;
-    const status = query.status === 'voting' ? 'voting_open' : query.status;
+    const status = query.status && gatewayStatus(query.status);
     const search = query.q.trim()
       ? await this.gateway.searchProposals(
           query.q,
@@ -100,7 +106,7 @@ export class GovernanceActionsService {
     const page: Row[] = browse
       ? browse.rows.map((row) => ({
           ...row,
-          lifecycle: listLifecycle(row.status, row, browse.epoch),
+          lifecycle: listLifecycle(row.status),
         }))
       : search.hits.map((hit) => {
           const row = found?.get(actionRef(hit));
@@ -109,7 +115,7 @@ export class GovernanceActionsService {
           return {
             ...row,
             id: hit.id,
-            lifecycle: listLifecycle(hit.status, row, search.epoch, true),
+            lifecycle: listLifecycle(hit.status),
           };
         });
     const points = page.map(statusPoint);

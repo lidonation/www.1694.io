@@ -1402,6 +1402,7 @@
     "status": {
       "voting_open": "Mở bỏ phiếu đến epoch {epoch}",
       "votingOpen": "Đang mở bỏ phiếu",
+      "pending": "Đang chờ kết quả",
       "ratified": "Đã phê chuẩn",
       "enacted": "Đã ban hành",
       "expired": "Đã hết hạn",
@@ -2219,6 +2220,7 @@
     "queryCount": "{count, plural, one {# kết quả} other {# kết quả}} cho “{query}”",
     "date": {
       "voting": "Bỏ phiếu kết thúc ở epoch {epoch, number, ::group-off}",
+      "pending": "Bỏ phiếu đã kết thúc ở epoch {epoch, number, ::group-off}",
       "ratified": "Phê chuẩn ở epoch {epoch, number, ::group-off}",
       "enacted": "Ban hành ở epoch {epoch, number, ::group-off}",
       "expired": "Hết hạn ở epoch {epoch, number, ::group-off}",

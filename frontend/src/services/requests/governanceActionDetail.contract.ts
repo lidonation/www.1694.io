@@ -9,7 +9,8 @@ const epoch = count.nullable();
 const date = z.iso.datetime().nullable();
 const point = z.object({ epoch, date });
 export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
-  status: z.enum(actionStatuses),
+  // Only the list reports `pending`; the record resolves its own lifecycle.
+  status: z.enum(actionStatuses).exclude(['pending']),
   isMandate: z.boolean(),
   submissionEpoch: epoch,
   submissionDate: date,

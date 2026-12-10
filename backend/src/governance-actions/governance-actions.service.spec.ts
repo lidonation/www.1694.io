@@ -158,7 +158,7 @@ describe('GovernanceActionsService.list', () => {
     const { service, gateway } = setup(four().reverse());
     const page = await service.list(query());
     expect(page.data.map((r) => [r.id, r.status])).toEqual([
-      ['gov_action4', 'expired'],
+      ['gov_action4', 'pending'],
       ['gov_action3', 'enacted'],
       ['gov_action2', 'voting'],
       ['gov_action1', 'voting'],
@@ -181,6 +181,12 @@ describe('GovernanceActionsService.list', () => {
       statusDate: '2026-02-02T00:00:00.000Z',
       expirationEpoch: null,
       expirationDate: null,
+    });
+    // Voting closed in 1199 and the outcome is not on chain yet.
+    expect(page.data[0]).toMatchObject({
+      statusEpoch: 1199,
+      statusDate: '2026-02-05T00:00:00.000Z',
+      expirationEpoch: null,
     });
     expect(page.data[0].withdrawalTotalLovelace).toBe('901');
     expect(page).toMatchObject({
@@ -241,6 +247,16 @@ describe('GovernanceActionsService.list', () => {
       expect(gateway.searchProposals).not.toHaveBeenCalled();
     },
   );
+
+  it('reads a pending filter as the gateway unknown status', async () => {
+    const pending = action(4, { expiration: 1199, status: 'unknown' });
+    const { service, gateway } = setup([pending]);
+    const page = await service.list(query({ status: 'pending' }));
+    expect(page.data.map((r) => r.status)).toEqual(['pending']);
+    expect(gateway.browseProposals).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'unknown' }),
+    );
+  });
 
   it('uses the gateway search order, filters, total and title without rescanning anchors', async () => {
     const { service, gateway } = setup(four());
