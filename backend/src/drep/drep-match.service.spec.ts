@@ -44,7 +44,7 @@ function fixture(source?: DataSource, count = 6) {
     .mockResolvedValue({ hash: 'cc'.repeat(32), slot: 45, epoch: 5 });
   const getBlock = vi.fn().mockResolvedValue({ hash, slot: 40, epoch: 5 });
   const readGatewayGovernance = vi.fn(
-    async (
+    (
       _: string,
       { ids }: { ids?: string },
     ): Promise<{
@@ -52,24 +52,25 @@ function fixture(source?: DataSource, count = 6) {
       slot: number;
       next_cursor: string | null | undefined;
       data: { proposal_id: string; voter: string; vote: string }[];
-    }> => ({
-      block_height: 1,
-      slot: 45,
-      next_cursor: null,
-      data: (ids ?? '')
-        .split(',')
-        .filter(Boolean)
-        .flatMap((action) => {
-          const index = Number(action.split('#')[1]);
-          const proposal_id = canonicalActionId(action);
-          const choice = ['yes', 'no', 'abstain'][index % 3];
-          return [
-            { proposal_id, voter: 'a', vote: choice },
-            { proposal_id, voter: 'b', vote: 'yes' },
-            ...(index < 3 ? [{ proposal_id, voter: 'c', vote: 'no' }] : []),
-          ];
-        }),
-    }),
+    }> =>
+      Promise.resolve({
+        block_height: 1,
+        slot: 45,
+        next_cursor: null,
+        data: (ids ?? '')
+          .split(',')
+          .filter(Boolean)
+          .flatMap((action) => {
+            const index = Number(action.split('#')[1]);
+            const proposal_id = canonicalActionId(action);
+            const choice = ['yes', 'no', 'abstain'][index % 3];
+            return [
+              { proposal_id, voter: 'a', vote: choice },
+              { proposal_id, voter: 'b', vote: 'yes' },
+              ...(index < 3 ? [{ proposal_id, voter: 'c', vote: 'no' }] : []),
+            ];
+          }),
+      }),
   );
   return {
     query,
