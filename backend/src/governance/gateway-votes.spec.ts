@@ -555,7 +555,7 @@ describe('action tallies from the Cardano gateway', () => {
         page: 3,
         limit: 10,
         total: 21,
-        counts: { yes: 0, no: 1, abstain: 20 },
+        counts: { yes: 0, no: 21, abstain: 0 },
       }),
     );
     await expect(
@@ -570,7 +570,7 @@ describe('action tallies from the Cardano gateway', () => {
     ).resolves.toEqual({
       rows: [row],
       total: 21,
-      counts: { yes: 0, no: 1, abstain: 20 },
+      counts: { yes: 0, no: 21, abstain: 0 },
     });
     expect(f.read).toHaveBeenCalledExactlyOnceWith(`proposals/${TX}/0/voters`, {
       role: 'drep',
@@ -599,6 +599,14 @@ describe('action tallies from the Cardano gateway', () => {
       ).rejects.toThrow('Unexpected action voters page');
     }
     f.read.mockResolvedValueOnce(voters([yes]));
+    await expect(
+      f.service.actionVoters(a, { role: 'drep', vote: 'no' }),
+    ).rejects.toThrow('Unexpected action voters page');
+    // A choice filter applies to the counts too, so other choices count zero.
+    const no = voter('drep', 'drep1x', 'no');
+    f.read.mockResolvedValueOnce(
+      voters([no], { total: 2, counts: { yes: 1, no: 1, abstain: 0 } }),
+    );
     await expect(
       f.service.actionVoters(a, { role: 'drep', vote: 'no' }),
     ).rejects.toThrow('Unexpected action voters page');
