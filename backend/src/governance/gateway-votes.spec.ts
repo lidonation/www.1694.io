@@ -70,7 +70,14 @@ const tally = (a: GatewayAction, overrides: Record<string, unknown> = {}) => ({
   },
   spo: {
     votes: { yes: 2, no: 0, abstain: 0 },
-    lovelace: { yes: '500', no: '0', abstain: '0', not_voted: '500' },
+    lovelace: {
+      yes: '500',
+      no: '0',
+      abstain: '0',
+      not_voted: '500',
+      always_abstain: '0',
+      always_no_confidence: '0',
+    },
   },
   constitutional_committee: { yes: 1, no: 0, abstain: 0 },
   ...overrides,
@@ -124,7 +131,6 @@ function setup(
   votes: GatewayVote[] = [],
   options: {
     tallies?: (a: GatewayAction) => unknown;
-    pools?: unknown[];
     major?: number;
     cache?: ChainCache;
   } = {},
@@ -176,8 +182,6 @@ function setup(
           ),
         );
       }
-      if (route.startsWith('spo-distribution/'))
-        return Promise.resolve(envelope(options.pools ?? []));
       return Promise.reject(new Error(`unexpected ${route}`));
     },
   );
@@ -343,29 +347,110 @@ describe('action tallies from the Cardano gateway', () => {
     expect(committee).toMatchObject({ seatedYes: 0, seatedNo: 2 });
   });
 
-  it('splits silent pool stake by default vote, cached for a closed epoch', async () => {
-    const a = action(0);
-    const pool = (n: number, power: string, d: string) => ({
-      pool_id: `pool${n}`,
-      stake: power,
-      voting_power: power,
-      reward_account: null,
-      reward_account_drep: null,
-      default_vote: d,
+  it('takes silent pool defaults from the tally alone, without reading pools or SPO votes', async () => {
+    const silent = (a: GatewayAction) =>
+      tally(a, {
+        spo: {
+          votes: { yes: 2, no: 0, abstain: 0 },
+          lovelace: {
+            yes: '500',
+            no: '0',
+            abstain: '0',
+            not_voted: '500',
+            always_abstain: '200',
+            always_no_confidence: '100',
+          },
+        },
+      });
+    const info = action(0);
+    const motion = action(1, { governance_type: 'no_confidence' });
+    const f = setup([info, motion], [], { tallies: silent });
+    const result = await f.service.tallies([info.id, motion.id]);
+    const spo = (id: string) =>
+      result.get(id)?.tallies.find((t) => t.body === 'spo');
+    // Not a motion: always-no-confidence pools count no, always-abstain pools
+    // drop out, the other 200 silent lovelace count no.
+    expect(spo(info.id)).toMatchObject({
+      yesPercentage: 62.5,
+      noPercentage: 37.5,
     });
-    const f = setup([a], [vote(a, 'spo', 'pool1', 'yes', 15, 1)], {
-      pools: [
-        pool(1, '500', 'no'),
-        pool(2, '200', 'abstain'),
-        pool(3, '100', 'no_confidence'),
-        pool(4, '200', 'no'),
-      ],
+    // A motion of no confidence counts the always-no-confidence pools as yes.
+    expect(spo(motion.id)).toMatchObject({
+      yesPercentage: 75,
+      noPercentage: 25,
+    });
+    expect(f.routes().filter((r) => r.endsWith('/tally'))).toEqual([
+      `proposals/${TX}/0/tally`,
+      `proposals/${TX}/1/tally`,
+    ]);
+    expect(
+      f
+        .routes()
+        .filter((r) => r.startsWith('spo-distribution') || r === 'votes:spo'),
+    ).toEqual([]);
+  });
+
+  it('leaves pool percentages unavailable when the tally has no pool defaults, and reads nothing else', async () => {
+    const a = action(0);
+    const f = setup([a], [], {
+      tallies: (x) =>
+        tally(x, {
+          spo: {
+            votes: { yes: 2, no: 0, abstain: 0 },
+            lovelace: { yes: '500', no: '0', abstain: '0', not_voted: '500' },
+          },
+        }),
+    });
+    const t = (await f.service.tallies([a.id])).get(a.id);
+    expect(t).toMatchObject({ spo_yes_count: 2, drep_yes_count: 3 });
+    expect(t?.tallies.find((b) => b.body === 'spo')).toMatchObject({
+      yesPercentage: null,
+      noPercentage: null,
+    });
+    expect(
+      f
+        .routes()
+        .filter((r) => r.startsWith('spo-distribution') || r === 'votes:spo'),
+    ).toEqual([]);
+    // A closed tally without pool defaults is not kept for good: a gateway
+    // that later gives them is read again.
+    expect(f.store.has(`tally:v2:${actionRef(a)}`)).toBe(false);
+  });
+
+  it('needs no pool defaults when no pool stake is silent', async () => {
+    const a = action(0);
+    const f = setup([a], [], {
+      tallies: (x) =>
+        tally(x, {
+          spo: {
+            votes: { yes: 2, no: 0, abstain: 0 },
+            lovelace: { yes: '600', no: '400', abstain: '0', not_voted: '0' },
+          },
+        }),
     });
     const spo = (await f.service.tallies([a.id]))
       .get(a.id)
       ?.tallies.find((t) => t.body === 'spo');
-    expect(spo).toMatchObject({ yesPercentage: 62.5, noPercentage: 37.5 });
-    expect(f.store.has('spo-distribution:17')).toBe(true);
+    expect(spo).toMatchObject({ yesPercentage: 60, noPercentage: 40 });
+    expect(f.store.has(`tally:v2:${actionRef(a)}`)).toBe(true);
+  });
+
+  it('re-reads a closed tally cached before the gateway gave pool defaults', async () => {
+    const a = action(0);
+    const f = setup([a]);
+    const legacy = tally(a, {
+      spo: {
+        votes: { yes: 2, no: 0, abstain: 0 },
+        lovelace: { yes: '500', no: '0', abstain: '0', not_voted: '500' },
+      },
+    });
+    f.store.set(`tally:${actionRef(a)}`, legacy);
+    const spo = (await f.service.tallies([a.id]))
+      .get(a.id)
+      ?.tallies.find((t) => t.body === 'spo');
+    expect(spo?.yesPercentage).toBe(50);
+    expect(f.routes()).toContain(`proposals/${TX}/0/tally`);
+    expect(f.store.has(`tally:v2:${actionRef(a)}`)).toBe(true);
   });
 
   it('reads one action vote page and preserves the opaque continuation', async () => {

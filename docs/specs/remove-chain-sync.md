@@ -165,7 +165,7 @@ Native `/api/v2/governance` routes return an envelope with `epoch`,
 | DRep history and timeline | `GET /api/v2/governance/dreps/{id}/history`, `…/dreps/{id}/timeline` |
 | DRep delegators | `GET /api/v2/governance/dreps/{id}/delegators` |
 | Delegator stake and delegation history, voter chain history | `GET /api/v2/governance/stake/{stake_address}/history`, `…/delegations` |
-| SPO power and default votes | `GET /api/v2/governance/spo-distribution/{epoch}`, `GET /api/v0/governance/voting-power/spo/{id}` |
+| SPO power and default votes | `GET /api/v0/governance/voting-power/spo/{id}`; an action's SPO default votes come from its tally (`spo.lovelace.always_abstain`, `always_no_confidence`), not `spo-distribution/{epoch}` (#635) |
 | Tip, epoch boundaries | `GET /api/v2/governance/tip` |
 
 **Aggregates.** Analytics series, governance-action sorts, voter impact and
