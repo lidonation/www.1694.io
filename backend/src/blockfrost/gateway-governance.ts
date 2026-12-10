@@ -32,7 +32,7 @@ export class GatewayGovernanceUnavailable extends Error {
 
 /** The live list reads we consume must not turn a missing continuation into EOF. */
 const liveList =
-  /^(?:votes|proposals|spo-distribution\/\d+|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
+  /^(?:votes|proposals|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|search)$/;
 
 export function gatewayEnvelope<T>(
   route: string,
