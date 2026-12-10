@@ -26,11 +26,18 @@ constitution and spec directory are not present in this checkout. See also
 - **R4 — Do not infer historical totals from latest votes.** G8 reports the
   latest vote and at most one previous revision, not the complete history
   needed at lifecycle boundaries. No new claim of complete delegation history.
-- **R5 — Direct DRep Impact stays unchanged.** `drep-voting-record/{id}`
-  includes missed actions and has no filter for all cast choices together.
-  It cannot reproduce the direct cast-only page and counts. The Votes tab and
-  profile participation already use the voting record. Direct DRep Impact
-  still uses its existing gateway `votes` reader and bounded memo.
+- **R5 — Direct DRep Impact reads just the requested page.** The voting
+  record mixes missed actions into its order and has no single filter for
+  every cast choice, but each `vote=` filtered list is cast-only and in the
+  record's order (vote time newest first, then action transaction hash and
+  index). Direct Impact reads the three lists only as deep as
+  `offset + limit`, merges them and takes the page; the total is the sum of
+  the three `total_items`. The `votes` history walk and its in-memory memo are
+  deleted. Same-time votes now follow the record's tie order instead of the
+  action ID. An unknown DRep (`404`) has no votes; reads that disagree on the
+  tip epoch, a total, the order or an action's choice answer `503`, since the
+  gateway does not pin reads across requests. An action the action list does
+  not have yet keeps the record's lifecycle fields with no metadata URL.
 
 ## Rollout
 
@@ -38,6 +45,11 @@ Verify G8 on Preview and mainnet (`stakeHistory` enabled). On Preview, compare
 Impact for a stake address with multiple DRep delegation periods and one with
 an automatic option. Check pagination, the DRep filter and the action/DRep
 summaries. The reader does not fall back to per-DRep histories if G8 is missing.
+
+For direct DRep Impact, open an active DRep's Impact on Preview and check that
+the total matches the Votes tab's cast count (yes + no + abstain), that the
+first and a later page are newest first with no repeats across the boundary,
+and that an unknown `drep1…` shows an empty Impact rather than an error.
 
 [app-ticket]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/630
 [prior]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/1033
