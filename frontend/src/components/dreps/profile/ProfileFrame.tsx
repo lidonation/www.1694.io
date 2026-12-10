@@ -10,6 +10,7 @@ import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import { Alert } from '@/components/ui/Alert';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
 import { Icon } from '@/components/ui/Icon';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { cx, focusRing } from '@/components/ui/classes';
@@ -89,22 +90,24 @@ export function ProfileFrame({
   const overview = tab === 'profile' && dRep;
 
   return (
-    <div
+    <BreadcrumbNoticeFrame
       data-profile-frame=""
       data-content-reveal
       className="text-text-primary gap-space-5 py-space-6 flex min-w-0 flex-col"
+      trail={
+        <Breadcrumbs
+          items={[
+            { label: system('home'), href: routes.home },
+            {
+              label: system('dreps'),
+              href: directory.href,
+              onClick: directory.onClick,
+            },
+            { label: name, sourceLanguage: language },
+          ]}
+        />
+      }
     >
-      <Breadcrumbs
-        items={[
-          { label: system('home'), href: routes.home },
-          {
-            label: system('dreps'),
-            href: directory.href,
-            onClick: directory.onClick,
-          },
-          { label: name, sourceLanguage: language },
-        ]}
-      />
       <div className="gap-space-3 flex min-w-0 flex-col items-start">
         <Link
           href={directory.href}
@@ -171,6 +174,6 @@ export function ProfileFrame({
           )}
         </>
       )}
-    </div>
+    </BreadcrumbNoticeFrame>
   );
 }

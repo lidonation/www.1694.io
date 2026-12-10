@@ -2,10 +2,11 @@
 
 import { useLocale, useNow, useTranslations } from 'next-intl';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from '@/navigation';
 import { Alert } from '@/components/ui/Alert';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Menu } from '@/components/ui/Menu';
@@ -142,14 +143,34 @@ export function AnalyticsFrame({
     );
   }
 
+  let sourceNotice: ReactNode = null;
+  if (data.status === 'ready')
+    sourceNotice = (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <MetricsSource metrics={data.metrics} now={now} stale={stale} />
+      </div>
+    );
+  if (data.status === 'loading')
+    sourceNotice = (
+      <div
+        className="flex min-h-6 flex-wrap items-center gap-3"
+        aria-hidden="true"
+      >
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-4 w-40" />
+      </div>
+    );
+
   return (
     <div className="pt-space-6 pb-space-9" data-analytics="">
-      <Breadcrumbs
-        items={[
-          { label: shell('home'), href: '/' },
-          { label: shell('analytics') },
-        ]}
-      />
+      <BreadcrumbRow notices={sourceNotice}>
+        <Breadcrumbs
+          items={[
+            { label: shell('home'), href: '/' },
+            { label: shell('analytics') },
+          ]}
+        />
+      </BreadcrumbRow>
       <div className="mt-space-7 max-w-[45rem]">
         <h1 className="type-title-xl text-text-primary">
           {shell('analytics')}
@@ -159,19 +180,6 @@ export function AnalyticsFrame({
         </p>
       </div>
       <h2 className="sr-only">{t(`tabs.${tab}`)}</h2>
-      {data.status === 'ready' ? (
-        <div className="mt-space-5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <MetricsSource metrics={data.metrics} now={now} stale={stale} />
-        </div>
-      ) : data.status === 'loading' ? (
-        <div
-          className="mt-space-5 flex min-h-6 items-center gap-3"
-          aria-hidden="true"
-        >
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-4 w-40" />
-        </div>
-      ) : null}
       <AnalyticsNavigation tab={tab} tabs={tabs} query={address.query} />
       {data.status === 'error' ? (
         <div className="mt-space-5 max-w-[45rem]">

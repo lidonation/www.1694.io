@@ -9,6 +9,8 @@ import {
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
+import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { VotesTab, VotingRecord } from '@/components/votes/VotesTab';
 import axiosInstance from '@/services/axiosInstance';
 import messages from '../../../messages/en.json';
@@ -284,10 +286,27 @@ test('unknown source freshness is explicit, never a made-up date or epoch', () =
     ...opening(),
     page: { ...votesPage(3), updatedAt: null, epoch: null, chainEpoch: null },
   };
-  const { container } = show(<VotesTab drepId={VOTES_DREP} opening={seed} />);
-  expect(screen.getByText(messages.timeline.unknownUpdate)).toBeInTheDocument();
-  expect(container.querySelector('time')).toBeNull();
-  expect(screen.getByText(messages.feedback.preview)).toBeInTheDocument();
+  const frame = (children: React.ReactNode) => (
+    <BreadcrumbNoticeFrame trail={<Breadcrumbs items={[{ label: 'DRep' }]} />}>
+      {children}
+    </BreadcrumbNoticeFrame>
+  );
+  const { container, rerenderContent } = show(
+    frame(<VotesTab drepId={VOTES_DREP} opening={seed} />),
+  );
+  const notices = container.querySelector<HTMLElement>(
+    '[data-breadcrumb-notices]',
+  );
+  expect(notices).toContainElement(
+    screen.getByText(messages.timeline.unknownUpdate),
+  );
+  expect(notices).toContainElement(screen.getByText(messages.feedback.preview));
+  expect(notices?.querySelector('time')).toBeNull();
+  expect(
+    screen.getByRole('navigation', { name: 'Breadcrumb' }),
+  ).not.toContainElement(notices);
+  rerenderContent(frame(<p>Another profile tab</p>));
+  expect(notices).toBeEmptyDOMElement();
 });
 
 test('the reset-styled actions list retains list semantics in Safari', () => {

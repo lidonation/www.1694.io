@@ -10,7 +10,6 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { useGetDRepGovActionsVotesQuery } from '@/hooks/useGetDRepGovActionsVotesQuery';
 import { convertDrepPhraseToCIP105 } from '@/lib';
 import { actionAnchorId, drepVoteReference } from '@/lib/governanceReference';
@@ -29,7 +28,7 @@ import { GovernanceReferenceCard } from '@/components/governance/GovernanceRefer
 import { GovernanceTallyRecovery } from '@/components/governance/GovernanceTallyRecovery';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { Pagination } from '@/components/ui/Pagination';
-import { NetworkLabel } from '@/components/ui/NetworkLabel';
+import { ChainSourceNotice } from '@/components/timeline/ChainSourceNotice';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { Alert } from '@/components/ui/Alert';
@@ -436,15 +435,7 @@ export function VotesComposition({
       className="text-text-primary flex min-w-0 flex-col gap-4"
       aria-label={t('title')}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="type-caption-strong bg-status-info-bg text-status-info rounded-pill px-3 py-1">
-          {timeline('source', { network: CONFIGURED_NETWORK })}
-        </span>
-        {CONFIGURED_NETWORK === 'preview' ? (
-          <NetworkLabel network="preview" />
-        ) : null}
-        <p className="type-caption text-text-secondary">{update}</p>
-      </div>
+      <ChainSourceNotice update={update} />
       <h2
         tabIndex={-1}
         data-votes-heading=""

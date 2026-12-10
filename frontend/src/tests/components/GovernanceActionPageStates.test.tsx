@@ -92,11 +92,13 @@ test('source sits opposite the breadcrumbs with epoch, update date and the API s
       aside={<ActionSource network="preview" freshness={freshness} stale />}
     />,
   );
-  const row = container.querySelector('nav')!.parentElement!.parentElement!;
+  const row = container.querySelector('[data-breadcrumb-row]')!;
+  const notices = row.querySelector('[data-breadcrumb-notices]')!;
   const source = container.querySelector('[data-action-source]')!;
-  expect(source.parentElement).toBe(row);
-  expect(row.lastElementChild).toBe(source);
-  expect(row).toHaveClass('justify-between');
+  expect(row).toContainElement(container.querySelector('nav'));
+  expect(source.parentElement).toBe(notices);
+  expect(row.lastElementChild).toBe(notices);
+  expect(notices).toHaveClass('ms-auto');
   expect(source).toHaveTextContent('Source: Cardano preview');
   expect(source).toHaveTextContent(/Epoch 643 · updated .*2026/);
   expect(source).toHaveTextContent('Data may be stale');

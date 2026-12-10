@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useVoterDataByIdentityQuery } from '@/hooks/useGetVoterDataByIdentityQuery';
 import { useAuth } from '@/context/authContext';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -108,14 +109,18 @@ export function VoterFrame({
       </VoterContext.Provider>
     );
   return (
-    <div className="text-text-primary flex min-w-0 flex-col gap-8 py-6">
-      <Breadcrumbs
-        items={[
-          { label: t('home'), href: '/' },
-          { label: t('voter') },
-          { label: shortenVoterId(title) },
-        ]}
-      />
+    <BreadcrumbNoticeFrame
+      className="text-text-primary flex min-w-0 flex-col gap-8 py-6"
+      trail={
+        <Breadcrumbs
+          items={[
+            { label: t('home'), href: '/' },
+            { label: t('voter') },
+            { label: shortenVoterId(title) },
+          ]}
+        />
+      }
+    >
       <header className="flex min-w-0 flex-col gap-3">
         <p className="type-body-small text-text-secondary">{t('voter')}</p>
         <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -159,6 +164,6 @@ export function VoterFrame({
         </p>
       </header>
       {content}
-    </div>
+    </BreadcrumbNoticeFrame>
   );
 }

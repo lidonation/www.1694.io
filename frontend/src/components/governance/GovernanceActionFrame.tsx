@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { headerDestinations } from '@/components/layout/header.types';
 import { cx } from '@/components/ui/classes';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
 import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 
 export type ActionFrameLabels = {
@@ -58,23 +59,20 @@ export function GovernanceActionFrame({
       : [{ label: labels.action, href: actionPath }, { label: labels.votes }];
   return (
     <div className={cx('pt-space-6', bottomSpace)} data-action-frame={kind}>
-      <div className="gap-x-space-6 gap-y-space-2 flex flex-wrap items-center justify-between">
-        <div className="min-w-0 flex-1 basis-64">
-          {kind === 'list' ? (
-            <Breadcrumbs items={root} />
-          ) : (
-            <>
-              <div className="hidden md:block [&_li]:max-w-72 [&_li]:min-w-0 [&_li>a]:truncate [&_li>span]:truncate">
-                <Breadcrumbs items={desktop} />
-              </div>
-              <div className="md:hidden">
-                <Breadcrumbs items={mobile} />
-              </div>
-            </>
-          )}
-        </div>
-        {aside}
-      </div>
+      <BreadcrumbRow notices={aside}>
+        {kind === 'list' ? (
+          <Breadcrumbs items={root} />
+        ) : (
+          <>
+            <div className="hidden md:block [&_li]:max-w-72 [&_li]:min-w-0 [&_li>a]:truncate [&_li>span]:truncate">
+              <Breadcrumbs items={desktop} />
+            </div>
+            <div className="md:hidden">
+              <Breadcrumbs items={mobile} />
+            </div>
+          </>
+        )}
+      </BreadcrumbRow>
       {beforeTitle}
       <h1
         className={cx(

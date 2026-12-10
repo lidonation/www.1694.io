@@ -19,6 +19,7 @@ import {
   CollapsiblePanel,
 } from '@ui-sdk/react/collapsible';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
 import { Link } from '@/components/ui/Link';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { LiveIndicator } from '@/components/ui/LiveIndicator';
@@ -557,23 +558,31 @@ function PulseSession({
           target.scrollIntoView({ block: 'start', behavior: 'instant' });
       }}
     >
-      <Breadcrumbs
-        items={[{ label: shell('home'), href: '/' }, { label: shell('pulse') }]}
-      />
+      <BreadcrumbRow
+        notices={
+          <p className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
+            {t('source')} <NetworkLabel network={CONFIGURED_NETWORK} />
+            {s.updatedAt ? (
+              <>
+                <span>{t('updated')}</span>
+                <TimeOfDay value={new Date(s.updatedAt).toISOString()} />
+                <span>{t('latency')}</span>
+              </>
+            ) : null}
+          </p>
+        }
+      >
+        <Breadcrumbs
+          items={[
+            { label: shell('home'), href: '/' },
+            { label: shell('pulse') },
+          ]}
+        />
+      </BreadcrumbRow>
       <header className="mt-space-5 mb-space-4">
         <h1 className="type-title-xl">{t('title')}</h1>
         <p className="type-body-large text-text-secondary mt-space-3">
           {t('description')}
-        </p>
-        <p className="type-caption text-text-secondary mt-space-4 flex flex-wrap items-center gap-2">
-          {t('source')} <NetworkLabel network={CONFIGURED_NETWORK} />
-          {s.updatedAt ? (
-            <>
-              <span>{t('updated')}</span>
-              <TimeOfDay value={new Date(s.updatedAt).toISOString()} />
-              <span>{t('latency')}</span>
-            </>
-          ) : null}
         </p>
       </header>
       {controls}
