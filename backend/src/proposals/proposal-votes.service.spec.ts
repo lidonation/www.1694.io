@@ -134,7 +134,10 @@ function service(
   const parameters = () => sql.mock.calls[0][1] as unknown[];
   return { s, sql, read, parameters };
 }
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 describe('action votes from the Cardano gateway', () => {
   it('unknown action is 404, never an empty page or a vote read', async () => {
     const f = service({} as BlockfrostService);
@@ -161,9 +164,13 @@ describe('action votes from the Cardano gateway', () => {
         f.s.list(id, proposalVotesQuerySchema.parse({ q: 'x' })),
       ).rejects.toMatchObject({ status: 503 });
       expect(f.sql).not.toHaveBeenCalled();
-      expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining('Action votes unavailable for'),
-      );
+      // The cached counts and committee reads warn in GatewayVotes; only the
+      // uncached voters page is logged here, so a failure warns once.
+      if (method === 'actionVoters')
+        expect(warn).toHaveBeenCalledExactlyOnceWith(
+          `Action votes unavailable for ${action.id} (503)`,
+        );
+      else expect(warn).not.toHaveBeenCalled();
       warn.mockRestore();
     }
   });

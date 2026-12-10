@@ -152,14 +152,23 @@ export class ProposalVotesService {
     const read =
       query.body === 'committee'
         ? null
-        : this.votes.actionVoters(action, {
-            role: ROLE[query.body],
-            vote: query.vote,
-            q: query.q,
-            sort: query.sort,
-            page: query.page,
-            limit: query.pageSize,
-          });
+        : this.votes
+            .actionVoters(action, {
+              role: ROLE[query.body],
+              vote: query.vote,
+              q: query.q,
+              sort: query.sort,
+              page: query.page,
+              limit: query.pageSize,
+            })
+            .catch((error: unknown) => {
+              // The counts and committee reads are cached and warn in
+              // GatewayVotes; this page is not, so its failure is logged here.
+              this.logger.warn(
+                `Action votes unavailable for ${action.id} (${gatewayFailureReason(error)})`,
+              );
+              throw error;
+            });
     // An unfiltered page already counts its own tab.
     const filtered = query.vote !== undefined || query.q !== '';
     const tab = (body: 'dreps' | 'pools') =>
@@ -177,11 +186,7 @@ export class ProposalVotesService {
         tab('pools'),
         this.votes.committeeVoters(action),
       ]);
-    } catch (error) {
-      // Cached reads already warn; the uncached DRep or pool page would not.
-      this.logger.warn(
-        `Action votes unavailable for ${action.id} (${gatewayFailureReason(error)})`,
-      );
+    } catch {
       throw new ServiceUnavailableException(
         'The Cardano gateway could not read the action votes.',
       );
