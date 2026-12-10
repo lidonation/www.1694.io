@@ -116,7 +116,13 @@ function service(
 ) {
   const sql = vi.fn().mockResolvedValue([rows]);
   const actions = {
-    find: vi.fn((ref: string) => Promise.resolve(ref === id ? action : null)),
+    findWithPoint: vi.fn((ref: string) =>
+      Promise.resolve(
+        ref === id
+          ? { action, updatedAt: '2026-02-06T00:00:20.000Z', epoch: 20 }
+          : null,
+      ),
+    ),
   };
   const read = {
     actionVoters: vi.fn(() => Promise.resolve(page)),

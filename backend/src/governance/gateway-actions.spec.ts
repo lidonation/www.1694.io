@@ -8,9 +8,7 @@ import {
   ScriptHash,
 } from '@emurgo/cardano-serialization-lib-nodejs';
 import {
-  ACTION_FULL_RELOAD_MS,
-  ACTION_LOAD_RETRY_MS,
-  ACTION_OPEN_REFRESH_MS,
+  ACTION_LIST_TTL_SECONDS,
   GatewayActions,
   actionStatus,
   type ChainCache,
@@ -60,16 +58,18 @@ const tip = envelope({
   epoch_end_time: 1770422400,
 });
 
-function memoryCache(): ChainCache & { store: Map<string, unknown> } {
+function memoryCache() {
   const store = new Map<string, unknown>();
-  return {
-    store,
-    get: vi.fn((key: string) => Promise.resolve(store.get(key) ?? null)),
-    set: vi.fn((key: string, value: unknown) => {
-      store.set(key, value);
-      return Promise.resolve();
-    }),
-  } as never;
+  const get = vi.fn((key: string) => Promise.resolve(store.get(key) ?? null));
+  const set = vi.fn((key: string, value: unknown, _ttl?: number) => {
+    store.set(key, value);
+    return Promise.resolve();
+  });
+  const cache: ChainCache = {
+    get: get as ChainCache['get'],
+    set,
+  };
+  return Object.assign(cache, { store, spies: { get, set } });
 }
 
 function setup(pages: Record<string, unknown[][]> = {}) {
@@ -77,7 +77,7 @@ function setup(pages: Record<string, unknown[][]> = {}) {
     (route: string, query: Record<string, string> = {}): Promise<unknown> => {
       if (route === 'tip') return Promise.resolve(tip);
       if (route === 'proposals') {
-        const key = query.status ?? 'all';
+        const key = query.status ?? query.type ?? 'all';
         const list = pages[key] ?? [[]];
         const index = query.after ? Number(query.after) : 0;
         return Promise.resolve(
@@ -235,85 +235,95 @@ describe('GatewayActions', () => {
     },
   );
 
-  it('loads every page of the action list and indexes it by reference', async () => {
-    const { actions, read } = setup({ all: [[row(1), row(2)], [row(3)]] });
-    const snapshot = await actions.snapshot();
-    expect(snapshot.actions.map((a) => a.id)).toEqual([
-      'gov_action1',
-      'gov_action2',
-      'gov_action3',
-    ]);
-    expect(snapshot.updatedAt).toBe('2026-02-07T00:00:00.000Z');
-    expect(snapshot.epoch).toBe(1201);
-    expect(snapshot.byRef.get(`${TX(3)}#0`)?.id).toBe('gov_action3');
-    expect(read).toHaveBeenCalledWith('proposals', {
-      limit: 100,
-      order: 'asc',
+  it('walks every page of the action list once and shares it only through the cache, with an expiry', async () => {
+    const { actions, read, cache } = setup({
+      all: [[row(1), row(2)], [row(3)]],
     });
-    expect(read).toHaveBeenCalledWith('proposals', {
-      limit: 100,
-      order: 'asc',
-      after: '1',
-    });
-  });
-
-  it('refreshes only open actions each minute, re-reads one that closed, and reloads everything every 15 minutes', async () => {
-    const pages = {
-      all: [[row(1), row(2)]],
-      voting_open: [[row(2), row(4)]],
+    const expected = {
+      actions: [row(1), row(2), row(3)],
+      updatedAt: '2026-02-07T00:00:00.000Z',
+      epoch: 1201,
     };
-    const { actions, read, chain } = setup(pages);
-    await actions.snapshot();
-    read.mockClear();
-    await actions.snapshot();
-    expect(read).not.toHaveBeenCalled();
-
-    chain.getProposal.mockResolvedValueOnce({
-      ...row(1),
-      ratified_epoch: 1201,
-    } as never);
-    vi.setSystemTime(Date.now() + ACTION_OPEN_REFRESH_MS);
-    const refreshed = await actions.snapshot();
-    expect(read).toHaveBeenCalledWith('proposals', {
-      limit: 100,
-      order: 'asc',
-      status: 'voting_open',
-    });
-    expect(chain.getProposal).toHaveBeenCalledExactlyOnceWith(TX(1), 0);
-    expect(refreshed.byRef.get(`${TX(1)}#0`)?.ratified_epoch).toBe(1201);
-    expect(refreshed.actions.map((a) => a.id)).toEqual([
-      'gov_action1',
-      'gov_action2',
-      'gov_action4',
+    const [first, second] = await Promise.all([
+      actions.listActions(),
+      actions.listActions(),
     ]);
-
+    expect(first).toEqual(expected);
+    expect(second).toEqual(expected);
+    expect(read.mock.calls).toEqual([
+      ['proposals', { limit: 100, order: 'asc' }],
+      ['proposals', { limit: 100, order: 'asc', after: '1' }],
+    ]);
+    expect(cache.spies.set).toHaveBeenCalledExactlyOnceWith(
+      'actions:all',
+      expected,
+      ACTION_LIST_TTL_SECONDS,
+    );
     read.mockClear();
-    vi.setSystemTime(Date.now() + ACTION_FULL_RELOAD_MS);
-    await actions.snapshot();
-    expect(read).toHaveBeenCalledWith('proposals', {
-      limit: 100,
-      order: 'asc',
-    });
+    await expect(actions.listActions()).resolves.toEqual(expected);
+    expect(read).not.toHaveBeenCalled();
+    // Once the shared entry has expired, nothing in the process answers.
+    cache.store.clear();
+    await actions.listActions();
+    expect(read).toHaveBeenCalledTimes(2);
   });
 
-  it('serves the last list when a refresh fails, fails loudly with none, and holds before retrying', async () => {
-    const { actions, read } = setup({ all: [[row(1)]] });
+  it('reads the gateway again when the cache cannot answer', async () => {
+    const { actions, read, cache } = setup({ all: [[row(1)]] });
+    vi.mocked(cache.spies.get).mockRejectedValue(new Error('redis down'));
+    vi.mocked(cache.spies.set).mockRejectedValue(new Error('redis down'));
+    await actions.listActions();
+    await expect(actions.listActions()).resolves.toMatchObject({
+      actions: [row(1)],
+    });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks the gateway for one action type instead of filtering every action', async () => {
+    const { actions, read, cache } = setup({
+      new_constitution: [[row(4, { governance_type: 'new_constitution' })]],
+    });
+    const { actions: listed } = await actions.listActions({
+      type: 'new_constitution',
+    });
+    expect(listed.map((a) => a.id)).toEqual(['gov_action4']);
+    expect(read).toHaveBeenCalledExactlyOnceWith('proposals', {
+      type: 'new_constitution',
+      limit: 100,
+      order: 'asc',
+    });
+    expect(cache.spies.set).toHaveBeenCalledWith(
+      'actions:new_constitution',
+      expect.anything(),
+      ACTION_LIST_TTL_SECONDS,
+    );
+  });
+
+  it('reports a list outage as unavailable without serving an older list', async () => {
+    const { actions, read, cache } = setup({ all: [[row(1)]] });
+    await actions.listActions();
+    cache.store.clear();
     read.mockRejectedValueOnce(
       new GatewayGovernanceUnavailable('proposals', 503),
     );
-    await expect(actions.snapshot()).rejects.toBeInstanceOf(
+    await expect(actions.listActions()).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
-    await expect(actions.snapshot()).rejects.toThrow('retrying soon');
-    expect(read).toHaveBeenCalledTimes(1);
-    vi.setSystemTime(Date.now() + ACTION_LOAD_RETRY_MS);
-    const first = await actions.snapshot();
-    read.mockRejectedValue(new GatewayGovernanceUnavailable('proposals', 503));
-    vi.setSystemTime(Date.now() + ACTION_FULL_RELOAD_MS);
-    await expect(actions.snapshot()).resolves.toBe(first);
-    const calls = read.mock.calls.length;
-    await expect(actions.snapshot()).resolves.toBe(first);
-    expect(read).toHaveBeenCalledTimes(calls);
+  });
+
+  it('reads the indexed point from the tip without reading any action', async () => {
+    const { actions, read } = setup();
+    await expect(actions.point()).resolves.toEqual({
+      updatedAt: '2026-02-07T00:00:00.000Z',
+      epoch: 1201,
+    });
+    expect(read).toHaveBeenCalledExactlyOnceWith('tip');
+    read.mockClear();
+    read.mockRejectedValueOnce(new GatewayGovernanceUnavailable('tip', 503));
+    vi.setSystemTime(Date.now() + 60_000);
+    await expect(actions.point()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 
   it.each([3, 150])(
@@ -346,9 +356,11 @@ describe('GatewayActions', () => {
     },
   );
 
-  it('does not warm the catalogue on startup or read it for an empty batch', async () => {
+  it('keeps no action list and does not read one on startup or for an empty batch', async () => {
     const { actions, read } = setup();
     expect(actions).not.toHaveProperty('onApplicationBootstrap');
+    expect(actions).not.toHaveProperty('snapshot');
+    expect(Object.keys(actions)).not.toContain('state');
     await expect(actions.byIds([])).resolves.toEqual(new Map());
     expect(read).not.toHaveBeenCalled();
   });
@@ -362,7 +374,7 @@ describe('GatewayActions', () => {
       ids: `${TX(1)}#0`,
     });
     read.mockClear();
-    await expect(actions.find('not-an-action')).resolves.toBeNull();
+    await expect(actions.findWithPoint('not-an-action')).resolves.toBeNull();
     expect(read).not.toHaveBeenCalled();
   });
 
@@ -379,8 +391,10 @@ describe('GatewayActions', () => {
     });
   });
 
-  it('walks only voting-open pages when asked for open actions', async () => {
-    const { actions, read } = setup({ voting_open: [[row(1)], [row(2)]] });
+  it('walks only voting-open pages when asked for open actions, and never from a cache', async () => {
+    const { actions, read, cache } = setup({
+      voting_open: [[row(1)], [row(2)]],
+    });
     await expect(actions.openActions()).resolves.toEqual([row(1), row(2)]);
     expect(read.mock.calls).toEqual([
       ['proposals', { status: 'voting_open', limit: 100, order: 'asc' }],
@@ -389,6 +403,9 @@ describe('GatewayActions', () => {
         { status: 'voting_open', limit: 100, order: 'asc', after: '1' },
       ],
     ]);
+    await actions.openActions();
+    expect(read).toHaveBeenCalledTimes(4);
+    expect(cache.spies.set).not.toHaveBeenCalled();
   });
 
   it('reports an open-list outage without retrying the unfiltered catalogue', async () => {
@@ -514,11 +531,15 @@ describe('GatewayActions', () => {
     );
     read.mockResolvedValueOnce(envelope([row(1)], 'next'));
     read.mockResolvedValueOnce(envelope([row(2)]));
-    await expect(actions.find(ref)).rejects.toBeInstanceOf(
+    await expect(actions.findWithPoint(ref)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
-    await expect(actions.find(ref)).rejects.toThrow('incomplete batch');
-    await expect(actions.find(ref)).rejects.toThrow('unexpected batch action');
+    await expect(actions.findWithPoint(ref)).rejects.toThrow(
+      'incomplete batch',
+    );
+    await expect(actions.findWithPoint(ref)).rejects.toThrow(
+      'unexpected batch action',
+    );
     expect(read.mock.calls).toEqual(
       Array.from({ length: 3 }, () => ['proposals', { ids: ref }]),
     );
@@ -527,7 +548,7 @@ describe('GatewayActions', () => {
   it('fails a list read whose cursor repeats instead of looping', async () => {
     const { actions, read } = setup();
     read.mockImplementation(() => Promise.resolve(envelope([row(1)], 'same')));
-    await expect(actions.snapshot()).rejects.toThrow('repeated list cursor');
+    await expect(actions.listActions()).rejects.toThrow('repeated list cursor');
     expect(read).toHaveBeenCalledTimes(2);
   });
 
@@ -536,7 +557,7 @@ describe('GatewayActions', () => {
     const action = row(1, { governance_type: 'treasury_withdrawals' }) as never;
     await actions.withdrawals(action);
     await actions.withdrawals(action);
-    expect(cache.get).toHaveBeenCalledTimes(1);
+    expect(cache.spies.get).toHaveBeenCalledTimes(1);
     expect(chain.getProposalWithdrawals).toHaveBeenCalledWith(TX(1), 0, 1, 100);
     chain.getProposalWithdrawals.mockResolvedValueOnce([
       { stake_address: KEY_ADDRESS, amount: 1.5 },

@@ -105,19 +105,18 @@ describe.skipIf(!url)(
               ),
             ),
       ),
-      snapshot: vi.fn(() =>
+      listActions: vi.fn(() =>
         down
           ? unavailable()
           : Promise.resolve({
               actions: onChain,
-              byRef: new Map(
-                onChain.map((a) => [`${a.tx_hash}#${a.cert_index}`, a]),
-              ),
               updatedAt: '2026-12-02T00:00:00Z',
               epoch: 600,
             }),
       ),
-      find: vi.fn(() => (down ? unavailable() : Promise.resolve(null))),
+      findWithPoint: vi.fn(() =>
+        down ? unavailable() : Promise.resolve(null),
+      ),
       anchor: vi.fn((a: GatewayAction) =>
         Promise.resolve({
           state: 'match' as const,

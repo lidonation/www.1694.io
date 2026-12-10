@@ -229,14 +229,9 @@ describe('canonical tally across API consumers', () => {
       anchor_hash: null,
     };
     const gateway = {
-      find: () => Promise.resolve(chainAction),
-      snapshot: () =>
-        Promise.resolve({
-          updatedAt: new Date(0).toISOString(),
-          epoch: 0,
-          byRef: new Map([[ref, chainAction]]),
-        }),
       byIds: () => Promise.resolve(new Map([[ref, chainAction]])),
+      point: () =>
+        Promise.resolve({ updatedAt: new Date(0).toISOString(), epoch: 0 }),
       findWithPoint: () =>
         Promise.resolve({
           action: chainAction,

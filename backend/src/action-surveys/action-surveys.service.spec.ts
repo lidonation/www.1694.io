@@ -11,7 +11,7 @@ const db = {
 } as unknown as DataSource;
 const gateway = {
   openActions: () => Promise.resolve([]),
-  find: () => Promise.resolve(null),
+  findWithPoint: () => Promise.resolve(null),
 } as unknown as GatewayActions;
 
 test('public reads share one chain-tip lookup instead of one per request', async () => {

@@ -31,7 +31,7 @@ describe.skipIf(!url)(
       CREATE TEMP TABLE funding_cycles(group_slug text, slug text, record jsonb);
       CREATE TEMP TABLE funding_cycle_actions(group_slug text, cycle_slug text, action_id text);`);
       const gateway = {
-        snapshot: () =>
+        listActions: () =>
           Promise.resolve({
             actions: [
               {
@@ -53,7 +53,6 @@ describe.skipIf(!url)(
                 anchor_hash: null,
               },
             ],
-            byRef: new Map(),
             updatedAt: '2026-01-20T00:00:00.000Z',
             epoch: 100,
           }),

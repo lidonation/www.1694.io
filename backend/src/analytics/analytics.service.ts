@@ -11,7 +11,7 @@ import {
   actionRef,
   GatewayActions,
   mapBounded,
-  type ActionSnapshot,
+  type ActionList,
   type GatewayAction,
 } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
@@ -155,9 +155,9 @@ export class AnalyticsService {
     const clamped = clampedPeriod(query, chainEpoch);
     const { from, to } = clamped;
     const period = { ...clamped, horizonSource: 'chain' as const };
-    const [potRows, snapshotResult, groupResult] = await Promise.all([
+    const [potRows, withdrawalResult, groupResult] = await Promise.all([
       this.treasuryReader.pots(from, to),
-      this.actions.snapshot().then(
+      this.actions.listActions({ type: 'treasury_withdrawals' }).then(
         (value) => ({ ok: true as const, value }),
         (error: unknown) => {
           this.sourceFailed(WITHDRAWAL_SOURCE, error);
@@ -201,17 +201,23 @@ export class AnalyticsService {
           'source_unavailable',
         );
 
-    const snapshot = snapshotResult.ok ? snapshotResult.value : null;
-    const actionRows = snapshot ? await this.withdrawalActions(snapshot) : null;
+    const withdrawalList = withdrawalResult.ok ? withdrawalResult.value : null;
+    const actionRows = withdrawalList
+      ? await this.withdrawalActions(withdrawalList)
+      : null;
     const proposalSource: AnalyticsSource = {
       name: WITHDRAWAL_SOURCE,
       readAtKind: 'record_update',
-      latestEpoch: snapshot?.epoch ?? null,
-      readAt: snapshot ? new Date(snapshot.updatedAt).toISOString() : null,
+      latestEpoch: withdrawalList?.epoch ?? null,
+      readAt: withdrawalList
+        ? new Date(withdrawalList.updatedAt).toISOString()
+        : null,
     };
-    const proposalTo = snapshot ? Math.min(to, snapshot.epoch) : to;
+    const proposalTo = withdrawalList ? Math.min(to, withdrawalList.epoch) : to;
     const proposalReasons = [
-      ...(snapshot && to > snapshot.epoch ? ['proposals_behind'] : []),
+      ...(withdrawalList && to > withdrawalList.epoch
+        ? ['proposals_behind']
+        : []),
       ...(actionRows?.missing
         ? [`withdrawal_amount_gap:${actionRows.missing}`]
         : []),
@@ -289,8 +295,8 @@ export class AnalyticsService {
   }
 
   /** Amounts come from the shared per-action cache; a failed one is a counted gap. */
-  private async withdrawalActions(snapshot: ActionSnapshot) {
-    const actions = snapshot.actions.filter(
+  private async withdrawalActions(withdrawalList: ActionList) {
+    const actions = withdrawalList.actions.filter(
       (a): a is GatewayAction & { submitted_epoch: number } =>
         a.governance_type === 'treasury_withdrawals' &&
         a.submitted_epoch !== null,

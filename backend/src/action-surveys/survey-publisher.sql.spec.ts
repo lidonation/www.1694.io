@@ -42,8 +42,13 @@ const outage = () =>
 const gateway = {
   openActions: () =>
     gatewayDown ? outage() : Promise.resolve([...actions.values()]),
-  find: (ref: string) =>
-    gatewayDown ? outage() : Promise.resolve(actions.get(ref) ?? null),
+  findWithPoint: (ref: string) => {
+    if (gatewayDown) return outage();
+    const action = actions.get(ref);
+    return Promise.resolve(
+      action ? { action, updatedAt: new Date().toISOString(), epoch: 9 } : null,
+    );
+  },
   anchor: (a: GatewayAction) =>
     Promise.resolve(
       anchorsDown

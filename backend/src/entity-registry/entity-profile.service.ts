@@ -250,7 +250,7 @@ export class EntityProfileService {
         if (proposalReadAt) dates.push(proposalReadAt);
       }
       const chain =
-        governanceActions.totalItems > 0 ? await this.gateway.snapshot() : null;
+        governanceActions.totalItems > 0 ? await this.gateway.point() : null;
       if (chain) dates.push(chain.updatedAt);
       const stale =
         dates.some(

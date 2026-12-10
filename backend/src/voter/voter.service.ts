@@ -7,8 +7,10 @@ import {
   lovelaceAsAdaOrNull,
 } from 'src/governance/drep-stake.util';
 import {
+  actionRef,
   GatewayActions,
   mapBounded,
+  type ActionPoint,
   type GatewayAction,
 } from 'src/governance/gateway-actions';
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
@@ -18,7 +20,10 @@ import {
   matchImpactVotes,
   mapImpactVote,
 } from './voter-impact';
-import { readDirectImpactPage } from './direct-impact-votes';
+import {
+  readDirectImpactPage,
+  type DirectImpactPage,
+} from './direct-impact-votes';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { loadStakeVoter } from './stake-voter';
 import { stakeAddressBech32 } from './stake-address';
@@ -27,6 +32,7 @@ import {
   DELEGATION_HISTORY_COVERAGE,
   DrepGatewayReads,
   readDelegationCertificates,
+  type DrepVote,
 } from './drep-gateway-reads';
 import {
   Injectable,
@@ -270,7 +276,7 @@ export class VoterService {
       const certificates = direct
         ? Promise.resolve([])
         : readDelegationCertificates(this.blockfrostService, voterIdentity);
-      const [voter, history, snapshot] = await Promise.all([
+      const [voter, history] = await Promise.all([
         direct
           ? null
           : loadStakeVoter(
@@ -280,7 +286,6 @@ export class VoterService {
               certificates,
             ),
         certificates,
-        this.gateway.snapshot(),
       ]);
       const current = voter?.current_delegation ?? {
         kind: 'none' as const,
@@ -295,7 +300,7 @@ export class VoterService {
       );
       const offset = (currentPage - 1) * itemsPerPage;
       // A filter naming another DRep leaves a direct DRep nothing to show.
-      const directPage =
+      const directPage: Promise<DirectImpactPage> | DirectImpactPage =
         direct && (!filterKey || filterKey === drepIdAliasKey(direct))
           ? readDirectImpactPage(
               this.blockfrostService,
@@ -304,16 +309,35 @@ export class VoterService {
               itemsPerPage,
             )
           : { rows: [], total: 0 };
-      const stakeVotes = hasDrepPeriod
+      const stakeVotes: Promise<DrepVote[]> | DrepVote[] = hasDrepPeriod
         ? readStakeImpactVotes(this.blockfrostService, voterIdentity)
         : [];
-      const [votes, page, names] = await Promise.all([
+      // Automatic-option periods count every action they covered, so that
+      // list is read alongside the votes; anything else needs only the
+      // actions on the record.
+      const automatic =
+        !direct &&
+        !drep &&
+        queryPeriods.some((p) => p.usable && p.kind !== 'drep');
+      const [votes, page, names, list] = await Promise.all([
         stakeVotes,
         directPage,
         this.dreps.names(
           direct ? [direct] : queryPeriods.map((p) => p.drep_id),
         ),
+        automatic ? this.gateway.listActions() : null,
       ]);
+      const { actions, ...point } = list
+        ? {
+            actions: new Map(list.actions.map((a) => [actionRef(a), a])),
+            updatedAt: list.updatedAt,
+            epoch: list.epoch,
+          }
+        : await this.actionsById(
+            direct
+              ? page.rows.map(actionRef)
+              : votes.map((vote) => vote.action),
+          );
       for (const period of queryPeriods)
         period.drep_name = names.get(period.drep_id) ?? null;
       const periods = queryPeriods.map(
@@ -324,16 +348,16 @@ export class VoterService {
         ? directImpactResult({
             drepId: direct,
             page,
-            actions: snapshot.byRef,
+            actions,
             name: names.get(direct) ?? null,
           })
         : matchImpactVotes({
             periods: queryPeriods,
             votes,
-            actions: snapshot.byRef,
+            actions,
             names,
             filter: drep ?? null,
-            chainEpoch: snapshot.epoch,
+            chainEpoch: point.epoch,
             limit: itemsPerPage,
             offset,
           });
@@ -341,7 +365,7 @@ export class VoterService {
         ...new Map(
           result.rows.map((row) => [
             row.proposal_id,
-            snapshot.byRef.get(`${row.proposal_tx_hash}#${row.cert_index}`),
+            actions.get(`${row.proposal_tx_hash}#${row.cert_index}`),
           ]),
         ).values(),
       ].filter((a): a is GatewayAction => !!a);
@@ -360,7 +384,7 @@ export class VoterService {
               coverage: DELEGATION_HISTORY_COVERAGE.coverage,
               votes: null,
               filter: drep,
-              snapshot,
+              actions: () => this.gateway.listActions(),
             }),
       ]);
       const documents = new Map(
@@ -398,9 +422,9 @@ export class VoterService {
           })),
         },
         aggregates,
-        updatedAt: snapshot.updatedAt,
-        epoch: snapshot.epoch,
-        chainEpoch: snapshot.epoch,
+        updatedAt: point.updatedAt,
+        epoch: point.epoch,
+        chainEpoch: point.epoch,
       };
       return {
         ...context,
@@ -431,5 +455,16 @@ export class VoterService {
         { cause: error },
       );
     }
+  }
+
+  /** The record's actions by ID, with the gateway's indexed point. */
+  private async actionsById(
+    refs: string[],
+  ): Promise<{ actions: Map<string, GatewayAction> } & ActionPoint> {
+    const [actions, point] = await Promise.all([
+      this.gateway.byIds(refs),
+      this.gateway.point(),
+    ]);
+    return { actions, ...point };
   }
 }

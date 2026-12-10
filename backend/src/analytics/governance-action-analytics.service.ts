@@ -196,7 +196,7 @@ export class GovernanceActionAnalyticsService {
     const [chainEpoch, ledger] = await Promise.all([
       this.treasury.tip(),
       this.gateway
-        .snapshot()
+        .listActions()
         .then((value) => {
           this.actionFailureLogged = false;
           return value;

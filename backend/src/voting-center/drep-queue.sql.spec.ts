@@ -54,14 +54,12 @@ const gateway = {
       new Map([...actions].filter(([ref]) => refs.includes(ref))),
     ),
   openActions: () => Promise.resolve([...actions.values()]),
-  snapshot: () =>
-    Promise.resolve({
-      actions: [...actions.values()],
-      byRef: new Map(actions),
-      updatedAt: new Date().toISOString(),
-      epoch: 9,
-    }),
-  find: (ref: string) => Promise.resolve(actions.get(ref) ?? null),
+  findWithPoint: (ref: string) => {
+    const action = actions.get(ref);
+    return Promise.resolve(
+      action ? { action, updatedAt: new Date().toISOString(), epoch: 9 } : null,
+    );
+  },
   anchor: (a: GatewayAction) =>
     Promise.resolve(
       a.id === 'p2'

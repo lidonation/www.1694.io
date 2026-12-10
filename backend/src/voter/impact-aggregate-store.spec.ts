@@ -69,15 +69,16 @@ function store(withdrawals = vi.fn()) {
     action('a'),
     action('c', { governance_type: 'info_action', enacted_epoch: null }),
   ];
-  const snapshot = {
-    actions,
-    byRef: new Map(),
-    updatedAt: '2026-02-06T00:00:20.000Z',
-    epoch: 10,
-  };
+  const list = vi.fn(() =>
+    Promise.resolve({
+      actions,
+      updatedAt: '2026-02-06T00:00:20.000Z',
+      epoch: 10,
+    }),
+  );
   return {
     withdrawals,
-    snapshot,
+    list,
     store: new ImpactAggregateStore({ withdrawals } as never),
   };
 }
@@ -86,7 +87,7 @@ describe('impact aggregates from gateway reads', () => {
   it('counts the last vote before each boundary and sums enacted withdrawals', async () => {
     const {
       store: aggregates,
-      snapshot,
+      list,
       withdrawals,
     } = store(
       vi.fn().mockResolvedValue([
@@ -107,7 +108,7 @@ describe('impact aggregates from gateway reads', () => {
         vote('a', 6, 'yes'),
         vote('c', 5, 'abstain'),
       ],
-      snapshot,
+      actions: list,
       coverage: 'complete',
     });
     expect(
@@ -133,14 +134,14 @@ describe('impact aggregates from gateway reads', () => {
   });
 
   it('keeps the per-type card when withdrawal amounts cannot be read', async () => {
-    const { store: aggregates, snapshot } = store(
+    const { store: aggregates, list } = store(
       vi.fn().mockRejectedValue(new ServiceUnavailableException()),
     );
     const result = await aggregates.load({
       current,
       certificates: [certificate('b', 1)],
       votes: [vote('a', 5, 'yes')],
-      snapshot,
+      actions: list,
       coverage: 'complete',
     });
     expect(result.byType).not.toBeNull();
@@ -150,12 +151,12 @@ describe('impact aggregates from gateway reads', () => {
   });
 
   it('refuses totals when the certificates disagree with the live delegation', async () => {
-    const { store: aggregates, snapshot, withdrawals } = store();
+    const { store: aggregates, list, withdrawals } = store();
     const result = await aggregates.load({
       current: { ...current, drep_id: drep('e') },
       certificates: [certificate('b', 1)],
       votes: [],
-      snapshot,
+      actions: list,
       coverage: 'complete',
     });
     expect(result).toMatchObject({
@@ -167,25 +168,26 @@ describe('impact aggregates from gateway reads', () => {
   });
 
   it('withholds boundary totals even with complete certificates if only latest votes are available', async () => {
-    const { store: aggregates, snapshot, withdrawals } = store();
+    const { store: aggregates, list, withdrawals } = store();
     const result = await aggregates.load({
       current,
       certificates: [certificate('b', 1)],
       votes: null,
-      snapshot,
+      actions: list,
       coverage: 'complete',
     });
     expect(result.reason).toBe('historical_votes_unavailable');
     expect(withdrawals).not.toHaveBeenCalled();
+    expect(list).not.toHaveBeenCalled();
   });
 
   it('refuses totals without a live delegation from the provider', async () => {
-    const { store: aggregates, snapshot } = store();
+    const { store: aggregates, list } = store();
     const result = await aggregates.load({
       current: { kind: 'none', drep_id: null, source: 'unavailable' },
       certificates: [],
       votes: [],
-      snapshot,
+      actions: list,
       coverage: 'complete',
     });
     expect(result.reason).toBe('historical_votes_unavailable');
@@ -193,14 +195,14 @@ describe('impact aggregates from gateway reads', () => {
 });
 
 it('withholds authoritative totals when deregistrations are missing', async () => {
-  const { store: aggregates, snapshot, withdrawals } = store();
+  const { store: aggregates, list, withdrawals } = store();
   // Matching the current target cannot prove the address stayed delegated
   // before ratification: deregistration followed by re-registration is absent.
   const result = await aggregates.load({
     current,
     certificates: [certificate('b', 1)],
     votes: [vote('a', 5, 'yes')],
-    snapshot,
+    actions: list,
     coverage: 'observed',
   });
   expect(result).toMatchObject({

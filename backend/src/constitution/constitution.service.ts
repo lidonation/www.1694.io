@@ -58,7 +58,9 @@ export class ConstitutionService {
 
   /** Every `new_constitution` action with its on-chain body; the history needs them all. */
   private async constitutionActions(): Promise<IndexedConstitutionAction[]> {
-    const { actions } = await this.gateway.snapshot();
+    const { actions } = await this.gateway.listActions({
+      type: 'new_constitution',
+    });
     const proposed = actions.filter(
       (a) => a.governance_type === 'new_constitution',
     );

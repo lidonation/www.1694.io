@@ -27,7 +27,7 @@ const action = {
 };
 
 function setup() {
-  const snapshot = vi
+  const listActions = vi
     .fn()
     .mockResolvedValue({ epoch: 515, updatedAt, actions: [action] });
   const read = vi.fn().mockResolvedValue([
@@ -37,10 +37,10 @@ function setup() {
   const tip = vi.fn().mockResolvedValue(515);
   const service = new GovernanceActionAnalyticsService(
     new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
-    { snapshot } as unknown as GatewayActions,
+    { listActions } as unknown as GatewayActions,
     { read, tip } as unknown as GatewayTreasury,
   );
-  return { service, snapshot, read, tip };
+  return { service, listActions, read, tip };
 }
 
 describe('governance action analytics from the gateway without a database', () => {
@@ -74,8 +74,8 @@ describe('governance action analytics from the gateway without a database', () =
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => {});
     try {
-      const { service, snapshot, read } = setup();
-      snapshot.mockRejectedValue(new Error('offline'));
+      const { service, listActions, read } = setup();
+      listActions.mockRejectedValue(new Error('offline'));
       expect(
         (await service.getActions({ from: 510, to: 512 })).actions,
       ).toMatchObject({ status: 'unavailable', data: null });
@@ -92,7 +92,7 @@ describe('governance action analytics from the gateway without a database', () =
 
 describe('lifecycle and period parity', () => {
   it('distinguishes dropped, expired, pending and enacted in historical cohorts', async () => {
-    const { service, snapshot } = setup();
+    const { service, listActions } = setup();
     const actions = [
       action,
       {
@@ -128,7 +128,7 @@ describe('lifecycle and period parity', () => {
         enacted_epoch: 512,
       },
     ];
-    snapshot.mockResolvedValue({ epoch: 515, updatedAt, actions });
+    listActions.mockResolvedValue({ epoch: 515, updatedAt, actions });
     const historical = (await service.getActions({ from: 510, to: 512 }))
       .actions.data;
     expect(historical?.outcomes.find((p) => p.type === 'info')).toMatchObject({
@@ -158,8 +158,8 @@ describe('lifecycle and period parity', () => {
   });
 
   it('bounds stale outcomes by the gateway snapshot rather than the newer tip', async () => {
-    const { service, snapshot, read } = setup();
-    snapshot.mockResolvedValue({ epoch: 512, updatedAt, actions: [action] });
+    const { service, listActions, read } = setup();
+    listActions.mockResolvedValue({ epoch: 512, updatedAt, actions: [action] });
     read.mockResolvedValue([]);
     const result = await service.getActions({ from: 510, to: 610 });
     expect(result.period).toMatchObject({ from: 510, to: 515, clamped: true });
@@ -194,8 +194,8 @@ describe('lifecycle and period parity', () => {
   ])(
     'does not present malformed lifecycle facts as totals (%o)',
     async (override) => {
-      const { service, snapshot } = setup();
-      snapshot.mockResolvedValue({
+      const { service, listActions } = setup();
+      listActions.mockResolvedValue({
         epoch: 515,
         updatedAt,
         actions: [{ ...action, ...override }],
@@ -211,7 +211,7 @@ describe('lifecycle and period parity', () => {
 });
 
 it('serves the HTTP contract without any datasource, including 400 and 503', async () => {
-  const { snapshot, read, tip } = setup();
+  const { listActions, read, tip } = setup();
   const module = await Test.createTestingModule({
     controllers: [AnalyticsController],
     providers: [
@@ -220,7 +220,7 @@ it('serves the HTTP contract without any datasource, including 400 and 503', asy
         provide: ConfigService,
         useValue: new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
       },
-      { provide: GatewayActions, useValue: { snapshot } },
+      { provide: GatewayActions, useValue: { listActions } },
       { provide: GatewayTreasury, useValue: { read, tip } },
       { provide: AnalyticsService, useValue: {} },
       { provide: DelegationAnalyticsService, useValue: {} },
@@ -249,7 +249,7 @@ it('serves the HTTP contract without any datasource, including 400 and 503', asy
     tip.mockResolvedValue(10_000);
     await client.get(`${path}?from=0&to=9999`).expect(400);
     tip.mockResolvedValue(515);
-    snapshot.mockRejectedValue(new Error('offline'));
+    listActions.mockRejectedValue(new Error('offline'));
     read.mockResolvedValue([]);
     await client.get(path).expect(503);
   } finally {

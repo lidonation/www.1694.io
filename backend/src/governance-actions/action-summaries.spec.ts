@@ -26,10 +26,9 @@ const action = (n: number, overrides: Partial<GatewayAction> = {}) =>
 
 function gateway(actions: GatewayAction[], late?: GatewayAction) {
   return {
-    snapshot: vi.fn(() =>
+    listActions: vi.fn(() =>
       Promise.resolve({
         actions,
-        byRef: new Map(actions.map((a) => [`${a.tx_hash}#0`, a])),
         updatedAt: '2026-01-20T00:00:00.000Z',
         epoch: 99,
       }),
@@ -90,7 +89,7 @@ describe('readActionSummaries', () => {
     });
     expect(summaries.get(`${TX(2)}#0`)?.status).toBe('ratified');
     expect(g.byIds).toHaveBeenCalledTimes(1);
-    expect(g.snapshot).not.toHaveBeenCalled();
+    expect(g.listActions).not.toHaveBeenCalled();
   });
 
   it('skips anchor reads when only lifecycle is needed', async () => {
@@ -125,5 +124,14 @@ describe('sharedReturnCounts', () => {
       stake_other: 1,
       stake_none: 0,
     });
+    expect(g.listActions).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it('reads no action when there is no address to count', async () => {
+    const g = gateway([action(1)]);
+    await expect(sharedReturnCounts(g as never, [])).resolves.toEqual(
+      new Map(),
+    );
+    expect(g.listActions).not.toHaveBeenCalled();
   });
 });

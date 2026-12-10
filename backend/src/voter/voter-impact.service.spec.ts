@@ -191,13 +191,18 @@ function fixture({
       },
     ),
   };
+  const point = { updatedAt: '2026-02-06T00:00:20.000Z', epoch: 20 };
+  const byRef = new Map(
+    actions.map((a) => [`${a.tx_hash}#${a.cert_index}`, a]),
+  );
   const gateway = {
-    snapshot: vi.fn().mockResolvedValue({
-      actions,
-      byRef: new Map(actions.map((a) => [`${a.tx_hash}#${a.cert_index}`, a])),
-      updatedAt: '2026-02-06T00:00:20.000Z',
-      epoch: 20,
-    }),
+    byIds: vi.fn((refs: readonly string[]) =>
+      Promise.resolve(
+        new Map([...byRef].filter(([ref]) => refs.includes(ref))),
+      ),
+    ),
+    point: vi.fn().mockResolvedValue(point),
+    listActions: vi.fn().mockResolvedValue({ actions, ...point }),
     anchor: vi.fn((a: GatewayAction) =>
       Promise.resolve({
         state: 'match',
@@ -319,7 +324,7 @@ describe('impact API from the Cardano gateway', () => {
   });
 
   it('counts every action a period of automatic abstention covered', async () => {
-    const { service, chain } = fixture({
+    const { service, chain, gateway } = fixture({
       target: 'drep_always_abstain',
       delegations: [delegation('drep_always_abstain', '1', 200)],
       actions: [
@@ -342,6 +347,8 @@ describe('impact API from the Cardano gateway', () => {
       { kind: 'always_abstain', actions: 3, is_current: true },
     ]);
     expect(chain.getGatewayDrepVotingData).not.toHaveBeenCalled();
+    expect(gateway.listActions).toHaveBeenCalledExactlyOnceWith();
+    expect(gateway.byIds).not.toHaveBeenCalled();
   });
 
   it('merges automatic rows before paging and counting across gateway pages', async () => {
@@ -382,8 +389,43 @@ describe('impact API from the Cardano gateway', () => {
     ]);
   });
 
+  it('starts the automatic-period action list without waiting for the vote read', async () => {
+    const { service, chain, gateway } = fixture({
+      target: drep('a'),
+      delegations: [
+        delegation('drep_always_abstain', '1', 100),
+        delegation(drep('a'), '2', 300),
+      ],
+      matched: [stakeVote(vote(drep('a'), 'a', 600, 'yes'))],
+    });
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const read = chain.readGatewayGovernance.getMockImplementation() as (
+      route: string,
+      query?: { page?: number; limit: number },
+    ) => Promise<unknown>;
+    // The DRep votes stay unanswered until the action list has been asked for.
+    chain.readGatewayGovernance.mockImplementation(((
+      route: string,
+      query?: { page?: number; limit: number },
+    ) =>
+      route.endsWith('/drep-votes')
+        ? gate.then(() => read(route, query))
+        : read(route, query)) as never);
+    const pending = service.getGovActions('stake_test1x', 1, 10);
+    await vi.waitFor(() =>
+      expect(gateway.listActions).toHaveBeenCalledExactlyOnceWith(),
+    );
+    release();
+    await expect(pending).resolves.toMatchObject({
+      totalItems: 1,
+      data: [{ row_kind: 'cast' }],
+    });
+    expect(gateway.byIds).not.toHaveBeenCalled();
+  });
+
   it('serves a DRep directly from voting-record pages, with no delegation periods', async () => {
-    const { service, aggregates, chain } = fixture({
+    const { service, aggregates, chain, gateway } = fixture({
       record: {
         [drep('a')]: [recordVote('a', 200, 'yes'), recordVote('b', 300, 'no')],
       },
@@ -441,6 +483,9 @@ describe('impact API from the Cardano gateway', () => {
       expect.anything(),
     );
     expect(aggregates.load).not.toHaveBeenCalled();
+    // Only the page's action is read, by ID.
+    expect(gateway.byIds).toHaveBeenCalledExactlyOnceWith([`${hash('a')}#0`]);
+    expect(gateway.listActions).not.toHaveBeenCalled();
   });
 
   it('shows a direct DRep nothing under a filter naming another DRep, without reading votes', async () => {
@@ -522,7 +567,7 @@ describe('impact API from the Cardano gateway', () => {
   });
 
   it('narrows rows to the filtered DRep', async () => {
-    const { service } = fixture({
+    const { service, gateway } = fixture({
       target: drep('b'),
       delegations: [
         delegation(drep('a'), '1', 100),
@@ -541,6 +586,8 @@ describe('impact API from the Cardano gateway', () => {
     );
     expect(result.data.map((row) => row.drep_id)).toEqual([drep('a')]);
     expect(result.totalItems).toBe(1);
+    expect(gateway.listActions).not.toHaveBeenCalled();
+    expect(gateway.byIds).toHaveBeenCalledOnce();
   });
 
   it('reports a ledger-confirmed absence of delegation as never delegated', async () => {

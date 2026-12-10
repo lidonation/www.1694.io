@@ -147,7 +147,7 @@ export class ProposalVotesService {
    */
   async list(input: string, query: ProposalVotesQuery) {
     const ref = resolveActionId(input);
-    const action = await this.gateway.find(ref);
+    const action = (await this.gateway.findWithPoint(ref))?.action;
     if (!action) throw new NotFoundException('Governance action not found');
     const read =
       query.body === 'committee'
