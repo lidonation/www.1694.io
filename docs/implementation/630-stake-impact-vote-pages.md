@@ -15,8 +15,10 @@ constitution and spec directory are not present in this checkout. See also
   No per-DRep `votes` reads and no cache of stake-address vote results.
 - **R2 — Use the gateway total to traverse the source pages.** Follow the
   numbered pages using `pagination.total`. Reject malformed or inconsistent
-  pages rather than reporting partial data. The live gateway does not pin
-  reads across pages; a changed tip during traversal is retryable.
+  pages rather than reporting partial data. Once page 1 gives the total, the
+  remaining pages are read together. The live gateway does not pin reads
+  across pages, so a changed tip during traversal starts the read over once
+  before Impact answers 503.
 - **R3 — Preserve the public Impact page.** The app still attaches certified
   period labels, applies its DRep filter, merges automatic-option rows, and
   computes distinct action summaries and the combined count before paging.

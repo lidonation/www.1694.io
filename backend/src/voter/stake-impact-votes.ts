@@ -2,8 +2,8 @@ import { z } from 'zod';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
 import { resolveActionId } from 'src/governance/action-id';
-import { drepIdAliasKey } from 'src/governance/drep-stake.util';
-import type { DrepVote } from './drep-gateway-reads';
+import { mapBounded } from 'src/governance/gateway-actions';
+import { credentialHex, type DrepVote } from './drep-gateway-reads';
 
 const LIMIT = 100;
 const MAX_PAGES = 200;
@@ -32,41 +32,70 @@ const pageSchema = z.object({
   }),
 });
 
-/** Read only latest votes matched to this address by the gateway, not DRep histories. */
+type GatewayReader = Pick<BlockfrostService, 'readGatewayGovernance'>;
+
+/** A page served at a different tip than page 1; a fresh read usually agrees. */
+class TipMoved extends GatewayGovernanceUnavailable {}
+
+/**
+ * Only the latest votes the gateway matched to this address, not DRep histories.
+ * The gateway does not pin a tip across pages, so a block landing mid-read
+ * starts the read over once before Impact answers 503.
+ */
 export async function readStakeImpactVotes(
-  chain: Pick<BlockfrostService, 'readGatewayGovernance'>,
+  chain: GatewayReader,
+  address: string,
+): Promise<DrepVote[]> {
+  try {
+    return await readAtOneTip(chain, address);
+  } catch (error) {
+    if (!(error instanceof TipMoved)) throw error;
+    return readAtOneTip(chain, address);
+  }
+}
+
+async function readAtOneTip(
+  chain: GatewayReader,
   address: string,
 ): Promise<DrepVote[]> {
   const route = `stake/${address}/drep-votes`;
   const inconsistent = () =>
     new GatewayGovernanceUnavailable(route, 200, 'inconsistent_page');
-  const votes: DrepVote[] = [];
-  const seen = new Set<string>();
-  let first:
-    { total: number; slot: number; blockHeight: number | null } | undefined;
-  for (let page = 1; page <= MAX_PAGES; page++) {
+  const read = async (page: number) => {
     const answer = await chain.readGatewayGovernance<unknown>(route, {
       page,
       limit: LIMIT,
     });
-    const { data, pagination } = pageSchema.parse(answer);
-    const { total } = pagination;
-    first ??= { total, slot: answer.slot, blockHeight: answer.block_height };
-    const pages = Math.ceil(total / LIMIT);
+    return {
+      ...pageSchema.parse(answer),
+      tip: `${answer.slot}:${answer.block_height}`,
+    };
+  };
+  const first = await read(1);
+  const { total } = first.pagination;
+  const pages = Math.ceil(total / LIMIT);
+  if (pages > MAX_PAGES) throw inconsistent();
+  // The total is known after page 1, so the rest are read together.
+  const rest = await mapBounded(
+    Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => i + 2),
+    read,
+  );
+  const votes: DrepVote[] = [];
+  const seen = new Set<string>();
+  for (const [i, { data, pagination, tip }] of [first, ...rest].entries()) {
+    const page = i + 1;
+    if (tip !== first.tip) throw new TipMoved(route, 200, 'inconsistent_page');
     if (
       pagination.page !== page ||
       pagination.limit !== LIMIT ||
+      pagination.total !== total ||
       pagination.total_pages !== pages ||
-      pages > MAX_PAGES ||
-      total !== first.total ||
-      answer.slot !== first.slot ||
-      answer.block_height !== first.blockHeight ||
       data.length !== Math.min(LIMIT, total - votes.length)
     )
       throw inconsistent();
     for (const row of data) {
-      const credential = drepIdAliasKey(row.drep_id);
-      if (!credential.startsWith('hex:')) throw inconsistent();
+      const chainId = credentialHex(row.drep_id);
+      if (!chainId) throw inconsistent();
       let action: string;
       try {
         action = resolveActionId(row.proposal_id);
@@ -79,7 +108,7 @@ export async function readStakeImpactVotes(
       votes.push({
         action,
         drep_id: row.drep_id,
-        chain_id: credential.slice(4),
+        chain_id: chainId,
         tx_hash: row.tx_hash,
         index: row.cert_index,
         slot: String(row.slot),
@@ -88,7 +117,6 @@ export async function readStakeImpactVotes(
         vote: row.vote,
       });
     }
-    if (votes.length === total) return votes;
   }
-  throw inconsistent();
+  return votes;
 }
