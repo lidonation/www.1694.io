@@ -41,6 +41,7 @@ Settled by Darlington on 10 December 2026:
 | D14 | Fees for pools and committee members | They can pay their own fee, like a DRep: "1694.io pays the fee" or "I pay the fee", with the donation (section 6). Settled 10 December 2026 |
 | D15 | Choices made while drawing Penpot file 41, approved 10 December 2026 | Every sentiment panel opens with a "Measured among" line naming its base; the voting bodies' votes are their own section with one row per body; on the public action page the GovTool panel is removed and a signed-in voter gets a Voting Center card (sections 7.6 and 9) |
 | D16 | Four more choices from Penpot file 41, approved 11 December 2026 | A "Voting as" line under the page title; the "You answer once per action" sentence on the signal screen; a "Not counted" line under network sentiment; the order of the three signals at 1280 and 1536 px (sections 7.3, 7.5 and 7.6) |
+| D17 | Six choices from the committee team boards in Penpot file 40, approved 11 December 2026 | An approved draft leads with "Add to the team's ballot"; "Sign all" sends each transaction as soon as it has its signatures; what stays when the hot credential changes; the order and count line of the members' votes list; the threshold wording; joining with `cardano-cli` (section 7.7) |
 
 Proposed here, for approval with this spec:
 
@@ -253,16 +254,16 @@ On chain the committee does not vote as one body. Each member casts their own vo
 
 **What differs for a committee member:**
 
-- **Signers** join by proving one of the script's keys, by the three methods of section 7.2 in that order: Cardano Signer, a browser wallet that holds the key, or `cardano-cli`.
+- **Signers** join by proving one of the script's keys, by the three methods of section 7.2 in that order: Cardano Signer, a browser wallet that holds the key, or `cardano-cli`. With `cardano-cli` the signer downloads a proof transaction body that carries the challenge and can never be sent, makes a witness for it, and uploads the witness (D17). This is the one place `cardano-cli` is used outside a vote.
 - **Each signer signs** by the same three methods on the collection page (section 7.4).
-- **The team belongs to the member's cold credential**, not the hot one. When the member authorises a new hot credential, the team, its drafters, approvers, drafts and history stay; the signers are read again from the new credential, and a transaction being signed under the old one is discarded with a line saying why.
+- **The team belongs to the member's cold credential**, not the hot one. When the member authorises a new hot credential, the team, its drafters, approvers, drafts and history stay; the signers are read again from the new credential, and a transaction being signed under the old one is discarded with a line saying why. A signer whose key is not in the new credential keeps any other role they hold, approved drafts stay approved, and the holder of a new key is listed as not joined until they prove it (D17).
 - **No team note key.** A committee member receives no private notes (section 7.5), so spec 24 section 8 does not apply.
 - **Sentiment** is network sentiment (section 7.6), read by every member of the team.
 - **Survey answer** follows spec 24 section 3.1: a native script proves it by its required signers or by the vote; a Plutus script only by the vote, on a survey the action links.
 - **A member who can no longer vote** (term expired, resigned, removed, or no hot credential authorised) keeps the team and its history read-only, with the reason and the date, as spec 24's "a script that can no longer vote".
-- **The ballot** of a team holds approved drafts only. "Sign all" opens the collection page for every transaction of the ballot at once; each signer signs all of them in one visit.
+- **The ballot** of a team holds approved drafts only. "Sign all" opens the collection page for every transaction of the ballot at once; each signer signs all of them in one visit. On an approved draft the Team vote card leads with **Add to the team's ballot**; **Build the transaction**, for that vote alone, is the second choice. The queue shows "In the team's ballot" or "Not in the ballot yet" under Approved. "Sign all" publishes the rationales and builds the transactions at that moment, and each transaction is sent as soon as it has its signatures, without waiting for the others (D17).
 
-**Committee members' votes.** On action review, for a signed-in committee member or a member of a committee team, a list under the voting bodies' tally: every seated member, by name where 1694.io has one and by credential otherwise, with their vote (Yes, No, Abstain, or "Not voted yet"), the date, and a link to their rationale; above it "4 of 7 members have voted" and the threshold for this action type. The signed-in member's own row is marked "You" or "Your team". States: loading; no member has voted yet; the committee is below its minimum size; unavailable. It shows only what is on chain; another team's drafts are never shown.
+**Committee members' votes.** On action review, for a signed-in committee member or a member of a committee team, a list under the voting bodies' tally: every seated member, by name where 1694.io has one and by credential otherwise, with their vote (Yes, No, Abstain, or "Not voted yet"), the date, and a link to their rationale; above it "4 of 7 members have voted" and the threshold for this action type. The signed-in member's own row is marked "You" or "Your team". States: loading; no member has voted yet; the committee is below its minimum size; unavailable. It shows only what is on chain; another team's drafts are never shown. The signed-in member's own row comes first. Under the count a line gives the split, "3 Yes · 1 No · 0 Abstain". The threshold reads in words, for example "Two thirds of the members must vote Yes. A member who has not voted counts as No. This action needs 5 Yes votes" (D17; see R16).
 
 **Stake pools** are not given teams here. A pool's vote is always signed by its one cold key.
 
@@ -342,6 +343,7 @@ Removed or rewritten, in all six catalogs:
 | R14 | Binding a team to the cold credential so it survives a change of hot credential | A proposal of this spec; the role sign-in proves the hot credential, so the link from hot to cold must be re-read from the chain on every request |
 | R15 | Names for committee members | 1694.io has no confirmed source of names for every seated member; the list falls back to the credential |
 | R11 | Signing a bare transaction hash is blind signing | Reduced by section 7.4 step 2; a voter who skips that step trusts 1694.io for what the hash contains |
+| R16 | The threshold wording says a committee member who has not voted counts as No | Approved as wording; not checked against the ledger specification. Check before it is built |
 
 The prototype was run in a headless browser at 375 and 1280 px: eight votes split 5 and 3 (15,902 and 9,478 bytes), sign all, decline the second, sign it again, eight votes on chain, no script errors, no sideways scrolling. It was not checked with a screen reader, on a real phone, or in Firefox or Safari.
 
