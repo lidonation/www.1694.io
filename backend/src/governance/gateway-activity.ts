@@ -64,7 +64,7 @@ export interface ActivityVoteFilter {
   type?: string;
 }
 
-/** Gateway query parameters for a feed filter, or null when nothing on chain can match it. */
+/** Gateway query parameters of a feed filter, shared by both activity routes. */
 export type ActivityVoteParameters = Record<string, string>;
 
 export interface ActivityVotePage {
@@ -126,6 +126,12 @@ export function activityVoteParameters(
 const micros = (iso: string) =>
   Date.parse(iso) * 1000 +
   Number((/\.\d{3}(\d{1,3})/.exec(iso)?.[1] ?? '').padEnd(3, '0'));
+
+/** The route's own 404 for an epoch past the indexed tip; any other 404 is an unknown or missing route. */
+const epochNotReached = (error: unknown) =>
+  error instanceof GatewayGovernanceUnavailable &&
+  error.status === 404 &&
+  error.code === 'not_found';
 
 const unavailable = (route: string, error: unknown, logger: Logger) => {
   logger.warn(`Gateway ${route} unavailable (${gatewayFailureReason(error)})`);
@@ -209,12 +215,15 @@ export class GatewayActivity {
     if (held && held.until > now) return held.value;
     const value = this.readEpoch(epoch, parameters);
     this.hold(key, value, now + OPEN_EPOCH_MS);
+    const current = () => this.epochs.get(key)?.value === value;
     value.then(
-      (answer) =>
-        answer.closed &&
-        this.epochs.get(key)?.value === value &&
-        this.hold(key, value, Date.now() + CLOSED_EPOCH_MS),
-      () => this.epochs.get(key)?.value === value && this.epochs.delete(key),
+      (answer) => {
+        if (answer.closed && current())
+          this.hold(key, value, Date.now() + CLOSED_EPOCH_MS);
+      },
+      () => {
+        if (current()) this.epochs.delete(key);
+      },
     );
     return value;
   }
@@ -244,7 +253,7 @@ export class GatewayActivity {
         updatedAt: answer.updated_at,
       };
     } catch (error) {
-      if (error instanceof GatewayGovernanceUnavailable && error.status === 404)
+      if (epochNotReached(error))
         return {
           epoch,
           votes: 0,

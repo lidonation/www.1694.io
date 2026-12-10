@@ -216,7 +216,11 @@ describe('GatewayActivity.epochVotes', () => {
       vi
         .fn()
         .mockRejectedValue(
-          new GatewayGovernanceUnavailable('activity/epochs/1501', 404),
+          new GatewayGovernanceUnavailable(
+            'activity/epochs/1501',
+            404,
+            'not_found',
+          ),
         ),
     );
     expect(await service.epochVotes(1501, { category: 'vote' })).toEqual({
@@ -225,6 +229,20 @@ describe('GatewayActivity.epochVotes', () => {
       closed: false,
       updatedAt: null,
     });
+  });
+
+  it('is a 503, never zero votes, for a 404 that is not the route not_found answer', async () => {
+    // An unknown or undeployed route answers 404 without the contract's code.
+    const { service } = setup(
+      vi
+        .fn()
+        .mockRejectedValue(
+          new GatewayGovernanceUnavailable('activity/epochs/1500', 404),
+        ),
+    );
+    await expect(
+      service.epochVotes(1500, { category: 'vote' }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 
   it('is a 503, not held, when the count cannot be read', async () => {
