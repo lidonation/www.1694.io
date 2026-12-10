@@ -92,6 +92,8 @@ changes.
 
 ### Changed
 
+- Read counted DRep votes for up to 25 answered actions at once when building personalized match scores (#638).
+
 - Proposal searches on `/governance-actions` and `/proposals?query=` read one numbered gateway search page when the window fits the gateway's 50-row limit, and use its total instead of walking a cursor chain (#633). Gateway search replies marked `history: unverified`, as the search contract specifies, are accepted for search only; every other native gateway read still requires verified history.
 
 - Voting Center **Your record** reads an open action's DRep votes newest first, one gateway page at a time, and stops at the first vote in a delegation period; a closed action still uses its cached full vote list (#632). The public action votes table is unchanged.

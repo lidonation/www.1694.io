@@ -51,7 +51,7 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 33 | `/api/v2/governance/drep-directory/figures` | none | Directory capture figures and metrics |
 | 34 | `/api/v2/governance/proposals` | live | Governance action catalogue |
 | 35 | `/api/v2/governance/proposals/{tx_hash}/{cert_index}/tally` | none | Governance action vote tallies, including SPO default votes |
-| 36 | `/api/v2/governance/votes` | live | Vote log, action votes, rationale rate, voter histories, notifications and DRep matching |
+| 36 | `/api/v2/governance/votes` | live | Vote log, action votes, rationale rate, voter histories and notifications |
 | 37 | `/api/v2/governance/anchors/{hash}` | none | Action and DRep rationale anchor reads |
 | 38 | `/api/v2/governance/committee` | none | Governance committee context |
 | 39 | `/api/v2/governance/drep-distribution/{epoch}` | none | DRep analytics distribution summary |
@@ -71,6 +71,8 @@ Baseline: app `0c0ae8ed`; [infrastructure OpenAPI 3.1](https://gitlab.2lovelaces
 | 53 | `/api/v2/governance/surveys/malformed` | live | — |
 | 54 | `/api/v2/governance/surveys/{tx_hash}/{index}` | none | — |
 | 55 | `/api/v2/governance/surveys/{tx_hash}/{index}/responses` | live | — |
+
+After this baseline, DRep matching moved off row 36 to `/api/v2/governance/votes/latest` (infrastructure [!551](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/merge_requests/551)): one complete page of counted DRep votes for up to 25 actions, read by `DrepMatchService` (#638).
 
 ## Inbound app API routes
 
