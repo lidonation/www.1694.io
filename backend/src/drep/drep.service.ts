@@ -1031,10 +1031,11 @@ export class DrepService {
     try {
       return await readDRepRationaleRate(this.blockfrostService, voter);
     } catch (error) {
-      Logger.warn(
-        `DRep rationale rate unavailable (${error instanceof Error ? error.message : 'unknown error'})`,
-        DrepService.name,
-      );
+      if (!(error instanceof HttpException))
+        Logger.warn(
+          `DRep rationale rate unavailable (${error instanceof Error ? error.message : 'unknown error'})`,
+          DrepService.name,
+        );
       throw new ServiceUnavailableException('DRep rationale rate unavailable');
     }
   }
