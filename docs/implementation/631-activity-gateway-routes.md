@@ -62,7 +62,9 @@ anchors, `relocated`, grouping and head polling keep their existing contract.
   accepts that for these two routes, as it does for `search` (#633); the tip
   must still be current and on the configured network. Other native reads
   still require verified history.
-- An epoch the indexed chain has not reached (`404`) has zero votes and no tip time.
+- An epoch the indexed chain has not reached (the route's `404` with code
+  `not_found`) has zero votes and no tip time. Any other `404`, such as an
+  unknown route, is a `503`, never zero votes.
 - Vote items take their action type from the event when the action list lacks
   the action.
 
@@ -70,7 +72,8 @@ anchors, `relocated`, grouping and head polling keep their existing contract.
 
 The page and figures caches are unchanged. Epoch vote counts are held for 60
 seconds while open and 15 minutes once closed, per filter (bounded to 256
-entries). A failed read is not held.
+entries). A failed read is not held. One feed page reads its epochs' counts
+six at a time.
 
 ## Rollout
 

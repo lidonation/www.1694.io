@@ -4,6 +4,7 @@ import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { inBatches } from '../common/in-batches';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { GatewayActions } from '../governance/gateway-actions';
 import {
@@ -77,6 +78,8 @@ interface QueryResult {
   has_newer: boolean;
   head: ActivityPosition | null;
 }
+/** Gateway epoch counts one feed page reads at once. */
+const EPOCH_COUNT_READS = 6;
 /** Every DRep vote, unfiltered: the figures count. */
 const VOTES: ActivityVoteParameters = { category: 'vote' };
 const key = (alias: string) => `(${alias}.time,${alias}.kind,${alias}.id)`;
@@ -438,18 +441,16 @@ export class ActivityService {
           )
           .finally(() => this.pendingEpochs.delete(key));
       this.pendingEpochs.set(key, load);
-      // Votes per epoch are the gateway's raw counts under the same filter, as the feed lists them.
-      const [rows, voteCounts] = await Promise.all([
+      // Votes per epoch are the gateway's raw counts under the same filter, as
+      // the feed lists them; a page can span many epochs, so read a few at a time.
+      const voteCounts = new Map<number, number>();
+      const [rows] = await Promise.all([
         load,
-        Promise.all(
-          missing.map(async (epoch) =>
-            voteFilter
-              ? (await this.activity.epochVotes(epoch, voteFilter)).votes
-              : 0,
-          ),
-        ).then(
-          (counts) => new Map(missing.map((epoch, i) => [epoch, counts[i]])),
-        ),
+        voteFilter &&
+          inBatches(missing, EPOCH_COUNT_READS, async (epoch) => {
+            const counted = await this.activity.epochVotes(epoch, voteFilter);
+            voteCounts.set(epoch, counted.votes);
+          }),
       ]);
       for (const row of rows) {
         const start = anchor + row.epoch * duration;

@@ -152,3 +152,41 @@ describe('first-page cache expiry', () => {
     expect(s.pageCacheMs()).toBe(4_000);
   });
 });
+
+describe('epoch vote counts', () => {
+  afterEach(() => vi.restoreAllMocks());
+  it('reads a page of epochs a few at a time, not all at once', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(MAINNET_CALENDAR[1] * 40);
+    let open = 0;
+    let most = 0;
+    const gateway = activity(async (epoch) => {
+      most = Math.max(most, ++open);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      open--;
+      return { epoch, votes: 1, closed: true, updatedAt: null };
+    });
+    const epochs = Array.from({ length: 30 }, (_, i) => i);
+    const service = new ActivityService(
+      {
+        getMetadata: () => ({ tableName: 'drep_timeline_event' }),
+        query: vi
+          .fn()
+          .mockResolvedValue(epochs.map((epoch) => ({ epoch, count: '2' }))),
+      } as unknown as DataSource,
+      new ConfigService({
+        CARDANO_NETWORK: 'mainnet',
+        CARDANO_EPOCH_ANCHOR_MS: '0',
+      }),
+      {} as BlockfrostService,
+      gateway,
+      {} as GatewayActions,
+    );
+    const summaries = await service['epochSummaries'](epochs, 'scope', [], 39, {
+      category: 'vote',
+    });
+    expect(summaries).toHaveLength(30);
+    expect(summaries.every((summary) => summary.count === 3)).toBe(true);
+    expect(gateway.mocks.epochVotes).toHaveBeenCalledTimes(30);
+    expect(most).toBeLessThanOrEqual(6);
+  });
+});
