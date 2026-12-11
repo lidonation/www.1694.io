@@ -48,8 +48,9 @@ export const drepQueue = z.object({
   drep: z.object({
     id: z.string(),
     name: z.string().nullable(),
-    delegators: count,
-    stakeLovelace: lovelace,
+    /** Null until the gateway serves a delegator count per DRep. */
+    delegators: count.nullable(),
+    stakeLovelace: lovelace.nullable(),
   }),
   epoch: count,
   actions: z.array(queueAction),

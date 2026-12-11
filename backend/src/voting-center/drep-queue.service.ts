@@ -8,6 +8,7 @@ import {
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import type { SurveyAssignment } from '../action-surveys/action-surveys.contract';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayActions } from '../governance/gateway-actions';
 import { drepIdAliases } from '../governance/timeline-aliases';
 import {
@@ -20,15 +21,17 @@ import {
 import { chainStatus, tally } from './sentiment';
 import {
   actionFacts,
+  stakeholderAnswers,
+  surveyTitle,
+  type AnswerRow,
+} from './drep-queue.store';
+import {
   delegatedOf,
   drepSummary,
   drepVotes,
   latestTreasury,
-  stakeholderAnswers,
-  surveyTitle,
-  type AnswerRow,
   type VoteRow,
-} from './drep-queue.store';
+} from './drep-queue.chain';
 
 /** A chain position: slot, transaction index, then response index. */
 type Position = [bigint, number, number];
@@ -40,9 +43,11 @@ function before(a: Position, b: Position) {
 
 /** Where the vote sits on chain; null when either part is unknown. */
 function votePosition(vote: VoteRow | undefined): Position | null {
-  if (!vote || vote.slot === null || vote.tx_index === null) return null;
-  // -1 puts every answer in the vote's own transaction after the vote.
-  return [BigInt(vote.slot), vote.tx_index, -1];
+  if (!vote || vote.slot === null) return null;
+  // -1 puts every answer in the vote's own transaction after the vote. The
+  // gateway does not give the vote's transaction index, so an unknown one
+  // places the vote after every other answer in its block.
+  return [BigInt(vote.slot), vote.tx_index ?? Number.MAX_SAFE_INTEGER, -1];
 }
 
 function choiceOf(survey: SurveyAssignment, option: number): Choice | null {
@@ -56,6 +61,7 @@ export class DrepQueueService {
     private readonly surveys: ActionSurveysService,
     private readonly signer: CardanoSignerService,
     private readonly gateway: GatewayActions,
+    private readonly chain: BlockfrostService,
   ) {}
 
   /** CIP-19 reward address: header 0xe0 (key) or 0xf0 (script) with the network id, then the hash. */
@@ -86,7 +92,7 @@ export class DrepQueueService {
       ...row,
       address: this.stakeAddress(row.credential_kind, row.credential_hash),
     }));
-    const delegated = await delegatedOf(db, aliases, [
+    const delegated = await delegatedOf(this.chain, aliases, [
       ...new Set(addressed.map((row) => row.address)),
     ]);
     const bySurvey = new Map<string, (AnswerRow & { address: string })[]>();
@@ -140,7 +146,6 @@ export class DrepQueueService {
     const aliases = drepIdAliases(credential);
     const actions = await activeActions(db, this.gateway, epoch, ref);
     const picked = (await assignments(db, actions)).map((a) => a.stakeholder);
-    const ids = actions.map((action) => action.id);
     const [facts, votes, answers] = await Promise.all([
       actionFacts(
         this.gateway,
@@ -148,7 +153,11 @@ export class DrepQueueService {
         epoch,
         { withdrawals: ref !== undefined },
       ),
-      drepVotes(db, aliases, ids),
+      drepVotes(
+        this.chain,
+        credential,
+        actions.map((action) => action.ref),
+      ),
       this.delegatorAnswers(
         db,
         aliases,
@@ -157,7 +166,7 @@ export class DrepQueueService {
     ]);
     const rows = actions.map((action, i) => {
       const survey = picked[i] ?? null;
-      const vote = votes.get(action.id);
+      const vote = votes.get(action.ref);
       const fact = facts.get(action.ref);
       const { now, status } = this.signals(
         survey,
@@ -190,20 +199,20 @@ export class DrepQueueService {
         (a.row.submittedAt ?? '').localeCompare(b.row.submittedAt ?? '') ||
         a.row.action.localeCompare(b.row.action),
     );
-    return { aliases, rows };
+    return { rows };
   }
 
   async queue(credential: string): Promise<DrepQueue> {
     const epoch = await this.surveys.currentEpoch();
     return this.db.transaction('REPEATABLE READ', async (db) => {
-      const { aliases, rows } = await this.read(db, credential, epoch);
-      const summary = await drepSummary(db, aliases);
+      const { rows } = await this.read(db, credential, epoch);
+      const summary = await drepSummary(this.chain, credential);
       return {
         drep: {
           id: credential,
-          name: summary?.name ?? null,
-          delegators: summary?.delegators ?? 0,
-          stakeLovelace: summary?.stake ?? '0',
+          name: summary.name,
+          delegators: null,
+          stakeLovelace: summary.stake,
         },
         epoch,
         actions: rows.map(({ row }) => row),
@@ -222,12 +231,7 @@ export class DrepQueueService {
       const definition =
         survey && (await surveyTitle(db, survey.txHash, survey.index));
       const treasury =
-        withdrawal === null
-          ? null
-          : await latestTreasury(
-              db,
-              this.signer.configuredNetworkId() === 1 ? 'mainnet' : 'preview',
-            );
+        withdrawal === null ? null : await latestTreasury(this.chain, epoch);
       return {
         ...row,
         survey: survey

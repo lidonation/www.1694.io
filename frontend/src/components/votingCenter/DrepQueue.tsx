@@ -113,7 +113,7 @@ export function DrepQueue({
     order,
   );
   const drep = query.data?.drep;
-  const total = drep?.delegators ?? 0;
+  const total = drep?.delegators ?? null;
   const typeLabel = (row: QueueAction) =>
     row.type ? types(actionTypeKeys[row.type]) : null;
   const share = (part: number, all: number) =>
@@ -122,6 +122,15 @@ export function DrepQueue({
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     });
+  // The delegator count and stake are left out while the gateway cannot give them.
+  const drepLead = (d: NonNullable<typeof drep>) => {
+    const name = d.name ?? t('unnamed');
+    if (d.stakeLovelace === null) return name;
+    const stake = ada(lovelaceAsAda(d.stakeLovelace), 'headline');
+    return d.delegators === null
+      ? t('leadNoCount', { name, stake })
+      : t('lead', { name, delegators: d.delegators, stake });
+  };
   const renderLead = ({ signals }: QueueAction) => {
     if (signals.tooClose || !signals.lead) return t('tooClose');
     return t('leads', {
@@ -135,10 +144,12 @@ export function DrepQueue({
     return (
       <span className="flex flex-col gap-0.5">
         <span className="type-body-strong">
-          {t('signalled', {
-            count: row.signals.count,
-            total: Math.max(total, row.signals.count),
-          })}
+          {total === null
+            ? t('signalledCount', { count: row.signals.count })
+            : t('signalled', {
+                count: row.signals.count,
+                total: Math.max(total, row.signals.count),
+              })}
         </span>
         <span className="type-caption text-text-secondary">
           {renderLead(row)}
@@ -279,13 +290,7 @@ export function DrepQueue({
       <header className="flex flex-col gap-2">
         <h1 className="type-title-xl">{t('title')}</h1>
         {drep ? (
-          <p className="type-body text-text-secondary">
-            {t('lead', {
-              name: drep.name ?? t('unnamed'),
-              delegators: drep.delegators,
-              stake: ada(lovelaceAsAda(drep.stakeLovelace), 'headline'),
-            })}
-          </p>
+          <p className="type-body text-text-secondary">{drepLead(drep)}</p>
         ) : null}
       </header>
       <div className="grid min-w-0 items-start gap-8 min-[1280px]:grid-cols-[minmax(0,1fr)_432px]">

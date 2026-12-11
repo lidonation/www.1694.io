@@ -43,7 +43,7 @@ import * as cbor from 'cbor';
 import { GovtoolSessionService } from './govtool-session.service';
 import { openGovtool, sealGovtool } from './govtool-session.crypto';
 import type { GovtoolSession } from './govtool.contract';
-import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
 
 const url = process.env.GOVTOOL_TEST_DATABASE_URL;
 describe.skipIf(!url)(
@@ -524,6 +524,7 @@ describe.skipIf(!url)(
           { provide: AuthService, useValue: {} },
           { provide: ClaimService, useValue: {} },
           { provide: CardanoSignerService, useValue: {} },
+          { provide: BlockfrostService, useValue: chain },
         ],
       }).compile();
       expect(module.get(BUDGET_SESSION_CONTEXT)).toHaveProperty('resolve');

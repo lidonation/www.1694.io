@@ -1777,3 +1777,25 @@ test('a verified committee role sees the member roster below its ballot, but not
     reads,
   );
 });
+
+test('leaves out the delegator count while the gateway cannot give it', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const saved = queue.drep;
+  queue.drep = { ...saved, delegators: null as unknown as number };
+  try {
+    renderPage(<VotingCenter />);
+    const table = await screen.findByRole('table', {
+      name: 'Live actions you can vote on',
+    });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(
+      within(rows[0]).getByText('96 delegators signalled'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Kijani Governance · .+ delegated to you$/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/412/)).toBeNull();
+  } finally {
+    queue.drep = saved;
+  }
+});

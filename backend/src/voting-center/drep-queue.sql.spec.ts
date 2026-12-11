@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { bech32 } from 'bech32';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { DataSource } from 'typeorm';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
@@ -15,7 +14,21 @@ import type {
   GatewayAction,
   GatewayActions,
 } from '../governance/gateway-actions';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { canonicalActionId } from '../governance/action-id';
 import { DrepQueueService } from './drep-queue.service';
+
+vi.mock('../drep/gateway-drep-names', () => ({
+  gatewayDrepNames: (_chain: unknown, ids: string[]) =>
+    Promise.resolve(new Map(ids.map((id) => [id, 'Ada Drep']))),
+}));
+vi.mock('../drep/gateway-drep-profile', () => ({
+  gatewayDrepProfile: () =>
+    Promise.resolve({
+      status: 'found',
+      detail: { amount: '17000000' },
+    }),
+}));
 
 const url = process.env.VOTING_FEE_TEST_DATABASE_URL;
 const schema = `test_drep_queue_${randomUUID().replaceAll('-', '')}`;
@@ -36,10 +49,6 @@ const stake = (n: number, script = false) =>
     .to_address()
     .to_bech32();
 const drep = C.DRep.new_key_hash(C.Ed25519KeyHash.from_hex(keyHash(900)));
-const legacy = bech32.encode(
-  'drep',
-  bech32.toWords(Buffer.from(keyHash(900), 'hex')),
-);
 const session = drep.to_bech32(true);
 const other = C.DRep.new_key_hash(
   C.Ed25519KeyHash.from_hex(keyHash(901)),
@@ -92,11 +101,45 @@ const gateway = {
     ),
   ),
 };
+/** Each delegator's DRep now: 1-4 and 7 (a script credential) delegate to the DRep, 5 and 6 to another. */
+const delegation = new Map<string, string>(
+  (
+    [
+      [stake(1), session],
+      [stake(2), session],
+      [stake(3), session],
+      [stake(4), session],
+      [stake(5), other],
+      [stake(6), other],
+      [stake(7, true), session],
+    ] as const
+  ).map(([address, id]) => [address, id]),
+);
+/** The DRep's votes per action, newest first, as the gateway's votes route lists them. */
+const votes = new Map<string, Record<string, unknown>[]>();
+const chain = {
+  getStakeAddressInfo: (address: string) =>
+    Promise.resolve({ drep_id: delegation.get(address) ?? null }),
+  readGatewayGovernance: vi.fn(
+    (route: string, query: Record<string, unknown>) => {
+      if (route === 'votes')
+        return Promise.resolve({
+          data: votes.get(query.proposal as string) ?? [],
+        });
+      if (route === 'treasury')
+        return Promise.resolve({
+          data: [{ epoch: 9, treasury: '1000000000000' }],
+        });
+      return Promise.reject(new Error(`unexpected route ${route}`));
+    },
+  ),
+};
 const service = new DrepQueueService(
   db,
   { currentEpoch: () => Promise.resolve(9) } as ActionSurveysService,
   { configuredNetworkId: () => 0 } as CardanoSignerService,
   gateway as unknown as GatewayActions,
+  chain as unknown as BlockfrostService,
 );
 const ref = (n: number) => `${hash(n)}#0`;
 let response = 0;
@@ -134,13 +177,7 @@ beforeAll(async () => {
   await db.initialize();
   await db.query(`CREATE SCHEMA ${schema}`);
   await db.query(`
-    CREATE TABLE proposals (id text PRIMARY KEY);
-    CREATE TABLE dreps (drep_id text PRIMARY KEY, hex text, metadata jsonb, updated_at timestamptz DEFAULT now());
-    CREATE TABLE drep_delegators (drep_id text, stake_address text, amount_lovelace bigint, updated_at timestamptz,
-      PRIMARY KEY (drep_id, stake_address));
-    CREATE TABLE proposal_votes (id bigserial PRIMARY KEY, proposal_id text, tx_hash text, cert_index integer,
-      voter_role text, voter text, vote text, block_time timestamptz, vote_epoch integer, block_slot bigint, tx_index integer);
-    CREATE TABLE treasury_epochs (network text, epoch integer, treasury bigint, complete boolean)`);
+    CREATE TABLE proposals (id text PRIMARY KEY)`);
   const runner = db.createQueryRunner();
   try {
     await new Cip179Surveys1796425200000().up(runner);
@@ -181,29 +218,6 @@ beforeAll(async () => {
     { address: stake(20), amountLovelace: '3000000000', isScript: false },
     { address: stake(21), amountLovelace: '2000000000', isScript: false },
   ]);
-  await db.query(
-    `INSERT INTO dreps VALUES ($1,$2,'{"json_metadata":{"body":{"givenName":"Ada Drep"}}}'), ($3,'','{}')`,
-    [legacy, keyHash(900), other],
-  );
-  // 1-4 delegate to the DRep (stored under the legacy id); 5 to another DRep;
-  // 6 moved from the DRep to the other one.
-  for (const [n, id, at] of [
-    [1, legacy, 1],
-    [2, legacy, 1],
-    [3, legacy, 1],
-    [4, legacy, 1],
-    [5, other, 1],
-    [6, legacy, 1],
-    [6, other, 2],
-    [7, legacy, 1],
-  ] as const)
-    await db.query(
-      `INSERT INTO drep_delegators VALUES ($1,$2,$3,timestamptz '2026-12-01' + make_interval(days => $4))`,
-      [id, stake(n, n === 7), n * 1_000_000, at],
-    );
-  await db.query(
-    `INSERT INTO treasury_epochs VALUES ('preview',8,1000000000000,true),('preview',9,999,false)`,
-  );
   for (const [survey, proposal, end] of [
     [100, 'p2', 10],
     [200, 'p3', 11],
@@ -242,11 +256,15 @@ beforeAll(async () => {
   await answer(200, 3, YES, 600);
   await answer(200, 4, YES, 610);
   await answer(200, 1, YES, 620);
-  await db.query(
-    `INSERT INTO proposal_votes (proposal_id,tx_hash,cert_index,voter_role,voter,vote,block_time,vote_epoch,block_slot,tx_index)
-    VALUES ('p3',$1,0,'drep',$2,'No','2026-12-06T10:00:00Z',9,500,3)`,
-    [hash(700), legacy],
-  );
+  votes.set(canonicalActionId(ref(3)), [
+    {
+      tx_hash: hash(700),
+      vote: 'No',
+      epoch: 9,
+      slot: 500,
+      voted_at: '2026-12-06T10:00:00Z',
+    },
+  ]);
 });
 afterAll(async () => {
   if (!db.isInitialized) return;
@@ -261,7 +279,7 @@ test.skipIf(!url)(
     expect(queue.drep).toEqual({
       id: session,
       name: 'Ada Drep',
-      delegators: 5,
+      delegators: null,
       stakeLovelace: '17000000',
     });
     expect(queue.actions.map((a) => a.action)).toEqual([
@@ -314,7 +332,7 @@ test.skipIf(!url)(
       treasury: {
         withdrawalLovelace: '5000000000',
         treasuryLovelace: '1000000000000',
-        treasuryEpoch: 8,
+        treasuryEpoch: 9,
       },
     });
     await expect(service.review(session, ref(1))).resolves.toMatchObject({
@@ -330,11 +348,13 @@ test.skipIf(!url)(
 test.skipIf(!url)(
   'a re-vote with the lean unchanged since is Voted, not Changed',
   async () => {
-    await db.query(
-      `INSERT INTO proposal_votes (proposal_id,tx_hash,cert_index,voter_role,voter,vote,block_time,vote_epoch,block_slot,tx_index)
-      VALUES ('p3',$1,0,'drep',$2,'Abstain','2026-12-07T10:00:00Z',9,700,0)`,
-      [hash(701), session],
-    );
+    votes.get(canonicalActionId(ref(3))).unshift({
+      tx_hash: hash(701),
+      vote: 'Abstain',
+      epoch: 9,
+      slot: 700,
+      voted_at: '2026-12-07T10:00:00Z',
+    });
     const review = await service.review(session, ref(3));
     expect(review.vote).toMatchObject({ choice: 'abstain', txHash: hash(701) });
     expect(review.status).toEqual({ kind: 'voted', vote: 'abstain' });

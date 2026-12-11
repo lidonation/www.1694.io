@@ -34,6 +34,8 @@ const chain = {
   readGatewayGovernance: vi.fn(),
 };
 const db = { query: vi.fn() };
+const names = vi.hoisted(() => vi.fn());
+vi.mock('../drep/gateway-drep-names', () => ({ gatewayDrepNames: names }));
 const signer = {
   verifyGovernanceChallenge: vi.fn((identity: GovernanceSignIn) =>
     Promise.resolve({ ...identity, networkId: 0 }),
@@ -70,7 +72,9 @@ beforeEach(() => {
     name: 'Ada Pool Party',
     ticker: 'PARTY',
   });
-  db.query.mockResolvedValue([{ name: 'Kijani Governance' }]);
+  names.mockImplementation((_chain: unknown, ids: string[]) =>
+    Promise.resolve(new Map(ids.map((id) => [id, 'Kijani Governance']))),
+  );
 });
 
 it('keeps DRep and delegator proofs independent and refuses the other role', async () => {
@@ -350,9 +354,7 @@ describe('who sees a delegator signal (spec 25, section 7.5)', () => {
       audience,
     );
     expect(chain.getPoolMetadata).toHaveBeenCalledWith(poolId);
-    expect(db.query.mock.calls[0][1]).toEqual([
-      [drepId, DRep.from_bech32(drepId).to_bech32(false)],
-    ]);
+    expect(names).toHaveBeenCalledWith(chain, [drepId]);
   });
 
   it('returns a null pool for a wallet not staked with one', async () => {
@@ -377,7 +379,7 @@ describe('who sees a delegator signal (spec 25, section 7.5)', () => {
       const { session } = await newService().login(proof(delegator));
       expect(session.pool).toEqual({ id: poolId, name: null, ticker: null });
     }
-    db.query.mockRejectedValueOnce(new Error('database down'));
+    names.mockResolvedValueOnce(new Map([[drepId, null]]));
     const { session } = await service.login(proof(delegator));
     expect(session).toMatchObject({ delegatedTo: drepId, drepName: null });
   });
@@ -400,7 +402,7 @@ describe('who sees a delegator signal (spec 25, section 7.5)', () => {
     try {
       staked();
       chain.getPoolMetadata.mockReturnValue(new Promise(() => {}));
-      db.query.mockReturnValue(new Promise(() => {}));
+      names.mockReturnValue(new Promise(() => {}));
       const pending = service.login(proof(delegator));
       await vi.advanceTimersByTimeAsync(2000);
       await expect(pending).resolves.toMatchObject({
