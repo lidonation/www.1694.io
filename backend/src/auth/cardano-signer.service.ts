@@ -28,6 +28,7 @@ import type {
 } from './governance-session.contract';
 import { canonicalClaimDrep } from 'src/drep/claim-proof';
 import { verifyGovtoolProof } from './govtool-proof';
+import { loginDomain } from './login-domain';
 import { committeeHotKey, poolKey } from './role-credential';
 
 type GovernanceChallenge = GovernanceSignIn & {
@@ -132,7 +133,7 @@ export class CardanoSignerService {
   }
 
   private domain(): string {
-    return this.config.get<string>('AUTH_LOGIN_DOMAIN') || '1694.io';
+    return loginDomain(this.config);
   }
 
   private prefix(networkId: number): string {
