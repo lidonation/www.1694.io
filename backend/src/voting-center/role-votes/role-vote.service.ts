@@ -163,7 +163,7 @@ export class RoleVoteService {
     input: RoleVotePlanRequest,
     voter?: Awaited<ReturnType<RoleVoteService['voter']>>,
   ) {
-    const { role, identity, key } =
+    const { role, key } =
       voter ?? (await this.voter(request, input.credential));
     const { votes, closes } = await this.resolve(role, input.votes);
     const prepared = await this.fees.prepareBuild(
@@ -183,7 +183,7 @@ export class RoleVoteService {
     });
     if (prepared.remaining !== undefined && groups.length > prepared.remaining)
       return feeError('sponsorship_limit_reached', 409);
-    return { role, identity, key, closes, groups, prepared };
+    return { role, key, closes, groups, prepared };
   }
 
   async plan(request: Request, input: RoleVotePlanRequest) {

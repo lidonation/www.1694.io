@@ -26,11 +26,11 @@ export const roleVotePlanRequest = voteDraftRequest
   .extend({ votes });
 /** The split the voter reviewed; a build whose split differs is refused, never signed. */
 export const roleVoteBuildRequest = roleVotePlanRequest.extend({
-  groups: z.array(z.array(actionRef).min(1)).min(1),
+  groups: z.array(z.array(actionRef).min(1).max(100)).min(1).max(100),
 });
 
-/** Cardano Signer `sign --json` prints these two hex fields. */
 const signer = { credential: voteDraftRequest.shape.credential };
+/** Cardano Signer `sign --json` prints these two hex fields. */
 const cardanoSignerSignature = z.strictObject({
   ...signer,
   method: z.literal('cardano-signer'),

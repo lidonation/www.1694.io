@@ -122,6 +122,7 @@ export class FeeStore {
     return row;
   }
 
+  /** Kept pool or committee transactions still valid or already sent, newest first, bounded. */
   async held(identity: GovernanceIdentity, slot: number): Promise<HeldRow[]> {
     return this.db.query(
       `
@@ -146,7 +147,6 @@ export class FeeStore {
     );
   }
 
-  /** Newest first; a credential's sent votes stay listed, bounded. */
   /** Keeps a verified offline witness; false when the draft is gone, already sent or already signed. */
   async keepWitness(
     identity: GovernanceIdentity,
