@@ -120,6 +120,17 @@ describe('Cardano gateway routing', () => {
       '/governance/proposals/hash/3/votes?page=2&count=50&order=asc',
     ],
     ['getTransaction', ['hash'], '/txs/hash'],
+    ['getPool', ['pool1fixture'], '/pools/pool1fixture'],
+    [
+      'getPoolUpdates',
+      ['pool1fixture'],
+      '/pools/pool1fixture/updates?order=desc&count=1',
+    ],
+    [
+      'getPoolRetirements',
+      ['ab'.repeat(32)],
+      `/txs/${'ab'.repeat(32)}/pool_retires`,
+    ],
     [
       'getAddressUtxos',
       ['addr_test1', 2],
@@ -132,9 +143,11 @@ describe('Cardano gateway routing', () => {
       const payload =
         method === 'getDRepInfo'
           ? { amount: '9007199254740993' }
-          : endpoint.startsWith('/epochs/')
-            ? { epoch: 1200 }
-            : [{ amount: '9007199254740993', tx_hash: 'hash' }];
+          : method === 'getPool'
+            ? { retirement: [] }
+            : endpoint.startsWith('/epochs/')
+              ? { epoch: 1200 }
+              : [{ amount: '9007199254740993', tx_hash: 'hash' }];
       const contract =
         endpoint.startsWith('/epochs/') ||
         endpoint.startsWith('/governance/') ||

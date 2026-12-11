@@ -220,6 +220,14 @@ function committeeAt(
   return entry.value;
 }
 
+/** The committee in force at `epoch`, or null when the gateway cannot answer. */
+export function committeeInForce(
+  chain: BlockfrostService,
+  epoch: number,
+): Promise<GatewayCommittee | null> {
+  return committeeAt(chain, epoch);
+}
+
 /**
  * Committee state for each evaluation epoch, read from the gateway. Members'
  * aliases come from the committees at the epochs the committee votes were

@@ -4,6 +4,8 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { CardanoSignerService } from './cardano-signer.service';
+import { committeeInForce } from '../governance/committee-gateway';
+import { committeeHotKey, poolKey } from './role-credential';
 import { singleCookie } from './session-cookie';
 import {
   GOVERNANCE_COOKIE,
@@ -37,7 +39,105 @@ export class GovernanceSessionService {
     }
   }
 
+  private async currentEpoch(): Promise<number> {
+    const latest = await this.ledger<unknown>(() =>
+      this.chain.getLatestEpoch(),
+    );
+    const epoch =
+      latest && typeof latest === 'object' && 'epoch' in latest
+        ? latest.epoch
+        : undefined;
+    if (typeof epoch !== 'number' || !Number.isSafeInteger(epoch) || epoch < 0)
+      return refuse('chain_unavailable', 503);
+    return epoch;
+  }
+
+  /** Registered, and not retired: a retirement takes effect at its epoch and a later registration cancels it. */
+  private async poolEligible(poolId: string) {
+    if (!poolKey(poolId)) return refuse('governance_sign_in_required', 401);
+    const pool = await this.ledger<unknown>(() => this.chain.getPool(poolId));
+    if (pool === null) return refuse('pool_not_registered');
+    if (
+      typeof pool !== 'object' ||
+      !('retirement' in pool) ||
+      !Array.isArray(pool.retirement)
+    )
+      return refuse('chain_unavailable', 503);
+    if (!pool.retirement.length) return;
+    const updates = await this.ledger<unknown>(() =>
+      this.chain.getPoolUpdates(poolId),
+    );
+    const latest = Array.isArray(updates) ? (updates[0] as unknown) : undefined;
+    if (
+      !latest ||
+      typeof latest !== 'object' ||
+      !('action' in latest) ||
+      !('tx_hash' in latest) ||
+      !('cert_index' in latest) ||
+      typeof latest.tx_hash !== 'string'
+    )
+      return refuse('chain_unavailable', 503);
+    if (latest.action === 'registered') return;
+    if (latest.action !== 'deregistered')
+      return refuse('chain_unavailable', 503);
+    const txHash = latest.tx_hash;
+    const retirements = await this.ledger<unknown>(() =>
+      this.chain.getPoolRetirements(txHash),
+    );
+    const retirement = Array.isArray(retirements)
+      ? (retirements as unknown[]).find(
+          (row): row is { retiring_epoch: number } =>
+            !!row &&
+            typeof row === 'object' &&
+            'pool_id' in row &&
+            'cert_index' in row &&
+            'retiring_epoch' in row &&
+            row.pool_id === poolId &&
+            row.cert_index === latest.cert_index &&
+            Number.isSafeInteger(row.retiring_epoch),
+        )
+      : undefined;
+    if (!retirement) return refuse('chain_unavailable', 503);
+    if (retirement.retiring_epoch <= (await this.currentEpoch()))
+      return refuse('pool_retired');
+  }
+
+  /** The hot credential must be the newest authorisation of a member of the committee in force. */
+  private async committeeEligible(credential: string) {
+    const hot = committeeHotKey(credential);
+    if (!hot) return refuse('governance_sign_in_required', 401);
+    if (hot.script) return refuse('committee_script_hot_credential');
+    const epoch = await this.currentEpoch();
+    const committee = await committeeInForce(this.chain, epoch);
+    if (!committee || !Array.isArray(committee.members))
+      return refuse('chain_unavailable', 503);
+    if (committee.no_confidence) return refuse('committee_no_confidence');
+    const seats = committee.members.filter((member) => {
+      const key = member.hot_id ? committeeHotKey(member.hot_id) : null;
+      return key && !key.script && key.hash === hot.hash;
+    });
+    if (
+      seats.some(
+        (seat) =>
+          seat.status === 'authorized' && seat.expiration_epoch >= epoch,
+      )
+    )
+      return;
+    if (seats.some((seat) => seat.status === 'resigned'))
+      return refuse('committee_member_resigned');
+    if (
+      seats.some(
+        (seat) => seat.status === 'expired' || seat.expiration_epoch < epoch,
+      )
+    )
+      return refuse('committee_term_expired');
+    return refuse('hot_credential_not_authorised');
+  }
+
   private async eligible(identity: GovernanceIdentity) {
+    if (identity.role === 'spo') return this.poolEligible(identity.credential);
+    if (identity.role === 'committee')
+      return this.committeeEligible(identity.credential);
     let drepId = identity.credential;
     if (identity.role === 'delegator') {
       const account = await this.ledger<unknown>(() =>
