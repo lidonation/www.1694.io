@@ -13,7 +13,11 @@ import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import axios from '@/services/axiosInstance';
 import { choice, type Choice } from '@/services/requests/votingCenter';
 import { RoleSigning } from './RoleSigning';
-import type { SigningActions, SigningTransaction } from './roleSigning.types';
+import type {
+  SigningActions,
+  SigningLoad,
+  SigningTransaction,
+} from './roleSigning.types';
 import { votingCenterKey } from './useVotingCenter';
 
 const base = '/voting-center/role-votes';
@@ -59,11 +63,8 @@ function useSigningLock(key: string | undefined) {
   }, [key]);
   const supported =
     typeof navigator !== 'undefined' && Boolean(navigator.locks);
-  return supported && key
-    ? lock?.key === key
-      ? lock.acquired
-      : undefined
-    : true;
+  if (!supported || !key) return true;
+  return lock?.key === key ? lock.acquired : undefined;
 }
 
 export function RoleBallot({
@@ -192,7 +193,22 @@ export function RoleBallot({
       setBusy(false);
     }
   }
-  if (batchId)
+  if (batchId) {
+    let load: SigningLoad = { state: 'loading' };
+    if (lock === false) load = { state: 'locked' };
+    else if (lock === true) {
+      if (batch.isError)
+        load = { state: 'failed', retry: () => void batch.refetch() };
+      else if (batch.data)
+        load = {
+          state: 'loaded',
+          batch: {
+            id: batchId,
+            transactions: batch.data.transactions,
+            reopened: saved.data === batchId,
+          },
+        };
+    }
     return (
       <>
         <div className="base_container">
@@ -206,29 +222,10 @@ export function RoleBallot({
             {r('back')}
           </Button>
         </div>
-        <RoleSigning
-          actions={actions}
-          load={
-            lock === false
-              ? { state: 'locked' }
-              : lock === undefined
-                ? { state: 'loading' }
-                : batch.isError
-                  ? { state: 'failed', retry: () => void batch.refetch() }
-                  : batch.data
-                    ? {
-                        state: 'loaded',
-                        batch: {
-                          id: batchId,
-                          transactions: batch.data.transactions,
-                          reopened: saved.data === batchId,
-                        },
-                      }
-                    : { state: 'loading' }
-          }
-        />
+        <RoleSigning actions={actions} load={load} />
       </>
     );
+  }
   const rows = actionRef
     ? queue.data?.filter((item) => item.action === actionRef)
     : queue.data;

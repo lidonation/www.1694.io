@@ -17,6 +17,12 @@ import type { RoleVote, RoleVoteTransaction } from './role-vote.contract';
 
 export type OfflineBallotRole = OfflineVoterRole | 'drep';
 
+const surveyRoles = {
+  drep: DREP,
+  spo: STAKE_POOL,
+  committee: COMMITTEE_MEMBER,
+} as const;
+
 const kinds = {
   yes: C.VoteKind.Yes,
   no: C.VoteKind.No,
@@ -88,15 +94,7 @@ export function roleVoteIntent(
     offlineWitness: true,
     requireExplicitSigner,
     metadata: responses.length
-      ? cip179ResponseMetadata(
-          role === 'drep'
-            ? DREP
-            : role === 'spo'
-              ? STAKE_POOL
-              : COMMITTEE_MEMBER,
-          key,
-          responses,
-        )
+      ? cip179ResponseMetadata(surveyRoles[role], key, responses)
       : undefined,
   };
 }

@@ -40,6 +40,7 @@ const rowClass =
 export function WalletDropdown() {
   const t = useTranslations('walletMenu');
   const roleText = useTranslations('votingCenter.roleAccess');
+  const votingText = useTranslations('votingCenter');
   const router = useRouter();
   const setGovernanceSession = useSetGovernanceSession();
   const donationText = useTranslations('myDonations');
@@ -47,6 +48,7 @@ export function WalletDropdown() {
   const { wallet, disconnectWallet } = useWallet();
   const { openModal } = useModals();
   const [signoutError, setSignoutError] = useState(false);
+  const [roleError, setRoleError] = useState(false);
   const { isConnected, isConnecting, dRepIdBech32 } = wallet;
   const roles = useQuery({
     queryKey: ['voting-center', 'menu-roles'],
@@ -118,11 +120,19 @@ export function WalletDropdown() {
         const role =
           Array.isArray(roles.data) &&
           roles.data.find((item) => value === `vote-as-${item.role}`);
-        if (role)
-          return switchGovernanceRole(role.role).then((session) => {
-            setGovernanceSession(session);
-            router.push(routes.votingCenter);
-          });
+        if (role) {
+          setRoleError(false);
+          return switchGovernanceRole(role.role).then(
+            (session) => {
+              setGovernanceSession(session);
+              router.push(routes.votingCenter);
+            },
+            (error: unknown) => {
+              setRoleError(true);
+              throw error;
+            },
+          );
+        }
       }}
     >
       <Tooltip type="label">
@@ -267,6 +277,14 @@ export function WalletDropdown() {
               )}
             <MenuSeparator className="border-border-subtle my-2 border-t" />
             <PreferencesEntry />
+            {roleError && (
+              <p
+                role="alert"
+                className="type-caption text-status-danger px-4 py-2"
+              >
+                {votingText('failed.body')}
+              </p>
+            )}
             {signoutError && (
               <p
                 role="alert"

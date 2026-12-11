@@ -925,3 +925,38 @@ describe('role survey answers', () => {
     expect(rows.size).toBe(0);
   });
 });
+
+it('resumes a partially submitted batch without broadcasting accepted members twice', async () => {
+  chain.getEpochParameters.mockResolvedValue({
+    ...parameters,
+    max_tx_size: 850,
+  });
+  for (let n = 3; n <= 6; n++)
+    actions.set(ref(n), { type: 'info_action', expiration: 501 });
+  const { transactions } = await buildAll(
+    pool,
+    [3, 4, 5, 6].map((n) => ({
+      action: ref(n),
+      choice: 'abstain' as const,
+      rationale: anchor,
+    })),
+  );
+  expect(transactions.length).toBeGreaterThan(1);
+  for (const tx of transactions)
+    await service.sign(request, tx.txHash, {
+      credential: pool.credential,
+      ...signerOutput(poolKey, tx.txHash),
+    });
+  rows.get(transactions[0].txHash).state = 'submitted';
+  const result = await service.sendBatch(request, 'test-batch');
+  expect(result.transactions.every((tx) => tx.state === 'submitted')).toBe(
+    true,
+  );
+  expect(chain.submitTransaction).toHaveBeenCalledTimes(
+    transactions.length - 1,
+  );
+  await service.sendBatch(request, 'test-batch');
+  expect(chain.submitTransaction).toHaveBeenCalledTimes(
+    transactions.length - 1,
+  );
+});

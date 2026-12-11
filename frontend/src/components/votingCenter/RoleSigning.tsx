@@ -21,9 +21,10 @@ const hex = /^[a-f0-9]+$/i;
 const nearExpiryMs = 30 * 60 * 1000;
 
 function isExpired(tx: SigningTransaction) {
-  return;
-  !Number.isFinite(Date.parse(tx.expiresAt)) ||
-    Date.parse(tx.expiresAt) <= Date.now();
+  return (
+    !Number.isFinite(Date.parse(tx.expiresAt)) ||
+    Date.parse(tx.expiresAt) <= Date.now()
+  );
 }
 
 function ProofForm({
@@ -176,7 +177,12 @@ function SigningBatchView({
   );
   const expired =
     states.includes('expired') || !Number.isFinite(timeLeft) || timeLeft <= 0;
-  const allReady = ready > 0 && ready === transactions.length && !expired;
+  const allReady =
+    ready > 0 &&
+    states.every((state) =>
+      ['ready', 'pending', 'submitted', 'confirmed'].includes(state),
+    ) &&
+    !expired;
   const allOnChain =
     states.length > 0 && states.every((state) => state === 'confirmed');
   const allSent =
