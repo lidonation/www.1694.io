@@ -203,6 +203,20 @@ describe('hourly DRep vote notifications from the gateway', () => {
     expect(synctime.updateSyncTime).toHaveBeenCalledWith(new Date(iso(5)));
   });
 
+  it('defers the run when a whole page is unreadable instead of walking the history past it', async () => {
+    const { service, notifications, synctime, chain } = fixture({
+      '': envelope(
+        [{ ...vote(drep('a'), 'c', 5), voted_at: 'yesterday' }],
+        'older',
+      ),
+      older: envelope([vote(drep('a'), 'd', 6)]),
+    });
+    await service.processVoteNotifications();
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(1);
+    expect(notifications.createNotification).not.toHaveBeenCalled();
+    expect(synctime.updateSyncTime).not.toHaveBeenCalled();
+  });
+
   it('skips the DRep itself and signers inactive for two weeks', async () => {
     const { service, chain } = fixture({
       '': envelope([vote(drep('a'), 'c', 5)]),

@@ -212,6 +212,10 @@ export class NotificationsService {
           ? [row.data]
           : [];
       });
+      // A page with nothing readable is a changed gateway contract, not a bad row:
+      // stop here rather than walk the whole history past it.
+      if (page.length && !rows.length)
+        throw new Error('Gateway vote rows are unreadable');
       if (rows.length < page.length)
         this.logger.warn(
           `Skipped ${page.length - rows.length} malformed gateway vote rows`,
