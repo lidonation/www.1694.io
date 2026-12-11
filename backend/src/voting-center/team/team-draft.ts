@@ -64,6 +64,18 @@ function hasRole(roles: readonly TeamRole[] | undefined, role: TeamRole) {
   return roles?.includes('signer') || roles?.includes(role) || false;
 }
 
+/** Approvals that still count: current approvers other than the drafter. */
+export function validApprovals(
+  draft: Pick<TeamDraft, 'approvals' | 'author'>,
+  roles: DraftPolicy['roles'],
+) {
+  return new Set(
+    draft.approvals.filter(
+      (id) => id !== draft.author && hasRole(roles.get(id), 'approver'),
+    ),
+  );
+}
+
 /** Persist an accepted snapshot, any content version, and any signing-session
  * discard atomically using the same membership/policy and revision read. */
 export function updateTeamDraft(
@@ -143,13 +155,7 @@ export function updateTeamDraft(
     policy.approvalsRequired < 1
   )
     return { ok: false, reason: 'invalid-state' };
-  const validApprovals = new Set(
-    draft.approvals.filter(
-      (id) => id !== draft.author && hasRole(policy.roles.get(id), 'approver'),
-    ),
-  );
-  validApprovals.add(actor);
-  const approvals = [...validApprovals];
+  const approvals = [...validApprovals(draft, policy.roles).add(actor)];
   const state =
     approvals.length >= policy.approvalsRequired ? 'approved' : 'waiting';
   if (

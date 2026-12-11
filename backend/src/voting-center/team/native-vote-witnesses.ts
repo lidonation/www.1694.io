@@ -34,7 +34,7 @@ interface ValidityInterval {
   end: bigint;
 }
 
-function satisfiesScript(
+export function satisfiesScript(
   script: C.NativeScript,
   keys: ReadonlySet<string>,
   { start, end }: ValidityInterval,
