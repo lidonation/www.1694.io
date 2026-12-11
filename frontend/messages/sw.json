@@ -5348,7 +5348,7 @@
       "expiredBody": "Rudi kwenye karatasi ya kura ili kuunda miamala mipya.",
       "littleTime": "Muda mfupi umebaki",
       "littleTimeBody": "Saini na utume kabla ya muda wa muamala wa kwanza kuisha.",
-      "progress": "Miamala {signed} kati ya {total} imesainiwa",
+      "progress": "{total, plural, one {Muamala {signed} kati ya # umesainiwa} other {Miamala {signed} kati ya # imesainiwa}}",
       "verifying": "Inakagua sahihi…",
       "sending": "Inatuma miamala yako…",
       "sent": "Miamala yako imetumwa.",

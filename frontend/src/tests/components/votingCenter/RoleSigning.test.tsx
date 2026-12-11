@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { RoleSigning } from '@/components/votingCenter/RoleSigning';
 import type {
   SigningActions,
@@ -53,6 +53,10 @@ function loaded(
 ): SigningLoad {
   return { state: 'loaded', batch: { id: 'one', transactions, reopened } };
 }
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 function paste(index: number) {
   const section = screen
     .getAllByRole('heading', { name: /^Transaction \d+ of/ })
@@ -117,6 +121,61 @@ test('gates one batch send on all verifications; shows sending and sent', async 
   expect(screen.getByText('Your transactions were sent.')).toBeVisible();
 });
 
+test('shows the hash and commands as plain text inside the page landmark', () => {
+  const tx = transaction(1);
+  show(loaded([tx]));
+  expect(screen.queryByRole('main')).not.toBeInTheDocument();
+  for (const value of [tx.txHash, tx.commands.txid, tx.commands.sign]) {
+    const code = screen.getByText(value);
+    expect(code).not.toHaveAttribute('aria-label');
+    expect(code).not.toHaveAttribute('tabindex');
+  }
+});
+
+test.each([
+  ['checking a signature', (tx: SigningTransaction) => [tx], 'verify'],
+  [
+    'sending',
+    (tx: SigningTransaction) => [{ ...tx, state: 'ready' as const }],
+    'send',
+  ],
+] as const)(
+  'refuses %s once the batch expires before the next tick',
+  async (_, batch, action) => {
+    vi.useFakeTimers();
+    const tx = transaction(1, {
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const actions = show(loaded(batch(tx)));
+    vi.setSystemTime(Date.now() + 120_000);
+    if (action === 'verify') paste(0);
+    else
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Send signed transactions' }),
+      );
+    await act(async () => {});
+    expect(actions[action]).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'These transactions expired',
+    );
+  },
+);
+
+test.each([
+  ['an empty', 0],
+  ['an oversized', 4097],
+])('refuses %s witness file without calling the verifier', async (_, size) => {
+  const actions = show(loaded([transaction(1)]));
+  fireEvent.click(screen.getByText('Other ways to sign'));
+  const file = new File(['x'.repeat(size)], 'vote.witness');
+  fireEvent.change(screen.getByLabelText('Witness file'), {
+    target: { files: [file] },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Check witness' }));
+  expect(await screen.findByText(/witness could not be read/)).toBeVisible();
+  expect(actions.verify).not.toHaveBeenCalled();
+});
+
 test('a wrong key leaves the transaction unsigned', async () => {
   const send = vi.fn();
   show(loaded([transaction(1)]), {
@@ -144,7 +203,7 @@ test('checks a witness upload and only offers the wallet when supplied', async (
     target: { files: [file] },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Check witness' }));
-  await screen.findByText('1 of 1 transactions signed');
+  await screen.findByText('1 of 1 transaction signed');
   expect(actions.verify).toHaveBeenCalledWith('one', tx.txHash, {
     method: 'cardano-cli',
     witness: 'abcd',

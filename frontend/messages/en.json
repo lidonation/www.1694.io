@@ -5348,7 +5348,7 @@
       "expiredBody": "Return to the ballot to build new transactions.",
       "littleTime": "Little time left",
       "littleTimeBody": "Sign and send before the first transaction expires.",
-      "progress": "{signed} of {total} transactions signed",
+      "progress": "{signed} of {total, plural, one {# transaction} other {# transactions}} signed",
       "verifying": "Checking signature…",
       "sending": "Sending your transactions…",
       "sent": "Your transactions were sent.",
