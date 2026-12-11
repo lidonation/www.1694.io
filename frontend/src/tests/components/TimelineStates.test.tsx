@@ -144,3 +144,9 @@ test('an invalid opening cursor offers Back to latest without pretending to load
     screen.getByRole('heading', { name: 'The timeline could not be loaded.' }),
   ).toBeVisible();
 });
+test('the DRep timeline loads on scroll without pause or skip-to-footer controls', () => {
+  renderUi(<TimelineFeed drepId="test" />);
+  expect(screen.getByText('vote-594')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /pause|resume/i })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Skip to footer' })).toBeNull();
+});

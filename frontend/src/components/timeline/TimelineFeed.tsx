@@ -104,7 +104,6 @@ function TimelineFeedSession({
     setPosition(undefined);
     setSeedAllowed(false);
   }
-  const [paused, setPaused] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [filterNotice, setFilterNotice] = useState<{
     category: string | null;
@@ -215,7 +214,7 @@ function TimelineFeedSession({
 
   const load = useCallback(
     async (direction: Direction, retry = false) => {
-      if (flight.current || query.isFetching || (paused && !retry)) return;
+      if (flight.current || query.isFetching) return;
       if (
         direction === 'older'
           ? !query.hasNextPage || (query.isFetchNextPageError && !retry)
@@ -264,7 +263,7 @@ function TimelineFeedSession({
         flight.current = false;
       }
     },
-    [query, paused, result.epochs, t],
+    [query, result.epochs, t],
   );
 
   useEffect(() => {
@@ -285,26 +284,16 @@ function TimelineFeedSession({
     anchor.current = null;
   }, [query.data, query.isFetchingPreviousPage]);
 
-  useLayoutEffect(() => {
-    if (paused && document.activeElement?.tagName === 'FOOTER')
-      document.activeElement.scrollIntoView({
-        block: 'start',
-        behavior: 'instant',
-      });
-  }, [paused, query.data]);
-
   useEndlessPaging({
     older,
     newer,
     olderEnabled:
       hasList &&
-      !paused &&
       query.hasNextPage &&
       !query.isFetching &&
       !query.isFetchNextPageError,
     newerEnabled:
       hasList &&
-      !paused &&
       query.hasPreviousPage &&
       !query.isFetching &&
       !query.isFetchPreviousPageError,
@@ -411,15 +400,6 @@ function TimelineFeedSession({
     setFilterNotice({ category: null, reset: true });
     window.history.replaceState(null, '', url);
   };
-  const skipFooter = () => {
-    setPaused(true);
-    const footer = document.querySelector<HTMLElement>('footer');
-    if (footer) {
-      footer.tabIndex = -1;
-      footer.scrollIntoView({ behavior: 'instant', block: 'start' });
-      footer.focus({ preventScroll: true });
-    }
-  };
   const endStatus = (direction: Direction) => {
     const busy =
       direction === 'older'
@@ -437,7 +417,6 @@ function TimelineFeedSession({
     let content: ReactNode = t(
       direction === 'older' ? 'olderReady' : 'newerReady',
     );
-    if (paused) content = t('paused');
     if (failed)
       content = (
         <>
@@ -584,30 +563,16 @@ function TimelineFeedSession({
       ref={root}
       className="text-text-primary min-w-0 [overflow-anchor:none]"
     >
-      {hasList && (
+      {hasList && position ? (
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <UiButton
-            className={control}
-            onClick={() => setPaused((value) => !value)}
-          >
-            {t(paused ? 'resume' : 'pause')}
-          </UiButton>
-          <UiButton
             className={cx('min-h-11 underline', focusRing)}
-            onClick={skipFooter}
+            onClick={latest}
           >
-            {t('skipFooter')}
+            {t('latest')}
           </UiButton>
-          {position ? (
-            <UiButton
-              className={cx('min-h-11 underline', focusRing)}
-              onClick={latest}
-            >
-              {t('latest')}
-            </UiButton>
-          ) : null}
         </div>
-      )}
+      ) : null}
       <ChainSourceNotice update={source} />
       {!automatic ? (
         <TimelineShowFilters selected={selected} onToggle={filter} />
