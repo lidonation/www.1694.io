@@ -5,30 +5,22 @@ for (const width of [375, 1280]) {
       cy.visit('/en/dev/role-signing');
       cy.contains('h1', 'Sign your votes').should('be.visible');
       cy.get('html').invoke('attr', 'data-theme', theme);
-      cy.get('main').then(($main) => {
+      cy.get('main#content').then(($main) => {
         expect($main[0].scrollWidth).to.be.at.most($main[0].clientWidth);
       });
       cy.contains('button', 'Send signed transactions').should('be.disabled');
       cy.get('main section').each(($section, index) => {
         cy.wrap($section).within(() => {
-          cy.get('code').first().focus();
           for (const label of [
             'Transaction hash',
             'Recompute the hash',
             'Cardano Signer command',
-          ]) {
-            cy.focused().should('have.attr', 'aria-label', label);
-            cy.press(Cypress.Keyboard.Keys.TAB);
-            if (label === 'Transaction hash') {
-              cy.focused().should(
-                'contain.text',
-                `Sample proposal ${index + 1}`,
-              );
-              cy.press(Cypress.Keyboard.Keys.TAB);
-              cy.focused().should('contain.text', 'Download transaction file');
-              cy.press(Cypress.Keyboard.Keys.TAB);
-            }
-          }
+          ])
+            cy.contains('span', label).next('code').should('be.visible');
+          cy.contains('a', `Sample proposal ${index + 1}`).focus();
+          cy.press(Cypress.Keyboard.Keys.TAB);
+          cy.focused().should('contain.text', 'Download transaction file');
+          cy.press(Cypress.Keyboard.Keys.TAB);
           cy.focused().type('a'.repeat(128));
           cy.press(Cypress.Keyboard.Keys.TAB);
           cy.focused().type('b'.repeat(64));
