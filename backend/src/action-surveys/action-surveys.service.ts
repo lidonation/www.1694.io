@@ -34,24 +34,21 @@ const TIP_TTL_MS = 30_000;
 
 @Injectable()
 export class ActionSurveysService {
-  private tip?: { epoch: Promise<number>; until: number };
+  private tip?: { value: Promise<z.infer<typeof chainTip>>; until: number };
   constructor(
     private readonly db: DataSource,
     private readonly chain: BlockfrostService,
     private readonly gateway: GatewayActions,
   ) {}
 
-  /** The chain tip's epoch, shared by every Voting Center read for TIP_TTL_MS. */
-  currentEpoch() {
-    if (this.tip && Date.now() < this.tip.until) return this.tip.epoch;
+  private cachedTip() {
+    if (this.tip && Date.now() < this.tip.until) return this.tip.value;
     const entry = {
-      epoch: this.chain
-        .getLatestBlock()
-        .then((block) => chainTip.parse(block).epoch),
+      value: this.chain.getLatestBlock().then((block) => chainTip.parse(block)),
       until: Infinity,
     };
     this.tip = entry;
-    entry.epoch.then(
+    entry.value.then(
       () => {
         entry.until = Date.now() + TIP_TTL_MS;
       },
@@ -59,7 +56,17 @@ export class ActionSurveysService {
         if (this.tip === entry) this.tip = undefined;
       },
     );
-    return entry.epoch;
+    return entry.value;
+  }
+
+  /** The chain tip's epoch, shared by every Voting Center read for TIP_TTL_MS. */
+  async currentEpoch() {
+    return (await this.cachedTip()).epoch;
+  }
+
+  /** The cached tip's slot, for reads that tolerate a tip up to TIP_TTL_MS old. */
+  async currentSlot() {
+    return (await this.cachedTip()).slot;
   }
 
   async read(ref: string) {

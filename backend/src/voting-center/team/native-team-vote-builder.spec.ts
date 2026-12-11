@@ -237,7 +237,42 @@ test.skipIf(!databaseUrl)(
         state: 'collecting',
         signedKeys: [hashes[0]],
       });
+      await expect(
+        restart.status({ ...context, subject: 'outsider' }, first.txHash),
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(
+        restart.status(context, first.txHash),
+      ).resolves.toMatchObject({
+        state: 'collecting',
+        signedKeys: [hashes[0]],
+        unsignedTx: first.unsignedTx,
+      });
+      const holder = db.createQueryRunner();
+      await holder.startTransaction();
+      try {
+        await holder.query(
+          `SELECT 1 FROM voting_center_team WHERE network=$1 AND role=$2 AND credential=$3 FOR UPDATE`,
+          scope,
+        );
+        // A status poll must not queue behind team writes.
+        await expect(
+          Promise.race([
+            restart.status(context, first.txHash),
+            new Promise((_, reject) =>
+              setTimeout(() => reject(new Error('status waited')), 2000),
+            ),
+          ]),
+        ).resolves.toMatchObject({ state: 'collecting' });
+      } finally {
+        await holder.rollbackTransaction();
+        await holder.release();
+      }
       const expired = { ...context, tipSlot: 120 };
+      await expect(restart.status(expired, first.txHash)).resolves.toEqual({
+        txId: first.txHash,
+        expiresSlot: 120,
+        state: 'expired',
+      });
       await expect(
         restart.addWitness(
           { ...expired, subject: 'second' },

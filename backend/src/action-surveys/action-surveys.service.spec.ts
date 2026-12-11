@@ -33,3 +33,15 @@ test('public reads share one chain-tip lookup instead of one per request', async
   await expect(service.read(ref)).rejects.toMatchObject({ status: 404 });
   expect(getLatestBlock).toHaveBeenCalledTimes(2);
 });
+
+test('the cached tip serves its slot without another chain lookup', async () => {
+  const getLatestBlock = vi.fn().mockResolvedValue({ slot: 10, epoch: 5 });
+  const service = new ActionSurveysService(
+    db,
+    { getLatestBlock } as unknown as BlockfrostService,
+    gateway,
+  );
+  await expect(service.currentEpoch()).resolves.toBe(5);
+  await expect(service.currentSlot()).resolves.toBe(10);
+  expect(getLatestBlock).toHaveBeenCalledTimes(1);
+});
