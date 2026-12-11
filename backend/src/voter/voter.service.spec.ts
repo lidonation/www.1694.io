@@ -169,4 +169,19 @@ describe('voter current delegation', () => {
       expect(result.total_stake).toBeNull();
     },
   );
+
+  it('reads a DRep voter from the gateway alone, never the sync tables', async () => {
+    const query = vi.fn().mockResolvedValue([{ drep_id: 'drep1x' }]);
+    const result = await service(
+      {
+        getDRepInfo: vi
+          .fn()
+          .mockResolvedValue({ drep_id: 'drep1x', amount: '2000000' }),
+        getDRepMetadata: vi.fn().mockResolvedValue(null),
+      },
+      query,
+    ).getVoter('drep1x');
+    expect(result).toMatchObject({ drep_id: 'drep1x', total_stake: 2 });
+    expect(query).not.toHaveBeenCalled();
+  });
 });

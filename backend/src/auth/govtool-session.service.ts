@@ -1,5 +1,5 @@
+import { z } from 'zod';
 import { govtoolStakeIdentity, govtoolDrepIdentity } from './govtool-identity';
-import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import type { Signature } from 'src/entities/signatures.entity';
 import {
   BadGatewayException,
@@ -26,6 +26,16 @@ import type {
 } from './govtool.contract';
 import { verifyGovtoolProof } from './govtool-proof';
 import { canonicalClaimDrep } from 'src/drep/claim-proof';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
+
+const registrationDetail = z.object({
+  drep_id: z.string(),
+  active: z.boolean(),
+  retired: z.boolean(),
+  has_script: z.boolean(),
+});
 
 interface Proof {
   identifier: string;
@@ -59,6 +69,7 @@ export class GovtoolSessionService {
     private readonly http: HttpService,
     config: ConfigService,
     private readonly jwt: JwtService,
+    private readonly chain: BlockfrostService,
   ) {
     const encoded = config.get<string>('GOVTOOL_SESSION_ENCRYPTION_KEY') ?? '';
     if (!/^[a-fA-F0-9]{64}$/.test(encoded))
@@ -396,11 +407,41 @@ export class GovtoolSessionService {
         true,
       );
   }
+  /** A fresh, uncached gateway read: the Owner test must not pass on a stale registration. */
+  private async activeKeyDRep(drepId: string): Promise<boolean> {
+    const id = snapshotDrepAlias(drepId);
+    let detail: unknown;
+    try {
+      detail = await this.chain.readGatewayDrepProfile(
+        id,
+        'detail',
+        AbortSignal.timeout(3_000),
+      );
+    } catch (error) {
+      const status =
+        error instanceof GatewayGovernanceUnavailable
+          ? error.status
+          : (error as { response?: { status?: unknown } } | null)?.response
+              ?.status;
+      if (status === 404) return false;
+      throw new ServiceUnavailableException(
+        'DRep registration could not be read',
+      );
+    }
+    const parsed = registrationDetail.safeParse(detail);
+    if (!parsed.success || snapshotDrepAlias(parsed.data.drep_id) !== id)
+      throw new ServiceUnavailableException(
+        'DRep registration could not be read',
+      );
+    const { active, retired, has_script } = parsed.data;
+    return active && !retired && !has_script;
+  }
+
   async resolve(identity: GovtoolSession | Signature, refresh = true) {
     const session = identity as GovtoolSession;
     return this.withState(
       session,
-      async (state, manager) => {
+      async (state) => {
         this.requireActive(state);
         if (!state.credentials) return { ownedDrepId: null, govTool: null };
         let ownedDrepId: string | null = null;
@@ -408,17 +449,7 @@ export class GovtoolSessionService {
           // Re-run the Owner test from the independent key proof; a claim flag is not authority.
           await this.checkProof(state.drepProof);
           ownedDrepId = canonicalClaimDrep(state.drepProof.identifier);
-          const drep = DRep.from_bech32(ownedDrepId);
-          const registration: { active: boolean; retired: boolean }[] =
-            await manager.query(
-              'SELECT active, retired FROM dreps WHERE drep_id = ANY($1::text[]) AND has_script = false',
-              [[ownedDrepId, drep.to_bech32(true)]],
-            );
-          if (
-            registration.length !== 1 ||
-            registration[0].active !== true ||
-            registration[0].retired !== false
-          )
+          if (!(await this.activeKeyDRep(ownedDrepId)))
             throw new ForbiddenException(
               'The session no longer has an active Owner DRep',
             );
