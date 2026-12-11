@@ -1,4 +1,4 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { GatewayAction } from 'src/governance/gateway-actions';
 import { governanceActionsQuerySchema } from './governance-actions.schemas';
@@ -333,9 +333,16 @@ describe('GovernanceActionsService.list', () => {
   it('a treasury row whose withdrawals cannot be read loses only its total', async () => {
     const { service, gateway } = setup(four().reverse());
     gateway.withdrawals.mockRejectedValue(new Error('invalid withdrawal row'));
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
     const page = await service.list(query());
     expect(page.data).toHaveLength(4);
     expect(page.data[0].withdrawalTotalLovelace).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Withdrawal total unavailable'),
+    );
+    warn.mockRestore();
   });
 
   it('adds the single curated funding link of each row from the app tables', async () => {

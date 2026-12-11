@@ -1,4 +1,4 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { describe, expect, it, vi } from 'vitest';
 import type { GatewayAction } from 'src/governance/gateway-actions';
@@ -281,8 +281,15 @@ describe('EntityProfileService published details', () => {
         },
       ],
     });
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
     const profile = (await service.read('solo')) as EntityProfile;
     expect(profile.identity.name).toBeTruthy();
     expect(profile.identity.logo).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('logo of solo is invalid'),
+    );
+    warn.mockRestore();
   });
 });

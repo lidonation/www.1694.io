@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import {
@@ -69,6 +70,8 @@ const sum = (amounts: string[]) =>
 
 @Injectable()
 export class GovernanceActionsService {
+  private readonly logger = new Logger(GovernanceActionsService.name);
+
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly governance: GovernanceService,
@@ -128,7 +131,12 @@ export class GovernanceActionsService {
         row.governance_type === 'treasury_withdrawals'
           ? this.gateway.withdrawals(row).then(
               (rows) => sum(rows.map((w) => w.amountLovelace)),
-              () => null,
+              (error: unknown) => {
+                this.logger.warn(
+                  `Withdrawal total unavailable (${gatewayFailureReason(error)})`,
+                );
+                return null;
+              },
             )
           : null,
       ),

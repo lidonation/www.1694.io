@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { DataSource } from 'typeorm';
 import type { GatewayAction } from '../governance/gateway-actions';
@@ -171,10 +171,17 @@ describe('canonical action detail from the gateway (#372)', () => {
   it('keeps the action page when its on-chain body cannot be read', async () => {
     const { service, gateway } = setup();
     gateway.description.mockRejectedValueOnce(new Error('socket hang up'));
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
     await expect(service.getProposalById(id)).resolves.toMatchObject({
       id,
       governanceDescription: null,
     });
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Action body unavailable'),
+    );
+    warn.mockRestore();
   });
 
   it('accepts the CIP-129 ID', async () => {

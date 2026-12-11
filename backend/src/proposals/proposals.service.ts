@@ -3,8 +3,10 @@ import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import {
@@ -28,6 +30,8 @@ const date = (raw: string | null | undefined) =>
 
 @Injectable()
 export class ProposalsService {
+  private readonly logger = new Logger(ProposalsService.name);
+
   constructor(
     @InjectDataSource('default')
     private readonly dataSource: DataSource,
@@ -166,7 +170,12 @@ export class ProposalsService {
       governanceType: action.governance_type,
       governanceDescription: await this.gateway
         .description(action)
-        .catch(() => null),
+        .catch((error: unknown) => {
+          this.logger.warn(
+            `Action body unavailable (${gatewayFailureReason(error)})`,
+          );
+          return null;
+        }),
       depositLovelace: action.deposit,
       returnStakeAddress: action.return_address,
       ratifiedEpoch: action.ratified_epoch,

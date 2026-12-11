@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -70,6 +71,8 @@ const EDITORIAL_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class EntityProfileService {
+  private readonly logger = new Logger(EntityProfileService.name);
+
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
@@ -266,6 +269,8 @@ export class EntityProfileService {
       const parsedLogo = rawLogo
         ? publicEntityLogoSchema.safeParse(rawLogo.value)
         : null;
+      if (parsedLogo && !parsedLogo.success)
+        this.logger.warn(`Published logo of ${e.slug} is invalid; hidden`);
       return {
         id: e.id,
         slug: e.slug,
