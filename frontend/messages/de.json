@@ -4838,6 +4838,27 @@
     }
   },
   "votingCenter": {
+    "committeeReview": {
+      "title": "Stimmen der Ausschussmitglieder",
+      "loading": "Stimmen des Ausschusses werden geladen",
+      "unavailable": "Stimmen des Ausschusses sind nicht verfügbar",
+      "member": "Mitglied",
+      "vote": "Stimme",
+      "date": "Datum",
+      "rationale": "Begründung",
+      "readRationale": "Begründung lesen",
+      "you": "Du",
+      "notVoted": "Noch nicht abgestimmt",
+      "count": "{voted, number} von {total, number} Mitgliedern haben abgestimmt",
+      "split": "{yes, number} Ja · {no, number} Nein · {abstain, number} Enthaltung",
+      "noVotes": "Noch hat kein Ausschussmitglied abgestimmt.",
+      "needed": "Damit der Ausschuss zustimmt: {yes, number} Ja-Stimmen nötig ({quorum} von {total, number} stimmberechtigten Sitzen ohne Enthaltungen).",
+      "emptyDenominator": "Keine Stimme zählt für die Schwelle. Mindestens ein Mitglied müsste mit Ja stimmen.",
+      "rule": "Ein autorisiertes Mitglied, das nicht abgestimmt hat, zählt für die Schwelle als Nein. Enthaltungen zählen nicht für die Schwelle.",
+      "belowMinimum": "Der Ausschuss liegt unter seiner Mindestgröße: {active, number} aktive Mitglieder; {minimum, number} erforderlich.",
+      "notRequired": "Für diese Maßnahme gibt es keine Zustimmungsschwelle des Ausschusses.",
+      "thresholdUnavailable": "Die Schwelle des Ausschusses ist nicht verfügbar."
+    },
     "match": {
       "title": "DReps, die wie du abstimmen",
       "rule": "Der Abgleich vergleicht deine Antworten mit ihren Stimmen. Er ist keine Empfehlung; niemand wird bevorzugt.",

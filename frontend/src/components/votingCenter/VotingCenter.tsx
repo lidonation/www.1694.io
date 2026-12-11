@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/LoadingPlaceholder';
 import { governanceActionRef } from '@/lib/governanceActionId';
 import { ActionReview } from './ActionReview';
+import { CommitteeActionReview } from './CommitteeActionReview';
 import { DrepQueue } from './DrepQueue';
 import { DelegatorTabs } from './DelegatorTabs';
 import { NotADrep } from './NotADrep';
@@ -160,7 +161,7 @@ export function VotingCenter() {
   );
 }
 
-/** A DRep-only address: the API refuses any other session too. */
+/** Role sessions get their ballot; a committee member also sees the read-only member roster. The rationale editor remains DRep-only. */
 export function VotingCenterAction({
   id,
   rationale = false,
@@ -194,6 +195,13 @@ export function VotingCenterAction({
           session={session.data}
           actionRef={actionRef}
         />
+        {session.data.role === 'committee' && !rationale && (
+          <CommitteeActionReview
+            id={id}
+            actionRef={actionRef}
+            credential={session.data.credential}
+          />
+        )}
       </>
     );
   if (session.data?.role !== 'drep' || !actionRef)

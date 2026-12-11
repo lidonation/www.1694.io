@@ -1,5 +1,7 @@
 import { BallotController } from './ballot.controller';
 import { BallotService } from './ballot.service';
+import { CommitteeReviewController } from './committee-review.controller';
+import { CommitteeReviewService } from './committee-review.service';
 import { Module } from '@nestjs/common';
 import { ActionSurveysModule } from '../action-surveys/action-surveys.module';
 import { AuthModule } from '../auth/auth.module';
@@ -33,6 +35,7 @@ import { RoleVoteService } from './role-votes/role-vote.service';
   ],
   controllers: [
     BallotController,
+    CommitteeReviewController,
     DrepQueueController,
     DelegatorRecordController,
     RationaleController,
@@ -44,6 +47,7 @@ import { RoleVoteService } from './role-votes/role-vote.service';
   ],
   providers: [
     BallotService,
+    CommitteeReviewService,
     DrepQueueService,
     DelegatorRecordService,
     DrepReplyService,

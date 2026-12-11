@@ -4838,6 +4838,27 @@
     }
   },
   "votingCenter": {
+    "committeeReview": {
+      "title": "Committee members’ votes",
+      "loading": "Loading committee votes",
+      "unavailable": "Committee votes are unavailable",
+      "member": "Member",
+      "vote": "Vote",
+      "date": "Date",
+      "rationale": "Rationale",
+      "readRationale": "Read rationale",
+      "you": "You",
+      "notVoted": "Not voted yet",
+      "count": "{voted, number} of {total, number} members have voted",
+      "split": "{yes, number} Yes · {no, number} No · {abstain, number} Abstain",
+      "noVotes": "No committee member has voted yet.",
+      "needed": "To pass the committee: {yes, number} Yes votes needed ({quorum} of {total, number} eligible seats after excluding abstentions).",
+      "emptyDenominator": "No votes count toward the threshold. At least one member would need to vote Yes.",
+      "rule": "An authorized member who has not voted counts as No for the threshold. Abstentions do not count toward the threshold.",
+      "belowMinimum": "The committee is below its minimum size: {active, number} active members; {minimum, number} required.",
+      "notRequired": "This action has no committee approval threshold.",
+      "thresholdUnavailable": "The committee threshold is unavailable."
+    },
     "match": {
       "title": "DReps who vote like you",
       "rule": "A match compares your answers with their votes. It is not advice, and nothing here is promoted.",

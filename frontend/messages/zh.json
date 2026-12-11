@@ -4838,6 +4838,27 @@
     }
   },
   "votingCenter": {
+    "committeeReview": {
+      "title": "委员会成员的投票",
+      "loading": "正在加载委员会投票",
+      "unavailable": "委员会投票不可用",
+      "member": "成员",
+      "vote": "投票",
+      "date": "日期",
+      "rationale": "理由",
+      "readRationale": "阅读理由",
+      "you": "你",
+      "notVoted": "尚未投票",
+      "count": "{total, number} 名成员中已有 {voted, number} 名投票",
+      "split": "赞成 {yes, number} · 反对 {no, number} · 弃权 {abstain, number}",
+      "noVotes": "尚无委员会成员投票。",
+      "needed": "委员会通过需要 {yes, number} 张赞成票（排除弃权后 {total, number} 个有效席位的 {quorum}）。",
+      "emptyDenominator": "没有计入门槛的票。至少需要一名成员投赞成票。",
+      "rule": "未投票的已授权成员在门槛计算中计为反对。弃权不计入门槛。",
+      "belowMinimum": "委员会低于最低人数：现有 {active, number} 名活跃成员，需要 {minimum, number} 名。",
+      "notRequired": "此行动没有委员会批准门槛。",
+      "thresholdUnavailable": "委员会门槛不可用。"
+    },
     "match": {
       "title": "投票与你相似的 DRep",
       "rule": "匹配度比较你的回答和他们的投票。这不是建议，也不会推广任何 DRep。",

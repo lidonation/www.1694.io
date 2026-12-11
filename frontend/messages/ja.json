@@ -4838,6 +4838,27 @@
     }
   },
   "votingCenter": {
+    "committeeReview": {
+      "title": "委員会メンバーの投票",
+      "loading": "委員会の投票を読み込んでいます",
+      "unavailable": "委員会の投票を取得できません",
+      "member": "メンバー",
+      "vote": "投票",
+      "date": "日付",
+      "rationale": "理由",
+      "readRationale": "理由を読む",
+      "you": "あなた",
+      "notVoted": "まだ投票していません",
+      "count": "{total, number}人中{voted, number}人のメンバーが投票しました",
+      "split": "賛成 {yes, number} · 反対 {no, number} · 棄権 {abstain, number}",
+      "noVotes": "まだ投票した委員会メンバーはいません。",
+      "needed": "委員会で可決するには、賛成票が{yes, number}票必要です（棄権を除いた{total, number}議席の{quorum}）。",
+      "emptyDenominator": "しきい値に算入される票がありません。少なくとも1人のメンバーが賛成票を投じる必要があります。",
+      "rule": "投票していない承認済みメンバーは、しきい値の計算では反対として数えられます。棄権はしきい値に算入されません。",
+      "belowMinimum": "委員会は最低人数を下回っています。有効なメンバーは{active, number}人で、{minimum, number}人必要です。",
+      "notRequired": "このアクションには委員会の承認しきい値がありません。",
+      "thresholdUnavailable": "委員会のしきい値を取得できません。"
+    },
     "match": {
       "title": "あなたと投票傾向が似ているDRep",
       "rule": "あなたの回答とDRepの投票を比較します。推奨ではなく、優遇もありません。",

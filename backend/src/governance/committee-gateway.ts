@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { bech32 } from 'bech32';
+import { committeeHotKey, type RoleKey } from 'src/auth/role-credential';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { inBatches } from 'src/common/in-batches';
 import {
@@ -226,6 +227,17 @@ export function committeeInForce(
   epoch: number,
 ): Promise<GatewayCommittee | null> {
   return committeeAt(chain, epoch);
+}
+
+/** The seats a key-based hot credential is authorised for, whatever their status; script hot keys never sign in. */
+export function seatsHeldBy(
+  committee: GatewayCommittee,
+  hot: RoleKey,
+): GatewayCommittee['members'] {
+  return committee.members.filter((member) => {
+    const key = member.hot_id ? committeeHotKey(member.hot_id) : null;
+    return key !== null && !key.script && key.hash === hot.hash;
+  });
 }
 
 /**

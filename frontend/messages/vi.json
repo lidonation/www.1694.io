@@ -4838,6 +4838,27 @@
     }
   },
   "votingCenter": {
+    "committeeReview": {
+      "title": "Phiếu bầu của các thành viên ủy ban",
+      "loading": "Đang tải phiếu bầu của ủy ban",
+      "unavailable": "Không có phiếu bầu của ủy ban",
+      "member": "Thành viên",
+      "vote": "Phiếu bầu",
+      "date": "Ngày",
+      "rationale": "Lý do",
+      "readRationale": "Đọc lý do",
+      "you": "Bạn",
+      "notVoted": "Chưa bỏ phiếu",
+      "count": "{voted, number}/{total, number} thành viên đã bỏ phiếu",
+      "split": "{yes, number} Có · {no, number} Không · {abstain, number} Phiếu trắng",
+      "noVotes": "Chưa có thành viên ủy ban nào bỏ phiếu.",
+      "needed": "Để ủy ban thông qua: cần {yes, number} phiếu Có ({quorum} trên {total, number} ghế hợp lệ sau khi loại phiếu trắng).",
+      "emptyDenominator": "Không có phiếu nào được tính vào ngưỡng. Cần ít nhất một thành viên bỏ phiếu Có.",
+      "rule": "Thành viên đã được ủy quyền mà chưa bỏ phiếu được tính là Không đối với ngưỡng. Phiếu trắng không được tính vào ngưỡng.",
+      "belowMinimum": "Ủy ban đang dưới quy mô tối thiểu: {active, number} thành viên đang hoạt động; cần {minimum, number}.",
+      "notRequired": "Hành động này không có ngưỡng phê duyệt của ủy ban.",
+      "thresholdUnavailable": "Không có ngưỡng của ủy ban."
+    },
     "match": {
       "title": "DRep bỏ phiếu giống bạn",
       "rule": "Mức độ phù hợp so sánh câu trả lời của bạn với phiếu bầu của họ. Đây không phải lời khuyên và không ai được ưu tiên.",
