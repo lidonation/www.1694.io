@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { accountDestinations } from '@/components/layout/header.types';
 import { useAuth } from '@/context/authContext';
+import { useAccountMenu } from '@/context/accountMenuContext';
 import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -21,9 +22,11 @@ function NoteEditorAccess() {
     logout,
   } = useAuth();
   const { wallet } = useWallet();
+  const { profileId } = useAccountMenu();
   const requested = useSearchParams().get('drep');
   const targetId =
     requested ||
+    profileId ||
     accountInfo?.dRepInfo?.dRepIdBech32 ||
     wallet.dRepIdBech32 ||
     '';

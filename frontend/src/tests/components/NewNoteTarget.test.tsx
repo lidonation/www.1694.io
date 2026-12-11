@@ -28,6 +28,8 @@ const state = vi.hoisted(() => ({
   connected: true,
   openModal: vi.fn(),
   target: 'second-profile',
+  selectedProfile: 'selected-profile',
+  ownershipTarget: vi.fn(),
   ownership: 'owner-claimed',
   submit: vi.fn(),
   push: vi.fn(),
@@ -55,6 +57,9 @@ vi.mock('next/navigation', async (original) => ({
   usePathname: () => '/en/dreps/workflow/notes/new',
   useSearchParams: () => new URLSearchParams({ drep: state.target }),
 }));
+vi.mock('@/context/accountMenuContext', () => ({
+  useAccountMenu: () => ({ profileId: state.selectedProfile }),
+}));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
     currentLocale: 'en',
@@ -77,7 +82,10 @@ vi.mock('@/context/globalNotificationContext', () => ({
   }),
 }));
 vi.mock('@/hooks/useProfileOwnership', () => ({
-  useProfileOwnership: () => ({ state: state.ownership }),
+  useProfileOwnership: (target: string) => {
+    state.ownershipTarget(target);
+    return { state: state.ownership };
+  },
 }));
 vi.mock('@/hooks/useNoteDraft', () => ({
   useNoteDraft: (...args: unknown[]) => state.draft(...args),
@@ -95,6 +103,7 @@ vi.mock('@/components/molecules/ViewDraftsButton', () => ({
 beforeEach(() => {
   state.connected = true;
   state.target = 'second-profile';
+  state.selectedProfile = 'selected-profile';
   state.ownership = 'owner-claimed';
   vi.clearAllMocks();
   state.submit.mockResolvedValue({ noteAdded: 73 });
@@ -127,6 +136,20 @@ test('menu note target owns the device draft but the API derives identity from t
     }),
   );
 });
+test('without a requested target uses the profile selected in the account menu', () => {
+  state.target = '';
+  renderUi(<NewNoteForm />);
+  expect(state.ownershipTarget).toHaveBeenLastCalledWith('selected-profile');
+  expect(state.draft).toHaveBeenCalledWith(
+    expect.objectContaining({ drepId: 'selected-profile' }),
+  );
+});
+
+test('an explicit target takes precedence over the account menu selection', () => {
+  renderUi(<NewNoteForm />);
+  expect(state.ownershipTarget).toHaveBeenLastCalledWith('second-profile');
+});
+
 test.each([
   'checking',
   'unavailable',

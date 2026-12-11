@@ -47,6 +47,9 @@ vi.mock('@/context/authContext', () => ({
     logout: vi.fn(async () => {}),
   }),
 }));
+vi.mock('@/context/accountMenuContext', () => ({
+  useAccountMenu: () => ({ profileId: 'drep' }),
+}));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({ wallet: { dRepIdBech32: 'drep' } }),
 }));
