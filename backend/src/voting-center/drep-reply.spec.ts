@@ -38,7 +38,18 @@ const db = new DataSource({
   url,
   extra: { options: `-c search_path=${schema}` },
 });
-const controller = new DrepReplyController(sessions, new DrepReplyService(db));
+// The gateway's vote record: only the author voted on the action.
+const chain = {
+  readGatewayGovernance: (_route: string, query: { voter: string }) =>
+    Promise.resolve({
+      data: query.voter === author.to_bech32(true) ? [{ vote: 'No' }] : [],
+    }),
+};
+const gateway = { byIds: () => Promise.resolve(new Map()) };
+const controller = new DrepReplyController(
+  sessions,
+  new DrepReplyService(db, chain as never, gateway as never),
+);
 
 const signedIn = async (role: 'drep' | 'delegator', credential: string) => {
   const { token } = await sessions.login({
@@ -55,22 +66,12 @@ beforeAll(async () => {
   if (!url) return;
   await db.initialize();
   await db.query(`CREATE SCHEMA ${schema}`);
-  await db.query(`CREATE TABLE proposals (id text PRIMARY KEY, tx_hash text, cert_index int);
-    CREATE TABLE proposal_metadata (proposal_id text PRIMARY KEY, anchor_check text, error text, json_metadata jsonb);
-    CREATE TABLE proposal_votes (id bigserial PRIMARY KEY, proposal_id text, tx_hash text, voter_role text,
-      voter text, vote text, vote_epoch int, block_time timestamptz, block_slot bigint, tx_index int);`);
   const runner = db.createQueryRunner();
   try {
     await new DrepReplies1796425800000().up(runner);
   } finally {
     await runner.release();
   }
-  await db.query('INSERT INTO proposals VALUES ($1, $2, 0)', ['action', hash]);
-  await db.query(
-    `INSERT INTO proposal_votes (proposal_id, tx_hash, voter_role, voter, vote, block_slot, tx_index)
-    VALUES ('action', $1, 'drep', $2, 'No', 1, 0)`,
-    [hash, author.to_bech32(true)],
-  );
 });
 
 afterAll(async () => {

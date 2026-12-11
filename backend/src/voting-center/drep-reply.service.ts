@@ -3,23 +3,55 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
-import {
-  actionByRefJoin,
-  TITLE_SQL,
-} from '../governance-actions/governance-actions.sql';
+import { z } from 'zod';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { readActionSummaries } from '../governance-actions/action-summaries';
+import { canonicalActionId } from '../governance/action-id';
+import { GatewayActions } from '../governance/gateway-actions';
+import { gatewayFailureReason } from '../governance/gateway-failure';
 import type { RecordReply, Reply, ReplyPage } from './drep-reply.contract';
 
 const canonical = (credential: string) =>
   DRep.from_bech32(credential).to_bech32(true);
 const pageSize = 20;
+const voteRows = z.array(z.object({ vote: z.string() }));
 
 @Injectable()
 export class DrepReplyService {
-  constructor(private readonly db: DataSource) {}
+  private readonly logger = new Logger(DrepReplyService.name);
+
+  constructor(
+    private readonly db: DataSource,
+    private readonly chain: BlockfrostService,
+    private readonly gateway: GatewayActions,
+  ) {}
+
+  /** Whether the DRep cast Yes, No or Abstain on the action, per the gateway's vote record. */
+  private async hasVoted(drep: string, action: string): Promise<boolean> {
+    try {
+      const answer = await this.chain.readGatewayGovernance<unknown>('votes', {
+        voter_role: 'drep',
+        voter: drep,
+        proposal: canonicalActionId(action),
+        limit: 100,
+      });
+      const rows = voteRows.parse(answer.data);
+      return rows.some((row) =>
+        ['yes', 'no', 'abstain'].includes(row.vote.toLowerCase()),
+      );
+    } catch (error) {
+      this.logger.warn(
+        `DRep votes unavailable for a reply (${gatewayFailureReason(error)})`,
+      );
+      throw new ServiceUnavailableException('Votes could not be read');
+    }
+  }
 
   async read(credential: string, action: string) {
     const [reply] = await this.db.query<Reply[]>(
@@ -30,36 +62,16 @@ export class DrepReplyService {
   }
 
   async post(credential: string, action: string, text: string) {
-    const drep = DRep.from_bech32(credential);
-    const author = drep.to_bech32(true);
-    const [hash, index] = action.split('#');
-    const [result] = await this.db.query<
-      { has_vote: boolean; id: string | null; text: string | null }[]
-    >(
-      `WITH eligible AS (
-        SELECT EXISTS (SELECT 1 FROM proposals p JOIN proposal_votes v ON v.proposal_id = p.id
-          WHERE p.tx_hash = $4 AND p.cert_index = $5 AND v.voter_role = 'drep'
-            AND v.voter = ANY($6) AND lower(v.vote) IN ('yes', 'no', 'abstain')) AS has_vote
-      ), posted AS (
-        INSERT INTO voting_center_drep_reply (id, author, action, text)
-        SELECT $1, $2, $3, $7 FROM eligible WHERE has_vote
-        ON CONFLICT (author, action) DO NOTHING RETURNING id, text
-      ) SELECT has_vote, posted.id, posted.text FROM eligible LEFT JOIN posted ON true`,
-      [
-        randomUUID(),
-        author,
-        action,
-        hash,
-        index,
-        [author, drep.to_bech32(false)],
-        text,
-      ],
-    );
-    if (!result.has_vote)
+    const author = canonical(credential);
+    if (!(await this.hasVoted(author, action)))
       throw new ForbiddenException('Voting Center vote required');
-    if (!result.id || result.text === null)
-      throw new ConflictException('Reply already posted');
-    return { id: result.id, text: result.text };
+    const [posted] = await this.db.query<Reply[]>(
+      `INSERT INTO voting_center_drep_reply (id, author, action, text)
+       VALUES ($1, $2, $3, $4) ON CONFLICT (author, action) DO NOTHING RETURNING id, text`,
+      [randomUUID(), author, action, text],
+    );
+    if (!posted) throw new ConflictException('Reply already posted');
+    return { id: posted.id, text: posted.text };
   }
 
   async edit(credential: string, action: string, id: string, text: string) {
@@ -85,17 +97,28 @@ export class DrepReplyService {
   }
 
   async record(delegatedTo: string, page: number): Promise<ReplyPage> {
-    const rows = await this.db.query<RecordReply[]>(
-      `SELECT reply.id, reply.action, reply.text, ${TITLE_SQL} AS title
-       FROM (
-         SELECT id, action, text, created_at FROM voting_center_drep_reply
-         WHERE author = $1 ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3
-       ) reply ${actionByRefJoin('reply.action')}
-       ORDER BY reply.created_at DESC, reply.id DESC`,
+    const rows = await this.db.query<Omit<RecordReply, 'title'>[]>(
+      `SELECT id, action, text FROM voting_center_drep_reply
+       WHERE author = $1 ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`,
       [delegatedTo, pageSize + 1, (page - 1) * pageSize],
     );
+    const shown = rows.slice(0, pageSize);
+    // Titles are decoration; a gateway gap leaves them null, never the replies.
+    const summaries = await readActionSummaries(
+      this.gateway,
+      shown.map((reply) => reply.action),
+      null,
+    ).catch((error) => {
+      this.logger.warn(
+        `Reply titles unavailable (${gatewayFailureReason(error)})`,
+      );
+      return new Map<string, { title: string | null }>();
+    });
     return {
-      replies: rows.slice(0, pageSize),
+      replies: shown.map((reply) => ({
+        ...reply,
+        title: summaries.get(reply.action.toLowerCase())?.title ?? null,
+      })),
       hasMore: rows.length > pageSize,
     };
   }
