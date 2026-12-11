@@ -846,7 +846,11 @@ describe('role survey answers', () => {
       credential: pool.credential,
       ...signerOutput(poolKey, tx.txHash),
     });
-    expect(signed.state).toBe('submitted');
+    expect(signed.state).toBe('ready');
+    expect(chain.submitTransaction).not.toHaveBeenCalled();
+    await expect(
+      service.sendBatch(request, 'test-batch'),
+    ).resolves.toMatchObject({ transactions: [{ state: 'submitted' }] });
     expect(chain.submitTransaction).toHaveBeenCalledTimes(1);
   });
 
