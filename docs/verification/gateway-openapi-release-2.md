@@ -78,7 +78,7 @@ The public action votes list moved off row 36 to `/api/v2/governance/proposals/{
 
 ## Inbound app API routes
 
-Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 removed one) in `backend/src`. Numbers refer to the table above. The trace follows TypeScript-resolved method/function references, including conditional and cached reads. It records **possible** reads, not a network trace or a promise that every branch dispatches. “—” means no contract read identified on that handler's statically resolved path; independent worker jobs, guards, runtime injection and proxy-only requests are not inferred from a URL. The frontend calls the app API; Next health, CIP history, robots, sitemap and development capture handlers are not direct Cardano gateway clients. The separate worker’s `GET /` greeting also makes no gateway request; its background reads are listed in the operation table.
+Static inventory of 205 decorated Nest HTTP handlers (205 at the baseline; #628 removed one and #642 added `drep-batch/build-ballot`) in `backend/src`. Numbers refer to the table above. The trace follows TypeScript-resolved method/function references, including conditional and cached reads. It records **possible** reads, not a network trace or a promise that every branch dispatches. “—” means no contract read identified on that handler's statically resolved path; independent worker jobs, guards, runtime injection and proxy-only requests are not inferred from a URL. The frontend calls the app API; Next health, CIP history, robots, sitemap and development capture handlers are not direct Cardano gateway clients. The separate worker’s `GET /` greeting also makes no gateway request; its background reads are listed in the operation table.
 
 | App method and route | Possible gateway reads | Handler under `backend/src/` |
 |---|---|---|
@@ -276,6 +276,7 @@ Static inventory of 204 decorated Nest HTTP handlers (205 at the baseline; #628 
 | GET `/voting-center/actions/:action/vote` | 3, 13, 34, 37 | `voting-center/drep-vote.controller.ts#review` |
 | POST `/voting-center/actions/:action/vote` | 3, 13, 24, 26, 34, 37 | `voting-center/drep-vote.controller.ts#build` |
 | POST `/voting-center/drep-batch/build` | 3, 13, 24, 26, 34, 37 | `voting-center/drep-batch.controller.ts#build` |
+| POST `/voting-center/drep-batch/build-ballot` | 3, 13, 24, 26, 34, 37 | `voting-center/drep-batch.controller.ts#buildBallot` |
 | POST `/voting-center/drep-batch/plan` | 3, 13, 24, 26, 34, 37 | `voting-center/drep-batch.controller.ts#plan` |
 | GET `/voting-center/fees/:txHash` | 13 | `voting-center-fees/voting-center-fees.controller.ts#status` |
 | POST `/voting-center/fees/submit` | 13 | `voting-center-fees/voting-center-fees.controller.ts#submit` |

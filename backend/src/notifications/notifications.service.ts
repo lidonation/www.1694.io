@@ -205,7 +205,17 @@ export class NotificationsService {
         ...(after ? { after } : {}),
       });
       const lowest = (floor ??= Date.parse(answer.updated_at) - FIRST_RUN_MS);
-      const rows = z.array(voteRow).parse(answer.data);
+      const page = z.array(z.unknown()).parse(answer.data);
+      const rows = page.flatMap((raw) => {
+        const row = voteRow.safeParse(raw);
+        return row.success && !Number.isNaN(Date.parse(row.data.voted_at))
+          ? [row.data]
+          : [];
+      });
+      if (rows.length < page.length)
+        this.logger.warn(
+          `Skipped ${page.length - rows.length} malformed gateway vote rows`,
+        );
       const fresh = rows.filter((row) => Date.parse(row.voted_at) > lowest);
       votes.push(...fresh);
       after = answer.next_cursor ?? null;

@@ -5010,25 +5010,14 @@
       "includeSurvey": "Jumuisha jibu la utafiti likipatikana",
       "wallet": "Pochi",
       "noWallet": "Unganisha pochi ya CIP-95 ili kukagua kundi lako.",
-      "payment": "Malipo ya ada",
       "review": "Kagua miamala",
-      "preparing": "Inaandaa miamala…",
-      "empty": "Hakuna kura zilizohifadhiwa zilizo tayari kupigwa kwa pamoja.",
-      "signatures": "Sahihi {count, number} zimebaki",
-      "independent": "Kila muamala unajitegemea. Muamala wa baadaye ukikataliwa au ukishindwa, kura zilizothibitishwa bado zinahesabiwa.",
       "transaction": "Muamala {index, number}",
       "size": "Baiti {size, number} kati ya {limit, number}",
       "fee": "Makadirio ya ada: {fee}",
       "surveyAnswer": "Jibu la utafiti: {choice} ({source})",
       "noSurvey": "Hakuna jibu la utafiti",
       "anchor": "Kiungo cha sababu: {url}",
-      "sign": "Saini muamala {index, number}",
-      "retry": "Saini muamala {index, number} tena",
       "reviewUnsent": "Kagua kura ambazo hazijatumwa",
-      "mode": {
-        "sponsored": "Ada inalipwa na 1694.io",
-        "self-pay": "Lipa kupitia pochi"
-      },
       "source": {
         "linked": "Umeunganishwa na hatua",
         "pinned": "Umebandikwa na 1694.io",
@@ -5036,18 +5025,40 @@
       },
       "outcome": {
         "ready": "Haujatumwa",
-        "signing": "Inasubiri sahihi ya pochi…",
         "pending": "Inasubiri uthibitisho…",
         "confirmed": "Umethibitishwa",
         "declined": "Umekataliwa — haujatumwa",
         "rejected": "Umekataliwa na mtandao",
-        "failed": "Haujatumwa — jaribu tena"
+        "failed": "Haujatumwa — jaribu tena",
+        "signed": "Imesainiwa",
+        "timedOut": "Haikuthibitishwa kwa wakati",
+        "held": "Imesainiwa — inasubiri muamala wa awali",
+        "notSent": "Haijatumwa — kagua kura hizi tena"
       },
       "problem": {
         "wallet": "Tumia pochi ya CIP-95 inayolingana na DRep aliyeingia.",
         "selfPay": "Hakuna ruzuku ya ada kwa kundi hili. Kagua kura ambazo hazijatumwa ili ulipe kwa pochi.",
         "changed": "Utafiti au ukubwa wa muamala umebadilika. Kagua tena kura ambazo hazijatumwa.",
-        "failed": "Imeshindwa kuandaa au kutuma muamala. Jaribu tena."
+        "failed": "Imeshindwa kuandaa au kutuma muamala. Jaribu tena.",
+        "locked": "Karatasi hii ya kura inasainiwa kwenye kichupo kingine.",
+        "unsupported": "Tumia kivinjari kinachoweza kuzuia usainishaji kwa wakati mmoja kwenye vichupo tofauti.",
+        "pending": "Kura hizi tayari zina miamala inayosubiri uthibitisho.",
+        "funding": "Pochi yako haina ingizo za kutosha za ADA kwa miamala hii."
+      },
+      "signAll": "Saini miamala yote",
+      "onePrompt": "Pochi yako itaomba idhini moja kwa miamala yote {count, number}.",
+      "separatePrompts": "Pochi yako itaomba idhini {count, number} moja baada ya nyingine. Hakuna kitakachotumwa hadi maombi yote yakamilike.",
+      "sponsoredUsage": "Unatumia miamala {used, number} kati ya {remaining, number} iliyobaki inayolipiwa.",
+      "waitsFor": "Muamala {index, number} unaweza kutumwa tu baada ya muamala {parent, number} kuthibitishwa.",
+      "paymentLabel": {
+        "sponsored": "1694.io inalipa ada",
+        "self-pay": "Ninalipa ada"
+      },
+      "phase": {
+        "building": "Inaunda miamala…",
+        "checking": "Inakagua kama hatua bado ziko wazi…",
+        "signing": "Inasubiri pochi yako…",
+        "sending": "Inatuma miamala iliyosainiwa na kukagua uthibitisho…"
       }
     },
     "summary": "{live, plural, one {Hatua # inayoendelea} other {Hatua # zinazoendelea}} · {closing, number} zinafungwa katika epoki hii · {open, number} bado hujapiga kura · {changed, number} zimebadilika tangu ulipopiga kura",

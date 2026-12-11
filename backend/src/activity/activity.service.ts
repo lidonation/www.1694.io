@@ -209,9 +209,9 @@ export class ActivityService {
     // Head and figures are independent reads; run them together.
     const [page, figures] = await Promise.all([
       this.load(query, head, scope, position),
-      this.getFigures(),
+      this.getFigures().catch((): undefined => undefined),
     ]);
-    page.figures = figures;
+    if (figures) page.figures = figures;
     return page;
   }
 

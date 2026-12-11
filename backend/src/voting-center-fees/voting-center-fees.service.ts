@@ -18,6 +18,7 @@ import {
   buildFeeTransaction,
   inputRef,
   paymentAddress,
+  transactionInputRefs,
   verifyWalletWitnesses,
 } from './fee-transaction';
 import {
@@ -31,6 +32,8 @@ import type { FeeDraft, FeeSubmission, VotingIntent } from './fees.contract';
 import { platformWallet, providerInputs } from './platform-wallet';
 
 const TTL_SLOTS = 300;
+// Slots past a draft's TTL before a provider 404 is read as "never landed".
+const EXPIRY_GRACE_SLOTS = 120;
 // Bounds the chain lookups one build can spend verifying a large wallet address.
 const WALLET_UTXO_PAGES = 10;
 @Injectable()
@@ -174,29 +177,36 @@ export class VotingCenterFeesService {
         (input) => !reserved.has(inputRef(input.input())),
       );
     }
-    /** `ttl` replaces the wallet-signing window for a transaction kept while it is signed offline. */
+    /** `ttl` replaces the wallet-signing window for offline signing. */
     const measure = (
       intent: VotingIntent,
-      held: { ttl?: number; exclude?: ReadonlySet<string> } = {},
+      options?: {
+        ttl?: number;
+        excluded?: ReadonlySet<string>;
+        change?: C.TransactionUnspentOutput;
+      },
     ) =>
       buildFeeTransaction({
         mode,
         donation,
         walletAddress,
-        walletInputs,
+        walletInputs:
+          walletInputs &&
+          (options?.change ? [...walletInputs, options.change] : walletInputs),
         platformAddress: platform?.address,
         platformInputs,
         signer,
         intent,
-        ttl: held.ttl ?? ttl,
+        ttl: options?.ttl ?? ttl,
         protocol,
         sizeMargin: batch ? BATCH_TX_SIZE_MARGIN : undefined,
-        exclude: held.exclude,
+        exclude: options?.excluded,
       });
     const save = async (
       draft: ReturnType<typeof measure>,
+      change?: C.TransactionUnspentOutput,
     ): Promise<FeeDraft> => {
-      if (walletInputs) await this.verifyFunding(draft, walletInputs);
+      if (walletInputs) await this.verifyFunding(draft, walletInputs, change);
       await this.store.save(
         identity,
         draft,
@@ -223,7 +233,7 @@ export class VotingCenterFeesService {
         sponsored ? platform?.keyHash.to_hex() : undefined,
       );
     };
-    return { measure, save, keepHeld, remaining, tip };
+    return { measure, save, keepHeld, remaining, tip, walletAddress };
   }
 
   /** The chain tip as slot and block time, for a transaction's time left. */
@@ -252,14 +262,14 @@ export class VotingCenterFeesService {
   private async verifyFunding(
     draft: FeeDraft & { feeInputs: string[] },
     candidates: C.TransactionUnspentOutput[],
+    change?: C.TransactionUnspentOutput,
   ) {
-    const inputs = C.FixedTransaction.from_hex(draft.unsignedTx)
-      .body()
-      .inputs();
     const required = new Set(
-      Array.from({ length: inputs.len() }, (_, i) => inputRef(inputs.get(i))),
+      transactionInputRefs(C.FixedTransaction.from_hex(draft.unsignedTx)),
     );
     for (const ref of draft.feeInputs) required.delete(ref);
+    // Only the server-built predecessor can supply an unconfirmed change input.
+    if (change) required.delete(inputRef(change.input()));
     const claimed = new Map<string, C.TransactionUnspentOutput[]>();
     for (const candidate of candidates) {
       if (!required.has(inputRef(candidate.input()))) continue;
@@ -418,6 +428,19 @@ export class VotingCenterFeesService {
       } catch (error) {
         if (!(error instanceof HttpException && error.getStatus() === 404))
           throw error;
+        // A provider 404 after the ledger TTL and an indexer grace period is
+        // different from a transport error or a transaction the node refused.
+        if (
+          (await this.slot()) >
+          Number(row.expires_slot) + EXPIRY_GRACE_SLOTS
+        ) {
+          if (await this.store.expire(txHash))
+            return { txHash, state: 'expired' as const };
+          return {
+            txHash,
+            state: (await this.store.find(identity, txHash)).state,
+          };
+        }
       }
     }
     return { txHash, state: row.state };

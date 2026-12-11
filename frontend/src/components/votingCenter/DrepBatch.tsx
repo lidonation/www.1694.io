@@ -1,35 +1,37 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
+import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { collectBallotWitnesses } from '@/lib/cardano/ballotSigning';
 import {
   checkVotingFees,
+  donationLovelace,
+  DRAFT_REVIEW_MS,
   errorCode,
   MAX_WALLET_UTXOS,
-  signVotingFees,
-  submitFees,
-  type FeeChoice,
-  type FeeMode,
+  submitSignedVotingFees,
+  type FeeSelection,
+  type FeeFallback,
 } from '@/lib/cardano/votingCenterFees';
 import { lovelaceAsAda } from '@/lib/votingCenter';
 import {
   readVoteReceipt,
   writeVoteReceipt,
+  VOTE_RECEIPT_EXPIRY_MS,
 } from '@/lib/votingCenterVoteReceipt';
 import type { CardanoApiWallet } from '@/models/wallet';
 import type { QueueAction } from '@/services/requests/votingCenter';
 import {
-  buildDrepBatch,
-  planDrepBatch,
-  type BatchGroup,
-  type BatchVote,
+  buildDrepBallot,
+  type BallotBuildGroup,
 } from '@/services/requests/votingCenterBatch';
 import {
   removeBallotVote,
@@ -42,34 +44,32 @@ import { votingCenterKey } from './useVotingCenter';
 
 type Outcome =
   | 'ready'
-  | 'signing'
+  | 'signed'
   | 'pending'
   | 'confirmed'
   | 'declined'
   | 'rejected'
-  | 'failed';
-type Group = BatchGroup & { outcome: Outcome; hash?: string };
-type Candidate = Omit<BatchVote, 'survey'>;
-const scopeFor = (credential: string, actionRef: string) => ({
-  credential,
-  actionRef,
-  network: CONFIGURED_NETWORK_ID,
-});
-
-async function funding(
-  wallet: CardanoApiWallet,
-  mode: FeeMode,
-): Promise<FeeChoice> {
-  if (mode === 'sponsored') return { mode };
-  const [changeAddress, utxos] = await Promise.all([
-    wallet.getChangeAddress(),
-    wallet.getUtxos(),
-  ]);
-  return {
-    mode,
-    wallet: { changeAddress, utxos: (utxos ?? []).slice(0, MAX_WALLET_UTXOS) },
-  };
-}
+  | 'failed'
+  | 'timedOut'
+  | 'held'
+  | 'notSent';
+type Phase = 'building' | 'checking' | 'signing' | 'sending';
+type Review = Awaited<ReturnType<typeof buildDrepBallot>> & {
+  wallet: CardanoApiWallet;
+  snapshot: string;
+  builtAt: number;
+};
+const votesOf = (entries: BallotEntry[]) =>
+  entries.map(({ action, choice, rationale, includeSurvey }) => ({
+    action,
+    choice,
+    rationale,
+    includeSurvey,
+  }));
+const snapshot = (entries: BallotEntry[]) =>
+  JSON.stringify(
+    votesOf(entries).sort((a, b) => a.action.localeCompare(b.action)),
+  );
 
 export function DrepBatch({
   credential,
@@ -86,18 +86,26 @@ export function DrepBatch({
   const ada = useAdaFormatter();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [mode, setMode] = useState<FeeMode>('sponsored');
   const [walletId, setWalletId] = useState('');
-  const [walletApi, setWalletApi] = useState<CardanoApiWallet>();
+  const [selection, setSelection] = useState<FeeSelection>({
+    mode: 'sponsored',
+  });
+  const [fallback, setFallback] = useState<FeeFallback>();
+  const [review, setReview] = useState<Review>();
+  const [outcomes, setOutcomes] = useState<Outcome[]>([]);
+  const [phase, setPhase] = useState<Phase>();
   const [problem, setProblem] = useState<
-    'failed' | 'selfPay' | 'changed' | 'wallet'
+    | 'failed'
+    | 'changed'
+    | 'wallet'
+    | 'locked'
+    | 'unsupported'
+    | 'pending'
+    | 'funding'
+    | 'invalidDonation'
   >();
-  const [editing, setEditing] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const lock = useRef(false);
+  const [removed, setRemoved] = useState<BallotEntry[]>([]);
+  const locked = useRef(false);
   const wallets = open
     ? Object.entries(window.cardano ?? {}).filter(
         ([, extension]) =>
@@ -106,354 +114,455 @@ export function DrepBatch({
     : [];
   const selectedWallet =
     walletId || (wallets.length === 1 ? wallets[0][0] : '');
-  const current = groups.findIndex(({ outcome }) => outcome !== 'confirmed');
-  const active = groups[current];
-  const pending = active?.outcome === 'pending' ? active : undefined;
+  const scope = (actionRef: string) => ({
+    credential,
+    actionRef,
+    network: CONFIGURED_NETWORK_ID,
+  });
+  const lockName = `1694.ballot:${CONFIGURED_NETWORK_ID}:${credential}`;
   const titles = new Map(
     actions.map(({ action, title }) => [action, title ?? t('review.untitled')]),
   );
-
-  const changeOpen = (next: boolean) => {
-    if (lock.current) return;
-    if (next && (!groups.length || current === -1)) {
-      setGroups([]);
-      setEditing(true);
-      setCandidates(ballotEntries);
-      setSelected(ballotEntries.map(({ action }) => action));
-      setProblem(undefined);
-    }
-    setOpen(next);
-  };
-
-  const setOutcome = (index: number, outcome: Outcome, hash?: string) =>
-    setGroups((previous) =>
-      previous.map((group, i) =>
-        i === index ? { ...group, outcome, hash } : group,
-      ),
+  const activeVotes = (entries: BallotEntry[]) =>
+    entries.filter(
+      (entry) => entry.inBallot && !readVoteReceipt(scope(entry.action)),
     );
 
-  useEffect(() => {
-    if (!pending?.hash) return;
-    const { hash, votes } = pending;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-    async function check() {
-      try {
-        const result = await checkVotingFees(hash);
-        if (cancelled) return;
-        if (
-          result.txHash === hash &&
-          (result.state === 'confirmed' || result.state === 'rejected')
-        ) {
-          for (const vote of votes) {
-            const scope = scopeFor(credential, vote.action);
-            if (readVoteReceipt(scope)?.hash === hash)
-              writeVoteReceipt(scope, null);
-          }
-          if (result.state === 'confirmed') {
-            // A vote on chain is confirmed whether or not the ballot could be updated; the ballot is re-read either way.
-            await Promise.allSettled(
-              votes.map((vote) =>
-                removeBallotVote(credential, vote.action, {
-                  ...vote,
-                  inBallot: true,
-                }),
-              ),
-            );
-            void client.invalidateQueries({ queryKey: ballotKey(credential) });
-          }
-          setOutcome(current, result.state, hash);
-          if (result.state === 'confirmed')
-            void client.invalidateQueries({
-              queryKey: votingCenterKey(credential, 'queue'),
-            });
-          return;
-        }
-      } catch {
-        // A missing response does not imply the transaction was rejected.
-      }
-      if (!cancelled) timer = setTimeout(() => void check(), 2500);
-    }
-    if (open) void check();
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [client, credential, current, open, pending]);
-
-  const reportFailure = (error: unknown) => {
-    const code = errorCode(error);
-    setProblem(
-      code === 'sponsorship_limit_reached' || code === 'sponsorship_unavailable'
-        ? 'selfPay'
-        : code === 'vote_survey_changed' ||
-            code === 'voting_transaction_too_large'
-          ? 'changed'
-          : 'failed',
-    );
+  const invalidate = async () => {
+    await client.invalidateQueries({ queryKey: ballotKey(credential) });
+    void client.invalidateQueries({
+      queryKey: votingCenterKey(credential, 'queue'),
+    });
   };
-
-  const run = async (step: 'plan' | 'sign') => {
-    if (lock.current || (step === 'sign' && (!active || active === pending)))
-      return;
-    lock.current = true;
-    setBusy(true);
-    setProblem(undefined);
-    const matching = async (wallet: CardanoApiWallet) => {
-      try {
-        return (
-          (await readGovernanceIdentity(wallet, 'drep')).credential ===
-          credential
-        );
-      } catch {
-        return false;
-      }
-    };
+  const setOutcome = (index: number, outcome: Outcome) =>
+    setOutcomes((previous) =>
+      previous.map((state, i) => (i === index ? outcome : state)),
+    );
+  const matching = async (wallet: CardanoApiWallet) => {
     try {
-      const wallet =
-        walletApi ??
-        (await window.cardano?.[selectedWallet]?.enable({
-          extensions: [{ cip: 95 }],
-        }));
+      return (
+        (await readGovernanceIdentity(wallet, 'drep')).credential === credential
+      );
+    } catch {
+      return false;
+    }
+  };
+
+  const exclusive = async (run: () => Promise<void>) => {
+    if (locked.current) return;
+    setProblem(undefined);
+    if (!navigator.locks) {
+      setProblem('unsupported');
+      return;
+    }
+    locked.current = true;
+    try {
+      await navigator.locks.request(
+        lockName,
+        { ifAvailable: true },
+        async (lock) => {
+          if (!lock) {
+            setProblem('locked');
+            return;
+          }
+          await run();
+        },
+      );
+    } catch (error) {
+      const code = errorCode(error);
+      if (
+        code === 'sponsorship_limit_reached' ||
+        code === 'sponsorship_unavailable'
+      ) {
+        setFallback(code);
+        setSelection((value) => ({ ...value, mode: 'self-pay' }));
+        setReview(undefined);
+      } else if (
+        code === 'wallet_funding_insufficient' ||
+        code === 'wallet_funding_required'
+      ) {
+        setProblem('funding');
+      } else {
+        setProblem('failed');
+      }
+    } finally {
+      locked.current = false;
+      setPhase(undefined);
+    }
+  };
+
+  async function reconcile(entries: BallotEntry[]) {
+    const byHash = new Map<string, ReturnType<typeof checkVotingFees>>();
+    await Promise.allSettled(
+      entries.map(async ({ action }) => {
+        const receipt = readVoteReceipt(scope(action));
+        if (!receipt) return;
+        let status = byHash.get(receipt.hash);
+        if (!status) {
+          status = checkVotingFees(receipt.hash);
+          byHash.set(receipt.hash, status);
+        }
+        const state = (await status).state;
+        if (state === 'confirmed' && receipt.ballot)
+          await removeBallotVote(credential, action, receipt.ballot);
+        if (
+          state === 'confirmed' ||
+          state === 'rejected' ||
+          state === 'expired' ||
+          (state === 'draft' &&
+            Date.now() - receipt.signedAt >= VOTE_RECEIPT_EXPIRY_MS)
+        )
+          writeVoteReceipt(scope(action), null);
+      }),
+    );
+  }
+  async function build(wallet: CardanoApiWallet, entries: BallotEntry[]) {
+    const votes = activeVotes(entries);
+    if (!votes.length) {
+      setReview(undefined);
+      if (entries.some((entry) => entry.inBallot)) setProblem('pending');
+      return;
+    }
+    let donation: string | undefined;
+    try {
+      if (selection.donationAda !== undefined)
+        donation = donationLovelace(selection.donationAda);
+    } catch {
+      setProblem('invalidDonation');
+      return;
+    }
+    setPhase('building');
+    const funding = await (async () => {
+      try {
+        const [changeAddress, utxos] = await Promise.all([
+          wallet.getChangeAddress(),
+          wallet.getUtxos(),
+        ]);
+        return {
+          changeAddress,
+          utxos: (utxos ?? []).slice(0, MAX_WALLET_UTXOS),
+        };
+      } catch {
+        return undefined;
+      }
+    })();
+    const result = await buildDrepBallot(credential, votesOf(votes), {
+      mode: selection.mode,
+      donationLovelace: donation,
+      wallet: funding,
+    });
+    setReview({
+      ...result,
+      wallet,
+      snapshot: snapshot(votes),
+      builtAt: Date.now(),
+    });
+    setOutcomes(result.groups.map(() => 'ready'));
+  }
+  const prepare = () =>
+    exclusive(async () => {
+      setPhase('building');
+      const wallet = await window.cardano?.[selectedWallet]?.enable({
+        extensions: [{ cip: 95 }, { cip: 103 }],
+      });
       if (!wallet || !(await matching(wallet))) {
         setProblem('wallet');
         return;
       }
-      setWalletApi(wallet);
-      const fee = await funding(wallet, mode);
-      if (step === 'plan') {
-        const votes = candidates
-          .filter(({ action }) => selected.includes(action))
-          .map(({ action, choice, rationale, includeSurvey }) => ({
-            action,
-            choice,
-            rationale,
-            includeSurvey,
-          }));
-        const plan = await planDrepBatch(credential, votes, fee);
-        setEditing(false);
-        setGroups((old) => [
-          ...old.filter(({ outcome }) => outcome === 'confirmed'),
-          ...plan.map((group): Group => ({ ...group, outcome: 'ready' })),
-        ]);
-        return;
+      const current = await readBallot(credential);
+      await reconcile(current.entries);
+      const fresh = await readBallot(credential);
+      client.setQueryData(ballotKey(credential), fresh);
+      setRemoved(fresh.entries.filter((entry) => entry.removedReason));
+      await build(wallet, fresh.entries);
+    });
+
+  async function monitor(group: BallotBuildGroup) {
+    const deadline = Date.now() + VOTE_RECEIPT_EXPIRY_MS;
+    const { txHash } = group.draft;
+    while (Date.now() < deadline) {
+      const status = await checkVotingFees(txHash).catch(() => undefined);
+      if (status?.txHash === txHash) {
+        if (status.state === 'confirmed') {
+          await Promise.allSettled(
+            group.votes.map((vote) =>
+              removeBallotVote(credential, vote.action, {
+                ...vote,
+                inBallot: true,
+              }).then(() => writeVoteReceipt(scope(vote.action), null)),
+            ),
+          );
+          void invalidate();
+          return 'confirmed';
+        }
+        if (status.state === 'rejected' || status.state === 'expired') {
+          for (const vote of group.votes)
+            writeVoteReceipt(scope(vote.action), null);
+          return status.state === 'expired' ? 'timedOut' : 'rejected';
+        }
       }
-      if (!active) return;
-      if (
-        active.votes.some(({ action }) =>
-          readVoteReceipt(scopeFor(credential, action)),
-        )
-      ) {
-        setProblem('changed');
-        return;
-      }
-      const currentBallot = await readBallot(credential);
-      const unsent = groups
-        .filter((group) => group.outcome !== 'confirmed')
-        .flatMap((group) => group.votes);
-      const snapshot = (
-        items: {
-          action: string;
-          choice: string;
-          rationale?: unknown;
-          includeSurvey: boolean;
-        }[],
-      ) =>
-        JSON.stringify(
-          items
-            .map(({ action, choice, rationale, includeSurvey }) => ({
-              action,
-              choice,
-              rationale,
-              includeSurvey,
-            }))
-            .sort((a, b) => a.action.localeCompare(b.action)),
-        );
-      if (
-        snapshot(
-          currentBallot.entries.filter(
-            (entry) =>
-              entry.inBallot &&
-              !readVoteReceipt(scopeFor(credential, entry.action)),
-          ),
-        ) !== snapshot(unsent)
-      ) {
-        client.setQueryData(ballotKey(credential), currentBallot);
-        setProblem('changed');
-        return;
-      }
-      const draft = await buildDrepBatch(credential, active.votes, fee);
-      if (!(await matching(wallet))) {
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+    }
+    // Unknown submission stays receipted; a lost response must not trigger a resend.
+    return 'timedOut';
+  }
+
+  const sign = () =>
+    exclusive(async () => {
+      if (!review) return;
+      setPhase('checking');
+      if (!(await matching(review.wallet))) {
         setProblem('wallet');
         return;
       }
-      setOutcome(current, 'signing');
-      const signedAt = Date.now();
-      const outcome = await signVotingFees(wallet, draft, (payload) => {
-        for (const vote of active.votes)
-          writeVoteReceipt(scopeFor(credential, vote.action), {
-            hash: draft.txHash,
-            choice: vote.choice,
-            survey: !!vote.survey,
-            accepted: false,
-            signedAt,
-          });
-        return submitFees(payload);
-      });
+      const fresh = await readBallot(credential);
+      client.setQueryData(ballotKey(credential), fresh);
+      const remaining = activeVotes(fresh.entries);
       if (
-        outcome.status === 'submitted' ||
-        outcome.status === 'pending' ||
-        outcome.status === 'confirmed'
+        snapshot(remaining) !== review.snapshot ||
+        Date.now() - review.builtAt > DRAFT_REVIEW_MS
       ) {
-        setOutcome(current, 'pending', draft.txHash);
-      } else {
-        for (const { action } of active.votes) {
-          const scope = scopeFor(credential, action);
-          if (readVoteReceipt(scope)?.hash === draft.txHash)
-            writeVoteReceipt(scope, null);
-        }
-        if (outcome.status === 'offer-self-pay') setProblem('selfPay');
-        setOutcome(
-          current,
-          outcome.status === 'declined' || outcome.status === 'rejected'
-            ? outcome.status
-            : 'failed',
+        const reviewed = new Set(
+          review.groups.flatMap((group) =>
+            group.votes.map((vote) => vote.action),
+          ),
+        );
+        setRemoved(
+          fresh.entries.filter(
+            (entry) => entry.removedReason && reviewed.has(entry.action),
+          ),
+        );
+        setReview(undefined);
+        setProblem('changed');
+        await build(review.wallet, fresh.entries);
+        return;
+      }
+      setPhase('signing');
+      // Let the browser render and announce the wallet instructions before opening it.
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => setTimeout(resolve, 0)),
+      );
+      const witnesses = await collectBallotWitnesses(
+        review.wallet,
+        review.groups.map(({ draft }) => draft.unsignedTx),
+      );
+      setPhase('sending');
+      setOutcomes(
+        witnesses.map((result) =>
+          'witness' in result ? 'signed' : result.outcome,
+        ),
+      );
+      const tasks: Promise<Outcome>[] = [];
+      for (const [index, group] of review.groups.entries()) {
+        const result = witnesses[index];
+        tasks.push(
+          (async (): Promise<Outcome> => {
+            if (!('witness' in result)) return result.outcome;
+            if (group.waitsFor !== undefined) {
+              setOutcome(index, 'held');
+              if ((await tasks[group.waitsFor]) !== 'confirmed') {
+                setOutcome(index, 'notSent');
+                return 'notSent';
+              }
+            }
+            const { txHash } = group.draft;
+            for (const vote of group.votes)
+              writeVoteReceipt(scope(vote.action), {
+                hash: txHash,
+                choice: vote.choice,
+                survey: !!vote.survey,
+                accepted: false,
+                signedAt: Date.now(),
+                ballot: { ...vote, inBallot: true },
+              });
+            const submission = await submitSignedVotingFees(
+              group.draft,
+              result.witness,
+            );
+            if (
+              submission.status !== 'pending' &&
+              submission.status !== 'submitted' &&
+              submission.status !== 'confirmed'
+            ) {
+              for (const vote of group.votes)
+                writeVoteReceipt(scope(vote.action), null);
+              if (submission.status === 'offer-self-pay')
+                setFallback(submission.code);
+              const outcome =
+                submission.status === 'rejected' ? 'rejected' : 'notSent';
+              setOutcome(index, outcome);
+              return outcome;
+            }
+            setOutcome(index, 'pending');
+            const outcome = await monitor(group);
+            setOutcome(index, outcome);
+            return outcome;
+          })(),
         );
       }
-    } catch (error) {
-      reportFailure(error);
-    } finally {
-      setBusy(false);
-      lock.current = false;
-    }
-  };
+      await Promise.all(tasks);
+      void invalidate();
+    });
 
-  const canEdit = !busy && !pending;
-  const replan = () => {
-    setGroups((old) => old.filter(({ outcome }) => outcome === 'confirmed'));
-    // A vote with a receipt was sent outside this batch; planning it again would block every retry.
-    const remaining = ballotEntries.filter(
-      ({ action }) => !readVoteReceipt(scopeFor(credential, action)),
-    );
-    setCandidates(remaining);
-    setSelected(remaining.map(({ action }) => action));
-    setEditing(true);
-    if (problem === 'selfPay') setMode('self-pay');
-    setProblem(undefined);
-  };
-  const statusText = (outcome: Outcome) => t(`batch.outcome.${outcome}`);
-  const renderVoteDetail = (group: Group, action: string) => {
-    const vote = group.votes.find((item) => item.action === action);
-    if (!vote) return null;
-    return (
-      <div className="type-caption text-text-secondary">
-        <div>
-          {vote.survey
-            ? t('batch.surveyAnswer', {
-                choice: t(`choice.${vote.choice}`),
-                source: t(`batch.source.${vote.survey.source}`),
-              })
-            : t('batch.noSurvey')}
-        </div>
-        <div>
-          {vote.rationale
-            ? t('batch.anchor', { url: vote.rationale.url })
-            : t('batch.noAnchor')}
-        </div>
-      </div>
-    );
+  const sponsored =
+    review?.groups.filter(({ draft }) => draft.mode === 'sponsored').length ??
+    0;
+  const prompts = review?.groups.length ?? 0;
+  const bulk =
+    prompts > 1 && typeof review?.wallet.cip103?.signTxs === 'function';
+  const editable = !phase && problem !== 'locked' && problem !== 'unsupported';
+  const probeLock = async () => {
+    if (!navigator.locks) {
+      setProblem('unsupported');
+      return;
+    }
+    await navigator.locks
+      .request(lockName, { ifAvailable: true }, (lock) => {
+        setProblem(lock ? undefined : 'locked');
+      })
+      .catch(() => setProblem('unsupported'));
   };
   return (
     <Modal
       open={open}
-      onOpenChange={changeOpen}
-      dismissible={!busy}
-      hideCloseButton={busy}
+      onOpenChange={(next) => {
+        if (locked.current && phase !== 'sending') return;
+        setOpen(next);
+        if (next && !locked.current) void probeLock();
+      }}
+      dismissible={!phase || phase === 'sending'}
+      hideCloseButton={!!phase && phase !== 'sending'}
       size="rationale"
       focusTitle
       title={t('ballot.signReview')}
       trigger={
-        ballotEntries.length > 0 ? (
-          <Button variant="primary" disabled={disabled}>
+        ballotEntries.length || review ? (
+          <Button variant="primary" disabled={disabled && !review}>
             {t('ballot.signReview')}
           </Button>
         ) : undefined
       }
     >
       <div className="flex min-w-0 flex-col gap-4 pb-6 wrap-anywhere">
-        {editing && (
+        <p role="status">{phase ? t(`batch.phase.${phase}`) : ''}</p>
+        {removed.map((entry) => (
+          <p key={entry.action}>
+            {t('ballot.left', {
+              action: titles.get(entry.action) ?? entry.action,
+              reason: t(`ballot.reason.${entry.removedReason}`),
+            })}
+          </p>
+        ))}
+        {problem && (
+          <p role="alert">
+            {problem === 'invalidDonation'
+              ? t('vote.donationMinimum')
+              : t(`batch.problem.${problem}`)}
+          </p>
+        )}
+        {problem === 'locked' && (
+          <Button variant="secondary" onClick={() => void probeLock()}>
+            {t('failed.retry')}
+          </Button>
+        )}
+        {!review && (
           <>
-            {candidates.length ? (
-              <>
-                <p>{t('batch.selected', { count: selected.length })}</p>
-                {wallets.length > 0 && (
-                  <SelectButton
-                    label={t('batch.wallet')}
-                    showLabel
-                    value={selectedWallet}
-                    disabled={busy}
-                    options={wallets.map(([value, wallet]) => ({
-                      value,
-                      label: wallet.name,
-                    }))}
-                    onValueChange={(id) => {
-                      setWalletId(id);
-                      setWalletApi(undefined);
-                    }}
-                  />
-                )}
-                {!wallets.length && <p>{t('batch.noWallet')}</p>}
-                <SelectButton
-                  label={t('batch.payment')}
-                  showLabel
-                  value={mode}
-                  disabled={busy}
-                  options={(['sponsored', 'self-pay'] as const).map(
-                    (value) => ({ value, label: t(`batch.mode.${value}`) }),
-                  )}
-                  onValueChange={(value) =>
-                    setMode(value === 'sponsored' ? value : 'self-pay')
-                  }
-                />
-                <div>
-                  <Button
-                    onClick={() => void run('plan')}
-                    disabled={!selectedWallet || !selected.length || busy}
-                  >
-                    {t(busy ? 'batch.preparing' : 'batch.review')}
-                  </Button>
-                </div>
-              </>
+            <p>{t('batch.selected', { count: ballotEntries.length })}</p>
+            {wallets.length > 0 ? (
+              <SelectButton
+                label={t('batch.wallet')}
+                showLabel
+                value={selectedWallet}
+                disabled={!editable}
+                options={wallets.map(([value, wallet]) => ({
+                  value,
+                  label: wallet.name,
+                }))}
+                onValueChange={setWalletId}
+              />
             ) : (
-              <p>{t('batch.empty')}</p>
+              <p>{t('batch.noWallet')}</p>
             )}
+            <VotingFeeChoice
+              value={selection}
+              onChange={setSelection}
+              fallback={fallback}
+              disabled={!editable}
+            />
+            <Button
+              onClick={() => void prepare()}
+              disabled={!editable || !selectedWallet}
+            >
+              {t('batch.review')}
+            </Button>
           </>
         )}
-        {groups.length > 0 && (
+        {review && (
           <>
-            <p role="status">
-              {t('batch.signatures', {
-                count: groups.filter(({ outcome }) => outcome !== 'confirmed')
-                  .length,
+            <p>
+              {t(bulk ? 'batch.onePrompt' : 'batch.separatePrompts', {
+                count: prompts,
               })}
             </p>
-            {!editing && <p>{t('batch.independent')}</p>}
-            {groups.map((group, index) => (
+            {sponsored > 0 && (
+              <p>
+                {t('batch.sponsoredUsage', {
+                  used: sponsored,
+                  remaining: review.remaining,
+                })}
+              </p>
+            )}
+            {fallback && <p role="alert">{t('batch.problem.selfPay')}</p>}
+            {review.groups.map((group, index) => (
               <section
-                key={group.votes[0].action}
+                key={group.draft.txHash}
                 data-batch-group={index + 1}
                 className="border-border-subtle rounded-medium flex flex-col gap-2 border p-3"
               >
                 <h3 className="type-title-sm">
                   {t('batch.transaction', { index: index + 1 })}
                 </h3>
-                <p role="status">{statusText(group.outcome)}</p>
+                <p>{t(`batch.paymentLabel.${group.draft.mode}`)}</p>
+                {group.waitsFor !== undefined && (
+                  <p>
+                    {t('batch.waitsFor', {
+                      index: index + 1,
+                      parent: group.waitsFor + 1,
+                    })}
+                  </p>
+                )}
+                <p role="status">{t(`batch.outcome.${outcomes[index]}`)}</p>
                 <BallotTransaction
                   group={group}
                   index={index}
-                  total={groups.length}
+                  total={review.groups.length}
                   titles={titles}
-                  renderControls={(action) => renderVoteDetail(group, action)}
+                  renderControls={(action) => {
+                    const vote = group.votes.find(
+                      (item) => item.action === action,
+                    );
+                    return (
+                      vote && (
+                        <div className="type-caption text-text-secondary">
+                          <div>
+                            {vote.survey
+                              ? t('batch.surveyAnswer', {
+                                  choice: t(`choice.${vote.choice}`),
+                                  source: t(
+                                    `batch.source.${vote.survey.source}`,
+                                  ),
+                                })
+                              : t('batch.noSurvey')}
+                          </div>
+                          <div>
+                            {vote.rationale
+                              ? t('batch.anchor', { url: vote.rationale.url })
+                              : t('batch.noAnchor')}
+                          </div>
+                        </div>
+                      )
+                    );
+                  }}
                 />
                 <p>
                   {t('batch.size', {
@@ -462,39 +571,35 @@ export function DrepBatch({
                   })}{' '}
                   ·{' '}
                   {t('batch.fee', {
-                    fee: ada(lovelaceAsAda(group.feeLovelace), 'headline'),
+                    fee: ada(
+                      lovelaceAsAda(group.draft.feeLovelace),
+                      'headline',
+                    ),
                   })}
                 </p>
               </section>
             ))}
-            {!editing && active && !pending && (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  disabled={
-                    busy ||
-                    !!(problem && problem !== 'failed' && problem !== 'wallet')
-                  }
-                  onClick={() => void run('sign')}
-                >
-                  {t(
-                    active.outcome === 'ready' || active.outcome === 'signing'
-                      ? 'batch.sign'
-                      : 'batch.retry',
-                    { index: current + 1 },
-                  )}
+            <div className="flex flex-wrap gap-2">
+              {outcomes.every((outcome) => outcome === 'ready') && (
+                <Button disabled={!editable} onClick={() => void sign()}>
+                  {t('batch.signAll')}
                 </Button>
-                <Button
-                  variant="secondary"
-                  disabled={!canEdit}
-                  onClick={replan}
-                >
-                  {t('batch.reviewUnsent')}
-                </Button>
-              </div>
-            )}
+              )}
+              <Button
+                disabled={!editable}
+                variant="secondary"
+                onClick={() => {
+                  setReview(undefined);
+                  setProblem(undefined);
+                  if (fallback)
+                    setSelection((value) => ({ ...value, mode: 'self-pay' }));
+                }}
+              >
+                {t('batch.reviewUnsent')}
+              </Button>
+            </div>
           </>
         )}
-        {problem && <p role="alert">{t(`batch.problem.${problem}`)}</p>}
       </div>
     </Modal>
   );

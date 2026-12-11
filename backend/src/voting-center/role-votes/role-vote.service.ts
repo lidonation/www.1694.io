@@ -223,7 +223,7 @@ export class RoleVoteService {
         throw new NotFoundException('Action is not open for voting');
       const draft = prepared.measure(roleVoteIntent(role, key, group.votes), {
         ttl,
-        exclude: used,
+        excluded: used,
       });
       const inputs = C.FixedTransaction.from_hex(draft.unsignedTx)
         .body()

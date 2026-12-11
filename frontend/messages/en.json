@@ -5004,49 +5004,60 @@
       "signals": "Most signals"
     },
     "batch": {
+      "signAll": "Sign all transactions",
+      "onePrompt": "Your wallet will ask for one approval for all {count, number} transactions.",
+      "separatePrompts": "{count, plural, one {Your wallet will ask for one approval.} other {Your wallet will ask for # approvals, one after another.}} Nothing is sent until the prompts are finished.",
+      "sponsoredUsage": "Uses {used, number} of your {remaining, number} remaining sponsored transactions.",
+      "waitsFor": "Transaction {index, number} can only be sent after transaction {parent, number} is confirmed.",
+      "paymentLabel": {
+        "sponsored": "1694.io pays the fee",
+        "self-pay": "I pay the fee"
+      },
+      "phase": {
+        "building": "Building the transactions…",
+        "checking": "Checking the actions are still open…",
+        "signing": "Waiting for your wallet…",
+        "sending": "Sending the signed transactions and checking confirmation…"
+      },
       "selected": "{count, plural, one {# action selected} other {# actions selected}}",
       "anchored": "Published rationale included",
       "noAnchor": "No rationale anchor",
       "includeSurvey": "Include the survey answer if available",
       "wallet": "Wallet",
       "noWallet": "Connect a CIP-95 wallet to review your batch.",
-      "payment": "Fee payment",
       "review": "Review transactions",
-      "preparing": "Preparing transactions…",
-      "empty": "There are no saved votes ready to batch.",
-      "signatures": "{count, plural, =0 {No signatures left} one {# signature left} other {# signatures left}}",
-      "independent": "Each transaction stands on its own. If a later one is declined or fails, confirmed votes still count.",
       "transaction": "Transaction {index, number}",
       "size": "{size, number} of {limit, number} bytes",
       "fee": "Estimated fee: {fee}",
       "surveyAnswer": "Survey answer: {choice} ({source})",
       "noSurvey": "No survey answer",
       "anchor": "Rationale anchor: {url}",
-      "sign": "Sign transaction {index, number}",
-      "retry": "Sign transaction {index, number} again",
       "reviewUnsent": "Review unsent votes",
-      "mode": {
-        "sponsored": "Sponsored by 1694.io",
-        "self-pay": "Pay from wallet"
-      },
       "source": {
         "linked": "Linked by action",
         "pinned": "Pinned by 1694.io",
         "platform": "Published by 1694.io"
       },
       "outcome": {
+        "signed": "Signed",
+        "timedOut": "Not confirmed in time",
+        "held": "Signed — waiting for the earlier transaction",
+        "notSent": "Not sent — review these votes again",
         "ready": "Not sent",
-        "signing": "Waiting for wallet signature…",
         "pending": "Waiting for confirmation…",
         "confirmed": "Confirmed",
         "declined": "Declined — not sent",
         "rejected": "Rejected by the network",
-        "failed": "Not sent — try again"
+        "failed": "Could not be signed — not sent"
       },
       "problem": {
+        "locked": "This ballot is being signed in another tab.",
+        "unsupported": "Use a browser that can prevent simultaneous ballot signing across tabs.",
+        "pending": "These votes already have transactions awaiting confirmation.",
+        "funding": "Your wallet does not have enough available ADA inputs for these transactions.",
         "wallet": "Use a CIP-95 wallet that matches your signed-in DRep.",
-        "selfPay": "Sponsorship is unavailable for this batch. Review the unsent votes with wallet payment.",
-        "changed": "A survey or the transaction size changed. Review the unsent votes again.",
+        "selfPay": "1694.io cannot pay now. Review the unsent votes with wallet payment.",
+        "changed": "The ballot changed. Review the updated transactions before signing.",
         "failed": "Could not prepare or send the transaction. Try again."
       }
     },

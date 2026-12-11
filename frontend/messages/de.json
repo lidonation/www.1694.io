@@ -5010,25 +5010,14 @@
       "includeSurvey": "Umfrageantwort aufnehmen, wenn verfügbar",
       "wallet": "CIP-95-Wallet",
       "noWallet": "Verbinden Sie eine CIP-95-Wallet zur Prüfung.",
-      "payment": "Gebührenzahlung",
       "review": "Transaktionen prüfen",
-      "preparing": "Transaktionen werden vorbereitet…",
-      "empty": "Keine gespeicherten Stimmen für die Sammelabstimmung.",
-      "signatures": "{count, number} Signaturen übrig",
-      "independent": "Jede Transaktion ist unabhängig. Bestätigte Stimmen zählen auch dann, wenn eine spätere Transaktion abgelehnt wird oder fehlschlägt.",
       "transaction": "Transaktion {index, number}",
       "size": "{size, number} von {limit, number} Bytes",
       "fee": "Geschätzte Gebühr: {fee}",
       "surveyAnswer": "Umfrageantwort: {choice} ({source})",
       "noSurvey": "Keine Umfrageantwort",
       "anchor": "Begründungsanker: {url}",
-      "sign": "Transaktion {index, number} signieren",
-      "retry": "Transaktion {index, number} erneut signieren",
       "reviewUnsent": "Nicht gesendete Stimmen prüfen",
-      "mode": {
-        "sponsored": "Von 1694.io übernommen",
-        "self-pay": "Aus der Wallet bezahlen"
-      },
       "source": {
         "linked": "Mit der Aktion verknüpft",
         "pinned": "Von 1694.io angeheftet",
@@ -5036,18 +5025,40 @@
       },
       "outcome": {
         "ready": "Nicht gesendet",
-        "signing": "Warten auf Wallet-Signatur…",
         "pending": "Warten auf Bestätigung…",
         "confirmed": "Bestätigt",
         "declined": "Abgelehnt — nicht gesendet",
         "rejected": "Vom Netzwerk abgelehnt",
-        "failed": "Nicht gesendet — erneut versuchen"
+        "failed": "Nicht gesendet — erneut versuchen",
+        "signed": "Signiert",
+        "timedOut": "Nicht rechtzeitig bestätigt",
+        "held": "Signiert — wartet auf die vorherige Transaktion",
+        "notSent": "Nicht gesendet — überprüfe diese Stimmen erneut"
       },
       "problem": {
         "wallet": "Verwenden Sie eine CIP-95-Wallet, die zum angemeldeten DRep gehört.",
         "selfPay": "Für diese Sammelabstimmung sind keine gesponserten Gebühren verfügbar. Prüfen Sie die übrigen Stimmen mit Wallet-Zahlung.",
         "changed": "Eine Umfrage oder die Transaktionsgröße hat sich geändert. Prüfen Sie die übrigen Stimmen erneut.",
-        "failed": "Transaktion konnte nicht vorbereitet oder gesendet werden. Versuchen Sie es erneut."
+        "failed": "Transaktion konnte nicht vorbereitet oder gesendet werden. Versuchen Sie es erneut.",
+        "locked": "Dieser Stimmzettel wird in einem anderen Tab signiert.",
+        "unsupported": "Verwende einen Browser, der gleichzeitiges Signieren in mehreren Tabs verhindert.",
+        "pending": "Für diese Stimmen warten bereits Transaktionen auf Bestätigung.",
+        "funding": "Deine Wallet hat nicht genügend verfügbare ADA-Eingaben für diese Transaktionen."
+      },
+      "signAll": "Alle Transaktionen signieren",
+      "onePrompt": "Deine Wallet bittet um eine Freigabe für alle {count, number} Transaktionen.",
+      "separatePrompts": "Deine Wallet bittet um {count, number} Freigaben nacheinander. Erst danach wird etwas gesendet.",
+      "sponsoredUsage": "Verwendet {used, number} deiner {remaining, number} verbleibenden gesponserten Transaktionen.",
+      "waitsFor": "Transaktion {index, number} kann erst gesendet werden, nachdem Transaktion {parent, number} bestätigt wurde.",
+      "paymentLabel": {
+        "sponsored": "1694.io übernimmt die Gebühr",
+        "self-pay": "Ich zahle die Gebühr"
+      },
+      "phase": {
+        "building": "Transaktionen werden erstellt…",
+        "checking": "Es wird geprüft, ob die Aktionen noch offen sind…",
+        "signing": "Warten auf deine Wallet…",
+        "sending": "Signierte Transaktionen werden gesendet und auf Bestätigung geprüft…"
       }
     },
     "summary": "{live, plural, one {# laufende Aktion} other {# laufende Aktionen}} · {closing, number} enden in dieser Epoche · {open, number} noch nicht abgestimmt · {changed, number} seit deiner Abstimmung geändert",

@@ -330,6 +330,14 @@ describe('GovernanceActionsService.list', () => {
     expect(gateway.snapshot).not.toHaveBeenCalled();
   });
 
+  it('a treasury row whose withdrawals cannot be read loses only its total', async () => {
+    const { service, gateway } = setup(four().reverse());
+    gateway.withdrawals.mockRejectedValue(new Error('invalid withdrawal row'));
+    const page = await service.list(query());
+    expect(page.data).toHaveLength(4);
+    expect(page.data[0].withdrawalTotalLovelace).toBeNull();
+  });
+
   it('adds the single curated funding link of each row from the app tables', async () => {
     const { service, db } = setup(four().slice(0, 2));
     const page = await service.list(query({ sort: 'oldest', pageSize: 2 }));

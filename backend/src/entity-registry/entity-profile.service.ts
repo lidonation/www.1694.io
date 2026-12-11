@@ -266,8 +266,6 @@ export class EntityProfileService {
       const parsedLogo = rawLogo
         ? publicEntityLogoSchema.safeParse(rawLogo.value)
         : null;
-      if (parsedLogo && !parsedLogo.success)
-        throw new ServiceUnavailableException('The published logo is invalid.');
       return {
         id: e.id,
         slug: e.slug,

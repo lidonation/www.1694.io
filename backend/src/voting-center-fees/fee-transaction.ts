@@ -22,6 +22,12 @@ const coin = (input: C.TransactionUnspentOutput) =>
   BigInt(input.output().amount().coin().to_str());
 export const inputRef = (input: C.TransactionInput) =>
   `${input.transaction_id().to_hex()}#${input.index()}`;
+export const transactionInputRefs = (tx: C.FixedTransaction) => {
+  const inputs = tx.body().inputs();
+  return Array.from({ length: inputs.len() }, (_, i) =>
+    inputRef(inputs.get(i)),
+  );
+};
 
 export function paymentAddress(address: C.Address, network: number) {
   const key = address.payment_cred()?.to_keyhash();

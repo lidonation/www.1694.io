@@ -92,18 +92,32 @@ describe('ConstitutionService.read', () => {
     });
   });
 
-  it('answers 503 when the gateway cannot list the actions or read a body', async () => {
+  it('answers 503 when the gateway cannot list the actions', async () => {
     const down = new ServiceUnavailableException(
       'Governance actions are unavailable (timed out).',
     );
     await expect(
       service({ listActions: () => Promise.reject(down) }).read(),
     ).rejects.toMatchObject({ status: 503 });
-    await expect(
-      service({
-        listActions: () => Promise.resolve({ actions: [action(1)] }),
-        description: () => Promise.reject(new Error('socket hang up')),
-      }).read(),
-    ).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('keeps the history when one on-chain body cannot be read, without that version’s anchor', async () => {
+    const history = await service({
+      listActions: () => Promise.resolve({ actions: [action(1), action(3)] }),
+      description: (a: GatewayAction) =>
+        a.tx_hash === TX(1)
+          ? Promise.reject(new Error('socket hang up'))
+          : Promise.resolve(description(3)),
+    }).read();
+    const proposed = history.versions.filter((v) => v.actionId);
+    expect(proposed.map((v) => v.transactionReference)).toEqual([
+      `${TX(3)}#0`,
+      `${TX(1)}#0`,
+    ]);
+    expect(proposed[0].anchor).toEqual({
+      url: 'ipfs://constitution-3',
+      hash: TX(103),
+    });
+    expect(proposed[1].anchor).toBeNull();
   });
 });

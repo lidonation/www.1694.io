@@ -5010,25 +5010,14 @@
       "includeSurvey": "利用可能な場合はアンケート回答を含める",
       "wallet": "ウォレット",
       "noWallet": "確認するには CIP-95 ウォレットを接続してください。",
-      "payment": "手数料の支払い",
       "review": "トランザクションを確認",
-      "preparing": "トランザクションを準備中…",
-      "empty": "一括投票できる保存済みの票がありません。",
-      "signatures": "残り {count, number} 件の署名",
-      "independent": "各トランザクションは独立しています。後続の取引を拒否したり失敗したりしても、確定済みの票は有効です。",
       "transaction": "トランザクション {index, number}",
       "size": "{size, number} / {limit, number} バイト",
       "fee": "推定手数料：{fee}",
       "surveyAnswer": "アンケート回答：{choice}（{source}）",
       "noSurvey": "アンケート回答なし",
       "anchor": "理由アンカー：{url}",
-      "sign": "トランザクション {index, number} に署名",
-      "retry": "トランザクション {index, number} に再署名",
       "reviewUnsent": "未送信の票を確認",
-      "mode": {
-        "sponsored": "1694.io が負担",
-        "self-pay": "ウォレットから支払う"
-      },
       "source": {
         "linked": "アクションにリンク",
         "pinned": "1694.io が固定",
@@ -5036,18 +5025,40 @@
       },
       "outcome": {
         "ready": "未送信",
-        "signing": "ウォレットの署名を待機中…",
         "pending": "確定を待機中…",
         "confirmed": "確定済み",
         "declined": "拒否 — 未送信",
         "rejected": "ネットワークに拒否されました",
-        "failed": "未送信 — 再試行"
+        "failed": "未送信 — 再試行",
+        "signed": "署名済み",
+        "timedOut": "時間内に確定しませんでした",
+        "held": "署名済み — 先行トランザクションの確定待ち",
+        "notSent": "未送信 — これらの投票を再確認してください"
       },
       "problem": {
         "wallet": "ログイン中の DRep に対応する CIP-95 ウォレットを使用してください。",
         "selfPay": "この一括投票には手数料補助を利用できません。ウォレット支払いで未送信の票を確認してください。",
         "changed": "アンケートまたはトランザクションのサイズが変わりました。未送信の票を再確認してください。",
-        "failed": "準備または送信に失敗しました。再試行してください。"
+        "failed": "準備または送信に失敗しました。再試行してください。",
+        "locked": "この投票用紙は別のタブで署名中です。",
+        "unsupported": "複数のタブで同時に署名することを防げるブラウザーを使用してください。",
+        "pending": "これらの投票には、すでに確定待ちのトランザクションがあります。",
+        "funding": "ウォレットにこれらのトランザクションに必要な ADA の入力がありません。"
+      },
+      "signAll": "すべてのトランザクションに署名",
+      "onePrompt": "ウォレットは {count, number} 件のトランザクションをまとめて承認するよう求めます。",
+      "separatePrompts": "ウォレットは {count, number} 件の承認を順に求めます。すべての確認が終わるまで送信しません。",
+      "sponsoredUsage": "残り {remaining, number} 件の手数料補助枠のうち {used, number} 件を使います。",
+      "waitsFor": "トランザクション {index, number} はトランザクション {parent, number} の確定後にのみ送信できます。",
+      "paymentLabel": {
+        "sponsored": "1694.io が手数料を負担",
+        "self-pay": "自分で手数料を負担"
+      },
+      "phase": {
+        "building": "トランザクションを作成しています…",
+        "checking": "アクションが投票可能か確認しています…",
+        "signing": "ウォレットの応答を待っています…",
+        "sending": "署名済みトランザクションを送信し、確定を確認しています…"
       }
     },
     "summary": "有効なアクション{live, number}件 · 今エポックで締め切り{closing, number}件 · まだ投票していません{open, number}件 · 投票後に変更{changed, number}件",

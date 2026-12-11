@@ -21,10 +21,14 @@ export type FeeDraft = {
 };
 type FeeState = {
   txHash: string;
-  state: 'draft' | 'pending' | 'submitted' | 'confirmed' | 'rejected';
+  state:
+    'draft' | 'pending' | 'submitted' | 'confirmed' | 'rejected' | 'expired';
 };
 export type FeeFallback =
   'sponsorship_limit_reached' | 'sponsorship_unavailable';
+
+// Fee drafts expire 300 slots after they are built; keep a minute to sign and send.
+export const DRAFT_REVIEW_MS = 240_000;
 
 export function donationLovelace(ada: string): string {
   const match = /^(\d{1,10})(?:\.(\d{1,6}))?$/.exec(ada);
@@ -105,6 +109,14 @@ export async function signVotingFees(
   } catch (error) {
     return signingOutcome(error);
   }
+  return submitSignedVotingFees(draft, walletCbor, submit);
+}
+
+export async function submitSignedVotingFees(
+  draft: FeeDraft,
+  walletCbor: string,
+  submit = submitFees,
+) {
   try {
     const { state, txHash } = await submit({
       txHash: draft.txHash,

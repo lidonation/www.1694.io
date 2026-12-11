@@ -61,6 +61,13 @@ export async function resolveNoteReader(
   if (!sessionStakeKey) return reader;
   try {
     reader.ownedDrepIds = await ownedProfileIds(db, sessionStakeKey);
+  } catch (error) {
+    logger.warn(
+      `Reader ownership lookup failed; serving public notes only: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return { ...reader, delegationCheckFailed: true };
+  }
+  try {
     const delegatedId = currentDelegation
       ? await currentDelegation()
       : (
@@ -83,9 +90,8 @@ export async function resolveNoteReader(
     }
   } catch (error) {
     logger.warn(
-      `Reader audience lookup failed; serving public notes only: ${error instanceof Error ? error.message : String(error)}`,
+      `Reader delegation lookup failed; delegator notes withheld: ${error instanceof Error ? error.message : String(error)}`,
     );
-    reader.ownedDrepIds = [];
     reader.delegatedDrepIds = [];
     reader.delegationCheckFailed = true;
   }

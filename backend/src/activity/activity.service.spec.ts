@@ -114,3 +114,25 @@ describe('activity chain epoch', () => {
     },
   );
 });
+
+describe('activity head polls', () => {
+  it('keep delivering new items when the figures cards cannot be read', async () => {
+    const service = new ActivityService(
+      {} as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {} as BlockfrostService,
+      {} as GatewayActivity,
+      {} as GatewayActions,
+    );
+    const page = { items: [{ id: 'vote-1' }], nextCursor: null };
+    const internals = service as unknown as {
+      load: () => Promise<typeof page>;
+      getFigures: () => Promise<unknown>;
+    };
+    internals.load = vi.fn().mockResolvedValue(page);
+    internals.getFigures = vi.fn().mockRejectedValue(new Error('gateway 503'));
+    const head = await service.getActivity(activityQuerySchema.parse({}), true);
+    expect(head.items).toEqual([{ id: 'vote-1' }]);
+    expect(head.figures).toBeUndefined();
+  });
+});

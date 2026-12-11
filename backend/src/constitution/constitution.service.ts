@@ -64,26 +64,25 @@ export class ConstitutionService {
     const proposed = actions.filter(
       (a) => a.governance_type === 'new_constitution',
     );
-    try {
-      return await mapBounded(proposed, async (a) => ({
-        tx_hash: a.tx_hash,
-        cert_index: a.cert_index,
-        submission_epoch: a.submitted_epoch,
-        block_time: a.submitted_at === null ? null : new Date(a.submitted_at),
-        ratified_epoch: a.ratified_epoch,
-        enacted_epoch: a.enacted_epoch,
-        expiration_epoch: a.expiration,
-        expired_epoch: a.expired_epoch,
-        dropped_epoch: a.dropped_epoch,
-        governance_description: await this.gateway.description(a),
-      }));
-    } catch (error) {
-      const reason = gatewayFailureReason(error);
-      this.logger.warn(`Constitution action bodies unavailable (${reason})`);
-      throw new ServiceUnavailableException(
-        'Constitution actions are unavailable',
-      );
-    }
+    return mapBounded(proposed, async (a) => ({
+      tx_hash: a.tx_hash,
+      cert_index: a.cert_index,
+      submission_epoch: a.submitted_epoch,
+      block_time: a.submitted_at === null ? null : new Date(a.submitted_at),
+      ratified_epoch: a.ratified_epoch,
+      enacted_epoch: a.enacted_epoch,
+      expiration_epoch: a.expiration,
+      expired_epoch: a.expired_epoch,
+      dropped_epoch: a.dropped_epoch,
+      governance_description: await this.gateway
+        .description(a)
+        .catch((error: unknown) => {
+          this.logger.warn(
+            `Constitution action body unavailable (${gatewayFailureReason(error)})`,
+          );
+          return null;
+        }),
+    }));
   }
 
   /** One version with its kept text and the result of its hash check. */
