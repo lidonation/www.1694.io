@@ -44,6 +44,8 @@ function setup() {
           options: { yes: 2, no: 1, abstain: 0 },
         },
         stakeholder: null,
+        spo: null,
+        committee: null,
       },
     ]);
   const require = vi.fn().mockResolvedValue({ role: 'drep', credential });

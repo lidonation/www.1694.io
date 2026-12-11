@@ -6,8 +6,14 @@ import {
   type GatewayAction,
   type GatewayActions,
 } from '../governance/gateway-actions';
-import type { Pin } from './action-surveys.contract';
-import { choose, mapChoices, type Candidate } from './selection';
+import {
+  STAKE_POOL,
+  COMMITTEE_MEMBER,
+  DREP,
+  STAKEHOLDER,
+  type Pin,
+} from './action-surveys.contract';
+import { choose, chooseRole, mapChoices, type Candidate } from './selection';
 
 export interface Action {
   id: string;
@@ -21,6 +27,11 @@ export interface Action {
   pinned_index: number | null;
   platform_hash: string | null;
   platform_index: number | null;
+  platform_roles: number[] | null;
+  extension_hash: string | null;
+  extension_index: number | null;
+  extension_roles: number[] | null;
+  extension_published: boolean;
   published: boolean;
 }
 
@@ -68,11 +79,16 @@ export async function activeActions(
   gateway: GatewayActions,
   epoch: number,
   ref?: string,
-  { strictAnchors = false }: { strictAnchors?: boolean } = {},
+  {
+    strictAnchors = false,
+    listedActions,
+  }: { strictAnchors?: boolean; listedActions?: readonly GatewayAction[] } = {},
 ): Promise<Action[]> {
-  const listed = ref
-    ? [(await gateway.findWithPoint(ref))?.action ?? null]
-    : await gateway.openActions();
+  const listed =
+    listedActions ??
+    (ref
+      ? [(await gateway.findWithPoint(ref))?.action ?? null]
+      : await gateway.openActions());
   const open = listed
     .filter((a): a is GatewayAction => a !== null && isOpen(a, epoch))
     .sort(
@@ -100,19 +116,32 @@ export async function activeActions(
       CASE WHEN l.valid THEN l.survey_index END AS linked_index,
       pin.survey_tx_hash AS pinned_hash, pin.survey_index AS pinned_index,
       own.tx_hash AS platform_hash, own.survey_index AS platform_index,
+      own.eligible_roles AS platform_roles,
+      extra.tx_hash AS extension_hash, extra.survey_index AS extension_index,
+      extra.eligible_roles AS extension_roles,
       EXISTS (SELECT 1 FROM voting_center_survey_definition d
         JOIN cip179_payloads cp ON cp.tx_hash = d.tx_hash AND cp.label = 17
-        WHERE d.proposal_id = a.id) AS published
+        WHERE d.proposal_id = a.id AND d.role_extension) AS extension_published,
+      EXISTS (SELECT 1 FROM voting_center_survey_definition d
+        JOIN cip179_payloads cp ON cp.tx_hash = d.tx_hash AND cp.label = 17
+        WHERE d.proposal_id = a.id AND NOT d.role_extension) AS published
     FROM unnest($1::text[], $2::integer[], $3::boolean[]) WITH ORDINALITY a(id, expiry, declared, position)
     LEFT JOIN cip179_action_links l ON l.proposal_id = a.id
     LEFT JOIN voting_center_survey_pin pin ON pin.proposal_id = a.id
     LEFT JOIN LATERAL (
-      SELECT d.tx_hash, d.survey_index FROM voting_center_survey_definition d
+      SELECT d.tx_hash, d.survey_index, s.eligible_roles FROM voting_center_survey_definition d
       JOIN cip179_surveys s ON (s.tx_hash, s.survey_index) = (d.tx_hash, d.survey_index)
-      WHERE d.proposal_id = a.id AND s.valid AND s.cancelled_tx_hash IS NULL
+      WHERE d.proposal_id = a.id AND NOT d.role_extension AND s.valid AND s.cancelled_tx_hash IS NULL
         AND s.end_epoch = a.expiry
       ORDER BY s.slot, d.tx_hash LIMIT 1
     ) own ON true
+    LEFT JOIN LATERAL (
+      SELECT d.tx_hash, d.survey_index, s.eligible_roles FROM voting_center_survey_definition d
+      JOIN cip179_surveys s ON (s.tx_hash, s.survey_index) = (d.tx_hash, d.survey_index)
+      WHERE d.proposal_id = a.id AND d.role_extension AND s.valid AND s.cancelled_tx_hash IS NULL
+        AND s.end_epoch = a.expiry
+      ORDER BY s.slot, d.tx_hash LIMIT 1
+    ) extra ON true
     ORDER BY a.position`,
     [open.map((a) => a.id), open.map((a) => a.expiration), declared],
   );
@@ -205,20 +234,43 @@ export async function assignments(db: EntityManager, actions: Action[]) {
       { txHash: a.pinned_hash, index: a.pinned_index },
     ]),
   );
-  return actions.map((a) =>
-    choose(
-      matching(lookup, a.linked_hash, a.linked_index, a.expiry),
-      matching(lookup, a.pinned_hash, a.pinned_index, a.expiry),
-      a.platform_hash === null
-        ? null
-        : {
-            txHash: a.platform_hash,
-            index: a.platform_index,
-            roles: [0, 3],
-            ...mapChoices(0, ['Yes', 'No', 'Abstain']),
-          },
-    ),
-  );
+  const own = (
+    txHash: string | null,
+    index: number | null,
+    roles: number[],
+  ): Candidate | null =>
+    typeof txHash !== 'string' || typeof index !== 'number'
+      ? null
+      : { txHash, index, roles, ...mapChoices(0, ['Yes', 'No', 'Abstain']) };
+  return actions.map((a) => {
+    const linked = matching(lookup, a.linked_hash, a.linked_index, a.expiry);
+    const pinned = matching(lookup, a.pinned_hash, a.pinned_index, a.expiry);
+    const platform = own(
+      a.platform_hash,
+      a.platform_index,
+      a.platform_roles ?? [DREP, STAKEHOLDER],
+    );
+    const extension = own(
+      a.extension_hash,
+      a.extension_index,
+      a.extension_roles ?? [],
+    );
+    return {
+      ...choose(linked, pinned, platform),
+      spo: chooseRole(
+        STAKE_POOL,
+        linked,
+        pinned,
+        extension?.roles.includes(STAKE_POOL) ? extension : platform,
+      ),
+      committee: chooseRole(
+        COMMITTEE_MEMBER,
+        linked,
+        pinned,
+        extension?.roles.includes(COMMITTEE_MEMBER) ? extension : platform,
+      ),
+    };
+  });
 }
 
 /** Pins while the gateway still has the action inside its six-hour window. */

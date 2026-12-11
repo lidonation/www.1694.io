@@ -15,7 +15,22 @@ export const pinSchema = z
 export type Pin = z.infer<typeof pinSchema>;
 export const CHOICES = ['Yes', 'No', 'Abstain'] as const;
 export const DREP = 0;
+export const STAKE_POOL = 1;
+export const COMMITTEE_MEMBER = 2;
 export const STAKEHOLDER = 3;
+export const OFFLINE_SURVEY_ROLES = [STAKE_POOL, COMMITTEE_MEMBER] as const;
+export const PLATFORM_SURVEY_ROLES = [
+  DREP,
+  ...OFFLINE_SURVEY_ROLES,
+  STAKEHOLDER,
+] as const;
+export type SurveyVoterRole = (typeof PLATFORM_SURVEY_ROLES)[number];
+export const surveyReference = z.strictObject({
+  txHash: hash,
+  index,
+  source: z.enum(['linked', 'pinned', 'platform']),
+});
+export type SurveyReference = z.infer<typeof surveyReference>;
 export interface SurveyAssignment {
   txHash: string;
   index: number;

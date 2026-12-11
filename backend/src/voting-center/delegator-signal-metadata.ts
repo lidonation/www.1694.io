@@ -5,6 +5,7 @@ import {
   DREP,
   STAKEHOLDER,
   type SurveyAssignment,
+  type SurveyVoterRole,
 } from '../action-surveys/action-surveys.contract';
 import {
   anchor,
@@ -87,7 +88,7 @@ export function stakeholderResponseMetadata(
 
 /** CIP-179 v5, label 17: single-choice responses for one credential in `role`. */
 export function cip179ResponseMetadata(
-  role: typeof DREP | typeof STAKEHOLDER,
+  role: SurveyVoterRole,
   voter: C.Ed25519KeyHash | { scriptHash: C.ScriptHash },
   signals: readonly ResolvedStakeholderSignal[],
 ): C.GeneralTransactionMetadata {

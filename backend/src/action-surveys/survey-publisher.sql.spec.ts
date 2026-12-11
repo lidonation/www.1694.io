@@ -10,6 +10,7 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Cip179Surveys1796425200000 } from '../migrations/1796425200000-Cip179Surveys';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
+import { RoleSurveyDefinitions1796426300000 } from '../migrations/1796426300000-RoleSurveyDefinitions';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
 import type {
   ActionAnchor,
@@ -114,6 +115,7 @@ beforeAll(async () => {
     await new VotingCenterFees1796425300000().up(runner);
     await new RoleVoteSigning1796426200000().up(runner);
     await new ActionSurveys1796425400000().up(runner);
+    await new RoleSurveyDefinitions1796426300000().up(runner);
   } finally {
     await runner.release();
   }
@@ -198,7 +200,7 @@ test.skipIf(!url)(
     );
     await db.query(
       `INSERT INTO cip179_surveys (tx_hash,survey_index,slot,block_hash,tx_index,epoch,spec_version,eligible_roles,end_epoch,submission_mode,valid)
-    VALUES ($1,0,100,$2,0,5,5,'{0,3}',10,0,true)`,
+    VALUES ($1,0,100,$2,0,5,5,'{0,1,2,3}',10,0,true)`,
       [hash(100), hash(101)],
     );
     await db.query(
@@ -267,6 +269,67 @@ test.skipIf(!url)(
     await publisher.publish();
     expect(uploads).toHaveBeenCalledTimes(2);
     expect(submit).toHaveBeenCalledTimes(2);
+
+    const legacy = hash(106);
+    await listAction(5, new Date(submittedAt.getTime() - 7 * HOUR));
+    await db.query(
+      `INSERT INTO voting_center_survey_batch VALUES ($1,'',9900,'{}')`,
+      [legacy],
+    );
+    await db.query(
+      `INSERT INTO voting_center_survey_definition (proposal_id,tx_hash,survey_index) VALUES ('5',$1,0)`,
+      [legacy],
+    );
+    await db.query(
+      `INSERT INTO cip179_payloads (tx_hash,label,slot,block_hash,tx_index,epoch,status,cbor) VALUES ($1,17,9900,$2,0,5,'decoded','a0')`,
+      [legacy, hash(102)],
+    );
+    await db.query(
+      `INSERT INTO cip179_surveys (tx_hash,survey_index,slot,block_hash,tx_index,epoch,spec_version,eligible_roles,end_epoch,submission_mode,valid) VALUES ($1,0,9900,$2,0,5,5,'{0,3}',10,0,true)`,
+      [legacy, hash(102)],
+    );
+    const ref = `${hash(5)}#0`;
+    expect(await service.read(ref)).toMatchObject({
+      drep: { txHash: legacy },
+      spo: null,
+      committee: null,
+    });
+    await publisher.publish();
+    expect(submit).toHaveBeenCalledTimes(3);
+    const extensionTx = C.FixedTransaction.from_hex(submit.mock.calls[2][0]);
+    const extension = extensionTx.transaction_hash().to_hex();
+    const roles = extensionTx
+      .auxiliary_data()
+      .metadata()
+      .get(C.BigNum.from_str('17'))
+      .as_list()
+      .get(1)
+      .as_list()
+      .get(0)
+      .as_map()
+      .get_i32(4)
+      .as_list();
+    expect(
+      Array.from({ length: roles.len() }, (_, i) =>
+        roles.get(i).as_int().as_i32(),
+      ),
+    ).toEqual([1, 2]);
+    await db.query(
+      `INSERT INTO cip179_payloads (tx_hash,label,slot,block_hash,tx_index,epoch,status,cbor) VALUES ($1,17,10060,$2,1,5,'decoded','a0')`,
+      [extension, hash(102)],
+    );
+    await db.query(
+      `INSERT INTO cip179_surveys (tx_hash,survey_index,slot,block_hash,tx_index,epoch,spec_version,eligible_roles,end_epoch,submission_mode,valid) VALUES ($1,0,10060,$2,1,5,5,'{1,2}',10,0,true)`,
+      [extension, hash(102)],
+    );
+    await publisher.publish();
+    expect(submit).toHaveBeenCalledTimes(3);
+    expect(await service.read(ref)).toMatchObject({
+      drep: { txHash: legacy },
+      stakeholder: { txHash: legacy },
+      spo: { txHash: extension, source: 'platform' },
+      committee: { txHash: extension, source: 'platform' },
+    });
   },
 );
 

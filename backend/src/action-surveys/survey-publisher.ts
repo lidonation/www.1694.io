@@ -14,7 +14,10 @@ import {
 import { inputRef } from '../voting-center-fees/fee-transaction';
 import { RESERVING_FEE_INPUTS } from '../voting-center-fees/fees.contract';
 import { activeActions, assignments } from './action-survey.store';
-import { LOCK_ACTION_SURVEYS } from './action-surveys.contract';
+import {
+  LOCK_ACTION_SURVEYS,
+  OFFLINE_SURVEY_ROLES,
+} from './action-surveys.contract';
 import { chainTip } from './action-surveys.service';
 import {
   definitionMetadata,
@@ -25,6 +28,8 @@ import {
 const TTL = 300;
 const submitted = z.object({ hash: z.string() });
 const MAX_INDEX_LAG = 1200;
+// Leave room for fees, witnesses and the longest allowed presentation CIDs.
+const MAX_DEFINITIONS_PER_BATCH = 20;
 const timedTip = chainTip.extend({ time: z.number().int().nonnegative() });
 const epochEnd = z.object({ end_time: z.number().int().nonnegative() });
 
@@ -113,21 +118,38 @@ export class SurveyPublisher {
         })
       ).filter((a) => !a.grace_open && !a.anchor_pending && a.expiry > epoch);
       const selected = await assignments(db, actions);
-      const unserved = actions.filter(
-        (_, i) => selected[i].stakeholder === null,
-      );
-      // A landed definition the index does not count needs a person, not another paid batch.
-      const stuck = unserved.filter((a) => a.published);
-      if (stuck.length)
+      let stuck = 0;
+      const due = actions
+        .flatMap((action, i) => {
+          const { stakeholder, spo, committee } = selected[i];
+          if (
+            action.platform_roles &&
+            !OFFLINE_SURVEY_ROLES.some((role) =>
+              action.platform_roles.includes(role),
+            )
+          ) {
+            if (!action.extension_published)
+              return [{ action, extension: true }];
+            if (!action.extension_hash) stuck++;
+            return [];
+          }
+          if (stakeholder && spo && committee) return [];
+          if (action.published) {
+            if (!action.platform_hash) stuck++;
+            return [];
+          }
+          return [{ action, extension: false }];
+        })
+        .slice(0, MAX_DEFINITIONS_PER_BATCH);
+      if (stuck)
         this.logger.warn(
-          `Survey definitions landed but are not counted for ${stuck.length} action(s); not republishing`,
+          `Survey definitions landed but are not counted for ${stuck} action(s); not republishing`,
         );
-      const due = unserved.filter((a) => !a.published);
       if (!due.length) return null;
       const wallet = platformWallet(this.config, this.network);
       if (!wallet) throw new Error('Platform wallet is not configured');
       const definitions: Parameters<typeof definitionMetadata>[1] = [];
-      for (const action of due) {
+      for (const { action, extension } of due) {
         const document = presentation(action.ref);
         let cid = this.cids.get(action.ref);
         if (!cid) {
@@ -141,6 +163,7 @@ export class SurveyPublisher {
           endEpoch: action.expiry,
           uri: `ipfs://${cid}`,
           document,
+          roles: extension ? OFFLINE_SURVEY_ROLES : undefined,
         });
       }
       const protocol: unknown = await this.chain.getEpochParameters(epoch);
@@ -179,11 +202,15 @@ export class SurveyPublisher {
         [signed.hash, signed.cbor, signed.ttl, signed.inputs],
       );
       await db.query(
-        `INSERT INTO voting_center_survey_definition (proposal_id, tx_hash, survey_index)
-        SELECT id, $2, (i - 1)::integer FROM unnest($1::text[]) WITH ORDINALITY AS batch(id, i)`,
-        [due.map((a) => a.id), signed.hash],
+        `INSERT INTO voting_center_survey_definition (proposal_id, tx_hash, survey_index, role_extension)
+        SELECT id, $2, (i - 1)::integer, extension FROM unnest($1::text[], $3::boolean[]) WITH ORDINALITY AS batch(id, extension, i)`,
+        [
+          due.map(({ action }) => action.id),
+          signed.hash,
+          due.map(({ extension }) => extension),
+        ],
       );
-      for (const action of due) this.cids.delete(action.ref);
+      for (const { action } of due) this.cids.delete(action.ref);
       return { tx_hash: signed.hash, signed_tx: signed.cbor };
     });
   }
