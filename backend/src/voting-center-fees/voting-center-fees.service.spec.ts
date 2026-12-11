@@ -42,6 +42,7 @@ const store = {
   advance: vi.fn(),
   confirm: vi.fn(),
   release: vi.fn(),
+  expire: vi.fn(),
 };
 const service = new VotingCenterFeesService(
   sessions as never,
@@ -80,6 +81,50 @@ beforeEach(() => {
   store.quota.mockResolvedValue(0);
   store.reserved.mockResolvedValue(new Set<string>());
   store.beginSubmission.mockResolvedValue('started');
+});
+
+it('builds a second sponsored body that can be submitted without the first', async () => {
+  const hashes = [txHash, 'bc'.repeat(32)];
+  chain.getAddressUtxos.mockResolvedValueOnce(
+    hashes.map((hash) => ({
+      address: platformAddress,
+      tx_hash: hash,
+      output_index: 0,
+      amount: [{ unit: 'lovelace', quantity: '5000000' }],
+    })),
+  );
+  const builder = await service.prepareBuild(
+    scope,
+    'drep',
+    { mode: 'sponsored' },
+    true,
+  );
+  const first = builder.measure(intent);
+  const second = builder.measure(intent, {
+    excluded: new Set(first.feeInputs),
+  });
+  expect(first.feeInputs).toEqual([`${hashes[0]}#0`]);
+  expect(second.feeInputs).toEqual([`${hashes[1]}#0`]);
+  const draft = await builder.save(second);
+  const tx = C.FixedTransaction.from_hex(draft.unsignedTx);
+  expect(tx.body().inputs().len()).toBe(1);
+  expect(tx.body().inputs().get(0).transaction_id().to_hex()).toBe(hashes[1]);
+  tx.sign_and_add_vkey_signature(drep);
+  store.find.mockResolvedValue({
+    unsigned_tx: draft.unsignedTx,
+    mode: 'sponsored',
+    state: 'draft',
+    wallet_signers: [drep.to_public().hash().to_hex()],
+    platform_key: platform.to_public().hash().to_hex(),
+  });
+  chain.submitTransaction.mockResolvedValueOnce(draft.txHash);
+  await expect(
+    service.submit(scope, {
+      txHash: draft.txHash,
+      walletCbor: tx.witness_set().to_hex(),
+    }),
+  ).resolves.toEqual({ txHash: draft.txHash, state: 'submitted' });
+  expect(chain.submitTransaction).toHaveBeenCalledTimes(1);
 });
 
 it('rejects attempts without an eligible role before consulting quota or funding', async () => {
@@ -247,4 +292,31 @@ it('finds a wallet input beyond the first page of address UTxOs', async () => {
   ).resolves.toMatchObject({ mode: 'sponsored' });
   expect(chain.getAddressUtxos).toHaveBeenCalledWith(walletAddress, 2);
   expect(store.save).toHaveBeenCalledOnce();
+});
+
+it('separates indexed TTL expiry from network rejection or a missing provider response', async () => {
+  store.find.mockResolvedValue({ state: 'submitted', expires_slot: '1500' });
+  chain.getTransaction.mockRejectedValueOnce(
+    new HttpException('unavailable', 503),
+  );
+  await expect(service.status(scope, txHash)).rejects.toMatchObject({
+    status: 503,
+  });
+  chain.getTransaction.mockRejectedValueOnce(
+    new HttpException('not found', 404),
+  );
+  chain.getLatestBlock.mockResolvedValueOnce({ slot: 1619 });
+  await expect(service.status(scope, txHash)).resolves.toMatchObject({
+    state: 'submitted',
+  });
+  expect(store.expire).not.toHaveBeenCalled();
+  chain.getTransaction.mockRejectedValueOnce(
+    new HttpException('not found', 404),
+  );
+  chain.getLatestBlock.mockResolvedValueOnce({ slot: 1621 });
+  store.expire.mockResolvedValueOnce(true);
+  await expect(service.status(scope, txHash)).resolves.toMatchObject({
+    state: 'expired',
+  });
+  expect(store.expire).toHaveBeenCalledWith(txHash);
 });

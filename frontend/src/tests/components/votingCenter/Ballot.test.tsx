@@ -1,7 +1,8 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { DrepBatch } from '@/components/votingCenter/DrepBatch';
 import { Ballot } from '@/components/votingCenter/Ballot';
 import { BallotChoiceControls } from '@/components/votingCenter/BallotChoiceControls';
 import { ballotKey } from '@/components/votingCenter/useBallot';
@@ -15,6 +16,28 @@ const api = vi.hoisted(() => ({
   entries: [] as BallotEntry[],
 }));
 vi.mock('@/services/axiosInstance', () => ({ default: api }));
+vi.mock('@/auth/governanceSession', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/auth/governanceSession')>()),
+  readGovernanceIdentity: vi.fn().mockResolvedValue({ credential: 'one' }),
+}));
+const originalLocks = Object.getOwnPropertyDescriptor(navigator, 'locks');
+function mockLocks(lock: object | null) {
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: {
+      request: async (
+        _key: string,
+        _options: unknown,
+        run: (value: object | null) => unknown,
+      ) => run(lock),
+    },
+  });
+}
+afterEach(() => {
+  vi.unstubAllGlobals();
+  if (originalLocks) Object.defineProperty(navigator, 'locks', originalLocks);
+  else Reflect.deleteProperty(navigator, 'locks');
+});
 const ref = (n: number) => `${n.toString(16).padStart(64, '0')}#0`;
 const vote = (n: number): BallotEntry => ({
   action: ref(n),
@@ -212,3 +235,154 @@ test('only the row being saved announces the save, while every row waits for it'
     expect(screen.queryByText('Saving your ballot…')).not.toBeInTheDocument(),
   );
 });
+
+test('removes an action that closed after build, rebuilds and does not prompt until the new review is accepted', async () => {
+  const signTx = vi.fn();
+  const wallet = {
+    signTx,
+    getChangeAddress: async () => 'addr_test',
+    getUtxos: async () => [],
+  };
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Fixture', enable: async () => wallet },
+  });
+  mockLocks({});
+  api.entries = [vote(1), vote(2)];
+  api.post.mockImplementation(
+    async (_url: string, body: { votes: BallotEntry[] }) => ({
+      data: {
+        remaining: 7,
+        groups: groups(body.votes).map((group) => ({
+          ...group,
+          draft: {
+            mode: 'sponsored',
+            txHash: group.votes[0].action.split('#')[0],
+            unsignedTx: 'cafe',
+            feeLovelace: '200000',
+          },
+        })),
+      },
+    }),
+  );
+  wrap(<DrepBatch credential="one" actions={[]} ballotEntries={api.entries} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Review transactions' }),
+  );
+  const sign = await screen.findByRole('button', {
+    name: 'Sign all transactions',
+  });
+  api.entries = [
+    vote(1),
+    { ...vote(2), inBallot: false, removedReason: 'closed' },
+  ];
+  fireEvent.click(sign);
+  expect(await screen.findByText(/left the ballot/)).toBeInTheDocument();
+  expect(
+    await screen.findByText(/wallet will ask for one approval/),
+  ).toBeInTheDocument();
+  expect(signTx).not.toHaveBeenCalled();
+  expect(api.post).toHaveBeenLastCalledWith(
+    expect.stringContaining('/build-ballot'),
+    expect.objectContaining({
+      votes: [expect.objectContaining({ action: ref(1) })],
+    }),
+  );
+});
+
+test('refuses to review while the same voter has a lock in another tab', async () => {
+  const enable = vi.fn();
+  vi.stubGlobal('cardano', { fixture: { name: 'Fixture', enable } });
+  mockLocks(null);
+  wrap(<DrepBatch credential="one" actions={[]} ballotEntries={[vote(1)]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+  expect(
+    await screen.findByText(/being signed in another tab/),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Review transactions' }),
+  ).toBeDisabled();
+  expect(enable).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['declined', 'Not sent — review these votes again', 0],
+  ['confirmed', 'Confirmed', 2],
+])(
+  'a transaction that spends earlier change is held and is sent only after that one is confirmed (%s)',
+  async (first, expected, submissions) => {
+    const signTx = vi.fn().mockResolvedValue('cafe');
+    if (first === 'declined') signTx.mockRejectedValueOnce({ code: 2 });
+    vi.stubGlobal('cardano', {
+      fixture: {
+        name: 'Fixture',
+        enable: async () => ({
+          signTx,
+          getChangeAddress: async () => 'addr_test',
+          getUtxos: async () => [],
+        }),
+      },
+    });
+    mockLocks({});
+    api.entries = [vote(1), vote(2)];
+    const hashes = ['a'.repeat(64), 'b'.repeat(64)];
+    const order: string[] = [];
+    api.get.mockImplementation(async (url: string) => {
+      if (!url.includes('/fees/')) return { data: { entries: api.entries } };
+      const txHash = url.split('/').at(-1)!;
+      order.push(`confirmed ${txHash[0]}`);
+      return { data: { txHash, state: 'confirmed' } };
+    });
+    api.post.mockImplementation(
+      async (url: string, body: { votes: BallotEntry[]; txHash: string }) => {
+        if (url.endsWith('/fees/submit')) {
+          order.push(`submit ${body.txHash[0]}`);
+          return { data: { txHash: body.txHash, state: 'submitted' } };
+        }
+        if (url.endsWith('/remove')) return { data: { entries: [] } };
+        return {
+          data: {
+            remaining: 0,
+            groups: groups(body.votes).map((group, index) => ({
+              ...group,
+              waitsFor: index === 1 ? 0 : undefined,
+              draft: {
+                mode: 'self-pay',
+                txHash: hashes[index],
+                unsignedTx: 'cafe',
+                feeLovelace: '200000',
+              },
+            })),
+          },
+        };
+      },
+    );
+    wrap(
+      <DrepBatch credential="one" actions={[]} ballotEntries={api.entries} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    expect(
+      await screen.findByText(
+        'Transaction 2 can only be sent after transaction 1 is confirmed.',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign all transactions' }),
+    );
+    const second = document.querySelector('[data-batch-group="2"]')!;
+    await vi.waitFor(() =>
+      expect(within(second as HTMLElement).getByText(expected)).toBeVisible(),
+    );
+    expect(signTx).toHaveBeenCalledTimes(2);
+    expect(order.filter((step) => step.startsWith('submit'))).toHaveLength(
+      submissions,
+    );
+    if (submissions)
+      expect(order.indexOf('submit b')).toBeGreaterThan(
+        order.indexOf('confirmed a'),
+      );
+  },
+);

@@ -254,7 +254,36 @@ function planResponse(body: { votes: object[] }) {
     },
   };
 }
+const testLocks = {
+  request: async (
+    _name: string,
+    _options: unknown,
+    run: (lock: object) => unknown,
+  ) => run({}),
+};
+const originalLocks = Object.getOwnPropertyDescriptor(navigator, 'locks');
+function ballotBuild(body: { votes: object[] }) {
+  const response = planResponse(body);
+  return {
+    data: {
+      remaining: 7,
+      groups: response.data.groups.map((group) => ({
+        ...group,
+        draft: {
+          mode: 'sponsored',
+          txHash: hash(100),
+          unsignedTx: 'cafe',
+          feeLovelace: '200000',
+        },
+      })),
+    },
+  };
+}
 beforeEach(() => {
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: testLocks,
+  });
   api.ballot = [];
   api.put.mockImplementation(async (url: string, value: object) => {
     const action = decodeURIComponent(url.split('/').at(-1)!);
@@ -266,6 +295,7 @@ beforeEach(() => {
   });
   api.post.mockImplementation(async (url: string, body) => {
     if (url.endsWith('/plan')) return planResponse(body);
+    if (url.endsWith('/build-ballot')) return ballotBuild(body);
     if (url.endsWith('/remove')) {
       const action = decodeURIComponent(url.split('/').at(-2)!);
       api.ballot = api.ballot.map((entry) =>
@@ -296,6 +326,8 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  if (originalLocks) Object.defineProperty(navigator, 'locks', originalLocks);
+  else Reflect.deleteProperty(navigator, 'locks');
   localStorage.clear();
   api.session = null;
   api.owner = null;
@@ -1018,6 +1050,43 @@ test.each([
   },
 );
 
+test('a submission the server reports as expired clears the receipt before the local window ends', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const actionRef = `${hash(1)}#0`;
+  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
+  writeVoteReceipt(scope, {
+    hash: hash(8),
+    survey: false,
+    choice: 'yes',
+    accepted: true,
+    signedAt: Date.now() - 8 * 60_000,
+  });
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url) => {
+    if (url.startsWith('/voting-center/fees/'))
+      return Promise.resolve({ data: { txHash: hash(8), state: 'expired' } });
+    if (url.endsWith('/vote'))
+      return Promise.resolve({
+        data: {
+          survey: null,
+          sponsorship: { available: true, used: 0, limit: 10 },
+        },
+      });
+    return get(url);
+  });
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'View vote submission' }),
+  );
+  expect(
+    await screen.findByText('Your earlier vote did not reach the chain'),
+  ).toBeVisible();
+  expect(readVoteReceipt(scope)).toBeNull();
+  expect(api.post).not.toHaveBeenCalled();
+});
+
 test('a recent unconfirmed submission stays uncertain instead of expiring', async () => {
   api.session = { role: 'drep', credential: drep };
   const actionRef = `${hash(1)}#0`;
@@ -1078,21 +1147,41 @@ test('declining group two preserves five confirmed votes and retries only the fi
   const built: string[][] = [];
   const submitted: string[] = [];
   api.post.mockImplementation(async (url, body) => {
-    if (url.endsWith('/plan')) {
+    if (url.endsWith('/plan') || url.endsWith('/build-ballot')) {
       const votes = body.votes.map((vote: object) => ({
         ...vote,
         survey: null,
       }));
       return {
         data: {
-          groups: [votes.slice(0, 5), votes.slice(5)].map((group, i) => ({
-            votes: group,
-            overheadBytes: 102,
-            voteBytes: group.map(() => 100),
-            size: i ? 9478 : 15902,
-            maxTxSize: 16384,
-            feeLovelace: '290000',
-          })),
+          remaining: 7,
+          groups: [votes.slice(0, 5), votes.slice(5)]
+            .filter((group) => group.length)
+            .map((group, i) => ({
+              votes: group,
+              ...(url.endsWith('/build-ballot')
+                ? {
+                    draft: {
+                      mode: 'sponsored',
+                      txHash: hash(
+                        100 +
+                          built.push(
+                            group.map(
+                              ({ action }: { action: string }) => action,
+                            ),
+                          ),
+                      ),
+                      unsignedTx: 'cafe',
+                      feeLovelace: '290000',
+                    },
+                  }
+                : {}),
+              overheadBytes: 102,
+              voteBytes: group.map(() => 100),
+              size: i ? 9478 : 15902,
+              maxTxSize: 16384,
+              feeLovelace: '290000',
+            })),
         },
       };
     }
@@ -1108,17 +1197,6 @@ test('declining group two preserves five confirmed votes and retries only the fi
           : entry,
       );
       return { data: { entries: api.ballot } };
-    }
-    if (url.endsWith('/build')) {
-      built.push(body.votes.map(({ action }: { action: string }) => action));
-      return {
-        data: {
-          mode: 'sponsored',
-          txHash: hash(built.length + 100),
-          unsignedTx: 'cafe',
-          feeLovelace: '290000',
-        },
-      };
     }
     if (url.endsWith('/submit')) {
       submitted.push(body.txHash);
@@ -1138,21 +1216,23 @@ test('declining group two preserves five confirmed votes and retries only the fi
       await screen.findByRole('button', { name: 'Review transactions' }),
     );
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Sign transaction 1' }),
-    );
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Sign transaction 2' }),
+      await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
     expect(await screen.findByText('Declined — not sent')).toBeVisible();
-    expect(screen.getAllByText('Confirmed')).toHaveLength(1);
+    expect(await screen.findByText('Confirmed')).toBeVisible();
     expect(
       actions.map(({ action }) => savedChoice(credential, action)),
     ).toEqual([null, null, null, null, null, 'yes', 'yes', 'yes']);
     fireEvent.click(
-      screen.getByRole('button', { name: 'Sign transaction 2 again' }),
+      screen.getByRole('button', { name: 'Review unsent votes' }),
     );
-    await screen.findByText('No signatures left');
-    expect(screen.getAllByText('Confirmed')).toHaveLength(2);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign all transactions' }),
+    );
+    expect(await screen.findByText('Confirmed')).toBeVisible();
     const refs = actions.map(({ action }) => action);
     expect(built).toEqual([refs.slice(0, 5), refs.slice(5), refs.slice(5)]);
     expect(submitted).toEqual([hash(101), hash(103)]);
@@ -1197,15 +1277,7 @@ test('a confirmed transaction reads as confirmed even when the ballot cannot be 
       removals.push(decodeURIComponent(url.split('/').at(-2)!));
       throw failed(503);
     }
-    if (url.endsWith('/build'))
-      return {
-        data: {
-          mode: 'sponsored',
-          txHash: hash(100),
-          unsignedTx: 'cafe',
-          feeLovelace: '200000',
-        },
-      };
+    if (url.endsWith('/build-ballot')) return ballotBuild(body);
     if (url.endsWith('/submit'))
       return { data: { txHash: body.txHash, state: 'submitted' } };
     throw new Error(`unexpected ${url}`);
@@ -1230,7 +1302,7 @@ test('a confirmed transaction reads as confirmed even when the ballot cannot be 
     });
     expect(within(group).getAllByRole('listitem')).toHaveLength(2);
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Sign transaction 1' }),
+      await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
     expect(await screen.findByText('Confirmed')).toBeVisible();
     expect(removals.sort()).toEqual(actions.map(({ action }) => action).sort());
@@ -1259,25 +1331,10 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
   );
   const planned: string[][] = [];
   api.post.mockImplementation(async (url, body) => {
-    if (url.endsWith('/plan')) {
+    if (url.endsWith('/plan')) return planResponse(body);
+    if (url.endsWith('/build-ballot')) {
       planned.push(body.votes.map(({ action }: { action: string }) => action));
-      return {
-        data: {
-          groups: [
-            {
-              votes: body.votes.map((vote: object) => ({
-                ...vote,
-                survey: null,
-              })),
-              overheadBytes: 300,
-              voteBytes: body.votes.map(() => 300),
-              size: 900,
-              maxTxSize: 16384,
-              feeLovelace: '200000',
-            },
-          ],
-        },
-      };
+      return ballotBuild(body);
     }
     throw new Error(`unexpected ${url}`);
   });
@@ -1292,7 +1349,7 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
     fireEvent.click(
       await screen.findByRole('button', { name: 'Review transactions' }),
     );
-    await screen.findByRole('button', { name: 'Sign transaction 1' });
+    await screen.findByRole('button', { name: 'Sign all transactions' });
     writeVoteReceipt(
       {
         credential,
@@ -1307,17 +1364,12 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
         signedAt: Date.now(),
       },
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Sign transaction 1' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign all transactions' }),
+    );
     expect(await screen.findByRole('alert')).toBeVisible();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Review unsent votes' }),
-    );
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Review transactions' }),
-    );
-    await screen.findByRole('button', { name: 'Sign transaction 1' });
+    await screen.findByRole('button', { name: 'Sign all transactions' });
     expect(planned).toEqual([
-      actions.map(({ action }) => action),
       actions.map(({ action }) => action),
       [actions[1].action],
     ]);
@@ -1524,7 +1576,7 @@ test('shows saved checklist marks and comments read only after the action closes
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
 });
 
-test('a newer server ballot invalidates a reviewed plan before any transaction is built', async () => {
+test('a newer server ballot invalidates a reviewed plan before any wallet signature is requested', async () => {
   const identity = vi
     .spyOn(governanceSession, 'readGovernanceIdentity')
     .mockResolvedValue({ role: 'drep', credential: drep });
@@ -1544,11 +1596,17 @@ test('a newer server ballot invalidates a reviewed plan before any transaction i
     fireEvent.click(
       await screen.findByRole('button', { name: 'Review transactions' }),
     );
-    await screen.findByRole('button', { name: 'Sign transaction 1' });
+    await screen.findByRole('button', { name: 'Sign all transactions' });
     api.ballot = api.ballot.map((entry) => ({ ...entry, choice: 'no' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sign transaction 1' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign all transactions' }),
+    );
     expect(await screen.findByRole('alert')).toBeVisible();
-    expect(api.post.mock.calls.some(([url]) => url.endsWith('/build'))).toBe(
+    await screen.findByRole('button', { name: 'Sign all transactions' });
+    expect(
+      api.post.mock.calls.filter(([url]) => url.endsWith('/build-ballot')),
+    ).toHaveLength(2);
+    expect(api.post.mock.calls.some(([url]) => url.endsWith('/submit'))).toBe(
       false,
     );
   } finally {

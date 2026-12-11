@@ -59,48 +59,45 @@ describe('DRep batch voting', () => {
       epoch: 640,
       actions,
     });
-    cy.intercept('POST', '**/drep-batch/plan', ({ body, reply }) => {
-      const planned = body.votes.map((vote: { action: string }) => vote.action);
-      // The full ballot, then what is left of it after transaction one, in closing order.
-      expect(planned).to.deep.equal(
-        actions.map(({ action }) => action).slice(8 - planned.length),
-      );
-      const votes = body.votes.map((vote: object, i: number) => ({
+    function groups(body: { votes: object[] }) {
+      const votes = body.votes.map((vote, i) => ({
         ...vote,
         survey: { txHash: hash(500 + i), index: 0, source: 'linked' },
       }));
-      const groups =
-        votes.length > 5 ? [votes.slice(0, 5), votes.slice(5)] : [votes];
-      reply({
-        groups: groups.map((group: object[]) => ({
-          votes: group,
-          size: group.length === 5 ? 15902 : 9478,
-          overheadBytes: 102,
-          voteBytes: group.map(() => (group.length === 5 ? 3160 : 3125)),
-          maxTxSize: 16384,
-          feeLovelace: '290000',
-        })),
-      });
-    });
-    cy.intercept('POST', '**/drep-batch/build', (req) => {
-      const { body, reply } = req;
-      const isFirst = body.votes[0].action === actions[0].action;
+      return (
+        votes.length > 5 ? [votes.slice(0, 5), votes.slice(5)] : [votes]
+      ).map((group) => ({
+        votes: group,
+        size: group.length === 5 ? 15902 : 9478,
+        overheadBytes: 102,
+        voteBytes: group.map(() => (group.length === 5 ? 3160 : 3125)),
+        maxTxSize: 16384,
+        feeLovelace: '290000',
+      }));
+    }
+    cy.intercept('POST', '**/drep-batch/plan', ({ body, reply }) =>
+      reply({ groups: groups(body) }),
+    );
+    cy.intercept('POST', '**/drep-batch/build-ballot', ({ body, reply }) => {
+      const count = body.votes.length;
       expect(
         body.votes.map((vote: { action: string }) => vote.action),
-      ).to.deep.equal(
-        (isFirst ? actions.slice(0, 5) : actions.slice(5)).map(
-          ({ action }) => action,
-        ),
-      );
-      req.alias = isFirst ? 'buildFirst' : 'buildLast';
+      ).to.deep.equal(actions.map(({ action }) => action).slice(8 - count));
       reply({
-        mode: 'sponsored',
-        txHash: isFirst ? first : second,
-        unsignedTx: 'cafe',
-        feeLovelace: '290000',
+        remaining: 7,
+        groups: groups(body).map((group, index) => ({
+          ...group,
+          draft: {
+            mode: 'sponsored',
+            txHash: count === 8 && index === 0 ? first : second,
+            unsignedTx: 'cafe',
+            feeLovelace: group.feeLovelace,
+          },
+        })),
       });
-    });
+    }).as('build');
     cy.intercept('POST', '**/fees/submit', ({ body, reply }) => {
+      expect(walletRequests).to.equal(body.txHash === first ? 2 : 3);
       reply({ txHash: body.txHash, state: 'submitted' });
     }).as('submit');
     for (const txHash of [first, second])
@@ -115,6 +112,8 @@ describe('DRep batch voting', () => {
               name: 'Fixture',
               enable: async () => ({
                 getNetworkId: async () => 0,
+                getChangeAddress: async () => 'addr_test',
+                getUtxos: async () => [],
                 cip95: {
                   getPubDRepKey: async () => '23'.repeat(32),
                   signData: () => undefined,
@@ -133,14 +132,13 @@ describe('DRep batch voting', () => {
     cy.contains('button', 'Review and sign', { timeout: 15000 })
       .should('be.enabled')
       .click();
-    cy.contains('8 actions selected');
     cy.contains('button', 'Review transactions').click();
     cy.get('[data-batch-group="1"] li').should('have.length', 5);
     cy.get('[data-batch-group="2"] li').should('have.length', 3);
-    cy.contains('button', /^Sign transaction 1$/).click();
+    cy.contains('Your wallet will ask for 2 approvals');
+    cy.contains('button', /^Sign all transactions$/).click();
     cy.wait('@submit').its('request.body.txHash').should('equal', first);
     cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
-    cy.contains('button', /^Sign transaction 2$/).click();
     cy.get('[data-batch-group="2"]').contains('Declined — not sent');
     cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
     cy.get('@remove.all').should('have.length', 5);
@@ -156,11 +154,13 @@ describe('DRep batch voting', () => {
         true,
       ]),
     );
-    cy.contains('button', /^Sign transaction 2 again$/).click();
+    cy.contains('button', /^Review unsent votes$/).click();
+    cy.contains('button', /^Review transactions$/).click();
+    cy.get('[data-batch-group="1"] li').should('have.length', 3);
+    cy.contains('button', /^Sign all transactions$/).click();
     cy.wait('@submit').its('request.body.txHash').should('equal', second);
-    cy.get('[data-batch-group="2"]').contains(/^Confirmed$/);
-    cy.get('@buildFirst.all').should('have.length', 1);
-    cy.get('@buildLast.all').should('have.length', 2);
+    cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
+    cy.get('@build.all').should('have.length', 2);
     cy.get('@submit.all').should('have.length', 2);
     cy.get('@remove.all').should('have.length', 8);
   });

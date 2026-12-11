@@ -5010,25 +5010,14 @@
       "includeSurvey": "如有调查则附上答案",
       "wallet": "钱包",
       "noWallet": "请连接 CIP-95 钱包以核对批量投票。",
-      "payment": "支付手续费",
       "review": "核对交易",
-      "preparing": "正在准备交易…",
-      "empty": "没有可用于批量投票的已保存选项。",
-      "signatures": "还需签名 {count, number} 次",
-      "independent": "每笔交易相互独立。即使后续交易被拒绝或失败，已确认的投票仍然有效。",
       "transaction": "交易 {index, number}",
       "size": "{size, number} / {limit, number} 字节",
       "fee": "预估手续费：{fee}",
       "surveyAnswer": "调查答案：{choice}（{source}）",
       "noSurvey": "无调查答案",
       "anchor": "理由锚点：{url}",
-      "sign": "签署交易 {index, number}",
-      "retry": "重新签署交易 {index, number}",
       "reviewUnsent": "核对未发送的投票",
-      "mode": {
-        "sponsored": "由 1694.io 赞助",
-        "self-pay": "用钱包支付"
-      },
       "source": {
         "linked": "由行动关联",
         "pinned": "由 1694.io 置顶",
@@ -5036,18 +5025,40 @@
       },
       "outcome": {
         "ready": "未发送",
-        "signing": "正在等待钱包签名…",
         "pending": "正在等待确认…",
         "confirmed": "已确认",
         "declined": "已拒绝 — 未发送",
         "rejected": "网络拒绝了交易",
-        "failed": "未发送 — 请重试"
+        "failed": "未发送 — 请重试",
+        "signed": "已签署",
+        "timedOut": "未及时确认",
+        "held": "已签署 — 等待上一笔交易",
+        "notSent": "未发送 — 请重新核对这些投票"
       },
       "problem": {
         "wallet": "请使用与已登录 DRep 匹配的 CIP-95 钱包。",
         "selfPay": "这批交易无法获得赞助。请核对未发送的投票并选择钱包支付。",
         "changed": "调查或交易大小已变化。请重新核对未发送的投票。",
-        "failed": "无法准备或发送交易。请重试。"
+        "failed": "无法准备或发送交易。请重试。",
+        "locked": "此选票正在另一个标签页中签署。",
+        "unsupported": "请使用可防止在多个标签页中同时签署选票的浏览器。",
+        "pending": "这些投票已有交易在等待确认。",
+        "funding": "你的钱包没有足够的可用 ADA 输入来完成这些交易。"
+      },
+      "signAll": "签署所有交易",
+      "onePrompt": "你的钱包会请求一次授权，以签署全部 {count, number} 笔交易。",
+      "separatePrompts": "你的钱包会依次请求 {count, number} 次授权。所有授权请求结束后才会发送交易。",
+      "sponsoredUsage": "将使用剩余 {remaining, number} 笔赞助交易中的 {used, number} 笔。",
+      "waitsFor": "交易 {index, number} 只能在交易 {parent, number} 确认后发送。",
+      "paymentLabel": {
+        "sponsored": "1694.io 支付费用",
+        "self-pay": "我支付费用"
+      },
+      "phase": {
+        "building": "正在构建交易…",
+        "checking": "正在检查治理行动是否仍可投票…",
+        "signing": "正在等待你的钱包…",
+        "sending": "正在发送已签署的交易并检查确认状态…"
       }
     },
     "summary": "{live, number} 个进行中的提案 · {closing, number} 个在本纪元截止 · {open, number} 个尚未投票 · {changed, number} 个在你投票后有变化",

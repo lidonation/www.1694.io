@@ -10,9 +10,11 @@ import {
   type VotingIntent,
 } from '../voting-center-fees/fees.contract';
 import { DrepBatchController } from './drep-batch.controller';
-import type {
-  BatchBuildRequest,
-  BatchPlanRequest,
+import {
+  ballotBuildRequest,
+  MAX_BALLOT_VOTES,
+  type BatchBuildRequest,
+  type BatchPlanRequest,
 } from './drep-batch.contract';
 
 vi.mock('../action-surveys/action-survey.store', () => ({
@@ -84,6 +86,75 @@ function setup(remaining: number | undefined = 10, perGroup = 2) {
   );
   return { controller, gateway, require, measure, save, prepareBuild };
 }
+
+test.each([7, 1, 0])(
+  'builds every draft with a quota of %i',
+  async (remaining) => {
+    const { controller, measure, save, prepareBuild } = setup(remaining);
+    Object.assign((controller as unknown as { fees: object }).fees, {
+      sponsorship: vi.fn().mockResolvedValue({
+        used: 10 - remaining,
+        limit: 10,
+        available: remaining > 0,
+      }),
+    });
+    const wallet = { changeAddress: 'addr_test', utxos: ['aa'] };
+    const modes: string[] = [];
+    const picked: string[][] = [];
+    const hashes = ['a'.repeat(64), 'b'.repeat(64)];
+    prepareBuild.mockImplementation(async (_req, _role, fee) => ({
+      measure: (intent: VotingIntent, options: { excluded: Set<string> }) => {
+        const built = measure(intent);
+        const inputIndex = options.excluded.size;
+        const inputs = C.TransactionInputs.new();
+        inputs.add(
+          C.TransactionInput.new(
+            C.TransactionHash.from_hex(hashes[inputIndex]),
+            0,
+          ),
+        );
+        const tx = C.Transaction.new(
+          C.TransactionBody.new_tx_body(
+            inputs,
+            C.TransactionOutputs.new(),
+            C.BigNum.from_str('1'),
+          ),
+          C.TransactionWitnessSet.new(),
+        );
+        return { ...built, unsignedTx: tx.to_hex(), mode: fee.mode };
+      },
+      save: async (draft: { unsignedTx: string; mode: string }) => {
+        await save(draft);
+        const tx = C.FixedTransaction.from_hex(draft.unsignedTx);
+        modes.push(draft.mode);
+        picked.push([tx.body().inputs().get(0).transaction_id().to_hex()]);
+        return {
+          ...draft,
+          feeLovelace: '200000',
+          txHash: tx.transaction_hash().to_hex(),
+        };
+      },
+    }));
+    const result = await controller.buildBallot(
+      {
+        ...plan,
+        fee: { mode: 'sponsored', wallet, donationLovelace: '2000000' },
+      },
+      req,
+    );
+    expect(result.remaining).toBe(remaining);
+    expect(picked).toEqual([[hashes[0]], [hashes[1]]]);
+    const expectedModes: Record<number, string[]> = {
+      7: ['sponsored', 'sponsored'],
+      1: ['sponsored', 'self-pay'],
+      0: ['self-pay', 'self-pay'],
+    };
+    expect(modes).toEqual(expectedModes[remaining]);
+    expect(
+      prepareBuild.mock.calls.map((call) => call[2].donationLovelace),
+    ).toEqual(['2000000', undefined]);
+  },
+);
 
 test('plans ordered groups with the reviewed survey snapshot and the batch size margin', async () => {
   const { controller, gateway, prepareBuild } = setup();
@@ -165,4 +236,118 @@ test('attributes each serialized vote, rationale and survey response without dup
       group.voteBytes.reduce((a: number, b: number) => a + b, 0),
   ).toBe(group.size);
   expect(group.voteBytes[0]).toBeGreaterThan(group.voteBytes[2]);
+});
+
+test.each([
+  [true, 0],
+  [false, undefined],
+])(
+  'a self-pay draft waits for its predecessor only when it spends that change (spends change: %s)',
+  async (spendsChange, waitsFor) => {
+    const { controller, measure, save, prepareBuild } = setup(0);
+    Object.assign((controller as unknown as { fees: object }).fees, {
+      sponsorship: vi
+        .fn()
+        .mockResolvedValue({ used: 10, limit: 10, available: false }),
+    });
+    const walletAddress = C.EnterpriseAddress.new(
+      0,
+      C.Credential.from_keyhash(C.Ed25519KeyHash.from_hex('e'.repeat(56))),
+    ).to_address();
+    const walletInput = `${'a'.repeat(64)}#0`;
+    const transaction = (input: C.TransactionInput) => {
+      const inputs = C.TransactionInputs.new();
+      inputs.add(input);
+      const outputs = C.TransactionOutputs.new();
+      outputs.add(
+        C.TransactionOutput.new(
+          walletAddress,
+          C.Value.new(C.BigNum.from_str('5000000')),
+        ),
+      );
+      return C.Transaction.new(
+        C.TransactionBody.new_tx_body(inputs, outputs, C.BigNum.from_str('1')),
+        C.TransactionWitnessSet.new(),
+      ).to_hex();
+    };
+    const spentByChange: (string | undefined)[] = [];
+    prepareBuild.mockResolvedValue({
+      walletAddress,
+      measure: (
+        intent: VotingIntent,
+        options: {
+          excluded: Set<string>;
+          change?: C.TransactionUnspentOutput;
+        },
+      ) => {
+        const built = measure(intent);
+        if (!options.excluded.has(walletInput))
+          return {
+            ...built,
+            unsignedTx: transaction(
+              C.TransactionInput.new(
+                C.TransactionHash.from_hex('a'.repeat(64)),
+                0,
+              ),
+            ),
+          };
+        if (!options.change) feeError('wallet_funding_insufficient', 422);
+        return {
+          ...built,
+          unsignedTx: transaction(
+            spendsChange
+              ? options.change.input()
+              : C.TransactionInput.new(
+                  C.TransactionHash.from_hex('c'.repeat(64)),
+                  0,
+                ),
+          ),
+        };
+      },
+      save: async (
+        draft: { unsignedTx: string },
+        change?: C.TransactionUnspentOutput,
+      ) => {
+        await save(draft);
+        spentByChange.push(change?.input().transaction_id().to_hex());
+        return {
+          mode: 'self-pay',
+          unsignedTx: draft.unsignedTx,
+          feeLovelace: '200000',
+          txHash: C.FixedTransaction.from_hex(draft.unsignedTx)
+            .transaction_hash()
+            .to_hex(),
+        };
+      },
+    });
+    const { groups } = await controller.buildBallot(
+      {
+        ...plan,
+        fee: {
+          mode: 'self-pay',
+          wallet: { changeAddress: 'addr_test', utxos: ['aa'] },
+        },
+      },
+      req,
+    );
+    expect(groups.map((group) => group.waitsFor)).toEqual([
+      undefined,
+      waitsFor,
+    ]);
+    expect(spentByChange).toEqual([
+      undefined,
+      spendsChange ? groups[0].draft.txHash : undefined,
+    ]);
+  },
+);
+
+test('a ballot build accepts at most MAX_BALLOT_VOTES votes', () => {
+  const votes = Array.from({ length: MAX_BALLOT_VOTES + 1 }, (_, n) => ({
+    ...plan.votes[0],
+    action: ref(n + 1),
+  }));
+  expect(
+    ballotBuildRequest.safeParse({ ...plan, votes: votes.slice(1) }).success,
+  ).toBe(true);
+  expect(ballotBuildRequest.safeParse({ ...plan, votes }).success).toBe(false);
 });

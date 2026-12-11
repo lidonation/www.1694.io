@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FeeChoice, FeeDraft } from '@/lib/cardano/votingCenterFees';
+import type { FeeChoice } from '@/lib/cardano/votingCenterFees';
 import axiosInstance from '@/services/axiosInstance';
 import { choice, surveyRef } from './votingCenter';
 
@@ -43,15 +43,34 @@ export async function planDrepBatch(
   return plan.parse(data).groups;
 }
 
-export async function buildDrepBatch(
+const draft = z.object({
+  mode: z.enum(['sponsored', 'self-pay']),
+  txHash: hash,
+  unsignedTx: z.string().regex(/^(?:[0-9a-f]{2})+$/i),
+  feeLovelace: z.string().regex(/^\d+$/),
+});
+const ballotBuild = z.object({
+  groups: z
+    .array(
+      plan.shape.groups.element.extend({
+        draft,
+        waitsFor: z.number().int().nonnegative().optional(),
+      }),
+    )
+    .min(1),
+  remaining: z.number().int().nonnegative(),
+});
+export type BallotBuildGroup = z.infer<typeof ballotBuild>['groups'][number];
+
+export async function buildDrepBallot(
   credential: string,
-  votes: BatchVote[],
+  votes: Omit<BatchVote, 'survey'>[],
   fee: FeeChoice,
 ) {
-  const { data } = await axiosInstance.post<FeeDraft>(`${path}/build`, {
+  const { data } = await axiosInstance.post(`${path}/build-ballot`, {
     credential,
     votes,
     fee,
   });
-  return data;
+  return ballotBuild.parse(data);
 }

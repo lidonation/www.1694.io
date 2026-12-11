@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { errorCode } from '@/lib/cardano/votingCenterFees';
 import { planDrepBatch } from '@/services/requests/votingCenterBatch';
 import type { QueueAction } from '@/services/requests/votingCenter';
 import { useBallot } from './useBallot';
@@ -55,8 +56,14 @@ export function Ballot({
   const groups = plan.data ?? lastPlan.data;
   const estimated =
     ballot.saving || plan.isFetching || plan.isError || plan.isPlaceholderData;
+  const feeProblem = errorCode(plan.error);
   const canSign =
-    !estimated && !ballot.isError && !!plan.data && votes.length > 0;
+    !ballot.saving &&
+    !ballot.isError &&
+    votes.length > 0 &&
+    ((!estimated && !!plan.data) ||
+      feeProblem === 'sponsorship_limit_reached' ||
+      feeProblem === 'sponsorship_unavailable');
   const titles = new Map(
     actions.map((a) => [a.action, a.title ?? t('review.untitled')]),
   );
@@ -165,7 +172,6 @@ export function Ballot({
             transactions: groups?.length ?? 0,
           })}
         </p>
-        {(groups?.length ?? 0) > 1 && <p>{t('batch.independent')}</p>}
         <p className="type-caption text-text-secondary">{t('ballot.fee')}</p>
       </>
     );
