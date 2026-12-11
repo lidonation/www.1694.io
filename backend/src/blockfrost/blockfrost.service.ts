@@ -411,7 +411,7 @@ export class BlockfrostService {
   async getPool(poolId: string) {
     if (!/^pool1[a-z0-9]{1,80}$/.test(poolId))
       throw new HttpException('Invalid pool id', 400);
-    return this.request({
+    return this.request<unknown>({
       method: 'GET',
       endpoint: `/pools/${poolId}`,
     });
@@ -421,7 +421,7 @@ export class BlockfrostService {
   async getPoolUpdates(poolId: string) {
     if (!/^pool1[a-z0-9]{1,80}$/.test(poolId))
       throw new HttpException('Invalid pool id', 400);
-    return this.request({
+    return this.request<unknown>({
       method: 'GET',
       endpoint: `/pools/${poolId}/updates?order=desc&count=1`,
     });
@@ -430,7 +430,7 @@ export class BlockfrostService {
   async getPoolRetirements(txHash: string) {
     if (!/^[0-9a-f]{64}$/.test(txHash))
       throw new HttpException('Invalid transaction hash', 400);
-    return this.request({
+    return this.request<unknown>({
       method: 'GET',
       endpoint: `/txs/${txHash}/pool_retires`,
     });
