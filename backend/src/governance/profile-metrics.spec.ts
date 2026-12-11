@@ -20,36 +20,39 @@ const offline = () => ({
   readGatewayGovernance: vi.fn().mockRejectedValue(new Error('offline')),
 });
 
+const figures = vi.hoisted(() => vi.fn());
+vi.mock('./pinned-drep-directory', () => ({
+  getStandaloneDRepFigures: figures,
+}));
+
+const DREP = 'drep14wfnrtvjtkfqmj80n082yd97zqjl6r4y3zh55dqaj73zxypxf7z';
 function fixture(previous: string | null = '0', epoch: number | null = 20) {
-  const db = {
-    query: vi.fn((sql: string) => {
-      if (sql.includes('COUNT(DISTINCT stake_address)'))
-        return Promise.resolve([{ count: '3' }]);
-      if (sql.includes('epoch_no = $2'))
-        return Promise.resolve(
-          previous === null ? [] : [{ amount_lovelace: previous }],
-        );
-      return Promise.resolve([
-        { drep_id: 'drep', hex: 'a'.repeat(56), amount_lovelace: '10000000' },
-        {
-          drep_id: 'alias',
-          hex: '22' + 'a'.repeat(56),
-          amount_lovelace: '10000000',
-        },
-        { drep_id: 'drep_always_abstain', hex: '', amount_lovelace: '2000000' },
-        {
-          drep_id: 'drep_always_no_confidence',
-          hex: '',
-          amount_lovelace: '3000000',
-        },
-      ]);
+  figures.mockResolvedValue({
+    totalVotingPower: 25,
+    totalRegisteredStakeAddresses: 3,
+  });
+  const chain = {
+    readGatewayGovernance: vi.fn((route: string, query?: unknown) => {
+      if (route === 'tip') return Promise.resolve(tip(epoch));
+      return Promise.resolve({
+        ...tip(epoch),
+        data:
+          previous === null
+            ? []
+            : [
+                {
+                  epoch: (query as { from: number }).from,
+                  amount: previous,
+                  active_until: null,
+                  active: true,
+                },
+              ],
+      });
     }),
   };
-  const chain = {
-    readGatewayGovernance: vi.fn().mockResolvedValue(tip(epoch)),
-  };
-  return { db, chain };
+  return { chain };
 }
+
 beforeEach(() => {
   resetProfileMetricsCache();
   vi.stubEnv('CARDANO_NETWORK', 'preview');
@@ -61,74 +64,55 @@ afterEach(() => {
 });
 
 describe('profile share and previous boundary metrics', () => {
-  it('shares network totals and the chain epoch between profile views', async () => {
-    const { db, chain } = fixture();
-    await getProfileMetrics(db as never, chain as never, ['drep']);
-    const second = await getProfileMetrics(db as never, chain as never, [
-      'other',
-    ]);
-    expect(second).toMatchObject({
+  it('reads network totals from the gateway directory figures and the previous power from DRep history', async () => {
+    const { chain } = fixture('1234567');
+    const metrics = await getProfileMetrics(chain as never, DREP);
+    expect(metrics).toEqual({
       current_epoch: 20,
-      total_voting_power: 15,
+      total_voting_power: 25,
       total_delegators: 3,
-    });
-    expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('tip');
-    const network = db.query.mock.calls.filter(
-      ([sql]) => !sql.includes('epoch_no = $2'),
-    );
-    expect(network).toHaveLength(2);
-  });
-  it('retries figures that could not be computed instead of caching the gap', async () => {
-    vi.useFakeTimers();
-    const db = { query: vi.fn().mockRejectedValue(new Error('offline')) };
-    const chain = offline();
-    await getProfileMetrics(db as never, chain as never, ['drep']);
-    await vi.advanceTimersByTimeAsync(FAILED_TIP_MS);
-    await getProfileMetrics(db as never, chain as never, ['drep']);
-    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(2);
-    expect(db.query).toHaveBeenCalledTimes(4);
-  });
-  it('includes automatic options in the total, de-duplicates aliases, and preserves previous zero', async () => {
-    const { db, chain } = fixture();
-    expect(
-      await getProfileMetrics(db as never, chain as never, ['drep', 'alias']),
-    ).toMatchObject({
-      current_epoch: 20,
-      total_voting_power: 15,
-      total_delegators: 3,
-      previous_epoch: { epoch: 19, voting_power: 0 },
+      previous_epoch: { epoch: 19, voting_power: 1.234567 },
       treasury: { totals: null, reason: 'historical_votes_unavailable' },
     });
-    expect(db.query).toHaveBeenCalledTimes(3);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledWith(
+      `dreps/${DREP}/history`,
+      { from: 19, to: 19 },
+    );
   });
-  it('omits absent previous data rather than substituting zero', async () => {
-    const { db, chain } = fixture(null);
-    const metrics = await getProfileMetrics(db as never, chain as never, [
-      'new',
-    ]);
-    expect(metrics.previous_epoch).toEqual({ epoch: 19 });
-    expect(metrics.previous_epoch).not.toHaveProperty('live_stake');
-    expect(metrics.previous_epoch).not.toHaveProperty('delegators');
+
+  it('preserves a previous zero and omits an absent previous epoch', async () => {
+    expect(
+      (await getProfileMetrics(fixture('0').chain as never, DREP))
+        .previous_epoch,
+    ).toEqual({ epoch: 19, voting_power: 0 });
+    resetProfileMetricsCache();
+    expect(
+      (await getProfileMetrics(fixture(null).chain as never, DREP))
+        .previous_epoch,
+    ).toEqual({ epoch: 19 });
   });
-  it('keeps the profile usable when figures cannot be computed, without inventing totals', async () => {
-    const db = { query: vi.fn().mockRejectedValue(new Error('offline')) };
-    const chain = offline();
-    const metrics = await getProfileMetrics(db as never, chain as never, [
-      'drep',
-    ]);
+
+  it('keeps the profile usable when the gateway cannot answer, without inventing totals', async () => {
+    figures.mockRejectedValue(new Error('offline'));
+    const metrics = await getProfileMetrics(offline() as never, DREP);
     expect(metrics).toEqual({
       current_epoch: null,
       previous_epoch: { epoch: null },
       treasury: { totals: null, reason: 'historical_votes_unavailable' },
     });
   });
-  it('returns a nonzero previous voting power in ADA', async () => {
-    const { db, chain } = fixture('1234567');
+
+  it('names why treasury totals are missing for retired DReps and automatic options', async () => {
     expect(
-      (await getProfileMetrics(db as never, chain as never, ['drep']))
-        .previous_epoch.voting_power,
-    ).toBe(1.234567);
+      (await getProfileMetrics(fixture().chain as never, DREP, true)).treasury
+        .reason,
+    ).toBe('retired');
+    expect(
+      (await getProfileMetrics(fixture().chain as never, 'drep_always_abstain'))
+        .treasury.reason,
+    ).toBe('automatic_option');
   });
+
   it('includes current chain epoch even with an empty delegators list', async () => {
     const service = Object.assign(Object.create(DrepService.prototype), {
       blockfrostService: {

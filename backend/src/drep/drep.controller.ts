@@ -256,13 +256,6 @@ export class DrepController {
     return this.drepService.saveMetadata(metadata);
   }
 
-  @Get(':voterId/stats')
-  getStats(
-    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
-  ) {
-    return this.drepService.getStats(voterId);
-  }
-
   @Get(':voterId/is-registered')
   isRegistered(
     @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,

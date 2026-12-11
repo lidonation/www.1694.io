@@ -152,12 +152,6 @@ export type SingleDRep = {
   metadata?: any | null;
 };
 
-export type DRepStats = {
-  delegators: number;
-  votes: number;
-  votingPower: number;
-};
-
 export type DelegationData = {
   stake_address: string;
   target_drep: string;

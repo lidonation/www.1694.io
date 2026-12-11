@@ -52,6 +52,7 @@ import { ClaimService } from './claim.service';
 import type { ClaimDrepInput } from './claim.contract';
 import { readDRepDelegators } from '../governance/gateway-drep-delegators';
 import type { DelegatorsQuery } from './drep.schemas';
+import { getProfileMetrics } from '../governance/profile-metrics';
 
 @Injectable()
 export class DrepService {
@@ -114,14 +115,16 @@ export class DrepService {
 
   /** The on-chain profile comes from the gateway; the app's own claim data is merged in. */
   async getSingleDrepViaVoterID(drepVoterId: string) {
-    const [profile, indexed] = await Promise.all([
+    const [profile, claim] = await Promise.all([
       gatewayDrepProfile(this.blockfrostService, drepVoterId),
       this.drepRepository
-        .getSingleDrepViaVoterID(drepVoterId, true)
-        .catch((error: unknown) => {
-          if (error instanceof NotFoundException) return undefined;
-          throw error;
-        }) as Promise<Record<string, unknown> | undefined>,
+        .getProfileClaim(drepVoterId)
+        .catch((error: unknown): undefined => {
+          Logger.warn(
+            `Profile claim lookup failed; serving the chain profile only: ${error instanceof Error ? error.message : 'unknown error'}`,
+          );
+          return undefined;
+        }),
     ]);
     if (profile.status === 'not-found')
       throw new NotFoundException('DRep not found');
@@ -129,7 +132,16 @@ export class DrepService {
       throw new ServiceUnavailableException(
         'DRep lookup is temporarily unavailable',
       );
-    return publicGatewayProfile(profile, indexed);
+    const profileMetrics = await getProfileMetrics(
+      this.blockfrostService,
+      profile.detail.drep_id,
+      profile.detail.retired,
+    );
+    return publicGatewayProfile(profile, {
+      ...claim,
+      view: drepVoterId,
+      profile_metrics: profileMetrics,
+    });
   }
 
   async verifyOwnership(
@@ -347,12 +359,17 @@ export class DrepService {
     }
   }
 
-  async getStats(drepVoterId: string) {
-    return this.drepRepository.getDrepStats(drepVoterId);
-  }
-
   async isDrepRegistered(voterId: string) {
-    return this.drepRepository.isDrepRegistered(voterId);
+    const profile = await gatewayDrepProfile(this.blockfrostService, voterId);
+    if (profile.status === 'unavailable')
+      throw new ServiceUnavailableException(
+        'DRep registration could not be read',
+      );
+    return {
+      registered: profile.status === 'found' && !profile.detail.retired,
+      deposit: null,
+      view: voterId,
+    };
   }
 
   async getMetadata(voterId: string) {

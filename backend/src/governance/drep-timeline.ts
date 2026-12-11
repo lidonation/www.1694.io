@@ -17,7 +17,7 @@ import {
 } from '../common/drep-timeline.types';
 import type { TimelineCoverage } from '../common/timeline-coverage.contract';
 import { isVotingOption } from './drep-stake.util';
-import { resolveTimelineAliases } from './timeline-aliases';
+import { drepIdAliases } from './timeline-aliases';
 import { resolveNoteVisibility } from '../note/note-visibility';
 import { TIMELINE_SITE_SQL } from './drep-timeline.sql';
 import type {
@@ -31,6 +31,7 @@ import {
   type ActionSummary,
 } from '../governance-actions/action-summaries';
 import { canonicalActionId, resolveActionId } from './action-id';
+import { stakeDelegation } from '../note/stake-delegation';
 
 export function parseTimelineCursor(
   cursor: string | undefined,
@@ -317,17 +318,21 @@ interface SiteRow {
 export const TIMELINE_SITE_MAX = 10_000;
 async function loadSiteEntries(
   db: DataSource,
+  chain: BlockfrostService,
   voterId: string,
   current: number,
   calendar: EpochCalendar,
   options: TimelineOptions,
 ): Promise<Placed[]> {
   if (isVotingOption(voterId)) return [];
-  const aliases = await resolveTimelineAliases(db, voterId);
+  const aliases = drepIdAliases(voterId);
   const visibility = await resolveNoteVisibility(
     db,
     aliases,
     options.readerStakeKey,
+    options.readerStakeKey
+      ? stakeDelegation(chain, options.readerStakeKey)
+      : undefined,
   );
   const rows = await db.query<SiteRow[]>(TIMELINE_SITE_SQL, [
     aliases,
@@ -405,7 +410,7 @@ export async function loadDRepTimeline(
       : loadChainEntries(sources.timeline, sources.actions, voterId, current),
     source === 'chain'
       ? null
-      : loadSiteEntries(db, voterId, current, calendar, options),
+      : loadSiteEntries(db, sources.chain, voterId, current, calendar, options),
   ]);
   const placed = [...(chain?.placed ?? []), ...(site ?? [])];
   const registrations = (chain?.read?.events ?? []).filter(

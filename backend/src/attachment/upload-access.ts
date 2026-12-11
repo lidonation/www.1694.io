@@ -1,14 +1,14 @@
-import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import type { EntityManager } from 'typeorm';
-import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import {
   getNoteReadDecision,
   resolveNoteReader,
 } from '../note/note-visibility';
 import type { NoteReader } from '../note/note-access.types';
+import { stakeDelegation } from '../note/stake-delegation';
 
 export const missingUpload = () =>
   new NotFoundException('Attachment not found');
@@ -40,17 +40,10 @@ export class UploadAccess {
     private readonly blockfrost: BlockfrostService,
   ) {}
   reader(stakeKey?: string): Promise<NoteReader> {
-    return resolveNoteReader(this.db, stakeKey, async () => {
-      let account: unknown;
-      try {
-        account = await this.blockfrost.getStakeAddressInfo(stakeKey);
-      } catch (error) {
-        if (error instanceof HttpException && error.getStatus() === 404)
-          return null;
-        throw error;
-      }
-      return z.object({ drep_id: z.string().min(1).nullable() }).parse(account)
-        .drep_id;
-    });
+    return resolveNoteReader(
+      this.db,
+      stakeKey,
+      stakeKey ? stakeDelegation(this.blockfrost, stakeKey) : undefined,
+    );
   }
 }

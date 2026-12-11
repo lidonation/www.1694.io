@@ -4,7 +4,6 @@ export const QUERY_KEYS = {
   getSingleDRepKey: 'getSingleDRepKey',
   getAllDRepsKey: 'getAllDRepsKey',
   getDRepsTotalKey: 'getDRepsTotalKey',
-  getDRepStatsKey: 'getDRepStatsKey',
   getDRepTimelineKey: 'getDRepTimelineKey',
   getDrepDelegators: 'getDrepDelegators',
   getVoterGovActions: 'getVoterGovActions',

@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import { NotFoundException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { DrepService } from './drep.service';
 
@@ -15,9 +14,7 @@ function setup(read: ReturnType<typeof vi.fn>) {
   };
   const service = Object.assign(Object.create(DrepService.prototype), {
     drepRepository: {
-      getSingleDrepViaVoterID: vi
-        .fn()
-        .mockRejectedValue(new NotFoundException()),
+      getProfileClaim: vi.fn().mockResolvedValue(undefined),
     },
     blockfrostService: chain,
   }) as DrepService;

@@ -9,7 +9,7 @@ import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import type { SurveyAssignment } from '../action-surveys/action-surveys.contract';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
 import { GatewayActions } from '../governance/gateway-actions';
-import { resolveTimelineAliases } from '../governance/timeline-aliases';
+import { drepIdAliases } from '../governance/timeline-aliases';
 import {
   CHOICES,
   type ActionReview,
@@ -137,7 +137,7 @@ export class DrepQueueService {
     epoch: number,
     ref?: string,
   ) {
-    const aliases = await resolveTimelineAliases(db, credential);
+    const aliases = drepIdAliases(credential);
     const actions = await activeActions(db, this.gateway, epoch, ref);
     const picked = (await assignments(db, actions)).map((a) => a.stakeholder);
     const ids = actions.map((action) => action.id);

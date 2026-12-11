@@ -1,4 +1,3 @@
-import { NotFoundException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { describe, expect, it, vi } from 'vitest';
 import { DrepService } from './drep.service';
@@ -26,10 +25,6 @@ const metadata = {
     body: { givenName: 'Gateway name', objectives: 'On chain' },
   },
 };
-const indexedMetadata = {
-  ...metadata,
-  json_metadata: { body: { givenName: 'Indexed name' } },
-};
 const detail = {
   drep_id: id,
   hex: `22${hash}`,
@@ -39,26 +34,12 @@ const detail = {
   has_script: false,
   active_epoch: null,
 };
-const indexed = {
-  view: legacyId,
-  chain_id: hash,
-  voting_power: '4',
-  live_stake: '12',
-  epoch_no: 52,
-  drep_id: 7,
-  active: true,
-  retired: false,
-  has_script: false,
-  metadata: indexedMetadata,
-  given_name: 'Indexed name',
-  delegation_vote_count: 2,
-  governance_vote_count: 3,
-};
+const claim = { drep_id: 7 };
 
 function setup({ indexedProfile = true } = {}) {
-  const getIndexedProfile = indexedProfile
-    ? vi.fn().mockResolvedValue(indexed)
-    : vi.fn().mockRejectedValue(new NotFoundException());
+  const getIndexedProfile = vi
+    .fn()
+    .mockResolvedValue(indexedProfile ? claim : undefined);
   const read = vi.fn<
     (
       id: string,
@@ -75,7 +56,7 @@ function setup({ indexedProfile = true } = {}) {
   };
   const service = Object.assign(Object.create(DrepService.prototype), {
     blockfrostService: gateway,
-    drepRepository: { getSingleDrepViaVoterID: getIndexedProfile },
+    drepRepository: { getProfileClaim: getIndexedProfile },
   }) as DrepService;
   return { service, gateway, read };
 }
@@ -110,10 +91,10 @@ describe('gateway-backed public DRep profile', () => {
       active: false,
       voting_power: '9007199254.740993',
       epoch_no: null,
-      live_stake: '12',
+      live_stake: null,
       drep_id: 7,
-      delegation_vote_count: 2,
-      governance_vote_count: 3,
+      delegation_vote_count: null,
+      governance_vote_count: null,
       given_name: 'Gateway name',
       metadata_url: metadata.url,
       metadata: { json_metadata: metadata.json_metadata },
@@ -198,47 +179,6 @@ describe('gateway-backed public DRep profile', () => {
       }
     },
   );
-
-  it('keeps a known indexed anchor on the profile but serves no document the gateway lacks', async () => {
-    const { service, read } = setup();
-    read
-      .mockResolvedValueOnce(detail)
-      .mockRejectedValueOnce(providerError(404));
-    await expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
-      given_name: 'Indexed name',
-      metadata_url: indexedMetadata.url,
-    });
-    await expect(service.getMetadata(id)).resolves.toBeNull();
-  });
-
-  it('reuses indexed content only for the same anchor while gateway content is unavailable', async () => {
-    const same = setup();
-    same.read
-      .mockResolvedValueOnce(detail)
-      .mockResolvedValueOnce({ ...metadata, json_metadata: null });
-    await expect(
-      same.service.getSingleDrepViaVoterID(id),
-    ).resolves.toMatchObject({ given_name: 'Indexed name' });
-    await expect(same.service.getMetadata(id)).rejects.toMatchObject({
-      status: 503,
-    });
-    const changed = setup();
-    changed.read.mockResolvedValueOnce(detail).mockResolvedValueOnce({
-      ...metadata,
-      hash: 'c'.repeat(64),
-      json_metadata: null,
-    });
-    await expect(
-      changed.service.getSingleDrepViaVoterID(id),
-    ).resolves.toMatchObject({
-      view: legacyId,
-      given_name: null,
-      metadata: { json_metadata: null },
-    });
-    await expect(changed.service.getMetadata(id)).rejects.toMatchObject({
-      status: 503,
-    });
-  });
 
   it('keeps identity available on malformed metadata but classifies the document as invalid', async () => {
     const { service, read } = setup();
@@ -336,5 +276,38 @@ describe('gateway-backed public DRep profile', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('DRep registration state from the gateway', () => {
+  it('reports registration from the gateway detail, never the sync tables', async () => {
+    const { service } = setup();
+    await expect(service.isDrepRegistered(id)).resolves.toEqual({
+      registered: false,
+      deposit: null,
+      view: id,
+    });
+    const fresh = setup();
+    fresh.read.mockImplementation((_id, resource) =>
+      Promise.resolve(
+        resource === 'detail' ? { ...detail, retired: false } : metadata,
+      ),
+    );
+    await expect(fresh.service.isDrepRegistered(id)).resolves.toMatchObject({
+      registered: true,
+    });
+  });
+
+  it('is unregistered for an unknown DRep and unavailable when the gateway fails', async () => {
+    const missing = setup();
+    missing.read.mockRejectedValue(providerError(404));
+    await expect(missing.service.isDrepRegistered(id)).resolves.toMatchObject({
+      registered: false,
+    });
+    const down = setup();
+    down.read.mockRejectedValue(providerError(503));
+    await expect(down.service.isDrepRegistered(id)).rejects.toMatchObject({
+      status: 503,
+    });
   });
 });

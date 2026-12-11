@@ -42,7 +42,6 @@ describe('DrepController request validation', () => {
     getDrepDelegatorsPage: vi.fn(async () => ({})),
     getVoteRationale: vi.fn(async () => ({})),
     getDRepVotedGovActions: vi.fn(async () => ({})),
-    getStats: vi.fn(async () => ({})),
   };
   const voterService = {
     getAdaHolderCurrentDelegation: vi.fn(async () => null),
@@ -476,10 +475,5 @@ describe('DrepController request validation', () => {
       .query({ order: 'power' })
       .expect(400);
     expectValidationError(res.body, 'query', 'order');
-  });
-
-  it('GET /dreps/:voterId/stats passes the id through', async () => {
-    await http().get('/dreps/drep1x/stats').expect(200);
-    expect(drepService.getStats).toHaveBeenCalledWith('drep1x');
   });
 });

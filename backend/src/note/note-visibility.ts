@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
-import { drepIdAliasKey } from '../governance/drep-stake.util';
+import { drepIdAliases } from '../governance/timeline-aliases';
 import { ownedProfileIds } from '../common/profile-owner';
 import type { NoteReader } from './note-access.types';
 
@@ -47,7 +47,7 @@ export function noteVisibilityPredicate(reader: NoteReader, alias = 'note') {
   };
 }
 
-/** Re-read claims and delegation. Notes supply a live lookup; the timeline retains its indexed source. */
+/** Re-read claims and the live delegation; without a delegation lookup the reader is no delegator. */
 export async function resolveNoteReader(
   db: DataSource | EntityManager,
   sessionStakeKey?: string,
@@ -68,23 +68,13 @@ export async function resolveNoteReader(
     return { ...reader, delegationCheckFailed: true };
   }
   try {
-    const delegatedId = currentDelegation
-      ? await currentDelegation()
-      : (
-          await db.query<{ drep_id: string | null }[]>(
-            'SELECT drep_id FROM drep_delegators WHERE stake_address=$1 ORDER BY updated_at DESC,drep_id LIMIT 1',
-            [sessionStakeKey],
-          )
-        )[0]?.drep_id;
+    const delegatedId = currentDelegation ? await currentDelegation() : null;
     if (delegatedId) {
-      const key = drepIdAliasKey(delegatedId);
       const profiles = await db.query<{ id: number }[]>(
-        `
-        SELECT DISTINCT s."drepId" AS id FROM signature s
+        `SELECT DISTINCT s."drepId" AS id FROM signature s
         JOIN drep d ON d.id=s."drepId" AND d."deletedAt" IS NULL
-        WHERE s.drep_bech32=$1 OR s.drep_bech32 IN
-          (SELECT drep_id FROM dreps WHERE $2::text IS NOT NULL AND length(hex)>=56 AND lower(right(hex,56))=$2)`,
-        [delegatedId, key.startsWith('hex:') ? key.slice(4) : null],
+        WHERE s.drep_bech32=ANY($1::text[])`,
+        [drepIdAliases(delegatedId)],
       );
       reader.delegatedDrepIds = profiles.map((row) => row.id);
     }
@@ -103,8 +93,13 @@ export async function resolveNoteVisibility(
   db: DataSource | EntityManager,
   drepIds: string[],
   sessionStakeKey?: string,
+  currentDelegation?: () => Promise<string | null>,
 ): Promise<string[]> {
-  const reader = await resolveNoteReader(db, sessionStakeKey);
+  const reader = await resolveNoteReader(
+    db,
+    sessionStakeKey,
+    currentDelegation,
+  );
   // A failed delegation lookup withholds delegator notes only; ownership still counts.
   if (!reader.ownedDrepIds.length && !reader.delegatedDrepIds.length)
     return allowedVisibilities(false, false);

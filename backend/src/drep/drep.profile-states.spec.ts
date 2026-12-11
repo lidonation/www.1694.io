@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import { NotFoundException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { DrepService } from './drep.service';
 
@@ -29,9 +28,7 @@ function service(metadata: () => Promise<unknown>, detailRead?: Error) {
   );
   return Object.assign(Object.create(DrepService.prototype), {
     drepRepository: {
-      getSingleDrepViaVoterID: vi
-        .fn()
-        .mockRejectedValue(new NotFoundException()),
+      getProfileClaim: vi.fn().mockResolvedValue(undefined),
     },
     blockfrostService: {
       readGatewayDrepProfile: read,

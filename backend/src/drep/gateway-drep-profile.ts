@@ -209,13 +209,7 @@ export function gatewayDrepProfile(
   return entry.result;
 }
 
-const indexedMetadataSchema = z.looseObject({
-  url: z.string().nullish(),
-  hash: z.string().nullish(),
-  json_metadata: z.unknown(),
-});
-
-export function publicGatewayMetadata(source: Metadata, indexed?: unknown) {
+export function publicGatewayMetadata(source: Metadata) {
   if (source.status === 'loaded')
     return { ...source.anchor, json_metadata: source.document };
   // Keep the anchor of a malformed document so its source stays linkable.
@@ -223,19 +217,11 @@ export function publicGatewayMetadata(source: Metadata, indexed?: unknown) {
     return source.anchor ? { ...source.anchor, json_metadata: null } : null;
   if (source.status !== 'unavailable' && source.status !== 'missing')
     return null;
-  // v0 can answer via an upstream. A 404 alone cannot disprove a known anchor.
   const anchor = source.status === 'unavailable' ? source.anchor : undefined;
-  const local = indexedMetadataSchema.safeParse(indexed);
-  if (local.success && (!anchor || anchor.hash === local.data.hash)) {
-    return { ...local.data, ...anchor };
-  }
   return anchor ? { ...anchor, json_metadata: null } : null;
 }
 
-const indexedProfileSchema = z.looseObject({
-  view: z.string(),
-  metadata: z.unknown(),
-});
+const indexedProfileSchema = z.looseObject({ view: z.string() });
 
 export function publicGatewayProfile(profile: FoundProfile, indexed?: unknown) {
   const { detail } = profile;
@@ -247,7 +233,7 @@ export function publicGatewayProfile(profile: FoundProfile, indexed?: unknown) {
       profileCredential(detail.drep_id)
       ? localResult.data
       : undefined;
-  const metadata = publicGatewayMetadata(profile.metadata, local?.metadata);
+  const metadata = publicGatewayMetadata(profile.metadata);
   let type = detail.has_script ? 'scripted' : 'drep';
   if (isVotingOption(detail.drep_id)) type = 'voting_option';
   return {

@@ -5,8 +5,7 @@ import type {
   ProfileNotesQuery,
   ProfileNotesResponse,
 } from './profile-notes.contract';
-import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
-import { z } from 'zod';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { getNoteReadDecision, resolveNoteReader } from './note-visibility';
 import type { EntityManager } from 'typeorm';
@@ -17,6 +16,7 @@ import { ReactionRepository } from 'src/repository/voltaire/reactions.repository
 
 import type { GetAllNotesQuery } from './note.schemas';
 import type { GlobalNotesResponse } from './global-notes.contract';
+import { stakeDelegation } from './stake-delegation';
 
 @Injectable()
 export class NoteService {
@@ -28,19 +28,9 @@ export class NoteService {
   ) {}
 
   resolveReader(stakeKey?: string, manager?: EntityManager) {
-    const delegation = async () => {
-      let account: unknown;
-      try {
-        account = await this.blockfrostService.getStakeAddressInfo(stakeKey);
-      } catch (error) {
-        // An unregistered reward account has no delegation; it is not an outage.
-        if (error instanceof HttpException && error.getStatus() === 404)
-          return null;
-        throw error;
-      }
-      return z.object({ drep_id: z.string().min(1).nullable() }).parse(account)
-        .drep_id;
-    };
+    const delegation = stakeKey
+      ? stakeDelegation(this.blockfrostService, stakeKey)
+      : undefined;
     return manager
       ? resolveNoteReader(manager, stakeKey, delegation)
       : this.noteRepository.resolveReader(stakeKey, delegation);

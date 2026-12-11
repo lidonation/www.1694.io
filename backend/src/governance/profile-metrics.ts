@@ -1,23 +1,7 @@
-import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type { DRepProfileMetrics } from 'src/common/profile-api.types';
-import {
-  getVotingPower,
-  OUTLOOK_STAKE_SQL,
-  type StakeSnapshotRow,
-} from 'src/miscellaneous/governance-outlook';
-import {
-  isVotingOption,
-  lovelaceAsAdaOrNull,
-  VOTING_OPTION_IDS,
-} from './drep-stake.util';
-
-export const PROFILE_PREVIOUS_POWER_SQL = `
-  SELECT amount_lovelace::text FROM drep_epoch_stake
-   WHERE drep_id = ANY($1::text[]) AND epoch_no = $2::integer
-   ORDER BY snapshotted_at DESC, drep_id LIMIT 1`;
-export const PROFILE_TOTAL_DELEGATORS_SQL = `
-  SELECT COUNT(DISTINCT stake_address)::text AS count FROM drep_delegators`;
+import { isVotingOption, lovelaceAsAdaOrNull } from './drep-stake.util';
+import { getStandaloneDRepFigures } from './pinned-drep-directory';
 
 /** The chain epoch from the gateway tip, checked against the configured network. */
 async function loadChainEpoch(
@@ -100,40 +84,51 @@ export async function cachedChainEpoch(
   }
 }
 
-async function loadNetworkTotals(db: DataSource): Promise<NetworkTotals> {
-  const [power, delegators] = await Promise.allSettled([
-    db.query<StakeSnapshotRow[]>(OUTLOOK_STAKE_SQL, [[...VOTING_OPTION_IDS]]),
-    db.query<Array<{ count: string }>>(PROFILE_TOTAL_DELEGATORS_SQL),
-  ]);
-  const totals: NetworkTotals = {};
-  // A malformed or missing amount makes the total unknown, not a smaller total.
-  if (
-    power.status === 'fulfilled' &&
-    power.value.length &&
-    power.value.every(
-      (row) => lovelaceAsAdaOrNull(row.amount_lovelace) !== null,
-    )
-  ) {
-    totals.total_voting_power = getVotingPower(power.value).total;
+async function loadNetworkTotals(
+  chain: BlockfrostService,
+): Promise<NetworkTotals> {
+  try {
+    const figures = await getStandaloneDRepFigures(chain);
+    return {
+      total_voting_power: figures.totalVotingPower,
+      total_delegators: figures.totalRegisteredStakeAddresses,
+    };
+  } catch {
+    return {};
   }
-  if (
-    delegators.status === 'fulfilled' &&
-    typeof delegators.value[0]?.count === 'string'
-  ) {
-    totals.total_delegators = Number(delegators.value[0].count);
-  }
-  return totals;
 }
 
-function networkTotals(db: DataSource): Promise<NetworkTotals> {
+function networkTotals(chain: BlockfrostService): Promise<NetworkTotals> {
   return cached(
     totalsCache,
-    () => loadNetworkTotals(db),
+    () => loadNetworkTotals(chain),
     (totals) =>
       totals.total_voting_power !== undefined &&
       totals.total_delegators !== undefined,
     (entry) => (totalsCache = entry),
   );
+}
+
+/** One DRep's power in one past epoch; missing history stays unknown, never zero. */
+async function epochPower(
+  chain: BlockfrostService,
+  drepId: string,
+  epoch: number,
+): Promise<number | null> {
+  try {
+    const answer = await chain.readGatewayGovernance<unknown>(
+      `dreps/${drepId}/history`,
+      { from: epoch, to: epoch },
+    );
+    const row = Array.isArray(answer.data)
+      ? (answer.data as Array<{ epoch?: unknown; amount?: unknown }>).find(
+          (item) => item?.epoch === epoch,
+        )
+      : undefined;
+    return lovelaceAsAdaOrNull(row?.amount);
+  } catch {
+    return null;
+  }
 }
 
 /** Test hook: forget the shared epoch and network totals. */
@@ -143,30 +138,21 @@ export function resetProfileMetricsCache() {
 }
 
 export async function getProfileMetrics(
-  db: DataSource,
   chain: BlockfrostService,
-  ids: string[],
+  drepId: string,
   retired = false,
 ): Promise<DRepProfileMetrics> {
   const epoch = await cachedChainEpoch(chain);
   let treasuryReason: DRepProfileMetrics['treasury']['reason'] =
     'historical_votes_unavailable';
   if (retired) treasuryReason = 'retired';
-  if (ids.some(isVotingOption)) treasuryReason = 'automatic_option';
+  if (isVotingOption(drepId)) treasuryReason = 'automatic_option';
   const previousEpoch = epoch !== null && epoch > 0 ? epoch - 1 : null;
   const [totals, previous] = await Promise.all([
-    networkTotals(db),
+    networkTotals(chain),
     previousEpoch === null
       ? Promise.resolve(null)
-      : db
-          .query<Array<{ amount_lovelace: string }>>(
-            PROFILE_PREVIOUS_POWER_SQL,
-            [ids, previousEpoch],
-          )
-          .then(
-            (rows) => lovelaceAsAdaOrNull(rows[0]?.amount_lovelace),
-            () => null,
-          ),
+      : epochPower(chain, drepId, previousEpoch),
   ]);
   return {
     current_epoch: epoch,

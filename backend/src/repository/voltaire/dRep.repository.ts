@@ -12,26 +12,19 @@ import {
   type DRepVoteLocation,
   type DRepVotesFilters,
 } from 'src/common/drep-votes.types';
-import { escapeLikePattern } from 'src/common/like-pattern';
 import {
   mapDRepVote,
   type DRepVotesQueryResult,
 } from 'src/governance/drep-votes';
-import { getProfileMetrics } from 'src/governance/profile-metrics';
-import { drepProfileFields } from 'src/common/drep-profile-fields';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, Repository, ILike, In } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { bech32 } from 'bech32';
 import { Drep as VoltaireDrep } from 'src/entities/drep.entity';
 import { Signature } from 'src/entities/signatures.entity';
 import { Drep } from 'src/entities/governance/drep.entity';
-import { ProposalVote } from 'src/entities/governance/proposal-vote.entity';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import {
-  LIVE_STAKE_FOR_DREP_SQL,
-  sumLovelaceAsAda,
-} from 'src/governance/drep-stake.util';
+import { drepIdAliases } from 'src/governance/timeline-aliases';
 
 type DRepVotesPage = Awaited<
   ReturnType<DRepRepository['getDRepVotedGovActions']>
@@ -202,72 +195,6 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     }
   }
 
-  async getDrepStats(drepVoterId: string) {
-    const canonicalId = await this.resolveDrepId(drepVoterId);
-
-    if (!canonicalId) {
-      return {
-        delegators: 0,
-        votes: 0,
-        votingPower: 0,
-      };
-    }
-
-    const drepData = await this.voltaireDb
-      .getRepository(Drep)
-      .findOne({ where: { drepId: canonicalId } });
-
-    if (!drepData) {
-      return {
-        delegators: 0,
-        votes: 0,
-        votingPower: 0,
-      };
-    }
-
-    // Use raw query to get accurate delegator count
-    const rawDelegatorCheck = await this.voltaireDb.query(
-      `
-      SELECT COUNT(*) as count 
-      FROM drep_delegators dd 
-      WHERE dd.drep_id = $1 OR dd.drep_id = $2
-    `,
-      [drepVoterId, drepData.hex],
-    );
-
-    const drepDelegatorsCount = parseInt(rawDelegatorCheck[0]?.count || '0');
-
-    const canonicalIds = await this.getAllDrepIds(drepVoterId);
-    let drepVotesCount = 0;
-    if (canonicalIds.length > 0) {
-      drepVotesCount = await this.voltaireDb
-        .getRepository(ProposalVote)
-        .count({ where: { voter: In(canonicalIds) } });
-    }
-
-    const votingPower = drepData.votingPowerAda
-      ? parseFloat(drepData.votingPowerAda)
-      : 0;
-
-    return {
-      delegators: drepDelegatorsCount,
-      votes: drepVotesCount,
-      votingPower,
-    };
-  }
-
-  async isDrepRegistered(voterId: string) {
-    const drepData = await this.voltaireDb
-      .getRepository(Drep)
-      .findOne({ where: { drepId: voterId } });
-
-    return {
-      registered: drepData && !drepData.retired,
-      deposit: null,
-      view: voterId,
-    };
-  }
-
   async getVoterProfileData(stakeKey: string) {
     return { delegation: null, registration: null };
   }
@@ -417,138 +344,17 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     return combinedResult;
   }
 
-  async getSingleDrepViaVoterIDOptimized(
-    drepVoterId: string,
-    includeProfileMetrics = false,
-  ) {
-    const canonicalId = await this.resolveDrepId(drepVoterId);
-
-    if (!canonicalId) {
-      throw new NotFoundException('DRep not found in database!');
-    }
-
-    // Get from enhanced dreps table
-    const drepData = await this.voltaireDb.getRepository(Drep).findOne({
-      where: { drepId: canonicalId },
-    });
-
-    if (!drepData) {
-      throw new NotFoundException('DRep not found in database!');
-    }
-
-    // Get voltaire drep data (claimed profile info) and the live stake
-    const [voltaireDrep, liveStakeRows, profileMetrics] = await Promise.all([
-      this.getByVoterIdWithSignature(canonicalId),
-      this.voltaireDb.query(LIVE_STAKE_FOR_DREP_SQL, [
-        drepData.drepId,
-        drepData.hex ?? '',
-      ]),
-      includeProfileMetrics
-        ? this.getAllDrepIds(drepVoterId).then((ids) =>
-            getProfileMetrics(
-              this.voltaireDb,
-              this.blockfrostService,
-              ids,
-              drepData.retired,
-            ),
-          )
-        : Promise.resolve(undefined),
-    ]);
-    const liveStakeAda = sumLovelaceAsAda([
-      liveStakeRows?.[0]?.live_stake_lovelace,
-    ]);
-
-    // Combine data from both sources
-    const combinedResult = {
-      // From enhanced dreps table
-      view: drepData.drepId,
-      chain_id: drepData.hex,
-      delegation_vote_count: drepData.delegationVoteCount,
-      voting_power: drepData.votingPowerAda,
-      live_stake: liveStakeAda.toString(),
-      epoch_no: drepData.snapshotEpochNo,
-      profile_metrics: profileMetrics,
-      retired: drepData.retired,
-      active: drepData.active,
-      metadata: drepData.metadata,
-      metadata_url: drepData.metadata?.url || null,
-      has_script: drepData.hasScript,
-      ...drepProfileFields(drepData.metadata?.json_metadata),
-      governance_vote_count: drepData.governanceVoteCount,
-      // Set defaults for missing fields
-      deposit: null,
-      active_until: null,
-      is_registered_as_sole_voter: false,
-      stake_address: null,
-      reg_address: null,
-      // From voltaire drep (claimed profile)
-      ...(voltaireDrep?.[0] || {}),
-    };
-
-    // Account for voting options
-    if (
-      combinedResult?.view?.includes('drep_always_abstain') ||
-      combinedResult?.view?.includes('drep_always_no_confidence')
-    ) {
-      combinedResult['type'] = 'voting_option';
-    } else if (combinedResult.has_script) {
-      combinedResult['type'] = 'scripted';
-    } else {
-      combinedResult['type'] = 'drep';
-    }
-
-    return combinedResult;
-  }
-
-  async getSingleDrepViaVoterID(
-    drepVoterId: string,
-    includeProfileMetrics = false,
-  ) {
-    return await this.getSingleDrepViaVoterIDOptimized(
-      drepVoterId,
-      includeProfileMetrics,
-    );
-  }
-
-  /**
-   * Resolves a DRep ID to its canonical form in the database.
-   * Handles CIP-105 (Short) to CIP-129 (Long) resolution via Hex fallback.
-   */
-  async resolveDrepId(voterId: string): Promise<string | null> {
-    if (!voterId) return null;
-    const directMatch = await this.voltaireDb.getRepository(Drep).findOne({
-      where: { drepId: ILike(escapeLikePattern(voterId.trim())) },
-      select: { drepId: true },
-    });
-    if (directMatch) return directMatch.drepId;
-
-    const hex = this.drepCredentialHex(voterId);
-    if (!hex) return null;
-    const hexMatch = await this.voltaireDb
-      .getRepository(Drep)
-      .createQueryBuilder('drep')
-      .where('LOWER(RIGHT(drep.hex, 56)) = LOWER(RIGHT(:hex, 56))', { hex })
-      .getOne();
-    return hexMatch?.drepId ?? null;
-  }
-
-  /** All stored CIP-105/CIP-129 aliases; database failures must not yield partial records. */
-  async getAllDrepIds(voterId: string): Promise<string[]> {
-    const ids = new Set<string>();
-    if (voterId) ids.add(voterId);
-    const hex = this.drepCredentialHex(voterId);
-    if (hex) {
-      const matches = await this.voltaireDb
-        .getRepository(Drep)
-        .createQueryBuilder('drep')
-        .where('LOWER(RIGHT(drep.hex, 56)) = LOWER(RIGHT(:hex, 56))', { hex })
-        .select('drep.drepId')
-        .getMany();
-      matches.forEach((match) => ids.add(match.drepId));
-    }
-    const canonical = await this.resolveDrepId(voterId);
-    if (canonical) ids.add(canonical);
-    return Array.from(ids);
+  /** The app's claim of one DRep, matched on every encoding of its credential. */
+  async getProfileClaim(
+    voterId: string,
+  ): Promise<Record<string, unknown> | undefined> {
+    const [claim] = await this.createQueryBuilder('drep')
+      .leftJoinAndSelect('signature', 'signature', 'signature.drepId = drep.id')
+      .where('signature.drep_bech32 IN (:...ids)', {
+        ids: drepIdAliases(voterId),
+      })
+      .getRawMany<Record<string, unknown>>();
+    return claim;
   }
 
   private drepCredentialHex(voterId: string): string | null {

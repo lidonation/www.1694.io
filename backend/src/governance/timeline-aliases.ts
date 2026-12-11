@@ -1,17 +1,40 @@
-import type { EntityManager } from 'typeorm';
-import { drepIdAliasKey } from './drep-stake.util';
-import { snapshotDrepAlias } from './delegator-stake.sql';
+import { bech32 } from 'bech32';
 
-/** Readers and reconciliation must include the same canonical/legacy target identities. */
-export async function resolveTimelineAliases(
-  db: Pick<EntityManager, 'query'>,
-  voterId: string,
-): Promise<string[]> {
-  const key = drepIdAliasKey(voterId);
-  const rows = await db.query<{ drep_id: string }[]>(
-    `SELECT drep_id FROM dreps WHERE drep_id=$1 OR ($2::text IS NOT NULL AND length(hex)>=56 AND lower(right(hex,56))=$2)`,
-    [voterId, key.startsWith('hex:') ? key.slice(4) : null],
-  );
-  const ids = [voterId, ...rows.map((row) => row.drep_id)];
-  return [...new Set([...ids, ...ids.map(snapshotDrepAlias)])];
+const KEY = 0x22;
+const SCRIPT = 0x23;
+
+/** Every encoding of one DRep credential (CIP-129 and CIP-105), derived without a lookup. */
+export function drepIdAliases(voterId: string): string[] {
+  let prefix: string;
+  let bytes: number[];
+  try {
+    const decoded = bech32.decode(voterId, 128);
+    prefix = decoded.prefix;
+    bytes = bech32.fromWords(decoded.words);
+  } catch {
+    return [voterId];
+  }
+  let script: boolean;
+  let hash: number[];
+  if (
+    prefix === 'drep' &&
+    bytes.length === 29 &&
+    [KEY, SCRIPT].includes(bytes[0])
+  ) {
+    script = bytes[0] === SCRIPT;
+    hash = bytes.slice(1);
+  } else if (
+    (prefix === 'drep' || prefix === 'drep_script') &&
+    bytes.length === 28
+  ) {
+    script = prefix === 'drep_script';
+    hash = bytes;
+  } else return [voterId];
+  return [
+    ...new Set([
+      voterId,
+      bech32.encode('drep', bech32.toWords([script ? SCRIPT : KEY, ...hash])),
+      bech32.encode(script ? 'drep_script' : 'drep', bech32.toWords(hash)),
+    ]),
+  ];
 }
