@@ -1,5 +1,7 @@
 'use client';
 
+import { BallotChoiceControls } from './BallotChoiceControls';
+import { useBallot } from './useBallot';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/authContext';
@@ -94,6 +96,7 @@ export function RationaleDraftPage({
   useLayoutEffect(() => {
     noteAuth.current = canUseNotes;
   }, [canUseNotes]);
+  const ballot = useBallot(scope.credential);
   const [draft, setDraft] = useState(
     () => readRationaleDraft(scope) ?? emptyDraft,
   );
@@ -128,6 +131,18 @@ export function RationaleDraftPage({
   const store = (next: RationaleDraft) => {
     setDraft(next);
     setSaved(saveRationaleDraft(scope, next));
+    const entry = ballot.entries.find(
+      (entry) => entry.action === scope.actionRef,
+    );
+    if (
+      entry &&
+      JSON.stringify(entry.rationale) !== JSON.stringify(next.publication)
+    ) {
+      ballot.save({
+        action: scope.actionRef,
+        value: { ...entry, rationale: next.publication },
+      });
+    }
   };
   const run = async (fn: (signal: AbortSignal) => Promise<void>) => {
     if (operation.current) return;
@@ -454,6 +469,15 @@ export function RationaleDraftPage({
         aria-label={t('signals')}
         className="xl:sticky-rail border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
       >
+        <BallotChoiceControls
+          credential={scope.credential}
+          action={scope.actionRef}
+          rationale={
+            draft.publication ??
+            ballot.entries.find((entry) => entry.action === scope.actionRef)
+              ?.rationale
+          }
+        />
         <h2 className="type-title-md">{t('signals')}</h2>
         {action.signals.count ? (
           <>

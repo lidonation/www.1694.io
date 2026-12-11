@@ -27,6 +27,7 @@ import {
   type BatchBuildRequest,
 } from './drep-batch.contract';
 import { drepBatchIntent, type ResolvedBatchVote } from './drep-batch-intent';
+import { drepVoteBytes } from './drep-batch-bytes';
 import { packDrepVotes } from './drep-batch-packing';
 
 @Controller('voting-center/drep-batch')
@@ -53,35 +54,43 @@ export class DrepBatchController {
       survey?: BatchBuildRequest['votes'][number]['survey'];
     })[] = input.votes;
     const wanted = new Set(requested.map(({ action }) => action));
+    const deadlines = new Map<string, number>();
     const surveys = await this.db.transaction(
       'REPEATABLE READ',
       async (db): Promise<Map<string, SurveyAssignment | null>> => {
         const actions = (await activeActions(db, this.gateway, epoch)).filter(
           ({ ref }) => wanted.has(ref),
         );
+        for (const action of actions) deadlines.set(action.ref, action.expiry);
         const picked = await assignments(db, actions);
         return new Map(actions.map(({ ref }, i) => [ref, picked[i].drep]));
       },
     );
-    const votes = requested.map(
-      ({
-        survey: reviewed,
-        ...vote
-      }): ResolvedBatchVote & { includeSurvey: boolean } => {
-        const assigned = surveys.get(vote.action);
-        if (assigned === undefined)
-          throw new NotFoundException('Action is not open for voting');
-        const survey = vote.includeSurvey ? assigned : null;
-        if (
-          reviewed !== undefined &&
-          (reviewed?.txHash !== survey?.txHash ||
-            reviewed?.index !== survey?.index ||
-            reviewed?.source !== survey?.source)
-        )
-          return feeError('vote_survey_changed', 409);
-        return { ...vote, survey };
-      },
-    );
+    const votes = [...requested]
+      .sort(
+        (a, b) =>
+          (deadlines.get(a.action) ?? 0) - (deadlines.get(b.action) ?? 0) ||
+          a.action.localeCompare(b.action),
+      )
+      .map(
+        ({
+          survey: reviewed,
+          ...vote
+        }): ResolvedBatchVote & { includeSurvey: boolean } => {
+          const assigned = surveys.get(vote.action);
+          if (assigned === undefined)
+            throw new NotFoundException('Action is not open for voting');
+          const survey = vote.includeSurvey ? assigned : null;
+          if (
+            reviewed !== undefined &&
+            (reviewed?.txHash !== survey?.txHash ||
+              reviewed?.index !== survey?.index ||
+              reviewed?.source !== survey?.source)
+          )
+            return feeError('vote_survey_changed', 409);
+          return { ...vote, survey };
+        },
+      );
     return { key, votes };
   }
 
@@ -107,17 +116,22 @@ export class DrepBatchController {
     if (remaining !== undefined && groups.length > remaining)
       return feeError('sponsorship_limit_reached', 409);
     return {
-      groups: groups.map((group) => ({
-        ...group,
-        votes: group.votes.map(({ survey, ...vote }) => ({
-          ...vote,
-          survey: survey && {
-            txHash: survey.txHash,
-            index: survey.index,
-            source: survey.source,
-          },
-        })),
-      })),
+      groups: groups.map((group) => {
+        const voteBytes = group.votes.map((vote) => drepVoteBytes(key, vote));
+        return {
+          ...group,
+          voteBytes,
+          overheadBytes: group.size - voteBytes.reduce((a, b) => a + b, 0),
+          votes: group.votes.map(({ survey, ...vote }) => ({
+            ...vote,
+            survey: survey && {
+              txHash: survey.txHash,
+              index: survey.index,
+              source: survey.source,
+            },
+          })),
+        };
+      }),
     };
   }
 

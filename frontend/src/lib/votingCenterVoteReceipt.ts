@@ -8,6 +8,14 @@ const schema = z.object({
   survey: z.boolean(),
   accepted: z.boolean(),
   signedAt: z.number().int().positive(),
+  ballot: z
+    .object({
+      choice,
+      rationale: z.object({ url: z.string(), hash: z.string() }).nullable(),
+      includeSurvey: z.boolean(),
+      inBallot: z.boolean(),
+    })
+    .optional(),
 });
 export type VoteReceipt = z.infer<typeof schema>;
 /**

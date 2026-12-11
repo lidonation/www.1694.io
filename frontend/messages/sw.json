@@ -5007,13 +5007,9 @@
       "newest": "Mpya zaidi",
       "signals": "Ishara nyingi zaidi"
     },
-    "voteOnSeveral": "Piga kura kwa kadhaa",
     "batch": {
-      "choose": "Chagua hatua zenye kura zilizohifadhiwa kwa mpangilio wa tarehe za mwisho.",
       "selected": "Hatua {count, number} zimechaguliwa",
-      "saved": "{title} — {choice}",
       "anchored": "Sababu iliyochapishwa itajumuishwa",
-      "unpublished": "Sababu ambayo haijachapishwa haitajumuishwa",
       "noAnchor": "Hakuna kiungo cha sababu",
       "includeSurvey": "Jumuisha jibu la utafiti likipatikana",
       "wallet": "Pochi",
@@ -5062,8 +5058,6 @@
     "caption": "Hatua zinazoendelea unazoweza kupigia kura",
     "columns": {
       "action": "Hatua",
-      "closes": "Inafungwa",
-      "delegators": "Wanaokabidhi kwako",
       "status": "Hali yako"
     },
     "closesIn": "Inafungwa {when}",
@@ -5084,7 +5078,7 @@
       "changed": "Imebadilishwa",
       "changedLine": "Ulipiga {vote}. Wanaokabidhi kwako sasa wanaelekea {lean}."
     },
-    "legend": "Haijaanza: hujahifadhi chaguo. Inaandikwa: umehifadhi chaguo kwenye kifaa hiki na bado hujapiga kura. Umepiga kura: kura yako iko kwenye blockchain. Imebadilishwa: chaguo linaloongoza la wanaokabidhi kwako limehamia chaguo jingine baada ya kupiga kura.",
+    "legend": "Machaguo yanahifadhiwa kwenye seva. Haijaanza: hakuna chaguo lililohifadhiwa. Rasimu: chaguo limehifadhiwa lakini halipo kwenye mnyororo. Katika kura zako: inasubiri saini. Kuondoa kura huhifadhi chaguo. Imepigwa: kura yako ipo kwenye mnyororo. Imebadilika: chaguo linaloongoza la wawakilishaji wako limebadilika kutoka kwenye kura yako.",
     "filteredEmpty": "Hakuna hatua inayoendelea yenye hali hii.",
     "loading": "Inapakia hatua zinazoendelea…",
     "empty": {
@@ -5141,7 +5135,6 @@
       "noRationale": "Kuandika sababu hapa bado hakupatikani.",
       "yourChoice": "Chaguo lako",
       "draftSaved": "Chaguo limehifadhiwa kwenye kifaa hiki. Halikufuati kwenye kifaa kingine.",
-      "reviewAndVote": "Kagua na upige kura",
       "confirmed": "Imethibitishwa {date}, epoki {epoch, number}",
       "transaction": "Muamala {hash}",
       "viewTransaction": "Angalia muamala",
@@ -5332,6 +5325,38 @@
       "articlePair": "Ibara ya {article}, Sehemu za {start} na {end}",
       "unmarked": "Hakuna alama",
       "readSaved": "Soma orodha iliyohifadhiwa"
+    },
+    "ballot": {
+      "title": "Kura zako",
+      "remove": "Ondoa kwenye kura",
+      "saving": "Kura zako zinahifadhiwa…",
+      "saveFailed": "Mabadiliko hayakuhifadhiwa. Jaribu tena.",
+      "loading": "Kura zako zinapakiwa…",
+      "loadFailed": "Kura zako hazikuweza kupakiwa.",
+      "empty": "Bado hakuna kura. Chagua Ndiyo, Hapana au Kujizuia kwenye hatua.",
+      "planning": "Mpango wa miamala unatayarishwa…",
+      "planFailed": "Mpango wa miamala haupatikani. Kusaini kumezimwa hadi mpango uwe tayari.",
+      "transaction": "Muamala {index} kati ya {total}",
+      "full": "Muamala {index} umejaa kwa {percent}%",
+      "size": "Kura {count} · baiti {size} kati ya {limit} · umejaa kwa {percent}%",
+      "estimatedSize": "Kura {count} · takriban baiti {size} kati ya {limit} · umejaa kwa {percent}%",
+      "summary": "Kura {votes} · miamala {transactions}",
+      "fee": "1694.io inalipa ada. Kila muamala hutumia muamala mmoja uliofadhiliwa. Kagua ada kabla ya kusaini.",
+      "review": "Kagua",
+      "signReview": "Kagua na utie saini",
+      "voteNow": "Piga kura sasa",
+      "left": "{action} imeondoka kwenye kura: {reason}.",
+      "reason": {
+        "closed": "hatua haiko wazi tena kwa kupigia kura",
+        "enacted": "hatua imetekelezwa",
+        "dropped": "hatua imeondolewa",
+        "draft_deleted": "rasimu imefutwa"
+      },
+      "inBallot": "Katika kura zako",
+      "changesVote": "Hubadilisha kura yako kutoka {from} hadi {to}",
+      "percentFull": "imejaa kwa {percent}%",
+      "percentEstimate": "imejaa kwa takriban {percent}%",
+      "add": "Ongeza kwenye kura"
     }
   },
   "entityTies": {

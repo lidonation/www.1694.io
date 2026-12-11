@@ -5007,13 +5007,9 @@
       "newest": "Newest",
       "signals": "Most signals"
     },
-    "voteOnSeveral": "Vote on several",
     "batch": {
-      "choose": "Choose actions with saved votes, in closing order.",
       "selected": "{count, plural, one {# action selected} other {# actions selected}}",
-      "saved": "{title} — {choice}",
       "anchored": "Published rationale included",
-      "unpublished": "Unpublished rationale will not be included",
       "noAnchor": "No rationale anchor",
       "includeSurvey": "Include the survey answer if available",
       "wallet": "Wallet",
@@ -5062,8 +5058,6 @@
     "caption": "Live actions you can vote on",
     "columns": {
       "action": "Action",
-      "closes": "Closes",
-      "delegators": "Your delegators",
       "status": "Your status"
     },
     "closesIn": "Closes {when}",
@@ -5084,7 +5078,7 @@
       "changed": "Changed",
       "changedLine": "You voted {vote}. Your delegators now lean {lean}."
     },
-    "legend": "Not started: you have not saved a choice. Drafting: you saved a choice on this device and have not voted. Voted: your vote is on chain. Changed: your delegators’ leading choice moved to another choice after you voted.",
+    "legend": "Choices are saved on the server. Not started: no saved choice. Drafting: a saved choice not yet on chain. In your ballot: waiting to be signed. Removing a vote keeps the choice. Voted: your vote is on chain. Changed: your delegators’ leading choice moved away from your vote.",
     "filteredEmpty": "No live action matches this status.",
     "loading": "Loading the live actions…",
     "empty": {
@@ -5141,7 +5135,6 @@
       "noRationale": "Writing a rationale here is not available yet.",
       "yourChoice": "Your choice",
       "draftSaved": "Choice saved on this device. It does not follow you to another device.",
-      "reviewAndVote": "Review and vote",
       "confirmed": "Confirmed {date}, epoch {epoch, number}",
       "transaction": "Transaction {hash}",
       "viewTransaction": "View transaction",
@@ -5332,6 +5325,38 @@
       "articlePair": "Article {article}, Sections {start} and {end}",
       "unmarked": "Not marked",
       "readSaved": "Read saved checklist"
+    },
+    "ballot": {
+      "title": "Your ballot",
+      "remove": "Remove from ballot",
+      "saving": "Saving your ballot…",
+      "saveFailed": "Your change was not saved. Try again.",
+      "loading": "Loading your ballot…",
+      "loadFailed": "Your ballot could not be loaded.",
+      "empty": "No votes yet. Choose Yes, No or Abstain on an action and it appears here.",
+      "planning": "Preparing the transaction plan…",
+      "planFailed": "The transaction plan is unavailable. Signing is disabled until the plan is ready.",
+      "transaction": "Transaction {index} of {total}",
+      "full": "Transaction {index} is {percent}% full",
+      "size": "{count, plural, one {# vote} other {# votes}} · {size} of {limit} bytes · {percent}% full",
+      "estimatedSize": "{count, plural, one {# vote} other {# votes}} · about {size} of {limit} bytes · {percent}% full",
+      "summary": "{votes, plural, one {# vote} other {# votes}} · {transactions, plural, one {# transaction} other {# transactions}}",
+      "fee": "1694.io pays the fee. Each transaction uses one sponsored transaction. Review fees before signing.",
+      "review": "Review",
+      "signReview": "Review and sign",
+      "voteNow": "Vote now",
+      "left": "{action} left the ballot: {reason}.",
+      "reason": {
+        "closed": "the action is no longer open for voting",
+        "enacted": "the action was enacted",
+        "dropped": "the action was dropped",
+        "draft_deleted": "the draft was deleted"
+      },
+      "inBallot": "In your ballot",
+      "changesVote": "Changes your vote from {from} to {to}",
+      "percentFull": "{percent}% full",
+      "percentEstimate": "about {percent}% full",
+      "add": "Add to ballot"
     }
   },
   "entityTies": {

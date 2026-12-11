@@ -11,17 +11,12 @@ const uniqueActions = (votes: { action: string }[]) =>
 const planVote = vote.extend({ includeSurvey: z.boolean() });
 
 export const batchPlanRequest = batchFields.extend({
-  votes: z
-    .array(planVote)
-    .min(1)
-    .max(120)
-    .refine(uniqueActions, 'Duplicate actions'),
+  votes: z.array(planVote).min(1).refine(uniqueActions, 'Duplicate actions'),
 });
 export const batchBuildRequest = batchFields.extend({
   votes: z
     .array(planVote.extend({ survey: voteSurvey.nullable() }))
     .min(1)
-    .max(120)
     .refine(uniqueActions, 'Duplicate actions'),
 });
 export type BatchPlanRequest = z.infer<typeof batchPlanRequest>;

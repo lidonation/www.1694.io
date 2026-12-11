@@ -1094,3 +1094,38 @@ The fixture covers 375/1280px in both themes, axe, review focus, failed send and
 reload recovery, plus sign-in prompting/session restoration retaining the entity.
 It does not replace a real-wallet Preview acceptance check. Translations are drafts
 pending #523 native review. See [the implementation contract](../docs/implementation/512-entity-claim-flow.md).
+
+### Persistent DRep ballot (#641)
+
+Spec 25 §3 replaces the device-local batch tick-list. `useBallot` shares one
+server selection across queue, review and rationale routes. Ballot endpoints
+require the current governance session, re-read DRep eligibility, and compare
+`credential` with the session to reject a stale tab after an account switch.
+Choices, rationale anchors, survey inclusion and ballot membership are saved
+per role/credential/action. Removing membership keeps the choice. Conditional
+removal after confirmation cannot overwrite a newer choice from another device.
+Rationale text remains device-local; only its published reference follows the ballot.
+
+The transaction cards use `drep-batch/plan`: `size`, live `maxTxSize`,
+`overheadBytes` and ordered `voteBytes`. Per-vote bytes are the actual encoded
+action/procedure and survey response; shared CBOR containers stay in overhead.
+The browser does not implement a packing rule. A retained server plan is labelled
+"about" during changes or failures and cannot be signed. The existing browser
+wallet review/signing flow is reused; spec 25's all-at-once signing is #642.
+
+The queue has a 432px ballot column from 1280px. Other queue widths and both
+detail routes use the dock; its ui-sdk modal is a bottom sheet below 1024px and
+a 480px drawer above. A ResizeObserver reserves its actual height on the page,
+including wrapped controls. Empty mobile ballots hide the dock but still show
+removal notices.
+
+Browser regression (no live wallet, submission or remote service):
+
+```sh
+DEV_BROWSER_PATH=/en/voting-center \
+DEV_BROWSER_WARM_PATHS=/en/voting-center/actions/gov_action1424242424242424242424242424242424242424242424242424qqm57ncf \
+DEV_BROWSER_SPEC=cypress/dev/ballot.cy.ts NEXT_PUBLIC_BASE_URL_API=/api \
+pnpm exec node scripts/test-feedback-browser.mjs
+```
+
+Run the browser harness separately from `pnpm build`; both use `.next`.

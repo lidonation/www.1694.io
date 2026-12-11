@@ -5007,13 +5007,9 @@
       "newest": "Mới nhất",
       "signals": "Nhiều tín hiệu nhất"
     },
-    "voteOnSeveral": "Bỏ phiếu cho nhiều hành động",
     "batch": {
-      "choose": "Chọn các hành động có phiếu đã lưu theo thứ tự hạn chót.",
       "selected": "Đã chọn {count, number} hành động",
-      "saved": "{title} — {choice}",
       "anchored": "Có kèm lý do đã công bố",
-      "unpublished": "Không kèm lý do chưa công bố",
       "noAnchor": "Không có liên kết lý do",
       "includeSurvey": "Kèm câu trả lời khảo sát nếu có",
       "wallet": "Ví",
@@ -5062,8 +5058,6 @@
     "caption": "Các hành động đang diễn ra mà bạn có thể bỏ phiếu",
     "columns": {
       "action": "Hành động",
-      "closes": "Kết thúc",
-      "delegators": "Người ủy quyền của bạn",
       "status": "Trạng thái của bạn"
     },
     "closesIn": "Kết thúc {when}",
@@ -5084,7 +5078,7 @@
       "changed": "Đã thay đổi",
       "changedLine": "Bạn đã bỏ phiếu {vote}. Người ủy quyền của bạn hiện nghiêng về {lean}."
     },
-    "legend": "Chưa bắt đầu: bạn chưa lưu lựa chọn nào. Đang soạn thảo: bạn đã lưu một lựa chọn trên thiết bị này và chưa bỏ phiếu. Đã bỏ phiếu: phiếu của bạn đã ở trên chuỗi. Đã thay đổi: lựa chọn dẫn đầu của người ủy quyền đã chuyển sang lựa chọn khác sau khi bạn bỏ phiếu.",
+    "legend": "Lựa chọn được lưu trên máy chủ. Chưa bắt đầu: chưa lưu lựa chọn. Bản nháp: đã lưu nhưng chưa lên chuỗi. Trong phiếu bầu: đang chờ ký. Xóa khỏi phiếu bầu vẫn giữ lựa chọn. Đã bỏ phiếu: phiếu của bạn đã lên chuỗi. Đã thay đổi: lựa chọn dẫn đầu của người ủy quyền khác với phiếu của bạn.",
     "filteredEmpty": "Không có hành động đang diễn ra nào có trạng thái này.",
     "loading": "Đang tải các hành động đang diễn ra…",
     "empty": {
@@ -5141,7 +5135,6 @@
       "noRationale": "Chưa thể viết lý do tại đây.",
       "yourChoice": "Lựa chọn của bạn",
       "draftSaved": "Đã lưu lựa chọn trên thiết bị này. Lựa chọn không đi theo bạn sang thiết bị khác.",
-      "reviewAndVote": "Xem lại và bỏ phiếu",
       "confirmed": "Đã xác nhận {date}, kỷ nguyên {epoch, number}",
       "transaction": "Giao dịch {hash}",
       "viewTransaction": "Xem giao dịch",
@@ -5332,6 +5325,38 @@
       "articlePair": "Điều {article}, Mục {start} và {end}",
       "unmarked": "Chưa đánh dấu",
       "readSaved": "Đọc danh sách đã lưu"
+    },
+    "ballot": {
+      "title": "Phiếu bầu của bạn",
+      "remove": "Xóa khỏi phiếu bầu",
+      "saving": "Đang lưu phiếu bầu…",
+      "saveFailed": "Chưa lưu được thay đổi. Hãy thử lại.",
+      "loading": "Đang tải phiếu bầu…",
+      "loadFailed": "Không thể tải phiếu bầu.",
+      "empty": "Chưa có phiếu nào. Chọn Có, Không hoặc Không biểu quyết cho một hành động.",
+      "planning": "Đang chuẩn bị kế hoạch giao dịch…",
+      "planFailed": "Kế hoạch giao dịch không khả dụng. Chưa thể ký cho đến khi kế hoạch sẵn sàng.",
+      "transaction": "Giao dịch {index} trên {total}",
+      "full": "Giao dịch {index} đã đầy {percent}%",
+      "size": "{count} phiếu · {size} trên {limit} byte · đầy {percent}%",
+      "estimatedSize": "{count} phiếu · khoảng {size} trên {limit} byte · đầy {percent}%",
+      "summary": "{votes} phiếu · {transactions} giao dịch",
+      "fee": "1694.io trả phí. Mỗi giao dịch dùng một lượt tài trợ. Kiểm tra phí trước khi ký.",
+      "review": "Xem lại",
+      "signReview": "Xem lại và ký",
+      "voteNow": "Bỏ phiếu ngay",
+      "left": "{action} đã rời phiếu bầu: {reason}.",
+      "reason": {
+        "closed": "hành động không còn mở để bỏ phiếu",
+        "enacted": "hành động đã được thực thi",
+        "dropped": "hành động đã bị loại bỏ",
+        "draft_deleted": "bản nháp đã bị xóa"
+      },
+      "inBallot": "Trong phiếu bầu của bạn",
+      "changesVote": "Đổi phiếu của bạn từ {from} thành {to}",
+      "percentFull": "đầy {percent}%",
+      "percentEstimate": "đầy khoảng {percent}%",
+      "add": "Thêm vào phiếu bầu"
     }
   },
   "entityTies": {

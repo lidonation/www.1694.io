@@ -68,7 +68,7 @@ function setup(remaining: number | undefined = 10, perGroup = 2) {
       )
       .len();
     if (count > perGroup) feeError('voting_transaction_too_large', 422);
-    return { size: count * 100, maxTxSize: 16384, feeLovelace: '200000' };
+    return { size: 400 + count * 100, maxTxSize: 16384, feeLovelace: '200000' };
   });
   const save = vi.fn().mockResolvedValue({ txHash: 'draft' });
   const prepareBuild = vi.fn().mockResolvedValue({ measure, save, remaining });
@@ -142,4 +142,27 @@ test('builds one reviewed group and refuses a changed survey, closed action or o
     status: 403,
   });
   expect(save).toHaveBeenCalledTimes(1);
+});
+
+test('attributes each serialized vote, rationale and survey response without duplicating transaction overhead', async () => {
+  const { controller, measure } = setup(10, 5);
+  measure.mockImplementation((intent: VotingIntent) => {
+    const count = intent.votes
+      .build()
+      .get_governance_action_ids_by_voter(
+        intent.votes.build().get_voters().get(0),
+      )
+      .len();
+    return { size: 400 + count * 500, maxTxSize: 2048, feeLovelace: '200000' };
+  });
+  const { groups } = await controller.plan(plan, req);
+  const [group] = groups;
+  expect(group.maxTxSize).toBe(2048);
+  expect(group.voteBytes).toHaveLength(3);
+  expect(group.voteBytes.every((n: number) => n > 0)).toBe(true);
+  expect(
+    group.overheadBytes +
+      group.voteBytes.reduce((a: number, b: number) => a + b, 0),
+  ).toBe(group.size);
+  expect(group.voteBytes[0]).toBeGreaterThan(group.voteBytes[2]);
 });

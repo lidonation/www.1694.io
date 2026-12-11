@@ -17,6 +17,8 @@ import type { ModalProps } from './navigation.types';
 export type { ModalProps } from './navigation.types';
 
 const modalWidths = {
+  ballot:
+    'inset-x-0 bottom-0 m-0 w-full max-w-none rounded-t-large lg:inset-y-0 lg:start-auto lg:end-0 lg:h-dvh lg:max-h-none lg:w-120 lg:rounded-none',
   default: 'w-[calc(100%-24px)] max-w-88',
   rationale: 'w-[calc(100%-16px)] max-w-140',
   wallet: 'w-[calc(100%-32px)] max-w-none md:max-w-120',
@@ -44,7 +46,8 @@ export function Modal({
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!focusTitle || open === false) return;
-    if (size === 'rationale' && bodyRef.current) bodyRef.current.scrollTop = 0;
+    if ((size === 'rationale' || size === 'ballot') && bodyRef.current)
+      bodyRef.current.scrollTop = 0;
     const heading = titleRef.current;
     const dialog = heading?.closest('[role="dialog"]');
     if (
@@ -69,7 +72,10 @@ export function Modal({
         finalFocus={finalFocus}
         initialFocus={focusTitle ? () => titleRef.current : undefined}
         className={cx(
-          'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] grid-rows-[auto_minmax(0,1fr)_auto] border',
+          'border-border-subtle bg-surface-raised text-text-primary fixed grid grid-rows-[auto_minmax(0,1fr)_auto] border',
+          size === 'ballot'
+            ? 'h-fit max-h-[85dvh]'
+            : 'rounded-large inset-0 m-auto h-fit max-h-[calc(100dvh-24px)]',
           modalWidths[size],
           largeTargets &&
             '[&_button:not([role=checkbox])]:min-h-11 [&_button:not([role=checkbox])]:min-w-11',
