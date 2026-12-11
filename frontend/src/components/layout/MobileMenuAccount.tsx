@@ -147,6 +147,13 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
           <ReviewMenuText waiting={reviewWaiting} />
         </Link>
       )}
+      <Link
+        className="mobile-menu-row"
+        href={routes.votingCenter}
+        onClick={onNavigate}
+      >
+        {t('votingCenter')}
+      </Link>
       {ownership.state === 'owner-claimed' && profileId && (
         <>
           <Link

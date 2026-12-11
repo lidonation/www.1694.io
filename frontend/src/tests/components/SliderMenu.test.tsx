@@ -327,6 +327,10 @@ test('signed in renders unread count, safe notification text, wallet and non-own
     'href',
     '/de/voters/stake1test',
   );
+  expect(screen.getByRole('link', { name: 'Voting Center' })).toHaveAttribute(
+    'href',
+    '/de/voting-center',
+  );
   expect(
     screen.getByRole('link', { name: 'Claim a DRep profile' }),
   ).toHaveAttribute('href', '/de/dreps/list');

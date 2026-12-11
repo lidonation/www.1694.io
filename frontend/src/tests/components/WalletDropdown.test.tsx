@@ -213,6 +213,9 @@ test('verified owner sees localized destinations, shortened address and the corr
     within(menu).getByRole('menuitem', { name: 'Write a note' }),
   ).toHaveAttribute('href', '/en/dreps/workflow/notes/new?drep=drep1profile');
   expect(
+    within(menu).getByRole('menuitem', { name: 'Voting Center' }),
+  ).toHaveAttribute('href', '/en/voting-center');
+  expect(
     within(menu).getByRole('menuitem', { name: 'My voter page' }),
   ).toHaveAttribute('href', '/en/voters/drep1voter');
   const last = within(menu).getAllByRole('menuitem').at(-1)!;

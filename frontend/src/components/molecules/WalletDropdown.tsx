@@ -196,6 +196,11 @@ export function WalletDropdown() {
                 <ReviewMenuText waiting={reviewWaiting} />,
                 '/review',
               )}
+            {destination(
+              'voting-center',
+              t('votingCenter'),
+              routes.votingCenter,
+            )}
             {isOwner && profileId && (
               <>
                 {destination(
