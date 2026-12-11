@@ -8,6 +8,7 @@ import {
 } from '../blockfrost/gateway-governance';
 import { canonicalActionId } from './action-id';
 import {
+  ACTIVITY_DELEGATIONS_PAGE,
   activityDelegationParameters,
   activityVoteParameters,
   GatewayActivity,
@@ -352,6 +353,23 @@ describe('gateway delegation events', () => {
       ],
       next: 'preview.d2',
     });
+  });
+
+  it('reads delegations at most fifty to a page', async () => {
+    const { service, read } = setup(
+      vi.fn().mockResolvedValue(envelope(page([delegation]))),
+    );
+    await service.delegations(
+      { category: 'delegation' },
+      { order: 'asc', limit: 100, after: 'preview.d1' },
+    );
+    expect(read).toHaveBeenCalledWith('activity/events', {
+      category: 'delegation',
+      order: 'asc',
+      limit: ACTIVITY_DELEGATIONS_PAGE,
+      after: 'preview.d1',
+    });
+    expect(ACTIVITY_DELEGATIONS_PAGE).toBe(50);
   });
 
   it('matches no delegation under an action or type filter', () => {

@@ -12,6 +12,11 @@ import { gatewayFailureReason } from './gateway-failure';
 
 /** The gateway's page-size cap for `activity/events`. */
 export const ACTIVITY_EVENTS_PAGE = 100;
+/**
+ * Delegation pages stay smaller: a full delegation page can outrun the
+ * gateway's per-statement read budget and answer `budget_exhausted`.
+ */
+export const ACTIVITY_DELEGATIONS_PAGE = 50;
 /** Open-epoch counts change with every block, so they are re-read after this. */
 const OPEN_EPOCH_MS = 60_000;
 /** A closed epoch's counts only change on a rollback across its end. */
@@ -177,11 +182,15 @@ export interface EventsPage {
   after?: string;
 }
 
-function pageQuery(parameters: ActivityVoteParameters, page: EventsPage) {
+function pageQuery(
+  parameters: ActivityVoteParameters,
+  page: EventsPage,
+  cap = ACTIVITY_EVENTS_PAGE,
+) {
   const query: Record<string, string | number> = {
     ...parameters,
     order: page.order,
-    limit: Math.min(Math.max(1, page.limit), ACTIVITY_EVENTS_PAGE),
+    limit: Math.min(Math.max(1, page.limit), cap),
   };
   if (page.after) query.after = page.after;
   else if (page.at !== undefined) query.at = page.at;
@@ -262,7 +271,7 @@ export class GatewayActivity {
     try {
       const answer = await this.chain.readGatewayGovernance<unknown>(
         'activity/events',
-        pageQuery(parameters, page),
+        pageQuery(parameters, page, ACTIVITY_DELEGATIONS_PAGE),
       );
       return {
         delegations: delegationsPage.parse(answer.data).items.map((event) => ({

@@ -1,5 +1,6 @@
 import { drepIdAliasKey } from '../governance/drep-stake.util';
 import {
+  ACTIVITY_DELEGATIONS_PAGE,
   ACTIVITY_EVENTS_PAGE,
   type ActivityDelegation,
   type ActivityVote,
@@ -12,9 +13,11 @@ interface Timed {
   id: string;
   time: number;
 }
-type ReadPage<T> = (
-  page: EventsPage,
-) => Promise<{ items: T[]; next: string | null }>;
+interface ReadPage<T> {
+  (page: EventsPage): Promise<{ items: T[]; next: string | null }>;
+  /** The largest page the route answers within its read budget. */
+  size?: number;
+}
 
 /** Feed order of events: time, then ID by code point (the feed's `COLLATE "C"`). */
 export const byTimeThenId = (a: Timed, b: Timed) =>
@@ -27,7 +30,7 @@ function anchorOf(after: string | undefined, at: number | undefined) {
   return {};
 }
 
-/** Pages one window may read in each direction; a head poll stops there. */
+/** Pages one window may read in each direction at the full page size; a head poll stops there. */
 export const VOTE_WINDOW_PAGES = 10;
 
 /**
@@ -68,14 +71,15 @@ async function collect<T extends Timed>(
   const { order, at, wanted, keep, counts, stop, fullPages } = options;
   const votes: T[] = [];
   if (wanted <= 0) return votes;
+  const size = read.size ?? ACTIVITY_EVENTS_PAGE;
   const limit =
-    Number.isFinite(wanted) && !fullPages
-      ? Math.min(wanted + 1, ACTIVITY_EVENTS_PAGE)
-      : ACTIVITY_EVENTS_PAGE;
+    Number.isFinite(wanted) && !fullPages ? Math.min(wanted + 1, size) : size;
+  // Smaller pages get more of them, so every route reaches as many events.
+  const maxPages = Math.ceil((VOTE_WINDOW_PAGES * ACTIVITY_EVENTS_PAGE) / size);
   let counted = 0;
   let edge: number | undefined;
   let after: string | undefined;
-  for (let pages = 0; pages < VOTE_WINDOW_PAGES; pages++) {
+  for (let pages = 0; pages < maxPages; pages++) {
     const page = await read({ order, limit, ...anchorOf(after, at) });
     for (const vote of page.items) {
       if (stop?.(vote)) return votes;
@@ -203,15 +207,17 @@ export const readVoteWindow = (
     options,
   );
 
-const delegationPages =
-  (
-    activity: GatewayActivity,
-    parameters: ActivityVoteParameters,
-  ): ReadPage<ActivityDelegation> =>
-  (page) =>
-    activity
-      .delegations(parameters, page)
-      .then(({ delegations, next }) => ({ items: delegations, next }));
+const delegationPages = (
+  activity: GatewayActivity,
+  parameters: ActivityVoteParameters,
+): ReadPage<ActivityDelegation> =>
+  Object.assign(
+    (page: EventsPage) =>
+      activity
+        .delegations(parameters, page)
+        .then(({ delegations, next }) => ({ items: delegations, next })),
+    { size: ACTIVITY_DELEGATIONS_PAGE },
+  );
 
 /** How the feed shows delegations: the minimum amount and whether small ones are grouped by UTC day. */
 export interface DelegationView {
