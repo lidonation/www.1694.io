@@ -1,6 +1,0 @@
-\set ON_ERROR_STOP on
-BEGIN;
-LOCK TABLE public.oauth IN ACCESS EXCLUSIVE MODE;
-DELETE FROM public.oauth;
-SELECT CURRENT_TIMESTAMP AS reset_at, COUNT(*) AS remaining FROM public.oauth;
-COMMIT;

@@ -1,6 +1,6 @@
 'use client';
 import { QUERY_KEYS } from '@/constants/queryKeys';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { convertDrepPhraseToCIP105 } from '@/lib';
 import { getDRepParticipation } from '@/services/requests/getDRepParticipation';
 import { DRepParticipation } from '../../types/api';
@@ -12,7 +12,7 @@ export const useGetDRepParticipationQuery = (voterId: string) => {
       const cip105Id = convertDrepPhraseToCIP105(voterId);
       return await getDRepParticipation(cip105Id);
     },
-    enabled: typeof window !== 'undefined' && !!voterId,
+    enabled: !!voterId,
     refetchOnWindowFocus: false,
   });
 

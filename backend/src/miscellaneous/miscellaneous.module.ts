@@ -1,12 +1,22 @@
+import { ActivityController } from '../activity/activity.controller';
+import { ActivityService } from '../activity/activity.service';
 import { Module } from '@nestjs/common';
 import { MiscellaneousController } from './miscellaneous.controller';
 import { MiscellaneousService } from './miscellaneous.service';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { KoiosModule } from 'src/koios/koios.module';
+import { GatewayActionsModule } from 'src/governance/gateway-actions.module';
 import { IpfsService } from 'src/ipfs/ipfs.service';
+import { DrepGatewayReads } from '../voter/drep-gateway-reads';
 
 @Module({
-  imports: [BlockfrostModule],
-  controllers: [MiscellaneousController],
-  providers: [MiscellaneousService, IpfsService],
+  imports: [BlockfrostModule, KoiosModule, GatewayActionsModule],
+  controllers: [MiscellaneousController, ActivityController],
+  providers: [
+    MiscellaneousService,
+    IpfsService,
+    ActivityService,
+    DrepGatewayReads,
+  ],
 })
 export class MiscellaneousModule {}

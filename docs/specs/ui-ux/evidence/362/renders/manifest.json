@@ -1,0 +1,2266 @@
+[
+  {
+    "name": "directory-375-dark",
+    "board": "6ede5d80-f339-5efd-9ce3-65fca921f6c2",
+    "status": "rendered",
+    "fit": [
+      {
+        "text": "Home / MBOs & Groups",
+        "w": 343,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "MBOs & Groups",
+        "w": 343,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "Explore who runs Cardano funding processes, how decisions are made, and where the money went.",
+        "w": 337,
+        "h": 86,
+        "actualHeight": 84
+      },
+      {
+        "text": "5 entries \u00b7 Inclusion is not endorsement",
+        "w": 343,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Search names",
+        "w": 93,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Search organisations and groups",
+        "w": 233,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "All kinds",
+        "w": 59,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "5 groups",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Group",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "AlphaGrowth",
+        "w": 295,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "Lump sum up front",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Programme releases are not recipient payments.",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano PRIME",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Dates not yet confirmed",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "120M ada received",
+        "w": 295,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Source: Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore AlphaGrowth \u2192",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Group",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Amaru",
+        "w": 295,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "Per proposal on chain",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "A project of: PRAGMA",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Amaru treasury withdrawal 2025",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Dates not yet confirmed",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "1.50M ada awarded",
+        "w": 295,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Source: Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore Amaru \u2192",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "DAO",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Cardano Builder DAO",
+        "w": 295,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "Lump sum up front",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "One member, one vote.",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Round 2",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Dates not yet confirmed",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "12M ada received",
+        "w": 295,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Source: Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore Cardano Builder DAO \u2192",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "MBO",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Intersect",
+        "w": 295,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "Per proposal on chain",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "DRep poll, then on-chain treasury actions.",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "2025 Cardano budget",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Closed \u00b7 1 Apr\u20135 May 2025",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "270.53M ada awarded",
+        "w": 295,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Source: Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore Intersect \u2192",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "MBO",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "PRAGMA",
+        "w": 295,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "No funding process of its own",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Open-source Cardano software. Related project: Amaru.",
+        "w": 295,
+        "h": 42,
+        "actualHeight": 40
+      },
+      {
+        "text": "Cycles and funding totals: not applicable",
+        "w": 295,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Source: pragma.io/about \u00b7 19 Nov 2026",
+        "w": 295,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore PRAGMA \u2192",
+        "w": 295,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Figures are historical, source-specific records\u2014not a combined total. Administration can overlap.",
+        "w": 343,
+        "h": 42,
+        "actualHeight": 40
+      },
+      {
+        "text": "Cardano Voltaire Governance & Treasury Explorer",
+        "w": 300,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Explore",
+        "w": 53,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "DReps",
+        "w": 44,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Off-chain proposals",
+        "w": 125,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "On-chain actions",
+        "w": 109,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Analytics",
+        "w": 61,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Pulse",
+        "w": 39,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "About DReps",
+        "w": 84,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "CIP-1694",
+        "w": 59,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Notes",
+        "w": 41,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "MBOs & Groups",
+        "w": 99,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano Entities",
+        "w": 107,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Elsewhere",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "GovTool \u2197",
+        "w": 68,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano \u2197",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Intersect \u2197",
+        "w": 71,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Catalyst Explorer \u2197",
+        "w": 120,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Project",
+        "w": 51,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Lido Nation \u2197",
+        "w": 88,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Source code \u2197",
+        "w": 92,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "An independent public record. Not affiliated with GovTool.",
+        "w": 343,
+        "h": 18,
+        "actualHeight": 16
+      }
+    ]
+  },
+  {
+    "name": "directory-1280-light",
+    "board": "a1ea2b7a-8867-51f2-95bd-bd7c663bb3c4",
+    "status": "rendered",
+    "fit": [
+      {
+        "text": "Home / MBOs & Groups",
+        "w": 1200,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "MBOs & Groups",
+        "w": 1200,
+        "h": 46,
+        "actualHeight": 46
+      },
+      {
+        "text": "Explore who runs Cardano funding processes, how decisions are made, and where the money went.",
+        "w": 1200,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "5 entries \u00b7 Inclusion is not endorsement",
+        "w": 1200,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Search names",
+        "w": 93,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Search organisations and groups",
+        "w": 233,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "All kinds",
+        "w": 59,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "5 groups",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Group",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "AlphaGrowth",
+        "w": 540,
+        "h": 32,
+        "actualHeight": 31
+      },
+      {
+        "text": "Lump sum up front",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Programme releases are not recipient payments.",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano PRIME",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Dates not yet confirmed",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "120M ada received",
+        "w": 540,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Source: Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore AlphaGrowth \u2192",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Group",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Amaru",
+        "w": 540,
+        "h": 32,
+        "actualHeight": 31
+      },
+      {
+        "text": "Per proposal on chain",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "A project of: PRAGMA",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Amaru treasury withdrawal 2025",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Dates not yet confirmed",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "1.50M ada awarded",
+        "w": 540,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Source: Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore Amaru \u2192",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "DAO",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Cardano Builder DAO",
+        "w": 540,
+        "h": 32,
+        "actualHeight": 31
+      },
+      {
+        "text": "Lump sum up front",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "One member, one vote.",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Round 2",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Dates not yet confirmed",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "12M ada received",
+        "w": 540,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Source: Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore Cardano Builder DAO \u2192",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "MBO",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Intersect",
+        "w": 540,
+        "h": 32,
+        "actualHeight": 31
+      },
+      {
+        "text": "Per proposal on chain",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "DRep poll, then on-chain treasury actions.",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "2025 Cardano budget",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Closed \u00b7 1 Apr\u20135 May 2025",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "270.53M ada awarded",
+        "w": 540,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Source: Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore Intersect \u2192",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "MBO",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "PRAGMA",
+        "w": 540,
+        "h": 32,
+        "actualHeight": 31
+      },
+      {
+        "text": "No funding process of its own",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Open-source Cardano software. Related project: Amaru.",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cycles and funding totals: not applicable",
+        "w": 540,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Source: pragma.io/about \u00b7 19 Nov 2026",
+        "w": 540,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Explore PRAGMA \u2192",
+        "w": 540,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Figures are historical, source-specific records\u2014not a combined total. Administration can overlap.",
+        "w": 1200,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "DReps",
+        "w": 51,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Proposals",
+        "w": 77,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Analytics",
+        "w": 71,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Pulse",
+        "w": 45,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Learn",
+        "w": 46,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Cardano Voltaire Governance & Treasury Explorer",
+        "w": 284,
+        "h": 40,
+        "actualHeight": 40
+      },
+      {
+        "text": "Explore",
+        "w": 53,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "DReps",
+        "w": 44,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Off-chain proposals",
+        "w": 125,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "On-chain actions",
+        "w": 109,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Analytics",
+        "w": 61,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Pulse",
+        "w": 39,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "About DReps",
+        "w": 84,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "CIP-1694",
+        "w": 59,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Notes",
+        "w": 41,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "MBOs & Groups",
+        "w": 99,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano Entities",
+        "w": 107,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Elsewhere",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "GovTool \u2197",
+        "w": 68,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano \u2197",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Intersect \u2197",
+        "w": 71,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Catalyst Explorer \u2197",
+        "w": 120,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Project",
+        "w": 51,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Lido Nation \u2197",
+        "w": 88,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Source code \u2197",
+        "w": 92,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "An independent public record. Not affiliated with GovTool.",
+        "w": 1200,
+        "h": 18,
+        "actualHeight": 16
+      }
+    ]
+  },
+  {
+    "name": "alphagrowth-375-light",
+    "board": "16f778a1-b4fd-594c-aa47-42dd2fe18031",
+    "status": "rendered",
+    "fit": [
+      {
+        "text": "Home / MBOs & Groups / AlphaGrowth",
+        "w": 343,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "AlphaGrowth",
+        "w": 343,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "Group",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Identity, official links and organisation details \u2192",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Funding process",
+        "w": 343,
+        "h": 34,
+        "actualHeight": 32
+      },
+      {
+        "text": "Lump sum up front",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "One treasury withdrawal funds Cardano PRIME. Its five-member Operating Group decides releases. Releases to the programme do not establish payments to recipients.",
+        "w": 303,
+        "h": 98,
+        "actualHeight": 96
+      },
+      {
+        "text": "Cycle dates are not yet confirmed",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Historical research names Cardano PRIME, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
+        "w": 297,
+        "h": 98,
+        "actualHeight": 96
+      },
+      {
+        "text": "Historical funding record",
+        "w": 343,
+        "h": 34,
+        "actualHeight": 32
+      },
+      {
+        "text": "120M ada received",
+        "w": 343,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "Read 19 November 2026 \u00b7 Cardano mainnet and the group\u2019s published record. This is not a current-cycle total.",
+        "w": 340,
+        "h": 42,
+        "actualHeight": 40
+      },
+      {
+        "text": "Recipient distributions not verified",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Not published is not zero. Read the source comparison before using this figure.",
+        "w": 303,
+        "h": 50,
+        "actualHeight": 48
+      },
+      {
+        "text": "Link the organisation\u2019s wallet \u2192",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Sources and coverage",
+        "w": 343,
+        "h": 34,
+        "actualHeight": 32
+      },
+      {
+        "text": "Research snapshot: 19 November 2026. Financial attribution is curated; it is not an identity claim or endorsement. Missing records remain explicit.",
+        "w": 343,
+        "h": 74,
+        "actualHeight": 72
+      },
+      {
+        "text": "All MBOs & Groups \u2192",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Cardano Voltaire Governance & Treasury Explorer",
+        "w": 300,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Explore",
+        "w": 53,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "DReps",
+        "w": 44,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Off-chain proposals",
+        "w": 125,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "On-chain actions",
+        "w": 109,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Analytics",
+        "w": 61,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Pulse",
+        "w": 39,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "About DReps",
+        "w": 84,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "CIP-1694",
+        "w": 59,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Notes",
+        "w": 41,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "MBOs & Groups",
+        "w": 99,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano Entities",
+        "w": 107,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Elsewhere",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "GovTool \u2197",
+        "w": 68,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano \u2197",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Intersect \u2197",
+        "w": 71,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Catalyst Explorer \u2197",
+        "w": 120,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Project",
+        "w": 51,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Lido Nation \u2197",
+        "w": 88,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Source code \u2197",
+        "w": 92,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "An independent public record. Not affiliated with GovTool.",
+        "w": 343,
+        "h": 18,
+        "actualHeight": 16
+      }
+    ]
+  },
+  {
+    "name": "intersect-375-dark",
+    "board": "40789314-6748-534f-940b-60c6f94b4c3c",
+    "status": "rendered",
+    "fit": [
+      {
+        "text": "Home / MBOs & Groups / Intersect",
+        "w": 343,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Intersect",
+        "w": 343,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "MBO",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Identity, official links and organisation details \u2192",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Funding process",
+        "w": 343,
+        "h": 34,
+        "actualHeight": 32
+      },
+      {
+        "text": "Per proposal on chain",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Each proposal, or a bundle of proposals, becomes its own governance action. Off-chain selection and on-chain approval are separate decisions.",
+        "w": 300,
+        "h": 98,
+        "actualHeight": 96
+      },
+      {
+        "text": "Funding cycle",
+        "w": 343,
+        "h": 34,
+        "actualHeight": 32
+      },
+      {
+        "text": "2025 Cardano budget",
+        "w": 139,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Closed \u00b7 1 April\u20135 May 2025",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Historical snapshot \u00b7 research read 19 November 2026",
+        "w": 343,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Through the funding process",
+        "w": 343,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "Off chain \u2192 On chain",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Applications \u2192 Committee review \u2192 DRep poll \u2192 Budget mandate \u2192 Treasury actions \u2192 Milestone payments. A closed cycle keeps its final record; payment records name their own observation date.",
+        "w": 285,
+        "h": 122,
+        "actualHeight": 120
+      },
+      {
+        "text": "How proposals were decided",
+        "w": 343,
+        "h": 30,
+        "actualHeight": 28
+      },
+      {
+        "text": "DReps answered an off-chain poll, weighted by stake. In 2025 the threshold was over 50%. This poll is not the on-chain vote on a treasury action.",
+        "w": 337,
+        "h": 74,
+        "actualHeight": 72
+      },
+      {
+        "text": "Where the money went",
+        "w": 343,
+        "h": 34,
+        "actualHeight": 32
+      },
+      {
+        "text": "Received from treasury",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Not separately reconciled \u00b7 Do not substitute the awarded total.",
+        "w": 303,
+        "h": 50,
+        "actualHeight": 48
+      },
+      {
+        "text": "Awarded",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "270.53M ada \u00b7 Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 297,
+        "h": 50,
+        "actualHeight": 48
+      },
+      {
+        "text": "Distributed to vendors",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "215.56M ada \u00b7 Treasury contracts \u00b7 19 Nov 2026",
+        "w": 303,
+        "h": 50,
+        "actualHeight": 48
+      },
+      {
+        "text": "Returned to treasury",
+        "w": 303,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "23,063,600 ada \u00b7 2 return transactions \u00b7 19 Nov 2026",
+        "w": 300,
+        "h": 50,
+        "actualHeight": 48
+      },
+      {
+        "text": "Return amounts are attributable to the cycle, not to one Intersect proposal. Stablecoin work is reported as milestones completed; currency amounts stay in the detail.",
+        "w": 340,
+        "h": 82,
+        "actualHeight": 80
+      },
+      {
+        "text": "Mandate action",
+        "w": 343,
+        "h": 34,
+        "actualHeight": 32
+      },
+      {
+        "text": "2025 Cardano Blockchain Ecosystem Budget",
+        "w": 303,
+        "h": 54,
+        "actualHeight": 52
+      },
+      {
+        "text": "Info action \u00b7 an on-chain signal, not an enacted treasury withdrawal. The budget mandate and subsequent treasury actions are separate records.",
+        "w": 303,
+        "h": 98,
+        "actualHeight": 96
+      },
+      {
+        "text": "View the action \u2192",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "View this cycle\u2019s proposals \u2192",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "39 of 194 proposals reached the chain; 37 enacted. The remaining off-chain proposals were not all imported in this historical research.",
+        "w": 337,
+        "h": 62,
+        "actualHeight": 60
+      },
+      {
+        "text": "Sources and coverage",
+        "w": 343,
+        "h": 34,
+        "actualHeight": 32
+      },
+      {
+        "text": "Research snapshot: 19 November 2026. Financial attribution is curated; it is not an identity claim or endorsement. Missing records remain explicit.",
+        "w": 343,
+        "h": 74,
+        "actualHeight": 72
+      },
+      {
+        "text": "All MBOs & Groups \u2192",
+        "w": 343,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Cardano Voltaire Governance & Treasury Explorer",
+        "w": 300,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Explore",
+        "w": 53,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "DReps",
+        "w": 44,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Off-chain proposals",
+        "w": 125,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "On-chain actions",
+        "w": 109,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Analytics",
+        "w": 61,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Pulse",
+        "w": 39,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "About DReps",
+        "w": 84,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "CIP-1694",
+        "w": 59,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Notes",
+        "w": 41,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "MBOs & Groups",
+        "w": 99,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano Entities",
+        "w": 107,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Elsewhere",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "GovTool \u2197",
+        "w": 68,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano \u2197",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Intersect \u2197",
+        "w": 71,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Catalyst Explorer \u2197",
+        "w": 120,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Project",
+        "w": 51,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Lido Nation \u2197",
+        "w": 88,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Source code \u2197",
+        "w": 92,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "An independent public record. Not affiliated with GovTool.",
+        "w": 343,
+        "h": 18,
+        "actualHeight": 16
+      }
+    ]
+  },
+  {
+    "name": "intersect-1280-light",
+    "board": "2588117a-1c62-5e8c-97aa-b0688986014e",
+    "status": "rendered",
+    "fit": [
+      {
+        "text": "Home / MBOs & Groups / Intersect",
+        "w": 1200,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Intersect",
+        "w": 1200,
+        "h": 46,
+        "actualHeight": 46
+      },
+      {
+        "text": "MBO",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Identity, official links and organisation details \u2192",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Funding process",
+        "w": 1200,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "Per proposal on chain",
+        "w": 1160,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Each proposal, or a bundle of proposals, becomes its own governance action. Off-chain selection and on-chain approval are separate decisions.",
+        "w": 1160,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Funding cycle",
+        "w": 1200,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "2025 Cardano budget",
+        "w": 139,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Closed \u00b7 1 April\u20135 May 2025",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Historical snapshot \u00b7 research read 19 November 2026",
+        "w": 1200,
+        "h": 18,
+        "actualHeight": 16
+      },
+      {
+        "text": "Through the funding process",
+        "w": 1200,
+        "h": 32,
+        "actualHeight": 31
+      },
+      {
+        "text": "Off chain \u2192 On chain",
+        "w": 1160,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Applications \u2192 Committee review \u2192 DRep poll \u2192 Budget mandate \u2192 Treasury actions \u2192 Milestone payments. A closed cycle keeps its final record; payment records name their own observation date.",
+        "w": 1160,
+        "h": 50,
+        "actualHeight": 48
+      },
+      {
+        "text": "How proposals were decided",
+        "w": 1200,
+        "h": 32,
+        "actualHeight": 31
+      },
+      {
+        "text": "DReps answered an off-chain poll, weighted by stake. In 2025 the threshold was over 50%. This poll is not the on-chain vote on a treasury action.",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Where the money went",
+        "w": 1200,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "Received from treasury",
+        "w": 1160,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Not separately reconciled \u00b7 Do not substitute the awarded total.",
+        "w": 1160,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Awarded",
+        "w": 1160,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "270.53M ada \u00b7 Cardano mainnet \u00b7 19 Nov 2026",
+        "w": 1160,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Distributed to vendors",
+        "w": 1160,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "215.56M ada \u00b7 Treasury contracts \u00b7 19 Nov 2026",
+        "w": 1160,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Returned to treasury",
+        "w": 1160,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "23,063,600 ada \u00b7 2 return transactions \u00b7 19 Nov 2026",
+        "w": 1160,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Return amounts are attributable to the cycle, not to one Intersect proposal. Stablecoin work is reported as milestones completed; currency amounts stay in the detail.",
+        "w": 1200,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Mandate action",
+        "w": 1200,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "2025 Cardano Blockchain Ecosystem Budget",
+        "w": 1160,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "Info action \u00b7 an on-chain signal, not an enacted treasury withdrawal. The budget mandate and subsequent treasury actions are separate records.",
+        "w": 1160,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "View the action \u2192",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "View this cycle\u2019s proposals \u2192",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "39 of 194 proposals reached the chain; 37 enacted. The remaining off-chain proposals were not all imported in this historical research.",
+        "w": 1200,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "Sources and coverage",
+        "w": 1200,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "Research snapshot: 19 November 2026. Financial attribution is curated; it is not an identity claim or endorsement. Missing records remain explicit.",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "All MBOs & Groups \u2192",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "DReps",
+        "w": 51,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Proposals",
+        "w": 77,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Analytics",
+        "w": 71,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Pulse",
+        "w": 45,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Learn",
+        "w": 46,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Cardano Voltaire Governance & Treasury Explorer",
+        "w": 284,
+        "h": 40,
+        "actualHeight": 40
+      },
+      {
+        "text": "Explore",
+        "w": 53,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "DReps",
+        "w": 44,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Off-chain proposals",
+        "w": 125,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "On-chain actions",
+        "w": 109,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Analytics",
+        "w": 61,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Pulse",
+        "w": 39,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "About DReps",
+        "w": 84,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "CIP-1694",
+        "w": 59,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Notes",
+        "w": 41,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "MBOs & Groups",
+        "w": 99,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano Entities",
+        "w": 107,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Elsewhere",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "GovTool \u2197",
+        "w": 68,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano \u2197",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Intersect \u2197",
+        "w": 71,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Catalyst Explorer \u2197",
+        "w": 120,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Project",
+        "w": 51,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Lido Nation \u2197",
+        "w": 88,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Source code \u2197",
+        "w": 92,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "An independent public record. Not affiliated with GovTool.",
+        "w": 1200,
+        "h": 18,
+        "actualHeight": 16
+      }
+    ]
+  },
+  {
+    "name": "pragma-1280-light",
+    "board": "8229e5b0-2f76-52f9-b7d0-935ba5e09333",
+    "status": "rendered",
+    "fit": [
+      {
+        "text": "Home / MBOs & Groups / PRAGMA",
+        "w": 1200,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "PRAGMA",
+        "w": 1200,
+        "h": 46,
+        "actualHeight": 46
+      },
+      {
+        "text": "MBO",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Identity, official links and organisation details \u2192",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Funding process",
+        "w": 1200,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "No funding process of its own",
+        "w": 1160,
+        "h": 28,
+        "actualHeight": 26
+      },
+      {
+        "text": "PRAGMA does not receive, administer or deploy project funding. Its projects have separate funding records.",
+        "w": 1160,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Explore Amaru \u2192",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "Sources and coverage",
+        "w": 1200,
+        "h": 38,
+        "actualHeight": 37
+      },
+      {
+        "text": "Research snapshot: 19 November 2026. Financial attribution is curated; it is not an identity claim or endorsement. Missing records remain explicit.",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "All MBOs & Groups \u2192",
+        "w": 1200,
+        "h": 26,
+        "actualHeight": 24
+      },
+      {
+        "text": "DReps",
+        "w": 51,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Proposals",
+        "w": 77,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Analytics",
+        "w": 71,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Pulse",
+        "w": 45,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Learn",
+        "w": 46,
+        "h": 24,
+        "actualHeight": 24
+      },
+      {
+        "text": "Cardano Voltaire Governance & Treasury Explorer",
+        "w": 284,
+        "h": 40,
+        "actualHeight": 40
+      },
+      {
+        "text": "Explore",
+        "w": 53,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "DReps",
+        "w": 44,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Off-chain proposals",
+        "w": 125,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "On-chain actions",
+        "w": 109,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Analytics",
+        "w": 61,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Pulse",
+        "w": 39,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "About DReps",
+        "w": 84,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "CIP-1694",
+        "w": 59,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Notes",
+        "w": 41,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "MBOs & Groups",
+        "w": 99,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano Entities",
+        "w": 107,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Elsewhere",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "GovTool \u2197",
+        "w": 68,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Cardano \u2197",
+        "w": 70,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Intersect \u2197",
+        "w": 71,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Catalyst Explorer \u2197",
+        "w": 120,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Project",
+        "w": 51,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Lido Nation \u2197",
+        "w": 88,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Source code \u2197",
+        "w": 92,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "An independent public record. Not affiliated with GovTool.",
+        "w": 1200,
+        "h": 18,
+        "actualHeight": 16
+      }
+    ]
+  },
+  {
+    "name": "ada-actions-mobile-dark",
+    "board": "3f159897-ae2b-587f-9bea-26657d87ea1b",
+    "status": "rendered",
+    "fit": [
+      {
+        "text": "\u20b3 1,850,000",
+        "w": 102,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "\u20b3 96,817,000",
+        "w": 111,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "Lower the DRep deposit from \u20b3 500 to \u20b3 250",
+        "w": 297,
+        "h": 50,
+        "actualHeight": 50
+      },
+      {
+        "text": "\u20b3 120,000,000",
+        "w": 120,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "East Africa developer education programme: treasury withdrawal of \u20b3 1,850,000",
+        "w": 303,
+        "h": 74,
+        "actualHeight": 74
+      },
+      {
+        "text": "\u20b3 1,850,000",
+        "w": 102,
+        "h": 22,
+        "actualHeight": 21
+      }
+    ]
+  },
+  {
+    "name": "ada-action-desktop-light",
+    "board": "c8b494c3-e7f3-500d-a01d-aaa0d03c6884",
+    "status": "rendered",
+    "fit": [
+      {
+        "text": "Withdraw \u20b32,162,096 for Midgard - Optimistic Rollups administer\u2026",
+        "w": 422,
+        "h": 21,
+        "actualHeight": 20
+      },
+      {
+        "text": "Withdraw \u20b32,162,096 for Midgard - Optimistic Rollups administered by Intersect",
+        "w": 900,
+        "h": 90,
+        "actualHeight": 92
+      },
+      {
+        "text": "\u20b3 312.40M",
+        "w": 85,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "\u20b3 198.07M",
+        "w": 85,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "\u20b3 96.11M",
+        "w": 76,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "\u20b3 74.50M",
+        "w": 76,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "\u20b3 41.87M",
+        "w": 76,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "\u20b3 2,162,096",
+        "w": 130,
+        "h": 28,
+        "actualHeight": 27
+      },
+      {
+        "text": "\u20b3 1,823,371",
+        "w": 130,
+        "h": 28,
+        "actualHeight": 27
+      },
+      {
+        "text": "\u20b3 1,823,371",
+        "w": 88,
+        "h": 18,
+        "actualHeight": 17
+      },
+      {
+        "text": "\u20b3 0",
+        "w": 29,
+        "h": 18,
+        "actualHeight": 17
+      },
+      {
+        "text": "\u20b3 338,725",
+        "w": 73,
+        "h": 18,
+        "actualHeight": 17
+      },
+      {
+        "text": "\u20b3 0",
+        "w": 29,
+        "h": 18,
+        "actualHeight": 17
+      },
+      {
+        "text": "\u20b3 0",
+        "w": 29,
+        "h": 18,
+        "actualHeight": 17
+      },
+      {
+        "text": "Awarded \u20b3 2,162,096. Read from vendor contract EC-0001-25. The link from the governance action to the contract was matched by project code and title: neither source states it.",
+        "w": 680,
+        "h": 34,
+        "actualHeight": 33
+      },
+      {
+        "text": "\u20b3 2,162,096",
+        "w": 102,
+        "h": 22,
+        "actualHeight": 21
+      },
+      {
+        "text": "Withdraw \u20b32,162,096 for Midgard - Optimistic Rollups administered by Intersect",
+        "w": 680,
+        "h": 22,
+        "actualHeight": 20
+      },
+      {
+        "text": "\u20b3 100,000",
+        "w": 85,
+        "h": 22,
+        "actualHeight": 21
+      }
+    ]
+  }
+]

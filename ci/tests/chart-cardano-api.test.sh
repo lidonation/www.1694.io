@@ -8,38 +8,93 @@ cp -R "$here/../../chart" "$tmp/chart"
 # Existing environment entries must not shadow the explicitly selected route/key.
 printf 'CARDANO_API_URL=https://public.example/api/v0\nCARDANO_API_PROJECT_ID=gateway-key\n' > "$tmp/chart/backend_env"
 printf 'CARDANO_API_URL=https://wrong.example/api/v0\nCARDANO_API_PROJECT_ID=wrong-key\n' > "$tmp/chart/queue_env"
-touch "$tmp/chart/frontend_env" "$tmp/chart/global_env"
+# Old file variables must not override the switch or leak it to the queue.
+for env_file in backend frontend global queue; do
+  printf 'TREASURY_DREP_TURNOUT_ENABLED=legacy\n' >> "$tmp/chart/${env_file}_env"
+done
 render() {
   helm template www-1694 "$tmp/chart" \
     --set-string ipfs.clusterApiUrl=dummy,ipfs.clusterApiUser=dummy,ipfs.clusterApiPassword=dummy,ipfs.gatewayUrl=dummy "$@"
 }
+document() {
+  awk -v src="www-1694/templates/$2" '/^---$/{p=0} /^# Source: /{p=($3==src)} p' "$1"
+}
+assert_turnout() {
+  input=$1
+  expected=$2
+  document "$input" configmap.analytics.yaml > "$tmp/analytics"
+  grep -Fx 'kind: ConfigMap' "$tmp/analytics" > /dev/null
+  grep -Fx '  name: "www-1694-analytics"' "$tmp/analytics" > /dev/null
+  grep -Fx "  TREASURY_DREP_TURNOUT_ENABLED: \"$expected\"" "$tmp/analytics" > /dev/null
+  test "$(grep -c 'TREASURY_DREP_TURNOUT_ENABLED' "$input")" -eq 1
+  for app in frontend backend; do
+    document "$input" "deployment.$app.yaml" > "$tmp/deployment"
+    # The chart flag must come after the Secrets in the app container's envFrom.
+    if ! awk '
+      /^          [a-zA-Z]/{in_env_from=($1=="envFrom:")}
+      in_env_from && /^            - /{ref=$2; name=""}
+      in_env_from && /^                name: /{name=$2}
+      END{exit !(ref=="configMapRef:" && name=="\"www-1694-analytics\"")}
+    ' "$tmp/deployment"; then
+      echo "$app must load the analytics ConfigMap last in envFrom" >&2
+      exit 1
+    fi
+    grep -E '^        checksum/analytics: "[a-f0-9]{64}"$' "$tmp/deployment"
+  done
+  document "$input" deployment.queue.yaml > "$tmp/queue"
+  if grep -F 'www-1694-analytics' "$tmp/queue"; then
+    echo 'Queue must not source the analytics ConfigMap' >&2; exit 1
+  fi
+}
 for network in preview mainnet; do
-  set --
-  if [ "$network" = mainnet ]; then set -- -f "$tmp/chart/values.prod.yaml"; fi
+  set -- -f "$tmp/chart/values.contabo.yaml"
+  if [ "$network" = mainnet ]; then set -- -f "$tmp/chart/values.prod.yaml" "$@"; fi
   render "$@" > "$tmp/out"
   for component in backend queue; do
-    awk -v src="www-1694/templates/deployment.$component.yaml" '/^# Source: /{p=($3==src)} p' "$tmp/out" > "$tmp/deployment"
+    document "$tmp/out" "deployment.$component.yaml" > "$tmp/deployment"
+    grep -A1 'name: CARDANO_NETWORK$' "$tmp/deployment" | grep -qF "value: \"$network\"" || {
+      echo "$component must run on the chart's $network network" >&2; exit 1
+    }
     grep -A1 'name: CARDANO_API_URL$' "$tmp/deployment" | grep -F "http://koios-gateway-$network-koios-gateway.koios-gateway.svc.cluster.local/api/v0" > /dev/null
+    mode=application; if [ "$network" = preview ]; then mode=gateway-egress; fi
+    grep -A1 'name: CARDANO_QUOTA_ACCOUNTING$' "$tmp/deployment" | grep -qF "value: \"$mode\""
     grep -A5 'name: CARDANO_API_PROJECT_ID$' "$tmp/deployment" > "$tmp/keyref"
     grep -F 'valueFrom:' "$tmp/keyref" > /dev/null
     grep -F 'name: www-1694-backend-secrets' "$tmp/keyref" > /dev/null
     grep -F 'key: CARDANO_API_PROJECT_ID' "$tmp/keyref" > /dev/null
     if grep -F 'optional: true' "$tmp/keyref"; then echo 'Gateway key must not be optional' >&2; exit 1; fi
   done
-  awk '/^# Source: /{p=($3=="www-1694/templates/deployment.frontend.yaml")} p' "$tmp/out" > "$tmp/frontend"
+  document "$tmp/out" deployment.frontend.yaml > "$tmp/frontend"
   if grep -E 'CARDANO_API_|backend-secrets|queue-secrets|koios-gateway' "$tmp/frontend"; then
     echo 'Gateway configuration leaked to frontend' >&2; exit 1
   fi
+  assert_turnout "$tmp/out" true > "$tmp/on-checksums"
+  render "$@" --set analytics.treasuryDRepTurnoutEnabled=false > "$tmp/off"
+  assert_turnout "$tmp/off" false > "$tmp/off-checksums"
+  # Both fixed-image pod templates must change when the switch is flipped.
+  paste "$tmp/on-checksums" "$tmp/off-checksums" | awk '$2==$4{exit 1} END{if (NR!=2) exit 1}'
 done
+if render --set-string analytics.treasuryDRepTurnoutEnabled=true > "$tmp/out" 2>&1; then
+  echo 'Accepted non-boolean Treasury turnout setting' >&2; exit 1
+fi
+grep -F 'treasuryDRepTurnoutEnabled' "$tmp/out" > /dev/null
+# Reusing old values without the new setting must not silently enable turnout.
+render --set analytics=null > "$tmp/off"
+assert_turnout "$tmp/off" false > /dev/null
 for network in '' invalid 'https://cardanoapis.2lovelaces.com' 'mainnet/api/v0'; do
   if render --set-string "cardanoApi.network=$network" > "$tmp/out" 2>&1; then
     echo "Accepted invalid gateway network: $network" >&2; exit 1
   fi
   grep -F 'cardanoApi.network must be preview or mainnet' "$tmp/out" > /dev/null
 done
+# Removing the opt-in is a rollback, not an unlimited fallback.
+render --set cardanoApi.gatewayEgressNetworks=null > "$tmp/off"
+for component in backend queue; do
+  document "$tmp/off" "deployment.$component.yaml" | grep -A1 'name: CARDANO_QUOTA_ACCOUNTING$' | grep -qF 'value: "application"'
+done
 # Legacy releases upgraded using --reuse-values should fail with actionable guidance.
 if render --set cardanoApi=null > "$tmp/out" 2>&1; then
   echo 'Missing network was silently accepted' >&2; exit 1
 fi
 grep -F 'cardanoApi.network must be preview or mainnet' "$tmp/out" > /dev/null
-echo 'chart-cardano-api: preview/mainnet routing, key references, frontend isolation and validation passed'
+echo 'chart-cardano-api: preview/mainnet routing, key references, frontend isolation and turnout settings passed'

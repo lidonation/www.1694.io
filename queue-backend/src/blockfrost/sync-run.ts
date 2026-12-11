@@ -192,7 +192,6 @@ export async function runBatch<T>(
           [job.data.cardanoRunId, new Date(e.retryAt), e.reason],
         );
       if (runner.isTransactionActive) await runner.commitTransaction();
-      locked = false;
       return await delayBatch(job, token, e);
     }
     throw e;

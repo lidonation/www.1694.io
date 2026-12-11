@@ -1,6 +1,35 @@
 # Cardano quota fix: rollout and verification
 
-## Root cause and affected workers
+## Current routing: charge the provider, not the gateway request
+
+The chart selects `CARDANO_QUOTA_ACCOUNTING=gateway-egress` for the Preview
+API and queue. Only the exact private Service URL for `CARDANO_NETWORK` is
+accepted in that mode. Do not select it for a direct provider or a public
+proxy. Mainnet and installations without the setting retain `application`
+accounting, documented below.
+
+- A gateway dispatch no longer reserves a unit in the app database. Only the
+  gateway knows whether it answered from db-sync/cache, sent a Koios request,
+  or dispatched to Blockfrost. The shared 20,000/day credential allowance is
+  enforced immediately before Koios HTTP egress. Hosted Blockfrost limits are
+  separate. This does not change anonymous treasury reads or IPFS transport.
+- A provider refusal still defers the current operation/job, respecting
+  Retry-After; it does not open an app-wide circuit against unrelated reads.
+  Queue chunk limits, checkpoints, GET retry bounds, single-send submissions,
+  history concurrency/hourly caps and gateway overload protection remain.
+  Positive app daily/batch limits are not provider allowances in this mode;
+  zero retains its meaning as a stop switch. Do not remove the legacy settings.
+- Before running `app-preview`, verify the meter and both gateway images and
+  check the UTC-day ledger. After rollout, check **both** app images and the
+  effective mode. With the legacy rows exhausted, verify activity, home metrics
+  and DRep results contain data. Compare meter outcomes and ledger deltas for a
+  local read and a known outbound call, accounting for concurrent traffic.
+- Roll back by removing Preview from `cardanoApi.gatewayEgressNetworks` and
+  rolling both app components. The old ledger is untouched: it may immediately
+  refuse requests, and does not include traffic while egress accounting was on.
+  Never reset it to force admission. No database migration or grant is needed.
+
+## Legacy application accounting: root cause and affected workers
 
 A 402 was not an HTTP retry loop. Governance caught the failed delegator fetch and
 continued to the next DRep; its transport tried fallback for each failure except 404.
@@ -28,11 +57,10 @@ application database's environment:
 | `CARDANO_BATCH_DAILY_LIMIT` | Background allowance, default 0; must be <= total. Leave interactive headroom. |
 | `CARDANO_QUOTA_RESET_UTC_HOUR` | Explicit verified UTC hour 0–23; required when total > 0. No internal-gateway reset is assumed. |
 | `CARDANO_QUOTA_PRIMARY_SCOPE` | Provider quota group, default `shared`. |
-| `CARDANO_QUOTA_FALLBACK_SCOPE` | Keep `shared` unless upstream independence is verified. |
-| `CARDANO_QUOTA_IPFS_SCOPE` | Keep `shared` unless IPFS has a verified independent budget. |
 
 All attempts are conservatively charged, including the internal gateway, direct probes,
-IPFS, failed requests, retries and submissions. Different configured scopes still share
+failed requests, retries and submissions. Cluster IPFS requests are not provider requests:
+they are not charged, and their failures never defer Cardano requests. Different configured scopes still share
 the application's total/batch allowance. Identical credentials cannot have independent
 scopes. A 402 blocks its scope for at least 24 hours (or longer Retry-After), independent
 of the configured calendar boundary. A 429 honors Retry-After with a 60-second minimum;
@@ -115,11 +143,11 @@ quota reset.
 ## Local verification commands
 
 ```sh
-(cd queue-backend && yarn test --maxWorkers=6 && yarn build)
-(cd backend && yarn test --maxWorkers=6 && yarn tsc --project tsconfig.prod.json --noEmit)
+(cd queue-backend && pnpm test --maxWorkers=6 && pnpm build)
+(cd backend && pnpm test --maxWorkers=6 && pnpm exec tsc --project tsconfig.prod.json --noEmit)
 # Dedicated temporary local Postgres and Redis only:
-(cd queue-backend && QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres yarn ts-node test/quota.integration.ts)
-(cd queue-backend && QUOTA_TEST_REDIS_PORT=56439 yarn ts-node test/quota-bullmq.integration.ts)
+(cd queue-backend && QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres pnpm exec ts-node test/quota.integration.ts)
+(cd queue-backend && QUOTA_TEST_REDIS_PORT=56439 pnpm exec ts-node test/quota-bullmq.integration.ts)
 ```
 
 Integration tests create/drop only a uniquely named schema and uniquely named BullMQ

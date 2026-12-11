@@ -1,3 +1,11 @@
+import { EntityMessageDelivery } from './entity-messages/entity-message-delivery.service';
+import { EntityDetailsModule } from './entity-details/entity-details.module';
+import { DonorNamesModule } from './donor-names/donor-names.module';
+import { EntityClaimsModule } from './entity-claims/entity-claims.module';
+import { EntityWalletLinksModule } from './entity-wallet-links/entity-wallet-links.module';
+import { EntityDisputesModule } from './entity-disputes/entity-disputes.module';
+import { EntityReviewModule } from './entity-review/entity-review.module';
+import { EntityProfileModule } from './entity-registry/entity-profile.module';
 import { Module } from '@nestjs/common';
 import { DrepModule } from './drep/drep.module';
 import { NoteModule } from './note/note.module';
@@ -6,10 +14,15 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DbModule } from './db.module';
 import { HealthzModule } from './healthz/healthz.module';
 import { AuthModule } from './auth/auth.module';
+import { VotingCenterFeesModule } from './voting-center-fees/voting-center-fees.module';
+import { ActionSurveysModule } from './action-surveys/action-surveys.module';
+import { VotingCenterModule } from './voting-center/voting-center.module';
 import { VoterModule } from './voter/voter.module';
 import { CommentsModule } from './comments/comments.module';
 import { ReactionsModule } from './reactions/reactions.module';
 import { ProposalsModule } from './proposals/proposals.module';
+import { GovernanceActionsModule } from './governance-actions/governance-actions.module';
+import { ConstitutionModule } from './constitution/constitution.module';
 import { MiscellaneousModule } from './miscellaneous/miscellaneous.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
@@ -21,12 +34,18 @@ import { RepositoryModule } from './repository/repository.module';
 import { IpfsModule } from './ipfs/ipfs.module';
 import { GovernanceModule } from './governance/governance.module';
 import { JwtModule } from '@nestjs/jwt';
+import { validateEnv } from './common/validation/env.schema';
+import { HistoryModule } from './cip-history/history.module';
+import { AnalyticsModule } from './analytics/analytics.module';
+import { EntitiesModule } from './entity-registry/entities.module';
+import { FundingGroupsModule } from './funding-groups/funding-groups.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env', '.env.development', '.env.production'],
+      validate: validateEnv,
     }),
     HttpModule.register({
       timeout: 60000,
@@ -37,12 +56,23 @@ import { JwtModule } from '@nestjs/jwt';
       imports: [ConfigModule],
       inject: [ConfigService],
       global: true,
-      useFactory: async (configService: ConfigService) => ({
+      useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET', 'secretKey'),
         signOptions: { expiresIn: '1d' },
         global: true,
       }),
     }),
+    AnalyticsModule,
+    DonorNamesModule,
+    FundingGroupsModule,
+    EntityProfileModule,
+    EntityReviewModule,
+    EntityClaimsModule,
+    EntityWalletLinksModule,
+    EntityDetailsModule,
+    EntityDisputesModule,
+    EntitiesModule,
+    HistoryModule,
     DbModule,
     RepositoryModule,
     GovernanceModule,
@@ -51,10 +81,15 @@ import { JwtModule } from '@nestjs/jwt';
     AttachmentModule,
     HealthzModule,
     AuthModule,
+    VotingCenterFeesModule,
+    ActionSurveysModule,
+    VotingCenterModule,
     VoterModule,
     CommentsModule,
     ReactionsModule,
     ProposalsModule,
+    GovernanceActionsModule,
+    ConstitutionModule,
     MiscellaneousModule,
     NotificationsModule,
     BlockfrostModule,
@@ -64,6 +99,6 @@ import { JwtModule } from '@nestjs/jwt';
     QueueModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [EntityMessageDelivery],
 })
 export class AppModule {}

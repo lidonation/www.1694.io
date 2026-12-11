@@ -1,123 +1,127 @@
 'use client';
-import NewProfile from '@/components/organisms/NewProfile';
-import { ModalType, useModals, useWallet } from '@/context/globalContext';
-import { compareDRepIDs } from '@/lib';
-import { ProfileWorkflowStepKey } from '@/lib/enums';
-import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect } from 'react';
+import { PATHS } from '@/constants/paths';
+import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
+import { useAuth } from '@/context/authContext';
+import type { ProfileOwnership } from '@/hooks/profileOwnership.types';
+import { useProfileOwnership } from '@/hooks/useProfileOwnership';
+import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
+import { OwnershipBand } from '@/components/ownership/OwnershipBand';
+import { Button } from '@/components/ui/Button';
+import { isVotingOptionView } from '@/lib/drepDisplay';
+import { profileLookupId } from '@/lib/profileRoute';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 
-const Page = () => {
-  const {
-    wallet: { isConnected, dRepIdBech32 },
-    user: {
-      dRepClaimInfo: { dRepIDToClaimBech32, isCurrentOwnerOfDRepToClaim },
-      dRepProfilesClaimed,
-    },
-    setUserInfo,
-  } = useWallet();
-  const { openModal, closeModal } = useModals();
-  const isOwner =
-    isCurrentOwnerOfDRepToClaim ||
-    dRepProfilesClaimed?.some((drep) =>
-      compareDRepIDs(drep.claimedDRepBech32, dRepIDToClaimBech32),
-    );
+function EntryMessage({
+  kind,
+  drepId,
+  onRetry,
+}: {
+  kind: 'invalid' | 'unsupported' | 'unavailable' | 'loading';
+  drepId?: string;
+  onRetry?: () => void;
+}) {
+  const t = useTranslations('claimEntry');
+  return (
+    <div className="bg-surface-raised text-text-primary rounded-large flex w-full max-w-lg flex-col gap-4 p-6 wrap-anywhere">
+      <h1 className="type-title-sm">{t(`${kind}Title`)}</h1>
+      <p
+        className="type-body-small text-text-secondary"
+        role={kind === 'unavailable' ? 'alert' : 'status'}
+      >
+        {t(`${kind}Body`)}
+      </p>
+      <div className="flex flex-wrap gap-3">
+        {onRetry && <Button onClick={onRetry}>{t('retry')}</Button>}
+        <Button
+          variant="secondary"
+          href={drepId ? PATHS.drepProfile(drepId) : PATHS.drepList}
+        >
+          {t(drepId ? 'back' : 'browse')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function RegisteredClaimEntry({ drepId }: { drepId: string }) {
+  const ownership = useProfileOwnership(drepId);
   const router = useRouter();
-  const pathname = usePathname();
+  const { dRep, isDRepLoading, isDRepFetching, fetchError, refetch } =
+    useGetSingleDRepQuery(drepId);
+  // An in-flight read never admits the form, but a background refresh of an
+  // already admitted target must not unmount it and drop a picked image.
+  const [admitted, setAdmitted] = useState(false);
+  if (isDRepLoading || (isDRepFetching && !admitted))
+    return <EntryMessage kind="loading" drepId={drepId} />;
+  if (
+    fetchError?.response?.status === 404 ||
+    (!fetchError &&
+      dRep?.retired === true &&
+      ownership.state !== 'owner-claimed' &&
+      ownership.state !== 'checking' &&
+      // An ownership lookup failure is not evidence the owner never claimed; the band
+      // offers a retry instead of the not-registered step.
+      ownership.state !== 'unavailable')
+  )
+    return (
+      <NotDRepErrorModal
+        onConfirm={() => router.push(PATHS.drepProfile(drepId))}
+        onCancel={() => router.push(PATHS.drepProfile(drepId))}
+      />
+    );
+  if (
+    fetchError ||
+    !dRep ||
+    profileLookupId(dRep.view || '') !== profileLookupId(drepId) ||
+    typeof dRep.retired !== 'boolean'
+  )
+    return (
+      <EntryMessage
+        kind="unavailable"
+        drepId={drepId}
+        onRetry={() => void refetch()}
+      />
+    );
+  if (String(dRep.has_script) === 'true')
+    return <EntryMessage kind="unsupported" drepId={drepId} />;
+  if (dRep.retired && ownership.state === 'checking')
+    return <EntryMessage kind="loading" drepId={drepId} />;
+  if (!admitted) setAdmitted(true);
+  return <OwnedClaimEntry drepId={drepId} ownership={ownership} />;
+}
+
+function OwnedClaimEntry({
+  drepId,
+  ownership,
+}: {
+  drepId: string;
+  ownership: ProfileOwnership;
+}) {
+  const { requestSignIn } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (ownership.state === 'owner-claimed')
+      router.replace(PATHS.editDrepProfileFor(drepId));
+  }, [ownership.state, drepId, router]);
+  return (
+    <OwnershipBand
+      {...ownership}
+      drepId={drepId}
+      editHref={PATHS.editDrepProfileFor(drepId)}
+      onSignIn={() => requestSignIn({ kind: 'claim', drepId })}
+      onRetry={ownership.retry}
+    />
+  );
+}
+
+export default function Page() {
   const params = useSearchParams();
-
-  useEffect(() => {
-    if (
-      params.has('drep') &&
-      params.get('drep') !== '' &&
-      params.get('drep') !== null
-    ) {
-      setUserInfo({
-        dRepClaimInfo: {
-          dRepIDToClaimBech32: params.get('drep'),
-        },
-      });
-    } else {
-      //show eror modal
-      openModal(ModalType.ACTION, {
-        title: 'Unidentifiable DRep ID',
-        severity: 'error',
-        hideCloseButton: true,
-        children:
-          'It seems there is an issue with the DRep ID you are trying to claim. Try selecting one from the DRep list.',
-        actionButtons: [
-          {
-            label: 'Go to DRep List',
-            handleClick: () => {
-              closeModal(ModalType.ACTION);
-              router.push('/dreps/list');
-              setUserInfo({
-                dRepClaimInfo: {
-                  dRepIDToClaimBech32: null,
-                },
-              });
-            },
-          },
-        ],
-        handleClose: () => {
-          router.push('/dreps/list');
-          closeModal(ModalType.ACTION);
-          setUserInfo({
-            dRepClaimInfo: {
-              dRepIDToClaimBech32: null,
-            },
-          });
-        },
-      });
-    }
-  }, [params, pathname]);
-
-  //todo: update to check from drepClaimed array
-  useEffect(() => {
-    if (!isConnected) {
-      openModal(ModalType.LOGIN, {
-        hideCloseButton: true,
-      });
-    } else if (dRepIdBech32) {
-      closeModal(ModalType.LOGIN);
-      const checkIfExistingDRep = async () => {
-        try {
-          const drep = await getSingleDRepViaVoterId(dRepIdBech32);
-          if (drep?.drep_id && isOwner) {
-            setUserInfo({
-              dRepClaimProgress: {
-                [ProfileWorkflowStepKey.PROFILE]: 'update',
-              },
-            });
-            router.push(`/dreps/workflow/profile/update/step1`);
-          } else {
-            setUserInfo({
-              dRepClaimProgress: {
-                [ProfileWorkflowStepKey.PROFILE]: 'active',
-              },
-            });
-          }
-        } catch (error) {
-          if (
-            error.response?.status === 404 &&
-            error.response?.data?.message === 'Drep not found!'
-          ) {
-            setUserInfo({
-              dRepClaimProgress: {
-                [ProfileWorkflowStepKey.PROFILE]: 'active',
-              },
-            });
-          }
-        }
-      };
-
-      if (dRepIDToClaimBech32) {
-        checkIfExistingDRep();
-      }
-    }
-  }, [isConnected, dRepIdBech32, dRepIDToClaimBech32]);
-
-  return <NewProfile />;
-};
-
-export default Page;
+  const drepId = params.get('drep') || '';
+  const lookupId = profileLookupId(drepId);
+  if (!lookupId) return <EntryMessage kind="invalid" />;
+  if (isVotingOptionView(lookupId) || lookupId.startsWith('drep_script'))
+    return <EntryMessage kind="unsupported" drepId={drepId} />;
+  return <RegisteredClaimEntry key={drepId} drepId={drepId} />;
+}

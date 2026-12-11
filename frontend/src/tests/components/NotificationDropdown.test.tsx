@@ -1,0 +1,308 @@
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import NotificationDrawer from '@/components/molecules/NotificationDrawer';
+import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import type { GovernanceSession } from '@/auth/governanceSession';
+import type { Notification } from '../../../types/commonTypes';
+
+const state = vi.hoisted(() => ({
+  recipient: '12',
+  signedIn: true,
+  loading: false,
+  error: false,
+  notifications: [] as Notification[],
+  governance: null as GovernanceSession | null,
+  votingItems: [] as Notification[],
+  votingFetching: false,
+  votingRefetch: vi.fn(),
+  votingMark: vi.fn(),
+  refetch: vi.fn(),
+  read: vi.fn(),
+  unread: vi.fn(),
+  openModal: vi.fn(),
+  alert: vi.fn(),
+}));
+vi.mock('@/context/globalContext', () => ({
+  useWallet: () => ({
+    wallet: { isConnected: state.signedIn },
+    user: {
+      signatureData: {
+        currentSignatureId: state.signedIn ? state.recipient : undefined,
+      },
+    },
+  }),
+  useModals: () => ({ openModal: state.openModal }),
+  ModalType: { LOGIN: 'login' },
+}));
+vi.mock('@/context/globalNotificationContext', () => ({
+  useGlobalNotifications: () => ({ addErrorAlert: state.alert }),
+}));
+vi.mock('@/hooks/useGetUserNotificationQuery', () => ({
+  useGetUserNotificationQuery: () => ({
+    notifications: state.notifications,
+    loading: state.loading,
+    isError: state.error,
+    refetch: state.refetch,
+  }),
+}));
+vi.mock('@/services/requests/postNotificationRequests', () => ({
+  postMarkNotificationAsRead: state.read,
+  postMarkNotificationAsUnread: state.unread,
+}));
+vi.mock('@/components/votingCenter/useVotingCenter', () => ({
+  useGovernanceSession: () => ({ data: state.governance }),
+}));
+vi.mock('@/hooks/useVotingCenterNotifications', () => ({
+  useVotingCenterNotifications: () => ({
+    data: state.governance ? state.votingItems : [],
+    isPending: false,
+    isFetching: state.votingFetching,
+    refetch: state.votingRefetch,
+  }),
+  markVotingCenterNotification: state.votingMark,
+}));
+function item(id: number, read = false, archived = false): Notification {
+  return {
+    id,
+    title: `Vote ${id}`,
+    message: '**Proposal** voted on',
+    createdAt: new Date('2026-11-24T10:00:00Z'),
+    type: 'info',
+    deletedAt: null,
+    isPersistent: false,
+    recipient: '12',
+    isRead: read,
+    isArchived: archived,
+  };
+}
+async function open() {
+  fireEvent.click(
+    await screen.findByRole('button', { name: /^Notifications/ }),
+  );
+  return screen.findByRole('dialog', { name: 'Notifications' });
+}
+beforeEach(() => {
+  vi.clearAllMocks();
+  Object.assign(state, {
+    recipient: '12',
+    signedIn: true,
+    loading: false,
+    error: false,
+    notifications: [],
+    governance: null,
+    votingItems: [],
+    votingFetching: false,
+  });
+  state.read.mockResolvedValue(undefined);
+  state.unread.mockResolvedValue(undefined);
+  state.refetch.mockResolvedValue({});
+});
+test('signed out ignores cached data and opens the existing login modal', async () => {
+  state.signedIn = false;
+  state.notifications = [item(1)];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(
+    within(panel).getByText('Connect your wallet to see notifications.'),
+  ).toBeVisible();
+  expect(within(panel).queryByText('Vote 1')).not.toBeInTheDocument();
+  fireEvent.click(
+    within(panel).getByRole('button', { name: 'Connect wallet' }),
+  );
+  expect(state.openModal).toHaveBeenCalledWith('login');
+});
+test.each([
+  [true, false, 'Loading notifications…'],
+  [false, true, 'We could not load notifications'],
+])('query state renders truthfully (%s, %s)', async (loading, error, text) => {
+  Object.assign(state, { loading, error, notifications: [item(1)] });
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText(text)).toBeVisible();
+  expect(within(panel).queryByText('Vote 1')).not.toBeInTheDocument();
+  if (error) {
+    fireEvent.click(within(panel).getByRole('button', { name: 'Try again' }));
+    expect(state.refetch).toHaveBeenCalledTimes(1);
+  }
+});
+test('an all-read inbox keeps read items reachable so they can be marked unread', async () => {
+  state.notifications = [item(1, true), item(2, false, true)];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText('You’re all caught up')).toBeVisible();
+  expect(within(panel).getByText('Vote 1')).toBeVisible();
+  expect(within(panel).queryByText('Vote 2')).not.toBeInTheDocument();
+  expect(
+    within(panel).queryByRole('button', { name: 'Mark all read' }),
+  ).not.toBeInTheDocument();
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', { name: 'Mark Vote 1 as unread' }),
+    );
+  });
+  expect(state.unread).toHaveBeenCalledWith({ notificationId: '1' });
+});
+test.each([[], [item(1, true)], [item(1, false, true)]])(
+  'empty, all-read and archived-only inboxes show the designed empty state',
+  async (...args) => {
+    state.notifications = args as Notification[];
+    renderUi(<NotificationDrawer />);
+    const panel = await open();
+    expect(within(panel).getByText('You’re all caught up')).toBeVisible();
+    expect(
+      within(panel).queryByRole('button', { name: 'Mark all read' }),
+    ).not.toBeInTheDocument();
+  },
+);
+test('badge counts unread non-archived items and mark-all only writes those records', async () => {
+  state.notifications = [item(1), item(2, true), item(3, false, true), item(4)];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(
+    screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+  ).toBeVisible();
+  expect(within(panel).queryByText('Vote 3')).not.toBeInTheDocument();
+  expect(within(panel).getByText('Vote 2')).toBeVisible();
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', { name: 'Mark all read' }),
+    );
+  });
+  expect(state.read.mock.calls).toEqual([
+    [{ notificationId: '1' }],
+    [{ notificationId: '4' }],
+  ]);
+  expect(state.refetch).toHaveBeenCalledTimes(1);
+});
+test('a partial mark-all failure refetches successes and exposes a retryable error', async () => {
+  state.notifications = [item(1), item(2)];
+  state.read.mockRejectedValueOnce(new Error('offline'));
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', { name: 'Mark all read' }),
+    );
+  });
+  expect(state.refetch).toHaveBeenCalledTimes(1);
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'We could not update notifications. Try again.',
+  );
+  expect(state.alert).toHaveBeenCalledTimes(1);
+  expect(
+    within(panel).getByRole('button', { name: 'Mark all read' }),
+  ).not.toHaveAttribute('aria-disabled', 'true');
+});
+test('individual read and unread buttons retain their existing endpoints', async () => {
+  state.notifications = [item(1), item(2, true)];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', { name: 'Mark Vote 2 as unread' }),
+    );
+  });
+  expect(state.unread).toHaveBeenCalledWith({ notificationId: '2' });
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', { name: 'Mark Vote 1 as read' }),
+    );
+  });
+  expect(state.read).toHaveBeenCalledWith({ notificationId: '1' });
+});
+test('notification messages never execute raw HTML or script URLs', async () => {
+  state.notifications = [
+    {
+      ...item(1),
+      message: '<img src=x onerror=alert(1)> [unsafe](javascript:alert(1))',
+    },
+  ];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(panel.querySelector('img')).toBeNull();
+  expect(panel.querySelector('a[href^="javascript:"]')).toBeNull();
+});
+const agent = createAgent();
+test('notification panel is named, agent-operable and has no automated accessibility violations', async () => {
+  renderUi(<NotificationDrawer />);
+  await act(async () => {
+    const ref = agent
+      .snapshot()
+      .find(
+        (c) =>
+          !c.offPage &&
+          c.component === 'popover' &&
+          c.label === 'Notifications',
+      )!.ref;
+    const result = await agent.act({ steps: [{ ref, action: 'open' }] });
+    expect(result.ok, result.error?.message).toBe(true);
+  });
+  await expectNoAxeViolations(
+    screen.getByRole('dialog', { name: 'Notifications' }),
+  );
+});
+
+test('a connected session without recipient identity cannot query an arbitrary inbox or be shown as signed out', async () => {
+  state.recipient = '';
+  state.notifications = [item(1)];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByRole('alert')).toHaveTextContent(
+    'Notifications are unavailable for this session.',
+  );
+  expect(screen.getByRole('button', { name: 'Notifications' })).toBeVisible();
+  expect(
+    within(panel).queryByRole('button', { name: 'Connect wallet' }),
+  ).not.toBeInTheDocument();
+  expect(
+    within(panel).queryByRole('button', { name: 'Try again' }),
+  ).not.toBeInTheDocument();
+  expect(state.refetch).not.toHaveBeenCalled();
+});
+
+test('a Voting Center session alone sees its notice and uses its own mark-read endpoint', async () => {
+  state.signedIn = false;
+  state.governance = {
+    role: 'drep',
+    credential: 'drep1',
+    expiresAt: '2027-01-01T00:00:00Z',
+  };
+  state.votingItems = [
+    {
+      ...item(99),
+      epoch: 612,
+      title: 'Your sponsored transactions are used up',
+    },
+  ];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText(/epoch 612/i)).toBeVisible();
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', {
+        name: /Mark Your sponsored transactions are used up as read/i,
+      }),
+    );
+  });
+  expect(state.votingMark).toHaveBeenCalledWith(99, true);
+  expect(state.read).not.toHaveBeenCalled();
+  expect(state.votingRefetch).toHaveBeenCalled();
+});
+
+test('a background refetch keeps Voting Center notices and the unread badge on screen', async () => {
+  state.signedIn = false;
+  state.governance = {
+    role: 'drep',
+    credential: 'drep1',
+    expiresAt: '2027-01-01T00:00:00Z',
+  };
+  state.votingFetching = true;
+  state.votingItems = [{ ...item(99), title: 'Still here' }];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText('Still here')).toBeVisible();
+  expect(
+    within(panel).queryByText('Loading notifications…'),
+  ).not.toBeInTheDocument();
+});

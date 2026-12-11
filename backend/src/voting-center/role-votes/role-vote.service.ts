@@ -1,0 +1,462 @@
+import * as C from '@emurgo/cardano-serialization-lib-nodejs';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Request } from 'express';
+import { isOpen } from '../../action-surveys/action-survey.store';
+import { ActionSurveysService } from '../../action-surveys/action-surveys.service';
+import {
+  isOfflineVoterRole,
+  type GovernanceIdentity,
+} from '../../auth/governance-session.contract';
+import { GovernanceSessionService } from '../../auth/governance-session.service';
+import {
+  GatewayActions,
+  mapBounded,
+  type GatewayAction,
+} from '../../governance/gateway-actions';
+import {
+  bodyMayVote,
+  securityRelevance,
+} from '../../governance/governance-tally';
+import type { FeeRow } from '../../voting-center-fees/fee-store';
+import { inputRef } from '../../voting-center-fees/fee-transaction';
+import { feeError } from '../../voting-center-fees/fees.contract';
+import {
+  governanceSigner,
+  VotingCenterFeesService,
+} from '../../voting-center-fees/voting-center-fees.service';
+import { packDrepVotes } from '../drep-batch-packing';
+import { verifyOfflineSignature } from './offline-signature';
+import {
+  ROLE_VOTE_VALIDITY_SECONDS,
+  type RoleVote,
+  type RoleVoteBuildRequest,
+  type RoleVotePlanRequest,
+  type RoleVoteSignature,
+  type RoleSurveyReview,
+  type RoleVoteState,
+  type RoleVoteTransaction,
+} from './role-vote.contract';
+import {
+  bodyVotes,
+  heldValidity,
+  roleVoteIntent,
+  type OfflineBallotRole,
+  type ResolvedRoleVote,
+} from './role-vote-intent';
+
+function surveyReview({
+  includeSurvey,
+  survey,
+}: ResolvedRoleVote): RoleSurveyReview {
+  if (!survey)
+    return {
+      surveyStatus: includeSurvey === false ? 'opted_out' : 'unavailable',
+      survey: null,
+    };
+  const { txHash, index, source } = survey;
+  return { surveyStatus: 'included', survey: { txHash, index, source } };
+}
+
+type Tip = { slot: number; time: number };
+type Kept = Pick<
+  FeeRow,
+  | 'mode'
+  | 'unsigned_tx'
+  | 'expires_slot'
+  | 'wallet_signers'
+  | 'state'
+  | 'offline_witness'
+> & { tx_hash: string };
+
+const KEY_FILES: Record<OfflineBallotRole, string> = {
+  drep: 'drep.skey',
+  spo: 'cold.skey',
+  committee: 'cc-hot.skey',
+};
+
+function stateOf(row: Kept, tip: Tip): RoleVoteState {
+  if (row.state !== 'draft') return row.state;
+  if (Number(row.expires_slot) <= tip.slot) return 'expired';
+  if (!row.offline_witness) return 'awaiting_signature';
+  return row.wallet_signers.length ? 'awaiting_wallet' : 'ready';
+}
+
+/** The page's view of one kept transaction, read from its stored body. */
+export function describeKept(
+  role: OfflineBallotRole,
+  row: Kept,
+  tip: Tip,
+): RoleVoteTransaction {
+  const tx = C.FixedTransaction.from_hex(row.unsigned_tx);
+  const txHash = tx.transaction_hash().to_hex();
+  const expiresSlot = Number(row.expires_slot);
+  const name = `vote-${txHash.slice(0, 8)}.json`;
+  const key = KEY_FILES[role];
+  return {
+    txHash,
+    state: stateOf(row, tip),
+    mode: row.mode,
+    feeLovelace: tx.body().fee().to_str(),
+    expiresSlot,
+    expiresAt: new Date(
+      (tip.time + (expiresSlot - tip.slot)) * 1000,
+    ).toISOString(),
+    votes: bodyVotes(tx),
+    file: {
+      name,
+      envelope: {
+        type: 'Tx ConwayEra',
+        description: 'Ledger Cddl Format',
+        cborHex: row.unsigned_tx,
+      },
+    },
+    commands: {
+      sign: `cardano-signer sign --data-hex ${txHash} --secret-key ${key} --json`,
+      txid: `cardano-cli conway transaction txid --tx-file ${name}`,
+      witness: `cardano-cli conway transaction witness --tx-body-file ${name} --signing-key-file ${key} --out-file ${name.replace(/\.json$/, '.witness')}`,
+    },
+  };
+}
+
+/**
+ * Pool and committee votes (spec 25 §7.4): planned like a DRep's ballot,
+ * built and kept on 1694.io, signed away from the browser, and sent by the
+ * server once every signature is kept and checked.
+ */
+@Injectable()
+export class RoleVoteService {
+  constructor(
+    private readonly sessions: GovernanceSessionService,
+    private readonly surveys: ActionSurveysService,
+    private readonly gateway: GatewayActions,
+    private readonly fees: VotingCenterFeesService,
+  ) {}
+
+  private async voter(request: Request, credential?: string) {
+    const session = await this.sessions.require(request);
+    const { role } = session;
+    if (role !== 'drep' && !isOfflineVoterRole(role))
+      return feeError('wrong_governance_role', 403);
+    if (credential !== undefined && credential !== session.credential)
+      return feeError('invalid_governance_signer', 403);
+    const identity: GovernanceIdentity = {
+      role,
+      credential: session.credential,
+    };
+    const key = governanceSigner(identity);
+    if (!key) return feeError('invalid_governance_signer', 403);
+    return { role, identity, key };
+  }
+
+  private async mayVote(role: OfflineBallotRole, action: GatewayAction) {
+    const security = securityRelevance(
+      action.governance_type,
+      role === 'spo' && action.governance_type === 'parameter_change'
+        ? await this.gateway.description(action)
+        : null,
+    );
+    return bodyMayVote(role, action.governance_type, security);
+  }
+
+  async queue(request: Request) {
+    const { role } = await this.voter(request);
+    const [actions, epoch] = await Promise.all([
+      this.gateway.openActions(),
+      this.surveys.currentEpoch(),
+    ]);
+    const open = actions.filter((action) => isOpen(action, epoch));
+    const eligible = await mapBounded(
+      open,
+      async (action) => (await this.mayVote(role, action)) === true,
+    );
+    return {
+      actions: open
+        .filter((_, i) => eligible[i])
+        .map((action) => ({
+          action: `${action.tx_hash}#${action.cert_index}`,
+          type: action.governance_type,
+          expiryEpoch: action.expiration,
+        }))
+        .sort((a, b) => (a.expiryEpoch ?? 0) - (b.expiryEpoch ?? 0)),
+    };
+  }
+
+  async eligibility(request: Request, ref: string) {
+    const { role } = await this.voter(request);
+    const [actions, epoch] = await Promise.all([
+      this.gateway.byIds([ref]),
+      this.surveys.currentEpoch(),
+    ]);
+    const action = actions.get(ref);
+    if (!action) throw new NotFoundException('Action was not found');
+    const eligible = await this.mayVote(role, action);
+    if (eligible === null) return feeError('chain_unavailable', 503);
+    return { eligible: eligible && isOpen(action, epoch) };
+  }
+
+  /** Every vote is on an open action the role may vote on, soonest close first. */
+  private async resolve(role: OfflineBallotRole, votes: RoleVote[]) {
+    const epoch = await this.surveys.currentEpoch();
+    const actions = await this.gateway.byIds(votes.map(({ action }) => action));
+    const open = votes.map(({ action: ref }) => {
+      const action = actions.get(ref);
+      if (!action || action.expiration === null || !isOpen(action, epoch))
+        throw new NotFoundException('Action is not open for voting');
+      return { ref, action, expiration: action.expiration };
+    });
+    const eligibility = await mapBounded(open, ({ action }) =>
+      this.mayVote(role, action),
+    );
+    const closes = new Map<string, number>();
+    for (const [i, { ref, expiration }] of open.entries()) {
+      const allowed = eligibility[i];
+      if (allowed === null) return feeError('chain_unavailable', 503);
+      if (!allowed) return feeError('role_cannot_vote_on_action', 422);
+      closes.set(ref, expiration);
+    }
+    const sorted = [...votes].sort(
+      (a, b) =>
+        (closes.get(a.action) ?? 0) - (closes.get(b.action) ?? 0) ||
+        a.action.localeCompare(b.action),
+    );
+    const requested = new Set(
+      votes
+        .filter((vote) => vote.includeSurvey !== false)
+        .map((vote) => vote.action),
+    );
+    const selected =
+      role !== 'drep' && requested.size
+        ? await this.surveys.roleAssignments(
+            epoch,
+            open
+              .filter(({ ref }) => requested.has(ref))
+              .map(({ action }) => action),
+          )
+        : undefined;
+    return {
+      votes: sorted.map((vote): ResolvedRoleVote => ({
+        ...vote,
+        survey:
+          role === 'drep' ? null : (selected?.get(vote.action)?.[role] ?? null),
+      })),
+      closes,
+    };
+  }
+
+  /** Sized as if the credential's earlier plan were gone, since a build replaces it. */
+  private async pack(request: Request, input: RoleVotePlanRequest) {
+    const { role, key } = await this.voter(request, input.credential);
+    const { votes, closes } = await this.resolve(role, input.votes);
+    const prepared = await this.fees.prepareBuild(
+      request,
+      role,
+      input.fee,
+      true,
+      true,
+    );
+    // The longest validity encodes no shorter than any a group is later built with.
+    const longest = { ttl: prepared.tip.slot + ROLE_VOTE_VALIDITY_SECONDS };
+    const groups = packDrepVotes(votes, (candidate) => {
+      const { size, maxTxSize, feeLovelace } = prepared.measure(
+        roleVoteIntent(role, key, candidate),
+        longest,
+      );
+      return { size, maxTxSize, feeLovelace };
+    });
+    if (prepared.remaining !== undefined && groups.length > prepared.remaining)
+      return feeError('sponsorship_limit_reached', 409);
+    return { role, key, closes, groups, prepared };
+  }
+
+  async plan(request: Request, input: RoleVotePlanRequest) {
+    const { groups } = await this.pack(request, input);
+    return {
+      groups: groups.map((group) => ({
+        ...group,
+        votes: group.votes.map((vote) => {
+          const { action, choice, rationale, includeSurvey } = vote;
+          return {
+            action,
+            choice,
+            rationale,
+            includeSurvey,
+            ...surveyReview(vote),
+          };
+        }),
+      })),
+    };
+  }
+
+  /**
+   * Builds and keeps every transaction of the reviewed plan, each on inputs of
+   * its own. The plan replaces the credential's earlier unsent transactions in
+   * one step, so one credential never holds more platform inputs than its
+   * sponsored quota, and a refused build leaves the earlier plan in place.
+   */
+  async build(request: Request, input: RoleVoteBuildRequest) {
+    const { role, key, closes, groups, prepared } = await this.pack(
+      request,
+      input,
+    );
+    const split = groups.map((group) =>
+      group.votes.map(({ action }) => action),
+    );
+    if (JSON.stringify(split) !== JSON.stringify(input.groups))
+      return feeError('role_vote_plan_changed', 409);
+    const reviewed = new Map(
+      input.votes.map(({ action, survey }) => [action, survey]),
+    );
+    for (const vote of groups.flatMap(({ votes }) => votes)) {
+      const prior = reviewed.get(vote.action);
+      const { survey } = vote;
+      if (
+        prior?.txHash !== survey?.txHash ||
+        prior?.index !== survey?.index ||
+        prior?.source !== survey?.source
+      )
+        return feeError('vote_survey_changed', 409);
+    }
+    const { tip } = prepared;
+    if (tip.time === undefined) return feeError('chain_unavailable', 503);
+    const now = { slot: tip.slot, time: tip.time };
+    const bounds = await this.gateway.epochBounds([
+      ...new Set(closes.values()),
+    ]);
+    const used = new Set<string>();
+    const drafts = groups.map((group) => {
+      const close = Math.min(
+        ...group.votes.map(({ action }) =>
+          Date.parse(bounds.get(closes.get(action) ?? -1)?.end ?? ''),
+        ),
+      );
+      if (!Number.isFinite(close)) return feeError('chain_unavailable', 503);
+      const ttl = heldValidity(now, close, ROLE_VOTE_VALIDITY_SECONDS);
+      if (ttl === null)
+        throw new NotFoundException('Action is not open for voting');
+      const draft = prepared.measure(roleVoteIntent(role, key, group.votes), {
+        ttl,
+        excluded: used,
+      });
+      const inputs = C.FixedTransaction.from_hex(draft.unsignedTx)
+        .body()
+        .inputs();
+      for (let i = 0; i < inputs.len(); i++) used.add(inputRef(inputs.get(i)));
+      return { draft, ttl };
+    });
+    const batchId = await prepared.keepHeld(drafts.map(({ draft }) => draft));
+    const transactions = drafts.map(({ draft, ttl }) =>
+      describeKept(
+        role,
+        {
+          tx_hash: draft.txHash,
+          mode: draft.mode,
+          unsigned_tx: draft.unsignedTx,
+          expires_slot: String(ttl),
+          wallet_signers: draft.walletSigners,
+          state: 'draft',
+          offline_witness: null,
+        },
+        now,
+      ),
+    );
+    return {
+      batchId,
+      transactions: transactions.map((tx, i) => {
+        const surveys = new Map(
+          groups[i].votes.map((vote) => [vote.action, surveyReview(vote)]),
+        );
+        return {
+          ...tx,
+          votes: tx.votes.map((vote) => ({
+            ...vote,
+            ...surveys.get(vote.action),
+          })),
+        };
+      }),
+    };
+  }
+
+  async list(request: Request) {
+    const { role, identity } = await this.voter(request);
+    const tip = await this.fees.currentTip();
+    const rows = await this.fees.heldDrafts(identity, tip.slot);
+    return { transactions: rows.map((row) => describeKept(role, row, tip)) };
+  }
+
+  private async kept(identity: GovernanceIdentity, txHash: string) {
+    const row = await this.fees.heldDraft(identity, txHash);
+    if (!row.offline_signer) return feeError('fee_transaction_not_found', 404);
+    return { ...row, tx_hash: txHash, offline_signer: row.offline_signer };
+  }
+
+  async read(request: Request, txHash: string) {
+    const { role, identity } = await this.voter(request);
+    const [row, tip] = await Promise.all([
+      this.kept(identity, txHash),
+      this.fees.currentTip(),
+    ]);
+    return describeKept(role, row, tip);
+  }
+
+  /**
+   * Verification keeps the proof but never broadcasts. The batch endpoint is
+   * the only way to submit a sponsored role vote.
+   */
+  async sign(request: Request, txHash: string, input: RoleVoteSignature) {
+    const { role, identity } = await this.voter(request, input.credential);
+    const [row, tip] = await Promise.all([
+      this.kept(identity, txHash),
+      this.fees.currentTip(),
+    ]);
+    if (row.state !== 'draft') return describeKept(role, row, tip);
+    if (Number(row.expires_slot) <= tip.slot)
+      return feeError('role_vote_expired', 409);
+    const witness = verifyOfflineSignature(
+      C.FixedTransaction.from_hex(row.unsigned_tx),
+      row.offline_signer,
+      input,
+    ).to_hex();
+    if (!row.offline_witness)
+      await this.fees.keepOfflineWitness(identity, txHash, witness);
+    return describeKept(role, await this.kept(identity, txHash), tip);
+  }
+
+  async batch(request: Request, id: string) {
+    const { role, identity } = await this.voter(request);
+    const [rows, tip] = await Promise.all([
+      this.fees.roleBatch(identity, id),
+      this.fees.currentTip(),
+    ]);
+    if (!rows.length) return feeError('fee_transaction_not_found', 404);
+    if (rows.length !== rows[0].role_batch_size)
+      return feeError('role_vote_plan_changed', 409);
+    const transactions = await mapBounded(rows, async (row) => {
+      const tx = describeKept(role, row, tip);
+      if (tx.state !== 'pending' && tx.state !== 'submitted') return tx;
+      const { state } = await this.fees.status(request, row.tx_hash);
+      return state === 'draft' ? tx : { ...tx, state };
+    });
+    return { batchId: id, transactions };
+  }
+
+  async sendBatch(request: Request, id: string) {
+    const { role, identity } = await this.voter(request);
+    const rows = await this.fees.roleBatch(identity, id);
+    if (!rows.length) return feeError('fee_transaction_not_found', 404);
+    if (rows.length !== rows[0].role_batch_size)
+      return feeError('role_vote_plan_changed', 409);
+    if (rows.some((row) => row.mode !== 'sponsored'))
+      return feeError('invalid_wallet_witness', 409);
+    const hashes = rows.map((row) => row.tx_hash);
+    const tip = await this.fees.currentTip();
+    const transactions = [];
+    for (const row of rows) {
+      const { state } = await this.fees.send(identity, row.tx_hash, undefined, {
+        id,
+        hashes,
+      });
+      transactions.push(describeKept(role, { ...row, state }, tip));
+    }
+    return { batchId: id, transactions };
+  }
+}

@@ -1,11 +1,12 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 import React from 'react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlined';
 import ProposalIdentityLoader from '../Loaders/ProposalIdentityLoader';
 import Link from 'next/link';
 import { Box } from '@mui/material';
-import { formatNumberTimeToReadable, scrollToElement } from '@/lib';
+import { scrollToElement } from '@/lib';
 import VoteResultsCard from './VoteResultsCard';
 
 type ProposalIdentityProps = {
@@ -52,7 +53,7 @@ function ProposalIdentity({
           <p className="">
             Proposed on:{' '}
             <span className="text-base">
-              {formatNumberTimeToReadable(proposal?.attributes?.createdAt)}
+              {<DateValue value={proposal?.attributes?.createdAt} />}
             </span>
           </p>
           <span className="mx-3 text-gray-400">•</span>
@@ -66,7 +67,7 @@ function ProposalIdentity({
         {hasProposal && poll ? (
           <VoteResultsCard
             poll={poll}
-            showFullDetails={false}
+            group={proposal?.record?.group ?? proposal?.group}
             isPollLoading={isPollLoading || isProposalLoading}
           />
         ) : (
@@ -82,8 +83,7 @@ function ProposalIdentity({
         <Box className="flex items-center gap-1 text-gray-700">
           <AccessTimeIcon fontSize="small" />
           <span>
-            Last Edited:{' '}
-            {formatNumberTimeToReadable(proposal?.attributes?.updatedAt)}
+            Last Edited: {<DateValue value={proposal?.attributes?.updatedAt} />}
           </span>
         </Box>
         <Link

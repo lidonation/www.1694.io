@@ -1,34 +1,85 @@
 'use client';
-
-import React from 'react';
-import StatusChip from '../atoms/StatusChip';
-import { useGetDRepsQuery } from '@/hooks/useGetDRepsQuery';
+import '../directory/directory-results.css';
+import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
+import { drepLinkPath } from '@/lib/profileTabs';
 import {
-  checkStatus,
-  convertString,
-  formatAsCurrency,
-  handleCopyText,
-  shortNumber,
-} from '@/lib';
+  TimeOfDay,
+  AdaAmount,
+  DateValue,
+} from '@/components/formatting/Values';
+
+import { useRef, useState, useEffect, type ReactNode } from 'react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
+import Image from 'next/image';
+import { useTranslations, useNow, useFormatter, useLocale } from 'next-intl';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useWallet } from '@/context/globalContext';
+import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
+import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
+import { matchesDirectoryDelegation } from '@/lib/directoryDelegation';
+import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
+import { votingPowerShare } from '@/lib/votingPowerShare';
+import { useGetDRepsQuery } from '@/hooks/useGetDRepsQuery';
+import { AutomatedVotingOptionDelegationId } from '@/models/enums';
 import {
   formatPercentChange,
   isVotingOptionView,
   liveStakeChangePercent,
-  votingOptionLabel,
 } from '@/lib/drepDisplay';
-import { useScreenDimension } from '@/hooks';
-import { Box, IconButton, Skeleton, Tooltip } from '@mui/material';
-import Link from 'next/link';
-import Pagination from './Pagination';
-import CopyToClipBoard from '../atoms/svgs/CopyToClipBoardIcon';
-import ArrowDownIcon from '../atoms/svgs/ArrowDownIcon';
-import ArrowUpIcon from '../atoms/svgs/ArrowUpIcon';
-import CrossIcon from '../atoms/svgs/CrossIcon';
-import Typography from '@mui/material/Typography';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import DRepLogo from './DRepLogo';
-import RecordsNotFound from '../atoms/RecordsNotFound';
-import { useDRepNavigator } from '@/lib/lastDrepTabNavigation';
+import {
+  drepInitials,
+  drepListName,
+  drepMediaUrl,
+  shortenDRepId,
+} from '@/lib/drepListIdentity';
+import {
+  directoryPageSize,
+  directoryQuery,
+  hasDirectorySearch,
+  parseDirectoryState,
+  type DirectoryState,
+} from '@/lib/directory';
+import {
+  directoryProfileLink,
+  takeDirectoryPosition,
+  type DirectoryPosition,
+} from '@/lib/directoryReturn';
+import type { getDReps } from '@/services/requests/getDreps';
+import { Link } from '@/navigation';
+import { DirectoryResultCount } from '../atoms/DirectoryResultCount';
+import { Badge, badgeClass } from '../ui/Badge';
+import { Table, type TableColumn } from '../ui/Table';
+import { Pagination } from '../ui/Pagination';
+import { cx, focusRing, tooltipContent } from '../ui/classes';
+import DirectoryDRepId from './DirectoryDRepId';
+import { DirectoryLoading } from '../directory/DirectoryLoading';
+import { StatePanel } from '../ui/StatePanel';
+import { Alert } from '../ui/Alert';
+import { Button } from '../ui/Button';
+import { NetworkLabel } from '../ui/NetworkLabel';
+import { BreadcrumbNotice } from '@/components/ui/BreadcrumbRow';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { isMetricsStale } from '@/lib/metricsFreshness';
+import {
+  hasUnavailableNames,
+  type DirectoryMetadataStatus,
+} from '@/lib/directoryStates';
+import { directoryDiscoveryReset } from '@/lib/directory';
+
+export type DirectoryDRep = {
+  view: string;
+  chainId?: string | null;
+  type?: string;
+  given_name?: string | null;
+  metadataStatus?: DirectoryMetadataStatus;
+  active?: boolean;
+  retired?: boolean;
+  voting_power?: number | string | null;
+  live_stake?: number | string | null;
+  delegation_vote_count?: number | string | null;
+  governance_vote_count?: number | string | null;
+  metadata?: { json_metadata?: { body?: { image?: { contentUrl?: string } } } };
+};
 
 type DRepsTableProps = {
   query?: string;
@@ -39,341 +90,692 @@ type DRepsTableProps = {
   campaignStatus?: string;
   includeRetired?: string;
   type?: string;
+  initialData?: Awaited<ReturnType<typeof getDReps>>;
+  serverUnavailable?: boolean;
+  resultCountState?: DirectoryState;
 };
 
 export function isActive(latest_epoch_no: number, active_until: number) {
-  if (typeof latest_epoch_no !== 'number' || typeof active_until !== 'number') {
+  if (typeof latest_epoch_no !== 'number' || typeof active_until !== 'number')
     return false;
-  }
   return active_until > latest_epoch_no;
 }
 
-const DRepsTable = ({
-  query,
-  page,
-  sort,
-  order,
-  onChainStatus,
-  campaignStatus,
-  includeRetired,
-  type,
-}: DRepsTableProps) => {
-  const navigateToDRepWithLastTab = useDRepNavigator();
-  const { isMobile } = useScreenDimension();
-  const { addSuccessAlert } = useGlobalNotifications();
-  const { DReps, isDRepsLoading, isError } = useGetDRepsQuery(
+const automatic = (drep: DirectoryDRep) =>
+  drep.type === 'voting_option' || isVotingOptionView(drep.view);
+
+function Avatar({ drep }: { drep: DirectoryDRep }) {
+  const unavailable = drep.metadataStatus === 'unavailable';
+  const src = unavailable
+    ? undefined
+    : drepMediaUrl(drep.metadata?.json_metadata?.body?.image?.contentUrl);
+  // Keyed by URL, so a different image gets a fresh chance after a refresh.
+  const [failedSrc, setFailedSrc] = useState<string>();
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        'type-body-strong relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden',
+        automatic(drep)
+          ? 'border-accent text-accent-text rounded-small border-2'
+          : 'bg-surface-sunken rounded-full',
+      )}
+    >
+      {automatic(drep) ? (
+        '◇'
+      ) : (
+        <>
+          {unavailable ? '—' : drepInitials(drep.given_name)}
+          {src && failedSrc !== src && (
+            <Image
+              unoptimized
+              src={src}
+              alt=""
+              width={40}
+              height={40}
+              className="absolute inset-0 size-10 rounded-full object-cover"
+              onError={() => setFailedSrc(src)}
+            />
+          )}
+        </>
+      )}
+    </span>
+  );
+}
+
+function AdaFigure({ value }: { value: DirectoryDRep['voting_power'] }) {
+  return <AdaAmount value={value} context="headline" />;
+}
+
+function StakeFigure({ drep }: { drep: DirectoryDRep }) {
+  const locale = useLocale();
+  const change = liveStakeChangePercent(drep.live_stake, drep.voting_power);
+  return (
+    <div>
+      <AdaFigure value={drep.live_stake} />
+      {change !== null && (
+        <div
+          className={cx(
+            'type-caption wide:hidden mt-1',
+            change > 0 ? 'text-status-success' : 'text-status-danger',
+          )}
+        >
+          {formatPercentChange(change, locale)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function DRepsTable(props: DRepsTableProps) {
+  const match = useDirectoryMatch();
+  const matchText = useTranslations('directory.match');
+  const locale = useLocale();
+  const { metrics } = useGetMetricsQuery('directory');
+  const {
     query,
     page,
-    sort,
-    order,
+    sort: publicSort = 'voting_power',
+    order: publicOrder = 'desc',
     onChainStatus,
     campaignStatus,
     includeRetired,
     type,
+    initialData,
+    serverUnavailable = false,
+    resultCountState,
+  } = props;
+  const t = useTranslations('directory.list');
+  const now = useNow({ updateInterval: 60000 }).getTime();
+  const format = useFormatter();
+  const countValue = (value: DirectoryDRep['governance_vote_count']) =>
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    !Number.isFinite(Number(value))
+      ? '—'
+      : format.number(Number(value));
+  const searchParams = useSearchParams();
+  const currentQuery = searchParams.toString();
+  // The page the reader asked for, and the URL it was asked from. Any other
+  // URL (the request landing, or a newer toolbar/sort write superseding it)
+  // ends the wait, so the list can never stay on placeholders.
+  const [pagePending, setPagePending] = useState<{
+    page: number;
+    from: string;
+  } | null>(null);
+  const pathname = usePathname();
+  const router = useRouter();
+  const listRef = useRef<HTMLDivElement>(null);
+  // undefined until this visit has been checked, then the position to restore.
+  const returning = useRef<DirectoryPosition | null>(undefined);
+  const {
+    DReps: publicPage,
+    isDRepsLoading: publicLoading,
+    isDRepsFetching: publicFetching,
+    isError: publicError,
+    refetchDReps,
+  } = useGetDRepsQuery(
+    query,
+    page,
+    publicSort,
+    publicOrder,
+    onChainStatus,
+    campaignStatus,
+    includeRetired,
+    type,
+    initialData,
   );
+  const ranked = match?.ranked;
+  const DReps = ranked?.data ?? publicPage;
+  const sort = ranked ? 'match' : publicSort;
+  const order = ranked?.order ?? publicOrder;
+  const isDRepsLoading = !ranked && publicLoading;
+  const isDRepsFetching = !ranked && publicFetching;
+  const isError = !ranked && publicError;
+  const waitingForPage = pagePending?.from === currentQuery;
+  const loadingPage = waitingForPage ? pagePending.page : (page ?? 1);
+  const busy = isDRepsLoading;
+  const rows: DirectoryDRep[] = DReps?.data ?? [];
+  // Standalone figures can refresh before the list at an epoch boundary.
+  const shareTotal =
+    typeof DReps?.epoch === 'number' &&
+    typeof metrics?.epoch === 'number' &&
+    DReps.epoch !== metrics.epoch
+      ? undefined
+      : metrics?.votingPower?.total;
+  const stale = !!DReps && (isError || isMetricsStale(DReps, now));
+  const updatedAt = DReps?.updatedAt ? Date.parse(DReps.updatedAt) : NaN;
+  const clearFilters = () => {
+    const next = directoryQuery(currentQuery, directoryDiscoveryReset());
+    router.replace(`${pathname}?${next}`, { scroll: false });
+  };
+  const { wallet } = useWallet();
+  const stakeKey = wallet.isConnected
+    ? wallet.stakeKey || undefined
+    : undefined;
+  const {
+    currentDelegation,
+    isCurrentDelegationLoading,
+    isCurrentDelegationError,
+  } = useGetAdaHolderCurrentDelegationQuery(stakeKey);
+  const delegation =
+    stakeKey && !isCurrentDelegationLoading && !isCurrentDelegationError
+      ? currentDelegation
+      : null;
+  const marked = rows.find((row) =>
+    matchesDirectoryDelegation(delegation, row),
+  );
+  const offPageId =
+    !isDRepsLoading && !isError && !marked ? delegation?.drep_view : undefined;
+  const { dRep: offPageDRep } = useGetSingleDRepQuery(
+    offPageId && !isVotingOptionView(offPageId) ? offPageId : undefined,
+  );
+  function automaticName(id: string) {
+    if (id === AutomatedVotingOptionDelegationId.abstain) return t('abstain');
+    if (id === AutomatedVotingOptionDelegationId.no_confidence)
+      return t('noConfidence');
+    return t('automatic');
+  }
+  function offPageName(id: string) {
+    if (isVotingOptionView(id)) return automaticName(id);
+    return drepListName(offPageDRep?.drep_name) || shortenDRepId(id);
+  }
+  function rowClassName(drep: DirectoryDRep) {
+    if (automatic(drep)) return 'bg-accent/10 border-s-4 border-s-accent';
+    if (drep === marked)
+      return 'bg-action-primary/10 border-s-4 border-s-action-primary';
+    return 'bg-surface-raised';
+  }
+  const countState =
+    resultCountState ?? parseDirectoryState(Object.fromEntries(searchParams));
 
-  return (
-    <div className="dreps-table-wrapper flex flex-col overflow-x-auto">
-      <table className="dreps-table min-w-full">
-        <thead className="mb-2">
-          <tr className="overflow-x-auto bg-white text-left text-xl font-black text-nowrap">
-            <th className="py-2">DRep</th>
-            <th className="px-4 py-2">
-              <div className="flex items-center">
-                <span>Voting Power</span>
-                {sort === 'voting_power' &&
-                  (order === 'desc' ? (
-                    <ArrowDownIcon width={20} height={20} color="black" />
-                  ) : (
-                    order === 'asc' && (
-                      <ArrowUpIcon width={20} height={20} color="black" />
-                    )
-                  ))}
-              </div>
-            </th>
-            <th className="px-4 py-2">
-              <div className="flex items-center">
-                <span>Live Stake</span>
-                {sort === 'live_stake' &&
-                  (order === 'desc' ? (
-                    <ArrowDownIcon width={20} height={20} color="black" />
-                  ) : (
-                    order === 'asc' && (
-                      <ArrowUpIcon width={20} height={20} color="black" />
-                    )
-                  ))}
-              </div>
-            </th>
-            <th className="py-2">
-              <div className="flex items-center justify-end text-left">
-                <span>Delegators</span>
-                {sort === 'delegators' &&
-                  (order === 'desc' ? (
-                    <ArrowDownIcon width={20} height={20} color="black" />
-                  ) : (
-                    order === 'asc' && (
-                      <ArrowUpIcon width={20} height={20} color="black" />
-                    )
-                  ))}
-              </div>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {isDRepsLoading ? (
-            <tr>
-              <td colSpan={24} className="px-4 py-2 text-center">
-                {Array.from({ length: 24 }).map((_, index) => (
-                  <Skeleton height={45} key={index} />
-                ))}
-              </td>
-            </tr>
-          ) : DReps?.data && DReps?.data.length > 0 ? (
-            DReps.data.map((drep) => {
-              const isVotingOption =
-                drep?.type === 'voting_option' ||
-                isVotingOptionView(drep?.view);
-              const givenName =
-                typeof drep?.given_name === 'string' && drep.given_name.trim()
-                  ? drep.given_name.trim()
-                  : null;
-              const liveStakeChange = liveStakeChangePercent(
-                drep.live_stake,
-                drep.voting_power,
-              );
-              return (
-                <tr
-                  key={drep.view}
-                  data-testid={`drep-id-${drep.view}`}
-                  className={`text-left text-sm text-nowrap hover:bg-gray-50 ${drep.view}`}
-                >
-                  <td className="py-2.5">
-                    <Box className="flex flex-row items-center gap-3">
-                      {!isVotingOption && drep?.type !== 'scripted' && (
-                        <DRepLogo
-                          drepView={drep?.view}
-                          metadata={drep?.metadata?.json_metadata}
-                        />
-                      )}
+  // Settle during render (no effect-driven state): once the URL has moved on
+  // and the list is no longer loading, the wait ends. Focus moves to the
+  // result count only when the requested page (or its error) arrived.
+  const [focusRequest, setFocusRequest] = useState(0);
+  if (pagePending && !waitingForPage && !isDRepsLoading) {
+    setPagePending(null);
+    if (DReps?.currentPage === pagePending.page || isError)
+      setFocusRequest((request) => request + 1);
+  }
+  useEffect(() => {
+    if (!focusRequest) return;
+    const count = listRef.current?.querySelector<HTMLElement>(
+      '#directory-result-count',
+    );
+    count?.focus({ preventScroll: true });
+    listRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [focusRequest]);
 
-                      {isVotingOption ? (
-                        <Link
-                          className="flex items-center gap-4"
-                          href={`/dreps/${drep?.view}`}
-                          prefetch={false}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToDRepWithLastTab(drep?.view);
-                          }}
-                        >
-                          <p className="font-medium hover:font-semibold">
-                            {votingOptionLabel(drep?.view)}
-                          </p>
-                        </Link>
-                      ) : (
-                        <Box className="flex flex-nowrap items-center">
-                          <Tooltip title="Copy DRep ID (CIP-129)">
-                            <span>
-                              <IconButton
-                                size="small"
-                                onClick={() =>
-                                  handleCopyText(drep?.view, addSuccessAlert)
-                                }
-                              >
-                                <CopyToClipBoard width={18} height={18} />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
+  // Back from a profile: the rows are rendered by now, so the page is tall
+  // enough to scroll and the opened row's link exists to take focus.
+  useEffect(() => {
+    if (returning.current === undefined)
+      returning.current = takeDirectoryPosition();
+    if (!returning.current || isDRepsLoading) return;
+    const { drepId, scrollY } = returning.current;
+    returning.current = null;
+    window.scrollTo({ top: scrollY, behavior: 'instant' });
+    // The table and the cards both hold the link; one is hidden by width.
+    const links = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>('a[data-drep-link]') ?? [],
+    ).filter((link) => link.dataset.drepLink === drepId);
+    (links.find((link) => link.getClientRects().length > 0) ?? links[0])?.focus(
+      { preventScroll: true },
+    );
+  }, [isDRepsLoading]);
 
-                          <Link
-                            href={`/dreps/${drep?.view}`}
-                            prefetch={false}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              navigateToDRepWithLastTab(drep?.view);
-                            }}
-                          >
-                            <p className="hover:font-semibold">
-                              {convertString(drep?.view, isMobile)}
-                            </p>
-                          </Link>
-                        </Box>
-                      )}
+  function status(drep: DirectoryDRep) {
+    return (
+      <div className="flex flex-wrap gap-1">
+        {drep === marked && (
+          <span
+            className={cx(
+              badgeClass,
+              'bg-action-primary text-action-on-primary wrap-anywhere',
+            )}
+          >
+            {t('yourDRep')}
+          </span>
+        )}
+        {automatic(drep) ? (
+          <Badge kind="info">{t('automatic')}</Badge>
+        ) : (
+          <>
+            <Badge kind={drep.active && !drep.retired ? 'success' : 'neutral'}>
+              {t(drep.active && !drep.retired ? 'active' : 'inactive')}
+            </Badge>
+            {drep.retired && includeRetired === 'true' && (
+              <Badge kind="danger">{t('retired')}</Badge>
+            )}
+            {drep.type === 'scripted' && (
+              <Badge kind="info">{t('scripted')}</Badge>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
 
-                      <Box className="flex flex-row items-center gap-1.5">
-                        {/* Without a given name the ID above already names the DRep. */}
-                        {!isVotingOption && givenName && (
-                          <Tooltip title="DRep given name">
-                            <Link
-                              className="inline-flex"
-                              href={`/dreps/${drep?.view}`}
-                              prefetch={false}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                navigateToDRepWithLastTab(drep?.view);
-                              }}
-                            >
-                              <span className="inline-block rounded-xl border border-black px-1.5 py-0.5 text-xs font-black text-black">
-                                {givenName.length > 25
-                                  ? `${givenName.slice(0, 25)}...`
-                                  : givenName}
-                              </span>
-                            </Link>
-                          </Tooltip>
-                        )}
-
-                        {isVotingOption ? (
-                          <Tooltip
-                            title="Predefined voting option, not an individual DRep"
-                            disableFocusListener
-                          >
-                            <span>
-                              <button className="flex shrink-0 gap-2 hover:cursor-default">
-                                <StatusChip status="Voting Option" />
-                              </button>
-                            </span>
-                          </Tooltip>
-                        ) : (
-                          <Tooltip
-                            title="DRep onchain status"
-                            disableFocusListener
-                          >
-                            <span>
-                              <button className="flex shrink-0 gap-2 hover:cursor-default">
-                                <StatusChip
-                                  status={checkStatus(drep?.active)}
-                                />
-                                {drep.retired && (
-                                  <StatusChip status={'Retired'} />
-                                )}
-                              </button>
-                            </span>
-                          </Tooltip>
-                        )}
-
-                        {drep.type === 'scripted' && (
-                          <Tooltip title="Scripted DRep" disableFocusListener>
-                            <span>
-                              <button className="flex shrink-0 gap-2 hover:cursor-default">
-                                <StatusChip status="Scripted" />
-                              </button>
-                            </span>
-                          </Tooltip>
-                        )}
-
-                        {/* Voting options never cast votes, so no vote count. */}
-                        {!isVotingOption &&
-                          typeof drep.governance_vote_count === 'number' && (
-                            <Tooltip title="Governance votes">
-                              <span className="inline-block shrink-0 rounded-full border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-center text-xs font-normal text-nowrap text-black">
-                                Votes: {drep.governance_vote_count}
-                              </span>
-                            </Tooltip>
-                          )}
-                      </Box>
-                    </Box>
-                  </td>
-
-                  <td className="overflow-auto px-4 py-2">
-                    {drep.voting_power !== null ? (
-                      <Box className="flex w-full flex-nowrap items-center justify-start">
-                        <Tooltip
-                          title={`₳ ${formatAsCurrency(drep.voting_power)}`}
-                        >
-                          <Typography>
-                            ₳ {shortNumber(drep.voting_power, 2)}
-                          </Typography>
-                        </Tooltip>
-                      </Box>
-                    ) : (
-                      <p>-</p>
-                    )}
-                  </td>
-
-                  <td className="overflow-auto px-2 py-2">
-                    {drep.live_stake !== null &&
-                    drep.live_stake !== undefined ? (
-                      <Box className="flex w-full flex-row flex-nowrap items-center justify-start gap-1.5">
-                        <Tooltip
-                          title={`₳ ${formatAsCurrency(drep.live_stake)}`}
-                        >
-                          <Typography>
-                            ₳ {shortNumber(drep.live_stake, 2)}
-                          </Typography>
-                        </Tooltip>
-                        {liveStakeChange !== null && (
-                          <Tooltip title="Change against the voting power snapshot">
-                            <Typography
-                              variant="body1"
-                              className={`font-bolder ${liveStakeChange > 0 ? 'text-success' : 'text-extra_red'}`}
-                            >
-                              {formatPercentChange(liveStakeChange)}
-                            </Typography>
-                          </Tooltip>
-                        )}
-                      </Box>
-                    ) : (
-                      <p>-</p>
-                    )}
-                  </td>
-
-                  <td className="px-4 py-2">
-                    <p className="text-center">{drep.delegation_vote_count}</p>
-                  </td>
-                </tr>
-              );
-            })
+  function identity(drep: DirectoryDRep, card = false) {
+    const option = automatic(drep);
+    const unavailable = drep.metadataStatus === 'unavailable';
+    const givenName = unavailable ? '' : drepListName(drep.given_name);
+    const missingName = unavailable ? t('nameNotLoaded') : t('noName');
+    const name = option ? automaticName(drep.view) : givenName || missingName;
+    // A DRep-authored name keeps its unknown source language; UI copy does not.
+    const original = !option && Boolean(givenName);
+    const nameLink = (
+      <Link
+        href={drepLinkPath(drep.view)}
+        prefetch={false}
+        dir="auto"
+        lang={original ? '' : undefined}
+        translate={original ? 'no' : undefined}
+        {...directoryProfileLink(drep.view)}
+        className={cx(
+          'type-body-strong rounded-small min-w-0 hover:underline',
+          card ? 'line-clamp-2' : 'block truncate',
+          !option && !givenName && 'text-text-secondary',
+          focusRing,
+        )}
+      >
+        {name}
+      </Link>
+    );
+    return (
+      <div className="flex min-w-0 items-start gap-3">
+        <Avatar drep={drep} />
+        <div className="min-w-0 flex-1">
+          {card ? <h3>{nameLink}</h3> : nameLink}
+          {option ? (
+            <p className="type-caption text-text-secondary mt-1">
+              {t('notPerson')}
+            </p>
           ) : (
-            <tr>
-              <td colSpan={10} className="px-4 py-6 text-center">
-                {!isError && (
-                  <RecordsNotFound message="No DReps to show for now..." />
-                )}
-                {isError && (
-                  <div className="mx-auto">
-                    <div className="border-l-8 border-red-700 bg-red-50">
-                      <div className="flex items-center">
-                        <div className="p-2">
-                          <div className="flex items-center">
-                            <div className="ml-2">
-                              <CrossIcon
-                                color="#b91c1c"
-                                width={30}
-                                height={30}
-                              />
-                            </div>
-                            <div className="flex flex-col py-4">
-                              <p className="px-3 text-left text-lg font-bold text-red-700">
-                                Oops!!!
-                              </p>
-                              <p className="px-3 text-sm font-semibold text-red-700">
-                                An error occurred while fetching the data.
-                                Please refresh the page or try again later
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </td>
-            </tr>
+            <DirectoryDRepId id={drep.view} name={givenName} />
           )}
-        </tbody>
-      </table>
-      {!isDRepsLoading && DReps?.data && DReps?.data.length > 0 && (
-        <Box className="mt-6 flex justify-end">
+          <div className={cx('mt-1', !card && 'lg:hidden')}>{status(drep)}</div>
+        </div>
+      </div>
+    );
+  }
+
+  const votes = (drep: DirectoryDRep) =>
+    automatic(drep) ? '—' : countValue(drep.governance_vote_count);
+  const numeric = (
+    key: string,
+    header: string,
+    cell: (drep: DirectoryDRep) => ReactNode,
+    className?: string,
+  ): TableColumn<DirectoryDRep> => ({
+    key,
+    header,
+    cell,
+    mono: true,
+    align: 'end',
+    // Without a search the list keeps the gateway's voting-power order.
+    sortable: hasDirectorySearch(query),
+    sortFromDesktop: true,
+    className,
+  });
+  // Cards show identity and status above, then every figure column.
+  const isFigure = (column: TableColumn<DirectoryDRep>) =>
+    Boolean(column.mono) && !['share', 'change'].includes(column.key);
+  const matchById = new Map(
+    match?.data?.data.map((row) => [row.view, row.match]),
+  );
+  const matchFigure = (drep: DirectoryDRep, card = false) => {
+    if (automatic(drep)) return '—';
+    if (match?.loading)
+      return (
+        <span
+          aria-hidden="true"
+          className="bg-surface-inset inline-block h-4 w-12 rounded"
+        />
+      );
+    const score = matchById.get(drep.view);
+    if (!score) return '—';
+    const shared = format.number(score.sharedActions);
+    if (score.percentage === null) return matchText('tooFew', { shared });
+    const percent = format.number(score.percentage / 100, {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    });
+    const matched = format.number(score.matchedActions);
+    return (
+      <span
+        className={
+          card ? 'inline-flex flex-wrap justify-end gap-x-2' : 'flex flex-col'
+        }
+      >
+        <span className="sr-only">
+          {matchText('accessibleScore', { percent, matched, shared })}
+        </span>
+        <span aria-hidden="true" className={card ? 'order-2' : undefined}>
+          {percent}
+        </span>
+        <span aria-hidden="true" className="type-caption text-text-secondary">
+          {matchText('count', { matched, shared })}
+        </span>
+      </span>
+    );
+  };
+  const columns: TableColumn<DirectoryDRep>[] = [
+    {
+      key: 'drep',
+      header: t('drep'),
+      cell: (drep) => identity(drep),
+      className: match?.showColumn
+        ? 'w-[38%] lg:w-[24%] wide:w-[25%]'
+        : 'w-[55%] lg:w-[34%] wide:w-[484px]',
+    },
+    {
+      key: 'status',
+      header: t('status'),
+      cell: status,
+      className: 'hidden lg:table-cell lg:w-[14%] wide:w-[9%]',
+    },
+    numeric(
+      'voting_power',
+      t('power'),
+      (drep) => <AdaFigure value={drep.voting_power} />,
+      'w-[25%] lg:w-[15%] wide:w-[11%]',
+    ),
+    {
+      key: 'share',
+      header: t('share'),
+      mono: true,
+      align: 'end',
+      className: 'hidden wide:table-cell wide:w-[10%]',
+      cell: (drep) =>
+        votingPowerShare(drep.voting_power, shareTotal, locale, 'directory'),
+    },
+    numeric(
+      'live_stake',
+      t('stake'),
+      (drep) => <StakeFigure drep={drep} />,
+      'hidden lg:table-cell lg:w-[15%] wide:w-[11%]',
+    ),
+    {
+      key: 'change',
+      header: t('change'),
+      mono: true,
+      align: 'end',
+      className: 'hidden wide:table-cell wide:w-[8%]',
+      cell: (drep) => {
+        const change = liveStakeChangePercent(
+          drep.live_stake,
+          drep.voting_power,
+        );
+        return change === null ? '—' : formatPercentChange(change, locale);
+      },
+    },
+    numeric(
+      'delegators',
+      t('delegators'),
+      (drep) => countValue(drep.delegation_vote_count),
+      'w-[20%] lg:w-[12%] wide:w-[9%]',
+    ),
+    numeric(
+      'votes',
+      t('votes'),
+      votes,
+      match?.showColumn
+        ? 'w-[14%] lg:w-[10%] wide:w-[8%]'
+        : 'hidden lg:table-cell lg:w-[10%] wide:w-[8%]',
+    ),
+  ];
+  if (match?.showColumn) {
+    columns.push({
+      ...numeric(
+        'match',
+        matchText('label'),
+        (drep) => matchFigure(drep),
+        'min-w-[7rem]',
+      ),
+      sortable: match.canSort && hasDirectorySearch(query),
+    });
+  }
+  const tooFewOnPage =
+    !!match?.data &&
+    rows.some((row) => matchById.get(row.view)?.percentage === null) &&
+    rows.every(
+      (row) => automatic(row) || matchById.get(row.view)?.percentage === null,
+    );
+
+  function sortBy(key: string) {
+    const next = directoryQuery(currentQuery, {
+      sort: key,
+      order: sort === key && order === 'desc' ? 'asc' : 'desc',
+    });
+    router.replace(`${pathname}?${next}`, { scroll: false });
+  }
+
+  function renderResults() {
+    if ((isError && !rows.length) || (serverUnavailable && !DReps))
+      return (
+        <div role="alert">
+          <StatePanel
+            title={t('couldNotLoad')}
+            actions={[
+              {
+                children: t(isDRepsFetching ? 'checking' : 'tryAgain'),
+                onClick: () => void refetchDReps(),
+                disabled: isDRepsFetching,
+              },
+            ]}
+          >
+            <p>{t('keptFilters')}</p>
+          </StatePanel>
+        </div>
+      );
+    if (rows.length)
+      return (
+        <Table
+          caption={t('caption')}
+          columns={columns}
+          rows={rows}
+          density="compact"
+          getRowKey={(drep) => drep.view}
+          getRowTestId={(drep) => `drep-id-${drep.view}`}
+          getRowClassName={rowClassName}
+          sort={{
+            key: sort,
+            direction: order === 'asc' ? 'ascending' : 'descending',
+          }}
+          onSortChange={sortBy}
+          renderCard={(drep) => (
+            <>
+              {identity(drep, true)}
+              <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2">
+                {columns.filter(isFigure).map((column) => (
+                  <div key={column.key} className="contents">
+                    <dt className="type-caption-strong text-text-secondary">
+                      {column.header}
+                    </dt>
+                    <dd className="type-body-small min-w-0 text-end font-mono">
+                      {column.key === 'match'
+                        ? matchFigure(drep, true)
+                        : column.cell(drep)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+        />
+      );
+    return (
+      <StatePanel
+        title={t('noMatches')}
+        actions={[{ children: t('clearFilters'), onClick: clearFilters }]}
+      >
+        <p>
+          {countState.query
+            ? t('noMatchesQuery', { query: countState.query })
+            : t('noMatchesDescription')}
+        </p>
+      </StatePanel>
+    );
+  }
+
+  if (busy && !(isError || serverUnavailable)) {
+    return (
+      <div ref={listRef} className="dreps-table-wrapper min-w-0 scroll-mt-24">
+        <DirectoryLoading page={loadingPage} />
+      </div>
+    );
+  }
+  return (
+    <div ref={listRef} className="dreps-table-wrapper min-w-0 scroll-mt-24">
+      <div className={resultCountState ? undefined : 'sr-only'}>
+        <DirectoryResultCount
+          state={countState}
+          totalItems={busy ? undefined : DReps?.totalItems}
+          unavailable={(isError || serverUnavailable) && !DReps}
+        />
+      </div>
+      {!busy && rows.length > 0 && (
+        <>
+          <BreadcrumbNotice>
+            <div className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
+              <span>{t('source')}</span>
+              <NetworkLabel network={CONFIGURED_NETWORK} />
+              {stale && <Badge kind="warning">{t('stale')}</Badge>}
+              {Number.isFinite(updatedAt) && updatedAt <= now ? (
+                <>
+                  <DateValue value={DReps.updatedAt} epoch={DReps.epoch} /> ·{' '}
+                  <TimeOfDay value={DReps.updatedAt} />
+                </>
+              ) : (
+                <span>
+                  {Number.isInteger(DReps?.epoch) && DReps.epoch >= 0
+                    ? t('epoch', { epoch: DReps.epoch })
+                    : t('unknownEpoch')}{' '}
+                  · {t('unknownUpdate')}
+                </span>
+              )}
+            </div>
+          </BreadcrumbNotice>
+          <div className="mb-space-4 flex min-w-0 flex-col gap-3 empty:hidden">
+            {stale && (
+              <div role="status" className="flex flex-wrap items-center gap-3">
+                <p className="type-body-small text-text-secondary">
+                  {t(isError ? 'refreshFailed' : 'staleDescription')}
+                </p>
+                <Button
+                  variant="secondary"
+                  disabled={isDRepsFetching}
+                  onClick={() => void refetchDReps()}
+                >
+                  {t(isDRepsFetching ? 'checking' : 'checkAgain')}
+                </Button>
+              </div>
+            )}
+            {hasUnavailableNames(rows) && (
+              <Alert kind="warning" title={t('namesUnavailable')}>
+                {t(
+                  stale
+                    ? 'namesUnavailableStaleDescription'
+                    : 'namesUnavailableDescription',
+                )}
+              </Alert>
+            )}
+          </div>
+        </>
+      )}
+      {offPageId && (
+        <div className="bg-action-primary/10 border-action-primary rounded-medium mb-4 min-w-0 border-s-4 p-4">
+          <p
+            className="type-body-strong text-text-primary wrap-anywhere"
+            dir="auto"
+          >
+            {t.rich('delegatesTo', {
+              name: offPageName(offPageId),
+              source: (chunks) =>
+                isVotingOptionView(offPageId) ? (
+                  chunks
+                ) : (
+                  <span lang="" translate="no" dir="auto">
+                    {chunks}
+                  </span>
+                ),
+            })}
+          </p>
+          <p className="type-body-small text-text-secondary mt-1">
+            {t('notOnPage')}
+          </p>
+          <Link
+            href={drepLinkPath(offPageId)}
+            prefetch={false}
+            {...directoryProfileLink(offPageId)}
+            className={cx(
+              'type-body-small text-action-primary rounded-small mt-2 inline-block underline',
+              focusRing,
+            )}
+          >
+            {t('openProfile')}
+          </Link>
+        </div>
+      )}
+      {match?.prompt && (
+        <p className="type-body-small text-text-secondary mb-3">
+          {matchText(match.prompt)}
+        </p>
+      )}
+      {match?.loading && (
+        <p className="sr-only" role="status">
+          {matchText('loading')}
+        </p>
+      )}
+      {match?.failed && (
+        <div className="mb-3">
+          <Alert kind="warning" title={matchText('failed')}>
+            {null}
+          </Alert>
+          <div className="mt-2">
+            <Button variant="secondary" onClick={match.retry}>
+              {t('tryAgain')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {tooFewOnPage && (
+        <p className="type-body-small text-text-secondary mb-3">
+          {matchText('noScores')}
+        </p>
+      )}
+      {waitingForPage && !busy && (
+        <p role="status" className="sr-only">
+          {t('loadingPage', { page: loadingPage })}
+        </p>
+      )}
+      <div
+        className="directory-results-reveal"
+        aria-busy={waitingForPage || undefined}
+      >
+        {renderResults()}
+      </div>
+      {!busy && rows.length > 0 && (
+        <div className="mt-6">
           <Pagination
-            currentPage={DReps.currentPage}
-            totalPages={DReps.totalPages}
-            totalItems={DReps.totalItems}
-            dataType="DReps"
+            page={DReps.currentPage}
+            pageCount={DReps.totalPages}
+            pageSize={directoryPageSize}
+            compactOnMobile
+            onPageChange={(next) => {
+              if (waitingForPage) return;
+              const params = new URLSearchParams(currentQuery);
+              params.set('page', String(next));
+              setPagePending({ page: next, from: currentQuery });
+              router.replace(`${pathname}?${params}`, { scroll: false });
+            }}
           />
-        </Box>
+        </div>
       )}
     </div>
   );
-};
-
-export default DRepsTable;
+}

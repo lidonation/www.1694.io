@@ -1,32 +1,32 @@
-import Link from 'next/link';
+'use client';
+
+import { useAuth } from '@/context/authContext';
 import React from 'react';
 import Button, { ButtonProps } from './Button';
 
 interface ClaimProfileButtonProps extends ButtonProps {
   label?: string;
   drepToBeClaimed?: string;
-  prefetch?: boolean;
 }
 
 const ClaimProfileButton = ({
   label,
   drepToBeClaimed,
-  prefetch = false,
   size,
   ...buttonProps
 }: ClaimProfileButtonProps) => {
-  const redirectLink = `/dreps/workflow/profile/new?drep=${drepToBeClaimed}`;
+  const { requestSignIn } = useAuth();
   return (
-    <Link href={redirectLink} prefetch={prefetch}>
-      <Button
-        size={size}
-        className="w-full"
-        preventDefaultClick={false}
-        {...buttonProps}
-      >
-        {label || 'Claim this profile'}
-      </Button>
-    </Link>
+    <Button
+      size={size}
+      className="w-full"
+      {...buttonProps}
+      handleClick={() =>
+        requestSignIn({ kind: 'claim', drepId: drepToBeClaimed || '' })
+      }
+    >
+      {label || 'Claim this profile'}
+    </Button>
   );
 };
 export default ClaimProfileButton;

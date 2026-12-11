@@ -1,365 +1,136 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { v4 as uuidv4 } from 'uuid';
-import { ModalWrapper } from './modal/ModalWrapper';
-import { HtmlTooltip } from './HoverChip';
-import Button from './Button';
-import { submitMetadata } from '@/lib/metadataProcessor';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
+import { useTimeOfDayFormatter } from '@/components/formatting/Values';
+import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useProfileDraft } from '@/hooks/useProfileDraft';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { isJsonEqual } from '@/lib/isJsonEqual';
+import { downloadTextFile } from '@/lib/jsonutils';
+import { draftOwner } from '@/lib/accountDrafts';
+import { getProfileLimits, type ProfileLimits } from '@/lib/profileLimits';
 import {
-  CircularProgress,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-} from '@mui/material';
-import { setItemToLocalStorage } from '@/lib';
-import { setItemToIndexedDB } from '@/lib/indexedDb';
-import { useWallet } from '@/context/globalContext';
+  profileMetadataDocument,
+  profileMetadataEnvelope,
+} from '@/lib/profileMetadataMerge';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { ProfileJsonLdEditor } from './ProfileJsonLdEditor';
 
-const IMMUTABLE_KEYS = ['givenName'];
-const HIDDEN_KEYS = ['references', 'image'];
-const MetadataEditor = ({
+export default function MetadataEditor({
   onClose,
-  initialMetadata = null,
+  initialDocument,
   onSuccessfulSubmit,
-}) => {
-  const [metadata, setMetadata] = useState([]);
-  const [references, setReferences] = useState([]);
-  const { loginSignTransaction, handleRefreshUserJsonLd } = useWallet();
-  const [imageData, setImageData] = useState(null);
-  const [isSigningData, setIsSigningData] = useState(false);
-  const [errors, setErrors] = useState({});
-  const { addErrorAlert, addSuccessAlert } = useGlobalNotifications();
+  drepId,
+  baseHash = null,
+}: {
+  onClose: () => void;
+  initialDocument?: Record<string, unknown> | null;
+  onSuccessfulSubmit: () => void;
+  drepId?: string | null;
+  baseHash?: string | null;
+}) {
+  const t = useTranslations('profileMetadata');
+  const e = useTranslations('profileEdit');
+  const formatTime = useTimeOfDayFormatter();
+  const draft = useProfileDraft(drepId);
+  const [limits, setLimits] = useState<ProfileLimits | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [latestText, setLatestText] = useState('');
+  const { markSaved } = useUnsavedChanges({ dirty, work: 'profile' });
+  const load = () => {
+    setFailed(false);
+    void getProfileLimits().then(setLimits, () => setFailed(true));
+  };
   useEffect(() => {
-    if (initialMetadata === null) {
-      const defaultMetadata = IMMUTABLE_KEYS.reduce((acc, key) => {
-        acc.push({ id: uuidv4(), key, value: '' });
-        return acc;
-      }, []);
-      setMetadata(defaultMetadata);
-      setReferences([]);
-    } else {
-      const referencesData = initialMetadata.find(
-        (item) => item.key === 'references',
-      );
-      const imageData = initialMetadata.find((item) => item.key === 'image');
-      if (referencesData) {
-        try {
-          setReferences(referencesData.value);
-        } catch (error) {
-          console.error('Error parsing references:', error);
-          setReferences([]);
-        }
-      }
-      if (imageData) {
-        try {
-          setImageData(imageData.value);
-        } catch (error) {
-          console.error('Error parsing image:', error);
-          setImageData(null);
-        }
-      }
-      setMetadata(
-        initialMetadata.filter((item) => !HIDDEN_KEYS.includes(item.key)),
-      );
-    }
-  }, [initialMetadata]);
-
-  const handleChange = (id, field, value) => {
-    setMetadata(
-      metadata.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    );
-
-    if (errors[id] && errors[id][field]) {
-      setErrors({ ...errors, [id]: { ...errors[id], [field]: null } });
-    }
-  };
-
-  const handleAddNew = () => {
-    const newItem = { id: uuidv4(), key: '', value: '' };
-    setMetadata([...metadata, newItem]);
-  };
-
-  const handleDelete = (id) => {
-    const itemToDelete = metadata.find((item) => item.id === id);
-    if (IMMUTABLE_KEYS.includes(itemToDelete.key)) {
-      return;
-    }
-    setMetadata(metadata.filter((item) => item.id !== id));
-    const { [id]: _, ...restErrors } = errors as any;
-    setErrors(restErrors);
-  };
-
-  const handleAddReference = () => {
-    setReferences([...references, { id: uuidv4(), key: '', value: '' }]);
-  };
-
-  const handleReferenceChange = (id, field, value) => {
-    setReferences(
-      references.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    );
-  };
-
-  const handleDeleteReference = (id) => {
-    setReferences(references.filter((item) => item.id !== id));
-  };
-
-  const validateAndSave = async () => {
-    try {
-      const newErrors = {};
-      let hasErrors = false;
-
-      metadata.forEach((item) => {
-        newErrors[item.id] = {};
-
-        if (!item.key.trim()) {
-          newErrors[item.id].key = 'Key cannot be empty';
-          hasErrors = true;
-        } else if (/\s/.test(item.key)) {
-          newErrors[item.id].key = 'Key cannot contain spaces';
-          hasErrors = true;
-        }
-
-        if (!item.value.trim()) {
-          newErrors[item.id].value = 'Value cannot be empty';
-          hasErrors = true;
-        }
-      });
-
-      references.forEach((item) => {
-        if (!item.key.trim() || !item.value.trim()) {
-          newErrors[item.id] = {
-            key: 'Both key and value are required for references',
-          };
-          hasErrors = true;
-        }
-      });
-
-      setErrors(newErrors);
-      if (!hasErrors) {
-        const modifiedMetadata = metadata.reduce((acc, item) => {
-          acc[item.key] = item.value;
-          return acc;
-        }, {}); // has the key/ value metadata object
-        const modifiedReferences = references.map(({ key, value }) => {
-          return { label: key, uri: value };
-        });
-        modifiedMetadata.references = modifiedReferences;
-        const metadataKeys = [
-          ...metadata.map((item) => item.key),
-          'references',
-        ];
-        if (imageData) {
-          modifiedMetadata.image = imageData;
-          metadataKeys.push('image');
-        }
-        setIsSigningData(true);
-        const { jsonld, jsonHash } = await submitMetadata(
-          metadataKeys,
-          modifiedMetadata,
-          loginSignTransaction,
-        );
-        setItemToLocalStorage('isUpdating', 'true');
-        await setItemToIndexedDB('metadataJsonLd', jsonld);
-        await setItemToIndexedDB('metadataJsonHash', jsonHash);
-        await handleRefreshUserJsonLd();
-        setIsSigningData(false);
-        addSuccessAlert('Metadata updated!');
-        onSuccessfulSubmit();
-        onClose();
-      }
-    } catch (error) {
-      console.log(error);
-      setIsSigningData(false);
-      addErrorAlert(String(error));
-    }
-  };
-
-  const modalContent = (
-    <div className="flex max-h-[550px] flex-col gap-2 overflow-auto">
-      <div className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">Edit Metadata</h2>
-        <div>
-          {metadata &&
-            metadata.map(({ id, key, value }, index) => (
-              <div key={index} className="mb-4">
-                <div className="my-2 flex w-full items-center gap-2">
-                  <div className="my-2 flex w-full flex-col gap-2">
-                    <input
-                      type="text"
-                      value={key}
-                      onChange={(e) => handleChange(id, 'key', e.target.value)}
-                      placeholder="Key"
-                      disabled={IMMUTABLE_KEYS.includes(key)}
-                      className="flex-grow rounded border p-2"
-                    />
-                    <textarea
-                      value={value}
-                      onChange={(e) =>
-                        handleChange(id, 'value', e.target.value)
-                      }
-                      placeholder="Value"
-                      className="flex-grow rounded border p-2"
-                    />
-                  </div>
-
-                  <div
-                    onClick={() => handleDelete(id)}
-                    aria-label="delete"
-                    className={`h-5 w-5 ${IMMUTABLE_KEYS.includes(key) ? 'pointer-events-none' : 'cursor-pointer'}`}
-                  >
-                    <img
-                      src="/svgs/trash.svg"
-                      alt="delete"
-                      className="h-5 w-5"
-                    />
-                  </div>
-                  {errors[id] && (errors[id].key || errors[id].value) && (
-                    <HtmlTooltip
-                      title={
-                        <div className="text-sm text-red-500">
-                          {errors[id].key && <p>{errors[id].key}</p>}
-                          {errors[id].value && <p>{errors[id].value}</p>}
-                        </div>
-                      }
-                      arrow
-                      placement="top"
-                    >
-                      <img
-                        src="/svgs/alert-circle.svg"
-                        alt="error"
-                        className="h-5 w-5"
-                      />
-                    </HtmlTooltip>
-                  )}
-                </div>
-              </div>
-            ))}
-
-          <Accordion defaultExpanded>
-            <AccordionSummary
-              expandIcon={
-                <img
-                  src="/svgs/chevron-down.svg"
-                  alt="expand"
-                  className="h-5 w-5"
-                />
-              }
-            >
-              <h3>References</h3>
-            </AccordionSummary>
-            <AccordionDetails>
-              {references &&
-                references.map(({ id, key, value }, index) => (
-                  <div key={index} className="mb-4">
-                    <div className="my-2 flex items-center gap-2">
-                      <div className="my-2 flex w-full flex-col gap-2">
-                        <input
-                          type="text"
-                          value={key}
-                          onChange={(e) =>
-                            handleReferenceChange(id, 'key', e.target.value)
-                          }
-                          placeholder="Key (e.g., twitter)"
-                          className="flex-grow rounded border p-2"
-                        />
-                        <textarea
-                          value={value}
-                          onChange={(e) =>
-                            handleReferenceChange(id, 'value', e.target.value)
-                          }
-                          placeholder="Value (e.g., https://x.com/username)"
-                          className="flex-grow rounded border p-2"
-                        />
-                      </div>
-                      <div
-                        onClick={() => handleDeleteReference(id)}
-                        aria-label="delete"
-                        className="cursor-pointer"
-                      >
-                        <img
-                          src="/svgs/trash.svg"
-                          alt="delete"
-                          className="h-5 w-5"
-                        />
-                      </div>
-                      {errors[id] && (
-                        <HtmlTooltip
-                          title={
-                            <div className="text-sm text-red-500">
-                              <p>{errors[id].key}</p>
-                            </div>
-                          }
-                          arrow
-                          placement="top"
-                        >
-                          <img
-                            src="/svgs/alert-circle.svg"
-                            alt="error"
-                            className="h-5 w-5"
-                          />
-                        </HtmlTooltip>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              <Button
-                handleClick={handleAddReference}
-                aria-valuetext="add reference"
-                className="flex w-full items-center gap-3 rounded-xl border border-dotted shadow-md"
-                bgcolor="transparent"
-                variant="outlined"
-              >
-                <img
-                  src="/svgs/circle-plus.svg"
-                  alt="add"
-                  className="h-5 w-5"
-                />
-                <p>Add reference</p>
-              </Button>
-            </AccordionDetails>
-          </Accordion>
-        </div>
-        <div className="mb-2 flex w-full">
-          <Button
-            handleClick={handleAddNew}
-            aria-valuetext="add"
-            className="flex w-full items-center gap-3 rounded-xl border border-dotted shadow-md"
-            bgcolor="transparent"
-            variant="outlined"
-          >
-            <img src="/svgs/circle-plus.svg" alt="add" className="h-5 w-5" />
-            <p>Add another</p>
-          </Button>
-        </div>
-        <div className="flex flex-row justify-end gap-2">
-          <div className="flex justify-end gap-2">
-            <Button handleClick={onClose}>Cancel</Button>
-            <Button handleClick={validateAndSave} disabled={isSigningData}>
-              {isSigningData ? <CircularProgress size={20} /> : 'Save'}
-            </Button>
-          </div>
-        </div>
+    void getProfileLimits().then(setLimits, () => setFailed(true));
+  }, []);
+  const document = profileMetadataDocument(
+    draft.draft?.values ??
+      (initialDocument?.body as Record<string, unknown>) ??
+      {},
+    draft.draft?.sourceDocument ?? initialDocument,
+  );
+  let status = e('noChanges');
+  if (draft.state === 'saved' && draft.savedAt)
+    status = e('savedAt', {
+      time: formatTime(draft.savedAt),
+    });
+  if (draft.state === 'unsaved') status = e('unsaved');
+  if (draft.state === 'failed') status = e('saveFailed');
+  let content = <p role="status">{t('loading')}</p>;
+  if (failed)
+    content = (
+      <div role="alert">
+        <p>{t('policyError')}</p>
+        <Button onClick={load}>{t('retry')}</Button>
       </div>
-    </div>
-  );
-
+    );
+  else if (limits && draft.ready)
+    content = (
+      <ProfileJsonLdEditor
+        document={document}
+        onTextChange={setLatestText}
+        limits={limits}
+        network={draftOwner()?.network ?? NaN}
+        onDirty={() => {
+          setDirty(true);
+          draft.markUnsaved();
+        }}
+        onCancel={() => {
+          setDirty(false);
+          markSaved();
+          draft.markUnchanged();
+          onClose();
+        }}
+        onApply={async (next) => {
+          const saved = await draft.save({
+            values: next.body,
+            sourceDocument: profileMetadataEnvelope(next),
+            image: isJsonEqual(next.body.image, document.body.image)
+              ? draft.draft?.image
+              : undefined,
+            baseHash: draft.draft?.baseHash ?? baseHash,
+          });
+          if (!saved) return;
+          markSaved();
+          setDirty(false);
+          onSuccessfulSubmit();
+          onClose();
+        }}
+      />
+    );
   return (
-    <ModalWrapper
-      onClose={onClose}
-      sx={{
-        minWidth: '80%',
-        minHeight: '80%',
+    <Modal
+      open
+      onOpenChange={(open) => {
+        if (!open && !dirty) onClose();
       }}
-      variant="modal"
-      hideCloseButton
-      children={modalContent}
-    />
+      dismissible={!dirty}
+      hideCloseButton={dirty}
+      title={t('editorTitle')}
+      size="wallet"
+    >
+      <div className="type-body-small text-text-secondary mb-4 flex flex-col gap-2">
+        <p role="status" aria-label={e('draftStatus')}>
+          {status}
+        </p>
+        <p>{e('deviceNotice')}</p>
+        {draft.state === 'failed' && (
+          <Button
+            variant="text"
+            onClick={() =>
+              downloadTextFile(
+                latestText || JSON.stringify(document, null, 2),
+                'profile-draft-jsonld',
+              )
+            }
+          >
+            {e('download')}
+          </Button>
+        )}
+      </div>
+      {content}
+    </Modal>
   );
-};
-
-export default MetadataEditor;
+}

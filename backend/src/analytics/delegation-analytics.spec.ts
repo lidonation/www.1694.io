@@ -1,0 +1,101 @@
+import { Logger } from '@nestjs/common';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { DRepAnalyticsService } from './drep-analytics.service';
+import {
+  DELEGATION_UNAVAILABLE,
+  DelegationAnalyticsService,
+} from './delegation-analytics.service';
+import { DELEGATION_SIZE_BANDS } from './delegation-analytics.types';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
+
+const tip = (epoch: number) =>
+  Promise.resolve({
+    source: 'dbsync',
+    epoch,
+    block_height: 1,
+    slot: 1,
+    updated_at: '2026-12-01T00:00:00Z',
+    data: { network: 'preview' },
+    next_cursor: null,
+  });
+const delegators = {
+  source: 'same',
+  status: 'complete',
+  points: [{ epoch: 100, count: 2 }],
+  onRecordFromEpoch: 100,
+  latestEpoch: 100,
+  updatedAt: null,
+};
+const setup = (
+  getDReps = vi.fn().mockResolvedValue({ delegatingAddresses: delegators }),
+) => {
+  const readGatewayGovernance = vi.fn(() => tip(100));
+  const service = new DelegationAnalyticsService(
+    { readGatewayGovernance } as unknown as BlockfrostService,
+    { getDReps } as unknown as DRepAnalyticsService,
+  );
+  return { service, getDReps, readGatewayGovernance };
+};
+
+beforeEach(() => {
+  vi.stubEnv('CARDANO_NETWORK', 'preview');
+  resetProfileMetricsCache();
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  resetProfileMetricsCache();
+});
+
+describe('delegation analytics without synced tables', () => {
+  it('reports non-reproducible series unavailable with a reason and never approximates', async () => {
+    const { service, getDReps } = setup();
+    const result = await service.getDelegation(99, 100);
+    for (const part of ['stakedAda', 'changes', 'sizes'] as const) {
+      expect(result[part]).toEqual({
+        ...DELEGATION_UNAVAILABLE[part],
+        status: 'unavailable',
+        onRecordFromEpoch: null,
+        latestEpoch: null,
+        updatedAt: null,
+        points: [],
+      });
+      expect(result[part].reason).toMatch(/^gateway_/);
+    }
+    expect(result.latestSize).toBeNull();
+    expect(result.changedInPeriod).toEqual({ addresses: null, lovelace: null });
+    expect(result.sizeBands).toBe(DELEGATION_SIZE_BANDS);
+    expect(result.delegators).toBe(delegators);
+    expect(result.period).toEqual({ from: 99, to: 100 });
+    expect(getDReps).toHaveBeenCalledWith(99, 100);
+  });
+
+  it('keeps the response when the delegator counts fail, without leaking the cause', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
+    const { service } = setup(vi.fn().mockRejectedValue(new Error('detail')));
+    const result = await service.getDelegation(99, 100);
+    expect(result.delegators.status).toBe('unavailable');
+    expect(result.delegators.points).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain('detail');
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it('rejects an invalid period and answers 503 without a chain epoch', async () => {
+    const { service } = setup();
+    await expect(service.getDelegation(101, 100)).rejects.toThrow();
+    resetProfileMetricsCache();
+    const down = new DelegationAnalyticsService(
+      {
+        readGatewayGovernance: () => Promise.reject(new Error('down')),
+      } as unknown as BlockfrostService,
+      { getDReps: vi.fn() } as unknown as DRepAnalyticsService,
+    );
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    await expect(down.getDelegation(99, 100)).rejects.toThrow(
+      'The current chain epoch is unavailable.',
+    );
+  });
+});

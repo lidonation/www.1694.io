@@ -1,0 +1,50 @@
+{
+  "network": "preview",
+  "gitLabDeployment": 15468,
+  "deploymentReportedSha": "a50227777a6b31453836a8575f53cfb94caac3ff",
+  "reducedMotionInteractions": {
+    "startedAt": "2026-12-01T18:59:02.606000Z",
+    "finishedAt": "2026-12-01T18:59:36.388772Z",
+    "browser": "Firefox 161.0 desktop via geckodriver, isolated headless session",
+    "os": "macOS 27.2.1 (26B131)",
+    "outerWindowCssPx": [1440, 900],
+    "browserZoom": 1,
+    "prefersReducedMotion": true,
+    "scrollBehavior": "auto",
+    "scope": "Keyboard and DOM only; no screen reader output. No animationstart or transitionrun events in the sampled main/dialog/menu/listbox interactions; not a claim about all motion or timing.",
+    "timeline": { "disclosureExpanded": [false, true], "focusAfterSkipToFooter": "FOOTER" },
+    "votes": [
+      { "control": "Vote: All votes", "initialOption": "All votes", "afterArrowDown": "Yes", "escapeReturnedFocus": true },
+      { "control": "Action type: All action types", "initialOption": "All action types", "afterArrowDown": "Hard fork", "escapeReturnedFocus": true },
+      { "control": "Status: All statuses", "initialOption": "All statuses", "afterArrowDown": "Voting open", "escapeReturnedFocus": true }
+    ],
+    "impact": { "focusAfterCopy": "Copy stake address", "statusNodes": ["Stake address copied.", "0 governance actions"] },
+    "preferences": { "arrowFocus": ["Cardanoscan", "Cexplorer"], "statusNodes": ["Saved on this device"], "escapeFocus": "Preferences" }
+  },
+  "delegationReadBack": {
+    "observedAt": "2026-12-01T18:57:38Z",
+    "drep": "drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf",
+    "fromEpoch": 1493,
+    "toEpoch": 1498,
+    "sources": {
+      "currentDelegators": "https://preview.koios.rest/api/v1/drep_delegators",
+      "currentAccountHistories": "https://preview.koios.rest/api/v1/account_update_history",
+      "aggregateStakeHistory": "https://preview.koios.rest/api/v1/drep_voting_power_history"
+    },
+    "currentAccounts": 7,
+    "accountUpdates": 30,
+    "drepDelegationUpdates": 10,
+    "updatesInWindow": 0,
+    "latestReturnedDrepDelegationEpoch": 1013,
+    "aggregateStakeLovelaceByEpoch": {
+      "1493": "20851894645614",
+      "1494": "20858507651446",
+      "1495": "20866254994091",
+      "1496": "20872075938127",
+      "1497": "20880343060765",
+      "1498": "20887907520560"
+    },
+    "limitation": "The current accounts' histories omit former delegators. Aggregate stake can change for reasons other than membership changes. Neither source proves the complete joined/left event set or its net stake, so those figures remain unreconciled."
+  },
+  "remainingManualVerification": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/473"
+}

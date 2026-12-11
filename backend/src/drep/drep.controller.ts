@@ -1,30 +1,71 @@
+import { GovernanceSessionService } from '../auth/governance-session.service';
+import { GOVERNANCE_COOKIE } from '../auth/governance-session.contract';
+import { singleCookie } from '../auth/session-cookie';
+import { DrepMatchService } from './drep-match.service';
+import type { VoteRationaleQuery } from './drep.schemas';
+import { PROFILE_LIMITS } from 'src/common/profile-limits';
+import { MetadataRateGuard } from './metadata-rate.guard';
 import {
   Body,
-  Controller,
-  DefaultValuePipe,
-  Get,
   Header,
+  HttpException,
+  Req,
+  Controller,
+  Get,
   Param,
-  ParseIntPipe,
   Post,
   Query,
-  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { createDrepDto, ValidateMetadataDTO } from 'src/dto';
+import {
+  createDrepSchema,
+  saveMetadataSchema,
+  validateMetadataSchema,
+} from 'src/dto';
+import type {
+  createDrepDto,
+  SaveMetadataInput,
+  ValidateMetadataDTO,
+} from 'src/dto';
+import { ZodValidationPipe } from 'src/common/validation';
+import {
+  delegatorsQuerySchema,
+  drepActivityQuerySchema,
+  drepIdParam,
+  govActionsVotesQuerySchema,
+  govActionsVotesLocateQuerySchema,
+  voteRationaleQuerySchema,
+  listDRepsQuerySchema,
+  mediaQuerySchema,
+  verifyOwnershipQuerySchema,
+  voterIdParam,
+} from './drep.schemas';
+import type {
+  DelegatorsQuery,
+  DRepActivityQuery,
+  ListDRepsQuery,
+  PageQuery,
+  VotesLocateQuery,
+} from './drep.schemas';
 import { DrepService } from './drep.service';
 import { VoterService } from 'src/voter/voter.service';
+import { Delegation } from 'src/common/types';
 import { lastValueFrom } from 'rxjs';
-import { Request, Response } from 'express';
+import { Response, type Request } from 'express';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
-import { ClaimService } from './claim.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+import type { SessionInfo } from 'src/auth/session-cookie';
+import { ClaimService } from './claim.service';
+import {
+  claimChallengeSchema,
+  claimDrepSchema,
+  type ClaimChallengeInput,
+  type ClaimDrepInput,
+} from './claim.contract';
 
-import { OptionalSessionGuard } from 'src/auth/guards/optional-session.guard';
-import { SessionUser } from 'src/auth/session.contract';
-import { NoteReader } from 'src/note/note-reader.contract';
-import { delegatedDrepIds } from 'src/note/note-visibility';
+type SessionRequest = Request & { user: SessionInfo };
 
 @Controller('dreps')
 export class DrepController {
@@ -33,21 +74,45 @@ export class DrepController {
     private voterService: VoterService,
     private miscService: MiscellaneousService,
     private claimService: ClaimService,
+    private readonly sessions: GovernanceSessionService,
+    private readonly match: DrepMatchService,
   ) {}
   @Get('')
-  getAll(
-    @Query('s', new DefaultValuePipe('')) s: string,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe)
-    page: number,
-    @Query('perPage', new DefaultValuePipe(24), ParseIntPipe)
-    perPage: number,
-    @Query('sort') sort?: string,
-    @Query('order') order?: string,
-    @Query('onChainStatus') onChainStatus?: 'active' | 'inactive',
-    @Query('campaignStatus') campaignStatus?: 'claimed' | 'unclaimed',
-    @Query('includeRetired') includeRetired?: 'true' | 'undefined',
-    @Query('type') type?: 'has_script',
+  async getAll(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Query(new ZodValidationPipe(listDRepsQuerySchema))
+    {
+      s,
+      page,
+      perPage,
+      sort,
+      includeMatch,
+      order,
+      onChainStatus,
+      campaignStatus,
+      includeRetired,
+      type,
+    }: ListDRepsQuery,
   ) {
+    let matches: Awaited<ReturnType<DrepMatchService['read']>>;
+    if (includeMatch || sort === 'match') {
+      response.setHeader('Cache-Control', 'private, no-store');
+      response.vary('Cookie');
+      if (singleCookie(request, GOVERNANCE_COOKIE)) {
+        const session = await this.sessions
+          .require(request, 'delegator')
+          .catch((error: unknown) => {
+            if (
+              error instanceof HttpException &&
+              [401, 403].includes(error.getStatus())
+            )
+              return undefined;
+            throw error;
+          });
+        if (session) matches = await this.match.read(session.credential);
+      }
+    }
     return this.drepService.getAllDReps(
       s,
       page,
@@ -57,179 +122,214 @@ export class DrepController {
       onChainStatus,
       campaignStatus,
       Boolean(includeRetired),
-      type,
+      type as 'has_script',
+      ...(matches ? ([matches] as const) : []),
     );
+  }
+
+  @Get('metadata/limits')
+  getProfileLimits() {
+    return PROFILE_LIMITS;
+  }
+
+  @Get('my-claimed-profiles')
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  getMyClaimedProfiles(@Req() request: SessionRequest) {
+    return this.drepService.getSessionClaimedProfiles(request.user.stakeKey);
   }
 
   @Get('verify-ownership')
   verifyDrepOwnership(
-    @Query('voterId') voterId: string,
-    @Query('drepId') drepId: string,
+    @Query(new ZodValidationPipe(verifyOwnershipQuerySchema))
+    { voterId, drepId }: { voterId: string; drepId: string },
   ) {
     return this.drepService.verifyOwnership(voterId, drepId);
+  }
+
+  @Get('registration/parameters')
+  @Header('Cache-Control', 'no-store')
+  getRegistrationParameters() {
+    return this.drepService.getRegistrationParameters();
   }
 
   @Get('epochs/latest/parameters')
   getEpochParams() {
     return this.drepService.getEpochParams();
   }
-  @Get(':id/drep')
-  async getSingle(@Param('id') drepId: number) {
-    return this.drepService.getSingleDrepViaID(drepId);
-  }
 
   @Get('/media')
-  async getMedia(@Res() res: Response, @Query('assetUrl') assetUrl?: string) {
+  async getMedia(
+    @Res() res: Response,
+    @Query(new ZodValidationPipe(mediaQuerySchema))
+    { assetUrl }: { assetUrl: string },
+  ) {
     return this.miscService.getMedia(res, assetUrl);
   }
 
   @Get(':voterId/voter')
-  async getSingleViaVoterId(@Param('voterId') voterId: string) {
+  async getSingleViaVoterId(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
     return this.drepService.getSingleDrepViaVoterID(voterId);
   }
 
-  @Header('Cache-Control', 'private, no-store')
-  @UseGuards(OptionalSessionGuard)
-  @Get(':voterId/activity')
-  async getDrepActivity(
-    @Param('voterId') voterId: string,
-    @Req() req: Request & { user?: SessionUser },
-    @Query('cursor') cursor?: string,
-    @Query('endTimeCursor') endTimeCursor?: number,
-    @Query('startTimeCursor') startTimeCursor?: number,
-    @Query('filterValues') filterValues?: string[],
-    @Query('minItems') minItems: number = 10,
-    @Query('recursionDepth') recursionDepth: number = 0,
-    @Query('maxRecursionDepth') maxRecursionDepth: number = 3,
-    @Query('loadDirection') loadDirection: string = 'older',
+  @Get(':voterId/activity/figures')
+  @Header('Cache-Control', 'public, no-cache')
+  getDrepActivityFigures(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
   ) {
-    let reader: NoteReader = { delegatedDrepIds: [] };
-    if (req.user?.stakeKey) {
-      try {
-        const delegation =
-          await this.voterService.getAdaHolderCurrentDelegation(
-            req.user.stakeKey,
-          );
-        reader = {
-          stakeKey: req.user.stakeKey,
-          delegatedDrepIds: delegatedDrepIds(delegation?.drep_view),
-        };
-      } catch {
-        // Use the anonymous reader when the current lookup is unavailable.
-      }
-    }
+    return this.drepService.getDrepTimelineFigures(voterId);
+  }
 
-    const drepTimeline = await lastValueFrom(
+  @Get(':voterId/activity')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
+  async getDrepActivity(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+    @Query(new ZodValidationPipe(drepActivityQuerySchema))
+    query: DRepActivityQuery,
+    @Req() request: Request & { user?: { stakeKey?: string } },
+  ) {
+    return lastValueFrom(
       this.drepService.getDrepTimelineWithMinItems({
         voterId,
-        reader,
-        cursor,
-        endTimeCursor,
-        startTimeCursor,
-        filterValues,
-        minItems,
-        recursionDepth,
-        maxRecursionDepth,
-        loadDirection,
+        ...query,
+        readerStakeKey: request.user?.stakeKey,
       }),
     );
-
-    return drepTimeline;
   }
 
   @UseGuards(JwtAuthGuard)
   @Header('Cache-Control', 'private, no-store')
   @Post('claim-challenge')
   challenge(
-    @Body('drepId') drepId: string,
-    @Req() req: Request & { user: SessionUser },
+    @Body(new ZodValidationPipe(claimChallengeSchema))
+    { drepId }: ClaimChallengeInput,
+    @Req() request: SessionRequest,
   ) {
-    return this.claimService.issue(req.user.stakeKey, drepId);
+    return this.claimService.issue(request.user.stakeKey, drepId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('new')
   create(
-    @Body() drepDto: createDrepDto,
-    @Req() req: Request & { user: SessionUser },
+    @Body(new ZodValidationPipe(claimDrepSchema)) claim: ClaimDrepInput,
+    @Req() request: SessionRequest,
   ) {
-    return this.drepService.registerDrep(drepDto, req.user.stakeKey);
+    return this.drepService.registerDrep(claim, request.user.stakeKey);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post(':id/update')
-  updateDetails(@Param('id') drepId: number, @Body() drep: createDrepDto) {
-    return this.drepService.updateDrepInfo(drepId, drep);
+  updateDetails(
+    @Param('id', new ZodValidationPipe(drepIdParam)) drepId: number,
+    @Body(new ZodValidationPipe(createDrepSchema)) drep: createDrepDto,
+    @Req() request: SessionRequest,
+  ) {
+    return this.drepService.updateDrepInfo(drepId, drep, request.user.stakeKey);
   }
 
   @Get(':voterId/metadata')
-  getMetadata(@Param('voterId') voterId: string) {
+  getMetadata(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
     return this.drepService.getMetadata(voterId);
   }
 
+  @UseGuards(JwtAuthGuard, MetadataRateGuard)
   @Post('metadata/validate')
-  validateMetadata(@Body() metadataBody: ValidateMetadataDTO) {
+  validateMetadata(
+    @Body(new ZodValidationPipe(validateMetadataSchema))
+    metadataBody: ValidateMetadataDTO,
+  ) {
     return this.drepService.validateMetadata(metadataBody);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('metadata/save')
-  saveMetadata(@Body('metadata') metadata: any) {
+  saveMetadata(
+    @Body(new ZodValidationPipe(saveMetadataSchema))
+    { metadata }: SaveMetadataInput,
+  ) {
     return this.drepService.saveMetadata(metadata);
   }
 
-  @Get(':voterId/stats')
-  getStats(@Param('voterId') voterId: string) {
-    return this.drepService.getStats(voterId);
-  }
-
   @Get(':voterId/is-registered')
-  isRegistered(@Param('voterId') voterId: string) {
+  isRegistered(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
     return this.drepService.isDrepRegistered(voterId);
   }
 
   @Get(':voterId/delegators')
   getDrepDelegators(
-    @Param('voterId') voterId: string,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe)
-    page: number,
-    @Query('perPage', new DefaultValuePipe(24), ParseIntPipe)
-    perPage: number,
-    @Query('sort') sort?: string,
-    @Query('order') order?: string,
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+    @Query(new ZodValidationPipe(delegatorsQuerySchema))
+    query: DelegatorsQuery,
   ) {
-    return this.drepService.getDrepDelegatorsWithVotingPower(
-      voterId,
-      page,
-      perPage,
-      sort,
-      order,
-    );
+    return this.drepService.getDrepDelegatorsPage(voterId, query);
+  }
+
+  @Get('vote-rationale')
+  getVoteRationale(
+    @Query(new ZodValidationPipe(voteRationaleQuerySchema))
+    { url, hash }: VoteRationaleQuery,
+  ) {
+    return this.drepService.getVoteRationale(url, hash);
+  }
+
+  @Get(':voterId/gov-actions-votes/locate')
+  @Header('Cache-Control', 'no-store')
+  locateDRepGovAction(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+    @Query(new ZodValidationPipe(govActionsVotesLocateQuerySchema))
+    { actionId }: VotesLocateQuery,
+  ) {
+    return this.drepService.locateDRepGovAction(voterId, actionId);
   }
 
   @Get(':voterId/gov-actions-votes')
   getDRepGovActionsVotes(
-    @Param('voterId') voterId: string,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe)
-    page: number,
-    @Query('perPage', new DefaultValuePipe(6), ParseIntPipe)
-    perPage: number,
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+    @Query(new ZodValidationPipe(govActionsVotesQuerySchema))
+    { page, perPage, ...filters }: PageQuery,
   ) {
-    return this.drepService.getDRepVotedGovActions(voterId, page, perPage);
+    return this.drepService.getDRepVotedGovActions(
+      voterId,
+      page,
+      perPage,
+      filters,
+    );
   }
 
   @Get(':stakeKey/profile-data')
-  getVoterProfileData(@Param('stakeKey') stakeKey: string) {
+  getVoterProfileData(
+    @Param('stakeKey', new ZodValidationPipe(voterIdParam)) stakeKey: string,
+  ) {
     return this.drepService.getVoterProfileData(stakeKey);
   }
 
   @Get(':voterId/claimed-profiles')
-  getClaimedProfiles(@Param('voterId') voterId: string) {
+  getClaimedProfiles(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
     return this.drepService.getClaimedProfiles(voterId);
   }
 
+  @Get(':voterId/rationale-rate')
+  @Header('Cache-Control', 'no-store')
+  getRationaleRate(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
+    return this.drepService.getRationaleRate(voterId);
+  }
+
   @Get(':voterId/governance-participation')
-  getGovernanceParticipation(@Param('voterId') voterId: string) {
+  getGovernanceParticipation(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
     return this.drepService.getGovernanceParticipation(voterId);
   }
 }

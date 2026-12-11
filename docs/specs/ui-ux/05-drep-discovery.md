@@ -36,13 +36,15 @@ The page is titled "DReps", not "Available DReps", and opens with one sentence o
 Top to bottom, on `Directory — 1280 — light`:
 
 1. Header with DReps selected, and the breadcrumb Home / DReps.
-2. Title, lead sentence and the "What is a DRep?" link.
+2. Title ("DReps", the page's `h1`, in `title-xl`), lead sentence and the "What is a DRep?" link.
 3. The governance figures (section 3.1), then the source badge and "Epoch N · updated M minutes ago".
 4. Search, with Sort by on the right.
 5. Filters.
 6. The result count ("1,204 DReps", "37 DReps match", "2 DReps match “lovelace”").
 7. The list, then pagination with "Page 1 of 51 · 24 per page".
 8. Footer.
+
+Headings follow spec 03, section 2.2.1, which holds the outline of this page: one `h1`, then `h2` for the governance figures, the filters and the results, then `h3` for a DRep card's name below 1024 px.
 
 ### 3.1 Governance figures
 
@@ -53,7 +55,7 @@ Five figures, chosen by Darlington on 18 November 2026. The first two repeat the
 | Active / registered DReps | Both counts, a bar and the active share | Served by the metrics API |
 | Voting power | The total, one stacked bar, and three rows: delegated to DReps, always abstain, always no confidence, each with its share and amount | The total is served. The three-way split is the one planned for the home page ([#261](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/261)) |
 | Voting power concentration | The share of the voting power delegated to DReps that the largest 10, 25, 50 and 100 DReps hold, as four bars. The two automatic options are left out, since they are not DReps | **Not served.** It can be computed from the per-DRep voting power the list already holds |
-| Registered stake addresses | One count | Served by the metrics API |
+| Addresses delegating to DReps | One count: the distinct stake addresses that delegate to a DRep. **Label decided 21 November 2026** (section 15, row 1); it was "Registered stake addresses", which the number never measured | Served by the metrics API. The existing query is kept; only the label changes |
 | DRep turnout | The share of active DRep voting power that voted, averaged over the governance actions that closed in the last 6 epochs. Measured by voting power, not by head count, because voting power is what an action's threshold counts | **Not served.** Needs each closed action's votes joined to voting power; the query was not traced |
 
 Layout: three columns from 1024 px, two columns from 768 px. Below 768 px only the first figure and the voting power total show, with "Show all figures" to open the rest (`Directory: all figures`), so the list stays within reach of the first screen.
@@ -102,11 +104,37 @@ Changing any control updates the list without a full page load and announces the
 
 | Width | List | Columns |
 | --- | --- | --- |
-| From 1024 px | Table, 68 px rows | DRep, Status, Voting power, Live stake, Delegators, Votes |
+| From 1536 px | Table, 68 px rows | DRep, Status, Voting power, **Share of power**, Live stake, **Change**, Delegators, Votes (section 6.1) |
+| 1024 to 1535 px | Table, 68 px rows | DRep, Status, Voting power, Live stake, Delegators, Votes |
 | 768 to 1023 px | Table, 92 px rows | DRep with status under the ID, Voting power, Delegators. Live stake and votes are on the profile |
 | Below 768 px | One card per DRep | Picture, name, ID with copy, status, then Voting power, Live stake, Delegators and Votes as label and value pairs |
 
 Nothing scrolls sideways at any width.
+
+### 6.1 At 1536 px
+
+Decided by Darlington on 19 November 2026: the large-desktop tier of 1536 px applies to every page (spec 03, section 2.4). Boards [`Directory — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=ca2ad5dd-7fbf-50fd-a44f-84646ad92298&board-id=9fe4e4e3-78ad-5292-a214-0b363a2a7171) and [`Directory — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=ca2ad5dd-7fbf-50fd-a44f-84646ad92298&board-id=8d247333-10cf-55cf-a871-c73d9fafba14).
+
+**What the width is for: two more columns of the table, and room for long names.** Neither needs data the page does not already have.
+
+| Part | Rule at 1536 px |
+| --- | --- |
+| Title, lead, What is a DRep? | At the 48 px margin; the lead keeps its measure |
+| Governance figures | Three columns, as from 1024 px, each a third of the 1440 px content. No sixth figure is added |
+| Search, filters, Sort by | Unchanged: search at the left, Sort by at the right edge of the content, the filter row under the search |
+| DRep column | 484 px for the name instead of 404 px, so fewer names are cut. Still one line with an ellipsis |
+| **Share of power** (new column) | The row's voting power as a percentage of all voting power, the Governance Outlook total, automatic options included: 44.7% for Always abstain, 3.19% for the first DRep. Two decimals below 10%, one from 10%, "<0.01%" for a share that rounds to nothing, "0%" for none. Right-aligned, mono. Derived in the browser from the row's voting power and the total already shown above the list; it sorts as Voting power does, so its heading is not a sort button |
+| **Change** (new column) | The live stake change that sits under the live stake below 1536 px, in a column of its own: "+1.25%", "-0.4%", and a dash when it rounds to zero. Sign first; colour repeats the sign. Not a sort button: the API has no sort by change |
+| Voting power, Live stake, Delegators, Votes | As at 1280 px. With the change in its own column every figure of a row is on one line |
+| Rows, pages | 68 px rows and 24 a page, unchanged |
+| Order of columns | DRep, Status, Voting power, Share of power, Live stake, Change, Delegators, Votes. Each new column stands right of the figure it explains |
+| Assistive technology | Both are ordinary columns with a heading cell. Share of power is announced as a percentage of all voting power |
+
+States at 1536 px, written and not drawn: first load and loading the next page show a placeholder in all eight columns; search results, filters applied, filters open, sort open, no matches, could not load, stale data, names unavailable, ID copied, full ID shown and your DRep marked are the 1280 px states in the wider table. The filter panel and the sort menu keep their widths.
+
+**Decided by Darlington, 20 November 2026 ("drep and automatic options"):** Share of power is a share of total voting power including the automatic options, that is, delegated to DReps plus Always abstain and Always no confidence, the total the Governance Outlook shows. Build ticket [#356](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/356).
+
+Checks for these boards are in spec 03, section 11.1 (revision 880).
 
 ## 7. States
 
@@ -122,7 +150,7 @@ Nothing scrolls sideways at any width.
 | No matches | `Directory: no matches` | "No DReps match", a sentence naming the query and what to try, and Clear filters. The applied filters stay visible above |
 | Could not load | `Directory: could not load` | "We could not load the DReps", that the search and filters are kept, and Try again. The figures show dashes. The header, title and footer still work |
 | Stale data | `Directory: stale data` | The rows stay. A "Data may be stale" badge beside the source, one sentence, the epoch and time of the last update, and Check again. When it shows is in section 7.1 |
-| Names unavailable | `Directory: names unavailable` | A warning that names and pictures could not be loaded while IDs, status and figures are current. Rows show "Name not loaded" and the ID |
+| Names unavailable | `Directory: names unavailable` | A warning that names and pictures could not be loaded while IDs, status and figures are current. Rows show "Name not loaded" and the ID. **When the warning shows** (decided 21 November 2026; section 15, row 2): when at least half of the rows on the page are unavailable. Below that, only the rows are marked |
 | ID copied | `Directory: ID copied` | A "Copied" badge replaces the copy button on that row for two seconds, and is announced |
 | Your DRep marked | `Directory: your DRep marked` | Signed in. The row of the DRep the person delegates to carries the theme in section 4 |
 | Your DRep on another page | `Directory: your DRep on another page` | Signed in, and the DRep is not among the rows shown. A tinted note above the list names them, with "Open their profile" |
@@ -136,7 +164,7 @@ Decided by Darlington on 18 November 2026: two epochs (ten days) as the outer li
 - the last successful update is more than 24 hours old, or
 - the list's epoch is two or more behind the chain's.
 
-The reason: voting power, active status and delegator counts change at every epoch boundary, so a list ten days old can be wrong for two boundaries before anything says so. How often the data updates was not confirmed, so 24 hours is a starting figure to adjust in implementation. The 24-hour rule catches a stopped update within a day, and does not fire at an epoch boundary while the update catches up. The same rule would serve the home page. Either rule needs the update time and epoch in the response (section 10, point 12).
+The reason: voting power, active status and delegator counts change at every epoch boundary, so a list ten days old can be wrong for two boundaries before anything says so. How often the data updates was not confirmed, so 24 hours is a starting figure to adjust in implementation. The 24-hour rule catches a stopped update within a day, and does not fire at an epoch boundary while the update catches up. The home page uses the same rule (decided 21 November 2026; section 15, row 3, and [spec 03, section 5.3](03-design-system-and-shell.md#53-decisions-by-darlington-21-november-2026)). Either rule needs the update time and epoch in the response (section 10, point 12).
 
 ## 8. Copying and reading an ID
 
@@ -244,8 +272,20 @@ Not checked, or not possible in Penpot:
 | --- | --- |
 | Automatic options in the list | Kept, with their own theme so they stand out (section 4) |
 | Re-applying saved filters and sort | Stopped. The URL alone decides (section 10, point 6) |
-| Figures above the list | Active / registered and the voting power breakdown repeated from the home page, plus voting power concentration (top 10, 25, 50, 100), registered stake addresses and one figure on DRep voting (section 3.1) |
+| Figures above the list | Active / registered and the voting power breakdown repeated from the home page, plus voting power concentration (top 10, 25, 50, 100), registered stake addresses (labelled "Addresses delegating to DReps" since 21 November 2026; section 15, row 1) and one figure on DRep voting (section 3.1) |
 | Marking the signed-in person's DRep | Yes, clearly but not heavily (section 4) |
 | Prototype | Wired in full, across pages (section 12) |
 | Stale threshold | More than 24 hours since the last successful update, or two or more epochs behind (section 7.1) |
 | Fifth figure | DRep turnout over the actions that closed in the last 6 epochs (section 3.1) |
+
+## 15. Decisions by Darlington, 21 November 2026
+
+Each row is the question put to him and his answer in his words.
+
+| # | Question | Answer | Applied as |
+| --- | --- | --- | --- |
+| 1 | Addresses figure: keep the query and label it "Addresses delegating to DReps"? | "yes" | **Decided.** The fourth figure of section 3.1 keeps its number and is labelled **"Addresses delegating to DReps"**. The existing query counts the distinct stake addresses that delegate to a DRep, which is not the number of registered stake addresses, so the label changes and the query does not. The boards on page 14 still read "Registered stake addresses" until they are next redrawn; the build uses the decided label, in all six languages |
+| 2 | "Names could not be loaded" warning: shown when at least half the rows on the page are unavailable? | "Yes" | **Decided.** The page-level warning of the Names unavailable state (section 7) shows when at least half of the rows on the page shown have metadata that could not be loaded. With fewer, there is no page-level warning and each such row shows "Name not loaded" on its own. Half counts: 5 of 10 rows shows the warning, 4 of 10 does not |
+| 3 | Stale data on home: the directory's rule, over 24 hours or two or more epochs behind? | "Yes, the directly's rule" (the directory's rule) | **Decided.** The home page uses the rule of section 7.1 unchanged. One shared rule and one pair of constants for both pages ([spec 03, section 5.3](03-design-system-and-shell.md#53-decisions-by-darlington-21-november-2026)) |
+
+Decided the same day for the profile and repeated here because the directory shows the same two columns: **voting power** is the stake counted at the last epoch boundary, and **live stake** is the stake delegated now ([spec 06, section 15.7.2](06-profiles-and-metadata.md#1572-voting-power-and-live-stake)). **DRep turnout** (section 3.1) keeps its own window, the governance actions that closed in the last 6 epochs, and its own label; the "since registration" window decided for a DRep's participation on its profile ([spec 06, section 15.7.1](06-profiles-and-metadata.md#1571-participation-since-registration)) does not change it.

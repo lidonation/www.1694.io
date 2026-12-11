@@ -1,0 +1,193 @@
+import 'cypress-axe';
+import sw from '../../../messages/sw.json';
+
+function openWallet() {
+  cy.get('[data-wallet-trigger]:visible').should('have.length', 1).click();
+  cy.contains('[role=menuitem]', 'Preferences').click();
+  cy.get('[role=dialog]').should('contain', 'Preferences');
+}
+function choose(group: string, value: string) {
+  cy.get(`[role=radiogroup][aria-labelledby]`)
+    .filter((_index, element) => {
+      const label = element.ownerDocument.getElementById(
+        element.getAttribute('aria-labelledby')!,
+      );
+      return label?.textContent === group;
+    })
+    .contains('[role=radio]', new RegExp(`^${value}$`))
+    .click()
+    .should('have.attr', 'aria-checked', 'true')
+    .and('be.focused');
+}
+for (const width of [375, 768, 1280, 1536]) {
+  for (const theme of ['light', 'dark']) {
+    it(`Preferences saves, resets and undoes at ${width}px in ${theme}`, () => {
+      cy.viewport(width, 900);
+      cy.intercept('GET', '**/auth/session', { statusCode: 401, body: {} });
+      cy.visit('/en?search=ada#votes', {
+        onBeforeLoad(win) {
+          win.localStorage.clear();
+          win.localStorage.setItem(
+            '1694.preferences',
+            JSON.stringify({ v: 1, theme }),
+          );
+        },
+      });
+      openWallet();
+      cy.get('[role=dialog]').should(($dialog) => {
+        const rect = $dialog[0].getBoundingClientRect();
+        expect(rect.width).to.equal(width < 768 ? width - 32 : 560);
+        expect(rect.top).to.be.at.least(11);
+        expect(rect.bottom).to.be.at.most(889);
+        expect($dialog[0].scrollWidth).to.equal($dialog[0].clientWidth);
+      });
+      cy.get('[role=dialog] [role=radiogroup]').should('have.length', 6);
+      cy.get('[role=dialog] [role=combobox]').should('have.length', 1);
+      cy.get('footer').should('not.contain', 'Preferences');
+      cy.injectAxe();
+      cy.checkA11y('[role=dialog]');
+      cy.screenshot(`preferences-${width}-${theme}`, {
+        capture: 'viewport',
+        disableTimersAndAnimations: false,
+      });
+      choose('Governance action view', 'AdaStat');
+      cy.get('[role=dialog] [role=status]').should(
+        'have.text',
+        'Saved on this device',
+      );
+      cy.window().then((win) => {
+        const saved = JSON.parse(win.localStorage.getItem('1694.preferences')!);
+        expect(saved.governanceActionView).to.equal('adastat');
+        expect(saved.explorer).to.be.undefined;
+      });
+      cy.contains('[role=dialog] button', 'Reset to defaults').click();
+      cy.get('[role=dialog] [role=status]').should(
+        'have.text',
+        'Reset to defaults · saved on this device',
+      );
+      cy.window()
+        .its('localStorage')
+        .invoke('getItem', '1694.preferences')
+        .should('be.null');
+      cy.contains('[role=dialog] button', 'Undo').click();
+      cy.window().then((win) =>
+        expect(
+          JSON.parse(win.localStorage.getItem('1694.preferences')!)
+            .governanceActionView,
+        ).to.equal('adastat'),
+      );
+      cy.contains('[role=dialog] button', 'Done').click();
+      cy.get('[role=dialog]').should('not.exist');
+      cy.get('[data-preferences-entry]').should('be.focused');
+      cy.location('pathname').should('equal', '/en');
+      cy.location('search').should('equal', '?search=ada');
+      cy.location('hash').should('equal', '#votes');
+      cy.reload();
+      openWallet();
+      cy.contains('[role=radio][aria-checked=true]', 'AdaStat').should(
+        'have.length',
+        1,
+      );
+      cy.get('[role=dialog]').type('{esc}');
+    });
+  }
+}
+
+it('mobile entry nests and returns focus; radio arrows and Tab stay inside Preferences', () => {
+  cy.viewport(375, 900);
+  cy.visit('/en');
+  cy.get('[data-mobile-menu-trigger]').click();
+  cy.contains(
+    '.mobile-menu-dialog [data-preferences-entry]',
+    'Preferences',
+  ).click();
+  cy.get('[role=dialog]')
+    .filter(':contains("Preferences")')
+    .last()
+    .as('preferences');
+  choose('Block explorer', 'Cardanoscan');
+  cy.press(Cypress.Keyboard.Keys.RIGHT);
+  cy.focused()
+    .should('have.text', 'Cexplorer')
+    .and('have.attr', 'aria-checked', 'true');
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  cy.focused().should('have.text', '1694.io');
+  cy.press(Cypress.Keyboard.Keys.ESC);
+  cy.get('.mobile-menu-dialog [data-preferences-entry]').should('be.focused');
+});
+
+it('language navigation reopens Preferences on the same page, preserves URL and synchronizes the header', () => {
+  cy.viewport(1280, 900);
+  cy.visit('/en?search=ada#votes');
+  openWallet();
+  cy.get('[role=dialog] [role=combobox]').click();
+  cy.contains('[role=option]', 'Kiswahili').click();
+  cy.location('pathname').should('equal', '/sw');
+  cy.location('search').should('equal', '?search=ada');
+  cy.location('hash').should('equal', '#votes');
+  cy.get('[role=dialog]').should('contain', sw.preferences.title);
+  cy.get('[role=dialog] [role=combobox]').should('contain', 'Kiswahili');
+  cy.contains('[role=dialog] button', sw.preferences.done).click();
+  cy.get('[data-wallet-trigger]').should('be.focused');
+  cy.get('header button').filter('[aria-label*="Kiswahili"]').should('exist');
+});
+
+it('storage refusal explains duration and Retry saves all selected values', () => {
+  cy.viewport(375, 900);
+  cy.visit('/en', {
+    onBeforeLoad(win) {
+      win.localStorage.clear();
+      const setItem = win.Storage.prototype.setItem;
+      cy.stub(win.Storage.prototype, 'setItem')
+        .callsFake(function (this: Storage, key: string, value: string) {
+          if (key === '1694.preferences')
+            throw new win.DOMException('full', 'QuotaExceededError');
+          return setItem.call(this, key, value);
+        })
+        .as('storageWrite');
+    },
+  });
+  openWallet();
+  choose('Governance action view', 'GovTool');
+  cy.get('[role=dialog] [role=alert]')
+    .should('contain', 'storage is full')
+    .and('contain', 'until you close it');
+  cy.get('@storageWrite').invoke('restore');
+  cy.contains('[role=dialog] button', 'Try again').click();
+  cy.get('[role=dialog] [role=alert]').should('not.exist');
+  cy.window().then((win) =>
+    expect(
+      JSON.parse(win.localStorage.getItem('1694.preferences')!)
+        .governanceActionView,
+    ).to.equal('govtool'),
+  );
+});
+
+it('shows the fallback and persists every governance action view before the internal page is available', () => {
+  cy.viewport(1280, 900);
+  cy.visit('/en');
+  openWallet();
+  cy.contains(
+    '[role=dialog]',
+    'Your choice is saved. Until the 1694.io action page is available, action links use GovTool and AdaStat.',
+  ).should('be.visible');
+  cy.contains('[role=radio][aria-checked=true]', /^1694\.io$/).should('exist');
+  for (const value of ['GovTool', 'AdaStat', '1694.io']) {
+    choose('Governance action view', value);
+    cy.reload();
+    openWallet();
+    cy.contains('[role=radio][aria-checked=true]', value).should('exist');
+  }
+});
+
+it('keyboard-only account entry opens Preferences and Done returns to the row', () => {
+  cy.viewport(1280, 900);
+  cy.visit('/en');
+  cy.get('[data-wallet-trigger]').focus();
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.contains('[role=menuitem]', 'Preferences').focus();
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.get('[role=dialog]').should('contain', 'Preferences');
+  cy.contains('[role=dialog] button', 'Done').click();
+  cy.get('[data-preferences-entry]').should('be.focused');
+});

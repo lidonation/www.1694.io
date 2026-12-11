@@ -1,0 +1,43 @@
+import type { INestApplication } from '@nestjs/common';
+import * as bodyParser from 'body-parser';
+
+/**
+ * Register before Nest init, with Nest's implicit parser disabled. Note
+ * responses, reactions and proposal comment/poll writes share the 256 KB ceiling,
+ * which holds a 50,000-unit source in any script (at most 3 UTF-8 bytes per unit).
+ */
+export function configureInteractionBodies(app: INestApplication) {
+  for (const path of [
+    /^\/entities\/[^/]+\/disputes\/?$/i,
+    /^\/entity-review\/disputes\/[^/]+\/close\/?$/i,
+  ]) {
+    app.use(path, bodyParser.json({ limit: '32kb' }));
+    app.use(
+      path,
+      bodyParser.urlencoded({
+        limit: '32kb',
+        extended: false,
+        parameterLimit: 10,
+      }),
+    );
+  }
+  for (const path of ['/comments', '/reactions', '/actions-proposals']) {
+    app.use(path, bodyParser.json({ limit: '256kb' }));
+    app.use(
+      path,
+      bodyParser.urlencoded({
+        limit: '256kb',
+        extended: true,
+        parameterLimit: 50000,
+      }),
+    );
+  }
+  app.use(bodyParser.json({ limit: '50mb' }));
+  app.use(
+    bodyParser.urlencoded({
+      limit: '50mb',
+      extended: true,
+      parameterLimit: 50000,
+    }),
+  );
+}

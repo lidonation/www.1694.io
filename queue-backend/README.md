@@ -1,3 +1,5 @@
+> Runtime: Node 26.13.1 LTS, pnpm 12.21.0 (`pnpm install --frozen-lockfile`). See [release 2 dependency/rollout notes](../docs/dependency-upgrades-2.0.md). `pnpm typecheck` checks application, unit/integration tests and scripts; `pnpm test --maxWorkers=6` runs the Vitest unit suite.
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
@@ -28,33 +30,33 @@
 ## Project setup
 
 ```bash
-$ yarn install
+$ pnpm install
 ```
 
 ## Compile and run the project
 
 ```bash
 # development
-$ yarn run start
+$ pnpm run start
 
 # watch mode
-$ yarn run start:dev
+$ pnpm run start:dev
 
 # production mode
-$ yarn run start:prod
+$ pnpm run start:prod
 ```
 
 ## Run tests
 
 ```bash
 # unit tests
-$ yarn run test
+$ pnpm run test
 
 # e2e tests
-$ yarn run test:e2e
+$ pnpm run test:e2e
 
 # test coverage
-$ yarn run test:cov
+$ pnpm run test:cov
 ```
 
 ## Deployment
@@ -64,7 +66,7 @@ When you're ready to deploy your NestJS application to production, there are som
 If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
 
 ```bash
-$ yarn install -g @nestjs/mau
+$ pnpm add -g @nestjs/mau
 $ mau deploy
 ```
 
@@ -96,3 +98,24 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Committee epoch snapshots
+
+Disabled by default. `COMMITTEE_SNAPSHOT_NETWORK=preview|mainnet` selects the
+network for the internal ingestion boundary and API reads. Mainnet reads also
+require `COMMITTEE_EPOCH_SEMANTICS=closing_epoch` after human sign-off. No
+historical producer or automatic backfill is available yet. Do not enable these
+settings from current-only API responses. See the [source and rollout gates](../docs/implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).
+
+The production claim transaction is mirrored with the API and equality-tested.
+Its PostgreSQL tests use `TIMELINE_TEST_DATABASE_URL`,
+`METRICS_TEST_DATABASE_URL`, or CI's `QUOTA_TEST_DB_URL`, always disposable.
+See the [site-event recovery runbook](../docs/implementation/446-site-event-recovery.md).
+
+## Adder shadow experiment (Preview only)
+
+`src/adder-shadow` and `scripts/adder-shadow.ts` evaluate Adder event delivery, replay and
+rollback recovery in isolated schemas. They are not registered in the application and never
+touch its tables. Use the durable webhook inbox, not Adder's PostgreSQL or ClickHouse output,
+and always restart Adder at `adder-shadow intersect`. Findings, live Preview evidence and the
+runbook are in [docs/specs/557-adder-delivery-recovery.md](../docs/specs/557-adder-delivery-recovery.md).

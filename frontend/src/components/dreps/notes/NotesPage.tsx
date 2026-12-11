@@ -1,223 +1,584 @@
 'use client';
-import { useEffect, useState, useRef, useCallback } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import SingleNote from './SingleNote';
-import NotesPageHeader from './NotesPageHeader';
-import { CircularProgress, List, Skeleton } from '@mui/material';
-import { useGetNotesQuery } from '@/hooks/useGetNotesQuery';
-import _ from 'lodash';
-import useInfiniteScroll from 'react-easy-infinite-scroll-hook';
-import { useNoteReaderKey } from '@/hooks/useNoteReaderKey';
-import { useWallet } from '@/context/globalContext';
-const LoaderComponent = () => {
-  return Array.from({ length: 4 }).map((_, index) => (
-    <div
-      className="flex flex-col gap-1 rounded-xl bg-white/70 p-5 shadow-md"
-      key={index}
-    >
-      <Skeleton variant="text" width={150} />
-      <Skeleton variant="text" height={100} />
-      <Skeleton variant="text" />
-      <Skeleton variant="text" />
-    </div>
-  ));
-};
 
-function NotesPage() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const {
-    wallet: { stakeKeyBech32, isConnected },
-  } = useWallet();
-  const [dominantNoteId, setDominantNoteId] = useState<number | undefined>(
-    undefined,
-  );
-  const [currentNoteId, setCurrentNoteId] = useState<number | undefined>(
-    undefined,
-  );
-  const [request, setRequest] = useState<'before' | 'after'>('before');
-  const [prevScrollTop, setPrevScrollTop] = useState(0);
-  const [scrollDirection, setScrollDirection] = useState(null);
-  const [allNotes, setAllNotes] = useState<any[]>([]);
-  const [isPreviousDataUp, setIsPreviousDataUp] = useState(false);
-  const [isPreviousDataDown, setIsPreviousDataDown] = useState(false);
-  const [lastBatchUp, setlastBatchUp] = useState([]);
-  const [lastBatchDown, setlastBatchDown] = useState([]);
-  const noteRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
-  const [hasMoreBelow, setHasMoreBelow] = useState(true);
-  const [hasMoreAbove, setHasMoreAbove] = useState(true);
-  const { Notes, isNotesLoading, isNotesFetching } = useGetNotesQuery({
-    currentNote: currentNoteId,
-    request: request,
-  });
-  useEffect(() => {
-    if (allNotes && allNotes.length > 0) {
-      const topMostNote = allNotes[0];
-      if (!dominantNoteId) {
-        setDominantNoteId(topMostNote.note_id);
-        updateURL(topMostNote.note_id.toString());
-      }
-    }
-  }, [allNotes, dominantNoteId]);
+import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from 'react';
+import { flushSync } from 'react-dom';
+import { useTranslations } from 'next-intl';
+import { Button } from '@ui-sdk/react/button';
+import { useAuth } from '@/context/authContext';
+import { endSession, sessionGeneration } from '@/auth/sessionState';
+import { useProfileOwnership } from '@/hooks/useProfileOwnership';
+import { Link } from '@/navigation';
+import { PATHS } from '@/constants/paths';
+import { cx, focusRing, outlinedControl } from '@/components/ui/classes';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
+import { readGlobalNotesPage } from '@/services/requests/readGlobalNotesPage';
+import type { ReadableGlobalNotes } from '@/services/requests/globalNotes.contract';
+import { getAuthSession } from '@/services/requests/authSession';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { readNotesPage } from '@/services/requests/getProfileNotes';
+import { loadGlobalNotes } from '@/services/requests/loadGlobalNotes';
+import type { GlobalNotesList } from '@/services/requests/globalNotes.contract';
+import { isPlainClick } from '@/lib/directoryReturn';
+import {
+  readGlobalNotesPosition,
+  rememberGlobalNotesPosition,
+  globalNotesDetailHref,
+} from '@/lib/globalNotesNavigation';
+import { NoteListCard } from './NoteListCard';
 
-  useEffect(() => {
-    if (Notes) {
-      setAllNotes((prevNotes) => {
-        // Create a Map to store unique notes, with note_id as the key
-        const uniqueNotesMap = new Map(
-          [...prevNotes, ...Notes].map((note) => [note.note_id, note]),
-        );
+const control = cx(
+  'type-action rounded-pill inline-flex min-h-11 items-center justify-center px-4',
+  outlinedControl,
+);
 
-        // Convert the Map values back to an array
-        const uniqueNotes = Array.from(uniqueNotesMap.values());
-        uniqueNotes.sort((a, b) => b.note_id - a.note_id);
-        // Sort notes by note_id in descending order (assuming higher IDs are more recent)
-        return uniqueNotes;
-      });
-
-      if (scrollDirection === 'down') {
-        setlastBatchDown(Notes);
-        setIsPreviousDataDown(_.isEqual(Notes, lastBatchDown));
-        setHasMoreBelow(Notes.length > 1);
-      } else if (scrollDirection === 'up') {
-        setlastBatchUp(Notes);
-        setIsPreviousDataUp(_.isEqual(Notes, lastBatchUp));
-        setHasMoreAbove(Notes.length > 1);
-      }
-    }
-  }, [Notes]);
-  const ref = useInfiniteScroll({
-    next: async (scrollDirection) => fetchMoreData(),
-    rowCount: allNotes.length,
-    hasMore: { down: hasMoreBelow, up: hasMoreAbove },
-    onScroll: (event) => {
-      handleScroll(event);
-      updateDominantNote();
-    },
-  });
-  useEffect(() => {
-    const urlNote = searchParams.get('note');
-    if (urlNote) {
-      setCurrentNoteId(Number(urlNote));
-    }
-  }, []);
-  const updateDominantNote = useCallback(
-    _.debounce(
-      () => {
-        if (allNotes && allNotes.length > 0) {
-          const windowHeight = window.innerHeight;
-          let maxVisibleArea = 0;
-          let dominantNote = allNotes[0];
-
-          allNotes.forEach((note) => {
-            const element = noteRefs.current[note.note_id];
-            if (element) {
-              const rect = element.getBoundingClientRect();
-              const visibleHeight =
-                Math.min(rect.bottom, windowHeight) - Math.max(rect.top, 0);
-              if (visibleHeight > maxVisibleArea) {
-                maxVisibleArea = visibleHeight;
-                dominantNote = note;
-              }
-            }
-          });
-
-          if (dominantNote.note_id !== dominantNoteId) {
-            setDominantNoteId(dominantNote.note_id);
-            updateURL(dominantNote.note_id.toString());
-          }
-        }
-      },
-      100,
-      { leading: true, trailing: false },
-    ),
-    [allNotes, dominantNoteId],
-  );
-  const handleScroll = useCallback(
-    (event) => {
-      const currentScrollTop = event.scrollTop;
-      const isScrollingDown = currentScrollTop > prevScrollTop;
-      setScrollDirection(isScrollingDown ? 'down' : 'up');
-      setPrevScrollTop(currentScrollTop);
-    },
-    [prevScrollTop],
-  );
-
-  const updateURL = (noteId?: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (noteId) params.set('note', noteId);
-    router.replace(`?${params.toString()}`, { scroll: false });
+export function GlobalNotesContent({
+  list,
+  failed,
+  signedIn,
+  ownerConfirmed,
+  onRetry,
+  onSignIn,
+  paging,
+}: {
+  list: ReadableGlobalNotes | null;
+  failed: boolean;
+  signedIn: boolean;
+  ownerConfirmed: boolean;
+  onRetry: () => void;
+  onSignIn: () => void;
+  paging?: {
+    page: number;
+    network: string;
+    href: string;
+    previousHref: string;
+    busy: boolean;
+    failed: boolean;
+    added: number;
+    onOlder: (event: MouseEvent<HTMLAnchorElement>) => void;
+    onNavigate: (event: MouseEvent<HTMLDivElement>) => void;
   };
-  const fetchMoreDataDown = useCallback(() => {
-    if (!isNotesFetching && !isPreviousDataDown && allNotes.length > 0) {
-      setCurrentNoteId(allNotes[allNotes.length - 1].note_id);
-      setRequest('before');
-    }
-  }, [isNotesFetching, allNotes]);
-
-  const fetchMoreDataUp = useCallback(() => {
-    if (!isNotesFetching && !isPreviousDataUp) {
-      setCurrentNoteId(allNotes[0].note_id);
-      setRequest('after');
-    }
-  }, [isNotesFetching, allNotes]);
-  const fetchMoreData = useCallback(() => {
-    if (scrollDirection === 'down') {
-      fetchMoreDataDown();
-    } else if (scrollDirection === 'up') {
-      fetchMoreDataUp();
-    }
-  }, [scrollDirection]);
-  return (
-    <div className="flex h-screen flex-col gap-5 bg-white/50 px-5 py-10">
-      <NotesPageHeader />
-      <List
-        id="scrollableDiv"
-        ref={ref as any}
-        style={{
-          height: 2000,
-          overflow: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '2rem',
-        }}
-      >
-        {isNotesFetching && scrollDirection === 'up' && (
-          <div className="flex items-center justify-center">
-            <CircularProgress size={40} />
+}) {
+  const t = useTranslations('globalNotes');
+  const ui = useTranslations('ui');
+  const renderContent = () => {
+    if (failed)
+      return (
+        <section
+          className="border-border-subtle bg-surface-raised rounded-large flex max-w-[720px] flex-col items-start gap-4 border p-6"
+          aria-labelledby="global-notes-error"
+        >
+          <h2 id="global-notes-error" className="type-title-sm">
+            {t('error')}
+          </h2>
+          <Button className={control} onClick={onRetry}>
+            {t('retry')}
+          </Button>
+        </section>
+      );
+    if (!list)
+      return (
+        <LoadingPlaceholder label={t('loading')}>
+          <Skeleton className="h-5 w-40" />
+          <div className="grid grid-cols-1 gap-6 min-[1536px]:grid-cols-2">
+            {['first', 'second', 'third'].map((slot) => (
+              <PlaceholderPanel key={slot} className="min-h-48" />
+            ))}
           </div>
-        )}
-        {isNotesLoading ? (
-          <LoaderComponent />
-        ) : (
-          allNotes &&
-          allNotes.length > 0 &&
-          allNotes.map((note) => {
+        </LoadingPlaceholder>
+      );
+    if (list.notes.length === 0)
+      return (
+        <section className="border-border-subtle bg-surface-raised rounded-large max-w-[720px] space-y-3 border p-6">
+          <h2 className="type-title-sm">{t('emptyTitle')}</h2>
+          <p className="type-body text-text-secondary">{t('emptyBody')}</p>
+        </section>
+      );
+    return (
+      <>
+        <h2 className="sr-only">{t('list')}</h2>
+        <p className="type-body-small text-text-secondary" role="status">
+          {t('showing', { shown: list.notes.length, total: list.total })}
+        </p>
+        <ol
+          data-content-reveal
+          role="list"
+          className="grid list-none grid-cols-1 gap-6 min-[1536px]:grid-cols-2"
+        >
+          {list.notes.map((note) => {
+            const id = note.author.voterId;
+            const authorPath = `/dreps/${encodeURIComponent(id)}/notes`;
             return (
-              <div
-                key={note.note_id}
-                className="w-full"
-                ref={(el: any) => (noteRefs.current[note.note_id] = el)}
-              >
-                <SingleNote
-                  note={note}
-                  currentVoter={stakeKeyBech32}
-                  isConnected={isConnected}
+              <li key={note.id} className="min-w-0">
+                <NoteListCard
+                  note={{ ...note, createdAt: note.publishedAt }}
+                  href={
+                    paging
+                      ? globalNotesDetailHref(
+                          `${authorPath}/${note.id}`,
+                          paging.page,
+                          paging.network,
+                        )
+                      : `${authorPath}/${note.id}`
+                  }
+                  authorIdentity={{
+                    name: note.author.displayName.trim(),
+                    id,
+                    href: paging?.network
+                      ? `${authorPath}?${new URLSearchParams({ network: paging.network })}`
+                      : authorPath,
+                  }}
                 />
-              </div>
+              </li>
             );
-          })
+          })}
+        </ol>
+      </>
+    );
+  };
+  return (
+    <div
+      data-global-notes
+      onClickCapture={paging?.onNavigate}
+      className="text-text-primary py-space-6 flex min-w-0 flex-col gap-6"
+    >
+      <nav aria-label={t('breadcrumb')} className="tablet:block hidden">
+        <ol className="type-body-small flex flex-wrap items-center gap-2">
+          <li>
+            <Link
+              href="/"
+              className={cx('text-action-primary hover:underline', focusRing)}
+            >
+              {t('home')}
+            </Link>
+          </li>
+          <li aria-hidden="true">›</li>
+          <li aria-current="page">{t('title')}</li>
+        </ol>
+      </nav>
+      <div className="mx-auto flex w-full max-w-[852px] min-w-0 flex-col gap-6 min-[1536px]:max-w-[1092px]">
+        <header className="flex min-w-0 flex-col items-start gap-3">
+          <h1 className="type-title-xl">{t('title')}</h1>
+          <p className="type-body-large text-text-secondary">{t('lead')}</p>
+          <p className="type-body text-text-secondary">
+            {t(signedIn ? 'signedIn' : 'anonymous')}
+          </p>
+          {!signedIn && (
+            <Button className={control} onClick={onSignIn}>
+              {t('signIn')}
+            </Button>
+          )}
+          {signedIn && ownerConfirmed && (
+            <Link href={PATHS.newNote} className={control}>
+              {t('write')}
+            </Link>
+          )}
+          {signedIn && list?.delegationCheckFailed && (
+            <p role="status" className="type-body text-text-secondary">
+              {t('unchecked')}
+            </p>
+          )}
+        </header>
+        {renderContent()}
+        {list && paging && list.hasMore && (
+          <Link
+            href={paging.href}
+            rel="next"
+            prefetch={false}
+            scroll={false}
+            onClick={paging.onOlder}
+            aria-disabled={paging.busy || undefined}
+            className={cx(control, focusRing, 'self-start')}
+          >
+            {t(paging.busy ? 'loadingOlder' : 'older')}
+          </Link>
         )}
-        {isNotesFetching && scrollDirection === 'down' && <LoaderComponent />}
-        {allNotes.length === 0 && !isNotesLoading && <p>No notes</p>}
-      </List>
+        {list && paging && paging.page > 1 && (
+          <Link
+            href={paging.previousHref}
+            rel="prev"
+            prefetch={false}
+            className={cx(
+              'type-body-small text-action-primary self-start underline',
+              focusRing,
+            )}
+          >
+            {ui('previous')}
+          </Link>
+        )}
+        {paging?.failed && (
+          <p role="alert" className="type-body-small">
+            {t('olderFailed')}
+          </p>
+        )}
+        {paging && (
+          <p role="status" aria-atomic="true" className="sr-only">
+            {paging.added ? t('added', { count: paging.added }) : ''}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
 
-function ReaderNotesPage() {
-  const readerKey = useNoteReaderKey();
-  return <NotesPage key={readerKey} />;
+type Opening = ReadableGlobalNotes & { loadedPages?: number };
+export default function NotesPage({
+  opening,
+  requestedPage = 1,
+  requestedNetwork = '',
+}: {
+  opening: Opening | null;
+  requestedPage?: number;
+  requestedNetwork?: string;
+}) {
+  const { isAuthenticated, isAuthenticating, accountInfo } = useAuth();
+  const generation = sessionGeneration();
+  const signedIn = isAuthenticated && !isAuthenticating && generation !== null;
+  const ownership = useProfileOwnership(
+    signedIn ? accountInfo?.dRepInfo?.dRepIdBech32 || '' : '',
+  );
+  const [location, setLocation] = useState({
+    page: requestedPage,
+    network: requestedNetwork,
+  });
+  useEffect(() => {
+    const restore = () => {
+      const query = new URLSearchParams(window.location.search);
+      const values = query.getAll('page');
+      setLocation({
+        page: readNotesPage(values.length === 1 ? values[0] : undefined),
+        network: query.get('network') || '',
+      });
+    };
+    restore();
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, [requestedPage]);
+  const identity = `${signedIn}:${generation}:${accountInfo?.stakeKeyBech32 || ''}:${accountInfo?.stakeKey || ''}:${CONFIGURED_NETWORK}:${signedIn ? ownership.state : 'anonymous'}:${location.network}`;
+  return (
+    <NotesReader
+      key={`${identity}:${location.page}`}
+      opening={opening}
+      target={location.page}
+      network={location.network}
+      signedIn={signedIn}
+      generation={generation}
+      stakeKey={accountInfo?.stakeKey || ''}
+      ownerConfirmed={signedIn && ownership.state === 'owner-claimed'}
+    />
+  );
 }
-
-export default ReaderNotesPage;
+function NotesReader({
+  opening,
+  target,
+  network,
+  signedIn,
+  generation,
+  stakeKey,
+  ownerConfirmed,
+}: {
+  opening: Opening | null;
+  target: number;
+  network: string;
+  signedIn: boolean;
+  generation: number | null;
+  stakeKey: string;
+  ownerConfirmed: boolean;
+}) {
+  const { requestSignIn } = useAuth();
+  const initial = useMemo<GlobalNotesList | null>(
+    () =>
+      !signedIn && opening && (opening.loadedPages ?? 1) <= target
+        ? { ...opening, loadedPages: opening.loadedPages ?? 1 }
+        : null,
+    [signedIn, opening, target],
+  );
+  const [list, setList] = useState(initial);
+  const [failed, setFailed] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [olderFailed, setOlderFailed] = useState(false);
+  const [older, setOlder] = useState(false);
+  const [added, setAdded] = useState<{ id: number; count: number } | null>(
+    null,
+  );
+  const [attempt, setAttempt] = useState(0);
+  const request = useRef<AbortController | null>(null);
+  const busy = useRef(false);
+  const mounted = useRef(false);
+  const connected = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
+  const currentPage = useRef(target);
+  const restore = useRef<{ id: number; top: number } | null>(null);
+  const alive = useCallback(
+    (controller: AbortController) =>
+      mounted.current &&
+      !controller.signal.aborted &&
+      request.current === controller &&
+      generation === sessionGeneration(),
+    [generation],
+  );
+  const verify = useCallback(
+    async (controller: AbortController) => {
+      if (!signedIn) return;
+      const session = await getAuthSession();
+      if (!alive(controller)) throw new Error('Reader changed');
+      if (
+        !stakeKey ||
+        session.stakeKey !== stakeKey ||
+        Date.parse(session.expiresAt) <= Date.now() ||
+        !Number.isFinite(Date.parse(session.expiresAt))
+      ) {
+        endSession(generation);
+        throw new Error('Reader changed');
+      }
+    },
+    [alive, signedIn, stakeKey, generation],
+  );
+  const read = useCallback(
+    async (page: number, controller: AbortController) => {
+      const signal = AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(9000),
+      ]);
+      await verify(controller);
+      const result = await readGlobalNotesPage(
+        signedIn ? 'include' : 'omit',
+        signal,
+        page,
+      );
+      if (!alive(controller)) throw new Error('Reader changed');
+      return result;
+    },
+    [alive, signedIn, verify],
+  );
+  useLayoutEffect(() => {
+    mounted.current = true;
+    if (connected.current && (signedIn || request.current?.signal.aborted)) {
+      request.current?.abort();
+      busy.current = false;
+      queueMicrotask(() => {
+        if (!mounted.current) return;
+        flushSync(() => {
+          setOlder(false);
+          setChecking(false);
+          if (signedIn) setList(null);
+          setAttempt((value) => value + 1);
+        });
+      });
+    }
+    connected.current = true;
+    return () => {
+      mounted.current = false;
+      // Strict Mode and Activity reconnect effects without discarding state.
+      queueMicrotask(() => {
+        if (!mounted.current) request.current?.abort();
+      });
+    };
+  }, [signedIn]);
+  useLayoutEffect(() => {
+    const position = readGlobalNotesPosition();
+    if (position) restore.current = position;
+    const controller =
+      request.current && !request.current.signal.aborted
+        ? request.current
+        : new AbortController();
+    request.current = controller;
+    const refresh = () => {
+      if (!signedIn && busy.current) return;
+      controller.abort();
+      request.current?.abort();
+      busy.current = false;
+      setOlder(false);
+      setAdded(null);
+      if (signedIn) setList(null);
+      setFailed(false);
+      setAttempt((value) => value + 1);
+    };
+    const hide = () => {
+      if (!signedIn) return;
+      request.current?.abort();
+      flushSync(() => setList(null));
+    };
+    // Only restricted (signed-in) cards need focus/visibility revalidation;
+    // re-reading a public prefix would cost one request per loaded page.
+    const revalidate = () => {
+      if (signedIn) refresh();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') revalidate();
+      else hide();
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) refresh();
+    };
+    window.addEventListener('focus', revalidate);
+    window.addEventListener('pagehide', hide);
+    window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisible);
+    if (
+      !busy.current &&
+      (attempt > 0 ||
+        !initial ||
+        (initial.hasMore && initial.loadedPages < target))
+    ) {
+      busy.current = true;
+      setChecking(true);
+      void loadGlobalNotes(currentPage.current, (page) =>
+        read(page, controller),
+      )
+        .then(async (result) => {
+          await verify(controller);
+          if (!alive(controller)) return;
+          busy.current = false;
+          setChecking(false);
+          setList(result);
+        })
+        .catch(() => {
+          if (!alive(controller)) return;
+          busy.current = false;
+          setChecking(false);
+          setList(null);
+          setFailed(true);
+        });
+    }
+    return () => {
+      window.removeEventListener('focus', revalidate);
+      window.removeEventListener('pagehide', hide);
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [attempt, initial, target, read, alive, signedIn, verify]);
+  useEffect(() => {
+    if (added)
+      root.current
+        ?.querySelector<HTMLElement>(`#note-card-${added.id}`)
+        ?.focus();
+  }, [added]);
+  useEffect(() => {
+    if (!list || busy.current) return;
+    const pages = new URLSearchParams(window.location.search).getAll('page');
+    const expected = readNotesPage(pages.length === 1 ? pages[0] : undefined);
+    if (list.hasMore && list.loadedPages < expected) return;
+    const position = restore.current;
+    if (!position) return;
+    const frame = requestAnimationFrame(() => {
+      if (!mounted.current || !window.location.pathname.endsWith(PATHS.notes))
+        return;
+      restore.current = null;
+      root.current
+        ?.querySelector<HTMLElement>(`#note-card-${position.id}`)
+        ?.focus({ preventScroll: true });
+      window.scrollTo({ top: position.top, behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [list]);
+  const remember = (event: MouseEvent<HTMLDivElement>) => {
+    if (!isPlainClick(event)) return;
+    const anchor = (event.target as Element).closest('a');
+    const card = anchor?.closest('article');
+    if (!card) return;
+    const id = Number(card.id.replace('note-card-', ''));
+    if (Number.isSafeInteger(id))
+      rememberGlobalNotesPosition({ id, top: window.scrollY });
+  };
+  const loadOlder = async (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPlainClick(event) || !list) return;
+    event.preventDefault();
+    if (busy.current || !list.hasMore) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    busy.current = true;
+    setOlder(true);
+    setOlderFailed(false);
+    setAdded(null);
+    try {
+      const page = list.loadedPages + 1;
+      const next = signedIn
+        ? await loadGlobalNotes(page, (n) => read(n, controller))
+        : await (async () => {
+            const tail = await read(page, controller);
+            const ids = new Set(list.notes.map((note) => note.id));
+            if (
+              tail.total !== list.total ||
+              tail.readerScope !== list.readerScope ||
+              tail.notes.some((note) => ids.has(note.id))
+            )
+              return loadGlobalNotes(page, (n) => read(n, controller));
+            return {
+              ...tail,
+              notes: [...list.notes, ...tail.notes],
+              loadedPages: page,
+            };
+          })();
+      await verify(controller);
+      if (!alive(controller)) return;
+      const ids = new Set(list.notes.map((note) => note.id));
+      const appended = next.notes.filter((note) => !ids.has(note.id));
+      setList(next);
+      setAdded(
+        appended.length ? { id: appended[0].id, count: appended.length } : null,
+      );
+      currentPage.current = next.loadedPages;
+      const url = new URL(window.location.href);
+      url.searchParams.delete('note');
+      url.searchParams.set('page', String(next.loadedPages));
+      window.history.replaceState({ ...window.history.state }, '', url);
+    } catch {
+      if (!alive(controller)) return;
+      if (signedIn) {
+        setList(null);
+        setFailed(true);
+      } else setOlderFailed(true);
+    } finally {
+      if (alive(controller)) {
+        busy.current = false;
+        setOlder(false);
+      }
+    }
+  };
+  const query = new URLSearchParams({
+    page: String((list?.loadedPages ?? 1) + 1),
+  });
+  if (network) query.set('network', network);
+  const previous = new URLSearchParams(query);
+  previous.set('page', String(Math.max(1, (list?.loadedPages ?? 1) - 1)));
+  return (
+    <div ref={root}>
+      <GlobalNotesContent
+        list={list}
+        failed={failed}
+        signedIn={signedIn}
+        ownerConfirmed={ownerConfirmed}
+        onRetry={() => {
+          setList(null);
+          setFailed(false);
+          setAttempt((value) => value + 1);
+        }}
+        onSignIn={() => requestSignIn()}
+        paging={{
+          page: list?.loadedPages ?? 1,
+          network,
+          href: `${PATHS.notes}?${query}`,
+          previousHref: `${PATHS.notes}?${previous}`,
+          busy: older || checking,
+          failed: olderFailed,
+          added: added?.count ?? 0,
+          onOlder: loadOlder,
+          onNavigate: remember,
+        }}
+      />
+    </div>
+  );
+}

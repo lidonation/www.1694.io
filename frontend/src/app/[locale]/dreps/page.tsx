@@ -1,46 +1,33 @@
-'use client';
-import { Background } from '@/components/atoms/Background';
-import BreadCrumbs from '@/components/molecules/BreadCrumbs';
-import DRepInfo from '@/components/organisms/DRepInfo';
-import DRepIntro from '@/components/organisms/DRepIntro';
-import GovernanceActionsCard from '@/components/organisms/GovernanceActionsCard';
-import PickADRep from '@/components/organisms/PickADRep';
-import { useWallet } from '@/context/globalContext';
-import React, { useEffect, use } from 'react';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { isLocale } from '@/constants/locales';
+import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { aboutDrepsData } from '@/lib/webpageStructuredData';
+import AboutDreps from '@/components/learn/AboutDreps';
+import { editorialMetadata } from '@/lib/editorialMetadata';
 
-interface PageProps {
+export async function generateMetadata({
+  params,
+}: {
   params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return editorialMetadata(locale, 'aboutDreps');
 }
 
-const page = ({ params }: PageProps) => {
-  const { locale } = use(params);
-  const { setCurrentLocale } = useWallet();
-  useEffect(() => {
-    setCurrentLocale(locale);
-  }, [locale]);
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = await getTranslations({ locale, namespace: 'learn.aboutDreps' });
   return (
-    <Background>
-      <BreadCrumbs
-        crumbs={[
-          {
-            label: 'DReps',
-            href: `${locale}/dreps`,
-          },
-        ]}
-      />
-      <DRepIntro />
-
-      <DRepInfo />
-
-      <section>
-        <PickADRep />
-      </section>
-
-      <section>
-        <GovernanceActionsCard />
-      </section>
-    </Background>
+    <>
+      <WebpageJsonLd data={aboutDrepsData(locale, [t('home'), t('title')])} />
+      <AboutDreps />
+    </>
   );
-};
-
-export default page;
+}

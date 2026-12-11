@@ -1,0 +1,25 @@
+/* A newly loaded entry settles into its slot: chain from the right, 1694.io
+   from the left. Static by default; motion only when the reader allows it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-timeline-arrival] {
+    animation: 240ms ease-out both;
+  }
+  [data-timeline-arrival='chain'] {
+    animation-name: timeline-arrive-chain;
+  }
+  [data-timeline-arrival='site'] {
+    animation-name: timeline-arrive-site;
+  }
+}
+@keyframes timeline-arrive-chain {
+  from {
+    opacity: 0;
+    transform: translate(1.5rem, -0.75rem);
+  }
+}
+@keyframes timeline-arrive-site {
+  from {
+    opacity: 0;
+    transform: translate(-1.5rem, -0.75rem);
+  }
+}

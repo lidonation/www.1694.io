@@ -1,22 +1,26 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import ProfileSubmitArea from '../atoms/ProfileSubmitArea';
 import { Box, Typography } from '@mui/material';
-import { convertDrepPhraseToCIP105, convertString } from '@/lib';
+import {
+  compareDRepIDs,
+  convertDrepPhraseToCIP105,
+  convertString,
+} from '@/lib';
 import WalletConnectButton from '../molecules/WalletConnectButton';
 import CopyToClipboard from '../atoms/CopyToClipboard';
 import { useClaimProof } from '@/hooks/useClaimProof';
-import { ClaimProof } from '@/services/requests/claimProof';
 import { usePostNewDrepMutation } from '@/hooks/usePostNewDRepMutation';
-import { drepInput } from '@/models/drep';
+import type { ClaimProof } from '@/services/requests/claimProof';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
+import { profileRequestMessage } from '@/services/profileRequestMessage';
 
 const FormSchema = z.object({
   verificationSignature: z.string().optional(),
@@ -29,7 +33,7 @@ const UpdateProfileStep2 = () => {
   const { handleSubmit, setValue } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
   });
-  const savedDRepId = useRef<number | null>(null);
+  const [savedDRepId, setSavedDRepId] = useState<number | null>(null);
   const [signatures, setSignatures] = useState({
     current: { signature: null, key: null },
     verification: { signature: null, key: null },
@@ -41,33 +45,33 @@ const UpdateProfileStep2 = () => {
   const newDRepMutation = usePostNewDrepMutation();
   const {
     user: {
-      dRepClaimInfo: { dRepIDToClaimBech32 },
+      dRepClaimInfo: { dRepIDToClaimBech32, isCurrentOwnerOfDRepToClaim },
       dRepProfilesClaimed,
     },
-    wallet: {
-      isConnected,
-      address,
-      dRepIdBech32,
-      stakeKeyBech32,
-      isConnecting,
-    },
+    wallet: { isConnected, address, isConnecting },
     setUserInfo,
   } = useWallet();
   const { openModal } = useModals();
-  const hasClaimedProfile = dRepProfilesClaimed.find(
-    (profile) => profile.claimedDRepBech32 == dRepIDToClaimBech32,
+  const hasClaimedProfile = dRepProfilesClaimed.find((profile) =>
+    compareDRepIDs(profile.claimedDRepBech32, dRepIDToClaimBech32),
   );
+  /** Claims the profile once, proving the DRep key on a fresh server challenge. */
   const handleCheck = async () => {
-    if (hasClaimedProfile || savedDRepId.current) return true;
+    if (isCurrentOwnerOfDRepToClaim || hasClaimedProfile || savedDRepId)
+      return true;
     let proof: ClaimProof;
     try {
       proof = await getClaimProof(
         convertDrepPhraseToCIP105(dRepIDToClaimBech32),
         true,
       );
-    } catch {
+    } catch (error) {
+      // An expired challenge or a rejected signature carries the server's reason.
       addErrorAlert(
-        'The signature does not match the drep you are trying to claim',
+        profileRequestMessage(
+          error,
+          'The signature does not match the drep you are trying to claim',
+        ),
         false,
         20000,
       );
@@ -76,30 +80,29 @@ const UpdateProfileStep2 = () => {
     try {
       await createProfile(proof);
       return true;
-    } catch {
-      addErrorAlert('An error occurred while creating your profile');
+    } catch (error) {
+      addErrorAlert(
+        profileRequestMessage(
+          error,
+          'An error occurred while creating your profile',
+        ),
+      );
       return false;
     }
   };
 
   const createProfile = async (proof: ClaimProof) => {
-    const formData: drepInput = {
-      claimProof: proof,
-      signatures: [
-        {
-          signature: proof.signature,
-          key: proof.key,
-          type: 'drep',
-        },
-      ],
-      stake_addr: stakeKeyBech32,
-      voter_id: convertDrepPhraseToCIP105(dRepIdBech32),
-      drep_bech32: convertDrepPhraseToCIP105(dRepIDToClaimBech32),
-    };
     const { insertedDrep } = await newDRepMutation.mutateAsync({
-      drep: formData,
+      claim: {
+        drep_bech32: convertDrepPhraseToCIP105(dRepIDToClaimBech32),
+        claimProof: proof,
+      },
     });
-    savedDRepId.current = insertedDrep.raw[0].id;
+    setSavedDRepId(insertedDrep.raw[0].id);
+    // Ownership now exists on the server; later steps read the claimed list.
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEYS.getVoterClaimedProfilesKey],
+    });
     setValue('verificationSignature', proof.signature);
     setValue('verificationKey', proof.key);
     setSignatures((prev) => ({
@@ -111,36 +114,31 @@ const UpdateProfileStep2 = () => {
 
   const saveProfile: SubmitHandler<InputType> = async () => {
     if (!(await handleCheck())) return;
-    await queryClient.invalidateQueries(QUERY_KEYS.getVoterClaimedProfilesKey);
+    await queryClient.invalidateQueries({
+      queryKey: [QUERY_KEYS.getVoterClaimedProfilesKey],
+    });
     addChangesSavedAlert();
   };
 
+  // Load an existing claim's signature into local state once per claim.
+  const [syncedClaim, setSyncedClaim] = useState(null);
+  if (hasClaimedProfile && hasClaimedProfile !== syncedClaim) {
+    setSyncedClaim(hasClaimedProfile);
+    const saved = {
+      signature: hasClaimedProfile.voterSignature,
+      key: hasClaimedProfile.voterSignatureKey,
+    };
+    if (hasClaimedProfile.voterSignatureType === 'drep')
+      setSignatures((prev) => ({ ...prev, verification: saved }));
+    else if (hasClaimedProfile.voterSignatureType === 'signer')
+      setSignatures((prev) => ({ ...prev, current: saved }));
+  }
+
   useEffect(() => {
     if (hasClaimedProfile) {
-      switch (hasClaimedProfile.voterSignatureType) {
-        case 'drep':
-          setSignatures((prev) => ({
-            ...prev,
-            verification: {
-              signature: hasClaimedProfile.voterSignature,
-              key: hasClaimedProfile.voterSignatureKey,
-            },
-          }));
-          setValue('verificationSignature', hasClaimedProfile.voterSignature);
-          setValue('verificationKey', hasClaimedProfile.voterSignatureKey);
-          break;
-        case 'signer':
-          setSignatures((prev) => ({
-            ...prev,
-            current: {
-              signature: hasClaimedProfile.voterSignature,
-              key: hasClaimedProfile.voterSignatureKey,
-            },
-          }));
-          break;
-        default:
-          //do nothing
-          break;
+      if (hasClaimedProfile.voterSignatureType === 'drep') {
+        setValue('verificationSignature', hasClaimedProfile.voterSignature);
+        setValue('verificationKey', hasClaimedProfile.voterSignatureKey);
       }
       setUserInfo({
         dRepClaimProgress: {
@@ -192,12 +190,9 @@ const UpdateProfileStep2 = () => {
             </CopyToClipboard>
           </div>
         )}
-        <Typography variant="body1" paragraph={true}>
+        <Typography variant="body1" component="p" sx={{ mb: 2 }}>
           Signatures below will be able to login and manage this profile. <br />
           Support for additional signatures coming soon.
-          <br />
-          To claim this profile, sign a fresh, expired verification transaction.
-          It costs nothing and will not be sent to the network.
         </Typography>
       </div>
       <Box>

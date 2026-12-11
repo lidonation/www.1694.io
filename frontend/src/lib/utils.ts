@@ -10,7 +10,7 @@ import { formHexToBech32, fromBech32ToHex, isCip105 } from './getDrepId';
 import getEpochParams from '@/services/requests/getEpochParams';
 import { setItemToLocalStorage } from './localStorage';
 import { checkTxExists } from '@/services/requests/checkTxExists';
-import { Address } from '@emurgo/cardano-serialization-lib-asmjs';
+import { addressHexToBech32 } from './cardano/address';
 
 export const sumTestExample = (a, b) => {
   return a + b;
@@ -112,15 +112,18 @@ export function formatAsCurrency(
   return numberAmount.toLocaleString('en-US');
 }
 
-export const handleCopyText = (
+export const handleCopyText = async (
   text: string,
   addSuccessAlert?: (message: string) => void,
-) => {
-  navigator.clipboard.writeText(text).then(() => {
-    if (addSuccessAlert) {
-      addSuccessAlert('Copied!');
-    }
-  });
+  onFailure?: (error: unknown) => void,
+): Promise<void> => {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    onFailure?.(error);
+    return;
+  }
+  addSuccessAlert?.('Copied!');
 };
 
 export const formatNumberTimeToReadable = (
@@ -323,24 +326,6 @@ export const utf8ToHex = (str) => {
     .join('');
 };
 
-export const saveDataInSession = (key: string, value: string) => {
-  const data = { value, timestamp: new Date().getTime() };
-  sessionStorage.setItem(key, JSON.stringify(data));
-};
-
-export const getDataFromSession = (key: string) => {
-  const data = JSON.parse(sessionStorage.getItem(key));
-  if (data) {
-    return data.value;
-  } else {
-    return null;
-  }
-};
-
-export const deleteDataFromSession = (key: string) => {
-  sessionStorage.removeItem(key);
-};
-
 export const openInNewTab = (url) => {
   if (!url.startsWith('http://') && !url.startsWith('https://')) {
     url = 'https://' + url;
@@ -393,17 +378,6 @@ export const pollTransaction = async (txHash: string) => {
   }
   return false;
 };
-
-export function decodeJWT(jwt?: string) {
-  let jwtToDecode = jwt || getDataFromSession('pdfUserJwt');
-
-  if (!jwtToDecode) {
-    return null;
-  }
-  const payload = jwtToDecode?.split('.')[1];
-  const decoded = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
-  return JSON.parse(decoded);
-}
 
 export const FRESHNESS_STALE_THRESHOLD_DAYS = 90;
 
@@ -524,11 +498,7 @@ export const convertAddressToBech32 = (address: string) => {
   };
 
   try {
-    // Attempt to use cardano-serialization-lib if available
-    if (typeof Address !== 'undefined') {
-      return Address.from_bytes(hexToBytes(address)).to_bech32();
-    }
-    throw new Error('Address class not found');
+    return addressHexToBech32(address);
   } catch (error) {
     console.warn('[Utils] Address conversion fallback triggered for:', address);
 

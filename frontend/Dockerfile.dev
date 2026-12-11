@@ -1,11 +1,17 @@
-FROM node:20-alpine
+FROM node:26.13.1-alpine
+
+# Same version as "packageManager" in package.json; Node 26 ships no Corepack.
+RUN npm install -g pnpm@12.21.0
+
+ENV CYPRESS_INSTALL_BINARY=0
+ENV NODE_OPTIONS=--max-old-space-size=8192
 
 WORKDIR /app
 
-COPY package.json yarn.lock ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-RUN yarn install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 EXPOSE 3000
 
-CMD ["npx", "--max-old-space-size=8192", "next", "dev", "--turbo"]
+CMD ["pnpm", "run", "dev"]

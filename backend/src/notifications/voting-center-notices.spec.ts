@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import type { VotingCenterNoticeEvent } from './voting-center-notice.contract';
+import { idParam } from './voting-center-notices.controller';
+import { renderNotices } from './voting-center-notices';
+
+const at = new Date('2026-12-07T12:31:00Z');
+const action = {
+  id: `${'a'.repeat(64)}#0`,
+  title: 'A new action',
+  type: 'Info Action',
+  expiry: 612,
+};
+const drep = { role: 'drep', credential: 'drep1' } as const;
+const user = { role: 'delegator', credential: 'stake1' } as const;
+const other = { role: 'delegator', credential: 'stake2' } as const;
+const answer = { choice: 'Yes', responseId: 'response1' } as const;
+
+const rows = (event: VotingCenterNoticeEvent) => renderNotices(event);
+
+describe('Voting Center notice events', () => {
+  it('notifies DReps on indexing and delegators on survey settlement', () => {
+    const recipients = [user, drep];
+    expect(rows({ kind: 'GovActionIndexed', action, recipients, at })).toEqual([
+      expect.objectContaining({
+        recipient: 'voting-center:drep:drep1',
+        dedupeKey: `new-action:drep:${action.id}`,
+      }),
+    ]);
+    expect(rows({ kind: 'SurveySettled', action, recipients, at })).toEqual([
+      expect.objectContaining({
+        recipient: 'voting-center:delegator:stake1',
+        dedupeKey: `new-action:delegator:${action.id}`,
+      }),
+    ]);
+  });
+
+  it('only sends the deadline notice in the last epoch to unfinished participants', () => {
+    const actions = [
+      {
+        action,
+        participants: [
+          { recipient: drep, completed: true },
+          { recipient: user, completed: false },
+        ],
+      },
+    ];
+    expect(rows({ kind: 'EpochStarted', epoch: 611, actions, at })).toEqual([]);
+    expect(rows({ kind: 'EpochStarted', epoch: 612, actions, at })).toEqual([
+      expect.objectContaining({
+        recipient: 'voting-center:delegator:stake1',
+        epoch: 612,
+        dedupeKey: `deadline:delegator:${action.id}`,
+      }),
+    ]);
+  });
+
+  it('chooses voted or voted-against exclusively with one common event key', () => {
+    const event = {
+      kind: 'DRepVoteSeen',
+      action,
+      at,
+      txId: 'vote1',
+      slot: 1,
+      drepName: 'Ada',
+      vote: 'No',
+      rationale: 'https://untrusted.invalid',
+      delegators: [{ recipient: user, answer }, { recipient: other }],
+    } as const;
+    const notices = rows({ ...event, delegators: [...event.delegators] });
+    expect(notices).toHaveLength(2);
+    expect(notices[0]).toMatchObject({
+      title: 'Ada voted against your answer',
+      sourceResponseId: 'response1',
+    });
+    expect(notices[0].message).toContain(
+      '[See your record](/voting-center/record)',
+    );
+    expect(notices[1].title).toBe('Ada voted');
+    expect(notices.map((row) => row.dedupeKey)).toEqual(
+      Array(2).fill(`drep-vote:vote1:${action.id}`),
+    );
+    expect(
+      rows({
+        ...event,
+        vote: 'Yes',
+        delegators: [{ recipient: user, answer }],
+      })[0].message,
+    ).toContain('as you answered');
+  });
+
+  it('only links a CID through the configured HTTPS gateway', () => {
+    const cid = `Qm${'a'.repeat(44)}`;
+    const event = {
+      kind: 'DRepVoteSeen',
+      action,
+      at,
+      txId: 'vote1',
+      slot: 1,
+      drepName: 'Ada',
+      vote: 'No',
+      rationale: `ipfs://${cid}`,
+      delegators: [{ recipient: user, answer }],
+    } satisfies VotingCenterNoticeEvent;
+    expect(
+      renderNotices(event, 'https://ipfs.example.test/ipfs')[0].message,
+    ).toContain(
+      `[Read their rationale](https://ipfs.example.test/ipfs/${cid})`,
+    );
+    expect(
+      renderNotices(event, 'http://ipfs.example.test/ipfs')[0].message,
+    ).toContain('[See your record]');
+  });
+
+  it('escapes untrusted Markdown and limits private reply previews to answering delegators', () => {
+    const [reply] = rows({
+      kind: 'DRepReplyPosted',
+      at,
+      action: { ...action, title: '[fake](https://evil.invalid)\n# title' },
+      drepId: 'drep1',
+      drepName: '**Ada**',
+      replyId: 'reply1',
+      text: `![alt](https://evil.invalid) ${'界'.repeat(130)}`,
+      delegators: [{ recipient: user, answer }],
+    });
+    expect(reply).toMatchObject({
+      dedupeKey: 'reply:reply1',
+      visibleToDelegatorsOf: 'drep1',
+      sourceResponseId: 'response1',
+      title: '**Ada** replied',
+    });
+    expect(reply.message).toContain('\\[fake\\]\\(https\\:');
+    expect(reply.message).toContain('\\!\\[alt\\]');
+    expect(reply.message).not.toContain('界'.repeat(120));
+    expect(reply.message).toContain('…”\n\n[Read the reply]');
+  });
+
+  it('only notices the tenth sponsorship and adds no link', () => {
+    expect(
+      rows({ kind: 'SponsoredTxConfirmed', at, wallet: user, count: 9 }),
+    ).toEqual([]);
+    expect(
+      rows({ kind: 'SponsoredTxConfirmed', at, wallet: user, count: 11 }),
+    ).toEqual([]);
+    const [row] = rows({
+      kind: 'SponsoredTxConfirmed',
+      at,
+      wallet: user,
+      count: 10,
+      feeLovelace: '190000',
+    });
+    expect(row.dedupeKey).toBe('sponsored-used-up');
+    expect(row.message).toContain('₳ 0.19');
+    expect(row.message).not.toContain('[');
+  });
+
+  it('keys moderation decisions separately and does not repeat private note text', () => {
+    expect(
+      rows({
+        kind: 'NoteHidden',
+        at,
+        action,
+        author: user,
+        noteId: 'note',
+        decisionId: 'decision',
+      })[0].dedupeKey,
+    ).toBe('note-hidden:note:decision');
+    expect(
+      rows({
+        kind: 'ReportDecided',
+        at,
+        action,
+        reporter: drep,
+        reportId: 'report',
+        decision: 'hide',
+      })[0].dedupeKey,
+    ).toBe('report-decided:report');
+  });
+});
+
+it('refuses notice IDs beyond the integer column before querying', () => {
+  expect(() => idParam.transform('2147483648', { type: 'param' })).toThrow();
+  expect(idParam.transform('2147483647', { type: 'param' })).toBe('2147483647');
+});

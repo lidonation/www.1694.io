@@ -1,0 +1,414 @@
+{
+  "date": "2026-11-27",
+  "status": "Scoped evidence only. Not a whole-file, normal-browser or font-fidelity pass.",
+  "revisions": {
+    "historicalCheckpoint": {
+      "original": 2244,
+      "note": "r2244 copy-repair freeze 5c800e81627d4d29943374a4d21bd37c and the 47/54 target-fit review are dated checkpoint evidence, not the current source."
+    },
+    "currentReread": {
+      "original": 2245,
+      "library": 35,
+      "workingCopies": {
+        "1280 light": 88,
+        "375 light": 68,
+        "1280 dark": 53,
+        "375 dark": 47
+      },
+      "source": "guarded-layout worker reread, unchanged before/after in 2eb1260979df424cae0461838303c85f"
+    }
+  },
+  "japaneseLinkHitboxes": {
+    "evidenceFiles": [
+      "2eb1260979df424cae0461838303c85f",
+      "af2e0973704b435db485a5eb8a04a468"
+    ],
+    "verifiedAtUTC": "2026-11-27T11:50",
+    "scope": "Four working copies only (intersect ja 1280/375 light/dark)",
+    "links": [
+      {
+        "board": "intersect — 1280 — light — ja",
+        "file": "ab3a8046-4d50-817c-8009-01b46849d832",
+        "revision": 88,
+        "hitbox": [
+          131.332,
+          58
+        ],
+        "clickInWidenedArea": true,
+        "reachedExpected": true,
+        "returnedOk": true
+      },
+      {
+        "board": "intersect — 1280 — dark — ja",
+        "file": "ab3a8046-4d50-817c-8009-01b4689095f6",
+        "revision": 53,
+        "hitbox": [
+          131.332,
+          58
+        ],
+        "clickInWidenedArea": true,
+        "reachedExpected": true,
+        "returnedOk": true
+      },
+      {
+        "board": "intersect — 375 — dark — ja",
+        "file": "ab3a8046-4d50-817c-8009-01b4698e34e3",
+        "revision": 47,
+        "hitbox": [
+          131.332,
+          58
+        ],
+        "clickInWidenedArea": true,
+        "reachedExpected": true,
+        "returnedOk": true
+      },
+      {
+        "board": "intersect — 375 — light — ja",
+        "file": "ab3a8046-4d50-817c-8009-01b469d2d002",
+        "revision": 68,
+        "hitbox": [
+          131.332,
+          58
+        ],
+        "clickInWidenedArea": true,
+        "reachedExpected": true,
+        "returnedOk": true
+      }
+    ],
+    "note": "Widened to 131.33 wide while keeping the 58px height, so the click target was not shrunk. Warm repaint control af2e0973 painted stably with no page errors, crash or blocked writes; revisions unchanged.",
+    "original": "Original native file unverified: crashed twice (Page.screenshot: Target crashed); not retried."
+  },
+  "copyOnlyCanaryReceipt": {
+    "file": "abbe7bd8f5ba419e86cfe2c641bdf0ca",
+    "status": "PASS: changed bounded canary painted and settled, visible German viewport manually reviewed; NOT full-board or all-boards QA",
+    "designFile": "2d587c4e-4c2a-80b4-8009-028726d26993",
+    "revision": 113,
+    "board": "intersect — 375 — light — de",
+    "limits": "Ordinary viewport only. Only top 1352px of the 5055px canvas below viewer chrome reviewed; lower statistics/footer and other 427 boards were NOT reviewed by this canary."
+  },
+  "generalAudit": {
+    "total": 227,
+    "checkpointFile": "cdab488ffb3e46f1bf8cd77efe49e41f",
+    "reviewedP1Indices": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      16
+    ],
+    "boardsReviewed": 9,
+    "viewsReviewed": 27,
+    "notYetReviewedWithinRange": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "status": "Nine scoped P1 Groups-page reviews (9 boards / 27 views): source-export-route-render evidence with agent visual review; notOverallOrFontFidelityPass on every row. They are not counted toward the General 227 audit, whose coverage remains unestablished.",
+    "sourceFontDefects": {
+      "symbol": "₳ U+20B3",
+      "CJK": 13,
+      "SourceSans3": 10
+    },
+    "caveats": [
+      "Served-font coverage gaps are coarse cmap-union observations; actual glyph face unproved",
+      "Per-view temporal stability flag may be a false positive; single 1:1 captures are the reviewed evidence"
+    ],
+    "supersedes": "The earlier blanket '0 of 227 verified' wording is stale, and so is the later '9 of 227' accounting: the nine reviewed boards are Groups boards whose membership in the 227 is unproven.",
+    "taxonomyCorrection": {
+      "date": "2026-11-28T01:15+03:00",
+      "finding": "All nine reviewed boards are Groups boards: UUID ledger 31197a01 keys them to source file 567e025f page fecf267f (26 MBOs and Groups), and all nine are among the 54 r2244 affected Groups boards and in Groups boards.json.",
+      "membershipIn227": "Unproven. No unheld per-entry 227 inventory exists (ledger: 'per-entry frozen 227 General inventory' still being built); spec 15 already separates 'general file' verification from Groups checks. The held baseline was not retrieved or reconstructed.",
+      "accounting": "Label these as nine scoped P1 Groups reviews (27 views). General 227 coverage is unestablished; nothing is subtracted from 227.",
+      "primaryKeys": [
+        "ef3f6297-46cc-46f2-9114-73e047528f9a",
+        "538782c9-61cd-49d6-80fd-bbbdc26061ab",
+        "86d2fce7-e3f6-4106-a159-67134ede6e62",
+        "79da671b-a57f-43c3-a8e2-15248a4a1190",
+        "94446b65-7c3b-4147-94ea-267e89bb22b4",
+        "240b2dba-e458-45dc-a5ac-14b3e88f5e13",
+        "791eed6a-2595-4905-a016-168aa3e724cf",
+        "245db0bc-787f-4d31-984a-7e0805d2de89",
+        "d8c07d2e-98ad-4873-b489-e65415758096"
+      ]
+    }
+  },
+  "firefoxControls": [
+    {
+      "file": "904c7969aad9426a83d58f05f7491bca",
+      "board": "pragma 768 light (whole board)",
+      "browser": "Firefox 159 headed, WebGL2 16k",
+      "outcome": "initial-paint-observed",
+      "seconds": 80.14,
+      "stablePair": true,
+      "revision": "40 unchanged",
+      "recordVisualReviewField": "pending; no pass claimed",
+      "captureRecord": "904c7969 record.json, immutable; its visualReview field 'pending; no pass claimed' reflects capture time and is left unchanged",
+      "postCaptureReview": {
+        "receipt": "1587f35418854c1997c369f03f78a809",
+        "reviewedAtUTC": "2026-11-27T19:49",
+        "image": "904c7969 view-00.png",
+        "imageSha256": "6377ded2ab2099812979b76a51a524d49f569974fea03fc6f3be9f2cdedb8962",
+        "imageHashMatchesArchive": true,
+        "result": "Whole 768x1108 canvas visible at 100%; no visible tofu or blank text",
+        "notClaimed": [
+          "interaction checks",
+          "font fidelity"
+        ]
+      }
+    },
+    {
+      "file": "661ed35d8fa54ba0925c42b28bfb44c0",
+      "board": "CIP 1280 dark",
+      "browser": "Firefox 159 headed, WebGL2 16k",
+      "outcome": "Gray at the top in the bounded 300 s run; offset probe shows the content painted displaced lower and narrower (see offsetProbe).",
+      "canvas": [
+        1280,
+        10367
+      ],
+      "revision": "84 unchanged, object hash unchanged",
+      "network": "58 HTTP finished/failed events, last finished 39.55s, no recorded failed HTTP; network drain and permanent failure both unproved",
+      "statusReceipt": "1587f35418854c1997c369f03f78a809 (extended 300s run 661ed35d; an earlier bounded 120s run 48b54391 was also gray)",
+      "offsetProbe": {
+        "evidenceFile": "4d249201c5504b42bf1c7a43e531cb7e",
+        "evidenceSha256": "97502795ff04041b9613108d207c6ca139c03ff1f421f8599c24e0843a2b391c",
+        "redownloadVerified": true,
+        "browser": "Firefox 159 default headful, WebGL2 max texture 16384",
+        "headerVerified": true,
+        "zoom100": true,
+        "canvas": [
+          1280,
+          10367
+        ],
+        "harnessSha256": "9382ab92cba7b743152cf050238317ccc0b64e5336c93bd3db30a39e15cb203c",
+        "topObservationLimitSeconds": 90,
+        "recordOutcomeLabel": "'no-confirmed-top-paint-within180s' in record.json is STALE; the actual top observation limit was 90 s. Record left unchanged.",
+        "sampledExtent": {
+          "sampling": "every 2nd row and column (parent-reported method)",
+          "firstSampledOpaqueRow": 2176,
+          "lastSampledOpaqueRow": 10366,
+          "x": [
+            0,
+            1012
+          ]
+        },
+        "interpretation": "About 2,175 px blank at the top and paint about 1,012 px wide (about 79% of 1,280). Sampled scan, not dense full-pixel coverage.",
+        "stablePairs": [
+          {
+            "view": "view-top",
+            "scrollTop": 0,
+            "stablePair": true,
+            "sha256": "b3cfd83b7f0a28bbfd838d82784e2b2380f8bd116756e6467d5afc1c11bbe1cd"
+          },
+          {
+            "view": "view-boundary",
+            "scrollTop": 1699,
+            "stablePair": true,
+            "sha256": "2a73acc9ef2bce8a45adcd8cfd4a90a876e739e63b9d0df0ffd4a64680c726fe"
+          },
+          {
+            "view": "view-2175",
+            "scrollTop": 2175,
+            "stablePair": true,
+            "sha256": "cf67eeb39efc12026e9b6519de19e070024874a6ccc030111a3c048ffc2ba877"
+          },
+          {
+            "view": "view-middle",
+            "scrollTop": 5000,
+            "stablePair": true,
+            "sha256": "93a0291974e7ad78cc16d2f29835af6bb2bde8b6dbfa4cbe103fd889e5c6376b"
+          },
+          {
+            "view": "view-bottom",
+            "scrollTop": 9014,
+            "stablePair": true,
+            "sha256": "f3a526647cf16a84f4d9f50bd37e12d32db62eab3609760a1e0db5eddf445e40"
+          }
+        ],
+        "topViewNote": "view-top's small screen-space paint (screen x 736–798, y 1360–1390; recorded paintBBoxCanvasX 626–688, 496 sampled pixels) is the Penpot Viewer's white '7 / 7' pagination overlay at bottom centre, identified by parent visual review. It is not board-canvas paint; the alpha-canvas extent scan excludes it. Capture metrics unchanged.",
+        "postCaptureReview": "Parent reviewed boundary, 2175 and bottom screenshots: full footer present; whole page shrunk/displaced, not missing content. Record visualReview field ('pending') reflects capture time and is unchanged.",
+        "nativeState": {
+          "revision": 84,
+          "objectsHash": "a171a9b80b10c6b69a8604ead6f3b17be9b54ceb4a2153df310200c69ba23074",
+          "unchanged": true,
+          "blockedWrites": 0
+        },
+        "meaning": "Supports a frontend render buffer/viewbox offset bug. A candidate frontend patch exists but is not browser-validated; a Chromium cache panic is a separate issue. Not fixed.",
+        "priorProbe": "An earlier probe ended in transport loss, which is not a native failure."
+      }
+    }
+  ],
+  "controlsNote": "No forced renderer flags or geometry changes. Not all optimized copies are usable: one control stayed gray after 300s.",
+  "approvalWording": "Ordinary confirmed layout fixes are within the existing design request; what is pending for them is parent safety review/go-ahead plus the Penpot API grant, not a new blanket owner-consent gate. Optional stylistic changes and human translation acceptance remain separate. Frontend deployment still needs explicit owner approval.",
+  "d2d3LayoutProposal": {
+    "status": "OFFLINE PROPOSAL ONLY: not applied to any native file; not ready for live apply",
+    "files": {
+      "fieldsBeforeAfter": "23d96d340f2045559c8bab039f679a94",
+      "reviewHtml": "efa400c23be646a9a16b3cd5aa245a76",
+      "bundle": "f9002647dad84c70bf60acfc657e728c"
+    },
+    "parentOfflineChecks": {
+      "pageEntries": 10,
+      "designFiles": 9,
+      "shapeMutationRecords": 380,
+      "D2": 248,
+      "D3": 132,
+      "fields": 3246,
+      "passed": [
+        "no duplicate IDs per page",
+        "no non-finite or non-positive sizes",
+        "no D3 shrink",
+        "106 cache replacements / 162 runs all left-aligned and exactly X-translated; all other fields unchanged"
+      ]
+    },
+    "pending": [
+      "schema denominator check",
+      "component override check",
+      "D1 wrong-width canary (being corrected offline)",
+      "parent safety go-ahead + Penpot API grant",
+      "re-render verification after any apply"
+    ]
+  },
+  "draftLateReconciliation": {
+    "status": "Reconciliation of late scoped evidence, pushed to MR !618 with Darlington's approval of factual docs/evidence corrections. Nothing here is a completion, deployment, fidelity, font, library or full-file-canary approval claim.",
+    "date": "2026-11-28T00:10+03:00",
+    "viewerPatch": {
+      "patch": "eff10903fe8747de8b87eb310594b0ef",
+      "recovery": "195ef2e1e16c40fbad4da2e5a9a567f5",
+      "result": "6 tests / 226 assertions (parent-reported)",
+      "candidateStatus": "LOCAL candidate; final direct-compositor refinement NOT GPU-verified",
+      "limits": [
+        "Synthetic harness, not native CIP or production",
+        "A harness browser launch failed (display/user-namespace) in a recorded run; final direct-compositor GPU proof missing"
+      ]
+    },
+    "editorFontPatch": {
+      "status": "LOCAL editor patch evidence; no deployment, no live repairs, no design changes",
+      "files": {
+        "completePatch": "ac29617f243c41d0b55605c70b218773",
+        "delta": "4617c5617ae84396a57687842e35ef14",
+        "logs": "4a91695afddb468db472ad023ffe66fc"
+      },
+      "sha256": {
+        "ac29617f243c41d0b55605c70b218773": "d1a20a46919341066fd7323455fd533cd9d5c8fe1963aa8b9855b0dfed820d57",
+        "4617c5617ae84396a57687842e35ef14": "141ab1b468e6f8cfa1dc5d36f6e2002f5a70c5642a530cd94dfd1fd791e07acd",
+        "4a91695afddb468db472ad023ffe66fc": "5c27051feb683b3845f07b7a83f8012af95175226e3f676847daa815e95084ca"
+      },
+      "results": "Initial-page and edit guards plus the adjacent suite: 79 tests / 277 assertions pass; supported build:test and production lint pass (parent-reported). Supersedes the earlier 3-test / 37-assertion initial-page-only record.",
+      "mutationCheck": "Unsafe measurement mutation produces 49 failures; restoring the guard passes",
+      "provenance": "Source-discovery weakness (find | head) diagnosed; a stale generated artifact in the isolated copy was removed; no copied baseline used",
+      "doesNotProve": [
+        "deployment",
+        "normal-browser usability",
+        "repair of existing saved caches"
+      ]
+    },
+    "adaGlyphProposal": {
+      "file": "c18f32f23e4b4378895771f775d862e6",
+      "status": "PROPOSAL ONLY; no change applied; owner choice pending",
+      "finding": "Existing Noto Sans supports ₳ (U+20B3); already authored on 33 other ₳ runs in the bounded subset",
+      "measuredScope": "Unheld P1 labels 4–11 only: 19 missing-glyph runs (13 Noto Sans JP, 6 Source Sans 3, weight 400). The checkpoint aggregate 13 CJK + 10 SS3 is not this measured scope; labels 12–19 stay held. No extrapolation to 227."
+    },
+    "rolloutProvenance": {
+      "report": "378d608305614518a5b0d367af089079",
+      "finding": "Running penpotapp/frontend:2.19.4 (index sha256:387b403d…, OCI revision 1177a817) linked by OCI metadata to the tested source commit; not a reproducible-build or signature verification",
+      "requires": "Coherent immutable cache identity for JS glue and WASM remains a verification gate; any VERSION change must first be checked for compatibility with the unchanged backend (builder checking).",
+      "authority": "No deploy authority; native integration, packaging and isolated canary remain gates",
+      "cacheIdentityCorrection": "Parent-relayed builder finding: in source 1177a817 the main app and thumbnail worker override Emscripten locateFile via cf/resolve-href, which appends the runtime VERSION_TAG. The standalone/default glue URL in report 378d6083 therefore does not yet prove the normal app's effective WASM request URL; the claimed JS-only stale-WASM risk is qualified pending emitted-code and actual normal-browser request checks."
+    },
+    "uuidLedger": {
+      "file": "31197a01db9f4df39a00b8259592e794",
+      "rule": "Board UUID + frozen sourceTreeHash (source rev 2245) is the primary key; supersedes ambiguous indexes",
+      "finding": "Checkpoint cdab488f labels 4–11,16 are 1-based human labels (queueIndex0 + 1); machine batch indices are 0-based",
+      "missing": "per-entry frozen 227 General inventory still being built"
+    },
+    "ciBaseline": {
+      "head": "77224fecc57514a2c7001e274d07746450a872b9",
+      "base": "809878704dee7283de364850bfd5d3b5f8a8ead1",
+      "failure": "test_cardano_quota: ci/tests/browser-runner.test.mjs:150 '1 !== 3'",
+      "proof": "identical ci/, frontend/, frontend/cypress/ tree hashes, test file and quarantine.json hashes; focused test reproduced the same failure on both isolated trees (Node 24.22.1; CI Node 26.13.1)",
+      "ciStatus": "!618 open at 77224fecc57514a2c7001e274d07746450a872b9; pipelines 38682 (MR) and 38681 (push) now 'manual' (no automatic jobs left running; not passed). Its test_cardano_quota failure predates and is not retroactively fixed by !622; !618 is not rebased onto b4580c9e. Bounded CI watch retired.",
+      "rootCause": "History commit c531e68dd restored two wallet specs from quarantine without updating the old quarantine-count assertion (parent-verified)",
+      "localRepair": {
+        "patch": "3f5a0023f5d84700957448aa8481960e",
+        "evidence": "18b87e40ba104ceea787e3af83f38f1f",
+        "scope": "Test-only: asserts the full discovered-spec partition; no production code, quarantine entries or ticket gates changed",
+        "results": "Node 26.13.1 browser-runner suite 17/17 on base and head; CI config 4/4; mutation checks reject dropped specs and bypassed validation (parent-reported)",
+        "state": "Merged as MR !622 (approved by Darlington). !618 unchanged."
+      },
+      "ciRepairMR": {
+        "mr": "!622 https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/622",
+        "head": "bccc6098b958110cd6546c9a4fdc8aeb9fa358ad",
+        "base": "caaead06e2ae0dbe3e5a63d84b6f9c7218277c5e",
+        "target": "release/2.0.0",
+        "changedPaths": [
+          "ci/tests/browser-runner.test.mjs"
+        ],
+        "localResults": "17/17 on Node 24.22.1 and 26.13.1; CI config 4/4 (parent-reported)",
+        "evidenceFile": "34e9d9e069924e2da0eb24c9d23beb41",
+        "evidenceSha256": "1b97320bb69ba3f24662da226403a1496419e48e6347c82cdbec0eb123170063",
+        "pipeline": "38761 for bccc6098 CANCELED, never green",
+        "verifiedOnGitLab": "merged; single path ci/tests/browser-runner.test.mjs",
+        "merge": {
+          "mergedAtUTC": "2026-11-27T22:06:16.152Z",
+          "mergeCommit": "b4580c9e393842b017be2e3ae05ad8748e9b483e",
+          "releaseHead": "b4580c9e393842b017be2e3ae05ad8748e9b483e",
+          "verified": "GitLab API 2026-11-28T01:08+03:00"
+        }
+      },
+      "mr618CiStatus": "!618 open at 77224fecc57514a2c7001e274d07746450a872b9; pipelines 38682 (MR) and 38681 (push) now 'manual' (no automatic jobs left running; not passed). Its test_cardano_quota failure predates and is not retroactively fixed by !622; !618 is not rebased onto b4580c9e. Bounded CI watch retired."
+    },
+    "holdBoundary": "Quarantined/held outputs were not retrieved or routed around; held indices remain unreviewed.",
+    "realFontCanary": {
+      "file": "0597278430cb48beb9a05fb138275d53",
+      "sha256": "b4f70348feda542ecd7645aeeaf1fe5f85c2244a4a07a3022c138d8e20573025",
+      "setup": "Actual Rust/Skia/WASM renderer run in Node (parent-reported; executable, provenance and logs in the file)",
+      "results": {
+        "asciiShapeWithFallback": 4346,
+        "afterStoreFontWithoutRefresh": 4346,
+        "afterForcedRefresh": 4343,
+        "freshSourceSans3Control": 4343
+      },
+      "mutationCheck": "Removing the dirty-layout version bump makes the canary fail; restoring it passes",
+      "proves": "Real font metrics differ from fallback and the cache is invalidated only when layout is marked dirty",
+      "doesNotProve": [
+        "CLJS event ordering",
+        "₳ glyph coverage",
+        "repair of existing saved caches",
+        "normal-browser usability"
+      ],
+      "designsChanged": false
+    },
+    "historicalCacheInventory": {
+      "runs": 1377,
+      "textIds": 1020,
+      "fallbackCoveredRuns": 1198,
+      "matchedFallbackWithin0_02px": 1145,
+      "note": "1145 of the 1198 fallback-covered runs match within 0.02px; not all 1198 matched (the rest are single-glyph/kerning splits or within 0.1px). Consistent with my earlier HarfBuzz recomputation.",
+      "repairEligibleSnapshots": 0,
+      "inventoryFile": "5ba93c90b7d54cb0b2cdcab3c69795a9",
+      "rejectionFile": "47d989c84e7649cb8e69343f0690cca8",
+      "sha256": {
+        "5ba93c90b7d54cb0b2cdcab3c69795a9": "7ccf6cfa93e92e5540ecd41d6559141cac8e0337f3dab0c8959371c5e7b8f824",
+        "47d989c84e7649cb8e69343f0690cca8": "e2330e1dbd881eecb64649d2c2a6b22228a3c808c97056a6d30e814a00ae6ea2"
+      },
+      "liveRepairs": 0,
+      "payloadSource": "The 1,020-shape payload is a captured BLOCKED update-file proposal (file ab3a8046-4d50-817c-8009-0183fecf5dad, page 962f2750-61bf-4ed0-8696-1ca5d79b5709, historical r141), per the original diagnosis owner. It is not proof that all bad caches were persisted."
+    },
+    "currentPersistedSample": {
+      "shape": "94846b5f-eea5-493f-a55f-49bd6f03e92c (scoped Votes shape)",
+      "positionData": "ABSENT",
+      "confirmations": 2,
+      "objectSha256": "4b5eadeaa0cbaea073d48c9f2d54e88be3af94a563f67e3f601fe842a2274bc8",
+      "fileETag": "stable across both reads",
+      "evidenceFile": "66c1cbd39e714c5d868185d04162846e",
+      "evidenceSha256": "fb8470541a10b6271dcca8ba03bf380f011e7bbefefa3515d0cbd89883212c52",
+      "limits": "Numeric revision guard unavailable; no file/page scan and no write. One object only; not extrapolated to the file."
+    },
+    "fullAppBuild": "A new full-app build is compiling the frozen corrected stack (parent-reported); no build result or deployment recorded."
+  }
+}

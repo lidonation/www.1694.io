@@ -15,7 +15,10 @@ function GovActionLoader() {
         gap: '8px',
       }}
     >
-      <Grid container justifyContent="space-between" alignItems="center">
+      <Grid
+        container
+        sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+      >
         <Skeleton
           variant="rectangular"
           width={60}

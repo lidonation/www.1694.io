@@ -1,0 +1,135 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "stakeAddress": "stake_test1uq7hx6vt7w9kjxl9n4ld5hhs56yvhtk9m7rf3wzlkldq4scq7ty8g",
+    "action": {
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "id": "gov_action1example",
+      "title": "Build Cardano tools"
+    },
+    "kind": "key",
+    "state": "linked",
+    "method": "signed_message",
+    "provedAt": "2026-11-20T12:00:00Z",
+    "issuedAt": null,
+    "expiresAt": null,
+    "failure": null,
+    "endedAt": null,
+    "reason": null,
+    "sharedWithActions": 66
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "stakeAddress": "stake_test1uq7hx6vt7w9kjxl9n4ld5hhs56yvhtk9m7rf3wzlkldq4scq7ty8g",
+    "action": {
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "id": "gov_action1example",
+      "title": "Build Cardano tools"
+    },
+    "kind": "key",
+    "state": "last_confirmed",
+    "method": "signed_message",
+    "provedAt": "2025-11-01T12:00:00Z",
+    "issuedAt": null,
+    "expiresAt": null,
+    "failure": null,
+    "endedAt": null,
+    "reason": null,
+    "sharedWithActions": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "stakeAddress": "stake_test1uq7hx6vt7w9kjxl9n4ld5hhs56yvhtk9m7rf3wzlkldq4scq7ty8g",
+    "action": {
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "id": "gov_action1example",
+      "title": "Build Cardano tools"
+    },
+    "kind": "key",
+    "state": "proof_pending",
+    "method": null,
+    "provedAt": null,
+    "issuedAt": "2026-12-05T12:00:00Z",
+    "expiresAt": "2026-12-05T12:10:00Z",
+    "failure": null,
+    "endedAt": null,
+    "reason": null,
+    "sharedWithActions": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "stakeAddress": "stake_test1uq7hx6vt7w9kjxl9n4ld5hhs56yvhtk9m7rf3wzlkldq4scq7ty8g",
+    "action": {
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "id": "gov_action1example",
+      "title": "Build Cardano tools"
+    },
+    "kind": "key",
+    "state": "proof_failed",
+    "method": null,
+    "provedAt": null,
+    "issuedAt": null,
+    "expiresAt": null,
+    "failure": "another_address_signed",
+    "endedAt": null,
+    "reason": null,
+    "sharedWithActions": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "stakeAddress": "stake_test1uq7hx6vt7w9kjxl9n4ld5hhs56yvhtk9m7rf3wzlkldq4scq7ty8g",
+    "action": {
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "id": "gov_action1example",
+      "title": "Build Cardano tools"
+    },
+    "kind": "plutus_script",
+    "state": "waiting_for_person",
+    "method": null,
+    "provedAt": null,
+    "issuedAt": null,
+    "expiresAt": null,
+    "failure": null,
+    "endedAt": null,
+    "reason": null,
+    "sharedWithActions": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "stakeAddress": "stake_test1uq7hx6vt7w9kjxl9n4ld5hhs56yvhtk9m7rf3wzlkldq4scq7ty8g",
+    "action": {
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "id": "gov_action1example",
+      "title": "Build Cardano tools"
+    },
+    "kind": "key",
+    "state": "withdrawn",
+    "method": "signed_message",
+    "provedAt": "2026-11-20T12:00:00Z",
+    "issuedAt": null,
+    "expiresAt": null,
+    "failure": null,
+    "endedAt": "2026-12-03T12:00:00Z",
+    "reason": "We moved the deposit address",
+    "sharedWithActions": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "stakeAddress": "stake_test1uq7hx6vt7w9kjxl9n4ld5hhs56yvhtk9m7rf3wzlkldq4scq7ty8g",
+    "action": {
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "id": "gov_action1example",
+      "title": "Build Cardano tools"
+    },
+    "kind": "key",
+    "state": "revoked",
+    "method": "signed_message",
+    "provedAt": "2026-11-20T12:00:00Z",
+    "issuedAt": null,
+    "expiresAt": null,
+    "failure": null,
+    "endedAt": "2026-12-04T12:00:00Z",
+    "reason": "Public record correction",
+    "sharedWithActions": 0
+  }
+]

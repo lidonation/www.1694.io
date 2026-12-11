@@ -1,0 +1,376 @@
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { bech32 } from 'bech32';
+import { NextIntlClientProvider, createTranslator } from 'next-intl';
+import messages from '../../../messages/en.json';
+function renderUi(ui: React.ReactElement, locale: string) {
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <NextIntlClientProvider
+        locale={locale}
+        messages={messages}
+        timeZone="UTC"
+      >
+        {children}
+      </NextIntlClientProvider>
+    ),
+  });
+}
+import { VoterFrame } from '@/components/voters/VoterFrame';
+import Overview from '@/app/[locale]/voters/[voterId]/page';
+import type { VoterData } from '../../../types/api';
+import { createAgent } from '@ui-sdk/react/agent';
+import { expectNoAxeViolations } from './ui/helpers';
+import { generateMetadata } from '@/app/[locale]/voters/[voterId]/layout';
+import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
+import { transactionExplorerUrl } from '@/lib/external/urls';
+
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () =>
+    createTranslator({ locale: 'en', messages, namespace: 'voter' }),
+}));
+
+const mocks = vi.hoisted(() => ({
+  query: {} as Record<string, unknown>,
+  auth: { isAuthenticated: false, accountInfo: null as unknown },
+  path: '',
+}));
+vi.mock('@/hooks/useGetVoterDataByIdentityQuery', () => ({
+  useVoterDataByIdentityQuery: () => mocks.query,
+}));
+vi.mock('@/context/authContext', () => ({ useAuth: () => mocks.auth }));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  usePathname: () => mocks.path,
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
+}));
+const address = bech32.encode(
+  'stake',
+  bech32.toWords(new Uint8Array(29).fill(225)),
+  128,
+);
+const drep = 'drep1abcdefghijk1234567890longid';
+function data(): VoterData {
+  return {
+    address,
+    stake_address: address,
+    total_stake: 0,
+    drep_id: drep,
+    isDelegated: true,
+    history_available: true,
+    current_delegation: { kind: 'drep', drep_id: drep, source: 'blockfrost' },
+    delegationHistory: [
+      {
+        drep_id: 'drep_always_abstain',
+        is_current: false,
+        tx_hash: 'ab'.repeat(32),
+        timestamp: '2025-11-02T12:00:00Z',
+        delegation_epoch: 548,
+      },
+      {
+        drep_id: drep,
+        drep_name: '',
+        is_current: true,
+        tx_hash: 'cd'.repeat(32),
+        timestamp: '2026-03-14T12:00:00Z',
+        delegation_epoch: 571,
+      },
+    ],
+  };
+}
+function show(
+  value: VoterData | null = data(),
+  extra = {},
+  locale = 'en',
+  impact = false,
+) {
+  mocks.query = {
+    voterData: value,
+    isVoterDataLoading: false,
+    fetchError: null,
+    refetch: vi.fn(),
+    isFetching: false,
+    ...extra,
+  };
+  mocks.auth = { isAuthenticated: false, accountInfo: null };
+  mocks.path = `/${locale}/voters/${address}${impact ? '/impact' : ''}`;
+  return renderUi(
+    <VoterFrame voterId={address}>
+      {impact ? <h2>Impact body</h2> : <Overview />}
+    </VoterFrame>,
+    locale,
+  );
+}
+
+describe('public voter page', () => {
+  it('owns one mono address h1, a nonvisual Overview h2, two figures and public identity only', () => {
+    show();
+    const title = screen.getByRole('heading', { level: 1, name: address });
+    expect(title).toHaveClass('type-title-xl-mono');
+    expect(title.textContent).not.toBe(address);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Overview' }),
+    ).toHaveClass('sr-only');
+    expect(screen.getByText('Live stake')).toBeInTheDocument();
+    expect(screen.getByText('Delegating since')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: '₳\u00a00.00' }).closest('dd'),
+    ).toHaveClass('type-mono-large');
+    expect(screen.getAllByText(/Epoch 571/).length).toBeGreaterThan(0);
+    expect(screen.queryByText('No name provided')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Edit|Claim/ }),
+    ).not.toBeInTheDocument();
+  });
+  it('copies the whole address and reports clipboard failure honestly', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Copy stake address' }));
+    expect(
+      await screen.findByText(
+        'Could not copy. Select and copy the address manually.',
+      ),
+    ).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(address);
+  });
+  it.each([
+    ['always_abstain', 'Always abstain'],
+    ['always_no_confidence', 'Always no confidence'],
+    ['none', 'Not delegated'],
+  ] as const)('distinguishes %s without a person link', (kind, label) => {
+    show({
+      ...data(),
+      current_delegation: { kind, drep_id: null, source: 'blockfrost' },
+    });
+    const target = screen.getByRole('region', { name: 'Delegates to' });
+    expect(within(target).getByText(label)).toBeInTheDocument();
+    expect(within(target).queryByRole('link')).not.toBeInTheDocument();
+  });
+  it('marks the explicit non-first current row, uses one mono ID per nameless target and safe explorer links', () => {
+    show();
+    const rows = screen.getAllByRole('row');
+    const current = rows.filter((r) => within(r).queryByText('Current'));
+    expect(current).toHaveLength(1);
+    const profile = within(current[0]).getByRole('link', { name: /drep1/ });
+    expect(within(profile).getByText(/drep1/)).toHaveClass('font-mono');
+    expect(profile).toHaveAttribute('href', `/en/dreps/${drep}/timeline`);
+    expect(profile.getAttribute('aria-label')).toContain(profile.textContent);
+    expect(within(current[0]).getAllByText(/drep1/)).toHaveLength(1);
+    const tx = within(current[0]).getByRole('link', {
+      name: /Cardanoscan.*new tab/,
+    });
+    expect(tx).toHaveAttribute('href', transactionExplorerUrl('cd'.repeat(32)));
+    expect(tx).toHaveAttribute('target', '_blank');
+    expect(tx).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(tx.getAttribute('aria-label')).toContain(
+      tx.querySelector('.font-mono')?.textContent?.trim(),
+    );
+  });
+  it('does not mark any current entry when the API marks none', () => {
+    show({
+      ...data(),
+      delegationHistory: data().delegationHistory.map((r) => ({
+        ...r,
+        is_current: false,
+      })),
+    });
+    expect(screen.queryByText('Current')).not.toBeInTheDocument();
+  });
+  it('distinguishes pending, failure/retry, missing and never delegated', () => {
+    const { unmount } = show(null, { isVoterDataLoading: true });
+    expect(
+      screen
+        .getAllByRole('status')
+        .some((status) => status.textContent?.includes('Loading voter')),
+    ).toBe(true);
+    unmount();
+    const failed = show(null, { fetchError: new Error('offline') });
+    expect(screen.getByText('Could not load voter')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(mocks.query.refetch).toHaveBeenCalledTimes(1);
+    failed.unmount();
+    const absent = show(null);
+    expect(screen.getByText('Voter not found')).toBeInTheDocument();
+    absent.unmount();
+    show({
+      ...data(),
+      delegationHistory: [],
+      current_delegation: { kind: 'none', source: 'blockfrost', drep_id: null },
+    });
+    expect(screen.getByText('Never delegated')).toBeInTheDocument();
+    const figure = screen.getByText('Delegating since').parentElement!;
+    expect(figure).toHaveTextContent('—');
+    expect(figure).not.toHaveTextContent('Not available');
+  });
+  it('keeps loaded data and its history retry when a refetch fails', () => {
+    show(
+      { ...data(), history_available: false, delegationHistory: [] },
+      { fetchError: new Error('offline') },
+    );
+    expect(screen.queryByText('Could not load voter')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Could not load delegation history'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(mocks.query.refetch).toHaveBeenCalledTimes(1);
+  });
+  it('keeps the copy status region mounted before the first copy', () => {
+    show();
+    const live = screen
+      .getAllByRole('status')
+      .find((status) => status.textContent === '');
+    expect(live).toBeDefined();
+  });
+  it('shows a DRep name exactly as published', () => {
+    const value = data();
+    value.delegationHistory[1].drep_name = 'DRep';
+    show(value);
+    expect(
+      screen.getAllByRole('link', { name: 'DRep' }).length,
+    ).toBeGreaterThan(0);
+  });
+  it('does not turn unavailable history or balance into empty or zero', () => {
+    show({
+      ...data(),
+      total_stake: null,
+      history_available: false,
+      delegationHistory: [],
+    });
+    expect(screen.getAllByText('Not available').length).toBeGreaterThan(0);
+    expect(
+      screen.getByText('Could not load delegation history'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Never delegated')).not.toBeInTheDocument();
+    expect(screen.queryByText('₳ 0.00')).not.toBeInTheDocument();
+  });
+  it('preserves locale in both links and dates, and shares heading/figures with Impact', () => {
+    show(data(), {}, 'de', true);
+    expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+      'href',
+      `/de/voters/${address}`,
+    );
+    expect(screen.getByRole('link', { name: 'Impact' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'Impact' })).toHaveAttribute(
+      'href',
+      `/de/voters/${address}/impact`,
+    );
+    expect(screen.getByText('14. März 2026')).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+  it('shows the own-page note only for an authenticated matching stake address, never account details', () => {
+    const { rerender } = show();
+    expect(
+      screen.queryByText('This is your voter page.'),
+    ).not.toBeInTheDocument();
+    mocks.auth = {
+      isAuthenticated: true,
+      accountInfo: {
+        stakeKeyBech32: address,
+        email: 'private@example.test',
+        name: 'Secret person',
+      },
+    };
+    rerender(
+      <VoterFrame voterId={address}>
+        <Overview />
+      </VoterFrame>,
+    );
+    expect(screen.getByText('This is your voter page.')).toBeInTheDocument();
+    expect(screen.getByText(/public chain history/)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/private@example|Secret person/),
+    ).not.toBeInTheDocument();
+    mocks.auth = {
+      isAuthenticated: false,
+      accountInfo: { stakeKeyBech32: address },
+    };
+    rerender(
+      <VoterFrame voterId={address}>
+        <Overview />
+      </VoterFrame>,
+    );
+    expect(
+      screen.queryByText('This is your voter page.'),
+    ).not.toBeInTheDocument();
+  });
+});
+
+const agent = createAgent();
+it('excludes both voter tabs through shared server metadata', async () => {
+  const metadata = await generateMetadata({
+    params: Promise.resolve({ locale: 'en', voterId: address }),
+  });
+  expect(metadata.robots).toEqual({ index: false, follow: true });
+});
+it('validates stake identities and accepts the existing hex deep link format', () => {
+  const decoded = bech32.fromWords(bech32.decode(address, 128).words);
+  expect(normalizeStakeAddress(Buffer.from(decoded).toString('hex'))).toBe(
+    address,
+  );
+  expect(normalizeStakeAddress('not-an-address')).toBeNull();
+  expect(normalizeStakeAddress('ab'.repeat(29))).toBeNull();
+});
+it('exposes named actions to UI SDK agents and preserves semantics', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+  const { container } = show();
+  const entries = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage && entry.component !== 'more');
+  for (const entry of entries) expect(entry.label).toBeTruthy();
+  expect(entries.map((entry) => entry.label)).toContain('Copy stake address');
+  let result: Awaited<ReturnType<typeof agent.act>>;
+  await act(async () => {
+    result = await agent.act({
+      steps: [{ ref: 'Copy stake address', action: 'press' }],
+    });
+  });
+  expect(result!.ok).toBe(true);
+  expect(writeText).toHaveBeenCalledWith(address);
+  expect(screen.getByRole('status')).toHaveTextContent('Stake address copied.');
+  await expectNoAxeViolations(container);
+});
+
+it('retains the active locale route when visiting a legacy hex stake link', () => {
+  const hex = Buffer.from(
+    bech32.fromWords(bech32.decode(address, 128).words),
+  ).toString('hex');
+  mocks.query = {
+    voterData: data(),
+    isVoterDataLoading: false,
+    fetchError: null,
+    refetch: vi.fn(),
+    isFetching: false,
+  };
+  mocks.auth = { isAuthenticated: false, accountInfo: null };
+  mocks.path = `/de/voters/${hex}`;
+  renderUi(
+    <VoterFrame voterId={hex}>
+      <Overview />
+    </VoterFrame>,
+    'de',
+  );
+  expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(screen.getByRole('link', { name: 'Impact' })).toHaveAttribute(
+    'href',
+    `/de/voters/${hex}/impact`,
+  );
+  expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute(
+    'aria-label',
+    address,
+  );
+});

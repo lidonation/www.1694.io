@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { NoteController } from './note.controller';
 import { NoteService } from './note.service';
-import { NotificationsService } from 'src/notifications/notifications.service';
+import { BlockfrostModule } from 'src/blockfrost/blockfrost.module';
 import { VoterModule } from 'src/voter/voter.module';
 
 @Module({
-  imports: [VoterModule],
-  controllers: [NoteController],
+  imports: [VoterModule, BlockfrostModule],
   exports: [NoteService],
-  providers: [NoteService, NotificationsService],
+  controllers: [NoteController],
+  providers: [NoteService],
 })
 export class NoteModule {}

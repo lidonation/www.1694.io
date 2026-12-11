@@ -1,0 +1,1363 @@
+{
+  "cases": [
+    {
+      "name": "enacted",
+      "record": {
+        "id": "gov_action1pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9qql4hens",
+        "title": "Sample governance action — enacted",
+        "type": "treasury-withdrawal",
+        "votes": {
+          "votingBodies": ["drep", "spo", "committee"],
+          "securityRelevant": false,
+          "bootstrapPhase": false,
+          "tallyState": "open",
+          "evaluationEpoch": 670,
+          "tallies": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "committee",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": 7,
+              "seatedYes": 6,
+              "seatedNo": 1,
+              "seatedAbstain": 0,
+              "availability": []
+            }
+          ],
+          "cast": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "committee",
+              "yes": 6,
+              "no": 0,
+              "abstain": 0,
+              "didNotVote": 1
+            }
+          ]
+        },
+        "status": "enacted",
+        "isMandate": false,
+        "submissionEpoch": 570,
+        "submissionDate": "2025-07-18T00:00:00.000Z",
+        "updatedAt": "2026-12-03T08:00:00.000Z",
+        "epoch": 670,
+        "chainEpoch": 670,
+        "stale": false,
+        "anchor": {
+          "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
+          "url": "ipfs://bafy-public/anchor.json",
+          "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "state": "match",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
+        },
+        "lifecycle": {
+          "submission": {
+            "epoch": 570,
+            "date": "2025-07-18T00:00:00.000Z"
+          },
+          "votingCloses": null,
+          "ratification": null,
+          "enactment": null,
+          "expiry": null,
+          "drop": null,
+          "votingDeadline": {
+            "epoch": 673,
+            "date": "2026-12-15T00:00:00.000Z",
+            "epochsLeft": 4
+          },
+          "expectedEnactment": null
+        },
+        "treasury": {
+          "withdrawals": [
+            {
+              "address": "stake1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "amountLovelace": "1000000000",
+              "isScript": false
+            },
+            {
+              "address": "stake1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "amountLovelace": "2000000000",
+              "isScript": true
+            },
+            {
+              "address": "stake1cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "amountLovelace": "3000000000",
+              "isScript": false
+            }
+          ],
+          "withdrawalsAvailability": "measured",
+          "awarded": {
+            "availability": "measured",
+            "amountLovelace": "1000000000000"
+          },
+          "distributed": {
+            "availability": "measured",
+            "value": 125000,
+            "unit": "ADA",
+            "source": {
+              "name": "On chain",
+              "url": "https://example.com/record",
+              "readAt": "2026-12-01"
+            },
+            "mark": "verified",
+            "note": "Public chain record",
+            "scanned": "All withdrawal addresses"
+          },
+          "returned": {
+            "availability": "not attributable",
+            "reason": "Group aggregate",
+            "scope": "group",
+            "figure": {
+              "availability": "measured",
+              "value": 125000,
+              "unit": "ADA",
+              "source": {
+                "name": "On chain",
+                "url": "https://example.com/record",
+                "readAt": "2026-12-01"
+              },
+              "mark": "verified",
+              "note": "Public chain record",
+              "scanned": "All withdrawal addresses"
+            }
+          },
+          "distribution": {
+            "mode": "ada",
+            "availability": "measured",
+            "matched": true,
+            "contracts": [
+              {
+                "id": "sample-contract",
+                "currency": "ADA",
+                "source": {
+                  "name": "On chain",
+                  "url": "https://example.com/record",
+                  "readAt": "2026-12-01"
+                },
+                "link": "matched",
+                "note": "Matched to source"
+              }
+            ],
+            "parts": {
+              "paid": 125000,
+              "scheduled": 500000,
+              "paused": 100000,
+              "cancelled": 25000
+            },
+            "noMatchedContract": {
+              "availability": "measured",
+              "value": 250000,
+              "unit": "ADA",
+              "source": {
+                "name": "On chain",
+                "url": "https://example.com/record",
+                "readAt": "2026-12-01"
+              },
+              "mark": "verified",
+              "note": "Public chain record",
+              "scanned": "All withdrawal addresses"
+            }
+          }
+        },
+        "origin": {
+          "kind": "linked",
+          "proposals": [
+            {
+              "id": "budget-420",
+              "title": "A public infrastructure programme",
+              "kind": "proposal",
+              "awarded": {
+                "availability": "measured",
+                "value": 125000,
+                "unit": "ADA",
+                "source": {
+                  "name": "On chain",
+                  "url": "https://example.com/record",
+                  "readAt": "2026-12-01"
+                },
+                "mark": "verified",
+                "note": "Public chain record",
+                "scanned": "All withdrawal addresses"
+              },
+              "group": {
+                "slug": "intersect",
+                "name": "Intersect",
+                "fundingModel": "per-proposal",
+                "logo": {
+                  "light": "/images/funding-groups/intersect-0.png",
+                  "dark": "/images/funding-groups/intersect-1.png",
+                  "icon": null
+                }
+              },
+              "cycle": {
+                "slug": "2025",
+                "label": "2025 Cardano Budget"
+              },
+              "decision": {
+                "mechanism": {
+                  "kind": "drep-poll",
+                  "title": "DRep poll, off chain",
+                  "how": "Stake weighted poll",
+                  "passed": "Threshold passed",
+                  "recordedAt": []
+                },
+                "finalTally": {
+                  "yesSharePercent": "71.2",
+                  "noSharePercent": "28.8",
+                  "capturedAt": "2025-06-02T00:00:00Z"
+                },
+                "reportedPoll": null
+              }
+            }
+          ],
+          "mandates": []
+        },
+        "identity": {
+          "txHash": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+          "certIndex": 0,
+          "depositLovelace": "100000000000",
+          "depositState": "held",
+          "depositReturnAddress": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "entity": null
+        }
+      }
+    },
+    {
+      "name": "mismatch",
+      "record": {
+        "id": "gov_action1pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9sqlsmurc",
+        "title": "Sample governance action — mismatch",
+        "type": "treasury-withdrawal",
+        "votes": {
+          "votingBodies": ["drep", "spo", "committee"],
+          "securityRelevant": false,
+          "bootstrapPhase": false,
+          "tallyState": "open",
+          "evaluationEpoch": 670,
+          "tallies": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "committee",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": 7,
+              "seatedYes": 6,
+              "seatedNo": 1,
+              "seatedAbstain": 0,
+              "availability": []
+            }
+          ],
+          "cast": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "committee",
+              "yes": 6,
+              "no": 0,
+              "abstain": 0,
+              "didNotVote": 1
+            }
+          ]
+        },
+        "status": "enacted",
+        "isMandate": false,
+        "submissionEpoch": 570,
+        "submissionDate": "2025-07-18T00:00:00.000Z",
+        "updatedAt": "2026-12-03T08:00:00.000Z",
+        "epoch": 670,
+        "chainEpoch": 670,
+        "stale": false,
+        "anchor": {
+          "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
+          "url": "ipfs://bafy-public/anchor.json",
+          "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "state": "mismatch",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
+        },
+        "lifecycle": {
+          "submission": {
+            "epoch": 570,
+            "date": "2025-07-18T00:00:00.000Z"
+          },
+          "votingCloses": null,
+          "ratification": null,
+          "enactment": null,
+          "expiry": null,
+          "drop": null,
+          "votingDeadline": {
+            "epoch": 673,
+            "date": "2026-12-15T00:00:00.000Z",
+            "epochsLeft": 4
+          },
+          "expectedEnactment": null
+        },
+        "treasury": {
+          "withdrawals": [
+            {
+              "address": "stake1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "amountLovelace": "1000000000",
+              "isScript": false
+            },
+            {
+              "address": "stake1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "amountLovelace": "2000000000",
+              "isScript": true
+            },
+            {
+              "address": "stake1cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "amountLovelace": "3000000000",
+              "isScript": false
+            }
+          ],
+          "withdrawalsAvailability": "measured",
+          "awarded": {
+            "availability": "measured",
+            "amountLovelace": "1000000000000"
+          },
+          "distributed": {
+            "availability": "not published",
+            "reason": "No public figure"
+          },
+          "returned": {
+            "availability": "measured",
+            "value": 0,
+            "unit": "ADA",
+            "source": {
+              "name": "On chain",
+              "url": "https://example.com/record",
+              "readAt": "2026-12-01"
+            },
+            "mark": "verified",
+            "note": "Public chain record",
+            "scanned": "All withdrawal addresses"
+          },
+          "distribution": null
+        },
+        "origin": {
+          "kind": "linked",
+          "proposals": [
+            {
+              "id": "budget-420",
+              "title": "A public infrastructure programme",
+              "kind": "proposal",
+              "awarded": {
+                "availability": "measured",
+                "value": 125000,
+                "unit": "ADA",
+                "source": {
+                  "name": "On chain",
+                  "url": "https://example.com/record",
+                  "readAt": "2026-12-01"
+                },
+                "mark": "verified",
+                "note": "Public chain record",
+                "scanned": "All withdrawal addresses"
+              },
+              "group": {
+                "slug": "intersect",
+                "name": "Intersect",
+                "fundingModel": "per-proposal",
+                "logo": {
+                  "light": "/images/funding-groups/intersect-0.png",
+                  "dark": "/images/funding-groups/intersect-1.png",
+                  "icon": null
+                }
+              },
+              "cycle": {
+                "slug": "2025",
+                "label": "2025 Cardano Budget"
+              },
+              "decision": {
+                "mechanism": {
+                  "kind": "drep-poll",
+                  "title": "DRep poll, off chain",
+                  "how": "Stake weighted poll",
+                  "passed": "Threshold passed",
+                  "recordedAt": []
+                },
+                "finalTally": {
+                  "yesSharePercent": "71.2",
+                  "noSharePercent": "28.8",
+                  "capturedAt": "2025-06-02T00:00:00Z"
+                },
+                "reportedPoll": null
+              }
+            }
+          ],
+          "mandates": []
+        },
+        "identity": {
+          "txHash": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+          "certIndex": 0,
+          "depositLovelace": "100000000000",
+          "depositState": "held",
+          "depositReturnAddress": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "entity": null
+        }
+      }
+    },
+    {
+      "name": "unreachable",
+      "record": {
+        "id": "gov_action1psxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqqmfe4ve",
+        "title": "Sample governance action — unreachable",
+        "type": "treasury-withdrawal",
+        "votes": {
+          "votingBodies": ["drep", "spo", "committee"],
+          "securityRelevant": false,
+          "bootstrapPhase": false,
+          "tallyState": "open",
+          "evaluationEpoch": 670,
+          "tallies": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "committee",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": 7,
+              "seatedYes": 6,
+              "seatedNo": 1,
+              "seatedAbstain": 0,
+              "availability": []
+            }
+          ],
+          "cast": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "committee",
+              "yes": 6,
+              "no": 0,
+              "abstain": 0,
+              "didNotVote": 1
+            }
+          ]
+        },
+        "status": "voting",
+        "isMandate": false,
+        "submissionEpoch": 570,
+        "submissionDate": "2025-07-18T00:00:00.000Z",
+        "updatedAt": "2026-12-03T08:00:00.000Z",
+        "epoch": 670,
+        "chainEpoch": 670,
+        "stale": false,
+        "anchor": {
+          "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
+          "url": "ipfs://bafy-public/anchor.json",
+          "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "state": "unreachable",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
+        },
+        "lifecycle": {
+          "submission": {
+            "epoch": 570,
+            "date": "2025-07-18T00:00:00.000Z"
+          },
+          "votingCloses": null,
+          "ratification": null,
+          "enactment": null,
+          "expiry": null,
+          "drop": null,
+          "votingDeadline": {
+            "epoch": 673,
+            "date": "2026-12-15T00:00:00.000Z",
+            "epochsLeft": 4
+          },
+          "expectedEnactment": null
+        },
+        "treasury": {
+          "withdrawals": [
+            {
+              "address": "stake1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "amountLovelace": "1000000000",
+              "isScript": false
+            },
+            {
+              "address": "stake1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "amountLovelace": "2000000000",
+              "isScript": true
+            },
+            {
+              "address": "stake1cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "amountLovelace": "3000000000",
+              "isScript": false
+            }
+          ],
+          "withdrawalsAvailability": "measured",
+          "awarded": {
+            "availability": "measured",
+            "amountLovelace": "0"
+          },
+          "distributed": null,
+          "returned": null,
+          "distribution": null
+        },
+        "origin": {
+          "kind": "linked",
+          "proposals": [
+            {
+              "id": "budget-420",
+              "title": "A public infrastructure programme",
+              "kind": "proposal",
+              "awarded": {
+                "availability": "measured",
+                "value": 125000,
+                "unit": "ADA",
+                "source": {
+                  "name": "On chain",
+                  "url": "https://example.com/record",
+                  "readAt": "2026-12-01"
+                },
+                "mark": "verified",
+                "note": "Public chain record",
+                "scanned": "All withdrawal addresses"
+              },
+              "group": {
+                "slug": "intersect",
+                "name": "Intersect",
+                "fundingModel": "per-proposal",
+                "logo": {
+                  "light": "/images/funding-groups/intersect-0.png",
+                  "dark": "/images/funding-groups/intersect-1.png",
+                  "icon": null
+                }
+              },
+              "cycle": {
+                "slug": "2025",
+                "label": "2025 Cardano Budget"
+              },
+              "decision": {
+                "mechanism": {
+                  "kind": "drep-poll",
+                  "title": "DRep poll, off chain",
+                  "how": "Stake weighted poll",
+                  "passed": "Threshold passed",
+                  "recordedAt": []
+                },
+                "finalTally": {
+                  "yesSharePercent": "71.2",
+                  "noSharePercent": "28.8",
+                  "capturedAt": "2025-06-02T00:00:00Z"
+                },
+                "reportedPoll": null
+              }
+            }
+          ],
+          "mandates": []
+        },
+        "identity": {
+          "txHash": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+          "certIndex": 0,
+          "depositLovelace": "100000000000",
+          "depositState": "held",
+          "depositReturnAddress": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "entity": null
+        }
+      }
+    },
+    {
+      "name": "milestones",
+      "record": {
+        "id": "gov_action1p5xs6rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xsqmv4su3",
+        "title": "Sample governance action — milestones",
+        "type": "treasury-withdrawal",
+        "votes": {
+          "votingBodies": ["drep", "spo", "committee"],
+          "securityRelevant": false,
+          "bootstrapPhase": false,
+          "tallyState": "open",
+          "evaluationEpoch": 670,
+          "tallies": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "committee",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": 7,
+              "seatedYes": 6,
+              "seatedNo": 1,
+              "seatedAbstain": 0,
+              "availability": []
+            }
+          ],
+          "cast": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "committee",
+              "yes": 6,
+              "no": 0,
+              "abstain": 0,
+              "didNotVote": 1
+            }
+          ]
+        },
+        "status": "enacted",
+        "isMandate": false,
+        "submissionEpoch": 570,
+        "submissionDate": "2025-07-18T00:00:00.000Z",
+        "updatedAt": "2026-12-03T08:00:00.000Z",
+        "epoch": 670,
+        "chainEpoch": 670,
+        "stale": false,
+        "anchor": {
+          "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
+          "url": "ipfs://bafy-public/anchor.json",
+          "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "state": "match",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
+        },
+        "lifecycle": {
+          "submission": {
+            "epoch": 570,
+            "date": "2025-07-18T00:00:00.000Z"
+          },
+          "votingCloses": null,
+          "ratification": null,
+          "enactment": null,
+          "expiry": null,
+          "drop": null,
+          "votingDeadline": {
+            "epoch": 673,
+            "date": "2026-12-15T00:00:00.000Z",
+            "epochsLeft": 4
+          },
+          "expectedEnactment": null
+        },
+        "treasury": {
+          "withdrawals": [
+            {
+              "address": "stake1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "amountLovelace": "1000000000",
+              "isScript": false
+            },
+            {
+              "address": "stake1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "amountLovelace": "2000000000",
+              "isScript": true
+            },
+            {
+              "address": "stake1cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "amountLovelace": "3000000000",
+              "isScript": false
+            }
+          ],
+          "withdrawalsAvailability": "measured",
+          "awarded": {
+            "availability": "measured",
+            "amountLovelace": "1000000000000"
+          },
+          "distributed": {
+            "availability": "not published",
+            "reason": "No public figure"
+          },
+          "returned": {
+            "availability": "not attributable",
+            "reason": "Group aggregate",
+            "scope": "group",
+            "figure": {
+              "availability": "measured",
+              "value": 125000,
+              "unit": "ADA",
+              "source": {
+                "name": "On chain",
+                "url": "https://example.com/record",
+                "readAt": "2026-12-01"
+              },
+              "mark": "verified",
+              "note": "Public chain record",
+              "scanned": "All withdrawal addresses"
+            }
+          },
+          "distribution": {
+            "mode": "milestones",
+            "availability": "measured",
+            "matched": true,
+            "completed": 3,
+            "total": 12,
+            "noMatchedContract": {
+              "availability": "not published",
+              "reason": "No public figure"
+            },
+            "contracts": [
+              {
+                "id": "stable",
+                "currency": "USDM",
+                "source": {
+                  "name": "On chain",
+                  "url": "https://example.com/record",
+                  "readAt": "2026-12-01"
+                },
+                "link": "matched",
+                "note": "Matched"
+              }
+            ]
+          }
+        },
+        "origin": {
+          "kind": "linked",
+          "proposals": [
+            {
+              "id": "budget-420",
+              "title": "A public infrastructure programme",
+              "kind": "proposal",
+              "awarded": {
+                "availability": "measured",
+                "value": 125000,
+                "unit": "ADA",
+                "source": {
+                  "name": "On chain",
+                  "url": "https://example.com/record",
+                  "readAt": "2026-12-01"
+                },
+                "mark": "verified",
+                "note": "Public chain record",
+                "scanned": "All withdrawal addresses"
+              },
+              "group": {
+                "slug": "intersect",
+                "name": "Intersect",
+                "fundingModel": "per-proposal",
+                "logo": {
+                  "light": "/images/funding-groups/intersect-0.png",
+                  "dark": "/images/funding-groups/intersect-1.png",
+                  "icon": null
+                }
+              },
+              "cycle": {
+                "slug": "2025",
+                "label": "2025 Cardano Budget"
+              },
+              "decision": {
+                "mechanism": {
+                  "kind": "drep-poll",
+                  "title": "DRep poll, off chain",
+                  "how": "Stake weighted poll",
+                  "passed": "Threshold passed",
+                  "recordedAt": []
+                },
+                "finalTally": {
+                  "yesSharePercent": "71.2",
+                  "noSharePercent": "28.8",
+                  "capturedAt": "2025-06-02T00:00:00Z"
+                },
+                "reportedPoll": null
+              }
+            }
+          ],
+          "mandates": []
+        },
+        "identity": {
+          "txHash": "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+          "certIndex": 0,
+          "depositLovelace": "100000000000",
+          "depositState": "held",
+          "depositReturnAddress": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "entity": null
+        }
+      }
+    },
+    {
+      "name": "dropped",
+      "record": {
+        "id": "gov_action1pc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qqprq6cy",
+        "title": "Sample governance action — dropped",
+        "type": "treasury-withdrawal",
+        "votes": {
+          "votingBodies": ["drep", "spo", "committee"],
+          "securityRelevant": false,
+          "bootstrapPhase": false,
+          "tallyState": "open",
+          "evaluationEpoch": 670,
+          "tallies": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "committee",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": 7,
+              "seatedYes": 6,
+              "seatedNo": 1,
+              "seatedAbstain": 0,
+              "availability": []
+            }
+          ],
+          "cast": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "committee",
+              "yes": 6,
+              "no": 0,
+              "abstain": 0,
+              "didNotVote": 1
+            }
+          ]
+        },
+        "status": "dropped",
+        "isMandate": false,
+        "submissionEpoch": 570,
+        "submissionDate": "2025-07-18T00:00:00.000Z",
+        "updatedAt": "2026-12-03T08:00:00.000Z",
+        "epoch": 670,
+        "chainEpoch": 670,
+        "stale": false,
+        "anchor": {
+          "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
+          "url": "ipfs://bafy-public/anchor.json",
+          "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "state": "match",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
+        },
+        "lifecycle": {
+          "submission": {
+            "epoch": 570,
+            "date": "2025-07-18T00:00:00.000Z"
+          },
+          "votingCloses": null,
+          "ratification": null,
+          "enactment": null,
+          "expiry": null,
+          "drop": null,
+          "votingDeadline": {
+            "epoch": 673,
+            "date": "2026-12-15T00:00:00.000Z",
+            "epochsLeft": 4
+          },
+          "expectedEnactment": null
+        },
+        "treasury": {
+          "withdrawals": [
+            {
+              "address": "stake1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "amountLovelace": "1000000000",
+              "isScript": false
+            },
+            {
+              "address": "stake1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "amountLovelace": "2000000000",
+              "isScript": true
+            },
+            {
+              "address": "stake1cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "amountLovelace": "3000000000",
+              "isScript": false
+            }
+          ],
+          "withdrawalsAvailability": "measured",
+          "awarded": {
+            "availability": "measured",
+            "amountLovelace": "0"
+          },
+          "distributed": null,
+          "returned": null,
+          "distribution": null
+        },
+        "origin": {
+          "kind": "linked",
+          "proposals": [
+            {
+              "id": "budget-420",
+              "title": "A public infrastructure programme",
+              "kind": "proposal",
+              "awarded": {
+                "availability": "measured",
+                "value": 125000,
+                "unit": "ADA",
+                "source": {
+                  "name": "On chain",
+                  "url": "https://example.com/record",
+                  "readAt": "2026-12-01"
+                },
+                "mark": "verified",
+                "note": "Public chain record",
+                "scanned": "All withdrawal addresses"
+              },
+              "group": {
+                "slug": "intersect",
+                "name": "Intersect",
+                "fundingModel": "per-proposal",
+                "logo": {
+                  "light": "/images/funding-groups/intersect-0.png",
+                  "dark": "/images/funding-groups/intersect-1.png",
+                  "icon": null
+                }
+              },
+              "cycle": {
+                "slug": "2025",
+                "label": "2025 Cardano Budget"
+              },
+              "decision": {
+                "mechanism": {
+                  "kind": "drep-poll",
+                  "title": "DRep poll, off chain",
+                  "how": "Stake weighted poll",
+                  "passed": "Threshold passed",
+                  "recordedAt": []
+                },
+                "finalTally": {
+                  "yesSharePercent": "71.2",
+                  "noSharePercent": "28.8",
+                  "capturedAt": "2025-06-02T00:00:00Z"
+                },
+                "reportedPoll": null
+              }
+            }
+          ],
+          "mandates": []
+        },
+        "identity": {
+          "txHash": "0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e",
+          "certIndex": 0,
+          "depositLovelace": "100000000000",
+          "depositState": "held",
+          "depositReturnAddress": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "entity": null
+        }
+      }
+    },
+    {
+      "name": "mandate",
+      "record": {
+        "id": "gov_action1pu8s7rc0pu8s7rc0pu8s7rc0pu8s7rc0pu8s7rc0pu8s7rc0pu8sqpxvlgv",
+        "title": "Sample governance action — mandate",
+        "type": "info",
+        "votes": {
+          "votingBodies": ["drep", "spo", "committee"],
+          "securityRelevant": false,
+          "bootstrapPhase": false,
+          "tallyState": "open",
+          "evaluationEpoch": 670,
+          "tallies": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": null,
+              "seatedYes": null,
+              "seatedNo": null,
+              "seatedAbstain": null,
+              "availability": []
+            },
+            {
+              "body": "committee",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "yesStakeLovelace": "198000000",
+              "noStakeLovelace": "8000000",
+              "abstainStakeLovelace": "1000000",
+              "yesPercentage": 60,
+              "noPercentage": 40,
+              "threshold": null,
+              "membersSeated": 7,
+              "seatedYes": 6,
+              "seatedNo": 1,
+              "seatedAbstain": 0,
+              "availability": []
+            }
+          ],
+          "cast": [
+            {
+              "body": "drep",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "spo",
+              "yes": 198,
+              "no": 8,
+              "abstain": 1,
+              "didNotVote": null
+            },
+            {
+              "body": "committee",
+              "yes": 6,
+              "no": 0,
+              "abstain": 0,
+              "didNotVote": 1
+            }
+          ]
+        },
+        "status": "enacted",
+        "isMandate": true,
+        "submissionEpoch": 570,
+        "submissionDate": "2025-07-18T00:00:00.000Z",
+        "updatedAt": "2026-12-03T08:00:00.000Z",
+        "epoch": 670,
+        "chainEpoch": 670,
+        "stale": false,
+        "anchor": {
+          "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
+          "url": "ipfs://bafy-public/anchor.json",
+          "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "state": "match",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
+        },
+        "lifecycle": {
+          "submission": {
+            "epoch": 570,
+            "date": "2025-07-18T00:00:00.000Z"
+          },
+          "votingCloses": null,
+          "ratification": null,
+          "enactment": null,
+          "expiry": null,
+          "drop": null,
+          "votingDeadline": {
+            "epoch": 673,
+            "date": "2026-12-15T00:00:00.000Z",
+            "epochsLeft": 4
+          },
+          "expectedEnactment": null
+        },
+        "treasury": null,
+        "origin": {
+          "kind": "linked",
+          "proposals": [],
+          "mandates": [
+            {
+              "group": {
+                "slug": "intersect",
+                "name": "Intersect",
+                "fundingModel": "per-proposal",
+                "logo": {
+                  "light": "/images/funding-groups/intersect-0.png",
+                  "dark": "/images/funding-groups/intersect-1.png",
+                  "icon": null
+                }
+              },
+              "cycle": {
+                "slug": "v2",
+                "label": "v2.1"
+              },
+              "fundedProposalCount": 39,
+              "fundedProposals": [
+                {
+                  "id": "budget-420",
+                  "title": "A public infrastructure programme",
+                  "kind": "proposal",
+                  "awarded": {
+                    "availability": "measured",
+                    "value": 125000,
+                    "unit": "ADA",
+                    "source": {
+                      "name": "On chain",
+                      "url": "https://example.com/record",
+                      "readAt": "2026-12-01"
+                    },
+                    "mark": "verified",
+                    "note": "Public chain record",
+                    "scanned": "All withdrawal addresses"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "identity": {
+          "txHash": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+          "certIndex": 0,
+          "depositLovelace": "100000000000",
+          "depositState": "held",
+          "depositReturnAddress": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "entity": null
+        }
+      }
+    }
+  ]
+}

@@ -1,28 +1,48 @@
-'use client';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { isLocale } from '@/constants/locales';
 import NotesPage from '@/components/dreps/notes/NotesPage';
-import BreadCrumbs from '@/components/molecules/BreadCrumbs';
-import { Suspense } from 'react';
+import { publicRouteMetadata } from '@/lib/publicMetadata';
+import {
+  readNotesPage,
+  SERVER_NOTES_PAGES,
+} from '@/services/requests/getProfileNotes';
+import { loadGlobalNotes } from '@/services/requests/loadGlobalNotes';
+import { readGlobalNotesPage } from '@/services/requests/readGlobalNotesPage';
 
-function Notes() {
-  return (
-    <div>
-      <BreadCrumbs
-        crumbs={[
-          {
-            label: 'Notes',
-            href: `/dreps/notes`,
-          },
-        ]}
-      />
-      <div className="base_container">
-        <Suspense fallback={null}>
-          <section className="mt-4">
-            <NotesPage />
-          </section>
-        </Suspense>
-      </div>
-    </div>
-  );
+export const dynamic = 'force-dynamic';
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = await getTranslations({ locale, namespace: 'globalNotes' });
+  return {
+    title: t('title'),
+    description: t('lead'),
+    ...publicRouteMetadata(locale, '/dreps/notes'),
+  };
 }
 
-export default Notes;
+export default async function Notes({ params, searchParams }: Props) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  // Anonymous HTML and route payloads never receive request cookies or a wallet identity.
+  const query = await searchParams;
+  const requestedPage = readNotesPage(query.page);
+  const signal = AbortSignal.timeout(5000);
+  const opening = await loadGlobalNotes(
+    Math.min(requestedPage, SERVER_NOTES_PAGES),
+    (page) => readGlobalNotesPage('omit', signal, page),
+  ).catch(() => null);
+  return (
+    <NotesPage
+      opening={opening}
+      requestedPage={requestedPage}
+      requestedNetwork={typeof query.network === 'string' ? query.network : ''}
+    />
+  );
+}

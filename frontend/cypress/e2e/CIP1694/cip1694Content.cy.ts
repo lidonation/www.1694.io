@@ -1,27 +1,27 @@
-describe('CIP-1694 governance content', () => {
-  it('shows the ratified Constitution and implemented governance milestones', () => {
-    cy.visit('/en');
-
-    cy.get('#the-cardano-constitution')
-      .should('be.visible')
-      .and('contain.text', 'ratified on-chain in February 2025')
-      .and('contain.text', 'amended in January 2026')
-      .and('not.contain.text', 'informational document')
-      .and('not.contain.text', 'not yet defined');
-
-    cy.get('#guardrails-script')
-      .should('be.visible')
-      .and(
-        'contain.text',
-        'optional guardrails script can also enforce on-chain constraints',
-      )
-      .and('not.contain.text', 'informal, off-chain document');
-
-    cy.contains('p', 'Governance implementation (2024-2026)')
-      .should('be.visible')
-      .parent()
-      .should('contain.text', 'Chang hard fork in September 2024')
-      .and('contain.text', 'Plomin hard fork in January 2025')
-      .and('contain.text', 'amended in January 2026');
+describe('CIP-1694 source and historical conversation', () => {
+  it('keeps the full source document separate from the closed discussion archive', () => {
+    cy.visit('/en/learn/cip-1694');
+    cy.get('.cip-reader h1')
+      .should('have.length', 1)
+      .and('have.text', 'CIP-1694');
+    cy.get('.cip-markdown #abstract').should('be.visible');
+    cy.get('.cip-markdown').should(
+      'contain.text',
+      "We propose a revision of Cardano's on-chain governance system",
+    );
+    cy.get('.cip-markdown #the-cardano-constitution').should('be.visible');
+    cy.get('.cip-markdown').should(
+      'contain.text',
+      "Cardano's shared values and guiding principles",
+    );
+    cy.get('.cip-markdown table').should('have.length.at.least', 1);
+    cy.get('.cip-history')
+      .should('contain.text', 'Closed')
+      .and('contain.text', '303 conversation comments')
+      .and('contain.text', '450 review comments');
+    cy.get('.cip-history article').should('have.length', 20);
+    cy.get('[data-cip-source]')
+      .contains('Read on GitHub')
+      .should('have.attr', 'target', '_blank');
   });
 });

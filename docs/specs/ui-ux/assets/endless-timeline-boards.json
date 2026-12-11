@@ -1,0 +1,297 @@
+{
+  "sourcePage": "f50c718d-933a-517e-8668-9d0c7e74a4a8",
+  "updatedExistingBoards": [
+    "a701a3c6-2089-5a73-af28-db43c7431e77",
+    "6b8e9d06-ae83-55e7-a0fc-9395ae90fb50",
+    "311ff32c-6987-5178-8908-6d7e5cdb862e",
+    "a917b7d6-a3c6-5a1a-883d-ab1e909228d6",
+    "d39368de-962b-5d0c-ab19-9f3b81bbe06d",
+    "bfe12385-7fdb-5a68-baff-6288d00f42a3",
+    "7ced386f-997a-516e-826d-43dcec61ff3b",
+    "4672b0dd-f191-50e4-b894-a7d80a6859c7",
+    "d5d0d0e7-d860-5240-94a4-c765a9889525",
+    "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+    "11f283bf-8de3-5a25-93a4-abc88c1e5ffa",
+    "1c9c13b8-4c89-5bf6-afa9-4ee5453d4f62",
+    "05b56ff7-001d-5d8c-86ff-a19c7f45eb0b",
+    "adf30e99-e31c-5e03-ac36-b7b07e27da07",
+    "2b484253-c636-5ab1-aa48-4278d916bfd4",
+    "1f3757c5-31ad-5c59-ae40-2d1e5de81b6c",
+    "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+    "aa2bde99-fbe7-5769-85cf-ede9f366a3d6",
+    "6a8c0181-a704-504f-879b-7d8bbef70114",
+    "cb94308a-508b-5d4d-b3df-a1ffd97749ca",
+    "8d5beb83-b38a-5231-b652-915e05f12078",
+    "2965da9e-4305-55fa-8c0e-1c700a9f7661",
+    "8430f50c-1292-580d-81e2-ccee8be1edf9",
+    "976529f5-eed4-5c0e-89ca-adc6acabd26a",
+    "f4842911-8af0-5f86-8bcd-bca35db46f0c",
+    "c8a8c478-2b23-59ac-977d-4bc514dfd5e9",
+    "f777bf83-4b01-5924-8ad5-e348a1047736",
+    "f9f6c374-a528-5050-962b-0449daf6cd71",
+    "b53083e9-fcad-52d3-a42b-67b2bb2acf35",
+    "9ec5c321-e940-5ded-92b4-662293a71a13",
+    "09ec609a-11f0-5aa0-bf8f-1d577292cb33",
+    "b0637c50-a5c8-5aa7-8137-e435a2097bfc",
+    "54afdc82-6b9c-56ff-8203-72fa1a8029b9",
+    "8635ae09-25fa-55c7-98c2-4c80c1c13570",
+    "7bddc3fe-4722-526c-b564-a03ea454ad13",
+    "40c3024c-9b01-5927-87e0-603b7224efef",
+    "42410f38-193c-57d8-a3c0-430977f42a76"
+  ],
+  "boards": [
+    {
+      "id": "cd064ce4-bf61-5862-a75f-f6d12a9584f4",
+      "name": "Timeline #454: older-loading \u2014 1280 \u2014 light",
+      "state": "older-loading",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 437
+    },
+    {
+      "id": "c503f66b-f117-52e3-ac25-3593c36365cb",
+      "name": "Timeline #454: older-loading \u2014 768 \u2014 light",
+      "state": "older-loading",
+      "width": 768,
+      "theme": "light",
+      "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+      "nativeObjects": 424
+    },
+    {
+      "id": "a1282038-cea1-5494-9389-f274035930ca",
+      "name": "Timeline #454: older-loading \u2014 375 \u2014 light",
+      "state": "older-loading",
+      "width": 375,
+      "theme": "light",
+      "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
+      "nativeObjects": 401
+    },
+    {
+      "id": "51520270-bb6e-58ae-abf1-82fd1d097acd",
+      "name": "Timeline #454: older-error \u2014 1280 \u2014 light",
+      "state": "older-error",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 437
+    },
+    {
+      "id": "c77142e9-3abf-5e87-b9d4-412c614f0e00",
+      "name": "Timeline #454: older-error \u2014 768 \u2014 light",
+      "state": "older-error",
+      "width": 768,
+      "theme": "light",
+      "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+      "nativeObjects": 424
+    },
+    {
+      "id": "0fab700f-6e46-50ad-8435-49f5870976a8",
+      "name": "Timeline #454: older-error \u2014 375 \u2014 light",
+      "state": "older-error",
+      "width": 375,
+      "theme": "light",
+      "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
+      "nativeObjects": 401
+    },
+    {
+      "id": "4d214490-6161-52f9-bf96-f5d130a35eeb",
+      "name": "Timeline #454: newer-loading \u2014 1280 \u2014 light",
+      "state": "newer-loading",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 272
+    },
+    {
+      "id": "abb853ee-59ea-56e8-8c7a-76c49501bc27",
+      "name": "Timeline #454: newer-loading \u2014 768 \u2014 light",
+      "state": "newer-loading",
+      "width": 768,
+      "theme": "light",
+      "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+      "nativeObjects": 260
+    },
+    {
+      "id": "b1aa5a1b-02b2-5ebe-95fa-bb9874868e1b",
+      "name": "Timeline #454: newer-loading \u2014 375 \u2014 light",
+      "state": "newer-loading",
+      "width": 375,
+      "theme": "light",
+      "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
+      "nativeObjects": 250
+    },
+    {
+      "id": "4dd882c4-a3fb-52ca-b174-6957018ae559",
+      "name": "Timeline #454: newer-error \u2014 1280 \u2014 light",
+      "state": "newer-error",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 272
+    },
+    {
+      "id": "a1223ace-6089-59fd-bb32-470ef0b82f40",
+      "name": "Timeline #454: newer-error \u2014 768 \u2014 light",
+      "state": "newer-error",
+      "width": 768,
+      "theme": "light",
+      "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+      "nativeObjects": 260
+    },
+    {
+      "id": "6dbd28d4-c780-54a6-97ef-83b54cccc653",
+      "name": "Timeline #454: newer-error \u2014 375 \u2014 light",
+      "state": "newer-error",
+      "width": 375,
+      "theme": "light",
+      "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
+      "nativeObjects": 250
+    },
+    {
+      "id": "8e8ad5bd-3dea-56bc-b55b-666c24c2ed55",
+      "name": "Timeline #454: shared \u2014 1280 \u2014 light",
+      "state": "shared",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 271
+    },
+    {
+      "id": "a7767246-9432-5661-afb5-dbc174554e6c",
+      "name": "Timeline #454: shared \u2014 768 \u2014 light",
+      "state": "shared",
+      "width": 768,
+      "theme": "light",
+      "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+      "nativeObjects": 259
+    },
+    {
+      "id": "feb96ee6-e340-573b-8c1c-a5fe50014656",
+      "name": "Timeline #454: shared \u2014 375 \u2014 light",
+      "state": "shared",
+      "width": 375,
+      "theme": "light",
+      "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
+      "nativeObjects": 249
+    },
+    {
+      "id": "7a596435-3fe8-5cf6-b3b4-1d6a65c6a257",
+      "name": "Timeline #454: unknown \u2014 1280 \u2014 light",
+      "state": "unknown",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 271
+    },
+    {
+      "id": "61f7f69e-ee63-52a2-a00c-5decc0dfe6ea",
+      "name": "Timeline #454: unknown \u2014 768 \u2014 light",
+      "state": "unknown",
+      "width": 768,
+      "theme": "light",
+      "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+      "nativeObjects": 259
+    },
+    {
+      "id": "63d11789-80d4-5d31-9960-dbbc65f38a1e",
+      "name": "Timeline #454: unknown \u2014 375 \u2014 light",
+      "state": "unknown",
+      "width": 375,
+      "theme": "light",
+      "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
+      "nativeObjects": 249
+    },
+    {
+      "id": "4f54e957-6675-5ba1-994e-dd09b14ae2d0",
+      "name": "Timeline #454: sticky \u2014 1280 \u2014 light",
+      "state": "sticky",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 186
+    },
+    {
+      "id": "bca1b120-ce17-5440-aae0-d424f375b93b",
+      "name": "Timeline #454: sticky \u2014 768 \u2014 light",
+      "state": "sticky",
+      "width": 768,
+      "theme": "light",
+      "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+      "nativeObjects": 119
+    },
+    {
+      "id": "2b2ec664-0407-5e81-a27f-dae92eb90f4c",
+      "name": "Timeline #454: sticky \u2014 375 \u2014 light",
+      "state": "sticky",
+      "width": 375,
+      "theme": "light",
+      "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
+      "nativeObjects": 91
+    },
+    {
+      "id": "13a0c339-cd28-506a-a40e-dad5a47cc553",
+      "name": "Timeline #454: start \u2014 1280 \u2014 light",
+      "state": "start",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 272
+    },
+    {
+      "id": "a009f0b6-319a-5db2-8f57-7e5e8d141b7d",
+      "name": "Timeline #454: start \u2014 768 \u2014 light",
+      "state": "start",
+      "width": 768,
+      "theme": "light",
+      "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
+      "nativeObjects": 260
+    },
+    {
+      "id": "70975419-1cff-5d7c-a83d-837f57e502b1",
+      "name": "Timeline #454: start \u2014 375 \u2014 light",
+      "state": "start",
+      "width": 375,
+      "theme": "light",
+      "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
+      "nativeObjects": 250
+    },
+    {
+      "id": "77b428f3-c365-5955-ab8c-d85825e89a6a",
+      "name": "Timeline #454: main \u2014 1280 \u2014 dark",
+      "state": "main",
+      "width": 1280,
+      "theme": "dark",
+      "sourceBoard": "adf30e99-e31c-5e03-ac36-b7b07e27da07",
+      "nativeObjects": 436
+    },
+    {
+      "id": "23e473d9-0f69-5821-9503-ad6666eb606d",
+      "name": "Timeline #454: position rules and shared parts \u2014 1280 \u2014 light",
+      "state": "decisions",
+      "width": 1280,
+      "theme": "light",
+      "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
+      "nativeObjects": 11
+    }
+  ],
+  "sourceRevision": 2494,
+  "writtenRevision": 2506,
+  "extras": [
+    {
+      "id": "15a97fa0-16ba-52f7-8381-4efef0b3d03e",
+      "name": "Home: No recent activity",
+      "pageId": "b74846ca-74d3-5ca1-809b-77dd6cf50c45"
+    },
+    {
+      "id": "82c1ecb9-1507-48ff-9323-458cdc7a8ddd",
+      "name": "00 Read me",
+      "pageId": "422029a0-6f6d-4a26-b4e0-e98516e356db"
+    }
+  ],
+  "libraryMigration": {
+    "ticket": 551,
+    "revision": 3345,
+    "note": "Counts include new native component frames; existing text and geometry are preserved."
+  }
+}

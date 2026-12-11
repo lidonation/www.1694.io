@@ -1,27 +1,15 @@
 'use client';
 import { getSingleNote } from '@/services/requests/getSingleNote';
-import { useQuery } from 'react-query';
-import { isAxiosError } from 'axios';
-import { useNoteReaderKey } from './useNoteReaderKey';
+import { useQuery } from '@tanstack/react-query';
 
-export const useGetSingleNoteQuery = (noteId?: any, reload?: boolean) => {
-  const readerKey = useNoteReaderKey();
-  const { data, isLoading, refetch, error } = useQuery({
-    queryKey: ['note', readerKey, noteId, reload],
-    queryFn: async () => getSingleNote(noteId),
-    enabled:
-      typeof window !== 'undefined' &&
-      (reload !== undefined ? Boolean(noteId && reload) : Boolean(noteId)),
+/** Keyed by note only, so a loaded thread survives later refetch requests. */
+export const useGetSingleNoteQuery = (noteId?: number, enabled = true) => {
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ['note', noteId],
+    queryFn: async () => getSingleNote(noteId as number),
+    enabled: Boolean(noteId) && enabled,
     refetchOnWindowFocus: false,
-    cacheTime: 0,
-    retry: (count, error) =>
-      !(isAxiosError(error) && error.response?.status === 404) && count < 3,
   });
 
-  return {
-    Note: data,
-    isNoteLoading: isLoading,
-    refetch,
-    isNoteNotFound: isAxiosError(error) && error.response?.status === 404,
-  };
+  return { Note: data, isNoteLoading: isLoading, refetch };
 };

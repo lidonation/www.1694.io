@@ -1,0 +1,452 @@
+{
+  "revision": 2226,
+  "sourceFile": "89830df1fb354fae9b185c5d09cedfb8",
+  "timestamp": 1795724991.4686568,
+  "treeHashAlgorithm": "SHA256 sorted-key compact ensure_ascii=False JSON",
+  "pageTreeSha256": "4123842ca5fa36b325c5ed7f9c8edef4378275b5ea8cafab6278dca7d3be5ea9",
+  "livePageTreeSha256": "4123842ca5fa36b325c5ed7f9c8edef4378275b5ea8cafab6278dca7d3be5ea9",
+  "sourceStable": true,
+  "finalLiveDependencyFile": "f02e000717774b5890e93e65d248afe6",
+  "dependencyStability": {
+    "baselineRevision": 2215,
+    "colorsUnchanged": true,
+    "typographiesUnchanged": true,
+    "componentPointerUnchanged": true,
+    "resolvedComponentsUnchanged": true,
+    "resolvedComponentSha256": "0d3528ac88c9ac3cd561049cead7ecf124a534709a0b16e17725202efcd0346a",
+    "currentLibraries": [],
+    "libraryBaseline": "No linked libraries per parent prior2215 report; live2226 confirms none"
+  },
+  "renderEvidence": "e0a51ec1dff248d5ad8f7da616b80680",
+  "journeyEvidence": "4f580c3cefba4aeab8dba906e7aae1c0",
+  "journeyMethod": "11 physical native clicks; zero\u2192source\u2192Hide and stale\u2192source\u2192Hide at375dark/1280light; combined\u2192programme at both; mandate checked by shape destination ID and actual destination DOM shape ID. Read-only board subset of 12 boards/1170 nodes, retained original nodes unchanged; only root child list filtered. update-file blocked. Viewer frame-id query parameter is entry ID; index changes on navigation. Earlier URL-only assertion superseded by actual destination DOM ID verification.",
+  "journeysPassed": 11,
+  "renderScope": {
+    "derivedDarkRecords": 7,
+    "swIntersect": 2,
+    "combinedEnglish": 8,
+    "combinedLocalized": 12,
+    "sourceDisclosure": 8
+  },
+  "renderMethod": "Native render.html; actual board-width/full-height viewport; document.fonts.ready; all SVG images decode; native PNG capture. Contact-sheet inspection of all37 and full-size375dark disclosure. Brand white marks legible on7 derived-dark boards; separate own-work and programme blocks maintained; no clipped changed text observed.",
+  "renderSuccesses": 37,
+  "textFitViolations": [],
+  "decodedImageFailures": [],
+  "semanticChecks": [
+    {
+      "board": "0bcead9a-574c-4ac2-a1b0-30e9f29ec131",
+      "check": "complete zero ledger and separate own-work evidence",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "board": "c7eaf9fa-357a-43c0-93db-db40d55958d8",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "aaa9b42e-f542-4227-82fc-5cb4b8aa5edc",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "316ffa3d-dad3-4672-869b-bb56b03ca23b",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "afaa1be6-40ac-475c-98c3-938788e2879c",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "c4410ca0-3a0c-449e-96fa-9d7f7406d1a9",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "41a3232a-fd3b-46a0-b2d1-1e3972f99274",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "b6c0027c-2f47-4fc4-be79-2cd98d32a4c6",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "df1f0a29-668a-47a2-baf0-d70f9aadba42",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "4428a304-0315-4037-bf02-8c445e08553f",
+      "check": "complete zero ledger and separate own-work evidence",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "board": "9d4a0f9d-bcbb-46bf-b785-2b0eb549af86",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "e92f0efe-538f-4d61-b935-077e800f4188",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "89a0e056-0856-4cd2-a795-4ab120bde91c",
+      "check": "complete zero ledger and separate own-work evidence",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "board": "1f4ef7f1-ed38-42bc-8793-40da308aa1f8",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "a18caafe-71e7-4e38-b6b6-72bee1ede995",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "c2842863-115e-4c76-bfa3-f5d1cce724c8",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "ee637881-53e3-4f76-a9b1-abc4235141c0",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "464389b5-ee2e-471b-b279-273c0d0f07bd",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "fd744a8f-6211-4fdc-ae30-0e68686a4f88",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "fbececbe-3ebd-4c17-be59-c052e7b8e70c",
+      "check": "complete zero ledger and separate own-work evidence",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "board": "7d71ca80-ac75-45f0-ab59-5fd834a0d7bf",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "b73d18c2-8bf2-4c31-80aa-443c87de9e19",
+      "check": "complete zero ledger and separate own-work evidence",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "board": "d9f32164-421d-4cb4-ae8a-e29b5d80d8df",
+      "check": "complete zero ledger and separate own-work evidence",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "board": "e1d39da3-d660-420f-8ec3-c714b15e7203",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "44a1bf3d-c2e2-470f-bc32-6c2f8770f745",
+      "check": "complete zero ledger and separate own-work evidence",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "board": "9aeb4175-c4aa-410e-aa4a-2eff08f8811e",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "4122bf75-4eb8-4135-9acf-c6d7af53144e",
+      "check": "Own award ID matches attribution",
+      "status": "pass"
+    },
+    {
+      "board": "1f1d07d4-f6d2-4976-8a2e-be8e2de49250",
+      "check": "complete zero ledger and separate own-work evidence",
+      "status": "pass",
+      "missing": []
+    }
+  ],
+  "boards": [
+    {
+      "id": "1dbfcbfb-b027-5075-ab4a-1146741a271f",
+      "name": "group-records / amaru \u2014 1536 \u2014 dark",
+      "width": 1536,
+      "height": 2752,
+      "treeSha256": "8b2dc65bc37a67d64ef5fd56c23896230404eb7bd23dab1c331a46dde74e07be"
+    },
+    {
+      "id": "f175ba60-ddb2-523e-8dcb-8dc501011689",
+      "name": "group-records / amaru \u2014 768 \u2014 dark",
+      "width": 768,
+      "height": 2970,
+      "treeSha256": "c4df2092ecbcca1660345b02bef8701f45ce8ea9a74a3f2f0bd8180fa4baff8e"
+    },
+    {
+      "id": "5acce346-3fc0-58d0-83dc-0f06594ef4a7",
+      "name": "group-records / cardano-builder-dao \u2014 768 \u2014 dark",
+      "width": 768,
+      "height": 6168,
+      "treeSha256": "b9dd103115b1b67c4775bbd292c945e3a3bc94605155d9e134cdeb596f1a2b81"
+    },
+    {
+      "id": "87f3ac4f-395e-58d0-b083-47320faa734f",
+      "name": "group-records / intersect \u2014 768 \u2014 dark",
+      "width": 768,
+      "height": 5386,
+      "treeSha256": "f46c79bf64fd5554ed7d82ba5a846f0c04424a2f5fb0112cf124cf6eca24847e"
+    },
+    {
+      "id": "0bcead9a-574c-4ac2-a1b0-30e9f29ec131",
+      "name": "coverage / source disclosure expanded \u2014 1536 \u2014 dark",
+      "width": 1536,
+      "height": 1595,
+      "treeSha256": "21088723855bef4688bcd1c6d5ae62eb7c259fee7c263f907c522bf1a48c606c"
+    },
+    {
+      "id": "6466da05-7022-57fa-956a-330ef2971cac",
+      "name": "group-records / alphagrowth \u2014 1536 \u2014 dark",
+      "width": 1536,
+      "height": 2506,
+      "treeSha256": "84e2b57aeeb3a458ceb1ffb322ec1fe1d9d039e9c1bc83e3a8b6ebf516b3b6c9"
+    },
+    {
+      "id": "fff03e0a-eba6-5216-a055-98a933390b5b",
+      "name": "group-records / alphagrowth \u2014 768 \u2014 dark",
+      "width": 768,
+      "height": 3016,
+      "treeSha256": "1874bc994f144ee9c9a25868b09a315b0a7c8b7c70f529b67b5451331947a019"
+    },
+    {
+      "id": "1ae877c6-54ae-5eeb-a07f-18a3f9e11483",
+      "name": "group-records / cardano-builder-dao \u2014 1536 \u2014 dark",
+      "width": 1536,
+      "height": 4392,
+      "treeSha256": "124f625ea0ee7c79e5064fccaa792e6fe4ba49af595240ff2235cba95b0ae490"
+    },
+    {
+      "id": "c7eaf9fa-357a-43c0-93db-db40d55958d8",
+      "name": "combined role / sample cooperative \u2014 375 \u2014 light",
+      "width": 375,
+      "height": 2727,
+      "treeSha256": "8df40cb907ca24bdbae08a59c5a80b07bf754465e586a8430e275b182b9a3619"
+    },
+    {
+      "id": "aaa9b42e-f542-4227-82fc-5cb4b8aa5edc",
+      "name": "combined role / sample cooperative \u2014 375 \u2014 light \u2014 zh",
+      "width": 375,
+      "height": 2972,
+      "treeSha256": "0e5a26d9d32bfd4d0aee5693b1f1546ef574c3f976a57257979d54a341eaf878"
+    },
+    {
+      "id": "316ffa3d-dad3-4672-869b-bb56b03ca23b",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 light \u2014 de",
+      "width": 1280,
+      "height": 2136,
+      "treeSha256": "f7a8a201614d940f235a8337a90f62be37613ed30e306b6f88443cfdda0f0f1c"
+    },
+    {
+      "id": "afaa1be6-40ac-475c-98c3-938788e2879c",
+      "name": "combined role / sample cooperative \u2014 1536 \u2014 light",
+      "width": 1536,
+      "height": 1931,
+      "treeSha256": "6a73d07b801a5ebad5a9784bf169dbf0d7dcec5c27ab79c4a4c1c242a109b054"
+    },
+    {
+      "id": "c4410ca0-3a0c-449e-96fa-9d7f7406d1a9",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 light \u2014 vi",
+      "width": 1280,
+      "height": 2160,
+      "treeSha256": "cf1396b6ef535354f2445f964f2e403a834fda2c2ba48f6bcd8f7de13ac34574"
+    },
+    {
+      "id": "41a3232a-fd3b-46a0-b2d1-1e3972f99274",
+      "name": "combined role / sample cooperative \u2014 768 \u2014 dark",
+      "width": 768,
+      "height": 2087,
+      "treeSha256": "6a8b3c1ac2c218459c55e05848e17e265a57c60914ac01a0c2109a6ea236389a"
+    },
+    {
+      "id": "b6c0027c-2f47-4fc4-be79-2cd98d32a4c6",
+      "name": "combined role / sample cooperative \u2014 1536 \u2014 dark",
+      "width": 1536,
+      "height": 1931,
+      "treeSha256": "a3f36329f8cd1c8e0c3027f7ca330dd81eb83905cf9f198e21ff9bb2787a654f"
+    },
+    {
+      "id": "df1f0a29-668a-47a2-baf0-d70f9aadba42",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 light",
+      "width": 1280,
+      "height": 1931,
+      "treeSha256": "4996848685e35dafbaf588de699e6cb536519d6074f085b8f4c87cc722f94ddd"
+    },
+    {
+      "id": "4428a304-0315-4037-bf02-8c445e08553f",
+      "name": "coverage / source disclosure expanded \u2014 768 \u2014 dark",
+      "width": 768,
+      "height": 1619,
+      "treeSha256": "cdb8584fe83ed9271eb307bb39ac2872fd3cc0455c172f112b3ac34422822164"
+    },
+    {
+      "id": "9d4a0f9d-bcbb-46bf-b785-2b0eb549af86",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 light \u2014 zh",
+      "width": 1280,
+      "height": 2123,
+      "treeSha256": "ab2650b28655ea26c44628bcf846a38df48f8a1b0b91d8c95d30b4781613edcf"
+    },
+    {
+      "id": "e92f0efe-538f-4d61-b935-077e800f4188",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 dark",
+      "width": 1280,
+      "height": 1931,
+      "treeSha256": "12ba4d3dca3f5abefef8e76cdaddd05010820157a93af75fa320add5da939233"
+    },
+    {
+      "id": "89a0e056-0856-4cd2-a795-4ab120bde91c",
+      "name": "coverage / source disclosure expanded \u2014 1536 \u2014 light",
+      "width": 1536,
+      "height": 1595,
+      "treeSha256": "d59e6f9cdb96aa02d3d8f0e220b670ac2dc51ffe444d4622028ffdb8ee500933"
+    },
+    {
+      "id": "1f4ef7f1-ed38-42bc-8793-40da308aa1f8",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 light \u2014 sw",
+      "width": 1280,
+      "height": 2180,
+      "treeSha256": "6533988f3a2fae2aa3b9d790d014652444b9dfd611b9da06910d9babb9d64052"
+    },
+    {
+      "id": "e2ddffaa-409b-4895-9ce0-225fa9b2162a",
+      "name": "intersect \u2014 375 \u2014 light \u2014 sw",
+      "width": 375,
+      "height": 5127,
+      "treeSha256": "423bccdd6681d0407ca6904929422d01a854d15649b084f75bcaa938890e16cb"
+    },
+    {
+      "id": "a18caafe-71e7-4e38-b6b6-72bee1ede995",
+      "name": "combined role / sample cooperative \u2014 375 \u2014 light \u2014 de",
+      "width": 375,
+      "height": 3591,
+      "treeSha256": "5b01eaf9428dca81701bcbc82de19d13f1895ded5326a88e4badecbeb26302f5"
+    },
+    {
+      "id": "c2842863-115e-4c76-bfa3-f5d1cce724c8",
+      "name": "combined role / sample cooperative \u2014 375 \u2014 dark",
+      "width": 375,
+      "height": 2727,
+      "treeSha256": "445c69884577fc1749ee355bc8fdb8daf783546ec30d513e4573e1e7defc8d9a"
+    },
+    {
+      "id": "ee637881-53e3-4f76-a9b1-abc4235141c0",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 dark \u2014 ja",
+      "width": 1280,
+      "height": 2155,
+      "treeSha256": "1cc31cdea18358cc3e0a50afe664365e56f21f5690dbe3655bca347d045e62a4"
+    },
+    {
+      "id": "c86c6b73-9536-4cd8-812e-60f06786034a",
+      "name": "intersect \u2014 1280 \u2014 light \u2014 sw",
+      "width": 1280,
+      "height": 2958,
+      "treeSha256": "f2c78176f32911c2c9a227327b0642032ad1f6dd8293a2b0b69626fb4969c0e5"
+    },
+    {
+      "id": "464389b5-ee2e-471b-b279-273c0d0f07bd",
+      "name": "combined role / sample cooperative \u2014 375 \u2014 light \u2014 sw",
+      "width": 375,
+      "height": 3436,
+      "treeSha256": "b5d9df78d1213f0d7d65e03ee85b390b560cda731d0abf2b332b50bd66528434"
+    },
+    {
+      "id": "fd744a8f-6211-4fdc-ae30-0e68686a4f88",
+      "name": "combined role / sample cooperative \u2014 375 \u2014 light \u2014 ja",
+      "width": 375,
+      "height": 3292,
+      "treeSha256": "87e7124fa0663ebbbd3b950cfc2cd6424e25ac4873644a6893eb8dccf0d5ce07"
+    },
+    {
+      "id": "fbececbe-3ebd-4c17-be59-c052e7b8e70c",
+      "name": "coverage / source disclosure expanded \u2014 1280 \u2014 dark",
+      "width": 1280,
+      "height": 1595,
+      "treeSha256": "27ed5bc51858fd21fe6e48b3f4f8783255489d1d6446fbdaffd9e2e65627da56"
+    },
+    {
+      "id": "7d71ca80-ac75-45f0-ab59-5fd834a0d7bf",
+      "name": "combined role / sample cooperative \u2014 375 \u2014 dark \u2014 ja",
+      "width": 375,
+      "height": 3292,
+      "treeSha256": "9c1e2e46385d4ab44a051e1da3f6d52aeedaaa62db6dd3ee879bd5d93cbcc451"
+    },
+    {
+      "id": "b73d18c2-8bf2-4c31-80aa-443c87de9e19",
+      "name": "coverage / source disclosure expanded \u2014 375 \u2014 dark",
+      "width": 375,
+      "height": 1986,
+      "treeSha256": "203974a677f0c8ccf5a4ad43703a6e8dc501c1b5d06149a273c1949871fc702b"
+    },
+    {
+      "id": "d9f32164-421d-4cb4-ae8a-e29b5d80d8df",
+      "name": "coverage / source disclosure expanded \u2014 1280 \u2014 light",
+      "width": 1280,
+      "height": 1595,
+      "treeSha256": "6aea57a9adf7fddb7ef5e11383012dd91d37e90c987b7b30e3be80ae08935284"
+    },
+    {
+      "id": "e1d39da3-d660-420f-8ec3-c714b15e7203",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 light \u2014 ja",
+      "width": 1280,
+      "height": 2155,
+      "treeSha256": "4890a53e849034b013f7700bc1350999fbe2798752fba8c3530e7519bcd1ae6c"
+    },
+    {
+      "id": "44a1bf3d-c2e2-470f-bc32-6c2f8770f745",
+      "name": "coverage / source disclosure expanded \u2014 375 \u2014 light",
+      "width": 375,
+      "height": 1986,
+      "treeSha256": "3f2776ce1a62e023dc967906177f0ec297f908bc30146ed366b884a87a1c353d"
+    },
+    {
+      "id": "9aeb4175-c4aa-410e-aa4a-2eff08f8811e",
+      "name": "combined role / sample cooperative \u2014 768 \u2014 light",
+      "width": 768,
+      "height": 2087,
+      "treeSha256": "9448f568247980dea7c9a58f8fd61d3a6ad9b553c6003f19c74209c22b6fac23"
+    },
+    {
+      "id": "4122bf75-4eb8-4135-9acf-c6d7af53144e",
+      "name": "combined role / sample cooperative \u2014 375 \u2014 light \u2014 vi",
+      "width": 375,
+      "height": 3552,
+      "treeSha256": "d8a00cfd5e04d3921f3663f81cba528ae0bb9d59cdd204ac27fb25a1b29269a3"
+    },
+    {
+      "id": "1f1d07d4-f6d2-4976-8a2e-be8e2de49250",
+      "name": "coverage / source disclosure expanded \u2014 768 \u2014 light",
+      "width": 768,
+      "height": 1619,
+      "treeSha256": "57415c95c7d1d9a5ad501f74efbca6c04881a6f248c65da77becdd09caad1746"
+    }
+  ],
+  "limitations": [
+    "Final delta QA only; earlier212 English scopes and80 handoff renders not rerun.",
+    "No production implementation or accessibility conformance claim.",
+    "Impeccable-design companion not used."
+  ],
+  "status": "pass"
+}

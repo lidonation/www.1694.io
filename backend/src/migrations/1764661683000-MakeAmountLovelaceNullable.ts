@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class MakeAmountLovelaceNullable1764661683000
-  implements MigrationInterface
-{
+export class MakeAmountLovelaceNullable1764661683000 implements MigrationInterface {
   name = 'MakeAmountLovelaceNullable1764661683000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

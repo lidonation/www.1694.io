@@ -2,7 +2,6 @@ import * as CardanoWasm from '@emurgo/cardano-serialization-lib-nodejs';
 import * as blakejs from 'blakejs';
 import { bech32 } from 'bech32';
 import * as cbor from 'cbor';
-import { string } from 'joi';
 
 export interface AddressInfo {
   addr: string;
@@ -22,15 +21,6 @@ export interface SignatureVerificationResult {
   signature: string;
   publicKey: string;
   error?: string;
-}
-
-export interface WitnessVerificationResult {
-  workMode: string;
-  publicKeyHex: string;
-  publicKeyMatch: boolean;
-  addressHex: string;
-  signature: string;
-  witnessSetHex: string;
 }
 
 export interface ConvertedSignature {
@@ -527,7 +517,9 @@ export async function verifySignature(
     ];
 
     // Convert to CBOR for verification
-    const Sig_structure_cbor_hex = cbor.encode(Sig_structure).toString('hex');
+    const Sig_structure_cbor_hex = (
+      await cbor.encodeAsync(Sig_structure)
+    ).toString('hex');
 
     // Load signature
     if (!Buffer.isBuffer(signature_buffer)) {
@@ -808,43 +800,4 @@ export function verifySignatureWithSignedMessage({
     payloadDataHex: payload_buffer.toString('hex'),
     messageHash: messageHex,
   };
-}
-
-/**
- * Verify transaction witness (can verify Ed25519 key pair only)
- */
-export async function verifyTxWitness(witnessData: {
-  witnessSet: {
-    vkey: string;
-    signature: string;
-  };
-  address: string;
-}): Promise<WitnessVerificationResult> {
-  try {
-    const publicKey = getPublicKeyFromVkey(witnessData.witnessSet.vkey);
-
-    const addressInfo = readAddr2hex(witnessData.address, publicKey.to_hex());
-
-    // Create witness set
-    const witnessSet = CardanoWasm.TransactionWitnessSet.new();
-    const vkeyWitnesses = CardanoWasm.Vkeywitnesses.new();
-    const vkeyWitness = CardanoWasm.Vkeywitness.new(
-      CardanoWasm.Vkey.new(publicKey),
-      CardanoWasm.Ed25519Signature.from_hex(witnessData.witnessSet.signature),
-    );
-    vkeyWitnesses.add(vkeyWitness);
-    witnessSet.set_vkeys(vkeyWitnesses);
-
-    return {
-      workMode: 'verify-witness',
-      publicKeyHex: witnessData.witnessSet.vkey,
-      publicKeyMatch: addressInfo.matchPubKey,
-      addressHex: addressInfo.hex,
-      signature: witnessData.witnessSet.signature,
-      witnessSetHex: witnessSet.to_hex(),
-    };
-  } catch (error) {
-    console.error('Error during witness verification:', error);
-    throw new Error(error.message || 'Witness verification failed');
-  }
 }

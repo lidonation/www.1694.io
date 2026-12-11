@@ -1,0 +1,109 @@
+{
+  "network": "mainnet",
+  "ledgerStatus": "matched",
+  "inForceVersionId": "2.4",
+  "ledgerConstitution": {
+    "anchor": {
+      "url": "ipfs://bafkreieyuknozbtewyurfqoagvplvykadn6a4u6wglupavdz46bbsnnl6e",
+      "hash": "b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52"
+    },
+    "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+  },
+  "versions": [
+    {
+      "id": "2.4",
+      "name": "Cardano Constitution 2 (v2.4)",
+      "status": "in_force",
+      "actionId": "gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p",
+      "transactionReference": "91a79f5c934b7c91e3027736d565080c2b6611fb8484b1156fdf16121fcfb410#0",
+      "submittedEpoch": 601,
+      "submittedAt": "2025-12-18",
+      "ratifiedEpoch": 608,
+      "enteredForceEpoch": 609,
+      "leftForceEpoch": null,
+      "expiryEpoch": 608,
+      "droppedEpoch": null,
+      "anchor": {
+        "url": "ipfs://bafkreieyuknozbtewyurfqoagvplvykadn6a4u6wglupavdz46bbsnnl6e",
+        "hash": "b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    },
+    {
+      "id": "2.3",
+      "name": "Constitution v2.3",
+      "status": "not_ratified",
+      "actionId": "gov_action1ezp0r9rgf4njx93p9uq7l3kjs9m739jm0ntf26vplcmucec4jc0qqxjlfrc",
+      "transactionReference": "c882f194684d672316212f01efc6d28177e8965b7cd6956981fe37cc6715961e#0",
+      "submittedEpoch": 586,
+      "submittedAt": "2025-10-03",
+      "ratifiedEpoch": null,
+      "enteredForceEpoch": null,
+      "leftForceEpoch": null,
+      "expiryEpoch": 593,
+      "droppedEpoch": 594,
+      "anchor": {
+        "url": "ipfs://bafkreibyaftvpujgjernbcj2rgrwg3fntsg37cxx5bdgpy4hyt4eki5r2e",
+        "hash": "9fc568bb8ae398ff2e9b1cf7ca459c3648f865338a70248dd753aea175b0d4d4"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    },
+    {
+      "id": "2.0",
+      "name": "Constitution v2.0",
+      "status": "not_ratified",
+      "actionId": "gov_action1ypajyms3pcfmkx93r87dxy6jpc8u6pst90ylhxj7t0rwjj43puasq0x9jrw",
+      "transactionReference": "207b226e110e13bb18b119fcd313520e0fcd060b2bc9fb9a5e5bc6e94ab10f3b#0",
+      "submittedEpoch": 574,
+      "submittedAt": "2025-08-04",
+      "ratifiedEpoch": null,
+      "enteredForceEpoch": null,
+      "leftForceEpoch": null,
+      "expiryEpoch": 581,
+      "droppedEpoch": 582,
+      "anchor": {
+        "url": "ipfs://bafkreiat3w662d6jnsuz2kpra2h5ve4xxij4jkl7kylf7jk6gw43q5b5ny",
+        "hash": "170379f4c41a1833743837770e5bdb034c089a8edc835174e73a9c5b692676cc"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    },
+    {
+      "id": "1.0",
+      "name": "Cardano Constitution 1 (v1.0)",
+      "status": "replaced",
+      "actionId": "gov_action133jnaewfsq8x6v08ndd87l2yqryp63r30t2dkceacxx5cply5n7sqzlcyqf",
+      "transactionReference": "8c653ee5c9800e6d31e79b5a7f7d4400c81d44717ad4db633dc18d4c07e4a4fd#0",
+      "submittedEpoch": 537,
+      "submittedAt": "2025-01-30",
+      "ratifiedEpoch": 541,
+      "enteredForceEpoch": 542,
+      "leftForceEpoch": 608,
+      "expiryEpoch": 544,
+      "droppedEpoch": null,
+      "anchor": {
+        "url": "ipfs://bafkreiazhhawe7sjwuthcfgl3mmv2swec7sukvclu3oli7qdyz4uhhuvmy",
+        "hash": "2a61e2f4b63442978140c77a70daab3961b22b12b63b13949a390c097214d1c5"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    },
+    {
+      "id": "interim",
+      "name": "Interim Constitution",
+      "status": "replaced",
+      "actionId": null,
+      "transactionReference": null,
+      "submittedEpoch": null,
+      "submittedAt": null,
+      "ratifiedEpoch": null,
+      "enteredForceEpoch": 507,
+      "leftForceEpoch": 541,
+      "expiryEpoch": null,
+      "droppedEpoch": null,
+      "anchor": {
+        "url": "ipfs://bafkreifnwj6zpu3ixa4siz2lndqybyc5wnnt3jkwyutci4e2tmbnj3xrdm",
+        "hash": "ca41a91f399259bcefe57f9858e91f6d00e1a38d6d9c63d4052914ea7bd70cb2"
+      },
+      "guardrailsScriptHash": "fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64"
+    }
+  ]
+}

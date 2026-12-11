@@ -1,22 +1,24 @@
+import { ProposalRecordService } from './proposal-record.service';
+import { ACTION_REFERENCE } from '../proposals/proposals.service';
+import { CycleProposalsService } from './cycle-proposals.service';
+import { BudgetInteractionService } from './budget-interaction.service';
+import type { Signature } from '../entities/signatures.entity';
+import type {
+  BudgetCommentInput,
+  BudgetVoteInput,
+  BudgetChangeInput,
+} from './budget-interaction.schemas';
 import { HttpService } from '@nestjs/axios';
 import {
   BadGatewayException,
   Injectable,
-  HttpException,
+  Optional,
   Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { catchError, firstValueFrom } from 'rxjs';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
-import { JwtService } from '@nestjs/jwt';
-import { Drep } from '../entities/governance/drep.entity';
-import {
-  ProposalCommentRequest,
-  ProposalVoteRequest,
-} from './dto/proposal-relay.dto';
 
 type UpstreamError = {
   response?: {
@@ -30,16 +32,15 @@ type UpstreamError = {
 @Injectable()
 export class ActionsProposalsService {
   private readonly BASE_URL: string;
-  private readonly CX_BASE_URL: string;
 
   constructor(
     private configService: ConfigService,
     private httpService: HttpService,
-    @InjectDataSource() private readonly dataSource: DataSource,
-    private readonly jwtService: JwtService,
+    @Optional() private readonly budget?: BudgetInteractionService,
+    @Optional() private readonly lists?: CycleProposalsService,
+    @Optional() private readonly records?: ProposalRecordService,
   ) {
     this.BASE_URL = this.configService.get<string>('PDF_BASE_URL') || '';
-    this.CX_BASE_URL = this.configService.get<string>('METRICS_BASE_URL') || '';
   }
 
   private readonly logger = new Logger(ActionsProposalsService.name);
@@ -53,147 +54,72 @@ export class ActionsProposalsService {
     }
   }
 
-  private mapUpstreamError(
-    error: unknown,
-    context: string,
-    includeDetail = true,
-  ): never {
+  private mapUpstreamError(error: unknown, context: string): never {
     const upstreamError: UpstreamError =
       typeof error === 'object' && error !== null ? error : {};
     const status = upstreamError.response?.status;
     const upstreamBody = upstreamError.response?.data;
     this.logger.error(
-      `${context} upstream=${this.BASE_URL || '(PDF_BASE_URL unset)'} status=${typeof status === 'number' ? status : 'no-response'}${includeDetail ? ` detail=${this.formatLogDetail(upstreamBody ?? upstreamError.message ?? error)}` : ''}`,
+      `${context} upstream=${this.BASE_URL || '(PDF_BASE_URL unset)'} status=${status ?? upstreamError.code ?? 'no-response'} detail=${this.formatLogDetail(upstreamBody ?? upstreamError.message ?? error)}`,
     );
-    if (status === 400 || status === 401 || status === 403)
-      throw new HttpException(`${context} rejected`, status);
     if (status === 404) throw new NotFoundException(`${context} not found`);
     if (typeof status === 'number')
       throw new BadGatewayException(`${context} upstream error`);
     throw new ServiceUnavailableException(`${context} unavailable`);
   }
-  async findAll({
-    page = 1,
-    pageSize = 12,
-    search = '',
-    sortBy = 'updatedAt',
-    sortOrder = 'desc',
-    category = [],
-    committee = [],
-  }: {
-    page?: number;
-    pageSize?: number;
-    search?: string;
-    sortBy?: string;
-    sortOrder?: 'asc' | 'desc';
-    category?: string | string[];
-    committee?: string | string[];
-  }): Promise<any> {
-    try {
-      let backendSortField = 'updatedAt';
-      switch (sortBy) {
-        case 'budget':
-          backendSortField = 'adaAmount';
-          break;
-        case 'alphabetical':
-          backendSortField = 'proposalName';
-          break;
-        case 'lastModified':
-          backendSortField = 'updatedAt';
-          break;
-        case 'conversationRate':
-          backendSortField = 'commentsCount';
-          break;
-        default:
-          backendSortField = 'updatedAt';
-      }
-
-      if (!this.CX_BASE_URL)
-        throw new ServiceUnavailableException(
-          'Budget proposals upstream is not configured (METRICS_BASE_URL unset)',
-        );
-      const url = `${this.CX_BASE_URL}/cardano/budget-proposals`;
-      const sanitizedSearch = search ? search.replace(/'/g, "''") : '';
-
-      const params: any = {
-        s: sanitizedSearch,
-        page,
-        limit: pageSize,
-        sortBy: backendSortField,
-        sortOrder,
-        category,
-        committee,
-      };
-      const { data } = await firstValueFrom(
-        this.httpService.get(url, { params }).pipe(
-          catchError((error) => {
-            console.error(
-              'Error fetching filtered proposals:',
-              error?.response?.data || error,
-            );
-            throw error;
-          }),
-        ),
-      );
-
-      return data;
-    } catch (error) {
-      console.error(
-        'Error fetching proposals:',
-        error?.response?.data || error,
-      );
-      throw error;
-    }
+  findAll(query: Record<string, unknown>) {
+    if (!this.lists)
+      throw new ServiceUnavailableException('Cycle list service unavailable.');
+    return this.lists.findAll(query);
   }
-  async getDatasetFreshness(thresholdDays = 90): Promise<{
-    newestUpdatedAt: string | null;
-    ageDays: number | null;
-    stale: boolean;
-    thresholdDays: number;
-  }> {
-    if (!this.CX_BASE_URL)
+  getDatasetFreshness(query: Record<string, unknown> = {}) {
+    if (!this.lists)
+      throw new ServiceUnavailableException('Cycle list service unavailable.');
+    return this.lists.getFreshness(query);
+  }
+  download(query: Record<string, unknown>) {
+    if (!this.lists)
+      throw new ServiceUnavailableException('Cycle list service unavailable.');
+    return this.lists.download(query);
+  }
+  async findSourceRecord(id: string) {
+    if (!this.records)
       throw new ServiceUnavailableException(
-        'Budget proposals upstream is not configured (METRICS_BASE_URL unset)',
+        'Proposal record service unavailable.',
       );
-    const url = `${this.CX_BASE_URL}/cardano/budget-proposals`;
-    try {
-      const { data } = await firstValueFrom(
-        this.httpService.get(url, {
-          params: { page: 1, limit: 1, sortBy: 'updatedAt', sortOrder: 'desc' },
-        }),
-      );
-      const rows = Array.isArray(data?.data) ? data.data : [];
-      const newestUpdatedAt: string | null =
-        rows.length > 0 && rows[0]?.updatedAt
-          ? String(rows[0].updatedAt)
-          : null;
-      if (!newestUpdatedAt)
-        return { newestUpdatedAt, ageDays: null, stale: true, thresholdDays };
-      const ageMs = Date.now() - new Date(newestUpdatedAt).getTime();
-      if (!Number.isFinite(ageMs))
-        return {
-          newestUpdatedAt: null,
-          ageDays: null,
-          stale: true,
-          thresholdDays,
-        };
-      const ageDays = Math.max(0, Math.floor(ageMs / 86400000));
-      return {
-        newestUpdatedAt,
-        ageDays,
-        stale: ageMs > thresholdDays * 86400000,
-        thresholdDays,
-      };
-    } catch (error) {
-      if (error instanceof ServiceUnavailableException) throw error;
-      throw new ServiceUnavailableException(
-        'Budget proposals upstream unavailable',
-      );
-    }
+    const record = await this.records.findOne(id);
+    if (!record) throw new NotFoundException('Proposal record not found.');
+    return { record };
   }
   async findOne(id: string): Promise<any> {
+    const pendingRecord = this.records?.findOne(id) ?? Promise.resolve(null);
+    if (ACTION_REFERENCE.test(id)) {
+      const record = await pendingRecord;
+      if (record) return { data: null, record };
+    }
+    const [data, record] = await Promise.all([
+      this.readDocument(id),
+      pendingRecord,
+    ]);
+    if (!this.records) return data;
+    return {
+      ...data,
+      record: record
+        ? {
+            ...record,
+            offchainText: {
+              availability: 'imported',
+              format: 'source',
+              value: data as unknown,
+            },
+          }
+        : null,
+    };
+  }
+
+  private async readDocument(id: string): Promise<any> {
     try {
-      const url = `${this.BASE_URL}/bds/${id}`;
+      const url = `${this.BASE_URL}/bds/${encodeURIComponent(id)}`;
       const { data } = await firstValueFrom(
         this.httpService
           .get(url, {
@@ -216,7 +142,12 @@ export class ActionsProposalsService {
       );
       return data;
     } catch (error) {
-      if (error instanceof HttpException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadGatewayException ||
+        error instanceof ServiceUnavailableException
+      )
+        throw error;
       this.mapUpstreamError(error, `Proposal ${id}`);
     }
   }
@@ -244,39 +175,47 @@ export class ActionsProposalsService {
             }),
           ),
       );
-      return data;
+      return this.budget ? await this.budget.commentReceipts(id, data) : data;
     } catch (error) {
-      if (error instanceof HttpException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadGatewayException ||
+        error instanceof ServiceUnavailableException
+      )
+        throw error;
       this.mapUpstreamError(error, `Comments for proposal ${id}`);
     }
   }
 
-  async createComment(
-    commentData: ProposalCommentRequest,
-    authorization: string,
-  ): Promise<unknown> {
-    const { bd_proposal_id, comment_text, comment_parent_id } =
-      commentData.data;
-    const payload = {
-      data: {
-        bd_proposal_id,
-        comment_text,
-        ...(comment_parent_id !== undefined && { comment_parent_id }),
-      },
-    };
-    try {
-      const { data } = await firstValueFrom(
-        this.httpService.post<unknown>(`${this.BASE_URL}/comments`, payload, {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: authorization,
-          },
-        }),
+  uploadCommentImage(
+    id: string,
+    file: Express.Multer.File,
+    session: Signature,
+  ) {
+    return this.interactions().uploadCommentImage(id, file, session);
+  }
+
+  createComment(id: string, body: BudgetCommentInput, session: Signature) {
+    return this.interactions().createComment(id, body, session);
+  }
+  private interactions() {
+    if (!this.budget)
+      throw new ServiceUnavailableException(
+        'Budget interactions are unavailable.',
       );
-      return data;
-    } catch (error) {
-      this.mapUpstreamError(error, 'Proposal comment', false);
-    }
+    return this.budget;
+  }
+  eligibility(id: string, session?: Signature) {
+    return this.interactions().eligibility(id, session);
+  }
+  tally(id: string) {
+    return this.interactions().tally(id);
+  }
+  changeVote(id: string, body: BudgetChangeInput, session: Signature) {
+    return this.interactions().changeVote(id, body, session);
+  }
+  withdrawVote(id: string, session: Signature) {
+    return this.interactions().withdrawVote(id, session);
   }
 
   async findPoll(id: string): Promise<any> {
@@ -301,54 +240,17 @@ export class ActionsProposalsService {
       );
       return data;
     } catch (error) {
-      if (error instanceof HttpException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadGatewayException ||
+        error instanceof ServiceUnavailableException
+      )
+        throw error;
       this.mapUpstreamError(error, `Poll for proposal ${id}`);
     }
   }
 
-  async createVote(
-    voteData: ProposalVoteRequest,
-    authorization: string,
-  ): Promise<unknown> {
-    // This claim selects local data only. GovTool verifies the forwarded token.
-    const token = authorization.trim().split(/\s+/)[1];
-    const claims: unknown = token ? this.jwtService.decode(token) : null;
-    const drepId =
-      typeof claims === 'object' &&
-      claims !== null &&
-      'dRepID' in claims &&
-      typeof claims.dRepID === 'string'
-        ? claims.dRepID
-        : undefined;
-    const drep = drepId
-      ? await this.dataSource.getRepository(Drep).findOne({
-          where: [{ drepId }, { hex: drepId }],
-          select: { votingPowerAda: true },
-        })
-      : null;
-    const payload = {
-      data: {
-        bd_poll_id: voteData.data.bd_poll_id,
-        vote_result: voteData.data.vote_result,
-        drep_voting_power: drep?.votingPowerAda ?? '0',
-      },
-    };
-    try {
-      const { data } = await firstValueFrom(
-        this.httpService.post<unknown>(
-          `${this.BASE_URL}/bd-poll-votes`,
-          payload,
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: authorization,
-            },
-          },
-        ),
-      );
-      return data;
-    } catch (error) {
-      this.mapUpstreamError(error, 'Proposal poll response', false);
-    }
+  createVote(id: string, body: BudgetVoteInput, session: Signature) {
+    return this.interactions().createVote(id, body, session);
   }
 }

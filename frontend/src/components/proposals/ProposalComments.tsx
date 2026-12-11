@@ -1,380 +1,223 @@
 'use client';
-import { ChatBubbleOutline, Send } from '@mui/icons-material';
-import { Box, Button, CircularProgress, Typography } from '@mui/material';
-import React, { memo, useEffect, useRef, useState } from 'react';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { useQueryClient } from 'react-query';
-import { deleteDataFromSession, formatNumberTimeToReadable } from '@/lib';
-import MarkdownParser from '../atoms/MarkdownParser';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
+import { useAuth } from '@/context/authContext';
+import { sessionGeneration } from '@/auth/sessionState';
+import { usePollGovtoolSignIn } from '@/hooks/usePollGovtoolSignIn';
+import {
+  getPollEligibility,
+  pollEligibilityKey,
+  usePollEligibility,
+} from '@/hooks/usePollEligibility';
+import { getGovtoolStatus } from '@/services/requests/govtoolSession';
 import { postProposalComment } from '@/services/requests/postProposalComment';
-import { useGetDRepRegistrationQuery } from '@/hooks/useGetDRepRegistrationQuery';
-import { useWallet, ModalType, useModals } from '@/context/globalContext';
-import { useGetActionProposalCommentsQuery } from '@/hooks/useGetActionProposalCommentsQuery';
-import { usePdfTokenManager } from '@/hooks/usePdfTokenManager';
+import { uploadProposalCommentImage } from '@/services/requests/uploadProposalCommentImage';
+import axiosInstance from '@/services/axiosInstance';
+import { proposalSourceId, type ProposalDetail } from '@/lib/proposalDetail';
+import {
+  proposalCommentSchema,
+  proposalCommentsSchema,
+  COMMENT_SOURCE_CEILING,
+  ProposalCommentError,
+  type ProposalCommentPage,
+} from '@/lib/proposalComments';
+import { ProposalCommentList } from './ProposalCommentList';
 
-type CommentData = {
-  bd_proposal_id: string;
-  comment_text: string;
-  drep_id: string;
-  comment_parent_id?: string;
-};
-
-type ProposalCommentsProps = {
-  proposal: any;
-};
-
-const CommentForm = ({
-  value,
-  onChange,
-  onSubmit,
-  placeholder = 'Add your comment here...',
-  isLoading,
+export default function ProposalComments({
+  id,
+  detail,
 }: {
-  value: string;
-  onChange: (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-  ) => void;
-  onSubmit: () => void;
-  placeholder?: string;
-  isLoading: boolean;
-}) => {
-  const MAX_COMMENT_LENGTH = 2500;
-
+  id: string;
+  detail: ProposalDetail;
+}) {
+  const sourceId = proposalSourceId(detail, id);
+  if (!sourceId) return null;
   return (
-    <Box className="flex-1">
-      <textarea
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        className="focus:border-primary-300 focus:ring-primary-300 w-full resize-none rounded-lg border border-gray-300 p-3 shadow-sm outline-none focus:ring-1"
-        rows={3}
-        disabled={isLoading}
-      />
-
-      <Box className="mt-2 flex items-center justify-end">
-        <Typography
-          variant="caption"
-          className={`${value?.length >= MAX_COMMENT_LENGTH ? 'text-red-600' : ''}`}
-          sx={{
-            float: 'right',
-            mr: 2,
-          }}
-        >
-          {`${value?.length || 0}/${MAX_COMMENT_LENGTH}`}
-        </Typography>
-        <Button
-          variant="outlined"
-          size="medium"
-          className="flex w-fit justify-between gap-1"
-          onClick={onSubmit}
-          disabled={isLoading || !value.trim()}
-        >
-          {isLoading && <CircularProgress size={20} sx={{ mr: 1 }} />}
-          <Send fontSize="small" />
-          <span>Submit</span>
-        </Button>
-      </Box>
-    </Box>
-  );
-};
-
-const CommentContent = ({ comment }: { comment: any }) => {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [isClamped, setIsClamped] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const { registration } = useGetDRepRegistrationQuery(
-    comment?.attributes?.drep_id,
-  );
-
-  useEffect(() => {
-    const el = contentRef.current;
-    if (el) {
-      setIsClamped(el.scrollHeight > el.clientHeight);
-    }
-  }, [comment]);
-
-  return (
-    <>
-      <Box className="flex items-center justify-between">
-        <Box className="mb-1 flex items-center gap-2">
-          <h3 className="font-semibold text-gray-900">
-            @{comment.attributes.user_govtool_username}
-          </h3>
-          {registration?.registered && (
-            <span className="text-primary-300 rounded-full bg-blue-100 px-3 py-1 text-sm">
-              Drep
-            </span>
-          )}
-        </Box>
-        <span className="text-sm text-gray-500">
-          {formatNumberTimeToReadable(comment.attributes.createdAt)}
-        </span>
-      </Box>
-
-      {registration?.view && (
-        <p className="text-primary-300 w-1/2 truncate text-xs">
-          <span className="text-gray-700">ID:</span>{' '}
-          {registration?.view?.substring(0, 20)}...
-        </p>
-      )}
-
-      <Box>
-        <Box
-          ref={contentRef}
-          className={`${
-            expanded ? '' : 'line-clamp-3'
-          } transition-all duration-300`}
-        >
-          <MarkdownParser
-            text={comment.attributes.comment_text?.toString() || '-'}
-          />
-        </Box>
-
-        {isClamped && (
-          <button
-            onClick={() => setExpanded((prev) => !prev)}
-            className="text-primary-300 mt-1 text-sm underline hover:opacity-80"
-          >
-            {expanded ? 'Show less' : 'Read more'}
-          </button>
-        )}
-      </Box>
-    </>
-  );
-};
-
-function ProposalComments({ proposal }: ProposalCommentsProps) {
-  const [commentText, setCommentText] = useState('');
-  const [replyText, setReplyText] = useState('');
-  const [submittingComment, setSubmittingComment] = useState(false);
-  const [submittingReply, setSubmittingReply] = useState(false);
-  const [replying, setReplying] = useState<{
-    isReplying: boolean;
-    commentId: string | null;
-  }>({
-    isReplying: false,
-    commentId: null,
-  });
-
-  const { openModal } = useModals();
-  const { ensureAuthenticated } = usePdfTokenManager();
-  const { comments, isCommentsLoading } = useGetActionProposalCommentsQuery(
-    Number(proposal?.attributes?.master_id),
-  );
-  const {
-    wallet: { isConnected, dRepId, stakeKey, isDRep },
-    activeWallet,
-    signMessage,
-  } = useWallet();
-  const { addWarningAlert, addSuccessAlert, addErrorAlert } =
-    useGlobalNotifications();
-  const queryClient = useQueryClient();
-
-  const totalComments = proposal?.attributes?.prop_comments_number || 0;
-
-  const parentComments = comments?.data.filter(
-    (comment: { attributes: { comment_parent_id: null } }) =>
-      comment.attributes.comment_parent_id === null,
-  );
-
-  const getChildComments = (parentId: string) => {
-    return comments?.data.filter(
-      (comment: { attributes: { comment_parent_id: string } }) =>
-        comment.attributes.comment_parent_id === parentId.toString(),
-    );
-  };
-
-  const checkWalletConnection = (): boolean => {
-    if (!isConnected) {
-      openModal(ModalType.LOGIN);
-      return false;
-    }
-    return true;
-  };
-
-  const validateCommentText = (text: string): boolean => {
-    if (text.trim() === '') {
-      addWarningAlert('Hey, comment text cannot be empty');
-      return false;
-    }
-    return true;
-  };
-
-  const prepareCommentData = (text: string, parentId?: string): CommentData => {
-    return {
-      bd_proposal_id: proposal.id.toString(),
-      comment_text: text,
-      drep_id: isDRep ? dRepId || '' : '',
-      ...(parentId && { comment_parent_id: parentId.toString() }),
-    };
-  };
-
-  const handleCommentSubmit = async () => {
-    if (!checkWalletConnection() || !validateCommentText(commentText)) return;
-
-    setSubmittingComment(true);
-
-    const authStatus = await ensureAuthenticated(
-      stakeKey,
-      dRepId,
-      isDRep,
-      activeWallet,
-    );
-
-    if (authStatus.userNameModalActive || authStatus.loginFailed) {
-      setSubmittingComment(false);
-      return;
-    }
-
-    try {
-      const commentData = prepareCommentData(commentText);
-      await postProposalComment(proposal.id, commentData);
-      setCommentText('');
-      queryClient.invalidateQueries({
-        queryKey: ['getActionProposalCommentsKey'],
-      });
-      addSuccessAlert('Your comment has been recorded successfully');
-    } catch (error) {
-      console.error('Failed to post comment:', error);
-      deleteDataFromSession('pdfUserJwt');
-      addWarningAlert('Failed to record comment. Please try again.');
-    } finally {
-      setSubmittingComment(false);
-    }
-  };
-
-  const handleReplySubmit = async (commentId: string) => {
-    if (!checkWalletConnection() || !validateCommentText(replyText)) return;
-
-    setSubmittingReply(true);
-
-    const authStatus = await ensureAuthenticated(
-      stakeKey,
-      dRepId,
-      isDRep,
-      activeWallet,
-    );
-
-    if (authStatus.userNameModalActive || authStatus.loginFailed) {
-      setSubmittingReply(false);
-      return;
-    }
-
-    try {
-      const commentData = prepareCommentData(replyText, commentId);
-      await postProposalComment(proposal.id, commentData);
-      setReplyText('');
-      setReplying({ isReplying: false, commentId: null });
-      queryClient.invalidateQueries({
-        queryKey: ['getActionProposalCommentsKey'],
-      });
-      addSuccessAlert('Your comment has been recorded successfully');
-    } catch (error) {
-      console.error('Failed to post reply:', error);
-      deleteDataFromSession('pdfUserJwt');
-      addWarningAlert('Failed to record comment. Please try again.');
-    } finally {
-      setSubmittingReply(false);
-    }
-  };
-
-  const toggleReply = (commentId: string) => {
-    setReplying({
-      isReplying:
-        replying.commentId === commentId ? !replying.isReplying : true,
-      commentId:
-        replying.commentId === commentId && replying.isReplying
-          ? null
-          : commentId,
-    });
-    setReplyText('');
-  };
-
-  return (
-    <Box id="comments" className="space-y-6 rounded-md bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-semibold">Comments ({totalComments})</h2>
-
-      {isConnected && (
-        <Box className="my-4">
-          <Box className="flex items-start space-x-3">
-            <CommentForm
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              onSubmit={handleCommentSubmit}
-              isLoading={submittingComment}
-            />
-          </Box>
-        </Box>
-      )}
-
-      {!isConnected && (
-        <Button
-          variant="outlined"
-          className="flex items-center gap-1"
-          size="medium"
-          onClick={() => openModal(ModalType.LOGIN)}
-        >
-          <ChatBubbleOutline fontSize="small" />
-          Login to leave a comment
-        </Button>
-      )}
-
-      {isCommentsLoading ? (
-        <p className="animate-pulse text-center">
-          Loading proposal comments...
-        </p>
-      ) : parentComments && parentComments.length > 0 ? (
-        <Box className="space-y-6">
-          {parentComments.map((comment) => (
-            <Box key={comment.id}>
-              <Box className="flex-1 rounded-md bg-gray-50 p-2 shadow-sm">
-                <CommentContent comment={comment} />
-
-                <Box className="mt-2">
-                  {isConnected && (
-                    <Button
-                      variant="outlined"
-                      className="flex items-center gap-1"
-                      size="medium"
-                      onClick={() => toggleReply(comment.id)}
-                    >
-                      <ChatBubbleOutline fontSize="small" />
-                      {replying.isReplying && replying.commentId === comment.id
-                        ? 'Close'
-                        : 'Reply'}
-                    </Button>
-                  )}
-
-                  {replying.isReplying && replying.commentId === comment.id && (
-                    <Box className="mt-2 flex-1">
-                      <CommentForm
-                        value={replyText}
-                        onChange={(e) => setReplyText(e.target.value)}
-                        onSubmit={() => handleReplySubmit(comment.id)}
-                        isLoading={submittingReply}
-                      />
-                    </Box>
-                  )}
-                </Box>
-              </Box>
-
-              <Box className="mt-4 space-y-4">
-                {getChildComments(comment.id).map((childComment) => (
-                  <Box key={childComment.id} className="ml-12">
-                    <Box className="flex-1 rounded-md bg-gray-50 p-2 shadow-sm">
-                      <CommentContent comment={childComment} />
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      ) : (
-        <p className="text-center">No comments yet, be the first to comment!</p>
-      )}
-    </Box>
+    <CurrentProposalComments
+      key={`${sourceId}:${detail.record?.cycle.slug}`}
+      id={sourceId}
+      closed={detail.record?.cycle.state === 'closed'}
+    />
   );
 }
-
-export default memo(ProposalComments);
+function CurrentProposalComments({
+  id,
+  closed,
+}: {
+  id: string;
+  closed: boolean;
+}) {
+  const { requestSignIn } = useAuth();
+  const generation = sessionGeneration();
+  const client = useQueryClient();
+  const govtoolSignIn = usePollGovtoolSignIn();
+  const eligibility = usePollEligibility(closed ? undefined : id);
+  const statusKey = ['proposalCommentIdentity', generation] as const;
+  const status = useQuery({
+    queryKey: statusKey,
+    queryFn: getGovtoolStatus,
+    enabled: generation !== null && !closed,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+  });
+  const commentsKey = ['proposalComments', id] as const;
+  const comments = useQuery({
+    queryKey: commentsKey,
+    queryFn: async ({ signal }) =>
+      proposalCommentsSchema.parse(
+        (
+          await axiosInstance.get(`/actions-proposals/${id}/comments`, {
+            signal,
+          })
+        ).data,
+      ),
+    enabled: !closed,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+  const current = () => {
+    if (generation !== sessionGeneration())
+      throw new ProposalCommentError('ended');
+  };
+  const refresh = async () => {
+    const [next, identity] = await Promise.all([
+      getPollEligibility(id),
+      getGovtoolStatus(),
+    ]);
+    current();
+    client.setQueryData(pollEligibilityKey(id, generation), next);
+    client.setQueryData(statusKey, identity);
+    return { next, identity };
+  };
+  const username = status.data?.authenticated
+    ? status.data.user.govtool_username
+    : null;
+  const viewer = {
+    username,
+    network: eligibility.data?.network ?? null,
+    canComment:
+      eligibility.data?.canComment === true &&
+      status.data?.authenticated === true,
+    isDrep: !!eligibility.data?.drepId,
+  };
+  const publish = async (source: string, parentId?: string) => {
+    current();
+    if (source.length > COMMENT_SOURCE_CEILING)
+      throw new ProposalCommentError('tooLong');
+    if (closed) throw new ProposalCommentError('closed');
+    const { next, identity } = await refresh().catch((error: unknown) => {
+      if (error instanceof ProposalCommentError) throw error;
+      // Only an expired session ends the sign-in; a failed read is retryable.
+      throw new ProposalCommentError(
+        isAxiosError(error) && error.response?.status === 401
+          ? 'ended'
+          : 'failed',
+      );
+    });
+    if (next.reason === 'poll_closed') throw new ProposalCommentError('closed');
+    if (next.reason === 'signed_out') {
+      requestSignIn();
+      throw new ProposalCommentError('ended');
+    }
+    if (next.reason === 'govtool_sign_in_needed' || !identity.authenticated)
+      throw new ProposalCommentError('ended');
+    if (
+      !next.canComment ||
+      !username ||
+      identity.user.govtool_username !== username ||
+      !viewer.network ||
+      next.network !== viewer.network
+    )
+      throw new ProposalCommentError('changed');
+    let receipt: unknown;
+    try {
+      receipt = await postProposalComment(id, {
+        comment_text: source,
+        ...(parentId ? { comment_parent_id: parentId } : {}),
+      });
+    } catch (error) {
+      current();
+      if (isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          void eligibility.refetch();
+          throw new ProposalCommentError('ended');
+        }
+        if (error.response?.status === 413)
+          throw new ProposalCommentError('tooLong');
+        if (error.response?.status === 403) {
+          void eligibility.refetch();
+          throw new ProposalCommentError('changed');
+        }
+      }
+      throw new ProposalCommentError('failed');
+    }
+    current();
+    const parsed = proposalCommentSchema.safeParse(
+      (receipt as { data?: unknown })?.data,
+    );
+    if (
+      !parsed.success ||
+      parsed.data.attributes.comment_text !== source ||
+      (parsed.data.attributes.comment_parent_id ?? undefined) !== parentId
+    )
+      throw new ProposalCommentError('failed');
+    const published = parsed.data;
+    await client.cancelQueries({ queryKey: commentsKey });
+    current();
+    client.setQueryData<ProposalCommentPage>(commentsKey, (previous) => ({
+      data: [
+        published,
+        ...(previous?.data ?? []).filter((row) => row.id !== published.id),
+      ],
+      meta: {
+        pagination: {
+          total:
+            (previous?.meta?.pagination.total ?? previous?.data.length ?? 0) +
+            (previous?.data.some((row) => row.id === published.id) ? 0 : 1),
+        },
+      },
+    }));
+    return published;
+  };
+  const signIn = async (signal: AbortSignal) => {
+    current();
+    if (!eligibility.data) throw new ProposalCommentError('ended');
+    await govtoolSignIn(eligibility.data, () => {}, signal);
+    current();
+    if (signal.aborted) throw new ProposalCommentError('ended');
+    await refresh();
+  };
+  const signedOut = eligibility.data?.reason === 'signed_out';
+  const canEnter =
+    !closed &&
+    !!eligibility.data &&
+    !['signed_out', 'poll_closed', 'unavailable'].includes(
+      eligibility.data.reason ?? '',
+    );
+  return (
+    <ProposalCommentList
+      key={`${id}:${generation}`}
+      comments={comments.data?.data ?? []}
+      total={comments.data?.meta?.pagination.total}
+      loaded={!closed && comments.isSuccess}
+      loading={!closed && comments.isPending}
+      unavailable={comments.isError}
+      permissionUnavailable={
+        eligibility.isError || eligibility.data?.reason === 'unavailable'
+      }
+      onRetry={() => comments.refetch()}
+      closed={closed || eligibility.data?.reason === 'poll_closed'}
+      onSessionSignIn={signedOut ? () => requestSignIn() : undefined}
+      {...(canEnter
+        ? {
+            viewer,
+            upload: (file, signal) =>
+              uploadProposalCommentImage(id, file, signal),
+            onPublish: publish,
+            onSignIn: signIn,
+          }
+        : {})}
+    />
+  );
+}

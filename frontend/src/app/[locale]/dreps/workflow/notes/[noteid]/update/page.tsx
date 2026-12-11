@@ -1,69 +1,34 @@
 'use client';
-import BreadCrumbs from '@/components/molecules/BreadCrumbs';
-import ViewDraftsButton from '@/components/molecules/ViewDraftsButton';
+import { Suspense, use } from 'react';
+import { useTranslations } from 'next-intl';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import UpdateNoteForm from '@/components/organisms/UpdateNoteForm';
-import { ModalType, useModals, useWallet } from '@/context/globalContext';
-import { useGetSingleNoteQuery } from '@/hooks/useGetSingleNoteQuery';
-import { notFound } from 'next/navigation';
-import React, { useEffect, use } from 'react';
 
-interface PageProps {
-  params: Promise<{ noteid: number }>;
-}
-
-const page = ({ params }: PageProps) => {
+export default function EditNotePage({
+  params,
+}: {
+  params: Promise<{ noteid: string }>;
+}) {
   const { noteid } = use(params);
-  const {
-    wallet: { isConnected },
-  } = useWallet();
-  const { openModal, closeModal } = useModals();
-  const { Note: initialValues, isNoteNotFound } = useGetSingleNoteQuery(noteid);
-
-  useEffect(() => {
-    if (isConnected || !initialValues) return;
-    openModal(ModalType.LOGIN, { hideCloseButton: true });
-    return () => {
-      closeModal(ModalType.LOGIN);
-      closeModal(ModalType.WALLET_LIST);
-    };
-  }, [isConnected, initialValues, openModal, closeModal]);
-  if (isNoteNotFound) notFound();
+  return <EditorPage noteId={Number(noteid)} />;
+}
+function EditorPage({ noteId }: { noteId: number }) {
+  const t = useTranslations('noteComposer');
   return (
-    <div>
-      <BreadCrumbs
-        crumbs={[
-          {
-            label: 'Notes',
-            href: `/dreps/notes`,
-          },
-          ...(initialValues?.title
-            ? [
-                {
-                  label: `Title (${initialValues.title})`,
-                },
-              ]
-            : []),
+    <div
+      data-note-composer-page=""
+      className="text-text-primary min-w-0 space-y-6 py-6"
+    >
+      <Breadcrumbs
+        items={[
+          { label: t('back'), href: '/dreps/notes' },
+          { label: t('editHeading') },
         ]}
       />
-      <div className="drep_radial_bg mt-4 flex items-center justify-center">
-        <div className="form_container h-full">
-          <div className="w-full bg-white p-10">
-            <div className="flex flex-row items-center justify-between">
-              <h2 className="w-[85%] shrink grow basis-0 text-4xl leading-10 font-bold">
-                Update Note
-              </h2>
-              <div className="flex w-[15%] items-center justify-center text-center text-base leading-4 font-medium">
-                <ViewDraftsButton isUpdating={true} />
-              </div>
-            </div>
-            {initialValues && (
-              <UpdateNoteForm noteId={noteid} initialValues={initialValues} />
-            )}
-          </div>
-        </div>
-      </div>
+      <h1 className="type-title-xl">{t('editHeading')}</h1>
+      <Suspense fallback={<p role="status">{t('checking')}</p>}>
+        <UpdateNoteForm noteId={noteId} />
+      </Suspense>
     </div>
   );
-};
-
-export default page;
+}

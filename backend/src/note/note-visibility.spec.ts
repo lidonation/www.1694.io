@@ -1,66 +1,68 @@
-import { bech32 } from 'bech32';
-import { delegatedDrepIds, noteReadId } from './note-visibility';
+import { describe, expect, it, vi } from 'vitest';
+import type { DataSource } from 'typeorm';
 
-const encode = (prefix: string, bytes: Buffer) =>
-  bech32.encode(prefix, bech32.toWords(bytes));
-describe('Note reader identifiers', () => {
-  it.each([false, true])(
-    'matches legacy and CIP-129 IDs without mixing credential kinds (script=%s)',
-    (script) => {
-      const hash = Buffer.alloc(28, 7);
-      const legacy = encode(script ? 'drep_script' : 'drep', hash);
-      const current = encode(
-        'drep',
-        Buffer.concat([Buffer.from([script ? 0x23 : 0x22]), hash]),
-      );
-      const otherKind = encode(
-        'drep',
-        Buffer.concat([Buffer.from([script ? 0x22 : 0x23]), hash]),
-      );
-      expect(delegatedDrepIds(legacy)).toEqual([legacy, current]);
-      expect(delegatedDrepIds(current)).toEqual([legacy, current]);
-      expect(delegatedDrepIds(current)).not.toContain(otherKind);
-    },
-  );
-  it.each([
-    undefined,
-    '',
-    'always_abstain',
-    'always_no_confidence',
-    'malformed',
-    encode('stake', Buffer.alloc(28)),
-    encode('drep', Buffer.alloc(29)),
-    encode('drep', Buffer.alloc(27)),
-  ])('denies unusable DRep identity %s', (id) => {
-    expect(delegatedDrepIds(id)).toEqual([]);
+vi.mock('../common/profile-owner', () => ({
+  ownedProfileIds: vi.fn(async () => [7]),
+}));
+
+import { ownedProfileIds } from '../common/profile-owner';
+import { resolveNoteReader, resolveNoteVisibility } from './note-visibility';
+
+const db = { query: vi.fn(async () => []) } as unknown as DataSource;
+
+describe('resolveNoteReader', () => {
+  it('finds the delegated profile by every encoding of the live delegation, without sync tables', async () => {
+    const query = vi.fn(async (_sql: string, _params: unknown[]) => [
+      { id: 9 },
+    ]);
+    const reader = await resolveNoteReader(
+      { query } as unknown as DataSource,
+      'stake1reader',
+      async () => 'drep14wfnrtvjtkfqmj80n082yd97zqjl6r4y3zh55dqaj73zxypxf7z',
+    );
+    expect(reader.delegatedDrepIds).toEqual([9]);
+    const [sql, params] = query.mock.calls[0];
+    expect(sql).not.toMatch(/\bdreps\b|drep_delegators/);
+    expect(params[0]).toEqual(
+      expect.arrayContaining([
+        'drep14wfnrtvjtkfqmj80n082yd97zqjl6r4y3zh55dqaj73zxypxf7z',
+        'drep1y24exvddjfweyrwga7duag35hcgztlgw5jy27j35rkt6ygcq9605l',
+      ]),
+    );
   });
-  it('round trips deterministic credential hashes in both forms and rejects checksum changes', () => {
-    for (let seed = 0; seed < 64; seed++) {
-      const legacy = encode(
-        seed % 2 ? 'drep_script' : 'drep',
-        Buffer.alloc(28, seed),
-      );
-      const aliases = delegatedDrepIds(legacy);
-      expect(delegatedDrepIds(aliases[1])).toEqual(aliases);
-      const corrupt = legacy.slice(0, -1) + (legacy.endsWith('q') ? 'p' : 'q');
-      expect(delegatedDrepIds(corrupt)).toEqual([]);
-    }
+
+  it('keeps owner access when the live delegation lookup fails', async () => {
+    const reader = await resolveNoteReader(db, 'stake1owner', () =>
+      Promise.reject(new Error('gateway timed out')),
+    );
+    expect(reader).toEqual({
+      ownedDrepIds: [7],
+      delegatedDrepIds: [],
+      delegationCheckFailed: true,
+    });
   });
-  it.each(['1', 1, '2147483647'])('accepts database note id %s', (id) => {
-    expect(noteReadId(id)).toBe(Number(id));
+
+  it('serves public notes only when ownership itself cannot be read', async () => {
+    vi.mocked(ownedProfileIds).mockRejectedValueOnce(new Error('db down'));
+    const reader = await resolveNoteReader(db, 'stake1owner', async () => null);
+    expect(reader).toEqual({
+      ownedDrepIds: [],
+      delegatedDrepIds: [],
+      delegationCheckFailed: true,
+    });
   });
-  it.each([
-    '',
-    '1.2',
-    '-1',
-    '0',
-    'Infinity',
-    'NaN',
-    '2147483648',
-    '1e2',
-    '0x10',
-    '1; SELECT 1',
-  ])('rejects invalid note id %s', (id) => {
-    expect(noteReadId(id)).toBeNull();
+});
+
+describe('resolveNoteVisibility', () => {
+  it('keeps owner notes on the timeline when the delegation lookup fails', async () => {
+    const timelineDb = {
+      query: vi.fn(async (sql: string) => {
+        if (sql.includes('drep_delegators')) throw new Error('db timeout');
+        return [{ id: 7 }];
+      }),
+    } as unknown as DataSource;
+    await expect(
+      resolveNoteVisibility(timelineDb, ['drep1owned'], 'stake1owner'),
+    ).resolves.toEqual(['everyone', 'delegators', 'myself']);
   });
 });

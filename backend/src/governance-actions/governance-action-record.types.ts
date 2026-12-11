@@ -1,0 +1,142 @@
+import type { EntityAttribution } from '../entity-registry/entity-attribution.contract';
+import type { ProposalDetailInput } from 'src/actions-proposals/proposal-detail.contract';
+import type {
+  ProposalFigure,
+  ProposalListRow,
+} from 'src/actions-proposals/proposal-list.contract';
+import type { contractProgress } from 'src/actions-proposals/proposal-record.service';
+import type {
+  GovernanceTally,
+  VotingBody,
+} from 'src/common/governance-tally.types';
+import type { FundingGroup } from 'src/funding-groups/funding-groups.schema';
+import type {
+  GovernanceActionStatus,
+  GovernanceActionType,
+} from './governance-actions.schemas';
+import type { GovernanceActionsPage } from './governance-actions.types';
+
+export type GovernanceActionFreshness = Pick<
+  GovernanceActionsPage,
+  'updatedAt' | 'epoch' | 'chainEpoch' | 'stale'
+>;
+
+export interface EpochPoint {
+  epoch: number | null;
+  date: string | null;
+}
+
+export type AnchorCheck = 'match' | 'mismatch' | 'unreachable';
+type Unpublished = { availability: 'not published'; reason: string };
+type Figure =
+  | Exclude<ProposalFigure, { availability: 'not published' | 'not imported' }>
+  | Unpublished;
+type ReturnFigure =
+  | Exclude<
+      ProposalDetailInput['returned'],
+      { availability: 'not published' | 'not imported' }
+    >
+  | Unpublished;
+
+type OriginCycle = {
+  group: Pick<FundingGroup, 'slug' | 'name' | 'fundingModel'> & {
+    logo: Pick<FundingGroup['logo'], 'light' | 'dark' | 'icon'>;
+  };
+  cycle: { slug: string; label: string };
+};
+type ProposalSummary = Pick<ProposalListRow, 'id' | 'title' | 'kind'> & {
+  awarded: Figure;
+};
+
+export interface ActionOrigin {
+  kind: 'linked' | 'none';
+  proposals: Array<
+    OriginCycle &
+      ProposalSummary & {
+        decision: {
+          mechanism: FundingGroup['mechanism'];
+          finalTally: {
+            yesSharePercent: string | null;
+            noSharePercent: string | null;
+            capturedAt: string;
+          } | null;
+          reportedPoll: ProposalListRow['poll'];
+        };
+      }
+  >;
+  mandates: Array<
+    OriginCycle & {
+      /** Null means no published proposal list was available; 0 means an observed empty list of awards. */
+      fundedProposalCount: number | null;
+      fundedProposals: ProposalSummary[];
+    }
+  >;
+}
+
+export interface ActionWithdrawal {
+  address: string;
+  amountLovelace: string;
+  isScript: boolean;
+}
+
+export interface ActionTreasury {
+  withdrawals: ActionWithdrawal[];
+  withdrawalsAvailability: 'measured' | 'not published';
+  awarded: { availability: 'measured'; amountLovelace: string } | Unpublished;
+  /** Null until the action is enacted: nothing has been withdrawn to distribute or return. */
+  distributed: Figure | null;
+  returned: ReturnFigure | null;
+  distribution:
+    | (ReturnType<typeof contractProgress> & { noMatchedContract: Figure })
+    | null;
+}
+
+export interface GovernanceActionRecord extends GovernanceActionFreshness {
+  /** Canonical CIP-129 ID for every accepted locator form. */
+  id: string;
+  title: string | null;
+  type: GovernanceActionType | null;
+  status: GovernanceActionStatus;
+  isMandate: boolean;
+  submissionEpoch: number | null;
+  submissionDate: string | null;
+  lifecycle: {
+    submission: EpochPoint;
+    votingCloses: EpochPoint | null;
+    ratification: EpochPoint | null;
+    enactment: EpochPoint | null;
+    expiry: EpochPoint | null;
+    drop: EpochPoint | null;
+    votingDeadline: (EpochPoint & { epochsLeft: number | null }) | null;
+    expectedEnactment: EpochPoint | null;
+  };
+  votes: GovernanceTally & {
+    cast: Array<{
+      body: VotingBody;
+      yes: number;
+      no: number;
+      abstain: number;
+      /** Null when seated participation cannot be established, or for a non-committee body. */
+      didNotVote: number | null;
+    }>;
+  };
+  treasury: ActionTreasury | null;
+  origin: ActionOrigin;
+  anchor: {
+    url: string | null;
+    hash: string | null;
+    state: AnchorCheck | null;
+    abstract: string | null;
+    motivation: string | null;
+    rationale: string | null;
+  };
+  identity: {
+    txHash: string;
+    certIndex: number;
+    depositLovelace: string | null;
+    /** A lifecycle-derived expectation, not proof of a credit to the return address. */
+    depositState: 'held' | 'released' | 'unknown';
+    depositReturnAddress: string | null;
+    entity: EntityAttribution | null;
+  };
+}

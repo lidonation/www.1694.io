@@ -1,40 +1,57 @@
 import axios from 'axios';
 import { urls } from '@/constants';
-import { getDataFromSession } from '@/lib';
-import { getSessionToken } from '@/auth/session';
+import { clearLegacyGovtoolStorage } from '@/auth/govtoolStorage';
+import { endSession, sessionGeneration } from '@/auth/sessionState';
+
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    sessionGeneration?: number | null;
+  }
+}
+
+// Mirrors JWT-guarded API routes, not public reads or external GovTool calls.
+function requiresSession(url = '', method = 'get') {
+  if (/^(?:[a-z]+:)?\/\//i.test(url)) return false;
+  const path = '/' + url.replace(/^\//, '').split('?')[0];
+  return (
+    path === '/auth/session' ||
+    path === '/dreps/my-claimed-profiles' ||
+    /^\/notifications\//.test(path) ||
+    (method !== 'get' &&
+      (path === '/attachments/ipfs/add' ||
+        /^\/reactions\/(add|remove)$/.test(path) ||
+        /^\/notes\/(new|[^/]+\/update)$/.test(path) ||
+        /^\/dreps\/(new|[^/]+\/update|metadata\/(save|validate))$/.test(path)))
+  );
+}
 
 const baseURL = urls.baseServerUrl;
 
 const axiosInstance = axios.create({
   baseURL,
   timeout: 30000,
+  withCredentials: true,
 });
 
 axiosInstance.interceptors.request.use((config) => {
-  const authToken1694 = getSessionToken();
-  if (authToken1694 && typeof window !== 'undefined') {
-    const target = new URL(axiosInstance.getUri(config), window.location.href);
-    const backend = new URL(
-      baseURL || window.location.origin,
-      window.location.href,
-    );
-    if (target.origin === backend.origin) {
-      config.headers['Authorization-1694'] = `Bearer ${authToken1694}`;
-    } else {
-      config.headers.delete('Authorization-1694');
-    }
-  }
-  if (config.method !== 'get') {
-    const token =
-      typeof window !== 'undefined' && getDataFromSession('pdfUserJwt');
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
+  config.sessionGeneration =
+    config.baseURL === baseURL && requiresSession(config.url, config.method)
+      ? sessionGeneration()
+      : null;
+  clearLegacyGovtoolStorage();
   return config;
 });
 
-//can also intercept to navigate to an error page
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401)
+      endSession(error.config?.sessionGeneration ?? null);
+    return Promise.reject(error);
+  },
+);
+
+// Legacy callers may still install the server-error adapter.
 export const SetupInterceptors = () =>
   axiosInstance.interceptors.response.use(
     function (response) {

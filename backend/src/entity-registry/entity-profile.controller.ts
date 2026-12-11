@@ -1,0 +1,41 @@
+import { Controller, Get, Header, Param, Query } from '@nestjs/common';
+import { ZodValidationPipe } from '../common/validation';
+import {
+  entityPageSchema,
+  type EntityPageQuery,
+} from './entity-profile.contract';
+import { EntityProfileService } from './entity-profile.service';
+
+@Controller('entities')
+export class EntityProfileController {
+  constructor(private readonly profiles: EntityProfileService) {}
+  @Header('Cache-Control', 'no-store')
+  @Get(':slug')
+  read(@Param('slug') slug: string) {
+    return this.profiles.read(slug);
+  }
+  @Header('Cache-Control', 'no-store')
+  @Get(':slug/governance-actions')
+  actions(
+    @Param('slug') slug: string,
+    @Query(new ZodValidationPipe(entityPageSchema)) query: EntityPageQuery,
+  ) {
+    return this.profiles.actions(slug, query);
+  }
+  @Header('Cache-Control', 'no-store')
+  @Get(':slug/proposals')
+  proposals(
+    @Param('slug') slug: string,
+    @Query(new ZodValidationPipe(entityPageSchema)) query: EntityPageQuery,
+  ) {
+    return this.profiles.proposals(slug, query);
+  }
+  @Header('Cache-Control', 'no-store')
+  @Get(':slug/record')
+  record(
+    @Param('slug') slug: string,
+    @Query(new ZodValidationPipe(entityPageSchema)) query: EntityPageQuery,
+  ) {
+    return this.profiles.record(slug, query);
+  }
+}

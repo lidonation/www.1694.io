@@ -1,0 +1,145 @@
+import { memo, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
+import ReactMarkdown, { type ExtraProps } from 'react-markdown';
+import rehypeSanitize from 'rehype-sanitize';
+import remarkBreaks from 'remark-breaks';
+import remarkGfm from 'remark-gfm';
+import {
+  httpsDestination,
+  remarkUserMarkdown,
+  userMarkdownImageResolver,
+} from '@/lib/userMarkdown';
+import type { UploadReceipt } from '../../../../backend/src/attachment/upload-contract';
+
+const schema = {
+  tagNames: [
+    'p',
+    'br',
+    'strong',
+    'em',
+    'a',
+    'ul',
+    'ol',
+    'li',
+    'h4',
+    'h5',
+    'h6',
+    'img',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+  ],
+  attributes: { a: ['href'], img: ['src', 'alt'] },
+  protocols: { href: ['https'], src: ['https'] },
+};
+
+type Element = NonNullable<ExtraProps['node']>;
+function linkText(node: Element): string {
+  if (node.tagName === 'br') return ' ';
+  if (node.tagName === 'img' && typeof node.properties.alt === 'string')
+    return node.properties.alt;
+  return node.children
+    .map((child) => {
+      if (child.type === 'text') return child.value;
+      if (child.type === 'element') return linkText(child);
+      return '';
+    })
+    .join('');
+}
+
+function UserMarkdown({
+  source,
+  uploads,
+}: {
+  source: string;
+  uploads?: readonly UploadReceipt[];
+}) {
+  const t = useTranslations('ui');
+  const resolveImage = useMemo(
+    () => userMarkdownImageResolver(uploads),
+    [uploads],
+  );
+  return (
+    <div
+      data-user-content
+      className="[&_h4]:type-prose-h4 [&_h5]:type-prose-h5 [&_h6]:type-prose-h6 min-w-0 wrap-anywhere [&_img]:max-w-full [&_li]:ms-6 [&_ol]:list-decimal [&_ul]:list-disc [&>p+p]:mt-3"
+    >
+      <ReactMarkdown
+        remarkPlugins={[
+          remarkGfm,
+          [remarkUserMarkdown, resolveImage],
+          remarkBreaks,
+        ]}
+        remarkRehypeOptions={{ allowDangerousHtml: false }}
+        rehypePlugins={[[rehypeSanitize, schema]]}
+        skipHtml
+        urlTransform={(url, key) =>
+          key === 'src' ? resolveImage(url) : httpsDestination(url)
+        }
+        components={{
+          table: ({ children, node }) => {
+            const header = node?.children.find(
+              (child): child is Element =>
+                child.type === 'element' && child.tagName === 'thead',
+            );
+            const row = header?.children.find(
+              (child): child is Element =>
+                child.type === 'element' && child.tagName === 'tr',
+            );
+            const headings = row?.children
+              .filter(
+                (child): child is Element =>
+                  child.type === 'element' && child.tagName === 'th',
+              )
+              .map((child) => linkText(child).trim().toLowerCase());
+            const budgetTable =
+              headings?.slice(-2).join('|') === 'duration|cost';
+            return (
+              <div
+                role="region"
+                aria-label={t('markdownTable')}
+                tabIndex={0}
+                className="my-4 max-w-full overflow-x-auto focus-visible:outline-2"
+              >
+                <table
+                  className={`w-full border-collapse text-start [&_td]:border [&_td]:p-2 [&_th]:border [&_th]:p-2 [&_th]:text-start ${budgetTable ? '[&_td:nth-last-child(-n+2)]:whitespace-nowrap [&_th:nth-last-child(-n+2)]:whitespace-nowrap' : ''}`}
+                >
+                  {children}
+                </table>
+              </div>
+            );
+          },
+          // Private uploads are served by the API, never the public Next image optimizer.
+          img: ({ src, alt }) => (
+            // eslint-disable-next-line @next/next/no-img-element -- Reader-authorized API stream.
+            <img src={src} alt={alt ?? ''} crossOrigin="use-credentials" />
+          ),
+          a: ({ href, children, node }) => {
+            if (!href) return children;
+            const label = (node && linkText(node).trim()) || href;
+            return (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer nofollow ugc"
+                aria-label={`${label} ${t('opensInNewTab')}`}
+                aria-description={href}
+                className="text-action-primary underline after:ms-1 after:hidden after:content-[attr(href)] hover:after:inline focus:after:inline"
+              >
+                {children} ↗
+              </a>
+            );
+          },
+        }}
+      >
+        {source}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+/** Parsing is pure in source and uploads, so parent re-renders skip it. */
+export default memo(UserMarkdown);

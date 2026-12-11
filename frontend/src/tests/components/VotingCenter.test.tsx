@@ -1,0 +1,1801 @@
+import * as governanceSession from '@/auth/governanceSession';
+import {
+  readVoteReceipt,
+  writeVoteReceipt,
+} from '@/lib/votingCenterVoteReceipt';
+import type { BallotEntry } from '@/services/requests/votingCenterBallot';
+import { addressHexToBech32, drepKeyHashToBech32 } from '@/lib/cardano/address';
+import { AuthMethod } from '../../../types/auth';
+import { blake2bHex } from 'blakejs';
+import { drepVote } from '@/lib/cardano/governance';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { constitutionChecklistV1 } from '@/lib/votingCenter/constitutionChecklist.v1';
+import {
+  readPublishedRationaleAnchor,
+  readRationaleDraft,
+  saveRationaleDraft,
+} from '@/lib/votingCenterRationale';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ReactElement } from 'react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import {
+  VotingCenter,
+  VotingCenterAction,
+} from '@/components/votingCenter/VotingCenter';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+
+import en from '../../../messages/en.json';
+import { expectNoAxeViolations } from './ui/helpers';
+
+vi.mock('@/constants', async (original) => ({
+  ...(await original<typeof import('@/constants')>()),
+  CONFIGURED_NETWORK_ID: 0,
+}));
+
+const api = vi.hoisted(() => ({
+  session: null as null | {
+    role: string;
+    credential: string;
+    [field: string]: unknown;
+  },
+  get: vi.fn(),
+  put: vi.fn(),
+  ballot: [] as BallotEntry[],
+  delete: vi.fn(),
+  post: vi.fn(),
+  owner: null as string | null,
+  account: null as null | { stake: string; method: string; wallet?: object },
+  requestSignIn: vi.fn(),
+  getNote: vi.fn(),
+}));
+vi.mock('@/services/axiosInstance', () => ({
+  default: { get: api.get, put: api.put, delete: api.delete, post: api.post },
+}));
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({
+    isAuthenticated: Boolean(api.owner || api.account),
+    isAuthenticating: false,
+    activeProvider: api.account?.method,
+    walletApi: api.account?.wallet,
+    accountInfo: {
+      stakeKeyBech32: api.account?.stake,
+      dRepInfo: { dRepIdBech32: api.owner },
+    },
+    requestSignIn: api.requestSignIn,
+  }),
+}));
+vi.mock('@/services/requests/getRationaleNotes', () => ({
+  getRationaleNote: api.getNote,
+  getRationaleNotes: vi.fn().mockResolvedValue({
+    notes: [
+      {
+        id: 8,
+        title: 'Private note',
+        sharing: 'myself',
+        createdAt: '2026-12-01T00:00:00Z',
+      },
+    ],
+    nextCursor: null,
+  }),
+}));
+/** A failed API call as axios rejects it. */
+const failed = (status: number) => ({
+  isAxiosError: true,
+  response: { status },
+});
+vi.mock('@/hooks/usePreferences', () => ({
+  usePreferences: () => ({
+    preferences: {
+      adaAmounts: 'short',
+      dates: 'date',
+      explorer: 'cardanoscan',
+    },
+  }),
+}));
+vi.mock('@/services/requests/governanceActions', () => ({
+  getGovernanceActionDetail: () =>
+    Promise.resolve({
+      kind: 'ok',
+      data: {
+        votes: {
+          votingBodies: ['drep', 'committee'],
+          securityRelevant: false,
+          bootstrapPhase: false,
+          tallyState: 'open',
+          evaluationEpoch: 612,
+          tallies: [
+            {
+              body: 'drep',
+              yes: 3,
+              no: 1,
+              abstain: 0,
+              yesStakeLovelace: '1',
+              noStakeLovelace: '1',
+              abstainStakeLovelace: '0',
+              yesPercentage: 58.2,
+              noPercentage: 21.4,
+              threshold: 67,
+              membersSeated: null,
+              seatedYes: null,
+              seatedNo: null,
+              seatedAbstain: null,
+              availability: [],
+            },
+            {
+              body: 'committee',
+              yes: 2,
+              no: 0,
+              abstain: 0,
+              yesStakeLovelace: null,
+              noStakeLovelace: null,
+              abstainStakeLovelace: null,
+              yesPercentage: 66.7,
+              noPercentage: 0,
+              threshold: 66.67,
+              membersSeated: 3,
+              seatedYes: 2,
+              seatedNo: 0,
+              seatedAbstain: 0,
+              availability: [],
+            },
+          ],
+        },
+      },
+    }),
+}));
+
+const drep = 'drep1yfixture';
+const hash = (n: number) => n.toString(16).padStart(64, '0');
+const signals = (count: number, yes: number, no: number) => ({
+  count,
+  yes,
+  no,
+  abstain: count - yes - no,
+  lead: yes > no ? 'yes' : 'no',
+  tooClose: false,
+});
+const action = (n: number, extra: object) => ({
+  action: `${hash(n)}#0`,
+  title: `Action ${n}`,
+  type: 'treasury-withdrawal',
+  submittedAt: '2026-12-01T00:00:00Z',
+  expiryEpoch: 612 + n,
+  closesAt: `2026-12-0${5 + n}T00:00:00Z`,
+  signals: signals(0, 0, 0),
+  vote: null,
+  status: { kind: 'open' },
+  ...extra,
+});
+const queue = {
+  drep: {
+    id: drep,
+    name: 'Kijani Governance',
+    delegators: 412,
+    stakeLovelace: '18400000000000',
+  },
+  epoch: 613,
+  actions: [
+    action(1, { signals: signals(96, 59, 29) }),
+    action(2, {}),
+    action(3, {
+      signals: signals(171, 118, 41),
+      vote: {
+        choice: 'no',
+        txHash: hash(9),
+        epoch: 612,
+        castAt: '2026-12-05T10:00:00Z',
+      },
+      status: { kind: 'changed', vote: 'no', lean: 'yes' },
+    }),
+  ],
+};
+const review = {
+  ...queue.actions[0],
+  survey: {
+    txHash: hash(7),
+    index: 0,
+    source: 'platform',
+    title: 'Signal',
+    endEpoch: 613,
+  },
+  treasury: {
+    withdrawalLovelace: '1240000000000',
+    treasuryLovelace: '1520000000000000',
+    treasuryEpoch: 612,
+  },
+};
+
+function constitutionHistory(hash = constitutionChecklistV1.anchorHash) {
+  return {
+    network: CONFIGURED_NETWORK,
+    ledgerStatus: 'unmatched',
+    inForceVersionId: null,
+    ledgerConstitution: {
+      anchor: { url: 'https://example.test/constitution', hash },
+      guardrailsScriptHash: null,
+    },
+    versions: [],
+  };
+}
+
+function setSavedChoice(
+  _credential: string,
+  action: string,
+  choice: BallotEntry['choice'],
+) {
+  api.ballot = [
+    ...api.ballot.filter((entry) => entry.action !== action),
+    {
+      action,
+      choice,
+      rationale: null,
+      includeSurvey: true,
+      inBallot: true,
+      removedReason: null,
+    },
+  ];
+}
+function savedChoice(_credential: string, action: string) {
+  const entry = api.ballot.find((entry) => entry.action === action);
+  return entry?.inBallot ? entry.choice : null;
+}
+function planResponse(body: { votes: object[] }) {
+  return {
+    data: {
+      groups: [
+        {
+          size: 900,
+          maxTxSize: 16384,
+          overheadBytes: 300,
+          voteBytes: body.votes.map(() => 600 / body.votes.length),
+          feeLovelace: '200000',
+          votes: body.votes.map((vote) => ({ ...vote, survey: null })),
+        },
+      ],
+    },
+  };
+}
+const testLocks = {
+  request: async (
+    _name: string,
+    _options: unknown,
+    run: (lock: object) => unknown,
+  ) => run({}),
+};
+const originalLocks = Object.getOwnPropertyDescriptor(navigator, 'locks');
+function ballotBuild(body: { votes: object[] }) {
+  const response = planResponse(body);
+  return {
+    data: {
+      remaining: 7,
+      groups: response.data.groups.map((group) => ({
+        ...group,
+        draft: {
+          mode: 'sponsored',
+          txHash: hash(100),
+          unsignedTx: 'cafe',
+          feeLovelace: '200000',
+        },
+      })),
+    },
+  };
+}
+beforeEach(() => {
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: testLocks,
+  });
+  api.ballot = [];
+  api.put.mockImplementation(async (url: string, value: object) => {
+    const action = decodeURIComponent(url.split('/').at(-1)!);
+    api.ballot = [
+      ...api.ballot.filter((entry) => entry.action !== action),
+      { action, ...value, removedReason: null } as BallotEntry,
+    ];
+    return { data: { entries: api.ballot } };
+  });
+  api.post.mockImplementation(async (url: string, body) => {
+    if (url.endsWith('/plan')) return planResponse(body);
+    if (url.endsWith('/build-ballot')) return ballotBuild(body);
+    if (url.endsWith('/remove')) {
+      const action = decodeURIComponent(url.split('/').at(-2)!);
+      api.ballot = api.ballot.map((entry) =>
+        entry.action === action &&
+        entry.choice === body.choice &&
+        entry.includeSurvey === body.includeSurvey &&
+        entry.inBallot === body.inBallot &&
+        JSON.stringify(entry.rationale) === JSON.stringify(body.rationale)
+          ? { ...entry, inBallot: false }
+          : entry,
+      );
+      return { data: { entries: api.ballot } };
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+  api.get.mockImplementation((url: string) => {
+    if (url === '/voting-center/ballot')
+      return Promise.resolve({ data: { entries: api.ballot } });
+    if (url === '/constitution')
+      return Promise.resolve({ data: constitutionHistory() });
+    if (url === '/auth/governance/session')
+      return api.session
+        ? Promise.resolve({ data: api.session })
+        : Promise.reject(failed(401));
+    if (url === '/auth/governance/roles') return Promise.resolve({ data: [] });
+    if (url === '/voting-center/role-votes/queue')
+      return Promise.resolve({ data: { actions: queue.actions } });
+    if (url === '/voting-center/queue') return Promise.resolve({ data: queue });
+    if (url.endsWith('/review')) return Promise.resolve({ data: review });
+    return Promise.reject(new Error(`unexpected ${url}`));
+  });
+});
+afterEach(() => {
+  if (originalLocks) Object.defineProperty(navigator, 'locks', originalLocks);
+  else Reflect.deleteProperty(navigator, 'locks');
+  localStorage.clear();
+  api.session = null;
+  api.owner = null;
+  api.account = null;
+  api.getNote.mockReset();
+  api.post.mockReset();
+  vi.clearAllMocks();
+});
+
+function renderPage(ui: ReactElement) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <NextIntlClientProvider
+        locale="en"
+        messages={en}
+        timeZone="UTC"
+        now={new Date('2026-12-05T00:00:00Z')}
+      >
+        {ui}
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+}
+
+test('a DRep session sees the queue closing soonest first with each status', async () => {
+  api.session = { role: 'drep', credential: drep };
+  setSavedChoice(drep, `${hash(1)}#0`, 'yes');
+  const { container } = renderPage(<VotingCenter />);
+  const table = await screen.findByRole('table', {
+    name: 'Live actions you can vote on',
+  });
+  const rows = within(table).getAllByRole('row').slice(1);
+  expect(rows.map((row) => within(row).getByRole('link').textContent)).toEqual([
+    'Action 1',
+    'Action 2',
+    'Action 3',
+  ]);
+  expect(within(rows[0]).getByText('Drafting')).toBeInTheDocument();
+  expect(within(rows[0]).getByText('96 of 412 signalled')).toBeInTheDocument();
+  expect(
+    within(rows[0]).getByText('Yes leads, 61.5% by headcount'),
+  ).toBeInTheDocument();
+  expect(within(rows[1]).getByText('Not started')).toBeInTheDocument();
+  expect(within(rows[1]).getByText('No signals yet')).toBeInTheDocument();
+  expect(within(rows[2]).getByText('Changed')).toBeInTheDocument();
+  expect(
+    within(rows[2]).getByText('You voted No. Your delegators now lean Yes.'),
+  ).toBeInTheDocument();
+  expect(within(rows[0]).getByRole('link')).toHaveAttribute(
+    'href',
+    `/en/voting-center/actions/${canonicalGovernanceActionId(`${hash(1)}#0`)}`,
+  );
+  expect(
+    screen.getByText(/Kijani Governance · 412 delegators/),
+  ).toBeInTheDocument();
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Review and sign' }),
+    ).toBeEnabled(),
+  );
+  await expectNoAxeViolations(container);
+});
+
+test('a signed-out visitor opens the normal account sign-in', async () => {
+  renderPage(<VotingCenter />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
+  expect(api.requestSignIn).toHaveBeenCalledOnce();
+  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('a verified delegator stays signed in without reconnecting and never reads the DRep queue', async () => {
+  api.session = { role: 'delegator', credential: 'stake_test1fixture' };
+  renderPage(<VotingCenter />);
+  expect(
+    await screen.findByText('Signed in as a delegator'),
+  ).toBeInTheDocument();
+  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+  expect(
+    api.get.mock.calls.some(([url]) => url === '/voting-center/queue'),
+  ).toBe(false);
+});
+
+test('a delegator session names the DRep and the pool their signal is shown to', async () => {
+  api.session = {
+    role: 'delegator',
+    credential: 'stake_test1fixture',
+    delegatedTo: 'drep1yfixture',
+    drepName: 'Kijani Governance',
+    pool: { id: 'pool1fixture', name: 'Baobab Stake Pool', ticker: 'BAOB' },
+  };
+  renderPage(<VotingCenter />);
+  expect(
+    await screen.findByText(
+      'Your signal is shown to your DRep, Kijani Governance, and your pool, BAOB.',
+    ),
+  ).toBeVisible();
+  expect(screen.getByText('Signed in as a delegator')).toBeInTheDocument();
+});
+
+const reward = `e${CONFIGURED_NETWORK_ID}${'11'.repeat(28)}`;
+const stake = addressHexToBech32(reward);
+const governanceChallenge = {
+  challengeId: 'fixture-challenge',
+  dataHex: 'aabb',
+  networkId: CONFIGURED_NETWORK_ID,
+};
+
+function stubRoleProof() {
+  api.post.mockImplementation(async (url: string, body) => ({
+    data: url.endsWith('/challenge')
+      ? { ...body, ...governanceChallenge }
+      : { role: body.role, credential: body.credential },
+  }));
+}
+
+test('a verified role from another account is ended when a different account signs in', async () => {
+  api.session = { role: 'delegator', credential: 'stake_test1previous' };
+  api.account = {
+    stake,
+    method: AuthMethod.HOT_WALLET,
+    wallet: { cip95: { signData: vi.fn() } },
+  };
+  api.delete.mockResolvedValue({});
+  renderPage(<VotingCenter />);
+  expect(
+    await screen.findByText(en.governanceSignIn.intro),
+  ).toBeInTheDocument();
+  expect(api.delete).toHaveBeenCalledOnce();
+  expect(
+    screen.queryByText('Signed in as a delegator'),
+  ).not.toBeInTheDocument();
+});
+
+test('a signed-in wallet verifies its governance role without a second connection', async () => {
+  const signData = vi.fn().mockResolvedValue({ signature: '84', key: 'a4' });
+  api.account = {
+    stake,
+    method: AuthMethod.HOT_WALLET,
+    wallet: {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getRewardAddresses: async () => [reward],
+      cip95: { signData },
+    },
+  };
+  stubRoleProof();
+  renderPage(<VotingCenter />);
+  const button = await screen.findByRole('button', {
+    name: 'Sign in as a delegator',
+  });
+  expect(api.post).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+  fireEvent.click(button);
+  expect(
+    await screen.findByText('Signed in as a delegator'),
+  ).toBeInTheDocument();
+  expect(signData).toHaveBeenCalledExactlyOnceWith(reward, 'aabb');
+  expect(api.requestSignIn).not.toHaveBeenCalled();
+});
+
+test('a wallet staked with a pool but delegated to no DRep is refused as before', async () => {
+  api.account = {
+    stake,
+    method: AuthMethod.HOT_WALLET,
+    wallet: {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getRewardAddresses: async () => [reward],
+      cip95: {
+        signData: vi.fn().mockResolvedValue({ signature: '84', key: 'a4' }),
+      },
+    },
+  };
+  api.post.mockImplementation(async (url: string, body) => {
+    if (url.endsWith('/challenge'))
+      return { data: { ...body, ...governanceChallenge } };
+    throw {
+      isAxiosError: true,
+      response: { status: 403, data: { code: 'not_delegated' } },
+    };
+  });
+  renderPage(<VotingCenter />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sign in as a delegator' }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    en.governanceSignIn.not_delegated,
+  );
+  expect(screen.getByRole('link', { name: 'Find a DRep' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('/dreps'),
+  );
+  expect(screen.queryByText(/Your signal is shown/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByText('Signed in as a delegator'),
+  ).not.toBeInTheDocument();
+});
+
+test('a Cardano Signer account can verify a DRep key offline without a browser wallet', async () => {
+  api.account = { stake, method: AuthMethod.CARDANO_SIGNER };
+  const roleDrep = drepKeyHashToBech32('11'.repeat(28));
+  api.owner = roleDrep;
+  stubRoleProof();
+  const { container } = renderPage(<VotingCenter />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sign in as a DRep' }),
+  );
+  expect(
+    await screen.findByRole('region', {
+      name: en.signedMessage.offlineCommand,
+    }),
+  ).toHaveTextContent(/--secret-key drep.skey/);
+  expect(api.post).toHaveBeenCalledExactlyOnceWith(
+    '/auth/governance/challenge',
+    { role: 'drep', credential: roleDrep },
+  );
+  expect(
+    api.get.mock.calls.some(([url]) => url === '/voting-center/queue'),
+  ).toBe(false);
+  const file = new File([], 'signature.json');
+  Object.defineProperty(file, 'text', {
+    value: async () => '{"COSE_Sign1_hex":"84","COSE_Key_hex":"a4"}',
+  });
+  fireEvent.change(container.querySelector('input[type=file]')!, {
+    target: { files: [file] },
+  });
+  expect(
+    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
+  ).toBeGreaterThan(0);
+  expect(api.get).toHaveBeenCalledWith('/voting-center/role-votes/queue');
+  expect(api.post).toHaveBeenLastCalledWith('/auth/governance/login', {
+    role: 'drep',
+    credential: roleDrep,
+    challengeId: 'fixture-challenge',
+    signature: '84',
+    signatureKey: 'a4',
+  });
+});
+
+test.each([
+  [
+    { role: 'delegator', credential: 'stake_test1fixture' },
+    'This wallet is not a registered DRep',
+  ],
+  [null, 'Sign in with a DRep key'],
+])(
+  'an action review refuses a non-DRep session (%o)',
+  async (session, title) => {
+    api.session = session;
+    const id = canonicalGovernanceActionId(`${hash(1)}#0`)!;
+    renderPage(<VotingCenterAction id={id} />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: title }),
+    ).toBeInTheDocument();
+    if (session)
+      expect(
+        screen.getByRole('link', {
+          name: 'To signal on actions as a delegator, go to the Voting Center.',
+        }),
+      ).toHaveAttribute('href', '/en/voting-center');
+    expect(
+      api.get.mock.calls.some(([url]) => String(url).includes('/review')),
+    ).toBe(false);
+  },
+);
+
+test('the review shows the action, its survey source and a sticky vote card that persists the choice on the server', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const id = canonicalGovernanceActionId(`${hash(1)}#0`)!;
+  const { container } = renderPage(<VotingCenterAction id={id} />);
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Action 1' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'The action' }),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Published by 1694.io')).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      'The action links no survey and none was pinned, so 1694.io published one. It ends with the action, at the end of epoch 613.',
+    ),
+  ).toBeInTheDocument();
+  expect(
+    await screen.findByText(
+      /DReps 67% · Constitutional Committee 66\.67%\. Stake pools do not vote on this type\./,
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/leaves the treasury: 0\.08% of/),
+  ).toBeInTheDocument();
+  const card = container.querySelector('[data-vote-card]')!;
+  expect(card.className).toContain('lg:sticky');
+  const heading = screen.getByRole('heading', { level: 2, name: 'Your vote' });
+  fireEvent.click(screen.getByRole('button', { name: 'Go to your vote' }));
+  expect(heading).toHaveFocus();
+  fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+  await vi.waitFor(() => expect(savedChoice(drep, `${hash(1)}#0`)).toBe('no'));
+  expect(
+    localStorage.getItem(`1694.votingCenter.choice.v1:${drep}:${hash(1)}#0`),
+  ).toBeNull();
+  await vi.waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
+  );
+  await expectNoAxeViolations(container);
+});
+
+test('an action review whose session check fails offers to try again instead of a sign-in', async () => {
+  api.get.mockImplementation(() => Promise.reject(failed(503)));
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(`${hash(1)}#0`)!} />,
+  );
+  expect(
+    await screen.findByText('We could not load this action'),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  expect(screen.queryByText('Sign in with a DRep key')).not.toBeInTheDocument();
+});
+
+test('a Voting Center whose session check fails offers to try again instead of a sign-in', async () => {
+  api.get.mockImplementation(() => Promise.reject(failed(503)));
+  renderPage(<VotingCenter />);
+  expect(
+    await screen.findByText('We could not load the live actions'),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+});
+
+test('a queue that fails to load can be read again', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const read = api.get.getMockImplementation()!;
+  let refuse = true;
+  api.get.mockImplementation((url: string) =>
+    url === '/voting-center/queue' && refuse
+      ? Promise.reject(failed(503))
+      : read(url),
+  );
+  renderPage(<VotingCenter />);
+  expect(
+    await screen.findByText('We could not load the live actions'),
+  ).toBeInTheDocument();
+  refuse = false;
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(
+    await screen.findByRole('table', { name: 'Live actions you can vote on' }),
+  ).toBeInTheDocument();
+});
+
+test('an empty queue says so and links to the DRep profile', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const read = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url === '/voting-center/queue'
+      ? Promise.resolve({ data: { ...queue, actions: [] } })
+      : read(url),
+  );
+  renderPage(<VotingCenter />);
+  expect(
+    await screen.findByRole('heading', { level: 2, name: 'No live actions' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: 'Open my DRep profile' }),
+  ).toHaveAttribute('href', `/en/dreps/${drep}`);
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+});
+
+test('a review of an action that is no longer live shows it as closed', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const read = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url.endsWith('/review') ? Promise.reject(failed(404)) : read(url),
+  );
+  const id = canonicalGovernanceActionId(`${hash(1)}#0`)!;
+  renderPage(<VotingCenterAction id={id} />);
+  expect(await screen.findByText('This action is closed')).toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: 'Read the full action' }),
+  ).toHaveAttribute('href', expect.stringContaining(id));
+  expect(
+    screen.getByRole('link', { name: 'Back to the queue' }),
+  ).toHaveAttribute('href', '/en/voting-center');
+  expect(
+    screen.queryByRole('button', { name: 'Try again' }),
+  ).not.toBeInTheDocument();
+});
+
+test('signing out shows the sign-in; a failed sign-out keeps what the server still holds', async () => {
+  api.session = { role: 'drep', credential: drep };
+  api.delete.mockRejectedValueOnce(failed(503));
+  renderPage(<VotingCenter />);
+  await screen.findByRole('table', { name: 'Live actions you can vote on' });
+  const sessionReads = () =>
+    api.get.mock.calls.filter(([url]) => url === '/auth/governance/session')
+      .length;
+  expect(sessionReads()).toBe(1);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Sign out / switch wallet' }),
+  );
+  await vi.waitFor(() => expect(sessionReads()).toBe(2));
+  expect(
+    screen.getByRole('table', { name: 'Live actions you can vote on' }),
+  ).toBeInTheDocument();
+  api.delete.mockResolvedValueOnce({});
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Sign out / switch wallet' }),
+  );
+  expect(
+    await screen.findByRole('button', { name: 'Sign in' }),
+  ).toBeInTheDocument();
+});
+
+test('reopens the draft from the queue and uploads only the reviewed bytes before the separate vote', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  const id = canonicalGovernanceActionId(ref)!;
+  const page = <VotingCenterAction id={id} rationale />;
+  const text = '**Yes**, because the benefits are clear. 日本語';
+  const first = renderPage(page);
+  fireEvent.input(await screen.findByRole('textbox', { name: 'Rationale' }), {
+    target: { value: text },
+  });
+  expect(screen.getByText('Draft saved on this device.')).toBeInTheDocument();
+  first.unmount();
+  const queuePage = renderPage(<VotingCenter />);
+  expect(await screen.findAllByText('Rationale draft')).not.toHaveLength(0);
+  queuePage.unmount();
+  const review = renderPage(<VotingCenterAction id={id} />);
+  expect(
+    await screen.findByRole('link', { name: 'Edit rationale' }),
+  ).toHaveAttribute('href', `/en/voting-center/actions/${id}/rationale`);
+  review.unmount();
+  const reopened = renderPage(page);
+  expect(await screen.findByRole('textbox', { name: 'Rationale' })).toHaveValue(
+    text,
+  );
+  expect(
+    screen.getByRole('heading', {
+      name: 'Check the action against the Constitution',
+    }),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Review rationale' }),
+  ).toHaveFocus();
+  expect(
+    screen.getByText('A rationale is public and cannot be withdrawn'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Yes', { selector: 'strong' })).toBeVisible();
+  expect(api.post).not.toHaveBeenCalled();
+  await expectNoAxeViolations(reopened.container);
+  const ipfs = `ipfs://bafy${'a'.repeat(55)}`;
+  api.post
+    .mockRejectedValueOnce(failed(502))
+    .mockResolvedValueOnce({ data: { url: ipfs } });
+  fireEvent.click(screen.getByRole('button', { name: 'Publish to IPFS' }));
+  expect(await screen.findByText(/Could not publish the file/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit rationale' }));
+  expect(screen.getByRole('textbox', { name: 'Rationale' })).toHaveValue(text);
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Publish to IPFS' }),
+  );
+  expect(
+    await screen.findByRole('heading', { name: 'Rationale published to IPFS' }),
+  ).toBeVisible();
+  const bytes = api.post.mock.calls[0][1].metadataText as string;
+  const digest = blake2bHex(bytes, undefined, 32);
+  expect(JSON.parse(bytes).body.comment).toBe(text);
+  expect(screen.getByText(digest)).toBeVisible();
+  expect(api.post).toHaveBeenCalledTimes(2);
+  for (const [url, body] of api.post.mock.calls) {
+    expect(url).toBe(
+      `/voting-center/actions/${encodeURIComponent(ref)}/rationale`,
+    );
+    expect(body).toEqual({ credential: drep, metadataText: bytes });
+  }
+  const scope = {
+    credential: drep,
+    actionRef: ref,
+    network: CONFIGURED_NETWORK_ID,
+  };
+  const anchor = readPublishedRationaleAnchor(scope);
+  expect(anchor).not.toBeNull();
+  const nextVote = drepVote({
+    drepKeyHashHex: 'a'.repeat(56),
+    govActionTxHash: hash(1),
+    govActionIndex: 0,
+    choice: 'yes',
+    anchor: anchor!,
+  });
+  expect(nextVote.votingProcedure.anchor).toEqual({
+    anchorUrl: ipfs,
+    anchorDataHash: digest,
+  });
+  reopened.unmount();
+  renderPage(page);
+  expect(await screen.findByText(ipfs)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit rationale' }));
+  fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
+    target: { value: text + '!' },
+  });
+  expect(readPublishedRationaleAnchor(scope)).toBeNull();
+});
+
+test('a private note copy stays local and requires acknowledgement after reopening', async () => {
+  const owner = drepKeyHashToBech32('7'.repeat(56));
+  api.owner = owner;
+  api.session = { role: 'drep', credential: owner };
+  const id = canonicalGovernanceActionId(`${hash(1)}#0`)!;
+  api.getNote.mockResolvedValue({
+    id: 8,
+    title: 'Private note',
+    sharing: 'myself',
+    text: 'Private Markdown',
+    imagesRemoved: 1,
+  });
+  const first = renderPage(<VotingCenterAction id={id} rationale />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Use one of your notes' }),
+  );
+  const privateNote = await screen.findByRole('radio', {
+    name: /Private note/,
+  });
+  expect(privateNote).toHaveAccessibleName(/Only you can see it/);
+  fireEvent.click(privateNote);
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(
+    await screen.findByText(/One image in the note is not included/),
+  ).toBeVisible();
+  expect(screen.getByRole('textbox', { name: 'Rationale' })).toHaveValue(
+    'Private Markdown',
+  );
+  expect(api.post).not.toHaveBeenCalled();
+  expect(Object.values(localStorage).join('')).not.toContain('Private note');
+  first.unmount();
+  renderPage(<VotingCenterAction id={id} rationale />);
+  expect(await screen.findByRole('textbox', { name: 'Rationale' })).toHaveValue(
+    'Private Markdown',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const publish = await screen.findByRole('button', {
+    name: 'Publish to IPFS',
+  });
+  expect(publish).toBeDisabled();
+  fireEvent.click(
+    screen.getByRole('checkbox', {
+      name: 'I understand that this text will be public.',
+    }),
+  );
+  expect(publish).toBeEnabled();
+});
+
+test('a blank device draft still offers Add rationale', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  saveRationaleDraft(
+    { credential: drep, actionRef: ref, network: CONFIGURED_NETWORK_ID },
+    { text: '  \n ', privateSource: false, publication: null },
+  );
+  renderPage(<VotingCenterAction id={canonicalGovernanceActionId(ref)!} />);
+  expect(
+    await screen.findByRole('link', { name: 'Add rationale' }),
+  ).toBeInTheDocument();
+});
+
+test.each(['local', 'server'])(
+  'a declined vote preserves the %s rationale and does not send',
+  async (origin) => {
+    const credential = drep;
+    const identity = vi
+      .spyOn(governanceSession, 'readGovernanceIdentity')
+      .mockResolvedValue({ role: 'drep', credential });
+    api.session = { role: 'drep', credential };
+    const actionRef = `${hash(1)}#0`;
+    const scope = { credential, actionRef, network: CONFIGURED_NETWORK_ID };
+    const publication = { url: `ipfs://bafy${'a'.repeat(55)}`, hash: hash(4) };
+    if (origin === 'local')
+      saveRationaleDraft(scope, {
+        text: 'Already published',
+        privateSource: false,
+        publication,
+      });
+    else {
+      setSavedChoice(credential, actionRef, 'yes');
+      api.ballot[0].rationale = publication;
+    }
+    const get = api.get.getMockImplementation()!;
+    const survey = { txHash: hash(7), index: 0, source: 'linked' };
+    api.get.mockImplementation((url) =>
+      url.endsWith('/vote')
+        ? Promise.resolve({
+            data: {
+              survey,
+              sponsorship: { available: true, used: 3, limit: 10 },
+            },
+          })
+        : get(url),
+    );
+    const signTx = vi.fn().mockRejectedValue({ code: 2 });
+    vi.stubGlobal('cardano', {
+      fixture: {
+        name: 'Fixture',
+        enable: vi.fn().mockResolvedValue({
+          getNetworkId: async () => CONFIGURED_NETWORK_ID,
+          cip95: {
+            getPubDRepKey: async () => '23'.repeat(32),
+            signData: vi.fn(),
+          },
+          signTx,
+        }),
+      },
+    });
+    api.post.mockResolvedValue({
+      data: {
+        mode: 'sponsored',
+        txHash: hash(8),
+        unsignedTx: 'cafe',
+        feeLovelace: '173123',
+      },
+    });
+    try {
+      renderPage(
+        <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+      );
+      fireEvent.click(await screen.findByRole('radio', { name: 'Yes' }));
+      await vi.waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Vote now' }));
+      expect(
+        await screen.findByRole('checkbox', { name: /also answer/i }),
+      ).toBeChecked();
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Prepare transaction' }),
+      );
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Sign and submit' }),
+      );
+      expect(
+        await screen.findByText('You declined in your wallet'),
+      ).toBeVisible();
+      expect(signTx).toHaveBeenCalledExactlyOnceWith('cafe', true);
+      expect(api.post).toHaveBeenCalledWith(expect.stringMatching(/\/vote$/), {
+        credential,
+        choice: 'yes',
+        rationale: publication,
+        survey,
+        fee: { mode: 'sponsored' },
+      });
+      expect(readRationaleDraft(scope)?.publication).toEqual(
+        origin === 'local' ? publication : undefined,
+      );
+      expect(savedChoice(credential, actionRef)).toBe('yes');
+    } finally {
+      identity.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  },
+);
+
+test('an uncertain submission survives reopening, checks only its original hash, and unlocks re-voting after confirmation', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const actionRef = `${hash(1)}#0`;
+  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
+  const original = hash(8);
+  writeVoteReceipt(scope, {
+    hash: original,
+    survey: true,
+    choice: 'yes',
+    accepted: false,
+    signedAt: Date.now(),
+  });
+  const get = api.get.getMockImplementation()!;
+  let resolveLookup!: (value: {
+    data: { txHash: string; state: string };
+  }) => void;
+  const lookup = vi
+    .fn()
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLookup = resolve;
+        }),
+    )
+    .mockResolvedValue({ data: { txHash: original, state: 'confirmed' } });
+  api.get.mockImplementation((url) =>
+    url.startsWith('/voting-center/fees/') ? lookup(url) : get(url),
+  );
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'View vote submission' }),
+  );
+  expect(
+    await screen.findByText('Checking whether your vote was submitted'),
+  ).toBeVisible();
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 46_000);
+  try {
+    await act(async () =>
+      resolveLookup({ data: { txHash: original, state: 'pending' } }),
+    );
+  } finally {
+    clock.mockRestore();
+  }
+  fireEvent.click(await screen.findByRole('button', { name: 'Check again' }));
+  expect(
+    await screen.findByText('Recorded vote and survey answer: Yes.'),
+  ).toBeVisible();
+  expect(lookup.mock.calls).toEqual([
+    [`/voting-center/fees/${original}`],
+    [`/voting-center/fees/${original}`],
+  ]);
+  expect(api.post).not.toHaveBeenCalled();
+  const dialog = screen.getByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Change your vote' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+  await vi.waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
+  );
+});
+
+test.each([
+  ['submitted', { data: { txHash: hash(8), state: 'submitted' } }],
+  ['missing', failed(404)],
+])(
+  'a %s submission past its TTL clears the receipt so the DRep can vote again',
+  async (_, lookup) => {
+    api.session = { role: 'drep', credential: drep };
+    const actionRef = `${hash(1)}#0`;
+    const scope = {
+      credential: drep,
+      actionRef,
+      network: CONFIGURED_NETWORK_ID,
+    };
+    writeVoteReceipt(scope, {
+      hash: hash(8),
+      survey: false,
+      choice: 'yes',
+      accepted: true,
+      signedAt: Date.now() - 16 * 60_000,
+    });
+    const get = api.get.getMockImplementation()!;
+    api.get.mockImplementation((url) => {
+      if (url.startsWith('/voting-center/fees/'))
+        return 'data' in lookup
+          ? Promise.resolve(lookup)
+          : Promise.reject(lookup);
+      if (url.endsWith('/vote'))
+        return Promise.resolve({
+          data: {
+            survey: null,
+            sponsorship: { available: true, used: 0, limit: 10 },
+          },
+        });
+      return get(url);
+    });
+    renderPage(
+      <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'View vote submission' }),
+    );
+    expect(
+      await screen.findByText('Your earlier vote did not reach the chain'),
+    ).toBeVisible();
+    expect(readVoteReceipt(scope)).toBeNull();
+    expect(
+      await screen.findByRole('button', { name: 'Prepare transaction' }),
+    ).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+  },
+);
+
+test('a submission the server reports as expired clears the receipt before the local window ends', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const actionRef = `${hash(1)}#0`;
+  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
+  writeVoteReceipt(scope, {
+    hash: hash(8),
+    survey: false,
+    choice: 'yes',
+    accepted: true,
+    signedAt: Date.now() - 8 * 60_000,
+  });
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url) => {
+    if (url.startsWith('/voting-center/fees/'))
+      return Promise.resolve({ data: { txHash: hash(8), state: 'expired' } });
+    if (url.endsWith('/vote'))
+      return Promise.resolve({
+        data: {
+          survey: null,
+          sponsorship: { available: true, used: 0, limit: 10 },
+        },
+      });
+    return get(url);
+  });
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'View vote submission' }),
+  );
+  expect(
+    await screen.findByText('Your earlier vote did not reach the chain'),
+  ).toBeVisible();
+  expect(readVoteReceipt(scope)).toBeNull();
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('a recent unconfirmed submission stays uncertain instead of expiring', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const actionRef = `${hash(1)}#0`;
+  const scope = { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID };
+  writeVoteReceipt(scope, {
+    hash: hash(8),
+    survey: false,
+    choice: 'yes',
+    accepted: false,
+    signedAt: Date.now() - 60_000,
+  });
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url) =>
+    url.startsWith('/voting-center/fees/')
+      ? Promise.reject(failed(404))
+      : get(url),
+  );
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'View vote submission' }),
+  );
+  expect(
+    await screen.findByText('Checking whether your vote was submitted'),
+  ).toBeVisible();
+  expect(readVoteReceipt(scope)?.hash).toBe(hash(8));
+});
+
+test('declining group two preserves five confirmed votes and retries only the final three', async () => {
+  const credential = drep;
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential });
+  const signTx = vi
+    .fn()
+    .mockResolvedValueOnce('cafe')
+    .mockRejectedValueOnce({ code: 2 })
+    .mockResolvedValueOnce('cafe');
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Fixture', enable: async () => ({ signTx }) },
+  });
+  api.session = { role: 'drep', credential };
+  const actions = Array.from({ length: 8 }, (_, i) =>
+    action(i + 1, { closesAt: null }),
+  );
+  actions.forEach(({ action }) => setSavedChoice(credential, action, 'yes'));
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) => {
+    if (url.endsWith('/queue'))
+      return Promise.resolve({ data: { ...queue, actions } });
+    if (url.includes('/fees/'))
+      return Promise.resolve({
+        data: { txHash: url.split('/').at(-1), state: 'confirmed' },
+      });
+    return get(url);
+  });
+  const built: string[][] = [];
+  const submitted: string[] = [];
+  api.post.mockImplementation(async (url, body) => {
+    if (url.endsWith('/plan') || url.endsWith('/build-ballot')) {
+      const votes = body.votes.map((vote: object) => ({
+        ...vote,
+        survey: null,
+      }));
+      return {
+        data: {
+          remaining: 7,
+          groups: [votes.slice(0, 5), votes.slice(5)]
+            .filter((group) => group.length)
+            .map((group, i) => ({
+              votes: group,
+              ...(url.endsWith('/build-ballot')
+                ? {
+                    draft: {
+                      mode: 'sponsored',
+                      txHash: hash(
+                        100 +
+                          built.push(
+                            group.map(
+                              ({ action }: { action: string }) => action,
+                            ),
+                          ),
+                      ),
+                      unsignedTx: 'cafe',
+                      feeLovelace: '290000',
+                    },
+                  }
+                : {}),
+              overheadBytes: 102,
+              voteBytes: group.map(() => 100),
+              size: i ? 9478 : 15902,
+              maxTxSize: 16384,
+              feeLovelace: '290000',
+            })),
+        },
+      };
+    }
+    if (url.endsWith('/remove')) {
+      const action = decodeURIComponent(url.split('/').at(-2)!);
+      api.ballot = api.ballot.map((entry) =>
+        entry.action === action &&
+        entry.choice === body.choice &&
+        entry.includeSurvey === body.includeSurvey &&
+        entry.inBallot === body.inBallot &&
+        JSON.stringify(entry.rationale) === JSON.stringify(body.rationale)
+          ? { ...entry, inBallot: false }
+          : entry,
+      );
+      return { data: { entries: api.ballot } };
+    }
+    if (url.endsWith('/submit')) {
+      submitted.push(body.txHash);
+      return { data: { txHash: body.txHash, state: 'submitted' } };
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+  try {
+    const { container } = renderPage(<VotingCenter />);
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Review and sign' }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign all transactions' }),
+    );
+    expect(await screen.findByText('Declined — not sent')).toBeVisible();
+    expect(await screen.findByText('Confirmed')).toBeVisible();
+    expect(
+      actions.map(({ action }) => savedChoice(credential, action)),
+    ).toEqual([null, null, null, null, null, 'yes', 'yes', 'yes']);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Review unsent votes' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign all transactions' }),
+    );
+    expect(await screen.findByText('Confirmed')).toBeVisible();
+    const refs = actions.map(({ action }) => action);
+    expect(built).toEqual([refs.slice(0, 5), refs.slice(5), refs.slice(5)]);
+    expect(submitted).toEqual([hash(101), hash(103)]);
+    await expectNoAxeViolations(container);
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('a confirmed transaction reads as confirmed even when the ballot cannot be updated, and review counts votes, not transactions', async () => {
+  const credential = drep;
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential });
+  vi.stubGlobal('cardano', {
+    fixture: {
+      name: 'Fixture',
+      enable: async () => ({ signTx: vi.fn().mockResolvedValue('cafe') }),
+    },
+  });
+  api.session = { role: 'drep', credential };
+  const actions = [
+    action(1, { closesAt: null }),
+    action(2, { closesAt: null }),
+  ];
+  actions.forEach(({ action }) => setSavedChoice(credential, action, 'yes'));
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) => {
+    if (url.endsWith('/queue'))
+      return Promise.resolve({ data: { ...queue, actions } });
+    if (url.includes('/fees/'))
+      return Promise.resolve({
+        data: { txHash: url.split('/').at(-1), state: 'confirmed' },
+      });
+    return get(url);
+  });
+  const removals: string[] = [];
+  api.post.mockImplementation(async (url, body) => {
+    if (url.endsWith('/plan')) return planResponse(body);
+    if (url.endsWith('/remove')) {
+      removals.push(decodeURIComponent(url.split('/').at(-2)!));
+      throw failed(503);
+    }
+    if (url.endsWith('/build-ballot')) return ballotBuild(body);
+    if (url.endsWith('/submit'))
+      return { data: { txHash: body.txHash, state: 'submitted' } };
+    throw new Error(`unexpected ${url}`);
+  });
+  try {
+    renderPage(<VotingCenter />);
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Review and sign' }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+    expect(await screen.findByText('2 actions selected')).toBeVisible();
+    expect(screen.queryByText(/0 transactions/)).not.toBeInTheDocument();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    const group = await vi.waitFor(() => {
+      const found = document.querySelector('[data-batch-group="1"]');
+      if (!(found instanceof HTMLElement)) throw new Error('no group');
+      return found;
+    });
+    expect(within(group).getAllByRole('listitem')).toHaveLength(2);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign all transactions' }),
+    );
+    expect(await screen.findByText('Confirmed')).toBeVisible();
+    expect(removals.sort()).toEqual(actions.map(({ action }) => action).sort());
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('a vote sent elsewhere after review drops out of the unsent batch instead of blocking it', async () => {
+  const credential = drep;
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential });
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Fixture', enable: async () => ({ signTx: vi.fn() }) },
+  });
+  api.session = { role: 'drep', credential };
+  const actions = [1, 2].map((i) => action(i, { closesAt: null }));
+  actions.forEach(({ action }) => setSavedChoice(credential, action, 'yes'));
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url.endsWith('/queue')
+      ? Promise.resolve({ data: { ...queue, actions } })
+      : get(url),
+  );
+  const planned: string[][] = [];
+  api.post.mockImplementation(async (url, body) => {
+    if (url.endsWith('/plan')) return planResponse(body);
+    if (url.endsWith('/build-ballot')) {
+      planned.push(body.votes.map(({ action }: { action: string }) => action));
+      return ballotBuild(body);
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+  try {
+    renderPage(<VotingCenter />);
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Review and sign' }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    await screen.findByRole('button', { name: 'Sign all transactions' });
+    writeVoteReceipt(
+      {
+        credential,
+        actionRef: actions[0].action,
+        network: CONFIGURED_NETWORK_ID,
+      },
+      {
+        hash: hash(77),
+        choice: 'yes',
+        survey: false,
+        accepted: false,
+        signedAt: Date.now(),
+      },
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign all transactions' }),
+    );
+    expect(await screen.findByRole('alert')).toBeVisible();
+    await screen.findByRole('button', { name: 'Sign all transactions' });
+    expect(planned).toEqual([
+      actions.map(({ action }) => action),
+      [actions[1].action],
+    ]);
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('marks and clears items, saves them locally, and publishes only the opted-in marks in checklist order', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  const id = canonicalGovernanceActionId(ref)!;
+  const page = <VotingCenterAction id={id} rationale />;
+  const first = renderPage(page);
+  const card = await screen.findByRole('region', {
+    name: 'Check the action against the Constitution',
+  });
+  const group = within(card).getByRole('group', { name: /links its document/ });
+  const yes = within(group).getByRole('button', { name: 'Yes' });
+  const no = within(group).getByRole('button', { name: 'No' });
+  fireEvent.click(yes);
+  expect(yes).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(no);
+  expect(yes).toHaveAttribute('aria-pressed', 'false');
+  expect(no).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(no);
+  expect(no).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(
+    within(
+      within(card).getByRole('group', { name: /independent audits/ }),
+    ).getByRole('button', { name: 'No' }),
+  );
+  fireEvent.input(
+    within(card).getByRole('textbox', { name: /independent audits/ }),
+    { target: { value: 'I asked for an auditor.' } },
+  );
+  fireEvent.click(yes);
+  fireEvent.input(
+    within(card).getByRole('textbox', { name: /supporting material/ }),
+    { target: { value: 'Unmarked comment stays private.' } },
+  );
+  expect(
+    within(card).getByText('2 of 10 marked · 1 yes · 1 no · 0 not sure'),
+  ).toBeVisible();
+  expect(
+    within(card).getByRole('link', { name: /^Article II, Section 6\.1/ }),
+  ).toHaveAttribute(
+    'href',
+    `${CONFIGURED_NETWORK === 'preview' ? 'https://www.1694.io' : ''}/en/learn/cardano-governance-constitution?version=2.4#article-ii-section-6`,
+  );
+  expect(api.post).not.toHaveBeenCalled();
+  first.unmount();
+  renderPage(page);
+  const include = await screen.findByRole('checkbox', {
+    name: 'Add the checklist to my rationale',
+  });
+  expect(include).not.toBeChecked();
+  expect(
+    screen.getByRole('textbox', { name: /independent audits/ }),
+  ).toHaveValue('I asked for an auditor.');
+  fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
+    target: { value: 'My vote rationale.' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  await screen.findByRole('heading', { name: 'Review rationale' });
+  expect(
+    screen.queryByText(/Constitutionality checklist:/),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit rationale' }));
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: 'Add the checklist to my rationale' }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Review rationale' }));
+  expect(
+    await screen.findByText(/Constitutionality checklist: my own reading/),
+  ).toBeVisible();
+  expect(
+    screen.getByText(/I asked for an auditor/, { selector: 'li' }),
+  ).toBeVisible();
+  const url = `ipfs://bafy${'a'.repeat(55)}`;
+  api.post.mockResolvedValue({ data: { url } });
+  fireEvent.click(screen.getByRole('button', { name: 'Publish to IPFS' }));
+  await screen.findByRole('heading', { name: 'Rationale published to IPFS' });
+  expect(api.post).toHaveBeenCalledTimes(1);
+  const [endpoint, body] = api.post.mock.calls[0];
+  expect(endpoint).toMatch(/\/rationale$/);
+  expect(JSON.parse(body.metadataText).body.comment).toBe(
+    [
+      'My vote rationale.',
+      '',
+      'Constitutionality checklist: my own reading, checklist version 1, Constitution in force since epoch 609.',
+      '- Yes: The action links its document by URL and hash, and the document is the one on chain (Article II, Section 6.1)',
+      '- No: It sets aside ada for periodic independent audits and oversight metrics (Article II, Section 7.4) My comment: I asked for an auditor.',
+    ].join('\n'),
+  );
+  expect(
+    readPublishedRationaleAnchor({
+      actionRef: ref,
+      credential: drep,
+      network: CONFIGURED_NETWORK_ID,
+    })?.anchorDataHash,
+  ).toBe(blake2bHex(body.metadataText as string, undefined, 32));
+});
+
+test('allows retrying constitution status, keeps mismatched-version marks and rejects overlong included content', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const get = api.get.getMockImplementation()!;
+  let first = true;
+  api.get.mockImplementation((url: string) => {
+    if (url !== '/constitution') return get(url);
+    if (first) {
+      first = false;
+      return Promise.reject(failed(503));
+    }
+    return Promise.resolve({ data: constitutionHistory(hash(9)) });
+  });
+  const ref = `${hash(1)}#0`;
+  const scope = {
+    actionRef: ref,
+    credential: drep,
+    network: CONFIGURED_NETWORK_ID,
+  };
+  saveRationaleDraft(scope, {
+    text: 'My rationale.',
+    privateSource: false,
+    publication: null,
+    checklist: {
+      version: 1,
+      actionType: 'treasury-withdrawal',
+      include: true,
+      answers: {
+        'common.anchor': { mark: 'unsure', comment: 'x'.repeat(201) },
+      },
+    },
+  });
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(ref)!} rationale />,
+  );
+  expect(
+    await screen.findByText(/Could not check which Constitution/),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(
+    await screen.findByText(/The Constitution changed since you marked this/),
+  ).toBeVisible();
+  const group = screen.getByRole('group', { name: /links its document/ });
+  expect(
+    within(group).getByRole('button', { name: 'Not sure' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText(/This comment is 201 characters/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    /Shorten the marked checklist comments/,
+  );
+  fireEvent.input(screen.getByRole('textbox', { name: /links its document/ }), {
+    target: { value: 'x'.repeat(200) },
+  });
+  fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
+    target: { value: 'x'.repeat(10_000) },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByRole('alert')).toHaveTextContent(/10,000/);
+  expect(readRationaleDraft(scope)?.checklist?.version).toBe(1);
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('shows saved checklist marks and comments read only after the action closes', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url.endsWith('/review') ? Promise.reject(failed(404)) : get(url),
+  );
+  const ref = `${hash(1)}#0`;
+  const id = canonicalGovernanceActionId(ref)!;
+  saveRationaleDraft(
+    { actionRef: ref, credential: drep, network: CONFIGURED_NETWORK_ID },
+    {
+      text: '',
+      privateSource: false,
+      publication: null,
+      checklist: {
+        version: 1,
+        actionType: 'info',
+        include: true,
+        answers: {
+          'common.anchor': { mark: 'yes', comment: 'Saved comment.' },
+        },
+      },
+    },
+  );
+  const action = renderPage(<VotingCenterAction id={id} />);
+  expect(
+    await screen.findByRole('link', { name: 'Read saved checklist' }),
+  ).toHaveAttribute('href', `/en/voting-center/actions/${id}/rationale`);
+  action.unmount();
+  renderPage(<VotingCenterAction id={id} rationale />);
+  expect(await screen.findByText(/The checklist is read only/)).toBeVisible();
+  expect(screen.getByText('Saved comment.')).toBeVisible();
+  expect(
+    screen.getByText('1 of 3 marked · 1 yes · 0 no · 0 not sure'),
+  ).toBeVisible();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+});
+
+test('a newer server ballot invalidates a reviewed plan before any wallet signature is requested', async () => {
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential: drep });
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Fixture', enable: async () => ({ signTx: vi.fn() }) },
+  });
+  api.session = { role: 'drep', credential: drep };
+  setSavedChoice(drep, queue.actions[0].action, 'yes');
+  try {
+    renderPage(<VotingCenter />);
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Review and sign' }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    await screen.findByRole('button', { name: 'Sign all transactions' });
+    api.ballot = api.ballot.map((entry) => ({ ...entry, choice: 'no' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign all transactions' }),
+    );
+    expect(await screen.findByRole('alert')).toBeVisible();
+    await screen.findByRole('button', { name: 'Sign all transactions' });
+    expect(
+      api.post.mock.calls.filter(([url]) => url.endsWith('/build-ballot')),
+    ).toHaveLength(2);
+    expect(api.post.mock.calls.some(([url]) => url.endsWith('/submit'))).toBe(
+      false,
+    );
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('confirming an older single vote does not remove a newer rationale on the same saved choice', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const actionRef = queue.actions[0].action;
+  const oldAnchor = { url: `ipfs://bafy${'a'.repeat(55)}`, hash: hash(4) };
+  const newAnchor = { url: `ipfs://bafy${'b'.repeat(55)}`, hash: hash(5) };
+  setSavedChoice(drep, actionRef, 'yes');
+  api.ballot[0].rationale = newAnchor;
+  writeVoteReceipt(
+    { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID },
+    {
+      hash: hash(88),
+      choice: 'yes',
+      survey: true,
+      accepted: true,
+      signedAt: Date.now(),
+      ballot: {
+        choice: 'yes',
+        rationale: oldAnchor,
+        includeSurvey: true,
+        inBallot: true,
+      },
+    },
+  );
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url.startsWith('/voting-center/fees/')
+      ? Promise.resolve({ data: { txHash: hash(88), state: 'confirmed' } })
+      : get(url),
+  );
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'View vote submission' }),
+  );
+  expect(
+    await screen.findByText('Recorded vote and survey answer: Yes.'),
+  ).toBeVisible();
+  await vi.waitFor(() =>
+    expect(api.post).toHaveBeenCalledWith(
+      expect.stringMatching(/\/remove$/),
+      expect.objectContaining({ rationale: oldAnchor }),
+      expect.any(Object),
+    ),
+  );
+  expect(api.ballot[0]).toMatchObject({ inBallot: true, rationale: newAnchor });
+});
+
+test('a verified committee role sees the member roster below its ballot, but not on the rationale page', async () => {
+  api.session = { role: 'committee', credential: 'cc_hot1fixture' };
+  const ref = `${hash(1)}#0`;
+  const id = canonicalGovernanceActionId(ref)!;
+  const route = `/voting-center/actions/${encodeURIComponent(ref)}/committee-review`;
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url === route
+      ? Promise.resolve({
+          data: {
+            epoch: 612,
+            threshold: { kind: 'not-required' },
+            counts: { yes: 0, no: 0, abstain: 0 },
+            members: [
+              {
+                credential: 'cc_cold1fixture',
+                own: true,
+                name: null,
+                vote: null,
+              },
+            ],
+          },
+        })
+      : get(url),
+  );
+  const action = renderPage(<VotingCenterAction id={id} />);
+  expect(
+    await screen.findByRole('table', { name: 'Committee members’ votes' }),
+  ).toHaveTextContent('cc_cold1fixture');
+  expect(
+    screen.queryByRole('link', { name: 'Edit rationale' }),
+  ).not.toBeInTheDocument();
+  expect(api.get.mock.calls.some(([url]) => url.endsWith('/review'))).toBe(
+    false,
+  );
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Voting Center' }),
+  ).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  action.unmount();
+  const reads = api.get.mock.calls.filter(([url]) => url === route).length;
+  renderPage(<VotingCenterAction id={id} rationale />);
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Voting Center' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('table', { name: 'Committee members’ votes' }),
+  ).not.toBeInTheDocument();
+  expect(api.get.mock.calls.filter(([url]) => url === route)).toHaveLength(
+    reads,
+  );
+});
+
+test('leaves out the delegator count while the gateway cannot give it', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const saved = queue.drep;
+  queue.drep = { ...saved, delegators: null as unknown as number };
+  try {
+    renderPage(<VotingCenter />);
+    const table = await screen.findByRole('table', {
+      name: 'Live actions you can vote on',
+    });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(
+      within(rows[0]).getByText('96 delegators signalled'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Kijani Governance · .+ delegated to you$/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/412/)).toBeNull();
+  } finally {
+    queue.drep = saved;
+  }
+});

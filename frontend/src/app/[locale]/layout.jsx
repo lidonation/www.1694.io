@@ -1,22 +1,18 @@
-import { locales } from '@/constants';
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v13-appRouter';
+import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
+import { AppShell } from '@/components/layout/AppShell';
+import { locales, isLocale } from '@/constants/locales';
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { AppContextProvider } from '@/context/context';
-import { NextIntlClientProvider } from 'next-intl';
-import { unstable_setRequestLocale } from 'next-intl/server';
-import { Poppins } from 'next/font/google';
+import { IntlProvider } from '@/components/providers/IntlProvider';
+import { getMessages, setRequestLocale } from 'next-intl/server';
+import { getFontVariables } from '@/assets/fonts';
 import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
-import { ThemeProvider } from '@mui/material';
-import theme from '@/assets/theme';
+import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
+import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
+import { brandMetadata, siteName, siteTitle } from '@/lib/brandMetadata';
+import { publicOrigin } from '@/lib/publicMetadata';
 import ClientAnalyticsWrapper from '@/components/analytics/ClientAnalyticsWrapper';
-
-const poppins = Poppins({
-  weight: ['400'],
-  style: ['normal'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-poppins',
-});
 
 export function generateStaticParams() {
   // Generate static params for each locale, used in static generation methods.
@@ -25,42 +21,46 @@ export function generateStaticParams() {
 
 // Define common metadata for the application.
 export const metadata = {
+  ...brandMetadata,
+  metadataBase: new URL(publicOrigin()),
   title: {
-    default: '1694.io',
-    template: '%s | 1694.io',
+    default: siteName,
+    template: siteTitle('%s'),
   },
-  description:
-    'DRep campaign platform on Cardano where DReps build profiles, share updates, and connect with delegators, with live voting history and CIP-1694 resources.',
 };
 
 async function RootLayout({ children, params }) {
   // Root layout component, sets up locale, loads messages, and wraps the app with providers.
   const { locale } = await params;
-  unstable_setRequestLocale(locale);
-  if (!locales.variants.includes(locale)) notFound();
+  setRequestLocale(locale);
+  if (!isLocale(locale)) notFound();
 
-  let messages;
-  try {
-    messages = (await import(`../../../messages/${locale}.json`)).default;
-  } catch (error) {
-    notFound();
-  }
+  const fontVariables = await getFontVariables(locale);
+
+  const messages = await getMessages();
 
   return (
     // Set the document language
-    <html lang={locale} className={poppins.variable}>
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <head>
+        <meta name="emotion-insertion-point" content="" />
+        <meta name="color-scheme" content="light dark" />
+        <ThemeInitScript />
+      </head>
       {/* Apply font class and suppress hydration warning. */}
       <body suppressHydrationWarning={true}>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <AppRouterCacheProvider>
-            <ThemeProvider theme={theme}>
+            <AppThemeProvider>
               <AppContextProvider>
-                {children}
+                <UnsavedChangesProvider>
+                  <AppShell>{children}</AppShell>
+                </UnsavedChangesProvider>
                 <ClientAnalyticsWrapper />
               </AppContextProvider>
-            </ThemeProvider>
+            </AppThemeProvider>
           </AppRouterCacheProvider>
-        </NextIntlClientProvider>
+        </IntlProvider>
       </body>
     </html>
   );

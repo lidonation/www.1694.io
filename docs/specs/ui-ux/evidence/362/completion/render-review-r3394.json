@@ -1,0 +1,1002 @@
+{
+ "ticket": 537,
+ "scope": "The seven r2244 copy-repair boards (35 corrected text nodes) that spec 15 section 10 left uncaptured",
+ "sourceFile": "567e025f-9099-812e-8008-f346ae1e37b3",
+ "page": "fecf267f-5927-5e07-9ba8-3f2bd9a5c13e",
+ "sourceRevision": 3394,
+ "measuredAt": "2026-12-06T17:24:35Z",
+ "renderer": "Penpot 2.19.4 render.html objects route (the exporter renderer), unmodified, read-only: write requests blocked, none attempted",
+ "method": "Penpot render.html objects route (the exporter renderer), unmodified; Chromium via Playwright; text line boxes from DOM ranges compared with each text shape box; 1 px tolerance",
+ "textReadback": "35 of 35 corrected texts read back from get-page as the r2244 repair wrote them",
+ "summary": {
+  "boards": 7,
+  "textNodes": 543,
+  "targetNodes": 35,
+  "targetsInsideBox": 35,
+  "textNodesOutsideBox": 0,
+  "changesMade": 0
+ },
+ "lineBoxOverhangs": {
+  "note": "Font line boxes 1-2 px above the box top on non-target headings and badges; no ink in those rows on the rendered board (pixel check: 0 pixels differing from the row background by more than 48 in any channel, across the two rows above each box)",
+  "nodes": [
+   {
+    "board": "4fcc996e-f104-48d4-b47b-67028ad239a2",
+    "node": "e1423c8b",
+    "name": "Sources and coverage"
+   },
+   {
+    "board": "4fcc996e-f104-48d4-b47b-67028ad239a2",
+    "node": "487888f7",
+    "name": "Cardano Builder DAO"
+   },
+   {
+    "board": "4fcc996e-f104-48d4-b47b-67028ad239a2",
+    "node": "1041a10c",
+    "name": "Funding process"
+   },
+   {
+    "board": "4fcc996e-f104-48d4-b47b-67028ad239a2",
+    "node": "bc836e35",
+    "name": "Enacted"
+   },
+   {
+    "board": "4fcc996e-f104-48d4-b47b-67028ad239a2",
+    "node": "1fc0c0bb",
+    "name": "Historical funding record"
+   },
+   {
+    "board": "4fcc996e-f104-48d4-b47b-67028ad239a2",
+    "node": "60128b0a",
+    "name": "Treasury withdrawal"
+   },
+   {
+    "board": "2935c080-847e-4043-adf4-32f1e6983fa3",
+    "node": "9f283988",
+    "name": "Enacted"
+   },
+   {
+    "board": "2935c080-847e-4043-adf4-32f1e6983fa3",
+    "node": "f6c31024",
+    "name": "Treasury withdrawal"
+   },
+   {
+    "board": "6ed18e2a-73d1-4370-a2a6-e2e2f3973f8f",
+    "node": "4163767b",
+    "name": "Treasury withdrawal"
+   },
+   {
+    "board": "6ed18e2a-73d1-4370-a2a6-e2e2f3973f8f",
+    "node": "d23a74e1",
+    "name": "Enacted"
+   },
+   {
+    "board": "4129056b-75f1-4a6b-8b6a-273ccbd43d00",
+    "node": "31cc72d1",
+    "name": "MBOs & Groups"
+   },
+   {
+    "board": "4584ff3a-e79b-44f7-acab-c1b450eb8ab2",
+    "node": "9108597a",
+    "name": "One award, one record"
+   },
+   {
+    "board": "6c2d8be2-a46c-4d9c-a242-f278f01b94ab",
+    "node": "c62bb894",
+    "name": "Info action"
+   },
+   {
+    "board": "6c2d8be2-a46c-4d9c-a242-f278f01b94ab",
+    "node": "3fb3930c",
+    "name": "Expired"
+   },
+   {
+    "board": "ab75a2d0-f3ac-4bba-8873-c3a136c09abd",
+    "node": "a5fb3892",
+    "name": "Expired"
+   },
+   {
+    "board": "ab75a2d0-f3ac-4bba-8873-c3a136c09abd",
+    "node": "b43e0269",
+    "name": "Info action"
+   }
+  ]
+ },
+ "boards": [
+  {
+   "board": "4fcc996e-f104-48d4-b47b-67028ad239a2",
+   "name": "cardano-builder-dao — 375 — light — zh",
+   "width": 375,
+   "height": 4081,
+   "textNodes": 82,
+   "targetNodes": 11,
+   "targetMeasured": 11,
+   "fonts": [
+    "\"Noto Sans SC\"",
+    "\"Noto Serif SC\""
+   ],
+   "targets": [
+    {
+     "id": "488852d4-cf85-52d4-a861-086c10a1b309",
+     "name": "查看历史资金记录 →",
+     "grow": "fixed",
+     "box": {
+      "l": 24,
+      "t": 768,
+      "r": 351,
+      "b": 812
+     },
+     "ink": {
+      "l": 24,
+      "t": 768,
+      "r": 139.625,
+      "b": 792
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "593fd597-f4b0-5472-a3e7-b83f8cfc6453",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1477,
+      "r": 339,
+      "b": 1514
+     },
+     "ink": {
+      "l": 36,
+      "t": 1476,
+      "r": 328.765625,
+      "b": 1508.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "cd9c014b-815c-5eac-aef4-564cedbd3280",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1351,
+      "r": 339,
+      "b": 1372
+     },
+     "ink": {
+      "l": 36,
+      "t": 1350,
+      "r": 207.828125,
+      "b": 1367
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "a20bafd6-b062-50dd-8379-9f28c4e356ee",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2612,
+      "r": 339,
+      "b": 2649
+     },
+     "ink": {
+      "l": 36,
+      "t": 2611,
+      "r": 328.765625,
+      "b": 2643.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "0c2fe349-cc5d-5015-8643-e17831b57e54",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2502,
+      "r": 339,
+      "b": 2523
+     },
+     "ink": {
+      "l": 36,
+      "t": 2501,
+      "r": 207.828125,
+      "b": 2518
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "ebf06dc8-c96f-582e-a8f8-b446fbaec6b0",
+     "name": "Treasury withdrawal, enacted 17 August 2",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1412,
+      "r": 339,
+      "b": 1465
+     },
+     "ink": {
+      "l": 36,
+      "t": 1411,
+      "r": 328.234375,
+      "b": 1443.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "d7661282-be0a-5b22-b7e3-4edaaa4b6b0e",
+     "name": "Historical research names Round 2, but d",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 610,
+      "r": 327,
+      "b": 724
+     },
+     "ink": {
+      "l": 36,
+      "t": 611,
+      "r": 324.015625,
+      "b": 689.375
+     },
+     "lines": 3,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "b9c6cbf7-c471-573b-be0f-42b493fc0f4e",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1817,
+      "r": 339,
+      "b": 1854
+     },
+     "ink": {
+      "l": 36,
+      "t": 1816,
+      "r": 328.765625,
+      "b": 1848.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "b0ca33b8-e0f7-5e02-ad2d-5056074766ba",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1723,
+      "r": 339,
+      "b": 1744
+     },
+     "ink": {
+      "l": 36,
+      "t": 1722,
+      "r": 207.828125,
+      "b": 1739
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "7d2f4ae1-187c-5757-929a-8d8edbbcbc82",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2150,
+      "r": 339,
+      "b": 2187
+     },
+     "ink": {
+      "l": 36,
+      "t": 2149,
+      "r": 328.765625,
+      "b": 2181.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "4f2cd5ab-ee09-5ce2-b512-42e1b7cc12d5",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2056,
+      "r": 339,
+      "b": 2077
+     },
+     "ink": {
+      "l": 36,
+      "t": 2055,
+      "r": 207.828125,
+      "b": 2072
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Noto Sans SC\""
+     ],
+     "overflow": {}
+    }
+   ],
+   "screenshot": "4c65beed71a8477283233ec550a998f7"
+  },
+  {
+   "board": "2935c080-847e-4043-adf4-32f1e6983fa3",
+   "name": "cardano-builder-dao — 375 — light — de",
+   "width": 375,
+   "height": 4943,
+   "textNodes": 82,
+   "targetNodes": 10,
+   "targetMeasured": 10,
+   "fonts": [
+    "\"Noto Sans\"",
+    "\"Source Code Pro\"",
+    "\"Source Sans 3\"",
+    "\"Source Serif 4\""
+   ],
+   "targets": [
+    {
+     "id": "44838248-2896-5579-bbce-57558c05dacd",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2623,
+      "r": 339,
+      "b": 2676
+     },
+     "ink": {
+      "l": 36,
+      "t": 2622,
+      "r": 310.1875,
+      "b": 2654.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "72f20b89-4f54-50eb-a653-e2a817932da6",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 3033,
+      "r": 339,
+      "b": 3070
+     },
+     "ink": {
+      "l": 36,
+      "t": 3032,
+      "r": 263.71875,
+      "b": 3049
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "74aa96c4-b427-58ca-be00-f8cfa7e5e7ac",
+     "name": "Historical research names Round 2, but d",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 773,
+      "r": 327,
+      "b": 970
+     },
+     "ink": {
+      "l": 36,
+      "t": 774,
+      "r": 312.40625,
+      "b": 892
+     },
+     "lines": 5,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "6e7cdd05-1e4f-5657-a334-8be79bda0118",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 3170,
+      "r": 339,
+      "b": 3223
+     },
+     "ink": {
+      "l": 36,
+      "t": 3169,
+      "r": 310.1875,
+      "b": 3201.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "0523daff-a5cc-5896-9cb2-059d1ad63e7b",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2237,
+      "r": 339,
+      "b": 2290
+     },
+     "ink": {
+      "l": 36,
+      "t": 2236,
+      "r": 310.1875,
+      "b": 2268.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "4bee4ff9-1b59-5757-a0cf-a2a46a33779b",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2116,
+      "r": 339,
+      "b": 2153
+     },
+     "ink": {
+      "l": 36,
+      "t": 2115,
+      "r": 263.71875,
+      "b": 2132
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "07e486cc-1a43-586a-b451-816fc8626018",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1691,
+      "r": 339,
+      "b": 1728
+     },
+     "ink": {
+      "l": 36,
+      "t": 1690,
+      "r": 263.71875,
+      "b": 1707
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "729ce6f5-7f40-5d98-82e9-d3295dc79373",
+     "name": "Treasury withdrawal, enacted 17 August 2",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1763,
+      "r": 339,
+      "b": 1832
+     },
+     "ink": {
+      "l": 36,
+      "t": 1762,
+      "r": 331.125,
+      "b": 1810.96875
+     },
+     "lines": 3,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "007fa3f0-50ca-5747-ab6a-9b2cb30b81c2",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1844,
+      "r": 339,
+      "b": 1897
+     },
+     "ink": {
+      "l": 36,
+      "t": 1843,
+      "r": 310.1875,
+      "b": 1875.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "c4ec0fab-fb12-543b-aae5-6cfa9a8d5eb1",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2518,
+      "r": 339,
+      "b": 2555
+     },
+     "ink": {
+      "l": 36,
+      "t": 2517,
+      "r": 263.71875,
+      "b": 2534
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    }
+   ],
+   "screenshot": "2cf5b9ed1d044c0394a5c58babcb88cc"
+  },
+  {
+   "board": "6ed18e2a-73d1-4370-a2a6-e2e2f3973f8f",
+   "name": "cardano-builder-dao — 375 — light — vi",
+   "width": 375,
+   "height": 4673,
+   "textNodes": 82,
+   "targetNodes": 10,
+   "targetMeasured": 10,
+   "fonts": [
+    "\"Noto Sans\"",
+    "\"Source Code Pro\"",
+    "\"Source Sans 3\"",
+    "\"Source Serif 4\""
+   ],
+   "targets": [
+    {
+     "id": "578177ff-f7d7-5d9d-826d-434b1c2bbb6b",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2139,
+      "r": 339,
+      "b": 2176
+     },
+     "ink": {
+      "l": 36,
+      "t": 2138,
+      "r": 310.484375,
+      "b": 2170.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "026c0938-0faa-5dd4-88c9-386148847b28",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2404,
+      "r": 339,
+      "b": 2441
+     },
+     "ink": {
+      "l": 36,
+      "t": 2403,
+      "r": 236.84375,
+      "b": 2420
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "15c61933-7b31-5b79-b664-e37869c2c67b",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2018,
+      "r": 339,
+      "b": 2055
+     },
+     "ink": {
+      "l": 36,
+      "t": 2017,
+      "r": 236.84375,
+      "b": 2034
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "6331f01e-bc7e-55d8-9421-954a3553c9bd",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2509,
+      "r": 339,
+      "b": 2546
+     },
+     "ink": {
+      "l": 36,
+      "t": 2508,
+      "r": 310.484375,
+      "b": 2540.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "84cfef68-ab76-5e05-9a27-24c531afe05a",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1609,
+      "r": 339,
+      "b": 1646
+     },
+     "ink": {
+      "l": 36,
+      "t": 1608,
+      "r": 236.84375,
+      "b": 1625
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "891c65cf-d23b-5960-8e58-dce78cb5149b",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 3008,
+      "r": 339,
+      "b": 3045
+     },
+     "ink": {
+      "l": 36,
+      "t": 3007,
+      "r": 310.484375,
+      "b": 3039.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "b283d287-c726-5208-94d1-b67c9873f047",
+     "name": "Treasury withdrawal, enacted 17 August 2",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1681,
+      "r": 339,
+      "b": 1750
+     },
+     "ink": {
+      "l": 36,
+      "t": 1680,
+      "r": 330.75,
+      "b": 1728.96875
+     },
+     "lines": 3,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "32300684-8010-59fa-b18b-6efb4cd40df0",
+     "name": "On chain · read 19 November 2026",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 2871,
+      "r": 339,
+      "b": 2908
+     },
+     "ink": {
+      "l": 36,
+      "t": 2870,
+      "r": 236.84375,
+      "b": 2887
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "cad12b3e-7b1b-53a8-881f-b965a29338cf",
+     "name": "Historical research names Round 2, but d",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 691,
+      "r": 327,
+      "b": 888
+     },
+     "ink": {
+      "l": 36,
+      "t": 692,
+      "r": 316.21875,
+      "b": 810
+     },
+     "lines": 5,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    },
+    {
+     "id": "5f6f1e03-6687-5ef0-9a97-fffacc80f314",
+     "name": "Cardano Builder DAO’s own report · read ",
+     "grow": "fixed",
+     "box": {
+      "l": 36,
+      "t": 1762,
+      "r": 339,
+      "b": 1799
+     },
+     "ink": {
+      "l": 36,
+      "t": 1761,
+      "r": 310.484375,
+      "b": 1793.984375
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    }
+   ],
+   "screenshot": "8f46e19a0bdb48749de5cb15740ed1de"
+  },
+  {
+   "board": "4129056b-75f1-4a6b-8b6a-273ccbd43d00",
+   "name": "directory / all funding roles — 375 — light — ja",
+   "width": 375,
+   "height": 4199,
+   "textNodes": 80,
+   "targetNodes": 1,
+   "targetMeasured": 1,
+   "fonts": [
+    "\"Noto Sans JP\"",
+    "\"Noto Serif JP\""
+   ],
+   "targets": [
+    {
+     "id": "304c1e22-f206-576d-9dc7-01f08cbfc91a",
+     "name": "A project of: PRAGMA",
+     "grow": "fixed",
+     "box": {
+      "l": 40.0,
+      "t": 1212,
+      "r": 335.0,
+      "b": 1241
+     },
+     "ink": {
+      "l": 40,
+      "t": 1213,
+      "r": 193.5,
+      "b": 1233
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Noto Sans JP\""
+     ],
+     "overflow": {}
+    }
+   ],
+   "screenshot": "3e14900ee333481d8565e1cef5fc3b13"
+  },
+  {
+   "board": "4584ff3a-e79b-44f7-acab-c1b450eb8ab2",
+   "name": "award attribution / sample ledger — 375 — light — ja",
+   "width": 375,
+   "height": 3310,
+   "textNodes": 43,
+   "targetNodes": 1,
+   "targetMeasured": 1,
+   "fonts": [
+    "\"Noto Sans JP\"",
+    "\"Noto Serif JP\""
+   ],
+   "targets": [
+    {
+     "id": "cc492593-0454-5464-b79c-b7cb0a78a885",
+     "name": "Multiple labels, not multiple awards",
+     "grow": "fixed",
+     "box": {
+      "l": 44,
+      "t": 1364,
+      "r": 331,
+      "b": 1428
+     },
+     "ink": {
+      "l": 44,
+      "t": 1363,
+      "r": 323,
+      "b": 1420
+     },
+     "lines": 2,
+     "fonts": [
+      "\"Noto Sans JP\""
+     ],
+     "overflow": {}
+    }
+   ],
+   "screenshot": "bcd1819fddec4178b03fd31cf29fd593"
+  },
+  {
+   "board": "6c2d8be2-a46c-4d9c-a242-f278f01b94ab",
+   "name": "intersect — 375 — light — de",
+   "width": 375,
+   "height": 5055,
+   "textNodes": 87,
+   "targetNodes": 1,
+   "targetMeasured": 1,
+   "fonts": [
+    "\"Noto Sans\"",
+    "\"Source Code Pro\"",
+    "\"Source Sans 3\"",
+    "\"Source Serif 4\""
+   ],
+   "targets": [
+    {
+     "id": "e38b023c-96f8-5f26-bbe2-96a00832ff8e",
+     "name": "Fördervorgänge ansehen →",
+     "grow": "fixed",
+     "box": {
+      "l": 16,
+      "t": 3665,
+      "r": 359,
+      "b": 3718
+     },
+     "ink": {
+      "l": 16,
+      "t": 3666,
+      "r": 346.5,
+      "b": 3688
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    }
+   ],
+   "screenshot": "3a437b0be5404730ab2ba464a6177f92"
+  },
+  {
+   "board": "ab75a2d0-f3ac-4bba-8873-c3a136c09abd",
+   "name": "intersect — 375 — light — vi",
+   "width": 375,
+   "height": 4937,
+   "textNodes": 87,
+   "targetNodes": 1,
+   "targetMeasured": 1,
+   "fonts": [
+    "\"Noto Sans\"",
+    "\"Source Code Pro\"",
+    "\"Source Sans 3\"",
+    "\"Source Serif 4\""
+   ],
+   "targets": [
+    {
+     "id": "d541e291-adb1-51c9-bbae-58123ff26751",
+     "name": "Xem hồ sơ tài trợ →",
+     "grow": "fixed",
+     "box": {
+      "l": 16,
+      "t": 3595,
+      "r": 359,
+      "b": 3648
+     },
+     "ink": {
+      "l": 16,
+      "t": 3596,
+      "r": 223.203125,
+      "b": 3618
+     },
+     "lines": 1,
+     "fonts": [
+      "\"Source Sans 3\""
+     ],
+     "overflow": {}
+    }
+   ],
+   "screenshot": "693d027dc9e54f57aeb746ac6bc8eb94"
+  }
+ ],
+ "screenshotNote": "screenshot values are QM Files ids of the rendered board PNGs",
+ "notClaimed": [
+  "WASM viewer or editor rendering",
+  "editor font fidelity",
+  "human language review"
+ ]
+}

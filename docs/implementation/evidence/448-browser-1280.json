@@ -1,0 +1,66 @@
+{
+  "width": 1280,
+  "samples": [
+    {
+      "firstList": 7490.100000023842,
+      "figures": 7490.100000023842
+    },
+    {
+      "firstList": 4671.199999988079,
+      "figures": 4671.199999988079
+    },
+    {
+      "firstList": 4684,
+      "figures": 4684
+    },
+    {
+      "firstList": 3727.899999976158,
+      "figures": 4734
+    },
+    {
+      "firstList": 4628.800000011921,
+      "figures": 4628.800000011921
+    },
+    {
+      "firstList": 3722.399999976158,
+      "figures": 4729.5
+    },
+    {
+      "firstList": 4674.800000011921,
+      "figures": 4674.800000011921
+    },
+    {
+      "firstList": 4746.300000011921,
+      "figures": 4746.300000011921
+    },
+    {
+      "firstList": 3676.800000011921,
+      "figures": 3676.800000011921
+    },
+    {
+      "firstList": 4698.800000011921,
+      "figures": 4698.800000011921
+    },
+    {
+      "firstList": 3715.900000035763,
+      "figures": 4699.700000047684
+    }
+  ],
+  "firstNavigation": {
+    "firstList": 7490.100000023842,
+    "figures": 7490.100000023842
+  },
+  "warm": {
+    "listP50": 4628.800000011921,
+    "listP95": 4746.300000011921,
+    "figuresP50": 4684,
+    "figuresP95": 4746.300000011921
+  },
+  "conditions": {
+    "browser": "Electron 150.0.7871.250",
+    "listDelayMs": 80,
+    "figuresDelayMs": 250,
+    "network": "loopback, unlimited bandwidth, artificial response delay, no CPU throttle",
+    "concurrency": 1
+  }
+}

@@ -3,12 +3,6 @@
 import React from 'react';
 import { Chip, Box } from '@mui/material';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import {
-  PROPOSAL_FILTERS_LS_KEY,
-  PROPOSAL_SORT_LS_KEY,
-  setItemToLocalStorage,
-  removeItemFromLocalStorage,
-} from '@/lib/localStorage';
 
 type FilterKey = 'categories' | 'committees' | 'sort' | 'order';
 
@@ -65,7 +59,6 @@ export default function ProposalsFilterChips() {
     if (key === 'sort' || key === 'order') {
       params.delete('sort');
       params.delete('order');
-      removeItemFromLocalStorage(PROPOSAL_SORT_LS_KEY);
     } else if (value) {
       const values = params.get(key)?.split(',') || [];
       const updatedValues = values.filter((v) => v !== value);
@@ -74,22 +67,8 @@ export default function ProposalsFilterChips() {
         : params.delete(key);
     }
 
-    const updatedFilters: Record<string, string[]> = {
-      categories: params.get('categories')?.split(',').filter(Boolean) || [],
-      committees: params.get('committees')?.split(',').filter(Boolean) || [],
-    };
-
     params.set('page', '1');
     router.replace(`${pathname}?${params.toString()}`);
-
-    if (
-      updatedFilters.categories.length > 0 ||
-      updatedFilters.committees.length > 0
-    ) {
-      setItemToLocalStorage(PROPOSAL_FILTERS_LS_KEY, updatedFilters);
-    } else {
-      removeItemFromLocalStorage(PROPOSAL_FILTERS_LS_KEY);
-    }
   };
 
   const renderSortChip = () => {

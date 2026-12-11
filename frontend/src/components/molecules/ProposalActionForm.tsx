@@ -4,13 +4,13 @@ import Button from '../atoms/Button';
 import { useDebouncedCallback } from 'use-debounce';
 import { CircularProgress } from '@mui/material';
 import DrepGovActionSubmitCard from '../atoms/DrepGovActionSubmitCard';
-import { MDXEditorMethods } from '@mdxeditor/editor';
+import type { MarkdownEditorHandle } from '@/models/editor';
 import { useGetProposalsQuery } from '@/hooks/useGetProposalByHashQuery';
 
 interface ProposalActionFormProps {
   nullify: () => void;
   setProposalHashPayload?: (payload: any) => void;
-  editor?: MDXEditorMethods | any;
+  editor?: MarkdownEditorHandle;
 }
 
 const ProposalActionForm = ({
@@ -19,8 +19,6 @@ const ProposalActionForm = ({
   editor,
 }: ProposalActionFormProps) => {
   const [proposals, setProposals] = useState(null);
-  const [error, setError] = useState('');
-  const [fetchedProposals, setFetchedProposals] = useState(null);
   const [currentHash, setCurrentHash] = useState('');
   const [inputValue, setInputValue] = useState(currentHash);
   const formRef = useRef<HTMLDivElement>(null);
@@ -30,21 +28,16 @@ const ProposalActionForm = ({
       hashQueryString: currentHash,
     });
 
-  useEffect(() => {
-    if (Proposals && Proposals.length > 0) {
-      setFetchedProposals(Proposals);
-      setError('');
-    }
-    if (proposalFetchError) {
-      setFetchedProposals([]);
-      setError(
-        (proposalFetchError?.response?.data?.message as string) || 'Error',
-      );
-    }
-  }, [Proposals]);
+  const fetchedProposals = proposalFetchError
+    ? []
+    : Proposals?.length > 0
+      ? Proposals
+      : null;
+  const error = proposalFetchError
+    ? (proposalFetchError?.response?.data?.message as string) || 'Error'
+    : '';
 
   const handleDebouncedInputChange = useDebouncedCallback((value) => {
-    setFetchedProposals(null);
     setProposals(null);
     setCurrentHash(value);
   }, 300);

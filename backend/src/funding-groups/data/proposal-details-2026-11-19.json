@@ -1,0 +1,3757 @@
+[
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0001-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 1823371.0,
+        "scheduled": 0.0,
+        "paused": 338725.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "UTXO-EC-0002-25-01",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "UTXO-EC-0002-25-02",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "UTXO-EC-0002-25-03",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "UTXO-EC-0002-25-04",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "UTXO-EC-0002-25-05",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "UTXO-EC-0002-25-06",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 83574212.0,
+        "scheduled": 0.0,
+        "paused": 8346695.0,
+        "cancelled": 4896174.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#2",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "UTXO-EC-0003-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 1137500.0,
+        "scheduled": 0.0,
+        "paused": 162500.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#3",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0011-25 EC-0005-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 699800.0,
+        "scheduled": 25000.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#4",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0006-25,EC-0007-25,EC-0010-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 662742.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#5",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0006-25,EC-0007-25,EC-0010-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 662742.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#6",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0008-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 130903.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#7",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0009-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 1161000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#8",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0006-25,EC-0007-25,EC-0010-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 662742.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#9",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0011-25 EC-0005-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 699800.0,
+        "scheduled": 25000.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#10",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0012-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 600000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#11",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0013(6,10,4)-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "EC-0013(3,9)-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "EC-0013(1,2,7)-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 650000.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 3034990.0,
+        "scheduled": 235000.0,
+        "paused": 1965010.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#12",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0014-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 483106.82999999996,
+        "scheduled": 0.0,
+        "paused": 95464.17,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#13",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0022-25,EC-0015-25,ER-0005-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 393042.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 11070323.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "matched",
+        "note": "Enacted, but no vendor contract with a matching label is listed in the treasury contracts API. Where the ada went after the treasury contract is not established here."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ]
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#15",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0017-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 700000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#16",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0018-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 583000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#17",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0020-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 657692.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#18",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0021-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 266667.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#19",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0023-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 397500.0,
+        "scheduled": 207500.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#20",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EG-0001-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "EG-0001-25-02",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 125784.0,
+        "scheduled": 86216.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#21",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EG-0002-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 15750000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#22",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "UTXO-EG-0003-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 592780.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#23",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EMI-0001a-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "UTXO-EMI-0001-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 46395400.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 23063600.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#24",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EMI-0002-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 6000000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#25",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EMI-0003-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 6000000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#26",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EMI-0004-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 12000000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#27",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "verified",
+        "note": "Action was not enacted, so nothing was paid out."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ]
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#28",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EMI-0006a-25&EMI-0006b-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 609420.0,
+        "scheduled": 0.0,
+        "paused": 2516580.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#29",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EMI-0007-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 819750.0,
+        "scheduled": 69750.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#30",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "verified",
+        "note": "Action was not enacted, so nothing was paid out."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ]
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#31",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EMI-0009-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 3200000.0,
+        "scheduled": 0.0,
+        "paused": 800000.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#32",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "UTXO-ER-0001-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 26840000.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#33",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "ER-0002-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 199911.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#34",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "ER-0003-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 213012.0,
+        "scheduled": 26233.0,
+        "paused": 75555.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#35",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "ER-0004a-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "ER-0004b-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        },
+        {
+          "id": "ER-0004b-25(2of2)",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 431000.0,
+        "scheduled": 320000.0,
+        "paused": 0.0,
+        "cancelled": 60000.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#36",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0022-25,EC-0015-25,ER-0005-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 393042.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "3cf29192a0ee1a77985054072edcdb566ac14707730637c4635d8fb6813cb4c9#0",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0022-25,EC-0015-25,ER-0005-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "Contract balance not imported."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 393042.0,
+        "scheduled": 0.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field. One vendor contract covers several governance actions, so these figures are for the bundle, not this action alone."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "2025-cardano-budget",
+    "id": "2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313#0",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "EC-0019-25",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23063600.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "matched",
+          "note": "MATCHED: the two amounts equal the cancelled Catalyst milestones (21,000,000 and 2 x 1,031,800 ada) in vendor contracts EMI-0001a-25 and UTXO-EMI-0001-25, which belong to this cycle.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 79680.0,
+        "scheduled": 19920.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#0",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "verified",
+        "note": "Action was not enacted, so nothing was paid out."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ]
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#1",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0009",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 15750.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 0.0,
+        "scheduled": 525000.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0017",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 38183.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 0.0,
+        "scheduled": 1272777.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#3",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0018",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 0.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 0.0,
+        "scheduled": 1161500.0,
+        "paused": 31500.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0014",
+          "currency": "non-ADA (asset not imported)",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "A non-ADA contract cannot be subtracted from an ADA award."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ]
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#5",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0013",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 114313.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 1873952.0,
+        "scheduled": 1602356.0,
+        "paused": 219802.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#6",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0016",
+          "currency": "non-ADA (asset not imported)",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "not imported",
+        "reason": "A non-ADA contract cannot be subtracted from an ADA award."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ]
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#7",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0012",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 15750.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 0.0,
+        "scheduled": 393750.0,
+        "paused": 131250.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#8",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0008",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 15750.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 0.0,
+        "scheduled": 393750.0,
+        "paused": 131250.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#9",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0011",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 49050.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 408750.0,
+        "scheduled": 1226250.0,
+        "paused": 0.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  },
+  {
+    "group": "intersect",
+    "cycle": "cardano-budget-2026",
+    "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#10",
+    "detail": {
+      "legacyIds": [],
+      "completed": false,
+      "administrator": "Intersect",
+      "contracts": [
+        {
+          "id": "CTW-26-0010",
+          "currency": "ADA",
+          "source": {
+            "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "link": "matched",
+          "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+        }
+      ],
+      "noMatchedContract": {
+        "availability": "measured",
+        "value": 15750.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "derived",
+        "note": "Enacted award minus matched vendor contracts; includes fees and funds still in treasury, not evidence of payment."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Returns are swept from a shared treasury contract and cannot be attributed to one proposal.",
+        "scope": "group",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772.0,
+          "unit": "ADA",
+          "source": {
+            "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "mark": "verified",
+          "note": "Transactions spending from the Intersect treasury contract addresses that carry a treasury donation. The 21,000,000 and 2,063,600 ada match the cancelled Catalyst milestones. Returns come from the shared contract, so they are not split per cycle here.",
+          "scanned": "Treasury donation transactions spending from the Intersect treasury contract addresses, read 19 November 2026; cycle attribution is a matched inference only where stated."
+        }
+      },
+      "sources": [
+        {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "adaParts": {
+        "paid": 0.0,
+        "scheduled": 393750.0,
+        "paused": 131250.0,
+        "cancelled": 0.0,
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  }
+]

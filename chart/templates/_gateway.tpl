@@ -22,6 +22,9 @@
     set:
       - {name: X-Frame-Options, value: SAMEORIGIN}
       - {name: X-XSS-Protection, value: "1; mode=block"}
+      {{- with include "www-1694.searchIndexing.robotsHeader" . }}
+      {{ . }}
+      {{- end }}
 {{- end -}}
 
 {{- define "www-1694.listenerSetName" -}}

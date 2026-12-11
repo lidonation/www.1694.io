@@ -1,0 +1,24 @@
+[
+  {
+    "slug": "intersect",
+    "name": "Intersect",
+    "address": "https://intersectmbo.org/"
+  },
+  {
+    "slug": "amaru",
+    "name": "Amaru",
+    "address": "https://amaru.global/",
+    "projectOf": "pragma"
+  },
+  { "slug": "pragma", "name": "PRAGMA", "address": "https://pragma.builders/" },
+  {
+    "slug": "cardano-builder-dao",
+    "name": "Cardano Builder DAO",
+    "address": "https://buildingoncardano.io/"
+  },
+  {
+    "slug": "alphagrowth",
+    "name": "AlphaGrowth",
+    "address": "https://alphagrowth.io/cardano-prime/"
+  }
+]

@@ -1,13 +1,17 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import type { INestApplication } from '@nestjs/common';
+import type { Queue } from 'bullmq';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { AppModule } from '../src/app.module';
+import { RETIRED_QUEUES } from '../src/queue.types';
+import { RETIRED_QUEUE_OPENER } from '../src/scheduler/job-scheduler.service';
 
-describe('AppController (e2e)', () => {
+describe('Queue application (e2e)', () => {
   let app: INestApplication<App>;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -16,10 +20,27 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
+  afterAll(() => app?.close());
+
+  it('mounts the queue dashboard', () => {
     return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+      .get('/queues/')
+      .expect('Content-Type', /html/)
+      .expect(200);
+  });
+
+  it('removes every retired chain-sync scheduler from the live BullMQ connection', async () => {
+    // The same opener the scheduler retires them with.
+    const open = app.get<(name: string) => Queue>(RETIRED_QUEUE_OPENER);
+    for (const name of RETIRED_QUEUES) {
+      const queue = open(name);
+      try {
+        expect(
+          await queue.getJobScheduler(`${name}-recurring`),
+        ).toBeUndefined();
+      } finally {
+        await queue.close();
+      }
+    }
   });
 });

@@ -1,0 +1,89 @@
+{
+    "auxiliary scripts": null,
+    "certificates": [
+        {
+            "Stake address deregistration": {
+                "refund": 2000000,
+                "stake credential": {
+                    "scriptHash": "3a8edb124c9b0288b884abfe970473dcaf9e240883cdb367623e5dc6"
+                }
+            }
+        }
+    ],
+    "collateral inputs": [],
+    "currentTreasuryValue": null,
+    "datums": [],
+    "era": "Conway",
+    "fee": "181385 Lovelace",
+    "governance actions": [],
+    "inputs": [
+        "36f7154c8f80b42a6265edab3d790b83bf1cb814509ae589dabd6057155f5ca7#0"
+    ],
+    "metadata": {
+        "1694": [
+            [
+                "nonce",
+                "004b9c535d5365d4a34964ccf3f1f62f"
+            ],
+            [
+                "action",
+                [
+                    "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+                    0
+                ]
+            ],
+            [
+                "entity",
+                "ent_preview519"
+            ]
+        ]
+    },
+    "mint": null,
+    "outputs": [
+        {
+            "address": "addr_test1qrsxnj5fjuklej322m03z6dcx8k79jztyff3jr9g0rh093ge7jj9shw4kaq299d8uc7wtp287nt8e96p3kn0jtkekhqqul0ma4",
+            "address era": "Shelley",
+            "amount": {
+                "lovelace": 103107820740
+            },
+            "datum": null,
+            "network": "Testnet",
+            "payment credential key hash": "e069ca89972dfcca2a56df1169b831ede2c84b2253190ca878eef2c5",
+            "reference script": null,
+            "stake reference": {
+                "stake credential key hash": "19f4a4585dd5b740a295a7e63ce58547f4d67c97418da6f92ed9b5c0"
+            }
+        }
+    ],
+    "redeemers": [],
+    "reference inputs": [],
+    "required signers (payment key hashes needed for scripts)": null,
+    "return collateral": null,
+    "scripts": [
+        {
+            "script data": {
+                "script": "(Signature KeyHash {unKeyHash = \"5039b61c427b6aea6140ea9be405e661cb22f570ab9291fdbdc80ca5\"})",
+                "type": "native"
+            },
+            "script hash": "3a8edb124c9b0288b884abfe970473dcaf9e240883cdb367623e5dc6"
+        }
+    ],
+    "total collateral": null,
+    "treasuryDonation": 0,
+    "validity range": {
+        "lower bound": null,
+        "upper bound": null
+    },
+    "voters": {},
+    "withdrawals": null,
+    "witnesses": [
+        {
+            "key": "VKey (VerKeyEd25519DSIGN \"194e1be4d57d11c0f47755f4c1bdd066e03ae3c8f52418f9389d94cf63abdc52\")",
+            "signature": "SignedDSIGN (SigEd25519DSIGN \"c2b32c438a7b58ac14d794df4b14c050f6c3ef509c172d64403d98dee5e2a40efd76e6ad9b18835d41300340108f564ce0fe19820109c6a3c222e579d72c1d0c\")"
+        },
+        {
+            "key": "VKey (VerKeyEd25519DSIGN \"9adcf9c23163bdd0295c9277714aad5e8b467ecde3f435fd650707b911094ec2\")",
+            "signature": "SignedDSIGN (SigEd25519DSIGN \"b48c50afbc0bad9b96a0bd8997f05c1470a8c687155cba1ff1d601b0c6843efced6787f3ccad14f068e93a5f959d9cadaba6b6351c8fbd06862d71a015875308\")"
+        }
+    ]
+}

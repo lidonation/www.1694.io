@@ -12,7 +12,7 @@ function NotesPageHeader() {
 
   return (
     <div className="flex items-center justify-between">
-      <h2 className="text-4xl font-black md:text-6xl">Notes</h2>
+      <h1 className="text-4xl font-black md:text-6xl">Notes</h1>
 
       <Button
         size="extraLarge"

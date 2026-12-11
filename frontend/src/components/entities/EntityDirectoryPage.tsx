@@ -1,0 +1,50 @@
+'use client';
+
+import { useEffect, useSyncExternalStore } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useEntityDirectoryUrl } from '@/hooks/useEntityDirectoryUrl';
+import { entityDirectoryQuery } from '@/lib/entityDirectory';
+import type { EntitiesPage } from '@/lib/entitiesResponse';
+import { getEntitiesPage } from '@/services/requests/getEntitiesPage';
+import { EntityDirectory } from './EntityDirectory';
+
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
+export function EntityDirectoryPage({
+  initialData,
+  initialQuery,
+}: {
+  initialData?: EntitiesPage;
+  initialQuery: string;
+}) {
+  const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
+  const { state, write, dropped } = useEntityDirectoryUrl();
+  const query = entityDirectoryQuery(state);
+  const result = useQuery({
+    queryKey: ['entities-directory', query],
+    queryFn: ({ signal }) => getEntitiesPage(state, signal),
+    initialData: query === initialQuery ? initialData : undefined,
+    staleTime: 30_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const lastPage = Math.max(1, result.data?.totalPages ?? state.page);
+  useEffect(() => {
+    if (result.data && state.page > lastPage) write({ page: lastPage }, true);
+  }, [result.data, state.page, lastPage, write]);
+  return (
+    <div data-entity-hydrated={hydrated}>
+      <EntityDirectory
+        state={state}
+        data={result.data}
+        loading={result.isPending || state.page > lastPage}
+        failed={result.isError}
+        onChange={write}
+        retry={() => void result.refetch()}
+        dropped={dropped}
+      />
+    </div>
+  );
+}

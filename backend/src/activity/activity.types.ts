@@ -1,0 +1,82 @@
+/** The Home floor is independent of the per-DRep stake-change thresholds. */
+export const HOME_DELEGATION_MIN_ADA = 500;
+export const ACTIVITY_LIMIT = 100;
+export const TIMELINE_NOTE_PREVIEW_LENGTH = 280;
+export const ACTIVITY_CACHE_MS = 15_000;
+export const ACTIVITY_CACHE_ENTRIES = 64;
+/** Closed-epoch totals only change through backfill. */
+export const ACTIVITY_EPOCH_CACHE_MS = 60_000;
+export const ACTIVITY_EPOCH_CACHE_ENTRIES = 256;
+
+export type ActivityKind = 'vote' | 'note' | 'delegation' | 'delegation_group';
+export interface ActivityPosition {
+  time: string;
+  kind: ActivityKind;
+  id: string;
+}
+export interface ActivityAction {
+  id: string;
+  title: string | null;
+  type: string | null;
+  status?: string;
+}
+export interface ActivityRationale {
+  url: string;
+  hash: string | null;
+}
+export interface ActivityItem extends ActivityPosition {
+  cursor: string;
+  timestamp: string;
+  epoch: number | null;
+  drep: { id: string; name: string | null } | null;
+  vote?: 'yes' | 'no' | 'abstain';
+  action?: ActivityAction;
+  rationale?: ActivityRationale | null;
+  /** The same bounded, tag-stripped preview as the DRep Timeline. */
+  preview?: string;
+  title?: string;
+  amountAda?: string | null;
+  stakeAddress?: string;
+  count?: number;
+  day?: string;
+  drepCount?: number;
+}
+export interface ActivityEpoch {
+  epoch: number;
+  start: string;
+  end: string;
+  count: number;
+}
+export interface ActivityGroupPage {
+  items: ActivityItem[];
+  nextCursor: string | null;
+}
+export interface ActivityFigures {
+  epoch: number;
+  sourceUpdatedAt: string | null;
+  /** Every vote cast in the epoch; choices are null when the source does not count them. */
+  votes: {
+    total: number;
+    yes: number | null;
+    no: number | null;
+    abstain: number | null;
+  };
+  /** DReps and lovelace are null until the gateway serves them. */
+  delegations: { count: number; dreps: number | null; lovelace: string | null };
+  notes: { count: number; dreps: number };
+}
+export interface ActivityPage {
+  figures?: ActivityFigures;
+  epochs?: ActivityEpoch[];
+  /** Unknown when the chain provider is unavailable; never inferred from event dates. */
+  chainEpoch?: number | null;
+  items: ActivityItem[];
+  nextCursor: string | null;
+  prevCursor: string | null;
+  relocated: boolean;
+  /** Counts feed rows, not individual members of delegation groups. */
+  count: number;
+  /** Existing groups changed since the head watermark; not new rows. */
+  updatedGroups: ActivityItem[];
+  headCursor: string | null;
+}

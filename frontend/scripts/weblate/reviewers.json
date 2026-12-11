@@ -1,0 +1,47 @@
+{
+  "project": "1694-io",
+  "languages": [
+    {
+      "locale": "en",
+      "weblate": "en",
+      "name": "English",
+      "reviewer": null,
+      "rightsGiven": null
+    },
+    {
+      "locale": "de",
+      "weblate": "de",
+      "name": "German",
+      "reviewer": null,
+      "rightsGiven": null
+    },
+    {
+      "locale": "ja",
+      "weblate": "ja",
+      "name": "Japanese",
+      "reviewer": null,
+      "rightsGiven": null
+    },
+    {
+      "locale": "sw",
+      "weblate": "sw",
+      "name": "Swahili",
+      "reviewer": null,
+      "rightsGiven": null
+    },
+    {
+      "locale": "zh",
+      "weblate": "zh_Hans",
+      "name": "Simplified Chinese",
+      "reviewer": null,
+      "rightsGiven": null
+    },
+    {
+      "locale": "vi",
+      "weblate": "vi",
+      "name": "Vietnamese",
+      "reviewer": null,
+      "rightsGiven": null
+    }
+  ]
+}

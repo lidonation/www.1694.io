@@ -11,23 +11,24 @@
     "incremental": true,
     "esModuleInterop": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "plugins": [
       {
         "name": "next"
       }
     ],
     "target": "ES2017",
-    "types": ["node", "jest", "@testing-library/jest-dom"]
+    "types": ["node", "next", "next/image-types/global"]
   },
   "include": [
     "next-env.d.ts",
     "next/types/**/*.ts",
     "**/*.ts",
     "**/*.tsx",
+    "vitest.config.mts",
     "src/context/context.js",
     ".next/types/**/*.ts",
     "src/app/[locale]/layout.js",

@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "id": "2",
+      "recordedAt": "2026-12-03T12:00:00Z",
+      "change": "Name changed",
+      "author": "The entity",
+      "reason": "Kwa sababu ya jina jipya. <script>not executable</script>"
+    },
+    {
+      "id": "1",
+      "recordedAt": "2026-12-02T12:00:00Z",
+      "change": "Built from the public record",
+      "author": "Public record"
+    }
+  ],
+  "totalItems": 2,
+  "currentPage": 1,
+  "itemsPerPage": 24,
+  "totalPages": 1
+}

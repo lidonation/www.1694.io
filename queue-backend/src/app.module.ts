@@ -1,8 +1,10 @@
+import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker';
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import { AppService } from './app.service';
 import { BullModule } from '@nestjs/bullmq';
 import { Queues } from './queue.types';
+import { redisConnection } from './common/redis-connection';
 import {
   DEFAULT_ATTEMPTS,
   MAX_COMPLETED_JOB_AGE,
@@ -11,20 +13,13 @@ import {
   MAX_FAILED_JOBS,
 } from './queue.constants';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { DrepClaimWorker } from './workers/drep-claim.worker';
-import { StakeSyncWorker } from './workers/stake-sync.worker';
-import { GovernanceSyncWorker } from './workers/governance-sync.worker';
-import { DrepVotesSyncWorker } from './workers/drep-votes-sync.worker';
-import { ProposalsSyncWorker } from './workers/proposals-sync.worker';
-import { TimelineWatcherWorker } from './workers/timeline-watcher.worker';
+import { WalletLinkProofWorker } from './wallet-link-proof/wallet-link-proof.worker';
 import { JobSchedulerModule } from './scheduler/job-scheduler.module';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { GovernanceModule } from './governance/governance.module';
-import { SyncTriggerController } from './sync-trigger.controller';
 
 @Module({
   imports: [
@@ -35,15 +30,10 @@ import { SyncTriggerController } from './sync-trigger.controller';
     }),
     JobSchedulerModule,
     BlockfrostModule,
-    GovernanceModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        connection: {
-          host: configService.get<string>('REDIS_HOST') || 'localhost',
-          port: configService.get<number>('REDIS_PORT') || 6379,
-          password: configService.get<string>('REDIS_PASSWORD'),
-        },
+        connection: redisConnection(configService),
         defaultJobOptions: {
           removeOnComplete: {
             age: MAX_COMPLETED_JOB_AGE,
@@ -57,24 +47,8 @@ import { SyncTriggerController } from './sync-trigger.controller';
         },
       }),
     }),
-    BullModule.registerQueue({
-      name: Queues.DREP_CLAIM,
-    }),
-    BullModule.registerQueue({
-      name: Queues.STAKE_SYNC,
-    }),
-    BullModule.registerQueue({
-      name: Queues.GOVERNANCE_SYNC,
-    }),
-    BullModule.registerQueue({
-      name: Queues.DREP_VOTES_SYNC,
-    }),
-    BullModule.registerQueue({
-      name: Queues.PROPOSALS_SYNC,
-    }),
-    BullModule.registerQueue({
-      name: Queues.TIMELINE_WATCHER,
-    }),
+    BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
+    BullModule.registerQueue({ name: Queues.WALLET_LINK_PROOF }),
     BullBoardModule.forRoot({
       route: '/queues',
       adapter: ExpressAdapter,
@@ -89,27 +63,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
       },
     }),
     BullBoardModule.forFeature({
-      name: Queues.DREP_CLAIM,
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.STAKE_SYNC,
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.GOVERNANCE_SYNC,
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.DREP_VOTES_SYNC,
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.PROPOSALS_SYNC,
-      adapter: BullMQAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: Queues.TIMELINE_WATCHER,
+      name: Queues.WALLET_LINK_PROOF,
       adapter: BullMQAdapter,
     }),
     TypeOrmModule.forRootAsync({
@@ -128,15 +82,6 @@ import { SyncTriggerController } from './sync-trigger.controller';
       }),
     }),
   ],
-  controllers: [SyncTriggerController],
-  providers: [
-    AppService,
-    DrepClaimWorker,
-    StakeSyncWorker,
-    GovernanceSyncWorker,
-    DrepVotesSyncWorker,
-    ProposalsSyncWorker,
-    TimelineWatcherWorker,
-  ],
+  providers: [AppService, BudgetSnapshotWorker, WalletLinkProofWorker],
 })
 export class AppModule {}

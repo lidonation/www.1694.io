@@ -1,32 +1,24 @@
 import axiosInstance from '../axiosInstance';
+import {
+  cycleProposalListSchema,
+  type CycleProposalList,
+} from '@/lib/cycleProposalList';
 
+export type ProposalListQuery = Record<string, string>;
+export type {
+  CycleProposal,
+  CycleProposalList,
+  ProposalFigure,
+  ProposalCardContext,
+  CardPoll,
+} from '@/lib/cycleProposalList';
 export const getActionsProposals = async (
-  page: number = 1,
-  pageSize: number = 12,
-  search: string = '',
-  category: string[] = [],
-  committee: string[] = [],
-  sortBy: string = 'updatedAt',
-  sortOrder: string = 'desc',
-) => {
-  const params: any = {
-    page,
-    pageSize,
-    s: search,
-    sortBy,
-    sortOrder,
-  };
-
-  if (category.length > 0) {
-    params.category = category.join(',');
-  }
-
-  if (committee.length > 0) {
-    params.committee = committee.join(',');
-  }
-
+  query: ProposalListQuery = {},
+  signal?: AbortSignal,
+): Promise<CycleProposalList> => {
   const response = await axiosInstance.get('/actions-proposals', {
-    params,
+    params: query,
+    ...(signal ? { signal } : {}),
   });
-  return response.data;
+  return cycleProposalListSchema.parse(response.data);
 };

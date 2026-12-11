@@ -18,8 +18,14 @@ export class ReactionRepository extends Repository<Reaction> {
   }
 
   async findByParent(parentId: number, parentEntity: string) {
-    return this.createQueryBuilder('reaction')
-      .where('reaction.parentId = :parentId', { parentId })
+    const query = this.createQueryBuilder('reaction');
+    if (parentEntity === 'note')
+      query.andWhere(
+        `EXISTS (SELECT 1 FROM note n WHERE n.id=:parentId AND n.visibility<>'myself' AND n."deletedAt" IS NULL)`,
+        { parentId },
+      );
+    return query
+      .andWhere('reaction.parentId = :parentId', { parentId })
       .andWhere('reaction.parentEntity = :parentEntity', { parentEntity })
       .getMany();
   }

@@ -1,0 +1,138 @@
+{
+  "counts": {
+    "dreps": {
+      "yes": 198,
+      "no": 8,
+      "abstain": 1,
+      "didNotVote": 0
+    },
+    "pools": {
+      "yes": 540,
+      "no": 20,
+      "abstain": 3,
+      "didNotVote": 0
+    },
+    "committee": {
+      "yes": 6,
+      "no": 0,
+      "abstain": 0,
+      "didNotVote": 1
+    }
+  },
+  "items": {
+    "dreps": [
+      {
+        "voterId": "drep1ygr9tuapcanc3kpeyy4dc3vmrz9cfe5q7v9wj3x9j0ap3tswtre9j",
+        "name": "Lovelace Fellowship",
+        "vote": "yes",
+        "votingPowerLovelace": "912345678901234",
+        "epoch": 643,
+        "isScript": true,
+        "date": "2026-11-25T00:00:00Z",
+        "replacedVote": {
+          "vote": "no",
+          "epoch": 643
+        },
+        "rationale": {
+          "url": "https://example.com/vote.json",
+          "hash": null
+        }
+      },
+      {
+        "voterId": "drep1yfhyq6tztjksqqpd5lglje3nm4pz4k5qj6rksk8ah8x8fqcv0vp8g",
+        "name": null,
+        "vote": "no",
+        "votingPowerLovelace": "500000000000000",
+        "epoch": 644
+      },
+      {
+        "voterId": "drep1yt7z2zc8nqwz6l0j3c2plk9f2wq6ms7lyc8jy5t7tfhm5ag0f7l4s",
+        "name": "Grace Hopper Governance Collective with a long published name",
+        "vote": "abstain",
+        "votingPowerLovelace": "250000000000000",
+        "epoch": 645
+      },
+      {
+        "voterId": "drep1y2pnwrfhkdp6lr8nvf4lz0hj5d0yw9wglcz9m3kxjqzgrcsgrvkq8",
+        "name": "Babbage",
+        "vote": "yes",
+        "votingPowerLovelace": null,
+        "epoch": null
+      },
+      {
+        "voterId": "drep1yvyl6g6dz3u0q3f3gwy9gjx6l5h8q2vl3lmqn4xhjz8phqgx9u3dc",
+        "name": "Ada",
+        "vote": "yes",
+        "votingPowerLovelace": "100000000000",
+        "epoch": 646
+      }
+    ],
+    "pools": [
+      {
+        "voterId": "pool1pu5jlj4q9w9jlxeu370a3c9myx47md5j5m2str0naunn2q3lkdy",
+        "name": "Lovelace Pool",
+        "ticker": "LOVE",
+        "vote": "yes",
+        "votingPowerLovelace": "70000000000000",
+        "epoch": 643,
+        "date": "2026-11-25T00:00:00Z",
+        "rationale": {
+          "url": "https://example.com/pool-vote.json",
+          "hash": null
+        }
+      },
+      {
+        "voterId": "pool1z5uqdk7dzdxaae5633fqfcu2eqzy3a3rgtuvy087fdld7yws0xt",
+        "name": null,
+        "ticker": null,
+        "vote": "no",
+        "votingPowerLovelace": "60000000000000",
+        "epoch": 644
+      }
+    ],
+    "committee": [
+      {
+        "voterId": "cc_cold1zgmember1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "name": "Member One",
+        "vote": "yes",
+        "epoch": 643
+      },
+      {
+        "voterId": "cc_cold1zgmember2qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "name": "Member Two",
+        "vote": "yes",
+        "epoch": 643
+      },
+      {
+        "voterId": "cc_cold1zgmember3qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "name": "Member Three",
+        "vote": "yes",
+        "epoch": 644
+      },
+      {
+        "voterId": "cc_cold1zgmember4qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "name": "Member Four",
+        "vote": "yes",
+        "epoch": 644
+      },
+      {
+        "voterId": "cc_cold1zgmember5qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "name": "Member Five",
+        "vote": "yes",
+        "epoch": 645
+      },
+      {
+        "voterId": "cc_cold1zgmember6qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "name": null,
+        "vote": "yes",
+        "epoch": 645
+      },
+      {
+        "voterId": "cc_cold1zgmember7qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "name": "Member Seven",
+        "vote": null,
+        "epoch": null
+      }
+    ]
+  }
+}

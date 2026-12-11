@@ -1,6 +1,6 @@
 'use client';
 import { getProposalByHashQueryString } from '@/services/requests/getProposalByHashQueryString';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 export type getProposalByHashQueryStringProps = {
   hashQueryString: string;
 };
@@ -10,7 +10,7 @@ export const useGetProposalsQuery = ({
   const { data, isLoading, isFetching, error } = useQuery({
     queryKey: ['getProposalByHashQueryString', hashQueryString],
     queryFn: async () => await getProposalByHashQueryString(hashQueryString),
-    enabled: typeof window !== 'undefined' && !!hashQueryString,
+    enabled: !!hashQueryString,
     refetchOnWindowFocus: false,
   });
   return {

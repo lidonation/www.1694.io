@@ -1,0 +1,34 @@
+{
+  "sourceRevision": 2153,
+  "designPayloadFilesId": "277664adea864cbfbcd200a23191baf1",
+  "initialWriteReportFilesId": "99f4ac46989f422b8e15e9085092362d",
+  "vectorCorrectionReportFilesId": "721024491c6e4e439ae0168bce5a38e8",
+  "currencyRepairReportFilesId": "a7be4360e289494bb2f357c9f720402a",
+  "initialNativeRenderArchiveFilesId": "7ce73e260d5d4838a5de0f3666109440",
+  "finalNativeRecheck": {
+    "revision": 2153,
+    "archiveFilesId": "acd037c807f84197a9515a33d359991e",
+    "renderedBoards": 8,
+    "status": "exported and representative screenshots visually inspected; limited review, not whole-matrix acceptance"
+  },
+  "prototype": "blocked: full viewer Target crashed; no pass claimed",
+  "audience": "Files records are in the project conversation; Penpot and repository links retain their own access controls",
+  "directoryLogos": {
+    "revision": 2156,
+    "baselineRevision": 2155,
+    "cards": 56,
+    "boards": 16,
+    "manifest": "logos-r2156/manifest.json",
+    "verification": "logos-r2156/verification.json",
+    "finalNativeRendersFilesId": "190f777ba6904e4986bdbf4f6edbc3a2",
+    "sourceFilesId": "f2806675c368448eabae8263382fd82a",
+    "status": "six native samples rendered and logo headers visually reviewed; remaining design gaps unchanged"
+  },
+  "currentRecipientExpansion": {
+    "revision": 2160,
+    "index": "recipients-r2160/index.json",
+    "sourceFilesId": "4c9e7e9768194169a734064660f63e10",
+    "adapterAndEvidenceFilesId": "c2b95f2b9559402ab2a1d1822bbc33c1",
+    "status": "draft; recipient scope included; remaining design checks explicit"
+  }
+}

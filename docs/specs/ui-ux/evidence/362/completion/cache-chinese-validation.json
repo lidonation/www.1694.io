@@ -1,0 +1,22 @@
+{
+  "revision": 2240,
+  "pageHash": "d5ea3d15ded35f7dc83e6ffd33b00483f84da7949d881ea60199308769aadb2e",
+  "objects": 50566,
+  "boards": 428,
+  "sourceArtifact": "d365e2fad5fc40d6922e9410a366b0a5",
+  "deltaArtifact": "e5039755eb604bb5887a4580165a322f",
+  "renderArtifact": "d5c77770d89e40b6b02b01581fc2106c",
+  "cacheOnlyNodes": 170,
+  "cacheOnlyBoards": 34,
+  "addedBoard": "6dec0e26-03f1-5170-9b10-e88937d1defe",
+  "addedNodes": 138,
+  "untouchedObjectsPreserved": true,
+  "libraryAndStylesUnchanged": true,
+  "renderedBoards": 35,
+  "renderFailures": 0,
+  "textOverflow": 0,
+  "assetFailures": 0,
+  "visualReview": "All34 native header strips plus full Chinese375dark directory and native-pixel crops. Navigation now consistently Source Sans3; Chinese heading uses published Noto Serif SC, body Chinese shared typography. No clipping/missing logos observed.",
+  "scope": "One full default Chinese dark directory visual, noninteractive; not allChinese dark detail families. Allother source content/geometry/style unchanged.",
+  "status": "QA-cleared source freeze"
+}

@@ -1,5 +1,4 @@
 'use client';
-import { Editor } from '@tiptap/react';
 import * as ReactDOM from 'react-dom';
 import React, {
   Dispatch,
@@ -10,6 +9,7 @@ import React, {
 } from 'react';
 import OverlayForm from './OverlayForm';
 import { useScreenDimension } from '@/hooks';
+import type { UploadReceipt } from '../../../../backend/src/attachment/upload-contract';
 
 type DropDownActionsProps = {
   active: boolean;
@@ -59,21 +59,18 @@ const DropDownActions = ({
 
 type TextEditOptionsProps = {
   active: boolean;
-  editor?: Editor;
   setInitialMarkdown?: Dispatch<SetStateAction<string>>;
+  onImageUploads?: (uploads: UploadReceipt[]) => void;
 };
 
 const TextEditOptions: React.FC<TextEditOptionsProps> = ({
   active,
-  editor,
   setInitialMarkdown,
+  onImageUploads,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [showOverlay, setShowOverlay] = useState(false);
   const [activeForm, setActiveForm] = useState(null);
-  const [imagePayload, setImagePayload] = useState(null);
-  const [linkPayload, setLinkPayload] = useState(null);
-  const [proposalHashPayload, setProposalHashPayload] = useState(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const { isMobile } = useScreenDimension();
   const dropdownRef = useRef(null);
@@ -112,41 +109,23 @@ const TextEditOptions: React.FC<TextEditOptionsProps> = ({
     setShowOverlay(false);
     setActiveForm(null);
   };
-  useEffect(() => {
-    if (imagePayload) {
-      if (imagePayload.length > 1) {
-        imagePayload.forEach((file) => {
-          insertMarkdown(file.markdown);
-        });
-      } else {
-        insertMarkdown(imagePayload[0].markdown);
-      }
-      setImagePayload(null);
-      resetState();
-    }
-    if (linkPayload) {
-      if (linkPayload.length > 1) {
-        linkPayload.forEach((link) => {
-          insertMarkdown(link.markdown);
-        });
-      } else {
-        insertMarkdown(linkPayload[0].markdown);
-      }
-      setLinkPayload(null);
-      resetState();
-    }
-    if (proposalHashPayload) {
-      if (proposalHashPayload.length > 1) {
-        proposalHashPayload.forEach((markdown) => {
-          insertMarkdown(markdown);
-        });
-      } else {
-        insertMarkdown(proposalHashPayload[0]);
-      }
-      setProposalHashPayload(null);
-      resetState();
-    }
-  }, [imagePayload, linkPayload, proposalHashPayload]);
+  // Forms hand over their markdown once; insert it and close the overlay.
+  const insertPayload = (markdowns?: string[] | null) => {
+    if (!markdowns?.length) return;
+    markdowns.forEach(insertMarkdown);
+    resetState();
+  };
+  const setImagePayload = (
+    files?: { markdown: string; upload: UploadReceipt }[] | null,
+  ) => {
+    if (!files?.length) return;
+    onImageUploads?.(files.map((file) => file.upload));
+    insertPayload([files.map((file) => file.markdown).join('\n\n')]);
+  };
+  const setLinkPayload = (links?: { markdown: string }[] | null) =>
+    insertPayload(links?.map((link) => link.markdown));
+  const setProposalHashPayload = (markdowns?: string[] | null) =>
+    insertPayload(markdowns);
 
   const handleFormatText = (format) => {
     //active maps to isEnabled

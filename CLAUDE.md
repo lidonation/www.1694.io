@@ -5,9 +5,9 @@ Project 1694 is the **Voltaire DRep Campaign Platform**, an ecosystem for Cardan
 
 ## Technical Stack
 - **API**: NestJS (located in `/backend`)
-- **Indexing**: NestJS + BullMQ (located in `/queue-backend`)
+- **Workers**: NestJS + BullMQ (located in `/queue-backend`) for app-owned and off-chain jobs
 - **Frontend**: Next.js (located in `/frontend`)
-- **Chain Data**: Blockfrost API & Yaci Store
+- **Chain Data**: Cardano gateway (`CARDANO_API_URL`) and Koios gateway, read at request time
 - **Ops**: Docker & Kubernetes (Helm)
 
 ## Required AI Skills
@@ -17,15 +17,12 @@ Project 1694 is the **Voltaire DRep Campaign Platform**, an ecosystem for Cardan
 - **Resilient Architectures**: Designing for network failures, rate-limits, and data integrity.
 
 ## Operational Shortcuts
-- **Indexing**: `make sync-all` (incremental), `make sync-all-force` (full refresh).
-- **Diagnostics**: `make logs-queue` for worker status, `make db-stats` for record counts.
-- **Maintenance**: `make clean-db-and-sync` to reset governance data and re-index.
+- **Diagnostics**: `make logs-queue` for worker status, `make db-stats` for app record counts.
 
 ## Key Observations
-- **Backend vs Queue**: `/backend` is for API consumers; `/queue-backend` is for heavy indexing and data persistence.
-- **Blockfrost Integration**: Centralized in `BlockfrostService`. Always use the fallback mechanism.
-- **Incremental Patterns**: Always prefer delta-syncs over full refreshes to avoid API quota exhaustion.
-- **Database Integrity**: Ensure `voltaire_db` tables (DReps, Proposals, Votes) stay synchronized with the latest ledger state.
+- **Backend vs Queue**: `/backend` is for API consumers; `/queue-backend` runs app-owned and off-chain background jobs.
+- **Chain data is never synced into the app DB**: read it at request time through `BlockfrostService` (Cardano gateway) or the Koios gateway, and fail loudly (`503`) when the gateway cannot answer. See `docs/specs/remove-chain-sync.md`.
+- **Off-chain data may be synced**: off-chain proposal lists (and future Ekklesia support) are app-owned.
 
 ## Execution Standards
 
@@ -57,6 +54,10 @@ As per the DeepLearning.AI methodology, you must use a strict SDD workflow. No u
    - Prove they fail.
    - Implement the minimum code required to make them pass.
 4. **Roadmap**: Help the user keep `docs/roadmap.md` updated as features move from backlog to completion.
+
+## Frontend UI behaviours (ui-sdk)
+
+Frontend UI work uses UI SDK. Follow the "Frontend UI behaviours (ui-sdk)" section of [AGENTS.md](AGENTS.md) before writing any component.
 
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence

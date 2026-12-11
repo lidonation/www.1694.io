@@ -1,0 +1,511 @@
+'use client';
+
+import { BallotChoiceControls } from './BallotChoiceControls';
+import { useBallot } from './useBallot';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useAuth } from '@/context/authContext';
+import { RationalePreview } from '@/components/governance/VoteRationale';
+import { RationaleNotePicker } from '@/components/votes/RationaleNotePicker';
+import { RationaleTextEditor } from '@/components/votes/RationaleTextEditor';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { CHECKLIST_COMMENT_LIMIT } from '@/lib/votingCenter/constitutionChecklist.types';
+import { markedChecklistItems } from '@/lib/votingCenter/constitutionChecklist';
+import {
+  checklistRationale,
+  ConstitutionChecklist,
+} from './ConstitutionChecklist';
+import { buildVoteRationaleDocument } from '@/lib/buildVoteRationaleDocument';
+import { profileLookupId } from '@/lib/profileRoute';
+import { ProfileHosting } from '@/lib/profileHosting';
+import {
+  readRationaleDraft,
+  saveRationaleDraft,
+} from '@/lib/votingCenterRationale';
+import {
+  RATIONALE_CHARACTER_LIMIT,
+  type RationaleDraft,
+  type RationaleScope,
+} from '@/lib/votingCenterRationale.types';
+import { getRationaleNote } from '@/services/requests/getRationaleNotes';
+import { publishVotingCenterRationale } from '@/services/requests/publishVotingCenterRationale';
+import {
+  responseStatus,
+  type ActionReview,
+} from '@/services/requests/votingCenter';
+
+type Problem =
+  | 'empty'
+  | 'tooLong'
+  | 'checklistComments'
+  | 'fileFailed'
+  | 'uploadFailed'
+  | 'closed'
+  | 'session'
+  | 'noteFailed';
+const emptyDraft: RationaleDraft = {
+  text: '',
+  privateSource: false,
+  publication: null,
+};
+
+const headings = {
+  write: 'title',
+  review: 'reviewTitle',
+  published: 'publishedTitle',
+} as const;
+
+function publicationProblem(status: number | undefined): Problem {
+  if (status === 404) return 'closed';
+  if (status === 401 || status === 403) return 'session';
+  return 'uploadFailed';
+}
+
+function storageMessage(saved: boolean | null, hasText: boolean) {
+  if (saved === false) return 'notSaved';
+  return saved && hasText ? 'saved' : 'localOnly';
+}
+
+export function RationaleDraftPage({
+  scope,
+  action,
+  backHref,
+}: {
+  scope: RationaleScope;
+  action: ActionReview;
+  backHref: string;
+}) {
+  const t = useTranslations('votingCenter.rationale');
+  const v = useTranslations('votingCenter');
+  const checklist = useTranslations('votingCenter.checklist');
+  const n = useTranslations('noteRationale');
+  const owner = useTranslations('ownerRationale');
+  const auth = useAuth();
+  const account = profileLookupId(
+    auth.accountInfo?.dRepInfo?.dRepIdBech32 ?? '',
+  );
+  const canUseNotes = Boolean(
+    auth.isAuthenticated &&
+    !auth.isAuthenticating &&
+    account &&
+    account === profileLookupId(scope.credential),
+  );
+  const noteAuth = useRef(canUseNotes);
+  useLayoutEffect(() => {
+    noteAuth.current = canUseNotes;
+  }, [canUseNotes]);
+  const ballot = useBallot(scope.credential);
+  const [draft, setDraft] = useState(
+    () => readRationaleDraft(scope) ?? emptyDraft,
+  );
+  const [saved, setSaved] = useState<boolean | null>(() =>
+    draft.text || draft.checklist ? true : null,
+  );
+  const [stage, setStage] = useState<'write' | 'review' | 'published'>(() =>
+    draft.publication ? 'published' : 'write',
+  );
+  const [prepared, setPrepared] = useState<{
+    flow: ProfileHosting;
+    text: string;
+  } | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [pending, setPending] = useState(false);
+  const operation = useRef<AbortController | null>(null);
+  const publicationStatus = useRef<number | undefined>(undefined);
+  const [pickNote, setPickNote] = useState(false);
+  const [copied, setCopied] = useState<{ imagesRemoved: number } | null>(null);
+  const [ack, setAck] = useState(false);
+  const noteButton = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const problemId = useId();
+  const ackId = useId();
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) firstRender.current = false;
+    else heading.current?.focus();
+  }, [stage]);
+  useEffect(() => () => operation.current?.abort(), []);
+
+  const store = (next: RationaleDraft) => {
+    setDraft(next);
+    setSaved(saveRationaleDraft(scope, next));
+    const entry = ballot.entries.find(
+      (entry) => entry.action === scope.actionRef,
+    );
+    if (
+      entry &&
+      JSON.stringify(entry.rationale) !== JSON.stringify(next.publication)
+    ) {
+      ballot.save({
+        action: scope.actionRef,
+        value: { ...entry, rationale: next.publication },
+      });
+    }
+  };
+  const run = async (fn: (signal: AbortSignal) => Promise<void>) => {
+    if (operation.current) return;
+    const controller = new AbortController();
+    operation.current = controller;
+    setPending(true);
+    setProblem(null);
+    try {
+      await fn(controller.signal);
+    } finally {
+      operation.current = null;
+      if (!controller.signal.aborted) setPending(false);
+    }
+  };
+  const checklistText = checklistRationale(checklist, draft.checklist);
+  const rationaleText = checklistText
+    ? `${draft.text.trimEnd()}\n\n${checklistText}`
+    : draft.text;
+  const review = () => {
+    if (
+      draft.checklist?.include &&
+      markedChecklistItems(draft.checklist).some(
+        ({ comment }) => comment.length > CHECKLIST_COMMENT_LIMIT,
+      )
+    ) {
+      setProblem('checklistComments');
+      return;
+    }
+    if (
+      !draft.text.trim() ||
+      rationaleText.length > RATIONALE_CHARACTER_LIMIT
+    ) {
+      setProblem(!draft.text.trim() ? 'empty' : 'tooLong');
+      return;
+    }
+    void run(async (signal) => {
+      const next = new ProfileHosting(
+        {
+          values: { comment: rationaleText },
+          baseHash: null,
+          savedAt: Date.now(),
+        },
+        {
+          current: () => !signal.aborted,
+          build: () => buildVoteRationaleDocument(rationaleText),
+          image: async () => {
+            throw new Error('Rationales are text only');
+          },
+          check: async () => {
+            throw new Error('Rationales use IPFS');
+          },
+          upload: async (metadataText) => {
+            try {
+              return await publishVotingCenterRationale(
+                scope,
+                metadataText,
+                operation.current?.signal,
+              );
+            } catch (error) {
+              publicationStatus.current = responseStatus(error);
+              throw error;
+            }
+          },
+        },
+      );
+      await next.prepare();
+      if (signal.aborted) return;
+      if (!next.snapshot().file) {
+        setProblem('fileFailed');
+        return;
+      }
+      setPrepared({ flow: next, text: rationaleText });
+      setAck(false);
+      setStage('review');
+    });
+  };
+  const publish = () => {
+    if (!prepared || (draft.privateSource && !ack)) return;
+    const { flow } = prepared;
+    void run(async (signal) => {
+      publicationStatus.current = undefined;
+      await flow.upload();
+      if (signal.aborted) return;
+      const file = flow.anchor();
+      if (!file) {
+        setProblem(publicationProblem(publicationStatus.current));
+        return;
+      }
+      store({ ...draft, publication: { url: file.url, hash: file.hash } });
+      setStage('published');
+    });
+  };
+  const copy = (id: number) => {
+    setPickNote(false);
+    void run(async (signal) => {
+      try {
+        const note = await getRationaleNote(id, signal);
+        if (signal.aborted) return;
+        if (!noteAuth.current || !note.text.trim()) {
+          setProblem('noteFailed');
+          return;
+        }
+        store({
+          ...draft,
+          text: note.text,
+          privateSource: note.sharing !== 'everyone',
+          publication: null,
+        });
+        setCopied({ imagesRemoved: note.imagesRemoved });
+      } catch {
+        if (!signal.aborted) setProblem('noteFailed');
+      }
+    });
+  };
+  const file = prepared?.flow.snapshot().file;
+  const invalid = problem === 'empty' || problem === 'tooLong';
+  return (
+    <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,45rem)_minmax(0,23rem)] xl:justify-between">
+      <section className="flex min-w-0 flex-col gap-5">
+        <header className="flex flex-col gap-2">
+          <h1 ref={heading} tabIndex={-1} className="type-title-xl">
+            {t(headings[stage])}
+          </h1>
+          <p className="type-body-strong" translate="no" lang="">
+            {action.title ?? v('review.untitled')}
+          </p>
+        </header>
+        {stage === 'write' && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              review();
+            }}
+            className="flex min-w-0 flex-col gap-3"
+          >
+            <fieldset disabled={pending} className="min-w-0">
+              <RationaleTextEditor
+                text={draft.text}
+                invalid={invalid}
+                descriptionId={invalid ? problemId : undefined}
+                onChange={(text) => {
+                  setProblem(null);
+                  store({
+                    ...draft,
+                    text,
+                    privateSource: Boolean(text) && draft.privateSource,
+                    publication: null,
+                  });
+                }}
+              />
+            </fieldset>
+            <div className="type-caption text-text-secondary flex flex-wrap justify-between gap-2">
+              <p role="status">
+                {t(
+                  storageMessage(saved, Boolean(draft.text || draft.checklist)),
+                )}
+              </p>
+              <p>
+                {t('counts', {
+                  words: rationaleText.trim().split(/\s+/u).filter(Boolean)
+                    .length,
+                  characters: rationaleText.length,
+                  limit: RATIONALE_CHARACTER_LIMIT,
+                })}
+              </p>
+            </div>
+            {copied && (
+              <p role="status">
+                {n('unchanged')}{' '}
+                {copied.imagesRemoved > 0 &&
+                  n('imagesRemoved', { count: copied.imagesRemoved })}
+              </p>
+            )}
+            {problem && (
+              <p id={problemId} role="alert">
+                {problem === 'checklistComments'
+                  ? checklist('fixComments')
+                  : t(problem)}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" pending={pending}>
+                {t('review')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={pending || (auth.isAuthenticated && !canUseNotes)}
+                onClick={(event) => {
+                  if (!auth.isAuthenticated) auth.requestSignIn();
+                  else if (canUseNotes) {
+                    noteButton.current =
+                      event.currentTarget as HTMLButtonElement;
+                    setPickNote(true);
+                  }
+                }}
+              >
+                {n('useNote')}
+              </Button>
+              <Button variant="text" href={backHref}>
+                {t('back')}
+              </Button>
+            </div>
+            {!canUseNotes && (
+              <p className="type-caption text-text-secondary">
+                {t('notesSignIn')}
+              </p>
+            )}
+            <ConstitutionChecklist
+              type={action.type}
+              draft={draft.checklist}
+              pending={pending}
+              onChange={(next) => {
+                setProblem(null);
+                store({
+                  ...draft,
+                  checklist: next,
+                  publication:
+                    checklistText === checklistRationale(checklist, next)
+                      ? draft.publication
+                      : null,
+                });
+              }}
+            />
+          </form>
+        )}
+        {stage === 'review' && file && prepared && (
+          <>
+            <blockquote className="border-border-control bg-surface-sunken border-s-4 p-4">
+              <RationalePreview text={prepared.text} />
+            </blockquote>
+            <dl className="flex flex-col gap-2">
+              <div>
+                <dt className="type-caption-strong">{t('file')}</dt>
+                <dd>
+                  {t('fileSize', {
+                    bytes: new TextEncoder().encode(file.text).length,
+                  })}
+                </dd>
+              </div>
+              <div>
+                <dt className="type-caption-strong">{t('hash')}</dt>
+                <dd className="type-mono break-all">{file.hash}</dd>
+              </div>
+            </dl>
+            <Alert kind="warning" title={owner('permanent')}>
+              {t('permanence')}
+            </Alert>
+            {draft.privateSource && (
+              <div className="flex flex-col gap-2">
+                <p id={ackId}>{t('privateCopy')}</p>
+                <Checkbox
+                  label={n('ack')}
+                  checked={ack}
+                  onCheckedChange={setAck}
+                  disabled={pending}
+                />
+              </div>
+            )}
+            {problem && problem !== 'checklistComments' && (
+              <p role="alert">{t(problem)}</p>
+            )}
+            {problem === 'closed' && draft.checklist && (
+              <ConstitutionChecklist
+                type={action.type}
+                draft={draft.checklist}
+                closed
+              />
+            )}
+            <div className="flex flex-wrap gap-3">
+              <Button
+                pending={pending}
+                pendingLabel={t('publishing')}
+                disabled={problem === 'closed' || (draft.privateSource && !ack)}
+                aria-describedby={draft.privateSource ? ackId : undefined}
+                onClick={publish}
+              >
+                {t('publish')}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={pending || problem === 'closed'}
+                onClick={() => {
+                  setProblem(null);
+                  setStage('write');
+                }}
+              >
+                {t('edit')}
+              </Button>
+              {!pending && (
+                <Button variant="text" href={backHref}>
+                  {t('back')}
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+        {stage === 'published' && draft.publication && (
+          <>
+            <p role="status">{t('published')}</p>
+            <dl className="flex flex-col gap-2">
+              <div>
+                <dt className="type-caption-strong">{t('address')}</dt>
+                <dd className="type-mono break-all">{draft.publication.url}</dd>
+              </div>
+              <div>
+                <dt className="type-caption-strong">{t('hash')}</dt>
+                <dd className="type-mono break-all">
+                  {draft.publication.hash}
+                </dd>
+              </div>
+            </dl>
+            {saved === false && <p role="alert">{t('notSaved')}</p>}
+            <div className="flex flex-wrap gap-3">
+              <Button href={backHref}>{t('back')}</Button>
+              <Button variant="secondary" onClick={() => setStage('write')}>
+                {t('edit')}
+              </Button>
+            </div>
+          </>
+        )}
+      </section>
+      <section
+        aria-label={t('signals')}
+        className="xl:sticky-rail border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
+      >
+        <BallotChoiceControls
+          credential={scope.credential}
+          action={scope.actionRef}
+          rationale={
+            draft.publication ??
+            ballot.entries.find((entry) => entry.action === scope.actionRef)
+              ?.rationale
+          }
+        />
+        <h2 className="type-title-md">{t('signals')}</h2>
+        {action.signals.count ? (
+          <>
+            <p>{t('signalCount', { count: action.signals.count })}</p>
+            <dl className="grid grid-cols-3 gap-3">
+              {(['yes', 'no', 'abstain'] as const).map((choice) => (
+                <div key={choice}>
+                  <dt>{v(`choice.${choice}`)}</dt>
+                  <dd>{t('number', { count: action.signals[choice] })}</dd>
+                </div>
+              ))}
+            </dl>
+            {action.signals.tooClose && <p>{v('tooClose')}</p>}
+          </>
+        ) : (
+          <p>{v('noSignals')}</p>
+        )}
+      </section>
+      {pickNote && canUseNotes && (
+        <RationaleNotePicker
+          notesOnly
+          drepId={scope.credential}
+          voteContext={action.title ?? action.action}
+          onSelect={copy}
+          onClose={() => setPickNote(false)}
+          finalFocus={() => noteButton.current}
+        />
+      )}
+    </div>
+  );
+}

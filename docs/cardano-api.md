@@ -44,46 +44,41 @@ values files, not an indexer-only `--reuse-values` upgrade. An old release lacks
 rotation, update the backend env file, deploy its Secret, and roll both app
 Deployments so their environment variables reload.
 
-## Local compatibility and fallback
+## The gateway is mandatory
 
-Outside Helm, set `CARDANO_API_URL` and `CARDANO_API_PROJECT_ID` together. The
-clients trim surrounding whitespace and trailing URL slashes. The URL must be
-an absolute HTTP(S) base URL without embedded credentials, a query or a fragment;
-invalid URLs fail at startup without logging their contents. Supplying only
-one is a startup error, never an invitation to reuse another provider's key.
-If both are absent, existing local `BLOCKFROST_NETWORK_URL` and
-`BLOCKFROST_NETWORK_PROJECT_ID` still select the primary.
+Chain data comes only from the Cardano gateway (`CARDANO_API_URL`,
+`CARDANO_API_PROJECT_ID`) and the Koios gateway (`KOIOS_TREASURY_URL`); see
+[remove chain sync](specs/remove-chain-sync.md), R3. Both services refuse to
+start without the gateway pair, and the backend also requires
+`CARDANO_NETWORK` (`preview` or `mainnet`) and an https `KOIOS_TREASURY_URL`.
+For the Preview API/queue quota mode and rollback, see [Cardano quota rollout](blockfrost-quota-rollout.md#current-routing-charge-the-provider-not-the-gateway-request).
 
-When the gateway pair is present, legacy fallback settings are ignored entirely,
-even if separately named quota scopes exist. Final gateway errors retain the
-merged quota layer's sanitized `ProviderDeferred` response and status; they never
-cause another provider attempt. Both services use the current metered transport:
-quota, rate-limit and authentication failures defer immediately, while transient
-GET failures allow at most two short retries (250/500 ms) before cooldown.
-Transaction POSTs are dispatched once, with no retry or fallback; ambiguous
-transport/5xx outcomes require hash reconciliation before resubmission.
-See [quota rollout and verification](blockfrost-quota-rollout.md) for limits,
-classification, cooldowns and deployment prerequisites.
+The Helm chart sets `CARDANO_API_URL` and `CARDANO_NETWORK` from
+`cardanoApi.network`. Outside Helm, set them yourself. The clients trim
+surrounding whitespace and trailing URL slashes. The URL must be an absolute
+HTTP(S) base URL without embedded credentials, a query or a fragment; invalid
+URLs fail at startup without logging their contents.
 
-`BLOCKFROST_NETWORK_URL_FALLBACK` and its credential remain supported **only in
-legacy mode**. Legacy GET failover still requires a configured, independent
-quota scope and a provider deferral; shared scopes and authoritative 404s never
-fail over. Operators must configure the same network as the primary.
+There is no direct Blockfrost mode, no fallback provider and no per-feature
+gateway switch. `BLOCKFROST_NETWORK_*`, `*_FALLBACK`, `GOVERNANCE_TIP_GATEWAY`,
+`COMMITTEE_GATEWAY`, `DREP_VOTES_GATEWAY`, `DREP_DIRECTORY_GATEWAY`,
+`DREP_DIRECTORY_SNAPSHOT_GATEWAY`, `DREP_PROFILE_GATEWAY` and the voting-power
+history flags are ignored; the CI preparation script and the chart strip them.
+A gateway failure reaches the client as an error (usually `503`), never as
+indexed rows or an "unavailable" placeholder. The `503` body carries a fixed
+message; the failure reason goes only to the server log. A failed numbered
+directory page is held for one minute, so an outage costs one gateway call per
+minute rather than one per request. Final gateway errors retain the
+quota layer's sanitized `ProviderDeferred` response and status. Quota,
+rate-limit and authentication failures defer immediately, while transient GET
+failures allow at most two short retries (250/500 ms) before cooldown.
+Transaction POSTs are dispatched once, with no retry; ambiguous transport/5xx
+outcomes require hash reconciliation before resubmission. See
+[quota rollout and verification](blockfrost-quota-rollout.md) for limits.
 
-Before stake updates, the indexer checks the primary epoch and compares it with
-`/blocks/latest` through the same gateway. Both probes are live rather than
-staged replay. It refuses invalid/lagging epochs. Quota, throttle, authentication,
-budget and configuration deferrals propagate to resumable processing; only a
-transiently unavailable comparison retains the existing primary-only tolerance.
-Legacy mode compares against the configured fallback's epoch. The gateway
-comparison detects inconsistent endpoint epochs, not a gateway whose entire
-index is stale: gateway operators still own upstream freshness. Heavy sync jobs
-remain incremental.
-
-IPFS is not on-chain data. The API's IPFS service and the queue's external
-Blockfrost IPFS endpoint keep separate credentials. The queue still supports
-its legacy Blockfrost key when `BLOCKFROST_IPFS_PROJECT_ID` is absent, but never
-uses the new gateway key for IPFS. Prefer setting the IPFS key explicitly.
+IPFS is not on-chain data. The API's IPFS service and the queue both read from
+the cluster gateway (`IPFS_GATEWAY_URL`) and send it no Cardano gateway key.
+Blockfrost IPFS is not used; `BLOCKFROST_IPFS_*` settings are ignored.
 
 ## db-sync audit
 
@@ -91,8 +86,9 @@ There is no active direct db-sync connection in the current `dev` branch.
 `CardanoRepository` uses the default application data source and local indexed
 governance entities; those cache queries must remain local. The old
 `DbSyncUTXO` interface and unused `transformDbSyncUtxos` converter are not live
-queries. The legacy CI `DEPLOY_CARDANO_DBSYNC` switch is unrelated deployment
-history. This MR does not delete infrastructure or change the local schema.
+queries. The legacy CI `DEPLOY_CARDANO_DBSYNC` switch and the governance
+indexer were removed later (`docs/specs/remove-chain-sync.md` R7). This MR does
+not delete infrastructure or change the local schema.
 
 ## Verification and rollout gate
 
@@ -112,7 +108,7 @@ secret access was performed for this refactor.
    `project_id` sent is the gateway key. Do not log the credential.
 4. Exercise gateway failures with controlled fixtures, not real provider calls.
    Confirm HTTP 402/429/5xx and transport failures never attempt a direct provider;
-   the retained Jest tests exercise exhaustion and stale epoch denial offline.
+   the retained unit tests exercise exhaustion and stale epoch denial offline.
    Do not replay real transactions merely to test submission.
 5. Trigger manual `app-preview` with `DEPLOY_WEBSITE=true`, inspect API health
    and one incremental worker sync, then use the normal reviewed promotion and
@@ -121,43 +117,108 @@ secret access was performed for this refactor.
 Local deterministic checks (no credentials or external chain calls):
 
 ```sh
-(cd backend && yarn test --maxWorkers=6 && yarn build)
-(cd queue-backend && yarn test --maxWorkers=6 && yarn build)
+(cd backend && pnpm test --maxWorkers=6 && pnpm build)
+(cd queue-backend && pnpm test --maxWorkers=6 && pnpm build)
 sh ci/tests/chart-cardano-api.test.sh
 ```
 
 The Helm regression is part of the existing `test_deploy_config` CI job.
 
-## Preview fallback cleanup (#234)
+## DRep Votes page: live gateway record
 
-Authorized operators must complete these steps; this MR does not deploy or edit
-live CI variables. Never print credentials or dump whole Secrets/environments.
+The DRep Votes list, action locator and rationale anchors always read the
+gateway's db-sync DRep voting-record endpoints. See the infrastructure
+[Koios gateway runbook](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/main/wiki/runbooks/koios-gateway.md#drep-voting-record-for-1694io)
+for the db-sync completeness attestation and least-privilege reader grants.
 
-1. Remove `BLOCKFROST_NETWORK_URL_FALLBACK` and
-   `BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK` from preview-scoped `ENV_FILE_BACKEND`
-   and `ENV_FILE_QUEUE` (and any global input containing them). Preserve the
-   gateway pair and key exactly. The CI preparation script filters these obsolete
-   keys into deploy files without changing the stored source variables. Image
-   builds do not consume these runtime inputs; Helm supplies them at rollout.
-2. After review/merge, use the full manual `app-preview` job, not indexer-only
-   deployment. New images and the Helm upgrade roll both API and queue Deployments.
-   Secret rendering strips fallback keys from normal inputs and preserved Secrets,
-   so an indexer `--reuse-values` upgrade cannot restore obsolete routes. All
-   Helm releases use gateway mode; this does not change legacy local env files.
-3. Wait for both preview rollouts to finish. On the new pod UIDs, inspect only
-   `CARDANO_API_URL` and the **presence** (not values) of fallback keys in the app
-   process environment. The primary must be the preview Service above, and both
-   fallback keys must be absent. Confirm the gateway credential is present
-   without printing it. Check rendered/release-owned backend and queue Secrets
-   for absent fallback key names, not decoded contents.
-4. Run a controlled gateway-failure fixture against the new service build with
-   a mocked transport. All attempts must use the preview gateway with the
-   current quota-aware retry bound; no mainnet/direct-provider request is permitted. Check
-   one normal incremental sync for freshness; do not consume provider quota or
-   submit a transaction to prove the failure boundary.
+The list and action locator keep the existing API shape. A single canonical
+snapshot provides the indexed block time and epoch, page rows and unfiltered
+closed-action totals. The gateway builds registration periods from DRep
+registration and retirement certificates, then finds proposals that overlap
+those periods. Actions that closed while registered with no recorded vote
+count as missed votes; open actions never contribute to closed totals. Where no
+registration is known, actual votes remain visible without inferred missed
+votes or closed totals. Filters and action location run before pagination.
 
-Offline deployment contract: `python3 ci/tests/cardano-fallback.test.py` renders
-preview and mainnet, both normal and preserved Secret paths. Kubernetes lookup
-is replaced only in the throwaway test chart with dummy release-owned Secrets;
-real ownership checks and filtering are retained. A live rollout is still required
-for issue completion; offline fixtures do not establish deployed pod state.
+The gateway enriches action metadata from native Koios where the record's
+on-chain ID and anchor hash match verified metadata. A rationale link is still
+checked against its canonical vote anchor before the existing app fetcher
+validates the content hash. Once Conway db-sync retains off-chain data, the
+follow-up can prefer hash-matched, valid `off_chain_vote_data` from that same
+network, retaining Koios for gaps without changing the client contract.
+
+It never falls back to Blockfrost or a local vote copy. A failed live read returns an error, not a successful empty page.
+The displayed epoch is the gateway's indexed point, not independent proof of
+node-tip equality. Weighted governance tallies are not yet supplied by this
+route; they remain unavailable rather than mixing canonical votes with local
+or Blockfrost-backed tally data. Other pages' tally readers and shared workers
+are unchanged.
+
+## Native gateway governance reads
+
+Direction: read governance data from the gateway at request time, not from
+copies synced into the application database. `BlockfrostService.readGatewayGovernance(route, query)`
+in the backend reads the gateway's `/api/v2/governance/*` routes (served only
+from db-sync; catalogue in infrastructure's
+`wiki/reference/gateway-dbsync-governance-catalogue.md`) on the same gateway
+origin and key. It accepts only a
+`source: "dbsync"` envelope, and reports a `503` or any other failure as
+`GatewayGovernanceUnavailable`, never a provider deferral, so one unavailable
+route cannot pause other Cardano reads. Callers cache what cannot change (closed
+epochs) and degrade to "unavailable", never to a guess. First consumer: every
+committee reader, i.e. tally inputs, an action's vote list and the voting-bodies
+analytics committee series (see
+[committee epoch state](specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026)).
+
+### Governance tip
+
+The chain epoch always comes from `GET /api/v2/governance/tip`. The shared
+epoch lookup takes the envelope's `epoch`, not `stake_snapshot_epoch`, and
+requires `data.network` to equal `CARDANO_NETWORK`. A failed or mismatched read
+returns an unknown epoch; callers that need it return `503`. Every reader,
+including `GovernanceService.getChainEpoch`, shares one in-flight gateway read,
+reuses a successful answer for one minute and holds a failure for 15 seconds.
+The [DRep Timeline](specs/drep-timeline-gateway-tip.md) uses the same tip; if
+it cannot be verified, both Timeline endpoints return `503`.
+
+## Per-address delegation history and impact totals (#455, #456)
+
+Both read the Cardano gateway at request time. No db-sync connection, source
+gate or local receipt table is used, and the `VOTER_HISTORY_*` and
+`VOTER_IMPACT_DBSYNC_COMPLETE` settings are gone
+([remove-chain-sync](specs/remove-chain-sync.md), R4).
+
+- **Delegation history** comes from `stake/{address}/delegations`, every page
+  followed in ledger order (`readDelegationCertificates` in
+  `backend/src/voter/drep-gateway-reads.ts`). An address the ledger has never
+  seen has no certificates.
+- **Coverage.** The route does not list stake deregistrations yet
+  ([infrastructure #87](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/87)),
+  so history is `coverage: 'observed'` with reason
+  `deregistrations_unavailable`. A deregistration row already closes a period,
+  so the switch to `complete` is `DELEGATION_HISTORY_COVERAGE` once #87 ships.
+- **Stake-address Impact votes** come from the gateway's numbered
+  `stake/{address}/drep-votes` route (Gateway G8, `stakeHistory`), which
+  returns only the latest votes matched to that address. No per-DRep vote
+  walk or vote cache is used here. The app reads up to 100 matches at a
+  time and reads any further pages together once the cast total is known. A
+  block landing between pages starts the read over once. It then merges
+  automatic-option rows and computes its filtered count and summaries before
+  paging.
+- **Direct DRep Impact** reads the DRep's `drep-voting-record/{id}` once per
+  cast choice (`vote=yes`, `no`, `abstain`), each list only as deep as
+  `offset + limit`, and merges them in the record's order: vote time newest
+  first, then action transaction hash and index
+  (`backend/src/voter/direct-impact-votes.ts`). The total is the sum of the
+  three filtered `total_items`; a page past it costs only the first read of
+  each list. A DRep the record has never seen (`404`) has no votes; a moved
+  tip epoch, changed total or out-of-order page is a retryable `503`. No
+  vote history is walked or held in memory.
+- **Historical Impact totals** (`ImpactAggregateStore`) require complete
+  certificate and vote revision history. The G8 cast list is not that
+  history. The aggregate cards remain unavailable; the cast list does not
+  certify completeness of the displayed delegation periods. When complete
+  revisions are available, a withdrawal that cannot be read marks the
+  treasury card `treasury_amounts_unavailable`; the per-type rows stay.
+- **Failures.** Impact answers `503` when delegations, votes or the action list
+  cannot be read. It never falls back to indexed tables.

@@ -1,15 +1,23 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomBytes, randomUUID } from 'crypto';
 import { DataSource, EntityManager } from 'typeorm';
-import { Drep } from 'src/entities/drep.entity';
-import { Signature } from 'src/entities/signatures.entity';
-import { createDrepDto } from 'src/dto';
-import { ClaimChallenge, ClaimProof } from './claim.contract';
+import {
+  claimSiteProfile,
+  drepAliases,
+  SiteClaimRejectedError,
+  type SiteClaimResult,
+} from 'src/common/site-claim';
+import type {
+  ClaimChallenge,
+  ClaimDrepInput,
+  ClaimProof,
+} from './claim.contract';
 import {
   canonicalClaimDrep,
   checkClaimProof,
@@ -29,6 +37,14 @@ export class ClaimService {
     const nonce = randomBytes(32).toString('hex');
     const rows: { expires_at: Date }[] = await this.dataSource.transaction(
       async (manager) => {
+        const [otherOwner] = await manager.query<{ exists: boolean }[]>(
+          `SELECT EXISTS (SELECT 1 FROM signature s JOIN drep d ON d.id=s."drepId"
+            WHERE d."deletedAt" IS NULL AND s.drep_bech32=ANY($1::text[])
+            AND s."stakeKey" IS DISTINCT FROM $2) AS exists`,
+          [drepAliases(canonical), stakeKey],
+        );
+        if (otherOwner.exists)
+          throw new ConflictException('This DRep profile is already claimed');
         // Bounded, non-blocking sweep: concurrent issuers skip rows another transaction is deleting.
         await manager.query(
           `DELETE FROM claim_challenge WHERE id IN (
@@ -45,7 +61,7 @@ export class ClaimService {
         );
         return manager.query(
           `INSERT INTO claim_challenge (id, stake_key, drep_id, nonce, expires_at)
-        VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP + interval '5 minutes') RETURNING expires_at`,
+          VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP + interval '5 minutes') RETURNING expires_at`,
           [challengeId, stakeKey, canonical, nonce],
         );
       },
@@ -55,7 +71,7 @@ export class ClaimService {
       drepId: canonical,
       message: `1694.io claim:${nonce}`,
       auxiliaryData: claimAuxiliaryData(nonce).to_hex(),
-      expiresAt: rows[0].expires_at.toISOString(),
+      expiresAt: new Date(rows[0].expires_at).toISOString(),
     };
   }
 
@@ -66,68 +82,60 @@ export class ClaimService {
     proof: ClaimProof,
   ) {
     if (!stakeKey) throw new UnauthorizedException();
-    if (
-      !proof ||
-      typeof proof.challengeId !== 'string' ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        proof.challengeId,
-      )
-    ) {
+    if (!proof?.challengeId)
       throw new BadRequestException('A fresh claim proof is required');
-    }
-    const canonical = canonicalClaimDrep(drepId);
     const rows: { nonce: string }[] = await manager.query(
       `SELECT nonce FROM claim_challenge
       WHERE id = $1 AND stake_key = $2 AND drep_id = $3 AND expires_at > clock_timestamp() FOR UPDATE`,
-      [proof.challengeId, stakeKey, canonical],
+      [proof.challengeId, stakeKey, drepId],
     );
     if (rows.length !== 1)
       throw new BadRequestException(
         'The claim challenge has expired or is unavailable',
       );
-    await checkClaimProof(proof, canonical, rows[0].nonce);
-    return canonical;
+    await checkClaimProof(proof, drepId, rows[0].nonce);
   }
 
   async verify(stakeKey: string, drepId: string, proof: ClaimProof) {
+    const canonical = canonicalClaimDrep(drepId);
     await this.dataSource.transaction((manager) =>
-      this.validate(manager, stakeKey, drepId, proof),
+      this.validate(manager, stakeKey, canonical, proof),
     );
     return { publicKeyMatch: true };
   }
 
-  async save(stakeKey: string, dto: createDrepDto) {
-    if (dto.stake_addr && dto.stake_addr !== stakeKey)
+  /** Claims a profile for the session; the proof is the only signature stored. */
+  async claim(
+    stakeKey: string,
+    input: ClaimDrepInput,
+  ): Promise<SiteClaimResult> {
+    if (!stakeKey) throw new UnauthorizedException();
+    if (input.stake_addr && input.stake_addr !== stakeKey)
       throw new BadRequestException('Claimant does not match the session');
-    return this.dataSource.transaction(async (manager) => {
-      const canonical = await this.validate(
-        manager,
-        stakeKey,
-        dto.drep_bech32,
-        dto.claimProof,
+    const drep = canonicalClaimDrep(input.drep_bech32);
+    const proof = input.claimProof;
+    try {
+      return await claimSiteProfile(
+        this.dataSource,
+        {
+          voter_id: drep,
+          drep_bech32: drep,
+          stake_addr: stakeKey,
+          signatures: [
+            { key: proof.key, signature: proof.signature, type: 'drep' },
+          ],
+        },
+        async (manager) => {
+          await this.validate(manager, stakeKey, drep, proof);
+          await manager.query('DELETE FROM claim_challenge WHERE id = $1', [
+            proof.challengeId,
+          ]);
+        },
       );
-      // A single profile may have multiple proved keys; never accept an unproved extra signature.
-      const proof = dto.claimProof;
-      const voterId = dto.voter_id
-        ? canonicalClaimDrep(dto.voter_id)
-        : canonical;
-      const insertedDrep = await manager.getRepository(Drep).insert({});
-      await manager.getRepository(Signature).insert({
-        drep: { id: insertedDrep.identifiers[0].id },
-        stakeKey,
-        voterId,
-        drep_bech32: canonical,
-        signatureKey: proof.key,
-        signature: proof.signature,
-        type: 'drep',
-      });
-      const consumed = await manager.query<{ id: string }[]>(
-        'WITH consumed AS (DELETE FROM claim_challenge WHERE id = $1 AND expires_at > clock_timestamp() RETURNING id) SELECT id FROM consumed',
-        [proof.challengeId],
-      );
-      if (consumed.length !== 1)
-        throw new BadRequestException('The claim challenge has expired');
-      return { insertedDrep };
-    });
+    } catch (error) {
+      if (error instanceof SiteClaimRejectedError)
+        throw new ConflictException(error.message);
+      throw error;
+    }
   }
 }

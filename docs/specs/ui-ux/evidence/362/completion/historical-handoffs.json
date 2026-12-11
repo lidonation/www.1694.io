@@ -1,0 +1,1263 @@
+{
+  "sourceRevision": 2239,
+  "sourcePage": "63991c06-1433-5ee7-8328-a4302f4af798",
+  "sourceSnapshot": "3a6045f14bc243fa898ae083accaa173",
+  "historicalAsOf": "2026-11-19",
+  "records": [
+    {
+      "group": "intersect",
+      "width": 375,
+      "theme": "light",
+      "detailBoardId": "a733cd7c-1c70-59ed-bba1-0bbfc6f95df6",
+      "recordsBoardId": "93bf722c-f680-5e89-acdf-0eef084e60da",
+      "sourceBoardId": "6f494e65-62eb-5ed7-9f98-f63f64c041a9",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "c000e297-ee20-51a1-9c88-9bdf9ffc293c",
+      "backId": "3f67cf91-bf6e-577f-b8ee-e968574736cf",
+      "groupNameBackId": "5f74731d-8c40-5135-9a72-e0199675a6f2",
+      "queryConcept": {
+        "group": "intersect"
+      },
+      "copiedSourceObjectCount": 273,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "93bf722c-f680-5e89-acdf-0eef084e60da",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "a733cd7c-1c70-59ed-bba1-0bbfc6f95df6",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "intersect",
+      "width": 375,
+      "theme": "dark",
+      "detailBoardId": "40789314-6748-534f-940b-60c6f94b4c3c",
+      "recordsBoardId": "47857ddb-5060-5d00-aa06-7a36f2ab1796",
+      "sourceBoardId": "4af3bf80-d830-5ee9-9a7e-064d000b74d7",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "0ebafcbd-f13e-560c-8c84-cb62f62d7957",
+      "backId": "25cb0b56-d671-5c01-bb12-fc5b92bbf1d9",
+      "groupNameBackId": "977fc893-56e6-57bc-9d73-3c13bcfc11f0",
+      "queryConcept": {
+        "group": "intersect"
+      },
+      "copiedSourceObjectCount": 265,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "47857ddb-5060-5d00-aa06-7a36f2ab1796",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "40789314-6748-534f-940b-60c6f94b4c3c",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "intersect",
+      "width": 768,
+      "theme": "light",
+      "detailBoardId": "eb7f4f62-d3fd-52c3-a011-203467b6f09d",
+      "recordsBoardId": "3be7dfc9-8c12-5cab-a648-e1c4971feb67",
+      "sourceBoardId": "531b3516-5a0a-5c82-88d9-a8ecc7ddb0c8",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "61294b0c-19e3-5975-a636-df0fa3249ebd",
+      "backId": "c5826122-7dcf-5f6b-82d8-0029a321bcae",
+      "groupNameBackId": "408ed2ab-aebe-5762-b43c-564677474b40",
+      "queryConcept": {
+        "group": "intersect"
+      },
+      "copiedSourceObjectCount": 578,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "3be7dfc9-8c12-5cab-a648-e1c4971feb67",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "eb7f4f62-d3fd-52c3-a011-203467b6f09d",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "intersect",
+      "width": 768,
+      "theme": "dark",
+      "detailBoardId": "442da35f-53a7-5578-b444-086b51d2491e",
+      "recordsBoardId": "87f3ac4f-395e-58d0-b083-47320faa734f",
+      "sourceBoardId": "531b3516-5a0a-5c82-88d9-a8ecc7ddb0c8",
+      "sourceMatch": "derived-theme",
+      "derivedDark": true,
+      "entryId": "d294d6b6-8bbe-5a87-b8e9-8d44b99cc6e0",
+      "backId": "f59881fc-3e77-51bf-b9c4-dcd30673991e",
+      "groupNameBackId": "e4871172-896c-5a77-b0ae-f78a38cd828d",
+      "queryConcept": {
+        "group": "intersect"
+      },
+      "copiedSourceObjectCount": 578,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "87f3ac4f-395e-58d0-b083-47320faa734f",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "442da35f-53a7-5578-b444-086b51d2491e",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "intersect",
+      "width": 1280,
+      "theme": "light",
+      "detailBoardId": "2588117a-1c62-5e8c-97aa-b0688986014e",
+      "recordsBoardId": "eb73bbaa-21f2-523f-80a2-314ac025b371",
+      "sourceBoardId": "d48f70c8-bb87-581a-bd94-ddb210489e47",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "55e1559b-a618-5bfe-b362-d6e9d46e9ddf",
+      "backId": "0140b267-42bb-5026-839d-dbef13be9cb9",
+      "groupNameBackId": "6ef2e761-c6f8-5921-9963-2ee9d39cf58c",
+      "queryConcept": {
+        "group": "intersect"
+      },
+      "copiedSourceObjectCount": 605,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "eb73bbaa-21f2-523f-80a2-314ac025b371",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "2588117a-1c62-5e8c-97aa-b0688986014e",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "intersect",
+      "width": 1280,
+      "theme": "dark",
+      "detailBoardId": "efd2c36a-86ca-51c6-a791-4bede03772c7",
+      "recordsBoardId": "579f7866-b9d7-579c-ae6e-b836c923d528",
+      "sourceBoardId": "ffb10f7d-221d-5e13-a899-7866bd3a21ea",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "c70a5d4f-d3ca-5aaf-a058-dca786917328",
+      "backId": "69f44182-6642-5fb5-90b3-cfae31247e6c",
+      "groupNameBackId": "0cc29481-603f-5d13-8ae4-19b1e49eed95",
+      "queryConcept": {
+        "group": "intersect"
+      },
+      "copiedSourceObjectCount": 605,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "579f7866-b9d7-579c-ae6e-b836c923d528",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "efd2c36a-86ca-51c6-a791-4bede03772c7",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "intersect",
+      "width": 1536,
+      "theme": "light",
+      "detailBoardId": "f49f11a4-e3be-5757-b2d4-930bd2142ff4",
+      "recordsBoardId": "723f8d9a-34c6-541c-b8f8-8fa0c11495b2",
+      "sourceBoardId": "2d498752-f93c-5d46-af34-28e95c9c9b82",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "2da6135f-23f9-5c71-94c7-f339ab2a1f03",
+      "backId": "dd3853a4-bd6e-5ee3-91df-29231fd5b554",
+      "groupNameBackId": "76f64319-06f0-505f-a579-4256a56df4c0",
+      "queryConcept": {
+        "group": "intersect"
+      },
+      "copiedSourceObjectCount": 630,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "723f8d9a-34c6-541c-b8f8-8fa0c11495b2",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "f49f11a4-e3be-5757-b2d4-930bd2142ff4",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "intersect",
+      "width": 1536,
+      "theme": "dark",
+      "detailBoardId": "67efb505-5bbf-5a98-b00c-5c51c00cec17",
+      "recordsBoardId": "7d63e397-5b68-5046-88bf-133ec6ebd645",
+      "sourceBoardId": "bbf1585f-feab-5b69-ba29-4d1ffade3477",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "9fb26461-d697-55c0-a5ba-f9eb782b53e1",
+      "backId": "a5988b0a-5115-53f3-9dd0-07656a0abbc1",
+      "groupNameBackId": "45013c79-ccbd-537a-bf95-f1cddf0cd239",
+      "queryConcept": {
+        "group": "intersect"
+      },
+      "copiedSourceObjectCount": 629,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "7d63e397-5b68-5046-88bf-133ec6ebd645",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "67efb505-5bbf-5a98-b00c-5c51c00cec17",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "amaru",
+      "width": 375,
+      "theme": "light",
+      "detailBoardId": "6ea05fd0-9e98-5a2e-a556-83a923b971cc",
+      "recordsBoardId": "3b32ebe6-476a-57b6-bdfd-de5d1e12a235",
+      "sourceBoardId": "9c74534c-b52d-5a8b-a2f7-dd4097db4679",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "07d427b8-b6e0-5278-97ef-20bae36e4aeb",
+      "backId": "8745aa32-e6ca-5412-a211-a9b6516257e9",
+      "groupNameBackId": "1012b61c-710f-573e-b9a8-efdf259fb64c",
+      "queryConcept": {
+        "group": "amaru"
+      },
+      "copiedSourceObjectCount": 209,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "3b32ebe6-476a-57b6-bdfd-de5d1e12a235",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "6ea05fd0-9e98-5a2e-a556-83a923b971cc",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "amaru",
+      "width": 375,
+      "theme": "dark",
+      "detailBoardId": "7ac84828-f398-51f1-9b5d-c374a6e355cd",
+      "recordsBoardId": "e15c0865-24b4-5722-a985-abfb24372c8f",
+      "sourceBoardId": "67480923-77e1-5d81-a1f1-a624dda09d15",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "2abb06d3-9682-58f9-b160-907d03767b87",
+      "backId": "0c858dbe-2550-5f29-9fb9-407800a0c6fb",
+      "groupNameBackId": "5b5ece38-3d68-574d-b7fd-3590f1ac42c8",
+      "queryConcept": {
+        "group": "amaru"
+      },
+      "copiedSourceObjectCount": 204,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "e15c0865-24b4-5722-a985-abfb24372c8f",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "7ac84828-f398-51f1-9b5d-c374a6e355cd",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "amaru",
+      "width": 768,
+      "theme": "light",
+      "detailBoardId": "036722e0-6b12-5439-9797-ded72edd5197",
+      "recordsBoardId": "17b704f3-3a4c-5b67-9e60-8663fc5053e1",
+      "sourceBoardId": "db984ab9-9924-5f04-aa19-33de981321e7",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "46218e2a-1d3c-5af9-9370-3d0c2a07cf25",
+      "backId": "100dd465-82dd-546f-b724-7c30b2101853",
+      "groupNameBackId": "7a0529b7-99e6-58c8-b09a-615fe44fce2e",
+      "queryConcept": {
+        "group": "amaru"
+      },
+      "copiedSourceObjectCount": 243,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "17b704f3-3a4c-5b67-9e60-8663fc5053e1",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "036722e0-6b12-5439-9797-ded72edd5197",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "amaru",
+      "width": 768,
+      "theme": "dark",
+      "detailBoardId": "410db438-8d2d-5337-b015-3c1a17224452",
+      "recordsBoardId": "f175ba60-ddb2-523e-8dcb-8dc501011689",
+      "sourceBoardId": "db984ab9-9924-5f04-aa19-33de981321e7",
+      "sourceMatch": "derived-theme",
+      "derivedDark": true,
+      "entryId": "2d27e802-f80f-5550-a335-2290e2923240",
+      "backId": "5ece0b42-5ebc-536e-8ad1-2c1e087fd8cf",
+      "groupNameBackId": "ac548a9c-55d4-5c54-9cdc-2abf01c550c4",
+      "queryConcept": {
+        "group": "amaru"
+      },
+      "copiedSourceObjectCount": 243,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "f175ba60-ddb2-523e-8dcb-8dc501011689",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "410db438-8d2d-5337-b015-3c1a17224452",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "amaru",
+      "width": 1280,
+      "theme": "light",
+      "detailBoardId": "cc608cc4-b8ce-53c8-8f27-2913ccc8094f",
+      "recordsBoardId": "d747f87b-58ca-52bb-be21-4fdfa9cc5e88",
+      "sourceBoardId": "257448da-303f-57a0-bbb2-42393640af29",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "e650e402-e727-5cf0-a9b5-fdcff71cf985",
+      "backId": "8b5a00ce-d559-52a0-bb76-e75b28671dc0",
+      "groupNameBackId": "59c7eb11-1d5e-53cf-9d1d-cea09b320d0f",
+      "queryConcept": {
+        "group": "amaru"
+      },
+      "copiedSourceObjectCount": 257,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "d747f87b-58ca-52bb-be21-4fdfa9cc5e88",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "cc608cc4-b8ce-53c8-8f27-2913ccc8094f",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "amaru",
+      "width": 1280,
+      "theme": "dark",
+      "detailBoardId": "8b7e35dc-fdd9-5a9e-9494-bf27ce6714f6",
+      "recordsBoardId": "8aee7ab6-23f3-54e7-816e-88561b0cddef",
+      "sourceBoardId": "a5d0ddbb-836b-5b43-aec9-7506471d492a",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "1fed13c0-4157-55fe-b616-e39bc15ac41c",
+      "backId": "c6dc86fb-a8c3-5362-bb0e-67d356ae5945",
+      "groupNameBackId": "e4761ce5-0659-5a56-bfbf-9da2fa839af1",
+      "queryConcept": {
+        "group": "amaru"
+      },
+      "copiedSourceObjectCount": 257,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "8aee7ab6-23f3-54e7-816e-88561b0cddef",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "8b7e35dc-fdd9-5a9e-9494-bf27ce6714f6",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "amaru",
+      "width": 1536,
+      "theme": "light",
+      "detailBoardId": "d5502b29-a41b-56f3-b9fa-951f628e8e65",
+      "recordsBoardId": "a76bbca7-7246-5e2c-8602-9b3fadb0ef35",
+      "sourceBoardId": "b2e1cd10-3018-572f-885a-0d17e8dd7d98",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "5e6a3b86-e3e8-577b-98f4-c06f30a75cd0",
+      "backId": "9b378a01-1e53-5deb-b3f6-bab9d9b8520a",
+      "groupNameBackId": "d2e015cf-2d29-57d0-965e-60e9e9d67350",
+      "queryConcept": {
+        "group": "amaru"
+      },
+      "copiedSourceObjectCount": 258,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "a76bbca7-7246-5e2c-8602-9b3fadb0ef35",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "d5502b29-a41b-56f3-b9fa-951f628e8e65",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "amaru",
+      "width": 1536,
+      "theme": "dark",
+      "detailBoardId": "486d0dea-6d71-5927-a751-3751dc3f5d85",
+      "recordsBoardId": "1dbfcbfb-b027-5075-ab4a-1146741a271f",
+      "sourceBoardId": "b2e1cd10-3018-572f-885a-0d17e8dd7d98",
+      "sourceMatch": "derived-theme",
+      "derivedDark": true,
+      "entryId": "1ee2eebb-ab5f-5a26-b3b6-9c240677cd3f",
+      "backId": "e2862dab-9b97-5e4c-b9bb-7884dcf3fb9c",
+      "groupNameBackId": "f37b0aa2-c45f-5e25-95cb-4856b1793544",
+      "queryConcept": {
+        "group": "amaru"
+      },
+      "copiedSourceObjectCount": 258,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "1dbfcbfb-b027-5075-ab4a-1146741a271f",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "486d0dea-6d71-5927-a751-3751dc3f5d85",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 375,
+      "theme": "light",
+      "detailBoardId": "2918e760-3102-57dd-bfec-4f7001cc0597",
+      "recordsBoardId": "7f5b0e01-8faa-5f21-9a0a-4303081af86c",
+      "sourceBoardId": "3b6b3086-1487-54d9-8391-fdcae341e6ea",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "47077d06-94c3-5e71-a866-30f705971e86",
+      "backId": "606cafa9-8e14-54f0-a4b0-0f3bccdbde8b",
+      "groupNameBackId": "07769c52-4a42-5872-af92-fe5bceb677fb",
+      "queryConcept": {
+        "group": "cardano-builder-dao"
+      },
+      "copiedSourceObjectCount": 274,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "7f5b0e01-8faa-5f21-9a0a-4303081af86c",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "2918e760-3102-57dd-bfec-4f7001cc0597",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 375,
+      "theme": "dark",
+      "detailBoardId": "90bc88cb-6f90-5e93-9f03-eebafe0d5e5a",
+      "recordsBoardId": "3afcf5f2-97c5-5c9b-97e9-5ace65ca9b6e",
+      "sourceBoardId": "1683afe9-b745-5af2-ad94-f637c46d15d9",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "874c01cd-6697-5154-8ed5-2db0ae1cd092",
+      "backId": "1529880c-c710-5446-bbd8-c35eadbbe58e",
+      "groupNameBackId": "e024c854-22bc-58ea-a2f6-5388f91ff3dc",
+      "queryConcept": {
+        "group": "cardano-builder-dao"
+      },
+      "copiedSourceObjectCount": 270,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "3afcf5f2-97c5-5c9b-97e9-5ace65ca9b6e",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "90bc88cb-6f90-5e93-9f03-eebafe0d5e5a",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 768,
+      "theme": "light",
+      "detailBoardId": "cae6c23c-37a5-5aed-a035-521a330fc733",
+      "recordsBoardId": "d391796e-df17-534e-875f-05edeead13cb",
+      "sourceBoardId": "62be7638-e4fb-5557-a94c-808c285227ef",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "2cb73b3d-9409-5937-b087-703c4e7d428f",
+      "backId": "d5f0f760-f473-5401-9710-062ad5f072ac",
+      "groupNameBackId": "6e4e428f-8bc0-5c2b-a368-367f38d0fa76",
+      "queryConcept": {
+        "group": "cardano-builder-dao"
+      },
+      "copiedSourceObjectCount": 601,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "d391796e-df17-534e-875f-05edeead13cb",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "cae6c23c-37a5-5aed-a035-521a330fc733",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 768,
+      "theme": "dark",
+      "detailBoardId": "2c22162a-4197-5be9-ba21-087ca9194be1",
+      "recordsBoardId": "5acce346-3fc0-58d0-83dc-0f06594ef4a7",
+      "sourceBoardId": "62be7638-e4fb-5557-a94c-808c285227ef",
+      "sourceMatch": "derived-theme",
+      "derivedDark": true,
+      "entryId": "c377f9c6-a5c9-527b-9439-49044ab1b571",
+      "backId": "84e1ebcc-c598-5913-816d-35835aa6c2b0",
+      "groupNameBackId": "fd7425ad-2b62-541a-b462-eca50d8710c0",
+      "queryConcept": {
+        "group": "cardano-builder-dao"
+      },
+      "copiedSourceObjectCount": 601,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "5acce346-3fc0-58d0-83dc-0f06594ef4a7",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "2c22162a-4197-5be9-ba21-087ca9194be1",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 1280,
+      "theme": "light",
+      "detailBoardId": "676292e1-4954-553c-b7e8-9f69b64a767d",
+      "recordsBoardId": "7abaa7a3-e5cb-5bc1-8ecd-dc9a06d9a5ec",
+      "sourceBoardId": "5e86f3c8-84d5-5262-ab64-9b3a2aecd65b",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "4dfde00c-9713-5e50-a2a1-4e49b954169b",
+      "backId": "fb08c931-049e-5038-aa18-451bd8e4e749",
+      "groupNameBackId": "70cd2192-c059-5479-abe3-31fd54346421",
+      "queryConcept": {
+        "group": "cardano-builder-dao"
+      },
+      "copiedSourceObjectCount": 615,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "7abaa7a3-e5cb-5bc1-8ecd-dc9a06d9a5ec",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "676292e1-4954-553c-b7e8-9f69b64a767d",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 1280,
+      "theme": "dark",
+      "detailBoardId": "b103f4fb-af8a-5d49-9d37-e40c6df62c2d",
+      "recordsBoardId": "85f9f1e9-4ddb-599d-bdb1-c2120cc1f627",
+      "sourceBoardId": "ee2922aa-1ed3-540a-bcb0-7de7873db2ce",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "e99fe3ec-6e7a-5a74-9cea-9803eead609c",
+      "backId": "b65ec54b-f19e-5eb0-9cb1-1e13465a8471",
+      "groupNameBackId": "b5babf6a-c959-5380-9a90-f5128fdf557c",
+      "queryConcept": {
+        "group": "cardano-builder-dao"
+      },
+      "copiedSourceObjectCount": 615,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "85f9f1e9-4ddb-599d-bdb1-c2120cc1f627",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "b103f4fb-af8a-5d49-9d37-e40c6df62c2d",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 1536,
+      "theme": "light",
+      "detailBoardId": "6adc29d8-6c50-5b0a-87f6-61987993957e",
+      "recordsBoardId": "b42188f6-46da-5eb4-9418-725d78e53c5d",
+      "sourceBoardId": "de01bd19-77e0-5a58-bd04-3f121d32adfd",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "b2a30bd0-e8ed-5790-91f5-3649b2d52aed",
+      "backId": "5af6e0e5-9390-5fae-b51e-486a01e995bd",
+      "groupNameBackId": "b9cf826d-0565-5571-83f1-f29d661edaee",
+      "queryConcept": {
+        "group": "cardano-builder-dao"
+      },
+      "copiedSourceObjectCount": 616,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "b42188f6-46da-5eb4-9418-725d78e53c5d",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "6adc29d8-6c50-5b0a-87f6-61987993957e",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 1536,
+      "theme": "dark",
+      "detailBoardId": "15b2c1bd-8dde-5921-9de6-612d887a78c9",
+      "recordsBoardId": "1ae877c6-54ae-5eeb-a07f-18a3f9e11483",
+      "sourceBoardId": "de01bd19-77e0-5a58-bd04-3f121d32adfd",
+      "sourceMatch": "derived-theme",
+      "derivedDark": true,
+      "entryId": "129a9a57-41b0-5aa0-a5aa-80fffb81bdc8",
+      "backId": "893204ce-722c-54f0-99d9-f44b044535f0",
+      "groupNameBackId": "2e24a91d-7cd0-5b4a-abb7-72da31047439",
+      "queryConcept": {
+        "group": "cardano-builder-dao"
+      },
+      "copiedSourceObjectCount": 616,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "1ae877c6-54ae-5eeb-a07f-18a3f9e11483",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "15b2c1bd-8dde-5921-9de6-612d887a78c9",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "alphagrowth",
+      "width": 375,
+      "theme": "light",
+      "detailBoardId": "16f778a1-b4fd-594c-aa47-42dd2fe18031",
+      "recordsBoardId": "bb0b5b73-de51-5cf5-b27c-53b53f0d498c",
+      "sourceBoardId": "9d0e6bdf-64d5-5821-a15a-a39ff7fe1888",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "ffc3959a-9880-59d6-97cf-760b08fda721",
+      "backId": "73203113-51af-574b-b226-66f7e95c29e5",
+      "groupNameBackId": "987ef08a-8dcc-5076-bac4-3ac51ccf7014",
+      "queryConcept": {
+        "group": "alphagrowth"
+      },
+      "copiedSourceObjectCount": 178,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "bb0b5b73-de51-5cf5-b27c-53b53f0d498c",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "16f778a1-b4fd-594c-aa47-42dd2fe18031",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "alphagrowth",
+      "width": 375,
+      "theme": "dark",
+      "detailBoardId": "b6b4d6ac-a9b9-5c27-8f43-07e14bd2581f",
+      "recordsBoardId": "a702ef50-c5b7-59dc-a60e-7801f81fb86f",
+      "sourceBoardId": "adecb245-0bcd-5404-ab16-c9b022b63e1b",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "387f02cc-29aa-5999-acf7-7516d5f67a23",
+      "backId": "a078c99f-3e9d-5bf5-bbf9-76f57434bd6f",
+      "groupNameBackId": "8c5d2423-1eea-56f0-972e-76ac38b219bf",
+      "queryConcept": {
+        "group": "alphagrowth"
+      },
+      "copiedSourceObjectCount": 176,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "a702ef50-c5b7-59dc-a60e-7801f81fb86f",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "b6b4d6ac-a9b9-5c27-8f43-07e14bd2581f",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "alphagrowth",
+      "width": 768,
+      "theme": "light",
+      "detailBoardId": "8d364189-5dc5-5a43-bb1f-2171059fd6d8",
+      "recordsBoardId": "ff25ede2-0dde-5360-8e68-001e8beba5e0",
+      "sourceBoardId": "e0d495e0-fb2c-5f4b-a867-7847ef350391",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "d8d25002-fe6a-5249-919b-5022d5b80cf1",
+      "backId": "9d834896-203a-5c6b-9a73-4df0ec271d62",
+      "groupNameBackId": "c0c6a865-3325-56d5-8a67-05993f200df0",
+      "queryConcept": {
+        "group": "alphagrowth"
+      },
+      "copiedSourceObjectCount": 242,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "ff25ede2-0dde-5360-8e68-001e8beba5e0",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "8d364189-5dc5-5a43-bb1f-2171059fd6d8",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "alphagrowth",
+      "width": 768,
+      "theme": "dark",
+      "detailBoardId": "2e916789-08ab-53e6-b9d1-9568bdac8bbe",
+      "recordsBoardId": "fff03e0a-eba6-5216-a055-98a933390b5b",
+      "sourceBoardId": "e0d495e0-fb2c-5f4b-a867-7847ef350391",
+      "sourceMatch": "derived-theme",
+      "derivedDark": true,
+      "entryId": "0f5bb004-7967-5ce0-986f-394a955432c5",
+      "backId": "34cf28fa-68b6-5a4e-a4eb-10d8007d1be0",
+      "groupNameBackId": "d0117f16-f12b-511b-a5e9-778c49356bec",
+      "queryConcept": {
+        "group": "alphagrowth"
+      },
+      "copiedSourceObjectCount": 242,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "fff03e0a-eba6-5216-a055-98a933390b5b",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "2e916789-08ab-53e6-b9d1-9568bdac8bbe",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "alphagrowth",
+      "width": 1280,
+      "theme": "light",
+      "detailBoardId": "80273750-eeba-5d16-ad87-fb06ffc32c14",
+      "recordsBoardId": "1312cf3e-9c2c-5d96-846d-853b1ff4b31b",
+      "sourceBoardId": "592031c7-2288-53a8-a584-c71da2476d37",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "60eef84a-09f3-5988-98f7-e125b62f8092",
+      "backId": "0da84f52-2126-527f-9934-532cf065984b",
+      "groupNameBackId": "84f898c0-a046-5755-8af1-86e2846cd901",
+      "queryConcept": {
+        "group": "alphagrowth"
+      },
+      "copiedSourceObjectCount": 253,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "1312cf3e-9c2c-5d96-846d-853b1ff4b31b",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "80273750-eeba-5d16-ad87-fb06ffc32c14",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "alphagrowth",
+      "width": 1280,
+      "theme": "dark",
+      "detailBoardId": "4fb76b3b-64c0-5e08-baac-0850c4d665a9",
+      "recordsBoardId": "42409b0d-6dc7-5af1-80f4-035c16a2a40c",
+      "sourceBoardId": "40261909-68f3-510f-b0f9-58ea958b6176",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "2ce20916-13ff-5844-a5d3-3de2518d3995",
+      "backId": "208d2ba0-f4ae-50d8-980d-a73df8656025",
+      "groupNameBackId": "9e867844-0348-5a77-b3f9-4448434d7744",
+      "queryConcept": {
+        "group": "alphagrowth"
+      },
+      "copiedSourceObjectCount": 253,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "42409b0d-6dc7-5af1-80f4-035c16a2a40c",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "4fb76b3b-64c0-5e08-baac-0850c4d665a9",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "alphagrowth",
+      "width": 1536,
+      "theme": "light",
+      "detailBoardId": "e8ed9d54-bc76-5571-a805-8038c7a28be5",
+      "recordsBoardId": "02ca791b-b7c7-54a1-a0c8-b289941ac78d",
+      "sourceBoardId": "040b1b29-8632-50fd-a219-6a89c07834d7",
+      "sourceMatch": "exact-width-theme",
+      "derivedDark": false,
+      "entryId": "fae70580-222d-5fe8-819c-9e108bc04572",
+      "backId": "2a37823b-3dde-5d4e-abde-69b93b2d999b",
+      "groupNameBackId": "9247489f-683c-5623-bf9f-45363e1a44b9",
+      "queryConcept": {
+        "group": "alphagrowth"
+      },
+      "copiedSourceObjectCount": 252,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "02ca791b-b7c7-54a1-a0c8-b289941ac78d",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "e8ed9d54-bc76-5571-a805-8038c7a28be5",
+          "preserveScroll": false
+        }
+      ]
+    },
+    {
+      "group": "alphagrowth",
+      "width": 1536,
+      "theme": "dark",
+      "detailBoardId": "d48ed1a0-393a-541a-a93c-0a61105cb2a1",
+      "recordsBoardId": "6466da05-7022-57fa-956a-330ef2971cac",
+      "sourceBoardId": "040b1b29-8632-50fd-a219-6a89c07834d7",
+      "sourceMatch": "derived-theme",
+      "derivedDark": true,
+      "entryId": "867e4321-9ad6-568f-9f87-2c94c1482afc",
+      "backId": "2af7a2a0-b9f0-5eb1-b3aa-604945cdaeac",
+      "groupNameBackId": "00dc00d4-465d-57e8-8381-279ba695829a",
+      "queryConcept": {
+        "group": "alphagrowth"
+      },
+      "copiedSourceObjectCount": 252,
+      "entryInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "6466da05-7022-57fa-956a-330ef2971cac",
+          "preserveScroll": false
+        }
+      ],
+      "backInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "prev-screen"
+        }
+      ],
+      "canonicalGroupInteraction": [
+        {
+          "eventType": "click",
+          "actionType": "navigate",
+          "destination": "d48ed1a0-393a-541a-a93c-0a61105cb2a1",
+          "preserveScroll": false
+        }
+      ]
+    }
+  ],
+  "exceptions": [
+    "Seven derived dark variants use same-group 1280 semantic palette plus matching current detail header/footer.",
+    "All copied S09 interactions stripped; only explicit matched group round-trip added. Original proposal cards preserved but their unresolved detail actions are intentionally inactive.",
+    "Historical source cycle dates preserved as historical evidence, not asserted current validity.",
+    "No application URL invented. Group filter is a query concept only."
+  ],
+  "currentReturnRule": "Back preserves caller through previous-screen. Group-name link is canonical English detail fallback. No current cycle or runtime locale routing is claimed."
+}

@@ -1,0 +1,68 @@
+{
+    "auxiliary scripts": "(StrictSeq {fromStrict = fromList [MkTimelock TimelockSignature (KeyHash {unKeyHash = \"5039b61c427b6aea6140ea9be405e661cb22f570ab9291fdbdc80ca5\"}) (blake2b_256: SafeHash \"89643066b580be10a126bd31dcde95e22cd215859932800c17a2b943f01cb42d\")]},fromList [])",
+    "certificates": null,
+    "collateral inputs": [],
+    "currentTreasuryValue": null,
+    "datums": [],
+    "era": "Conway",
+    "fee": "174873 Lovelace",
+    "governance actions": [],
+    "inputs": [
+        "ef4b8b6656a5247f730aeb75ca6fc2185c3378d336e653a4081183c8ec777f4f#0"
+    ],
+    "metadata": {
+        "1694": [
+            [
+                "nonce",
+                "004b9c535d5365d4a34964ccf3f1f62f"
+            ],
+            [
+                "action",
+                [
+                    "c4520f3ebae4722b06b9e1aeea1ec70953f6da6654d287e29ca535dcb1ce2899",
+                    0
+                ]
+            ],
+            [
+                "entity",
+                "ent_preview519"
+            ]
+        ]
+    },
+    "mint": null,
+    "outputs": [
+        {
+            "address": "addr_test1qrsxnj5fjuklej322m03z6dcx8k79jztyff3jr9g0rh093ge7jj9shw4kaq299d8uc7wtp287nt8e96p3kn0jtkekhqqul0ma4",
+            "address era": "Shelley",
+            "amount": {
+                "lovelace": 103105470774
+            },
+            "datum": null,
+            "network": "Testnet",
+            "payment credential key hash": "e069ca89972dfcca2a56df1169b831ede2c84b2253190ca878eef2c5",
+            "reference script": null,
+            "stake reference": {
+                "stake credential key hash": "19f4a4585dd5b740a295a7e63ce58547f4d67c97418da6f92ed9b5c0"
+            }
+        }
+    ],
+    "redeemers": [],
+    "reference inputs": [],
+    "required signers (payment key hashes needed for scripts)": null,
+    "return collateral": null,
+    "scripts": [],
+    "total collateral": null,
+    "treasuryDonation": 0,
+    "validity range": {
+        "lower bound": null,
+        "upper bound": null
+    },
+    "voters": {},
+    "withdrawals": null,
+    "witnesses": [
+        {
+            "key": "VKey (VerKeyEd25519DSIGN \"9adcf9c23163bdd0295c9277714aad5e8b467ecde3f435fd650707b911094ec2\")",
+            "signature": "SignedDSIGN (SigEd25519DSIGN \"ebed1d0299bda13ec33b4033896c6798a85dd55b3f4527d92adf68eab74deaea48fd4c7c88e13693f1c2116ef3337adb6438cb306847b6a2213cc2d2976f1f0b\")"
+        }
+    ]
+}

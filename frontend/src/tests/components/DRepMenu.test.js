@@ -1,10 +1,11 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import DRepMenu from '@/components/molecules/DRepMenu';
 
 let mockPathname = '/dreps/list';
 
-jest.mock('@/navigation', () => {
+vi.mock('@/navigation', () => {
   const React = require('react');
   const NextLink = require('next/link').default;
   const MockLink = React.forwardRef(({ href, ...rest }, ref) => (
