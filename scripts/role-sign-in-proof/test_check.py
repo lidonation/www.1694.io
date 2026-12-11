@@ -18,6 +18,9 @@ CC_HOT_129 = "cc_hot1qt9klyrzhedyrc5fe4cpmx926v7mxv47zsf3uj6hltlna4sarg8ww"
 CC_HOT_HASH = "cb6f9062be5a41e289cd701d98aad33db332be14131e4b57faff3ed6"
 CC_HOT_ZERO = "cc_hot1qgqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqvcdjk7"
 CC_HOT_SCRIPT = "cc_hot1qvqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv2arke"
+# POOL's hash with the spare padding bit set and the checksum recomputed, so
+# only the padding check can refuse it.
+POOL_BAD_PADDING = "pool1pu5jlj4q9w9jlxeu370a3c9myx47md5j5m2str0naunnta8trsk"
 
 
 class RoleKeyHash(unittest.TestCase):
@@ -40,6 +43,10 @@ class RoleKeyHash(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError, msg=role_id):
                 m.role_key_hash(role_id, prefix)
+
+    def test_refuses_non_zero_padding(self):
+        with self.assertRaisesRegex(ValueError, "padding"):
+            m.role_key_hash(POOL_BAD_PADDING, "pool")
 
 
 class Signer(unittest.TestCase):
