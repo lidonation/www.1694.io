@@ -84,6 +84,9 @@ export interface Protocol {
 }
 
 export interface CardanoApiWallet {
+  cip103?: {
+    signTxs(txs: { cbor: string; partialSign: boolean }[]): Promise<string[]>;
+  };
   experimental: {
     on?(
       event: 'accountChange' | 'networkChange',

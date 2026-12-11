@@ -21,3 +21,10 @@ export const batchBuildRequest = batchFields.extend({
 });
 export type BatchPlanRequest = z.infer<typeof batchPlanRequest>;
 export type BatchBuildRequest = z.infer<typeof batchBuildRequest>;
+
+// Caps the transactions one ballot build can size and save in a single request.
+export const MAX_BALLOT_VOTES = 200;
+export const ballotBuildRequest = batchPlanRequest.extend({
+  votes: batchPlanRequest.shape.votes.max(MAX_BALLOT_VOTES),
+});
+export type BallotBuildRequest = z.infer<typeof ballotBuildRequest>;

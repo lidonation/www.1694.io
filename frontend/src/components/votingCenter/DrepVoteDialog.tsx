@@ -144,8 +144,9 @@ export function DrepVoteDialog({
     let timer: ReturnType<typeof setTimeout>;
     const started = Date.now();
     // Not on chain after its TTL plus indexer lag, so it can never land.
-    const expired = () => {
-      if (Date.now() - receipt.signedAt < VOTE_RECEIPT_EXPIRY_MS) return false;
+    const expired = (known = false) => {
+      if (!known && Date.now() - receipt.signedAt < VOTE_RECEIPT_EXPIRY_MS)
+        return false;
       writeVoteReceipt({ credential, actionRef, network }, null);
       setReceipt(null);
       setProblem({ kind: 'expired' });
@@ -174,6 +175,11 @@ export function DrepVoteDialog({
         }
         if (status.txHash === hash && status.state === 'submitted') {
           setAcceptedHash(hash);
+        }
+        // The server has already seen the TTL pass with nothing on chain.
+        if (status.txHash === hash && status.state === 'expired') {
+          expired(true);
+          return;
         }
         if (status.txHash === hash && status.state === 'rejected') {
           writeVoteReceipt({ credential, actionRef, network }, null);

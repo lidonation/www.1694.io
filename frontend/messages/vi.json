@@ -5010,25 +5010,14 @@
       "includeSurvey": "Kèm câu trả lời khảo sát nếu có",
       "wallet": "Ví",
       "noWallet": "Kết nối ví CIP-95 để xem lại lô phiếu.",
-      "payment": "Thanh toán phí",
       "review": "Xem lại giao dịch",
-      "preparing": "Đang chuẩn bị giao dịch…",
-      "empty": "Không có phiếu đã lưu sẵn sàng để bỏ theo lô.",
-      "signatures": "Còn {count, number} chữ ký",
-      "independent": "Các giao dịch độc lập. Nếu giao dịch sau bị từ chối hoặc thất bại, phiếu đã xác nhận vẫn được tính.",
       "transaction": "Giao dịch {index, number}",
       "size": "{size, number} trên {limit, number} byte",
       "fee": "Phí ước tính: {fee}",
       "surveyAnswer": "Câu trả lời khảo sát: {choice} ({source})",
       "noSurvey": "Không có câu trả lời khảo sát",
       "anchor": "Liên kết lý do: {url}",
-      "sign": "Ký giao dịch {index, number}",
-      "retry": "Ký lại giao dịch {index, number}",
       "reviewUnsent": "Xem lại phiếu chưa gửi",
-      "mode": {
-        "sponsored": "1694.io tài trợ",
-        "self-pay": "Thanh toán từ ví"
-      },
       "source": {
         "linked": "Do hành động liên kết",
         "pinned": "Do 1694.io ghim",
@@ -5036,18 +5025,40 @@
       },
       "outcome": {
         "ready": "Chưa gửi",
-        "signing": "Đang chờ chữ ký từ ví…",
         "pending": "Đang chờ xác nhận…",
         "confirmed": "Đã xác nhận",
         "declined": "Đã từ chối — chưa gửi",
         "rejected": "Bị mạng từ chối",
-        "failed": "Chưa gửi — thử lại"
+        "failed": "Chưa gửi — thử lại",
+        "signed": "Đã ký",
+        "timedOut": "Không được xác nhận kịp thời",
+        "held": "Đã ký — đang chờ giao dịch trước đó",
+        "notSent": "Chưa gửi — hãy xem lại các phiếu này"
       },
       "problem": {
         "wallet": "Dùng ví CIP-95 khớp với DRep đã đăng nhập.",
         "selfPay": "Lô này không được tài trợ. Xem lại phiếu chưa gửi và chọn thanh toán từ ví.",
         "changed": "Khảo sát hoặc kích thước giao dịch đã thay đổi. Hãy xem lại phiếu chưa gửi.",
-        "failed": "Không thể chuẩn bị hoặc gửi giao dịch. Hãy thử lại."
+        "failed": "Không thể chuẩn bị hoặc gửi giao dịch. Hãy thử lại.",
+        "locked": "Lá phiếu này đang được ký trong một thẻ khác.",
+        "unsupported": "Hãy dùng trình duyệt có thể ngăn ký lá phiếu đồng thời trong nhiều thẻ.",
+        "pending": "Các phiếu này đã có giao dịch đang chờ xác nhận.",
+        "funding": "Ví của bạn không có đủ đầu vào ADA khả dụng cho các giao dịch này."
+      },
+      "signAll": "Ký tất cả giao dịch",
+      "onePrompt": "Ví sẽ yêu cầu một lần phê duyệt cho cả {count, number} giao dịch.",
+      "separatePrompts": "Ví sẽ lần lượt yêu cầu {count, number} lần phê duyệt. Không có giao dịch nào được gửi trước khi hoàn tất các yêu cầu.",
+      "sponsoredUsage": "Dùng {used, number} trong số {remaining, number} giao dịch được tài trợ còn lại.",
+      "waitsFor": "Chỉ có thể gửi giao dịch {index, number} sau khi giao dịch {parent, number} được xác nhận.",
+      "paymentLabel": {
+        "sponsored": "1694.io trả phí",
+        "self-pay": "Tôi trả phí"
+      },
+      "phase": {
+        "building": "Đang tạo các giao dịch…",
+        "checking": "Đang kiểm tra các hành động còn mở để bỏ phiếu hay không…",
+        "signing": "Đang chờ ví của bạn…",
+        "sending": "Đang gửi giao dịch đã ký và kiểm tra xác nhận…"
       }
     },
     "summary": "{live, number} hành động đang diễn ra · {closing, number} kết thúc trong kỷ nguyên này · {open, number} chưa bỏ phiếu · {changed, number} đã thay đổi kể từ khi bạn bỏ phiếu",

@@ -151,6 +151,17 @@ export class FeeStore {
     );
   }
 
+  async expire(hash: string) {
+    const [{ expired }] = await this.db.query<{ expired: boolean }[]>(
+      `WITH updated AS (
+        UPDATE voting_center_fee_transaction SET state = 'rejected'
+        WHERE tx_hash = $1 AND state IN ('pending', 'submitted') RETURNING 1
+       ) SELECT EXISTS (SELECT 1 FROM updated) AS expired`,
+      [hash],
+    );
+    return expired;
+  }
+
   async confirm(hash: string, chain: { at: Date; feeLovelace?: string }) {
     await this.db.transaction(async (manager) => {
       await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);

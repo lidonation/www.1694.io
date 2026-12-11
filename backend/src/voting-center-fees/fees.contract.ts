@@ -52,3 +52,10 @@ export interface FeeDraft {
 export function feeError(code: string, status = 400): never {
   throw new HttpException({ code, message: code }, status);
 }
+
+export function feeErrorCode(error: unknown): string | undefined {
+  if (!(error instanceof HttpException)) return undefined;
+  const response = error.getResponse();
+  if (typeof response !== 'object' || !('code' in response)) return undefined;
+  return typeof response.code === 'string' ? response.code : undefined;
+}
