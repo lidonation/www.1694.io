@@ -9,6 +9,7 @@ import type { ConstitutionComparisons } from './constitution-comparisons.service
 import type { ConstitutionLedgerService } from './constitution-ledger.service';
 import type { ConstitutionTexts } from './constitution-texts.service';
 import { ConstitutionService } from './constitution.service';
+import type { LedgerConstitution } from './constitution.types';
 
 const TX = (n: number) => n.toString(16).padStart(64, '0');
 const action = (
@@ -44,14 +45,20 @@ const description = (n: number) => ({
   ],
 });
 
-function service(gateway: Partial<Record<keyof GatewayActions, unknown>>) {
+function service(
+  gateway: Partial<Record<keyof GatewayActions, unknown>>,
+  {
+    ledger = null,
+    network = 'preview',
+  }: { ledger?: LedgerConstitution | null; network?: string } = {},
+) {
   return new ConstitutionService(
     gateway as unknown as GatewayActions,
     new ConfigService({
-      CARDANO_API_URL: 'https://cardano-preview.blockfrost.io/api/v0',
+      CARDANO_API_URL: `https://cardano-${network}.blockfrost.io/api/v0`,
     }),
     {
-      read: () => Promise.resolve(null),
+      read: () => Promise.resolve(ledger),
     } as unknown as ConstitutionLedgerService,
     {} as ConstitutionTexts,
     {} as ConstitutionComparisons,
@@ -119,5 +126,38 @@ describe('ConstitutionService.read', () => {
       hash: TX(103),
     });
     expect(proposed[1].anchor).toBeNull();
+  });
+
+  it('answers 503 when a body it could not read may be the ledger’s constitution', async () => {
+    await expect(
+      service(
+        {
+          listActions: () =>
+            Promise.resolve({ actions: [action(1, { enacted_epoch: 503 })] }),
+          description: () => Promise.reject(new Error('socket hang up')),
+        },
+        {
+          ledger: {
+            anchor: { url: 'ipfs://constitution-1', hash: TX(101) },
+            guardrailsScriptHash: TX(201).slice(0, 56),
+          },
+        },
+      ).read(),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+});
+
+describe('ConstitutionService.readVersion', () => {
+  it('answers 503, not 404, for a named version whose body could not be read', async () => {
+    const named = action(1, { enacted_epoch: 503 });
+    await expect(
+      service(
+        {
+          listActions: () => Promise.resolve({ actions: [named] }),
+          description: () => Promise.reject(new Error('socket hang up')),
+        },
+        { network: 'mainnet' },
+      ).readVersion('2.4'),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 });

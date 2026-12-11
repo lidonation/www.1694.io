@@ -43,6 +43,18 @@ export class ConstitutionService {
   ) {}
 
   async read(): Promise<ConstitutionHistory> {
+    return (await this.readHistory()).history;
+  }
+
+  /**
+   * The history, and whether a version is missing its on-chain body. A missing
+   * body hides that version's anchor, so it cannot be matched to the ledger or
+   * given its mainnet name; those answers wait for the body instead.
+   */
+  private async readHistory(): Promise<{
+    history: ConstitutionHistory;
+    partial: boolean;
+  }> {
     const url = this.config.get<string>('CARDANO_API_URL')?.trim();
     const network = constitutionNetwork(url);
     if (!network)
@@ -53,10 +65,36 @@ export class ConstitutionService {
       this.constitutionActions(),
       this.ledger.read(network),
     ]);
-    return buildConstitutionHistory(network, rows, ledger);
+    const partial = rows.some(
+      (row) => row.governance_description === undefined,
+    );
+    const history = buildConstitutionHistory(network, rows, ledger);
+    if (partial && history.ledgerStatus === 'unmatched')
+      throw new ServiceUnavailableException(
+        'Constitution actions are unavailable',
+      );
+    return { history, partial };
   }
 
-  /** Every `new_constitution` action with its on-chain body; the history needs them all. */
+  /** The named versions; a version hidden by a missing body is unavailable, not unknown. */
+  private async findVersions(...ids: string[]) {
+    const { history, partial } = await this.readHistory();
+    const found = ids.flatMap((id) =>
+      history.versions.filter((v) => v.id === id).slice(0, 1),
+    );
+    if (found.length < ids.length)
+      throw partial
+        ? new ServiceUnavailableException(
+            'Constitution actions are unavailable',
+          )
+        : new NotFoundException('Constitution version not found');
+    return found;
+  }
+
+  /**
+   * Every `new_constitution` action with its on-chain body. A body the gateway
+   * cannot read is `undefined` (an action without one is `null`).
+   */
   private async constitutionActions(): Promise<IndexedConstitutionAction[]> {
     const { actions } = await this.gateway.listActions({
       type: 'new_constitution',
@@ -80,15 +118,14 @@ export class ConstitutionService {
           this.logger.warn(
             `Constitution action body unavailable (${gatewayFailureReason(error)})`,
           );
-          return null;
+          return undefined;
         }),
     }));
   }
 
   /** One version with its kept text and the result of its hash check. */
   async readVersion(id: string): Promise<ConstitutionVersionWithText> {
-    const version = (await this.read()).versions.find((v) => v.id === id);
-    if (!version) throw new NotFoundException('Constitution version not found');
+    const [version] = await this.findVersions(id);
     return { ...version, ...(await this.texts.read(version.anchor)) };
   }
 
@@ -96,11 +133,7 @@ export class ConstitutionService {
     fromId: string,
     toId: string,
   ): Promise<ConstitutionComparisonResponse> {
-    const { versions } = await this.read();
-    const fromVersion = versions.find((v) => v.id === fromId);
-    const toVersion = versions.find((v) => v.id === toId);
-    if (!fromVersion || !toVersion)
-      throw new NotFoundException('Constitution version not found');
+    const [fromVersion, toVersion] = await this.findVersions(fromId, toId);
     const before = this.texts.read(fromVersion.anchor);
     const after =
       fromVersion.anchor?.hash === toVersion.anchor?.hash
