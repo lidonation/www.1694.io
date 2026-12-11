@@ -1,4 +1,7 @@
 import { BallotController } from './ballot.controller';
+import { SentimentReadController } from './action-sentiment-read/sentiment-read.controller';
+import { SentimentReadService } from './action-sentiment-read/sentiment-read.service';
+import { ConfigModule } from '@nestjs/config';
 import { BallotService } from './ballot.service';
 import { CommitteeReviewController } from './committee-review.controller';
 import { CommitteeReviewService } from './committee-review.service';
@@ -29,6 +32,7 @@ import { VotingCenterTeamController } from './team/team.controller';
 @Module({
   imports: [
     AuthModule,
+    ConfigModule,
     VoterModule,
     ActionSurveysModule,
     IpfsModule,
@@ -38,6 +42,7 @@ import { VotingCenterTeamController } from './team/team.controller';
   ],
   controllers: [
     BallotController,
+    SentimentReadController,
     CommitteeReviewController,
     DrepQueueController,
     DelegatorRecordController,
@@ -51,6 +56,7 @@ import { VotingCenterTeamController } from './team/team.controller';
   ],
   providers: [
     BallotService,
+    SentimentReadService,
     CommitteeReviewService,
     DrepQueueService,
     DelegatorRecordService,
