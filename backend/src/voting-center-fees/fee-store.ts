@@ -122,19 +122,31 @@ export class FeeStore {
     return row;
   }
 
-  /** This credential's kept pool or committee transactions that are still valid or already sent. */
   async held(identity: GovernanceIdentity, slot: number): Promise<HeldRow[]> {
     return this.db.query(
       `
       SELECT tx_hash, ${COLUMNS} FROM voting_center_fee_transaction
       WHERE role = $1 AND credential = $2 AND offline_signer IS NOT NULL
         AND (state <> 'draft' OR expires_slot > $3)
-      ORDER BY expires_slot, tx_hash
+      ORDER BY expires_slot DESC, tx_hash
+      LIMIT 50
     `,
       [identity.role, identity.credential, slot],
     );
   }
 
+  /** A new plan replaces this credential's unsent pool or committee transactions and frees their inputs. */
+  async discardHeld(identity: GovernanceIdentity) {
+    await this.db.query(
+      `
+      DELETE FROM voting_center_fee_transaction
+      WHERE role = $1 AND credential = $2 AND state = 'draft' AND offline_signer IS NOT NULL
+    `,
+      [identity.role, identity.credential],
+    );
+  }
+
+  /** Newest first; a credential's sent votes stay listed, bounded. */
   /** Keeps a verified offline witness; false when the draft is gone, already sent or already signed. */
   async keepWitness(
     identity: GovernanceIdentity,

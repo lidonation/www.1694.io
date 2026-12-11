@@ -9,7 +9,7 @@ import {
   type OfflineVoterRole,
 } from '../../auth/governance-session.contract';
 import { GovernanceSessionService } from '../../auth/governance-session.service';
-import { GatewayActions } from '../../governance/gateway-actions';
+import { GatewayActions, mapBounded } from '../../governance/gateway-actions';
 import {
   bodyMayVote,
   securityRelevance,
@@ -43,7 +43,7 @@ type Kept = Pick<
   | 'wallet_signers'
   | 'state'
   | 'offline_witness'
-> & { tx_hash: string; fee?: string };
+> & { tx_hash: string };
 
 const KEY_FILES: Record<OfflineVoterRole, string> = {
   spo: 'cold.skey',
@@ -128,20 +128,27 @@ export class RoleVoteService {
   private async resolve(role: OfflineVoterRole, votes: RoleVote[]) {
     const epoch = await this.surveys.currentEpoch();
     const actions = await this.gateway.byIds(votes.map(({ action }) => action));
-    const closes = new Map<string, number>();
-    for (const { action: ref } of votes) {
+    const open = votes.map(({ action: ref }) => {
       const action = actions.get(ref);
       if (!action || action.expiration === null || !isOpen(action, epoch))
         throw new NotFoundException('Action is not open for voting');
-      const type = action.governance_type;
-      const security =
-        role === 'spo' && type === 'parameter_change'
-          ? securityRelevance(type, await this.gateway.description(action))
-          : securityRelevance(type, null);
-      const allowed = bodyMayVote(role, type, security);
+      return { ref, action, expiration: action.expiration };
+    });
+    // Only a pool's parameter changes need the update itself; it is cached per action.
+    const security = await mapBounded(open, async ({ action }) =>
+      securityRelevance(
+        action.governance_type,
+        role === 'spo' && action.governance_type === 'parameter_change'
+          ? await this.gateway.description(action)
+          : null,
+      ),
+    );
+    const closes = new Map<string, number>();
+    for (const [i, { ref, action, expiration }] of open.entries()) {
+      const allowed = bodyMayVote(role, action.governance_type, security[i]);
       if (allowed === null) return feeError('chain_unavailable', 503);
       if (!allowed) return feeError('role_cannot_vote_on_action', 422);
-      closes.set(ref, action.expiration);
+      closes.set(ref, expiration);
     }
     const sorted = [...votes].sort(
       (a, b) =>
@@ -151,8 +158,13 @@ export class RoleVoteService {
     return { votes: sorted, closes };
   }
 
-  private async pack(request: Request, input: RoleVotePlanRequest) {
-    const { role, identity, key } = await this.voter(request, input.credential);
+  private async pack(
+    request: Request,
+    input: RoleVotePlanRequest,
+    voter?: Awaited<ReturnType<RoleVoteService['voter']>>,
+  ) {
+    const { role, identity, key } =
+      voter ?? (await this.voter(request, input.credential));
     const { votes, closes } = await this.resolve(role, input.votes);
     const prepared = await this.fees.prepareBuild(
       request,
@@ -179,11 +191,18 @@ export class RoleVoteService {
     return { groups };
   }
 
-  /** Builds and keeps every transaction of the reviewed plan, each on inputs of its own. */
+  /**
+   * Builds and keeps every transaction of the reviewed plan, each on inputs of
+   * its own. The plan replaces the credential's earlier unsent transactions, so
+   * one credential never holds more platform inputs than its sponsored quota.
+   */
   async build(request: Request, input: RoleVoteBuildRequest) {
+    const voter = await this.voter(request, input.credential);
+    await this.fees.discardHeldDrafts(voter.identity);
     const { role, key, closes, groups, prepared } = await this.pack(
       request,
       input,
+      voter,
     );
     const split = groups.map((group) =>
       group.votes.map(({ action }) => action),

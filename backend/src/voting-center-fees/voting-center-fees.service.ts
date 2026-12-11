@@ -143,11 +143,10 @@ export class VotingCenterFeesService {
       }
     }
 
-    const [tip, protocol]: [Awaited<ReturnType<typeof this.tip>>, unknown] =
-      await Promise.all([
-        this.tip(),
-        this.chain.getEpochParameters() as Promise<unknown>,
-      ]);
+    const [tip, protocol] = await Promise.all([
+      this.tip(),
+      this.chain.getEpochParameters() as Promise<unknown>,
+    ]);
     const { slot } = tip;
     const ttl = slot + TTL_SLOTS;
     let platformInputs: C.TransactionUnspentOutput[] = [];
@@ -210,6 +209,10 @@ export class VotingCenterFeesService {
     const { slot, time } = await this.tip();
     if (time === undefined) return feeError('chain_unavailable', 503);
     return { slot, time };
+  }
+
+  discardHeldDrafts(identity: GovernanceIdentity) {
+    return this.store.discardHeld(identity);
   }
 
   heldDrafts(identity: GovernanceIdentity, slot: number) {

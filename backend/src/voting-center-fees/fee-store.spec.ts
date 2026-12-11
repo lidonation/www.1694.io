@@ -196,5 +196,20 @@ it.skipIf(!databaseUrl)(
     expect(await store.held(pool, 5000)).toEqual([]);
     expect(await store.beginSubmission(pool, 'held-1', 11)).toBe('started');
     expect(await store.held(pool, 5000)).toHaveLength(1);
+
+    await store.save(pool, held('held-3', 'other-input'), 10, 5000, 'platform');
+    await store.save(
+      other,
+      held('held-4', 'third-input'),
+      10,
+      5000,
+      'platform',
+    );
+    await store.discardHeld(pool);
+    expect((await store.held(pool, 11)).map((row) => row.tx_hash)).toEqual([
+      'held-1',
+    ]);
+    expect(await store.held(other, 11)).toHaveLength(1);
+    expect(await store.reserved(['other-input'], 11)).toEqual(new Set());
   },
 );

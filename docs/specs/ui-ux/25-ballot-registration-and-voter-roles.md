@@ -1,6 +1,6 @@
 # 25 — The ballot, DRep registration, and voting for stake pools and committee members
 
-Draft for review, written 10 December 2026 against `release/2.0.0` at `29d350a61`. Requested by Darlington on 10 December 2026. No design ticket exists yet; one is proposed in section 12.
+Draft for review, written 10 December 2026 against `release/2.0.0` at `29d350a61`. Requested by Darlington on 10 December 2026. Risks R3 and R4 (section 11) updated 11 December 2026 against `release/2.0.0` at `3615c5b1`, with the build of [#645](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/issues/645). No design ticket exists yet; one is proposed in section 12.
 
 It amends [spec 20](20-voting-center-drep.md) (section 10, the vote dialog; section 11, voting on several actions), [spec 19](19-voting-center.md) (section 2, who votes; section 3, who may signal; section 4, the roles our own survey admits; section 7, fees; section 9, sentiment), [spec 21](21-voting-center-delegator.md) (the signal screen names the pool as well as the DRep), [spec 01](01-redesign-brief.md) ("What stays on 1694.io and what opens GovTool") and [`voting-center-role-sign-in.md`](../voting-center-role-sign-in.md) (two new roles). It builds on [spec 24](24-voting-center-team-and-script-dreps.md) (section 6, collecting signatures) and [spec 06](06-profiles-and-metadata.md) (the metadata a registration can carry).
 

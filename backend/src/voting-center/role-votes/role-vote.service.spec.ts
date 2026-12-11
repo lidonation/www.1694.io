@@ -129,6 +129,16 @@ const store = {
     return Promise.resolve();
   }),
   release: vi.fn(),
+  discardHeld: vi.fn((identity: GovernanceIdentity) => {
+    for (const [hash, row] of rows)
+      if (
+        row.credential === identity.credential &&
+        row.state === 'draft' &&
+        row.offline_signer
+      )
+        rows.delete(hash);
+    return Promise.resolve();
+  }),
 };
 const fees = new VotingCenterFeesService(
   sessions as never,
@@ -335,6 +345,39 @@ describe('planning and building', () => {
     const votes = [{ action: ref(1), choice: 'yes' as const, rationale: null }];
     await expect(buildAll(pool, votes)).rejects.toMatchObject({ status: 404 });
     expect(rows.size).toBe(0);
+  });
+
+  it('replaces the earlier unsent plan and never holds more transactions than the sponsored quota left', async () => {
+    const first = await buildAll(pool, [
+      { action: ref(1), choice: 'yes', rationale: null },
+    ]);
+    const second = await buildAll(pool, [
+      { action: ref(2), choice: 'no', rationale: null },
+    ]);
+    expect([...rows.keys()]).toEqual([second.transactions[0].txHash]);
+    expect(rows.has(first.transactions[0].txHash)).toBe(false);
+    chain.getEpochParameters.mockResolvedValue({
+      ...parameters,
+      max_tx_size: 700,
+    });
+    store.quota.mockResolvedValueOnce(9).mockResolvedValueOnce(9);
+    for (let n = 3; n <= 4; n++)
+      actions.set(ref(n), { type: 'info_action', expiration: 501 });
+    await expect(
+      service.plan(
+        request,
+        plan(
+          pool,
+          [3, 4].map((n) => ({
+            action: ref(n),
+            choice: 'yes' as const,
+            rationale: anchor,
+          })),
+        ),
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'sponsorship_limit_reached' },
+    });
   });
 
   it('refuses a build whose split is not the reviewed plan', async () => {
