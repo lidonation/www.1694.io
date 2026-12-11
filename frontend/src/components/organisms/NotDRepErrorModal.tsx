@@ -5,7 +5,6 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { CONFIGURED_NETWORK } from '@/constants';
-import { externalUrl } from '@/lib/external/urls';
 
 interface NotDRepErrorModalProps {
   onConfirm: () => void;
@@ -22,7 +21,7 @@ export function NotDRepErrorModal({
 }: NotDRepErrorModalProps) {
   const t = useTranslations('ownership.notRegistered');
   const feedback = useTranslations('feedback');
-  const registrationUrl = externalUrl('registerDrep', '', { network });
+  const registration = useTranslations('drepRegistration');
   return (
     <Modal
       open
@@ -50,10 +49,9 @@ export function NotDRepErrorModal({
           })}
         </p>
         <p>{t('body')}</p>
-        <Button variant="secondary" href={registrationUrl} external>
-          {t('register')}
+        <Button variant="secondary" href="/dreps/register" onClick={onClose}>
+          {registration('title')}
         </Button>
-        <p className="type-caption text-text-secondary">{t('external')}</p>
       </div>
     </Modal>
   );

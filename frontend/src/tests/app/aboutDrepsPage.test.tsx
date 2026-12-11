@@ -120,13 +120,9 @@ test('visitor sees the board copy, all seven action types, three steps and plain
   expect(
     screen.getByRole('link', { name: 'Browse all DReps' }),
   ).toHaveAttribute('href', '/en/dreps/list');
-  const govtool = screen.getByRole('link', { name: /Register on GovTool/ });
-  expect(govtool).toHaveAttribute(
-    'href',
-    'https://preview.gov.tools/register_drep',
-  );
-  expect(govtool).toHaveAttribute('target', '_blank');
-  expect(govtool).toHaveAttribute('rel', expect.stringContaining('noopener'));
+  const registration = screen.getByRole('link', { name: 'Register as a DRep' });
+  expect(registration).toHaveAttribute('href', '/en/dreps/register');
+  expect(registration).not.toHaveAttribute('target');
   await expectNoAxeViolations(container);
 });
 test('connected wallet links to its real delegate timeline and can change DRep', () => {

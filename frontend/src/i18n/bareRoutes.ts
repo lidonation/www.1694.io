@@ -35,6 +35,7 @@ export const bareRoutePatterns = [
   '/dreps/[drepid]/votes',
   '/dreps/list',
   '/dreps/notes',
+  '/dreps/register',
   '/dreps/workflow/notes/[noteid]/update',
   '/dreps/workflow/notes/new',
   '/dreps/workflow/profile/new',

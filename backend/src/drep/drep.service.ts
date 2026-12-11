@@ -218,6 +218,16 @@ export class DrepService {
     }
   }
 
+  async getRegistrationParameters() {
+    try {
+      return await this.blockfrostService.getEpochParameters();
+    } catch {
+      throw new ServiceUnavailableException(
+        'Live protocol parameters unavailable',
+      );
+    }
+  }
+
   async getEpochParams() {
     try {
       return await this.blockfrostService.getEpochParameters();
@@ -363,6 +373,8 @@ export class DrepService {
       );
     return {
       registered: profile.status === 'found' && !profile.detail.retired,
+      ...(profile.status === 'found' &&
+        profile.detail.retired && { retired: true }),
       deposit: null,
       view: voterId,
     };

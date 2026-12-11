@@ -284,6 +284,7 @@ describe('DRep registration state from the gateway', () => {
     const { service } = setup();
     await expect(service.isDrepRegistered(id)).resolves.toEqual({
       registered: false,
+      retired: true,
       deposit: null,
       view: id,
     });

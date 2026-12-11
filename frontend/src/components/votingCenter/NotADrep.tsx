@@ -8,6 +8,7 @@ import { StatePanel } from '@/components/ui/StatePanel';
 /** Spec 20 `Voting Center: not a DRep`, at the DRep-only addresses; a delegator is sent to the Voting Center. */
 export function NotADrep({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations('votingCenter');
+  const registration = useTranslations('drepRegistration');
   return (
     <div className="base_container py-space-6 gap-space-5 flex min-w-0 flex-col">
       <Breadcrumbs
@@ -23,7 +24,14 @@ export function NotADrep({ signedIn }: { signedIn: boolean }) {
           title={t(
             signedIn ? 'refused.delegatorTitle' : 'refused.signedOutTitle',
           )}
-          actions={[{ href: '/voting-center', children: t('refused.signIn') }]}
+          actions={[
+            { href: '/voting-center', children: t('refused.signIn') },
+            {
+              href: '/dreps/register',
+              children: registration('title'),
+              variant: 'secondary',
+            },
+          ]}
         >
           {t(signedIn ? 'refused.delegatorBody' : 'refused.signedOutBody')}
         </StatePanel>

@@ -29,6 +29,7 @@
   "dreps/list/page.tsx",
   "dreps/notes/page.tsx",
   "dreps/page.tsx",
+  "dreps/register/page.tsx",
   "dreps/workflow/notes/[noteid]/update/page.tsx",
   "dreps/workflow/notes/new/page.tsx",
   "dreps/workflow/profile/new/page.tsx",

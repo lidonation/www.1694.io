@@ -147,6 +147,12 @@ export class DrepController {
     return this.drepService.verifyOwnership(voterId, drepId);
   }
 
+  @Get('registration/parameters')
+  @Header('Cache-Control', 'no-store')
+  getRegistrationParameters() {
+    return this.drepService.getRegistrationParameters();
+  }
+
   @Get('epochs/latest/parameters')
   getEpochParams() {
     return this.drepService.getEpochParams();

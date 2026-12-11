@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/Badge';
 
 export function HomeDRepBand() {
   const t = useTranslations('homePanels');
+  const registration = useTranslations('drepRegistration');
   const {
     connected,
     profileId,
@@ -88,6 +89,11 @@ export function HomeDRepBand() {
         ) : null}
       </div>
       <div className="gap-space-3 flex shrink-0 flex-wrap">
+        {!owner && (
+          <Button variant="secondary" href="/dreps/register">
+            {registration('title')}
+          </Button>
+        )}
         {owner ? (
           <>
             <Button

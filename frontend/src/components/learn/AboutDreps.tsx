@@ -1,5 +1,4 @@
 'use client';
-import { externalUrl } from '@/lib/external/urls';
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -23,6 +22,7 @@ const sectionClass = cx('scroll-mt-24', focusRing);
 
 export default function Page() {
   const t = useTranslations('learn.aboutDreps');
+  const registration = useTranslations('drepRegistration');
   const {
     connected,
     owner,
@@ -285,13 +285,10 @@ export default function Page() {
                 <h2 className={headingClass}>{t('becomeTitle')}</h2>
                 <p>{t('becomeBody')}</p>
                 <div className="mt-space-6">
-                  <Button href={externalUrl('registerDrep')} external>
-                    {t('register')}
+                  <Button href="/dreps/register">
+                    {registration('title')}
                   </Button>
                 </div>
-                <p className="type-caption text-text-secondary mt-space-3">
-                  {t('govtoolDisclosure')}
-                </p>
               </section>
             ) : null}
           </div>
