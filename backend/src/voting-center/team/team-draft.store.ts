@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 import type { TeamIdentity } from './team-storage.contract';
 import {
   updateTeamDraft,
@@ -36,6 +36,7 @@ export class TeamDraftStore {
     action: string,
     subject: string,
     command: DraftCommand,
+    refresh?: (manager: EntityManager) => Promise<{ retired: boolean }>,
   ): Promise<DraftUpdate> {
     const teamKey = key(team);
     const draftKey = [...teamKey, action];
@@ -45,6 +46,8 @@ export class TeamDraftStore {
         teamKey,
       );
       if (!settings) return { ok: false, reason: 'forbidden' };
+      if (refresh && (await refresh(manager)).retired)
+        return { ok: false, reason: 'forbidden' };
       const members = await manager.query<
         { subject: string; roles: TeamRole[] }[]
       >(

@@ -118,10 +118,28 @@ export async function resolveDrepTeam(
         kind: 'key',
         signerKeyHashes: [key.to_hex()],
       };
-    const hash = scriptHash.to_hex();
+    return {
+      ...(await resolveTeamScript(chain, scriptHash.to_hex())),
+      credential,
+      retired,
+    };
+  } catch {
+    throw unavailable();
+  }
+}
+
+/** Hash-check the gateway native script before deriving any signing authority. */
+export async function resolveTeamScript(
+  chain: Pick<Chain, 'getScript' | 'getNativeScript'>,
+  hash: string,
+): Promise<
+  | { kind: 'native'; script: string; signerKeyHashes: string[] }
+  | { kind: 'plutus'; language: PlutusLanguage }
+> {
+  try {
     const { type } = record(await chain.getScript(hash));
     if (type === 'plutusV1' || type === 'plutusV2' || type === 'plutusV3')
-      return { credential, retired, kind: 'plutus', language: type };
+      return { kind: 'plutus' as const, language: type };
     if (type !== 'timelock') throw unavailable();
     const keys = new Set<string>();
     const script = decodeNative(
@@ -130,9 +148,7 @@ export async function resolveDrepTeam(
     );
     if (script.hash().to_hex() !== hash) throw unavailable();
     return {
-      credential,
-      retired,
-      kind: 'native',
+      kind: 'native' as const,
       script: script.to_hex(),
       signerKeyHashes: [...keys].sort(),
     };

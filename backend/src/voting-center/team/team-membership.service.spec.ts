@@ -19,12 +19,12 @@ const service = (getDRepInfo: ReturnType<typeof vi.fn>) =>
     new ConfigService({ CARDANO_NETWORK: 'preview' }),
   );
 
-test('reuses a DRep resolution and a not-found answer instead of reading the gateway on every team request', async () => {
+test('rechecks writes while reusing read-only registration and not-found lookups', async () => {
   const getDRepInfo = vi.fn().mockResolvedValue({ retired: false });
   const teams = service(getDRepInfo);
   await teams.context(drep, session, false);
   await teams.context(drep, session, true);
-  expect(getDRepInfo).toHaveBeenCalledTimes(1);
+  expect(getDRepInfo).toHaveBeenCalledTimes(2);
 
   const missing = vi.fn().mockRejectedValue(new HttpException('missing', 404));
   const unknown = service(missing);

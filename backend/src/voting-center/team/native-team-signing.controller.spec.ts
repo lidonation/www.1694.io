@@ -1,72 +1,52 @@
-import { NotFoundException } from '@nestjs/common';
 import { expect, test, vi } from 'vitest';
 import type { SignedInRequest } from '../../auth/session-cookie';
 import { NativeTeamSigningController } from './native-team-signing.controller';
-
+import { teamVoteBuild } from './team-vote.contract';
 const req = {
   headers: { cookie: '__Host-session1694=session' },
   user: { stakeKey: 'actor' },
 } as SignedInRequest;
-const team = { network: 'preview', role: 'drep', credential: 'canonical' };
-const action = `${'ab'.repeat(32)}#0`;
-const txId = 'cd'.repeat(32);
-
-test('requires an open action for writes but lets signers inspect expired sessions', async () => {
-  const context = vi
-    .fn()
-    .mockResolvedValue({ team, subject: 'actor', drep: { kind: 'native' } });
-  const status = vi.fn().mockResolvedValue({ state: 'expired' });
-  const addWitness = vi.fn();
-  const assertOpen = vi
-    .fn()
-    .mockRejectedValue(new NotFoundException('Action closed'));
-  const currentTip = vi.fn().mockResolvedValue({ slot: 130 });
-  const controller = new NativeTeamSigningController(
-    { context } as never,
-    { status, addWitness } as never,
-    { currentTip } as never,
-    { assertOpen } as never,
-    { currentSlot: () => Promise.resolve(120) } as never,
+test('binds build, witnesses, submit and status to the authenticated session', async () => {
+  const service = {
+    build: vi.fn(),
+    addWitness: vi.fn(),
+    submit: vi.fn(),
+    status: vi.fn(),
+  };
+  const controller = new NativeTeamSigningController(service as never);
+  const input = { revision: 3, includeSurvey: false, namedSigners: [] };
+  await controller.build(req, 'cold', 'action', input);
+  await controller.addWitness(req, 'cold', 'action', 'tx', { witness: 'aa' });
+  await controller.submit(req, 'cold', 'action', 'tx');
+  await controller.status(req, 'cold', 'action', 'tx');
+  const session: unknown = expect.objectContaining({ stakeKey: 'actor' });
+  expect(service.build).toHaveBeenCalledWith('cold', session, 'action', input);
+  expect(service.addWitness).toHaveBeenCalledWith(
+    'cold',
+    session,
+    'action',
+    'tx',
+    'aa',
   );
-  await expect(
-    controller.addWitness(req, 'raw', action, txId, { witness: '00' }),
-  ).rejects.toMatchObject({ status: 404 });
-  expect(assertOpen).toHaveBeenCalledWith(action);
-  expect(addWitness).not.toHaveBeenCalled();
-  await expect(controller.status(req, 'raw', action, txId)).resolves.toEqual({
-    state: 'expired',
-  });
-  expect(status).toHaveBeenCalledWith(
-    { team, subject: 'actor', action, tipSlot: 120 },
-    txId,
-  );
-  // Status polls share the cached tip; only uploads pay for a fresh one.
-  expect(currentTip).not.toHaveBeenCalled();
-  expect(context).toHaveBeenCalledWith(
-    'raw',
-    expect.objectContaining({ stakeKey: 'actor' }),
-    false,
-  );
+  expect(service.submit).toHaveBeenCalledWith('cold', session, 'action', 'tx');
+  expect(service.status).toHaveBeenCalledWith('cold', session, 'action', 'tx');
 });
-
-test('uploads are checked against a fresh tip', async () => {
-  const addWitness = vi.fn().mockResolvedValue({ state: 'collecting' });
-  const controller = new NativeTeamSigningController(
-    {
-      context: () =>
-        Promise.resolve({ team, subject: 'actor', drep: { kind: 'native' } }),
-    } as never,
-    { addWitness } as never,
-    { currentTip: () => Promise.resolve({ slot: 130 }) } as never,
-    { assertOpen: () => Promise.resolve() } as never,
-    { currentSlot: () => Promise.resolve(120) } as never,
-  );
-  await expect(
-    controller.addWitness(req, 'raw', action, txId, { witness: '00' }),
-  ).resolves.toEqual({ state: 'collecting' });
-  expect(addWitness).toHaveBeenCalledWith(
-    { team, subject: 'actor', action, tipSlot: 130 },
-    txId,
-    '00',
-  );
+test('build requests cannot supply authority, content, funding or transaction bytes', () => {
+  for (const field of [
+    'script',
+    'rationale',
+    'choice',
+    'survey',
+    'subject',
+    'unsignedTx',
+    'feeInputs',
+  ])
+    expect(
+      teamVoteBuild.safeParse({ revision: 0, [field]: 'attacker' }).success,
+    ).toBe(false);
+  expect(teamVoteBuild.parse({ revision: 1 })).toEqual({
+    revision: 1,
+    includeSurvey: true,
+    namedSigners: [],
+  });
 });

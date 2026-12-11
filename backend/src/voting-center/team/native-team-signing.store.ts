@@ -16,10 +16,15 @@ import type { TeamIdentity } from './team-storage.contract';
 const scope = 'network=$1 AND role=$2 AND credential=$3';
 const actionScope = `${scope} AND action=$4`;
 const txScope = `${actionScope} AND tx_id=$5`;
-/** One hex-encoded vkey witness, as uploaded by a signer. */
 export const witnessHex = /^(?:[a-f0-9]{2}){1,256}$/i;
-type Context = {
-  team: TeamIdentity & { role: 'drep' };
+export type TeamSigningContext = {
+  team: TeamIdentity;
+  scriptHash?: string;
+  authorize?: (manager: EntityManager) => Promise<{
+    scriptHash: string;
+    script: string;
+    voterRole: 'drep' | 'committee';
+  }>;
   action: string;
   subject: string;
   tipSlot: number;
@@ -28,7 +33,7 @@ type DraftBuild = (
   draft: TeamDraft,
   manager: EntityManager,
 ) => Promise<ReturnType<typeof buildNativeTeamVote>>;
-const params = ({ team, action }: Context) => [
+const params = ({ team, action }: TeamSigningContext) => [
   team.network,
   team.role,
   team.credential,
@@ -36,7 +41,12 @@ const params = ({ team, action }: Context) => [
 ];
 
 /** The voter script is the team's own DRep credential, never a separate input. */
-function teamScriptHash({ team }: Context) {
+function teamScriptHash({ team, scriptHash }: TeamSigningContext) {
+  if (team.role === 'committee') {
+    if (!scriptHash)
+      throw new ForbiddenException('Fresh committee authority required');
+    return scriptHash;
+  }
   let hash: string | undefined;
   try {
     hash = C.DRep.from_bech32(team.credential).to_script_hash()?.to_hex();
@@ -55,19 +65,24 @@ function teamScriptHash({ team }: Context) {
 export class NativeTeamSigningStore {
   constructor(private readonly db: DataSource) {}
 
-  /** Writes serialize on the team row; reads pass `forUpdate = false` so polls never queue behind them. */
   private async lock(
     manager: EntityManager,
-    context: Context,
+    context: TeamSigningContext,
+    requireSigner = true,
     forUpdate = true,
   ) {
-    const scriptHash = teamScriptHash(context);
+    let scriptHash =
+      !requireSigner && context.team.role === 'committee'
+        ? (context.scriptHash ?? '')
+        : teamScriptHash(context);
     const keys = params(context);
     const [policy] = await manager.query<{ approvals_required: number }[]>(
       `SELECT approvals_required FROM voting_center_team WHERE ${scope}${forUpdate ? ' FOR UPDATE' : ''}`,
       keys.slice(0, 3),
     );
     if (!policy) throw new NotFoundException('Team not found');
+    if (context.authorize)
+      scriptHash = (await context.authorize(manager)).scriptHash;
     const [row] = await manager.query<{ snapshot: TeamDraft }[]>(
       `SELECT snapshot FROM voting_center_team_draft WHERE ${actionScope}`,
       keys,
@@ -77,18 +92,26 @@ export class NativeTeamSigningStore {
       `SELECT array_agg(key_hash) AS keys FROM voting_center_team_signer WHERE ${scope} AND subject=$4`,
       [...keys.slice(0, 3), context.subject],
     );
-    if (!signer?.keys?.length) throw new ForbiddenException('Signer required');
+    if (requireSigner && !signer?.keys?.length)
+      throw new ForbiddenException('Signer required');
+    if (!requireSigner) {
+      const members = await manager.query<unknown[]>(
+        `SELECT 1 FROM voting_center_team_member WHERE ${scope} AND subject=$4`,
+        [...keys.slice(0, 3), context.subject],
+      );
+      if (!members.length) throw new ForbiddenException('Team member required');
+    }
     return {
       keys,
       draft: row.snapshot,
-      signer: signer.keys,
+      signer: signer?.keys ?? [],
       policy,
       scriptHash,
     };
   }
 
   /** The callback builds from the locked snapshot and reserves funding in this same transaction. */
-  start(context: Context, revision: number, build: DraftBuild) {
+  start(context: TeamSigningContext, revision: number, build: DraftBuild) {
     return this.db.transaction(async (manager) => {
       const { keys, draft, policy, scriptHash } = await this.lock(
         manager,
@@ -110,7 +133,7 @@ export class NativeTeamSigningStore {
         throw new ConflictException('Draft approvals have changed');
       if (draft.state === 'signing') {
         const expired = await manager.query<{ tx_id: string }[]>(
-          `WITH changed AS (UPDATE voting_center_team_signing SET state='discarded' WHERE ${txScope} AND state='collecting' AND expires_slot<=$6 RETURNING tx_id) SELECT tx_id FROM changed`,
+          `WITH changed AS (UPDATE voting_center_team_signing SET state='discarded' WHERE ${txScope} AND ((state='collecting' AND expires_slot<=$6) OR state IN ('rejected','expired')) RETURNING tx_id) SELECT tx_id FROM changed`,
           [...keys, draft.signingTxId, context.tipSlot],
         );
         if (expired.length !== 1)
@@ -138,6 +161,7 @@ export class NativeTeamSigningStore {
           'Built vote does not match the approved draft',
         );
       collectNativeVoteWitnesses({
+        voterRole: context.team.role,
         unsignedTx: built.unsignedTx,
         scriptHash,
         tipSlot: context.tipSlot,
@@ -166,15 +190,34 @@ export class NativeTeamSigningStore {
         `UPDATE voting_center_team_draft SET snapshot=$5 WHERE ${actionScope}`,
         [...keys, next],
       );
+      await manager.query(
+        `INSERT INTO voting_center_team_draft_event(network,role,credential,action,revision,subject,kind,recorded_at) VALUES($1,$2,$3,$4,$5,$6,'build',clock_timestamp())`,
+        [...keys, next.revision, context.subject],
+      );
       return { txId: built.txHash, expiresSlot: built.ttl };
     });
   }
 
-  status(context: Context, txId: string) {
+  /** All orchestration mutations share the draft/member lock and fresh authority check. */
+  transaction<T>(
+    context: TeamSigningContext,
+    work: (
+      manager: EntityManager,
+      locked: Awaited<ReturnType<NativeTeamSigningStore['lock']>>,
+    ) => Promise<T>,
+    requireSigner = true,
+  ) {
+    return this.db.transaction(async (manager) =>
+      work(manager, await this.lock(manager, context, requireSigner)),
+    );
+  }
+
+  status(context: TeamSigningContext, txId: string) {
     return this.db.transaction('REPEATABLE READ', async (manager) => {
       const { keys, draft, scriptHash } = await this.lock(
         manager,
         context,
+        false,
         false,
       );
       const sessionKey = [...keys, txId];
@@ -194,6 +237,12 @@ export class NativeTeamSigningStore {
         throw new NotFoundException('Signing session not found');
       const expiresSlot = Number(row.expires_slot);
       if (
+        ['pending', 'submitted', 'confirmed', 'rejected', 'expired'].includes(
+          row.state,
+        )
+      )
+        return { txId, expiresSlot, state: row.state };
+      if (
         row.state !== 'collecting' ||
         draft.state !== 'signing' ||
         draft.signingTxId !== txId ||
@@ -208,6 +257,7 @@ export class NativeTeamSigningStore {
         sessionKey,
       );
       const progress = collectNativeVoteWitnesses({
+        voterRole: context.team.role,
         unsignedTx: row.unsigned_tx,
         scriptHash,
         tipSlot: context.tipSlot,
@@ -220,6 +270,7 @@ export class NativeTeamSigningStore {
         txId,
         expiresSlot,
         draftRevision: row.draft_revision,
+        voterRole: context.team.role,
         unsignedTx: row.unsigned_tx,
         state:
           progress.state === 'complete'
@@ -231,7 +282,7 @@ export class NativeTeamSigningStore {
     });
   }
 
-  addWitness(context: Context, txId: string, cbor: string) {
+  addWitness(context: TeamSigningContext, txId: string, cbor: string) {
     return this.db.transaction(async (manager) => {
       const { keys, draft, signer, scriptHash } = await this.lock(
         manager,
@@ -281,6 +332,7 @@ export class NativeTeamSigningStore {
       try {
         // Funding is added only by the eventual authorized submission path.
         progress = collectNativeVoteWitnesses({
+          voterRole: context.team.role,
           unsignedTx: row.unsigned_tx,
           scriptHash,
           tipSlot: context.tipSlot,

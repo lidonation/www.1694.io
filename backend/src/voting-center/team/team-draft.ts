@@ -25,7 +25,7 @@ interface DraftSnapshot extends DraftContent {
 
 export type TeamDraft = DraftSnapshot &
   (
-    | { state: 'drafting' | 'waiting' | 'approved' }
+    | { state: 'drafting' | 'waiting' | 'approved' | 'voted' }
     | { state: 'changes-requested'; changeComment: string }
     | { state: 'signing'; signingTxId: string }
   );
@@ -107,7 +107,9 @@ export function updateTeamDraft(
   const revision = draft.revision + 1;
   if (command.type === 'save') {
     if (
-      (draft.state === 'approved' || draft.state === 'signing') &&
+      (draft.state === 'approved' ||
+        draft.state === 'signing' ||
+        draft.state === 'voted') &&
       !command.confirmReset
     )
       return { ok: false, reason: 'confirmation-required' };

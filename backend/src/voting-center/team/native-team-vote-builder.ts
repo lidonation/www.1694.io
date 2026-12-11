@@ -1,5 +1,9 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
-import type { SurveyAssignment } from '../../action-surveys/action-surveys.contract';
+import {
+  DREP,
+  COMMITTEE_MEMBER,
+  type SurveyAssignment,
+} from '../../action-surveys/action-surveys.contract';
 import {
   inputRef,
   pureAda,
@@ -15,6 +19,7 @@ const twoDays = 48 * 60 * 60;
 const bn = (number: number) => C.BigNum.from_str(String(number));
 
 interface BuildNativeTeamVoteOptions {
+  role?: 'drep' | 'committee';
   action: string;
   choice: keyof typeof voteKinds;
   rationale: VoteDraftRequest['rationale'];
@@ -83,6 +88,7 @@ export function buildNativeTeamVote(options: BuildNativeTeamVoteOptions) {
     choice,
     survey,
     rationale,
+    options.role === 'committee' ? COMMITTEE_MEMBER : DREP,
   );
   const named = new Set(namedSigners);
   if (
@@ -117,7 +123,13 @@ export function buildNativeTeamVote(options: BuildNativeTeamVoteOptions) {
     : C.VotingProcedure.new(voteKinds[choice]);
   const votes = C.VotingBuilder.new();
   votes.add_with_native_script(
-    C.Voter.new_drep_credential(C.Credential.from_scripthash(script.hash())),
+    options.role === 'committee'
+      ? C.Voter.new_constitutional_committee_hot_credential(
+          C.Credential.from_scripthash(script.hash()),
+        )
+      : C.Voter.new_drep_credential(
+          C.Credential.from_scripthash(script.hash()),
+        ),
     C.GovernanceActionId.new(
       C.TransactionHash.from_hex(match[1]),
       Number(match[2]),

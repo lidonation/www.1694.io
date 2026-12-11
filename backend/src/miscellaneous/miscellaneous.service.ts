@@ -4,7 +4,11 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { KoiosService } from 'src/koios/koios.service';
-import { BlockfrostBlockRes, Metrics, GovernanceTreasury } from 'src/common/types';
+import {
+  BlockfrostBlockRes,
+  Metrics,
+  GovernanceTreasury,
+} from 'src/common/types';
 
 import { BlockfrostUTXO, DbSyncUTXO, StandardizedUTXO } from './misc.types';
 import { catchError, firstValueFrom } from 'rxjs';
