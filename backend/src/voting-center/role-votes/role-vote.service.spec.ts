@@ -49,39 +49,18 @@ const chain = {
   submitTransaction: vi.fn(),
 };
 const rows = new Map<string, FeeRow & GovernanceIdentity>();
+type HeldDraft = {
+  txHash: string;
+  unsignedTx: string;
+  mode: FeeRow['mode'];
+  walletSigners: string[];
+  feeInputs: string[];
+  offlineSigner: string;
+  ttl: number;
+};
 const store = {
   quota: vi.fn().mockResolvedValue(0),
   reserved: vi.fn().mockResolvedValue(new Set<string>()),
-  save: vi.fn(
-    (
-      identity: GovernanceIdentity,
-      draft: {
-        txHash: string;
-        unsignedTx: string;
-        mode: FeeRow['mode'];
-        walletSigners: string[];
-        feeInputs: string[];
-        offlineSigner?: string;
-      },
-      _slot: number,
-      ttl: number,
-      platformKey?: string,
-    ) => {
-      rows.set(draft.txHash, {
-        ...identity,
-        mode: draft.mode,
-        unsigned_tx: draft.unsignedTx,
-        expires_slot: String(ttl),
-        wallet_signers: draft.walletSigners,
-        fee_inputs: draft.feeInputs,
-        state: 'draft',
-        platform_key: platformKey ?? null,
-        offline_signer: draft.offlineSigner ?? null,
-        offline_witness: null,
-      });
-      return Promise.resolve();
-    },
-  ),
   find: vi.fn((identity: GovernanceIdentity, hash: string) => {
     const row = rows.get(hash);
     if (
@@ -129,16 +108,36 @@ const store = {
     return Promise.resolve();
   }),
   release: vi.fn(),
-  discardHeld: vi.fn((identity: GovernanceIdentity) => {
-    for (const [hash, row] of rows)
-      if (
-        row.credential === identity.credential &&
-        row.state === 'draft' &&
-        row.offline_signer
-      )
-        rows.delete(hash);
-    return Promise.resolve();
-  }),
+  replaceHeld: vi.fn(
+    (
+      identity: GovernanceIdentity,
+      drafts: HeldDraft[],
+      _slot: number,
+      platformKey?: string,
+    ) => {
+      for (const [hash, row] of rows)
+        if (
+          row.credential === identity.credential &&
+          row.state === 'draft' &&
+          row.offline_signer
+        )
+          rows.delete(hash);
+      for (const draft of drafts)
+        rows.set(draft.txHash, {
+          ...identity,
+          mode: draft.mode,
+          unsigned_tx: draft.unsignedTx,
+          expires_slot: String(draft.ttl),
+          wallet_signers: draft.walletSigners,
+          fee_inputs: draft.feeInputs,
+          state: 'draft',
+          platform_key: platformKey ?? null,
+          offline_signer: draft.offlineSigner,
+          offline_witness: null,
+        });
+      return Promise.resolve();
+    },
+  ),
 };
 const fees = new VotingCenterFeesService(
   sessions as never,
@@ -386,6 +385,30 @@ describe('planning and building', () => {
       service.build(request, { ...plan(pool, votes), groups: [[ref(2)]] }),
     ).rejects.toMatchObject({ response: { code: 'role_vote_plan_changed' } });
     expect(rows.size).toBe(0);
+  });
+
+  it('keeps the earlier plan when a new build is refused', async () => {
+    const first = await buildAll(pool, [
+      { action: ref(1), choice: 'yes', rationale: null },
+    ]);
+    const votes = [{ action: ref(2), choice: 'no' as const, rationale: null }];
+    await expect(
+      service.build(request, { ...plan(pool, votes), groups: [[ref(1)]] }),
+    ).rejects.toMatchObject({ response: { code: 'role_vote_plan_changed' } });
+    const { groups } = await service.plan(request, plan(pool, votes));
+    chain.getAddressUtxos.mockResolvedValue([]);
+    await expect(
+      service.build(request, {
+        ...plan(pool, votes),
+        groups: groups.map((g) => g.votes.map(({ action }) => action)),
+      }),
+    ).rejects.toMatchObject({ response: { code: 'sponsorship_unavailable' } });
+    expect([...rows.keys()]).toEqual([first.transactions[0].txHash]);
+    expect(store.reserved).toHaveBeenLastCalledWith(
+      expect.any(Array),
+      SLOT,
+      pool,
+    );
   });
 
   it.each([

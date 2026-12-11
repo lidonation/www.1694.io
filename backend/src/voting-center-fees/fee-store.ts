@@ -22,6 +22,11 @@ export interface FeeRow {
   offline_witness: string | null;
 }
 export type HeldRow = FeeRow & { tx_hash: string };
+type KeptDraft = FeeDraft & {
+  walletSigners: string[];
+  feeInputs: string[];
+  offlineSigner?: string;
+};
 
 const COLUMNS = `mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key, offline_signer, offline_witness`;
 
@@ -43,70 +48,110 @@ export class FeeStore {
     return row.count;
   }
 
-  async reserved(inputs: string[], slot: number): Promise<Set<string>> {
+  /** Inputs held by others; `replacing`'s own held drafts are free, since its new plan replaces them. */
+  async reserved(
+    inputs: string[],
+    slot: number,
+    replacing?: GovernanceIdentity,
+  ): Promise<Set<string>> {
     const rows: { fee_inputs: string[] }[] = await this.db.query(
       `
       SELECT fee_inputs FROM voting_center_fee_transaction
       WHERE ${RESERVING_FEE_INPUTS} AND expires_slot > $1 AND fee_inputs && $2::text[]
+        AND NOT (state = 'draft' AND role IS NOT DISTINCT FROM $3::text AND credential IS NOT DISTINCT FROM $4::text)
       UNION ALL SELECT fee_inputs FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[]
     `,
-      [slot, inputs],
+      [slot, inputs, replacing?.role ?? null, replacing?.credential ?? null],
     );
     return new Set(rows.flatMap((row) => row.fee_inputs));
   }
 
-  async save(
-    identity: GovernanceIdentity,
-    draft: FeeDraft & {
-      walletSigners: string[];
-      feeInputs: string[];
-      offlineSigner?: string;
-    },
-    slot: number,
-    ttl: number,
-    platformKey?: string,
-  ) {
-    await this.db.query(
+  private dropExpiredDrafts(slot: number) {
+    return this.db.query(
       `DELETE FROM voting_center_fee_transaction WHERE state = 'draft' AND expires_slot <= $1`,
       [slot],
     );
-    const insert = (manager: Pick<DataSource, 'query'>) =>
-      manager.query(
-        `
+  }
+
+  private insert(
+    manager: Pick<DataSource, 'query'>,
+    identity: GovernanceIdentity,
+    draft: KeptDraft,
+    ttl: number,
+    platformKey?: string,
+  ) {
+    return manager.query(
+      `
       INSERT INTO voting_center_fee_transaction
         (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key, offline_signer)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (tx_hash) DO NOTHING
     `,
-        [
-          draft.txHash,
-          identity.role,
-          identity.credential,
-          draft.mode,
-          draft.unsignedTx,
-          ttl,
-          draft.walletSigners,
-          draft.feeInputs,
-          platformKey ?? null,
-          draft.offlineSigner ?? null,
-        ],
-      );
-    if (!draft.offlineSigner || draft.mode !== 'sponsored') {
-      await insert(this.db);
-      return;
-    }
-    // A held draft reserves its platform inputs for days, so it may not share one.
+      [
+        draft.txHash,
+        identity.role,
+        identity.credential,
+        draft.mode,
+        draft.unsignedTx,
+        ttl,
+        draft.walletSigners,
+        draft.feeInputs,
+        platformKey ?? null,
+        draft.offlineSigner ?? null,
+      ],
+    );
+  }
+
+  async save(
+    identity: GovernanceIdentity,
+    draft: KeptDraft,
+    slot: number,
+    ttl: number,
+    platformKey?: string,
+  ) {
+    if (draft.offlineSigner)
+      throw new Error('A held draft is kept with replaceHeld');
+    await this.dropExpiredDrafts(slot);
+    await this.insert(this.db, identity, draft, ttl, platformKey);
+  }
+
+  /**
+   * Replaces this credential's unsent pool or committee transactions with a new
+   * plan in one step, so the earlier plan stays when any new transaction cannot
+   * be kept. A sponsored held draft reserves its platform inputs for days, so
+   * none of them may be reserved by anything else.
+   */
+  async replaceHeld(
+    identity: GovernanceIdentity,
+    drafts: readonly (KeptDraft & { offlineSigner: string; ttl: number })[],
+    slot: number,
+    platformKey?: string,
+  ) {
+    await this.dropExpiredDrafts(slot);
     await this.db.transaction(async (manager) => {
       await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);
-      const conflicts: unknown[] = await manager.query(
+      await manager.query(
         `
-        SELECT 1 FROM voting_center_fee_transaction
-        WHERE ${RESERVING_FEE_INPUTS} AND tx_hash <> $3 AND expires_slot > $1 AND fee_inputs && $2::text[]
-        UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
+        DELETE FROM voting_center_fee_transaction
+        WHERE role = $1 AND credential = $2 AND state = 'draft' AND offline_signer IS NOT NULL
       `,
-        [slot, draft.feeInputs, draft.txHash],
+        [identity.role, identity.credential],
       );
-      if (conflicts.length) return feeError('sponsorship_unavailable', 409);
-      await insert(manager);
+      const inputs = drafts.flatMap((draft) =>
+        draft.mode === 'sponsored' ? draft.feeInputs : [],
+      );
+      if (inputs.length) {
+        const conflicts: unknown[] = await manager.query(
+          `
+          SELECT 1 FROM voting_center_fee_transaction
+          WHERE ${RESERVING_FEE_INPUTS} AND expires_slot > $1 AND fee_inputs && $2::text[]
+          UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
+        `,
+          [slot, inputs],
+        );
+        if (conflicts.length) return feeError('sponsorship_unavailable', 409);
+      }
+      for (const draft of drafts)
+        await this.insert(manager, identity, draft, draft.ttl, platformKey);
     });
   }
 
@@ -133,17 +178,6 @@ export class FeeStore {
       LIMIT 50
     `,
       [identity.role, identity.credential, slot],
-    );
-  }
-
-  /** A new plan replaces this credential's unsent pool or committee transactions and frees their inputs. */
-  async discardHeld(identity: GovernanceIdentity) {
-    await this.db.query(
-      `
-      DELETE FROM voting_center_fee_transaction
-      WHERE role = $1 AND credential = $2 AND state = 'draft' AND offline_signer IS NOT NULL
-    `,
-      [identity.role, identity.credential],
     );
   }
 

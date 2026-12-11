@@ -89,12 +89,17 @@ export class VotingCenterFeesService {
     return save(measure(intent));
   }
 
-  /** One funding snapshot for all sizing trials; only a signable draft is saved. */
+  /**
+   * One funding snapshot for all sizing trials; only a signable draft is saved.
+   * `replacesHeld` treats the voter's own held drafts as free, for a pool or
+   * committee plan that replaces them through `keepHeld`.
+   */
   async prepareBuild(
     request: Request,
     role: VotingIntent['role'],
     rawChoice: unknown,
     batch = false,
+    replacesHeld = false,
   ) {
     const identity = await this.sessions.require(request, role);
     const choice = feeChoiceSchema.safeParse(rawChoice);
@@ -163,6 +168,7 @@ export class VotingCenterFeesService {
       const reserved = await this.store.reserved(
         platformInputs.map((input) => inputRef(input.input())),
         slot,
+        replacesHeld ? identity : undefined,
       );
       platformInputs = platformInputs.filter(
         (input) => !reserved.has(inputRef(input.input())),
@@ -201,7 +207,23 @@ export class VotingCenterFeesService {
       const { txHash, unsignedTx, feeLovelace } = draft;
       return { txHash, unsignedTx, feeLovelace, mode };
     };
-    return { measure, save, remaining, tip };
+    /** Keeps a whole pool or committee plan in place of the voter's earlier one, or nothing. */
+    const keepHeld = async (drafts: ReturnType<typeof measure>[]) => {
+      const held = drafts.map(({ offlineSigner, ...draft }) =>
+        offlineSigner
+          ? { ...draft, offlineSigner }
+          : feeError('invalid_voting_intent'),
+      );
+      if (walletInputs)
+        for (const draft of held) await this.verifyFunding(draft, walletInputs);
+      await this.store.replaceHeld(
+        identity,
+        held,
+        slot,
+        sponsored ? platform?.keyHash.to_hex() : undefined,
+      );
+    };
+    return { measure, save, keepHeld, remaining, tip };
   }
 
   /** The chain tip as slot and block time, for a transaction's time left. */
@@ -209,10 +231,6 @@ export class VotingCenterFeesService {
     const { slot, time } = await this.tip();
     if (time === undefined) return feeError('chain_unavailable', 503);
     return { slot, time };
-  }
-
-  discardHeldDrafts(identity: GovernanceIdentity) {
-    return this.store.discardHeld(identity);
   }
 
   heldDrafts(identity: GovernanceIdentity, slot: number) {

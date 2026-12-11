@@ -158,18 +158,15 @@ export class RoleVoteService {
     return { votes: sorted, closes };
   }
 
-  private async pack(
-    request: Request,
-    input: RoleVotePlanRequest,
-    voter?: Awaited<ReturnType<RoleVoteService['voter']>>,
-  ) {
-    const { role, key } =
-      voter ?? (await this.voter(request, input.credential));
+  /** Sized as if the credential's earlier plan were gone, since a build replaces it. */
+  private async pack(request: Request, input: RoleVotePlanRequest) {
+    const { role, key } = await this.voter(request, input.credential);
     const { votes, closes } = await this.resolve(role, input.votes);
     const prepared = await this.fees.prepareBuild(
       request,
       role,
       input.fee,
+      true,
       true,
     );
     // The longest validity encodes no shorter than any a group is later built with.
@@ -193,16 +190,14 @@ export class RoleVoteService {
 
   /**
    * Builds and keeps every transaction of the reviewed plan, each on inputs of
-   * its own. The plan replaces the credential's earlier unsent transactions, so
-   * one credential never holds more platform inputs than its sponsored quota.
+   * its own. The plan replaces the credential's earlier unsent transactions in
+   * one step, so one credential never holds more platform inputs than its
+   * sponsored quota, and a refused build leaves the earlier plan in place.
    */
   async build(request: Request, input: RoleVoteBuildRequest) {
-    const voter = await this.voter(request, input.credential);
-    await this.fees.discardHeldDrafts(voter.identity);
     const { role, key, closes, groups, prepared } = await this.pack(
       request,
       input,
-      voter,
     );
     const split = groups.map((group) =>
       group.votes.map(({ action }) => action),
@@ -236,26 +231,22 @@ export class RoleVoteService {
       for (let i = 0; i < inputs.len(); i++) used.add(inputRef(inputs.get(i)));
       return { draft, ttl };
     });
-    // Nothing is kept unless every transaction of the plan could be built.
-    const transactions: RoleVoteTransaction[] = [];
-    for (const { draft, ttl } of drafts) {
-      await prepared.save(draft);
-      transactions.push(
-        describeKept(
-          role,
-          {
-            tx_hash: draft.txHash,
-            mode: draft.mode,
-            unsigned_tx: draft.unsignedTx,
-            expires_slot: String(ttl),
-            wallet_signers: draft.walletSigners,
-            state: 'draft',
-            offline_witness: null,
-          },
-          now,
-        ),
-      );
-    }
+    await prepared.keepHeld(drafts.map(({ draft }) => draft));
+    const transactions = drafts.map(({ draft, ttl }) =>
+      describeKept(
+        role,
+        {
+          tx_hash: draft.txHash,
+          mode: draft.mode,
+          unsigned_tx: draft.unsignedTx,
+          expires_slot: String(ttl),
+          wallet_signers: draft.walletSigners,
+          state: 'draft',
+          offline_witness: null,
+        },
+        now,
+      ),
+    );
     return { transactions };
   }
 
