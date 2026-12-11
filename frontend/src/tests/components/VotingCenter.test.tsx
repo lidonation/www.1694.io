@@ -3,7 +3,7 @@ import {
   readVoteReceipt,
   writeVoteReceipt,
 } from '@/lib/votingCenterVoteReceipt';
-import { readDraft } from '@/lib/votingCenter';
+import type { BallotEntry } from '@/services/requests/votingCenterBallot';
 import { addressHexToBech32, drepKeyHashToBech32 } from '@/lib/cardano/address';
 import { AuthMethod } from '../../../types/auth';
 import { blake2bHex } from 'blakejs';
@@ -26,7 +26,7 @@ import {
   VotingCenterAction,
 } from '@/components/votingCenter/VotingCenter';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
-import { saveDraft } from '@/lib/votingCenter';
+
 import en from '../../../messages/en.json';
 import { expectNoAxeViolations } from './ui/helpers';
 
@@ -38,6 +38,8 @@ vi.mock('@/constants', async (original) => ({
 const api = vi.hoisted(() => ({
   session: null as null | { role: string; credential: string },
   get: vi.fn(),
+  put: vi.fn(),
+  ballot: [] as BallotEntry[],
   delete: vi.fn(),
   post: vi.fn(),
   owner: null as string | null,
@@ -46,7 +48,7 @@ const api = vi.hoisted(() => ({
   getNote: vi.fn(),
 }));
 vi.mock('@/services/axiosInstance', () => ({
-  default: { get: api.get, delete: api.delete, post: api.post },
+  default: { get: api.get, put: api.put, delete: api.delete, post: api.post },
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
@@ -215,8 +217,73 @@ function constitutionHistory(hash = constitutionChecklistV1.anchorHash) {
   };
 }
 
+function setSavedChoice(
+  _credential: string,
+  action: string,
+  choice: BallotEntry['choice'],
+) {
+  api.ballot = [
+    ...api.ballot.filter((entry) => entry.action !== action),
+    {
+      action,
+      choice,
+      rationale: null,
+      includeSurvey: true,
+      inBallot: true,
+      removedReason: null,
+    },
+  ];
+}
+function savedChoice(_credential: string, action: string) {
+  const entry = api.ballot.find((entry) => entry.action === action);
+  return entry?.inBallot ? entry.choice : null;
+}
+function planResponse(body: { votes: object[] }) {
+  return {
+    data: {
+      groups: [
+        {
+          size: 900,
+          maxTxSize: 16384,
+          overheadBytes: 300,
+          voteBytes: body.votes.map(() => 600 / body.votes.length),
+          feeLovelace: '200000',
+          votes: body.votes.map((vote) => ({ ...vote, survey: null })),
+        },
+      ],
+    },
+  };
+}
 beforeEach(() => {
+  api.ballot = [];
+  api.put.mockImplementation(async (url: string, value: object) => {
+    const action = decodeURIComponent(url.split('/').at(-1)!);
+    api.ballot = [
+      ...api.ballot.filter((entry) => entry.action !== action),
+      { action, ...value, removedReason: null } as BallotEntry,
+    ];
+    return { data: { entries: api.ballot } };
+  });
+  api.post.mockImplementation(async (url: string, body) => {
+    if (url.endsWith('/plan')) return planResponse(body);
+    if (url.endsWith('/remove')) {
+      const action = decodeURIComponent(url.split('/').at(-2)!);
+      api.ballot = api.ballot.map((entry) =>
+        entry.action === action &&
+        entry.choice === body.choice &&
+        entry.includeSurvey === body.includeSurvey &&
+        entry.inBallot === body.inBallot &&
+        JSON.stringify(entry.rationale) === JSON.stringify(body.rationale)
+          ? { ...entry, inBallot: false }
+          : entry,
+      );
+      return { data: { entries: api.ballot } };
+    }
+    throw new Error(`unexpected ${url}`);
+  });
   api.get.mockImplementation((url: string) => {
+    if (url === '/voting-center/ballot')
+      return Promise.resolve({ data: { entries: api.ballot } });
     if (url === '/constitution')
       return Promise.resolve({ data: constitutionHistory() });
     if (url === '/auth/governance/session')
@@ -258,7 +325,7 @@ function renderPage(ui: ReactElement) {
 
 test('a DRep session sees the queue closing soonest first with each status', async () => {
   api.session = { role: 'drep', credential: drep };
-  saveDraft(drep, `${hash(1)}#0`, 'yes');
+  setSavedChoice(drep, `${hash(1)}#0`, 'yes');
   const { container } = renderPage(<VotingCenter />);
   const table = await screen.findByRole('table', {
     name: 'Live actions you can vote on',
@@ -287,7 +354,11 @@ test('a DRep session sees the queue closing soonest first with each status', asy
   expect(
     screen.getByText(/Kijani Governance · 412 delegators/),
   ).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Vote on several' })).toBeEnabled();
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Review and sign' }),
+    ).toBeEnabled(),
+  );
   await expectNoAxeViolations(container);
 });
 
@@ -438,7 +509,7 @@ test.each([
   },
 );
 
-test('the review shows the action, its survey source and a sticky vote card that keeps the choice on this device', async () => {
+test('the review shows the action, its survey source and a sticky vote card that persists the choice on the server', async () => {
   api.session = { role: 'drep', credential: drep };
   const id = canonicalGovernanceActionId(`${hash(1)}#0`)!;
   const { container } = renderPage(<VotingCenterAction id={id} />);
@@ -468,13 +539,13 @@ test('the review shows the action, its survey source and a sticky vote card that
   fireEvent.click(screen.getByRole('button', { name: 'Go to your vote' }));
   expect(heading).toHaveFocus();
   fireEvent.click(screen.getByRole('radio', { name: 'No' }));
-  expect(screen.getByRole('status')).toHaveTextContent(
-    'Choice saved on this device',
-  );
+  await vi.waitFor(() => expect(savedChoice(drep, `${hash(1)}#0`)).toBe('no'));
   expect(
     localStorage.getItem(`1694.votingCenter.choice.v1:${drep}:${hash(1)}#0`),
-  ).toBe('"no"');
-  expect(screen.getByRole('button', { name: 'Review and vote' })).toBeEnabled();
+  ).toBeNull();
+  await vi.waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
+  );
   await expectNoAxeViolations(container);
 });
 
@@ -737,90 +808,100 @@ test('a blank device draft still offers Add rationale', async () => {
   ).toBeInTheDocument();
 });
 
-test('a declined vote preserves the reviewed rationale and does not send', async () => {
-  const credential = drep;
-  const identity = vi
-    .spyOn(governanceSession, 'readGovernanceIdentity')
-    .mockResolvedValue({ role: 'drep', credential });
-  api.session = { role: 'drep', credential };
-  const actionRef = `${hash(1)}#0`;
-  const scope = { credential, actionRef, network: CONFIGURED_NETWORK_ID };
-  const publication = { url: `ipfs://bafy${'a'.repeat(55)}`, hash: hash(4) };
-  saveRationaleDraft(scope, {
-    text: 'Already published',
-    privateSource: false,
-    publication,
-  });
-  const get = api.get.getMockImplementation()!;
-  const survey = { txHash: hash(7), index: 0, source: 'linked' };
-  api.get.mockImplementation((url) =>
-    url.endsWith('/vote')
-      ? Promise.resolve({
-          data: {
-            survey,
-            sponsorship: { available: true, used: 3, limit: 10 },
+test.each(['local', 'server'])(
+  'a declined vote preserves the %s rationale and does not send',
+  async (origin) => {
+    const credential = drep;
+    const identity = vi
+      .spyOn(governanceSession, 'readGovernanceIdentity')
+      .mockResolvedValue({ role: 'drep', credential });
+    api.session = { role: 'drep', credential };
+    const actionRef = `${hash(1)}#0`;
+    const scope = { credential, actionRef, network: CONFIGURED_NETWORK_ID };
+    const publication = { url: `ipfs://bafy${'a'.repeat(55)}`, hash: hash(4) };
+    if (origin === 'local')
+      saveRationaleDraft(scope, {
+        text: 'Already published',
+        privateSource: false,
+        publication,
+      });
+    else {
+      setSavedChoice(credential, actionRef, 'yes');
+      api.ballot[0].rationale = publication;
+    }
+    const get = api.get.getMockImplementation()!;
+    const survey = { txHash: hash(7), index: 0, source: 'linked' };
+    api.get.mockImplementation((url) =>
+      url.endsWith('/vote')
+        ? Promise.resolve({
+            data: {
+              survey,
+              sponsorship: { available: true, used: 3, limit: 10 },
+            },
+          })
+        : get(url),
+    );
+    const signTx = vi.fn().mockRejectedValue({ code: 2 });
+    vi.stubGlobal('cardano', {
+      fixture: {
+        name: 'Fixture',
+        enable: vi.fn().mockResolvedValue({
+          getNetworkId: async () => CONFIGURED_NETWORK_ID,
+          cip95: {
+            getPubDRepKey: async () => '23'.repeat(32),
+            signData: vi.fn(),
           },
-        })
-      : get(url),
-  );
-  const signTx = vi.fn().mockRejectedValue({ code: 2 });
-  vi.stubGlobal('cardano', {
-    fixture: {
-      name: 'Fixture',
-      enable: vi.fn().mockResolvedValue({
-        getNetworkId: async () => CONFIGURED_NETWORK_ID,
-        cip95: {
-          getPubDRepKey: async () => '23'.repeat(32),
-          signData: vi.fn(),
-        },
-        signTx,
-      }),
-    },
-  });
-  api.post.mockResolvedValue({
-    data: {
-      mode: 'sponsored',
-      txHash: hash(8),
-      unsignedTx: 'cafe',
-      feeLovelace: '173123',
-    },
-  });
-  try {
-    renderPage(
-      <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
-    );
-    fireEvent.click(await screen.findByRole('radio', { name: 'Yes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Review and vote' }));
-    expect(
-      await screen.findByRole('checkbox', { name: /also answer/i }),
-    ).toBeChecked();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Prepare transaction' }),
-    );
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Sign and submit' }),
-    );
-    expect(
-      await screen.findByText('You declined in your wallet'),
-    ).toBeVisible();
-    expect(signTx).toHaveBeenCalledExactlyOnceWith('cafe', true);
-    expect(api.post).toHaveBeenCalledExactlyOnceWith(
-      expect.stringMatching(/\/vote$/),
-      {
+          signTx,
+        }),
+      },
+    });
+    api.post.mockResolvedValue({
+      data: {
+        mode: 'sponsored',
+        txHash: hash(8),
+        unsignedTx: 'cafe',
+        feeLovelace: '173123',
+      },
+    });
+    try {
+      renderPage(
+        <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+      );
+      fireEvent.click(await screen.findByRole('radio', { name: 'Yes' }));
+      await vi.waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Vote now' }));
+      expect(
+        await screen.findByRole('checkbox', { name: /also answer/i }),
+      ).toBeChecked();
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Prepare transaction' }),
+      );
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Sign and submit' }),
+      );
+      expect(
+        await screen.findByText('You declined in your wallet'),
+      ).toBeVisible();
+      expect(signTx).toHaveBeenCalledExactlyOnceWith('cafe', true);
+      expect(api.post).toHaveBeenCalledWith(expect.stringMatching(/\/vote$/), {
         credential,
         choice: 'yes',
         rationale: publication,
         survey,
         fee: { mode: 'sponsored' },
-      },
-    );
-    expect(readRationaleDraft(scope)?.publication).toEqual(publication);
-    expect(readDraft(credential, actionRef)).toBe('yes');
-  } finally {
-    identity.mockRestore();
-    vi.unstubAllGlobals();
-  }
-});
+      });
+      expect(readRationaleDraft(scope)?.publication).toEqual(
+        origin === 'local' ? publication : undefined,
+      );
+      expect(savedChoice(credential, actionRef)).toBe('yes');
+    } finally {
+      identity.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  },
+);
 
 test('an uncertain submission survives reopening, checks only its original hash, and unlocks re-voting after confirmation', async () => {
   api.session = { role: 'drep', credential: drep };
@@ -880,7 +961,9 @@ test('an uncertain submission survives reopening, checks only its original hash,
   fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
   fireEvent.click(screen.getByRole('button', { name: 'Change your vote' }));
   fireEvent.click(screen.getByRole('radio', { name: 'No' }));
-  expect(screen.getByRole('button', { name: 'Review and vote' })).toBeEnabled();
+  await vi.waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Vote now' })).toBeEnabled(),
+  );
 });
 
 test.each([
@@ -981,7 +1064,7 @@ test('declining group two preserves five confirmed votes and retries only the fi
   const actions = Array.from({ length: 8 }, (_, i) =>
     action(i + 1, { closesAt: null }),
   );
-  actions.forEach(({ action }) => saveDraft(credential, action, 'yes'));
+  actions.forEach(({ action }) => setSavedChoice(credential, action, 'yes'));
   const get = api.get.getMockImplementation()!;
   api.get.mockImplementation((url: string) => {
     if (url.endsWith('/queue'))
@@ -1004,12 +1087,27 @@ test('declining group two preserves five confirmed votes and retries only the fi
         data: {
           groups: [votes.slice(0, 5), votes.slice(5)].map((group, i) => ({
             votes: group,
+            overheadBytes: 102,
+            voteBytes: group.map(() => 100),
             size: i ? 9478 : 15902,
             maxTxSize: 16384,
             feeLovelace: '290000',
           })),
         },
       };
+    }
+    if (url.endsWith('/remove')) {
+      const action = decodeURIComponent(url.split('/').at(-2)!);
+      api.ballot = api.ballot.map((entry) =>
+        entry.action === action &&
+        entry.choice === body.choice &&
+        entry.includeSurvey === body.includeSurvey &&
+        entry.inBallot === body.inBallot &&
+        JSON.stringify(entry.rationale) === JSON.stringify(body.rationale)
+          ? { ...entry, inBallot: false }
+          : entry,
+      );
+      return { data: { entries: api.ballot } };
     }
     if (url.endsWith('/build')) {
       built.push(body.votes.map(({ action }: { action: string }) => action));
@@ -1030,9 +1128,12 @@ test('declining group two preserves five confirmed votes and retries only the fi
   });
   try {
     const { container } = renderPage(<VotingCenter />);
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Vote on several' }),
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Review and sign' }),
+      ).toBeEnabled(),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'Review transactions' }),
     );
@@ -1044,16 +1145,9 @@ test('declining group two preserves five confirmed votes and retries only the fi
     );
     expect(await screen.findByText('Declined — not sent')).toBeVisible();
     expect(screen.getAllByText('Confirmed')).toHaveLength(1);
-    expect(actions.map(({ action }) => readDraft(credential, action))).toEqual([
-      null,
-      null,
-      null,
-      null,
-      null,
-      'yes',
-      'yes',
-      'yes',
-    ]);
+    expect(
+      actions.map(({ action }) => savedChoice(credential, action)),
+    ).toEqual([null, null, null, null, null, 'yes', 'yes', 'yes']);
     fireEvent.click(
       screen.getByRole('button', { name: 'Sign transaction 2 again' }),
     );
@@ -1063,6 +1157,83 @@ test('declining group two preserves five confirmed votes and retries only the fi
     expect(built).toEqual([refs.slice(0, 5), refs.slice(5), refs.slice(5)]);
     expect(submitted).toEqual([hash(101), hash(103)]);
     await expectNoAxeViolations(container);
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('a confirmed transaction reads as confirmed even when the ballot cannot be updated, and review counts votes, not transactions', async () => {
+  const credential = drep;
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential });
+  vi.stubGlobal('cardano', {
+    fixture: {
+      name: 'Fixture',
+      enable: async () => ({ signTx: vi.fn().mockResolvedValue('cafe') }),
+    },
+  });
+  api.session = { role: 'drep', credential };
+  const actions = [
+    action(1, { closesAt: null }),
+    action(2, { closesAt: null }),
+  ];
+  actions.forEach(({ action }) => setSavedChoice(credential, action, 'yes'));
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) => {
+    if (url.endsWith('/queue'))
+      return Promise.resolve({ data: { ...queue, actions } });
+    if (url.includes('/fees/'))
+      return Promise.resolve({
+        data: { txHash: url.split('/').at(-1), state: 'confirmed' },
+      });
+    return get(url);
+  });
+  const removals: string[] = [];
+  api.post.mockImplementation(async (url, body) => {
+    if (url.endsWith('/plan')) return planResponse(body);
+    if (url.endsWith('/remove')) {
+      removals.push(decodeURIComponent(url.split('/').at(-2)!));
+      throw failed(503);
+    }
+    if (url.endsWith('/build'))
+      return {
+        data: {
+          mode: 'sponsored',
+          txHash: hash(100),
+          unsignedTx: 'cafe',
+          feeLovelace: '200000',
+        },
+      };
+    if (url.endsWith('/submit'))
+      return { data: { txHash: body.txHash, state: 'submitted' } };
+    throw new Error(`unexpected ${url}`);
+  });
+  try {
+    renderPage(<VotingCenter />);
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Review and sign' }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+    expect(await screen.findByText('2 actions selected')).toBeVisible();
+    expect(screen.queryByText(/0 transactions/)).not.toBeInTheDocument();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    const group = await vi.waitFor(() => {
+      const found = document.querySelector('[data-batch-group="1"]');
+      if (!(found instanceof HTMLElement)) throw new Error('no group');
+      return found;
+    });
+    expect(within(group).getAllByRole('listitem')).toHaveLength(2);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign transaction 1' }),
+    );
+    expect(await screen.findByText('Confirmed')).toBeVisible();
+    expect(removals.sort()).toEqual(actions.map(({ action }) => action).sort());
   } finally {
     identity.mockRestore();
     vi.unstubAllGlobals();
@@ -1079,7 +1250,7 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
   });
   api.session = { role: 'drep', credential };
   const actions = [1, 2].map((i) => action(i, { closesAt: null }));
-  actions.forEach(({ action }) => saveDraft(credential, action, 'yes'));
+  actions.forEach(({ action }) => setSavedChoice(credential, action, 'yes'));
   const get = api.get.getMockImplementation()!;
   api.get.mockImplementation((url: string) =>
     url.endsWith('/queue')
@@ -1098,6 +1269,8 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
                 ...vote,
                 survey: null,
               })),
+              overheadBytes: 300,
+              voteBytes: body.votes.map(() => 300),
               size: 900,
               maxTxSize: 16384,
               feeLovelace: '200000',
@@ -1110,9 +1283,12 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
   });
   try {
     renderPage(<VotingCenter />);
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Vote on several' }),
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Review and sign' }),
+      ).toBeEnabled(),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'Review transactions' }),
     );
@@ -1141,6 +1317,7 @@ test('a vote sent elsewhere after review drops out of the unsent batch instead o
     );
     await screen.findByRole('button', { name: 'Sign transaction 1' });
     expect(planned).toEqual([
+      actions.map(({ action }) => action),
       actions.map(({ action }) => action),
       [actions[1].action],
     ]);
@@ -1345,4 +1522,85 @@ test('shows saved checklist marks and comments read only after the action closes
   ).toBeVisible();
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+});
+
+test('a newer server ballot invalidates a reviewed plan before any transaction is built', async () => {
+  const identity = vi
+    .spyOn(governanceSession, 'readGovernanceIdentity')
+    .mockResolvedValue({ role: 'drep', credential: drep });
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Fixture', enable: async () => ({ signTx: vi.fn() }) },
+  });
+  api.session = { role: 'drep', credential: drep };
+  setSavedChoice(drep, queue.actions[0].action, 'yes');
+  try {
+    renderPage(<VotingCenter />);
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Review and sign' }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review transactions' }),
+    );
+    await screen.findByRole('button', { name: 'Sign transaction 1' });
+    api.ballot = api.ballot.map((entry) => ({ ...entry, choice: 'no' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign transaction 1' }));
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(api.post.mock.calls.some(([url]) => url.endsWith('/build'))).toBe(
+      false,
+    );
+  } finally {
+    identity.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('confirming an older single vote does not remove a newer rationale on the same saved choice', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const actionRef = queue.actions[0].action;
+  const oldAnchor = { url: `ipfs://bafy${'a'.repeat(55)}`, hash: hash(4) };
+  const newAnchor = { url: `ipfs://bafy${'b'.repeat(55)}`, hash: hash(5) };
+  setSavedChoice(drep, actionRef, 'yes');
+  api.ballot[0].rationale = newAnchor;
+  writeVoteReceipt(
+    { credential: drep, actionRef, network: CONFIGURED_NETWORK_ID },
+    {
+      hash: hash(88),
+      choice: 'yes',
+      survey: true,
+      accepted: true,
+      signedAt: Date.now(),
+      ballot: {
+        choice: 'yes',
+        rationale: oldAnchor,
+        includeSurvey: true,
+        inBallot: true,
+      },
+    },
+  );
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url.startsWith('/voting-center/fees/')
+      ? Promise.resolve({ data: { txHash: hash(88), state: 'confirmed' } })
+      : get(url),
+  );
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(actionRef)!} />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'View vote submission' }),
+  );
+  expect(
+    await screen.findByText('Recorded vote and survey answer: Yes.'),
+  ).toBeVisible();
+  await vi.waitFor(() =>
+    expect(api.post).toHaveBeenCalledWith(
+      expect.stringMatching(/\/remove$/),
+      expect.objectContaining({ rationale: oldAnchor }),
+      expect.any(Object),
+    ),
+  );
+  expect(api.ballot[0]).toMatchObject({ inBallot: true, rationale: newAnchor });
 });

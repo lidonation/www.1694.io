@@ -12,6 +12,10 @@ import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import type { CardanoApiWallet } from '@/models/wallet';
+import {
+  readBallot,
+  type BallotChoice,
+} from '@/services/requests/votingCenterBallot';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { transactionExplorerUrl } from '@/lib/external/urls';
 import {
@@ -67,6 +71,8 @@ export function DrepVoteDialog({
   title,
   choice,
   rationale,
+  ballot,
+  disabled = false,
   label,
   hidden,
   onConfirmed,
@@ -75,6 +81,8 @@ export function DrepVoteDialog({
   title: string;
   choice: Choice | null;
   rationale: RationaleDraft['publication'];
+  ballot?: BallotChoice;
+  disabled?: boolean;
   label: string;
   hidden?: boolean;
   onConfirmed: (receipt: VoteReceipt) => void;
@@ -94,12 +102,15 @@ export function DrepVoteDialog({
       : [];
   const selectedWallet =
     walletId || (wallets.length === 1 ? wallets[0][0] : '');
-  const [includeSurvey, setIncludeSurvey] = useState(true);
+  const [includeSurvey, setIncludeSurvey] = useState(
+    ballot?.includeSurvey ?? true,
+  );
   const [feeMode, setFeeMode] = useState<FeeMode>('sponsored');
   const [donate, setDonate] = useState(false);
   const [donation, setDonation] = useState(DEFAULT_DONATION_ADA);
   const [fallback, setFallback] = useState(false);
   const [draft, setDraft] = useState<FeeDraft>();
+  const [draftBallot, setDraftBallot] = useState<BallotChoice>();
   const [busy, setBusy] = useState<'prepare' | 'sign' | null>(null);
   const lock = useRef(false);
   const [problem, setProblem] = useState<Problem>();
@@ -210,7 +221,7 @@ export function DrepVoteDialog({
     } else {
       setTimedOut(false);
       if (!receipt) {
-        setIncludeSurvey(true);
+        setIncludeSurvey(ballot?.includeSurvey ?? true);
         setFeeMode('sponsored');
         setFallback(false);
         setDonate(false);
@@ -268,8 +279,28 @@ export function DrepVoteDialog({
             }),
         );
         if (prepared.status === 'offer-self-pay') setFallback(true);
-        else setDraft(prepared.draft);
+        else {
+          setDraft(prepared.draft);
+          setDraftBallot(ballot);
+        }
         return;
+      }
+      if (draftBallot) {
+        const latest = (await readBallot(credential)).entries.find(
+          (entry) => entry.action === actionRef,
+        );
+        if (
+          !latest ||
+          latest.choice !== draftBallot.choice ||
+          latest.includeSurvey !== draftBallot.includeSurvey ||
+          latest.inBallot !== draftBallot.inBallot ||
+          JSON.stringify(latest.rationale) !==
+            JSON.stringify(draftBallot.rationale)
+        ) {
+          setDraft(undefined);
+          setProblem({ kind: 'changed' });
+          return;
+        }
       }
       const current = await getVoteReview(actionRef);
       if (
@@ -290,7 +321,8 @@ export function DrepVoteDialog({
       setBusy('sign');
       const record = {
         hash: draft.txHash,
-        choice,
+        choice: draftBallot?.choice ?? choice,
+        ballot: draftBallot,
         survey: !!survey,
         accepted: false,
         signedAt: Date.now(),
@@ -417,7 +449,7 @@ export function DrepVoteDialog({
       hideCloseButton={!!busy || confirmed}
       trigger={
         hidden && !receipt ? undefined : (
-          <Button fullWidth disabled={!receipt && !choice}>
+          <Button fullWidth disabled={!receipt && (!choice || disabled)}>
             {receipt && !confirmed ? t('vote.viewSubmission') : label}
           </Button>
         )

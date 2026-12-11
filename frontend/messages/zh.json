@@ -5007,13 +5007,9 @@
       "newest": "最新",
       "signals": "表态最多"
     },
-    "voteOnSeveral": "对多个提案投票",
     "batch": {
-      "choose": "按截止时间顺序选择已保存投票的行动。",
       "selected": "已选择 {count, number} 项行动",
-      "saved": "{title} — {choice}",
       "anchored": "包含已发布的理由",
-      "unpublished": "未发布的理由不会包含在内",
       "noAnchor": "无理由锚点",
       "includeSurvey": "如有调查则附上答案",
       "wallet": "钱包",
@@ -5062,8 +5058,6 @@
     "caption": "你可以投票的进行中提案",
     "columns": {
       "action": "提案",
-      "closes": "截止",
-      "delegators": "你的委托人",
       "status": "你的状态"
     },
     "closesIn": "{when}关闭",
@@ -5084,7 +5078,7 @@
       "changed": "已更改",
       "changedLine": "你投了{vote}票。你的委托人现在倾向{lean}。"
     },
-    "legend": "未开始：你尚未保存选择。起草中：你已在此设备上保存选择，尚未投票。已投票：你的投票已上链。已更改：在你投票后，委托人的领先选择转向了另一个选择。",
+    "legend": "选择保存在服务器上。未开始：尚无保存的选择。草稿：选择已保存，尚未上链。在选票中：等待签名。从选票中移除后仍保留选择。已投票：投票已上链。已变化：委托者的多数选择已与你的投票不同。",
     "filteredEmpty": "没有处于此状态的进行中提案。",
     "loading": "正在加载进行中的提案…",
     "empty": {
@@ -5141,7 +5135,6 @@
       "noRationale": "暂不支持在此撰写理由。",
       "yourChoice": "你的选择",
       "draftSaved": "选择已保存在此设备上，不会同步到其他设备。",
-      "reviewAndVote": "核对并投票",
       "confirmed": "{date}确认，第 {epoch, number} 纪元",
       "transaction": "交易 {hash}",
       "viewTransaction": "查看交易",
@@ -5332,6 +5325,38 @@
       "articlePair": "第 {article} 条第 {start} 节和第 {end} 节",
       "unmarked": "未标记",
       "readSaved": "阅读已保存的清单"
+    },
+    "ballot": {
+      "title": "你的选票",
+      "remove": "从选票中移除",
+      "saving": "正在保存选票…",
+      "saveFailed": "未能保存更改。请重试。",
+      "loading": "正在加载选票…",
+      "loadFailed": "无法加载选票。",
+      "empty": "尚无投票。在行动中选择赞成、反对或弃权，即可添加到此处。",
+      "planning": "正在准备交易计划…",
+      "planFailed": "交易计划不可用。计划就绪前无法签名。",
+      "transaction": "第 {index} 笔交易，共 {total} 笔",
+      "full": "第 {index} 笔交易已使用 {percent}%",
+      "size": "{count} 票 · {size} / {limit} 字节 · 已使用 {percent}%",
+      "estimatedSize": "{count} 票 · 约 {size} / {limit} 字节 · 已使用 {percent}%",
+      "summary": "{votes} 票 · {transactions} 笔交易",
+      "fee": "1694.io支付费用。每笔交易使用一次赞助额度。请在签名前检查费用。",
+      "review": "检查",
+      "signReview": "检查并签名",
+      "voteNow": "立即投票",
+      "left": "{action} 已从选票中移除：{reason}。",
+      "reason": {
+        "closed": "行动已结束投票",
+        "enacted": "行动已实施",
+        "dropped": "行动已被放弃",
+        "draft_deleted": "草稿已删除"
+      },
+      "inBallot": "已加入选票",
+      "changesVote": "将你的投票从{from}改为{to}",
+      "percentFull": "已使用 {percent}%",
+      "percentEstimate": "已使用约 {percent}%",
+      "add": "添加到选票"
     }
   },
   "entityTies": {

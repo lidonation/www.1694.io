@@ -1,0 +1,42 @@
+.ballot-column {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .ballot-layout-queue {
+    width: 432px;
+    min-width: 0;
+  }
+  .ballot-layout-queue .ballot-column {
+    display: flex;
+    position: sticky;
+    top: var(--sticky-aside-top, 24px);
+  }
+  .ballot-layout-queue .ballot-empty-notices,
+  .ballot-layout-queue .ballot-dock,
+  .ballot-layout-queue .ballot-spacer {
+    display: none;
+  }
+}
+.ballot-choice [role='radiogroup'] {
+  flex-flow: row wrap;
+  gap: 0;
+}
+.ballot-choice [data-slot='label'] {
+  border: 1px solid var(--border-control);
+  padding: 8px;
+}
+.ballot-choice [data-slot='label']:has([data-checked]) {
+  background: var(--surface-sunken);
+}
+.ballot-page[data-ballot-page] {
+  padding-bottom: calc(24px + var(--ballot-dock-height, 0px));
+}
+.ballot-overhead {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 3px,
+    currentColor 3px,
+    currentColor 4px
+  );
+}

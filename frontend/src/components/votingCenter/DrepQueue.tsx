@@ -10,7 +10,8 @@ import { CONFIGURED_NETWORK_ID } from '@/constants';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
-import { QueueTable } from '@/components/review/QueueTable';
+import { Table } from '@/components/ui/Table';
+import { Link } from '@/components/ui/Link';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
 import { SelectButton } from '@/components/ui/SelectButton';
@@ -24,7 +25,6 @@ import {
   orderQueue,
   queueOrders,
   queueStatus,
-  readDraft,
   statusFilters,
   type QueueOrder,
   type StatusFilter,
@@ -35,7 +35,9 @@ import {
   type QueueAction,
 } from '@/services/requests/votingCenter';
 import { QueueStatusBadge } from './statusBadge';
-import { DrepBatch } from './DrepBatch';
+import { Ballot } from './Ballot';
+import { BallotChoiceControls } from './BallotChoiceControls';
+import { useBallot } from './useBallot';
 import { votingCenterKey } from './useVotingCenter';
 
 /** When an action closes, as the reader's date preference shows dates. */
@@ -71,6 +73,7 @@ export function DrepQueue({
   onSignOut: () => void;
 }) {
   const t = useTranslations('votingCenter');
+  const ballot = useBallot(session.credential);
   const types = useTranslations('governanceReference.type');
   const ada = useAdaFormatter();
   const format = useFormatter();
@@ -96,12 +99,13 @@ export function DrepQueue({
           ...action,
           queueStatus: queueStatus(
             action.status,
-            readDraft(session.credential, action.action),
+            ballot.entries.find((entry) => entry.action === action.action)
+              ?.choice ?? null,
           ),
           hasRationale: Boolean(rationale?.text.trim() || rationale?.checklist),
         };
       }),
-    [query.data, session.credential],
+    [query.data, session.credential, ballot.entries],
   );
   const counts = countByFilter(rows.map((row) => row.queueStatus));
   const shown = orderQueue(
@@ -142,6 +146,38 @@ export function DrepQueue({
       </span>
     );
   };
+
+  const renderRow = (row: (typeof rows)[number]) => (
+    <div className="flex min-w-0 flex-col gap-3">
+      <Link
+        href={`/voting-center/actions/${canonicalGovernanceActionId(row.action) ?? ''}`}
+      >
+        {row.title ?? t('review.untitled')}
+      </Link>
+      <div className="flex flex-wrap justify-between gap-2">
+        <span className="type-caption text-text-secondary">
+          {typeLabel(row)}
+        </span>
+        <span className="type-caption text-text-secondary">
+          {row.closesAt
+            ? t('closesIn', { when: closesIn(row.closesAt) })
+            : t('epoch', { epoch: row.expiryEpoch })}
+        </span>
+      </div>
+      {renderSignals(row)}
+      <QueueStatusBadge status={row.queueStatus} />
+      <BallotChoiceControls
+        credential={session.credential}
+        action={row.action}
+        previousChoice={row.vote?.choice}
+      />
+      {row.hasRationale && (
+        <span className="type-caption text-text-secondary">
+          {t('rationale.draftLabel')}
+        </span>
+      )}
+    </div>
+  );
 
   const renderBody = (): ReactNode => {
     if (query.isPending) return <ActionListLoading label={t('loading')} />;
@@ -196,13 +232,6 @@ export function DrepQueue({
               label: t(`orders.${value}`),
             }))}
           />
-          <div className="md:ms-auto">
-            <DrepBatch
-              key={session.credential}
-              credential={session.credential}
-              actions={rows}
-            />
-          </div>
         </div>
         <p className="type-body-small text-text-secondary" role="status">
           {t('summary', {
@@ -218,61 +247,16 @@ export function DrepQueue({
           })}
         </p>
         {shown.length ? (
-          <QueueTable<(typeof rows)[number]>
+          <Table<(typeof rows)[number]>
             caption={t('caption')}
             tableFrom="md"
             rows={shown}
             getRowKey={(row) => row.action}
-            href={(row) =>
-              `/voting-center/actions/${canonicalGovernanceActionId(row.action) ?? ''}`
-            }
-            title={(row) => row.title ?? t('review.untitled')}
+            getRowClassName={() => 'bg-surface-raised'}
             columns={[
-              {
-                key: 'action',
-                header: t('columns.action'),
-                cell: (row) => (
-                  <span className="type-caption text-text-secondary">
-                    {typeLabel(row)}
-                  </span>
-                ),
-              },
-              {
-                key: 'closes',
-                header: t('columns.closes'),
-                cell: (row) => (
-                  <span className="flex flex-col gap-0.5">
-                    {row.closesAt ? (
-                      <span className="type-body-strong">
-                        {t('closesIn', { when: closesIn(row.closesAt) })}
-                      </span>
-                    ) : null}
-                    <span className="type-caption text-text-secondary">
-                      {t('epoch', { epoch: row.expiryEpoch })}
-                    </span>
-                  </span>
-                ),
-              },
-              {
-                key: 'delegators',
-                header: t('columns.delegators'),
-                cell: renderSignals,
-              },
-              {
-                key: 'status',
-                header: t('columns.status'),
-                cell: (row) => (
-                  <div className="flex flex-col gap-1">
-                    <QueueStatusBadge status={row.queueStatus} />
-                    {row.hasRationale && (
-                      <span className="type-caption text-text-secondary">
-                        {t('rationale.draftLabel')}
-                      </span>
-                    )}
-                  </div>
-                ),
-              },
+              { key: 'action', header: t('columns.action'), cell: renderRow },
             ]}
+            renderCard={renderRow}
           />
         ) : (
           <StatePanel headingLevel={2} title={t('filteredEmpty')}>
@@ -287,7 +271,10 @@ export function DrepQueue({
   };
 
   return (
-    <div className="base_container py-space-6 gap-space-5 flex min-w-0 flex-col wrap-anywhere">
+    <div
+      data-ballot-page
+      className="ballot-page base_container py-space-6 gap-space-5 flex min-w-0 flex-col wrap-anywhere"
+    >
       <VotingCenterCrumbs />
       <header className="flex flex-col gap-2">
         <h1 className="type-title-xl">{t('title')}</h1>
@@ -301,7 +288,14 @@ export function DrepQueue({
           </p>
         ) : null}
       </header>
-      {renderBody()}
+      <div className="grid min-w-0 items-start gap-8 min-[1280px]:grid-cols-[minmax(0,1fr)_432px]">
+        <div className="flex min-w-0 flex-col gap-5">{renderBody()}</div>
+        <Ballot
+          credential={session.credential}
+          actions={query.data?.actions ?? []}
+          queue
+        />
+      </div>
       <div>
         <Button variant="text" onClick={onSignOut}>
           {t('signOut')}

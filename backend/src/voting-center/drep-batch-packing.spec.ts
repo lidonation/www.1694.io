@@ -62,3 +62,16 @@ it('splits before a second response to the same survey', () => {
     ['a', 'c'],
   ]);
 });
+
+it('returns the eight-vote worked example as two server-sized transactions', () => {
+  const votes = [3160, 3160, 3160, 3160, 3160, 3125, 3125, 3126];
+  const groups = packDrepVotes(votes, (items) => {
+    const size = 102 + items.reduce((a, b) => a + b, 0);
+    if (size + 128 > LIMIT) feeError('voting_transaction_too_large', 422);
+    return { size, maxTxSize: LIMIT };
+  });
+  expect(groups.map(({ votes, size }) => [votes.length, size])).toEqual([
+    [5, 15902],
+    [3, 9478],
+  ]);
+});

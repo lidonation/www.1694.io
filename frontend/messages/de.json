@@ -5007,13 +5007,9 @@
       "newest": "Neueste",
       "signals": "Meiste Signale"
     },
-    "voteOnSeveral": "Über mehrere abstimmen",
     "batch": {
-      "choose": "Wählen Sie Aktionen mit gespeicherten Stimmen in der Reihenfolge ihrer Fristen.",
       "selected": "{count, number} Aktionen ausgewählt",
-      "saved": "{title} — {choice}",
       "anchored": "Veröffentlichte Begründung enthalten",
-      "unpublished": "Unveröffentlichte Begründung wird nicht übernommen",
       "noAnchor": "Kein Begründungsanker",
       "includeSurvey": "Umfrageantwort aufnehmen, wenn verfügbar",
       "wallet": "CIP-95-Wallet",
@@ -5062,8 +5058,6 @@
     "caption": "Laufende Aktionen, über die du abstimmen kannst",
     "columns": {
       "action": "Aktion",
-      "closes": "Endet",
-      "delegators": "Deine Delegierenden",
       "status": "Dein Status"
     },
     "closesIn": "Endet {when}",
@@ -5084,7 +5078,7 @@
       "changed": "Geändert",
       "changedLine": "Du hast mit {vote} gestimmt. Deine Delegierenden tendieren jetzt zu {lean}."
     },
-    "legend": "Nicht begonnen: Du hast keine Wahl gespeichert. Entwurf: Du hast auf diesem Gerät eine Wahl gespeichert und noch nicht abgestimmt. Abgestimmt: Deine Stimme ist on-chain. Geändert: Die führende Wahl deiner Delegierenden ist nach deiner Abstimmung zu einer anderen Wahl gewechselt.",
+    "legend": "Ihre Auswahl wird auf dem Server gespeichert. Nicht begonnen: keine gespeicherte Auswahl. Entwurf: eine gespeicherte Auswahl, noch nicht auf der Blockchain. Auf Ihrem Stimmzettel: wartet auf die Signatur. Entfernen behält die Auswahl. Abgestimmt: Ihre Stimme ist auf der Blockchain. Geändert: Die führende Auswahl Ihrer Delegierenden weicht von Ihrer Stimme ab.",
     "filteredEmpty": "Keine laufende Aktion hat diesen Status.",
     "loading": "Die laufenden Aktionen werden geladen…",
     "empty": {
@@ -5141,7 +5135,6 @@
       "noRationale": "Eine Begründung hier zu schreiben ist noch nicht verfügbar.",
       "yourChoice": "Deine Wahl",
       "draftSaved": "Wahl auf diesem Gerät gespeichert. Sie folgt dir nicht auf ein anderes Gerät.",
-      "reviewAndVote": "Prüfen und abstimmen",
       "confirmed": "Bestätigt am {date}, Epoche {epoch, number}",
       "transaction": "Transaktion {hash}",
       "viewTransaction": "Transaktion ansehen",
@@ -5332,6 +5325,38 @@
       "articlePair": "Artikel {article}, Abschnitte {start} und {end}",
       "unmarked": "Nicht markiert",
       "readSaved": "Gespeicherte Checkliste lesen"
+    },
+    "ballot": {
+      "title": "Ihr Stimmzettel",
+      "remove": "Vom Stimmzettel entfernen",
+      "saving": "Ihr Stimmzettel wird gespeichert…",
+      "saveFailed": "Die Änderung wurde nicht gespeichert. Bitte erneut versuchen.",
+      "loading": "Ihr Stimmzettel wird geladen…",
+      "loadFailed": "Ihr Stimmzettel konnte nicht geladen werden.",
+      "empty": "Noch keine Stimmen. Wählen Sie bei einer Aktion Ja, Nein oder Enthaltung.",
+      "planning": "Transaktionsplan wird vorbereitet…",
+      "planFailed": "Der Transaktionsplan ist nicht verfügbar. Bis dahin kann nicht signiert werden.",
+      "transaction": "Transaktion {index} von {total}",
+      "full": "Transaktion {index} ist zu {percent}% voll",
+      "size": "{count, plural, one {# Stimme} other {# Stimmen}} · {size} von {limit} Bytes · {percent}% voll",
+      "estimatedSize": "{count, plural, one {# Stimme} other {# Stimmen}} · etwa {size} von {limit} Bytes · {percent}% voll",
+      "summary": "{votes, plural, one {# Stimme} other {# Stimmen}} · {transactions, plural, one {# Transaktion} other {# Transaktionen}}",
+      "fee": "1694.io bezahlt die Gebühr. Jede Transaktion zählt als eine gesponserte Transaktion. Prüfen Sie die Gebühren vor dem Signieren.",
+      "review": "Prüfen",
+      "signReview": "Prüfen und signieren",
+      "voteNow": "Jetzt abstimmen",
+      "left": "{action} wurde vom Stimmzettel entfernt: {reason}.",
+      "reason": {
+        "closed": "die Aktion steht nicht mehr zur Abstimmung",
+        "enacted": "die Aktion wurde umgesetzt",
+        "dropped": "die Aktion wurde verworfen",
+        "draft_deleted": "der Entwurf wurde gelöscht"
+      },
+      "inBallot": "Auf Ihrem Stimmzettel",
+      "changesVote": "Ändert Ihre Stimme von {from} zu {to}",
+      "percentFull": "{percent}% voll",
+      "percentEstimate": "etwa {percent}% voll",
+      "add": "Zum Stimmzettel hinzufügen"
     }
   },
   "entityTies": {

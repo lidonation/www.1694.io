@@ -5,7 +5,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Button } from '@/components/ui/Button';
-import { Checkbox } from '@/components/ui/Checkbox';
 import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { useAdaFormatter } from '@/components/formatting/Values';
@@ -19,8 +18,7 @@ import {
   type FeeChoice,
   type FeeMode,
 } from '@/lib/cardano/votingCenterFees';
-import { forgetDraft, lovelaceAsAda, readDraft } from '@/lib/votingCenter';
-import { readRationaleDraft } from '@/lib/votingCenterRationale';
+import { lovelaceAsAda } from '@/lib/votingCenter';
 import {
   readVoteReceipt,
   writeVoteReceipt,
@@ -33,6 +31,13 @@ import {
   type BatchGroup,
   type BatchVote,
 } from '@/services/requests/votingCenterBatch';
+import {
+  removeBallotVote,
+  readBallot,
+  type BallotEntry,
+} from '@/services/requests/votingCenterBallot';
+import { ballotKey } from './useBallot';
+import { BallotTransaction } from './BallotTransaction';
 import { votingCenterKey } from './useVotingCenter';
 
 type Outcome =
@@ -44,7 +49,7 @@ type Outcome =
   | 'rejected'
   | 'failed';
 type Group = BatchGroup & { outcome: Outcome; hash?: string };
-type Candidate = Omit<BatchVote, 'survey'> & { unpublished: boolean };
+type Candidate = Omit<BatchVote, 'survey'>;
 const scopeFor = (credential: string, actionRef: string) => ({
   credential,
   actionRef,
@@ -69,9 +74,13 @@ async function funding(
 export function DrepBatch({
   credential,
   actions,
+  ballotEntries,
+  disabled = false,
 }: {
   credential: string;
   actions: QueueAction[];
+  ballotEntries: BallotEntry[];
+  disabled?: boolean;
 }) {
   const t = useTranslations('votingCenter');
   const ada = useAdaFormatter();
@@ -109,24 +118,8 @@ export function DrepBatch({
     if (next && (!groups.length || current === -1)) {
       setGroups([]);
       setEditing(true);
-      const available = actions.flatMap(({ action, vote }) => {
-        const choice = readDraft(credential, action);
-        const scope = scopeFor(credential, action);
-        if (!choice || choice === vote?.choice || readVoteReceipt(scope))
-          return [];
-        const draft = readRationaleDraft(scope);
-        return [
-          {
-            action,
-            choice,
-            includeSurvey: true,
-            rationale: draft?.publication ?? null,
-            unpublished: !!draft?.text.trim() && !draft.publication,
-          },
-        ];
-      });
-      setCandidates(available);
-      setSelected(available.slice(0, 120).map(({ action }) => action));
+      setCandidates(ballotEntries);
+      setSelected(ballotEntries.map(({ action }) => action));
       setProblem(undefined);
     }
     setOpen(next);
@@ -156,11 +149,18 @@ export function DrepBatch({
             const scope = scopeFor(credential, vote.action);
             if (readVoteReceipt(scope)?.hash === hash)
               writeVoteReceipt(scope, null);
-            if (
-              result.state === 'confirmed' &&
-              readDraft(credential, vote.action) === vote.choice
-            )
-              forgetDraft(credential, vote.action);
+          }
+          if (result.state === 'confirmed') {
+            // A vote on chain is confirmed whether or not the ballot could be updated; the ballot is re-read either way.
+            await Promise.allSettled(
+              votes.map((vote) =>
+                removeBallotVote(credential, vote.action, {
+                  ...vote,
+                  inBallot: true,
+                }),
+              ),
+            );
+            void client.invalidateQueries({ queryKey: ballotKey(credential) });
           }
           setOutcome(current, result.state, hash);
           if (result.state === 'confirmed')
@@ -247,6 +247,41 @@ export function DrepBatch({
         setProblem('changed');
         return;
       }
+      const currentBallot = await readBallot(credential);
+      const unsent = groups
+        .filter((group) => group.outcome !== 'confirmed')
+        .flatMap((group) => group.votes);
+      const snapshot = (
+        items: {
+          action: string;
+          choice: string;
+          rationale?: unknown;
+          includeSurvey: boolean;
+        }[],
+      ) =>
+        JSON.stringify(
+          items
+            .map(({ action, choice, rationale, includeSurvey }) => ({
+              action,
+              choice,
+              rationale,
+              includeSurvey,
+            }))
+            .sort((a, b) => a.action.localeCompare(b.action)),
+        );
+      if (
+        snapshot(
+          currentBallot.entries.filter(
+            (entry) =>
+              entry.inBallot &&
+              !readVoteReceipt(scopeFor(credential, entry.action)),
+          ),
+        ) !== snapshot(unsent)
+      ) {
+        client.setQueryData(ballotKey(credential), currentBallot);
+        setProblem('changed');
+        return;
+      }
       const draft = await buildDrepBatch(credential, active.votes, fee);
       if (!(await matching(wallet))) {
         setProblem('wallet');
@@ -297,27 +332,37 @@ export function DrepBatch({
   const replan = () => {
     setGroups((old) => old.filter(({ outcome }) => outcome === 'confirmed'));
     // A vote with a receipt was sent outside this batch; planning it again would block every retry.
-    const remaining = groups
-      .slice(current)
-      .flatMap(({ votes }) => votes)
-      .filter(({ action }) => !readVoteReceipt(scopeFor(credential, action)));
-    setCandidates((old) =>
-      old.filter(({ action }) =>
-        remaining.some((vote) => vote.action === action),
-      ),
+    const remaining = ballotEntries.filter(
+      ({ action }) => !readVoteReceipt(scopeFor(credential, action)),
     );
+    setCandidates(remaining);
     setSelected(remaining.map(({ action }) => action));
     setEditing(true);
     if (problem === 'selfPay') setMode('self-pay');
     setProblem(undefined);
   };
-  const reserveSelection = (action: string, checked: boolean) =>
-    setSelected((old) =>
-      checked
-        ? [...old, action].slice(0, 120)
-        : old.filter((ref) => ref !== action),
-    );
   const statusText = (outcome: Outcome) => t(`batch.outcome.${outcome}`);
+  const renderVoteDetail = (group: Group, action: string) => {
+    const vote = group.votes.find((item) => item.action === action);
+    if (!vote) return null;
+    return (
+      <div className="type-caption text-text-secondary">
+        <div>
+          {vote.survey
+            ? t('batch.surveyAnswer', {
+                choice: t(`choice.${vote.choice}`),
+                source: t(`batch.source.${vote.survey.source}`),
+              })
+            : t('batch.noSurvey')}
+        </div>
+        <div>
+          {vote.rationale
+            ? t('batch.anchor', { url: vote.rationale.url })
+            : t('batch.noAnchor')}
+        </div>
+      </div>
+    );
+  };
   return (
     <Modal
       open={open}
@@ -326,71 +371,21 @@ export function DrepBatch({
       hideCloseButton={busy}
       size="rationale"
       focusTitle
-      title={t('voteOnSeveral')}
-      trigger={<Button variant="secondary">{t('voteOnSeveral')}</Button>}
+      title={t('ballot.signReview')}
+      trigger={
+        ballotEntries.length > 0 ? (
+          <Button variant="primary" disabled={disabled}>
+            {t('ballot.signReview')}
+          </Button>
+        ) : undefined
+      }
     >
       <div className="flex min-w-0 flex-col gap-4 pb-6 wrap-anywhere">
         {editing && (
           <>
             {candidates.length ? (
               <>
-                <p>{t('batch.choose')}</p>
-                <p role="status">
-                  {t('batch.selected', { count: selected.length })}
-                </p>
-                <fieldset
-                  className="flex min-w-0 flex-col gap-2"
-                  disabled={busy}
-                >
-                  <legend className="sr-only">{t('batch.choose')}</legend>
-                  {candidates.map((vote) => (
-                    <div
-                      key={vote.action}
-                      className="border-border-subtle border-b pb-2"
-                    >
-                      <Checkbox
-                        label={t('batch.saved', {
-                          title: titles.get(vote.action) ?? vote.action,
-                          choice: t(`choice.${vote.choice}`),
-                        })}
-                        checked={selected.includes(vote.action)}
-                        disabled={
-                          busy ||
-                          (!selected.includes(vote.action) &&
-                            selected.length >= 120)
-                        }
-                        onCheckedChange={(checked) =>
-                          reserveSelection(vote.action, checked)
-                        }
-                      />
-                      <p>
-                        {t(
-                          vote.rationale
-                            ? 'batch.anchored'
-                            : vote.unpublished
-                              ? 'batch.unpublished'
-                              : 'batch.noAnchor',
-                        )}
-                      </p>
-                      {selected.includes(vote.action) && (
-                        <Checkbox
-                          label={t('batch.includeSurvey')}
-                          checked={vote.includeSurvey}
-                          disabled={busy}
-                          onCheckedChange={(includeSurvey) =>
-                            setCandidates((old) =>
-                              old.map((candidate) =>
-                                candidate.action === vote.action
-                                  ? { ...candidate, includeSurvey }
-                                  : candidate,
-                              ),
-                            )
-                          }
-                        />
-                      )}
-                    </div>
-                  ))}
-                </fieldset>
+                <p>{t('batch.selected', { count: selected.length })}</p>
                 {wallets.length > 0 && (
                   <SelectButton
                     label={t('batch.wallet')}
@@ -453,6 +448,13 @@ export function DrepBatch({
                   {t('batch.transaction', { index: index + 1 })}
                 </h3>
                 <p role="status">{statusText(group.outcome)}</p>
+                <BallotTransaction
+                  group={group}
+                  index={index}
+                  total={groups.length}
+                  titles={titles}
+                  renderControls={(action) => renderVoteDetail(group, action)}
+                />
                 <p>
                   {t('batch.size', {
                     size: group.size,
@@ -463,29 +465,6 @@ export function DrepBatch({
                     fee: ada(lovelaceAsAda(group.feeLovelace), 'headline'),
                   })}
                 </p>
-                <ul className="list-disc ps-5">
-                  {group.votes.map((vote) => (
-                    <li key={vote.action}>
-                      {t('batch.saved', {
-                        title: titles.get(vote.action) ?? vote.action,
-                        choice: t(`choice.${vote.choice}`),
-                      })}
-                      <div>
-                        {vote.survey
-                          ? t('batch.surveyAnswer', {
-                              choice: t(`choice.${vote.choice}`),
-                              source: t(`batch.source.${vote.survey.source}`),
-                            })
-                          : t('batch.noSurvey')}
-                      </div>
-                      <div>
-                        {vote.rationale
-                          ? t('batch.anchor', { url: vote.rationale.url })
-                          : t('batch.noAnchor')}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
               </section>
             ))}
             {!editing && active && !pending && (

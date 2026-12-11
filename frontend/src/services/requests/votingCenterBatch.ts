@@ -15,6 +15,8 @@ const plan = z.object({
   groups: z
     .array(
       z.object({
+        overheadBytes: z.number().int().nonnegative(),
+        voteBytes: z.array(z.number().int().positive()),
         size: z.number().int().positive(),
         maxTxSize: z.number().int().positive(),
         feeLovelace: z.string().regex(/^\d+$/),

@@ -5007,13 +5007,9 @@
       "newest": "新しい順",
       "signals": "シグナルが多い順"
     },
-    "voteOnSeveral": "複数に投票",
     "batch": {
-      "choose": "保存した票があるアクションを締切順に選択します。",
       "selected": "{count, number} 件を選択中",
-      "saved": "{title} — {choice}",
       "anchored": "公開済みの理由を含めます",
-      "unpublished": "未公開の理由は含まれません",
       "noAnchor": "理由アンカーなし",
       "includeSurvey": "利用可能な場合はアンケート回答を含める",
       "wallet": "ウォレット",
@@ -5062,8 +5058,6 @@
     "caption": "投票できる受付中のアクション",
     "columns": {
       "action": "アクション",
-      "closes": "終了",
-      "delegators": "あなたの委任者",
       "status": "あなたのステータス"
     },
     "closesIn": "{when}に終了",
@@ -5084,7 +5078,7 @@
       "changed": "変更済み",
       "changedLine": "あなたは{vote}票を投じました。委任者は現在、{lean}に傾いています。"
     },
-    "legend": "未着手:選択を保存していません。下書き中:この端末に選択を保存し、まだ投票していません。投票済み:あなたの投票はオンチェーンにあります。変更済み:あなたの投票後、委任者の最多の選択が別の選択に移りました。",
+    "legend": "選択はサーバーに保存されます。未着手：保存した選択がありません。下書き：選択は保存済みですが、まだオンチェーンではありません。投票用紙内：署名待ちです。投票用紙から削除しても選択は残ります。投票済み：オンチェーンに記録されています。変更あり：委任者の最多意見があなたの投票と異なります。",
     "filteredEmpty": "このステータスの受付中アクションはありません。",
     "loading": "受付中のアクションを読み込んでいます…",
     "empty": {
@@ -5141,7 +5135,6 @@
       "noRationale": "ここで理由を書く機能はまだ利用できません。",
       "yourChoice": "あなたの選択",
       "draftSaved": "選択をこの端末に保存しました。別の端末には引き継がれません。",
-      "reviewAndVote": "確認して投票",
       "confirmed": "{date}に確認、エポック{epoch, number}",
       "transaction": "トランザクション {hash}",
       "viewTransaction": "トランザクションを表示",
@@ -5332,6 +5325,38 @@
       "articlePair": "第{article}条 第{start}節と第{end}節",
       "unmarked": "印なし",
       "readSaved": "保存済みチェックリストを読む"
+    },
+    "ballot": {
+      "title": "あなたの投票用紙",
+      "remove": "投票用紙から削除",
+      "saving": "投票用紙を保存中…",
+      "saveFailed": "変更を保存できませんでした。再試行してください。",
+      "loading": "投票用紙を読み込み中…",
+      "loadFailed": "投票用紙を読み込めませんでした。",
+      "empty": "まだ投票がありません。アクションで賛成、反対、棄権を選ぶとここに表示されます。",
+      "planning": "トランザクション計画を準備中…",
+      "planFailed": "計画を取得できません。準備ができるまで署名できません。",
+      "transaction": "トランザクション {index} / {total}",
+      "full": "トランザクション {index} の使用率は {percent}%",
+      "size": "{count} 票 · {size} / {limit} バイト · 使用率 {percent}%",
+      "estimatedSize": "{count} 票 · 約 {size} / {limit} バイト · 使用率 {percent}%",
+      "summary": "{votes} 票 · {transactions} トランザクション",
+      "fee": "手数料は1694.ioが負担します。各トランザクションでスポンサー枠を1つ使用します。署名前に手数料を確認してください。",
+      "review": "確認",
+      "signReview": "確認して署名",
+      "voteNow": "今すぐ投票",
+      "left": "{action} を投票用紙から削除しました：{reason}。",
+      "reason": {
+        "closed": "投票受付が終了しました",
+        "enacted": "アクションが実施されました",
+        "dropped": "アクションが取り下げられました",
+        "draft_deleted": "下書きが削除されました"
+      },
+      "inBallot": "投票用紙に追加済み",
+      "changesVote": "投票を{from}から{to}に変更",
+      "percentFull": "使用率 {percent}%",
+      "percentEstimate": "使用率 約 {percent}%",
+      "add": "投票用紙に追加"
     }
   },
   "entityTies": {

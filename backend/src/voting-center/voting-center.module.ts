@@ -1,3 +1,5 @@
+import { BallotController } from './ballot.controller';
+import { BallotService } from './ballot.service';
 import { Module } from '@nestjs/common';
 import { ActionSurveysModule } from '../action-surveys/action-surveys.module';
 import { AuthModule } from '../auth/auth.module';
@@ -28,6 +30,7 @@ import { DelegatorRecordService } from './delegator-record.service';
     GatewayActionsModule,
   ],
   controllers: [
+    BallotController,
     DrepQueueController,
     DelegatorRecordController,
     RationaleController,
@@ -36,6 +39,11 @@ import { DelegatorRecordService } from './delegator-record.service';
     DrepBatchController,
     DrepReplyController,
   ],
-  providers: [DrepQueueService, DelegatorRecordService, DrepReplyService],
+  providers: [
+    BallotService,
+    DrepQueueService,
+    DelegatorRecordService,
+    DrepReplyService,
+  ],
 })
 export class VotingCenterModule {}

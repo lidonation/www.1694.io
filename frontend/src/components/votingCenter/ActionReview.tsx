@@ -17,22 +17,14 @@ import {
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
 import { Link } from '@/components/ui/Link';
-import { RadioGroup } from '@/components/ui/RadioGroup';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { transactionExplorerUrl } from '@/lib/external/urls';
-import {
-  lovelaceAsAda,
-  queueStatus,
-  readDraft,
-  saveDraft,
-} from '@/lib/votingCenter';
+import { lovelaceAsAda, queueStatus } from '@/lib/votingCenter';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import {
-  choice as choiceSchema,
   getActionReview,
   isClosedAction,
   type ActionReview as Review,
-  type Choice,
 } from '@/services/requests/votingCenter';
 import { QueueStatusBadge } from './statusBadge';
 import { useClosesIn, VotingCenterCrumbs } from './DrepQueue';
@@ -41,6 +33,9 @@ import { readRationaleDraft } from '@/lib/votingCenterRationale';
 import { ConstitutionChecklist } from './ConstitutionChecklist';
 import { RationaleDraftPage } from './RationaleDraftPage';
 import { DrepVoteDialog } from './DrepVoteDialog';
+import { Ballot } from './Ballot';
+import { BallotChoiceControls } from './BallotChoiceControls';
+import { useBallot } from './useBallot';
 import { DrepReply } from './DrepReply';
 import type { VoteReceipt } from '@/lib/votingCenterVoteReceipt';
 import { votingCenterKey } from './useVotingCenter';
@@ -66,9 +61,11 @@ export function ActionReview({
   const types = useTranslations('governanceReference.type');
   const closesIn = useClosesIn();
   const voteHeading = useRef<HTMLHeadingElement>(null);
-  const [draft, setDraft] = useState<Choice | null>(() =>
-    readDraft(session.credential, actionRef),
+  const ballot = useBallot(session.credential);
+  const ballotEntry = ballot.entries.find(
+    (entry) => entry.action === actionRef,
   );
+  const draft = ballotEntry?.choice ?? null;
   const review = useQuery({
     queryKey: votingCenterKey(session.credential, 'review', actionRef),
     queryFn: ({ signal }) => getActionReview(actionRef, signal),
@@ -121,7 +118,7 @@ export function ActionReview({
                 title={t('title')}
                 choice={null}
                 rationale={null}
-                label={t('review.reviewAndVote')}
+                label={t('ballot.voteNow')}
                 hidden
                 onConfirmed={setConfirmed}
               />
@@ -168,6 +165,7 @@ export function ActionReview({
     return (
       <Frame current={t('rationale.title')}>
         <RationaleDraftPage scope={scope} action={data} backHref={actionHref} />
+        <Ballot credential={session.credential} actions={[data]} />
       </Frame>
     );
   const savedRationale = readRationaleDraft(scope);
@@ -183,12 +181,6 @@ export function ActionReview({
     confirmed ? { kind: 'voted', vote: confirmed.choice } : data.status,
     draft,
   );
-  const choose = (value: string) => {
-    const parsed = choiceSchema.safeParse(value);
-    if (!parsed.success) return;
-    saveDraft(session.credential, actionRef, parsed.data);
-    setDraft(parsed.data);
-  };
   const goToVote = () => {
     voteHeading.current?.scrollIntoView({ block: 'start' });
     voteHeading.current?.focus();
@@ -235,12 +227,19 @@ export function ActionReview({
             {t('review.voteHeading')}
           </h2>
           {vote && <Voted vote={vote} status={status} />}
-          {(!vote || revoting) && <NotVoted draft={draft} onChoose={choose} />}
+          {(!vote || revoting) && (
+            <BallotChoiceControls
+              credential={session.credential}
+              action={actionRef}
+              rationale={
+                savedRationale ? savedRationale.publication : undefined
+              }
+            />
+          )}
           {vote && !revoting && (
             <Button
               variant="secondary"
               onClick={() => {
-                choose(vote.choice);
                 setRevoting(true);
               }}
             >
@@ -251,10 +250,16 @@ export function ActionReview({
             scope={scope}
             title={data.title ?? t('review.untitled')}
             choice={draft}
-            rationale={savedRationale?.publication ?? null}
-            label={t('review.reviewAndVote')}
+            ballot={ballotEntry}
+            disabled={ballot.saving || ballot.isPending || ballot.isError}
+            rationale={
+              savedRationale?.publication ?? ballotEntry?.rationale ?? null
+            }
+            label={t('ballot.voteNow')}
             hidden={!!vote && !revoting}
             onConfirmed={(receipt) => {
+              if (receipt.ballot)
+                ballot.remove({ action: actionRef, value: receipt.ballot });
               setConfirmed(receipt);
               setRevoting(false);
               void client.invalidateQueries({
@@ -304,6 +309,7 @@ export function ActionReview({
           </Button>
         </section>
       </div>
+      <Ballot credential={session.credential} actions={[data]} />
     </Frame>
   );
 }
@@ -316,7 +322,10 @@ function Frame({
   children: React.ReactNode;
 }) {
   return (
-    <div className="base_container py-space-6 gap-space-5 flex min-w-0 flex-col wrap-anywhere">
+    <div
+      data-ballot-page
+      className="ballot-page base_container py-space-6 gap-space-5 flex min-w-0 flex-col wrap-anywhere"
+    >
       <VotingCenterCrumbs current={current} />
       {children}
     </div>
@@ -453,39 +462,6 @@ function TheAction({
         {t('review.fullAction')}
       </Link>
     </section>
-  );
-}
-
-function NotVoted({
-  draft,
-  onChoose,
-}: {
-  draft: Choice | null;
-  onChoose: (value: string) => void;
-}) {
-  const t = useTranslations('votingCenter');
-  return (
-    <>
-      <div className="flex flex-col gap-1">
-        <h3 className="type-label">{t('review.rationale')}</h3>
-        <p className="type-body-small text-text-secondary">
-          {t('review.noRationale')}
-        </p>
-      </div>
-      <RadioGroup
-        label={t('review.yourChoice')}
-        name="vote-choice"
-        value={draft ?? ''}
-        onValueChange={onChoose}
-        options={choiceSchema.options.map((value) => ({
-          value,
-          label: t(`choice.${value}`),
-        }))}
-      />
-      <p className="type-caption text-text-secondary" role="status">
-        {draft ? t('review.draftSaved') : ''}
-      </p>
-    </>
   );
 }
 
