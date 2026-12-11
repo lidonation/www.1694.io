@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { ProposalsService } from 'src/proposals/proposals.service';
 import { VoterService } from 'src/voter/voter.service';
 import { GovernanceService } from './governance.service';
@@ -55,7 +54,7 @@ describe('canonical tally across API consumers', () => {
     resetProfileMetricsCache();
     vi.unstubAllEnvs();
   });
-  it('both timeline paths, voter impact and proposal details agree on the same action', async () => {
+  it('the timeline, voter impact and proposal details agree on the same action', async () => {
     vi.stubEnv('CARDANO_NETWORK', 'preview');
     const builder = {
       where: vi.fn().mockReturnThis(),
@@ -248,13 +247,6 @@ describe('canonical tally across API consumers', () => {
       set: () => Promise.resolve(),
     };
     new GatewayVotes(chain, cache, gateway as unknown as GatewayActions);
-    const repo = new DRepRepository(db, chain);
-    vi.spyOn(repo, 'getAllDrepIds').mockResolvedValue(['d']);
-    const legacy = await repo.getDrepVotingActivity(
-      'd',
-      new Date(0),
-      new Date(),
-    );
     const detail = await new ProposalsService(
       db,
       chain,
@@ -282,7 +274,7 @@ describe('canonical tally across API consumers', () => {
       cc_yes_count: 1,
       spo_no_count: 1,
     });
-    for (const row of [legacy[0], detail, impact.data[0], timelineVote]) {
+    for (const row of [detail, impact.data[0], timelineVote]) {
       const tally = tallyOf(row);
       expect(tally).toEqual(expected);
       for (const body of ['drep', 'spo', 'committee'])

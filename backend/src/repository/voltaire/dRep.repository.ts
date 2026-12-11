@@ -2,7 +2,6 @@ import {
   OWNED_CLAIMS_FROM_SQL,
   ownedProfileIds,
 } from '../../common/profile-owner';
-import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import {
   gatewayDrepVotesQuery,
   parseGatewayDrepVotes,
@@ -20,12 +19,6 @@ import {
 } from 'src/governance/drep-votes';
 import { getVoteFreshness } from 'src/governance/vote-freshness';
 import { getProfileMetrics } from 'src/governance/profile-metrics';
-import type { DRepParticipation } from 'src/common/profile-api.types';
-import {
-  PROFILE_PARTICIPATION_SQL,
-  unavailableParticipation,
-} from 'src/governance/profile-participation';
-import { isVotingOption } from 'src/governance/drep-stake.util';
 import { drepProfileFields } from 'src/common/drep-profile-fields';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -34,29 +27,12 @@ import { bech32 } from 'bech32';
 import { Drep as VoltaireDrep } from 'src/entities/drep.entity';
 import { Signature } from 'src/entities/signatures.entity';
 import { Drep } from 'src/entities/governance/drep.entity';
-import { DrepDelegator } from 'src/entities/governance/drep-delegator.entity';
-import { DrepTimelineEvent } from 'src/entities/governance/drep-timeline-event.entity';
-import { Proposal } from 'src/entities/governance/proposal.entity';
 import { ProposalVote } from 'src/entities/governance/proposal-vote.entity';
-import { ProposalMetadata } from 'src/entities/governance/proposal-metadata.entity';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import {
   LIVE_STAKE_FOR_DREP_SQL,
   sumLovelaceAsAda,
 } from 'src/governance/drep-stake.util';
-
-interface GetAllDRepsParams {
-  query?: string;
-  currentPage?: number;
-  itemsPerPage?: number;
-  sortColumn?: string;
-  sortOrder?: string;
-  onChainStatus?: 'active' | 'inactive';
-  campaignStatus?: 'claimed' | 'unclaimed';
-  includeRetired?: boolean;
-  dRepViews?: string[];
-  type?: 'has_script';
-}
 
 type DRepVotesPage = Awaited<
   ReturnType<DRepRepository['getDRepVotedGovActions']>
@@ -188,205 +164,6 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     }));
   }
 
-  async getAllDReps(params: GetAllDRepsParams) {
-    const {
-      query,
-      currentPage = 1,
-      itemsPerPage = 20,
-      sortColumn,
-      sortOrder,
-      onChainStatus,
-      campaignStatus,
-      includeRetired,
-      dRepViews,
-      type,
-    } = params;
-
-    const queryBuilder = this.voltaireDb
-      .getRepository(Drep)
-      .createQueryBuilder('drep')
-      // Join delegators where the DRep ID *or* Hex matches any alias of this DRep (same hex suffix)
-      // This ensures we count delegations regardless of whether they used the Legacy or CIP-129 ID
-      .leftJoin(
-        'drep_delegators',
-        'delegator',
-        `(delegator.drep_id IN (SELECT d2.drep_id FROM dreps d2 WHERE LOWER(RIGHT(d2.hex, 56)) = LOWER(RIGHT(drep.hex, 56))) 
-         OR delegator.drep_id IN (SELECT d3.hex FROM dreps d3 WHERE LOWER(RIGHT(d3.hex, 56)) = LOWER(RIGHT(drep.hex, 56))))`,
-      )
-
-      .addSelect(
-        'COUNT(DISTINCT delegator.stake_address)',
-        'live_delegation_count',
-      )
-      .addSelect('SUM(delegator.amount_lovelace)', 'live_stake_lovelace')
-
-      // Aggregate votes from ALL aliases of this DRep
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('COUNT(pv.id)', 'vote_count')
-          .from(ProposalVote, 'pv')
-          .where(
-            `pv.voter IN (SELECT d_alias.drep_id FROM dreps d_alias WHERE LOWER(RIGHT(d_alias.hex, 56)) = LOWER(RIGHT(drep.hex, 56)))`,
-          );
-      }, 'computed_vote_count')
-
-      .groupBy('drep.drep_id')
-      .addGroupBy('drep.hex');
-
-    // Consolidate duplicates: Filter to keep only the latest (priority by length, then createdAt)
-    // We group by the last 56 chars of hex (removing potential 2-char prefix like '22' or '23')
-    queryBuilder.andWhere((qb) => {
-      const subQuery = qb
-        .subQuery()
-        .select('DISTINCT ON (LOWER(RIGHT(d.hex, 56))) d.drep_id')
-        .from(Drep, 'd')
-        .orderBy('LOWER(RIGHT(d.hex, 56))')
-        .addOrderBy('LENGTH(d.hex)', 'DESC') // Prioritize CIP-129 (longer)
-        .addOrderBy('d.created_at', 'DESC')
-        .getQuery();
-      return 'drep.drep_id IN ' + subQuery;
-    });
-
-    // Apply search filter. CIP-119 wraps body fields as { "@value": "..." }, so
-    // prefer the unwrapped @value and fall back to the raw scalar for older
-    // metadata that stored a plain string. Name matching is ILIKE-contains OR
-    // pg_trgm similarity (`%`, default threshold 0.3) for typo tolerance —
-    // both backed by the idx_dreps_given_name_trgm GIN index.
-    const nameExpr = `COALESCE(drep.metadata->'json_metadata'->'body'->'givenName'->>'@value', drep.metadata->'json_metadata'->'body'->>'givenName', '')`;
-    if (query) {
-      queryBuilder.andWhere(
-        `(drep.drepId ILIKE :search OR drep.hex ILIKE :search
-          OR ${nameExpr} ILIKE :search
-          OR ${nameExpr} % :q
-          OR COALESCE(drep.metadata->'json_metadata'->'body'->'paymentAddress'->>'@value', drep.metadata->'json_metadata'->'body'->>'paymentAddress') ILIKE :search)`,
-        { search: `%${query}%`, q: query },
-      );
-    }
-
-    // Apply status filters
-    if (onChainStatus === 'active') {
-      queryBuilder.andWhere('drep.active = :active', { active: true });
-    } else if (onChainStatus === 'inactive') {
-      queryBuilder.andWhere('drep.active = :active', { active: false });
-    }
-
-    if (!includeRetired) {
-      queryBuilder.andWhere('drep.retired = :retired', { retired: false });
-    }
-
-    // Apply campaign status (claimed/unclaimed)
-    if (dRepViews && dRepViews.length > 0) {
-      if (campaignStatus === 'claimed') {
-        queryBuilder.andWhere('drep.drepId IN (:...views)', {
-          views: dRepViews,
-        });
-      } else if (campaignStatus === 'unclaimed') {
-        queryBuilder.andWhere('drep.drepId NOT IN (:...views)', {
-          views: dRepViews,
-        });
-      }
-    }
-
-    // Apply type filter
-    if (type === 'has_script') {
-      queryBuilder.andWhere('drep.hasScript = :hasScript', { hasScript: true });
-    }
-
-    // Apply sorting
-    // COALESCE the numeric columns so DReps whose voting power has not been
-    // synced yet (NULL) sort as 0 instead of vanishing off the top. The prior
-    // `NULLS FIRST`/`NULLS LAST` branch keyed off the raw (lower-case) sortOrder,
-    // so a default DESC sort landed on NULLS FIRST and floated unsynced DReps to
-    // the top — hiding the real high-voting-power DReps.
-    const sortColumnMap = {
-      delegation_vote_count: 'COALESCE(drep.delegation_vote_count, 0)',
-      live_stake: 'COALESCE(drep.voting_power_ada, 0)',
-      voting_power: 'COALESCE(drep.voting_power_ada, 0)',
-      governance_vote_count: 'computed_vote_count',
-    };
-
-    const dbSortColumn =
-      sortColumnMap[sortColumn] || 'COALESCE(drep.voting_power_ada, 0)';
-    const dbSortOrder = sortOrder?.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
-
-    if (query) {
-      // With an active search, surface the closest name matches first, then fall
-      // back to the requested column for ties (and for non-name/ID matches).
-      queryBuilder
-        .orderBy(`similarity(${nameExpr}, :q)`, 'DESC')
-        .addOrderBy(dbSortColumn, dbSortOrder);
-    } else {
-      queryBuilder.orderBy(dbSortColumn, dbSortOrder);
-    }
-
-    // Get total count for pagination
-    const totalItems = await queryBuilder.getCount();
-
-    // Apply pagination
-    const offset = (currentPage - 1) * itemsPerPage;
-    queryBuilder.skip(offset).take(itemsPerPage);
-
-    const { entities, raw } = await queryBuilder.getRawAndEntities();
-
-    // Transform to expected format
-    const transformedData = entities.map((drep) => {
-      const rawResult = raw.find((r) => r.drep_drep_id === drep.drepId);
-      const liveCount = parseInt(rawResult?.live_delegation_count || '0');
-      const liveStakeLovelace = rawResult?.live_stake_lovelace || '0';
-      const liveStakeAda = parseInt(liveStakeLovelace) / 1000000;
-      const voteCount = parseInt(rawResult?.computed_vote_count || '0');
-
-      // CIP-119 wraps values as { "@value": "..." }. Unwrap objects, and tolerate
-      // metadata that stored the value as a (possibly doubly-encoded) JSON string,
-      // so the name renders as text instead of "[object Object]".
-      let givenName: any =
-        drep.metadata?.json_metadata?.body?.givenName ?? null;
-      if (givenName && typeof givenName === 'object') {
-        givenName = givenName['@value'] ?? null;
-      } else if (
-        typeof givenName === 'string' &&
-        givenName.trim().startsWith('{')
-      ) {
-        try {
-          const parsed = JSON.parse(givenName);
-          givenName = parsed['@value'] ?? parsed.givenName ?? givenName;
-        } catch (e) {
-          // If parse fails, keep original string
-        }
-      }
-
-      let imageUrl =
-        drep.metadata?.json_metadata?.body?.image?.contentUrl || null;
-      if (imageUrl && imageUrl.startsWith('ipfs://')) {
-        imageUrl = imageUrl.replace('ipfs://', 'https://ipfs.io/ipfs/');
-      }
-
-      return {
-        chain_id: drep.hex,
-        view: drep.drepId,
-        url: drep.metadata?.url || null,
-        voting_power: drep.votingPowerAda || '0',
-        has_script: drep.hasScript,
-        active: drep.active,
-        retired: drep.retired,
-        tx_hash: null,
-        last_register_time: drep.updatedAt,
-        given_name: givenName,
-        image_url: imageUrl,
-        delegation_vote_count: liveCount,
-        delegatorsCount: liveCount,
-        live_stake: liveStakeAda.toString(),
-        governance_vote_count: voteCount,
-        format: drep.hex.length === 58 ? 'cip129' : 'legacy',
-      };
-    });
-
-    return {
-      data: transformedData,
-      totalItems,
-    };
-  }
-
   async getDrepDetails(drepVoterId: string) {
     const drepData = await this.voltaireDb
       .getRepository(Drep)
@@ -414,131 +191,6 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       qualifications:
         drepData.metadata?.json_metadata?.body?.qualifications || null,
     };
-  }
-
-  async getDrepDateOfRegistration(drepVoterId: string) {
-    // First try to find registration event in timeline
-    const regEvent = await this.voltaireDb
-      .getRepository(DrepTimelineEvent)
-      .findOne({
-        where: { drepId: drepVoterId, eventType: 'registration' },
-        order: { timestamp: 'ASC' },
-      });
-
-    if (regEvent) {
-      return [
-        {
-          drep_hash_id: 0,
-          reg_tx_hash: regEvent.txHash,
-          date_of_registration: regEvent.timestamp,
-          epoch_of_registration: regEvent.epoch,
-        },
-      ];
-    }
-
-    const drepData = await this.voltaireDb
-      .getRepository(Drep)
-      .findOne({ where: { drepId: drepVoterId } });
-
-    return [
-      {
-        drep_hash_id: 0,
-        reg_tx_hash: '',
-        date_of_registration: drepData?.createdAt || null,
-        epoch_of_registration: 0,
-      },
-    ];
-  }
-
-  async getEpochs(startingTime: Date, endingTime: Date) {
-    return [];
-  }
-
-  async getDrepVotingActivity(
-    drepVoterId: string,
-    startingTime: Date,
-    endingTime: Date,
-  ) {
-    const votingEvents = await this.voltaireDb
-      .getRepository(DrepTimelineEvent)
-      .createQueryBuilder('event')
-      .where('event.drepId = :drepId', { drepId: drepVoterId })
-      .andWhere('event.eventType = :eventType', { eventType: 'vote' })
-      .andWhere('event.timestamp >= :startTime', { startTime: startingTime })
-      .andWhere('event.timestamp <= :endTime', { endTime: endingTime })
-      .orderBy('event.timestamp', 'DESC')
-      .getMany();
-
-    if (votingEvents.length === 0) return [];
-
-    // Batch-enrich with proposal lifecycle fields and DRep vote counts
-    const proposalIds = [
-      ...new Set(
-        votingEvents
-          .map(
-            (e) => e.metadata?.gov_action_proposal_id || e.metadata?.proposalId,
-          )
-          .filter(Boolean),
-      ),
-    ];
-
-    type ProposalRow = {
-      id: string;
-      governance_type: string | null;
-      expiration_epoch: string | null;
-      ratified_epoch: string | null;
-      enacted_epoch: string | null;
-      dropped_epoch: string | null;
-      expired_epoch: string | null;
-    };
-    const [proposalRows, tallies] = await Promise.all([
-      this.voltaireDb.query<ProposalRow[]>(
-        `SELECT id, governance_type, expiration_epoch, ratified_epoch, enacted_epoch,
-                dropped_epoch, expired_epoch FROM proposals WHERE id = ANY($1)`,
-        [proposalIds],
-      ),
-      loadGovernanceTallies(
-        this.voltaireDb,
-        this.blockfrostService,
-        proposalIds,
-      ),
-    ]);
-    const proposalMap = new Map(proposalRows.map((p) => [p.id, p]));
-
-    return votingEvents.map((event) => {
-      const proposalId =
-        event.metadata?.gov_action_proposal_id ||
-        event.metadata?.proposalId ||
-        'unknown';
-      const p = proposalMap.get(proposalId);
-      const tally = tallies.get(proposalId);
-      return {
-        view: drepVoterId,
-        gov_action_proposal_id: proposalId,
-        prop_inception: event.timestamp,
-        type: 'voting_activity',
-        description: event.metadata?.description || 'Voting activity',
-        voting_anchor_id: event.metadata?.voting_anchor_id || 'unknown',
-        vote: event.metadata?.vote || 'unknown',
-        metadata: event.metadata || {},
-        time_voted: event.timestamp,
-        proposal_epoch: event.epoch,
-        voting_epoch: event.epoch,
-        url: event.metadata?.url || null,
-        governance_type: p?.governance_type ?? null,
-        expiration_epoch:
-          p?.expiration_epoch != null ? Number(p.expiration_epoch) : null,
-        ratified_epoch:
-          p?.ratified_epoch != null ? Number(p.ratified_epoch) : null,
-        enacted_epoch:
-          p?.enacted_epoch != null ? Number(p.enacted_epoch) : null,
-        dropped_epoch:
-          p?.dropped_epoch != null ? Number(p.dropped_epoch) : null,
-        expired_epoch:
-          p?.expired_epoch != null ? Number(p.expired_epoch) : null,
-        ...tally,
-      };
-    });
   }
 
   async getEpochParams() {
@@ -605,56 +257,6 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     };
   }
 
-  async getDrepDelegators(
-    drepVoterId: string,
-    startingTime: Date,
-    endingTime: Date,
-  ) {
-    const canonicalIds = await this.getAllDrepIds(drepVoterId);
-
-    if (canonicalIds.length === 0) {
-      return [];
-    }
-
-    const timelineEvents = await this.voltaireDb
-      .createQueryBuilder()
-      .select('*')
-      .from('drep_timeline_event', 'dte')
-      .where('dte.drep_id IN (:...drepIds)', { drepIds: canonicalIds })
-      .andWhere("dte.event_type = 'delegation'")
-      .andWhere('dte.timestamp >= :startTime', { startTime: startingTime })
-      .andWhere('dte.timestamp <= :endTime', { endTime: endingTime })
-      .orderBy('dte.timestamp', 'DESC')
-      .getRawMany();
-
-    return timelineEvents.map((event) => {
-      const meta =
-        typeof event.metadata === 'string'
-          ? JSON.parse(event.metadata)
-          : event.metadata;
-      return {
-        stake_address: event.stake_address,
-        target_drep: event.drep_id,
-        current_drep: meta?.current_drep || event.drep_id,
-        previous_drep: meta?.previous_drep || event.previous_drep,
-        timestamp: event.timestamp,
-        delegation_epoch: meta?.delegation_epoch || event.epoch,
-        tx_hash: event.tx_hash,
-        type: 'delegation' as const,
-        total_stake: meta?.total_stake || '0',
-        total_stake_ada: parseFloat(meta?.total_stake) / 1_000_000 || 0,
-        voting_power_lovelace: meta?.total_stake || '0',
-        voting_power_ada: parseFloat(meta?.total_stake) / 1_000_000 || 0,
-        added_power: meta?.added_power,
-        delegation_status: meta?.delegation_status,
-        current_delegated_drep: meta?.current_drep,
-        epochNo: event.epoch,
-        epoch: event.epoch,
-        slot: event.slot,
-      };
-    });
-  }
-
   async isDrepRegistered(voterId: string) {
     const drepData = await this.voltaireDb
       .getRepository(Drep)
@@ -667,73 +269,8 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     };
   }
 
-  async getDrepMetadata(voterId: string) {
-    const drepData = await this.voltaireDb
-      .getRepository(Drep)
-      .findOne({ where: { drepId: voterId } });
-
-    if (!drepData) return [];
-
-    return [
-      {
-        given_name: drepData.metadata?.json_metadata?.body?.givenName || null,
-        image_url:
-          drepData.metadata?.json_metadata?.body?.image?.contentUrl || null,
-        metadata_url: drepData.metadata?.url || null,
-        objectives: drepData.metadata?.json_metadata?.body?.objectives || null,
-        motivations:
-          drepData.metadata?.json_metadata?.body?.motivations || null,
-        qualifications:
-          drepData.metadata?.json_metadata?.body?.qualifications || null,
-        metadata: drepData.metadata,
-      },
-    ];
-  }
-
-  async getDrepMetadataUrl(voterId: string) {
-    const drepData = await this.voltaireDb
-      .getRepository(Drep)
-      .findOne({ where: { drepId: voterId } });
-
-    return [{ metadata_url: drepData?.metadata?.url || null }];
-  }
-
   async getVoterProfileData(stakeKey: string) {
     return { delegation: null, registration: null };
-  }
-
-  async getGovernanceParticipation(
-    voterId: string,
-  ): Promise<DRepParticipation> {
-    if (isVotingOption(voterId))
-      return unavailableParticipation('automatic_option');
-    const canonical = await this.resolveDrepId(voterId);
-    if (!canonical) return unavailableParticipation('unknown_drep');
-    const ids = await this.getAllDrepIds(voterId);
-    const [row] = await this.voltaireDb.query<
-      Array<{
-        registration_epoch: number | null;
-        total_actions: string;
-        participation: string;
-      }>
-    >(PROFILE_PARTICIPATION_SQL, [ids]);
-    if (
-      row?.registration_epoch === null ||
-      row?.registration_epoch === undefined
-    )
-      return unavailableParticipation('registration_unavailable');
-    const epoch = Number(row.registration_epoch);
-    const total = Number(row.total_actions);
-    if (!total) return unavailableParticipation('no_closed_actions', epoch);
-    const voted = Number(row.participation);
-    return {
-      participation: voted,
-      total_actions: total,
-      non_participation: total - voted,
-      rate: (voted / total) * 100,
-      reason: null,
-      window: { kind: 'since_registration', registration_epoch: epoch },
-    };
   }
 
   /** Only anchors recorded on an on-chain DRep vote may be fetched for display. */

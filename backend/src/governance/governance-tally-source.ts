@@ -1,20 +1,9 @@
 import { Logger } from '@nestjs/common';
-import { poolVoterId } from './stake-epoch-source';
+import { poolVoterId } from './pool-voter-id';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type { TallyVote } from 'src/common/governance-tally.types';
 import { drepIdAliasKey } from './drep-stake.util';
 import type { calculateTally } from './governance-tally';
-
-export const TALLY_VOTES_SQL = `SELECT pv.proposal_id, pv.voter, LOWER(pv.voter_role) AS voter_role,
-  LOWER(pv.vote) AS vote, pv.voting_power_lovelace::text, pv.vote_epoch,
-  pv.block_slot, pv.tx_index, pv.block_time, pv.id AS vote_id,
-  CASE WHEN LOWER(pv.voter_role) = 'drep' THEN des.amount_lovelace::text END AS epoch_stake_lovelace
-  FROM proposal_votes pv
-  LEFT JOIN drep_epoch_stake des ON LOWER(pv.voter_role) = 'drep'
-    AND des.drep_id = pv.voter AND des.epoch_no = pv.vote_epoch
-  WHERE pv.proposal_id = ANY($1::text[])
-  ORDER BY pv.block_slot DESC NULLS LAST, pv.tx_index DESC NULLS LAST,
-    pv.block_time DESC NULLS LAST, pv.id DESC`;
 
 export interface TallyEnvelope extends ReturnType<typeof calculateTally> {
   /** Compatibility only until #328: same immutable vote facts, no live stake. */

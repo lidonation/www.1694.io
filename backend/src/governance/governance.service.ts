@@ -28,11 +28,7 @@ import { Drep } from '../entities/governance/drep.entity';
 import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import {
-  isVotingOption,
-  LIVE_STAKE_FOR_DREP_SQL,
-  sumLovelaceAsAda,
-} from './drep-stake.util';
+import { isVotingOption, sumLovelaceAsAda } from './drep-stake.util';
 
 /** Raw drep_delegators row as the list query selects it. */
 interface DelegatorRow {
@@ -350,48 +346,6 @@ export class GovernanceService {
     if (epoch === null)
       throw new ServiceUnavailableException('Chain epoch is unavailable');
     return epoch;
-  }
-
-  async getDRepStats(voterId: string) {
-    const drep = await this.governanceDataSource.getRepository(Drep).findOne({
-      where: { drepId: voterId },
-    });
-
-    if (!drep) {
-      return null;
-    }
-
-    return {
-      votingPower: parseFloat(drep.votingPowerAda),
-      liveStake: await this.getLiveStakeAda(drep.drepId, drep.hex),
-      delegatorsCount: drep.delegationVoteCount,
-      governanceVotesCount: drep.governanceVoteCount,
-      isActive: drep.active,
-      isRetired: drep.retired,
-      isClaimed: drep.isClaimed,
-    };
-  }
-
-  async getSingleDRep(voterId: string) {
-    const drep = await this.governanceDataSource.getRepository(Drep).findOne({
-      where: { drepId: voterId },
-    });
-
-    return drep
-      ? this.formatDRepForAPI(
-          drep,
-          await this.getLiveStakeAda(drep.drepId, drep.hex),
-        )
-      : null;
-  }
-
-  /** Live stake in ada for one DRep (see LIVE_STAKE_FOR_DREP_SQL). */
-  async getLiveStakeAda(drepId: string, hex: string | null): Promise<number> {
-    const rows = await this.governanceDataSource.query(
-      LIVE_STAKE_FOR_DREP_SQL,
-      [drepId, hex ?? ''],
-    );
-    return sumLovelaceAsAda([rows?.[0]?.live_stake_lovelace]);
   }
 
   private compareDirectoryRows(

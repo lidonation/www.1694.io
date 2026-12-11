@@ -232,14 +232,6 @@ describe('GovernanceService DRep list', () => {
     expect(abstain.delegation_vote_count).toBe(1);
   });
 
-  it('looks up a voting option by its own ID, not by its empty hex', async () => {
-    await service.getSingleDRep('drep_always_abstain');
-    expect(query).toHaveBeenCalledWith(expect.stringContaining('$1'), [
-      'drep_always_abstain',
-      '',
-    ]);
-  });
-
   it('marks the predefined voting options as voting_option', async () => {
     const { data } = await service.getAllDReps();
     const option = data.find((d) => d.view === 'drep_always_no_confidence');
@@ -271,20 +263,6 @@ describe('GovernanceService DRep list', () => {
     expect(
       gateway.readGatewayGovernance.mock.calls.map(([, params]) => params),
     ).toEqual([{ page: 1, limit: 24 }]);
-  });
-
-  it('computes live stake for a single DRep and its stats', async () => {
-    const single = await service.getSingleDRep(A_ID);
-    expect(single.live_stake).toBe(110);
-    expect(single.voting_power).toBe(100);
-
-    const stats = await service.getDRepStats(A_ID);
-    expect(stats.liveStake).toBe(110);
-    expect(stats.votingPower).toBe(100);
-    expect(query).toHaveBeenCalledWith(expect.stringContaining('$1'), [
-      A_ID,
-      HEX_A,
-    ]);
   });
 });
 
