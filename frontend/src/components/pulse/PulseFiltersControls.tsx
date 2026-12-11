@@ -237,9 +237,6 @@ export function PulseFiltersControls({
                   <ComboboxLabel className="type-label">
                     {t('oneIdentity')}
                   </ComboboxLabel>
-                  <p id={id} className="type-caption text-text-secondary">
-                    {t('searchHelp')}
-                  </p>
                   <ComboboxInput
                     className={field}
                     aria-describedby={id}
@@ -249,6 +246,9 @@ export function PulseFiltersControls({
                     spellCheck={false}
                     data-filter-focus="identity"
                   />
+                  <p id={id} className="type-caption text-text-secondary">
+                    {t('searchHelp')}
+                  </p>
                 </div>
                 <ComboboxContent className={popup}>
                   <ComboboxList>

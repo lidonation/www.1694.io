@@ -170,3 +170,16 @@ test('replacing an action with a DRep releases the forced votes-only category', 
     { kind: 'drep', id: 'drep1alice', label: 'Alice' },
   ]);
 });
+test('both filter fields start right under their labels so the controls line up', () => {
+  show();
+  const search = screen.getByRole('combobox', {
+    name: 'One DRep or one governance action',
+  });
+  const help = screen.getByText(
+    'Search by name, DRep ID or action ID. Choose a match to apply it.',
+  );
+  expect(search).toHaveAccessibleDescription(help.textContent!);
+  expect(
+    search.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
