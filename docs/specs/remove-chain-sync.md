@@ -305,7 +305,8 @@ triggers and indexes:
   `drep_epoch_stake`, `committee_epoch_states`, `committee_epoch_members`,
   `governance_stake_epochs`, `governance_stake_epoch_members`,
   `delegation_stake_epochs`, `delegator_stake_epochs`,
-  `delegator_stake_epoch_members`, `drep_stake_epoch_provenance`,
+  `delegator_stake_epoch_members`, `delegator_stake_change_events`,
+  `drep_stake_epoch_provenance`,
   `drep_analytics_epoch`, `delegation_size_epochs`;
 - treasury and timeline: `treasury_epochs`, `treasury_movements`,
   `treasury_history_sync`, `timeline_event_gap`, `timeline_source_coverage`,
@@ -313,8 +314,12 @@ triggers and indexes:
 - voter history and pools: `voter_chain_history`, `voter_chain_certificate`,
   `voter_impact_history`, `voter_impact_vote`, `governance_pool_metadata`;
 - sync bookkeeping: `cardano_sync_run`, `cardano_sync_stage`,
-  `cardano_sync_completion`, `cardano_request_budget`;
+  `cardano_sync_completion`;
 - CIP-179: `cip179_*`, `note_key_announcements`.
+
+`cardano_request_budget` stays. It is the app's own rate ledger for gateway and
+Koios reads, not chain data, and every request-time read outside Preview
+charges it.
 
 The migration's `down` recreates the tables without their data. The release
 notes state that the drop is irreversible.
