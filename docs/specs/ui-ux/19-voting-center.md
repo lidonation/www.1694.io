@@ -14,15 +14,15 @@ How 1694.io moves delegator signals and polls on chain with CIP-179, keeps notes
 |---|---|
 | Where signals live | All on chain as CIP-179 responses. No off-chain signal path in the Voting Center. |
 | Private notes | Encrypted to the DRep's key (section 5), stored on IPFS, anchored in the response. |
-| Who may take part | Only wallets delegated to a registered DRep. Always Abstain and Always No Confidence do not count. |
-| Sign-in and signing | DReps use the DRep key. Delegators use the stake key through the wallet's CIP-95 flow. Ticket [#561](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/561). |
+| Who may signal | Only wallets delegated to a registered DRep. Always Abstain and Always No Confidence do not count; delegation to a pool alone is not enough. |
+| Sign-in and signing | DReps use the DRep key. Delegators use the stake key through the wallet's CIP-95 flow. For pools and committee members see [spec 25](25-ballot-registration-and-voter-roles.md#73-sign-in). Ticket [#561](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/561). |
 | Fees | The platform wallet pays a wallet's first 10 transactions; after that the person pays their own fees. Anyone can choose to pay and donate 2 ada or more to the platform wallet. No other limit. |
 | Anonymous notes | Dropped. |
 | Notifications | In-app only for now. Event delivery moves to Adder later. |
 | Pin grace period | 6 hours. |
 | DRep match | Kept, in the Voting Center and as a sortable Match column on the DRep directory (section 10). |
 | Platform key | One basic key pair. It owns 1694.io surveys and pays sponsored fees. |
-| Which survey | Answer an existing survey for the action when there is one. Publish our own only when there is not. |
+| Which survey | Answer an existing matching survey if it admits the role; otherwise use ours. See [spec 25](25-ballot-registration-and-voter-roles.md#75-survey-answer-and-sentiment) for the two-role survey changeover. |
 | Budget polls from GovTool | GovTool only, until GovTool supports CIP-179. |
 | Chain data | Stay on db-sync. The Dingo and Adder experiment continues separately. Index every CIP-179 survey, not only ours. |
 | Survey module | Future. Spec and design ticket [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) sits in Open. |
@@ -31,6 +31,8 @@ How 1694.io moves delegator signals and polls on chain with CIP-179, keeps notes
 
 ## 2. How it fits together
 
+[Spec 25](25-ballot-registration-and-voter-roles.md#7-stake-pools-and-committee-members) extends local voting to eligible stake pools and constitutional committee members. Sign-in proves a pool cold key or committee hot credential. DRep and delegator flows below still apply to those roles.
+
 **Delegator.** Signs in with the stake key. Sees each open action, picks Yes, No or Abstain, optionally writes a note and chooses public or DRep-only. 1694.io builds one transaction holding the CIP-179 response(s), the platform wallet pays unless the person chose to pay, the wallet signs with the stake key, 1694.io adds its own signature and submits.
 
 **DRep.** Signs in with the DRep key. Works the queue, reads delegator sentiment (public answers from the chain, private notes decrypted in their browser), drafts a rationale, then votes. The vote transaction can also carry the DRep's own answer to the action's survey, and can batch many votes.
@@ -38,6 +40,8 @@ How 1694.io moves delegator signals and polls on chain with CIP-179, keeps notes
 **Everyone.** Reads results built only from the chain: each survey's answers by role, 1694.io's stake weighting labelled as ours with its snapshot epoch, and each delegator's alignment with their DRep.
 
 ## 3. The delegator signal on chain
+
+[Spec 25](25-ballot-registration-and-voter-roles.md#75-survey-answer-and-sentiment) keeps DRep delegation mandatory (D10). The screen names the DRep and the pool when present; one answer counts for both and in network sentiment. Pool-only wallets cannot signal, and pools never see DRep-only notes.
 
 -   **Format.** A CIP-179 response under metadata label 17: schema version, the survey reference (definition transaction id and index), role 3 (Stakeholder), the person's stake credential, and one single-choice answer.
 -   **Proof.** The stake key hash goes in the transaction's required signers, so the ledger checks the signature (the CIP's mechanism A). This replaces the CIP-8 signed signal agreed earlier; no message signing is needed for a signal.
@@ -51,11 +55,13 @@ How 1694.io moves delegator signals and polls on chain with CIP-179, keeps notes
 
 ## 4. Which survey an action uses
 
+[Spec 25](25-ballot-registration-and-voter-roles.md#75-survey-answer-and-sentiment) supersedes the two-role publisher rule (D8, D13). For a pool or committee member, use a matching survey that admits that role, or use ours. Publish a second survey once for live actions with an earlier two-role 1694.io survey. A matching survey still gives a pool a sentiment panel even when the pool cannot answer it.
+
 A governance action's anchor is fixed when it is proposed, so whether it links a survey is known as soon as the action is indexed. The rule, in order:
 
 1.  **Linked survey.** The action's CIP-108 anchor carries `body.cip179` pointing at a valid survey whose end epoch equals the action's expiry epoch. Use it if it has a single-choice question that maps to Yes, No and Abstain and admits the Stakeholder role.
 2.  **Pinned survey.** An admin pins an existing standalone survey to the action (for example one created on DRepTalk or Civitas Explorer). Same mapping test.
-3.  **Our own survey.** Otherwise 1694.io publishes one: owner is the platform key, roles DRep and Stakeholder, end epoch equal to the action's expiry epoch, public mode, one required single-choice question with Yes, No and Abstain. Presentation text and the action id sit in an external content document on IPFS. New actions found in one run are defined in one transaction.
+3.  **Our own survey.** Otherwise 1694.io publishes one: owner is the platform key, roles DRep, Stake pool, Committee member and Stakeholder, end epoch equal to the action's expiry epoch, public mode, one required single-choice question with Yes, No and Abstain. Presentation text and the action id sit in an external content document on IPFS. New actions found in one run are defined in one transaction.
 
 If a linked survey admits DReps but not Stakeholders, DReps answer there and delegators answer ours. The page says which survey each answer came from.
 
@@ -96,6 +102,8 @@ Our publisher waits 6 hours after a new action appears so an admin can pin an ex
 
 ## 7. Platform wallet and fees
 
+[Spec 25](25-ballot-registration-and-voter-roles.md#6-fees) extends the same sponsored or self-paid fee choice and optional donation to pools and committee members (D14). Each sponsored transaction in a ballot counts separately toward the existing ten (D7). The wallet signing path below describes the original wallet roles; see spec 25 for other signing methods.
+
 -   **Sponsored.** The backend builds the transaction with platform inputs and change, the wallet partially signs (CIP-30 `signTx` with partial signing) for the stake or DRep key, the backend adds the platform signature and submits.
 -   **Pay yourself.** The person's own inputs pay. A donation output to the platform wallet is offered, preset to 2 ada and adjustable upwards, never below 2 when chosen. Sponsored transactions can carry the donation too.
 -   **Limit.** Each wallet gets 10 sponsored transactions in total; from the 11th it pays its own fee. No epoch budget. If the platform wallet cannot cover a fee, the screen falls back to pay-yourself.
@@ -119,6 +127,8 @@ Our tables hold surveys, questions, responses, cancellations, note-key announcem
 The Dingo and Adder experiment should index label 17 the same way. CIP-179 uses raw byte strings, the same kind of data that made Adder's PostgreSQL output silently drop events in #557.
 
 ## 9. Sentiment, results and alignment
+
+[Spec 25](25-ballot-registration-and-voter-roles.md#76-network-sentiment-the-third-signal) adds one network aggregate per action (the committee sentiment) separate from the voting bodies’ tally. A pool also sees its eligible delegators’ sentiment and public notes, never private note text. Each panel names its measured base (D9, D11, D15, D16).
 
 -   **DRep sentiment** counts responses from stake credentials delegated to that DRep: live delegation and stake while the survey is open, the end epoch snapshot after. Redelegating moves the signal automatically because delegation is looked up per credential.
 -   **Public results** follow the CIP's output rules: answers per role with abstain counts first; stake weighting is labelled "1694.io weighting, stake at epoch N", never presented as a CIP-179 result.
@@ -182,8 +192,8 @@ Titles, order and dependencies only. On your go, each gets the full Lido body (B
 | 24 | Verify | Verify on Preview with real and hardware wallets: stake required signer, DRep signData, sponsored partial signing, sealed notes | 6, 8, 12 | To Do |
 | 25 | Build | Translate the Voting Center strings and run the community review | all build tickets | To Do |
 | 26 | Build | Team and script DReps: drafting and signing roles, native and Plutus script DReps (last) | 12, 13 | To Do |
-| 27 | Future | SPO voters in the Voting Center | none | Open |
-| 28 | Future | Constitutional Committee voters in the Voting Center | none | Open |
+| 27 | Build | Stake pool voters in the Voting Center | [spec 25](25-ballot-registration-and-voter-roles.md#7-stake-pools-and-committee-members) | To Do |
+| 28 | Build | Constitutional committee voters in the Voting Center | [spec 25](25-ballot-registration-and-voter-roles.md#77-committee-members-that-are-a-group) | To Do |
 | - | Future | [#562](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/562) Spec and design the survey module (filed) | 2 | Open |
 
 [#561](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/561) also fixes a replayable sign-in: browser wallets sign the fixed text "Please verify your identity" with no challenge.
