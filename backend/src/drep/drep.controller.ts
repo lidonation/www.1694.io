@@ -151,12 +151,6 @@ export class DrepController {
   getEpochParams() {
     return this.drepService.getEpochParams();
   }
-  @Get(':id/drep')
-  async getSingle(
-    @Param('id', new ZodValidationPipe(drepIdParam)) drepId: number,
-  ) {
-    return this.drepService.getSingleDrepViaID(drepId);
-  }
 
   @Get('/media')
   async getMedia(

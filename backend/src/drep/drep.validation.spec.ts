@@ -31,7 +31,6 @@ describe('DrepController request validation', () => {
     getAllDReps: vi.fn(async () => ({})),
     verifyOwnership: vi.fn(async () => ({ result: true })),
     getSessionClaimedProfiles: vi.fn(async () => []),
-    getSingleDrepViaID: vi.fn(async () => ({})),
     getSingleDrepViaVoterID: vi.fn(async () => ({})),
     getVoltaireDRepViaVoterID: vi.fn(async () => ({ id: 1 })),
     getDrepTimelineWithMinItems: vi.fn(() => of([])),
@@ -202,13 +201,6 @@ describe('DrepController request validation', () => {
       .expect(200);
     const res = await http().get('/dreps/media').expect(400);
     expectValidationError(res.body, 'query', 'assetUrl');
-  });
-
-  it('GET /dreps/:id/drep parses the numeric id', async () => {
-    await http().get('/dreps/9/drep').expect(200);
-    expect(drepService.getSingleDrepViaID).toHaveBeenCalledWith(9);
-    const res = await http().get('/dreps/x/drep').expect(400);
-    expectValidationError(res.body, 'param', 'id');
   });
 
   describe('GET /dreps/:voterId/activity', () => {

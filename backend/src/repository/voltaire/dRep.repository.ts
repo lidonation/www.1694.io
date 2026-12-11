@@ -16,13 +16,12 @@ import {
   mapDRepVote,
   type DRepVotesQueryResult,
 } from 'src/governance/drep-votes';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { bech32 } from 'bech32';
 import { Drep as VoltaireDrep } from 'src/entities/drep.entity';
 import { Signature } from 'src/entities/signatures.entity';
-import { Drep } from 'src/entities/governance/drep.entity';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { drepIdAliases } from 'src/governance/timeline-aliases';
 
@@ -156,35 +155,6 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     }));
   }
 
-  async getDrepDetails(drepVoterId: string) {
-    const drepData = await this.voltaireDb
-      .getRepository(Drep)
-      .findOne({ where: { drepId: drepVoterId } });
-
-    if (!drepData) return null;
-
-    return {
-      view: drepData.drepId,
-      chain_id: drepData.hex,
-      has_script: drepData.hasScript,
-      active: drepData.active,
-      retired: drepData.retired,
-      voting_power: drepData.votingPowerAda,
-      delegation_vote_count: drepData.delegationVoteCount,
-      governance_vote_count: drepData.governanceVoteCount,
-      given_name: drepData.metadata?.json_metadata?.body?.givenName || null,
-      image_url:
-        drepData.metadata?.json_metadata?.body?.image?.contentUrl || null,
-      metadata_url: drepData.metadata?.url || null,
-      payment_address:
-        drepData.metadata?.json_metadata?.body?.paymentAddress || null,
-      objectives: drepData.metadata?.json_metadata?.body?.objectives || null,
-      motivations: drepData.metadata?.json_metadata?.body?.motivations || null,
-      qualifications:
-        drepData.metadata?.json_metadata?.body?.qualifications || null,
-    };
-  }
-
   async getEpochParams() {
     try {
       const epochParams = await this.blockfrostService.getEpochParameters();
@@ -314,34 +284,6 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       history,
       ...freshness,
     };
-  }
-
-  async getSingleDrepViaID(drepId: number) {
-    const drep = await this.getByIdWithSignature(drepId);
-    let drepVoterId;
-    if (drep.length > 0) drepVoterId = drep[0].signature_drep_bech32;
-    const drepCexplorer = await this.getDrepDetails(drepVoterId);
-
-    const combinedResult = {
-      ...drep[0],
-      ...drepCexplorer,
-    };
-
-    if ((!drep || drep.length === 0) && (!drepCexplorer || !drepCexplorer)) {
-      throw new NotFoundException('Drep not found!');
-    }
-
-    // Account for voting options
-    if (
-      combinedResult?.view?.includes('drep_always_abstain') ||
-      combinedResult?.view?.includes('drep_always_no_confidence')
-    ) {
-      combinedResult['type'] = 'voting_option';
-    } else {
-      combinedResult['type'] = 'drep';
-    }
-
-    return combinedResult;
   }
 
   /** The app's claim of one DRep, matched on every encoding of its credential. */
