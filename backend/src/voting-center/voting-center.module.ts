@@ -18,6 +18,8 @@ import { DrepQueueService } from './drep-queue.service';
 import { VoterModule } from '../voter/voter.module';
 import { DelegatorRecordController } from './delegator-record.controller';
 import { DelegatorRecordService } from './delegator-record.service';
+import { RoleVoteController } from './role-votes/role-vote.controller';
+import { RoleVoteService } from './role-votes/role-vote.service';
 
 @Module({
   imports: [
@@ -38,12 +40,14 @@ import { DelegatorRecordService } from './delegator-record.service';
     DrepVoteController,
     DrepBatchController,
     DrepReplyController,
+    RoleVoteController,
   ],
   providers: [
     BallotService,
     DrepQueueService,
     DelegatorRecordService,
     DrepReplyService,
+    RoleVoteService,
   ],
 })
 export class VotingCenterModule {}
