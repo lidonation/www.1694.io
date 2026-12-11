@@ -23,13 +23,13 @@ import type {
 } from './bound-challenge.contract';
 
 import type {
-  GovernanceIdentity,
   GovernanceLogin,
+  GovernanceSignIn,
 } from './governance-session.contract';
 import { canonicalClaimDrep } from 'src/drep/claim-proof';
 import { verifyGovtoolProof } from './govtool-proof';
 
-type GovernanceChallenge = GovernanceIdentity & {
+type GovernanceChallenge = GovernanceSignIn & {
   challengeId: string;
   networkId: number;
   dataHex: string;
@@ -214,7 +214,7 @@ export class CardanoSignerService {
     }
   }
 
-  private governanceIdentity(input: GovernanceIdentity): GovernanceIdentity {
+  private governanceIdentity(input: GovernanceSignIn): GovernanceSignIn {
     if (input.role === 'drep') {
       return {
         role: input.role,
@@ -228,7 +228,7 @@ export class CardanoSignerService {
   }
 
   async createGovernanceChallenge(
-    input: GovernanceIdentity,
+    input: GovernanceSignIn,
   ): Promise<GovernanceChallenge> {
     const identity = this.governanceIdentity(input);
     const networkId = this.networkId();
@@ -274,7 +274,7 @@ export class CardanoSignerService {
 
   async verifyGovernanceChallenge(
     input: GovernanceLogin,
-  ): Promise<GovernanceIdentity & { networkId: number }> {
+  ): Promise<GovernanceSignIn & { networkId: number }> {
     const identity = this.governanceIdentity(input);
     const networkId = this.networkId();
     const id = `${this.prefix(networkId)}:governance:${identity.role}:challenge:${input.challengeId}`;

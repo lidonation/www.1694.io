@@ -1,25 +1,39 @@
 import { DRep, PrivateKey } from '@emurgo/cardano-serialization-lib-nodejs';
+import { bech32 } from 'bech32';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { HttpException } from '@nestjs/common';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   GOVERNANCE_COOKIE,
+  governanceIdentitySchema,
+  governanceLoginSchema,
   type GovernanceIdentity,
   type GovernanceLogin,
+  type GovernanceSignIn,
 } from './governance-session.contract';
 import { GovernanceSessionService } from './governance-session.service';
+import { resetCommitteeGatewayCache } from '../governance/committee-gateway';
 
 const drepId = DRep.new_key_hash(
   PrivateKey.from_normal_bytes(Buffer.alloc(32, 13)).to_public().hash(),
 ).to_bech32(true);
-const drep: GovernanceIdentity = { role: 'drep', credential: drepId };
-const delegator: GovernanceIdentity = {
+const drep: GovernanceSignIn = { role: 'drep', credential: drepId };
+const delegator: GovernanceSignIn = {
   role: 'delegator',
   credential: 'stake_test1fixture',
 };
-const chain = { getStakeAddressInfo: vi.fn(), getDRepInfo: vi.fn() };
+const chain = {
+  getStakeAddressInfo: vi.fn(),
+  getDRepInfo: vi.fn(),
+  getPool: vi.fn(),
+  getPoolUpdates: vi.fn(),
+  getPoolRetirements: vi.fn(),
+  getLatestEpoch: vi.fn(),
+  readGatewayGovernance: vi.fn(),
+};
 const signer = {
-  verifyGovernanceChallenge: vi.fn((identity: GovernanceIdentity) =>
+  verifyGovernanceChallenge: vi.fn((identity: GovernanceSignIn) =>
     Promise.resolve({ ...identity, networkId: 0 }),
   ),
   configuredNetworkId: () => 0,
@@ -33,7 +47,7 @@ const service = new GovernanceSessionService(
   chain as never,
   signer as never,
 );
-const proof = (identity: GovernanceIdentity): GovernanceLogin => ({
+const proof = (identity: GovernanceSignIn): GovernanceLogin => ({
   ...identity,
   challengeId: 'fixture',
   signature: '84',
@@ -43,6 +57,7 @@ const request = (token: string) =>
   ({ headers: { cookie: `${GOVERNANCE_COOKIE}=${token}` } }) as Request;
 beforeEach(() => {
   vi.clearAllMocks();
+  resetCommitteeGatewayCache(chain as never);
   chain.getDRepInfo.mockResolvedValue({ retired: false });
   chain.getStakeAddressInfo.mockResolvedValue({ drep_id: drepId });
 });
@@ -114,4 +129,188 @@ it('refuses a missing, repeated or malformed role cookie', async () => {
     });
   }
   await expect(service.require(request(token))).resolves.toMatchObject(drep);
+});
+
+const words = (bytes: Buffer) => bech32.toWords(bytes);
+const poolHash = Buffer.alloc(28, 21);
+const hotHash = Buffer.alloc(28, 22);
+const pool: GovernanceIdentity = {
+  role: 'spo',
+  credential: bech32.encode('pool', words(poolHash), 128),
+};
+const cip129 = (header: number, hash: Buffer) =>
+  bech32.encode(
+    'cc_hot',
+    words(Buffer.concat([Buffer.from([header]), hash])),
+    128,
+  );
+const committee: GovernanceIdentity = {
+  role: 'committee',
+  credential: bech32.encode('cc_hot', words(hotHash), 128),
+};
+const roleToken = (identity: GovernanceIdentity) =>
+  jwt.signAsync(
+    { ...identity, networkId: 0 },
+    { audience: '1694-voting-center', expiresIn: 3600 },
+  );
+const member = (overrides: Record<string, unknown> = {}) => ({
+  cold_id: 'cc_cold1fixture',
+  cold_has_script: false,
+  status: 'authorized',
+  expiration_epoch: 600,
+  hot_id: cip129(0x02, hotHash),
+  hot_has_script: false,
+  ...overrides,
+});
+const seat = (members: unknown[], extra: Record<string, unknown> = {}) =>
+  chain.readGatewayGovernance.mockResolvedValue({
+    epoch: 500,
+    data: {
+      epoch: 500,
+      no_confidence: false,
+      quorum: { numerator: '2', denominator: '3' },
+      proposal_id: null,
+      members,
+      ...extra,
+    },
+  });
+const notFound = () => Promise.reject(new HttpException('Not found', 404));
+
+describe('stake pool and committee sessions', () => {
+  beforeEach(() => {
+    chain.getLatestEpoch.mockResolvedValue({ epoch: 500 });
+    chain.getPool.mockResolvedValue({ retirement: [] });
+    seat([member()]);
+  });
+
+  it('admits a registered pool and re-reads it on every request', async () => {
+    const token = await roleToken(pool);
+    await expect(service.require(request(token), 'spo')).resolves.toMatchObject(
+      pool,
+    );
+    await expect(service.require(request(token), 'spo')).resolves.toMatchObject(
+      pool,
+    );
+    expect(chain.getPool).toHaveBeenCalledTimes(2);
+    expect(chain.getPool).toHaveBeenCalledWith(pool.credential);
+    await expect(service.require(request(token), 'drep')).rejects.toMatchObject(
+      {
+        response: { code: 'wrong_governance_role' },
+      },
+    );
+  });
+
+  it('refuses a pool that was never registered', async () => {
+    chain.getPool.mockImplementation(notFound);
+    await expect(
+      service.require(request(await roleToken(pool)), 'spo'),
+    ).rejects.toMatchObject({
+      response: { code: 'pool_not_registered' },
+    });
+  });
+
+  it('refuses a retired pool and admits one still retiring or registered again', async () => {
+    const retire = 'ab'.repeat(32);
+    chain.getPool.mockResolvedValue({ retirement: [retire] });
+    chain.getPoolUpdates.mockResolvedValue([
+      { tx_hash: retire, cert_index: 1, action: 'deregistered' },
+    ]);
+    chain.getPoolRetirements.mockResolvedValue([
+      { cert_index: 1, pool_id: pool.credential, retiring_epoch: 500 },
+    ]);
+    const token = await roleToken(pool);
+    await expect(service.require(request(token), 'spo')).rejects.toMatchObject({
+      response: { code: 'pool_retired' },
+    });
+    expect(chain.getPoolRetirements).toHaveBeenCalledWith(retire);
+    chain.getPoolRetirements.mockResolvedValue([
+      { cert_index: 1, pool_id: pool.credential, retiring_epoch: 501 },
+    ]);
+    await expect(service.require(request(token), 'spo')).resolves.toMatchObject(
+      pool,
+    );
+    chain.getPoolUpdates.mockResolvedValue([
+      { tx_hash: 'cd'.repeat(32), cert_index: 0, action: 'registered' },
+    ]);
+    await expect(service.require(request(token), 'spo')).resolves.toMatchObject(
+      pool,
+    );
+  });
+
+  it('fails closed when the pool record is unreadable', async () => {
+    chain.getPool.mockResolvedValue({});
+    await expect(
+      service.require(request(await roleToken(pool)), 'spo'),
+    ).rejects.toMatchObject({
+      response: { code: 'chain_unavailable' },
+    });
+  });
+
+  it('admits the newest hot credential of a seated member, in either bech32 form', async () => {
+    await expect(
+      service.require(request(await roleToken(committee)), 'committee'),
+    ).resolves.toMatchObject(committee);
+    const cip129Session = {
+      role: 'committee' as const,
+      credential: cip129(0x02, hotHash),
+    };
+    await expect(
+      service.require(request(await roleToken(cip129Session)), 'committee'),
+    ).resolves.toMatchObject(cip129Session);
+  });
+
+  it.each([
+    [
+      'hot_credential_not_authorised',
+      [member({ hot_id: cip129(0x02, Buffer.alloc(28, 9)) })],
+      {},
+    ],
+    [
+      'hot_credential_not_authorised',
+      [member({ hot_id: null, status: 'not_authorized' })],
+      {},
+    ],
+    ['committee_member_resigned', [member({ status: 'resigned' })], {}],
+    [
+      'committee_term_expired',
+      [member({ status: 'expired', expiration_epoch: 499 })],
+      {},
+    ],
+    ['committee_term_expired', [member({ expiration_epoch: 499 })], {}],
+    ['committee_no_confidence', [], { no_confidence: true, quorum: null }],
+  ])('refuses a committee session with %s', async (code, members, extra) => {
+    seat(members, extra);
+    await expect(
+      service.require(request(await roleToken(committee)), 'committee'),
+    ).rejects.toMatchObject({ response: { code } });
+  });
+
+  it('refuses a script hot credential, which votes through the team flow', async () => {
+    const script = {
+      role: 'committee' as const,
+      credential: cip129(0x03, hotHash),
+    };
+    await expect(
+      service.require(request(await roleToken(script)), 'committee'),
+    ).rejects.toMatchObject({
+      response: { code: 'committee_script_hot_credential' },
+    });
+  });
+
+  it('fails closed when the committee cannot be read', async () => {
+    chain.readGatewayGovernance.mockRejectedValue(new Error('down'));
+    await expect(
+      service.require(request(await roleToken(committee)), 'committee'),
+    ).rejects.toMatchObject({ response: { code: 'chain_unavailable' } });
+  });
+
+  it('never issues a pool or committee session through the wallet challenge', () => {
+    expect(
+      governanceLoginSchema.safeParse({ ...proof(drep), role: 'spo' }).success,
+    ).toBe(false);
+    expect(
+      governanceIdentitySchema.safeParse({ role: 'committee', credential: 'x' })
+        .success,
+    ).toBe(false);
+  });
 });

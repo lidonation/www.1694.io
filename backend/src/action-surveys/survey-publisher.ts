@@ -12,6 +12,7 @@ import {
   providerInputs,
 } from '../voting-center-fees/platform-wallet';
 import { inputRef } from '../voting-center-fees/fee-transaction';
+import { RESERVING_FEE_INPUTS } from '../voting-center-fees/fees.contract';
 import { activeActions, assignments } from './action-survey.store';
 import { LOCK_ACTION_SURVEYS } from './action-surveys.contract';
 import { chainTip } from './action-surveys.service';
@@ -161,7 +162,7 @@ export class SurveyPublisher {
       await db.query('SELECT pg_advisory_xact_lock(1694, 575)');
       const reserved: { fee_inputs: string[] }[] = await db.query(
         `SELECT fee_inputs FROM voting_center_fee_transaction
-        WHERE mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed') AND expires_slot >= $1 AND fee_inputs && $2::text[]`,
+        WHERE ${RESERVING_FEE_INPUTS} AND expires_slot >= $1 AND fee_inputs && $2::text[]`,
         [latest.slot, inputs.map((input) => inputRef(input.input()))],
       );
       const busy = new Set(reserved.flatMap((r) => r.fee_inputs));

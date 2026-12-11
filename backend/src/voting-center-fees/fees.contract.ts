@@ -29,7 +29,8 @@ export const feeChoiceSchema = z.strictObject({
 });
 export const feeSubmissionSchema = z.strictObject({
   txHash: z.string().regex(/^[0-9a-f]{64}$/),
-  walletCbor: hex(65536),
+  /** Absent only for a sponsored pool or committee vote, whose one signature is kept on 1694.io. */
+  walletCbor: hex(65536).optional(),
 });
 export type FeeChoice = z.infer<typeof feeChoiceSchema>;
 export type FeeSubmission = z.infer<typeof feeSubmissionSchema>;
@@ -48,6 +49,12 @@ export interface FeeDraft {
   mode: FeeChoice['mode'];
   feeLovelace: string;
 }
+
+/**
+ * Sponsored transactions that hold platform inputs: submitted ones, and pool or
+ * committee drafts kept while their signature is collected (spec 24 §5.3).
+ */
+export const RESERVING_FEE_INPUTS = `mode = 'sponsored' AND (state IN ('pending', 'submitted', 'confirmed') OR (state = 'draft' AND offline_signer IS NOT NULL))`;
 
 export function feeError(code: string, status = 400): never {
   throw new HttpException({ code, message: code }, status);

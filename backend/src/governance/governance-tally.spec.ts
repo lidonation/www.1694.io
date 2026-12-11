@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { calculateTally } from './governance-tally';
+import {
+  bodyMayVote,
+  calculateTally,
+  securityRelevance,
+} from './governance-tally';
 import type {
   TallyAction,
   TallyContext,
@@ -523,5 +527,52 @@ describe('shared governance tally contract', () => {
     expect(calculateTally(action('unknown'), [], context).votingBodies).toEqual(
       [],
     );
+  });
+});
+
+describe('who may vote on each action type (spec 25 §7.1)', () => {
+  it.each([
+    ['no_confidence', true, false],
+    ['new_committee', true, false],
+    ['new_constitution', false, true],
+    ['hard_fork_initiation', true, true],
+    ['treasury_withdrawals', false, true],
+    ['info_action', true, true],
+  ])('%s: pool %s, committee %s', (type, spo, committee) => {
+    expect(bodyMayVote('spo', type, securityRelevance(type, null))).toBe(spo);
+    expect(bodyMayVote('committee', type, securityRelevance(type, null))).toBe(
+      committee,
+    );
+    expect(bodyMayVote('drep', type, false)).toBe(true);
+  });
+
+  it('lets a pool vote on a parameter change only when it touches the security group', () => {
+    const change = (update: Record<string, unknown>) =>
+      securityRelevance('parameter_change', {
+        tag: 'ParameterChange',
+        contents: [null, update, null],
+      });
+    expect(
+      bodyMayVote('spo', 'parameter_change', change({ maxTxSize: 16384 })),
+    ).toBe(true);
+    expect(
+      bodyMayVote('spo', 'parameter_change', change({ committeeMinSize: 7 })),
+    ).toBe(false);
+    expect(
+      bodyMayVote('spo', 'parameter_change', change({ notAParameter: 1 })),
+    ).toBeNull();
+    expect(
+      bodyMayVote(
+        'spo',
+        'parameter_change',
+        securityRelevance('parameter_change', null),
+      ),
+    ).toBeNull();
+    expect(bodyMayVote('committee', 'parameter_change', null)).toBe(true);
+  });
+
+  it('refuses an unknown action type to every body', () => {
+    expect(bodyMayVote('spo', 'unknown', false)).toBe(false);
+    expect(bodyMayVote('committee', 'unknown', false)).toBe(false);
   });
 });

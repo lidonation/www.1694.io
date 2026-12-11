@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { DataSource } from 'typeorm';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
-import { feeError, SPONSORED_LIMIT } from './fees.contract';
+import {
+  feeError,
+  RESERVING_FEE_INPUTS,
+  SPONSORED_LIMIT,
+} from './fees.contract';
 import type { FeeDraft } from './fees.contract';
 
 type State = 'draft' | 'pending' | 'submitted' | 'confirmed' | 'rejected';
@@ -14,7 +18,17 @@ export interface FeeRow {
   fee_inputs: string[];
   state: State;
   platform_key: string | null;
+  offline_signer: string | null;
+  offline_witness: string | null;
 }
+export type HeldRow = FeeRow & { tx_hash: string };
+type KeptDraft = FeeDraft & {
+  walletSigners: string[];
+  feeInputs: string[];
+  offlineSigner?: string;
+};
+
+const COLUMNS = `mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key, offline_signer, offline_witness`;
 
 @Injectable()
 export class FeeStore {
@@ -34,34 +48,43 @@ export class FeeStore {
     return row.count;
   }
 
-  async reserved(inputs: string[], slot: number): Promise<Set<string>> {
+  /** Inputs held by others; `replacing`'s own held drafts are free, since its new plan replaces them. */
+  async reserved(
+    inputs: string[],
+    slot: number,
+    replacing?: GovernanceIdentity,
+  ): Promise<Set<string>> {
     const rows: { fee_inputs: string[] }[] = await this.db.query(
       `
       SELECT fee_inputs FROM voting_center_fee_transaction
-      WHERE mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed') AND expires_slot > $1 AND fee_inputs && $2::text[]
+      WHERE ${RESERVING_FEE_INPUTS} AND expires_slot > $1 AND fee_inputs && $2::text[]
+        AND NOT (state = 'draft' AND role IS NOT DISTINCT FROM $3::text AND credential IS NOT DISTINCT FROM $4::text)
       UNION ALL SELECT fee_inputs FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[]
     `,
-      [slot, inputs],
+      [slot, inputs, replacing?.role ?? null, replacing?.credential ?? null],
     );
     return new Set(rows.flatMap((row) => row.fee_inputs));
   }
 
-  async save(
-    identity: GovernanceIdentity,
-    draft: FeeDraft & { walletSigners: string[]; feeInputs: string[] },
-    slot: number,
-    ttl: number,
-    platformKey?: string,
-  ) {
-    await this.db.query(
+  private dropExpiredDrafts(slot: number) {
+    return this.db.query(
       `DELETE FROM voting_center_fee_transaction WHERE state = 'draft' AND expires_slot <= $1`,
       [slot],
     );
-    await this.db.query(
+  }
+
+  private insert(
+    manager: Pick<DataSource, 'query'>,
+    identity: GovernanceIdentity,
+    draft: KeptDraft,
+    ttl: number,
+    platformKey?: string,
+  ) {
+    return manager.query(
       `
       INSERT INTO voting_center_fee_transaction
-        (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (tx_hash) DO NOTHING
+        (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key, offline_signer)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (tx_hash) DO NOTHING
     `,
       [
         draft.txHash,
@@ -73,20 +96,109 @@ export class FeeStore {
         draft.walletSigners,
         draft.feeInputs,
         platformKey ?? null,
+        draft.offlineSigner ?? null,
       ],
     );
+  }
+
+  async save(
+    identity: GovernanceIdentity,
+    draft: KeptDraft,
+    slot: number,
+    ttl: number,
+    platformKey?: string,
+  ) {
+    if (draft.offlineSigner)
+      throw new Error('A held draft is kept with replaceHeld');
+    await this.dropExpiredDrafts(slot);
+    await this.insert(this.db, identity, draft, ttl, platformKey);
+  }
+
+  /**
+   * Replaces this credential's unsent pool or committee transactions with a new
+   * plan in one step, so the earlier plan stays when any new transaction cannot
+   * be kept. A sponsored held draft reserves its platform inputs for days, so
+   * none of them may be reserved by anything else.
+   */
+  async replaceHeld(
+    identity: GovernanceIdentity,
+    drafts: readonly (KeptDraft & { offlineSigner: string; ttl: number })[],
+    slot: number,
+    platformKey?: string,
+  ) {
+    await this.dropExpiredDrafts(slot);
+    await this.db.transaction(async (manager) => {
+      await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);
+      await manager.query(
+        `
+        DELETE FROM voting_center_fee_transaction
+        WHERE role = $1 AND credential = $2 AND state = 'draft' AND offline_signer IS NOT NULL
+      `,
+        [identity.role, identity.credential],
+      );
+      const inputs = drafts.flatMap((draft) =>
+        draft.mode === 'sponsored' ? draft.feeInputs : [],
+      );
+      if (inputs.length) {
+        const conflicts: unknown[] = await manager.query(
+          `
+          SELECT 1 FROM voting_center_fee_transaction
+          WHERE ${RESERVING_FEE_INPUTS} AND expires_slot > $1 AND fee_inputs && $2::text[]
+          UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
+        `,
+          [slot, inputs],
+        );
+        if (conflicts.length) return feeError('sponsorship_unavailable', 409);
+      }
+      for (const draft of drafts)
+        await this.insert(manager, identity, draft, draft.ttl, platformKey);
+    });
   }
 
   async find(identity: GovernanceIdentity, hash: string): Promise<FeeRow> {
     const [row]: FeeRow[] = await this.db.query(
       `
-      SELECT mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key FROM voting_center_fee_transaction
+      SELECT ${COLUMNS} FROM voting_center_fee_transaction
       WHERE tx_hash = $1 AND role = $2 AND credential = $3
     `,
       [hash, identity.role, identity.credential],
     );
     if (!row) return feeError('fee_transaction_not_found', 404);
     return row;
+  }
+
+  /** Kept pool or committee transactions still valid or already sent, newest first, bounded. */
+  async held(identity: GovernanceIdentity, slot: number): Promise<HeldRow[]> {
+    return this.db.query(
+      `
+      SELECT tx_hash, ${COLUMNS} FROM voting_center_fee_transaction
+      WHERE role = $1 AND credential = $2 AND offline_signer IS NOT NULL
+        AND (state <> 'draft' OR expires_slot > $3)
+      ORDER BY expires_slot DESC, tx_hash
+      LIMIT 50
+    `,
+      [identity.role, identity.credential, slot],
+    );
+  }
+
+  /** Keeps a verified offline witness; false when the draft is gone, already sent or already signed. */
+  async keepWitness(
+    identity: GovernanceIdentity,
+    hash: string,
+    witness: string,
+  ): Promise<boolean> {
+    const [{ count }]: { count: number }[] = await this.db.query(
+      `
+      WITH kept AS (
+        UPDATE voting_center_fee_transaction SET offline_witness = $4
+        WHERE tx_hash = $1 AND role = $2 AND credential = $3 AND state = 'draft'
+          AND offline_signer IS NOT NULL AND offline_witness IS NULL
+        RETURNING 1
+      ) SELECT count(*)::int AS count FROM kept
+    `,
+      [hash, identity.role, identity.credential, witness],
+    );
+    return count === 1;
   }
 
   async beginSubmission(
@@ -121,10 +233,10 @@ export class FeeStore {
         const conflicts: unknown[] = await manager.query(
           `
           SELECT 1 FROM voting_center_fee_transaction
-          WHERE mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed') AND expires_slot > $1 AND fee_inputs && $2::text[]
+          WHERE ${RESERVING_FEE_INPUTS} AND tx_hash <> $3 AND expires_slot > $1 AND fee_inputs && $2::text[]
           UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
         `,
-          [slot, row.fee_inputs],
+          [slot, row.fee_inputs, hash],
         );
         if (conflicts.length) return feeError('sponsorship_unavailable', 409);
       }

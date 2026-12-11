@@ -31,7 +31,8 @@ const graceOpen = (action: GatewayAction, now = Date.now()) =>
   action.submitted_at !== null &&
   new Date(action.submitted_at).getTime() + GRACE_MS > now;
 
-const isOpen = (action: GatewayAction, epoch: number) =>
+/** Open for voting at `epoch`: not yet expired, ratified, enacted or dropped. */
+export const isOpen = (action: GatewayAction, epoch: number) =>
   action.expiration !== null &&
   action.expiration >= epoch &&
   action.ratified_epoch === null &&

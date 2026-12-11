@@ -9,6 +9,7 @@ import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Cip179Surveys1796425200000 } from '../migrations/1796425200000-Cip179Surveys';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
+import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
 import type {
   ActionAnchor,
@@ -111,6 +112,7 @@ beforeAll(async () => {
   try {
     await new Cip179Surveys1796425200000().up(runner);
     await new VotingCenterFees1796425300000().up(runner);
+    await new RoleVoteSigning1796426200000().up(runner);
     await new ActionSurveys1796425400000().up(runner);
   } finally {
     await runner.release();

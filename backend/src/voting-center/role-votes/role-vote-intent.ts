@@ -1,0 +1,94 @@
+import * as C from '@emurgo/cardano-serialization-lib-nodejs';
+import type { OfflineVoterRole } from '../../auth/governance-session.contract';
+import type { VotingIntent } from '../../voting-center-fees/fees.contract';
+import type { RoleVote, RoleVoteTransaction } from './role-vote.contract';
+
+const kinds = {
+  yes: C.VoteKind.Yes,
+  no: C.VoteKind.No,
+  abstain: C.VoteKind.Abstain,
+};
+const choices = new Map<C.VoteKind, RoleVote['choice']>([
+  [C.VoteKind.Yes, 'yes'],
+  [C.VoteKind.No, 'no'],
+  [C.VoteKind.Abstain, 'abstain'],
+]);
+
+export function roleVoter(role: OfflineVoterRole, key: C.Ed25519KeyHash) {
+  return role === 'spo'
+    ? C.Voter.new_stake_pool_key_hash(key)
+    : C.Voter.new_constitutional_committee_hot_credential(
+        C.Credential.from_keyhash(key),
+      );
+}
+
+/**
+ * Votes only: a pool or committee member answers no survey here (#648). The
+ * voting procedure itself makes the ledger require the role key's witness.
+ */
+export function roleVoteIntent(
+  role: OfflineVoterRole,
+  key: C.Ed25519KeyHash,
+  votes: readonly RoleVote[],
+): VotingIntent {
+  const builder = C.VotingBuilder.new();
+  const voter = roleVoter(role, key);
+  for (const { action, choice, rationale } of votes) {
+    const [hash, index] = action.split('#');
+    builder.add(
+      voter,
+      C.GovernanceActionId.new(C.TransactionHash.from_hex(hash), Number(index)),
+      rationale
+        ? C.VotingProcedure.new_with_anchor(
+            kinds[choice],
+            C.Anchor.new(
+              C.URL.new(rationale.url),
+              C.AnchorDataHash.from_hex(rationale.hash),
+            ),
+          )
+        : C.VotingProcedure.new(kinds[choice]),
+    );
+  }
+  return { role, votes: builder, requireExplicitSigner: false };
+}
+
+/** The votes a kept body carries, read back from the body itself for "see what you sign". */
+export function bodyVotes(
+  tx: C.FixedTransaction,
+): RoleVoteTransaction['votes'] {
+  const procedures = tx.body().voting_procedures();
+  const voters = procedures?.get_voters();
+  if (!procedures || voters?.len() !== 1) return [];
+  const voter = voters.get(0);
+  const ids = procedures.get_governance_action_ids_by_voter(voter);
+  return Array.from({ length: ids.len() }, (_, i) => {
+    const id = ids.get(i);
+    const procedure = procedures.get(voter, id);
+    const choice = procedure && choices.get(procedure.vote_kind());
+    if (!choice) throw new Error('Kept body carries an unreadable vote');
+    const anchor = procedure.anchor();
+    return {
+      action: `${id.transaction_id().to_hex()}#${id.index()}`,
+      choice,
+      rationale: anchor
+        ? { url: anchor.url().url(), hash: anchor.anchor_data_hash().to_hex() }
+        : null,
+    };
+  });
+}
+
+/**
+ * The last slot this transaction may be valid for: 48 hours on (spec 24 §5.3),
+ * cut to the earliest close among its actions. Post-Byron slots last one
+ * second on every network 1694.io serves. Null when the window is already shut.
+ */
+export function heldValidity(
+  tip: { slot: number; time: number },
+  earliestCloseMs: number,
+  windowSeconds: number,
+): number | null {
+  const close =
+    tip.slot + Math.floor((earliestCloseMs - tip.time * 1000) / 1000);
+  const ttl = Math.min(tip.slot + windowSeconds, close);
+  return ttl > tip.slot ? ttl : null;
+}
