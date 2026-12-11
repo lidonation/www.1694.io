@@ -1,6 +1,7 @@
 import type * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import {
   DREP,
+  COMMITTEE_MEMBER,
   type SurveyAssignment,
 } from '../../action-surveys/action-surveys.contract';
 import { cip179ResponseMetadata } from '../delegator-signal-metadata';
@@ -20,13 +21,14 @@ export function scriptVoteSurvey(
   choice: VoteDraftRequest['choice'],
   survey: SurveyAssignment | null,
   rationale: VoteDraftRequest['rationale'],
+  role: typeof DREP | typeof COMMITTEE_MEMBER = DREP,
 ): ScriptVoteSurvey {
   if (!survey) return { proof: 'none' };
   if (kind === 'plutus' && survey.source !== 'linked')
     return { proof: 'unavailable' };
   return {
     proof: survey.source === 'linked' ? 'vote-binding' : 'required-signers',
-    metadata: cip179ResponseMetadata(DREP, { scriptHash }, [
+    metadata: cip179ResponseMetadata(role, { scriptHash }, [
       {
         txHash: survey.txHash,
         index: survey.index,

@@ -1,9 +1,11 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 
 export interface NativeVoteWitnessInput {
+  /** Expected chain-resolved voter kind. Existing DRep callers keep their default. */
+  voterRole?: 'drep' | 'committee';
   /** Canonical transaction retained by the builder, never a body from a wallet. */
   unsignedTx: string;
-  /** Hash of the DRep's chain-resolved native script. */
+  /** Hash of the voter's chain-resolved native script. */
   scriptHash: string;
   /** Current slot from the chain gateway for this transaction's network. */
   tipSlot: number;
@@ -71,6 +73,7 @@ function satisfiesScript(
 /** Validate native vote progress only. The caller still owns authorisation,
  * draft/version checks, input liveness, fee policy and the submission lock. */
 export function collectNativeVoteWitnesses({
+  voterRole = 'drep',
   unsignedTx,
   scriptHash,
   tipSlot,
@@ -86,9 +89,13 @@ export function collectNativeVoteWitnesses({
   const votes = body.voting_procedures();
   const voters = votes?.get_voters();
   const voter = voters?.len() === 1 ? voters.get(0) : undefined;
+  let credential: C.Credential | undefined;
+  if (voterRole === 'committee')
+    credential = voter?.to_constitutional_committee_hot_credential();
+  else if (voterRole === 'drep') credential = voter?.to_drep_credential();
   if (
     !voter ||
-    voter.to_drep_credential()?.to_scripthash()?.to_hex() !== scriptHash ||
+    credential?.to_scripthash()?.to_hex() !== scriptHash ||
     votes.get_governance_action_ids_by_voter(voter).len() !== 1 ||
     scripts?.len() !== 1 ||
     scripts.get(0).hash().to_hex() !== scriptHash ||
