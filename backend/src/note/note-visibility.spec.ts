@@ -6,7 +6,7 @@ vi.mock('../common/profile-owner', () => ({
 }));
 
 import { ownedProfileIds } from '../common/profile-owner';
-import { resolveNoteReader } from './note-visibility';
+import { resolveNoteReader, resolveNoteVisibility } from './note-visibility';
 
 const db = { query: vi.fn(async () => []) } as unknown as DataSource;
 
@@ -30,5 +30,19 @@ describe('resolveNoteReader', () => {
       delegatedDrepIds: [],
       delegationCheckFailed: true,
     });
+  });
+});
+
+describe('resolveNoteVisibility', () => {
+  it('keeps owner notes on the timeline when the delegation lookup fails', async () => {
+    const timelineDb = {
+      query: vi.fn(async (sql: string) => {
+        if (sql.includes('drep_delegators')) throw new Error('db timeout');
+        return [{ id: 7 }];
+      }),
+    } as unknown as DataSource;
+    await expect(
+      resolveNoteVisibility(timelineDb, ['drep1owned'], 'stake1owner'),
+    ).resolves.toEqual(['everyone', 'delegators', 'myself']);
   });
 });

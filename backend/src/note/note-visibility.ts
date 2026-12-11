@@ -105,7 +105,8 @@ export async function resolveNoteVisibility(
   sessionStakeKey?: string,
 ): Promise<string[]> {
   const reader = await resolveNoteReader(db, sessionStakeKey);
-  if (!sessionStakeKey || reader.delegationCheckFailed)
+  // A failed delegation lookup withholds delegator notes only; ownership still counts.
+  if (!reader.ownedDrepIds.length && !reader.delegatedDrepIds.length)
     return allowedVisibilities(false, false);
   try {
     const profiles = await db.query<{ id: number }[]>(
