@@ -33,7 +33,7 @@ function fixture() {
   const db = {};
   const http = { get: vi.fn(), post: vi.fn() };
   const service = new BudgetInteractionService(
-    db as unknown as DataSource,
+    db as DataSource,
     http as unknown as HttpService,
     new ConfigService({ CARDANO_NETWORK: 'preview' }),
     {
