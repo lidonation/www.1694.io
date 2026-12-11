@@ -17,6 +17,10 @@ import { ReactionRepository } from 'src/repository/voltaire/reactions.repository
 import type { GetAllNotesQuery } from './note.schemas';
 import type { GlobalNotesResponse } from './global-notes.contract';
 import { stakeDelegation } from './stake-delegation';
+import { gatewayDrepProfile } from '../drep/gateway-drep-profile';
+import { drepProfileFields } from '../common/drep-profile-fields';
+import { mapBounded } from '../governance/gateway-actions';
+import { authorImageUrl } from './author-image-url';
 
 @Injectable()
 export class NoteService {
@@ -79,6 +83,7 @@ export class NoteService {
       query,
       sessionStakeKey,
     );
+    await this.nameAuthors(page.notes);
     const readerScope = createHash('sha256')
       .update(
         JSON.stringify([
@@ -94,6 +99,43 @@ export class NoteService {
       delegationCheckFailed: reader.delegationCheckFailed,
       readerScope,
     };
+  }
+
+  /** Author names and pictures come from on-chain metadata; the credential stays the fallback. */
+  private async nameAuthors(
+    notes: {
+      author: {
+        voterId: string | null;
+        displayName: string;
+        imageUrl: string | null;
+      };
+    }[],
+  ) {
+    const ids = [
+      ...new Set(
+        notes.flatMap(({ author }) => (author.voterId ? [author.voterId] : [])),
+      ),
+    ];
+    const profiles = new Map(
+      await mapBounded(ids, async (id) => {
+        const profile = await gatewayDrepProfile(this.blockfrostService, id);
+        const document =
+          profile.status === 'found' && profile.metadata.status === 'loaded'
+            ? profile.metadata.document
+            : null;
+        return [id, drepProfileFields(document)] as const;
+      }),
+    );
+    for (const { author } of notes) {
+      const fields = author.voterId ? profiles.get(author.voterId) : undefined;
+      const name =
+        typeof fields?.given_name === 'string' ? fields.given_name.trim() : '';
+      if (name) author.displayName = name;
+      const image = authorImageUrl(
+        typeof fields?.image_url === 'string' ? fields.image_url : null,
+      );
+      if (image) author.imageUrl = image;
+    }
   }
 
   async getSingleNote(

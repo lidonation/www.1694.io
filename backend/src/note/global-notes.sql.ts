@@ -42,11 +42,8 @@ SELECT jsonb_build_object(
    'publishedAt',to_char(p.published,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
    'sharing',p.visibility,'tags',COALESCE(to_jsonb(string_to_array(n.tag,',')),'[]'::jsonb),
    'author',jsonb_build_object('drepId',p."drepId",'voterId',identity.drep_bech32,
-      'displayName',COALESCE(NULLIF(btrim(CASE
-        WHEN jsonb_typeof(metadata.body->'givenName')='string' THEN metadata.body->>'givenName'
-        WHEN jsonb_typeof(metadata.body->'givenName'->'@value')='string' THEN metadata.body->'givenName'->>'@value'
-      END),''),identity.drep_bech32,p."drepId"::text),
-      'imageUrl',CASE WHEN jsonb_typeof(metadata.body->'image'->'contentUrl')='string' THEN metadata.body->'image'->>'contentUrl' END),
+      'displayName',COALESCE(identity.drep_bech32,p."drepId"::text),
+      'imageUrl',NULL),
    'fileCount',(SELECT COUNT(*)::int FROM attachment a
       WHERE (a."noteId"=p.id OR (a.parentid=p.id AND a.parententity='note'))
       AND a."commentId" IS NULL AND a."attachmentType"<>'link' AND a."deletedAt" IS NULL
@@ -57,7 +54,6 @@ SELECT jsonb_build_object(
    'responseCount',COALESCE((SELECT count FROM response_counts WHERE note_id=p.id),0)
   ) AS card FROM cards p JOIN note n ON n.id=p.id
   LEFT JOIN LATERAL (SELECT s.drep_bech32 FROM signature s WHERE s."drepId"=p."drepId" AND NULLIF(s.drep_bech32,'') IS NOT NULL ORDER BY s.id LIMIT 1) identity ON true
-  LEFT JOIN LATERAL (SELECT d.metadata->'json_metadata'->'body' AS body FROM dreps d WHERE d.drep_id=identity.drep_bech32 LIMIT 1) metadata ON true
  ) summaries),'[]'::jsonb),
  'total',(SELECT COUNT(*)::int FROM visible),
  'hasMore',(SELECT COUNT(*)>:pageSize::int FROM page),

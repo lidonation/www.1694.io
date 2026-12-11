@@ -162,3 +162,69 @@ describe('global list reader scope', () => {
     );
   });
 });
+
+describe('global list author names', () => {
+  const author = (voterId: string | null) => ({
+    drepId: 1,
+    voterId,
+    displayName: voterId ?? '1',
+    imageUrl: null,
+  });
+  const setup = (read: (id: string, resource: string) => Promise<unknown>) => {
+    const repository = {
+      resolveReader: vi.fn().mockResolvedValue({
+        ownedDrepIds: [],
+        delegatedDrepIds: [],
+        delegationCheckFailed: false,
+      }),
+      getNotesWithVisibility: vi.fn().mockResolvedValue({
+        notes: [{ author: author(DREP) }, { author: author(null) }],
+      }),
+    };
+    const chain = { readGatewayDrepProfile: vi.fn(read) };
+    return new NoteService(repository as never, null!, null!, chain as never);
+  };
+  const DREP = 'drep1y24exvddjfweyrwga7duag35hcgztlgw5jy27j35rkt6ygcq9605l';
+
+  it('names and pictures authors from their on-chain metadata', async () => {
+    const service = setup((_id, resource) =>
+      Promise.resolve(
+        resource === 'detail'
+          ? {
+              drep_id: DREP,
+              hex: '22ab9331ad925d920dc8ef9bcea234be1025fd0ea488af4a341d97a223',
+              amount: '0',
+              active: true,
+              retired: false,
+              has_script: false,
+            }
+          : {
+              drep_id: DREP,
+              url: 'https://example.test/m.jsonld',
+              hash: 'a'.repeat(64),
+              json_metadata: {
+                body: {
+                  givenName: 'Ada',
+                  image: { contentUrl: 'https://example.test/a.png' },
+                },
+              },
+            },
+      ),
+    );
+    const { notes } = await service.getAllNotes();
+    expect(notes[0].author).toMatchObject({
+      displayName: 'Ada',
+      imageUrl: 'https://example.test/a.png',
+    });
+    expect(notes[1].author).toMatchObject({ displayName: '1' });
+  });
+
+  it('keeps the credential as the name when the gateway cannot answer', async () => {
+    const service = setup(() => Promise.reject(new Error('offline')));
+    const { notes } = await service.getAllNotes();
+    expect(notes[0].author).toMatchObject({
+      displayName: DREP,
+      imageUrl: null,
+    });
+  });
+});
