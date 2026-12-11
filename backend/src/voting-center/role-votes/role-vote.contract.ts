@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { actionRef } from '../../action-surveys/action-surveys.contract';
+import {
+  actionRef,
+  surveyReference,
+  type SurveyReference,
+} from '../../action-surveys/action-surveys.contract';
 import { voteDraftRequest } from '../drep-vote.contract';
 
 const hex = (bytes: number) =>
@@ -13,7 +17,7 @@ const uniqueActions = (votes: { action: string }[]) =>
 
 const roleVote = voteDraftRequest
   .pick({ choice: true, rationale: true })
-  .extend({ action: actionRef });
+  .extend({ action: actionRef, includeSurvey: z.boolean().optional() });
 const votes = z
   .array(roleVote)
   .min(1)
@@ -26,6 +30,11 @@ export const roleVotePlanRequest = voteDraftRequest
   .extend({ votes });
 /** The split the voter reviewed; a build whose split differs is refused, never signed. */
 export const roleVoteBuildRequest = roleVotePlanRequest.extend({
+  votes: z
+    .array(roleVote.extend({ survey: surveyReference.nullable().optional() }))
+    .min(1)
+    .max(100)
+    .refine(uniqueActions, 'Duplicate actions'),
   groups: z.array(z.array(actionRef).min(1).max(100)).min(1).max(100),
 });
 
@@ -75,7 +84,8 @@ export type RoleVoteRefusal =
   | 'witness_refused'
   | 'role_vote_expired'
   | 'role_cannot_vote_on_action'
-  | 'role_vote_plan_changed';
+  | 'role_vote_plan_changed'
+  | 'vote_survey_changed';
 
 /** `ready`: every signature is kept and the send did not go through; sending again is safe. */
 export type RoleVoteState =
@@ -107,3 +117,8 @@ export interface RoleVoteTransaction {
   };
   commands: { sign: string; txid: string; witness: string };
 }
+
+/** The review dialog shows the target, an opt-out, or the D13 unavailable notice. */
+export type RoleSurveyReview =
+  | { surveyStatus: 'included'; survey: SurveyReference }
+  | { surveyStatus: 'unavailable' | 'opted_out'; survey: null };

@@ -29,10 +29,29 @@ import {
   type RoleVoteBuildRequest,
   type RoleVotePlanRequest,
   type RoleVoteSignature,
+  type RoleSurveyReview,
   type RoleVoteState,
   type RoleVoteTransaction,
 } from './role-vote.contract';
-import { bodyVotes, heldValidity, roleVoteIntent } from './role-vote-intent';
+import {
+  bodyVotes,
+  heldValidity,
+  roleVoteIntent,
+  type ResolvedRoleVote,
+} from './role-vote-intent';
+
+function surveyReview({
+  includeSurvey,
+  survey,
+}: ResolvedRoleVote): RoleSurveyReview {
+  if (!survey)
+    return {
+      surveyStatus: includeSurvey === false ? 'opted_out' : 'unavailable',
+      survey: null,
+    };
+  const { txHash, index, source } = survey;
+  return { surveyStatus: 'included', survey: { txHash, index, source } };
+}
 
 type Tip = { slot: number; time: number };
 type Kept = Pick<
@@ -155,7 +174,26 @@ export class RoleVoteService {
         (closes.get(a.action) ?? 0) - (closes.get(b.action) ?? 0) ||
         a.action.localeCompare(b.action),
     );
-    return { votes: sorted, closes };
+    const requested = new Set(
+      votes
+        .filter((vote) => vote.includeSurvey !== false)
+        .map((vote) => vote.action),
+    );
+    const selected = requested.size
+      ? await this.surveys.roleAssignments(
+          epoch,
+          open
+            .filter(({ ref }) => requested.has(ref))
+            .map(({ action }) => action),
+        )
+      : undefined;
+    return {
+      votes: sorted.map((vote): ResolvedRoleVote => ({
+        ...vote,
+        survey: selected?.get(vote.action)?.[role] ?? null,
+      })),
+      closes,
+    };
   }
 
   /** Sized as if the credential's earlier plan were gone, since a build replaces it. */
@@ -185,7 +223,21 @@ export class RoleVoteService {
 
   async plan(request: Request, input: RoleVotePlanRequest) {
     const { groups } = await this.pack(request, input);
-    return { groups };
+    return {
+      groups: groups.map((group) => ({
+        ...group,
+        votes: group.votes.map((vote) => {
+          const { action, choice, rationale, includeSurvey } = vote;
+          return {
+            action,
+            choice,
+            rationale,
+            includeSurvey,
+            ...surveyReview(vote),
+          };
+        }),
+      })),
+    };
   }
 
   /**
@@ -204,6 +256,19 @@ export class RoleVoteService {
     );
     if (JSON.stringify(split) !== JSON.stringify(input.groups))
       return feeError('role_vote_plan_changed', 409);
+    const reviewed = new Map(
+      input.votes.map(({ action, survey }) => [action, survey]),
+    );
+    for (const vote of groups.flatMap(({ votes }) => votes)) {
+      const prior = reviewed.get(vote.action);
+      const { survey } = vote;
+      if (
+        prior?.txHash !== survey?.txHash ||
+        prior?.index !== survey?.index ||
+        prior?.source !== survey?.source
+      )
+        return feeError('vote_survey_changed', 409);
+    }
     const { tip } = prepared;
     if (tip.time === undefined) return feeError('chain_unavailable', 503);
     const now = { slot: tip.slot, time: tip.time };
@@ -247,7 +312,20 @@ export class RoleVoteService {
         now,
       ),
     );
-    return { transactions };
+    return {
+      transactions: transactions.map((tx, i) => {
+        const surveys = new Map(
+          groups[i].votes.map((vote) => [vote.action, surveyReview(vote)]),
+        );
+        return {
+          ...tx,
+          votes: tx.votes.map((vote) => ({
+            ...vote,
+            ...surveys.get(vote.action),
+          })),
+        };
+      }),
+    };
   }
 
   async list(request: Request) {

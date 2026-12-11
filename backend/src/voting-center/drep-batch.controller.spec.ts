@@ -56,6 +56,8 @@ function setup(remaining: number | undefined = 10, perGroup = 2) {
                   options: { yes: 2, no: 1, abstain: 0 },
                 },
           stakeholder: null,
+          spo: null,
+          committee: null,
         })),
       ),
     );

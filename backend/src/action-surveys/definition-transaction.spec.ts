@@ -57,6 +57,12 @@ test('one signed transaction preserves definition indices and hashes the exact I
   expect(batch.len()).toBe(3);
   for (const [i, doc] of documents.entries()) {
     const definition = batch.get(i).as_map();
+    const roles = definition.get_i32(4).as_list();
+    expect(
+      Array.from({ length: roles.len() }, (_, i) =>
+        roles.get(i).as_int().as_i32(),
+      ),
+    ).toEqual([0, 1, 2, 3]);
     expect(definition.get_i32(5).as_int().as_i32()).toBe(i + 10);
     expect(
       definition.get_i32(8).as_list().get(0).as_list().get(0).as_text(),

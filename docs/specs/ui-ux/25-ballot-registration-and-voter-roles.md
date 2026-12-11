@@ -1,5 +1,12 @@
 # 25 — The ballot, DRep registration, and voting for stake pools and committee members
 
+| Field | Reference |
+|---|---|
+| Ticket | [Role survey answers, #648](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/issues/648) for the section 7.5 Review API addition |
+| Status | Draft for review. The API is implemented; role-vote dialog integration and Preview index acceptance remain unverified. |
+| Code baseline | Section 7.5 Review API checked 11 December 2026 against `feat/648-role-vote-surveys` at `3de09bcf`; the original design baseline below is unchanged. |
+| Design source | Spec 25 section 7.5 and the review boards linked from #648; no new design decision is introduced by this API note. |
+
 Draft for review, written 10 December 2026 against `release/2.0.0` at `29d350a61`. Requested by Darlington on 10 December 2026. Risks R3 and R4 (section 11) updated 11 December 2026 against `release/2.0.0` at `3615c5b1`, with the build of [#645](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/issues/645). No design ticket exists yet; one is proposed in section 12.
 
 It amends [spec 20](20-voting-center-drep.md) (section 10, the vote dialog; section 11, voting on several actions), [spec 19](19-voting-center.md) (section 2, who votes; section 3, who may signal; section 4, the roles our own survey admits; section 7, fees; section 9, sentiment), [spec 21](21-voting-center-delegator.md) (the signal screen names the pool as well as the DRep), [spec 01](01-redesign-brief.md) ("What stays on 1694.io and what opens GovTool") and [`voting-center-role-sign-in.md`](../voting-center-role-sign-in.md) (two new roles). It builds on [spec 24](24-voting-center-team-and-script-dreps.md) (section 6, collecting signatures) and [spec 06](06-profiles-and-metadata.md) (the metadata a registration can carry).
@@ -186,6 +193,8 @@ A committee hot credential that is a script (several signers) uses spec 24's col
 **The survey answer.** A pool's or committee member's vote carries their answer to the action's survey in the same transaction, exactly as a DRep's does (spec 19, section 6): one label 17 payload, role Stake pool or Committee member, the same choice and the same rationale. "Also answer the action's survey with the same choice" is ticked by default and can be unticked per vote. It needs no extra signature: for a linked survey the vote itself is the proof; for a pinned survey or our own, the cold or hot key's hash is added to the required signers, and the vote already needs that signature.
 
 **Which survey.** The rule of spec 19 section 4 applies with the voter's role in place of DRep. Our own surveys admit four roles from this release: DRep, Stake pool, Committee member and Stakeholder. When the action's survey does not admit the voter's role, they answer ours, and the page says which survey the answer went to. For actions that are live at release with one of our earlier two-role surveys, a second survey of ours is published once for the two new roles.
+
+**Review API.** `POST /voting-center/role-votes/plan` takes `includeSurvey` per vote (defaults to true). Each returned vote has `surveyStatus` (`included`, `opted_out`, or `unavailable`) and `survey` (the transaction hash, index and source, or `null`). When building, echo `survey` on each vote, but not `surveyStatus`. A changed target returns `vote_survey_changed` (409): get and show a fresh plan before building again. The build response echoes the destination. The role-vote dialog should distinguish opt-out from the D13 unavailable notice rather than treating both as missing data.
 
 **A pool's sentiment panel.** The same panel as a DRep's (spec 20, section 7), measured on the pool's delegators who may signal: answers from stake credentials delegated to that pool and to a DRep, by headcount and by stake, against those delegators and their stake, live while the survey is open and the snapshot at its end epoch after. Under the base line the panel says how many of the pool's delegators are left out and why: "312 of your pool's 1,204 delegators are not delegated to a DRep and cannot signal". Participation, the confidence label, the three flags and the trend follow spec 20 section 7.1 unchanged, with "delegators to your pool" in the words. A delegator who moves pool takes their signal with them, as with DReps.
 

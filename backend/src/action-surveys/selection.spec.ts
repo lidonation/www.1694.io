@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { choose, mapChoices } from './selection';
+import { choose, chooseRole, mapChoices } from './selection';
 
 const mapping = { question: 2, options: { yes: 2, no: 0, abstain: 1 } };
 const linked = { ...mapping, txHash: 'linked', index: 0, roles: [0, 3] };
@@ -26,4 +26,20 @@ test('keeps DRep-only links while Stakeholders wait for their own survey', () =>
     drep: { source: 'linked' },
     stakeholder: { source: 'platform' },
   });
+});
+
+test('selects by role and uses the platform fallback when an action link excludes it', () => {
+  const roles = { ...platform, roles: [1, 2] };
+  expect(chooseRole(1, linked, pinned, roles)).toMatchObject({
+    txHash: 'platform',
+    source: 'platform',
+  });
+  expect(chooseRole(1, null, { ...pinned, roles: [1] }, roles)).toMatchObject({
+    txHash: 'pinned',
+    source: 'pinned',
+  });
+  expect(chooseRole(2, { ...linked, roles: [2] }, pinned, roles)).toMatchObject(
+    { txHash: 'linked', source: 'linked' },
+  );
+  expect(chooseRole(1, linked, pinned, null)).toBeNull();
 });

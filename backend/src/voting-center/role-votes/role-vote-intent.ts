@@ -1,6 +1,16 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import type { OfflineVoterRole } from '../../auth/governance-session.contract';
 import type { VotingIntent } from '../../voting-center-fees/fees.contract';
+import {
+  STAKE_POOL,
+  COMMITTEE_MEMBER,
+  type SurveyAssignment,
+} from '../../action-surveys/action-surveys.contract';
+import { feeError } from '../../voting-center-fees/fees.contract';
+import {
+  cip179ResponseMetadata,
+  type ResolvedStakeholderSignal,
+} from '../delegator-signal-metadata';
 import type { RoleVote, RoleVoteTransaction } from './role-vote.contract';
 
 const kinds = {
@@ -22,18 +32,20 @@ export function roleVoter(role: OfflineVoterRole, key: C.Ed25519KeyHash) {
       );
 }
 
-/**
- * Votes only: a pool or committee member answers no survey here (#648). The
- * voting procedure itself makes the ledger require the role key's witness.
- */
+export type ResolvedRoleVote = RoleVote & { survey: SurveyAssignment | null };
+
+/** A linked answer is proved by the vote; standalone answers name the same signing key. */
 export function roleVoteIntent(
   role: OfflineVoterRole,
   key: C.Ed25519KeyHash,
-  votes: readonly RoleVote[],
+  votes: readonly ResolvedRoleVote[],
 ): VotingIntent {
   const builder = C.VotingBuilder.new();
   const voter = roleVoter(role, key);
-  for (const { action, choice, rationale } of votes) {
+  const responses: ResolvedStakeholderSignal[] = [];
+  const seen = new Set<string>();
+  let requireExplicitSigner = false;
+  for (const { action, choice, rationale, survey } of votes) {
     const [hash, index] = action.split('#');
     builder.add(
       voter,
@@ -48,8 +60,34 @@ export function roleVoteIntent(
           )
         : C.VotingProcedure.new(kinds[choice]),
     );
+    if (survey) {
+      const ref = `${survey.txHash}#${survey.index}`;
+      if (seen.has(ref)) return feeError('batch_duplicate_survey', 422);
+      seen.add(ref);
+      responses.push({
+        txHash: survey.txHash,
+        index: survey.index,
+        question: survey.question,
+        option: survey.options[choice],
+        note: rationale
+          ? { uri: rationale.url, hash: rationale.hash }
+          : undefined,
+      });
+      requireExplicitSigner ||= survey.source !== 'linked';
+    }
   }
-  return { role, votes: builder, requireExplicitSigner: false };
+  return {
+    role,
+    votes: builder,
+    requireExplicitSigner,
+    metadata: responses.length
+      ? cip179ResponseMetadata(
+          role === 'spo' ? STAKE_POOL : COMMITTEE_MEMBER,
+          key,
+          responses,
+        )
+      : undefined,
+  };
 }
 
 /** The votes a kept body carries, read back from the body itself for "see what you sign". */

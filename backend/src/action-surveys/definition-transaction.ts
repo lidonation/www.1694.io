@@ -1,6 +1,10 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { blake2bHex } from 'blakejs';
-import { CHOICES, DREP, STAKEHOLDER } from './action-surveys.contract';
+import {
+  CHOICES,
+  PLATFORM_SURVEY_ROLES,
+  type SurveyVoterRole,
+} from './action-surveys.contract';
 import {
   anchor,
   bytes,
@@ -34,23 +38,30 @@ export function presentation(action: string) {
 
 export function definitionMetadata(
   owner: string,
-  definitions: { endEpoch: number; uri: string; document: Buffer }[],
+  definitions: {
+    endEpoch: number;
+    uri: string;
+    document: Buffer;
+    roles?: readonly SurveyVoterRole[];
+  }[],
 ) {
-  const payload = definitions.map(({ endEpoch, uri, document }) => {
-    const fields = C.MetadataMap.new();
-    [
-      int(5),
-      list(int(0), bytes(owner)),
-      text(''),
-      text(''),
-      list(int(DREP), int(STAKEHOLDER)),
-      int(endEpoch),
-      list(int(0)),
-      list(list(int(1), text(''), int(CHOICES.length), int(1))),
-      anchor(uri, blake2bHex(document, undefined, 32)),
-    ].forEach((value, i) => fields.insert_i32(i, value));
-    return C.TransactionMetadatum.new_map(fields);
-  });
+  const payload = definitions.map(
+    ({ endEpoch, uri, document, roles = PLATFORM_SURVEY_ROLES }) => {
+      const fields = C.MetadataMap.new();
+      [
+        int(5),
+        list(int(0), bytes(owner)),
+        text(''),
+        text(''),
+        list(...roles.map(int)),
+        int(endEpoch),
+        list(int(0)),
+        list(list(int(1), text(''), int(CHOICES.length), int(1))),
+        anchor(uri, blake2bHex(document, undefined, 32)),
+      ].forEach((value, i) => fields.insert_i32(i, value));
+      return C.TransactionMetadatum.new_map(fields);
+    },
+  );
   const metadata = C.GeneralTransactionMetadata.new();
   metadata.insert(CIP179_LABEL, list(int(0), list(...payload)));
   return metadata;

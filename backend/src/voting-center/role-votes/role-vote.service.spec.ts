@@ -192,9 +192,27 @@ const gateway = {
     ),
   ),
 };
+const survey = {
+  txHash: 'ab'.repeat(32),
+  index: 4,
+  source: 'platform' as const,
+  question: 1,
+  options: { yes: 2, no: 1, abstain: 0 },
+};
+const roleAssignments = vi.fn<
+  () => Promise<
+    Map<
+      string,
+      {
+        spo?: typeof survey;
+        committee?: Omit<typeof survey, 'source'> & { source: 'linked' };
+      }
+    >
+  >
+>();
 const service = new RoleVoteService(
   sessions as never,
-  { currentEpoch: () => Promise.resolve(500) } as never,
+  { currentEpoch: () => Promise.resolve(500), roleAssignments } as never,
   gateway as never,
   fees,
 );
@@ -226,12 +244,16 @@ async function buildAll(
   const { groups } = await service.plan(request, plan(identity, votes));
   return service.build(request, {
     ...plan(identity, votes),
+    votes: groups.flatMap((group) =>
+      group.votes.map(({ surveyStatus: _status, ...vote }) => vote),
+    ),
     groups: groups.map((g) => g.votes.map(({ action }) => action)),
   });
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  roleAssignments.mockResolvedValue(new Map());
   rows.clear();
   actions.clear();
   closes.clear();
@@ -693,5 +715,128 @@ describe('signing and sending', () => {
     await expect(service.read(request, kept.txHash)).rejects.toMatchObject({
       status: 404,
     });
+  });
+});
+
+describe('role survey answers', () => {
+  const label = C.BigNum.from_str('17');
+  const vote = {
+    action: ref(1),
+    choice: 'yes' as const,
+    rationale: { url: `ipfs://${'b'.repeat(59)}`, hash: 'cd'.repeat(32) },
+  };
+  it('carries one SPO answer with the chosen option, the same rationale and explicit cold key proof', async () => {
+    roleAssignments.mockResolvedValue(new Map([[ref(1), { spo: survey }]]));
+    const {
+      transactions: [tx],
+    } = await buildAll(pool, [vote]);
+    expect(tx.votes[0]).toMatchObject({
+      surveyStatus: 'included',
+      survey: { txHash: survey.txHash, index: 4, source: 'platform' },
+    });
+    const built = C.FixedTransaction.from_hex(tx.file.envelope.cborHex);
+    const fields = built
+      .auxiliary_data()
+      .metadata()
+      .get(label)
+      .as_list()
+      .get(1)
+      .as_list();
+    expect(fields.len()).toBe(1);
+    const response = fields.get(0).as_map();
+    expect(response.get_i32(2).as_int().as_i32()).toBe(1);
+    expect(
+      Buffer.from(response.get_i32(3).as_list().get(1).as_bytes()).toString(
+        'hex',
+      ),
+    ).toBe(poolKey.to_public().hash().to_hex());
+    expect(
+      response.get_i32(4).as_list().get(0).as_list().get(2).as_int().as_i32(),
+    ).toBe(2);
+    expect(
+      Buffer.from(response.get_i32(5).as_list().get(1).as_bytes()).toString(
+        'hex',
+      ),
+    ).toBe(vote.rationale.hash);
+    expect(built.body().required_signers().to_js_value()).toContain(
+      poolKey.to_public().hash().to_hex(),
+    );
+    const signed = await service.sign(request, tx.txHash, {
+      credential: pool.credential,
+      ...signerOutput(poolKey, tx.txHash),
+    });
+    expect(signed.state).toBe('submitted');
+    expect(chain.submitTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the committee vote as proof for a linked answer, without an extra signer', async () => {
+    sessions.require.mockResolvedValue(committee);
+    roleAssignments.mockResolvedValue(
+      new Map([[ref(1), { committee: { ...survey, source: 'linked' } }]]),
+    );
+    actions.set(ref(1), { type: 'treasury_withdrawals', expiration: 500 });
+    const {
+      transactions: [tx],
+    } = await buildAll(committee, [vote]);
+    const built = C.FixedTransaction.from_hex(tx.file.envelope.cborHex);
+    expect(built.body().required_signers()?.to_js_value() ?? []).not.toContain(
+      hotKey.to_public().hash().to_hex(),
+    );
+    expect(
+      built
+        .auxiliary_data()
+        .metadata()
+        .get(label)
+        .as_list()
+        .get(1)
+        .as_list()
+        .get(0)
+        .as_map()
+        .get_i32(2)
+        .as_int()
+        .as_i32(),
+    ).toBe(2);
+  });
+
+  it('does not attach a survey when unavailable or opted out', async () => {
+    const {
+      transactions: [missing],
+    } = await buildAll(pool, [vote]);
+    expect(missing.votes[0]).toMatchObject({
+      surveyStatus: 'unavailable',
+      survey: null,
+    });
+    expect(
+      C.FixedTransaction.from_hex(missing.file.envelope.cborHex)
+        .auxiliary_data()
+        ?.metadata()
+        ?.get(label),
+    ).toBeUndefined();
+    roleAssignments
+      .mockClear()
+      .mockResolvedValue(new Map([[ref(1), { spo: survey }]]));
+    const {
+      transactions: [skipped],
+    } = await buildAll(pool, [{ ...vote, includeSurvey: false }]);
+    expect(skipped.votes[0]).toMatchObject({
+      surveyStatus: 'opted_out',
+      survey: null,
+    });
+    expect(
+      C.FixedTransaction.from_hex(skipped.file.envelope.cborHex)
+        .auxiliary_data()
+        ?.metadata()
+        ?.get(label),
+    ).toBeUndefined();
+    expect(roleAssignments).not.toHaveBeenCalled();
+  });
+
+  it('does not silently add an answer when a survey appears after review', async () => {
+    const input = plan(pool, [vote]);
+    roleAssignments.mockResolvedValue(new Map([[ref(1), { spo: survey }]]));
+    await expect(
+      service.build(request, { ...input, groups: [[ref(1)]] }),
+    ).rejects.toMatchObject({ response: { code: 'vote_survey_changed' } });
+    expect(rows.size).toBe(0);
   });
 });

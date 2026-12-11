@@ -6,7 +6,10 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { GatewayActions } from '../governance/gateway-actions';
+import {
+  GatewayActions,
+  type GatewayAction,
+} from '../governance/gateway-actions';
 import {
   LOCK_ACTION_SURVEYS,
   STAKEHOLDER,
@@ -67,6 +70,20 @@ export class ActionSurveysService {
         throw new NotFoundException('Action is not open for voting');
       const [selected] = await assignments(db, actions);
       return { action: ref, ...selected };
+    });
+  }
+
+  async roleAssignments(
+    epoch: number,
+    listedActions: readonly GatewayAction[],
+  ) {
+    return this.db.transaction('REPEATABLE READ', async (db) => {
+      const actions = await activeActions(db, this.gateway, epoch, undefined, {
+        listedActions,
+        strictAnchors: true,
+      });
+      const selected = await assignments(db, actions);
+      return new Map(actions.map(({ ref }, i) => [ref, selected[i]]));
     });
   }
 

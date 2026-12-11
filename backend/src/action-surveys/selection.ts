@@ -1,5 +1,6 @@
 import {
   DREP,
+  type SurveyVoterRole,
   STAKEHOLDER,
   type SurveyAssignment,
 } from './action-surveys.contract';
@@ -61,4 +62,24 @@ export function choose(
     stakeholder: survey,
     drep: selected?.roles.includes(DREP) ? survey : null,
   };
+}
+
+/** A compatible linked survey takes precedence; a role it excludes uses ours. */
+export function chooseRole(
+  role: SurveyVoterRole,
+  linked: Candidate | null,
+  pinned: Candidate | null,
+  platform: Candidate | null,
+): SurveyAssignment | null {
+  const choices: [Candidate | null, SurveyAssignment['source']][] = [
+    [linked, 'linked'],
+    [linked ? null : pinned, 'pinned'],
+    [platform, 'platform'],
+  ];
+  for (const [candidate, source] of choices) {
+    if (!candidate?.roles.includes(role)) continue;
+    const { txHash, index, question, options } = candidate;
+    return { txHash, index, question, options, source };
+  }
+  return null;
 }
