@@ -80,3 +80,12 @@ test('sets a five-second timeout and isolates an aborted request', async () => {
   expect(timeout).toHaveBeenCalledWith(5000);
   timeout.mockRestore();
 });
+
+test('accepts metrics without a network live stake, which the gateway does not serve', async () => {
+  const { metricsResponse } = await import('@/lib/metricsResponse');
+  const { homeMetricsFixture } = await import('../fixtures/homeMetrics');
+  expect(
+    metricsResponse.parse({ ...homeMetricsFixture, totalLiveStake: null })
+      .totalLiveStake,
+  ).toBeNull();
+});

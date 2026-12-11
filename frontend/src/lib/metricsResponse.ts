@@ -7,7 +7,7 @@ const epoch = count.nullable();
 export const metricsResponse = z.object({
   totalRegisteredDReps: count,
   totalActiveDReps: count,
-  totalLiveStake: amount,
+  totalLiveStake: amount.nullable(),
   totalVotingPower: amount,
   totalRegisteredStakeAddresses: count,
   totalProposals: count.optional(),

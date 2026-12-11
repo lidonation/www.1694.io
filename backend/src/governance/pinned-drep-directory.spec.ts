@@ -175,6 +175,7 @@ function setup(
     undefined,
     undefined,
     undefined,
+    undefined,
   );
   const indexedMetrics = {
     totalActiveDReps: 10,
@@ -316,41 +317,11 @@ describe('pinned gateway directory', () => {
     });
   });
 
-  it('uses a standalone figures read for Home and Directory, keeping Home-only context local', async () => {
-    const { controller, read, indexedMetrics } = setup();
-    const [home, directory, general] = await Promise.all([
-      controller.getMetrics('home'),
-      controller.getMetrics('directory'),
-      controller.getMetrics(),
-    ]);
-    expect(home).toMatchObject({
-      totalActiveDReps: 1,
-      totalRegisteredDReps: 2,
-      totalVotingPower: 11,
-      totalLiveStake: 13,
-      liveProposals: 3,
-      treasury: indexedMetrics.treasury,
-      epoch: 1199,
-    });
-    expect(directory).toMatchObject({
-      totalActiveDReps: 1,
-      totalLiveStake: 13,
-      totalRegisteredStakeAddresses: 12,
-    });
-    expect(general).toBe(indexedMetrics);
-    expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
-      ['drep-directory/figures', {}],
-    ]);
-  });
-
   it.each([{ figuresUnavailable: true }, { wrongNetwork: true }])(
-    'answers 503 on both scopes without fetching rows: %j',
+    'answers 503 for the directory figures without fetching rows: %j',
     async (options) => {
       const { controller, read } = setup(options);
       await expect(controller.getMetrics('directory')).rejects.toBeInstanceOf(
-        ServiceUnavailableException,
-      );
-      await expect(controller.getMetrics('home')).rejects.toBeInstanceOf(
         ServiceUnavailableException,
       );
       expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual(
@@ -392,7 +363,7 @@ describe('pinned gateway directory', () => {
       totalRegisteredDReps: 2,
       totalActiveDReps: 1,
       totalRegisteredStakeAddresses: 12,
-      totalLiveStake: 13,
+      totalLiveStake: null,
       votingPower: {
         delegatedToDReps: 8,
         alwaysAbstain: 1,
@@ -435,7 +406,7 @@ describe('pinned gateway directory', () => {
       let release = () => {};
       options.gate = new Promise((resolve) => (release = resolve));
       vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
-      expect(await controller.getMetrics('home')).toMatchObject({
+      expect(await controller.getMetrics('directory')).toMatchObject({
         totalActiveDReps: 1,
       });
       expect(read).toHaveBeenCalledTimes(2);
@@ -462,21 +433,9 @@ describe('pinned gateway directory', () => {
     }
   });
 
-  it('reuses the local live stake across directory figure requests', async () => {
-    const { controller, query } = setup();
-    await controller.getMetrics('directory');
-    await controller.getMetrics('directory');
-    expect(
-      query.mock.calls.filter(([sql]) => sql === TOTAL_LIVE_STAKE_SQL),
-    ).toHaveLength(1);
-  });
-
   it('answers 503 for DRep figures without a pinned network, never indexed metrics', async () => {
     const { controller, read } = setup({ enabled: false });
     await expect(controller.getMetrics('directory')).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-    await expect(controller.getMetrics('home')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
     expect(read).not.toHaveBeenCalled();
