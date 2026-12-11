@@ -118,6 +118,32 @@ function parameterUpdate(description: unknown) {
   return keys.map(normalize);
 }
 
+/**
+ * Whether a parameter change touches the security group, the only one pools
+ * vote on. Null when the update cannot be read or names an unknown parameter.
+ * Every other action type is false.
+ */
+export function securityRelevance(
+  type: string,
+  description: unknown,
+): boolean | null {
+  if (type !== 'parameter_change') return false;
+  const update = parameterUpdate(description);
+  if (update?.some((key) => securityKeys.has(key))) return true;
+  if (update && update.every((key) => groups.has(key))) return false;
+  return null;
+}
+
+/** Spec 25 §7.1: the bodies that may vote on each action type, per the Conway GOV rule. */
+export function bodyMayVote(
+  body: VotingBody,
+  type: string,
+  security: boolean | null,
+): boolean | null {
+  if (body === 'spo' && type === 'parameter_change') return security;
+  return Object.hasOwn(BODY_RULES, type) && BODY_RULES[type].includes(body);
+}
+
 /** Non-negative integer facts remain exact even above Number.MAX_SAFE_INTEGER. */
 export function lovelaceAmount(value: unknown): bigint | null {
   return typeof value === 'string' && /^\d+$/.test(value)
@@ -302,13 +328,10 @@ export function calculateTally(
     type === 'parameter_change'
       ? parameterUpdate(action.governance_description)
       : null;
-  let securityRelevant: boolean | null = false;
-  if (type === 'parameter_change') {
-    securityRelevant = null;
-    if (update?.some((key) => securityKeys.has(key))) securityRelevant = true;
-    else if (update && update.every((key) => groups.has(key)))
-      securityRelevant = false;
-  }
+  const securityRelevant = securityRelevance(
+    type,
+    action.governance_description,
+  );
   const major =
     context.parameters?.protocol_major_ver ??
     context.parameters?.protocol_major;
