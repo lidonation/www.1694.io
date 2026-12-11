@@ -6,7 +6,7 @@ import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { latestDrepNameSql } from '../voting-center/drep-queue.store';
 import { CardanoSignerService } from './cardano-signer.service';
-import { committeeInForce } from '../governance/committee-gateway';
+import { committeeInForce, seatsHeldBy } from '../governance/committee-gateway';
 import { committeeHotKey, poolKey } from './role-credential';
 import { singleCookie } from './session-cookie';
 import {
@@ -132,10 +132,7 @@ export class GovernanceSessionService {
     if (!committee || !Array.isArray(committee.members))
       return refuse('chain_unavailable', 503);
     if (committee.no_confidence) return refuse('committee_no_confidence');
-    const seats = committee.members.filter((member) => {
-      const key = member.hot_id ? committeeHotKey(member.hot_id) : null;
-      return key && !key.script && key.hash === hot.hash;
-    });
+    const seats = seatsHeldBy(committee, hot);
     if (
       seats.some(
         (seat) =>

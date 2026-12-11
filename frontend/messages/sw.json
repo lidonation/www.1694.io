@@ -4838,6 +4838,27 @@
     }
   },
   "votingCenter": {
+    "committeeReview": {
+      "title": "Kura za wajumbe wa kamati",
+      "loading": "Inapakia kura za kamati",
+      "unavailable": "Kura za kamati hazipatikani",
+      "member": "Mjumbe",
+      "vote": "Kura",
+      "date": "Tarehe",
+      "rationale": "Sababu",
+      "readRationale": "Soma sababu",
+      "you": "Wewe",
+      "notVoted": "Bado hajapiga kura",
+      "count": "Wajumbe {voted, number} kati ya {total, number} wamepiga kura",
+      "split": "Ndiyo {yes, number} · Hapana {no, number} · Kutoegemea upande {abstain, number}",
+      "noVotes": "Bado hakuna mjumbe wa kamati aliyepiga kura.",
+      "needed": "Ili kupita kwenye kamati: kura {yes, number} za Ndiyo zinahitajika ({quorum} ya viti {total, number} vinavyostahiki baada ya kuondoa kura za kutoegemea upande).",
+      "emptyDenominator": "Hakuna kura inayohesabiwa kwenye kiwango. Angalau mjumbe mmoja angehitaji kupiga kura ya Ndiyo.",
+      "rule": "Mjumbe aliyeidhinishwa ambaye hajapiga kura anahesabiwa kama Hapana kwa kiwango. Kura za kutoegemea upande hazihesabiwi kwenye kiwango.",
+      "belowMinimum": "Kamati iko chini ya idadi yake ya chini: wajumbe {active, number} hai; {minimum, number} wanahitajika.",
+      "notRequired": "Hatua hii haina kiwango cha idhini ya kamati.",
+      "thresholdUnavailable": "Kiwango cha kamati hakipatikani."
+    },
     "match": {
       "title": "DRep wanaopiga kura kama wewe",
       "rule": "Ulinganifu unalinganisha majibu yako na kura zao. Si ushauri, na hakuna anayepewa kipaumbele.",
