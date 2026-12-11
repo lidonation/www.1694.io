@@ -131,18 +131,23 @@ describe('profile share and previous boundary metrics', () => {
   });
   it('includes current chain epoch even with an empty delegators list', async () => {
     const service = Object.assign(Object.create(DrepService.prototype), {
-      drepRepository: {
-        getDrepDelegatorsWithVotingPower: vi
-          .fn()
-          .mockResolvedValue({ data: [] }),
-      },
       blockfrostService: {
-        readGatewayGovernance: vi.fn().mockResolvedValue(tip(20)),
+        readGatewayGovernance: vi.fn((route: string) =>
+          Promise.resolve(
+            route === 'tip'
+              ? tip(20)
+              : {
+                  ...tip(20),
+                  data: { stake_epoch: 19, items: [] },
+                  next_cursor: null,
+                },
+          ),
+        ),
       },
     }) as DrepService;
     expect(
-      await service.getDrepDelegatorsWithVotingPower('drep', 1, 5),
-    ).toEqual({ data: [], currentEpoch: 20 });
+      await service.getDrepDelegatorsPage('drep', { order: 'desc', limit: 5 }),
+    ).toMatchObject({ data: [], nextCursor: null, currentEpoch: 20 });
   });
 });
 

@@ -274,15 +274,9 @@ export class DrepController {
   getDrepDelegators(
     @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
     @Query(new ZodValidationPipe(delegatorsQuerySchema))
-    { page, perPage, sort, order }: DelegatorsQuery,
+    query: DelegatorsQuery,
   ) {
-    return this.drepService.getDrepDelegatorsWithVotingPower(
-      voterId,
-      page,
-      perPage,
-      sort,
-      order,
-    );
+    return this.drepService.getDrepDelegatorsPage(voterId, query);
   }
 
   @Get('vote-rationale')

@@ -90,10 +90,12 @@ export type DRepActivityQuery = z.output<typeof drepActivityQuerySchema>;
 
 /** Query of GET /dreps/:voterId/delegators. */
 export const delegatorsQuerySchema = z.object({
-  page: pageNumber(1),
-  perPage: pageSize(24),
-  sort: z.string().optional(),
-  order: z.string().optional(),
+  after: z
+    .string()
+    .regex(/^[A-Za-z0-9._~-]{1,1024}$/)
+    .optional(),
+  order: z.enum(['asc', 'desc']).default('desc'),
+  limit: pageSize(24),
 });
 export type DelegatorsQuery = z.output<typeof delegatorsQuerySchema>;
 

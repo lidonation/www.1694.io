@@ -7,18 +7,26 @@ import { NextIntlClientProvider } from 'next-intl';
 import DRepDelegators from '@/components/atoms/DRepDelegators';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 import en from '../../../messages/en.json';
-import type { Delegators } from '../../../types/api';
+import type { Delegator } from '../../../types/api';
 
 const nav = vi.hoisted(() => ({
-  params: 'page=3&sort=epoch&order=asc&network=preview',
+  params: 'order=desc&network=preview',
   push: vi.fn(),
 }));
 const query = vi.hoisted(() => ({
-  Delegators: undefined as Delegators | undefined,
-  isDelegatorsLoading: false,
-  isDelegatorsFetching: false,
-  isDelegatorsError: false,
-  refetchDelegators: vi.fn(),
+  rows: [] as Delegator[],
+  stakeEpoch: 593 as number | null,
+  currentEpoch: 594 as number | null,
+  hasNextPage: false,
+  isLoading: false,
+  isFetching: false,
+  isFetchingNextPage: false,
+  isError: false,
+  isNextPageError: false,
+  isStaleCursor: false,
+  fetchNextPage: vi.fn(),
+  refetch: vi.fn(),
+  restart: vi.fn(),
 }));
 const hook = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/useGetDRepDelegators', () => ({
@@ -36,34 +44,48 @@ vi.mock('next/navigation', async (original) => ({
 const address =
   'stake1u8k40000000000000000000000000000000000000000000000000q2m7';
 const writeText = vi.fn();
-function response(): Delegators {
-  return {
-    currentEpoch: 594,
-    data: [
-      {
-        stakeAddress: address,
-        votingPower: '4218402.11',
-        delegationEpoch: 571,
-        delegationTime: '2026-03-14T12:30:00Z',
-      },
-      { stakeAddress: 'stake1second', votingPower: 0, delegationEpoch: 593 },
-      { stakeAddress: 'stake1third', votingPower: null, delegationEpoch: 594 },
-    ],
-    currentPage: 3,
-    itemsPerPage: 24,
-    totalPages: 4,
-    totalItems: 75,
-  };
+const hash = (n: number) => String(n).padStart(64, '0');
+function rows(): Delegator[] {
+  return [
+    {
+      stakeAddress: address,
+      votingPower: '4218402.11',
+      delegationEpoch: 571,
+      txHash: hash(1),
+    },
+    {
+      stakeAddress: 'stake1second',
+      votingPower: '0',
+      delegationEpoch: 593,
+      txHash: hash(2),
+    },
+    {
+      stakeAddress: 'stake1third',
+      votingPower: '0',
+      delegationEpoch: 594,
+      txHash: hash(3),
+    },
+  ];
 }
 beforeEach(() => {
-  nav.params = 'page=3&sort=epoch&order=asc&network=preview';
+  nav.params = 'order=desc&network=preview';
   nav.push.mockReset();
   hook.mockClear();
-  query.Delegators = response();
-  query.isDelegatorsLoading = false;
-  query.isDelegatorsFetching = false;
-  query.isDelegatorsError = false;
-  query.refetchDelegators.mockReset();
+  Object.assign(query, {
+    rows: rows(),
+    stakeEpoch: 593,
+    currentEpoch: 594,
+    hasNextPage: true,
+    isLoading: false,
+    isFetching: false,
+    isFetchingNextPage: false,
+    isError: false,
+    isNextPageError: false,
+    isStaleCursor: false,
+  });
+  query.fetchNextPage.mockReset();
+  query.refetch.mockReset();
+  query.restart.mockReset();
   writeText.mockReset().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
@@ -81,46 +103,76 @@ function rerenderView(v: ReturnType<typeof view>) {
   );
 }
 
-test('reads URL state and renders six column definitions with two wide-only columns, labelled cards and records', async () => {
+test('reads newest first by default and renders the loaded delegators with the snapshot caption', async () => {
+  nav.params = 'network=preview';
   const v = view();
-  expect(hook).toHaveBeenLastCalledWith('drep1example', 3, 24, 'epoch', 'asc');
+  expect(hook).toHaveBeenLastCalledWith('drep1example', 'desc');
   const table = screen.getByRole('table');
   expect(within(table).getAllByRole('columnheader')).toHaveLength(6);
-  expect(screen.getByText('75 delegation records')).toBeInTheDocument();
+  expect(screen.getByText('3 delegators shown')).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      'Amounts come from the epoch 593 stake snapshot. A delegation made after it shows ₳0 until the next snapshot.',
+    ),
+  ).toBeInTheDocument();
   expect(
     within(table).getByRole('img', { name: '₳\u00a04,218,402.11' }),
   ).toBeInTheDocument();
   expect(within(table).getByText('23 epochs')).toBeInTheDocument();
   expect(within(table).getByText('1 epoch')).toBeInTheDocument();
   expect(within(table).getByText('0 epochs')).toBeInTheDocument();
-  expect(screen.getAllByText('Delegating for')).toHaveLength(3);
-  expect(v.container.querySelector('table')?.parentElement).toHaveClass(
-    'md:block',
-  );
-  expect(v.container.querySelector('ul[aria-labelledby]')).toHaveClass(
-    'md:hidden',
-  );
-  await expectNoAxeViolations(v.container);
-});
-
-test('column sorting toggles, resets page and preserves other URL state without top scrolling', () => {
-  const v = view();
-  expect(
-    screen.getByRole('columnheader', { name: /Delegating since/ }),
-  ).toHaveAttribute('aria-sort', 'ascending');
-  fireEvent.click(screen.getByRole('button', { name: 'Delegating since' }));
-  expect(nav.push).toHaveBeenLastCalledWith(
-    '/en/dreps/drep1example/delegators?page=1&sort=epoch&order=desc&network=preview',
-    { scroll: false },
-  );
-  nav.params = 'page=1&sort=epoch&order=desc';
-  rerenderView(v);
   expect(
     screen.getByRole('columnheader', { name: /Delegating since/ }),
   ).toHaveAttribute('aria-sort', 'descending');
-  fireEvent.click(screen.getByRole('button', { name: 'Indexed voting power' }));
+  expect(screen.queryByRole('navigation')).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Indexed voting power' }),
+  ).toBeNull();
+  await expectNoAxeViolations(v.container);
+});
+
+test('Load more fetches the next gateway page and disappears at the end', () => {
+  const v = view();
+  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  expect(query.fetchNextPage).toHaveBeenCalledOnce();
+  query.hasNextPage = false;
+  rerenderView(v);
+  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+});
+
+test('a next page in flight keeps the loaded rows and marks the button busy', () => {
+  query.isFetching = true;
+  query.isFetchingNextPage = true;
+  view();
+  expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
+  expect(
+    screen.getByRole('button', { name: /Load more|Loading/ }),
+  ).toHaveAttribute('aria-busy', 'true');
+});
+
+test('the column header flips to oldest first and drops any other list state', () => {
+  view();
+  fireEvent.click(screen.getByRole('button', { name: 'Delegating since' }));
   expect(nav.push).toHaveBeenLastCalledWith(
-    '/en/dreps/drep1example/delegators?page=1&sort=power&order=asc',
+    '/en/dreps/drep1example/delegators?order=asc&network=preview',
+    { scroll: false },
+  );
+});
+
+test('the order select can be found and operated by an agent', async () => {
+  const { createAgent } = await import('@ui-sdk/react/agent');
+  view();
+  const agent = createAgent();
+  const select = agent
+    .snapshot()
+    .find((item) => item.component === 'select' && item.label === 'Sort by');
+  expect(select).toBeDefined();
+  const selected = await agent.act({
+    steps: [{ ref: 'Sort by', action: 'setValue', args: ['asc'] }],
+  });
+  expect(selected.ok).toBe(true);
+  expect(nav.push).toHaveBeenLastCalledWith(
+    '/en/dreps/drep1example/delegators?order=asc&network=preview',
     { scroll: false },
   );
 });
@@ -140,141 +192,78 @@ test('keeps full-copy and voter navigation separate, with stake-specific accessi
   ).toHaveAttribute('href', `/en/voters/${address}`);
 });
 
-test('error takes precedence over cached rows, is never empty, and retries the exact query', () => {
-  query.isDelegatorsError = true;
+test('a first-page error is never shown as empty and retries the read', () => {
+  query.isError = true;
+  query.rows = [];
   view();
   expect(
     screen.getByText('We could not load the delegators'),
   ).toBeInTheDocument();
   expect(screen.queryByText('Nobody delegates to this DRep yet')).toBeNull();
   expect(screen.queryByRole('table')).toBeNull();
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Delegation count unavailable',
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(query.refetchDelegators).toHaveBeenCalledOnce();
+  expect(query.refetch).toHaveBeenCalledWith({ cancelRefetch: false });
 });
 
-test('a retry in flight is announced and repeat presses join it instead of restarting', () => {
-  query.isDelegatorsError = true;
-  query.isDelegatorsFetching = true;
+test('a failed next page keeps the loaded rows and retries only that page', () => {
+  query.isError = true;
+  query.isNextPageError = true;
   view();
-  expect(screen.getByRole('status')).toHaveTextContent('Loading delegators…');
+  expect(screen.getByRole('table')).toBeInTheDocument();
+  expect(
+    screen.getByText('More delegators could not be loaded.'),
+  ).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(query.refetchDelegators).toHaveBeenCalledWith({
-    cancelRefetch: false,
-  });
+  expect(query.fetchNextPage).toHaveBeenCalledOnce();
+  expect(query.refetch).not.toHaveBeenCalled();
 });
 
-test('loading and true empty are distinct; unknown count is never announced as zero', () => {
-  query.Delegators = undefined;
-  query.isDelegatorsLoading = true;
+test('a stale cursor offers to restart from the newest delegations', () => {
+  query.isError = true;
+  query.isNextPageError = true;
+  query.isStaleCursor = true;
+  view();
+  expect(
+    screen.getByText('The list changed while you were reading it.'),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Start again' }));
+  expect(query.restart).toHaveBeenCalledOnce();
+  expect(query.fetchNextPage).not.toHaveBeenCalled();
+});
+
+test('loading and true empty are distinct; an unknown count is never announced as zero', () => {
+  query.isLoading = true;
+  query.isFetching = true;
+  query.rows = [];
   const v = view();
-  expect(screen.getByText('Loading delegators…')).toBeInTheDocument();
-  expect(screen.queryByText('0 delegation records')).toBeNull();
-  query.isDelegatorsLoading = false;
-  query.Delegators = { ...response(), data: [], totalItems: 0, totalPages: 0 };
+  expect(screen.getByRole('status')).toHaveTextContent('Loading delegators…');
+  expect(screen.queryByText('0 delegators shown')).toBeNull();
+  query.isLoading = false;
+  query.isFetching = false;
+  query.hasNextPage = false;
   rerenderView(v);
   expect(
     screen.getByText('Nobody delegates to this DRep yet'),
   ).toBeInTheDocument();
-  expect(screen.queryByRole('navigation')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
 });
 
-test('pagination and browser history restore the view and move focus to the count only after the page loads', () => {
-  const v = view();
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-  expect(nav.push).toHaveBeenLastCalledWith(
-    '/en/dreps/drep1example/delegators?page=4&sort=epoch&order=asc&network=preview',
-    { scroll: false },
-  );
-  nav.params = 'page=4&sort=epoch&order=asc';
-  query.isDelegatorsLoading = true;
-  query.Delegators = undefined;
-  rerenderView(v);
-  query.isDelegatorsLoading = false;
-  query.Delegators = { ...response(), currentPage: 4 };
-  rerenderView(v);
-  expect(screen.getByText('75 delegation records')).toHaveFocus();
-  nav.params = 'page=3&sort=epoch&order=asc';
-  query.Delegators = response();
-  rerenderView(v);
-  expect(hook).toHaveBeenLastCalledWith('drep1example', 3, 24, 'epoch', 'asc');
-  expect(screen.getByText('75 delegation records')).toHaveFocus();
-});
-
-test('out-of-range pages are not presented as no delegators', () => {
-  query.Delegators = { ...response(), data: [], currentPage: 99 };
-  nav.params = 'page=99';
-  view();
-  expect(
-    screen.getByText('There are no records on this page'),
-  ).toBeInTheDocument();
-  expect(screen.queryByText('Nobody delegates to this DRep yet')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Go to first page' }));
-  expect(nav.push).toHaveBeenLastCalledWith(
-    '/en/dreps/drep1example/delegators?page=1&sort=power&order=desc',
-    { scroll: false },
-  );
-});
-
-test('missing and future epochs never become 0 or negative duration; null amount is not zero', () => {
-  query.Delegators = {
-    ...response(),
-    data: [
-      { stakeAddress: null, delegationEpoch: null, votingPower: null },
-      { stakeAddress: 'stake1future', delegationEpoch: 595, votingPower: '0' },
-    ],
-  };
+test('a future epoch never becomes a negative duration', () => {
+  query.rows = [
+    {
+      stakeAddress: 'stake1future',
+      delegationEpoch: 595,
+      votingPower: '0',
+      txHash: hash(9),
+    },
+  ];
   view();
   expect(screen.queryByText(/-1 epochs|Invalid Date|NaN/)).toBeNull();
   expect(screen.getAllByText('Not available').length).toBeGreaterThan(0);
   expect(screen.getAllByRole('img', { name: '₳\u00a00.00' })).toHaveLength(2);
-  expect(screen.getAllByRole('link', { name: 'Voter page' })).toHaveLength(2);
-});
-
-test('keeps focus on the mounted sort header while a reordered server page loads', () => {
-  const v = view();
-  const heading = screen.getByRole('button', { name: 'Delegating since' });
-  heading.focus();
-  fireEvent.click(heading);
-  nav.params = 'page=1&sort=epoch&order=desc';
-  query.isDelegatorsLoading = true;
-  query.Delegators = undefined;
-  rerenderView(v);
-  expect(heading).toHaveFocus();
-  query.isDelegatorsLoading = false;
-  query.Delegators = response();
-  rerenderView(v);
-  expect(heading).toHaveFocus();
-});
-
-test('mobile Select resets the page and can be found and operated by an agent', async () => {
-  const { createAgent } = await import('@ui-sdk/react/agent');
-  view();
-  const agent = createAgent();
-  const select = agent
-    .snapshot()
-    .find((item) => item.component === 'select' && item.label === 'Sort by');
-  expect(select).toBeDefined();
-  const selected = await agent.act({
-    steps: [{ ref: 'Sort by', action: 'setValue', args: ['power-desc'] }],
-  });
-  expect(selected.ok).toBe(true);
-  expect(nav.push).toHaveBeenLastCalledWith(
-    '/en/dreps/drep1example/delegators?page=1&sort=power&order=desc&network=preview',
-    { scroll: false },
-  );
-  nav.push.mockClear();
-
-  const trigger = screen.getByRole('combobox', { name: 'Sort by' });
-  trigger.focus();
-  fireEvent.keyDown(trigger, { key: 'ArrowDown' });
-  const option = await screen.findByRole('option', {
-    name: 'Indexed power, high to low',
-  });
-  fireEvent.click(option);
-  expect(nav.push).toHaveBeenLastCalledWith(
-    '/en/dreps/drep1example/delegators?page=1&sort=power&order=desc&network=preview',
-    { scroll: false },
-  );
 });
 
 test('formats amounts, epochs and plural messages with the active German locale', async () => {
@@ -292,7 +281,6 @@ test('formats amounts, epochs and plural messages with the active German locale'
   expect(within(table).getByText('23 Epochen')).toBeInTheDocument();
   expect(within(table).getByText('1 Epoche')).toBeInTheDocument();
   expect(within(table).getByText('0 Epochen')).toBeInTheDocument();
-  expect(within(table).getAllByText('14. März 2026')[0]).toBeInTheDocument();
   expect(screen.getAllByText('Delegiert seit').length).toBeGreaterThan(0);
   expect(screen.getAllByText('Delegationsdauer')).toHaveLength(3);
 });
@@ -305,29 +293,22 @@ test('every locale gives the card start and duration labels distinct text', asyn
   }
 });
 
-test('preserves the indexed decimal string in exact voting power', () => {
-  query.Delegators!.data[0].votingPower = '45000000000.123456';
+test('preserves the exact decimal string in voting power', () => {
+  query.rows[0].votingPower = '45000000000.123456';
   view();
   expect(
     screen.getAllByRole('img', { name: '₳\u00a045,000,000,000.123456' }),
   ).toHaveLength(2);
 });
 
-test('wide share aliases Stake sorting and Epoch has its own duration cell', () => {
+test('the wide share column is not sortable and Epoch has its own duration cell', () => {
   view();
   const table = screen.getByRole('table');
   const share = within(table).getByRole('columnheader', {
     name: 'Share of voting power',
   });
   expect(share).toHaveClass('hidden', 'wide:table-cell');
-  expect(
-    within(table).getByRole('columnheader', { name: 'Epoch' }),
-  ).toHaveClass('hidden', 'wide:table-cell');
-  fireEvent.click(within(share).getByRole('button'));
-  expect(nav.push).toHaveBeenLastCalledWith(
-    expect.stringContaining('sort=power'),
-    { scroll: false },
-  );
+  expect(within(share).queryByRole('button')).toBeNull();
   expect(
     table.querySelectorAll('tbody tr')[0].querySelectorAll('td')[4],
   ).toHaveTextContent('571 · 23 epochs');

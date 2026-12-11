@@ -39,7 +39,7 @@ describe('DrepController request validation', () => {
     updateDrepInfo: vi.fn(async () => ({})),
     validateMetadata: vi.fn(async () => ({ valid: true })),
     saveMetadata: vi.fn(async () => ({})),
-    getDrepDelegatorsWithVotingPower: vi.fn(async () => ({})),
+    getDrepDelegatorsPage: vi.fn(async () => ({})),
     getVoteRationale: vi.fn(async () => ({})),
     getDRepVotedGovActions: vi.fn(async () => ({})),
     getStats: vi.fn(async () => ({})),
@@ -442,26 +442,40 @@ describe('DrepController request validation', () => {
     });
   });
 
-  it.each([
-    ['delegators', 24],
-    ['gov-actions-votes', 5],
-  ])('GET /dreps/:voterId/%s defaults perPage to %i', async (path, perPage) => {
-    await http().get(`/dreps/drep1x/${path}`).expect(200);
-    const method =
-      path === 'delegators'
-        ? drepService.getDrepDelegatorsWithVotingPower
-        : drepService.getDRepVotedGovActions;
-    expect(method).toHaveBeenCalledWith(
+  it('GET /dreps/:voterId/gov-actions-votes defaults perPage to 5', async () => {
+    await http().get('/dreps/drep1x/gov-actions-votes').expect(200);
+    expect(drepService.getDRepVotedGovActions).toHaveBeenCalledWith(
       'drep1x',
       1,
-      perPage,
-      ...(path === 'delegators' ? [undefined, undefined] : [{}]),
+      5,
+      {},
     );
     const res = await http()
-      .get(`/dreps/drep1x/${path}`)
+      .get('/dreps/drep1x/gov-actions-votes')
       .query({ page: '1.5' })
       .expect(400);
     expectValidationError(res.body, 'query', 'page');
+  });
+
+  it('GET /dreps/:voterId/delegators pages newest first by gateway cursor', async () => {
+    await http().get('/dreps/drep1x/delegators').expect(200);
+    expect(drepService.getDrepDelegatorsPage).toHaveBeenCalledWith('drep1x', {
+      order: 'desc',
+      limit: 24,
+    });
+    await http()
+      .get('/dreps/drep1x/delegators')
+      .query({ after: 'c2', order: 'asc', limit: '50' })
+      .expect(200);
+    expect(drepService.getDrepDelegatorsPage).toHaveBeenLastCalledWith(
+      'drep1x',
+      { after: 'c2', order: 'asc', limit: 50 },
+    );
+    const res = await http()
+      .get('/dreps/drep1x/delegators')
+      .query({ order: 'power' })
+      .expect(400);
+    expectValidationError(res.body, 'query', 'order');
   });
 
   it('GET /dreps/:voterId/stats passes the id through', async () => {

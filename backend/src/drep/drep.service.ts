@@ -73,6 +73,8 @@ import { CommentRepository } from 'src/repository/voltaire/comment.repository';
 import { GovernanceService } from 'src/governance/governance.service';
 import { ClaimService } from './claim.service';
 import type { ClaimDrepInput } from './claim.contract';
+import { readDRepDelegators } from '../governance/gateway-drep-delegators';
+import type { DelegatorsQuery } from './drep.schemas';
 
 @Injectable()
 export class DrepService {
@@ -701,24 +703,19 @@ export class DrepService {
     }
   }
 
-  async getDrepDelegatorsWithVotingPower(
+  async getDrepDelegatorsPage(
     drepVoterId: string,
-    currentPage: number,
-    itemsPerPage: number,
-    sort?: string,
-    order?: string,
+    { after, order, limit }: DelegatorsQuery,
   ) {
-    const [data, currentEpoch] = await Promise.all([
-      this.drepRepository.getDrepDelegatorsWithVotingPower(
-        drepVoterId,
-        currentPage,
-        itemsPerPage,
-        sort,
+    const [page, currentEpoch] = await Promise.all([
+      readDRepDelegators(this.blockfrostService, drepVoterId, {
+        after,
         order,
-      ),
+        limit,
+      }),
       cachedChainEpoch(this.blockfrostService),
     ]);
-    return { ...data, currentEpoch };
+    return { ...page, currentEpoch };
   }
 
   async updateDrepInfo(drepId: number, drep: createDrepDto, stakeKey: string) {

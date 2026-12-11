@@ -12,19 +12,21 @@ export type currentDelegation = {
 } | null;
 
 export type Delegator = {
-  stakeAddress: string | null;
-  delegationEpoch: number | null;
-  votingPower: number | string | null;
-  delegationTime?: string | null;
+  stakeAddress: string;
+  /** ADA at the `stakeEpoch` snapshot, as an exact decimal string. */
+  votingPower: string;
+  delegationEpoch: number;
+  txHash: string;
 };
 
+/** One gateway page of a DRep's current delegators, newest or oldest delegation first. */
 export type Delegators = {
-  currentEpoch: number | null;
   data: Delegator[];
-  totalItems: number;
-  currentPage: number;
-  itemsPerPage: number;
-  totalPages: number;
+  stakeEpoch: number;
+  nextCursor: string | null;
+  updatedAt: string;
+  epoch: number;
+  currentEpoch: number | null;
 };
 
 export type GovAction = Partial<GovernanceTally> & {
