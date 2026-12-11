@@ -17,8 +17,8 @@ import {
   governanceLoginSchema,
 } from './governance-session.contract';
 import type {
-  GovernanceIdentity,
   GovernanceLogin,
+  GovernanceSignIn,
 } from './governance-session.contract';
 import { GovernanceSessionService } from './governance-session.service';
 import { sessionCookieOptions } from './session-cookie';
@@ -34,7 +34,7 @@ export class GovernanceSessionController {
   @Header('Cache-Control', 'no-store')
   challenge(
     @Body(new ZodValidationPipe(governanceIdentitySchema))
-    input: GovernanceIdentity,
+    input: GovernanceSignIn,
   ) {
     return this.signer.createGovernanceChallenge(input);
   }

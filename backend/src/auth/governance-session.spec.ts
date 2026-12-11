@@ -4,22 +4,22 @@ import type { Request } from 'express';
 import { beforeEach, expect, it, vi } from 'vitest';
 import {
   GOVERNANCE_COOKIE,
-  type GovernanceIdentity,
   type GovernanceLogin,
+  type GovernanceSignIn,
 } from './governance-session.contract';
 import { GovernanceSessionService } from './governance-session.service';
 
 const drepId = DRep.new_key_hash(
   PrivateKey.from_normal_bytes(Buffer.alloc(32, 13)).to_public().hash(),
 ).to_bech32(true);
-const drep: GovernanceIdentity = { role: 'drep', credential: drepId };
-const delegator: GovernanceIdentity = {
+const drep: GovernanceSignIn = { role: 'drep', credential: drepId };
+const delegator: GovernanceSignIn = {
   role: 'delegator',
   credential: 'stake_test1fixture',
 };
 const chain = { getStakeAddressInfo: vi.fn(), getDRepInfo: vi.fn() };
 const signer = {
-  verifyGovernanceChallenge: vi.fn((identity: GovernanceIdentity) =>
+  verifyGovernanceChallenge: vi.fn((identity: GovernanceSignIn) =>
     Promise.resolve({ ...identity, networkId: 0 }),
   ),
   configuredNetworkId: () => 0,
@@ -33,7 +33,7 @@ const service = new GovernanceSessionService(
   chain as never,
   signer as never,
 );
-const proof = (identity: GovernanceIdentity): GovernanceLogin => ({
+const proof = (identity: GovernanceSignIn): GovernanceLogin => ({
   ...identity,
   challengeId: 'fixture',
   signature: '84',
