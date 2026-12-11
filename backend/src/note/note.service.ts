@@ -21,6 +21,8 @@ import { gatewayDrepProfile } from '../drep/gateway-drep-profile';
 import { drepProfileFields } from '../common/drep-profile-fields';
 import { mapBounded } from '../governance/gateway-actions';
 import { authorImageUrl } from './author-image-url';
+import type { DelegatorsOf } from './note-writer';
+import { drepIdAliases } from '../governance/timeline-aliases';
 
 @Injectable()
 export class NoteService {
@@ -188,8 +190,25 @@ export class NoteService {
     };
   }
 
+  /** Delegation is read live per signer; one that cannot be read gets no notification. */
+  private readonly delegatorsOf: DelegatorsOf = async (drepId, stakeKeys) => {
+    const aliases = new Set(drepIdAliases(drepId));
+    const targets = await mapBounded(stakeKeys, (key) =>
+      stakeDelegation(this.blockfrostService, key)().catch(() => null),
+    );
+    return stakeKeys.filter((_, i) => {
+      const target = targets[i];
+      return target !== null && aliases.has(target);
+    });
+  };
+
   async registerNote(noteDto: createNoteDto, session: Signature) {
-    const note = await this.noteRepository.write(session, noteDto);
+    const note = await this.noteRepository.write(
+      session,
+      noteDto,
+      undefined,
+      this.delegatorsOf,
+    );
     return {
       noteAdded: note.id,
       attachments: note.attachments,
@@ -208,6 +227,7 @@ export class NoteService {
       session,
       note,
       Number(noteId),
+      this.delegatorsOf,
     );
     return noteResponse(saved);
   }

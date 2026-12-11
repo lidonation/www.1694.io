@@ -44,12 +44,19 @@ const conflict = (current: StoredNote | null) =>
     current: current && !current.deletedAt ? noteResponse(current) : null,
   });
 
+/** Of these stake addresses, the ones delegated to the DRep now, read live from the chain. */
+export type DelegatorsOf = (
+  drepId: string,
+  stakeKeys: string[],
+) => Promise<string[]>;
+
 /** Locks claim + profile + note; retries, updates and notification creation commit together. */
 export async function writeNote(
   db: DataSource,
   session: Pick<Signature, 'id' | 'stakeKey'>,
   input: createNoteDto | UpdateNoteDto,
   noteId?: number,
+  delegatorsOf?: DelegatorsOf,
 ) {
   try {
     return await db.transaction(async (manager) => {
@@ -171,18 +178,36 @@ export async function writeNote(
           new Date(saved.createdAt).getTime(),
           claim.drep_bech32,
         );
-        await manager.query(
-          `INSERT INTO notification (title,message,type,recipient,"sourceNoteId")
-          SELECT $1,$2,$3,s.id::text,$5 FROM signature s WHERE s."lastSignedIn">=clock_timestamp()-interval '14 days'
-          AND s."voterId" IS DISTINCT FROM $4 AND EXISTS (SELECT 1 FROM drep_delegators d WHERE d.stake_address=s."stakeKey" AND d.drep_id=$4)`,
-          [
-            notification.title,
-            notification.message,
-            notification.type,
-            claim.drep_bech32,
-            saved.id,
-          ],
+        const candidates = await manager.query<
+          { id: number; stakeKey: string }[]
+        >(
+          `SELECT s.id, s."stakeKey" FROM signature s
+          WHERE s."lastSignedIn">=clock_timestamp()-interval '14 days'
+          AND s."voterId" IS DISTINCT FROM $1 AND NULLIF(s."stakeKey",'') IS NOT NULL`,
+          [claim.drep_bech32],
         );
+        const delegated = new Set(
+          delegatorsOf && candidates.length
+            ? await delegatorsOf(claim.drep_bech32, [
+                ...new Set(candidates.map((c) => c.stakeKey)),
+              ])
+            : [],
+        );
+        const recipients = candidates
+          .filter((c) => delegated.has(c.stakeKey))
+          .map((c) => String(c.id));
+        if (recipients.length)
+          await manager.query(
+            `INSERT INTO notification (title,message,type,recipient,"sourceNoteId")
+            SELECT $1,$2,$3,r,$4 FROM unnest($5::text[]) r`,
+            [
+              notification.title,
+              notification.message,
+              notification.type,
+              saved.id,
+              recipients,
+            ],
+          );
       }
       return {
         ...saved,

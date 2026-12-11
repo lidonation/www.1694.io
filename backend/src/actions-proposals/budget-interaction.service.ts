@@ -5,7 +5,7 @@ import {
 import { GuardedUploadsService } from '../attachment/guarded-uploads.service';
 import type { VerifiedBudgetComment } from '../attachment/budget-upload.contract';
 import { UPLOAD_DEFAULT_API_ORIGIN } from '../attachment/upload-contract';
-import { pollDrepName, pollResponseMetadata } from './poll-response-metadata';
+import { pollResponseMetadata } from './poll-response-metadata';
 import { BUDGET_POLL_REGISTRY } from './budget-registry.contract';
 import type {
   BudgetPollRegistry,
@@ -26,7 +26,6 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { budgetDrepKey as identityKey } from './budget-identity';
-import { Drep } from '../entities/governance/drep.entity';
 import { formatLovelaceAsAda } from '../governance/drep-stake.util';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { Signature } from '../entities/signatures.entity';
@@ -54,6 +53,7 @@ import {
   readBudgetRecord,
 } from './budget-upstream';
 import type { BudgetRecord } from './budget-upstream';
+import { gatewayDrepNames } from '../drep/gateway-drep-names';
 
 const identifier = (v: unknown) =>
   typeof v === 'string' || (typeof v === 'number' && Number.isSafeInteger(v))
@@ -583,13 +583,11 @@ export class BudgetInteractionService {
   ): Promise<BudgetEligibility> {
     const result = await this.baseEligibility(proposalId, session);
     let drepName: string | null = null;
-    if (result.drepId) {
-      const drep = await this.db.getRepository(Drep).findOne({
-        where: [{ drepId: result.drepId }, { hex: result.drepId }],
-        select: { metadata: true },
-      });
-      drepName = pollDrepName(drep?.metadata);
-    }
+    if (result.drepId && this.chain)
+      drepName =
+        (await gatewayDrepNames(this.chain, [result.drepId]))
+          .get(result.drepId)
+          ?.slice(0, 500) ?? null;
     return {
       ...result,
       ...pollResponseMetadata(result.reason, this.network),

@@ -228,3 +228,37 @@ describe('global list author names', () => {
     });
   });
 });
+
+describe('new-note notification audience', () => {
+  it('keeps only signers whose live delegation names the DRep in any encoding', async () => {
+    const DREP = 'drep1y24exvddjfweyrwga7duag35hcgztlgw5jy27j35rkt6ygcq9605l';
+    const LEGACY = 'drep14wfnrtvjtkfqmj80n082yd97zqjl6r4y3zh55dqaj73zxypxf7z';
+    const repository = {
+      write: vi.fn().mockResolvedValue({ id: 1, attachments: [], uploads: [] }),
+    };
+    const chain = {
+      getStakeAddressInfo: vi.fn((key: string) =>
+        key === 'down'
+          ? Promise.reject(new Error('offline'))
+          : Promise.resolve({
+              drep_id: { a: LEGACY, b: DREP, c: null, d: 'drep1other' }[key],
+            }),
+      ),
+    };
+    const service = new NoteService(
+      repository as never,
+      null!,
+      null!,
+      chain as never,
+    );
+    await service.registerNote({} as never, {} as never);
+    const delegatorsOf = repository.write.mock.calls[0][3] as (
+      drepId: string,
+      keys: string[],
+    ) => Promise<string[]>;
+    expect(await delegatorsOf(DREP, ['a', 'b', 'c', 'd', 'down'])).toEqual([
+      'a',
+      'b',
+    ]);
+  });
+});

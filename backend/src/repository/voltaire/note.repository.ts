@@ -25,6 +25,7 @@ import {
   resolveNoteReader,
 } from 'src/note/note-visibility';
 import type { NoteAuthor, NoteReader } from 'src/note/note-access.types';
+import type { DelegatorsOf } from 'src/note/note-writer';
 
 const noteAuthorSql = `jsonb_build_object('drepId', note."drepId", 'voterId',
   (SELECT s.drep_bech32 FROM signature s WHERE s."drepId"=note."drepId"
@@ -43,8 +44,9 @@ export class NoteRepository extends Repository<Note> {
     session: Pick<Signature, 'id' | 'stakeKey'>,
     input: createNoteDto | UpdateNoteDto,
     id?: number,
+    delegatorsOf?: DelegatorsOf,
   ) {
-    return writeNote(this.dataSource, session, input, id);
+    return writeNote(this.dataSource, session, input, id, delegatorsOf);
   }
 
   deleteOwnedNote(id: number, session?: Pick<Signature, 'id' | 'stakeKey'>) {

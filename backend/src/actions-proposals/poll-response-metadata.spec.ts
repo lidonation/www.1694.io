@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { pollDrepName, pollResponseMetadata } from './poll-response-metadata';
+import { pollResponseMetadata } from './poll-response-metadata';
 test('reason text and next action are server-provided, with exact identity and unknown power preserved', () => {
   expect(pollResponseMetadata('not_a_drep', 'preview')).toMatchObject({
     reasonText:
@@ -22,20 +22,15 @@ import type { DataSource } from 'typeorm';
 import type { HttpService } from '@nestjs/axios';
 import { vi } from 'vitest';
 import { budgetDrepKey } from './budget-identity';
+vi.mock('../drep/gateway-drep-names', () => ({
+  gatewayDrepNames: (_chain: unknown, ids: string[]) =>
+    Promise.resolve(new Map(ids.map((id) => [id, 'Verified DRep']))),
+}));
 function fixture() {
   let open = true;
   let owner: string | null = 'drep-server';
   let expired = false;
-  const db = {
-    getRepository: () => ({
-      findOne: () =>
-        Promise.resolve({
-          metadata: {
-            body: { givenName: { '@value': 'Verified DRep' } },
-          },
-        }),
-    }),
-  };
+  const db = {};
   const http = { get: vi.fn(), post: vi.fn() };
   const service = new BudgetInteractionService(
     db as unknown as DataSource,
@@ -138,13 +133,4 @@ test('closed cycles retain the verified owner response even when GovTool sign-in
     drepId: null,
     signing: null,
   });
-});
-
-test.each([
-  null,
-  [],
-  { body: { givenName: { other: 'x' } } },
-  { givenName: 3 },
-])('invalid names are never trusted: %j', (value) => {
-  expect(pollDrepName(value)).toBeNull();
 });
