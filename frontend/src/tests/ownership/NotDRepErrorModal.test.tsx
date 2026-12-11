@@ -20,14 +20,9 @@ test('explains the network and publishing restriction; Continue and Cancel retai
   });
   expect(dialog).toHaveTextContent(/did not find one on Preview/);
   expect(dialog).toHaveTextContent(/cannot be published until.*registered/);
-  const link = screen.getByRole('link', {
-    name: /Register as a DRep on GovTool/,
-  });
-  expect(link).toHaveAttribute(
-    'href',
-    'https://preview.gov.tools/register_drep',
-  );
-  expect(link).toHaveAttribute('target', '_blank');
+  const link = screen.getByRole('link', { name: 'Register as a DRep' });
+  expect(link).toHaveAttribute('href', '/en/dreps/register');
+  expect(link).not.toHaveAttribute('target');
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   expect(onConfirm).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
