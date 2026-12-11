@@ -6,7 +6,6 @@ import { activityQuerySchema } from './activity.schemas';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
 import type { GatewayActivity } from '../governance/gateway-activity';
-import { VOTE_FRESHNESS_SQL } from '../governance/vote-freshness';
 import { resetProfileMetricsCache } from '../governance/profile-metrics';
 
 describe('activity chain epoch', () => {
@@ -39,7 +38,7 @@ describe('activity chain epoch', () => {
         getQuery: () => 'SELECT 1',
       };
       const query = vi.fn((sql: string, parameters?: unknown[]) => {
-        if (sql === VOTE_FRESHNESS_SQL)
+        if (sql.includes('sync_state'))
           return Promise.resolve([{ updated_at: '2026-11-25', epoch: '999' }]);
         if (sql.startsWith('/* activity figures */'))
           return Promise.resolve([
@@ -106,7 +105,7 @@ describe('activity chain epoch', () => {
       // The same validated epoch, or null, drives the shared action status SQL.
       const feedCall = query.mock.calls.find(
         ([sql]) =>
-          sql !== VOTE_FRESHNESS_SQL &&
+          !sql.includes('sync_state') &&
           !sql.startsWith('/* activity figures */'),
       );
       expect(feedCall?.[1]?.[7]).toBe(expected);

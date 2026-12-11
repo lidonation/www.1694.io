@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GovernanceService } from './governance.service';
 import { resetProfileMetricsCache } from './profile-metrics';
-import { VOTE_FRESHNESS_SQL } from './vote-freshness';
 
 const drep = 'drep_always_abstain';
 const tip = {
@@ -66,7 +65,7 @@ describe('DRep Timeline chain tip', () => {
       service.getDRepTimeline(drep, { cursor: '1503' }),
     ).rejects.toMatchObject({ status: 400 });
     expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('tip');
-    expect(query.mock.calls.some(([sql]) => sql === VOTE_FRESHNESS_SQL)).toBe(
+    expect(query.mock.calls.some(([sql]) => sql.includes('sync_state'))).toBe(
       false,
     );
   });

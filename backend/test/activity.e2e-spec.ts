@@ -17,7 +17,6 @@ import request from 'supertest';
 import type { Server } from 'node:http';
 import type { ActivityPage } from '../src/activity/activity.types';
 import type { BlockfrostService } from '../src/blockfrost/blockfrost.service';
-import { VOTE_FRESHNESS_SQL } from '../src/governance/vote-freshness';
 import { timelineVoteReferenceSql } from '../src/governance/timeline.queries';
 import {
   fakeActivity,
@@ -65,11 +64,10 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   const voteId = (n: number) => `vote:${String(n).padStart(64, '0')}:0`;
   const ids = (items: { kind: string; id: string }[]) =>
     items.map((i) => `${i.kind}:${i.id}`);
-  /** Feed SQL only: the shared 60-second freshness reader may refresh between calls. */
+  /** Feed SQL only. */
   const feedCalls = (spy: { mock: { calls: unknown[][] } }) =>
     spy.mock.calls.filter(
       ([sql]) =>
-        sql !== VOTE_FRESHNESS_SQL &&
         !(
           typeof sql === 'string' &&
           (sql.startsWith(FAKE_GATEWAY_SQL) ||

@@ -8,7 +8,6 @@ import {
   FAILED_TIP_MS,
   resetProfileMetricsCache,
 } from '../governance/profile-metrics';
-import { VOTE_FRESHNESS_SQL } from '../governance/vote-freshness';
 import { activityHeadSchema, activityQuerySchema } from './activity.schemas';
 import { ActivityService } from './activity.service';
 import { PREVIEW_CALENDAR } from '../common/epoch-calendar';
@@ -35,7 +34,7 @@ function setup() {
     getQuery: () => 'SELECT 1',
   };
   const query = vi.fn((sql: string, params?: unknown[]) => {
-    if (sql === VOTE_FRESHNESS_SQL) return Promise.resolve([]);
+    if (sql.includes('sync_state')) return Promise.resolve([]);
     if (sql.startsWith('/* activity figures */')) {
       return Promise.resolve([
         {
@@ -138,7 +137,7 @@ describe('Home and Pulse gateway freshness', () => {
     expect(read).toHaveBeenCalledExactlyOnceWith('tip');
     expect(latest).not.toHaveBeenCalled();
     expect(latestEpoch).not.toHaveBeenCalled();
-    expect(query.mock.calls.some(([sql]) => sql === VOTE_FRESHNESS_SQL)).toBe(
+    expect(query.mock.calls.some(([sql]) => sql.includes('sync_state'))).toBe(
       false,
     );
     const feedCalls = query.mock.calls.filter(

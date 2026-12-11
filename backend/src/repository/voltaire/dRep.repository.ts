@@ -17,7 +17,6 @@ import {
   mapDRepVote,
   type DRepVotesQueryResult,
 } from 'src/governance/drep-votes';
-import { getVoteFreshness } from 'src/governance/vote-freshness';
 import { getProfileMetrics } from 'src/governance/profile-metrics';
 import { drepProfileFields } from 'src/common/drep-profile-fields';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -365,7 +364,11 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     result: DRepVotesQueryResult,
     currentPage: number,
     itemsPerPage: number,
-    freshness: Awaited<ReturnType<typeof getVoteFreshness>>,
+    freshness: {
+      updatedAt: string | null;
+      epoch: number | null;
+      chainEpoch: number | null;
+    },
     history: ReturnType<typeof parseGatewayDrepVotes>['history'],
   ) {
     let totalsReason: 'registration_unavailable' | 'no_closed_actions' | null =
