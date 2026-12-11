@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { DataSource } from 'typeorm';
@@ -20,6 +21,8 @@ export interface FeeRow {
   platform_key: string | null;
   offline_signer: string | null;
   offline_witness: string | null;
+  role_batch_id?: string | null;
+  role_batch_size?: number | null;
 }
 export type HeldRow = FeeRow & { tx_hash: string };
 type KeptDraft = FeeDraft & {
@@ -28,7 +31,7 @@ type KeptDraft = FeeDraft & {
   offlineSigner?: string;
 };
 
-const COLUMNS = `mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key, offline_signer, offline_witness`;
+const COLUMNS = `mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key, offline_signer, offline_witness, role_batch_id, role_batch_size`;
 
 @Injectable()
 export class FeeStore {
@@ -79,12 +82,14 @@ export class FeeStore {
     draft: KeptDraft,
     ttl: number,
     platformKey?: string,
-  ) {
-    return manager.query(
+    batch?: { id: string; size: number },
+  ): Promise<{ tx_hash: string }[]> {
+    return manager.query<{ tx_hash: string }[]>(
       `
       INSERT INTO voting_center_fee_transaction
-        (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key, offline_signer)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (tx_hash) DO NOTHING
+        (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key, offline_signer, role_batch_id, role_batch_size)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT (tx_hash) DO NOTHING
+      RETURNING tx_hash
     `,
       [
         draft.txHash,
@@ -97,6 +102,8 @@ export class FeeStore {
         draft.feeInputs,
         platformKey ?? null,
         draft.offlineSigner ?? null,
+        batch?.id ?? null,
+        batch?.size ?? null,
       ],
     );
   }
@@ -127,7 +134,7 @@ export class FeeStore {
     platformKey?: string,
   ) {
     await this.dropExpiredDrafts(slot);
-    await this.db.transaction(async (manager) => {
+    return this.db.transaction(async (manager) => {
       await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);
       await manager.query(
         `
@@ -150,8 +157,20 @@ export class FeeStore {
         );
         if (conflicts.length) return feeError('sponsorship_unavailable', 409);
       }
-      for (const draft of drafts)
-        await this.insert(manager, identity, draft, draft.ttl, platformKey);
+      const batchId = randomUUID();
+      for (const draft of drafts) {
+        const inserted: unknown[] = await this.insert(
+          manager,
+          identity,
+          draft,
+          draft.ttl,
+          platformKey,
+          { id: batchId, size: drafts.length },
+        );
+        if (inserted.length !== 1)
+          return feeError('role_vote_plan_changed', 409);
+      }
+      return batchId;
     });
   }
 
@@ -201,22 +220,59 @@ export class FeeStore {
     return count === 1;
   }
 
+  async roleBatch(
+    identity: GovernanceIdentity,
+    batchId: string,
+  ): Promise<HeldRow[]> {
+    return this.db.query(
+      `SELECT tx_hash, ${COLUMNS} FROM voting_center_fee_transaction
+        WHERE role = $1 AND credential = $2 AND role_batch_id = $3
+        ORDER BY tx_hash`,
+      [identity.role, identity.credential, batchId],
+    );
+  }
+
   async beginSubmission(
     identity: GovernanceIdentity,
     hash: string,
     slot: number,
+    roleBatch?: { id: string; hashes: readonly string[] },
   ): Promise<'started' | Exclude<State, 'draft'>> {
     return this.db.transaction(async (manager) => {
       // A transaction-scoped lock protects quota and shared platform inputs across replicas.
       await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);
       const [row]: FeeRow[] = await manager.query(
         `
-        SELECT mode, expires_slot, fee_inputs, state FROM voting_center_fee_transaction
+        SELECT ${COLUMNS} FROM voting_center_fee_transaction
         WHERE tx_hash = $1 AND role = $2 AND credential = $3 FOR UPDATE
       `,
         [hash, identity.role, identity.credential],
       );
       if (!row) return feeError('fee_transaction_not_found', 404);
+      if (row.offline_signer && row.mode === 'sponsored') {
+        if (!roleBatch || row.role_batch_id !== roleBatch.id)
+          return feeError('role_vote_batch_required', 409);
+        const members: HeldRow[] = await manager.query(
+          `SELECT tx_hash, ${COLUMNS} FROM voting_center_fee_transaction
+            WHERE role = $1 AND credential = $2 AND role_batch_id = $3 FOR UPDATE`,
+          [identity.role, identity.credential, roleBatch.id],
+        );
+        if (
+          members.length !== row.role_batch_size ||
+          members.length !== roleBatch.hashes.length ||
+          members.some((member) => !roleBatch.hashes.includes(member.tx_hash))
+        )
+          return feeError('role_vote_plan_changed', 409);
+        if (members.some((member) => !member.offline_witness))
+          return feeError('role_signature_required', 409);
+        if (
+          members.some(
+            (member) =>
+              member.state === 'draft' && Number(member.expires_slot) <= slot,
+          )
+        )
+          return feeError('role_vote_expired', 409);
+      }
       if (row.state !== 'draft') return row.state;
       if (Number(row.expires_slot) <= slot)
         return feeError('fee_transaction_expired', 409);

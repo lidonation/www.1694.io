@@ -7,9 +7,8 @@ export const governanceRoleSchema = z.enum([
   'committee',
 ]);
 const credential = z.string().min(1).max(128);
-/** Roles the wallet challenge signs in today; pool and committee sessions come from the role sign-in of spec 25 §7.3. */
 export const governanceIdentitySchema = z.object({
-  role: z.enum(['drep', 'delegator']),
+  role: governanceRoleSchema,
   credential,
 });
 const coseHex = z
@@ -42,6 +41,9 @@ export const isOfflineVoterRole = (
 ): role is OfflineVoterRole =>
   (OFFLINE_VOTER_ROLES as readonly string[]).includes(role);
 export const GOVERNANCE_COOKIE = '__Host-governance1694';
+
+export const governanceRoleCookie = (role: GovernanceRole) =>
+  `${GOVERNANCE_COOKIE}-${role}`;
 
 /** The stake pool a delegator's wallet is staked with; labels are null when its metadata is missing or unreadable. */
 export interface SessionPool {

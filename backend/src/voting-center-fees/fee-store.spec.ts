@@ -5,6 +5,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
+import { RoleVoteBatches1797000000000 } from '../migrations/1797000000000-RoleVoteBatches';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { FeeStore } from './fee-store';
 
@@ -19,6 +20,7 @@ const db = new DataSource({
 });
 const migration = new VotingCenterFees1796425300000();
 const surveys = new ActionSurveys1796425400000();
+const batches = new RoleVoteBatches1797000000000();
 const roleVotes = new RoleVoteSigning1796426200000();
 const store = new FeeStore(
   db,
@@ -39,6 +41,7 @@ const cleanup = async () => {
   const runner = db.createQueryRunner();
   try {
     await surveys.down(runner);
+    await batches.down(runner);
     await roleVotes.down(runner);
     await migration.down(runner);
     await runner.query('DROP TABLE proposals');
@@ -55,6 +58,7 @@ beforeAll(async () => {
   try {
     await migration.up(runner);
     await roleVotes.up(runner);
+    await batches.up(runner);
     await runner.query('CREATE TABLE proposals (id text PRIMARY KEY)');
     await surveys.up(runner);
   } finally {
@@ -156,7 +160,7 @@ it.skipIf(!databaseUrl)(
   async () => {
     const pool = { role: 'spo' as const, credential: 'pool1held' };
     const other = { role: 'spo' as const, credential: 'pool1other' };
-    await store.replaceHeld(
+    const id = await store.replaceHeld(
       pool,
       [held('held-1', 'held-input')],
       10,
@@ -201,7 +205,12 @@ it.skipIf(!databaseUrl)(
       }),
     ]);
     expect(await store.held(pool, 5000)).toEqual([]);
-    expect(await store.beginSubmission(pool, 'held-1', 11)).toBe('started');
+    expect(
+      await store.beginSubmission(pool, 'held-1', 11, {
+        id,
+        hashes: ['held-1'],
+      }),
+    ).toBe('started');
     expect(await store.held(pool, 5000)).toHaveLength(1);
 
     await store.replaceHeld(
@@ -256,5 +265,40 @@ it.skipIf(!databaseUrl)(
     );
     expect(await planOf()).toEqual(['plan-c1']);
     expect(await store.reserved(['plan-input-1'], 11)).toEqual(new Set());
+  },
+);
+
+it.skipIf(!databaseUrl)(
+  'requires the complete signed batch at reservation time',
+  async () => {
+    const pool = { role: 'spo' as const, credential: 'pool1batch' };
+    const id = await store.replaceHeld(
+      pool,
+      [held('batch-1', 'input-1'), held('batch-2', 'input-2')],
+      10,
+      'platform',
+    );
+    const hashes = ['batch-1', 'batch-2'];
+    await store.keepWitness(pool, 'batch-1', 'witness');
+    await expect(
+      store.beginSubmission(pool, 'batch-1', 11),
+    ).rejects.toMatchObject({ response: { code: 'role_vote_batch_required' } });
+    await expect(
+      store.beginSubmission(pool, 'batch-1', 11, { id, hashes: ['batch-1'] }),
+    ).rejects.toMatchObject({ response: { code: 'role_vote_plan_changed' } });
+    await expect(
+      store.beginSubmission(pool, 'batch-1', 11, { id, hashes }),
+    ).rejects.toMatchObject({ response: { code: 'role_signature_required' } });
+    expect((await store.roleBatch(pool, id)).map((row) => row.state)).toEqual([
+      'draft',
+      'draft',
+    ]);
+    await store.keepWitness(pool, 'batch-2', 'witness');
+    expect(
+      await store.beginSubmission(pool, 'batch-1', 11, { id, hashes }),
+    ).toBe('started');
+    expect(
+      await store.beginSubmission(pool, 'batch-2', 11, { id, hashes }),
+    ).toBe('started');
   },
 );

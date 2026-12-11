@@ -175,7 +175,7 @@ export function buildFeeTransaction(options: BuildOptions) {
   )
     return feeError('invalid_payment_address');
   // A pool or committee key signs away from the browser; the wallet signs only for its inputs.
-  const offline = isOfflineVoterRole(intent.role);
+  const offline = intent.offlineWitness || isOfflineVoterRole(intent.role);
   const walletSigners = new Set(offline ? [] : [signer.to_hex()]);
   const builder = C.TransactionBuilder.new(config);
   builder.set_ttl_bignum(bn(ttl));

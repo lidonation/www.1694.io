@@ -226,7 +226,7 @@ export class VotingCenterFeesService {
       );
       if (walletInputs)
         for (const draft of held) await this.verifyFunding(draft, walletInputs);
-      await this.store.replaceHeld(
+      return this.store.replaceHeld(
         identity,
         held,
         slot,
@@ -249,6 +249,10 @@ export class VotingCenterFeesService {
 
   heldDraft(identity: GovernanceIdentity, txHash: string) {
     return this.store.find(identity, txHash);
+  }
+
+  roleBatch(identity: GovernanceIdentity, batchId: string) {
+    return this.store.roleBatch(identity, batchId);
   }
 
   keepOfflineWitness(
@@ -330,6 +334,7 @@ export class VotingCenterFeesService {
     identity: GovernanceIdentity,
     txHash: string,
     walletCbor?: string,
+    roleBatch?: { id: string; hashes: readonly string[] },
   ) {
     const row = await this.store.find(identity, txHash);
     if (row.state !== 'draft') return { txHash, state: row.state };
@@ -363,6 +368,7 @@ export class VotingCenterFeesService {
       identity,
       txHash,
       slot,
+      roleBatch,
     );
     if (reservation !== 'started') return { txHash, state: reservation };
     if (platform) tx.sign_and_add_vkey_signature(platform.key);

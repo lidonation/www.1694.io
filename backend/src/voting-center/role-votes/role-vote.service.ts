@@ -6,10 +6,13 @@ import { ActionSurveysService } from '../../action-surveys/action-surveys.servic
 import {
   isOfflineVoterRole,
   type GovernanceIdentity,
-  type OfflineVoterRole,
 } from '../../auth/governance-session.contract';
 import { GovernanceSessionService } from '../../auth/governance-session.service';
-import { GatewayActions, mapBounded } from '../../governance/gateway-actions';
+import {
+  GatewayActions,
+  mapBounded,
+  type GatewayAction,
+} from '../../governance/gateway-actions';
 import {
   bodyMayVote,
   securityRelevance,
@@ -37,6 +40,7 @@ import {
   bodyVotes,
   heldValidity,
   roleVoteIntent,
+  type OfflineBallotRole,
   type ResolvedRoleVote,
 } from './role-vote-intent';
 
@@ -64,7 +68,8 @@ type Kept = Pick<
   | 'offline_witness'
 > & { tx_hash: string };
 
-const KEY_FILES: Record<OfflineVoterRole, string> = {
+const KEY_FILES: Record<OfflineBallotRole, string> = {
+  drep: 'drep.skey',
   spo: 'cold.skey',
   committee: 'cc-hot.skey',
 };
@@ -78,7 +83,7 @@ function stateOf(row: Kept, tip: Tip): RoleVoteState {
 
 /** The page's view of one kept transaction, read from its stored body. */
 export function describeKept(
-  role: OfflineVoterRole,
+  role: OfflineBallotRole,
   row: Kept,
   tip: Tip,
 ): RoleVoteTransaction {
@@ -130,7 +135,7 @@ export class RoleVoteService {
   private async voter(request: Request, credential?: string) {
     const session = await this.sessions.require(request);
     const { role } = session;
-    if (!isOfflineVoterRole(role))
+    if (role !== 'drep' && !isOfflineVoterRole(role))
       return feeError('wrong_governance_role', 403);
     if (credential !== undefined && credential !== session.credential)
       return feeError('invalid_governance_signer', 403);
@@ -143,8 +148,54 @@ export class RoleVoteService {
     return { role, identity, key };
   }
 
+  private async mayVote(role: OfflineBallotRole, action: GatewayAction) {
+    const security = securityRelevance(
+      action.governance_type,
+      role === 'spo' && action.governance_type === 'parameter_change'
+        ? await this.gateway.description(action)
+        : null,
+    );
+    return bodyMayVote(role, action.governance_type, security);
+  }
+
+  async queue(request: Request) {
+    const { role } = await this.voter(request);
+    const [actions, epoch] = await Promise.all([
+      this.gateway.openActions(),
+      this.surveys.currentEpoch(),
+    ]);
+    const open = actions.filter((action) => isOpen(action, epoch));
+    const eligible = await mapBounded(
+      open,
+      async (action) => (await this.mayVote(role, action)) === true,
+    );
+    return {
+      actions: open
+        .filter((_, i) => eligible[i])
+        .map((action) => ({
+          action: `${action.tx_hash}#${action.cert_index}`,
+          type: action.governance_type,
+          expiryEpoch: action.expiration,
+        }))
+        .sort((a, b) => (a.expiryEpoch ?? 0) - (b.expiryEpoch ?? 0)),
+    };
+  }
+
+  async eligibility(request: Request, ref: string) {
+    const { role } = await this.voter(request);
+    const [actions, epoch] = await Promise.all([
+      this.gateway.byIds([ref]),
+      this.surveys.currentEpoch(),
+    ]);
+    const action = actions.get(ref);
+    if (!action) throw new NotFoundException('Action was not found');
+    const eligible = await this.mayVote(role, action);
+    if (eligible === null) return feeError('chain_unavailable', 503);
+    return { eligible: eligible && isOpen(action, epoch) };
+  }
+
   /** Every vote is on an open action the role may vote on, soonest close first. */
-  private async resolve(role: OfflineVoterRole, votes: RoleVote[]) {
+  private async resolve(role: OfflineBallotRole, votes: RoleVote[]) {
     const epoch = await this.surveys.currentEpoch();
     const actions = await this.gateway.byIds(votes.map(({ action }) => action));
     const open = votes.map(({ action: ref }) => {
@@ -153,18 +204,12 @@ export class RoleVoteService {
         throw new NotFoundException('Action is not open for voting');
       return { ref, action, expiration: action.expiration };
     });
-    // Only a pool's parameter changes need the update itself; it is cached per action.
-    const security = await mapBounded(open, async ({ action }) =>
-      securityRelevance(
-        action.governance_type,
-        role === 'spo' && action.governance_type === 'parameter_change'
-          ? await this.gateway.description(action)
-          : null,
-      ),
+    const eligibility = await mapBounded(open, ({ action }) =>
+      this.mayVote(role, action),
     );
     const closes = new Map<string, number>();
-    for (const [i, { ref, action, expiration }] of open.entries()) {
-      const allowed = bodyMayVote(role, action.governance_type, security[i]);
+    for (const [i, { ref, expiration }] of open.entries()) {
+      const allowed = eligibility[i];
       if (allowed === null) return feeError('chain_unavailable', 503);
       if (!allowed) return feeError('role_cannot_vote_on_action', 422);
       closes.set(ref, expiration);
@@ -179,18 +224,20 @@ export class RoleVoteService {
         .filter((vote) => vote.includeSurvey !== false)
         .map((vote) => vote.action),
     );
-    const selected = requested.size
-      ? await this.surveys.roleAssignments(
-          epoch,
-          open
-            .filter(({ ref }) => requested.has(ref))
-            .map(({ action }) => action),
-        )
-      : undefined;
+    const selected =
+      role !== 'drep' && requested.size
+        ? await this.surveys.roleAssignments(
+            epoch,
+            open
+              .filter(({ ref }) => requested.has(ref))
+              .map(({ action }) => action),
+          )
+        : undefined;
     return {
       votes: sorted.map((vote): ResolvedRoleVote => ({
         ...vote,
-        survey: selected?.get(vote.action)?.[role] ?? null,
+        survey:
+          role === 'drep' ? null : (selected?.get(vote.action)?.[role] ?? null),
       })),
       closes,
     };
@@ -296,7 +343,7 @@ export class RoleVoteService {
       for (let i = 0; i < inputs.len(); i++) used.add(inputRef(inputs.get(i)));
       return { draft, ttl };
     });
-    await prepared.keepHeld(drafts.map(({ draft }) => draft));
+    const batchId = await prepared.keepHeld(drafts.map(({ draft }) => draft));
     const transactions = drafts.map(({ draft, ttl }) =>
       describeKept(
         role,
@@ -313,6 +360,7 @@ export class RoleVoteService {
       ),
     );
     return {
+      batchId,
       transactions: transactions.map((tx, i) => {
         const surveys = new Map(
           groups[i].votes.map((vote) => [vote.action, surveyReview(vote)]),
@@ -351,9 +399,8 @@ export class RoleVoteService {
   }
 
   /**
-   * Checks the signature against the kept body and the role's key, keeps it,
-   * and sends at once when nothing else is needed. A wallet-paid vote is sent
-   * by `POST /voting-center/fees/submit` with the wallet's witnesses.
+   * Verification keeps the proof but never broadcasts. The batch endpoint is
+   * the only way to submit a sponsored role vote.
    */
   async sign(request: Request, txHash: string, input: RoleVoteSignature) {
     const { role, identity } = await this.voter(request, input.credential);
@@ -371,11 +418,45 @@ export class RoleVoteService {
     ).to_hex();
     if (!row.offline_witness)
       await this.fees.keepOfflineWitness(identity, txHash, witness);
-    const signed = await this.kept(identity, txHash);
-    if (stateOf(signed, tip) === 'ready') {
-      const { state } = await this.fees.send(identity, txHash);
-      return describeKept(role, { ...signed, state }, tip);
+    return describeKept(role, await this.kept(identity, txHash), tip);
+  }
+
+  async batch(request: Request, id: string) {
+    const { role, identity } = await this.voter(request);
+    const [rows, tip] = await Promise.all([
+      this.fees.roleBatch(identity, id),
+      this.fees.currentTip(),
+    ]);
+    if (!rows.length) return feeError('fee_transaction_not_found', 404);
+    if (rows.length !== rows[0].role_batch_size)
+      return feeError('role_vote_plan_changed', 409);
+    const transactions = await mapBounded(rows, async (row) => {
+      const tx = describeKept(role, row, tip);
+      if (tx.state !== 'pending' && tx.state !== 'submitted') return tx;
+      const { state } = await this.fees.status(request, row.tx_hash);
+      return state === 'draft' ? tx : { ...tx, state };
+    });
+    return { batchId: id, transactions };
+  }
+
+  async sendBatch(request: Request, id: string) {
+    const { role, identity } = await this.voter(request);
+    const rows = await this.fees.roleBatch(identity, id);
+    if (!rows.length) return feeError('fee_transaction_not_found', 404);
+    if (rows.length !== rows[0].role_batch_size)
+      return feeError('role_vote_plan_changed', 409);
+    if (rows.some((row) => row.mode !== 'sponsored'))
+      return feeError('invalid_wallet_witness', 409);
+    const hashes = rows.map((row) => row.tx_hash);
+    const tip = await this.fees.currentTip();
+    const transactions = [];
+    for (const row of rows) {
+      const { state } = await this.fees.send(identity, row.tx_hash, undefined, {
+        id,
+        hashes,
+      });
+      transactions.push(describeKept(role, { ...row, state }, tip));
     }
-    return describeKept(role, signed, tip);
+    return { batchId: id, transactions };
   }
 }

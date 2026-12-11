@@ -5340,6 +5340,22 @@
       "unmarked": "Not marked",
       "readSaved": "Read saved checklist"
     },
+    "roleAccess": {
+      "active": "Voting as {credential} · {role}",
+      "add": "Verify another voting role",
+      "spo": "Stake pool",
+      "committee": "Committee member",
+      "drep": "DRep",
+      "delegator": "Delegator",
+      "credential": "Role credential",
+      "challenge": "Get signing challenge",
+      "back": "Back to roles or ballot",
+      "ineligible": "This role cannot vote on this action",
+      "ineligibleBody": "The ledger decides which voting bodies can vote on each action. Only open actions eligible for this role can be added to this ballot.",
+      "voteFor": "Vote on {action}",
+      "noChoice": "No choice",
+      "review": "Review ballot"
+    },
     "roleSigning": {
       "title": "Sign your votes",
       "loading": "Loading the transactions…",

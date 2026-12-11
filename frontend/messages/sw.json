@@ -5340,6 +5340,22 @@
       "unmarked": "Hakuna alama",
       "readSaved": "Soma orodha iliyohifadhiwa"
     },
+    "roleAccess": {
+      "active": "Unapiga kura kama {credential} · {role}",
+      "add": "Thibitisha jukumu jingine la kupiga kura",
+      "spo": "Bwawa la hisa",
+      "committee": "Mjumbe wa kamati",
+      "drep": "Jukumu la DRep",
+      "delegator": "Mkabidhi",
+      "credential": "Kitambulisho cha jukumu",
+      "challenge": "Pata ombi la kusaini",
+      "back": "Rudi kwenye majukumu au karatasi ya kura",
+      "ineligible": "Jukumu hili haliwezi kupigia hatua hii kura",
+      "ineligibleBody": "Leja huamua ni makundi gani yanayoweza kupigia kila hatua kura. Hatua zilizo wazi na zinazoruhusu jukumu hili pekee ndizo zinaweza kuongezwa.",
+      "voteFor": "Piga kura kuhusu {action}",
+      "noChoice": "Hakuna chaguo",
+      "review": "Kagua karatasi ya kura"
+    },
     "roleSigning": {
       "title": "Saini kura zako",
       "loading": "Inapakia miamala…",

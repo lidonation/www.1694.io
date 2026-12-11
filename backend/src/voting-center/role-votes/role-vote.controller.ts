@@ -4,11 +4,13 @@ import {
   Get,
   Header,
   Param,
+  ParseUUIDPipe,
   Post,
   Req,
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { actionRef } from '../../action-surveys/action-surveys.contract';
 import { ZodValidationPipe } from '../../common/validation';
 import { feeSubmissionSchema } from '../../voting-center-fees/fees.contract';
 import {
@@ -26,6 +28,21 @@ const txHash = new ZodValidationPipe(feeSubmissionSchema.shape.txHash);
 @Controller('voting-center/role-votes')
 export class RoleVoteController {
   constructor(private readonly votes: RoleVoteService) {}
+
+  @Get('queue')
+  @Header('Cache-Control', 'no-store')
+  queue(@Req() request: Request) {
+    return this.votes.queue(request);
+  }
+
+  @Get('actions/:action/eligibility')
+  @Header('Cache-Control', 'no-store')
+  eligibility(
+    @Req() request: Request,
+    @Param('action', new ZodValidationPipe(actionRef)) action: string,
+  ) {
+    return this.votes.eligibility(request, action);
+  }
 
   @Post('plan')
   @Header('Cache-Control', 'no-store')
@@ -51,6 +68,18 @@ export class RoleVoteController {
   @Header('Cache-Control', 'no-store')
   list(@Req() request: Request) {
     return this.votes.list(request);
+  }
+
+  @Get('batches/:id')
+  @Header('Cache-Control', 'no-store')
+  batch(@Req() request: Request, @Param('id', ParseUUIDPipe) id: string) {
+    return this.votes.batch(request, id);
+  }
+
+  @Post('batches/:id/send')
+  @Header('Cache-Control', 'no-store')
+  sendBatch(@Req() request: Request, @Param('id', ParseUUIDPipe) id: string) {
+    return this.votes.sendBatch(request, id);
   }
 
   @Get(':txHash')

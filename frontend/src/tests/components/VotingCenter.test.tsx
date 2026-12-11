@@ -324,6 +324,9 @@ beforeEach(() => {
       return api.session
         ? Promise.resolve({ data: api.session })
         : Promise.reject(failed(401));
+    if (url === '/auth/governance/roles') return Promise.resolve({ data: [] });
+    if (url === '/voting-center/role-votes/queue')
+      return Promise.resolve({ data: { actions: queue.actions } });
     if (url === '/voting-center/queue') return Promise.resolve({ data: queue });
     if (url.endsWith('/review')) return Promise.resolve({ data: review });
     return Promise.reject(new Error(`unexpected ${url}`));
@@ -561,8 +564,9 @@ test('a Cardano Signer account can verify a DRep key offline without a browser w
     target: { files: [file] },
   });
   expect(
-    await screen.findByRole('table', { name: 'Live actions you can vote on' }),
-  ).toBeInTheDocument();
+    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
+  ).toBeGreaterThan(0);
+  expect(api.get).toHaveBeenCalledWith('/voting-center/role-votes/queue');
   expect(api.post).toHaveBeenLastCalledWith('/auth/governance/login', {
     role: 'drep',
     credential: roleDrep,

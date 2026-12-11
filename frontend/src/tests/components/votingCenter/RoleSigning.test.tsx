@@ -288,3 +288,53 @@ test('offers to retry a load failure', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(retry).toHaveBeenCalledOnce();
 });
+
+test.each(['submitted', 'confirmed', 'pending'] as const)(
+  'resumes a reopened batch with a %s member without signing or sending it again',
+  async (state) => {
+    const actions = show(
+      loaded(
+        [transaction(1, { state }), transaction(2, { state: 'ready' })],
+        true,
+      ),
+    );
+    const send = screen.getByRole('button', {
+      name: 'Send signed transactions',
+    });
+    expect(send).toBeEnabled();
+    fireEvent.click(send);
+    await act(async () => {});
+    expect(actions.send).toHaveBeenCalledExactlyOnceWith('one');
+    expect(actions.verify).not.toHaveBeenCalled();
+  },
+);
+
+test('rechecks expiry after reading an uploaded witness', async () => {
+  const tx = transaction(1);
+  const actions = show(loaded([tx]));
+  let finish!: (value: string) => void;
+  const file = new File(['abcd'], 'vote.witness');
+  Object.defineProperty(file, 'text', {
+    value: () =>
+      new Promise<string>((resolve) => {
+        finish = resolve;
+      }),
+  });
+  fireEvent.click(screen.getByText('Other ways to sign'));
+  fireEvent.change(screen.getByLabelText('Witness file'), {
+    target: { files: [file] },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Check witness' }));
+  const now = vi
+    .spyOn(Date, 'now')
+    .mockReturnValue(Date.parse(tx.expiresAt) + 1);
+  try {
+    await act(async () => finish('abcd'));
+    expect(actions.verify).not.toHaveBeenCalled();
+    expect(
+      screen.getAllByText('These transactions expired').length,
+    ).toBeGreaterThan(0);
+  } finally {
+    now.mockRestore();
+  }
+});

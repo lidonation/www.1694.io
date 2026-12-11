@@ -8,7 +8,9 @@ import { fromBech32ToHex, getPubDRepID } from '@/lib/getDrepId';
 import type { CardanoApiWallet } from '@/models/wallet';
 import axiosInstance from '@/services/axiosInstance';
 
-export type GovernanceRole = 'drep' | 'delegator';
+export type WalletGovernanceRole = 'drep' | 'delegator';
+export type OfflineRole = 'spo' | 'committee';
+export type GovernanceRole = WalletGovernanceRole | OfflineRole;
 export type GovernanceIdentity = { role: GovernanceRole; credential: string };
 /** The pool a delegator's wallet is staked with; labels are null when its metadata is missing. */
 export type SessionPool = {
@@ -39,7 +41,10 @@ export function walletSupportsGovernance(wallet: CardanoApiWallet) {
 }
 
 /** The role's credential and the address its CIP-95 key signs with, read together. */
-async function readRoleKey(wallet: CardanoApiWallet, role: GovernanceRole) {
+async function readRoleKey(
+  wallet: CardanoApiWallet,
+  role: WalletGovernanceRole,
+) {
   if ((await wallet.getNetworkId()) !== CONFIGURED_NETWORK_ID)
     throw new Error('wrong_network');
   if (!walletSupportsGovernance(wallet)) throw new Error('cip95_required');
@@ -58,7 +63,7 @@ async function readRoleKey(wallet: CardanoApiWallet, role: GovernanceRole) {
 
 export async function readGovernanceIdentity(
   wallet: CardanoApiWallet,
-  role: GovernanceRole,
+  role: WalletGovernanceRole,
 ): Promise<GovernanceIdentity> {
   const { credential } = await readRoleKey(wallet, role);
   return { role, credential };
@@ -77,6 +82,25 @@ async function requestChallenge(identity: GovernanceIdentity) {
   )
     throw new Error('invalid_challenge');
   return challenge;
+}
+
+export function requestRoleChallenge(role: OfflineRole, credential: string) {
+  return requestChallenge({ role, credential });
+}
+
+export async function getVerifiedRoles() {
+  return (
+    await axiosInstance.get<GovernanceSession[]>('/auth/governance/roles')
+  ).data;
+}
+
+export async function switchGovernanceRole(role: GovernanceRole) {
+  return (
+    await axiosInstance.post<GovernanceSession>(
+      '/auth/governance/roles/switch',
+      { role },
+    )
+  ).data;
 }
 
 export async function verifyGovernanceProof(
@@ -119,7 +143,7 @@ export function sessionMatchesAccount(
 }
 
 export async function requestOfflineGovernanceChallenge(
-  role: GovernanceRole,
+  role: WalletGovernanceRole,
   accountCredential: string,
 ): Promise<OfflineGovernanceChallenge> {
   let credential = accountCredential;
@@ -139,7 +163,7 @@ export async function requestOfflineGovernanceChallenge(
 
 export async function signInForGovernance(
   wallet: CardanoApiWallet,
-  role: GovernanceRole,
+  role: WalletGovernanceRole,
   account?: { stakeAddress: string; signal: AbortSignal },
 ): Promise<GovernanceSession> {
   const { credential, signingAddress } = await readRoleKey(wallet, role);

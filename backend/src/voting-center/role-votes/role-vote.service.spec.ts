@@ -94,15 +94,44 @@ const store = {
       return Promise.resolve(true);
     },
   ),
-  beginSubmission: vi.fn((_identity: unknown, hash: string, slot: number) => {
-    const row = rows.get(hash);
-    if (Number(row.expires_slot) <= slot)
-      return Promise.reject(
-        new HttpException({ code: 'fee_transaction_expired' }, 409),
-      );
-    row.state = 'pending';
-    return Promise.resolve('started');
-  }),
+  roleBatch: vi.fn((identity: GovernanceIdentity, id: string) =>
+    Promise.resolve(
+      [...rows.entries()]
+        .filter(
+          ([, row]) =>
+            row.role === identity.role &&
+            row.credential === identity.credential &&
+            row.role_batch_id === id,
+        )
+        .map(([tx_hash, row]) => ({ ...row, tx_hash })),
+    ),
+  ),
+  beginSubmission: vi.fn(
+    (
+      _identity: unknown,
+      hash: string,
+      slot: number,
+      batch?: { id: string; hashes: string[] },
+    ) => {
+      const row = rows.get(hash);
+      if (Number(row.expires_slot) <= slot)
+        return Promise.reject(
+          new HttpException({ code: 'fee_transaction_expired' }, 409),
+        );
+      if (row.mode === 'sponsored' && row.offline_signer) {
+        if (!batch || row.role_batch_id !== batch.id)
+          return Promise.reject(
+            new HttpException({ code: 'role_vote_batch_required' }, 409),
+          );
+        if (batch.hashes.some((tx) => !rows.get(tx)?.offline_witness))
+          return Promise.reject(
+            new HttpException({ code: 'role_signature_required' }, 409),
+          );
+      }
+      row.state = 'pending';
+      return Promise.resolve('started');
+    },
+  ),
   advance: vi.fn((hash: string, state: FeeRow['state']) => {
     rows.get(hash).state = state;
     return Promise.resolve();
@@ -134,8 +163,10 @@ const store = {
           platform_key: platformKey ?? null,
           offline_signer: draft.offlineSigner,
           offline_witness: null,
+          role_batch_id: 'test-batch',
+          role_batch_size: drafts.length,
         });
-      return Promise.resolve();
+      return Promise.resolve('test-batch');
     },
   ),
 };
@@ -150,6 +181,7 @@ type Action = { type: string; expiration: number; description?: unknown };
 const actions = new Map<string, Action>();
 const closes = new Map<number, string>();
 const gateway = {
+  openActions: vi.fn<() => Promise<unknown[]>>(),
   byIds: vi.fn((refs: string[]) =>
     Promise.resolve(
       new Map(
@@ -270,6 +302,44 @@ beforeEach(() => {
   actions.set(ref(2), { type: 'hard_fork_initiation', expiration: 501 });
   closes.set(500, iso(TIME + 3600));
   closes.set(501, iso(TIME + 10 * 86400));
+});
+
+it('filters each queue and refuses an action the current role cannot vote on', async () => {
+  actions.set(ref(3), { type: 'no_confidence', expiration: 500 });
+  actions.set(ref(4), { type: 'treasury_withdrawals', expiration: 501 });
+  gateway.openActions.mockResolvedValue([
+    ...(await gateway.byIds([...actions.keys()])).values(),
+  ]);
+  const poolQueue = await service.queue(request);
+  expect(poolQueue.actions.map((item) => item.action)).toContain(ref(3));
+  expect(poolQueue.actions.map((item) => item.action)).not.toContain(ref(4));
+  sessions.require.mockResolvedValue(committee);
+  const committeeQueue = await service.queue(request);
+  expect(committeeQueue.actions.map((item) => item.action)).toContain(ref(4));
+  await expect(service.eligibility(request, ref(3))).resolves.toEqual({
+    eligible: false,
+  });
+});
+
+it('builds a kept DRep transaction for the same offline signing page', async () => {
+  const drep = {
+    role: 'drep' as const,
+    credential: C.DRep.new_key_hash(poolKey.to_public().hash()).to_bech32(true),
+  };
+  sessions.require.mockResolvedValue(drep);
+  const {
+    transactions: [tx],
+  } = await buildAll(drep, [
+    { action: ref(1), choice: 'yes', rationale: null },
+  ]);
+  expect(tx.commands.sign).toContain('--secret-key drep.skey');
+  await expect(
+    service.sign(request, tx.txHash, {
+      credential: drep.credential,
+      ...signerOutput(poolKey, tx.txHash),
+    }),
+  ).resolves.toMatchObject({ state: 'ready' });
+  expect(chain.submitTransaction).not.toHaveBeenCalled();
 });
 
 describe('planning and building', () => {
@@ -497,7 +567,7 @@ describe('planning and building', () => {
     expect(transactions[0].commands.sign).toContain('--secret-key cc-hot.skey');
   });
 
-  it('refuses a closed action, another credential and a DRep session', async () => {
+  it('refuses a closed action, another credential and a delegator session', async () => {
     actions.set(ref(9), { type: 'info_action', expiration: 499 });
     await expect(
       service.plan(
@@ -513,7 +583,10 @@ describe('planning and building', () => {
     ).rejects.toMatchObject({
       response: { code: 'invalid_governance_signer' },
     });
-    sessions.require.mockResolvedValue({ role: 'drep', credential: 'drep1x' });
+    sessions.require.mockResolvedValue({
+      role: 'delegator',
+      credential: 'stake-test',
+    });
     await expect(service.list(request)).rejects.toMatchObject({
       response: { code: 'wrong_governance_role' },
     });
@@ -534,7 +607,14 @@ describe('signing and sending', () => {
       credential: pool.credential,
       ...signerOutput(poolKey, kept.txHash),
     });
-    expect(result.state).toBe('submitted');
+    expect(result.state).toBe('ready');
+    expect(chain.submitTransaction).not.toHaveBeenCalled();
+    await expect(fees.send(pool, kept.txHash)).rejects.toMatchObject({
+      response: { code: 'role_vote_batch_required' },
+    });
+    await expect(
+      service.sendBatch(request, 'test-batch'),
+    ).resolves.toMatchObject({ transactions: [{ state: 'submitted' }] });
     expect(chain.submitTransaction).toHaveBeenCalledTimes(1);
     const sent = C.FixedTransaction.from_hex(
       chain.submitTransaction.mock.calls[0][0] as string,
@@ -573,7 +653,8 @@ describe('signing and sending', () => {
         method: 'cardano-cli',
         witness: file,
       }),
-    ).resolves.toMatchObject({ state: 'submitted' });
+    ).resolves.toMatchObject({ state: 'ready' });
+    expect(chain.submitTransaction).not.toHaveBeenCalled();
   });
 
   it('refuses another key or another hash, keeps nothing and sends nothing', async () => {
@@ -765,7 +846,11 @@ describe('role survey answers', () => {
       credential: pool.credential,
       ...signerOutput(poolKey, tx.txHash),
     });
-    expect(signed.state).toBe('submitted');
+    expect(signed.state).toBe('ready');
+    expect(chain.submitTransaction).not.toHaveBeenCalled();
+    await expect(
+      service.sendBatch(request, 'test-batch'),
+    ).resolves.toMatchObject({ transactions: [{ state: 'submitted' }] });
     expect(chain.submitTransaction).toHaveBeenCalledTimes(1);
   });
 
@@ -839,4 +924,39 @@ describe('role survey answers', () => {
     ).rejects.toMatchObject({ response: { code: 'vote_survey_changed' } });
     expect(rows.size).toBe(0);
   });
+});
+
+it('resumes a partially submitted batch without broadcasting accepted members twice', async () => {
+  chain.getEpochParameters.mockResolvedValue({
+    ...parameters,
+    max_tx_size: 850,
+  });
+  for (let n = 3; n <= 6; n++)
+    actions.set(ref(n), { type: 'info_action', expiration: 501 });
+  const { transactions } = await buildAll(
+    pool,
+    [3, 4, 5, 6].map((n) => ({
+      action: ref(n),
+      choice: 'abstain' as const,
+      rationale: anchor,
+    })),
+  );
+  expect(transactions.length).toBeGreaterThan(1);
+  for (const tx of transactions)
+    await service.sign(request, tx.txHash, {
+      credential: pool.credential,
+      ...signerOutput(poolKey, tx.txHash),
+    });
+  rows.get(transactions[0].txHash).state = 'submitted';
+  const result = await service.sendBatch(request, 'test-batch');
+  expect(result.transactions.every((tx) => tx.state === 'submitted')).toBe(
+    true,
+  );
+  expect(chain.submitTransaction).toHaveBeenCalledTimes(
+    transactions.length - 1,
+  );
+  await service.sendBatch(request, 'test-batch');
+  expect(chain.submitTransaction).toHaveBeenCalledTimes(
+    transactions.length - 1,
+  );
 });

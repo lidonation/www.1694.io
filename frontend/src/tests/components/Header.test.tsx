@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -7,7 +8,7 @@ import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { Header } from '@/components/atoms/Header';
 import messages from '../../../messages/en.json';
 
-// Rendered without a query client, like the donations row above: no Review item.
+// Review permissions are outside the header navigation fixtures.
 vi.mock('@/components/review/ReviewMenuEntry', async (original) => ({
   ...(await original<object>()),
   useReviewMenu: () => null,
@@ -81,13 +82,16 @@ vi.mock('@/components/organisms/SliderMenu', () => ({
 }));
 
 const agent = createAgent();
+let client: QueryClient;
 
 function view(locale = 'en', localeMessages: typeof messages = messages) {
   return render(
     <NextIntlClientProvider locale={locale} messages={localeMessages}>
-      <AccountMenuProvider>
-        <Header />
-      </AccountMenuProvider>
+      <QueryClientProvider client={client}>
+        <AccountMenuProvider>
+          <Header />
+        </AccountMenuProvider>
+      </QueryClientProvider>
     </NextIntlClientProvider>,
   );
 }
@@ -105,6 +109,7 @@ async function open(name: string) {
   return trigger;
 }
 beforeEach(() => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   window.matchMedia = vi.fn().mockReturnValue({
     matches: false,
     addEventListener: vi.fn(),

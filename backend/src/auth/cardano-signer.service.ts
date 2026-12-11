@@ -28,6 +28,7 @@ import type {
 } from './governance-session.contract';
 import { canonicalClaimDrep } from 'src/drep/claim-proof';
 import { verifyGovtoolProof } from './govtool-proof';
+import { committeeHotKey, poolKey } from './role-credential';
 
 type GovernanceChallenge = GovernanceSignIn & {
   challengeId: string;
@@ -221,6 +222,14 @@ export class CardanoSignerService {
         credential: canonicalClaimDrep(input.credential),
       };
     }
+    if (input.role === 'spo' || input.role === 'committee') {
+      const key =
+        input.role === 'spo'
+          ? poolKey(input.credential)
+          : committeeHotKey(input.credential);
+      if (!key || key.script) return fail('invalid_credential', 400);
+      return { role: input.role, credential: input.credential };
+    }
     const { address, canonical } = this.address(input.credential, true);
     if (address.network_id() !== this.networkId())
       return fail('wrong_network', 400);
@@ -296,13 +305,36 @@ export class CardanoSignerService {
     )
       return fail('invalid_signature');
     try {
-      await verifyGovtoolProof({
-        identifier: identity.credential,
-        key: input.signatureKey,
-        signature: input.signature,
-        message: Buffer.from(challenge.dataHex, 'hex').toString('utf8'),
-        networkId,
-      });
+      if (identity.role === 'spo' || identity.role === 'committee') {
+        const expected =
+          identity.role === 'spo'
+            ? poolKey(identity.credential)
+            : committeeHotKey(identity.credential);
+        if (
+          !expected ||
+          expected.script ||
+          input.signatureKey.length !== 64 ||
+          input.signature.length !== 128
+        )
+          return fail('invalid_signature');
+        const key = PublicKey.from_hex(input.signatureKey);
+        if (
+          key.hash().to_hex() !== expected.hash ||
+          !key.verify(
+            Buffer.from(challenge.dataHex, 'hex'),
+            Ed25519Signature.from_hex(input.signature),
+          )
+        )
+          return fail('invalid_signature');
+      } else {
+        await verifyGovtoolProof({
+          identifier: identity.credential,
+          key: input.signatureKey,
+          signature: input.signature,
+          message: Buffer.from(challenge.dataHex, 'hex').toString('utf8'),
+          networkId,
+        });
+      }
     } catch {
       return fail('invalid_signature');
     }

@@ -12,6 +12,8 @@ import { singleCookie } from './session-cookie';
 import {
   GOVERNANCE_COOKIE,
   governanceClaimsSchema,
+  governanceRoleCookie,
+  governanceRoleSchema,
   type GovernanceIdentity,
   type GovernanceLogin,
   type GovernanceRole,
@@ -302,19 +304,28 @@ export class GovernanceSessionService {
 
   /** Use for every role-specific Voting Center operation, not just for rendering. */
   async require(request: Request, expectedRole?: GovernanceRole) {
-    return (await this.verify(request, expectedRole)).session;
+    return (
+      await this.sessionFromToken(
+        singleCookie(request, GOVERNANCE_COOKIE),
+        expectedRole,
+      )
+    ).session;
   }
 
   /** The session for the browser to render: `require` plus who sees a delegator's signal. */
   async current(request: Request): Promise<GovernanceSessionView> {
-    const { session, poolId } = await this.verify(request);
+    const { session, poolId } = await this.sessionFromToken(
+      singleCookie(request, GOVERNANCE_COOKIE),
+    );
     return session.delegatedTo
       ? { ...session, ...(await this.audience(session.delegatedTo, poolId)) }
       : session;
   }
 
-  private async verify(request: Request, expectedRole?: GovernanceRole) {
-    const token = singleCookie(request, GOVERNANCE_COOKIE);
+  private async sessionFromToken(
+    token: string | undefined | null,
+    expectedRole?: GovernanceRole,
+  ) {
     if (!token) return refuse('governance_sign_in_required', 401);
     let payload: unknown;
     try {
@@ -340,6 +351,38 @@ export class GovernanceSessionService {
         expiresAt: new Date(exp * 1000).toISOString(),
       },
       poolId,
+    };
+  }
+
+  async roles(request: Request) {
+    const roles = await Promise.all(
+      governanceRoleSchema.options.map(async (role) => {
+        const token = singleCookie(request, governanceRoleCookie(role));
+        if (!token) return null;
+        try {
+          return (await this.sessionFromToken(token, role)).session;
+        } catch (error) {
+          if (
+            error instanceof HttpException &&
+            [401, 403].includes(error.getStatus())
+          )
+            return null;
+          throw error;
+        }
+      }),
+    );
+    return roles.filter((role) => role !== null);
+  }
+
+  async switchRole(request: Request, role: GovernanceRole) {
+    const token = singleCookie(request, governanceRoleCookie(role));
+    const { session, poolId } = await this.sessionFromToken(token, role);
+    return {
+      token,
+      session: session.delegatedTo
+        ? { ...session, ...(await this.audience(session.delegatedTo, poolId)) }
+        : session,
+      maxAge: Math.max(0, Date.parse(session.expiresAt) - Date.now()),
     };
   }
 }

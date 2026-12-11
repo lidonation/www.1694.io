@@ -1,7 +1,9 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import type { OfflineVoterRole } from '../../auth/governance-session.contract';
+
 import type { VotingIntent } from '../../voting-center-fees/fees.contract';
 import {
+  DREP,
   STAKE_POOL,
   COMMITTEE_MEMBER,
   type SurveyAssignment,
@@ -12,6 +14,14 @@ import {
   type ResolvedStakeholderSignal,
 } from '../delegator-signal-metadata';
 import type { RoleVote, RoleVoteTransaction } from './role-vote.contract';
+
+export type OfflineBallotRole = OfflineVoterRole | 'drep';
+
+const surveyRoles = {
+  drep: DREP,
+  spo: STAKE_POOL,
+  committee: COMMITTEE_MEMBER,
+} as const;
 
 const kinds = {
   yes: C.VoteKind.Yes,
@@ -24,7 +34,9 @@ const choices = new Map<C.VoteKind, RoleVote['choice']>([
   [C.VoteKind.Abstain, 'abstain'],
 ]);
 
-export function roleVoter(role: OfflineVoterRole, key: C.Ed25519KeyHash) {
+export function roleVoter(role: OfflineBallotRole, key: C.Ed25519KeyHash) {
+  if (role === 'drep')
+    return C.Voter.new_drep_credential(C.Credential.from_keyhash(key));
   return role === 'spo'
     ? C.Voter.new_stake_pool_key_hash(key)
     : C.Voter.new_constitutional_committee_hot_credential(
@@ -36,7 +48,7 @@ export type ResolvedRoleVote = RoleVote & { survey: SurveyAssignment | null };
 
 /** A linked answer is proved by the vote; standalone answers name the same signing key. */
 export function roleVoteIntent(
-  role: OfflineVoterRole,
+  role: OfflineBallotRole,
   key: C.Ed25519KeyHash,
   votes: readonly ResolvedRoleVote[],
 ): VotingIntent {
@@ -79,13 +91,10 @@ export function roleVoteIntent(
   return {
     role,
     votes: builder,
+    offlineWitness: true,
     requireExplicitSigner,
     metadata: responses.length
-      ? cip179ResponseMetadata(
-          role === 'spo' ? STAKE_POOL : COMMITTEE_MEMBER,
-          key,
-          responses,
-        )
+      ? cip179ResponseMetadata(surveyRoles[role], key, responses)
       : undefined,
   };
 }

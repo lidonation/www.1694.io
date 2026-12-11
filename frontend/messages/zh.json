@@ -5340,6 +5340,22 @@
       "unmarked": "未标记",
       "readSaved": "阅读已保存的清单"
     },
+    "roleAccess": {
+      "active": "以 {credential} 身份投票 · {role}",
+      "add": "验证另一个投票角色",
+      "spo": "权益池",
+      "committee": "委员会成员",
+      "drep": "DRep 角色",
+      "delegator": "委托人",
+      "credential": "角色凭证",
+      "challenge": "获取签名请求",
+      "back": "返回角色或选票",
+      "ineligible": "此角色无法对该行动投票",
+      "ineligibleBody": "账本决定哪些投票机构可以对各行动投票。只有此角色可投票且仍开放的行动才能加入选票。",
+      "voteFor": "对 {action} 投票",
+      "noChoice": "未选择",
+      "review": "查看选票"
+    },
     "roleSigning": {
       "title": "签署投票",
       "loading": "正在加载交易…",

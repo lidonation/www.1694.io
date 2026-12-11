@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { bech32 } from 'bech32';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { DataSource } from 'typeorm';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
@@ -35,7 +36,10 @@ const stake = (n: number, script = false) =>
     .to_address()
     .to_bech32();
 const drep = C.DRep.new_key_hash(C.Ed25519KeyHash.from_hex(keyHash(900)));
-const legacy = drep.to_bech32(false);
+const legacy = bech32.encode(
+  'drep',
+  bech32.toWords(Buffer.from(keyHash(900), 'hex')),
+);
 const session = drep.to_bech32(true);
 const other = C.DRep.new_key_hash(
   C.Ed25519KeyHash.from_hex(keyHash(901)),

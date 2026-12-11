@@ -5340,6 +5340,22 @@
       "unmarked": "印なし",
       "readSaved": "保存済みチェックリストを読む"
     },
+    "roleAccess": {
+      "active": "{credential} として投票 · {role}",
+      "add": "別の投票ロールを確認",
+      "spo": "ステークプール",
+      "committee": "委員会メンバー",
+      "drep": "DRep ロール",
+      "delegator": "委任者",
+      "credential": "ロールの認証情報",
+      "challenge": "署名リクエストを取得",
+      "back": "ロールまたは投票用紙に戻る",
+      "ineligible": "このロールはこのアクションに投票できません",
+      "ineligibleBody": "投票できる組織は台帳が決定します。このロールで投票できる受付中のアクションのみ追加できます。",
+      "voteFor": "{action} に投票",
+      "noChoice": "未選択",
+      "review": "投票用紙を確認"
+    },
     "roleSigning": {
       "title": "投票に署名",
       "loading": "トランザクションを読み込み中…",

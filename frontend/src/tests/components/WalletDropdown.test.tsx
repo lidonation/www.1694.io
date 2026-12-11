@@ -12,6 +12,8 @@ import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 const state = vi.hoisted(() => ({
+  roles: vi.fn(),
+  switchRole: vi.fn(),
   connected: false,
   mine: vi.fn(),
   connecting: false,
@@ -24,6 +26,10 @@ const state = vi.hoisted(() => ({
   openModal: vi.fn(),
   ownership: vi.fn(),
   profiles: [{ claimedDRepBech32: 'drep1profile' }],
+}));
+vi.mock('@/auth/governanceSession', () => ({
+  getVerifiedRoles: state.roles,
+  switchGovernanceRole: state.switchRole,
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
@@ -127,6 +133,7 @@ beforeEach(() => {
   });
   vi.clearAllMocks();
   state.mine.mockResolvedValue([]);
+  state.roles.mockResolvedValue([]);
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   Object.assign(state, {
     connected: false,
@@ -611,3 +618,19 @@ test.each([
     expect(screen.queryByRole('alert')).toBeNull();
   },
 );
+
+test('shows a failed role switch and keeps the menu open for retry', async () => {
+  state.connected = true;
+  state.roles.mockResolvedValue([{ role: 'spo', credential: 'pool1fixture' }]);
+  state.switchRole.mockRejectedValue(new Error('chain_unavailable'));
+  renderUi(<WalletDropdown />);
+  await open();
+  fireEvent.click(
+    await screen.findByRole('menuitem', { name: /Voting as pool1fixture/ }),
+  );
+  expect(
+    await screen.findByText(messages.votingCenter.failed.body),
+  ).toBeVisible();
+  expect(screen.getByRole('menu')).toBeVisible();
+  expect(state.switchRole).toHaveBeenCalledExactlyOnceWith('spo');
+});

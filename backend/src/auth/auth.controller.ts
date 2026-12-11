@@ -1,4 +1,8 @@
-import { GOVERNANCE_COOKIE } from './governance-session.contract';
+import {
+  GOVERNANCE_COOKIE,
+  governanceRoleCookie,
+  governanceRoleSchema,
+} from './governance-session.contract';
 import { GovtoolSessionService } from './govtool-session.service';
 import type { GovtoolSession } from './govtool.contract';
 import {
@@ -99,6 +103,8 @@ export class AuthController {
       response.setHeader('Cache-Control', 'no-store');
       response.clearCookie(SESSION_COOKIE, sessionCookieOptions);
       response.clearCookie(GOVERNANCE_COOKIE, sessionCookieOptions);
+      for (const role of governanceRoleSchema.options)
+        response.clearCookie(governanceRoleCookie(role), sessionCookieOptions);
     }
     return { success: true };
   }

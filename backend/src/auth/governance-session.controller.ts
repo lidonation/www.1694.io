@@ -15,9 +15,12 @@ import {
   GOVERNANCE_COOKIE,
   governanceIdentitySchema,
   governanceLoginSchema,
+  governanceRoleCookie,
+  governanceRoleSchema,
 } from './governance-session.contract';
 import type {
   GovernanceLogin,
+  GovernanceRole,
   GovernanceSignIn,
 } from './governance-session.contract';
 import { GovernanceSessionService } from './governance-session.service';
@@ -50,6 +53,10 @@ export class GovernanceSessionController {
       ...sessionCookieOptions,
       maxAge: lifetime * 1000,
     });
+    response.cookie(governanceRoleCookie(session.role), token, {
+      ...sessionCookieOptions,
+      maxAge: lifetime * 1000,
+    });
     return session;
   }
 
@@ -59,10 +66,37 @@ export class GovernanceSessionController {
     return this.sessions.current(request);
   }
 
+  @Get('roles')
+  @Header('Cache-Control', 'no-store')
+  roles(@Req() request: Request) {
+    return this.sessions.roles(request);
+  }
+
+  @Post('roles/switch')
+  @Header('Cache-Control', 'no-store')
+  async switchRole(
+    @Req() request: Request,
+    @Body('role', new ZodValidationPipe(governanceRoleSchema))
+    role: GovernanceRole,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const { token, session, maxAge } = await this.sessions.switchRole(
+      request,
+      role,
+    );
+    response.cookie(GOVERNANCE_COOKIE, token, {
+      ...sessionCookieOptions,
+      maxAge,
+    });
+    return session;
+  }
+
   @Delete('session')
   @Header('Cache-Control', 'no-store')
   logout(@Res({ passthrough: true }) response: Response) {
     response.clearCookie(GOVERNANCE_COOKIE, sessionCookieOptions);
+    for (const role of governanceRoleSchema.options)
+      response.clearCookie(governanceRoleCookie(role), sessionCookieOptions);
     return { success: true };
   }
 }

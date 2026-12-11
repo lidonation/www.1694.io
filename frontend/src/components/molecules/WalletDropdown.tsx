@@ -15,7 +15,13 @@ import { accountDestinations as routes } from '@/components/layout/header.types'
 import { Icon } from '@/components/ui/Icon';
 import { tooltipContent } from '@/components/ui/classes';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
-import { Link } from '@/navigation';
+import { Link, useRouter } from '@/navigation';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getVerifiedRoles,
+  switchGovernanceRole,
+} from '@/auth/governanceSession';
+import { useSetGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useAccountMenu } from '@/context/accountMenuContext';
 import { useAuth } from '@/context/authContext';
@@ -33,12 +39,23 @@ const rowClass =
 
 export function WalletDropdown() {
   const t = useTranslations('walletMenu');
+  const roleText = useTranslations('votingCenter.roleAccess');
+  const votingText = useTranslations('votingCenter');
+  const router = useRouter();
+  const setGovernanceSession = useSetGovernanceSession();
   const donationText = useTranslations('myDonations');
   const { query: donations } = useMyDonations();
   const { wallet, disconnectWallet } = useWallet();
   const { openModal } = useModals();
   const [signoutError, setSignoutError] = useState(false);
+  const [roleError, setRoleError] = useState(false);
   const { isConnected, isConnecting, dRepIdBech32 } = wallet;
+  const roles = useQuery({
+    queryKey: ['voting-center', 'menu-roles'],
+    queryFn: getVerifiedRoles,
+    enabled: isConnected,
+    retry: false,
+  });
   const {
     profileId,
     voterId,
@@ -100,6 +117,22 @@ export function WalletDropdown() {
       onAction={(value) => {
         if (value === 'connect') return openModal(ModalType.LOGIN);
         if (value === 'signout') return signOut();
+        const role =
+          Array.isArray(roles.data) &&
+          roles.data.find((item) => value === `vote-as-${item.role}`);
+        if (role) {
+          setRoleError(false);
+          return switchGovernanceRole(role.role).then(
+            (session) => {
+              setGovernanceSession(session);
+              router.push(routes.votingCenter);
+            },
+            (error: unknown) => {
+              setRoleError(true);
+              throw error;
+            },
+          );
+        }
       }}
     >
       <Tooltip type="label">
@@ -187,6 +220,16 @@ export function WalletDropdown() {
         ) : (
           <>
             <AccountProfileChoices />
+            {Array.isArray(roles.data) &&
+              roles.data.map(({ role, credential }) => (
+                <MenuItem
+                  key={role}
+                  value={`vote-as-${role}`}
+                  className={`${rowClass} data-highlighted:bg-state-hover wrap-anywhere`}
+                >
+                  {roleText('active', { role: roleText(role), credential })}
+                </MenuItem>
+              ))}
             {profiles.length > 1 && (
               <MenuSeparator className="border-border-subtle my-2 border-t" />
             )}
@@ -234,6 +277,14 @@ export function WalletDropdown() {
               )}
             <MenuSeparator className="border-border-subtle my-2 border-t" />
             <PreferencesEntry />
+            {roleError && (
+              <p
+                role="alert"
+                className="type-caption text-status-danger px-4 py-2"
+              >
+                {votingText('failed.body')}
+              </p>
+            )}
             {signoutError && (
               <p
                 role="alert"
