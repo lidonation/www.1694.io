@@ -5356,6 +5356,15 @@
       "noChoice": "No choice",
       "review": "Review ballot"
     },
+    "rolePayment": {
+      "connect": "Connect a wallet",
+      "walletRequired": "Not available without a connected browser wallet. The voting key signs for the vote, not for the fee.",
+      "connectionFailed": "Wallet connection failed. Try again.",
+      "sponsoredCount": "Sponsored transaction {next} of {limit} for this voting credential.",
+      "estimate": "About {amount} from your connected wallet, {address}. It signs for the fee in this browser.",
+      "awaitingWallet": "Role signature verified. Waiting for the payment wallet.",
+      "sign": "Sign the payment with your wallet"
+    },
     "roleSigning": {
       "title": "Sign your votes",
       "loading": "Loading the transactions…",

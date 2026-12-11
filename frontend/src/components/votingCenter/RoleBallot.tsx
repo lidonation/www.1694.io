@@ -5,11 +5,23 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
 import type { GovernanceSession } from '@/auth/governanceSession';
+import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
+import { useAdaFormatter } from '@/components/formatting/Values';
+import {
+  walletFeeChoice,
+  errorCode,
+  type FeeChoice,
+  type FeeFallback,
+  type FeeSelection,
+} from '@/lib/cardano/votingCenterFees';
+import { browserWallets } from '@/lib/cardano/browserWallets';
+import type { CardanoApiWallet, CardanoBrowserWallet } from '@/models/wallet';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { lovelaceAsAda } from '@/lib/votingCenter';
 import axios from '@/services/axiosInstance';
 import { choice, type Choice } from '@/services/requests/votingCenter';
 import { RoleSigning } from './RoleSigning';
@@ -29,6 +41,8 @@ type Item = {
 };
 type Batch = { batchId: string; transactions: SigningTransaction[] };
 type Plan = {
+  payerAddress?: string;
+  fee: FeeChoice;
   groups: {
     votes: {
       action: string;
@@ -37,6 +51,17 @@ type Plan = {
     feeLovelace: string;
   }[];
 };
+
+type Sponsorship = { used: number; limit: number; available: boolean };
+
+/** Why the sponsored choice is closed before any plan is tried, if it is. */
+function sponsorshipFallback(
+  sponsorship?: Sponsorship,
+): FeeFallback | undefined {
+  if (!sponsorship || sponsorship.available) return undefined;
+  if (sponsorship.used >= sponsorship.limit) return 'sponsorship_limit_reached';
+  return 'sponsorship_unavailable';
+}
 
 function useSigningLock(key: string | undefined) {
   const [lock, setLock] = useState<{ key: string; acquired: boolean }>();
@@ -77,6 +102,16 @@ export function RoleBallot({
   const t = useTranslations('votingCenter');
   const r = useTranslations('votingCenter.roleAccess');
   const s = useTranslations('votingCenter.roleSigning');
+  const feeText = useTranslations('votingCenter.rolePayment');
+  const ada = useAdaFormatter();
+  const [selection, setSelection] = useState<FeeSelection>({
+    mode: 'sponsored',
+  });
+  const [feeFallback, setFeeFallback] = useState<FeeFallback>();
+  const [wallet, setWallet] = useState<CardanoApiWallet>();
+  const [wallets, setWallets] = useState<CardanoBrowserWallet[]>();
+  const [walletError, setWalletError] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const storageKey = `1694:role-batch:${session.role}:${session.credential}`;
   const [picked, setPicked] = useState<Record<string, Choice>>({});
   const [plan, setPlan] = useState<Plan>();
@@ -87,6 +122,45 @@ export function RoleBallot({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const queryKey = votingCenterKey(session.credential, session.role);
+  const sponsorship = useQuery({
+    queryKey: [...queryKey, 'sponsorship'],
+    queryFn: async () =>
+      (await axios.get<Sponsorship>(`${base}/sponsorship`)).data,
+  });
+  const fallback = feeFallback ?? sponsorshipFallback(sponsorship.data);
+  const mode = fallback && wallet ? 'self-pay' : selection.mode;
+  const connectPaymentWallet = () => {
+    setWalletError(false);
+    setWallets(browserWallets().map(([, extension]) => extension));
+  };
+  async function connect(extension: CardanoBrowserWallet) {
+    setConnecting(true);
+    setWalletError(false);
+    try {
+      setWallet(await extension.enable());
+      setWallets(undefined);
+    } catch {
+      setWalletError(true);
+    } finally {
+      setConnecting(false);
+    }
+  }
+  const walletPicker = wallets && (
+    <div className="space-y-2">
+      {wallets.length === 0 && <p role="status">{t('vote.noWallet')}</p>}
+      {wallets.map((extension, index) => (
+        <Button
+          key={`${extension.name}-${index}`}
+          variant="secondary"
+          disabled={connecting}
+          onClick={() => void connect(extension)}
+        >
+          {extension.name}
+        </Button>
+      ))}
+      {walletError && <p role="alert">{feeText('connectionFailed')}</p>}
+    </div>
+  );
   const queue = useQuery({
     queryKey: [...queryKey, 'queue'],
     queryFn: async () =>
@@ -126,7 +200,6 @@ export function RoleBallot({
   });
   const input = {
     credential: session.credential,
-    fee: { mode: 'sponsored' },
     votes: Object.entries(picked).map(([action, value]) => ({
       action,
       choice: value,
@@ -134,6 +207,10 @@ export function RoleBallot({
     })),
   };
   const actions: SigningActions = {
+    connectPaymentWallet,
+    signPayment: wallet
+      ? (tx) => wallet.signTx(tx.file.envelope.cborHex, true)
+      : undefined,
     async verify(_, txHash, proof) {
       try {
         await axios.post(`${base}/${txHash}/signature`, {
@@ -164,10 +241,17 @@ export function RoleBallot({
     setBusy(true);
     setFailed(false);
     try {
-      if (!plan) setPlan((await axios.post<Plan>(`${base}/plan`, input)).data);
-      else {
+      if (!plan) {
+        const fee = await walletFeeChoice(wallet, { ...selection, mode });
+        const { data } = await axios.post<Omit<Plan, 'fee'>>(`${base}/plan`, {
+          ...input,
+          fee,
+        });
+        setPlan({ ...data, fee });
+      } else {
         const { data } = await axios.post<Batch>(`${base}/build`, {
           ...input,
+          fee: plan.fee,
           votes: input.votes.map((vote) => ({
             ...vote,
             survey:
@@ -187,8 +271,16 @@ export function RoleBallot({
         setBatchId(data.batchId);
         void saved.refetch();
       }
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      const code = errorCode(error);
+      if (
+        mode === 'sponsored' &&
+        (code === 'sponsorship_limit_reached' ||
+          code === 'sponsorship_unavailable')
+      ) {
+        setFeeFallback(code);
+        setPlan(undefined);
+      } else setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -222,6 +314,7 @@ export function RoleBallot({
             {r('back')}
           </Button>
         </div>
+        {walletPicker && <div className="base_container">{walletPicker}</div>}
         <RoleSigning actions={actions} load={load} />
       </>
     );
@@ -298,6 +391,40 @@ export function RoleBallot({
             );
           })}
       </ul>
+      {Object.keys(picked).length > 0 && (
+        <>
+          <VotingFeeChoice
+            value={{ ...selection, mode }}
+            fallback={fallback}
+            disabled={busy || Boolean(plan)}
+            onChange={setSelection}
+            walletRequirement={
+              !wallet
+                ? {
+                    reason: feeText('walletRequired'),
+                    connect: (
+                      <Button
+                        variant="secondary"
+                        onClick={connectPaymentWallet}
+                      >
+                        {feeText('connect')}
+                      </Button>
+                    ),
+                  }
+                : undefined
+            }
+          />
+          {walletPicker}
+          {sponsorship.data?.available && (
+            <p>
+              {feeText('sponsoredCount', {
+                next: sponsorship.data.used + 1,
+                limit: sponsorship.data.limit,
+              })}
+            </p>
+          )}
+        </>
+      )}
       {plan && (
         <div className="grid gap-2">
           {plan.groups.map((group, i) => (
@@ -307,13 +434,25 @@ export function RoleBallot({
                 total: plan.groups.length,
               })}{' '}
               · {group.votes.length}
+              {plan.fee.mode === 'self-pay' && plan.payerAddress && (
+                <span className="block wrap-anywhere">
+                  {feeText('estimate', {
+                    amount: ada(lovelaceAsAda(group.feeLovelace), 'list'),
+                    address: plan.payerAddress,
+                  })}
+                </span>
+              )}
             </p>
           ))}
         </div>
       )}
       {Object.keys(picked).length > 0 && (
         <div className="flex flex-wrap gap-2">
-          <Button pending={busy} onClick={() => void prepare()}>
+          <Button
+            pending={busy}
+            disabled={connecting || (!wallet && Boolean(fallback))}
+            onClick={() => void prepare()}
+          >
             {plan ? s('title') : r('review')}
           </Button>
           {plan && (

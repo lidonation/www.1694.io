@@ -12,6 +12,7 @@ import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import type { CardanoApiWallet } from '@/models/wallet';
+import { browserWallets } from '@/lib/cardano/browserWallets';
 import {
   readBallot,
   type BallotChoice,
@@ -93,13 +94,7 @@ export function DrepVoteDialog({
   const [open, setOpen] = useState(false);
   const [walletId, setWalletId] = useState('');
   const [walletApi, setWalletApi] = useState<CardanoApiWallet>();
-  const wallets =
-    open && typeof window !== 'undefined'
-      ? Object.entries(window.cardano ?? {}).filter(
-          ([, extension]) =>
-            typeof extension.enable === 'function' && !!extension.name,
-        )
-      : [];
+  const wallets = open ? browserWallets() : [];
   const selectedWallet =
     walletId || (wallets.length === 1 ? wallets[0][0] : '');
   const [includeSurvey, setIncludeSurvey] = useState(

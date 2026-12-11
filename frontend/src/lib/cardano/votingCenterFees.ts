@@ -52,15 +52,15 @@ function fallback(error: unknown): FeeFallback | undefined {
     return code;
 }
 
-export async function prepareVotingFees(
-  wallet: Pick<CardanoApiWallet, 'getChangeAddress' | 'getUtxos'>,
+export async function walletFeeChoice(
+  wallet: Pick<CardanoApiWallet, 'getChangeAddress' | 'getUtxos'> | undefined,
   selection: FeeSelection,
-  prepare: (choice: FeeChoice) => Promise<FeeDraft>,
-) {
+): Promise<FeeChoice> {
   const choice: FeeChoice = { mode: selection.mode };
   if (selection.donationAda !== undefined)
     choice.donationLovelace = donationLovelace(selection.donationAda);
   if (choice.mode === 'self-pay' || choice.donationLovelace !== undefined) {
+    if (!wallet) throw new Error('wallet_funding_required');
     const [utxos, changeAddress] = await Promise.all([
       wallet.getUtxos(),
       wallet.getChangeAddress(),
@@ -70,6 +70,15 @@ export async function prepareVotingFees(
       utxos: (utxos ?? []).slice(0, MAX_WALLET_UTXOS),
     };
   }
+  return choice;
+}
+
+export async function prepareVotingFees(
+  wallet: Pick<CardanoApiWallet, 'getChangeAddress' | 'getUtxos'>,
+  selection: FeeSelection,
+  prepare: (choice: FeeChoice) => Promise<FeeDraft>,
+) {
+  const choice = await walletFeeChoice(wallet, selection);
   try {
     return { status: 'review' as const, draft: await prepare(choice) };
   } catch (error) {

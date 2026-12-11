@@ -4,9 +4,11 @@ export type SigningTransaction = {
   txHash: string;
   expiresAt: string;
   feeLovelace: string;
+  walletRequired?: boolean;
   votes: { action: string; choice: Choice; title?: string | null }[];
   state:
     | 'awaiting_signature'
+    | 'awaiting_wallet'
     | 'ready'
     | 'expired'
     | 'pending'
@@ -22,7 +24,7 @@ export type SigningTransaction = {
 
 export type SigningProof =
   | { method: 'cardano-signer'; signature: string; publicKey: string }
-  | { method: 'cardano-cli' | 'wallet'; witness: string };
+  | { method: 'cardano-cli' | 'wallet' | 'payment-wallet'; witness: string };
 
 export type SigningBatch = {
   // A rebuild must use a new ID so signatures never carry over.
@@ -45,7 +47,9 @@ export type SigningActions = {
   ) => Promise<void>;
   // The host must enforce the same all-verified gate, including across tabs, and make retries idempotent.
   send: (batchId: string) => Promise<void>;
+  // CIP-30 partial signature for the fee inputs, not for the voting role.
+  signPayment?: (tx: SigningTransaction) => Promise<string>;
+  connectPaymentWallet?: () => void;
   // Provide only after establishing that the connected wallet holds this role's key.
-  // This must return only the witness, without broadcasting or exporting any private key.
   signWithWallet?: (tx: SigningTransaction) => Promise<string>;
 };

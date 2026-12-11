@@ -160,11 +160,11 @@ export function buildFeeTransaction(options: BuildOptions) {
   const platformCandidates = unique(options.platformInputs ?? []).filter(
     (u) => u.output().address().to_hex() === platformAddress?.to_hex(),
   );
+  const offline = intent.offlineWitness || isOfflineVoterRole(intent.role);
   const walletCandidates = unique(options.walletInputs ?? []).filter((u) => {
     try {
-      return (
-        paymentAddress(u.output().address(), network).to_hex() !== platformKey
-      );
+      const key = paymentAddress(u.output().address(), network).to_hex();
+      return key !== platformKey && (!offline || key !== signer.to_hex());
     } catch {
       return false;
     }
@@ -175,7 +175,6 @@ export function buildFeeTransaction(options: BuildOptions) {
   )
     return feeError('invalid_payment_address');
   // A pool or committee key signs away from the browser; the wallet signs only for its inputs.
-  const offline = intent.offlineWitness || isOfflineVoterRole(intent.role);
   const walletSigners = new Set(offline ? [] : [signer.to_hex()]);
   const builder = C.TransactionBuilder.new(config);
   builder.set_ttl_bignum(bn(ttl));
@@ -189,7 +188,10 @@ export function buildFeeTransaction(options: BuildOptions) {
   const addInput = (u: C.TransactionUnspentOutput, isWallet: boolean) => {
     const output = u.output();
     const key = paymentAddress(output.address(), network);
-    if (isWallet) walletSigners.add(key.to_hex());
+    if (isWallet) {
+      walletSigners.add(key.to_hex());
+      if (offline && !sponsored) builder.add_required_signer(key);
+    }
     builder.add_key_input(key, u.input(), output.amount());
   };
   const used = new Set<string>();
