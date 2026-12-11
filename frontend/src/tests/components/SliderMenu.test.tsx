@@ -35,6 +35,7 @@ const state = vi.hoisted(() => ({
   refetch: vi.fn(),
   replace: vi.fn(),
   openModal: vi.fn(),
+  requestSignIn: vi.fn(),
   disconnect: vi.fn(),
   setTheme: vi.fn(),
   retry: vi.fn(),
@@ -47,6 +48,12 @@ vi.mock('next/navigation', async (original) => ({
     replace: state.replace,
     push: vi.fn(),
     prefetch: vi.fn(),
+  }),
+}));
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({
+    isAuthenticated: state.connected,
+    requestSignIn: state.requestSignIn,
   }),
 }));
 vi.mock('@/context/globalContext', () => ({
@@ -332,8 +339,8 @@ test('signed in renders unread count, safe notification text, wallet and non-own
     '/de/voting-center',
   );
   expect(
-    screen.getByRole('link', { name: 'Claim a DRep profile' }),
-  ).toHaveAttribute('href', '/de/dreps/list');
+    screen.getByRole('button', { name: 'Claim a DRep profile' }),
+  ).toBeVisible();
   expect(
     screen.queryByRole('link', { name: 'Write a note' }),
   ).not.toBeInTheDocument();

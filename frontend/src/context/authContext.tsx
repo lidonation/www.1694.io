@@ -28,6 +28,7 @@ interface AuthContextType {
   sessionEnded: boolean;
   dismissSessionEnded: () => void;
   signInRequested: boolean;
+  claimLogin: number | null;
   requestSignIn: (intent?: SignInIntent) => void;
   cancelSignIn: () => void;
   pendingIntent: SignInIntent | null;
@@ -53,6 +54,7 @@ const AuthContext = createContext<AuthContextType>({
   sessionEnded: false,
   dismissSessionEnded: () => {},
   signInRequested: false,
+  claimLogin: null,
   requestSignIn: () => {},
   cancelSignIn: () => {},
   pendingIntent: null,
@@ -84,6 +86,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
 }) => {
   const [sessionEnded, setSessionEnded] = useState(false);
   const [serverSession, setServerSession] = useState<SessionInfo | null>(null);
+  const [claimLogin, setClaimLogin] = useState<number | null>(null);
   const [signInRequested, setSignInRequested] = useState(false);
   const [pendingIntent, setPendingIntent] = useState<SignInIntent | null>(null);
   const intentRef = useRef<SignInIntent | null>(null);
@@ -256,7 +259,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
         setSessionChange(null);
         setSessionEnded(false);
         setSignInRequested(false);
-        if (result.session) startSession(result.session);
+        setClaimLogin(result.session ? startSession(result.session) : null);
         setServerSession(result.session ?? null);
         setIsAuthenticated(true);
         setAccountInfo(result.accountInfo || null);
@@ -317,6 +320,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     sessionEnded,
     dismissSessionEnded: () => setSessionEnded(false),
     signInRequested,
+    claimLogin,
     requestSignIn,
     cancelSignIn,
     pendingIntent,

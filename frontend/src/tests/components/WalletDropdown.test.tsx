@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
   setUserInfo: vi.fn(),
   disconnect: vi.fn(),
   openModal: vi.fn(),
+  requestSignIn: vi.fn(),
   ownership: vi.fn(),
   profiles: [{ claimedDRepBech32: 'drep1profile' }],
 }));
@@ -34,6 +35,7 @@ vi.mock('@/auth/governanceSession', () => ({
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
     isAuthenticated: state.connected,
+    requestSignIn: state.requestSignIn,
     accountInfo: { stakeKeyBech32: 'stake_fixture' },
   }),
 }));
@@ -192,13 +194,17 @@ test.each([
     expect(
       within(menu).queryByRole('menuitem', { name: 'Edit profile' }),
     ).not.toBeInTheDocument();
-    if (!loading && !error)
-      expect(
-        within(menu).getByRole('menuitem', { name: 'Claim a DRep profile' }),
-      ).toHaveAttribute(
-        'href',
-        '/en/dreps/workflow/profile/new?drep=drep1voter',
-      );
+    const claim = within(menu).queryByRole('menuitem', {
+      name: 'Claim a DRep profile',
+    });
+    expect(Boolean(claim)).toBe(!loading && !error);
+    if (claim) {
+      fireEvent.click(claim);
+      expect(state.requestSignIn).toHaveBeenCalledWith({
+        kind: 'claim',
+        drepId: 'drep1voter',
+      });
+    }
   },
 );
 test('verified owner sees localized destinations, shortened address and the correct signout label', async () => {

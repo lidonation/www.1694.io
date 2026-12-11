@@ -124,6 +124,7 @@ test('menu note target owns the device draft but the API derives identity from t
     expect(state.submit).toHaveBeenCalledWith({
       note: expect.objectContaining({
         idempotencyKey: expect.any(String),
+        profile: 'second-profile',
       }),
     }),
   );
@@ -174,6 +175,16 @@ test('changing the target remounts the form instead of carrying text into anothe
   state.target = 'another-profile';
   rerender();
   expect(screen.getByLabelText('Title')).toHaveValue('');
+});
+
+test('claiming from the note guard opens sign-in for the requested DRep', () => {
+  state.ownership = 'owner-unclaimed';
+  renderUi(<NewNoteForm />);
+  fireEvent.click(screen.getByRole('button', { name: 'Claim a DRep profile' }));
+  expect(state.requestSignIn).toHaveBeenCalledWith({
+    kind: 'claim',
+    drepId: 'second-profile',
+  });
 });
 
 test('the signed-out note page offers sign-in without opening it on provider renders', () => {

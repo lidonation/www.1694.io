@@ -61,8 +61,10 @@ Each job keeps running in `queue-backend`:
 
 - **`drep-claim`.** Removed. It claimed a profile from a login's stake-key
   signature, which does not prove control of the DRep key. A profile is
-  claimed only through `ClaimService` with a DRep-key proof. Any `drep-claim`
-  jobs left in Redis are never processed. The backend keeps the `drep-claim`
+  claimed only through `ClaimService` with a DRep-key proof. A fresh DRep
+  wallet sign-in can start that proof automatically; sign-in alone never
+  creates a claim. Wallets without DRep signing can upload a signature for
+  the same challenge. Any `drep-claim` jobs left in Redis are never processed. The backend keeps the `drep-claim`
   queue registration only for the Redis connection its login-challenge
   scripts borrow.
 - **`wallet-link-proof`.** Runs every 2 minutes, unchanged apart from the move.

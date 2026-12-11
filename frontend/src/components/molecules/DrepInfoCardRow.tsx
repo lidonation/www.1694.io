@@ -5,6 +5,7 @@ import React from 'react';
 import DrepInfoCard from '../atoms/DrepInfoCard';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 import { useWallet } from '@/context/globalContext';
+import { useAuth } from '@/context/authContext';
 import { ModalType, useModals } from '@/context/globalContext';
 
 const DrepInfoCardRow = () => {
@@ -12,6 +13,7 @@ const DrepInfoCardRow = () => {
     wallet: { stakeKey, isConnected },
   } = useWallet();
   const { openModal } = useModals();
+  const { requestSignIn } = useAuth();
   const currentDelegation = useGetAdaHolderCurrentDelegationQuery(stakeKey);
 
   return (
@@ -35,9 +37,9 @@ const DrepInfoCardRow = () => {
         title={'Delegation'}
         action={{
           label: isConnected ? 'Create your campaign' : 'Connect Wallet',
-          href: isConnected ? '/dreps/workflow/profile/new' : '',
+          href: '',
         }}
-        clicked={isConnected ? undefined : () => openModal(ModalType.LOGIN)}
+        clicked={() => requestSignIn({ kind: 'claim', drepId: '' })}
         description={
           'Just like staking a pool, Ada holders can delegate their stake to a DRep with Transaction.'
         }

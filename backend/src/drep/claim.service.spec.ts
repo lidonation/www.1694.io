@@ -189,11 +189,15 @@ describe('ClaimService (PostgreSQL)', () => {
     ]);
   });
 
-  it('a second wallet cannot take over a claimed DRep, even with the DRep key', async () => {
+  it('a second wallet cannot take over a claimed DRep, even with a previously issued proof', async () => {
+    const second = await proved('stake_second');
     await claim(await proved('stake_owner'));
     await expect(
-      claim(await proved('stake_second'), 'stake_second'),
+      claims.issue('stake_second', owner.drep),
     ).rejects.toBeInstanceOf(ConflictException);
+    await expect(claim(second, 'stake_second')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
     expect(await count('drep_site_event')).toBe(1);
     expect(await db.query('SELECT DISTINCT "stakeKey" FROM signature')).toEqual(
       [{ stakeKey: 'stake_owner' }],

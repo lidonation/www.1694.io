@@ -251,9 +251,17 @@ describe('entry', () => {
       expect(
         screen.getByRole('link', { name: 'Find your entity' }),
       ).toBeVisible();
-      expect(
-        screen.queryByRole('link', { name: 'Claim a DRep profile' }) !== null,
-      ).toBe(claim);
+      const claimButton = screen.queryByRole('button', {
+        name: 'Claim a DRep profile',
+      });
+      expect(Boolean(claimButton)).toBe(claim);
+      if (claimButton) {
+        fireEvent.click(claimButton);
+        expect(requestSignIn).toHaveBeenCalledWith({
+          kind: 'claim',
+          drepId: drep,
+        });
+      }
     },
   );
 });

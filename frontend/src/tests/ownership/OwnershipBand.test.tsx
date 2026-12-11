@@ -27,9 +27,10 @@ test.each(states)(
       />,
     );
     const actions = screen.queryAllByRole('link', { name: ownerActions });
-    expect(actions).toHaveLength(
-      state === 'owner-unclaimed' ? 1 : state === 'owner-claimed' ? 2 : 0,
-    );
+    expect(actions).toHaveLength(state === 'owner-claimed' ? 2 : 0);
+    expect(
+      Boolean(screen.queryByRole('button', { name: 'Claim profile' })),
+    ).toBe(state === 'owner-unclaimed');
     if (state === 'not-owner') {
       expect(screen.getByText(/addr_signed_in/)).toHaveTextContent(
         /switch.*account/i,

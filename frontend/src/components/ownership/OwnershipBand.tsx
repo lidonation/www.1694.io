@@ -49,7 +49,6 @@ export function OwnershipBand(props: DRepBandProps | PresentedBandProps) {
 function DRepOwnershipBand({
   state,
   address,
-  drepId,
   onSignIn,
   onRetry,
   onEdit,
@@ -96,9 +95,7 @@ function DRepOwnershipBand({
           )}
           {state === 'owner-unclaimed' && (
             <div>
-              <Button href={PATHS.claimDrepProfile(drepId)}>
-                {t('claim')}
-              </Button>
+              <Button onClick={onSignIn}>{t('claim')}</Button>
             </div>
           )}
           {state === 'owner-claimed' && (

@@ -122,55 +122,35 @@ test.each([
   expect(
     screen.queryByRole('link', { name: 'Write a note' }),
   ).not.toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Claim profile' }) !== null).toBe(
+  expect(screen.queryByRole('button', { name: 'Claim profile' }) !== null).toBe(
     state === 'owner-unclaimed',
   );
   const editLinks = screen.queryAllByRole('link', { name: /Edit profile/i });
   expect(editLinks.length > 0).toBe(state === 'owner-claimed');
 });
 
-test('sign-in from a profile resumes Claim only after ownership is verified for the same DRep', async () => {
-  m.state = 'visitor';
-  m.intent = null;
-  m.push.mockClear();
-  m.take.mockImplementation(() => {
-    const i = m.intent;
-    m.intent = null;
-    return i;
-  });
-  const view = renderUi(
-    <DynamicDRepProfileCard
-      drep={drep as never}
-      voterId={drep.view}
-      loading={false}
-    />,
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-  expect(m.request).toHaveBeenCalledWith({ kind: 'claim', drepId: drep.view });
-  m.intent = { kind: 'claim', drepId: drep.view };
-  m.state = 'checking';
-  view.unmount();
-  const checking = renderUi(
-    <DynamicDRepProfileCard
-      drep={drep as never}
-      voterId={drep.view}
-      loading={false}
-    />,
-  );
-  expect(m.push).not.toHaveBeenCalled();
-  m.state = 'owner-unclaimed';
-  checking.unmount();
-  renderUi(
-    <DynamicDRepProfileCard
-      drep={drep as never}
-      voterId={drep.view}
-      loading={false}
-    />,
-  );
-  await waitFor(() =>
-    expect(m.push).toHaveBeenCalledWith(expect.stringContaining(drep.view)),
-  );
-});
+test.each(['visitor', 'owner-unclaimed'] as const)(
+  'the %s profile action requests sign-in for its exact DRep',
+  (state) => {
+    m.state = state;
+    renderUi(
+      <DynamicDRepProfileCard
+        drep={drep as never}
+        voterId={drep.view}
+        loading={false}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: state === 'visitor' ? 'Sign in' : 'Claim profile',
+      }),
+    );
+    expect(m.request).toHaveBeenCalledWith({
+      kind: 'claim',
+      drepId: drep.view,
+    });
+  },
+);
 
 test.each([
   'owner-claimed',

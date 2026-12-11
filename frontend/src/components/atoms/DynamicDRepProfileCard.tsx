@@ -1,8 +1,7 @@
 'use client';
 import { useAuth } from '@/context/authContext';
-import { useRouter } from '@/navigation';
 import { PATHS } from '@/constants/paths';
-import React, { useEffect, useEffectEvent, useRef } from 'react';
+import React, { useRef } from 'react';
 import { compareDRepIDs } from '@/lib';
 import { ProfileDraftNotice } from '@/components/profiles/ProfileDraftNotice';
 import { OwnershipBand } from '@/components/ownership/OwnershipBand';
@@ -38,8 +37,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   frame,
   content,
 }) => {
-  const { requestSignIn, pendingIntent, takeIntent } = useAuth();
-  const router = useRouter();
+  const { requestSignIn } = useAuth();
   const {
     wallet: { stakeKey },
     setUserInfo,
@@ -73,24 +71,6 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   const ownerControls = useRef<HTMLDivElement>(null);
   const canOwn = profileKind(drep) === 'drep';
   const ownership = useProfileOwnership(drep?.view || voterId || '');
-  const resumeClaim = useEffectEvent(() => {
-    const intent = takeIntent('claim');
-    if (
-      canOwn &&
-      intent?.kind === 'claim' &&
-      ownership.state === 'owner-unclaimed'
-    )
-      router.push(PATHS.claimDrepProfile(intent.drepId));
-  });
-  useEffect(() => {
-    if (
-      pendingIntent?.kind !== 'claim' ||
-      pendingIntent.drepId !== (drep?.view || voterId) ||
-      ['visitor', 'checking', 'unavailable'].includes(ownership.state)
-    )
-      return;
-    resumeClaim();
-  }, [pendingIntent, ownership.state, drep?.view, voterId]);
   const activeMetadata = drep?.metadata?.json_metadata ?? metadata;
 
   const metadataState = profileMetadataState({

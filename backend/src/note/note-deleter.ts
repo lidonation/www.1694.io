@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { Signature } from '../entities/signatures.entity';
+import { lockNoteClaim } from './note-claim';
 
 export const noteUnavailable = () =>
   new NotFoundException({
@@ -18,11 +19,7 @@ export async function deleteNote(
 ) {
   if (!session?.id || !session.stakeKey) throw noteUnavailable();
   await db.transaction(async (manager) => {
-    const [claim] = await manager.query<{ drepId: number }[]>(
-      `SELECT s."drepId" FROM signature s WHERE s.id=$1 AND s."stakeKey"=$2
-       AND NULLIF(s.drep_bech32,'') IS NOT NULL AND NULLIF(s."voterId",'') IS NOT NULL FOR UPDATE`,
-      [session.id, session.stakeKey],
-    );
+    const claim = await lockNoteClaim(manager, session, { noteId: id });
     if (!claim?.drepId) throw noteUnavailable();
     const [profile] = await manager.query<{ id: number }[]>(
       'SELECT id FROM drep WHERE id=$1 AND "deletedAt" IS NULL FOR SHARE',

@@ -19,7 +19,7 @@ export const SITE_EVENT_LOCK_SQL = 'SELECT pg_advisory_xact_lock(446, 1)';
 /** A claim that can never succeed on retry: incomplete proof or another owner. */
 export class SiteClaimRejectedError extends Error {}
 
-function drepAliases(id: string): string[] {
+export function drepAliases(id: string): string[] {
   try {
     const drep = DRep.from_bech32(id);
     return [...new Set([id, drep.to_bech32(false), drep.to_bech32(true)])];

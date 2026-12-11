@@ -110,7 +110,8 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
       : address;
 
   const startProfileEdit = useStartProfileEdit(profileId);
-  const reviewWaiting = useReviewMenu(useAuth().isAuthenticated);
+  const { isAuthenticated, requestSignIn } = useAuth();
+  const reviewWaiting = useReviewMenu(isAuthenticated);
   function editProfile(event: React.MouseEvent<HTMLAnchorElement>) {
     if (
       event.defaultPrevented ||
@@ -181,13 +182,15 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
         </>
       )}
       {ownership.state !== 'owner-claimed' && canClaimProfile && (
-        <Link
-          className="mobile-menu-row"
-          href={routes.claim(wallet.dRepIdBech32)}
-          onClick={onNavigate}
+        <UiButton
+          className="mobile-menu-row w-full"
+          onClick={() => {
+            requestSignIn({ kind: 'claim', drepId: wallet.dRepIdBech32 || '' });
+            onNavigate();
+          }}
         >
           {t('claimProfile')}
-        </Link>
+        </UiButton>
       )}
       {voterId && (
         <Link
