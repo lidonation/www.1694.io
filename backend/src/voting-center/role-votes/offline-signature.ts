@@ -1,6 +1,6 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { feeError } from '../../voting-center-fees/fees.contract';
-import type { RoleVoteRefusal, RoleVoteSignature } from './role-vote.contract';
+import type { RoleVoteProof, RoleVoteRefusal } from './role-vote.contract';
 
 const refuse = (code: RoleVoteRefusal): never => feeError(code, 422);
 
@@ -63,7 +63,7 @@ function readSignature(publicKey: string, signature: string): C.Vkeywitness {
 export function verifyOfflineSignature(
   tx: C.FixedTransaction,
   expectedKeyHash: string,
-  input: RoleVoteSignature,
+  input: RoleVoteProof,
 ): C.Vkeywitness {
   const witness =
     input.method === 'cardano-signer'

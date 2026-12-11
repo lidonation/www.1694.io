@@ -30,13 +30,16 @@ export const roleVoteBuildRequest = roleVotePlanRequest.extend({
 });
 
 /** Cardano Signer `sign --json` prints these two hex fields. */
+const signer = { credential: voteDraftRequest.shape.credential };
 const cardanoSignerSignature = z.strictObject({
+  ...signer,
   method: z.literal('cardano-signer'),
   signature: hex(64),
   publicKey: hex(32),
 });
 /** The file `cardano-cli conway transaction witness` writes, or its `cborHex`. */
 const cardanoCliWitness = z.strictObject({
+  ...signer,
   method: z.literal('cardano-cli'),
   witness: z.string().min(1).max(4096),
 });
@@ -48,6 +51,10 @@ export const roleVoteSignatureRequest = z.discriminatedUnion('method', [
 export type RoleVotePlanRequest = z.infer<typeof roleVotePlanRequest>;
 export type RoleVoteBuildRequest = z.infer<typeof roleVoteBuildRequest>;
 export type RoleVoteSignature = z.infer<typeof roleVoteSignatureRequest>;
+/** The signature itself, without the session check's credential. */
+export type RoleVoteProof =
+  | Omit<z.infer<typeof cardanoSignerSignature>, 'credential'>
+  | Omit<z.infer<typeof cardanoCliWitness>, 'credential'>;
 export type RoleVote = z.infer<typeof roleVote>;
 
 /** Validity of a kept transaction: spec 24 §5.3, never past the earliest close. */
@@ -70,9 +77,11 @@ export type RoleVoteRefusal =
   | 'role_cannot_vote_on_action'
   | 'role_vote_plan_changed';
 
+/** `ready`: every signature is kept and the send did not go through; sending again is safe. */
 export type RoleVoteState =
   | 'awaiting_signature'
   | 'awaiting_wallet'
+  | 'ready'
   | 'expired'
   | 'pending'
   | 'submitted'
