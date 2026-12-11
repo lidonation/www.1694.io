@@ -4949,6 +4949,13 @@
       "next": "Next page",
       "previous": "Previous page"
     },
+    "signal": {
+      "shownToBoth": "Your signal is shown to your DRep, {drep}, and your pool, {pool}.",
+      "shownToDrep": "Your signal is shown to your DRep, {drep}.",
+      "countsBoth": "You answer once per action. The one answer counts for your DRep, for your pool and in network sentiment.",
+      "countsDrep": "You answer once per action. The one answer counts for your DRep and in network sentiment. Your wallet is not staked with a pool.",
+      "privateNotePool": "Your pool, {pool}, sees your answer and not this note."
+    },
     "vote": {
       "title": "Review your vote",
       "public": "A vote is public and stays on chain. You can change it until the action closes.",

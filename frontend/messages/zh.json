@@ -4949,6 +4949,13 @@
       "next": "下一页",
       "previous": "上一页"
     },
+    "signal": {
+      "shownToBoth": "你的表态会显示给你的 DRep（{drep}）和你的权益池（{pool}）。",
+      "shownToDrep": "你的表态会显示给你的 DRep（{drep}）。",
+      "countsBoth": "每个行动你只回答一次。这一个回答会计入你的 DRep、你的权益池以及全网情绪。",
+      "countsDrep": "每个行动你只回答一次。这一个回答会计入你的 DRep 以及全网情绪。你的钱包未质押到任何权益池。",
+      "privateNotePool": "你的权益池（{pool}）能看到你的回答，但看不到这条笔记。"
+    },
     "vote": {
       "title": "检查你的投票",
       "public": "投票公开并永久记录在链上。你可以在治理行动结束前修改投票。",

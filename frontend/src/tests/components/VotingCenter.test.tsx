@@ -36,7 +36,11 @@ vi.mock('@/constants', async (original) => ({
 }));
 
 const api = vi.hoisted(() => ({
-  session: null as null | { role: string; credential: string },
+  session: null as null | {
+    role: string;
+    credential: string;
+    [field: string]: unknown;
+  },
   get: vi.fn(),
   put: vi.fn(),
   ballot: [] as BallotEntry[],
@@ -414,6 +418,23 @@ test('a verified delegator stays signed in without reconnecting and never reads 
   ).toBe(false);
 });
 
+test('a delegator session names the DRep and the pool their signal is shown to', async () => {
+  api.session = {
+    role: 'delegator',
+    credential: 'stake_test1fixture',
+    delegatedTo: 'drep1yfixture',
+    drepName: 'Kijani Governance',
+    pool: { id: 'pool1fixture', name: 'Baobab Stake Pool', ticker: 'BAOB' },
+  };
+  renderPage(<VotingCenter />);
+  expect(
+    await screen.findByText(
+      'Your signal is shown to your DRep, Kijani Governance, and your pool, BAOB.',
+    ),
+  ).toBeVisible();
+  expect(screen.getByText('Signed in as a delegator')).toBeInTheDocument();
+});
+
 const reward = `e${CONFIGURED_NETWORK_ID}${'11'.repeat(28)}`;
 const stake = addressHexToBech32(reward);
 const governanceChallenge = {
@@ -472,6 +493,43 @@ test('a signed-in wallet verifies its governance role without a second connectio
   ).toBeInTheDocument();
   expect(signData).toHaveBeenCalledExactlyOnceWith(reward, 'aabb');
   expect(api.requestSignIn).not.toHaveBeenCalled();
+});
+
+test('a wallet staked with a pool but delegated to no DRep is refused as before', async () => {
+  api.account = {
+    stake,
+    method: AuthMethod.HOT_WALLET,
+    wallet: {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getRewardAddresses: async () => [reward],
+      cip95: {
+        signData: vi.fn().mockResolvedValue({ signature: '84', key: 'a4' }),
+      },
+    },
+  };
+  api.post.mockImplementation(async (url: string, body) => {
+    if (url.endsWith('/challenge'))
+      return { data: { ...body, ...governanceChallenge } };
+    throw {
+      isAxiosError: true,
+      response: { status: 403, data: { code: 'not_delegated' } },
+    };
+  });
+  renderPage(<VotingCenter />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sign in as a delegator' }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    en.governanceSignIn.not_delegated,
+  );
+  expect(screen.getByRole('link', { name: 'Find a DRep' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('/dreps'),
+  );
+  expect(screen.queryByText(/Your signal is shown/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByText('Signed in as a delegator'),
+  ).not.toBeInTheDocument();
 });
 
 test('a Cardano Signer account can verify a DRep key offline without a browser wallet', async () => {

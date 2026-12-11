@@ -23,15 +23,18 @@ const delegator: GovernanceSignIn = {
   role: 'delegator',
   credential: 'stake_test1fixture',
 };
+const poolId = 'pool1pu5jlj4q9w9jlxeu370a3c9myx47md5j5m2str0naunn2q3lkdy';
 const chain = {
   getStakeAddressInfo: vi.fn(),
   getDRepInfo: vi.fn(),
   getPool: vi.fn(),
   getPoolUpdates: vi.fn(),
   getPoolRetirements: vi.fn(),
+  getPoolMetadata: vi.fn(),
   getLatestEpoch: vi.fn(),
   readGatewayGovernance: vi.fn(),
 };
+const db = { query: vi.fn() };
 const signer = {
   verifyGovernanceChallenge: vi.fn((identity: GovernanceSignIn) =>
     Promise.resolve({ ...identity, networkId: 0 }),
@@ -42,11 +45,14 @@ const jwt = new JwtService({
   secret: 'test-only-secret',
   signOptions: { expiresIn: '1d' },
 });
-const service = new GovernanceSessionService(
-  jwt,
-  chain as never,
-  signer as never,
-);
+const newService = () =>
+  new GovernanceSessionService(
+    jwt,
+    chain as never,
+    signer as never,
+    db as never,
+  );
+let service = newService();
 const proof = (identity: GovernanceSignIn): GovernanceLogin => ({
   ...identity,
   challengeId: 'fixture',
@@ -57,9 +63,15 @@ const request = (token: string) =>
   ({ headers: { cookie: `${GOVERNANCE_COOKIE}=${token}` } }) as Request;
 beforeEach(() => {
   vi.clearAllMocks();
+  service = newService();
   resetCommitteeGatewayCache(chain as never);
   chain.getDRepInfo.mockResolvedValue({ retired: false });
   chain.getStakeAddressInfo.mockResolvedValue({ drep_id: drepId });
+  chain.getPoolMetadata.mockResolvedValue({
+    name: 'Ada Pool Party',
+    ticker: 'PARTY',
+  });
+  db.query.mockResolvedValue([{ name: 'Kijani Governance' }]);
 });
 
 it('keeps DRep and delegator proofs independent and refuses the other role', async () => {
@@ -312,5 +324,131 @@ describe('stake pool and committee sessions', () => {
       governanceIdentitySchema.safeParse({ role: 'committee', credential: 'x' })
         .success,
     ).toBe(false);
+  });
+});
+
+describe('who sees a delegator signal (spec 25, section 7.5)', () => {
+  const staked = () =>
+    chain.getStakeAddressInfo.mockResolvedValue({
+      drep_id: drepId,
+      pool_id: poolId,
+    });
+
+  it('names the DRep and the pool on sign-in and on the session read', async () => {
+    staked();
+    const { token, session } = await service.login(proof(delegator));
+    const audience = {
+      delegatedTo: drepId,
+      drepName: 'Kijani Governance',
+      pool: { id: poolId, name: 'Ada Pool Party', ticker: 'PARTY' },
+    };
+    expect(session).toMatchObject(audience);
+    await expect(service.current(request(token))).resolves.toMatchObject(
+      audience,
+    );
+    expect(chain.getPoolMetadata).toHaveBeenCalledWith(poolId);
+    expect(db.query.mock.calls[0][1]).toEqual([
+      [drepId, DRep.from_bech32(drepId).to_bech32(false)],
+    ]);
+  });
+
+  it('returns a null pool for a wallet not staked with one', async () => {
+    const { token, session } = await service.login(proof(delegator));
+    expect(session.pool).toBeNull();
+    await expect(service.current(request(token))).resolves.toMatchObject({
+      pool: null,
+      drepName: 'Kijani Governance',
+    });
+    expect(chain.getPoolMetadata).not.toHaveBeenCalled();
+  });
+
+  it('keeps the pool by ID when its labels are missing, blank or unreadable', async () => {
+    staked();
+    for (const metadata of [
+      () => Promise.resolve({}),
+      () => Promise.resolve({ name: '  ', ticker: 7 }),
+      () => Promise.reject(new HttpException('down', 503)),
+      () => Promise.reject(new HttpException('no metadata', 404)),
+    ]) {
+      chain.getPoolMetadata.mockImplementationOnce(metadata);
+      const { session } = await newService().login(proof(delegator));
+      expect(session.pool).toEqual({ id: poolId, name: null, ticker: null });
+    }
+    db.query.mockRejectedValueOnce(new Error('database down'));
+    const { session } = await service.login(proof(delegator));
+    expect(session).toMatchObject({ delegatedTo: drepId, drepName: null });
+  });
+
+  it("reads a pool's labels once per window and retries a failed read", async () => {
+    staked();
+    chain.getPoolMetadata.mockRejectedValueOnce(new HttpException('down', 503));
+    const first = await service.login(proof(delegator));
+    expect(first.session.pool).toMatchObject({ name: null, ticker: null });
+    const { token, session } = await service.login(proof(delegator));
+    expect(session.pool).toMatchObject({ ticker: 'PARTY' });
+    await expect(service.current(request(token))).resolves.toMatchObject({
+      pool: { id: poolId, name: 'Ada Pool Party', ticker: 'PARTY' },
+    });
+    expect(chain.getPoolMetadata).toHaveBeenCalledTimes(2);
+  });
+
+  it('names the DRep and pool by ID when their labels are slow, without holding up sign-in', async () => {
+    vi.useFakeTimers();
+    try {
+      staked();
+      chain.getPoolMetadata.mockReturnValue(new Promise(() => {}));
+      db.query.mockReturnValue(new Promise(() => {}));
+      const pending = service.login(proof(delegator));
+      await vi.advanceTimersByTimeAsync(2000);
+      await expect(pending).resolves.toMatchObject({
+        session: {
+          delegatedTo: drepId,
+          drepName: null,
+          pool: { id: poolId, name: null, ticker: null },
+        },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('refuses a wallet staked with a pool but delegated to no DRep, as before', async () => {
+    chain.getStakeAddressInfo.mockResolvedValue({
+      drep_id: null,
+      pool_id: poolId,
+    });
+    await expect(service.login(proof(delegator))).rejects.toMatchObject({
+      response: { code: 'not_delegated' },
+    });
+    expect(chain.getPoolMetadata).not.toHaveBeenCalled();
+  });
+
+  it('adds no DRep or pool to a stake pool session', async () => {
+    chain.getPool.mockResolvedValue({ retirement: [] });
+    const session = await service.current(request(await roleToken(pool)));
+    expect(session).toMatchObject(pool);
+    expect(session).not.toHaveProperty('pool');
+    expect(chain.getPoolMetadata).not.toHaveBeenCalled();
+    expect(db.query).not.toHaveBeenCalled();
+  });
+
+  it('leaves DRep sessions and role checks without the extra reads', async () => {
+    staked();
+    const drepLogin = await service.login(proof(drep));
+    expect(drepLogin.session).not.toHaveProperty('pool');
+    await expect(
+      service.current(request(drepLogin.token)),
+    ).resolves.not.toHaveProperty('drepName');
+    const { token } = await service.login(proof(delegator));
+    vi.clearAllMocks();
+    const checked = await service.require(request(token), 'delegator');
+    expect(Object.keys(checked).sort()).toEqual([
+      'credential',
+      'delegatedTo',
+      'expiresAt',
+      'role',
+    ]);
+    expect(chain.getPoolMetadata).not.toHaveBeenCalled();
+    expect(db.query).not.toHaveBeenCalled();
   });
 });

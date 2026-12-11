@@ -4949,6 +4949,13 @@
       "next": "Ukurasa unaofuata",
       "previous": "Ukurasa uliotangulia"
     },
+    "signal": {
+      "shownToBoth": "Ishara yako inaonyeshwa kwa DRep wako, {drep}, na kwa kikundi chako cha staking, {pool}.",
+      "shownToDrep": "Ishara yako inaonyeshwa kwa DRep wako, {drep}.",
+      "countsBoth": "Unajibu mara moja kwa kila hatua. Jibu hilo moja linahesabiwa kwa DRep wako, kwa kikundi chako cha staking na katika hisia za mtandao.",
+      "countsDrep": "Unajibu mara moja kwa kila hatua. Jibu hilo moja linahesabiwa kwa DRep wako na katika hisia za mtandao. Pochi yako haijawekwa kwenye kikundi chochote cha staking.",
+      "privateNotePool": "Kikundi chako cha staking, {pool}, kinaona jibu lako lakini si dokezo hili."
+    },
     "vote": {
       "title": "Kagua kura yako",
       "public": "Kura ni ya umma na itabaki kwenye mnyororo. Unaweza kuibadilisha kabla ya hatua kufungwa.",

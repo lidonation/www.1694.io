@@ -42,3 +42,21 @@ export const isOfflineVoterRole = (
 ): role is OfflineVoterRole =>
   (OFFLINE_VOTER_ROLES as readonly string[]).includes(role);
 export const GOVERNANCE_COOKIE = '__Host-governance1694';
+
+/** The stake pool a delegator's wallet is staked with; labels are null when its metadata is missing or unreadable. */
+export interface SessionPool {
+  id: string;
+  name: string | null;
+  ticker: string | null;
+}
+
+/**
+ * The session as the browser reads it. A delegator's also names their DRep and
+ * pool, so the signal screen can say who sees the answer (spec 25, section 7.5).
+ */
+export interface GovernanceSessionView extends GovernanceIdentity {
+  delegatedTo?: string;
+  drepName?: string | null;
+  pool?: SessionPool | null;
+  expiresAt: string;
+}

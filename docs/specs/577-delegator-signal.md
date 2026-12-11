@@ -40,3 +40,21 @@ unanswered action. Keep a submitted transaction pending by its hash until the
 index sees that response; an earlier counted answer is not confirmation of a
 change. The final acceptance check is a real Preview wallet submission and
 index read-back.
+
+## Who sees the signal (#652)
+
+Spec 25, section 7.5 (D10, D16). `POST /auth/governance/login` and
+`GET /auth/governance/session` return, for a delegator, `drepName` (the
+CIP-119 `givenName` from `dreps`, or null) and `pool`: `{ id, name, ticker }`
+from the account's `pool_id` and the gateway's `/pools/{id}/metadata`, or null
+when the wallet is not staked with a pool. Name and ticker are labels only:
+missing or unreadable metadata leaves them null and the pool is named by its
+ID; it never refuses the session. A label read that takes longer than 2 s is
+dropped the same way, so it never holds up sign-in. A pool's labels are kept
+for 10 minutes, so repeated session reads don't re-read the gateway. Role
+checks (`require`) make no extra reads.
+
+The screen names the pool by ticker, then name, then ID, and the DRep by name,
+then ID. A wallet staked with a pool but delegated to no DRep is refused as
+before (`not_delegated`, with the link to find a DRep). Nothing in the
+transaction changes.

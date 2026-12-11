@@ -56,7 +56,7 @@ export class GovernanceSessionController {
   @Get('session')
   @Header('Cache-Control', 'no-store')
   session(@Req() request: Request) {
-    return this.sessions.require(request);
+    return this.sessions.current(request);
   }
 
   @Delete('session')
