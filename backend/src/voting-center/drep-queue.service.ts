@@ -4,6 +4,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import {
   activeActions,
   assignments,
+  isOpen,
 } from '../action-surveys/action-survey.store';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import type { SurveyAssignment } from '../action-surveys/action-surveys.contract';
@@ -218,6 +219,16 @@ export class DrepQueueService {
         actions: rows.map(({ row }) => row),
       };
     });
+  }
+
+  /** Write guard: the action is still open, without the review's survey, vote and treasury reads. */
+  async assertOpen(ref: string): Promise<void> {
+    const [epoch, found] = await Promise.all([
+      this.surveys.currentEpoch(),
+      this.gateway.findWithPoint(ref),
+    ]);
+    if (!found || !isOpen(found.action, epoch))
+      throw new NotFoundException('Action is not open for voting');
   }
 
   async review(credential: string, ref: string): Promise<ActionReview> {

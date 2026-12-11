@@ -28,6 +28,8 @@ import { RoleVoteService } from './role-votes/role-vote.service';
 import { TeamDraftStore } from './team/team-draft.store';
 import { TeamMembershipService } from './team/team-membership.service';
 import { VotingCenterTeamController } from './team/team.controller';
+import { NativeTeamSigningController } from './team/native-team-signing.controller';
+import { NativeTeamSigningStore } from './team/native-team-signing.store';
 
 @Module({
   imports: [
@@ -53,6 +55,7 @@ import { VotingCenterTeamController } from './team/team.controller';
     DrepReplyController,
     RoleVoteController,
     VotingCenterTeamController,
+    NativeTeamSigningController,
   ],
   providers: [
     BallotService,
@@ -63,6 +66,7 @@ import { VotingCenterTeamController } from './team/team.controller';
     DrepReplyService,
     RoleVoteService,
     TeamDraftStore,
+    NativeTeamSigningStore,
     TeamMembershipService,
   ],
 })

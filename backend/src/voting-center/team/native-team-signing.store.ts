@@ -2,10 +2,11 @@ import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import {
   ConflictException,
   ForbiddenException,
+  Injectable,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import type { DataSource, EntityManager } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 import { voteKinds } from '../role-votes/role-vote-intent';
 import type { buildNativeTeamVote } from './native-team-vote-builder';
 import { collectNativeVoteWitnesses } from './native-vote-witnesses';
@@ -15,6 +16,8 @@ import type { TeamIdentity } from './team-storage.contract';
 const scope = 'network=$1 AND role=$2 AND credential=$3';
 const actionScope = `${scope} AND action=$4`;
 const txScope = `${actionScope} AND tx_id=$5`;
+/** One hex-encoded vkey witness, as uploaded by a signer. */
+export const witnessHex = /^(?:[a-f0-9]{2}){1,256}$/i;
 type Context = {
   team: TeamIdentity & { role: 'drep' };
   action: string;
@@ -48,14 +51,20 @@ function teamScriptHash({ team }: Context) {
 }
 
 /** Internal signing state; callers must supply current chain context and use a shared fee reservation. */
+@Injectable()
 export class NativeTeamSigningStore {
   constructor(private readonly db: DataSource) {}
 
-  private async lock(manager: EntityManager, context: Context) {
+  /** Writes serialize on the team row; reads pass `forUpdate = false` so polls never queue behind them. */
+  private async lock(
+    manager: EntityManager,
+    context: Context,
+    forUpdate = true,
+  ) {
     const scriptHash = teamScriptHash(context);
     const keys = params(context);
     const [policy] = await manager.query<{ approvals_required: number }[]>(
-      `SELECT approvals_required FROM voting_center_team WHERE ${scope} FOR UPDATE`,
+      `SELECT approvals_required FROM voting_center_team WHERE ${scope}${forUpdate ? ' FOR UPDATE' : ''}`,
       keys.slice(0, 3),
     );
     if (!policy) throw new NotFoundException('Team not found');
@@ -161,6 +170,67 @@ export class NativeTeamSigningStore {
     });
   }
 
+  status(context: Context, txId: string) {
+    return this.db.transaction('REPEATABLE READ', async (manager) => {
+      const { keys, draft, scriptHash } = await this.lock(
+        manager,
+        context,
+        false,
+      );
+      const sessionKey = [...keys, txId];
+      const [row] = await manager.query<
+        {
+          unsigned_tx: string;
+          script_hash: string;
+          expires_slot: string;
+          draft_revision: number;
+          state: string;
+        }[]
+      >(
+        `SELECT unsigned_tx,script_hash,expires_slot,draft_revision,state FROM voting_center_team_signing WHERE ${txScope}`,
+        sessionKey,
+      );
+      if (!row?.unsigned_tx)
+        throw new NotFoundException('Signing session not found');
+      const expiresSlot = Number(row.expires_slot);
+      if (
+        row.state !== 'collecting' ||
+        draft.state !== 'signing' ||
+        draft.signingTxId !== txId ||
+        draft.revision !== row.draft_revision ||
+        row.script_hash !== scriptHash
+      )
+        return { txId, expiresSlot, state: 'discarded' as const };
+      if (expiresSlot <= context.tipSlot)
+        return { txId, expiresSlot, state: 'expired' as const };
+      const saved = await manager.query<{ witness: string }[]>(
+        `SELECT witness FROM voting_center_team_witness WHERE ${txScope} ORDER BY key_hash`,
+        sessionKey,
+      );
+      const progress = collectNativeVoteWitnesses({
+        unsignedTx: row.unsigned_tx,
+        scriptHash,
+        tipSlot: context.tipSlot,
+        witnessCbors: saved.map((entry) => entry.witness),
+        fundingKeyHashes: [],
+      });
+      if (progress.state === 'expired')
+        return { txId, expiresSlot, state: 'expired' as const };
+      return {
+        txId,
+        expiresSlot,
+        draftRevision: row.draft_revision,
+        unsignedTx: row.unsigned_tx,
+        state:
+          progress.state === 'complete'
+            ? ('ready' as const)
+            : ('collecting' as const),
+        signedKeys: progress.signedKeys,
+        missingKeys: progress.missingKeys,
+      };
+    });
+  }
+
   addWitness(context: Context, txId: string, cbor: string) {
     return this.db.transaction(async (manager) => {
       const { keys, draft, signer, scriptHash } = await this.lock(
@@ -196,8 +266,7 @@ export class NativeTeamSigningStore {
         return { state: 'expired' as const };
       let key: string;
       try {
-        if (!/^(?:[a-f0-9]{2}){1,256}$/i.test(cbor))
-          throw new Error('Invalid witness');
+        if (!witnessHex.test(cbor)) throw new Error('Invalid witness');
         key = C.Vkeywitness.from_hex(cbor).vkey().public_key().hash().to_hex();
       } catch {
         throw new UnprocessableEntityException('Invalid witness');

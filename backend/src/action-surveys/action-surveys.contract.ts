@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const hash = z.string().regex(/^[0-9a-f]{64}$/);
+export const txHash = z.string().regex(/^[0-9a-f]{64}$/);
 const index = z.number().int().min(0).max(65535);
 export const actionRef = z
   .string()
@@ -9,7 +9,7 @@ export const actionRef = z
 export const pinSchema = z
   .object({
     action: actionRef,
-    survey: z.object({ txHash: hash, index }).strict(),
+    survey: z.object({ txHash, index }).strict(),
   })
   .strict();
 export type Pin = z.infer<typeof pinSchema>;
@@ -26,7 +26,7 @@ export const PLATFORM_SURVEY_ROLES = [
 ] as const;
 export type SurveyVoterRole = (typeof PLATFORM_SURVEY_ROLES)[number];
 export const surveyReference = z.strictObject({
-  txHash: hash,
+  txHash,
   index,
   source: z.enum(['linked', 'pinned', 'platform']),
 });
