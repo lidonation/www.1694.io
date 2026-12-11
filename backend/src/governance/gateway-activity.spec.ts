@@ -268,13 +268,27 @@ describe('gateway envelope history', () => {
     history,
     freshness,
   });
-  it('accepts unverified history on the activity routes only, and never a stale tip', () => {
+  it('accepts unverified history on the indexed-view routes only, including a DRep voting record by credential, and never a stale tip', () => {
     for (const route of ['activity/events', 'activity/epochs/1500'])
       expect(
         gatewayEnvelope(route, answer('unverified'), 'preview').data,
       ).toEqual({});
     expect(() =>
       gatewayEnvelope('votes', answer('unverified'), 'preview'),
+    ).toThrow(GatewayGovernanceUnavailable);
+    for (const route of [
+      'drep-voting-record/drep14wfnrtvjtkfqmj80n082yd97zqjl6r4y3zh55dqaj73zxypxf7z',
+      'drep-vote-anchor/drep14wfnrtvjtkfqmj80n082yd97zqjl6r4y3zh55dqaj73zxypxf7z',
+    ])
+      expect(
+        gatewayEnvelope(route, answer('unverified'), 'preview').data,
+      ).toEqual({});
+    expect(() =>
+      gatewayEnvelope(
+        'drep-voting-record/x/extra',
+        answer('unverified'),
+        'preview',
+      ),
     ).toThrow(GatewayGovernanceUnavailable);
     expect(() =>
       gatewayEnvelope(

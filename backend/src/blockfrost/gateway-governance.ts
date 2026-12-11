@@ -37,7 +37,7 @@ const liveList =
 
 /** Routes whose contract has no history completeness attestation. */
 const unverifiedHistory =
-  /^(?:drep-voting-record|drep-vote-anchor|search|activity\/events|activity\/epochs\/\d+|proposals\/[0-9a-f]{64}\/\d+\/voters)$/;
+  /^(?:drep-voting-record(?:\/[A-Za-z0-9_-]+)?|drep-vote-anchor(?:\/[A-Za-z0-9_-]+)?|search|activity\/events|activity\/epochs\/\d+|proposals\/[0-9a-f]{64}\/\d+\/voters)$/;
 
 export function gatewayEnvelope<T>(
   route: string,
