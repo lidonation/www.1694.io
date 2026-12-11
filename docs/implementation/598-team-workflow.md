@@ -7,7 +7,7 @@ Spec: [team and script DReps, §15](../specs/ui-ux/24-voting-center-team-and-scr
 | 1 | DRep registration and credential kind resolution; native script hash verification, signer enumeration and session-bound signer setup API | Team wallet UI, deployed gateway and CIP-95 wallet integration tests |
 | 2 | Network, credential, policy and member schema; one-use stake-address invitations with 14-day expiry | Ada Handle lookup, invitation UI, removal and key rotation |
 | 3–4 | Draft versions, checklist, approval transitions, authenticated draft routes with HTTP 409 conflicts, draft event history and atomic signing discard | Team history, queue/review UI and live-action gating |
-| 5–8 | Existing proof/witness helpers; draft discard tombstone | Build and funding, Plutus evaluation, persistent witnesses and submission, expiry/rebuild, Preview acceptance |
+| 5–8 | Native sponsored vote construction, verified witness persistence, and expiry/rebuild under the draft lock | Build/sign endpoints, rationale publication and survey resolution, shared funding reservation, submission and confirmation, Plutus evaluation, Preview acceptance |
 | 9–11 | — | Team note keys, six notices, complete light- and dark-theme responsive UI and six catalogs |
 
 ## Integration invariants
@@ -19,3 +19,5 @@ Spec: [team and script DReps, §15](../specs/ui-ux/24-voting-center-team-and-scr
 ## Local verification
 
 Run `TEAM_TEST_DB_URL=<isolated Postgres URL> pnpm test src/voting-center/team` from `backend`. The SQL tests use an isolated schema and check concurrent saves, membership/scope separation, historical versions and atomic session discard. The chain tests use the documented gateway shape and real Cardano serialization to check script hashes. These are local tests, not Preview evidence.
+
+The native signing store is intentionally internal. Before exposing it, wire the canonical rationale, action deadline and survey assignment, reserve fee inputs under the existing fee lock, and add an idempotent submission path with chain reconciliation. Do not send partially signed transaction bytes containing the platform witness to a client. Local tests use real witness signatures and an isolated PostgreSQL schema; no transaction was sent to Preview.

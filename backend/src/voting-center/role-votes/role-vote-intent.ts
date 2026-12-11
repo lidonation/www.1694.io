@@ -23,7 +23,8 @@ const surveyRoles = {
   committee: COMMITTEE_MEMBER,
 } as const;
 
-const kinds = {
+/** Draft choice to ledger vote kind, shared by every vote builder. */
+export const voteKinds = {
   yes: C.VoteKind.Yes,
   no: C.VoteKind.No,
   abstain: C.VoteKind.Abstain,
@@ -64,13 +65,13 @@ export function roleVoteIntent(
       C.GovernanceActionId.new(C.TransactionHash.from_hex(hash), Number(index)),
       rationale
         ? C.VotingProcedure.new_with_anchor(
-            kinds[choice],
+            voteKinds[choice],
             C.Anchor.new(
               C.URL.new(rationale.url),
               C.AnchorDataHash.from_hex(rationale.hash),
             ),
           )
-        : C.VotingProcedure.new(kinds[choice]),
+        : C.VotingProcedure.new(voteKinds[choice]),
     );
     if (survey) {
       const ref = `${survey.txHash}#${survey.index}`;
