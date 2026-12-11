@@ -12,9 +12,19 @@ export type WalletGovernanceRole = 'drep' | 'delegator';
 export type OfflineRole = 'spo' | 'committee';
 export type GovernanceRole = WalletGovernanceRole | OfflineRole;
 export type GovernanceIdentity = { role: GovernanceRole; credential: string };
+/** The pool a delegator's wallet is staked with; labels are null when its metadata is missing. */
+export type SessionPool = {
+  id: string;
+  name: string | null;
+  ticker: string | null;
+};
 export type GovernanceSession = GovernanceIdentity & {
   expiresAt: string;
   delegatedTo?: string;
+  /** A delegator's DRep by name, null when it has none. */
+  drepName?: string | null;
+  /** A delegator's pool, null when the wallet is not staked with one. */
+  pool?: SessionPool | null;
 };
 
 type Challenge = GovernanceIdentity & {

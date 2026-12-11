@@ -21,13 +21,14 @@ import {
 } from '../governance/gateway-votes';
 import type { ChainCertificate } from '../voter/chain-history.types';
 import { readDelegationCertificates } from '../voter/drep-gateway-reads';
-import { actionFacts, drepNameSql, type ActionFacts } from './drep-queue.store';
+import { actionFacts, type ActionFacts } from './drep-queue.store';
 import type {
   DelegatorRecord,
   RecordPeriod,
   RecordStatus,
 } from './delegator-record.contract';
 import { readIndexedSignals, verifySignalSnapshot } from './delegator-signals';
+import { gatewayDrepNames } from '../drep/gateway-drep-names';
 
 const canonicalDrep = (id: string) => DRep.from_bech32(id).to_bech32(true);
 
@@ -330,20 +331,9 @@ export class DelegatorRecordService {
         });
       }
       const periodSummaries = [...summaries.values()];
-      const aliases = periodSummaries.flatMap(({ drep }) => [
-        drep,
-        DRep.from_bech32(drep).to_bech32(false),
-      ]);
-      const names: { drep_id: string; name: string | null }[] =
-        await this.db.query(
-          `SELECT DISTINCT ON (d.drep_id) d.drep_id, ${drepNameSql('d')} AS name
-          FROM dreps d WHERE d.drep_id=ANY($1) ORDER BY d.drep_id,d.updated_at DESC`,
-          [[...new Set(aliases)]],
-        );
-      const byDrep = new Map(
-        names
-          .filter((row) => row.name)
-          .map((row) => [canonicalDrep(row.drep_id), row.name]),
+      const byDrep = await gatewayDrepNames(
+        this.chain,
+        periodSummaries.map(({ drep }) => drep),
       );
       for (const period of periodSummaries)
         period.name = byDrep.get(period.drep) ?? null;

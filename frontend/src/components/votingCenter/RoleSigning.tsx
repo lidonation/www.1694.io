@@ -19,12 +19,25 @@ import type {
 
 const hex = /^[a-f0-9]+$/i;
 const nearExpiryMs = 30 * 60 * 1000;
+// A cardano-cli witness envelope is a few hundred bytes; anything larger is not one.
+const maxWitnessBytes = 4096;
+const refusalMessages = {
+  signed_with_another_key: 'anotherKey',
+  witness_refused: 'witnessRefused',
+  role_vote_expired: 'expired',
+} as const;
 
+// Re-checked at action time: the rendered expiry state can be up to a tick stale.
 function isExpired(tx: SigningTransaction) {
-  return (
-    !Number.isFinite(Date.parse(tx.expiresAt)) ||
-    Date.parse(tx.expiresAt) <= Date.now()
-  );
+  const expiresAt = Date.parse(tx.expiresAt);
+  return !Number.isFinite(expiresAt) || expiresAt <= Date.now();
+}
+
+function refusalKey(target: string, reason: unknown) {
+  const code = reason instanceof Error ? reason.message : '';
+  if (Object.hasOwn(refusalMessages, code))
+    return refusalMessages[code as keyof typeof refusalMessages];
+  return target === 'send' ? 'sendFailed' : 'signatureRefused';
 }
 
 function ProofForm({
@@ -119,7 +132,7 @@ function ProofForm({
             onClick={() => {
               if (!file) return;
               void verify(async () => {
-                if (file.size === 0 || file.size > 4096)
+                if (file.size === 0 || file.size > maxWitnessBytes)
                   throw new Error('witness_refused');
                 return { method: 'cardano-cli', witness: await file.text() };
               });
@@ -137,11 +150,7 @@ function Command({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="type-label">{label}</span>
-      <code
-        className="bg-surface-sunken rounded-medium p-2 wrap-anywhere"
-        tabIndex={0}
-        aria-label={label}
-      >
+      <code className="bg-surface-sunken rounded-medium p-2 wrap-anywhere">
         {value}
       </code>
     </div>
@@ -196,23 +205,19 @@ function SigningBatchView({
     try {
       await operation();
     } catch (reason) {
-      const code = reason instanceof Error ? reason.message : undefined;
-      const message =
-        code === 'signed_with_another_key'
-          ? s('anotherKey')
-          : code === 'witness_refused'
-            ? s('witnessRefused')
-            : code === 'role_vote_expired'
-              ? s('expired')
-              : target === 'send'
-                ? s('sendFailed')
-                : s('signatureRefused');
       if (target === 'send') setSendFailed(true);
-      setError({ target, message });
+      setError({ target, message: s(refusalKey(target, reason)) });
     } finally {
       setBusy(undefined);
       inFlight.current = false;
     }
+  }
+  function statusText() {
+    if (allOnChain) return s('onChain');
+    if (allSent || sent) return s('sent');
+    if (busy === 'send') return s('sending');
+    if (busy) return s('verifying');
+    return s('progress', { signed: ready, total: transactions.length });
   }
   if (!transactions.length) return <p role="status">{s('empty')}</p>;
   return (
@@ -235,17 +240,7 @@ function SigningBatchView({
             </Alert>
           )
         ))}
-      <p role="status">
-        {allOnChain
-          ? s('onChain')
-          : allSent || sent
-            ? s('sent')
-            : busy === 'send'
-              ? s('sending')
-              : busy
-                ? s('verifying')
-                : s('progress', { signed: ready, total: transactions.length })}
-      </p>
+      <p role="status">{statusText()}</p>
       {transactions.map((tx, i) => {
         const state = states[i];
         return (
@@ -354,7 +349,7 @@ export function RoleSigning({
 }) {
   const t = useTranslations('votingCenter.roleSigning');
   return (
-    <main className="base_container py-space-6 flex min-w-0 flex-col items-start gap-4">
+    <div className="base_container py-space-6 flex min-w-0 flex-col items-start gap-4">
       <h1 className="type-title-xl">{t('title')}</h1>
       {load.state === 'loading' && <p role="status">{t('loading')}</p>}
       {load.state === 'locked' && (
@@ -379,6 +374,6 @@ export function RoleSigning({
           actions={actions}
         />
       )}
-    </main>
+    </div>
   );
 }

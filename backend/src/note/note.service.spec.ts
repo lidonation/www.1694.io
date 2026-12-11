@@ -162,3 +162,103 @@ describe('global list reader scope', () => {
     );
   });
 });
+
+describe('global list author names', () => {
+  const author = (voterId: string | null) => ({
+    drepId: 1,
+    voterId,
+    displayName: voterId ?? '1',
+    imageUrl: null,
+  });
+  const setup = (read: (id: string, resource: string) => Promise<unknown>) => {
+    const repository = {
+      resolveReader: vi.fn().mockResolvedValue({
+        ownedDrepIds: [],
+        delegatedDrepIds: [],
+        delegationCheckFailed: false,
+      }),
+      getNotesWithVisibility: vi.fn().mockResolvedValue({
+        notes: [{ author: author(DREP) }, { author: author(null) }],
+      }),
+    };
+    const chain = { readGatewayDrepProfile: vi.fn(read) };
+    return new NoteService(repository as never, null!, null!, chain as never);
+  };
+  const DREP = 'drep1y24exvddjfweyrwga7duag35hcgztlgw5jy27j35rkt6ygcq9605l';
+
+  it('names and pictures authors from their on-chain metadata', async () => {
+    const service = setup((_id, resource) =>
+      Promise.resolve(
+        resource === 'detail'
+          ? {
+              drep_id: DREP,
+              hex: '22ab9331ad925d920dc8ef9bcea234be1025fd0ea488af4a341d97a223',
+              amount: '0',
+              active: true,
+              retired: false,
+              has_script: false,
+            }
+          : {
+              drep_id: DREP,
+              url: 'https://example.test/m.jsonld',
+              hash: 'a'.repeat(64),
+              json_metadata: {
+                body: {
+                  givenName: 'Ada',
+                  image: { contentUrl: 'https://example.test/a.png' },
+                },
+              },
+            },
+      ),
+    );
+    const { notes } = await service.getAllNotes();
+    expect(notes[0].author).toMatchObject({
+      displayName: 'Ada',
+      imageUrl: 'https://example.test/a.png',
+    });
+    expect(notes[1].author).toMatchObject({ displayName: '1' });
+  });
+
+  it('keeps the credential as the name when the gateway cannot answer', async () => {
+    const service = setup(() => Promise.reject(new Error('offline')));
+    const { notes } = await service.getAllNotes();
+    expect(notes[0].author).toMatchObject({
+      displayName: DREP,
+      imageUrl: null,
+    });
+  });
+});
+
+describe('new-note notification audience', () => {
+  it('keeps only signers whose live delegation names the DRep in any encoding', async () => {
+    const DREP = 'drep1y24exvddjfweyrwga7duag35hcgztlgw5jy27j35rkt6ygcq9605l';
+    const LEGACY = 'drep14wfnrtvjtkfqmj80n082yd97zqjl6r4y3zh55dqaj73zxypxf7z';
+    const repository = {
+      write: vi.fn().mockResolvedValue({ id: 1, attachments: [], uploads: [] }),
+    };
+    const chain = {
+      getStakeAddressInfo: vi.fn((key: string) =>
+        key === 'down'
+          ? Promise.reject(new Error('offline'))
+          : Promise.resolve({
+              drep_id: { a: LEGACY, b: DREP, c: null, d: 'drep1other' }[key],
+            }),
+      ),
+    };
+    const service = new NoteService(
+      repository as never,
+      null!,
+      null!,
+      chain as never,
+    );
+    await service.registerNote({} as never, {} as never);
+    const delegatorsOf = repository.write.mock.calls[0][3] as (
+      drepId: string,
+      keys: string[],
+    ) => Promise<string[]>;
+    expect(await delegatorsOf(DREP, ['a', 'b', 'c', 'd', 'down'])).toEqual([
+      'a',
+      'b',
+    ]);
+  });
+});

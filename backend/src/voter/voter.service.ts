@@ -45,18 +45,13 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { Delegation, VoterData } from 'src/common/types';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { gatewayDrepProfile } from '../drep/gateway-drep-profile';
+import { formatLovelaceAsAda } from '../governance/drep-stake.util';
 
 const documentOf = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
-
-/** A stored ada amount, or null when it is missing or not a finite number. */
-function adaOrNull(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  const ada = Number(value);
-  return Number.isFinite(ada) ? ada : null;
-}
 
 @Injectable()
 export class VoterService {
@@ -76,86 +71,48 @@ export class VoterService {
       let delegationHistory: any[] = [];
 
       if (voterIdentity.includes('drep')) {
-        // Get DRep data from enhanced dreps table
-        const drepData = await this.voltaireDb.query(
-          'SELECT * FROM dreps WHERE drep_id = $1',
-          [voterIdentity],
-        );
-
-        if (!drepData || drepData.length === 0) {
-          // Fallback: try to fetch from Blockfrost
-          try {
-            const blockfrostDrep =
-              await this.blockfrostService.getDRepInfo(voterIdentity);
-            if (!blockfrostDrep) {
-              throw new HttpException('DRep not found!', HttpStatus.NOT_FOUND);
-            }
-
-            // Get metadata if available
-            let metadata = null;
-            try {
-              metadata =
-                await this.blockfrostService.getDRepMetadata(voterIdentity);
-            } catch (metadataError) {
-              // Metadata is optional, continue without it
-            }
-
-            // Return DRep data from Blockfrost
-            voterData = {
-              address: metadata?.json_metadata?.body?.paymentAddress || null,
-              total_stake: lovelaceAsAdaOrNull(blockfrostDrep.amount),
-              drep_id: blockfrostDrep.drep_id,
-              stake_address:
-                metadata?.json_metadata?.body?.paymentAddress || null,
-              given_name: metadata?.json_metadata?.body?.givenName || null,
-              active: blockfrostDrep.active,
-              retired: blockfrostDrep.retired,
-            };
-
-            // No delegation history available for non-synced DReps
-            delegationHistory = [];
-
-            return {
-              ...voterData,
-              delegationHistory,
-              isDelegated: false,
-              current_delegation: {
-                kind: 'none',
-                drep_id: null,
-                source: 'not_applicable',
-              },
-            };
-          } catch (blockfrostError) {
+        try {
+          const blockfrostDrep =
+            await this.blockfrostService.getDRepInfo(voterIdentity);
+          if (!blockfrostDrep) {
             throw new HttpException('DRep not found!', HttpStatus.NOT_FOUND);
           }
+
+          // Get metadata if available
+          let metadata = null;
+          try {
+            metadata =
+              await this.blockfrostService.getDRepMetadata(voterIdentity);
+          } catch (metadataError) {
+            // Metadata is optional, continue without it
+          }
+
+          voterData = {
+            address: metadata?.json_metadata?.body?.paymentAddress || null,
+            total_stake: lovelaceAsAdaOrNull(blockfrostDrep.amount),
+            drep_id: blockfrostDrep.drep_id,
+            stake_address:
+              metadata?.json_metadata?.body?.paymentAddress || null,
+            given_name: metadata?.json_metadata?.body?.givenName || null,
+            active: blockfrostDrep.active,
+            retired: blockfrostDrep.retired,
+          };
+
+          delegationHistory = [];
+
+          return {
+            ...voterData,
+            delegationHistory,
+            isDelegated: false,
+            current_delegation: {
+              kind: 'none',
+              drep_id: null,
+              source: 'not_applicable',
+            },
+          };
+        } catch (blockfrostError) {
+          throw new HttpException('DRep not found!', HttpStatus.NOT_FOUND);
         }
-
-        const drep = drepData[0];
-
-        // Get delegators for this DRep
-        const delegators = await this.voltaireDb.query(
-          'SELECT stake_address, amount_lovelace, updated_at FROM drep_delegators WHERE drep_id = $1 ORDER BY updated_at DESC',
-          [voterIdentity],
-        );
-
-        voterData = {
-          address: drep.metadata?.json_metadata?.body?.paymentAddress || null,
-          total_stake: adaOrNull(drep.voting_power_ada),
-          drep_id: drep.drep_id,
-          stake_address:
-            drep.metadata?.json_metadata?.body?.paymentAddress || null,
-          given_name: drep.metadata?.json_metadata?.body?.givenName || null,
-          active: drep.active,
-          retired: drep.retired,
-        };
-
-        delegationHistory = delegators.map((d) => ({
-          stake_address: d.stake_address,
-          amount: d.amount_lovelace,
-          timestamp: d.updated_at,
-          type: 'delegation',
-          is_current: false,
-        }));
       } else if (voterIdentity.includes('stake')) {
         return await loadStakeVoter(
           voterIdentity,
@@ -208,52 +165,33 @@ export class VoterService {
     const address = stakeAddressBech32(stakeKey);
     if (!address) return null;
 
-    // The chain is authoritative and current; the index can lag by epochs.
-    let target: string | null | undefined;
+    let target: string | null;
     try {
       const info = (await this.blockfrostService.getStakeAddressInfo(
         address,
-      )) as { drep_id?: string | null } | null;
-      if (info && (info.drep_id === null || typeof info.drep_id === 'string'))
-        target = info.drep_id;
-    } catch {
-      // Provider unavailable: fall back to the indexed snapshot below.
-    }
-    if (target === null) return null;
-
-    try {
-      const delegationData = await this.voltaireDb.query(
-        `SELECT dd.drep_id, d.metadata->'json_metadata'->'body'->>'givenName' as given_name, d.voting_power_ada, d.has_script
-         FROM drep_delegators dd
-         LEFT JOIN dreps d ON d.drep_id = dd.drep_id
-         WHERE dd.stake_address = $1
-         ORDER BY dd.updated_at DESC
-         LIMIT 1`,
-        [address],
-      );
-      const indexed = delegationData?.[0] ?? null;
-      const drepId = target ?? indexed?.drep_id;
-      if (!drepId) return null;
-      // Index figures describe the indexed DRep; never attach them to another.
-      const same = !!indexed && indexed.drep_id === drepId;
-      return {
-        drep_view: drepId,
-        drep_raw: drepId,
-        voting_power: same ? indexed.voting_power_ada : null,
-        has_script: same ? indexed.has_script || false : false,
-        stake_address_id: address,
-      } as Delegation;
+      )) as { drep_id?: unknown } | null;
+      const drepId = info?.drep_id;
+      if (drepId === null) target = null;
+      else if (typeof drepId === 'string') target = drepId;
+      else throw new Error('Unexpected stake account shape');
     } catch (error) {
-      console.error('Error getting current delegation:', error);
-      if (!target) return null;
-      return {
-        drep_view: target,
-        drep_raw: target,
-        voting_power: null,
-        has_script: false,
-        stake_address_id: address,
-      } as Delegation;
+      if (error instanceof HttpException && error.getStatus() === 404)
+        return null;
+      throw new ServiceUnavailableException(
+        'The current delegation could not be read',
+      );
     }
+    if (!target) return null;
+    // The delegation stands on its own; the DRep's figures are optional.
+    const profile = await gatewayDrepProfile(this.blockfrostService, target);
+    const detail = profile.status === 'found' ? profile.detail : null;
+    return {
+      drep_view: target,
+      drep_raw: target,
+      voting_power: detail ? formatLovelaceAsAda(BigInt(detail.amount)) : null,
+      has_script: detail?.has_script ?? false,
+      stake_address_id: address,
+    } as Delegation;
   }
 
   async getGovActions(

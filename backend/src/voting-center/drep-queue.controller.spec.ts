@@ -21,6 +21,7 @@ const sessions = new GovernanceSessionService(
       Promise.resolve({ ...identity, networkId: 0 }),
     configuredNetworkId: () => 0,
   } as never,
+  { query: () => Promise.resolve([]) } as never,
 );
 const queue = {
   queue: vi.fn(() => Promise.resolve('queue')),

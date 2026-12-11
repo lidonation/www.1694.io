@@ -109,10 +109,6 @@ export class DrepService {
     };
   }
 
-  async getSingleDrepViaID(drepId: number) {
-    return this.drepRepository.getSingleDrepViaID(drepId);
-  }
-
   /** The on-chain profile comes from the gateway; the app's own claim data is merged in. */
   async getSingleDrepViaVoterID(drepVoterId: string) {
     const [profile, claim] = await Promise.all([

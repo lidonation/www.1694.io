@@ -12,7 +12,6 @@ import { GatewayActions } from './gateway-actions';
 import { cachedChainEpoch } from './profile-metrics';
 import { timelineCoverageNetwork } from './timeline-coverage';
 import type { TimelineOptions } from '../common/drep-timeline.types';
-import { getDRepFreshness } from './drep-freshness';
 import {
   DIRECTORY_NEEDS_SEARCH,
   loadGatewayDirectoryRows,
@@ -28,21 +27,7 @@ import { Drep } from '../entities/governance/drep.entity';
 import { epochCalendar } from '../common/epoch-calendar';
 import { ConfigService } from '@nestjs/config';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { isVotingOption, sumLovelaceAsAda } from './drep-stake.util';
-
-/** Raw drep_delegators row as the list query selects it. */
-interface DelegatorRow {
-  drep_id: string;
-  stake_address: string;
-  amount_lovelace: string;
-  updated_at: Date | string | null;
-}
-
-/** A delegator's current lovelace and when the sync last wrote it. */
-interface DelegatedAmount {
-  amount: string;
-  updatedAt: number;
-}
+import { isVotingOption } from './drep-stake.util';
 
 @Injectable()
 export class GovernanceService {
@@ -140,38 +125,6 @@ export class GovernanceService {
         );
     const { keyForId } = gateway;
     const pinned = gateway.pinnedFreshness;
-    const freshness = await getDRepFreshness(this.governanceDataSource);
-    const localStakeAvailable = !pinned || !!freshness.updatedAt;
-
-    const delegatorSql =
-      'SELECT drep_id, stake_address, amount_lovelace, updated_at FROM drep_delegators';
-    const localIds = gateway.localIds;
-    let delegatorsQuery: DelegatorRow[] = [];
-    if (localStakeAvailable && localIds.length) {
-      delegatorsQuery = await this.governanceDataSource.query<DelegatorRow[]>(
-        `${delegatorSql} WHERE drep_id=ANY($1::text[])`,
-        [localIds],
-      );
-    }
-
-    // drep_id -> (stake_address -> currently delegated lovelace)
-    const delegatorsMap = new Map<string, Map<string, DelegatedAmount>>();
-
-    for (const row of delegatorsQuery) {
-      const key = keyForId(row.drep_id);
-      if (!delegatorsMap.has(key)) delegatorsMap.set(key, new Map());
-      const addresses = delegatorsMap.get(key);
-      const updatedAt = new Date(row.updated_at ?? 0).getTime() || 0;
-      const seen = addresses.get(row.stake_address);
-      if (!seen || updatedAt > seen.updatedAt) {
-        addresses.set(row.stake_address, {
-          amount: row.amount_lovelace,
-          updatedAt,
-        });
-      }
-    }
-
-    // 3. In-memory Aggregation & Consolidation
     const groups = new Map<string, Drep[]>();
 
     for (const drep of allDreps) {
@@ -192,42 +145,16 @@ export class GovernanceService {
       );
       const primary = group[0];
 
-      const uniqueDelegators = new Map<string, DelegatedAmount>();
-
-      for (const member of group) {
-        const memberDelegators = delegatorsMap.get(keyForId(member.drepId));
-        if (memberDelegators) {
-          // Same rule as LIVE_STAKE_FOR_DREP_SQL: an address listed under two
-          // aliases counts once, at its most recently synced amount.
-          for (const [address, entry] of memberDelegators) {
-            const seen = uniqueDelegators.get(address);
-            if (!seen || entry.updatedAt > seen.updatedAt)
-              uniqueDelegators.set(address, entry);
-          }
-        }
-      }
-
-      const indexed = gateway.hasIndexedDRep(primary.drepId);
-      const hasDelegatorData =
-        localStakeAvailable && (indexed || uniqueDelegators.size > 0);
-      const localDelegatorCount = hasDelegatorData
-        ? uniqueDelegators.size
-        : null;
       return {
         drep: {
           ...primary,
-          delegationVoteCount: pinned
-            ? primary.delegationVoteCount
-            : localDelegatorCount,
+          delegationVoteCount: pinned ? primary.delegationVoteCount : null,
           governanceVoteCount:
             group.find((m) => m.governanceVoteCount != null)
               ?.governanceVoteCount ?? null,
         },
-        liveStakeAda: hasDelegatorData
-          ? sumLovelaceAsAda(
-              Array.from(uniqueDelegators.values(), ({ amount }) => amount),
-            )
-          : null,
+        // The gateway has no live-stake read; voting power is the snapshot.
+        liveStakeAda: null,
       };
     });
 
@@ -271,14 +198,8 @@ export class GovernanceService {
           )
         : [],
     ]);
-    // Local stake must not inherit a newer gateway timestamp.
-    const updatedAt = !localStakeAvailable
-      ? pinned.updatedAt
-      : pinned && freshness.updatedAt && pinned.updatedAt < freshness.updatedAt
-        ? pinned.updatedAt
-        : freshness.updatedAt;
     return {
-      updatedAt,
+      updatedAt: pinned?.updatedAt ?? null,
       // Only the native route attests to the voting-power epoch across pages.
       epoch: pinned?.epoch ?? null,
       chainEpoch,

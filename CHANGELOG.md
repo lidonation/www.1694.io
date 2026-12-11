@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- The delegator's Voting Center session names their DRep and the stake pool the wallet is staked with, and the Live tab says who sees the signal: "Your signal is shown to your DRep, … and your pool, …", or the DRep only when there is no pool (#652). The pool line for the DRep-only note option is ready for the signal screen. Who may signal is unchanged.
+
 - Add backend rules for team draft review, script DRep survey proof, and native vote witness collection (#598). The team workflow is not yet exposed.
 
 - Add a private Match column and agreement sorting to the DRep directory for eligible delegators (#592).

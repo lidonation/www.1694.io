@@ -22,6 +22,7 @@
     "test:profile-edit-browser": "node scripts/test-profile-edit-browser.mjs",
     "test:profile-hosting-browser": "PROFILE_BROWSER_SPEC=cypress/e2e/WalletConnection/profileHosting.cy.ts node scripts/test-profile-edit-browser.mjs",
     "test:votes-browser": "node scripts/test-votes-browser.mjs",
+    "test:role-signing-browser": "DEV_BROWSER_PATH=/en/dev/role-signing DEV_BROWSER_SPEC=cypress/dev/roleSigning.cy.ts node scripts/test-feedback-browser.mjs",
     "test:tallies-browser": "DEV_BROWSER_PATH=/en/dev/tallies DEV_BROWSER_SPEC=cypress/dev/tallies.cy.ts node scripts/test-feedback-browser.mjs",
     "test:timeline-browser": "node scripts/test-timeline-browser.mjs",
     "test:home-activity-browser": "node scripts/test-home-activity-browser.mjs",

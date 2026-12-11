@@ -9,6 +9,8 @@ import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { gatewayDrepNames } from '../drep/gateway-drep-names';
 import type {
   BoundChallenge,
   ProofBinding,
@@ -94,7 +96,22 @@ export class DonorNamesService {
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
     private readonly signer: CardanoSignerService,
+    private readonly chain: BlockfrostService,
   ) {}
+
+  /** A DRep profile is named from its on-chain metadata; its ID stands in when that cannot be read. */
+  private async withDrepNames<T extends SourceRow>(rows: T[]): Promise<T[]> {
+    const ids = rows.flatMap((r) =>
+      r.drepProfileId !== null && r.id ? [r.id] : [],
+    );
+    if (!ids.length) return rows;
+    const names = await gatewayDrepNames(this.chain, ids);
+    return rows.map((r) =>
+      r.drepProfileId !== null && r.id
+        ? { ...r, name: names.get(r.id) ?? r.id }
+        : r,
+    );
+  }
 
   private network(): TreasuryNetwork {
     const network = this.config.get<string>('CARDANO_NETWORK');
@@ -122,18 +139,20 @@ export class DonorNamesService {
         WHERE c.entity_id=s.entity_id AND c.stake_key=$2 AND c.state='approved') ORDER BY s.name,s.id`,
       [ids, session.stakeKey],
     );
-    return rows.map(choice);
+    return (await this.withDrepNames(rows)).map(choice);
   }
 
   async mine(session: DonorSession): Promise<MyDonation[]> {
     this.binding(session);
-    const rows = await this.db.query<
-      (SourceRow &
-        Omit<MyDonation, 'state' | 'name' | 'provedAt'> & {
-          provedAt: Date | null;
-          date: Date;
-        })[]
-    >(myDonationsSql, [this.network(), session.stakeKey]);
+    const rows = await this.db
+      .query<
+        (SourceRow &
+          Omit<MyDonation, 'state' | 'name' | 'provedAt'> & {
+            provedAt: Date | null;
+            date: Date;
+          })[]
+      >(myDonationsSql, [this.network(), session.stakeKey])
+      .then((rows) => this.withDrepNames(rows));
     const cutoff = new Date();
     cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 1);
     return rows.map((row) => {

@@ -17,6 +17,12 @@ import { ReactionRepository } from 'src/repository/voltaire/reactions.repository
 import type { GetAllNotesQuery } from './note.schemas';
 import type { GlobalNotesResponse } from './global-notes.contract';
 import { stakeDelegation } from './stake-delegation';
+import { gatewayDrepProfile } from '../drep/gateway-drep-profile';
+import { drepProfileFields } from '../common/drep-profile-fields';
+import { mapBounded } from '../governance/gateway-actions';
+import { authorImageUrl } from './author-image-url';
+import type { DelegatorsOf } from './note-writer';
+import { drepIdAliases } from '../governance/timeline-aliases';
 
 @Injectable()
 export class NoteService {
@@ -79,6 +85,7 @@ export class NoteService {
       query,
       sessionStakeKey,
     );
+    await this.nameAuthors(page.notes);
     const readerScope = createHash('sha256')
       .update(
         JSON.stringify([
@@ -94,6 +101,43 @@ export class NoteService {
       delegationCheckFailed: reader.delegationCheckFailed,
       readerScope,
     };
+  }
+
+  /** Author names and pictures come from on-chain metadata; the credential stays the fallback. */
+  private async nameAuthors(
+    notes: {
+      author: {
+        voterId: string | null;
+        displayName: string;
+        imageUrl: string | null;
+      };
+    }[],
+  ) {
+    const ids = [
+      ...new Set(
+        notes.flatMap(({ author }) => (author.voterId ? [author.voterId] : [])),
+      ),
+    ];
+    const profiles = new Map(
+      await mapBounded(ids, async (id) => {
+        const profile = await gatewayDrepProfile(this.blockfrostService, id);
+        const document =
+          profile.status === 'found' && profile.metadata.status === 'loaded'
+            ? profile.metadata.document
+            : null;
+        return [id, drepProfileFields(document)] as const;
+      }),
+    );
+    for (const { author } of notes) {
+      const fields = author.voterId ? profiles.get(author.voterId) : undefined;
+      const name =
+        typeof fields?.given_name === 'string' ? fields.given_name.trim() : '';
+      if (name) author.displayName = name;
+      const image = authorImageUrl(
+        typeof fields?.image_url === 'string' ? fields.image_url : null,
+      );
+      if (image) author.imageUrl = image;
+    }
   }
 
   async getSingleNote(
@@ -146,8 +190,25 @@ export class NoteService {
     };
   }
 
+  /** Delegation is read live per signer; one that cannot be read gets no notification. */
+  private readonly delegatorsOf: DelegatorsOf = async (drepId, stakeKeys) => {
+    const aliases = new Set(drepIdAliases(drepId));
+    const targets = await mapBounded(stakeKeys, (key) =>
+      stakeDelegation(this.blockfrostService, key)().catch(() => null),
+    );
+    return stakeKeys.filter((_, i) => {
+      const target = targets[i];
+      return target !== null && aliases.has(target);
+    });
+  };
+
   async registerNote(noteDto: createNoteDto, session: Signature) {
-    const note = await this.noteRepository.write(session, noteDto);
+    const note = await this.noteRepository.write(
+      session,
+      noteDto,
+      undefined,
+      this.delegatorsOf,
+    );
     return {
       noteAdded: note.id,
       attachments: note.attachments,
@@ -166,6 +227,7 @@ export class NoteService {
       session,
       note,
       Number(noteId),
+      this.delegatorsOf,
     );
     return noteResponse(saved);
   }

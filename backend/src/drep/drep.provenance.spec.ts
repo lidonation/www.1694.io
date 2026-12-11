@@ -28,8 +28,9 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe('public directory provenance over HTTP', () => {
   it.each([
-    ['2026-11-19T10:00:00Z', 600, '2026-11-19T10:00:00Z'],
-    ['2026-11-19T10:00:00Z', 598, '2026-11-19T10:00:00Z'],
+    // The directory's provenance is the gateway's; sync bookkeeping is ignored.
+    ['2026-11-19T10:00:00Z', 600, '2026-11-20T10:00:00Z'],
+    ['2026-11-19T10:00:00Z', 598, '2026-11-20T10:00:00Z'],
     [null, null, '2026-11-20T10:00:00Z'],
   ])(
     'preserves raw fresh/stale/unknown fields through GET /dreps (%s)',

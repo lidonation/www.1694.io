@@ -1,8 +1,10 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
-import { HttpException, Injectable } from '@nestjs/common';
+import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
+import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { latestDrepNameSql } from '../voting-center/drep-queue.store';
 import { CardanoSignerService } from './cardano-signer.service';
 import { committeeInForce } from '../governance/committee-gateway';
 import { committeeHotKey, poolKey } from './role-credential';
@@ -15,6 +17,8 @@ import {
   type GovernanceIdentity,
   type GovernanceLogin,
   type GovernanceRole,
+  type GovernanceSessionView,
+  type SessionPool,
 } from './governance-session.contract';
 
 const audience = '1694-voting-center';
@@ -22,13 +26,27 @@ const lifetime = 60 * 60;
 const refuse = (code: string, status = 403): never => {
   throw new HttpException({ code, message: code }, status);
 };
+const label = (value: unknown) =>
+  typeof value === 'string' && value.trim() ? value.trim() : null;
+/** Labels never hold up a sign-in: past this, the screen names the DRep and pool by ID. */
+const labelDeadlineMs = 2000;
+/** Pool labels change rarely; one gateway read per pool per window, not per session read. */
+const poolLabelTtlMs = 10 * 60 * 1000;
+const poolLabelCacheSize = 1000;
 
 @Injectable()
 export class GovernanceSessionService {
+  private readonly logger = new Logger(GovernanceSessionService.name);
+  private readonly poolLabels = new Map<
+    string,
+    { until: number; pool: SessionPool }
+  >();
+
   constructor(
     private readonly jwt: JwtService,
     private readonly chain: BlockfrostService,
     private readonly signer: CardanoSignerService,
+    private readonly db: DataSource,
   ) {}
 
   private async ledger<T>(query: () => Promise<T>): Promise<T | null> {
@@ -136,11 +154,20 @@ export class GovernanceSessionService {
     return refuse('hot_credential_not_authorised');
   }
 
-  private async eligible(identity: GovernanceIdentity) {
-    if (identity.role === 'spo') return this.poolEligible(identity.credential);
-    if (identity.role === 'committee')
-      return this.committeeEligible(identity.credential);
+  private async eligible(
+    identity: GovernanceIdentity,
+  ): Promise<{ delegatedTo?: string; poolId: string | null }> {
+    const none = { poolId: null };
+    if (identity.role === 'spo') {
+      await this.poolEligible(identity.credential);
+      return none;
+    }
+    if (identity.role === 'committee') {
+      await this.committeeEligible(identity.credential);
+      return none;
+    }
     let drepId = identity.credential;
+    let poolId: string | null = null;
     if (identity.role === 'delegator') {
       const account = await this.ledger<unknown>(() =>
         this.chain.getStakeAddressInfo(identity.credential),
@@ -156,6 +183,8 @@ export class GovernanceSessionService {
       if (typeof account.drep_id !== 'string')
         return refuse('chain_unavailable', 503);
       drepId = account.drep_id;
+      if ('pool_id' in account && typeof account.pool_id === 'string')
+        poolId = account.pool_id;
     }
     try {
       drepId = DRep.from_bech32(drepId).to_bech32(true);
@@ -170,36 +199,127 @@ export class GovernanceSessionService {
       return refuse('chain_unavailable', 503);
     if (record.retired === true) return refuse('drep_retired');
     if (record.retired !== false) return refuse('chain_unavailable', 503);
-    return identity.role === 'delegator' ? drepId : undefined;
+    return {
+      delegatedTo: identity.role === 'delegator' ? drepId : undefined,
+      poolId,
+    };
+  }
+
+  /**
+   * Who sees a delegator's signal: their DRep by name and their pool (spec 25,
+   * section 7.5). Labels only, so a failed read names them by ID and never
+   * refuses the session.
+   */
+  private async audience(drepId: string, poolId: string | null) {
+    const [drepName, pool] = await Promise.all([
+      this.withinDeadline('DRep name', this.drepName(drepId), null),
+      poolId
+        ? this.withinDeadline('Pool metadata', this.pool(poolId), {
+            id: poolId,
+            name: null,
+            ticker: null,
+          })
+        : null,
+    ]);
+    return { drepName, pool };
+  }
+
+  private async withinDeadline<T>(
+    what: string,
+    read: Promise<T>,
+    fallback: T,
+  ): Promise<T> {
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<T>((resolve) => {
+      timer = setTimeout(() => {
+        this.logger.warn(`${what} read passed ${labelDeadlineMs}ms`);
+        resolve(fallback);
+      }, labelDeadlineMs);
+    });
+    try {
+      return await Promise.race([read, late]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async drepName(drepId: string): Promise<string | null> {
+    try {
+      const [row]: { name: string | null }[] = await this.db.query(
+        `SELECT ${latestDrepNameSql('$1')} AS name`,
+        [[drepId, DRep.from_bech32(drepId).to_bech32(false)]],
+      );
+      return row?.name ?? null;
+    } catch (error) {
+      this.logger.warn(`DRep name unavailable: ${String(error)}`);
+      return null;
+    }
+  }
+
+  private async pool(id: string): Promise<SessionPool> {
+    const cached = this.poolLabels.get(id);
+    if (cached && cached.until > Date.now()) return cached.pool;
+    let pool: SessionPool;
+    try {
+      const metadata = await this.chain.getPoolMetadata(id);
+      const fields = (
+        metadata && typeof metadata === 'object' ? metadata : {}
+      ) as Record<string, unknown>;
+      pool = { id, name: label(fields.name), ticker: label(fields.ticker) };
+    } catch (error) {
+      if (!(error instanceof HttpException && error.getStatus() === 404)) {
+        this.logger.warn(`Pool metadata unavailable: ${String(error)}`);
+        return { id, name: null, ticker: null };
+      }
+      pool = { id, name: null, ticker: null };
+    }
+    // Only answers are kept (a 404 is one): a failed read is retried next time.
+    this.poolLabels.delete(id);
+    if (this.poolLabels.size >= poolLabelCacheSize) {
+      const [oldest] = this.poolLabels.keys();
+      this.poolLabels.delete(oldest);
+    }
+    this.poolLabels.set(id, { until: Date.now() + poolLabelTtlMs, pool });
+    return pool;
   }
 
   async login(input: GovernanceLogin) {
     const { role, credential, networkId } =
       await this.signer.verifyGovernanceChallenge(input);
-    const delegatedTo = await this.eligible({ role, credential });
+    const { delegatedTo, poolId } = await this.eligible({ role, credential });
     const iat = Math.floor(Date.now() / 1000);
     const token = await this.jwt.signAsync(
       { role, credential, networkId, iat },
       { audience, expiresIn: lifetime },
     );
-    return {
-      token,
-      lifetime,
-      session: {
-        role,
-        credential,
-        delegatedTo,
-        expiresAt: new Date((iat + lifetime) * 1000).toISOString(),
-      },
+    const session: GovernanceSessionView = {
+      role,
+      credential,
+      delegatedTo,
+      ...(delegatedTo && (await this.audience(delegatedTo, poolId))),
+      expiresAt: new Date((iat + lifetime) * 1000).toISOString(),
     };
+    return { token, lifetime, session };
   }
 
   /** Use for every role-specific Voting Center operation, not just for rendering. */
   async require(request: Request, expectedRole?: GovernanceRole) {
-    return this.sessionFromToken(
+    return (
+      await this.sessionFromToken(
+        singleCookie(request, GOVERNANCE_COOKIE),
+        expectedRole,
+      )
+    ).session;
+  }
+
+  /** The session for the browser to render: `require` plus who sees a delegator's signal. */
+  async current(request: Request): Promise<GovernanceSessionView> {
+    const { session, poolId } = await this.sessionFromToken(
       singleCookie(request, GOVERNANCE_COOKIE),
-      expectedRole,
     );
+    return session.delegatedTo
+      ? { ...session, ...(await this.audience(session.delegatedTo, poolId)) }
+      : session;
   }
 
   private async sessionFromToken(
@@ -222,12 +342,15 @@ export class GovernanceSessionService {
     const { role, credential, exp } = claims.data;
     if (expectedRole && expectedRole !== role)
       return refuse('wrong_governance_role');
-    const delegatedTo = await this.eligible({ role, credential });
+    const { delegatedTo, poolId } = await this.eligible({ role, credential });
     return {
-      role,
-      credential,
-      delegatedTo,
-      expiresAt: new Date(exp * 1000).toISOString(),
+      session: {
+        role,
+        credential,
+        delegatedTo,
+        expiresAt: new Date(exp * 1000).toISOString(),
+      },
+      poolId,
     };
   }
 
@@ -237,7 +360,7 @@ export class GovernanceSessionService {
         const token = singleCookie(request, governanceRoleCookie(role));
         if (!token) return null;
         try {
-          return await this.sessionFromToken(token, role);
+          return (await this.sessionFromToken(token, role)).session;
         } catch (error) {
           if (
             error instanceof HttpException &&
@@ -253,10 +376,12 @@ export class GovernanceSessionService {
 
   async switchRole(request: Request, role: GovernanceRole) {
     const token = singleCookie(request, governanceRoleCookie(role));
-    const session = await this.sessionFromToken(token, role);
+    const { session, poolId } = await this.sessionFromToken(token, role);
     return {
       token,
-      session,
+      session: session.delegatedTo
+        ? { ...session, ...(await this.audience(session.delegatedTo, poolId)) }
+        : session,
       maxAge: Math.max(0, Date.parse(session.expiresAt) - Date.now()),
     };
   }

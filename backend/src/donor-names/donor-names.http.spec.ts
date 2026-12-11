@@ -210,7 +210,7 @@ describe.skipIf(!url || !redisUrl)(
         } as unknown as Queue,
         config,
       );
-      const service = new DonorNamesService(db, config, signer);
+      const service = new DonorNamesService(db, config, signer, {} as never);
       const module = await Test.createTestingModule({
         imports: [DonorNamesModule],
         providers: [

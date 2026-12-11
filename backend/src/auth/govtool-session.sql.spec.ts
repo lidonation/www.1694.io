@@ -43,6 +43,7 @@ import * as cbor from 'cbor';
 import { GovtoolSessionService } from './govtool-session.service';
 import { openGovtool, sealGovtool } from './govtool-session.crypto';
 import type { GovtoolSession } from './govtool.contract';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 
 const url = process.env.GOVTOOL_TEST_DATABASE_URL;
 describe.skipIf(!url)(
@@ -63,6 +64,27 @@ describe.skipIf(!url)(
       'drep',
       bech32.toWords(key.to_public().hash().to_bytes()),
     );
+    // The gateway's DRep detail is the registration source; tests retire it here.
+    const registration = { retired: false };
+    const keyDRep = bech32.encode(
+      'drep',
+      bech32.toWords(
+        Buffer.concat([
+          Buffer.from([0x22]),
+          Buffer.from(key.to_public().hash().to_bytes()),
+        ]),
+      ),
+    );
+    const chain = {
+      readGatewayDrepProfile: vi.fn(() =>
+        Promise.resolve({
+          drep_id: keyDRep,
+          active: true,
+          retired: registration.retired,
+          has_script: false,
+        }),
+      ),
+    } as unknown as BlockfrostService;
     const encryption = Buffer.alloc(32, 9);
     const session = (): GovtoolSession => ({
       stakeKey: stake,
@@ -165,10 +187,6 @@ describe.skipIf(!url)(
       await db.query(
         'CREATE TABLE govtool_session(id uuid PRIMARY KEY, expires_at timestamptz NOT NULL, encrypted_state text NOT NULL)',
       );
-      await db.query(
-        'CREATE TABLE dreps (drep_id text PRIMARY KEY, active boolean, retired boolean, has_script boolean)',
-      );
-      await db.query('INSERT INTO dreps VALUES($1,true,false,false)', [drep]);
       service = new GovtoolSessionService(
         db,
         { request } as unknown as HttpService,
@@ -177,6 +195,7 @@ describe.skipIf(!url)(
           PDF_BASE_URL: 'https://govtool.example',
         }),
         new JwtService({ secret: 'test-secret' }),
+        chain,
       );
     });
     afterAll(async () => {
@@ -298,14 +317,12 @@ describe.skipIf(!url)(
       await login(s);
       await login(s, drep);
       request.mockClear();
-      await db.query('UPDATE dreps SET retired=true WHERE drep_id=$1', [drep]);
+      registration.retired = true;
       try {
         await expect(service.resolve(s)).rejects.toMatchObject({ status: 403 });
         expect(request).not.toHaveBeenCalled();
       } finally {
-        await db.query('UPDATE dreps SET retired=false WHERE drep_id=$1', [
-          drep,
-        ]);
+        registration.retired = false;
       }
     });
     it('refuses mismatched upstream identity, consumes a failed proof and never returns its token', async () => {
@@ -357,6 +374,7 @@ describe.skipIf(!url)(
           PDF_BASE_URL: 'https://govtool.example',
         }),
         new JwtService(),
+        chain,
       );
       const results = await Promise.all([service.status(s), other.status(s)]);
       expect(request).toHaveBeenCalledOnce();
@@ -603,9 +621,7 @@ describe.skipIf(!url)(
           .send(body)
           .expect(403);
         localPoll.open = true;
-        await db.query('UPDATE dreps SET retired=true WHERE drep_id=$1', [
-          drep,
-        ]);
+        registration.retired = true;
         try {
           await http()
             .post('/actions-proposals/5/poll/votes')
@@ -613,9 +629,7 @@ describe.skipIf(!url)(
             .send({ data: { bd_poll_id: '7', vote_result: true } })
             .expect(403);
         } finally {
-          await db.query('UPDATE dreps SET retired=false WHERE drep_id=$1', [
-            drep,
-          ]);
+          registration.retired = false;
         }
         expect(post).not.toHaveBeenCalled();
         expect(request).not.toHaveBeenCalled();

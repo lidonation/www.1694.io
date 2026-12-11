@@ -1,14 +1,10 @@
-/** Current names only. DRep ownership remains ownedProfileIds(), not the indexed is_claimed flag. */
+/** Current names only; DRep names are filled from the gateway. DRep ownership remains ownedProfileIds(). */
 export const donorSourcesSql = `WITH sources AS (
   SELECT p.id AS drep_profile_id,NULL::text AS entity_id,s.drep_bech32 AS id,
-    COALESCE(NULLIF(COALESCE(
-      d.metadata->'json_metadata'->'body'->'givenName'->>'@value',
-      CASE WHEN jsonb_typeof(d.metadata->'json_metadata'->'body'->'givenName')='string'
-        THEN d.metadata->'json_metadata'->'body'->>'givenName' END),'') ,s.drep_bech32) AS name
+    s.drep_bech32 AS name
   FROM drep p
   JOIN LATERAL (SELECT drep_bech32 FROM signature WHERE "drepId"=p.id
     AND NULLIF(drep_bech32,'') IS NOT NULL AND NULLIF("voterId",'') IS NOT NULL ORDER BY id LIMIT 1) s ON true
-  LEFT JOIN dreps d ON d.drep_id=s.drep_bech32
   WHERE p."deletedAt" IS NULL
   UNION ALL
   SELECT NULL::integer,e.id,e.id,COALESCE(d.value#>>'{}',e.slug)

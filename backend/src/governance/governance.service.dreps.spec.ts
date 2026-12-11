@@ -160,64 +160,30 @@ describe('GovernanceService DRep list', () => {
     expect(find).not.toHaveBeenCalled();
   });
 
-  it('exposes stored provenance and provider chain epoch, not the indexed epoch, even on an empty page', async () => {
-    // Spy on the chain-epoch boundary; other service behavior remains real.
+  it('takes provenance from the gateway alone, even on an empty search page', async () => {
     const epoch = vi.spyOn(service, 'getChainEpoch').mockResolvedValue(602);
-    query.mockImplementation(async (sql: string) => {
-      if (sql.includes('sync_state'))
-        return [{ updated_at: '2026-11-20T10:00:00Z', epoch: 600 }];
-      return [];
-    });
     const result = await service.getAllDReps('no-match', 999);
     expect(result).toMatchObject({
       data: [],
-      updatedAt: '2026-11-20T10:00:00.000Z',
+      updatedAt: null,
       epoch: null,
       chainEpoch: 602,
     });
     expect(epoch).toHaveBeenCalled();
-    await service.getAllDReps();
-    expect(
-      query.mock.calls.filter(([sql]) => sql.includes('sync_state')),
-    ).toHaveLength(1);
+    expect(query.mock.calls.some(([sql]) => sql.includes('sync_state'))).toBe(
+      false,
+    );
   });
 
-  it('reports live stake from current delegators, not voting power', async () => {
+  it('reports gateway voting power and delegators, with no live stake from sync tables', async () => {
     const { data } = await service.getAllDReps();
     const a = data.find((d) => d.view === A_ID);
     expect(a.voting_power).toBe(100);
-    // stake1 (60) counted once across aliases + stake2 (50).
-    expect(a.live_stake).toBe(110);
-    expect(a.liveStake).toBe(110);
+    expect(a.live_stake).toBeNull();
     expect(a.delegation_vote_count).toBe(2);
-    expect(data.find((d) => d.view === B_ID).live_stake).toBe(40);
     expect(
-      query.mock.calls.filter(([sql]) => sql.includes('FROM drep_delegators')),
-    ).toEqual([[expect.stringContaining('=ANY($1'), [expect.any(Array)]]]);
-  });
-
-  it('keeps the latest amount when two aliases list the same stake address', async () => {
-    const base = query.getMockImplementation();
-    query.mockImplementation(async (sql: string, params?: unknown[]) =>
-      listsDelegators(sql)
-        ? [
-            {
-              drep_id: A_ID,
-              stake_address: 'stake1',
-              amount_lovelace: '70000000',
-              updated_at: new Date('2026-02-02T00:00:00Z'),
-            },
-            {
-              drep_id: A_LEGACY_ID,
-              stake_address: 'stake1',
-              amount_lovelace: '60000000',
-              updated_at: new Date('2026-01-01T00:00:00Z'),
-            },
-          ]
-        : base(sql, params),
-    );
-    const { data } = await service.getAllDReps();
-    expect(data.find((d) => d.view === A_ID).live_stake).toBe(70);
+      query.mock.calls.some(([sql]) => /drep_delegators|\bdreps\b/.test(sql)),
+    ).toBe(false);
   });
 
   it('keeps the two voting options apart even though both have an empty hex', async () => {
@@ -226,9 +192,9 @@ describe('GovernanceService DRep list', () => {
       (d) => d.view === 'drep_always_no_confidence',
     );
     const abstain = data.find((d) => d.view === 'drep_always_abstain');
-    expect(noConfidence.live_stake).toBe(75);
+    expect(noConfidence.voting_power).toBe(75);
     expect(noConfidence.delegation_vote_count).toBe(1);
-    expect(abstain.live_stake).toBe(1000);
+    expect(abstain.voting_power).toBe(1000);
     expect(abstain.delegation_vote_count).toBe(1);
   });
 

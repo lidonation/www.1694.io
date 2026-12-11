@@ -94,7 +94,7 @@ export type Metrics = {
   updatedAt?: string | null;
   chainEpoch?: number | null;
   totalRegisteredDReps: number;
-  totalLiveStake: number;
+  totalLiveStake: number | null;
   totalActiveDReps: number;
   totalVotingPower: number;
   /** Addresses delegating to DReps (distinct index rows, possibly automatic options). */

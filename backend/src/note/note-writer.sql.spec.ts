@@ -71,7 +71,6 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
       CREATE TABLE note (id serial PRIMARY KEY,title text UNIQUE NOT NULL,content text,tag text,visibility text,"drepId" int,"authorId" int,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
       CREATE TABLE comment (id serial PRIMARY KEY,"parentId" int,"parentEntity" text,voter text,content text,"deletedAt" timestamp);
       CREATE TABLE attachment (id int PRIMARY KEY,name text UNIQUE NOT NULL,url bytea NOT NULL,parententity text,parentid int,"noteId" int,"commentId" int,"drepId" int,"attachmentType" text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
-      CREATE TABLE drep_delegators (drep_id text,stake_address text);
       CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,"sourceNoteId" int);
       INSERT INTO note (title,visibility) VALUES ('Existing note','everyone');`);
       const runner = db.createQueryRunner();
@@ -90,11 +89,16 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
         version: 1,
         editedAt: null,
       });
+      // The chain says stake2 delegates to drep1 now.
+      const chain = {
+        getStakeAddressInfo: (key: string) =>
+          Promise.resolve({ drep_id: key === 'stake2' ? 'drep1' : null }),
+      };
       const service = new NoteService(
         new NoteRepository(db),
         null!,
         null!,
-        null!,
+        chain as never,
       );
       const module = await Test.createTestingModule({
         controllers: [NoteController],
@@ -112,11 +116,10 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
       await app.init();
     });
     beforeEach(async () => {
-      await db.query(`TRUNCATE note_publish_request,note,signature,drep,drep_delegators,notification,attachment RESTART IDENTITY;
+      await db.query(`TRUNCATE note_publish_request,note,signature,drep,notification,attachment RESTART IDENTITY;
       INSERT INTO drep (id) VALUES (1),(2);
       INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey","lastSignedIn") VALUES
       (1,1,'voter1','drep1','stake1',now()),(2,2,'voter2','drep2','stake2',now()),(3,NULL,NULL,NULL,'stake3',now());
-      INSERT INTO drep_delegators VALUES ('drep1','stake2');
       INSERT INTO attachment (id,name,parententity,parentid,"attachmentType",uploader,"intendedDrepId",legacy) VALUES
       (1,'one','drep',1,'png','stake1',1,false),(2,'two','drep',2,'png','stake2',2,false);`);
     });
