@@ -1,5 +1,8 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import { ProfileHostingEntry } from '@/components/profile/ProfileHostingEntry';
+import { profileRequestMessage } from '@/services/profileRequestMessage';
+import React, { useState } from 'react';
+import Image from 'next/image';
 import { ModalWrapper } from './modal/ModalWrapper';
 import Button from './Button';
 import { downloadJson } from '@/lib/jsonutils';
@@ -12,88 +15,71 @@ import {
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { CircularProgress, Tabs, Tab } from '@mui/material';
 import { urls } from '@/constants';
-import { getItemFromIndexedDB } from '@/lib/indexedDb';
 import { postAddMetadataAttachment } from '@/services/requests/postAddMetadataAttachment';
 import { useWallet } from '@/context/globalContext';
 import { AuthMethod } from '../../../types/auth';
 import { getRelatedPaymentAddrFromStakeAddr } from '@/services/requests/getRelatedPaymentAddrFromStakeAddr';
-interface SubmitMetadataModalProps {
+interface LegacySubmitMetadataModalProps {
+  reviewTitle?: string;
   onClose: () => void;
   onSuccessfulSubmit: (resultHash?: string) => void;
   data?: {
     jsonld: any;
     jsonHash: string;
   };
-  metadataType?: SubmitMetadataType;
+  metadataType?: Exclude<SubmitMetadataType, 'drepUpdate'>;
   extraData?: SubmitMetadataExtra;
 }
+/**
+ * Profile updates hand off to the hosting page, which owns signing receipts
+ * and draft retirement, so they take no success callback.
+ */
+type ProfileUpdateHandoffProps = Omit<
+  LegacySubmitMetadataModalProps,
+  'onSuccessfulSubmit' | 'metadataType'
+> & {
+  metadataType: 'drepUpdate';
+  /** The DRep whose draft a `drepUpdate` publishes. */
+  drepId?: string | null;
+};
+type SubmitMetadataModalProps =
+  LegacySubmitMetadataModalProps | ProfileUpdateHandoffProps;
 
-const SubmitMetadataModal = ({
+const LegacySubmitMetadataModal = ({
   onClose,
   onSuccessfulSubmit,
   data,
   metadataType,
   extraData,
-}: SubmitMetadataModalProps) => {
+}: LegacySubmitMetadataModalProps) => {
   const {
     activeWallet,
     user: {
       dRepClaimInfo: {
         isCurrentlyClaiming,
         isCurrentOwnerOfDRepToClaim,
-        dRepIDToClaimBech32,
         dRepEntityToClaim,
       },
       dRepProfilesClaimed,
     },
     wallet: { addressBech32 },
-    buildDRepUpdateCert,
     signAndSubmitTransaction,
     buildVote,
   } = useWallet();
   const [isValidatingSubmission, setIsValidatingSubmission] = useState(false);
   const [activeTab, setActiveTab] = useState('selfHost');
-  const [jsonld, setJsonld] = useState<any>(null);
-  const [jsonHash, setJsonHash] = useState(null);
+  const jsonld = data?.jsonld;
+  const jsonHash = data?.jsonHash;
   const { addErrorAlert, addSuccessAlert } = useGlobalNotifications();
   const [metadataUrl, setMetadataUrl] = useState('');
   const [isSubmittingToIPFS, setIsSubmittingToIPFS] = useState(false);
-  const [isDirectOwner, setIsDirectOwner] = useState(false);
-
-  useEffect(() => {
-    switch (true) {
-      case isCurrentlyClaiming === 'yes':
-        setIsDirectOwner(
-          isCurrentOwnerOfDRepToClaim && activeWallet === AuthMethod.HOT_WALLET,
-        );
-        break;
-      case !!extraData?.voteUpdate:
-        setIsDirectOwner(
-          extraData.voteUpdate.isOwner &&
-            activeWallet === AuthMethod.HOT_WALLET,
-        );
-        break;
-      default:
-        setIsDirectOwner(activeWallet === AuthMethod.HOT_WALLET);
-        break;
-    }
-  }, [isCurrentlyClaiming, activeWallet, isCurrentOwnerOfDRepToClaim]);
-
-  useEffect(() => {
-    const initiateMetadata = async () => {
-      if (metadataType === 'drepUpdate') {
-        //specifically for drep update
-        const drepJsonLd = await getItemFromIndexedDB('metadataJsonLd');
-        const drepJsonHash = await getItemFromIndexedDB('metadataJsonHash');
-        setJsonld(drepJsonLd);
-        setJsonHash(drepJsonHash);
-        return;
-      }
-      setJsonld(data?.jsonld);
-      setJsonHash(data?.jsonHash);
-    };
-    initiateMetadata();
-  }, [data]);
+  const isHotWallet = activeWallet === AuthMethod.HOT_WALLET;
+  const isDirectOwner =
+    isCurrentlyClaiming === 'yes'
+      ? !!isCurrentOwnerOfDRepToClaim && isHotWallet
+      : extraData?.voteUpdate
+        ? !!extraData.voteUpdate.isOwner && isHotWallet
+        : isHotWallet;
 
   const downloadJsonFile = () => {
     if (jsonld) {
@@ -140,12 +126,6 @@ const SubmitMetadataModal = ({
   }) => {
     try {
       switch (metadataType) {
-        case 'drepUpdate':
-          return await buildDRepUpdateCert(
-            dRepIDToClaimBech32,
-            metadataUrl,
-            metadataUrlHash,
-          );
         case 'voteUpdate':
           const { vote, voteTxHash, voteTxIndex, voterId } =
             extraData?.voteUpdate;
@@ -177,7 +157,7 @@ const SubmitMetadataModal = ({
         case !isCurrentOwnerOfDRepToClaim &&
           activeWallet === AuthMethod.HOT_WALLET:
         case !isCurrentOwnerOfDRepToClaim &&
-          activeWallet === AuthMethod.LOGIN_FILE:
+          activeWallet === AuthMethod.CARDANO_SIGNER:
           return dRepEntityToClaim?.reg_address;
         default:
           //use address from state
@@ -214,7 +194,7 @@ const SubmitMetadataModal = ({
     } catch (error) {
       console.log(error);
       setIsSubmittingToIPFS(false);
-      throw new Error(error);
+      throw error;
     }
   };
 
@@ -248,7 +228,7 @@ const SubmitMetadataModal = ({
       onSuccessfulSubmit(res.resultHash);
     } catch (error) {
       console.log(error);
-      addErrorAlert(String(error));
+      addErrorAlert(profileRequestMessage(error, String(error)));
     }
   };
 
@@ -257,7 +237,12 @@ const SubmitMetadataModal = ({
       <div className="flex flex-row items-center justify-between gap-2">
         <p>Download your metadata</p>
         <Button handleClick={downloadJsonFile}>
-          <img src="/svgs/download.svg" alt="download" className="h-5 w-5" />
+          <Image
+            src="/svgs/download.svg"
+            alt="download"
+            width={20}
+            height={20}
+          />
         </Button>
       </div>
       <div className="flex flex-col gap-2">
@@ -290,7 +275,9 @@ const SubmitMetadataModal = ({
 
   const renderHostForMeOnIPFSContent = () => (
     <div className="flex flex-col gap-4">
-      <p>This is the final step. We'll host the metadata for you in IPFS.</p>
+      <p>
+        This is the final step. We&apos;ll host the metadata for you in IPFS.
+      </p>
       <Button handleClick={onSubmit}>
         {' '}
         {isSubmittingToIPFS ? (
@@ -302,8 +289,8 @@ const SubmitMetadataModal = ({
     </div>
   );
 
-  const modalContent = (
-    <div className="flex flex-col gap-4">
+  const renderHostingChoices = () => (
+    <>
       <Tabs
         value={activeTab}
         onChange={(_, newValue) => setActiveTab(newValue)}
@@ -315,12 +302,24 @@ const SubmitMetadataModal = ({
       {activeTab === 'selfHost'
         ? renderSelfHostContent()
         : renderHostForMeOnIPFSContent()}
-    </div>
+    </>
+  );
+
+  const modalContent = (
+    <div className="flex flex-col gap-4">{renderHostingChoices()}</div>
   );
 
   return (
-    <ModalWrapper onClose={onClose} variant="modal" children={modalContent} />
+    <ModalWrapper onClose={onClose} variant="modal">
+      {modalContent}
+    </ModalWrapper>
   );
 };
 
-export default SubmitMetadataModal;
+export default function SubmitMetadataModal(props: SubmitMetadataModalProps) {
+  return props.metadataType === 'drepUpdate' ? (
+    <ProfileHostingEntry />
+  ) : (
+    <LegacySubmitMetadataModal {...props} />
+  );
+}

@@ -1,27 +1,46 @@
 'use client';
-import { usePathname } from 'next/navigation';
-import React from 'react';
 
-function NotFound() {
-  const pathname = usePathname();
+import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { StatePanel } from '@/components/ui/StatePanel';
+import { headerDestinations as routes } from '@/components/layout/header.types';
+
+import { mboDirectoryPath } from '@/lib/mboRoutes';
+
+export function SiteNotFound({
+  pathname,
+  directory = false,
+}: {
+  pathname: string;
+  directory?: boolean;
+}) {
+  const t = useTranslations('system');
+  const groups = useTranslations('mboRoutes');
   return (
-    <div className="flex h-screen flex-col items-center justify-center text-center">
-      <div className="flex flex-col items-center gap-4 text-black">
-        <p className="text-4xl font-bold">Oops!</p>
-        <div className="flex items-center">
-          <h1 className="mr-6 border-r border-black pr-6 text-2xl font-semibold">
-            404
-          </h1>
-          <h2 className="text-base font-medium">
-            This Page could not be found.
-          </h2>
-        </div>
-        <p className="bg-primary-100 rounded px-2 py-1 text-base font-medium">
-          URL: {pathname}
+    <div className="py-space-9" data-system-page="not-found">
+      <div className="max-w-[40rem]">
+        <p className="type-label text-text-secondary mb-space-3">
+          {t('error404')}
         </p>
+        <StatePanel
+          variant="page"
+          headingLevel={1}
+          title={t('notFound')}
+          actions={[
+            directory
+              ? { href: mboDirectoryPath, children: groups('allGroups') }
+              : { href: routes.dreps, children: t('browseDReps') },
+            { href: routes.home, variant: 'secondary', children: t('goHome') },
+          ]}
+        >
+          <p>{t('addressMissing')}</p>
+          <p className="type-mono mt-space-2 wrap-anywhere">{pathname}</p>
+        </StatePanel>
       </div>
     </div>
   );
 }
 
-export default NotFound;
+export default function NotFound() {
+  return <SiteNotFound pathname={usePathname()} />;
+}

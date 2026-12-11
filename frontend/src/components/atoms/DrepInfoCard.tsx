@@ -37,7 +37,13 @@ const DrepInfoCard = ({
             handleClick={clicked}
             disabled={disabled}
           >
-            <Link href={action.href} target={action.target}>
+            <Link
+              href={action.href}
+              target={action.target}
+              rel={
+                action.target === '_blank' ? 'noopener noreferrer' : undefined
+              }
+            >
               {action.label}
             </Link>
           </Button>

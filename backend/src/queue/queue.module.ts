@@ -1,7 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { QueueService } from './queue.service';
 import { BullModule } from '@nestjs/bullmq';
-import { Queues } from './queue.types';
 import { ConfigService } from '@nestjs/config';
 import {
   DEFAULT_ATTEMPTS,
@@ -10,23 +8,16 @@ import {
   MAX_FAILED_JOB_AGE,
   MAX_FAILED_JOBS,
 } from './queue.constants';
-import { DRepClaimQueueEvents } from './listeners/queue.events';
-import { BlockfrostModule } from '../blockfrost/blockfrost.module';
-import { GovernanceModule } from '../governance/governance.module';
+import { redisConnectionOptions } from '../common/redis-connection';
 
+/** The shared BullMQ Redis connection; AuthModule registers the queue it borrows. */
 @Global()
 @Module({
   imports: [
-    BlockfrostModule,
-    GovernanceModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        connection: {
-          host: configService.get<string>('REDIS_HOST') || 'localhost',
-          port: configService.get<number>('REDIS_PORT') || 6379,
-          password: configService.get<string>('REDIS_PASSWORD'),
-        },
+        connection: redisConnectionOptions(configService),
         defaultJobOptions: {
           removeOnComplete: {
             age: MAX_COMPLETED_JOB_AGE,
@@ -40,12 +31,7 @@ import { GovernanceModule } from '../governance/governance.module';
         },
       }),
     }),
-    BullModule.registerQueue({
-      name: Queues.DREP_CLAIM,
-    }),
   ],
   controllers: [],
-  providers: [QueueService, DRepClaimQueueEvents],
-  exports: [QueueService],
 })
 export class QueueModule {}

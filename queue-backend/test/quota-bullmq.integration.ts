@@ -1,5 +1,5 @@
-/** Dedicated loopback Redis ONLY: QUOTA_TEST_REDIS_PORT=56439 yarn ts-node test/quota-bullmq.integration.ts */
-import * as assert from 'node:assert/strict';
+/** Dedicated loopback Redis ONLY: QUOTA_TEST_REDIS_PORT=56439 pnpm exec ts-node test/quota-bullmq.integration.ts */
+import assert from 'node:assert/strict';
 import { Queue, QueueEvents, Worker } from 'bullmq';
 import { ProviderDeferred } from '../src/blockfrost/request-budget';
 import { delayBatch } from '../src/blockfrost/sync-run';
@@ -47,7 +47,7 @@ async function main() {
     );
     assert.equal(new Set(ids).size, 1, 'same job resumes each time');
     const saved = await queue.getJob(job.id);
-    assert.equal(await saved!.getState(), 'completed');
+    assert.equal(await saved.getState(), 'completed');
     assert.equal(await queue.getFailedCount(), 0);
     console.log(
       'PASS: actual BullMQ same-job deferral resumes three times with attempts=1; no failed job',

@@ -23,9 +23,11 @@ function ProposalCardSkeleton() {
     >
       <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Box
-          display="flex"
-          justifyContent="space-between"
-          alignItems="flex-start"
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+          }}
         >
           <Box>
             <Skeleton width={160} height={24} />

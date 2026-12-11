@@ -1,0 +1,61 @@
+{
+  "issue": 458,
+  "status": "Native redraw verified; ready for design/documentation review",
+  "readRevision": 2700,
+  "latestVerifiedRevision": 3089,
+  "boards": 110,
+  "existingPreserved": 44,
+  "added": 66,
+  "families": 16,
+  "draftLanguageBoards": 11,
+  "nativeVisibleTextBlocks": 15798,
+  "renderRevisionCounts": {
+    "3085": 104,
+    "3089": 6
+  },
+  "contrastSpans": 16638,
+  "contrastFailures": 0,
+  "prototypeLayouts": 152,
+  "prototypeJourneys": 13,
+  "prototypeFixtures": 19,
+  "prototypeSHA256": "46fdff4fa1a398f0b741ff7cfee6470be24954244f4f182dd89d64444ffa1e3d",
+  "finalSource": "https://qm.2lovelaces.io/files?file=0f46161332eb43b2a27064cc8b00685d",
+  "finalRenders": "https://qm.2lovelaces.io/files?file=0f46161332eb43b2a27064cc8b00685d",
+  "intermediateRenders": "https://qm.2lovelaces.io/files?file=2c6f51fe2dd74528bc6430bc2def5e9c",
+  "baselineRenders": "https://qm.2lovelaces.io/files?file=b5a2ee0b42454f28b316958f54640490",
+  "baselineReadback2938": "https://qm.2lovelaces.io/files?file=e361c65f17c844de8ecae24d04599acd",
+  "authoringSource": "https://qm.2lovelaces.io/files?file=18739d45c3b442e1ab3f8101e23f17c7",
+  "recoverySource3039": "https://qm.2lovelaces.io/files?file=54907ce1b93f4618a8591b71d1024311",
+  "flattenedPagerSource3051": "https://qm.2lovelaces.io/files?file=c0de1eade7a548039d5015f58b11e48f",
+  "historicalWriteReceiptsThrough2938": "https://qm.2lovelaces.io/files?file=e1801237503e4ddeb5344e855b0bad00",
+  "verificationBundle": "https://qm.2lovelaces.io/files?file=9f65ca6816a447e694cc9afb8e7deec8",
+  "remoteCI": "not checked; not triggered/retried/watched",
+  "manualJobsRequired": [],
+  "applicationParity": "not-run; #333/#337",
+  "languageApproval": "not-run; #336",
+  "nativeClickJourneys": "not-run; behavior evidence belongs to retained standalone prototype",
+  "undrawnNativeVariants": [
+    "filtered-by-DRep",
+    "automatic-only",
+    "refresh-failed",
+    "dense/shared-action"
+  ],
+  "structuralCheck": "110 boards vs original2700; all original object IDs/refs/targets retained; unrelated original objects unchanged",
+  "fontMethod": "Native render.html Chromium with declared-font readiness plus actual Source Sans3 CDP glyph sample per board; not exhaustive CJK glyph validation",
+  "contrastMethod": "Structural sRGB contrast at text-box left-center against geometrically containing native fills; not raster/production WCAG acceptance",
+  "copyDifferences": [
+    "Native original action titles/IDs, dates/epochs, aggregate/tally fixtures differ from synthetic prototype records",
+    "Native GovTool+AdaStat source/link wording vs prototype GovTool-only Read the full action",
+    "Native source-row order retained with Delegation periods appended, prototype inserts it second",
+    "Native rationale target is retained Votes board, not production deep-action route"
+  ],
+  "nativeIssueLink": {
+    "type": "RELATED",
+    "issueId": 4419,
+    "mrIid": 720,
+    "willAutoClose": false,
+    "closingCount": 0,
+    "statusWidget": "absent; labels and issue metadata unchanged",
+    "autoCloseEvidence": "Verified RELATED connection, zero closingMR count and empty MR closes_issues list; current non-closing behavior"
+  }
+}

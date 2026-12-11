@@ -1,58 +1,58 @@
-import { ClaimService } from './claim.service';
-import { NoteReader } from 'src/note/note-reader.contract';
+import type { DrepMatches } from '../governance/drep-match.contract';
+import { readDRepRationaleRate } from '../governance/drep-rationale-rate';
+import type { DRepRationaleRate } from '../common/drep-scorecard.types';
+import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
+import type { TimelineOptions } from '../common/drep-timeline.types';
+import { fetchVoteRationale } from './vote-rationale';
+import type { DRepVotesFilters } from 'src/common/drep-votes.types';
+import { cachedChainEpoch } from 'src/governance/profile-metrics';
+import { isVotingOption } from 'src/governance/drep-stake.util';
 import {
+  readProfileParticipation,
+  unavailableParticipation,
+} from 'src/governance/profile-participation';
+import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
+import { hostedMetadataSchema } from './metadata-document.schema';
+import {
+  gatewayDrepProfile,
+  publicGatewayProfile,
+} from './gateway-drep-profile';
+import {
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { createDrepDto, ValidateMetadataDTO } from 'src/dto';
-import { faker } from '@faker-js/faker';
 import * as blake from 'blakejs';
 import { HttpService } from '@nestjs/axios';
+import { from } from 'rxjs';
 import {
-  catchError,
-  firstValueFrom,
-  forkJoin,
-  from,
-  map,
-  mergeMap,
-  Observable,
-  of,
-  scan,
-  switchMap,
-  timeout,
-} from 'rxjs';
-import { AxiosResponse } from 'axios';
-import {
-  DRepDelegatorsHistoryResponse,
-  DRepRegistrationData,
-  DRepTimelineParams,
-  EpochActivityResponse,
   IPFSResponse,
-  LoggerMessage,
-  MetadataStandard,
   MetadataValidationStatus,
-  TimelineEntry,
-  TimelineFilters,
-  TimelineResponse,
   ValidateMetadataResult,
-  VoterNoteResponse,
-  VotingActivityHistory,
 } from 'src/common/types';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { JsonLd } from 'jsonld/jsonld-spec';
 import { Response } from 'express';
-import { Currency } from 'src/common/enums';
 import { Signature } from 'src/entities/signatures.entity';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { NoteRepository } from 'src/repository/voltaire/note.repository';
 import { IpfsService } from 'src/ipfs/ipfs.service';
+import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
 import { ReactionRepository } from 'src/repository/voltaire/reactions.repository';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
 import { GovernanceService } from 'src/governance/governance.service';
+import { ClaimService } from './claim.service';
+import type { ClaimDrepInput } from './claim.contract';
+import { readDRepDelegators } from '../governance/gateway-drep-delegators';
+import type { DelegatorsQuery } from './drep.schemas';
+import { getProfileMetrics } from '../governance/profile-metrics';
 
 @Injectable()
 export class DrepService {
@@ -62,10 +62,12 @@ export class DrepService {
     private readonly noteRepository: NoteRepository,
     private readonly reactionsRepository: ReactionRepository,
     private readonly commentRepository: CommentRepository,
+    private readonly signatureRepository: SignatureRepository,
     private readonly httpService: HttpService,
     private readonly ipfsService: IpfsService,
     private readonly blockfrostService: BlockfrostService,
     private readonly miscService: MiscellaneousService,
+    private readonly metadataFetcher: MetadataFetcher,
     private readonly claimService: ClaimService,
   ) {}
 
@@ -79,6 +81,7 @@ export class DrepService {
     campaignStatus?: 'claimed' | 'unclaimed',
     includeRetired?: true | false,
     type?: 'has_script',
+    matches?: DrepMatches,
   ) {
     const result = await this.governanceService.getAllDReps(
       query || '',
@@ -90,97 +93,51 @@ export class DrepService {
       campaignStatus,
       includeRetired ?? false,
       type,
+      matches,
     );
 
     return {
       data: result.data,
+      ...(matches !== undefined ? { matchEligible: true as const } : {}),
       totalItems: result.pagination.total,
       currentPage: result.pagination.page,
       itemsPerPage: result.pagination.perPage,
       totalPages: result.pagination.totalPages,
+      updatedAt: result.updatedAt,
+      epoch: result.epoch,
+      chainEpoch: result.chainEpoch,
     };
   }
 
-  async getSingleDrepViaID(drepId: number) {
-    return this.drepRepository.getSingleDrepViaID(drepId);
-  }
-
+  /** The on-chain profile comes from the gateway; the app's own claim data is merged in. */
   async getSingleDrepViaVoterID(drepVoterId: string) {
-    try {
-      return await this.drepRepository.getSingleDrepViaVoterID(drepVoterId);
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        try {
-          const blockfrostDrep =
-            await this.blockfrostService.getDRepInfo(drepVoterId);
-          if (!blockfrostDrep) {
-            throw new NotFoundException('DRep not found on onchain!');
-          }
-
-          let metadata = null;
-          try {
-            metadata =
-              await this.blockfrostService.getDRepMetadata(drepVoterId);
-          } catch (metadataError) {
-            // Metadata is optional
-          }
-          return {
-            view: blockfrostDrep.drep_id,
-            chain_id: blockfrostDrep.hex,
-            delegation_vote_count: 0,
-            voting_power: (
-              parseFloat(blockfrostDrep.amount || '0') / 1000000
-            ).toString(),
-            // Blockfrost's amount is voting power; without indexed delegators
-            // the live stake is unknown, so do not report one as the other.
-            live_stake: null,
-            epoch_no: blockfrostDrep.active_epoch,
-            retired: blockfrostDrep.retired,
-            active: blockfrostDrep.active,
-            metadata: metadata,
-            metadata_url: metadata?.url || null,
-            has_script: blockfrostDrep.has_script,
-            given_name: metadata?.json_metadata?.body?.givenName || null,
-            image_url: metadata?.json_metadata?.body?.image?.contentUrl || null,
-            payment_address:
-              metadata?.json_metadata?.body?.paymentAddress || null,
-            objectives: metadata?.json_metadata?.body?.objectives || null,
-            motivations: metadata?.json_metadata?.body?.motivations || null,
-            qualifications:
-              metadata?.json_metadata?.body?.qualifications || null,
-            governance_vote_count: 0,
-            deposit: null,
-            active_until: null,
-            is_registered_as_sole_voter: false,
-            stake_address: null,
-            reg_address: null,
-            type: blockfrostDrep.has_script ? 'scripted' : 'drep',
-          };
-        } catch (blockfrostError) {
-          throw new NotFoundException(
-            blockfrostError,
-            'DRep not found on onchain (fallback)!',
+    const [profile, claim] = await Promise.all([
+      gatewayDrepProfile(this.blockfrostService, drepVoterId),
+      this.drepRepository
+        .getProfileClaim(drepVoterId)
+        .catch((error: unknown): undefined => {
+          Logger.warn(
+            `Profile claim lookup failed; serving the chain profile only: ${error instanceof Error ? error.message : 'unknown error'}`,
           );
-        }
-      }
-      throw error;
-    }
-  }
-
-  async getDrepCexplorerDetails(drepVoterId: string) {
-    return this.drepRepository.getDrepDetails(drepVoterId);
-  }
-
-  private getFilters(filterValues?: string[]): TimelineFilters {
-    const showAll = !filterValues || filterValues?.length === 0;
-
-    return {
-      includeVotingActivity: showAll || filterValues.includes('va'),
-      includeDelegations: showAll || filterValues.includes('d'),
-      includeNotes: showAll || filterValues.includes('n'),
-      includeClaimedProfile: true,
-      includeRegistration: true,
-    };
+          return undefined;
+        }),
+    ]);
+    if (profile.status === 'not-found')
+      throw new NotFoundException('DRep not found');
+    if (profile.status !== 'found')
+      throw new ServiceUnavailableException(
+        'DRep lookup is temporarily unavailable',
+      );
+    const profileMetrics = await getProfileMetrics(
+      this.blockfrostService,
+      profile.detail.drep_id,
+      profile.detail.retired,
+    );
+    return publicGatewayProfile(profile, {
+      ...claim,
+      view: drepVoterId,
+      profile_metrics: profileMetrics,
+    });
   }
 
   async verifyOwnership(
@@ -233,492 +190,42 @@ export class DrepService {
     }
   }
 
-  private getTimeRange(
-    startTimeCursor?: number,
-    endTimeCursor?: number,
-  ): { startingTime: Date; endingTime: Date } {
-    const endingTime = endTimeCursor
-      ? new Date(Number(endTimeCursor))
-      : new Date();
-    const startingTime = startTimeCursor
-      ? new Date(Number(startTimeCursor))
-      : new Date(endingTime.getTime() - 432000000); // 5 days ago
-    return { startingTime, endingTime };
-  }
-
-  private createTimelineEntries<T extends { [key: string]: any }>(
-    data: T[],
-    type: string,
-    timestampField: keyof T,
-  ): TimelineEntry[] {
-    return data.map((item) => ({
-      ...item,
-      type,
-      timestamp: item[timestampField],
-    }));
-  }
-
-  private isWithinTimeRange(
-    timestamp: string | Date,
-    startTime: Date,
-    endTime: Date,
-  ): boolean {
-    const time = new Date(timestamp).getTime();
-    return startTime.getTime() < time && endTime.getTime() > time;
-  }
-
-  async getDrepTimelineOptimized(
-    voterId: string,
-    options: {
-      startTimeCursor?: number;
-      endTimeCursor?: number;
-      filterValues?: string[];
-      minItems?: number;
-      loadDirection?: 'older' | 'newer';
-    } = {},
-  ) {
-    const result = await this.governanceService.getDRepTimeline(
-      voterId,
-      options,
-    );
-    return {
-      appliedStartTime: options.startTimeCursor || Date.now() - 432000000, // 5 days ago default
-      appliedEndTime: options.endTimeCursor || Date.now(),
-      entries: result.entries,
-    };
-  }
-
-  getDrepTimelineWithMinItemsLegacy({
-    dRep,
-    voterId,
-    stakeKeyBech32,
-    delegation,
-    endTimeCursor,
-    startTimeCursor,
-    filterValues,
-    minItems = 10,
-    recursionDepth = 0,
-    maxRecursionDepth = 3,
-    loadDirection = 'older',
-  }): Observable<TimelineResponse> {
-    const endTime = Number(endTimeCursor) || Date.now();
-    const startTime = Number(startTimeCursor) || Date.now();
-
-    return this.getDrepTimeline({
-      dRep,
-      voterId,
-      stakeKeyBech32,
-      delegation,
-      startTimeCursor: startTime,
-      endTimeCursor: endTime,
-      filterValues,
-    }).pipe(
-      switchMap((timelineEntries) => {
-        if (
-          timelineEntries.length >= minItems ||
-          recursionDepth >= maxRecursionDepth
-        ) {
-          return of({
-            appliedStartTime: startTime,
-            appliedEndTime: endTime,
-            entries: timelineEntries,
-          });
-        }
-
-        let newStartDate: number, newEndDate: number;
-        const timeExtension =
-          2 * 24 * 60 * 60 * 1000 * Math.pow(2, recursionDepth);
-
-        if (loadDirection === 'older') {
-          newEndDate = startTime - 1 * 24 * 60 * 60 * 1000;
-          newStartDate = newEndDate - timeExtension;
-        } else {
-          // For 'newer' direction
-          const currentTime = Date.now();
-          newStartDate = endTime + 1 * 24 * 60 * 60 * 1000;
-
-          if (newStartDate >= currentTime) {
-            return of({
-              appliedStartTime: startTime,
-              appliedEndTime: endTime,
-              entries: timelineEntries,
-            });
-          }
-          newEndDate = Math.min(newStartDate + timeExtension, currentTime);
-        }
-
-        return this.getDrepTimelineWithMinItemsLegacy({
-          dRep,
-          voterId,
-          stakeKeyBech32,
-          delegation,
-          startTimeCursor: newStartDate,
-          endTimeCursor: newEndDate,
-          filterValues,
-          minItems: minItems - timelineEntries.length,
-          recursionDepth: recursionDepth + 1,
-          maxRecursionDepth,
-          loadDirection,
-        }).pipe(
-          map((newResult) => {
-            const allEntries = [...timelineEntries, ...newResult.entries];
-
-            const uniqueEntries = Array.from(
-              new Map(
-                allEntries.map((entry) => [
-                  `${new Date(entry.timestamp).getTime()}-${entry.type}`,
-                  entry,
-                ]),
-              ).values(),
-            );
-
-            uniqueEntries.sort((a, b) => {
-              return (
-                new Date(b.timestamp).getTime() -
-                new Date(a.timestamp).getTime()
-              );
-            });
-
-            return {
-              appliedStartTime: Number(
-                loadDirection === 'older'
-                  ? newResult.appliedStartTime
-                  : startTime,
-              ),
-              appliedEndTime: Number(
-                loadDirection === 'newer' ? newResult.appliedEndTime : endTime,
-              ),
-              entries: uniqueEntries,
-            };
-          }),
-        );
-      }),
-      catchError((error) => {
-        console.error('Error in recursive timeline fetching:', error);
-        throw new Error('Failed to fetch DRep timeline data recursively');
-      }),
-    );
+  getDrepTimelineFigures(voterId: string) {
+    return this.governanceService.getDRepTimelineFigures(voterId);
   }
 
   getDrepTimelineWithMinItems({
     voterId,
-    reader = { delegatedDrepIds: [] },
-    cursor,
-    filterValues,
-    minItems = 10,
-    loadDirection = 'older',
-  }: {
-    voterId: string;
-    reader?: NoteReader;
-    cursor?: string;
-    filterValues?: string[];
-    minItems?: number;
-    loadDirection?: string;
-    endTimeCursor?: number;
-    startTimeCursor?: number;
-    recursionDepth?: number;
-    maxRecursionDepth?: number;
-  }): Observable<TimelineResponse> {
-    // Directly expose the structured epoch grouping from governance service
-    return from(
-      this.governanceService.getDRepTimeline(voterId, {
-        reader,
-        cursor,
-        filterValues,
-        minItems,
-        loadDirection: loadDirection as 'older' | 'newer',
-      }),
-    ).pipe(
-      map((result) => ({
-        appliedStartTime: 0,
-        appliedEndTime: 0,
-        epochs: result.epochs,
-        nextCursor: result.nextCursor,
-        prevCursor: result.prevCursor,
-        entries: [], // Legacy compat
-      })),
-    );
+    ...options
+  }: TimelineOptions & { voterId: string }) {
+    return from(this.governanceService.getDRepTimeline(voterId, options));
   }
 
-  async getOptimizedDrepTimeline({
-    voterId,
-    cursor,
-    filterValues,
-    minItems = 10,
-    loadDirection = 'older',
-  }: any): Promise<TimelineResponse> {
+  async registerDrep(claim: ClaimDrepInput, stakeKey: string) {
     try {
-      const result = await this.governanceService.getDRepTimeline(voterId, {
-        cursor,
-        filterValues,
-        minItems,
-        loadDirection: loadDirection as 'older' | 'newer',
-      });
-
+      const { profileId } = await this.claimService.claim(stakeKey, claim);
+      const ids = [{ id: profileId }];
       return {
-        epochs: result.epochs,
-        nextCursor: result.nextCursor,
-        prevCursor: result.prevCursor,
-        appliedStartTime: 0,
-        appliedEndTime: 0,
-        entries: [],
+        insertedDrep: { identifiers: ids, generatedMaps: [], raw: ids },
       };
     } catch (error) {
-      console.error('Error fetching optimized timeline:', error);
-      return {
-        epochs: [],
-        nextCursor: null,
-        prevCursor: null,
-        appliedStartTime: 0,
-        appliedEndTime: 0,
-        entries: [],
-      };
+      if (error instanceof HttpException) throw error;
+      Logger.error('Failed to commit DRep claim');
+      throw new HttpException(
+        'Failed to register DRep',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
-  async getLegacyDrepTimelineWithMinItems({
-    voterId,
-    startTimeCursor,
-    endTimeCursor,
-    filterValues,
-    minItems = 10,
-    loadDirection = 'older',
-  }): Promise<TimelineResponse> {
-    // Simple fallback that returns empty timeline
-    console.warn('Using legacy timeline fallback - returning empty timeline');
-    return {
-      appliedStartTime: startTimeCursor || Date.now(),
-      appliedEndTime: endTimeCursor || Date.now(),
-      entries: [],
-    };
-  }
-
-  getDrepTimeline({
-    dRep,
-    voterId,
-    stakeKeyBech32,
-    delegation,
-    startTimeCursor,
-    endTimeCursor,
-    filterValues,
-  }: DRepTimelineParams): Observable<TimelineEntry[]> {
-    const filters = this.getFilters(filterValues);
-    const { startingTime, endingTime } = this.getTimeRange(
-      startTimeCursor,
-      endTimeCursor,
-    );
-    const drepId = dRep?.drep_id;
-
-    // Setting up observables for parallel data fetching
-    const queries: Record<string, Observable<any>> = {
-      epochs: this.getEpochs(startingTime, endingTime),
-      votingHistory: filters.includeVotingActivity
-        ? this.getDrepVotingActivity(voterId, startingTime, endingTime)
-        : of<VotingActivityHistory[]>([]),
-      delegatorsHistory: filters.includeDelegations
-        ? this.getDrepDelegators(voterId, startingTime, endingTime)
-        : of<DRepDelegatorsHistoryResponse>([]),
-      notes:
-        filters.includeNotes && drepId
-          ? this.getDRepNotes(
-              drepId,
-              startingTime,
-              endingTime,
-              stakeKeyBech32,
-              delegation,
-            )
-          : of<VoterNoteResponse>([]),
-    };
-
-    return from(Object.keys(queries)).pipe(
-      mergeMap((key) => queries[key].pipe(map((result) => ({ key, result })))),
-      scan(
-        (acc, { key, result }) => {
-          acc[key] = result;
-          return acc;
-        },
-        {} as Record<string, any>,
-      ),
-      map((results) => {
-        const timelineEntries: TimelineEntry[] = [];
-
-        // Ensure epochs result exists before mapping
-        if (results.epochs) {
-          timelineEntries.push(
-            ...this.createTimelineEntries(
-              results.epochs,
-              'epoch',
-              'start_time',
-            ),
-          );
-        }
-
-        // Ensure votingHistory result exists before mapping
-        if (results.votingHistory) {
-          timelineEntries.push(
-            ...this.createTimelineEntries(
-              results.votingHistory,
-              'voting_activity',
-              'time_voted',
-            ),
-          );
-        }
-
-        // Ensure notes result exists before mapping
-        if (results.notes) {
-          timelineEntries.push(
-            ...this.createTimelineEntries(
-              results.notes,
-              'note',
-              'note_updatedAt',
-            ),
-          );
-        }
-
-        // Add delegators history directly
-        if (results.delegatorsHistory) {
-          timelineEntries.push(...results.delegatorsHistory);
-        }
-
-        // Process claimed profile
-        if (
-          filters.includeClaimedProfile &&
-          drepId &&
-          dRep?.drep_createdAt &&
-          this.isWithinTimeRange(dRep.drep_createdAt, startingTime, endingTime)
-        ) {
-          timelineEntries.push({
-            type: 'claimed_profile',
-            timestamp: dRep.drep_createdAt,
-            claimingId: drepId,
-            claimedDRepId: voterId,
-          });
-        }
-
-        // Remove duplicate timeline entries based on a unique identifier (e.g., timestamp and type)
-        const uniqueEntries = Array.from(
-          new Map(
-            timelineEntries.map((entry) => [
-              `${new Date(entry.timestamp).getTime()}-${entry.type}`,
-              entry,
-            ]),
-          ).values(),
-        );
-
-        // Sort timeline entries by timestamp (latest first)
-        uniqueEntries.sort((a, b) => {
-          return (
-            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-          );
-        });
-
-        return uniqueEntries;
-      }),
-      timeout(100000),
-      catchError((error) => {
-        console.error('Error fetching DRep timeline data:', error);
-        throw new Error('Failed to fetch DRep timeline data');
-      }),
-    );
-  }
-
-  getEpochs(
-    startingTime: Date,
-    endingTime: Date,
-  ): Observable<EpochActivityResponse[]> {
-    return from(this.drepRepository.getEpochs(startingTime, endingTime)).pipe(
-      map((epochs) =>
-        epochs.map((epoch) => ({
-          ...epoch,
-          type: 'epoch',
-          timestamp: epoch.start_time,
-        })),
-      ),
-    );
-  }
-
-  getDrepVotingActivity(
-    drepVoterId: string,
-    startingTime: Date,
-    endingTime: Date,
-  ): Observable<VotingActivityHistory[]> {
-    return from(
-      this.drepRepository.getDrepVotingActivity(
-        drepVoterId,
-        startingTime,
-        endingTime,
-      ),
-    );
-  }
-
-  getDRepNotes(
-    drepId: number,
-    startingTime: Date,
-    endingTime: Date,
-    stakeKeyBech32?: string,
-    delegation?: any,
-  ): Observable<VoterNoteResponse> {
-    return from(
-      this.noteRepository.getDRepNotesWithVisibility(
-        drepId,
-        startingTime,
-        endingTime,
-        stakeKeyBech32,
-        delegation,
-      ),
-    ).pipe(
-      switchMap((allNotes) => {
-        if (allNotes.length === 0) {
-          return of([]);
-        }
-
-        // Using forkJoin to run reactions and comments observables for all notes
-        const noteObservables = allNotes.map((note) => {
-          return forkJoin({
-            reactions: from(
-              this.reactionsRepository.findByParent(note.note_id, 'note'),
-            ),
-            comments: from(
-              this.commentRepository.getCommentsWithReactionsAndReplies(
-                note.note_id,
-                'note',
-              ),
-            ),
-          }).pipe(
-            map((result) => ({
-              ...note,
-              reactions: result.reactions,
-              comments: result.comments,
-              type: 'note',
-            })),
-          );
-        });
-
-        return forkJoin(noteObservables);
-      }),
-      catchError((error) => {
-        console.error('Error fetching DRep notes:', error);
-        return of([]);
-      }),
-    );
-  }
-
-  async populateFakeDRepData() {
-    const dreps = await this.drepRepository.getAllDReps({});
-    // Seeding
-    const modified = dreps.data.map((drep) => {
-      return {
-        ...drep,
-        name: faker.person.fullName(),
-        bio: faker.lorem.sentences(2),
-      };
-    });
-    await this.drepRepository.insertMany(modified);
-    return modified;
-  }
-
-  async registerDrep(drepDto: createDrepDto, stakeKey: string) {
-    return this.claimService.save(stakeKey, drepDto);
+  async getRegistrationParameters() {
+    try {
+      return await this.blockfrostService.getEpochParameters();
+    } catch {
+      throw new ServiceUnavailableException(
+        'Live protocol parameters unavailable',
+      );
+    }
   }
 
   async getEpochParams() {
@@ -745,28 +252,29 @@ export class DrepService {
     }
   }
 
-  async getDrepDelegatorsWithVotingPower(
+  async getDrepDelegatorsPage(
     drepVoterId: string,
-    currentPage: number,
-    itemsPerPage: number,
-    sort?: string,
-    order?: string,
+    { after, order, limit }: DelegatorsQuery,
   ) {
-    return this.drepRepository.getDrepDelegatorsWithVotingPower(
-      drepVoterId,
-      currentPage,
-      itemsPerPage,
-      sort,
-      order,
-    );
+    const [page, currentEpoch] = await Promise.all([
+      readDRepDelegators(this.blockfrostService, drepVoterId, {
+        after,
+        order,
+        limit,
+      }),
+      cachedChainEpoch(this.blockfrostService),
+    ]);
+    return { ...page, currentEpoch };
   }
 
-  async updateDrepInfo(drepId: number, drep: createDrepDto) {
+  async updateDrepInfo(drepId: number, drep: createDrepDto, stakeKey: string) {
     const foundDrep = await this.drepRepository.findById(drepId);
 
-    if (!foundDrep) {
+    if (!foundDrep?.length) {
       throw new NotFoundException('Drep to be updated not found!');
     }
+    if (!(await this.drepRepository.isProfileOwner(drepId, stakeKey)))
+      throw new ForbiddenException('Only the profile owner can edit it');
 
     // Clean up the DTO
     delete drep.signatures;
@@ -790,52 +298,57 @@ export class DrepService {
   async validateMetadata({
     hash,
     url,
-    standard = MetadataStandard.CIP100,
-  }: ValidateMetadataDTO): Promise<
-    Observable<AxiosResponse<ValidateMetadataResult, any>>
-  > {
-    let status: MetadataValidationStatus | undefined;
-    let metadata: any = null;
+  }: ValidateMetadataDTO): Promise<ValidateMetadataResult> {
     try {
-      const { data } = await firstValueFrom(
-        this.httpService.get(url).pipe(
-          catchError(() => {
-            throw MetadataValidationStatus.URL_NOT_FOUND;
-          }),
-        ),
-      );
-
-      Logger.debug(LoggerMessage.METADATA_DATA, data);
-
-      const hashedMetadata = blake.blake2bHex(
-        JSON.stringify(data),
-        undefined,
-        32,
-      );
-      if (hashedMetadata !== hash) {
-        throw MetadataValidationStatus.INVALID_HASH;
+      const bytes = await this.metadataFetcher.fetch(url);
+      try {
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        hostedMetadataSchema.parse(JSON.parse(text));
+      } catch {
+        return {
+          valid: false,
+          status: MetadataValidationStatus.INCORRECT_FORMAT,
+        };
       }
-      metadata = data;
+      if (blake.blake2bHex(bytes, undefined, 32) !== hash.toLowerCase()) {
+        return { valid: false, status: MetadataValidationStatus.INVALID_HASH };
+      }
+      return { valid: true };
     } catch (error) {
-      Logger.error(LoggerMessage.METADATA_VALIDATION_ERROR, error);
-      if (Object.values(MetadataValidationStatus).includes(error)) {
-        status = error as MetadataValidationStatus;
-      }
+      const status =
+        error instanceof MetadataFetchError
+          ? error.status
+          : MetadataValidationStatus.URL_NOT_FOUND;
+      // Log the reason only: the URL is user-supplied and may carry secrets.
+      const reason =
+        error instanceof MetadataFetchError
+          ? error.status
+          : String(
+              (error as NodeJS.ErrnoException)?.code ??
+                (error as Error)?.name ??
+                'unknown',
+            );
+      Logger.warn(
+        `Metadata fetch failed (${reason}); returned ${status}`,
+        DrepService.name,
+      );
+      return { valid: false, status };
     }
-
-    return { status, valid: !status, metadata } as any;
   }
 
-  async saveMetadata(metadata: any) {
+  async saveMetadata(metadata: unknown) {
     // Create a new metadata record in IPFS
     const { ipfs_hash, state } = await this.saveMetadataToIPFS(metadata);
     return { content: ipfs_hash, state };
   }
 
-  async saveMetadataToIPFS(metadata: JsonLd): Promise<IPFSResponse> {
+  async saveMetadataToIPFS(metadata: unknown): Promise<IPFSResponse> {
     try {
       return await this.ipfsService.uploadAttachmentToIPFS(
-        Buffer.from(JSON.stringify(metadata)),
+        Buffer.from(
+          typeof metadata === 'string' ? metadata : JSON.stringify(metadata),
+          'utf8',
+        ),
       );
     } catch (error) {
       console.error(error);
@@ -852,115 +365,39 @@ export class DrepService {
     }
   }
 
-  async getStats(drepVoterId: string) {
-    return this.drepRepository.getDrepStats(drepVoterId);
-  }
-
-  /**
-   * Enriches delegation activity entries with current stake information
-   * This adds voting power data where available from the current delegator table
-   */
-  private async enrichDelegationActivitiesWithStake(
-    activities: any[],
-  ): Promise<any[]> {
-    const enrichedActivities = await Promise.all(
-      activities.map(async (activity) => {
-        if (activity.type === 'delegation' && activity.stake_address) {
-          try {
-            // Look up current stake info for this address using raw query
-            const currentDelegation = await this.drepRepository.query(
-              `
-              SELECT drep_id, stake_address, amount_lovelace, voting_power_lovelace
-              FROM drep_delegators 
-              WHERE stake_address = $1
-              LIMIT 1
-            `,
-              [activity.stake_address],
-            );
-
-            if (currentDelegation && currentDelegation.length > 0) {
-              const delegation = currentDelegation[0];
-              return {
-                ...activity,
-                // Add current stake information
-                current_stake_lovelace: delegation.amount_lovelace,
-                current_stake_ada: delegation.amount_lovelace
-                  ? (
-                      parseFloat(delegation.amount_lovelace) / 1_000_000
-                    ).toFixed(6)
-                  : '0',
-                current_voting_power_lovelace: delegation.voting_power_lovelace,
-                current_voting_power_ada: delegation.voting_power_lovelace
-                  ? (
-                      parseFloat(delegation.voting_power_lovelace) / 1_000_000
-                    ).toFixed(6)
-                  : '0',
-                current_delegated_drep: delegation.drep_id,
-                delegation_status:
-                  delegation.drep_id === activity.target_drep
-                    ? 'still_delegated'
-                    : 'delegated_elsewhere',
-                has_current_stake_info: true,
-              };
-            } else {
-              return {
-                ...activity,
-                current_stake_ada: '0',
-                current_voting_power_ada: '0',
-                delegation_status: 'no_current_delegation',
-                has_current_stake_info: false,
-              };
-            }
-          } catch (error) {
-            console.warn('Error enriching delegation with stake info:', error);
-            return {
-              ...activity,
-              has_current_stake_info: false,
-            };
-          }
-        }
-        return activity;
-      }),
-    );
-
-    return enrichedActivities;
-  }
-
-  getDrepDelegators(
-    drepVoterId: string,
-    startingTime: Date,
-    endingTime: Date,
-  ): Observable<DRepDelegatorsHistoryResponse> {
-    return from(
-      this.drepRepository.getDrepDelegators(
-        drepVoterId,
-        startingTime,
-        endingTime,
-      ),
-    );
-  }
-
   async isDrepRegistered(voterId: string) {
-    return this.drepRepository.isDrepRegistered(voterId);
+    const profile = await gatewayDrepProfile(this.blockfrostService, voterId);
+    if (profile.status === 'unavailable')
+      throw new ServiceUnavailableException(
+        'DRep registration could not be read',
+      );
+    return {
+      registered: profile.status === 'found' && !profile.detail.retired,
+      ...(profile.status === 'found' &&
+        profile.detail.retired && { retired: true }),
+      deposit: null,
+      view: voterId,
+    };
   }
 
   async getMetadata(voterId: string) {
-    const drepSnapshot = await this.governanceService.getSingleDRep(voterId);
-
-    if (!drepSnapshot || !drepSnapshot.metadata) {
-      try {
-        const blockfrostMetadata =
-          await this.blockfrostService.getDRepMetadata(voterId);
-        return blockfrostMetadata?.json_metadata || null;
-      } catch (error) {
-        if (!drepSnapshot) {
-          throw new NotFoundException('DRep not found!');
-        }
+    const profile = await gatewayDrepProfile(this.blockfrostService, voterId);
+    if (profile.status === 'not-found') return null;
+    if (profile.status !== 'found')
+      throw new ServiceUnavailableException('Profile details could not load');
+    switch (profile.metadata.status) {
+      case 'loaded':
+        return profile.metadata.document;
+      case 'none':
+      case 'missing':
         return null;
-      }
+      case 'invalid':
+        throw new UnprocessableEntityException(
+          'Published details are malformed',
+        );
+      default:
+        throw new ServiceUnavailableException('Profile details could not load');
     }
-
-    return drepSnapshot.metadata.json_metadata || null;
   }
 
   async getVoltaireDRepViaVoterID(drepVoterId: string) {
@@ -1037,24 +474,75 @@ export class DrepService {
     }
   }
 
+  async getSessionClaimedProfiles(stakeKey: string) {
+    return this.drepRepository.getSessionClaimedProfiles(stakeKey);
+  }
+
   async getClaimedProfiles(voterId: string) {
     return this.drepRepository.getClaimedProfiles(voterId);
   }
 
-  async getGovernanceParticipation(voterId: string) {
-    if (!voterId) return null;
-
+  async getRationaleRate(voterId: string): Promise<DRepRationaleRate> {
+    if (!/^drep(?:_script)?1[a-z0-9]{51,53}$/.test(voterId))
+      throw new NotFoundException();
+    let decoded: DRep;
     try {
-      return await this.drepRepository.getGovernanceParticipation(voterId);
+      decoded = DRep.from_bech32(voterId);
+    } catch {
+      throw new NotFoundException();
+    }
+    let voter: string;
+    try {
+      voter = decoded.to_bech32(true);
+    } finally {
+      decoded.free();
+    }
+    try {
+      return await readDRepRationaleRate(this.blockfrostService, voter);
     } catch (error) {
-      console.error(
-        `Error getting governance participation for ${voterId}:`,
-        error,
+      if (!(error instanceof HttpException))
+        Logger.warn(
+          `DRep rationale rate unavailable (${error instanceof Error ? error.message : 'unknown error'})`,
+          DrepService.name,
+        );
+      throw new ServiceUnavailableException('DRep rationale rate unavailable');
+    }
+  }
+
+  async getGovernanceParticipation(voterId: string) {
+    if (isVotingOption(voterId))
+      return unavailableParticipation('automatic_option');
+    try {
+      return await readProfileParticipation(this.blockfrostService, voterId);
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === 400)
+        throw error;
+      throw new HttpException(
+        { participation: null, reason: 'lookup_failed' },
+        HttpStatus.SERVICE_UNAVAILABLE,
       );
-      return {
-        governance_vote_count: 0,
-        delegation_vote_count: 0,
-      };
+    }
+  }
+
+  async getVoteRationale(url: string, hash: string): Promise<unknown> {
+    if (!(await this.drepRepository.hasVoteAnchor(url, hash)))
+      throw new NotFoundException('Vote rationale not found');
+    return fetchVoteRationale(this.metadataFetcher, url, hash);
+  }
+
+  async locateDRepGovAction(voterId: string, actionId: string) {
+    try {
+      return await this.drepRepository.locateDRepGovAction(voterId, actionId);
+    } catch (cause) {
+      Logger.error(
+        'DRep vote locator lookup failed',
+        cause instanceof Error ? cause.stack : String(cause),
+        DrepService.name,
+      );
+      throw new ServiceUnavailableException(
+        'Voting record lookup temporarily unavailable',
+        { cause },
+      );
     }
   }
 
@@ -1062,11 +550,13 @@ export class DrepService {
     voterId: string,
     currentPage: number,
     itemsPerPage: number,
+    filters: DRepVotesFilters = {},
   ) {
     return this.drepRepository.getDRepVotedGovActions(
       voterId,
       currentPage,
       itemsPerPage,
+      filters,
     );
   }
 }

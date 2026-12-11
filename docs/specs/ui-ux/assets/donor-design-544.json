@@ -1,0 +1,2131 @@
+{
+  "library": {
+    "instances": [
+      {
+        "id": "6c5eee32-6145-5d20-b96f-298434928c07",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "d335cf59-58cb-515e-be40-b7884f08d4cd"
+      },
+      {
+        "id": "90175ff4-68d2-5cf3-859b-cd65b79cafc8",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "d335cf59-58cb-515e-be40-b7884f08d4cd"
+      },
+      {
+        "id": "b87fb40b-9137-5fbc-85d3-a5ba9cd3082f",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "d335cf59-58cb-515e-be40-b7884f08d4cd"
+      },
+      {
+        "id": "08576949-e298-53f5-906c-8b2315d3d192",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "d335cf59-58cb-515e-be40-b7884f08d4cd"
+      },
+      {
+        "id": "16277fc7-228e-5077-880f-6784b9723afb",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "d335cf59-58cb-515e-be40-b7884f08d4cd"
+      },
+      {
+        "id": "1f0234e0-9e6b-5305-98a9-0f335556b0f2",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "d335cf59-58cb-515e-be40-b7884f08d4cd"
+      },
+      {
+        "id": "5b2d14f6-c0e4-5c87-9e19-a1b3abd84bdc",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "d335cf59-58cb-515e-be40-b7884f08d4cd"
+      },
+      {
+        "id": "1d8a92b1-65e3-53c2-a4a6-3ddebec9dd75",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "d335cf59-58cb-515e-be40-b7884f08d4cd"
+      },
+      {
+        "id": "5d241735-3274-5beb-9264-3ad5af0841be",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "822b5dd1-1bfd-5fd3-ac80-2dd677263b36"
+      },
+      {
+        "id": "72065653-0b57-5e5d-bcf0-5727cd130c28",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "822b5dd1-1bfd-5fd3-ac80-2dd677263b36"
+      },
+      {
+        "id": "e5503338-589a-5ae8-b9e8-a360613c41c8",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "822b5dd1-1bfd-5fd3-ac80-2dd677263b36"
+      },
+      {
+        "id": "8907dcfd-8313-5bc2-9d47-71fb9b969e50",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "822b5dd1-1bfd-5fd3-ac80-2dd677263b36"
+      },
+      {
+        "id": "af9a32cd-2ba7-5691-8cd2-483690411bb6",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "822b5dd1-1bfd-5fd3-ac80-2dd677263b36"
+      },
+      {
+        "id": "9e6875eb-9040-528c-adb4-c65d0866420a",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "822b5dd1-1bfd-5fd3-ac80-2dd677263b36"
+      },
+      {
+        "id": "429a4568-c202-54cb-87cb-e7095bf9cf74",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "822b5dd1-1bfd-5fd3-ac80-2dd677263b36"
+      },
+      {
+        "id": "d51f4ac8-b782-5543-867a-26fb9b804ee0",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "822b5dd1-1bfd-5fd3-ac80-2dd677263b36"
+      },
+      {
+        "id": "5c3c53db-28e8-57ef-bab4-280dc59ef608",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "370b1c3d-d509-53d1-aedf-009923e55cac"
+      },
+      {
+        "id": "449059db-0a72-5501-8ed0-efc8fa3e8240",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "370b1c3d-d509-53d1-aedf-009923e55cac"
+      },
+      {
+        "id": "3555ce10-6819-5835-89cd-e933215a3ff2",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "370b1c3d-d509-53d1-aedf-009923e55cac"
+      },
+      {
+        "id": "ec0c44f6-d557-5ece-9edf-e400a20bab49",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "370b1c3d-d509-53d1-aedf-009923e55cac"
+      },
+      {
+        "id": "a1d209df-4a37-5583-9134-38302f1f2984",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "370b1c3d-d509-53d1-aedf-009923e55cac"
+      },
+      {
+        "id": "5b510711-f408-5fff-808f-83fddebce924",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "370b1c3d-d509-53d1-aedf-009923e55cac"
+      },
+      {
+        "id": "f1e0d97c-dadd-5077-8d58-13a9566b919d",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "370b1c3d-d509-53d1-aedf-009923e55cac"
+      },
+      {
+        "id": "1180d236-5e5c-5ee8-a1f1-38a4bd4b5d20",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "370b1c3d-d509-53d1-aedf-009923e55cac"
+      },
+      {
+        "id": "abc8b908-92a3-5bce-8388-744aabfc6ec6",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "9d565196-b9d0-58ea-9537-acf0a8ff1898"
+      },
+      {
+        "id": "8dfecbe2-2191-56a9-8753-beaa8809a1f9",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "9d565196-b9d0-58ea-9537-acf0a8ff1898"
+      },
+      {
+        "id": "ed9cf2d9-81c3-5967-a172-01ae23d89cc8",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "9d565196-b9d0-58ea-9537-acf0a8ff1898"
+      },
+      {
+        "id": "3c4c3a9b-0897-5d0a-b4a5-c3127ebe6369",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "9d565196-b9d0-58ea-9537-acf0a8ff1898"
+      },
+      {
+        "id": "3458cca9-ac9f-58ac-a333-baa5673e4999",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "9d565196-b9d0-58ea-9537-acf0a8ff1898"
+      },
+      {
+        "id": "d7afea29-eddc-514b-b6b9-1d43cdf59cf8",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "9d565196-b9d0-58ea-9537-acf0a8ff1898"
+      },
+      {
+        "id": "f8dddf97-3512-5680-8388-24c5b506bf61",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "9d565196-b9d0-58ea-9537-acf0a8ff1898"
+      },
+      {
+        "id": "099d30cb-bf5a-57f3-bb6f-1d7ac3767f41",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "9d565196-b9d0-58ea-9537-acf0a8ff1898"
+      },
+      {
+        "id": "62d22079-541c-5023-a4bc-283ad1690974",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "d688905c-2f5c-5d61-aa77-0abcb998a294"
+      },
+      {
+        "id": "a78be5fe-977f-5622-ae46-35a1fcccac01",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "d688905c-2f5c-5d61-aa77-0abcb998a294"
+      },
+      {
+        "id": "7632fd96-aea3-5f61-8e8a-b518a0d8bff3",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "d688905c-2f5c-5d61-aa77-0abcb998a294"
+      },
+      {
+        "id": "d6edc174-6958-529f-8f47-7186596c845c",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "d688905c-2f5c-5d61-aa77-0abcb998a294"
+      },
+      {
+        "id": "84a64dd0-8bf4-57e3-ac16-80e870530b1f",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "d688905c-2f5c-5d61-aa77-0abcb998a294"
+      },
+      {
+        "id": "01d4ba69-fddd-5f50-b2ff-8d5da47328fb",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "d688905c-2f5c-5d61-aa77-0abcb998a294"
+      },
+      {
+        "id": "4678651e-4572-5d98-9cb0-9a0ac3f845c5",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "d688905c-2f5c-5d61-aa77-0abcb998a294"
+      },
+      {
+        "id": "cd681d4e-82a4-5cc2-a73f-ef8254c9e7cf",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "d688905c-2f5c-5d61-aa77-0abcb998a294"
+      },
+      {
+        "id": "75015777-baf2-5a71-a021-83f6c8d296a0",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "bdcbc31e-abdd-5c40-93cd-f1540b0a0f91"
+      },
+      {
+        "id": "cf25fe6f-163b-52f3-8e9a-7e057c0599b3",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "bdcbc31e-abdd-5c40-93cd-f1540b0a0f91"
+      },
+      {
+        "id": "adedf62a-3aab-58d0-9d51-f8910c27131a",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "bdcbc31e-abdd-5c40-93cd-f1540b0a0f91"
+      },
+      {
+        "id": "cc8b3d8b-6097-550b-8f24-ecac94180e39",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "bdcbc31e-abdd-5c40-93cd-f1540b0a0f91"
+      },
+      {
+        "id": "bb11f87f-6881-5e97-a713-6d9f595529a8",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "bdcbc31e-abdd-5c40-93cd-f1540b0a0f91"
+      },
+      {
+        "id": "965cf26d-66ae-5adb-81f9-2ce7f5bd18ac",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "bdcbc31e-abdd-5c40-93cd-f1540b0a0f91"
+      },
+      {
+        "id": "cbb5098a-6570-5d5e-871a-19078e67f804",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "bdcbc31e-abdd-5c40-93cd-f1540b0a0f91"
+      },
+      {
+        "id": "2ff2497c-67bb-5808-a720-2524e33d48fd",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "bdcbc31e-abdd-5c40-93cd-f1540b0a0f91"
+      },
+      {
+        "id": "b0d2433a-1ce1-50b7-addb-4b55c1f55d4d",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "334a5306-5daf-5f7c-a737-df49764d995a"
+      },
+      {
+        "id": "ede2f85a-a513-5b63-bc9f-3f624f1fb269",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "334a5306-5daf-5f7c-a737-df49764d995a"
+      },
+      {
+        "id": "87d6d9e4-3b19-53a0-ad39-c86107cb0e2f",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "334a5306-5daf-5f7c-a737-df49764d995a"
+      },
+      {
+        "id": "ae0a90c1-dea5-5eed-b2da-7b6e93abf0f9",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "334a5306-5daf-5f7c-a737-df49764d995a"
+      },
+      {
+        "id": "c018c901-7f75-5a73-bd22-08401db18c1e",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "334a5306-5daf-5f7c-a737-df49764d995a"
+      },
+      {
+        "id": "82a23871-ce1e-5218-8ac6-4c689a1257c1",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "334a5306-5daf-5f7c-a737-df49764d995a"
+      },
+      {
+        "id": "1edabba9-c8df-5e39-b7a2-5d4f14bba56c",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "334a5306-5daf-5f7c-a737-df49764d995a"
+      },
+      {
+        "id": "a773fff8-b07b-58f0-b256-12dce550f01a",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "70620cd4-5b9d-5571-94b7-13edf9a2db49"
+      },
+      {
+        "id": "1a4b0c50-6d2d-5229-bdc9-ce064bdfe352",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "70620cd4-5b9d-5571-94b7-13edf9a2db49"
+      },
+      {
+        "id": "36fb9efd-872e-5f64-8ad1-0ab6f0972860",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "70620cd4-5b9d-5571-94b7-13edf9a2db49"
+      },
+      {
+        "id": "116ceee2-028f-59f5-9d1f-79afd51ec944",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "70620cd4-5b9d-5571-94b7-13edf9a2db49"
+      },
+      {
+        "id": "e2859065-ed4a-5e21-9b29-e3f006ac591f",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "70620cd4-5b9d-5571-94b7-13edf9a2db49"
+      },
+      {
+        "id": "36bc324d-964c-593a-be95-31f4d2207598",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "70620cd4-5b9d-5571-94b7-13edf9a2db49"
+      },
+      {
+        "id": "a10e18b2-7bd5-5ed0-851f-d7d7a0325e80",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "70620cd4-5b9d-5571-94b7-13edf9a2db49"
+      },
+      {
+        "id": "df6ff9b8-08fd-5925-83fb-d4d0a1f5e309",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "019a965e-9698-5888-a598-3520a0d550bf"
+      },
+      {
+        "id": "98c6fbf5-43a0-5c9c-8fcc-166e53bfa5ed",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "019a965e-9698-5888-a598-3520a0d550bf"
+      },
+      {
+        "id": "3cfa35da-2f63-5695-8c0e-11922c876073",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "019a965e-9698-5888-a598-3520a0d550bf"
+      },
+      {
+        "id": "2aafacc4-aef6-5a79-a630-8f43b6932f61",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "019a965e-9698-5888-a598-3520a0d550bf"
+      },
+      {
+        "id": "094279bb-b453-52c3-87c2-1925c97b93a9",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "019a965e-9698-5888-a598-3520a0d550bf"
+      },
+      {
+        "id": "65557038-2c70-58d2-87c6-59385bca62c4",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "019a965e-9698-5888-a598-3520a0d550bf"
+      },
+      {
+        "id": "51ee77fd-0dcc-516a-9ead-526486dd08d7",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "019a965e-9698-5888-a598-3520a0d550bf"
+      },
+      {
+        "id": "673a5cf9-3a7b-5482-bacd-125a95383999",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "72a8339a-35fc-55c2-930e-1e1ff1b5e720"
+      },
+      {
+        "id": "0d8e779e-7675-5217-abde-303da15ab330",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "72a8339a-35fc-55c2-930e-1e1ff1b5e720"
+      },
+      {
+        "id": "d53b4e03-d978-57a7-88b5-ee5e642e1513",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "72a8339a-35fc-55c2-930e-1e1ff1b5e720"
+      },
+      {
+        "id": "b70e103d-2081-5919-8021-c56bfd3bfa9d",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "72a8339a-35fc-55c2-930e-1e1ff1b5e720"
+      },
+      {
+        "id": "6e9cd993-ecfe-5b45-a359-61ace48ccef5",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "72a8339a-35fc-55c2-930e-1e1ff1b5e720"
+      },
+      {
+        "id": "98729ff3-c4e7-5adb-9278-4a4d7fc6155f",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "72a8339a-35fc-55c2-930e-1e1ff1b5e720"
+      },
+      {
+        "id": "c388743b-1759-5834-8733-6b4e230a401e",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "72a8339a-35fc-55c2-930e-1e1ff1b5e720"
+      },
+      {
+        "id": "125370ad-a18a-5d8d-a7d8-7b6fb3bf650a",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "3d5fe350-7fe8-5b5a-b1b4-88d0767bec5d"
+      },
+      {
+        "id": "402ee30a-6ea1-5cfe-a2cd-741ff03d418f",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "3d5fe350-7fe8-5b5a-b1b4-88d0767bec5d"
+      },
+      {
+        "id": "d4ed3121-d814-59b5-bd08-621390ea896c",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "3d5fe350-7fe8-5b5a-b1b4-88d0767bec5d"
+      },
+      {
+        "id": "bad41fd9-d677-59f6-bb78-91cadba06d6d",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "3d5fe350-7fe8-5b5a-b1b4-88d0767bec5d"
+      },
+      {
+        "id": "00c420f4-2051-504f-8010-0ebb28e0cfc8",
+        "component": "da43f220-3766-569b-8832-9af111b0c8bc",
+        "state": "Paid by signed-in wallet",
+        "board": "3d5fe350-7fe8-5b5a-b1b4-88d0767bec5d"
+      },
+      {
+        "id": "92b3a7b3-ccf0-5cbc-96ce-1df2f8763416",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "3d5fe350-7fe8-5b5a-b1b4-88d0767bec5d"
+      },
+      {
+        "id": "2a8837b9-8606-575b-ab62-8b25884905af",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "3d5fe350-7fe8-5b5a-b1b4-88d0767bec5d"
+      },
+      {
+        "id": "aff03527-1c80-5c4e-8c26-b3bfecad56a1",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "3d5fe350-7fe8-5b5a-b1b4-88d0767bec5d"
+      },
+      {
+        "id": "8b7944c5-69a5-5084-adec-f8289956a0fe",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "5bac02a4-6be9-5b1d-98e8-9cff54bcd294"
+      },
+      {
+        "id": "f71e50d6-ce28-5f93-bda8-bae648032b31",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "5bac02a4-6be9-5b1d-98e8-9cff54bcd294"
+      },
+      {
+        "id": "9fa77b37-c700-518c-843b-acccecdeebcf",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "5bac02a4-6be9-5b1d-98e8-9cff54bcd294"
+      },
+      {
+        "id": "33a26dd9-4016-58b1-91bf-b1fe00e04133",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "5bac02a4-6be9-5b1d-98e8-9cff54bcd294"
+      },
+      {
+        "id": "f95d6ea5-bf11-5d5c-a630-ef98118cff09",
+        "component": "da43f220-3766-569b-8832-9af111b0c8bc",
+        "state": "Paid by signed-in wallet",
+        "board": "5bac02a4-6be9-5b1d-98e8-9cff54bcd294"
+      },
+      {
+        "id": "ada3c4b2-f372-5e73-be0f-f78368c2bd69",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "5bac02a4-6be9-5b1d-98e8-9cff54bcd294"
+      },
+      {
+        "id": "2cf7422e-cfd2-5976-b09c-5a2058e622db",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "5bac02a4-6be9-5b1d-98e8-9cff54bcd294"
+      },
+      {
+        "id": "ce673674-b465-545d-8e12-ef0202af3f0d",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "5bac02a4-6be9-5b1d-98e8-9cff54bcd294"
+      },
+      {
+        "id": "bfa3ab39-9107-5cb3-ab65-f6fb3b676cff",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "27b85b12-ac98-50f6-9953-621f0559c40d"
+      },
+      {
+        "id": "1037e17d-5aef-54ae-b31a-25f20d020644",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "27b85b12-ac98-50f6-9953-621f0559c40d"
+      },
+      {
+        "id": "d05d7245-a847-5af6-8d38-98c03ebaf929",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "27b85b12-ac98-50f6-9953-621f0559c40d"
+      },
+      {
+        "id": "30a2ce06-e55c-55e4-b871-f0dae8303a09",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "27b85b12-ac98-50f6-9953-621f0559c40d"
+      },
+      {
+        "id": "3d638ffd-b36e-5f6a-b89e-b8497f5813fc",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "27b85b12-ac98-50f6-9953-621f0559c40d"
+      },
+      {
+        "id": "7839d18b-379e-5890-9525-0572f33661c6",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "27b85b12-ac98-50f6-9953-621f0559c40d"
+      },
+      {
+        "id": "4238543c-4ffa-5514-800a-e33e2a75edee",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "27b85b12-ac98-50f6-9953-621f0559c40d"
+      },
+      {
+        "id": "7372345b-a056-5eb1-b873-7bca035d08e6",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "4941d3cb-2bd3-5ed4-98e2-9332e8c3f533"
+      },
+      {
+        "id": "215a00e4-e48f-5752-bd02-42bab389e20b",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "4941d3cb-2bd3-5ed4-98e2-9332e8c3f533"
+      },
+      {
+        "id": "b7d586ee-713b-579a-b809-f828482865c0",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "4941d3cb-2bd3-5ed4-98e2-9332e8c3f533"
+      },
+      {
+        "id": "6cb385a8-8b17-539b-a03e-1d6e6dc2a4cd",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "4941d3cb-2bd3-5ed4-98e2-9332e8c3f533"
+      },
+      {
+        "id": "0c9156fc-575a-5f67-8ec1-8bc179c83b14",
+        "component": "472bb8b3-e9d1-520b-8c49-d06880275211",
+        "state": "Paid by signed-in wallet",
+        "board": "4941d3cb-2bd3-5ed4-98e2-9332e8c3f533"
+      },
+      {
+        "id": "cbd0c850-d1b5-5692-9972-18d135302cc6",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "4941d3cb-2bd3-5ed4-98e2-9332e8c3f533"
+      },
+      {
+        "id": "fd5e7dd2-c95c-5d57-a35a-c44f4b9ad7fa",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "4941d3cb-2bd3-5ed4-98e2-9332e8c3f533"
+      },
+      {
+        "id": "db37bd89-ebbe-5a69-a877-b7cebe9d7531",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "4941d3cb-2bd3-5ed4-98e2-9332e8c3f533"
+      },
+      {
+        "id": "9b4a22c8-f99d-5c83-b727-da7e9af76adc",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "213b2a51-3a93-5c83-b9c1-dd2f2d7e7931"
+      },
+      {
+        "id": "187ce721-1ce3-54b1-9dd9-6a219547e9d8",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "213b2a51-3a93-5c83-b9c1-dd2f2d7e7931"
+      },
+      {
+        "id": "7a59c5aa-dc02-5466-9204-cd942429af7a",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "213b2a51-3a93-5c83-b9c1-dd2f2d7e7931"
+      },
+      {
+        "id": "f9d9046d-4928-5a53-810a-65fbe28c7855",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "213b2a51-3a93-5c83-b9c1-dd2f2d7e7931"
+      },
+      {
+        "id": "f1d51619-a322-5ae4-8d32-0412f9e7088d",
+        "component": "472bb8b3-e9d1-520b-8c49-d06880275211",
+        "state": "Paid by signed-in wallet",
+        "board": "213b2a51-3a93-5c83-b9c1-dd2f2d7e7931"
+      },
+      {
+        "id": "a3bd5f2c-67a5-5da6-a369-f1cafbb34bd4",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "213b2a51-3a93-5c83-b9c1-dd2f2d7e7931"
+      },
+      {
+        "id": "46667646-bdcc-5144-9581-d313f95f876b",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "213b2a51-3a93-5c83-b9c1-dd2f2d7e7931"
+      },
+      {
+        "id": "0262ce18-0b78-5624-84e9-80b80e4fe67e",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "213b2a51-3a93-5c83-b9c1-dd2f2d7e7931"
+      },
+      {
+        "id": "50e11f7a-1b33-57ee-8ff6-9b476bf75cfb",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "b6db636f-fe7d-5972-8d52-c73fbeaac530"
+      },
+      {
+        "id": "eee8e5f3-e89b-5fea-9a18-56006b4eec09",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "b6db636f-fe7d-5972-8d52-c73fbeaac530"
+      },
+      {
+        "id": "10b84ec2-133e-59bd-b6e1-e76bc94d93bb",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "b6db636f-fe7d-5972-8d52-c73fbeaac530"
+      },
+      {
+        "id": "a649d19d-1593-5ec2-806e-765da93afb5d",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "b6db636f-fe7d-5972-8d52-c73fbeaac530"
+      },
+      {
+        "id": "7bbfb471-f50e-59f3-beb8-f060108c95fe",
+        "component": "68f26178-6636-5539-bc3b-c15a780415ce",
+        "state": "Own name",
+        "board": "b6db636f-fe7d-5972-8d52-c73fbeaac530"
+      },
+      {
+        "id": "0465c9c0-c1c5-5e2b-bd82-aeeb07bb2a20",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "b6db636f-fe7d-5972-8d52-c73fbeaac530"
+      },
+      {
+        "id": "494dc0e3-e151-5381-a780-9741acab5e4e",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "b6db636f-fe7d-5972-8d52-c73fbeaac530"
+      },
+      {
+        "id": "b28d4507-3b0e-5c7b-9c8e-fca63d475337",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "b6db636f-fe7d-5972-8d52-c73fbeaac530"
+      },
+      {
+        "id": "af5d6283-80e7-5ecc-ad17-54133bc5af48",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "3f338852-a575-54aa-90da-14cee052dfd8"
+      },
+      {
+        "id": "51f34a87-2cf5-5d99-9da1-08e4ab304f04",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "3f338852-a575-54aa-90da-14cee052dfd8"
+      },
+      {
+        "id": "f8d10254-6c8c-5ac3-a629-e773031c2c61",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "3f338852-a575-54aa-90da-14cee052dfd8"
+      },
+      {
+        "id": "b6fe9905-be39-5baa-b731-5d610249837c",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "3f338852-a575-54aa-90da-14cee052dfd8"
+      },
+      {
+        "id": "2d5f8748-7221-5970-a86d-ea7b9a2a198b",
+        "component": "68f26178-6636-5539-bc3b-c15a780415ce",
+        "state": "Own name",
+        "board": "3f338852-a575-54aa-90da-14cee052dfd8"
+      },
+      {
+        "id": "a3e7410d-5ede-5445-b0d4-32997f708e64",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "3f338852-a575-54aa-90da-14cee052dfd8"
+      },
+      {
+        "id": "45f512a8-495c-51a9-af82-154ff609cf06",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "3f338852-a575-54aa-90da-14cee052dfd8"
+      },
+      {
+        "id": "8508b425-9559-51b0-a554-41732cf6db34",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "3f338852-a575-54aa-90da-14cee052dfd8"
+      },
+      {
+        "id": "d0eac452-a9c5-5ceb-9963-565a77520b0d",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "6ffa53f6-7b4c-53c4-9dfa-c9d3da99e2ca"
+      },
+      {
+        "id": "f1ed6354-27ea-5a88-adc9-e72951fcd6ef",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "6ffa53f6-7b4c-53c4-9dfa-c9d3da99e2ca"
+      },
+      {
+        "id": "25a9d9cf-f4a6-5bbb-a9c2-9a23b88e07f9",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "6ffa53f6-7b4c-53c4-9dfa-c9d3da99e2ca"
+      },
+      {
+        "id": "43d69700-2455-5212-9aa5-27b9d20f7941",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "6ffa53f6-7b4c-53c4-9dfa-c9d3da99e2ca"
+      },
+      {
+        "id": "9185daab-f652-591c-b9c0-20711cd8bf17",
+        "component": "68f26178-6636-5539-bc3b-c15a780415ce",
+        "state": "Own name",
+        "board": "6ffa53f6-7b4c-53c4-9dfa-c9d3da99e2ca"
+      },
+      {
+        "id": "f53eb2a5-90d7-5ebc-b855-a0bf5b89ed17",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "6ffa53f6-7b4c-53c4-9dfa-c9d3da99e2ca"
+      },
+      {
+        "id": "6f7e39b7-acdc-5dbc-9908-e5874fc7e781",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "6ffa53f6-7b4c-53c4-9dfa-c9d3da99e2ca"
+      },
+      {
+        "id": "555e9a1a-0afd-5f41-a6a3-7091be0cf82a",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "6ffa53f6-7b4c-53c4-9dfa-c9d3da99e2ca"
+      },
+      {
+        "id": "778d572d-c264-5a8d-a975-c6160a5f8a02",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "b8e7d102-cf58-5aed-93fb-4515e1359b06",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "10033120-0f8d-5974-b313-ea796bae1da7",
+        "component": "e3eba81c-176a-5ecf-a440-8ed81d728c05",
+        "state": "Older proof",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "9fbefdee-2465-5228-a8f2-ff280c197f0e",
+        "component": "56ae36e7-ba7d-5d68-8558-b31d9b72c7ae",
+        "state": "Long name",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "f2a99a3b-ab78-5579-9a00-6a38c0b6fd85",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "26470f9d-8954-52d4-98d9-fc077f9d6b93",
+        "component": "da43f220-3766-569b-8832-9af111b0c8bc",
+        "state": "Paid by signed-in wallet",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "da4aeeb9-4dd4-530b-b752-4c77daca1e5c",
+        "component": "68f26178-6636-5539-bc3b-c15a780415ce",
+        "state": "Own name",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "6f613661-7a5c-504c-95c0-9a2995632054",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "bc1874a5-938b-5bdb-8710-353481db9355",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "d01bfa4f-e783-58b0-9867-dcc88395292d",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "1cefb69d-b8ac-529e-a335-9c29a31be952"
+      },
+      {
+        "id": "efd7af9b-56fe-52a4-93ba-1d71438a6a21",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "384a22bb-55ba-58cb-89dd-fa342763adca",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "2681fb2e-6ae3-5fa4-917b-b9412334ed5a",
+        "component": "e3eba81c-176a-5ecf-a440-8ed81d728c05",
+        "state": "Older proof",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "45da10db-c042-578c-be5c-4fdf998590f2",
+        "component": "56ae36e7-ba7d-5d68-8558-b31d9b72c7ae",
+        "state": "Long name",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "9b3aed2c-de00-5392-b632-ca2e3cc91de8",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "6b47233c-9db6-5a02-9247-376d34a1c292",
+        "component": "da43f220-3766-569b-8832-9af111b0c8bc",
+        "state": "Paid by signed-in wallet",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "bc79df1a-e918-5158-93ba-9b852424dc3a",
+        "component": "68f26178-6636-5539-bc3b-c15a780415ce",
+        "state": "Own name",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "5e528626-82bb-53a6-a79e-9fa8e5d7e4c6",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "b96ea555-d68a-5262-bba7-1faee2980ddb",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "a268033d-30b1-57e1-a076-c20a564c38f5",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "5a92830c-f475-5e6f-98fc-a0b0a1f83e92"
+      },
+      {
+        "id": "918b7311-e68a-5e82-b0dd-0822a32b810b",
+        "component": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "state": "Entity profile",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "1ee7e48d-c9ee-5453-a0e2-090cda2541a9",
+        "component": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "state": "DRep with several addresses",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "3d6221a8-dccd-570f-8043-1162636cb20a",
+        "component": "e3eba81c-176a-5ecf-a440-8ed81d728c05",
+        "state": "Older proof",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "afefb330-182e-5a7f-9657-b500aa38466e",
+        "component": "56ae36e7-ba7d-5d68-8558-b31d9b72c7ae",
+        "state": "Long name",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "469cfb08-85e3-5198-9bf6-58b81653b6af",
+        "component": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "state": "No name",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "0a712809-62fc-556a-92f9-4d0e75745759",
+        "component": "da43f220-3766-569b-8832-9af111b0c8bc",
+        "state": "Paid by signed-in wallet",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "d02d0441-1a96-5a18-8bce-5bd7151f18e4",
+        "component": "68f26178-6636-5539-bc3b-c15a780415ce",
+        "state": "Own name",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "0695799e-eb43-5a1e-8f74-195e6b6a7832",
+        "component": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "state": "Script",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "4e90c25b-f71f-5940-be89-b396eea1e408",
+        "component": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "state": "No stake key",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "9c6c882e-157d-5a65-8600-a8be60f14110",
+        "component": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "state": "Deposit not returned",
+        "board": "bb615945-3297-5b6d-94bc-8af04362433d"
+      },
+      {
+        "id": "e07bf2c4-520e-5b28-95ab-f61354b18e41",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "96e5b87a-895f-5bc6-b99c-8bab6d6fdf88",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "ed2736e5-3c15-5f31-8708-469602f4fc7b",
+        "component": "b6dcd7af-c8c3-59bf-b2a3-ae8bece8edb0",
+        "state": "Older proof",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "0c4a8d33-6dda-545a-a47b-ea08c39046b2",
+        "component": "4ff81402-71a0-5206-90cf-fd178f03a28d",
+        "state": "Long name",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "4e3d6442-80a7-555f-afce-a0109b3acd4c",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "7fb34a94-4df8-566f-b4f4-b5f22e515a91",
+        "component": "472bb8b3-e9d1-520b-8c49-d06880275211",
+        "state": "Paid by signed-in wallet",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "3e3d1a60-211c-550f-bf46-7c2373bcbc2e",
+        "component": "2aac6543-b3c0-50c1-972f-df17572df8ec",
+        "state": "Own name",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "17a90786-f64d-57bf-93e9-1330f9a4e2da",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "1f11d5ba-9c6e-5bd6-ab16-abe2e4ca56cb",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "80ae9126-2418-5fb9-8aae-de1885b82ad1",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "50dcbebb-ec7c-5ece-a890-c36c26902769"
+      },
+      {
+        "id": "72e2e8a2-3a87-54a9-a8d8-206ea2eba64c",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "c768e474-fa12-55c6-b074-a6b255487b49",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "58d4c0f0-dbe5-58f2-88d8-915ef2397561",
+        "component": "b6dcd7af-c8c3-59bf-b2a3-ae8bece8edb0",
+        "state": "Older proof",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "479358cd-d64a-57ea-8051-fb806b68abf2",
+        "component": "4ff81402-71a0-5206-90cf-fd178f03a28d",
+        "state": "Long name",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "a3ed2dff-5dc2-561a-993e-1c58ea3a3f7d",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "3d1cfcc4-25b3-5fb2-aaf9-e5ab750ac5ab",
+        "component": "472bb8b3-e9d1-520b-8c49-d06880275211",
+        "state": "Paid by signed-in wallet",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "560b4ac8-2f8c-57ab-8996-6c9da1b4973a",
+        "component": "2aac6543-b3c0-50c1-972f-df17572df8ec",
+        "state": "Own name",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "21bcea88-fd9f-58ae-ac65-ae87e5965381",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "7287fba5-73c1-53b4-88a6-14eaadded166",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "b7d7ace0-cd1e-514c-ae13-845c5a1c3b0c",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "43f8614b-3ed1-53ab-b820-4a5b83c83b9d"
+      },
+      {
+        "id": "02f8415d-2afb-5fde-b4f7-ecd80b09ea64",
+        "component": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "state": "Entity profile",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "4f5966d3-7b7a-5cd4-ab74-3dbeef440587",
+        "component": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "state": "DRep with several addresses",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "5b754853-3765-5b3d-a72b-955738427695",
+        "component": "b6dcd7af-c8c3-59bf-b2a3-ae8bece8edb0",
+        "state": "Older proof",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "0bb559f9-f4f4-5efa-a253-faa23cb8f0b4",
+        "component": "4ff81402-71a0-5206-90cf-fd178f03a28d",
+        "state": "Long name",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "ddbf4683-5c72-5261-a355-67bc2c383e5c",
+        "component": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "state": "No name",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "9dc6d504-d488-52a1-a445-be28176b8581",
+        "component": "472bb8b3-e9d1-520b-8c49-d06880275211",
+        "state": "Paid by signed-in wallet",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "e618b062-f501-5ea8-82c8-b2808a358eea",
+        "component": "2aac6543-b3c0-50c1-972f-df17572df8ec",
+        "state": "Own name",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "55447e1f-af52-5fbd-af27-c07581a959a1",
+        "component": "046be612-783d-5673-b0d7-a583742380bf",
+        "state": "Script",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "04289c14-8481-5431-ad3d-634915a1f959",
+        "component": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "state": "No stake key",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      },
+      {
+        "id": "ac215935-a496-54df-b1c2-4cedbd6c82dc",
+        "component": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "state": "Deposit not returned",
+        "board": "12996910-fb3d-59e6-827a-59584a91c094"
+      }
+    ],
+    "detached": [
+      {
+        "board": "Treasury donations: nobody named — 1280 — light",
+        "state": "Unnamed with several addresses"
+      },
+      {
+        "board": "Treasury donations: nobody named — 768 — light",
+        "state": "Unnamed with several addresses"
+      },
+      {
+        "board": "Treasury donations: nobody named — 375 — light",
+        "state": "Unnamed with several addresses"
+      },
+      {
+        "board": "Treasury donations: paid from your wallet — 1280 — light",
+        "state": "Paid by signed-in wallet"
+      },
+      {
+        "board": "Treasury donations: paid from your wallet — 1280 — dark",
+        "state": "Paid by signed-in wallet"
+      }
+    ],
+    "headers": [
+      {
+        "id": "db9549d7-dc8e-43d9-b190-849451d67a29",
+        "component": "7c2dd4c0-ea0e-560e-88ac-bb3b7931c9b0"
+      },
+      {
+        "id": "80c76bc1-c826-4809-ae4f-44bca954d71a",
+        "component": "d3e47d3f-3609-534e-9924-ee965eb18d75"
+      },
+      {
+        "id": "869611b4-0c90-4fb1-a98d-3fee6c29c2a3",
+        "component": "7c2dd4c0-ea0e-560e-88ac-bb3b7931c9b0"
+      }
+    ],
+    "remainingHeaders": [
+      "Treasury donations: named — 768 — light",
+      "Treasury donations: named — 375 — light",
+      "Treasury donations: named — 768 — dark",
+      "Treasury donations: named — 375 — dark",
+      "Treasury donations: nobody named — 768 — light",
+      "Treasury donations: nobody named — 375 — light",
+      "Treasury donations: paid from your wallet — 1280 — light",
+      "Treasury donations: paid from your wallet — 768 — light",
+      "Treasury donations: paid from your wallet — 375 — light",
+      "Treasury donations: paid from your wallet — 1280 — dark",
+      "Treasury donations: paid from your wallet — 768 — dark",
+      "Treasury donations: paid from your wallet — 375 — dark",
+      "Treasury donations: your name added — 1280 — light",
+      "Treasury donations: your name added — 768 — light",
+      "Treasury donations: your name added — 375 — light",
+      "My donations — 1280 — light",
+      "My donations — 768 — light",
+      "My donations — 375 — light",
+      "My donations — 1280 — dark",
+      "My donations — 768 — dark",
+      "My donations — 375 — dark",
+      "My donations: none from this wallet — 1280 — light",
+      "My donations: none from this wallet — 768 — light",
+      "My donations: none from this wallet — 375 — light",
+      "My donations: sign in first — 1280 — light",
+      "My donations: sign in first — 768 — light",
+      "My donations: sign in first — 375 — light"
+    ],
+    "variants": [
+      {
+        "id": "9e3eaa0d-e616-5de8-9481-05f614ce44c2",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "5292bf7b-0552-568c-a3ca-aa6d3869bd4b",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Entity profile"
+          }
+        ]
+      },
+      {
+        "id": "12fb4ee0-4a95-5e02-9cd1-006bdc22cc9f",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "8acc7909-fcb3-57cd-9c8e-252c1fff91e2",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "DRep with several addresses"
+          }
+        ]
+      },
+      {
+        "id": "e3eba81c-176a-5ecf-a440-8ed81d728c05",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "61cfb4af-5800-5e5d-835c-399b8f3da70f",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Older proof"
+          }
+        ]
+      },
+      {
+        "id": "56ae36e7-ba7d-5d68-8558-b31d9b72c7ae",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "9f2a70b7-0b78-5f24-9c7c-b5044b2dbaf4",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Long name"
+          }
+        ]
+      },
+      {
+        "id": "cc0032b4-5cfa-513f-ac76-fbb630025c53",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "23317efb-260f-553c-b3fa-c006b567b149",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "No name"
+          }
+        ]
+      },
+      {
+        "id": "da43f220-3766-569b-8832-9af111b0c8bc",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "a6d1b3df-8800-5f62-bf5b-ed0e95d10a59",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Paid by signed-in wallet"
+          }
+        ]
+      },
+      {
+        "id": "68f26178-6636-5539-bc3b-c15a780415ce",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "a531ba11-6365-5c18-a1a4-fd20839090b6",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Own name"
+          }
+        ]
+      },
+      {
+        "id": "69ac5b0a-a84e-5d0e-9f94-1b89d6be75c2",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "7ad86638-85ae-5c1b-be0e-780712571744",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Script"
+          }
+        ]
+      },
+      {
+        "id": "36dbc865-fbf6-5661-9806-921e6397c82a",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "ada3b0db-c796-5c6d-ac04-dbc7139ad58b",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "No stake key"
+          }
+        ]
+      },
+      {
+        "id": "c5ec44a2-9353-559b-ad9a-e14c78c50aae",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "8ee0b789-2219-5373-a3c9-3a4ca735f73f",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Deposit not returned"
+          }
+        ]
+      },
+      {
+        "id": "563ebd35-a6d8-59bc-bf8c-939f47f3c561",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "bd77bc07-ece9-513a-bfe1-fc93877b7105",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Entity profile"
+          }
+        ]
+      },
+      {
+        "id": "62df9474-397e-5500-a011-8e99dcd846e3",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "c2d0f445-7b7b-5b24-965d-8d652a0b61d7",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "DRep with several addresses"
+          }
+        ]
+      },
+      {
+        "id": "b6dcd7af-c8c3-59bf-b2a3-ae8bece8edb0",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "c50d4f4d-f07b-508e-858f-c177e14b795a",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Older proof"
+          }
+        ]
+      },
+      {
+        "id": "4ff81402-71a0-5206-90cf-fd178f03a28d",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "72482b62-5047-52a5-a143-a5e3084e748a",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Long name"
+          }
+        ]
+      },
+      {
+        "id": "eb5a640b-4738-55d1-abd8-5581b7182150",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "91198ebf-4406-584d-ac49-1dc055209c23",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "No name"
+          }
+        ]
+      },
+      {
+        "id": "472bb8b3-e9d1-520b-8c49-d06880275211",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "9dd09145-d8cf-5f0f-9295-bd0dcf024c7b",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Paid by signed-in wallet"
+          }
+        ]
+      },
+      {
+        "id": "2aac6543-b3c0-50c1-972f-df17572df8ec",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "a4529dfb-6bbf-5409-92f6-8958b556fd2d",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Own name"
+          }
+        ]
+      },
+      {
+        "id": "046be612-783d-5673-b0d7-a583742380bf",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "d66c15d1-3763-580e-a8d3-4decf226b3c3",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Script"
+          }
+        ]
+      },
+      {
+        "id": "f9098bce-23f8-5e26-9afd-f2bc7c4b431d",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "f8c24a92-9d71-5ead-808b-7720b9b2d2b4",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "No stake key"
+          }
+        ]
+      },
+      {
+        "id": "3fb8ddcb-c500-5d38-be5c-ca51da81d078",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "f19fe210-5043-58b5-84f9-53c367692f57",
+        "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5",
+        "variantId": "8595c3fa-76e0-5f0d-a420-fc6d6a436953",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Deposit not returned"
+          }
+        ]
+      }
+    ],
+    "sharedVariants": [
+      {
+        "id": "17bca6f1-f25b-5a72-9ea3-0e989100b353",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "e3475817-374b-579a-8724-fd13efda148f",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Entity profile"
+          }
+        ]
+      },
+      {
+        "id": "34df0d18-9a03-53a7-bb9f-b4ff41ec0745",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "0bd49790-88ee-5bd9-b5a7-22d124902f47",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "DRep with several addresses"
+          }
+        ]
+      },
+      {
+        "id": "8f968a3a-c0af-55ec-aa2f-aa2dc9456f5b",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "e0619d1b-f15f-51b2-9b3d-577232c78648",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Older proof"
+          }
+        ]
+      },
+      {
+        "id": "1adb2645-d64f-531e-bf11-dea03f9695de",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "c5f22de3-05e7-51b2-93ed-96b60076d676",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Long name"
+          }
+        ]
+      },
+      {
+        "id": "449d1ab8-ccbf-5e66-9f6e-505f0b55d351",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "1aa1e296-92cd-52e0-92e3-080b3734e3c5",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "No name"
+          }
+        ]
+      },
+      {
+        "id": "16758bc0-55f9-545a-9b60-ed30dfa01642",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "895af47d-4693-561b-bf89-c905e619e5b5",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Paid by signed-in wallet"
+          }
+        ]
+      },
+      {
+        "id": "0cd75acb-bc04-573b-a939-0024f99f2730",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "81797cbf-3d08-5de7-b321-926cd943b6a1",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Own name"
+          }
+        ]
+      },
+      {
+        "id": "f25229d1-a042-501a-aa41-f22680939e17",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "51270b82-7e59-50a8-8e6b-50c76aa8cdb5",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Script"
+          }
+        ]
+      },
+      {
+        "id": "7f29e3a7-97c6-5b25-a035-7df4d83a70f3",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "a7018d56-6f5b-5090-bac5-c1e61dc6bceb",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "No stake key"
+          }
+        ]
+      },
+      {
+        "id": "ebf0c811-97a8-5fca-9c68-f5535b203dfb",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "aa78a63a-73c3-501c-962e-2d6f1020c80a",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "light"
+          },
+          {
+            "name": "state",
+            "value": "Deposit not returned"
+          }
+        ]
+      },
+      {
+        "id": "fc2205b4-4758-572b-8c99-2c82618f74aa",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "9ec221fb-23df-55b9-b458-69830cf38b88",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Entity profile"
+          }
+        ]
+      },
+      {
+        "id": "b0ec04fc-1d1e-5d16-9d0a-5ca1c949d87e",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "df43e593-5b18-56d5-9da2-7241bfa34852",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "DRep with several addresses"
+          }
+        ]
+      },
+      {
+        "id": "1038a155-bb20-5512-8968-9222ba0f04be",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "8a88ef41-ffa6-5919-ad58-822d0171c1e1",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Older proof"
+          }
+        ]
+      },
+      {
+        "id": "d2ea4d3c-1143-508a-b671-b66aaf87b34b",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "fced3991-73a7-52c4-b5d0-fb2feca29aaf",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Long name"
+          }
+        ]
+      },
+      {
+        "id": "bac0c0e0-021f-567b-b9c8-38f018ec2d0c",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "9761158e-8167-5367-ad64-5a90d849f00d",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "No name"
+          }
+        ]
+      },
+      {
+        "id": "67997140-be22-5b6b-8362-761f2aa5ec27",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "2c32182b-ad4a-5d4e-9e1d-b03c34b8de4d",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Paid by signed-in wallet"
+          }
+        ]
+      },
+      {
+        "id": "2afedb41-3833-5941-af21-df3d23fe821f",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "de990849-d94a-5579-a27c-7bb56d861ad1",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Own name"
+          }
+        ]
+      },
+      {
+        "id": "00eea140-d1e4-5fd3-8e37-e8294472e1be",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "51e8a42c-0575-5142-9cc4-e6117b42a0fd",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Script"
+          }
+        ]
+      },
+      {
+        "id": "b89d5a7e-bf90-5786-b4eb-2f75e187a24d",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "b3d7fa06-4951-5614-b63a-45ec9555306e",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "No stake key"
+          }
+        ]
+      },
+      {
+        "id": "c1f3fa74-a35e-53f6-a219-61966ab33568",
+        "name": "Donor line",
+        "path": "Treasury",
+        "mainInstanceId": "f37c7a6f-ce3b-5de8-9607-ef95bc1e5b57",
+        "mainInstancePage": "8bb50169-e548-5331-bc9e-79c4559b9693",
+        "variantId": "b0185c30-f914-5f99-b849-f0d4256bfc29",
+        "variantProperties": [
+          {
+            "name": "theme",
+            "value": "dark"
+          },
+          {
+            "name": "state",
+            "value": "Deposit not returned"
+          }
+        ]
+      }
+    ],
+    "counts": {
+      "Entity profile": 21,
+      "DRep with several addresses": 21,
+      "No name": 54,
+      "Script": 24,
+      "Deposit not returned": 24,
+      "No stake key": 24,
+      "Paid by signed-in wallet": 10,
+      "Own name": 9,
+      "Older proof": 6,
+      "Long name": 6
+    },
+    "readBack": "pass",
+    "mainRevision": 3360,
+    "libraryRevision": 39,
+    "consumerCount": 69,
+    "otherConsumersVerified": 61,
+    "legacyConsumersInaccessible": 6,
+    "changedConsumerRevisions": [
+      {
+        "id": "a8717060-910c-81f7-8009-0d5b3a60d0ec",
+        "before": {
+          "status": "readable",
+          "revn": 30
+        },
+        "after": {
+          "status": "readable",
+          "revn": 37
+        },
+        "name": "1694.io — 32 Review (optimized)"
+      }
+    ],
+    "paintUnchanged": 7024,
+    "unresolvedStyles": 0,
+    "sourceBoards": 103
+  },
+  "prototype": {
+    "entry": "44dc0007-a0c2-5ea3-9c02-f24329bb4a19",
+    "start": "37a7ce83-916a-569d-bdc3-f4c2f9ee631f",
+    "boards": [
+      "37a7ce83-916a-569d-bdc3-f4c2f9ee631f",
+      "833cfbd7-4e94-5cda-9541-9a0219c16466",
+      "d39abe18-59f1-56aa-bbb7-b6398b1ad244",
+      "a7fb1dbb-6436-5840-b6c4-c55883e315bf",
+      "1abe03e4-228d-5c8e-8989-36768d5194ca",
+      "e3e348c0-de22-5adf-a5b9-504a53d50708",
+      "056d3609-5f97-523c-829b-01f87ee225d9",
+      "c061537b-568b-5ec0-acfb-eebd7c3fb275",
+      "88dfa30d-823e-58b9-95b4-dec3894dc664",
+      "75d4b1c7-0dd1-5815-ae35-23a32cb83a43",
+      "ba0ad826-d84a-5c58-a082-49ad5b407628",
+      "d60c43b8-7294-585a-8f6b-bd6de9a46bfb",
+      "6e8a0279-df73-5895-8838-fb088bf14b68",
+      "877b3ba6-67f6-5113-bfed-a682c32ca9c6",
+      "f561c331-b61d-5f9c-bb3e-e2638f50bc61"
+    ],
+    "links": 41,
+    "route": [
+      {
+        "action": "ask:c",
+        "source": "37a7ce83-916a-569d-bdc3-f4c2f9ee631f",
+        "destination": "833cfbd7-4e94-5cda-9541-9a0219c16466",
+        "title": "Name a donation: sign in first"
+      },
+      {
+        "action": "Sign in",
+        "source": "833cfbd7-4e94-5cda-9541-9a0219c16466",
+        "destination": "d39abe18-59f1-56aa-bbb7-b6398b1ad244",
+        "title": "Treasury donations: paid from your wallet"
+      },
+      {
+        "action": "add:c:0",
+        "source": "d39abe18-59f1-56aa-bbb7-b6398b1ad244",
+        "destination": "a7fb1dbb-6436-5840-b6c4-c55883e315bf",
+        "title": "Name a donation: choose the name and the donations"
+      },
+      {
+        "action": "Continue",
+        "source": "a7fb1dbb-6436-5840-b6c4-c55883e315bf",
+        "destination": "e3e348c0-de22-5adf-a5b9-504a53d50708",
+        "title": "Name a donation: signed message"
+      },
+      {
+        "action": "Sign the message",
+        "source": "e3e348c0-de22-5adf-a5b9-504a53d50708",
+        "destination": "c061537b-568b-5ec0-acfb-eebd7c3fb275",
+        "title": "Name a donation: waiting for wallet"
+      },
+      {
+        "action": "Waiting for wallet…",
+        "source": "c061537b-568b-5ec0-acfb-eebd7c3fb275",
+        "destination": "75d4b1c7-0dd1-5815-ae35-23a32cb83a43",
+        "title": "Name a donation: named"
+      },
+      {
+        "action": "Done",
+        "source": "75d4b1c7-0dd1-5815-ae35-23a32cb83a43",
+        "destination": "d60c43b8-7294-585a-8f6b-bd6de9a46bfb",
+        "title": "Treasury donations: your name added"
+      },
+      {
+        "action": "manage:c:0",
+        "source": "d60c43b8-7294-585a-8f6b-bd6de9a46bfb",
+        "destination": "6e8a0279-df73-5895-8838-fb088bf14b68",
+        "title": "My donations"
+      },
+      {
+        "action": "rm_go:0",
+        "source": "6e8a0279-df73-5895-8838-fb088bf14b68",
+        "destination": "877b3ba6-67f6-5113-bfed-a682c32ca9c6",
+        "title": "Remove a name"
+      },
+      {
+        "action": "Remove name",
+        "source": "877b3ba6-67f6-5113-bfed-a682c32ca9c6",
+        "destination": "f561c331-b61d-5f9c-bb3e-e2638f50bc61",
+        "title": "Remove a name: removed"
+      },
+      {
+        "action": "Done",
+        "source": "f561c331-b61d-5f9c-bb3e-e2638f50bc61",
+        "destination": "d39abe18-59f1-56aa-bbb7-b6398b1ad244",
+        "title": "Treasury donations: paid from your wallet"
+      }
+    ],
+    "before": 3356,
+    "after": 3357,
+    "readBack": "pass",
+    "addedShapes": 1063,
+    "finalMainRevision": 3360
+  },
+  "native": {
+    "viewer": {
+      "result": "blocked",
+      "detail": "Page.wait_for_function: Timeout 42000ms exceeded.",
+      "errors": []
+    },
+    "validator": {
+      "result": "blocked",
+      "detail": "Page.wait_for_function: Timeout 42000ms exceeded.",
+      "errors": []
+    }
+  }
+}

@@ -1,6 +1,7 @@
 # 🚀 Voltaire DRep Campaign Platform 🚀
 
 ## Description
+
 The DRep Campaign platform was funded by Intersect MBO and originally developed by the Lido Nation team.
 The platform is a web3/web2 system that allows DReps to create a profile to facilitate their campaigns,
 communicate with prospective and current delegators, and showcase their onchain and off chain activities.
@@ -20,8 +21,10 @@ This document serves as a comprehensive guide for setting up the full stack of o
 
 ## Prerequisites
 
-- Docker installed - [Download link](https://docs.docker.com/engine/install/).
+- Node **26.13.1 LTS** and pnpm **12.21.0** for local commands (`npm install -g pnpm@12.21.0`; each package pins it in `packageManager`). Install each package from its checked-in lockfile with `pnpm install --frozen-lockfile`. Tests run on Vitest (`pnpm test`).
+- Release 2 dependency status, strict lint patterns and pre-deployment scheduler conversion: [upgrade notes](docs/dependency-upgrades-2.0.md).
 
+- Docker installed - [Download link](https://docs.docker.com/engine/install/).
 
 ## Tech stack:
 
@@ -42,6 +45,7 @@ The api backend is powered by nest.js, A progressive Node.js framework for build
 For data persistence, we utilize PostgreSQL, known for its robustness, scalability, and reliability. This choice ensures that our application's data layer is secure, efficient, and capable of handling growth.
 
 ### Frontend
+
 The frontend is developed with Next.js, a React framework that allows for server-side rendering and static site generation. This choice enables us to create fast, SEO-friendly web pages that integrate seamlessly with our Nest.js backend.
 
 The instructions that follow will guide you through setting up each component of our application stack, ensuring a cohesive development and deployment process.
@@ -52,19 +56,19 @@ Before you begin setting up the application, you'll need to clone the repository
 
 1. **Clone the Repository:**
 
-    - Open a terminal on your computer.
-    - Navigate to the directory where you want to store the project.
-    - Run the following command to clone the repository:
-      ```
-      git clone https://github.com/lidonation/www.1694.io.git
-      ```
+   - Open a terminal on your computer.
+   - Navigate to the directory where you want to store the project.
+   - Run the following command to clone the repository:
+     ```
+     git clone https://github.com/lidonation/www.1694.io.git
+     ```
 
 2. **Navigate to the Project Directory:**
-    - After cloning, change into the project's root directory:
-      ```
-      cd www.1694.io
-      ```
-      This directory contains all the files you need to set up the application, including the Docker Compose files and the separate directories for the backend and frontend components.
+   - After cloning, change into the project's root directory:
+     ```
+     cd www.1694.io
+     ```
+     This directory contains all the files you need to set up the application, including the Docker Compose files and the separate directories for the backend and frontend components.
 
 By cloning the repository, you ensure that you have the latest version of the code and all the necessary files to get started with the application setup.
 
@@ -79,40 +83,38 @@ Follow these steps:
 
 ### Database configuration
 
-1. **Nothing to do** as both postgres instances, one for the app and one for dbsync is already configure in the docker-compose file.
+1. **Nothing to do**: the app's PostgreSQL instance is already configured in the docker-compose file. Chain data comes from the Cardano gateway, not a local db-sync.
 
 ### Frontend setup
 
 1.  From the root, run `make frontend-install`
 
-
 ### Running the application
+
 **The Next.js server, nest.js backend, cardano node, and postgres databases** are automatically started when you run `make up.`
 This shortcut runs `docker-compose up -d`. To view the Next.js server during development you can follow the logs from the **frontend** container
 or run `make logs`.
 
-
 ### Accessing the application:**
+
 - With all services running, your application components should be accessible at the following URLs:
-    - **Backend:** `http://localhost:8000` – mostly called by Next.js server-side code; not much to see, as it is just an API.
-    - **Frontend:** `http://localhost:3000` – the Next.js application.
-    - **Queue backend:** `http://localhost:9999` – the BullMQ worker service, including its Bull Board dashboard.
-    - **Adminer:** `http://localhost:8080` – a database UI, useful for inspecting the schema.
-    - **Database:** not served over HTTP; Postgres is mapped to port `5432` on your host machine, as specified in `docker-compose.yaml`.
+  - **Backend:** `http://localhost:8000` – mostly called by Next.js server-side code; not much to see, as it is just an API.
+  - **Frontend:** `http://localhost:3000` – the Next.js application.
+  - **Queue backend:** `http://localhost:9999` – the BullMQ worker service, including its Bull Board dashboard.
+  - **Adminer:** `http://localhost:8080` – a database UI, useful for inspecting the schema.
+  - **Database:** not served over HTTP; Postgres is mapped to port `5432` on your host machine, as specified in `docker-compose.yaml`.
 
 ### Overview of services in docker compose:
 
 - **Backend service:** runs Nest.js on port `8000` and connects to the PostgreSQL database.
 
-- **Queue backend service:** runs the BullMQ sync workers on port `9999`, backed by Redis.
+- **Queue backend service:** runs the app's BullMQ jobs (wallet-link proofs, budget snapshots) on port `9999`, backed by Redis.
 
 - **Database service:** runs PostgreSQL, mapped to port `5432` on the host machine.
 
 - **Redis service:** backs the job queues, mapped to port `6379`.
 
 - **Frontend service:** serves the Next.js application on port `3000`, calling the Nest.js backend for content and data.
-
-- **Governance indexer:** indexes Cardano governance data into the shared database.
 
 ## Project documentation
 

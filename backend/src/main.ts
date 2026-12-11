@@ -2,18 +2,16 @@ import 'tsconfig-paths/register';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import * as bodyParser from 'body-parser';
+import { configureInteractionBodies } from './interactions/interaction-bodies';
+import { ConfigService } from '@nestjs/config';
+import { configureSessionSecurity } from './auth/session-cookie';
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  app.use(bodyParser.json({ limit: '50mb' }));
-  app.use(
-    bodyParser.urlencoded({
-      limit: '50mb',
-      extended: true,
-      parameterLimit: 50000,
-    }),
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
+  configureSessionSecurity(
+    app,
+    app.get(ConfigService).get<string>('AUTH_ALLOWED_ORIGINS'),
   );
-  app.enableCors();
+  configureInteractionBodies(app);
 
   const port = process.env.PORT || 8000;
   await app.listen(port);

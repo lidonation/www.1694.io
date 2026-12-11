@@ -1,0 +1,283 @@
+import {
+  HttpException,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { proposalListSchema } from 'src/actions-proposals/proposal-list.contract';
+import {
+  GatewayActions,
+  type GatewayAction,
+} from 'src/governance/gateway-actions';
+import { gatewayFailureReason } from 'src/governance/gateway-failure';
+import { GovernanceService } from 'src/governance/governance.service';
+import {
+  actionTreasury,
+  readActionFunding,
+} from 'src/governance-actions/governance-action-funding';
+import {
+  publicActionType,
+  readActionRecord,
+} from 'src/governance-actions/action-record';
+import type { IndexedAction } from 'src/governance-actions/governance-action-record.sql';
+import type { EntityFunds } from './entity-funds.contract';
+import {
+  actionPart,
+  entityFunds,
+  proposalPart,
+  sharedPart,
+  type FundsPart,
+  type SuppliedFigure,
+} from './entity-funds';
+
+export type EntityNetwork = 'mainnet' | 'preview' | 'preprod';
+
+/** The network this deployment serves; the funding records are mainnet's. */
+export function entityNetwork(
+  value = process.env.CARDANO_NETWORK,
+): EntityNetwork {
+  return value === 'preview' || value === 'preprod' ? value : 'mainnet';
+}
+
+const logger = new Logger('EntityFunds');
+
+const unknownPart: FundsPart = {
+  awarded: { availability: 'not published' },
+  distributed: { availability: 'not published' },
+  returned: { availability: 'not published' },
+};
+
+/** Reads Awarded, Distributed and Returned for each entity; unknown ids are absent. */
+export async function readEntityFunds(
+  db: Pick<DataSource, 'query'>,
+  gateway: GatewayActions,
+  entityIds: string[],
+  network: EntityNetwork,
+  chainEpoch: number | null,
+): Promise<Map<string, EntityFunds>> {
+  const ids = [...new Set(entityIds)];
+  const result = new Map<string, EntityFunds>();
+  if (!ids.length) return result;
+  const reads = [
+    () =>
+      db.query<Array<{ id: string; groups: string[] }>>(
+        `SELECT e.id,ARRAY(SELECT g.group_slug FROM entity_groups g WHERE g.entity_id=e.id ORDER BY g.group_slug) AS groups
+      FROM entities e WHERE e.id=ANY($1::text[])`,
+        [ids],
+      ),
+    () =>
+      db.query<
+        Array<{ entity_id: string; action_ref: string; shared: boolean }>
+      >(
+        `SELECT t.entity_id,t.action_ref,EXISTS(SELECT 1 FROM entity_governance_actions o
+        WHERE o.network=t.network AND o.action_ref=t.action_ref AND o.entity_id<>t.entity_id) AS shared
+      FROM entity_governance_actions t
+      WHERE t.entity_id=ANY($1::text[]) AND t.network=$2 ORDER BY t.entity_id,t.action_ref`,
+        [ids, network],
+      ),
+    () =>
+      db.query<
+        Array<{
+          entity_id: string;
+          proposal_id: string;
+          shared: boolean;
+          lists: unknown[];
+        }>
+      >(
+        `SELECT p.entity_id,p.proposal_id,EXISTS(SELECT 1 FROM entity_proposals o WHERE o.network=p.network
+        AND o.proposal_source=p.proposal_source AND o.proposal_id=p.proposal_id AND o.entity_id<>p.entity_id) AS shared,
+      ARRAY(SELECT c.record->'proposalList' FROM funding_cycles c
+        WHERE c.group_slug=p.proposal_source AND EXISTS(
+          SELECT 1 FROM jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r
+          WHERE r->>'id'=p.proposal_id OR COALESCE(r->'detail'->'legacyIds','[]'::jsonb) ? p.proposal_id)
+        ORDER BY c.position) AS lists
+      FROM entity_proposals p WHERE p.entity_id=ANY($1::text[]) AND p.network=$2
+        AND NOT EXISTS(SELECT 1 FROM entity_groups g WHERE g.entity_id=p.entity_id)
+      ORDER BY p.entity_id,p.proposal_source,p.proposal_id`,
+        [ids, network],
+      ),
+    () =>
+      db.query<
+        Array<{
+          entity_id: string;
+          figure: SuppliedFigure['figure'];
+          amount: string;
+          recorded_on: string;
+        }>
+      >(
+        `SELECT DISTINCT ON (entity_id,figure) entity_id,figure,amount_lovelace::text AS amount,recorded_on::text
+      FROM entity_figures WHERE entity_id=ANY($1::text[])
+      ORDER BY entity_id,figure,recorded_on DESC,id DESC`,
+        [ids],
+      ),
+  ] as const;
+  // One transaction connection cannot execute concurrent pg client queries.
+  const [entities, actionTies, proposalTies, supplied] =
+    db instanceof DataSource
+      ? await Promise.all([reads[0](), reads[1](), reads[2](), reads[3]()])
+      : [
+          await reads[0](),
+          await reads[1](),
+          await reads[2](),
+          await reads[3](),
+        ];
+
+  const grouped = new Set(
+    entities.filter((e) => e.groups.length).map((e) => e.id),
+  );
+  const refs = [
+    ...new Set(
+      actionTies
+        .filter((t) => !grouped.has(t.entity_id))
+        .map((t) => t.action_ref),
+    ),
+  ];
+  const tied = refs.length
+    ? await gatewayRead(() => gateway.byIds(refs))
+    : new Map<string, GatewayAction>();
+  const readPart = (ref: string) =>
+    readActionPart(
+      db,
+      gateway,
+      ref,
+      tied.get(ref.toLowerCase()) ?? null,
+      chainEpoch,
+    );
+  const actionParts = new Map<string, FundsPart | null>();
+  if (db instanceof DataSource) {
+    const parts = await Promise.all(
+      refs.map(async (ref) => [ref, await readPart(ref)] as const),
+    );
+    for (const [ref, part] of parts) actionParts.set(ref, part);
+  } else {
+    for (const ref of refs) actionParts.set(ref, await readPart(ref));
+  }
+  const actionTiesOf = groupBy(actionTies);
+  const proposalTiesOf = groupBy(proposalTies);
+  const suppliedOf = groupBy(supplied);
+
+  for (const entity of entities) {
+    if (grouped.has(entity.id)) {
+      result.set(entity.id, entityFunds([], [], entity.groups));
+      continue;
+    }
+    const ties = actionTiesOf.get(entity.id) ?? [];
+    // Only an action that moves treasury money (or is not indexed yet) stands in for its proposals.
+    const counted = new Set(
+      ties
+        .filter((t) => actionParts.get(t.action_ref) !== null)
+        .map((t) => t.action_ref),
+    );
+    const parts: FundsPart[] = ties.flatMap((t): FundsPart[] => {
+      const part = actionParts.get(t.action_ref);
+      if (!part) return [];
+      return [t.shared ? sharedPart : part];
+    });
+    for (const tie of proposalTiesOf.get(entity.id) ?? []) {
+      const rows = tie.lists.flatMap((list) => {
+        const parsed = proposalListSchema.safeParse(list);
+        if (!parsed.success)
+          throw new ServiceUnavailableException(
+            'The cycle proposal snapshot is invalid.',
+          );
+        return parsed.data.rows.filter(
+          (r) =>
+            r.id === tie.proposal_id ||
+            r.detail?.legacyIds.includes(tie.proposal_id),
+        );
+      });
+      if (rows.length > 1)
+        throw new ServiceUnavailableException(
+          'Proposal membership is ambiguous.',
+        );
+      const row = rows[0];
+      // A proposal carried by a tied action is counted once, at the action's figure.
+      if (row?.action && counted.has(row.action.id)) continue;
+      if (tie.shared) parts.push(sharedPart);
+      else parts.push(row ? proposalPart(row) : unknownPart);
+    }
+    result.set(
+      entity.id,
+      entityFunds(
+        parts,
+        (suppliedOf.get(entity.id) ?? []).map((s) => ({
+          figure: s.figure,
+          amountLovelace: s.amount,
+          recordedOn: s.recorded_on,
+        })),
+      ),
+    );
+  }
+  return result;
+}
+
+function groupBy<T extends { entity_id: string }>(rows: T[]) {
+  const byEntity = new Map<string, T[]>();
+  for (const row of rows) {
+    const list = byEntity.get(row.entity_id);
+    if (list) list.push(row);
+    else byEntity.set(row.entity_id, [row]);
+  }
+  return byEntity;
+}
+
+/** A gateway read whose non-HTTP failure is reported as entity funding being unavailable. */
+async function gatewayRead<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof HttpException) throw error;
+    logger.warn(
+      `Entity funding action unavailable (${gatewayFailureReason(error)})`,
+    );
+    throw new ServiceUnavailableException('Entity funding is unavailable.');
+  }
+}
+
+/** Null for an action that moves no treasury money; unknown when the ledger does not have it. */
+async function readActionPart(
+  db: Pick<DataSource, 'query'>,
+  gateway: GatewayActions,
+  ref: string,
+  found: GatewayAction | null,
+  chainEpoch: number | null,
+): Promise<FundsPart | null> {
+  if (!found) return unknownPart;
+  if (publicActionType.get(found.governance_type) !== 'treasury-withdrawal')
+    return null;
+  const action: IndexedAction | null = await gatewayRead(() =>
+    readActionRecord(gateway, ref.toLowerCase(), chainEpoch),
+  );
+  if (!action?.updated_at) return unknownPart;
+  const { proposals } = await readActionFunding(db, ref);
+  const treasury = actionTreasury(action, proposals);
+  return (
+    treasury &&
+    actionPart(treasury, new Date(action.updated_at).toISOString().slice(0, 10))
+  );
+}
+
+@Injectable()
+export class EntityFundsService {
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly governance: GovernanceService,
+    private readonly gateway: GatewayActions,
+  ) {}
+
+  async read(
+    entityIds: string[],
+    network = entityNetwork(),
+    snapshot?: { db: Pick<DataSource, 'query'>; chainEpoch: number | null },
+  ): Promise<Map<string, EntityFunds>> {
+    return readEntityFunds(
+      snapshot?.db ?? this.db,
+      this.gateway,
+      entityIds,
+      network,
+      snapshot ? snapshot.chainEpoch : await this.governance.getChainEpoch(),
+    );
+  }
+}

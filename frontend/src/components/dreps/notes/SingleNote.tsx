@@ -1,5 +1,7 @@
 'use client';
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import { NoteEditedDate } from './NoteEditedDate';
+import { DateValue } from '@/components/formatting/Values';
+import React, { memo, useState } from 'react';
 import { Chip, Typography } from '@mui/material';
 import Button from '@/components/atoms/Button';
 import { postAddReaction } from '@/services/requests/postAddReaction';
@@ -10,10 +12,9 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { postAddComment } from '@/services/requests/postAddComment';
 import { useGetSingleNoteQuery } from '@/hooks/useGetSingleNoteQuery';
-import { processContent } from '@/lib/ContentProcessor/processContent';
 import MarkdownEditor from '@/components/atoms/MarkdownEditor';
-import DisplayParsedContent from '@/components/atoms/DisplayParsedContent';
 import { ModalType, useModals } from '@/context/globalContext';
+import { summarizeReactions } from '@/lib/reactions';
 
 const SingleNote = ({
   note,
@@ -26,25 +27,36 @@ const SingleNote = ({
 }) => {
   const { openModal } = useModals();
 
-  // Initial reaction state from the note prop
-  const initialReactions = {
-    like: 0,
-    thumbsup: 0,
-    thumbsdown: 0,
-    rocket: 0,
-  };
-  // Count initial reactions
-  const [performReload, setPerformReload] = useState(false);
+  const [threadRequested, setThreadRequested] = useState(false);
   const [currentComments, setCurrentComments] = useState(note?.comments || []);
-  const [reactions, setReactions] = useState(initialReactions);
-  const [userReactions, setUserReactions] = useState({});
+  const [reactions, setReactions] = useState(
+    () => summarizeReactions(note.reactions, currentVoter).counts,
+  );
+  const [userReactions, setUserReactions] = useState(
+    () => summarizeReactions(note.reactions, currentVoter).mine,
+  );
+  // Re-sync the optimistic reaction state when the server data or voter changes.
+  const [reactionSource, setReactionSource] = useState({
+    reactions: note.reactions,
+    voter: currentVoter,
+  });
+  if (
+    reactionSource.reactions !== note.reactions ||
+    reactionSource.voter !== currentVoter
+  ) {
+    const summary = summarizeReactions(note.reactions, currentVoter);
+    setReactionSource({ reactions: note.reactions, voter: currentVoter });
+    setReactions(summary.counts);
+    setUserReactions(summary.mine);
+  }
   const [isCommenting, setIsCommenting] = useState(false);
   const [showResponses, setShowResponses] = useState(false);
   const [latestComment, setLatestComment] = useState<number | null>(null);
-  const { Note, isNoteLoading, isNoteNotFound } = useGetSingleNoteQuery(
-    note?.note_id,
-    performReload,
-  );
+  const {
+    Note,
+    isNoteLoading,
+    refetch: refetchNote,
+  } = useGetSingleNoteQuery(note?.note_id, threadRequested);
 
   const FormSchema = z.object({
     comment: z.string().min(1, 'Comment is required'),
@@ -63,36 +75,13 @@ const SingleNote = ({
       comment: '',
     },
   });
-  // Update user reactions whenever currentVoter changes
-  useEffect(() => {
-    const updatedUserReactions = note.reactions.reduce((acc, reaction) => {
-      if (reaction.voter === currentVoter) {
-        acc[reaction.type] = true;
-      }
-      return acc;
-    }, {});
 
-    const updatedReactionsCount = {
-      like: note.reactions.filter((reaction) => reaction.type === 'like')
-        .length,
-      thumbsup: note.reactions.filter(
-        (reaction) => reaction.type === 'thumbsup',
-      ).length,
-      thumbsdown: note.reactions.filter(
-        (reaction) => reaction.type === 'thumbsdown',
-      ).length,
-      rocket: note.reactions.filter((reaction) => reaction.type === 'rocket')
-        .length,
-    };
-    setUserReactions(updatedUserReactions);
-    setReactions(updatedReactionsCount);
-  }, [currentVoter, note.reactions]);
-
-  useEffect(() => {
-    if (Note && !isNoteLoading) {
-      setCurrentComments(Note.comments);
-    }
-  }, [Note, isNoteLoading]);
+  // Adopt freshly loaded comments once per loaded note result.
+  const [syncedNote, setSyncedNote] = useState(null);
+  if (Note && !isNoteLoading && Note !== syncedNote) {
+    setSyncedNote(Note);
+    setCurrentComments(Note.comments);
+  }
 
   const handleOpenLoginModal = () => {
     openModal(ModalType.LOGIN);
@@ -181,10 +170,8 @@ const SingleNote = ({
   };
 
   const handleRefetch = () => {
-    setPerformReload(true);
-    setTimeout(() => {
-      setPerformReload(false);
-    }, 100);
+    if (threadRequested) void refetchNote();
+    else setThreadRequested(true);
   };
 
   const saveComment: SubmitHandler<InputType> = async (data) => {
@@ -208,11 +195,6 @@ const SingleNote = ({
     }
   };
 
-  const noteContent = useMemo(
-    () => processContent(note.note_content),
-    [note.note_content],
-  );
-
   const reactionIcons = {
     like: '/svgs/reactions/heart.svg',
     thumbsup: '/svgs/reactions/thumb-up.svg',
@@ -226,15 +208,15 @@ const SingleNote = ({
     thumbsdown: '/svgs/reactions/thumb-down-filled.svg',
     rocket: '/svgs/reactions/rocket-filled.svg',
   };
-  if (isNoteNotFound) return <p>Note not found.</p>;
-
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-white/70 shadow-md">
       <div className="flex flex-col gap-3 p-5">
-        <Typography className="font-black" variant="h5">
+        <Typography className="font-black" component="h2" variant="h5">
           {note.note_title}
         </Typography>
-        {!!noteContent && <DisplayParsedContent content={noteContent} />}
+        {typeof note.note_content === 'string' && note.note_content && (
+          <Typography>{note.note_content}</Typography>
+        )}
         {!!note.note_note_tag && (
           <div className="flex flex-col gap-1">
             <p className="text-sm">Tags</p>
@@ -255,7 +237,10 @@ const SingleNote = ({
       <div className="bg-extra_gray flex items-center gap-5 px-5 py-1">
         <p className="text-sm">Submission Date:</p>
         <p className="text-sm">
-          {new Date(note.note_createdAt).toDateString()}
+          <DateValue value={note.note_createdAt} />
+          <NoteEditedDate
+            editedAt={Note ? Note.editedAt : note.note_editedAt}
+          />
         </p>
       </div>
       <div className="flex flex-col-reverse gap-5 p-5 md:flex-row">
@@ -268,6 +253,7 @@ const SingleNote = ({
             variant="outlined"
             bgcolor="transparent"
             handleClick={() => {
+              if (!showResponses) handleRefetch();
               setShowResponses(!showResponses);
               if (latestComment) {
                 setLatestComment(null);
@@ -275,7 +261,10 @@ const SingleNote = ({
             }}
           >
             {showResponses ? 'Hide' : 'View'} Responses (
-            {countTotalComments(currentComments)})
+            {Note
+              ? countTotalComments(currentComments)
+              : (note.responseCount ?? countTotalComments(currentComments))}
+            )
           </Button>
         </div>
         <div className="flex gap-5">

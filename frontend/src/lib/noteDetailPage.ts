@@ -1,0 +1,91 @@
+import { cache } from 'react';
+import type { Metadata } from 'next';
+import { getPublicDRep } from '@/services/requests/getPublicDRep';
+import {
+  getNoteDetail,
+  isNoteId,
+  type NoteDetail,
+} from '@/services/requests/getNoteDetail';
+import { profileDisplayName } from '@/lib/drepDisplay';
+import { noteAuthorFromDRep, type NoteAuthorProfile } from '@/lib/noteAuthor';
+import { siteTitle } from '@/lib/brandMetadata';
+import { publicOrigin } from '@/lib/publicMetadata';
+import { createTranslator } from 'next-intl';
+import type { Locale } from '@/constants/locales';
+import { getLocaleMessages } from '@/i18n/messages';
+
+export type NoteRouteParams = Promise<{
+  locale: string;
+  drepid: string;
+  noteid: string;
+}>;
+export const loadNoteDetailPage = cache(
+  async (
+    drepid: string,
+    noteid: string,
+  ): Promise<{ author: NoteAuthorProfile; opening: NoteDetail }> => {
+    const fallback: NoteAuthorProfile = {
+      id: drepid,
+      profileId: null,
+      name: profileDisplayName(null, drepid),
+    };
+    if (!isNoteId(noteid))
+      return { author: fallback, opening: { status: 'unavailable' } };
+    const result = await getPublicDRep(drepid);
+    if (result.status !== 'found')
+      return {
+        author: fallback,
+        opening: {
+          status: result.status === 'not-found' ? 'unavailable' : 'failed',
+        },
+      };
+    const author = noteAuthorFromDRep(drepid, result.drep);
+    if (!author)
+      return { author: fallback, opening: { status: 'unavailable' } };
+    return {
+      author,
+      opening: await getNoteDetail(
+        noteid,
+        author.profileId,
+        'omit',
+        AbortSignal.timeout(5000),
+      ),
+    };
+  },
+);
+export async function noteDetailMetadata(
+  locale: Locale,
+  drepid: string,
+  noteid: string,
+  result: NoteDetail,
+): Promise<Metadata> {
+  const t = createTranslator({
+    locale,
+    messages: await getLocaleMessages(locale),
+    namespace: 'noteDetail',
+  });
+  const readable =
+    result.status === 'readable' && result.note.visibility === 'everyone';
+  const title = readable ? result.note.title : t('note');
+  const description = t('source');
+  const canonical = `${publicOrigin()}/${encodeURIComponent(locale)}/dreps/${encodeURIComponent(drepid)}/notes/${encodeURIComponent(noteid)}`;
+  return {
+    title: { absolute: siteTitle(title) },
+    description,
+    alternates: { canonical },
+    robots: { index: readable, follow: true },
+    openGraph: {
+      title: siteTitle(title),
+      description,
+      url: canonical,
+      type: 'article',
+      images: [],
+    },
+    twitter: {
+      card: 'summary',
+      title: siteTitle(title),
+      description,
+      images: [],
+    },
+  };
+}

@@ -1,14 +1,7 @@
-import { Background } from '@/components/atoms/Background';
-import React from 'react';
+import { getTranslations } from 'next-intl/server';
+import { RouteSkeleton } from '@/components/ui/ShapedLoader';
 
-const Loading = () => {
-  return (
-    <div className="flex h-screen w-full items-center justify-center">
-      <Background>
-        <div className="loader"></div>
-      </Background>
-    </div>
-  );
-};
-
-export default Loading;
+export default async function Loading() {
+  const t = await getTranslations('system');
+  return <RouteSkeleton label={t('loadingPage')} shape="voter" />;
+}

@@ -1,0 +1,11 @@
+/* Decorative fixed artwork must not depend on post-hydration viewport state. */
+@media (max-width: 767px) {
+  .shell-background-art {
+    width: min(600px, 100vw);
+    height: min(600px, 100vw);
+    top: var(--art-mobile-top, auto) !important;
+    right: var(--art-mobile-right, auto) !important;
+    bottom: var(--art-mobile-bottom, auto) !important;
+    left: var(--art-mobile-left, auto) !important;
+  }
+}

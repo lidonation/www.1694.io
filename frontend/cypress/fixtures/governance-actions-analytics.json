@@ -1,0 +1,3190 @@
+{
+  "network": "mainnet",
+  "chainEpoch": 671,
+  "period": {
+    "from": 599,
+    "to": 671,
+    "requestedTo": 671,
+    "clamped": false,
+    "horizonSource": "chain"
+  },
+  "actions": {
+    "status": "complete",
+    "source": {
+      "name": "proposals / governance sync",
+      "latestEpoch": 671,
+      "readAt": "2026-12-04T04:30:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 507,
+    "reasons": [],
+    "data": {
+      "throughEpoch": 671,
+      "submitted": [
+        {
+          "epoch": 599,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 600,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 1
+            },
+            {
+              "type": "parameter-change",
+              "count": 1
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 601,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 1
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "epoch": 602,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 1
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 603,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 1
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 604,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 605,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 606,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 607,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 608,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 609,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 610,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 611,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 612,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 613,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 614,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 615,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 616,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 617,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 618,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 619,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 620,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 621,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 622,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 623,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 624,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 625,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 626,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 627,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 628,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 629,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 630,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 631,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 632,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 633,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 634,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 635,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 636,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 637,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 638,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 639,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 640,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 641,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 642,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 643,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 644,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 645,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 646,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 647,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 648,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 649,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 650,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 651,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 652,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 653,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 654,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 655,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 656,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 657,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 658,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 659,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 660,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 661,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 662,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 663,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 664,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 665,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 666,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 667,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 668,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 669,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 670,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "epoch": 671,
+          "types": [
+            {
+              "type": "treasury-withdrawal",
+              "count": 0
+            },
+            {
+              "type": "parameter-change",
+              "count": 0
+            },
+            {
+              "type": "hard-fork",
+              "count": 0
+            },
+            {
+              "type": "committee-update",
+              "count": 0
+            },
+            {
+              "type": "new-constitution",
+              "count": 0
+            },
+            {
+              "type": "no-confidence",
+              "count": 0
+            },
+            {
+              "type": "info",
+              "count": 0
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "treasury-withdrawal",
+          "submitted": 3,
+          "enacted": 2,
+          "expired": 0,
+          "dropped": 0,
+          "live": 1
+        },
+        {
+          "type": "parameter-change",
+          "submitted": 2,
+          "enacted": 1,
+          "expired": 0,
+          "dropped": 0,
+          "live": 1
+        },
+        {
+          "type": "hard-fork",
+          "submitted": 0,
+          "enacted": 0,
+          "expired": 0,
+          "dropped": 0,
+          "live": 0
+        },
+        {
+          "type": "committee-update",
+          "submitted": 0,
+          "enacted": 0,
+          "expired": 0,
+          "dropped": 0,
+          "live": 0
+        },
+        {
+          "type": "new-constitution",
+          "submitted": 0,
+          "enacted": 0,
+          "expired": 0,
+          "dropped": 0,
+          "live": 0
+        },
+        {
+          "type": "no-confidence",
+          "submitted": 0,
+          "enacted": 0,
+          "expired": 0,
+          "dropped": 0,
+          "live": 0
+        },
+        {
+          "type": "info",
+          "submitted": 1,
+          "enacted": 0,
+          "expired": 1,
+          "dropped": 0,
+          "live": 0
+        }
+      ],
+      "inVoting": [
+        {
+          "epoch": 599,
+          "count": 3
+        },
+        {
+          "epoch": 600,
+          "count": 3
+        },
+        {
+          "epoch": 601,
+          "count": 3
+        },
+        {
+          "epoch": 602,
+          "count": 3
+        },
+        {
+          "epoch": 603,
+          "count": 3
+        },
+        {
+          "epoch": 604,
+          "count": 3
+        },
+        {
+          "epoch": 605,
+          "count": 3
+        },
+        {
+          "epoch": 606,
+          "count": 3
+        },
+        {
+          "epoch": 607,
+          "count": 3
+        },
+        {
+          "epoch": 608,
+          "count": 3
+        },
+        {
+          "epoch": 609,
+          "count": 3
+        },
+        {
+          "epoch": 610,
+          "count": 2
+        },
+        {
+          "epoch": 611,
+          "count": 2
+        },
+        {
+          "epoch": 612,
+          "count": 2
+        },
+        {
+          "epoch": 613,
+          "count": 2
+        },
+        {
+          "epoch": 614,
+          "count": 2
+        },
+        {
+          "epoch": 615,
+          "count": 2
+        },
+        {
+          "epoch": 616,
+          "count": 2
+        },
+        {
+          "epoch": 617,
+          "count": 2
+        },
+        {
+          "epoch": 618,
+          "count": 2
+        },
+        {
+          "epoch": 619,
+          "count": 2
+        },
+        {
+          "epoch": 620,
+          "count": 2
+        },
+        {
+          "epoch": 621,
+          "count": 2
+        },
+        {
+          "epoch": 622,
+          "count": 2
+        },
+        {
+          "epoch": 623,
+          "count": 2
+        },
+        {
+          "epoch": 624,
+          "count": 2
+        },
+        {
+          "epoch": 625,
+          "count": 2
+        },
+        {
+          "epoch": 626,
+          "count": 2
+        },
+        {
+          "epoch": 627,
+          "count": 2
+        },
+        {
+          "epoch": 628,
+          "count": 2
+        },
+        {
+          "epoch": 629,
+          "count": 2
+        },
+        {
+          "epoch": 630,
+          "count": 2
+        },
+        {
+          "epoch": 631,
+          "count": 2
+        },
+        {
+          "epoch": 632,
+          "count": 2
+        },
+        {
+          "epoch": 633,
+          "count": 2
+        },
+        {
+          "epoch": 634,
+          "count": 2
+        },
+        {
+          "epoch": 635,
+          "count": 2
+        },
+        {
+          "epoch": 636,
+          "count": 2
+        },
+        {
+          "epoch": 637,
+          "count": 2
+        },
+        {
+          "epoch": 638,
+          "count": 2
+        },
+        {
+          "epoch": 639,
+          "count": 2
+        },
+        {
+          "epoch": 640,
+          "count": 2
+        },
+        {
+          "epoch": 641,
+          "count": 2
+        },
+        {
+          "epoch": 642,
+          "count": 2
+        },
+        {
+          "epoch": 643,
+          "count": 2
+        },
+        {
+          "epoch": 644,
+          "count": 2
+        },
+        {
+          "epoch": 645,
+          "count": 2
+        },
+        {
+          "epoch": 646,
+          "count": 2
+        },
+        {
+          "epoch": 647,
+          "count": 2
+        },
+        {
+          "epoch": 648,
+          "count": 2
+        },
+        {
+          "epoch": 649,
+          "count": 2
+        },
+        {
+          "epoch": 650,
+          "count": 2
+        },
+        {
+          "epoch": 651,
+          "count": 2
+        },
+        {
+          "epoch": 652,
+          "count": 2
+        },
+        {
+          "epoch": 653,
+          "count": 2
+        },
+        {
+          "epoch": 654,
+          "count": 2
+        },
+        {
+          "epoch": 655,
+          "count": 2
+        },
+        {
+          "epoch": 656,
+          "count": 2
+        },
+        {
+          "epoch": 657,
+          "count": 2
+        },
+        {
+          "epoch": 658,
+          "count": 2
+        },
+        {
+          "epoch": 659,
+          "count": 2
+        },
+        {
+          "epoch": 660,
+          "count": 2
+        },
+        {
+          "epoch": 661,
+          "count": 2
+        },
+        {
+          "epoch": 662,
+          "count": 2
+        },
+        {
+          "epoch": 663,
+          "count": 2
+        },
+        {
+          "epoch": 664,
+          "count": 2
+        },
+        {
+          "epoch": 665,
+          "count": 2
+        },
+        {
+          "epoch": 666,
+          "count": 2
+        },
+        {
+          "epoch": 667,
+          "count": 2
+        },
+        {
+          "epoch": 668,
+          "count": 2
+        },
+        {
+          "epoch": 669,
+          "count": 2
+        },
+        {
+          "epoch": 670,
+          "count": 2
+        },
+        {
+          "epoch": 671,
+          "count": 2
+        }
+      ],
+      "timing": {
+        "actions": [
+          {
+            "actionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+            "type": "treasury-withdrawal",
+            "submittedEpoch": 600,
+            "ratifiedEpoch": 607,
+            "enactedEpoch": 608,
+            "epochsToRatification": 7,
+            "epochsToEnactment": 8
+          },
+          {
+            "actionId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#0",
+            "type": "treasury-withdrawal",
+            "submittedEpoch": 601,
+            "ratifiedEpoch": 607,
+            "enactedEpoch": 608,
+            "epochsToRatification": 6,
+            "epochsToEnactment": 7
+          },
+          {
+            "actionId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc#0",
+            "type": "parameter-change",
+            "submittedEpoch": 600,
+            "ratifiedEpoch": 609,
+            "enactedEpoch": 610,
+            "epochsToRatification": 9,
+            "epochsToEnactment": 10
+          }
+        ],
+        "overall": {
+          "count": 3,
+          "epochsToRatification": 7,
+          "epochsToEnactment": 8
+        },
+        "byType": [
+          {
+            "type": "treasury-withdrawal",
+            "canEnact": true,
+            "count": 2,
+            "epochsToRatification": 6.5,
+            "epochsToEnactment": 7.5
+          },
+          {
+            "type": "parameter-change",
+            "canEnact": true,
+            "count": 1,
+            "epochsToRatification": 9,
+            "epochsToEnactment": 10
+          },
+          {
+            "type": "hard-fork",
+            "canEnact": true,
+            "count": 0,
+            "epochsToRatification": null,
+            "epochsToEnactment": null
+          },
+          {
+            "type": "committee-update",
+            "canEnact": true,
+            "count": 0,
+            "epochsToRatification": null,
+            "epochsToEnactment": null
+          },
+          {
+            "type": "new-constitution",
+            "canEnact": true,
+            "count": 0,
+            "epochsToRatification": null,
+            "epochsToEnactment": null
+          },
+          {
+            "type": "no-confidence",
+            "canEnact": true,
+            "count": 0,
+            "epochsToRatification": null,
+            "epochsToEnactment": null
+          },
+          {
+            "type": "info",
+            "canEnact": false,
+            "count": 0,
+            "epochsToRatification": null,
+            "epochsToEnactment": null
+          }
+        ]
+      },
+      "keyFigures": {
+        "submittedInPeriod": 6,
+        "submittedSince507": 164,
+        "inVotingNow": 2,
+        "treasuryWithdrawalsInVotingNow": 1,
+        "nowEpoch": 671,
+        "enactedInPeriod": 3,
+        "votingClosedInPeriod": 4,
+        "medianEpochsToEnactment": 8
+      }
+    }
+  },
+  "depositsLocked": {
+    "status": "complete",
+    "source": {
+      "name": "db-sync / treasury history",
+      "latestEpoch": 671,
+      "readAt": "2026-12-04T04:30:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 507,
+    "reasons": [],
+    "data": [
+      {
+        "epoch": 599,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 600,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 601,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 602,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 603,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 604,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 605,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 606,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 607,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 608,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 609,
+        "amount": "400000000000"
+      },
+      {
+        "epoch": 610,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 611,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 612,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 613,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 614,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 615,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 616,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 617,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 618,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 619,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 620,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 621,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 622,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 623,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 624,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 625,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 626,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 627,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 628,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 629,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 630,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 631,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 632,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 633,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 634,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 635,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 636,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 637,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 638,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 639,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 640,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 641,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 642,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 643,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 644,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 645,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 646,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 647,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 648,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 649,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 650,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 651,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 652,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 653,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 654,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 655,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 656,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 657,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 658,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 659,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 660,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 661,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 662,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 663,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 664,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 665,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 666,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 667,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 668,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 669,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 670,
+        "amount": "200000000000"
+      },
+      {
+        "epoch": 671,
+        "amount": "200000000000"
+      }
+    ]
+  }
+}

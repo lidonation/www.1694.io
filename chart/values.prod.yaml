@@ -1,12 +1,10 @@
+# Never apply the Preview blanket exclusion to production.
+searchIndexing: page
+
 namespace: voltaire
 
 cardanoApi:
   network: mainnet
-
-# The mainnet relays. Preview's are in chart/values.yaml.
-queue:
-  nodeSocket:
-    host: lidolovelace-cardano-relay-1-service.lidolovelace.svc.cluster.local
 
 ingress:
   hosts:
@@ -41,23 +39,6 @@ cnpg:
   migration:
     sourceDatabase: "1694_mainnet"
     sourceUser: "voltaire"
-
-governanceIndexer:
-  image:
-    tag: latest   # mutable — always points to latest main build
-    sha: ""       # set at deploy time: --set governanceIndexer.image.sha=$CI_COMMIT_SHORT_SHA
-  networkMagic: "764824073"
-  maxConcurrentWorkers: "16"
-  # DATABASE_URL is injected from www-1694-global-secrets (key: DATABASE_URL),
-  # set at deploy time via the global_env file and never committed. Expected
-  # format: postgres://voltaire:<password>@www-1694-cnpg-pooler:5432/1694_mainnet
-  resources:
-    requests:
-      cpu: 200m
-      memory: 512Mi
-    limits:
-      memory: 2048Mi
-      cpu: 1000m
 
 # Shared route hostnames match the currently deployed frontend/API.
 gateway:

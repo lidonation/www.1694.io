@@ -1,0 +1,43 @@
+import {
+  EntityTieRequestsController,
+  ReviewActionTiesController,
+} from './action-ties.controller';
+import { ActionTiesService } from './action-ties.service';
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { EntityReviewerPolicy } from '../auth/entity-reviewer.policy';
+import { EntityReviewerGuard } from '../auth/guards/entity-reviewer.guard';
+import { GatewayActionsModule } from '../governance/gateway-actions.module';
+import { EntityLookupController } from './entity-lookup.controller';
+import { EntityLookupService } from './entity-lookup.service';
+import { EntityMergeController } from './entity-merge.controller';
+import { EntityMergeService } from './entity-merge.service';
+import { EntityReviewController } from './entity-review.controller';
+import { EntityReviewService } from './entity-review.service';
+import { EntityReviewWriter } from './entity-review.writer';
+import { ReviewQueuesController } from './review-queues.controller';
+import { ReviewQueuesService } from './review-queues.service';
+
+@Module({
+  imports: [ConfigModule, GatewayActionsModule],
+  controllers: [
+    EntityTieRequestsController,
+    ReviewActionTiesController,
+    EntityReviewController,
+    EntityLookupController,
+    EntityMergeController,
+    ReviewQueuesController,
+  ],
+  providers: [
+    ActionTiesService,
+    EntityReviewerPolicy,
+    EntityReviewerGuard,
+    EntityReviewService,
+    EntityLookupService,
+    EntityMergeService,
+    EntityReviewWriter,
+    ReviewQueuesService,
+  ],
+  exports: [EntityReviewerGuard, EntityReviewerPolicy, EntityReviewWriter],
+})
+export class EntityReviewModule {}

@@ -1,0 +1,1936 @@
+{
+  "groups": [
+    {
+      "slug": "intersect",
+      "name": "Intersect",
+      "position": 0,
+      "kind": "MBO",
+      "kindLabel": "Member-based organisation",
+      "fundingModel": "per-proposal",
+      "description": "Member-based organisation facilitating the Cardano budget process. 1694.io shows the record and does not run the process.",
+      "logo": {
+        "light": "/images/funding-groups/intersect-0.png",
+        "dark": "/images/funding-groups/intersect-1.png",
+        "icon": null,
+        "sources": [
+          "https://intersectmbo.org/wp-content/uploads/2026/01/Logo.png",
+          "https://intersectmbo.org/wp-content/uploads/2026/01/Logo-1.png"
+        ],
+        "fetchedAt": "2026-12-02",
+        "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+        "lightTreatment": "Official light version on light tile",
+        "darkTreatment": "Official dark version on dark tile"
+      },
+      "participation": {
+        "label": "Take part at Intersect",
+        "url": "https://hydra-voting.intersectmbo.org/"
+      },
+      "relatedOrganisation": null,
+      "filters": [
+        {
+          "key": "categories",
+          "label": "Category",
+          "values": [
+            {
+              "value": "Core",
+              "label": "Core"
+            },
+            {
+              "value": "Research",
+              "label": "Research"
+            },
+            {
+              "value": "Governance Support",
+              "label": "Governance Support"
+            },
+            {
+              "value": "Marketing & Innovation",
+              "label": "Marketing & Innovation"
+            },
+            {
+              "value": "None of these",
+              "label": "None of these"
+            }
+          ]
+        },
+        {
+          "key": "committees",
+          "label": "Committee",
+          "values": [
+            {
+              "value": "Marketing Committee",
+              "label": "Marketing Committee"
+            },
+            {
+              "value": "Open Source Committee",
+              "label": "Open Source Committee"
+            },
+            {
+              "value": "Technical Steering Committee",
+              "label": "Technical Steering Committee"
+            },
+            {
+              "value": "Membership & Community Committee",
+              "label": "Membership & Community Committee"
+            },
+            {
+              "value": "Product Committee",
+              "label": "Product Committee"
+            },
+            {
+              "value": "Civics Committee",
+              "label": "Civics Committee"
+            },
+            {
+              "value": "Intersect Steering Committee",
+              "label": "Intersect Steering Committee Election"
+            },
+            {
+              "value": "Intersect Board",
+              "label": "Intersect Board"
+            },
+            {
+              "value": "Growth and Marketing Committee",
+              "label": "Growth and Marketing Committee"
+            },
+            {
+              "value": "Cardano Budget Committee",
+              "label": "Cardano Budget Committee"
+            },
+            {
+              "value": "None",
+              "label": "None"
+            }
+          ]
+        }
+      ],
+      "mechanism": {
+        "kind": "drep-poll",
+        "title": "DRep poll",
+        "how": "DReps signal with voting power; the threshold is held per cycle.",
+        "passed": "The cycle’s threshold of participating DRep stake.",
+        "recordedAt": [
+          {
+            "label": "Participation and voting",
+            "url": "https://hydra-voting.intersectmbo.org/"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "key": "koios",
+          "label": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.koios"]
+        },
+        {
+          "key": "sundae",
+          "label": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19",
+          "parts": ["research.sundae"]
+        },
+        {
+          "key": "anchor",
+          "label": "Governance action metadata anchor (CIP-108 JSON) as stored on chain and resolved by Koios",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.anchor"]
+        },
+        {
+          "key": "ix_info_2025",
+          "label": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+          "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_info_2025"]
+        },
+        {
+          "key": "ix_framework_2026",
+          "label": "Info Action: Cardano Budget Process Framework (facilitated by Intersect)",
+          "url": "https://gov.tools/outcomes/governance_actions/e9693ed6b6465b2b46daaf641486a12b4b29460816b4b5967b9d98897b0598fa#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_framework_2026"]
+        },
+        {
+          "key": "ix_timeline_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - timeline",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-timeline",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_timeline_2026"]
+        },
+        {
+          "key": "ix_results_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - Final Audited Results",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-final-audited-results",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_results_2026"]
+        },
+        {
+          "key": "ix_process_2026",
+          "label": "Intersect knowledge base: 2026 Cardano Budget Process",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2026"]
+        },
+        {
+          "key": "ix_process_2025",
+          "label": "Intersect knowledge base (archived): Cardano Budget Process (2025)",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/cardano-budget-submission/cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2025"]
+        },
+        {
+          "key": "ix_admin",
+          "label": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_admin"]
+        },
+        {
+          "key": "pragma_site",
+          "label": "PRAGMA website: home, About, Members, Amaru project page",
+          "url": "https://pragma.io/about",
+          "readAt": "2026-11-19",
+          "parts": ["research.pragma_site"]
+        },
+        {
+          "key": "amaru_treasury_repo",
+          "label": "pragma-org/amaru-treasury repository (contract, README, spending journal)",
+          "url": "https://github.com/pragma-org/amaru-treasury",
+          "readAt": "2026-11-19",
+          "parts": ["research.amaru_treasury_repo"]
+        },
+        {
+          "key": "cbdao_site",
+          "label": "Cardano Builder DAO website",
+          "url": "https://buildingoncardano.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_site"]
+        },
+        {
+          "key": "cbdao_tw2_anchor",
+          "label": "Metadata of the expired treasury withdrawal \"Cardano Builder DAO\" (20M ada), CB DAO Track Record section",
+          "url": "https://gov.tools/outcomes/governance_actions/4b7abfa70d98858750c50cd651d54c2955303b5410b34f40eb259f2fffc7c939#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_tw2_anchor"]
+        },
+        {
+          "key": "cbdao_kpi",
+          "label": "Cardano Builder DAO KPI Dashboard",
+          "url": "https://cbdao.taptools.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_kpi"]
+        },
+        {
+          "key": "ag_prime_page",
+          "label": "AlphaGrowth: PRIME proposal page (dated June 2026)",
+          "url": "https://alphagrowth.io/cardano-prime/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ag_prime_page"]
+        },
+        {
+          "key": "spec09",
+          "label": "Budget proposals spec, approved decisions 27–40",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/release/2.0.0/docs/specs/ui-ux/09-budget-proposals.md",
+          "readAt": "2026-12-02",
+          "parts": ["identity", "logos", "cycles", "filters", "mechanism"]
+        },
+        {
+          "key": "amaru_treasury",
+          "label": "Amaru treasury and maintainer committee",
+          "url": "https://amaru.global/treasury/",
+          "readAt": "2026-11-21",
+          "parts": ["description", "mechanism", "dates"]
+        },
+        {
+          "key": "pragma",
+          "label": "PRAGMA",
+          "url": "https://pragma.io/",
+          "readAt": "2026-11-21",
+          "parts": ["relatedOrganisation"]
+        },
+        {
+          "key": "existing-filters",
+          "label": "Existing proposal filter values",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/577ebf7a/frontend/src/components/molecules/ProposalFilter.tsx",
+          "readAt": "2026-12-02",
+          "parts": ["filters"]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "*",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Approved specification; original research retained separately with its field-level marks."
+        },
+        {
+          "path": "logo",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Official files fetched intact on 2026-12-02; permission and theme treatments from spec09."
+        },
+        {
+          "path": "filters",
+          "mark": "verified",
+          "sources": ["existing-filters"],
+          "note": "Existing URL keys and values; no upstream or category taxonomy invented."
+        }
+      ],
+      "reportedFigures": [
+        {
+          "metric": "budgets_administered",
+          "value": "55+",
+          "sourceName": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "mark": "reported",
+          "note": "Animated counters on Intersect's services page, undated."
+        },
+        {
+          "metric": "ada_returned_to_treasury",
+          "value": "21M+",
+          "sourceName": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "mark": "reported",
+          "note": "Animated counters on Intersect's services page, undated."
+        },
+        {
+          "metric": "ada_administered",
+          "value": "600M+",
+          "sourceName": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "mark": "reported",
+          "note": "Animated counters on Intersect's services page, undated."
+        }
+      ],
+      "officialUrl": "https://intersectmbo.org/",
+      "identitySource": {
+        "url": "https://intersectmbo.org/budget-administration-services/",
+        "readAt": "2026-11-19",
+        "note": "Identity from retained researched source; not a new live verification."
+      },
+      "aliases": [],
+      "relationships": [],
+      "fundingModelReason": null,
+      "fundingRoles": {
+        "recipient": {
+          "status": "unresolved",
+          "reason": "Own-project recipient evidence has not been reviewed; a process or treasury allocation does not establish this role."
+        },
+        "administrator": {
+          "status": "confirmed",
+          "evidence": [
+            {
+              "url": "https://intersectmbo.org/budget-administration-services/",
+              "readAt": "2026-11-19",
+              "note": "Retained research identifies administration of this programme for other recipients; not evidence of own-project recipient income."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "amaru",
+      "name": "Amaru",
+      "position": 1,
+      "kind": "Group",
+      "kindLabel": "Open-source project",
+      "fundingModel": "per-proposal",
+      "description": "Amaru is an open-source Cardano node written in Rust. The Amaru maintainer committee submits its treasury actions and administers the funds: each year’s budget goes on chain as its own treasury withdrawal. 1694.io shows the record and does not run the process.",
+      "logo": {
+        "light": "/images/funding-groups/amaru-0.svg",
+        "dark": "/images/funding-groups/amaru-1.svg",
+        "icon": "/images/funding-groups/amaru-2.svg",
+        "sources": [
+          "https://amaru.global/_astro/logo-light.C5lipD4m.svg",
+          "https://amaru.global/_astro/logo-dark.De0RyNtz.svg",
+          "https://amaru.global/layout/logo-icon.svg"
+        ],
+        "fetchedAt": "2026-12-02",
+        "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+        "lightTreatment": "Official light version on light tile",
+        "darkTreatment": "Official dark version on dark tile"
+      },
+      "participation": null,
+      "relatedOrganisation": {
+        "name": "PRAGMA",
+        "relation": "A project of",
+        "url": "https://pragma.io/"
+      },
+      "filters": [],
+      "mechanism": {
+        "kind": "committee",
+        "title": "How Amaru decided",
+        "how": "The Amaru maintainer committee writes the budget and directly administers its funds. A scope owner pays a contributor with a second scope owner’s approval; contingency needs all scope owners. No application window or DRep poll. PRAGMA’s five members are Blink Labs, Cardano Foundation, dcSpark, Sundae Labs and TxPipe.",
+        "passed": "A second scope owner approves a disbursement; contingency needs all scope owners under the published treasury rules.",
+        "recordedAt": [
+          {
+            "label": "Amaru treasury",
+            "url": "https://amaru.global/treasury/"
+          },
+          {
+            "label": "Treasury spending journal",
+            "url": "https://github.com/pragma-org/amaru-treasury"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "key": "koios",
+          "label": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.koios"]
+        },
+        {
+          "key": "sundae",
+          "label": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19",
+          "parts": ["research.sundae"]
+        },
+        {
+          "key": "anchor",
+          "label": "Governance action metadata anchor (CIP-108 JSON) as stored on chain and resolved by Koios",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.anchor"]
+        },
+        {
+          "key": "ix_info_2025",
+          "label": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+          "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_info_2025"]
+        },
+        {
+          "key": "ix_framework_2026",
+          "label": "Info Action: Cardano Budget Process Framework (facilitated by Intersect)",
+          "url": "https://gov.tools/outcomes/governance_actions/e9693ed6b6465b2b46daaf641486a12b4b29460816b4b5967b9d98897b0598fa#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_framework_2026"]
+        },
+        {
+          "key": "ix_timeline_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - timeline",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-timeline",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_timeline_2026"]
+        },
+        {
+          "key": "ix_results_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - Final Audited Results",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-final-audited-results",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_results_2026"]
+        },
+        {
+          "key": "ix_process_2026",
+          "label": "Intersect knowledge base: 2026 Cardano Budget Process",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2026"]
+        },
+        {
+          "key": "ix_process_2025",
+          "label": "Intersect knowledge base (archived): Cardano Budget Process (2025)",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/cardano-budget-submission/cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2025"]
+        },
+        {
+          "key": "ix_admin",
+          "label": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_admin"]
+        },
+        {
+          "key": "pragma_site",
+          "label": "PRAGMA website: home, About, Members, Amaru project page",
+          "url": "https://pragma.io/about",
+          "readAt": "2026-11-19",
+          "parts": ["research.pragma_site"]
+        },
+        {
+          "key": "amaru_treasury_repo",
+          "label": "pragma-org/amaru-treasury repository (contract, README, spending journal)",
+          "url": "https://github.com/pragma-org/amaru-treasury",
+          "readAt": "2026-11-19",
+          "parts": ["research.amaru_treasury_repo"]
+        },
+        {
+          "key": "cbdao_site",
+          "label": "Cardano Builder DAO website",
+          "url": "https://buildingoncardano.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_site"]
+        },
+        {
+          "key": "cbdao_tw2_anchor",
+          "label": "Metadata of the expired treasury withdrawal \"Cardano Builder DAO\" (20M ada), CB DAO Track Record section",
+          "url": "https://gov.tools/outcomes/governance_actions/4b7abfa70d98858750c50cd651d54c2955303b5410b34f40eb259f2fffc7c939#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_tw2_anchor"]
+        },
+        {
+          "key": "cbdao_kpi",
+          "label": "Cardano Builder DAO KPI Dashboard",
+          "url": "https://cbdao.taptools.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_kpi"]
+        },
+        {
+          "key": "ag_prime_page",
+          "label": "AlphaGrowth: PRIME proposal page (dated June 2026)",
+          "url": "https://alphagrowth.io/cardano-prime/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ag_prime_page"]
+        },
+        {
+          "key": "spec09",
+          "label": "Budget proposals spec, approved decisions 27–40",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/release/2.0.0/docs/specs/ui-ux/09-budget-proposals.md",
+          "readAt": "2026-12-02",
+          "parts": ["identity", "logos", "cycles", "filters", "mechanism"]
+        },
+        {
+          "key": "amaru_treasury",
+          "label": "Amaru treasury and maintainer committee",
+          "url": "https://amaru.global/treasury/",
+          "readAt": "2026-11-21",
+          "parts": ["description", "mechanism", "dates"]
+        },
+        {
+          "key": "pragma",
+          "label": "PRAGMA",
+          "url": "https://pragma.io/",
+          "readAt": "2026-11-21",
+          "parts": ["relatedOrganisation"]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "*",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Approved specification; original research retained separately with its field-level marks."
+        },
+        {
+          "path": "logo",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Official files fetched intact on 2026-12-02; permission and theme treatments from spec09."
+        },
+        {
+          "path": "participation",
+          "mark": "unknown",
+          "sources": ["spec09"],
+          "note": "No application or participation page found. Do not invent a link."
+        }
+      ],
+      "reportedFigures": [],
+      "officialUrl": "https://amaru.global/",
+      "identitySource": {
+        "url": "https://amaru.global/treasury/",
+        "readAt": "2026-11-21",
+        "note": "Identity from retained researched source; not a new live verification."
+      },
+      "aliases": ["Amaru node"],
+      "relationships": [
+        {
+          "type": "project-of",
+          "groupSlug": "pragma",
+          "url": "https://pragma.io/",
+          "source": {
+            "url": "https://pragma.io/",
+            "readAt": "2026-11-21",
+            "note": "Amaru is a project of PRAGMA; relationship conveys no funding attribution."
+          }
+        }
+      ],
+      "fundingModelReason": null,
+      "fundingRoles": {
+        "recipient": {
+          "status": "unresolved",
+          "reason": "Own-project recipient evidence has not been reviewed; a process or treasury allocation does not establish this role."
+        },
+        "administrator": {
+          "status": "unresolved",
+          "reason": "Amaru role mapping remains unverified; its committee administering its own funds is not proof of redistribution."
+        }
+      }
+    },
+    {
+      "slug": "cardano-builder-dao",
+      "name": "Cardano Builder DAO",
+      "position": 2,
+      "kind": "DAO",
+      "kindLabel": "DAO",
+      "fundingModel": "lump-sum",
+      "description": "A member DAO that funds member projects through semi-annual funding polls. 1694.io shows the record and does not run the process.",
+      "logo": {
+        "light": "/images/funding-groups/cardano-builder-dao-0.webp",
+        "dark": "/images/funding-groups/cardano-builder-dao-0.webp",
+        "icon": "/images/funding-groups/cardano-builder-dao-2.webp",
+        "sources": [
+          "https://buildingoncardano.io/images/cbdaoLogo.webp",
+          "https://buildingoncardano.io/images/cbdaoLogo.webp",
+          "https://buildingoncardano.io/images/cbdaoIcon.webp"
+        ],
+        "fetchedAt": "2026-12-02",
+        "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+        "lightTreatment": "Official white file on fixed dark neutral plate",
+        "darkTreatment": "Official white file on fixed dark neutral plate"
+      },
+      "participation": {
+        "label": "Member portal on Clarity",
+        "url": "https://www.clarity.vote/organizations/cardano/CBDAORound2"
+      },
+      "relatedOrganisation": null,
+      "filters": [],
+      "mechanism": {
+        "kind": "dao-member-vote",
+        "title": "DAO member vote",
+        "how": "One member, one vote. Members review funding requests.",
+        "passed": "51% of all members approve release of a round.",
+        "recordedAt": [
+          {
+            "label": "Member Portal",
+            "url": "https://www.clarity.vote/organizations/cardano/CBDAORound2"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "key": "koios",
+          "label": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.koios"]
+        },
+        {
+          "key": "sundae",
+          "label": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19",
+          "parts": ["research.sundae"]
+        },
+        {
+          "key": "anchor",
+          "label": "Governance action metadata anchor (CIP-108 JSON) as stored on chain and resolved by Koios",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.anchor"]
+        },
+        {
+          "key": "ix_info_2025",
+          "label": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+          "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_info_2025"]
+        },
+        {
+          "key": "ix_framework_2026",
+          "label": "Info Action: Cardano Budget Process Framework (facilitated by Intersect)",
+          "url": "https://gov.tools/outcomes/governance_actions/e9693ed6b6465b2b46daaf641486a12b4b29460816b4b5967b9d98897b0598fa#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_framework_2026"]
+        },
+        {
+          "key": "ix_timeline_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - timeline",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-timeline",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_timeline_2026"]
+        },
+        {
+          "key": "ix_results_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - Final Audited Results",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-final-audited-results",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_results_2026"]
+        },
+        {
+          "key": "ix_process_2026",
+          "label": "Intersect knowledge base: 2026 Cardano Budget Process",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2026"]
+        },
+        {
+          "key": "ix_process_2025",
+          "label": "Intersect knowledge base (archived): Cardano Budget Process (2025)",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/cardano-budget-submission/cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2025"]
+        },
+        {
+          "key": "ix_admin",
+          "label": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_admin"]
+        },
+        {
+          "key": "pragma_site",
+          "label": "PRAGMA website: home, About, Members, Amaru project page",
+          "url": "https://pragma.io/about",
+          "readAt": "2026-11-19",
+          "parts": ["research.pragma_site"]
+        },
+        {
+          "key": "amaru_treasury_repo",
+          "label": "pragma-org/amaru-treasury repository (contract, README, spending journal)",
+          "url": "https://github.com/pragma-org/amaru-treasury",
+          "readAt": "2026-11-19",
+          "parts": ["research.amaru_treasury_repo"]
+        },
+        {
+          "key": "cbdao_site",
+          "label": "Cardano Builder DAO website",
+          "url": "https://buildingoncardano.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_site"]
+        },
+        {
+          "key": "cbdao_tw2_anchor",
+          "label": "Metadata of the expired treasury withdrawal \"Cardano Builder DAO\" (20M ada), CB DAO Track Record section",
+          "url": "https://gov.tools/outcomes/governance_actions/4b7abfa70d98858750c50cd651d54c2955303b5410b34f40eb259f2fffc7c939#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_tw2_anchor"]
+        },
+        {
+          "key": "cbdao_kpi",
+          "label": "Cardano Builder DAO KPI Dashboard",
+          "url": "https://cbdao.taptools.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_kpi"]
+        },
+        {
+          "key": "ag_prime_page",
+          "label": "AlphaGrowth: PRIME proposal page (dated June 2026)",
+          "url": "https://alphagrowth.io/cardano-prime/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ag_prime_page"]
+        },
+        {
+          "key": "spec09",
+          "label": "Budget proposals spec, approved decisions 27–40",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/release/2.0.0/docs/specs/ui-ux/09-budget-proposals.md",
+          "readAt": "2026-12-02",
+          "parts": ["identity", "logos", "cycles", "filters", "mechanism"]
+        },
+        {
+          "key": "amaru_treasury",
+          "label": "Amaru treasury and maintainer committee",
+          "url": "https://amaru.global/treasury/",
+          "readAt": "2026-11-21",
+          "parts": ["description", "mechanism", "dates"]
+        },
+        {
+          "key": "pragma",
+          "label": "PRAGMA",
+          "url": "https://pragma.io/",
+          "readAt": "2026-11-21",
+          "parts": ["relatedOrganisation"]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "*",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Approved specification; original research retained separately with its field-level marks."
+        },
+        {
+          "path": "logo",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Official files fetched intact on 2026-12-02; permission and theme treatments from spec09."
+        }
+      ],
+      "reportedFigures": [
+        {
+          "metric": "distributed",
+          "value": "11.1 M ADA across 34 proposals",
+          "sourceName": "Metadata of the expired treasury withdrawal \"Cardano Builder DAO\" (20M ada), CB DAO Track Record section",
+          "url": "https://gov.tools/outcomes/governance_actions/4b7abfa70d98858750c50cd651d54c2955303b5410b34f40eb259f2fffc7c939#0",
+          "readAt": "2026-11-19",
+          "mark": "reported",
+          "note": "Published by the group, not reconciled to chain figures."
+        },
+        {
+          "metric": "projects",
+          "value": "29 projects, 18 funded",
+          "sourceName": "Cardano Builder DAO KPI Dashboard",
+          "url": "https://cbdao.taptools.io/",
+          "readAt": "2026-11-19",
+          "mark": "reported",
+          "note": "Header appears to cover one round only; not explained on the page. Do not equate projects with payment outputs."
+        }
+      ],
+      "officialUrl": "https://buildingoncardano.io/",
+      "identitySource": {
+        "url": "https://buildingoncardano.io/",
+        "readAt": "2026-11-19",
+        "note": "Identity from retained researched source; not a new live verification."
+      },
+      "aliases": ["Building on Cardano", "Builder DAO"],
+      "relationships": [],
+      "fundingModelReason": null,
+      "fundingRoles": {
+        "recipient": {
+          "status": "unresolved",
+          "reason": "Own-project recipient evidence has not been reviewed; a process or treasury allocation does not establish this role."
+        },
+        "administrator": {
+          "status": "confirmed",
+          "evidence": [
+            {
+              "url": "https://buildingoncardano.io/",
+              "readAt": "2026-11-19",
+              "note": "Retained research identifies administration of this programme for other recipients; not evidence of own-project recipient income."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "alphagrowth",
+      "name": "AlphaGrowth",
+      "position": 3,
+      "kind": "Group",
+      "kindLabel": "Company running a programme",
+      "fundingModel": "lump-sum",
+      "description": "A company running Cardano PRIME, with recommendations reviewed by a five-member Operating Group. 1694.io shows the record and does not run the process.",
+      "logo": {
+        "light": "/images/funding-groups/alphagrowth-0.svg",
+        "dark": "/images/funding-groups/alphagrowth-0.svg",
+        "icon": null,
+        "sources": [
+          "https://alphagrowth.io/branding/header-logo-9b1f283b891757f2d8096e01bed5fd37.svg"
+        ],
+        "fetchedAt": "2026-12-02",
+        "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+        "lightTreatment": "Official white file on fixed dark neutral plate",
+        "darkTreatment": "Official white file on fixed dark neutral plate"
+      },
+      "participation": null,
+      "relatedOrganisation": null,
+      "filters": [],
+      "mechanism": {
+        "kind": "operating-group",
+        "title": "Operating Group decision",
+        "how": "A five-member Operating Group reviews recommendations; Intersect and the custodian execute.",
+        "passed": "Operating Group votes to release Phase 3; decisions so far: not published.",
+        "recordedAt": [
+          {
+            "label": "Cardano PRIME",
+            "url": "https://alphagrowth.io/cardano-prime/"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "key": "koios",
+          "label": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.koios"]
+        },
+        {
+          "key": "sundae",
+          "label": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19",
+          "parts": ["research.sundae"]
+        },
+        {
+          "key": "anchor",
+          "label": "Governance action metadata anchor (CIP-108 JSON) as stored on chain and resolved by Koios",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.anchor"]
+        },
+        {
+          "key": "ix_info_2025",
+          "label": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+          "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_info_2025"]
+        },
+        {
+          "key": "ix_framework_2026",
+          "label": "Info Action: Cardano Budget Process Framework (facilitated by Intersect)",
+          "url": "https://gov.tools/outcomes/governance_actions/e9693ed6b6465b2b46daaf641486a12b4b29460816b4b5967b9d98897b0598fa#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_framework_2026"]
+        },
+        {
+          "key": "ix_timeline_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - timeline",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-timeline",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_timeline_2026"]
+        },
+        {
+          "key": "ix_results_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - Final Audited Results",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-final-audited-results",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_results_2026"]
+        },
+        {
+          "key": "ix_process_2026",
+          "label": "Intersect knowledge base: 2026 Cardano Budget Process",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2026"]
+        },
+        {
+          "key": "ix_process_2025",
+          "label": "Intersect knowledge base (archived): Cardano Budget Process (2025)",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/cardano-budget-submission/cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2025"]
+        },
+        {
+          "key": "ix_admin",
+          "label": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_admin"]
+        },
+        {
+          "key": "pragma_site",
+          "label": "PRAGMA website: home, About, Members, Amaru project page",
+          "url": "https://pragma.io/about",
+          "readAt": "2026-11-19",
+          "parts": ["research.pragma_site"]
+        },
+        {
+          "key": "amaru_treasury_repo",
+          "label": "pragma-org/amaru-treasury repository (contract, README, spending journal)",
+          "url": "https://github.com/pragma-org/amaru-treasury",
+          "readAt": "2026-11-19",
+          "parts": ["research.amaru_treasury_repo"]
+        },
+        {
+          "key": "cbdao_site",
+          "label": "Cardano Builder DAO website",
+          "url": "https://buildingoncardano.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_site"]
+        },
+        {
+          "key": "cbdao_tw2_anchor",
+          "label": "Metadata of the expired treasury withdrawal \"Cardano Builder DAO\" (20M ada), CB DAO Track Record section",
+          "url": "https://gov.tools/outcomes/governance_actions/4b7abfa70d98858750c50cd651d54c2955303b5410b34f40eb259f2fffc7c939#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_tw2_anchor"]
+        },
+        {
+          "key": "cbdao_kpi",
+          "label": "Cardano Builder DAO KPI Dashboard",
+          "url": "https://cbdao.taptools.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_kpi"]
+        },
+        {
+          "key": "ag_prime_page",
+          "label": "AlphaGrowth: PRIME proposal page (dated June 2026)",
+          "url": "https://alphagrowth.io/cardano-prime/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ag_prime_page"]
+        },
+        {
+          "key": "spec09",
+          "label": "Budget proposals spec, approved decisions 27–40",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/release/2.0.0/docs/specs/ui-ux/09-budget-proposals.md",
+          "readAt": "2026-12-02",
+          "parts": ["identity", "logos", "cycles", "filters", "mechanism"]
+        },
+        {
+          "key": "amaru_treasury",
+          "label": "Amaru treasury and maintainer committee",
+          "url": "https://amaru.global/treasury/",
+          "readAt": "2026-11-21",
+          "parts": ["description", "mechanism", "dates"]
+        },
+        {
+          "key": "pragma",
+          "label": "PRAGMA",
+          "url": "https://pragma.io/",
+          "readAt": "2026-11-21",
+          "parts": ["relatedOrganisation"]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "*",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Approved specification; original research retained separately with its field-level marks."
+        },
+        {
+          "path": "logo",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Official files fetched intact on 2026-12-02; permission and theme treatments from spec09."
+        },
+        {
+          "path": "participation",
+          "mark": "unknown",
+          "sources": ["spec09"],
+          "note": "No application or participation page found. Do not invent a link."
+        },
+        {
+          "path": "mechanism.passed",
+          "mark": "unknown",
+          "sources": ["ag_prime_page"],
+          "note": "Operating Group release gate is published; numeric vote threshold and decisions so far were not published."
+        }
+      ],
+      "reportedFigures": [],
+      "officialUrl": "https://alphagrowth.io/cardano-prime/",
+      "identitySource": {
+        "url": "https://alphagrowth.io/cardano-prime/",
+        "readAt": "2026-11-19",
+        "note": "Identity from retained researched source; not a new live verification."
+      },
+      "aliases": ["Alpha Growth", "Cardano PRIME"],
+      "relationships": [],
+      "fundingModelReason": null,
+      "fundingRoles": {
+        "recipient": {
+          "status": "unresolved",
+          "reason": "Own-project recipient evidence has not been reviewed; a process or treasury allocation does not establish this role."
+        },
+        "administrator": {
+          "status": "confirmed",
+          "evidence": [
+            {
+              "url": "https://alphagrowth.io/cardano-prime/",
+              "readAt": "2026-11-19",
+              "note": "Retained research identifies administration of this programme for other recipients; not evidence of own-project recipient income."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "pragma",
+      "name": "PRAGMA",
+      "position": 4,
+      "kind": "MBO",
+      "kindLabel": "Member-based organisation",
+      "fundingModel": "not-applicable",
+      "description": "Supports open-source Cardano software; does not receive, administer or deploy project funding.",
+      "logo": null,
+      "participation": null,
+      "relatedOrganisation": null,
+      "filters": [],
+      "mechanism": null,
+      "sources": [
+        {
+          "key": "pragma_site",
+          "label": "PRAGMA website: home, About, Members, Amaru project page",
+          "url": "https://pragma.io/about",
+          "readAt": "2026-11-19",
+          "parts": ["research.pragma_site"]
+        },
+        {
+          "key": "spec15",
+          "label": "Approved PRAGMA directory identity and no-funding role",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/13144368e3043710fddf916c73d00aa34ffc7c2c/docs/specs/ui-ux/15-mbos-and-groups.md",
+          "readAt": "2026-12-04",
+          "parts": [
+            "directory.identity",
+            "directory.roles",
+            "directory.relationships"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "identitySource",
+          "mark": "reported",
+          "sources": ["pragma_site"],
+          "note": "Retained 19 November identity research; not a new verification."
+        },
+        {
+          "path": "fundingRoles",
+          "mark": "verified",
+          "sources": ["spec15"],
+          "note": "Approved PRAGMA no-funding identity, not inferred from Amaru."
+        },
+        {
+          "path": "relationships",
+          "mark": "verified",
+          "sources": ["spec15"],
+          "note": "Curated related project: Amaru. Not a complete project inventory."
+        },
+        {
+          "path": "fundingModel",
+          "mark": "verified",
+          "sources": ["spec15"],
+          "note": "No own process; no Amaru cycles or financial figures attributed to PRAGMA."
+        }
+      ],
+      "reportedFigures": [],
+      "officialUrl": "https://pragma.io/",
+      "identitySource": {
+        "url": "https://pragma.io/about",
+        "readAt": "2026-11-19",
+        "note": "Identity from retained 19 November research."
+      },
+      "aliases": [],
+      "relationships": [
+        {
+          "type": "related-project",
+          "groupSlug": "amaru",
+          "url": "https://amaru.global/",
+          "source": {
+            "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/13144368e3043710fddf916c73d00aa34ffc7c2c/docs/specs/ui-ux/15-mbos-and-groups.md#L41-52",
+            "readAt": "2026-12-04",
+            "note": "Related project: Amaru. Curated relationship, not a complete project inventory."
+          }
+        }
+      ],
+      "fundingModelReason": "PRAGMA has no own funding process; Amaru is a separate project and its funding is not inherited.",
+      "fundingRoles": {
+        "recipient": {
+          "status": "none",
+          "evidence": [
+            {
+              "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/13144368e3043710fddf916c73d00aa34ffc7c2c/docs/specs/ui-ux/15-mbos-and-groups.md#L41-52",
+              "readAt": "2026-12-04",
+              "note": "Approved PRAGMA no-funding identity; no role or money inherited from Amaru."
+            }
+          ]
+        },
+        "administrator": {
+          "status": "none",
+          "evidence": [
+            {
+              "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/13144368e3043710fddf916c73d00aa34ffc7c2c/docs/specs/ui-ux/15-mbos-and-groups.md#L41-52",
+              "readAt": "2026-12-04",
+              "note": "Approved PRAGMA no-funding identity; no role or money inherited from Amaru."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "cycles": [
+    {
+      "groupSlug": "intersect",
+      "slug": "2025-cardano-budget",
+      "label": "2025 Cardano Budget",
+      "position": 1,
+      "state": "closed",
+      "startDate": "2025-04-01",
+      "endDate": "2025-05-05",
+      "dateMeaning": "Submission opening to poll close; audited results are a separate event.",
+      "stale": false,
+      "steps": [
+        {
+          "position": 1,
+          "key": "submission",
+          "label": "Budget Proposal Submissions",
+          "where": "off-chain",
+          "detail": "Intake form on intersectmbo.org; proposals shown publicly in GovTool from 1 April 2025."
+        },
+        {
+          "position": 2,
+          "key": "public-display",
+          "label": "Public Display of Proposals",
+          "where": "off-chain",
+          "detail": "GovTool budget discussion dashboard."
+        },
+        {
+          "position": 3,
+          "key": "drep-signalling",
+          "label": "DRep Sentiment Signalling",
+          "where": "off-chain",
+          "detail": "Two rounds of off-chain polling: an initial GovTool survey, then a final Ekklesia \"temperature-check\" poll closing 23:59 UTC 5 May 2025. Over 50% of participating DRep stake needed."
+        },
+        {
+          "position": 4,
+          "key": "reconciliation",
+          "label": "Virtual Reconciliation Workshops",
+          "where": "off-chain",
+          "detail": "Planned 26-28 April and 3-4 May 2025."
+        },
+        {
+          "position": 5,
+          "key": "budget-info-action",
+          "label": "Budget Info Action",
+          "where": "on-chain",
+          "detail": "One Info action bundling the proposals that passed and named Intersect as Administrator."
+        },
+        {
+          "position": 6,
+          "key": "treasury-withdrawal",
+          "label": "Treasury Withdrawal Actions",
+          "where": "on-chain",
+          "detail": "One Treasury Withdrawal per proposal; needs 67% DRep stake and 2/3 of the Constitutional Committee."
+        },
+        {
+          "position": 7,
+          "key": "contracting",
+          "label": "Onboarding, due diligence and contract",
+          "where": "off-chain",
+          "detail": "KYC/KYB, legal contract with milestones."
+        },
+        {
+          "position": 8,
+          "key": "vendor-contract",
+          "label": "Vendor Contract funded",
+          "where": "on-chain",
+          "detail": "Funds move from the Treasury Contract to a project Vendor Contract with a milestone schedule."
+        },
+        {
+          "position": 9,
+          "key": "milestone-payments",
+          "label": "Milestone payments",
+          "where": "on-chain",
+          "detail": "Vendor withdraws each matured milestone; the administrator can pause, the oversight committee co-signs changes."
+        },
+        {
+          "position": 10,
+          "key": "completion-or-return",
+          "label": "Completion, or sweep back to the Cardano treasury",
+          "where": "on-chain",
+          "detail": "Cancelled or unused funds return to the Treasury Contract and can be swept to the Cardano treasury."
+        }
+      ],
+      "pollThreshold": {
+        "percent": 50,
+        "comparison": "gt",
+        "basis": "participating DRep stake"
+      },
+      "mandateActionId": "e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+      "actions": [
+        {
+          "id": "e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#2",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#3",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#4",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#5",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#6",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#7",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#8",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#9",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#10",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#11",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#12",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#13",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#15",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#16",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#17",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#18",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#19",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#20",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#21",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#22",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#23",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#24",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#25",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#26",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#27",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#28",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#29",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#30",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#31",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#32",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#33",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#34",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#35",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#36",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "3cf29192a0ee1a77985054072edcdb566ac14707730637c4635d8fb6813cb4c9#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "sources": [
+        {
+          "key": "koios",
+          "label": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.koios"]
+        },
+        {
+          "key": "sundae",
+          "label": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19",
+          "parts": ["research.sundae"]
+        },
+        {
+          "key": "anchor",
+          "label": "Governance action metadata anchor (CIP-108 JSON) as stored on chain and resolved by Koios",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.anchor"]
+        },
+        {
+          "key": "ix_info_2025",
+          "label": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+          "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_info_2025"]
+        },
+        {
+          "key": "ix_framework_2026",
+          "label": "Info Action: Cardano Budget Process Framework (facilitated by Intersect)",
+          "url": "https://gov.tools/outcomes/governance_actions/e9693ed6b6465b2b46daaf641486a12b4b29460816b4b5967b9d98897b0598fa#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_framework_2026"]
+        },
+        {
+          "key": "ix_timeline_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - timeline",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-timeline",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_timeline_2026"]
+        },
+        {
+          "key": "ix_results_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - Final Audited Results",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-final-audited-results",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_results_2026"]
+        },
+        {
+          "key": "ix_process_2026",
+          "label": "Intersect knowledge base: 2026 Cardano Budget Process",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2026"]
+        },
+        {
+          "key": "ix_process_2025",
+          "label": "Intersect knowledge base (archived): Cardano Budget Process (2025)",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/cardano-budget-submission/cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2025"]
+        },
+        {
+          "key": "ix_admin",
+          "label": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_admin"]
+        },
+        {
+          "key": "pragma_site",
+          "label": "PRAGMA website: home, About, Members, Amaru project page",
+          "url": "https://pragma.io/about",
+          "readAt": "2026-11-19",
+          "parts": ["research.pragma_site"]
+        },
+        {
+          "key": "amaru_treasury_repo",
+          "label": "pragma-org/amaru-treasury repository (contract, README, spending journal)",
+          "url": "https://github.com/pragma-org/amaru-treasury",
+          "readAt": "2026-11-19",
+          "parts": ["research.amaru_treasury_repo"]
+        },
+        {
+          "key": "cbdao_site",
+          "label": "Cardano Builder DAO website",
+          "url": "https://buildingoncardano.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_site"]
+        },
+        {
+          "key": "cbdao_tw2_anchor",
+          "label": "Metadata of the expired treasury withdrawal \"Cardano Builder DAO\" (20M ada), CB DAO Track Record section",
+          "url": "https://gov.tools/outcomes/governance_actions/4b7abfa70d98858750c50cd651d54c2955303b5410b34f40eb259f2fffc7c939#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_tw2_anchor"]
+        },
+        {
+          "key": "cbdao_kpi",
+          "label": "Cardano Builder DAO KPI Dashboard",
+          "url": "https://cbdao.taptools.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_kpi"]
+        },
+        {
+          "key": "ag_prime_page",
+          "label": "AlphaGrowth: PRIME proposal page (dated June 2026)",
+          "url": "https://alphagrowth.io/cardano-prime/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ag_prime_page"]
+        },
+        {
+          "key": "spec09",
+          "label": "Budget proposals spec, approved decisions 27–40",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/release/2.0.0/docs/specs/ui-ux/09-budget-proposals.md",
+          "readAt": "2026-12-02",
+          "parts": ["identity", "logos", "cycles", "filters", "mechanism"]
+        },
+        {
+          "key": "amaru_treasury",
+          "label": "Amaru treasury and maintainer committee",
+          "url": "https://amaru.global/treasury/",
+          "readAt": "2026-11-21",
+          "parts": ["description", "mechanism", "dates"]
+        },
+        {
+          "key": "pragma",
+          "label": "PRAGMA",
+          "url": "https://pragma.io/",
+          "readAt": "2026-11-21",
+          "parts": ["relatedOrganisation"]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "*",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Approved specification; original research retained separately with its field-level marks."
+        },
+        {
+          "path": "steps",
+          "mark": "verified",
+          "sources": ["ix_process_2025"],
+          "note": "Group’s published wording, transcribed in the 19 November research."
+        },
+        {
+          "path": "stale",
+          "mark": "unknown",
+          "sources": ["spec09"],
+          "note": "Manual editorial flag, initially false; not proof of freshness."
+        },
+        {
+          "path": "dates",
+          "mark": "verified",
+          "sources": ["ix_info_2025"],
+          "note": "2025 dates follow the anchor under spec09 decision 37; 2026 end is poll close, not later audited publication."
+        }
+      ],
+      "reportedFigures": []
+    },
+    {
+      "groupSlug": "intersect",
+      "slug": "cardano-budget-2026",
+      "label": "Cardano Budget 2026",
+      "position": 2,
+      "state": "closed",
+      "startDate": "2026-04-16",
+      "endDate": "2026-06-12",
+      "dateMeaning": "Submission opening to poll close; audited results are a separate event.",
+      "stale": false,
+      "steps": [
+        {
+          "position": 1,
+          "key": "stage-0",
+          "label": "Stage 0 - Strategic Planning",
+          "where": "mixed",
+          "detail": "Vision and strategy, an approved Budget Process Info Action and a Net Change Limit must exist first."
+        },
+        {
+          "position": 2,
+          "key": "stage-1",
+          "label": "Stage 1 - Preparation and Data Collection",
+          "where": "off-chain",
+          "detail": "Template, guidance, timeline. Minimum request 100,000 ada. Non-refundable 1,000 ada donation to the Cardano treasury to enter."
+        },
+        {
+          "position": 3,
+          "key": "phase-0",
+          "label": "Phase 0: Private Drafting & Preparation",
+          "where": "off-chain",
+          "detail": "Status: Private Draft / Hidden."
+        },
+        {
+          "position": 4,
+          "key": "phase-1",
+          "label": "Phase 1: Draft Submission & Iteration",
+          "where": "off-chain",
+          "detail": "Status: Mutable / Changeable. 16 April to 8 May 2026."
+        },
+        {
+          "position": 5,
+          "key": "phase-2",
+          "label": "Phase 2: Deep Review & Finalization",
+          "where": "off-chain",
+          "detail": "Status: Locked / Finalized. 8 May to 22 May 2026."
+        },
+        {
+          "position": 6,
+          "key": "phase-3",
+          "label": "Phase 3: Selection & Voting",
+          "where": "off-chain",
+          "detail": "One round of Hydra voting by DReps, 26 May to 12 June 2026; 67% of participating stake needed. Audit 15-19 June."
+        },
+        {
+          "position": 7,
+          "key": "stage-3",
+          "label": "Stage 3 - Proposal Consolidation and Submission",
+          "where": "on-chain",
+          "detail": "Treasury Withdrawal actions for proposals at or above 67%, ranked and fitted to the Net Change Limit; others wait-listed."
+        },
+        {
+          "position": 8,
+          "key": "stage-4",
+          "label": "Stage 4 - Execution and Monitoring",
+          "where": "mixed",
+          "detail": "Compliance, legal contract, Vendor Contract, milestone payments, oversight committee, sweep of unused funds."
+        }
+      ],
+      "pollThreshold": {
+        "percent": 67,
+        "comparison": "gte",
+        "basis": "participating DRep stake"
+      },
+      "mandateActionId": "e9693ed6b6465b2b46daaf641486a12b4b2946081634b5967b9d98897b0598fa#0",
+      "actions": [
+        {
+          "id": "e9693ed6b6465b2b46daaf641486a12b4b2946081634b5967b9d98897b0598fa#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#1",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#3",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#5",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#6",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#7",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#8",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#9",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#10",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "sources": [
+        {
+          "key": "koios",
+          "label": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.koios"]
+        },
+        {
+          "key": "sundae",
+          "label": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19",
+          "parts": ["research.sundae"]
+        },
+        {
+          "key": "anchor",
+          "label": "Governance action metadata anchor (CIP-108 JSON) as stored on chain and resolved by Koios",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.anchor"]
+        },
+        {
+          "key": "ix_info_2025",
+          "label": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+          "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_info_2025"]
+        },
+        {
+          "key": "ix_framework_2026",
+          "label": "Info Action: Cardano Budget Process Framework (facilitated by Intersect)",
+          "url": "https://gov.tools/outcomes/governance_actions/e9693ed6b6465b2b46daaf641486a12b4b29460816b4b5967b9d98897b0598fa#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_framework_2026"]
+        },
+        {
+          "key": "ix_timeline_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - timeline",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-timeline",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_timeline_2026"]
+        },
+        {
+          "key": "ix_results_2026",
+          "label": "Intersect knowledge base: 2026 Budget Process - Final Audited Results",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-budget-process-final-audited-results",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_results_2026"]
+        },
+        {
+          "key": "ix_process_2026",
+          "label": "Intersect knowledge base: 2026 Cardano Budget Process",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/cardano-facilitation-services/cardano-budget-2026/2026-cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2026"]
+        },
+        {
+          "key": "ix_process_2025",
+          "label": "Intersect knowledge base (archived): Cardano Budget Process (2025)",
+          "url": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/cardano-budget-submission/cardano-budget-process",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_process_2025"]
+        },
+        {
+          "key": "ix_admin",
+          "label": "Intersect Budget Administration Services page and admin-services docs (smart contracts, oversight, reports)",
+          "url": "https://intersectmbo.org/budget-administration-services/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ix_admin"]
+        },
+        {
+          "key": "pragma_site",
+          "label": "PRAGMA website: home, About, Members, Amaru project page",
+          "url": "https://pragma.io/about",
+          "readAt": "2026-11-19",
+          "parts": ["research.pragma_site"]
+        },
+        {
+          "key": "amaru_treasury_repo",
+          "label": "pragma-org/amaru-treasury repository (contract, README, spending journal)",
+          "url": "https://github.com/pragma-org/amaru-treasury",
+          "readAt": "2026-11-19",
+          "parts": ["research.amaru_treasury_repo"]
+        },
+        {
+          "key": "cbdao_site",
+          "label": "Cardano Builder DAO website",
+          "url": "https://buildingoncardano.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_site"]
+        },
+        {
+          "key": "cbdao_tw2_anchor",
+          "label": "Metadata of the expired treasury withdrawal \"Cardano Builder DAO\" (20M ada), CB DAO Track Record section",
+          "url": "https://gov.tools/outcomes/governance_actions/4b7abfa70d98858750c50cd651d54c2955303b5410b34f40eb259f2fffc7c939#0",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_tw2_anchor"]
+        },
+        {
+          "key": "cbdao_kpi",
+          "label": "Cardano Builder DAO KPI Dashboard",
+          "url": "https://cbdao.taptools.io/",
+          "readAt": "2026-11-19",
+          "parts": ["research.cbdao_kpi"]
+        },
+        {
+          "key": "ag_prime_page",
+          "label": "AlphaGrowth: PRIME proposal page (dated June 2026)",
+          "url": "https://alphagrowth.io/cardano-prime/",
+          "readAt": "2026-11-19",
+          "parts": ["research.ag_prime_page"]
+        },
+        {
+          "key": "spec09",
+          "label": "Budget proposals spec, approved decisions 27–40",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/release/2.0.0/docs/specs/ui-ux/09-budget-proposals.md",
+          "readAt": "2026-12-02",
+          "parts": ["identity", "logos", "cycles", "filters", "mechanism"]
+        },
+        {
+          "key": "amaru_treasury",
+          "label": "Amaru treasury and maintainer committee",
+          "url": "https://amaru.global/treasury/",
+          "readAt": "2026-11-21",
+          "parts": ["description", "mechanism", "dates"]
+        },
+        {
+          "key": "pragma",
+          "label": "PRAGMA",
+          "url": "https://pragma.io/",
+          "readAt": "2026-11-21",
+          "parts": ["relatedOrganisation"]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "*",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Approved specification; original research retained separately with its field-level marks."
+        },
+        {
+          "path": "steps",
+          "mark": "verified",
+          "sources": ["ix_process_2026"],
+          "note": "Group’s published wording, transcribed in the 19 November research."
+        },
+        {
+          "path": "stale",
+          "mark": "unknown",
+          "sources": ["spec09"],
+          "note": "Manual editorial flag, initially false; not proof of freshness."
+        },
+        {
+          "path": "dates",
+          "mark": "verified",
+          "sources": ["ix_timeline_2026"],
+          "note": "2025 dates follow the anchor under spec09 decision 37; 2026 end is poll close, not later audited publication."
+        }
+      ],
+      "reportedFigures": []
+    }
+  ]
+}

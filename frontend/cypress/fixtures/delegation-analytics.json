@@ -1,0 +1,4936 @@
+{
+  "period": {
+    "from": 599,
+    "to": 671
+  },
+  "chainEpoch": 671,
+  "sizeBands": [
+    {
+      "id": "under500",
+      "lowerLovelace": "0",
+      "upperLovelace": "500000000"
+    },
+    {
+      "id": "500to10k",
+      "lowerLovelace": "500000000",
+      "upperLovelace": "10000000000"
+    },
+    {
+      "id": "10kto100k",
+      "lowerLovelace": "10000000000",
+      "upperLovelace": "100000000000"
+    },
+    {
+      "id": "100kto1m",
+      "lowerLovelace": "100000000000",
+      "upperLovelace": "1000000000000"
+    },
+    {
+      "id": "1mandmore",
+      "lowerLovelace": "1000000000000",
+      "upperLovelace": null
+    }
+  ],
+  "stakedAda": {
+    "source": "Local governance snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-04T11:00:00Z",
+    "points": [
+      {
+        "epoch": 599,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 600,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 601,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 602,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 603,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 604,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 605,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 606,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 607,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 608,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 609,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 610,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 611,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 612,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 613,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 614,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 615,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 616,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 617,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 618,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 619,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 620,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 621,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 622,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 623,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 624,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 625,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 626,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 627,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 628,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 629,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 630,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 631,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 632,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 633,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 634,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 635,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 636,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 637,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 638,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 639,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 640,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 641,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 642,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 643,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 644,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 645,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 646,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 647,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 648,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 649,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 650,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 651,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 652,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 653,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 654,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 655,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 656,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 657,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 658,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 659,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 660,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 661,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 662,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 663,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 664,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 665,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 666,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 667,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 668,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 669,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 670,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      },
+      {
+        "epoch": 671,
+        "delegatedToDReps": "3000000000000000",
+        "automaticOptions": "2000000000000000",
+        "noGovernanceDelegation": "5000000000000000",
+        "total": "10000000000000000"
+      }
+    ],
+    "reason": null
+  },
+  "changes": {
+    "source": "Local governance snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-04T11:00:00Z",
+    "points": [
+      {
+        "epoch": 599,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 600,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 601,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 602,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 603,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 604,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 605,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 606,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 607,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 608,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 609,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 610,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 611,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 612,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 613,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 614,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 615,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 616,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 617,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 618,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 619,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 620,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 621,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 622,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 623,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 624,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 625,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 626,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 627,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 628,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 629,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 630,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 631,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 632,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 633,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 634,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 635,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 636,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 637,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 638,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 639,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 640,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 641,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 642,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 643,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 644,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 645,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 646,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 647,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 648,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 649,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 650,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 651,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 652,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 653,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 654,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 655,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 656,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 657,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 658,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 659,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 660,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 661,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 662,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 663,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 664,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 665,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 666,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 667,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 668,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 669,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 670,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      },
+      {
+        "epoch": 671,
+        "first": {
+          "addresses": 10,
+          "lovelace": "1000000000"
+        },
+        "changed": {
+          "addresses": 3,
+          "lovelace": "2000000000"
+        },
+        "removed": {
+          "addresses": 2,
+          "lovelace": "500000000"
+        }
+      }
+    ],
+    "reason": null
+  },
+  "delegators": {
+    "source": "Local governance snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 599,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-04T11:00:00Z",
+    "points": [
+      {
+        "epoch": 599,
+        "count": 100
+      },
+      {
+        "epoch": 600,
+        "count": 101
+      },
+      {
+        "epoch": 601,
+        "count": 102
+      },
+      {
+        "epoch": 602,
+        "count": 103
+      },
+      {
+        "epoch": 603,
+        "count": 104
+      },
+      {
+        "epoch": 604,
+        "count": 105
+      },
+      {
+        "epoch": 605,
+        "count": 106
+      },
+      {
+        "epoch": 606,
+        "count": 107
+      },
+      {
+        "epoch": 607,
+        "count": 108
+      },
+      {
+        "epoch": 608,
+        "count": 109
+      },
+      {
+        "epoch": 609,
+        "count": 110
+      },
+      {
+        "epoch": 610,
+        "count": 111
+      },
+      {
+        "epoch": 611,
+        "count": 112
+      },
+      {
+        "epoch": 612,
+        "count": 113
+      },
+      {
+        "epoch": 613,
+        "count": 114
+      },
+      {
+        "epoch": 614,
+        "count": 115
+      },
+      {
+        "epoch": 615,
+        "count": 116
+      },
+      {
+        "epoch": 616,
+        "count": 117
+      },
+      {
+        "epoch": 617,
+        "count": 118
+      },
+      {
+        "epoch": 618,
+        "count": 119
+      },
+      {
+        "epoch": 619,
+        "count": 120
+      },
+      {
+        "epoch": 620,
+        "count": 121
+      },
+      {
+        "epoch": 621,
+        "count": 122
+      },
+      {
+        "epoch": 622,
+        "count": 123
+      },
+      {
+        "epoch": 623,
+        "count": 124
+      },
+      {
+        "epoch": 624,
+        "count": 125
+      },
+      {
+        "epoch": 625,
+        "count": 126
+      },
+      {
+        "epoch": 626,
+        "count": 127
+      },
+      {
+        "epoch": 627,
+        "count": 128
+      },
+      {
+        "epoch": 628,
+        "count": 129
+      },
+      {
+        "epoch": 629,
+        "count": 130
+      },
+      {
+        "epoch": 630,
+        "count": 131
+      },
+      {
+        "epoch": 631,
+        "count": 132
+      },
+      {
+        "epoch": 632,
+        "count": 133
+      },
+      {
+        "epoch": 633,
+        "count": 134
+      },
+      {
+        "epoch": 634,
+        "count": 135
+      },
+      {
+        "epoch": 635,
+        "count": 136
+      },
+      {
+        "epoch": 636,
+        "count": 137
+      },
+      {
+        "epoch": 637,
+        "count": 138
+      },
+      {
+        "epoch": 638,
+        "count": 139
+      },
+      {
+        "epoch": 639,
+        "count": 140
+      },
+      {
+        "epoch": 640,
+        "count": 141
+      },
+      {
+        "epoch": 641,
+        "count": 142
+      },
+      {
+        "epoch": 642,
+        "count": 143
+      },
+      {
+        "epoch": 643,
+        "count": 144
+      },
+      {
+        "epoch": 644,
+        "count": 145
+      },
+      {
+        "epoch": 645,
+        "count": 146
+      },
+      {
+        "epoch": 646,
+        "count": 147
+      },
+      {
+        "epoch": 647,
+        "count": 148
+      },
+      {
+        "epoch": 648,
+        "count": 149
+      },
+      {
+        "epoch": 649,
+        "count": 150
+      },
+      {
+        "epoch": 650,
+        "count": 151
+      },
+      {
+        "epoch": 651,
+        "count": 152
+      },
+      {
+        "epoch": 652,
+        "count": 153
+      },
+      {
+        "epoch": 653,
+        "count": 154
+      },
+      {
+        "epoch": 654,
+        "count": 155
+      },
+      {
+        "epoch": 655,
+        "count": 156
+      },
+      {
+        "epoch": 656,
+        "count": 157
+      },
+      {
+        "epoch": 657,
+        "count": 158
+      },
+      {
+        "epoch": 658,
+        "count": 159
+      },
+      {
+        "epoch": 659,
+        "count": 160
+      },
+      {
+        "epoch": 660,
+        "count": 161
+      },
+      {
+        "epoch": 661,
+        "count": 162
+      },
+      {
+        "epoch": 662,
+        "count": 163
+      },
+      {
+        "epoch": 663,
+        "count": 164
+      },
+      {
+        "epoch": 664,
+        "count": 165
+      },
+      {
+        "epoch": 665,
+        "count": 166
+      },
+      {
+        "epoch": 666,
+        "count": 167
+      },
+      {
+        "epoch": 667,
+        "count": 168
+      },
+      {
+        "epoch": 668,
+        "count": 169
+      },
+      {
+        "epoch": 669,
+        "count": 170
+      },
+      {
+        "epoch": 670,
+        "count": 171
+      },
+      {
+        "epoch": 671,
+        "count": 172
+      }
+    ],
+    "reason": null
+  },
+  "sizes": {
+    "source": "Local governance snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 599,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-04T11:00:00Z",
+    "points": [
+      {
+        "epoch": 599,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 10.0,
+            "lovelaceShare": 0.011599582415033059
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 20.0,
+            "lovelaceShare": 0.23199164830066119
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 30.0,
+            "lovelaceShare": 6.959749449019835
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 40.0,
+            "lovelaceShare": 92.79665932026447
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 0,
+            "lovelace": "0",
+            "delegatorShare": 0.0,
+            "lovelaceShare": 0.0
+          }
+        ]
+      },
+      {
+        "epoch": 600,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.900990099009901,
+            "lovelaceShare": 0.009415309292910273
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 19.801980198019802,
+            "lovelaceShare": 0.18830618585820544
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 29.702970297029704,
+            "lovelaceShare": 5.649185575746163
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 39.603960396039604,
+            "lovelaceShare": 75.32247434328218
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 1,
+            "lovelace": "2000000000000",
+            "delegatorShare": 0.9900990099009901,
+            "lovelaceShare": 18.830618585820545
+          }
+        ]
+      },
+      {
+        "epoch": 601,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.803921568627452,
+            "lovelaceShare": 0.007923302432453847
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 19.607843137254903,
+            "lovelaceShare": 0.15846604864907693
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 29.41176470588235,
+            "lovelaceShare": 4.753981459472308
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 39.21568627450981,
+            "lovelaceShare": 63.38641945963077
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 2,
+            "lovelace": "4000000000000",
+            "delegatorShare": 1.9607843137254901,
+            "lovelaceShare": 31.693209729815386
+          }
+        ]
+      },
+      {
+        "epoch": 602,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.70873786407767,
+            "lovelaceShare": 0.006839477463921756
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 19.41747572815534,
+            "lovelaceShare": 0.13678954927843512
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 29.12621359223301,
+            "lovelaceShare": 4.103686478353054
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 38.83495145631068,
+            "lovelaceShare": 54.71581971137405
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 3,
+            "lovelace": "6000000000000",
+            "delegatorShare": 2.912621359223301,
+            "lovelaceShare": 41.03686478353054
+          }
+        ]
+      },
+      {
+        "epoch": 603,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.615384615384615,
+            "lovelaceShare": 0.006016485169364058
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 19.23076923076923,
+            "lovelaceShare": 0.12032970338728115
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 28.846153846153847,
+            "lovelaceShare": 3.6098911016184343
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 38.46153846153846,
+            "lovelaceShare": 48.13188135491246
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 4,
+            "lovelace": "8000000000000",
+            "delegatorShare": 3.8461538461538463,
+            "lovelaceShare": 48.13188135491246
+          }
+        ]
+      },
+      {
+        "epoch": 604,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.523809523809524,
+            "lovelaceShare": 0.005370280865689275
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 19.047619047619047,
+            "lovelaceShare": 0.1074056173137855
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 28.571428571428573,
+            "lovelaceShare": 3.2221685194135654
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 38.095238095238095,
+            "lovelaceShare": 42.96224692551421
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 5,
+            "lovelace": "10000000000000",
+            "delegatorShare": 4.761904761904762,
+            "lovelaceShare": 53.702808656892756
+          }
+        ]
+      },
+      {
+        "epoch": 605,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.433962264150944,
+            "lovelaceShare": 0.004849425343096843
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 18.867924528301888,
+            "lovelaceShare": 0.09698850686193686
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 28.30188679245283,
+            "lovelaceShare": 2.909655205858106
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 37.735849056603776,
+            "lovelaceShare": 38.79540274477474
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 6,
+            "lovelace": "12000000000000",
+            "delegatorShare": 5.660377358490566,
+            "lovelaceShare": 58.193104117162115
+          }
+        ]
+      },
+      {
+        "epoch": 606,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.345794392523365,
+            "lovelaceShare": 0.004420671057866584
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 18.69158878504673,
+            "lovelaceShare": 0.08841342115733168
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 28.037383177570092,
+            "lovelaceShare": 2.6524026347199503
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 37.38317757009346,
+            "lovelaceShare": 35.36536846293267
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 7,
+            "lovelace": "14000000000000",
+            "delegatorShare": 6.542056074766355,
+            "lovelaceShare": 61.88939481013218
+          }
+        ]
+      },
+      {
+        "epoch": 607,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.25925925925926,
+            "lovelaceShare": 0.004061573453555908
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 18.51851851851852,
+            "lovelaceShare": 0.08123146907111815
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 27.77777777777778,
+            "lovelaceShare": 2.4369440721335445
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 37.03703703703704,
+            "lovelaceShare": 32.49258762844726
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 8,
+            "lovelace": "16000000000000",
+            "delegatorShare": 7.407407407407407,
+            "lovelaceShare": 64.98517525689452
+          }
+        ]
+      },
+      {
+        "epoch": 608,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.174311926605505,
+            "lovelaceShare": 0.0037564328913263965
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 18.34862385321101,
+            "lovelaceShare": 0.07512865782652793
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 27.522935779816514,
+            "lovelaceShare": 2.253859734795838
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 36.69724770642202,
+            "lovelaceShare": 30.05146313061117
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 9,
+            "lovelace": "18000000000000",
+            "delegatorShare": 8.256880733944953,
+            "lovelaceShare": 67.61579204387513
+          }
+        ]
+      },
+      {
+        "epoch": 609,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.090909090909092,
+            "lovelaceShare": 0.003493938017539569
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 18.181818181818183,
+            "lovelaceShare": 0.06987876035079138
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 27.272727272727273,
+            "lovelaceShare": 2.0963628105237415
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 36.36363636363637,
+            "lovelaceShare": 27.95150414031655
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 10,
+            "lovelace": "20000000000000",
+            "delegatorShare": 9.090909090909092,
+            "lovelaceShare": 69.87876035079138
+          }
+        ]
+      },
+      {
+        "epoch": 610,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 9.00900900900901,
+            "lovelaceShare": 0.003265732667123869
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 18.01801801801802,
+            "lovelaceShare": 0.06531465334247738
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 27.027027027027028,
+            "lovelaceShare": 1.9594396002743215
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 36.03603603603604,
+            "lovelaceShare": 26.125861336990955
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 11,
+            "lovelace": "22000000000000",
+            "delegatorShare": 9.90990990990991,
+            "lovelaceShare": 71.84611867672513
+          }
+        ]
+      },
+      {
+        "epoch": 611,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.928571428571429,
+            "lovelaceShare": 0.00306550994757978
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 17.857142857142858,
+            "lovelaceShare": 0.0613101989515956
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 26.785714285714285,
+            "lovelaceShare": 1.8393059685478679
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 35.714285714285715,
+            "lovelaceShare": 24.52407958063824
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 12,
+            "lovelace": "24000000000000",
+            "delegatorShare": 10.714285714285714,
+            "lovelaceShare": 73.57223874191472
+          }
+        ]
+      },
+      {
+        "epoch": 612,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.849557522123893,
+            "lovelaceShare": 0.002888420322925392
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 17.699115044247787,
+            "lovelaceShare": 0.057768406458507844
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 26.548672566371682,
+            "lovelaceShare": 1.7330521937552352
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 35.39823008849557,
+            "lovelaceShare": 23.107362583403138
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 13,
+            "lovelace": "26000000000000",
+            "delegatorShare": 11.504424778761061,
+            "lovelaceShare": 75.09892839606019
+          }
+        ]
+      },
+      {
+        "epoch": 613,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.771929824561404,
+            "lovelaceShare": 0.0027306736571912293
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 17.54385964912281,
+            "lovelaceShare": 0.05461347314382458
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 26.31578947368421,
+            "lovelaceShare": 1.6384041943147374
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 35.08771929824562,
+            "lovelaceShare": 21.84538925752983
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 14,
+            "lovelace": "28000000000000",
+            "delegatorShare": 12.280701754385966,
+            "lovelaceShare": 76.45886240135441
+          }
+        ]
+      },
+      {
+        "epoch": 614,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.695652173913043,
+            "lovelaceShare": 0.002589264907692706
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 17.391304347826086,
+            "lovelaceShare": 0.05178529815385412
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 26.08695652173913,
+            "lovelaceShare": 1.5535589446156237
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 34.78260869565217,
+            "lovelaceShare": 20.714119261541647
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 15,
+            "lovelace": "30000000000000",
+            "delegatorShare": 13.043478260869565,
+            "lovelaceShare": 77.67794723078119
+          }
+        ]
+      },
+      {
+        "epoch": 615,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.620689655172415,
+            "lovelaceShare": 0.002461780852268531
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 17.24137931034483,
+            "lovelaceShare": 0.04923561704537062
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 25.862068965517242,
+            "lovelaceShare": 1.4770685113611186
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 34.48275862068966,
+            "lovelaceShare": 19.694246818148248
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 16,
+            "lovelace": "32000000000000",
+            "delegatorShare": 13.793103448275861,
+            "lovelaceShare": 78.77698727259299
+          }
+        ]
+      },
+      {
+        "epoch": 616,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.547008547008547,
+            "lovelaceShare": 0.0023462612327256518
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 17.094017094017094,
+            "lovelaceShare": 0.046925224654513036
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 25.641025641025642,
+            "lovelaceShare": 1.407756739635391
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 34.18803418803419,
+            "lovelaceShare": 18.770089861805214
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 17,
+            "lovelace": "34000000000000",
+            "delegatorShare": 14.52991452991453,
+            "lovelaceShare": 79.77288191267216
+          }
+        ]
+      },
+      {
+        "epoch": 617,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.474576271186441,
+            "lovelaceShare": 0.002241097241209296
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 16.949152542372882,
+            "lovelaceShare": 0.04482194482418592
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 25.423728813559322,
+            "lovelaceShare": 1.3446583447255775
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 33.898305084745765,
+            "lovelaceShare": 17.928777929674368
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 18,
+            "lovelace": "36000000000000",
+            "delegatorShare": 15.254237288135593,
+            "lovelaceShare": 80.67950068353466
+          }
+        ]
+      },
+      {
+        "epoch": 618,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.403361344537815,
+            "lovelaceShare": 0.002144956135647026
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 16.80672268907563,
+            "lovelaceShare": 0.04289912271294052
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 25.210084033613445,
+            "lovelaceShare": 1.2869736813882156
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 33.61344537815126,
+            "lovelaceShare": 17.15964908517621
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 19,
+            "lovelace": "38000000000000",
+            "delegatorShare": 15.966386554621849,
+            "lovelaceShare": 81.50833315458699
+          }
+        ]
+      },
+      {
+        "epoch": 619,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.333333333333334,
+            "lovelaceShare": 0.00205672446062401
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 16.666666666666668,
+            "lovelaceShare": 0.0411344892124802
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 25.0,
+            "lovelaceShare": 1.2340346763744061
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 33.333333333333336,
+            "lovelaceShare": 16.45379568499208
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 20,
+            "lovelace": "40000000000000",
+            "delegatorShare": 16.666666666666668,
+            "lovelaceShare": 82.26897842496041
+          }
+        ]
+      },
+      {
+        "epoch": 620,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.264462809917354,
+            "lovelaceShare": 0.00197546472807728
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 16.52892561983471,
+            "lovelaceShare": 0.0395092945615456
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 24.793388429752067,
+            "lovelaceShare": 1.185278836846368
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 33.05785123966942,
+            "lovelaceShare": 15.803717824618241
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 21,
+            "lovelace": "42000000000000",
+            "delegatorShare": 17.355371900826448,
+            "lovelaceShare": 82.96951857924577
+          }
+        ]
+      },
+      {
+        "epoch": 621,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.19672131147541,
+            "lovelaceShare": 0.0019003819767773322
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 16.39344262295082,
+            "lovelaceShare": 0.038007639535546645
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 24.59016393442623,
+            "lovelaceShare": 1.1402291860663993
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 32.78688524590164,
+            "lovelaceShare": 15.203055814218658
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 22,
+            "lovelace": "44000000000000",
+            "delegatorShare": 18.0327868852459,
+            "lovelaceShare": 83.61680697820262
+          }
+        ]
+      },
+      {
+        "epoch": 622,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.130081300813009,
+            "lovelaceShare": 0.0018307976785485436
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 16.260162601626018,
+            "lovelaceShare": 0.036615953570970874
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 24.390243902439025,
+            "lovelaceShare": 1.0984786071291261
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 32.520325203252035,
+            "lovelaceShare": 14.646381428388349
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 23,
+            "lovelace": "46000000000000",
+            "delegatorShare": 18.69918699186992,
+            "lovelaceShare": 84.216693213233
+          }
+        ]
+      },
+      {
+        "epoch": 623,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.064516129032258,
+            "lovelaceShare": 0.0017661291746878366
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 16.129032258064516,
+            "lovelaceShare": 0.035322583493756735
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 24.193548387096776,
+            "lovelaceShare": 1.059677504812702
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 32.25806451612903,
+            "lovelaceShare": 14.129033397502694
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 24,
+            "lovelace": "48000000000000",
+            "delegatorShare": 19.35483870967742,
+            "lovelaceShare": 84.77420038501616
+          }
+        ]
+      },
+      {
+        "epoch": 624,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 8.0,
+            "lovelaceShare": 0.0017058733218471196
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 16.0,
+            "lovelaceShare": 0.03411746643694239
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 24.0,
+            "lovelaceShare": 1.0235239931082718
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 32.0,
+            "lovelaceShare": 13.646986574776957
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 25,
+            "lovelace": "50000000000000",
+            "delegatorShare": 20.0,
+            "lovelaceShare": 85.29366609235598
+          }
+        ]
+      },
+      {
+        "epoch": 625,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.936507936507937,
+            "lovelaceShare": 0.001649593375233005
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 15.873015873015873,
+            "lovelaceShare": 0.0329918675046601
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 23.80952380952381,
+            "lovelaceShare": 0.989756025139803
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 31.746031746031747,
+            "lovelaceShare": 13.19674700186404
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 26,
+            "lovelace": "52000000000000",
+            "delegatorShare": 20.634920634920636,
+            "lovelaceShare": 85.77885551211627
+          }
+        ]
+      },
+      {
+        "epoch": 626,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.874015748031496,
+            "lovelaceShare": 0.0015969083853659316
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 15.748031496062993,
+            "lovelaceShare": 0.03193816770731863
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 23.62204724409449,
+            "lovelaceShare": 0.958145031219559
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 31.496062992125985,
+            "lovelaceShare": 12.775267082927453
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 27,
+            "lovelace": "54000000000000",
+            "delegatorShare": 21.25984251968504,
+            "lovelaceShare": 86.23305280976031
+          }
+        ]
+      },
+      {
+        "epoch": 627,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.8125,
+            "lovelaceShare": 0.0015474845638414757
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 15.625,
+            "lovelaceShare": 0.030949691276829512
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 23.4375,
+            "lovelaceShare": 0.9284907383048854
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 31.25,
+            "lovelaceShare": 12.379876510731805
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 28,
+            "lovelace": "56000000000000",
+            "delegatorShare": 21.875,
+            "lovelaceShare": 86.65913557512263
+          }
+        ]
+      },
+      {
+        "epoch": 628,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.751937984496124,
+            "lovelaceShare": 0.0015010282043199591
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 15.503875968992247,
+            "lovelaceShare": 0.030020564086399183
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 23.25581395348837,
+            "lovelaceShare": 0.9006169225919755
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 31.007751937984494,
+            "lovelaceShare": 12.008225634559674
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 29,
+            "lovelace": "58000000000000",
+            "delegatorShare": 22.48062015503876,
+            "lovelaceShare": 87.05963585055763
+          }
+        ]
+      },
+      {
+        "epoch": 629,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.6923076923076925,
+            "lovelaceShare": 0.0014572798414479533
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 15.384615384615385,
+            "lovelaceShare": 0.029145596828959064
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 23.076923076923077,
+            "lovelaceShare": 0.8743679048687719
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 30.76923076923077,
+            "lovelaceShare": 11.658238731583626
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 30,
+            "lovelace": "60000000000000",
+            "delegatorShare": 23.076923076923077,
+            "lovelaceShare": 87.4367904868772
+          }
+        ]
+      },
+      {
+        "epoch": 630,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.633587786259542,
+            "lovelaceShare": 0.0014160094023024314
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 15.267175572519085,
+            "lovelaceShare": 0.028320188046048626
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 22.900763358778626,
+            "lovelaceShare": 0.8496056413814588
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 30.53435114503817,
+            "lovelaceShare": 11.32807521841945
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 31,
+            "lovelace": "62000000000000",
+            "delegatorShare": 23.66412213740458,
+            "lovelaceShare": 87.79258294275074
+          }
+        ]
+      },
+      {
+        "epoch": 631,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.575757575757576,
+            "lovelaceShare": 0.001377012159017364
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 15.151515151515152,
+            "lovelaceShare": 0.02754024318034728
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 22.727272727272727,
+            "lovelaceShare": 0.8262072954104185
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 30.303030303030305,
+            "lovelaceShare": 11.016097272138913
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 32,
+            "lovelace": "64000000000000",
+            "delegatorShare": 24.242424242424242,
+            "lovelaceShare": 88.1287781771113
+          }
+        ]
+      },
+      {
+        "epoch": 632,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.518796992481203,
+            "lovelaceShare": 0.001340105332279117
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 15.037593984962406,
+            "lovelaceShare": 0.026802106645582344
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 22.55639097744361,
+            "lovelaceShare": 0.8040631993674703
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 30.075187969924812,
+            "lovelaceShare": 10.720842658232938
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 33,
+            "lovelace": "66000000000000",
+            "delegatorShare": 24.81203007518797,
+            "lovelaceShare": 88.44695193042173
+          }
+        ]
+      },
+      {
+        "epoch": 633,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.462686567164179,
+            "lovelaceShare": 0.0013051252267655081
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.925373134328359,
+            "lovelaceShare": 0.026102504535310163
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 22.388059701492537,
+            "lovelaceShare": 0.7830751360593049
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 29.850746268656717,
+            "lovelaceShare": 10.441001814124066
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 34,
+            "lovelace": "68000000000000",
+            "delegatorShare": 25.37313432835821,
+            "lovelaceShare": 88.74851542005456
+          }
+        ]
+      },
+      {
+        "epoch": 634,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.407407407407407,
+            "lovelaceShare": 0.001271924803805599
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.814814814814815,
+            "lovelaceShare": 0.02543849607611198
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 22.22222222222222,
+            "lovelaceShare": 0.7631548822833594
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 29.62962962962963,
+            "lovelaceShare": 10.175398430444792
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 35,
+            "lovelace": "70000000000000",
+            "delegatorShare": 25.925925925925927,
+            "lovelaceShare": 89.03473626639193
+          }
+        ]
+      },
+      {
+        "epoch": 635,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.352941176470588,
+            "lovelaceShare": 0.0012403716153359546
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.705882352941176,
+            "lovelaceShare": 0.024807432306719092
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 22.058823529411764,
+            "lovelaceShare": 0.7442229692015728
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 29.41176470588235,
+            "lovelaceShare": 9.922972922687638
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 36,
+            "lovelace": "72000000000000",
+            "delegatorShare": 26.470588235294116,
+            "lovelaceShare": 89.30675630418874
+          }
+        ]
+      },
+      {
+        "epoch": 636,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.299270072992701,
+            "lovelaceShare": 0.0012103460379322447
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.598540145985401,
+            "lovelaceShare": 0.024206920758644897
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 21.8978102189781,
+            "lovelaceShare": 0.7262076227593469
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 29.197080291970803,
+            "lovelaceShare": 9.682768303457959
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 37,
+            "lovelace": "74000000000000",
+            "delegatorShare": 27.00729927007299,
+            "lovelaceShare": 89.56560680698611
+          }
+        ]
+      },
+      {
+        "epoch": 637,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.246376811594203,
+            "lovelaceShare": 0.001181739757270654
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.492753623188406,
+            "lovelaceShare": 0.023634795145413078
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 21.73913043478261,
+            "lovelaceShare": 0.7090438543623924
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 28.985507246376812,
+            "lovelaceShare": 9.45391805816523
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 38,
+            "lovelace": "76000000000000",
+            "delegatorShare": 27.536231884057973,
+            "lovelaceShare": 89.8122215525697
+          }
+        ]
+      },
+      {
+        "epoch": 638,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.194244604316546,
+            "lovelaceShare": 0.001154454462543725
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.388489208633093,
+            "lovelaceShare": 0.0230890892508745
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 21.58273381294964,
+            "lovelaceShare": 0.692672677526235
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 28.776978417266186,
+            "lovelaceShare": 9.2356357003498
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 39,
+            "lovelace": "78000000000000",
+            "delegatorShare": 28.057553956834532,
+            "lovelaceShare": 90.04744807841055
+          }
+        ]
+      },
+      {
+        "epoch": 639,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.142857142857143,
+            "lovelaceShare": 0.0011284007176628563
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.285714285714286,
+            "lovelaceShare": 0.02256801435325713
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 21.428571428571427,
+            "lovelaceShare": 0.6770404305977139
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 28.571428571428573,
+            "lovelaceShare": 9.02720574130285
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 40,
+            "lovelace": "80000000000000",
+            "delegatorShare": 28.571428571428573,
+            "lovelaceShare": 90.27205741302852
+          }
+        ]
+      },
+      {
+        "epoch": 640,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.092198581560283,
+            "lovelaceShare": 0.0011034969819357543
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.184397163120567,
+            "lovelaceShare": 0.022069939638715088
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 21.27659574468085,
+            "lovelaceShare": 0.6620981891614527
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 28.368794326241133,
+            "lovelaceShare": 8.827975855486034
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 41,
+            "lovelace": "82000000000000",
+            "delegatorShare": 29.078014184397162,
+            "lovelaceShare": 90.48675251873186
+          }
+        ]
+      },
+      {
+        "epoch": 641,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 7.042253521126761,
+            "lovelaceShare": 0.0010796687576251605
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 14.084507042253522,
+            "lovelaceShare": 0.021593375152503213
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 21.12676056338028,
+            "lovelaceShare": 0.6478012545750964
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 28.169014084507044,
+            "lovelaceShare": 8.637350061001285
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 42,
+            "lovelace": "84000000000000",
+            "delegatorShare": 29.577464788732396,
+            "lovelaceShare": 90.6921756405135
+          }
+        ]
+      },
+      {
+        "epoch": 642,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.993006993006993,
+            "lovelaceShare": 0.0010568478456156668
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.986013986013987,
+            "lovelaceShare": 0.021136956912313334
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 20.97902097902098,
+            "lovelaceShare": 0.6341087073694001
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 27.972027972027973,
+            "lovelaceShare": 8.454782764925334
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 43,
+            "lovelace": "86000000000000",
+            "delegatorShare": 30.06993006993007,
+            "lovelaceShare": 90.88891472294733
+          }
+        ]
+      },
+      {
+        "epoch": 643,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.944444444444445,
+            "lovelaceShare": 0.001034971693524182
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.88888888888889,
+            "lovelaceShare": 0.020699433870483643
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 20.833333333333332,
+            "lovelaceShare": 0.6209830161145092
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 27.77777777777778,
+            "lovelaceShare": 8.279773548193457
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 44,
+            "lovelace": "88000000000000",
+            "delegatorShare": 30.555555555555557,
+            "lovelaceShare": 91.07750903012803
+          }
+        ]
+      },
+      {
+        "epoch": 644,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.896551724137931,
+            "lovelaceShare": 0.0010139828231309762
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.793103448275861,
+            "lovelaceShare": 0.020279656462619523
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 20.689655172413794,
+            "lovelaceShare": 0.6083896938785857
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 27.586206896551722,
+            "lovelaceShare": 8.11186258504781
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 45,
+            "lovelace": "90000000000000",
+            "delegatorShare": 31.03448275862069,
+            "lovelaceShare": 91.25845408178786
+          }
+        ]
+      },
+      {
+        "epoch": 645,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.8493150684931505,
+            "lovelaceShare": 0.0009938283260949503
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.698630136986301,
+            "lovelaceShare": 0.01987656652189901
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 20.54794520547945,
+            "lovelaceShare": 0.5962969956569703
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 27.397260273972602,
+            "lovelaceShare": 7.9506266087596025
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 46,
+            "lovelace": "92000000000000",
+            "delegatorShare": 31.506849315068493,
+            "lovelaceShare": 91.43220600073543
+          }
+        ]
+      },
+      {
+        "epoch": 646,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.802721088435374,
+            "lovelaceShare": 0.0009744594186375108
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.605442176870747,
+            "lovelaceShare": 0.019489188372750217
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 20.408163265306122,
+            "lovelaceShare": 0.5846756511825065
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 27.210884353741495,
+            "lovelaceShare": 7.795675349100087
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 47,
+            "lovelace": "94000000000000",
+            "delegatorShare": 31.972789115646258,
+            "lovelaceShare": 91.59918535192602
+          }
+        ]
+      },
+      {
+        "epoch": 647,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.756756756756757,
+            "lovelaceShare": 0.0009558310473040785
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.513513513513514,
+            "lovelaceShare": 0.01911662094608157
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 20.27027027027027,
+            "lovelaceShare": 0.5734986283824471
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 27.027027027027028,
+            "lovelaceShare": 7.646648378432628
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 48,
+            "lovelace": "96000000000000",
+            "delegatorShare": 32.432432432432435,
+            "lovelaceShare": 91.75978054119155
+          }
+        ]
+      },
+      {
+        "epoch": 648,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.7114093959731544,
+            "lovelaceShare": 0.0009379015390964257
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.422818791946309,
+            "lovelaceShare": 0.018758030781928513
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 20.13422818791946,
+            "lovelaceShare": 0.5627409234578554
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 26.845637583892618,
+            "lovelaceShare": 7.503212312771406
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 49,
+            "lovelace": "98000000000000",
+            "delegatorShare": 32.88590604026846,
+            "lovelaceShare": 91.91435083144971
+          }
+        ]
+      },
+      {
+        "epoch": 649,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.666666666666667,
+            "lovelaceShare": 0.0009206322902569485
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.333333333333334,
+            "lovelaceShare": 0.01841264580513897
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 20.0,
+            "lovelaceShare": 0.552379374154169
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 26.666666666666668,
+            "lovelaceShare": 7.365058322055588
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 50,
+            "lovelace": "100000000000000",
+            "delegatorShare": 33.333333333333336,
+            "lovelaceShare": 92.06322902569485
+          }
+        ]
+      },
+      {
+        "epoch": 650,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.622516556291391,
+            "lovelaceShare": 0.0009039874888131549
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.245033112582782,
+            "lovelaceShare": 0.018079749776263098
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 19.867549668874172,
+            "lovelaceShare": 0.5423924932878929
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 26.490066225165563,
+            "lovelaceShare": 7.231899910505239
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 51,
+            "lovelace": "102000000000000",
+            "delegatorShare": 33.77483443708609,
+            "lovelaceShare": 92.20672385894179
+          }
+        ]
+      },
+      {
+        "epoch": 651,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.578947368421052,
+            "lovelaceShare": 0.0008879338666856093
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.157894736842104,
+            "lovelaceShare": 0.017758677333712187
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 19.736842105263158,
+            "lovelaceShare": 0.5327603200113655
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 26.31578947368421,
+            "lovelaceShare": 7.103470933484874
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 52,
+            "lovelace": "104000000000000",
+            "delegatorShare": 34.21052631578947,
+            "lovelaceShare": 92.34512213530336
+          }
+        ]
+      },
+      {
+        "epoch": 652,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.5359477124183005,
+            "lovelaceShare": 0.0008724404777484057
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 13.071895424836601,
+            "lovelaceShare": 0.017448809554968112
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 19.607843137254903,
+            "lovelaceShare": 0.5234642866490433
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 26.143790849673202,
+            "lovelaceShare": 6.979523821987245
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 53,
+            "lovelace": "106000000000000",
+            "delegatorShare": 34.64052287581699,
+            "lovelaceShare": 92.478690641331
+          }
+        ]
+      },
+      {
+        "epoch": 653,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.4935064935064934,
+            "lovelaceShare": 0.0008574784987266445
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.987012987012987,
+            "lovelaceShare": 0.01714956997453289
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 19.48051948051948,
+            "lovelaceShare": 0.5144870992359867
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 25.974025974025974,
+            "lovelaceShare": 6.859827989813155
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 54,
+            "lovelace": "108000000000000",
+            "delegatorShare": 35.064935064935064,
+            "lovelaceShare": 92.6076778624776
+          }
+        ]
+      },
+      {
+        "epoch": 654,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.451612903225806,
+            "lovelaceShare": 0.0008430210502356244
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.903225806451612,
+            "lovelaceShare": 0.016860421004712488
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 19.35483870967742,
+            "lovelaceShare": 0.5058126301413747
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 25.806451612903224,
+            "lovelaceShare": 6.744168401884995
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 55,
+            "lovelace": "110000000000000",
+            "delegatorShare": 35.483870967741936,
+            "lovelaceShare": 92.73231552591868
+          }
+        ]
+      },
+      {
+        "epoch": 655,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.410256410256411,
+            "lovelaceShare": 0.0008290430356239793
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.820512820512821,
+            "lovelaceShare": 0.016580860712479585
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 19.23076923076923,
+            "lovelaceShare": 0.49742582137438757
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 25.641025641025642,
+            "lovelaceShare": 6.6323442849918335
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 56,
+            "lovelace": "112000000000000",
+            "delegatorShare": 35.8974358974359,
+            "lovelaceShare": 92.85281998988567
+          }
+        ]
+      },
+      {
+        "epoch": 656,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.369426751592357,
+            "lovelaceShare": 0.0008155209955880314
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.738853503184714,
+            "lovelaceShare": 0.01631041991176063
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 19.10828025477707,
+            "lovelaceShare": 0.48931259735281885
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 25.477707006369428,
+            "lovelaceShare": 6.524167964704251
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 57,
+            "lovelace": "114000000000000",
+            "delegatorShare": 36.30573248407644,
+            "lovelaceShare": 92.96939349703558
+          }
+        ]
+      },
+      {
+        "epoch": 657,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.329113924050633,
+            "lovelaceShare": 0.0008024329767856139
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.658227848101266,
+            "lovelaceShare": 0.01604865953571228
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.9873417721519,
+            "lovelaceShare": 0.4814597860713684
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 25.31645569620253,
+            "lovelaceShare": 6.419463814284912
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 58,
+            "lovelace": "116000000000000",
+            "delegatorShare": 36.70886075949367,
+            "lovelaceShare": 93.08222530713122
+          }
+        ]
+      },
+      {
+        "epoch": 658,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.289308176100629,
+            "lovelaceShare": 0.0007897584129014935
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.578616352201259,
+            "lovelaceShare": 0.01579516825802987
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.867924528301888,
+            "lovelaceShare": 0.47385504774089604
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 25.157232704402517,
+            "lovelaceShare": 6.318067303211947
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 59,
+            "lovelace": "118000000000000",
+            "delegatorShare": 37.106918238993714,
+            "lovelaceShare": 93.19149272237622
+          }
+        ]
+      },
+      {
+        "epoch": 659,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.25,
+            "lovelaceShare": 0.0007774780168090747
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.5,
+            "lovelaceShare": 0.015549560336181495
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.75,
+            "lovelaceShare": 0.46648681008544485
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 25.0,
+            "lovelaceShare": 6.2198241344725975
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 60,
+            "lovelace": "120000000000000",
+            "delegatorShare": 37.5,
+            "lovelaceShare": 93.29736201708897
+          }
+        ]
+      },
+      {
+        "epoch": 660,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.211180124223603,
+            "lovelaceShare": 0.0007655736826390856
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.422360248447205,
+            "lovelaceShare": 0.015311473652781711
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.633540372670808,
+            "lovelaceShare": 0.45934420958345135
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 24.84472049689441,
+            "lovelaceShare": 6.124589461112685
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 61,
+            "lovelace": "122000000000000",
+            "delegatorShare": 37.88819875776397,
+            "lovelaceShare": 93.39998928196844
+          }
+        ]
+      },
+      {
+        "epoch": 661,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.172839506172839,
+            "lovelaceShare": 0.0007540283967094201
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.345679012345679,
+            "lovelaceShare": 0.015080567934188402
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.51851851851852,
+            "lovelaceShare": 0.45241703802565203
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 24.691358024691358,
+            "lovelaceShare": 6.032227173675361
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 62,
+            "lovelace": "124000000000000",
+            "delegatorShare": 38.27160493827161,
+            "lovelaceShare": 93.49952119196809
+          }
+        ]
+      },
+      {
+        "epoch": 662,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.134969325153374,
+            "lovelaceShare": 0.000742826156394619
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.269938650306749,
+            "lovelaceShare": 0.014856523127892379
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.404907975460123,
+            "lovelaceShare": 0.4456956938367714
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 24.539877300613497,
+            "lovelaceShare": 5.942609251156952
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 63,
+            "lovelace": "126000000000000",
+            "delegatorShare": 38.65030674846626,
+            "lovelaceShare": 93.59609570572199
+          }
+        ]
+      },
+      {
+        "epoch": 663,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.097560975609756,
+            "lovelaceShare": 0.000731951896121387
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.195121951219512,
+            "lovelaceShare": 0.014639037922427737
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.29268292682927,
+            "lovelaceShare": 0.43917113767283217
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 24.390243902439025,
+            "lovelaceShare": 5.855615168971095
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 64,
+            "lovelace": "128000000000000",
+            "delegatorShare": 39.02439024390244,
+            "lovelaceShare": 93.68984270353752
+          }
+        ]
+      },
+      {
+        "epoch": 664,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.0606060606060606,
+            "lovelaceShare": 0.0007213914197704533
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.121212121212121,
+            "lovelaceShare": 0.014427828395409065
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.181818181818183,
+            "lovelaceShare": 0.43283485186227194
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 24.242424242424242,
+            "lovelaceShare": 5.771131358163626
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 65,
+            "lovelace": "130000000000000",
+            "delegatorShare": 39.39393939393939,
+            "lovelaceShare": 93.78088457015892
+          }
+        ]
+      },
+      {
+        "epoch": 665,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 6.024096385542169,
+            "lovelaceShare": 0.0007111313388469717
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 12.048192771084338,
+            "lovelaceShare": 0.014222626776939433
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 18.072289156626507,
+            "lovelaceShare": 0.426678803308183
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 24.096385542168676,
+            "lovelaceShare": 5.689050710775773
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 66,
+            "lovelace": "132000000000000",
+            "delegatorShare": 39.75903614457831,
+            "lovelaceShare": 93.86933672780026
+          }
+        ]
+      },
+      {
+        "epoch": 666,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 5.9880239520958085,
+            "lovelaceShare": 0.0007011590158532054
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 11.976047904191617,
+            "lovelaceShare": 0.014023180317064107
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 17.964071856287426,
+            "lovelaceShare": 0.4206954095119232
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 23.952095808383234,
+            "lovelaceShare": 5.609272126825643
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 67,
+            "lovelace": "134000000000000",
+            "delegatorShare": 40.119760479041915,
+            "lovelaceShare": 93.95530812432952
+          }
+        ]
+      },
+      {
+        "epoch": 667,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 5.9523809523809526,
+            "lovelaceShare": 0.0006914625123598924
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 11.904761904761905,
+            "lovelaceShare": 0.013829250247197849
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 17.857142857142858,
+            "lovelaceShare": 0.41487750741593543
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 23.80952380952381,
+            "lovelaceShare": 5.531700098879139
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 68,
+            "lovelace": "136000000000000",
+            "delegatorShare": 40.476190476190474,
+            "lovelaceShare": 94.03890168094537
+          }
+        ]
+      },
+      {
+        "epoch": 668,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 5.9171597633136095,
+            "lovelaceShare": 0.0006820305413276406
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 11.834319526627219,
+            "lovelaceShare": 0.013640610826552813
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 17.75147928994083,
+            "lovelaceShare": 0.4092183247965844
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 23.668639053254438,
+            "lovelaceShare": 5.456244330621125
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 69,
+            "lovelace": "138000000000000",
+            "delegatorShare": 40.828402366863905,
+            "lovelaceShare": 94.12021470321442
+          }
+        ]
+      },
+      {
+        "epoch": 669,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 5.882352941176471,
+            "lovelaceShare": 0.0006728524232780024
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 11.764705882352942,
+            "lovelaceShare": 0.013457048465560048
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 17.647058823529413,
+            "lovelaceShare": 0.40371145396680147
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 23.529411764705884,
+            "lovelaceShare": 5.3828193862240195
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 70,
+            "lovelace": "140000000000000",
+            "delegatorShare": 41.1764705882353,
+            "lovelaceShare": 94.19933925892035
+          }
+        ]
+      },
+      {
+        "epoch": 670,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 5.847953216374269,
+            "lovelaceShare": 0.0006639180459564072
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 11.695906432748538,
+            "lovelaceShare": 0.013278360919128143
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 17.54385964912281,
+            "lovelaceShare": 0.39835082757384427
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 23.391812865497077,
+            "lovelaceShare": 5.311344367651257
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 71,
+            "lovelace": "142000000000000",
+            "delegatorShare": 41.52046783625731,
+            "lovelaceShare": 94.27636252580982
+          }
+        ]
+      },
+      {
+        "epoch": 671,
+        "bands": [
+          {
+            "id": "under500",
+            "addresses": 10,
+            "lovelace": "1000000000",
+            "delegatorShare": 5.813953488372093,
+            "lovelaceShare": 0.0006552178271666415
+          },
+          {
+            "id": "500to10k",
+            "addresses": 20,
+            "lovelace": "20000000000",
+            "delegatorShare": 11.627906976744185,
+            "lovelaceShare": 0.013104356543332831
+          },
+          {
+            "id": "10kto100k",
+            "addresses": 30,
+            "lovelace": "600000000000",
+            "delegatorShare": 17.441860465116278,
+            "lovelaceShare": 0.3931306962999849
+          },
+          {
+            "id": "100kto1m",
+            "addresses": 40,
+            "lovelace": "8000000000000",
+            "delegatorShare": 23.25581395348837,
+            "lovelaceShare": 5.2417426173331325
+          },
+          {
+            "id": "1mandmore",
+            "addresses": 72,
+            "lovelace": "144000000000000",
+            "delegatorShare": 41.86046511627907,
+            "lovelaceShare": 94.35136711199638
+          }
+        ]
+      }
+    ],
+    "reason": null
+  },
+  "latestSize": {
+    "epoch": 671,
+    "bands": [
+      {
+        "id": "under500",
+        "addresses": 10,
+        "lovelace": "1000000000",
+        "delegatorShare": 5.813953488372093,
+        "lovelaceShare": 0.0006552178271666415
+      },
+      {
+        "id": "500to10k",
+        "addresses": 20,
+        "lovelace": "20000000000",
+        "delegatorShare": 11.627906976744185,
+        "lovelaceShare": 0.013104356543332831
+      },
+      {
+        "id": "10kto100k",
+        "addresses": 30,
+        "lovelace": "600000000000",
+        "delegatorShare": 17.441860465116278,
+        "lovelaceShare": 0.3931306962999849
+      },
+      {
+        "id": "100kto1m",
+        "addresses": 40,
+        "lovelace": "8000000000000",
+        "delegatorShare": 23.25581395348837,
+        "lovelaceShare": 5.2417426173331325
+      },
+      {
+        "id": "1mandmore",
+        "addresses": 72,
+        "lovelace": "144000000000000",
+        "delegatorShare": 41.86046511627907,
+        "lovelaceShare": 94.35136711199638
+      }
+    ]
+  },
+  "changedInPeriod": {
+    "addresses": 219,
+    "lovelace": "146000000000"
+  }
+}

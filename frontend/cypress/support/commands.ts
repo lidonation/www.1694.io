@@ -35,3 +35,22 @@
 //     }
 //   }
 // }
+
+import { headingViolations } from './headingHierarchy';
+
+Cypress.Commands.add('assertHeadingHierarchy', (documentContent = false) => {
+  cy.document().should((document) => {
+    expect(
+      headingViolations(document, documentContent),
+      'heading hierarchy violations',
+    ).to.deep.equal([]);
+  });
+});
+
+declare global {
+  namespace Cypress {
+    interface Chainable {
+      assertHeadingHierarchy(documentContent?: boolean): Chainable<void>;
+    }
+  }
+}

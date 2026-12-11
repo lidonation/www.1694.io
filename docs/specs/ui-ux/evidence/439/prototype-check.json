@@ -1,0 +1,82 @@
+[
+  {
+    "rows": 27,
+    "minContrast": 6.0774824729606705,
+    "issues": [],
+    "theme": "light",
+    "width": 1280,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 6.0774824729606705,
+    "issues": [],
+    "theme": "light",
+    "width": 1024,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 6.0774824729606705,
+    "issues": [],
+    "theme": "light",
+    "width": 768,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 6.0774824729606705,
+    "issues": [],
+    "theme": "light",
+    "width": 375,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 6.0774824729606705,
+    "issues": [],
+    "theme": "light",
+    "width": 320,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 8.799259076276892,
+    "issues": [],
+    "theme": "dark",
+    "width": 1280,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 8.799259076276892,
+    "issues": [],
+    "theme": "dark",
+    "width": 1024,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 8.799259076276892,
+    "issues": [],
+    "theme": "dark",
+    "width": 768,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 8.799259076276892,
+    "issues": [],
+    "theme": "dark",
+    "width": 375,
+    "errors": []
+  },
+  {
+    "rows": 27,
+    "minContrast": 8.799259076276892,
+    "issues": [],
+    "theme": "dark",
+    "width": 320,
+    "errors": []
+  }
+]

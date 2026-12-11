@@ -1,0 +1,40 @@
+source,target,explanation
+Voted Yes,Bỏ phiếu Có,An explicit Yes vote cast by this voter; not the total Yes tally.
+Voted No,Bỏ phiếu Không,An explicit No vote cast by this voter; not a missing vote.
+Abstained,Bỏ phiếu trắng,An explicit abstention vote; not a missing vote or an automatic counted abstention.
+Counted as Abstain,Được tính là phiếu trắng,The ledger counts this voter as abstaining; not necessarily an explicit abstention transaction.
+Did not vote,Không bỏ phiếu,No vote was cast on a closed action; not an abstention or an open action awaiting a vote.
+Not voted yet,Chưa bỏ phiếu,No vote has been cast while voting is still open; do not imply the voter missed a closed vote.
+DReps,DRep,"Delegated representatives as a voting body; not the Constitutional Committee. DRep is the established Cardano protocol abbreviation, also retained in German and Swahili."
+Stake pools,Nhóm cổ phần,Stake pool operators as a voting body; not delegators or the stake delegated to a DRep.
+Constitutional Committee,Ủy ban Hiến pháp,The constitutional voting body; not the DRep body or a project team.
+Treasury withdrawal,Rút tiền từ ngân quỹ,An action withdrawing funds from the Cardano treasury; not a wallet withdrawal.
+Parameter change,Thay đổi tham số,An action changing protocol parameters; not a local site preference.
+Hard fork,Phân nhánh cứng,An action initiating an incompatible protocol upgrade; not a temporary chain split.
+Committee update,Cập nhật ủy ban,An action changing committee membership or threshold; not a DRep election.
+New constitution,Hiến pháp mới,An action replacing the constitution; not an individual constitutional assessment.
+No confidence,Bất tín nhiệm,A no-confidence action concerning the committee; not a No vote on any action.
+Info action,Hành động thông tin,An information-only governance action; it has no enactment threshold.
+Voting open,Đang mở bỏ phiếu,Voting is still open; do not imply the action is ratified or enacted.
+Ratified,Đã phê chuẩn,The action has met ratification conditions; it has not necessarily been enacted.
+Enacted,Đã ban hành,The approved action has taken effect; not merely ratified.
+Expired,Đã hết hạn,The voting lifetime ended without ratification; not an enacted action.
+Dropped,Đã loại bỏ,The ledger dropped the action; distinguish from expiration and enactment.
+Status unknown,Không rõ trạng thái,The status is unavailable; do not invent a voting outcome.
+Always abstain,Luôn bỏ phiếu trắng,The automatic delegation option that always abstains; not an explicit abstention on one action.
+Always no confidence,Luôn bất tín nhiệm,The automatic no-confidence delegation option; not a single no-confidence action.
+Tally so far,Kết quả hiện tại,The current tally while an action is open; not the final result.
+Final tally,Kết quả cuối cùng,The tally after voting closes; not the current tally of an open action.
+threshold,ngưỡng,The minimum approval requirement for the relevant voting body; not turnout or the Yes percentage.
+Rationale,Lý do,The published explanation of a governance vote; not a DRep-authored Note.
+Note,Ghi chú,A DRep-authored post; not the formal rationale attached to a governance vote.
+Timeline,Dòng thời gian,The chronological activity tab; not a list of governance actions alone.
+Votes,Phiếu bầu,The voting-record tab; not the number of votes in a tally.
+Impact,Tác động,The governance impact tab; not the current voting power.
+Notes,Ghi chú,The DRep-authored posts tab; not governance vote rationales.
+Delegators,Người ủy quyền,People or stake addresses delegating to a DRep; not the DRep voting body.
+Group,Nhóm,"A funding group listed under MBOs & Groups, such as an MBO, a DAO or a company running a programme; not a project, a programme or the administrator role. Group names stay untranslated."
+Project,Dự án,"A piece of work that receives funding, such as Amaru; not the group behind it, a programme or an administrator."
+Programme,Chương trình,"A funding programme a group runs for others, such as Cardano PRIME; not a project, a group or a software program."
+Administrator,Bên quản lý,"The funding role of a group that administers money for others; not a recipient, a project or a site administrator."
+Cardano Entities,Các tổ chức Cardano,"Use for the public directory, its breadcrumb and the footer; the directory includes people as well as organisations."

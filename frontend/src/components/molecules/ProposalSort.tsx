@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 import {
   Box,
   IconButton,
@@ -13,12 +13,6 @@ import {
 } from '@mui/material';
 import { useRouter, useSearchParams } from 'next/navigation';
 import DotIndicator from '@/components/atoms/DotIndicator';
-import {
-  PROPOSAL_SORT_LS_KEY,
-  getItemFromLocalStorage,
-  setItemToLocalStorage,
-  removeItemFromLocalStorage,
-} from '@/lib/localStorage';
 interface ProposalSortProps {
   showSort: boolean;
   setShowSort: React.Dispatch<React.SetStateAction<boolean>>;
@@ -53,20 +47,7 @@ const ProposalSort: React.FC<ProposalSortProps> = ({
   const sortOrder = (searchParams.get('order') as 'asc' | 'desc') || '';
   const hasActiveSort = !!sortBy && !!sortOrder;
 
-  useEffect(() => {
-    if (!sortBy) {
-      const storedSort = getItemFromLocalStorage(PROPOSAL_SORT_LS_KEY);
-      if (storedSort?.sort && storedSort?.order) {
-        params.set('sort', storedSort.sort);
-        params.set('order', storedSort.order);
-        params.set('page', '1');
-        router.replace(`?${params.toString()}`);
-      }
-    }
-  }, [sortBy, router]);
-
   const updateSortParams = (sort: string, order: 'asc' | 'desc') => {
-    setItemToLocalStorage(PROPOSAL_SORT_LS_KEY, { sort, order });
     params.set('sort', sort);
     params.set('order', order);
     params.set('page', '1');
@@ -87,7 +68,6 @@ const ProposalSort: React.FC<ProposalSortProps> = ({
     params.delete('order');
     params.set('page', '1');
     router.push(`?${params.toString()}`);
-    removeItemFromLocalStorage(PROPOSAL_SORT_LS_KEY);
   };
 
   return (
@@ -105,20 +85,22 @@ const ProposalSort: React.FC<ProposalSortProps> = ({
 
       <Popover
         open={showSort}
-        anchorEl={buttonRef.current}
+        anchorEl={() => buttonRef.current}
         onClose={() => setShowSort(false)}
         anchorOrigin={{
           vertical: 'bottom',
           horizontal: 'left',
         }}
-        PaperProps={{
-          sx: {
-            mt: 1,
-            width: { xs: '90vw', sm: 300 },
-            bgcolor: '#f1f3fe',
-            borderRadius: 2,
-            boxShadow: 4,
-            p: { xs: 2, sm: 2 },
+        slotProps={{
+          paper: {
+            sx: {
+              mt: 1,
+              width: { xs: '90vw', sm: 300 },
+              bgcolor: '#f1f3fe',
+              borderRadius: 2,
+              boxShadow: 4,
+              p: { xs: 2, sm: 2 },
+            },
           },
         }}
       >
@@ -189,7 +171,7 @@ const ProposalSort: React.FC<ProposalSortProps> = ({
         ))}
 
         {hasActiveSort && (
-          <Box display="flex" justifyContent="flex-end" mt={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               variant="contained"
               size="small"

@@ -1,0 +1,314 @@
+import { bech32 } from 'bech32';
+import { describe, expect, it, vi } from 'vitest';
+import { DrepService } from './drep.service';
+
+const hash = 'a'.repeat(56);
+const id = bech32.encode(
+  'drep',
+  bech32.toWords(Buffer.from(`22${hash}`, 'hex')),
+);
+const legacyId = bech32.encode(
+  'drep',
+  bech32.toWords(Buffer.from(hash, 'hex')),
+);
+const scriptId = bech32.encode(
+  'drep',
+  bech32.toWords(Buffer.from(`23${hash}`, 'hex')),
+);
+const option = 'drep_always_abstain';
+const metadata = {
+  drep_id: id,
+  hex: `22${hash}`,
+  url: 'https://example.test/profile.json',
+  hash: 'b'.repeat(64),
+  json_metadata: {
+    body: { givenName: 'Gateway name', objectives: 'On chain' },
+  },
+};
+const detail = {
+  drep_id: id,
+  hex: `22${hash}`,
+  amount: '9007199254740993',
+  active: false,
+  retired: true,
+  has_script: false,
+  active_epoch: null,
+};
+const claim = { drep_id: 7 };
+
+function setup({ indexedProfile = true } = {}) {
+  const getIndexedProfile = vi
+    .fn()
+    .mockResolvedValue(indexedProfile ? claim : undefined);
+  const read = vi.fn<
+    (
+      id: string,
+      resource: 'detail' | 'metadata',
+      signal: AbortSignal,
+    ) => Promise<unknown>
+  >((_id, resource) =>
+    Promise.resolve(resource === 'detail' ? detail : metadata),
+  );
+  const gateway = {
+    readGatewayDrepProfile: read,
+    getDRepInfo: vi.fn().mockResolvedValue(detail),
+    getDRepDelegators: vi.fn(),
+  };
+  const service = Object.assign(Object.create(DrepService.prototype), {
+    blockfrostService: gateway,
+    drepRepository: { getProfileClaim: getIndexedProfile },
+  }) as DrepService;
+  return { service, gateway, read };
+}
+
+function anotherCredential(n: number): string {
+  const bytes = Buffer.alloc(29);
+  bytes[0] = 0x22;
+  bytes.writeUInt32BE(n, 1);
+  return bech32.encode('drep', bech32.toWords(bytes));
+}
+
+function detailReads(read: ReturnType<typeof setup>['read']) {
+  return read.mock.calls.filter(([, resource]) => resource === 'detail').length;
+}
+
+function providerError(status: number) {
+  return Object.assign(new Error(`Gateway HTTP ${status}`), {
+    response: { status },
+  });
+}
+
+describe('gateway-backed public DRep profile', () => {
+  it('prefers gateway fields, preserves app data and coalesces canonical and legacy lookups', async () => {
+    const { service, read } = setup();
+    const [profile, content] = await Promise.all([
+      service.getSingleDrepViaVoterID(legacyId),
+      service.getMetadata(id),
+    ]);
+    expect(profile).toMatchObject({
+      view: legacyId,
+      retired: true,
+      active: false,
+      voting_power: '9007199254.740993',
+      epoch_no: null,
+      live_stake: null,
+      drep_id: 7,
+      delegation_vote_count: null,
+      governance_vote_count: null,
+      given_name: 'Gateway name',
+      metadata_url: metadata.url,
+      metadata: { json_metadata: metadata.json_metadata },
+    });
+    expect(content).toEqual(metadata.json_metadata);
+    expect(read.mock.calls.map(([id, field]) => [id, field])).toEqual([
+      [id, 'detail'],
+      [id, 'metadata'],
+    ]);
+  });
+
+  it('can serve an uncached script credential without making up stake or app data', async () => {
+    const { service, read, gateway } = setup({ indexedProfile: false });
+    read.mockResolvedValueOnce({
+      ...detail,
+      drep_id: scriptId,
+      hex: `23${hash}`,
+      has_script: true,
+    });
+    read.mockRejectedValueOnce(providerError(404));
+    await expect(
+      service.getSingleDrepViaVoterID(scriptId),
+    ).resolves.toMatchObject({
+      view: scriptId,
+      type: 'scripted',
+      has_script: true,
+      live_stake: null,
+      delegation_vote_count: null,
+      metadata: null,
+    });
+    await expect(service.getMetadata(scriptId)).resolves.toBeNull();
+    expect(gateway.getDRepDelegators).not.toHaveBeenCalled();
+  });
+
+  it('does not request metadata for an automatic voting option', async () => {
+    const { service, read } = setup({ indexedProfile: false });
+    read.mockResolvedValueOnce({
+      ...detail,
+      drep_id: option,
+      hex: null,
+      active: true,
+      retired: false,
+    });
+    await expect(
+      service.getSingleDrepViaVoterID(option),
+    ).resolves.toMatchObject({ view: option, type: 'voting_option' });
+    expect(read.mock.calls.map(([id, field]) => [id, field])).toEqual([
+      [option, 'detail'],
+    ]);
+  });
+
+  it('reports a returned detail for the wrong credential type as unavailable, never the indexed record', async () => {
+    const { service, read } = setup();
+    read.mockResolvedValueOnce({
+      ...detail,
+      drep_id: scriptId,
+      hex: `23${hash}`,
+      has_script: true,
+    });
+    await expect(service.getSingleDrepViaVoterID(id)).rejects.toMatchObject({
+      status: 503,
+    });
+    expect(detailReads(read)).toBe(1);
+  });
+
+  it.each([404, 503])(
+    'answers a gateway %s with the same status, never the indexed record',
+    async (status) => {
+      for (const indexedProfile of [true, false]) {
+        const { service, read, gateway } = setup({ indexedProfile });
+        read.mockRejectedValue(providerError(status));
+        await expect(service.getSingleDrepViaVoterID(id)).rejects.toMatchObject(
+          { status },
+        );
+        if (status === 404)
+          await expect(service.getMetadata(id)).resolves.toBeNull();
+        else
+          await expect(service.getMetadata(id)).rejects.toMatchObject({
+            status,
+          });
+        expect(gateway.getDRepInfo).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  it('keeps identity available on malformed metadata but classifies the document as invalid', async () => {
+    const { service, read } = setup();
+    read
+      .mockResolvedValueOnce(detail)
+      .mockResolvedValueOnce({ ...metadata, json_metadata: false });
+    await expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
+      retired: true,
+      given_name: null,
+      // The malformed document's source stays linkable, as on the indexed path.
+      metadata_url: metadata.url,
+      metadata: { url: metadata.url, hash: metadata.hash, json_metadata: null },
+    });
+    await expect(service.getMetadata(id)).rejects.toMatchObject({
+      status: 422,
+    });
+  });
+
+  it('starts the metadata read without waiting for a slow detail read', async () => {
+    const { service, read } = setup();
+    let release: (data: unknown) => void;
+    read.mockImplementation((_id, resource) =>
+      resource === 'detail'
+        ? new Promise((resolve) => {
+            release = resolve;
+          })
+        : Promise.resolve(metadata),
+    );
+    const pending = service.getMetadata(id);
+    await vi.waitFor(() =>
+      expect(read.mock.calls.map(([, resource]) => resource)).toEqual([
+        'detail',
+        'metadata',
+      ]),
+    );
+    release(detail);
+    await expect(pending).resolves.toEqual(metadata.json_metadata);
+  });
+
+  it('maps CIP-119 fields with the indexed contract, so blank values are null', async () => {
+    const { service, read } = setup({ indexedProfile: false });
+    read.mockResolvedValueOnce(detail).mockResolvedValueOnce({
+      ...metadata,
+      json_metadata: {
+        body: { givenName: '', image: { contentUrl: '' }, objectives: 'Set' },
+      },
+    });
+    await expect(service.getSingleDrepViaVoterID(id)).resolves.toMatchObject({
+      given_name: null,
+      image_url: null,
+      payment_address: null,
+      objectives: 'Set',
+    });
+  });
+
+  it('answers 503 without starting more gateway reads at the concurrency limit', async () => {
+    const { service, read } = setup();
+    let release: (data: unknown) => void;
+    read.mockReturnValue(
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    const pending = [1, 2, 3, 4].map((n) =>
+      service.getSingleDrepViaVoterID(anotherCredential(n)),
+    );
+    try {
+      await expect(
+        service.getSingleDrepViaVoterID(anotherCredential(5)),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(detailReads(read)).toBe(4);
+    } finally {
+      release(detail);
+      await Promise.allSettled(pending);
+    }
+  });
+
+  it('caps anonymous gateway lookups per instance and reopens the budget in the next hour', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
+      const { service, read } = setup();
+      read.mockRejectedValue(providerError(404));
+      const status = (n: number) =>
+        service.getSingleDrepViaVoterID(anotherCredential(n)).then(
+          () => 200,
+          (error: { status: number }) => error.status,
+        );
+      for (let n = 0; n < 300; n++) expect(await status(n)).toBe(404);
+      expect(await status(300)).toBe(503);
+      expect(detailReads(read)).toBe(300);
+      vi.setSystemTime(new Date('2026-12-01T01:00:00Z'));
+      expect(await status(301)).toBe(404);
+      expect(detailReads(read)).toBe(301);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('DRep registration state from the gateway', () => {
+  it('reports registration from the gateway detail, never the sync tables', async () => {
+    const { service } = setup();
+    await expect(service.isDrepRegistered(id)).resolves.toEqual({
+      registered: false,
+      retired: true,
+      deposit: null,
+      view: id,
+    });
+    const fresh = setup();
+    fresh.read.mockImplementation((_id, resource) =>
+      Promise.resolve(
+        resource === 'detail' ? { ...detail, retired: false } : metadata,
+      ),
+    );
+    await expect(fresh.service.isDrepRegistered(id)).resolves.toMatchObject({
+      registered: true,
+    });
+  });
+
+  it('is unregistered for an unknown DRep and unavailable when the gateway fails', async () => {
+    const missing = setup();
+    missing.read.mockRejectedValue(providerError(404));
+    await expect(missing.service.isDrepRegistered(id)).resolves.toMatchObject({
+      registered: false,
+    });
+    const down = setup();
+    down.read.mockRejectedValue(providerError(503));
+    await expect(down.service.isDrepRegistered(id)).rejects.toMatchObject({
+      status: 503,
+    });
+  });
+});

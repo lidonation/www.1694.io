@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/specs/ui-ux/checks",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "output": ".........................................................\n----------------------------------------------------------------------\nRan 57 tests in 0.064s\n\nOK"
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "ruff",
+        "check",
+        "docs/specs/ui-ux/checks/impact_boards.py",
+        "docs/specs/ui-ux/checks/impact_contrast.py",
+        "docs/specs/ui-ux/checks/impact_prototype.py",
+        "docs/specs/ui-ux/checks/test_impact_boards.py"
+      ],
+      "exitCode": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "docs/specs/ui-ux/checks/impact_boards.py",
+        "docs/specs/ui-ux/checks/impact_contrast.py",
+        "docs/specs/ui-ux/checks/impact_prototype.py",
+        "docs/specs/ui-ux/checks/test_impact_boards.py"
+      ],
+      "exitCode": 0,
+      "output": "4 files already formatted"
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "compileall",
+        "-q",
+        "docs/specs/ui-ux/checks"
+      ],
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "output": ""
+    }
+  ],
+  "unitWorkers": 1,
+  "nativeBrowserWorkers": 3,
+  "applicationChecks": "not-applicable; design/docs-only diff",
+  "remoteCI": "not checked"
+}

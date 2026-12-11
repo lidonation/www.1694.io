@@ -1,4 +1,6 @@
+import { afterEach, describe, test, expect, vi } from 'vitest';
 import {
+  handleCopyText,
   formatAsCurrency,
   formatNumberTimeToReadable,
   lovelaceToAda,
@@ -34,4 +36,41 @@ describe('honest formatters (issue 227)', () => {
     expect(lovelaceToAda(null)).toBeNull();
     expect(lovelaceToAda(1000000)).toBe(1);
   });
+});
+
+describe('clipboard recovery (issue 295)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('keeps the existing success payload and writes the full value', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const success = vi.fn();
+    const failure = vi.fn();
+    await handleCopyText('the entire ID', success, failure);
+    expect(writeText).toHaveBeenCalledWith('the entire ID');
+    expect(success).toHaveBeenCalledWith('Copied!');
+    expect(failure).not.toHaveBeenCalled();
+  });
+
+  test.each(['reject', 'throw', 'missing'])(
+    '%s uses the optional failure callback, not success',
+    async (mode) => {
+      const error = new Error('Clipboard refused');
+      const writeText =
+        mode === 'reject'
+          ? vi.fn().mockRejectedValue(error)
+          : vi.fn(() => {
+              throw error;
+            });
+      vi.stubGlobal(
+        'navigator',
+        mode === 'missing' ? {} : { clipboard: { writeText } },
+      );
+      const success = vi.fn();
+      const failure = vi.fn();
+      await handleCopyText('whole ID', success, failure);
+      expect(success).not.toHaveBeenCalled();
+      expect(failure).toHaveBeenCalledOnce();
+    },
+  );
 });

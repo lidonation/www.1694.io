@@ -1,4 +1,4 @@
-import { TransactionUnspentOutput } from '@emurgo/cardano-serialization-lib-asmjs';
+import type { UtxoSummary } from '@/lib/cardano/transaction';
 
 declare global {
   interface Window {
@@ -84,7 +84,19 @@ export interface Protocol {
 }
 
 export interface CardanoApiWallet {
+  cip103?: {
+    signTxs(txs: { cbor: string; partialSign: boolean }[]): Promise<string[]>;
+  };
   experimental: {
+    on?(
+      event: 'accountChange' | 'networkChange',
+      listener: () => void,
+    ): unknown;
+    off?(event: 'accountChange' | 'networkChange', listener: () => void): void;
+    removeListener?(
+      event: 'accountChange' | 'networkChange',
+      listener: () => void,
+    ): void;
     getCollateral(): Promise<string[] | undefined>;
     signTxs?(txs: any[], partialSign: boolean): Promise<string[]>;
   };
@@ -122,11 +134,4 @@ export type MessageBodyAfterSign = {
   COSE_Key_hex: string;
 };
 
-export type Utxos = {
-  txid: any;
-  txindx: number;
-  amount: string;
-  str: string;
-  multiAssetStr: string;
-  TransactionUnspentOutput: TransactionUnspentOutput;
-}[];
+export type Utxos = UtxoSummary[];

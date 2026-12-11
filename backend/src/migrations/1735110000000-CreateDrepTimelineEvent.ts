@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateDrepTimelineEvent1735110000000
-  implements MigrationInterface
-{
+export class CreateDrepTimelineEvent1735110000000 implements MigrationInterface {
   name = 'CreateDrepTimelineEvent1735110000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

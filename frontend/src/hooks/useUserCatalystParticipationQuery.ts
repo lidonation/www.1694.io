@@ -1,5 +1,5 @@
 'use client';
-import { useQuery, UseQueryResult } from 'react-query';
+import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import axiosInstance from '@/services/axiosInstance';
 import { CxProposalsMetrics } from '../../types/api';
 
@@ -15,7 +15,7 @@ export const useUserParticipationQuery = (
       );
       return { ...res.data } as CxProposalsMetrics;
     },
-    enabled: typeof window !== 'undefined' && !!govToolUserName,
+    enabled: !!govToolUserName,
     refetchOnWindowFocus: false,
   });
 };

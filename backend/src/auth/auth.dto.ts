@@ -1,93 +1,102 @@
-import {
-  IsDate,
-  IsEnum,
-  IsJSON,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from 'class-validator';
-import { OAuthProviderType } from 'src/entities/oauth.entity';
+import { z } from 'zod';
 
-export class VerifyDRepSignatureDto {
-  signatures: {
-    vkey: string;
-    signature: string;
-  };
-  address: string; //can be drep or stake or payment address
-}
+/** `{ vkey, signature }` pair as produced by CIP-30 signData / a login file. */
+export const signaturePairSchema = z.object({
+  vkey: z.string().min(1),
+  signature: z.string().min(1),
+});
 
-export class CreateOAuthDto {
-  @IsNotEmpty()
-  @IsEnum(OAuthProviderType)
-  provider: OAuthProviderType;
+/** Body of POST /auth/signatures/verify. */
+export const verifyDRepSignatureSchema = z.object({
+  signatures: signaturePairSchema,
+  address: z.string().min(1), //can be drep or stake or payment address
+});
+export type VerifyDRepSignatureDto = z.infer<typeof verifyDRepSignatureSchema>;
 
-  @IsNotEmpty()
-  @IsString()
-  accessToken: string;
-
-  @IsOptional()
-  @IsString()
-  refreshToken?: string;
-
-  @IsOptional()
-  @IsDate()
-  expiresAt?: Date;
-
-  @IsOptional()
-  @IsJSON()
-  metadata?: Record<string, any>;
-
-  @IsOptional()
-  @IsString()
-  providerUserId?: string;
-
-  @IsString()
-  stakeKeyBech32: string;
-}
-export class UpdateOAuthDto {
-  @IsString()
-  stakeKeyBech32: string;
-
-  @IsOptional()
-  @IsEnum(OAuthProviderType)
-  provider?: OAuthProviderType;
-
-  @IsOptional()
-  @IsString()
-  accessToken?: string;
-
-  @IsOptional()
-  @IsString()
-  refreshToken?: string;
-
-  @IsOptional()
-  @IsDate()
-  expiresAt?: Date;
-
-  @IsOptional()
-  @IsString()
-  providerUserId?: string;
-}
+/** Body of POST /auth/login/verify-sigs and /auth/login/link-sigs-to-drep. */
+export const loginFileSignaturesSchema = z.object({
+  payload: signaturePairSchema,
+});
+export type LoginFileSignaturesInput = z.infer<
+  typeof loginFileSignaturesSchema
+>;
 
 export enum LoginMethod {
   HOT_WALLET = 'hot_wallet',
   LOGIN_FILE = 'login_file',
+  CARDANO_SIGNER = 'cardano_signer',
 }
 
-export class UnifiedLoginDto {
-  stakeKey: string;
-  signature: string;
-  signatureKey: string;
-  method: LoginMethod;
-  address?: string;
-}
+const coseHex = z
+  .string()
+  .min(2)
+  .max(32768)
+  .regex(/^(?:[0-9a-fA-F]{2})+$/);
+
+/** Body of POST /auth/login. Unknown keys stripped. */
+export const unifiedLoginSchema = z
+  .object({
+    stakeKey: z.string().min(1),
+    signature: z.string().min(1),
+    signatureKey: z.string().min(1),
+    method: z.enum(LoginMethod),
+    challengeId: z.uuid().optional(),
+    rememberMe: z.boolean().optional(),
+    address: z.string().min(1).nullish(),
+  })
+  .superRefine((input, context) => {
+    if (
+      input.method !== LoginMethod.CARDANO_SIGNER &&
+      !(input.method === LoginMethod.HOT_WALLET && input.challengeId)
+    )
+      return;
+    if (!input.challengeId)
+      context.addIssue({
+        code: 'custom',
+        path: ['challengeId'],
+        message: 'A challenge is required',
+      });
+    for (const field of ['signature', 'signatureKey'] as const) {
+      if (!coseHex.safeParse(input[field]).success)
+        context.addIssue({
+          code: 'custom',
+          path: [field],
+          message: 'Expected bounded COSE hex',
+        });
+    }
+    if (input.stakeKey.length > 128)
+      context.addIssue({
+        code: 'custom',
+        path: ['stakeKey'],
+        message: 'Expected a stake address',
+      });
+  });
+export type UnifiedLoginDto = z.infer<typeof unifiedLoginSchema>;
 
 export class JwtPayload {
-  sessionVersion?: number;
+  jti?: string;
+  browserWalletChallengeVerified?: true;
+  loginMethod?: LoginMethod;
+  iat?: number;
+  exp?: number;
   sub?: number; // signature.id
   stakeKey: string;
   voterId?: string;
   drepId?: string;
   drep_bech32?: string;
   signatureKey: string;
+}
+
+export const cardanoSignerChallengeSchema = z.object({
+  stakeAddress: z.string().min(1).max(128),
+});
+export type CardanoSignerChallengeInput = z.infer<
+  typeof cardanoSignerChallengeSchema
+>;
+export interface CardanoSignerChallenge {
+  challengeId: string;
+  stakeAddress: string;
+  dataHex: string;
+  expiresAt: string;
+  networkId: number;
 }

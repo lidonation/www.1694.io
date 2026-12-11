@@ -1,3 +1,4 @@
+import type { GovernanceTally } from './governance-tally';
 export type Epoch = {
   id: string;
   start_time: string;
@@ -7,7 +8,7 @@ export type Epoch = {
   timestamp: string;
 };
 
-export type DrepVote = {
+export type DrepVote = Partial<GovernanceTally> & {
   id: string | number;
   view: string;
   gov_action_proposal_id: string;
@@ -31,16 +32,6 @@ export type DrepVote = {
   txHash?: string;
   tx_hash?: string;
   governance_type?: string | null;
-  drep_yes_count?: number;
-  drep_no_count?: number;
-  drep_abstain_count?: number;
-  drep_yes_stake?: number;
-  drep_no_stake?: number;
-  drep_abstain_stake?: number;
-  drep_total_active_stake?: number;
-  cc_yes_count?: number;
-  cc_no_count?: number;
-  cc_abstain_count?: number;
   proposal?: {
     title: string | null;
     abstract: string | null;
@@ -106,9 +97,4 @@ export type Registration = {
 };
 
 export type TimelineItem =
-  | Epoch
-  | DrepVote
-  | Delegation
-  | Registration
-  | DRepNote
-  | DRepClaimProfile;
+  Epoch | DrepVote | Delegation | Registration | DRepNote | DRepClaimProfile;

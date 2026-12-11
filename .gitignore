@@ -133,6 +133,7 @@ node_modules
 .gitnexus
 
 # local development secrets (never commit real values)
+/chart/claim_mail_env
 config/secrets/*
 !config/secrets/*.example
 

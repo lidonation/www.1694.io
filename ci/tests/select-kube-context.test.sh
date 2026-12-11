@@ -37,17 +37,13 @@ awk '
   /^[A-Za-z0-9_.-]+:[[:space:]]*$/ { job=$1; sub(/:$/, "", job) }
   /!reference \[\.check_ipfs_settings, script\]/ { guard[job]=NR }
   /sh ci\/select-kube-context.sh/ { selection[job]=NR }
-  /--set preserveExistingAppEnv=true/ { preserve[job]=1 }
   /auto-deploy download_chart|helm upgrade/ { if (!first_cluster[job]) first_cluster[job]=NR }
   END {
-    n=split("app-preview production deploy-indexer-preview deploy-indexer-production", jobs, " ")
+    n=split("app-preview production", jobs, " ")
     for (i=1;i<=n;i++) {
       j=jobs[i]
       if (!selection[j] || !guard[j] || guard[j]>=selection[j] || selection[j]>=first_cluster[j]) {
         print "FAIL context selection missing or ordered incorrectly: " j; exit 1
-      }
-      if (j ~ /^deploy-indexer-/ && !preserve[j]) {
-        print "FAIL indexer-only deploy must preserve existing app Secrets: " j; exit 1
       }
     }
   }

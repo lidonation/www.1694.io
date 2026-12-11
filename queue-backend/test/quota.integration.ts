@@ -1,6 +1,6 @@
-/** Dedicated local database ONLY: QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres yarn ts-node test/quota.integration.ts */
+/** Dedicated local database ONLY: QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres pnpm exec ts-node test/quota.integration.ts */
 import 'reflect-metadata';
-import * as assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { DataSource } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -37,7 +37,7 @@ async function main() {
   try {
     const runner = db.createQueryRunner();
     await runner.connect();
-    await new CardanoRequestBudget1793611800000().up(runner as any);
+    await new CardanoRequestBudget1793611800000().up(runner);
     await runner.release();
     const config = (limit: number, batch = limit) =>
       new ConfigService({
@@ -69,6 +69,31 @@ async function main() {
       budget.acquire('independent-route', true),
       ProviderDeferred,
     );
+    // A rolling cutover must not reset, spend or copy exhausted legacy rows.
+    const snapshot = () =>
+      db.query('SELECT * FROM cardano_request_budget ORDER BY scope');
+    const before = await snapshot();
+    const gateway = new RequestBudget(
+      new ConfigService({
+        CARDANO_API_URL:
+          'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0',
+        CARDANO_NETWORK: 'preview',
+        CARDANO_QUOTA_ACCOUNTING: 'gateway-egress',
+        CARDANO_DAILY_LIMIT: '7',
+        CARDANO_BATCH_DAILY_LIMIT: '7',
+        CARDANO_QUOTA_RESET_UTC_HOUR: '0',
+      }),
+      db,
+    );
+    await gateway.acquire('race', true);
+    assert(
+      (await gateway.failure('race', { response: { status: 402 } })) instanceof
+        ProviderDeferred,
+    );
+    await gateway.acquire('race', false);
+    assert.deepEqual(await snapshot(), before);
+    await assert.rejects(secondClient.acquire('race', false), ProviderDeferred);
+
     await db.query(
       "DELETE FROM cardano_request_budget WHERE scope='@application'",
     );
@@ -111,16 +136,11 @@ async function main() {
       () =>
         new RequestBudget(new ConfigService({ CARDANO_DAILY_LIMIT: '-1' }), db),
     );
-    const same = new RequestBudget(
-      new ConfigService({
-        CARDANO_API_PROJECT_ID: 'same',
-        BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK: 'same',
-        CARDANO_QUOTA_PRIMARY_SCOPE: 'one',
-        CARDANO_QUOTA_FALLBACK_SCOPE: 'two',
-      }),
+    const scoped = new RequestBudget(
+      new ConfigService({ CARDANO_QUOTA_PRIMARY_SCOPE: 'one' }),
       db,
     );
-    assert.equal(same.scope('fallback', 'same'), 'one');
+    assert.equal(scoped.scope(), 'one');
 
     await db.query(
       'CREATE TABLE fixture(id text PRIMARY KEY, value integer NOT NULL)',

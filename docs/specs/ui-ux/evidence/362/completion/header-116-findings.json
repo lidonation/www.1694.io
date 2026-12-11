@@ -1,0 +1,2688 @@
+{
+  "revision": 2239,
+  "coverage": 116,
+  "checks": [
+    {
+      "board": "932b49f0-9403-421a-9082-ba17c828c0dc",
+      "name": "directory / Group \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1729
+      ],
+      "expected": [
+        1536,
+        1729
+      ],
+      "dimensionsPass": true,
+      "pngHash": "cf621b8dda259c796f599cd987bee88480116d8951a9c033ebb30e8a15db3940",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "afaa1be6-40ac-475c-98c3-938788e2879c",
+      "name": "combined role / sample cooperative \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1931
+      ],
+      "expected": [
+        1536,
+        1931
+      ],
+      "dimensionsPass": true,
+      "pngHash": "39672a93ed521c0bd5dae0c304d768ade7e04afc55fac05bc9f002ed9dbb856c",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "0bcead9a-574c-4ac2-a1b0-30e9f29ec131",
+      "name": "coverage / source disclosure expanded \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1595
+      ],
+      "expected": [
+        1536,
+        1595
+      ],
+      "dimensionsPass": true,
+      "pngHash": "aa632201877dea699462246aaf4aaaef3450836fa6ed874931a16071ded680bf",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "d5502b29-a41b-56f3-b9fa-951f628e8e65",
+      "name": "amaru \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        2022
+      ],
+      "expected": [
+        1536,
+        2022
+      ],
+      "dimensionsPass": true,
+      "pngHash": "bb1a65733d2520ff2074f295581806d849026250e299445352217f9b7eb16a45",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "3fc1ebe3-8a2a-43ab-b6d9-21f2cff96e7a",
+      "name": "directory / four-entry sample \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1748
+      ],
+      "expected": [
+        1280,
+        1748
+      ],
+      "dimensionsPass": true,
+      "pngHash": "4dbb3590b18349f4aa30438ab97f5c5c607bc0a1b7d077fdb4c7022665763c8a",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "7dae8511-83ac-4363-b197-7deddd77c4bf",
+      "name": "coverage / controls focus selected disabled \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1489
+      ],
+      "expected": [
+        1536,
+        1489
+      ],
+      "dimensionsPass": true,
+      "pngHash": "a71281d0c13a053c6b9838fd53b8c4c983c22fa88eded248dd745bf8e870eefa",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "8229e5b0-2f76-52f9-b7d0-935ba5e09333",
+      "name": "pragma \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1036
+      ],
+      "expected": [
+        1280,
+        1036
+      ],
+      "dimensionsPass": true,
+      "pngHash": "1cdf6a10de7c8c7df02f93aa5d5b0b9f3c1d0b075328521e3eb678a03e5a681c",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "310829d7-5428-4a88-82b1-175b1054f2a5",
+      "name": "directory / kind menu open \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        2156
+      ],
+      "expected": [
+        1536,
+        2156
+      ],
+      "dimensionsPass": true,
+      "pngHash": "bffcfae428349f15d8d163c3450e8a29f540a3520d27317b7eee53ef3121c831",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "4bfe90e0-d8cb-4349-874b-81d8599b3f33",
+      "name": "coverage / cycle not started \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1349
+      ],
+      "expected": [
+        1536,
+        1349
+      ],
+      "dimensionsPass": true,
+      "pngHash": "44e4c350b9d71682f9cf116c4afead498e0ccd8b767bcc00ecebc7921f26d0e4",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "a08278ed-09f5-4487-93dd-812ca4a47ec7",
+      "name": "coverage / controls focus selected disabled \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1489
+      ],
+      "expected": [
+        1280,
+        1489
+      ],
+      "dimensionsPass": true,
+      "pngHash": "cb1c239a151ee91e5d9498902424eeba55a9ddf50657b883e7e851bd94d1a768",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "52e22f11-57e8-4c25-b081-fad922e6e0af",
+      "name": "directory / four-entry sample \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1748
+      ],
+      "expected": [
+        1536,
+        1748
+      ],
+      "dimensionsPass": true,
+      "pngHash": "107f92831bc567ee383a37c700b780bd7aa13d024276d2ac651ad8f66b751627",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "4c6a28b5-2311-4e0d-8db2-a6e85836c331",
+      "name": "directory / kind menu open \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        2156
+      ],
+      "expected": [
+        1536,
+        2156
+      ],
+      "dimensionsPass": true,
+      "pngHash": "a6d8a132f6c7fb98e7a180e46a6df6e33ae96bc5927e048d9f73ee52448ad227",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "92e39ad2-ec49-4d84-b17f-d63f8f4def6b",
+      "name": "coverage / search correction and empty \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1283
+      ],
+      "expected": [
+        1536,
+        1283
+      ],
+      "dimensionsPass": true,
+      "pngHash": "c6eda546b29b0f9e93db0f1aba591f0ccf25381b2c7e9d06ad358066e6d8ab2b",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "c3addeb7-9c13-4689-b465-584010da21fa",
+      "name": "coverage / cycle ongoing \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1594
+      ],
+      "expected": [
+        1280,
+        1594
+      ],
+      "dimensionsPass": true,
+      "pngHash": "8f8ba3fd30d36dc1be07f6021c34587d11daccf6120974a0a684149c63020fdf",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "d17f48a7-7666-4e3f-bb47-0462c8122c39",
+      "name": "directory / MBO \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1356
+      ],
+      "expected": [
+        1280,
+        1356
+      ],
+      "dimensionsPass": true,
+      "pngHash": "61faa13db9fa82f5922566ac348842b96cb130e66dfc6f0d391edd2b28454caa",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "28b11f3d-4d69-40d4-8d89-b67b44390d77",
+      "name": "directory / Group \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1729
+      ],
+      "expected": [
+        1280,
+        1729
+      ],
+      "dimensionsPass": true,
+      "pngHash": "47ae85532bc577e6fdeca4c6258cee6d45151f9e7fccc2442ddbd4a987f11e6b",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "7bf7817a-b8cf-455f-8947-d245795b6f84",
+      "name": "coverage / stale and disputed \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1354
+      ],
+      "expected": [
+        1536,
+        1354
+      ],
+      "dimensionsPass": true,
+      "pngHash": "6c7d3c1c1e63c518f7883888da11d32cc23caef48439a20980b4d88d0280b269",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "cfd3641c-68d9-49ab-95f5-02cf054cccfb",
+      "name": "coverage / stale and disputed \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1354
+      ],
+      "expected": [
+        1280,
+        1354
+      ],
+      "dimensionsPass": true,
+      "pngHash": "85de95f7d4d5ba957a3f837c6c76212f66d430ad2f98d6dbd83e3930fdd778ec",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "df0d7a6e-c51c-4127-a5ff-d4aa968ac906",
+      "name": "directory-loading \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        964
+      ],
+      "expected": [
+        1536,
+        964
+      ],
+      "dimensionsPass": true,
+      "pngHash": "e22d9499f6c5b30e4fed9e3b3de66e51b3cc695a75746d6bda7644d466528d80",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "3f1bbab0-cd49-45b5-8a84-92aa840390aa",
+      "name": "coverage / cycle ongoing \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1594
+      ],
+      "expected": [
+        1280,
+        1594
+      ],
+      "dimensionsPass": true,
+      "pngHash": "8e5b21cfe8860841d6a5782e903df02087623a63a87e5f5b515ed5b3d6a4f45e",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "df1f0a29-668a-47a2-baf0-d70f9aadba42",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1931
+      ],
+      "expected": [
+        1280,
+        1931
+      ],
+      "dimensionsPass": true,
+      "pngHash": "846ff4830680158b85f9e13154ef4eabfdf4df74f65250a7c180c6a7c76c7558",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "00ca3a36-09e7-5192-bc7b-3a3f8393fd3d",
+      "name": "unknown-cycle \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        784
+      ],
+      "expected": [
+        1280,
+        784
+      ],
+      "dimensionsPass": true,
+      "pngHash": "05d78937bd1b1b6d044a7fb96b90827a5b3f68d849e40185a2bde2df0098cd96",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "07e91b54-142b-465e-ae55-f2ec1d771720",
+      "name": "coverage / cycle not started \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1349
+      ],
+      "expected": [
+        1280,
+        1349
+      ],
+      "dimensionsPass": true,
+      "pngHash": "a62e41305bbc02aa5ab7fb6df63f0b34dee9a92555bf40a50b3bb96a393ef0f8",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "3c86277b-4fa5-590e-918a-cf879e057c74",
+      "name": "directory-empty \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1002
+      ],
+      "expected": [
+        1280,
+        1002
+      ],
+      "dimensionsPass": true,
+      "pngHash": "ad31c95633e164f7eae27df36894bf8625c94ecf9de3d229309f430c83dabdef",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "a8978e7b-1bf8-49af-8025-e872cbff12a0",
+      "name": "directory / DAO \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1359
+      ],
+      "expected": [
+        1536,
+        1359
+      ],
+      "dimensionsPass": true,
+      "pngHash": "c91a38bf48735c59880229704332fcb0c3a2afc1ccaee4899d38d756b622d432",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "2a9fc3f4-c9d7-49f7-9236-a5ca3cb0a8af",
+      "name": "directory-error \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1002
+      ],
+      "expected": [
+        1536,
+        1002
+      ],
+      "dimensionsPass": true,
+      "pngHash": "2b898fe66cd0f170bd506172fe896ad666b5f6a487a7a93b431a161c09d1f48a",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "5dc3f56c-91d7-4c3a-9c56-7cc489a5a155",
+      "name": "coverage / controls focus selected disabled \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1489
+      ],
+      "expected": [
+        1536,
+        1489
+      ],
+      "dimensionsPass": true,
+      "pngHash": "fe42377270f7834b9ef89bd3838f2a9a52be70cfaf3144e9ccf4ce28776e1da6",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "347bda6d-b832-405b-a2e4-5d12d99920e2",
+      "name": "directory / MBO \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1356
+      ],
+      "expected": [
+        1280,
+        1356
+      ],
+      "dimensionsPass": true,
+      "pngHash": "9a546088cadf35f11afe30828265e04098048137d48c46118681fd823899e088",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "590191a8-71b4-4a12-9202-d2c9534891b4",
+      "name": "coverage / cycle ongoing \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1594
+      ],
+      "expected": [
+        1536,
+        1594
+      ],
+      "dimensionsPass": true,
+      "pngHash": "1de25bd0d588b4091a47337e43cd4bd6116baa3a18f12c23b9a557eff8baf9a2",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "b8463c42-182d-4282-963f-86aecbad6729",
+      "name": "coverage / identity non entity fallback \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1352
+      ],
+      "expected": [
+        1536,
+        1352
+      ],
+      "dimensionsPass": true,
+      "pngHash": "d3b396b11494b05cfa0208ca11873938a7f44267b26070353f9e6f286d69a2f6",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "b6c0027c-2f47-4fc4-be79-2cd98d32a4c6",
+      "name": "combined role / sample cooperative \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1931
+      ],
+      "expected": [
+        1536,
+        1931
+      ],
+      "dimensionsPass": true,
+      "pngHash": "6439f581af51c5504b4049ff67c19fe4a01aea2dbd44d284bb8fff5f6f092f74",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "8f123688-8d94-48ef-b7ec-a5a02fc88420",
+      "name": "unknown-group \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        784
+      ],
+      "expected": [
+        1536,
+        784
+      ],
+      "dimensionsPass": true,
+      "pngHash": "516778e249cca342eff5878012e573ea4958a9eda43a34bec153876b6bb6ad3e",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "b1fc5b92-2f88-5991-9f91-7c2f21336f25",
+      "name": "directory-loading \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        964
+      ],
+      "expected": [
+        1280,
+        964
+      ],
+      "dimensionsPass": true,
+      "pngHash": "c8b1663ccbb6942f39c732bd98e0c016714ab8694778b00b7703df758f406ff7",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "28cb8e9b-a09e-43a1-a4fe-568eecb1ce1d",
+      "name": "coverage / search correction and empty \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1283
+      ],
+      "expected": [
+        1536,
+        1283
+      ],
+      "dimensionsPass": true,
+      "pngHash": "5efb99e64f7fde94dc191e9b11093dd1ddaee12c23696ee128f8c38b04f4c990",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "a3d7047c-378b-40fa-b126-69d0f7046c5e",
+      "name": "directory / DAO \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1359
+      ],
+      "expected": [
+        1280,
+        1359
+      ],
+      "dimensionsPass": true,
+      "pngHash": "eac2bf1aefc58541bdbba7ebdd3c2f9015540f7856aa4e796407633437450c1b",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "e92f0efe-538f-4d61-b935-077e800f4188",
+      "name": "combined role / sample cooperative \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1931
+      ],
+      "expected": [
+        1280,
+        1931
+      ],
+      "dimensionsPass": true,
+      "pngHash": "780f9acef8087ea51699a3075e45e0c4c2b87ef140e070c5409ca8dfa9c7cd2e",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "d4203a5a-07cf-46bb-aaf5-6ba9e4d66caf",
+      "name": "directory / fifteen-entry sample \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        4075
+      ],
+      "expected": [
+        1280,
+        4075
+      ],
+      "dimensionsPass": true,
+      "pngHash": "571f6d5a229f68266cbbba330e0eec4d3c7d12ba2eee8d7ca1dff94c3bb02909",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "490e09bc-ed14-4375-bbde-30f1a97d1ad0",
+      "name": "directory / four-entry sample \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1748
+      ],
+      "expected": [
+        1536,
+        1748
+      ],
+      "dimensionsPass": true,
+      "pngHash": "6cdaa9d1130e743ceb317f076214a8f93ca4e866e273b48c770a6865fb6de997",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "8cc89c6c-3e10-4101-ae40-93509e430074",
+      "name": "directory / recipient filter selected \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1176
+      ],
+      "expected": [
+        1536,
+        1176
+      ],
+      "dimensionsPass": true,
+      "pngHash": "812d951cca24bcafb955a6d8591f483d9f639f4f761652e481e0b3fde79b8bdf",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "64485972-5d22-47aa-8d1d-bd6d122eed3c",
+      "name": "coverage / source partial and retry \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1440
+      ],
+      "expected": [
+        1536,
+        1440
+      ],
+      "dimensionsPass": true,
+      "pngHash": "b3320475002371d4854f8c7396196d0bccca4863ef6a4781ee529bb5023aa3d5",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "5fce61ee-86ce-4a56-8731-258c83eba69e",
+      "name": "coverage / cycle not started \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1349
+      ],
+      "expected": [
+        1536,
+        1349
+      ],
+      "dimensionsPass": true,
+      "pngHash": "63761e8816c24a69cdf518c73ddfe9c7b32b080ff0f1b695baa922c0ecdc61b0",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "89a0e056-0856-4cd2-a795-4ab120bde91c",
+      "name": "coverage / source disclosure expanded \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1595
+      ],
+      "expected": [
+        1536,
+        1595
+      ],
+      "dimensionsPass": true,
+      "pngHash": "12e6bcbbe4f3d31e2e40186a10991b9f1a8c52be1d268b82daec69087e52def9",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "676292e1-4954-553c-b7e8-9f69b64a767d",
+      "name": "cardano-builder-dao \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        2088
+      ],
+      "expected": [
+        1280,
+        2088
+      ],
+      "dimensionsPass": true,
+      "pngHash": "23330d1b8f946bbd11df7274fef6e9e764a29d1eb8b534fcc897fe617b72166c",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "4fb76b3b-64c0-5e08-baac-0850c4d665a9",
+      "name": "alphagrowth \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1938
+      ],
+      "expected": [
+        1280,
+        1938
+      ],
+      "dimensionsPass": true,
+      "pngHash": "20e74c5e8e993ca4592521a2ecd18dda3f164384d18cdd58407038f379048360",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "3e8c2b01-d770-43ea-9016-5056ffa0f0f7",
+      "name": "coverage / verified zero and not attributable \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1296
+      ],
+      "expected": [
+        1280,
+        1296
+      ],
+      "dimensionsPass": true,
+      "pngHash": "8d20e924d35890ff8ffc96464fa2028d3f5a9b4caa19d979bb05c7abba739657",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "b7f05f68-d4e9-572c-ba5e-1018ece60d76",
+      "name": "unknown-group \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        784
+      ],
+      "expected": [
+        1280,
+        784
+      ],
+      "dimensionsPass": true,
+      "pngHash": "28dddc818ca0e50a8efc475d46bf0a3b8ee04f6336dd8b4be0f6a8edce345d11",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "c453b9e9-abb5-4799-bcb3-12520a7056e8",
+      "name": "directory / recipient filter selected \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1176
+      ],
+      "expected": [
+        1536,
+        1176
+      ],
+      "dimensionsPass": true,
+      "pngHash": "f4916a7ea8c5659b2e79ab522b2eb19b4dc521c4e318226befd21dfab3684f08",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "c387b967-f1ef-44c0-a6b9-d569bd812364",
+      "name": "coverage / verified zero and not attributable \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1296
+      ],
+      "expected": [
+        1536,
+        1296
+      ],
+      "dimensionsPass": true,
+      "pngHash": "78b911452705e8c33b3520926a90a41f0da49656834cad208e9b9295ab4e905f",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "58e4e49e-0185-48cf-8efa-bd952dd8e7af",
+      "name": "directory / recipient filter selected \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1532
+      ],
+      "expected": [
+        1280,
+        1532
+      ],
+      "dimensionsPass": true,
+      "pngHash": "98a15cd171441b3be532eb30240d168a97755950cf6b687bec2ae7fc76f405eb",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "126475ce-be9b-4d4f-aede-3653c9791739",
+      "name": "coverage / identity non entity fallback \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1352
+      ],
+      "expected": [
+        1280,
+        1352
+      ],
+      "dimensionsPass": true,
+      "pngHash": "da1a2a6aaaca14ddee56a387faabbe3847f6f15051c2df63518f267b71f39fe6",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "bba603c5-c35c-465a-b18e-b414cc6f19e0",
+      "name": "directory / all funding roles \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        2118
+      ],
+      "expected": [
+        1280,
+        2118
+      ],
+      "dimensionsPass": true,
+      "pngHash": "b877512961a6d368a00c9cf0e0f2ed4abaa9aa84acd53336428d854524c1f498",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "412ab97e-49ae-450b-a277-296aee0eaeb4",
+      "name": "directory / Group \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1729
+      ],
+      "expected": [
+        1280,
+        1729
+      ],
+      "dimensionsPass": true,
+      "pngHash": "0f57169dae6073632d48e4e0ada60d49a723e49686c91b12444fc3260ff29a72",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "33ac8b7d-f1bc-455b-b43a-03a05eec3d2a",
+      "name": "coverage / verified zero and not attributable \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1296
+      ],
+      "expected": [
+        1280,
+        1296
+      ],
+      "dimensionsPass": true,
+      "pngHash": "d27d20ff92a7bea06d619637f9fe82ce3ac58d0536610f56dda1c484f751eed6",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "8d4042ca-efa6-5f6d-97fb-9219df1d2192",
+      "name": "directory-loading \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        964
+      ],
+      "expected": [
+        1280,
+        964
+      ],
+      "dimensionsPass": true,
+      "pngHash": "1e29fe9121b6e906e04a4ccb42bacc26ab88240198b033779e7a3af4e055f32b",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "34b804d5-28b5-5950-9bed-1e53e224481a",
+      "name": "unknown-group \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        784
+      ],
+      "expected": [
+        1280,
+        784
+      ],
+      "dimensionsPass": true,
+      "pngHash": "0ee55130f62595c9e024f0f99784051b9282307a9f78f6c3e8bd4a7cbe2d5dc1",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "4e3a65c0-3dba-50b6-8d6a-17b54b2f976e",
+      "name": "directory-error \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1002
+      ],
+      "expected": [
+        1280,
+        1002
+      ],
+      "dimensionsPass": true,
+      "pngHash": "9d02bb9fdbe725d6426df6f16e4a40ebf5e246baf29cf6371a1726fec31feef3",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "fa20f260-d01a-477f-a978-25fc3cc2490f",
+      "name": "directory / all funding roles \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        2118
+      ],
+      "expected": [
+        1280,
+        2118
+      ],
+      "dimensionsPass": true,
+      "pngHash": "9483ada91b53146d275b8b1293516b7f9af27b6963ddd15e58931583b711e5df",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "ef6fb238-e267-4a52-923a-a99d0b05e658",
+      "name": "directory / MBO \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1356
+      ],
+      "expected": [
+        1536,
+        1356
+      ],
+      "dimensionsPass": true,
+      "pngHash": "23315e4ef8c0feab57550b432d9153c8a80d2d3e941630e26de70611b4c048eb",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "12114b7a-e652-46d3-8841-a0757c934c33",
+      "name": "coverage / verified zero and not attributable \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1296
+      ],
+      "expected": [
+        1536,
+        1296
+      ],
+      "dimensionsPass": true,
+      "pngHash": "6b0a2e33ae41e29a6749388fd06527091b734829c014e5e497517574192c829e",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "36f27855-75ce-4311-b5e5-216917f1fabd",
+      "name": "coverage / cycle not started \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1349
+      ],
+      "expected": [
+        1280,
+        1349
+      ],
+      "dimensionsPass": true,
+      "pngHash": "0da388eac31571ccb5ce29b3a594a9bfa2f03bfea48e729f9231b962afc1e747",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "04d19f2c-8316-4265-890e-b4723c54b0eb",
+      "name": "directory-empty \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1002
+      ],
+      "expected": [
+        1536,
+        1002
+      ],
+      "dimensionsPass": true,
+      "pngHash": "49e1aec9437162d533813ae5f91e9a8cbc41baf1cc9091cc852bdc53f4a210f6",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "a9faefde-1d98-45c0-bce2-5255457aee7b",
+      "name": "coverage / identity non entity fallback \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1352
+      ],
+      "expected": [
+        1536,
+        1352
+      ],
+      "dimensionsPass": true,
+      "pngHash": "3cc557a25943ada28ce613ad324887932193a3a0c984a36eb98a4155ac089bac",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "32685c0c-dfd9-419d-bb43-e0d14bfc4770",
+      "name": "coverage / source partial and retry \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1440
+      ],
+      "expected": [
+        1280,
+        1440
+      ],
+      "dimensionsPass": true,
+      "pngHash": "fa94b87fd1a8fe14d538270358db7d6a10c628e976f991284ac3541cab2984c7",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "cc608cc4-b8ce-53c8-8f27-2913ccc8094f",
+      "name": "amaru \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        2046
+      ],
+      "expected": [
+        1280,
+        2046
+      ],
+      "dimensionsPass": true,
+      "pngHash": "920581788105401296b24b9a9663e5af2c487bcc241e3e00fbec4fcb0e1c82bb",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "e71a1e03-70d3-4d89-8d04-3a2d05c49637",
+      "name": "directory / DAO \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1359
+      ],
+      "expected": [
+        1280,
+        1359
+      ],
+      "dimensionsPass": true,
+      "pngHash": "9a6928e1c087f7674dcc2bdc9659770369e3b7f71c0511f2a4dc56025b923970",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "83aac84e-bb29-4d28-9a3f-924a0dd52ffd",
+      "name": "directory-empty \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1002
+      ],
+      "expected": [
+        1536,
+        1002
+      ],
+      "dimensionsPass": true,
+      "pngHash": "707f027974e293fc43911282c94986e0b851003995fe55b5b03729bbd8e8956f",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "a3e8cfbe-04b9-4f46-873c-9ba67ae3726f",
+      "name": "coverage / no cycle and unknown mechanism \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1412
+      ],
+      "expected": [
+        1536,
+        1412
+      ],
+      "dimensionsPass": true,
+      "pngHash": "68aedcb7d7272006e738a4d298a55f1f04386b6a193bb23054ad0beaa6a30de6",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "e00790c8-5b9e-5334-b1e4-2ff1993c0d9c",
+      "name": "unknown-cycle \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        784
+      ],
+      "expected": [
+        1280,
+        784
+      ],
+      "dimensionsPass": true,
+      "pngHash": "f671d936edfdffc1bfef69a8630b08f96b24697b717a7ae9443c9c51844994e7",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "cd475329-6677-44d2-8675-91f9ae2302d3",
+      "name": "directory / kind menu open \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        2118
+      ],
+      "expected": [
+        1280,
+        2118
+      ],
+      "dimensionsPass": true,
+      "pngHash": "ad65823d35aa75e1a729d3768764da737873e50a469d0a2ea90e65322fc59a98",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "b103f4fb-af8a-5d49-9d37-e40c6df62c2d",
+      "name": "cardano-builder-dao \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        2088
+      ],
+      "expected": [
+        1280,
+        2088
+      ],
+      "dimensionsPass": true,
+      "pngHash": "db1d2dcc4ab992035570416ebeee45270fe68691eacf8fcba35f876460a1da40",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "a3e1f568-5d77-457e-8ab1-ea08c5f81fad",
+      "name": "coverage / source partial and retry \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1440
+      ],
+      "expected": [
+        1280,
+        1440
+      ],
+      "dimensionsPass": true,
+      "pngHash": "58f9c20235a5f2a6889c5d2025af92a4b551bb599236f594fc5bd916312f4682",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "8b7e35dc-fdd9-5a9e-9494-bf27ce6714f6",
+      "name": "amaru \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        2046
+      ],
+      "expected": [
+        1280,
+        2046
+      ],
+      "dimensionsPass": true,
+      "pngHash": "838a502912f4854e5efb235c126429805ebb620d80b8f8862f4b4c97dde7b91c",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "748e35d3-bbfd-49fb-a5ba-b2c5bd23e5be",
+      "name": "directory / recipient filter selected \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1532
+      ],
+      "expected": [
+        1280,
+        1532
+      ],
+      "dimensionsPass": true,
+      "pngHash": "d552f0a807c28a3f0a7ab3763ba58bd06faf367b7d87809f087c679fafdc972a",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "5454330a-6c9d-43fc-bc6a-4799a47883fb",
+      "name": "coverage / controls focus selected disabled \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1489
+      ],
+      "expected": [
+        1280,
+        1489
+      ],
+      "dimensionsPass": true,
+      "pngHash": "da7db848786a6657dc5c64270590395337b55f9d9442ebed6c90e955d8f5a34c",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "80273750-eeba-5d16-ad87-fb06ffc32c14",
+      "name": "alphagrowth \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1938
+      ],
+      "expected": [
+        1280,
+        1938
+      ],
+      "dimensionsPass": true,
+      "pngHash": "7c5e5d5a50f4fec4a173a2e1822166c3bdf416a964a948268e71ff9254517a1d",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "6adc29d8-6c50-5b0a-87f6-61987993957e",
+      "name": "cardano-builder-dao \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        2072
+      ],
+      "expected": [
+        1536,
+        2072
+      ],
+      "dimensionsPass": true,
+      "pngHash": "cbfd05c8d62fe662105957fd920b3815881612cfcf90dc717a08a1dd7bf9036c",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "6ffafd50-61a6-4d43-aa2e-04bbed011a9c",
+      "name": "coverage / identity non entity fallback \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1352
+      ],
+      "expected": [
+        1280,
+        1352
+      ],
+      "dimensionsPass": true,
+      "pngHash": "84036eb93e49c32e27d9335b67ed4e310cd66d9a1778decb5122ceb7f45271be",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "d9f32164-421d-4cb4-ae8a-e29b5d80d8df",
+      "name": "coverage / source disclosure expanded \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1595
+      ],
+      "expected": [
+        1280,
+        1595
+      ],
+      "dimensionsPass": true,
+      "pngHash": "893ee7d5a5c758653f88352a7802c078d27866f4bfaa245590b2c3f9c2da9a92",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "09cb9af8-761c-4d9c-9194-4641bb5b13f1",
+      "name": "award attribution / sample ledger \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1853
+      ],
+      "expected": [
+        1280,
+        1853
+      ],
+      "dimensionsPass": true,
+      "pngHash": "40a6e9d032576646de37e7b63c9a9048a58db5ad10722a56bb4afcb929dc7f3a",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "1a988372-1b86-55e2-9527-802180032767",
+      "name": "pragma \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1036
+      ],
+      "expected": [
+        1280,
+        1036
+      ],
+      "dimensionsPass": true,
+      "pngHash": "cdc51fd972e93ff562898399bc8475f2253aee4aa99f7ca574c75dc8f7f1dd6b",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "3386bda0-33f7-4da4-ba15-93570bae1766",
+      "name": "coverage / source partial and retry \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1440
+      ],
+      "expected": [
+        1536,
+        1440
+      ],
+      "dimensionsPass": true,
+      "pngHash": "4b8aa0d53310cf1eec6d366a9406b4ef4dba9a7abbffc9b427e8e464c724b9a6",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "eefcac48-c409-5634-82d1-48f4ed18cc9f",
+      "name": "directory-error \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1002
+      ],
+      "expected": [
+        1280,
+        1002
+      ],
+      "dimensionsPass": true,
+      "pngHash": "badddc747c09651d1d0e6213254cf0481eab03b0e1c3d9dea1041523b04b65a6",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "48b2dfd3-8362-4166-bf1e-dbabbddd43cb",
+      "name": "directory / fifteen-entry sample \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        4075
+      ],
+      "expected": [
+        1536,
+        4075
+      ],
+      "dimensionsPass": true,
+      "pngHash": "f2532f22edc4bb1003e40ce5ff30dbfd7431ed85328ca5ec3e14e5f2642cb547",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "268dbbf6-492d-4a0a-b7e3-1454b908f1ff",
+      "name": "award attribution / sample ledger \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1853
+      ],
+      "expected": [
+        1280,
+        1853
+      ],
+      "dimensionsPass": true,
+      "pngHash": "750fd07d27444db6d4f3bd4a44fe64b811e2a8c1fa5a366f1e3a747af69fe412",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "eabfad71-df66-4897-9898-2d44038cb9f4",
+      "name": "directory / fifteen-entry sample \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        4075
+      ],
+      "expected": [
+        1536,
+        4075
+      ],
+      "dimensionsPass": true,
+      "pngHash": "94ed820223bc369869c7e577dc4973bb69fe9c330725e183183b8075ad344a27",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "446d0a5b-40a3-5d36-a9e7-b5e4b03f9dde",
+      "name": "pragma \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1036
+      ],
+      "expected": [
+        1536,
+        1036
+      ],
+      "dimensionsPass": true,
+      "pngHash": "0c1eb34df289f3e61607a4979ad895fa7e42b790b41cf84eb92002a8869d61f4",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "3396acfd-6f0a-41fe-8288-36cedd48691a",
+      "name": "unknown-cycle \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        784
+      ],
+      "expected": [
+        1536,
+        784
+      ],
+      "dimensionsPass": true,
+      "pngHash": "f931f660a7f17c37cd202317e5e673ecdc7c8e07eed963e77c9e8472fc366ad7",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "fbececbe-3ebd-4c17-be59-c052e7b8e70c",
+      "name": "coverage / source disclosure expanded \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1595
+      ],
+      "expected": [
+        1280,
+        1595
+      ],
+      "dimensionsPass": true,
+      "pngHash": "8cb75045978372d3b1c1d439372976b565495c2acec06c8a00bb6e661cf63bcd",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "b983b72c-d366-4fed-bdb5-cd45a58045fc",
+      "name": "coverage / search correction and empty \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1283
+      ],
+      "expected": [
+        1280,
+        1283
+      ],
+      "dimensionsPass": true,
+      "pngHash": "9c81805f698ab5b39ebfdbbabb8cf5016ed4c439bc3cfa77d7599579212e9591",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "15b2c1bd-8dde-5921-9de6-612d887a78c9",
+      "name": "cardano-builder-dao \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        2072
+      ],
+      "expected": [
+        1536,
+        2072
+      ],
+      "dimensionsPass": true,
+      "pngHash": "066594cdf06f0b663fcbae76ac9cc7df9921df5f33e73b3cc9a46cde06166170",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "35d2026c-4ba1-4339-adfa-7794d9bd5a79",
+      "name": "coverage / stale and disputed \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1354
+      ],
+      "expected": [
+        1536,
+        1354
+      ],
+      "dimensionsPass": true,
+      "pngHash": "39b822dc729648c4df54383a38cc87ddaa74fc7cee96a9de5c7f2711db64b791",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "e8ed9d54-bc76-5571-a805-8038c7a28be5",
+      "name": "alphagrowth \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1938
+      ],
+      "expected": [
+        1536,
+        1938
+      ],
+      "dimensionsPass": true,
+      "pngHash": "fbc9f56a3936a0a3a53b9ff80b494b810a73d93756e9296bda2d654a496238fe",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "d3b142fc-4a65-4b05-a8aa-ba377842bc56",
+      "name": "directory / all funding roles \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        2156
+      ],
+      "expected": [
+        1536,
+        2156
+      ],
+      "dimensionsPass": true,
+      "pngHash": "347fc45ff7e88c16a049b83226b0d27f30145e514db9ae18715f067bb8dd391f",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "7466cbea-85d9-5e18-8c3e-3f723dff84b9",
+      "name": "pragma \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1036
+      ],
+      "expected": [
+        1536,
+        1036
+      ],
+      "dimensionsPass": true,
+      "pngHash": "4bbb711d46e268fd61ee5a2d33447b9e5bd0d9aa4d528d7a09cf22e6e7ed9ae5",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "486d0dea-6d71-5927-a751-3751dc3f5d85",
+      "name": "amaru \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        2022
+      ],
+      "expected": [
+        1536,
+        2022
+      ],
+      "dimensionsPass": true,
+      "pngHash": "418f70fd984c6edc2e06786f9137be30999b7674cad9a0e8f4205322b1097506",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "06f786f1-b631-4d6f-88bc-027099de8917",
+      "name": "directory / kind menu open \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        2118
+      ],
+      "expected": [
+        1280,
+        2118
+      ],
+      "dimensionsPass": true,
+      "pngHash": "b7856f97ca95a7032fd60bbf0f47bab6f0a28a72c6b549cdd64cb6359a90ffcd",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "a1361139-719b-4d0a-9030-c61335e8e7d9",
+      "name": "directory / MBO \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1356
+      ],
+      "expected": [
+        1536,
+        1356
+      ],
+      "dimensionsPass": true,
+      "pngHash": "fc5ef9ac0e505ea9b17c3b9ae9230e2b57c7d79ccc9226794a9f5c01554bea86",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "1c6482ee-e580-53a7-bf30-3bfd48cd108d",
+      "name": "directory-empty \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1002
+      ],
+      "expected": [
+        1280,
+        1002
+      ],
+      "dimensionsPass": true,
+      "pngHash": "d67a35cf9edd36122e007792e139456f06b7c1eea650238613f383954ff6c607",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "d48ed1a0-393a-541a-a93c-0a61105cb2a1",
+      "name": "alphagrowth \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1938
+      ],
+      "expected": [
+        1536,
+        1938
+      ],
+      "dimensionsPass": true,
+      "pngHash": "286c38125002ce7a422c45dbf5da2d4d2e9b68ea30d48af3be268034909cc851",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "6afb72e9-cedd-45ca-a77a-8858173ee3c7",
+      "name": "award attribution / sample ledger \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1829
+      ],
+      "expected": [
+        1536,
+        1829
+      ],
+      "dimensionsPass": true,
+      "pngHash": "9f51664a634160824b0f60477d8f3f98fa4031d5ead84bafd6c310982e883463",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "d3187f80-8d5a-4ad4-9577-0df925482457",
+      "name": "directory / four-entry sample \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1748
+      ],
+      "expected": [
+        1280,
+        1748
+      ],
+      "dimensionsPass": true,
+      "pngHash": "b45d08574781c41d8ea22e3394dc6b6e4060938b3f2b8879b52a4c9262947bca",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "496e201f-84f1-4e79-9892-374cedb002d0",
+      "name": "coverage / stale and disputed \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1354
+      ],
+      "expected": [
+        1280,
+        1354
+      ],
+      "dimensionsPass": true,
+      "pngHash": "b428582911a80de69a25a9ed703304445a302f73d50186843676a557afe9cd83",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "0e3205d6-5e7d-4b31-811d-cbcea5389832",
+      "name": "unknown-group \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        784
+      ],
+      "expected": [
+        1536,
+        784
+      ],
+      "dimensionsPass": true,
+      "pngHash": "7dd5ac4fe7658d86668e1a9ea64ca6f062ebf7ff120692bb9f75e9038b00d30a",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "92da4bf6-9b80-4e20-893b-62a7cd0dcdeb",
+      "name": "directory / DAO \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1359
+      ],
+      "expected": [
+        1536,
+        1359
+      ],
+      "dimensionsPass": true,
+      "pngHash": "471ec01c54b7790fbfc071151f502f1bc007791f251f458b9b99ec6e27f8f6ed",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "cbe5731a-31c4-4f83-80d5-787e88e2809a",
+      "name": "coverage / no cycle and unknown mechanism \u2014 1280 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1412
+      ],
+      "expected": [
+        1280,
+        1412
+      ],
+      "dimensionsPass": true,
+      "pngHash": "a53b092c8e4267354630605cb1cdeef125f99a18d399d29dbca715afa0fa613c",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "5123457c-6177-4d70-a963-6144d8c0f094",
+      "name": "directory / all funding roles \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        2156
+      ],
+      "expected": [
+        1536,
+        2156
+      ],
+      "dimensionsPass": true,
+      "pngHash": "a2eaeff1c0d17cdc24e8fa43bf066f19fc866986ba79b35accd111604ed65265",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "411d0efa-dff7-42c4-9725-49d33185db90",
+      "name": "award attribution / sample ledger \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1829
+      ],
+      "expected": [
+        1536,
+        1829
+      ],
+      "dimensionsPass": true,
+      "pngHash": "b0618af35ab003c9d6932857a966717cabc3025173625ea306df434405f7b347",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "01ae2f77-8ab2-4619-aab3-661e555a46ad",
+      "name": "unknown-cycle \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        784
+      ],
+      "expected": [
+        1536,
+        784
+      ],
+      "dimensionsPass": true,
+      "pngHash": "46540f72ba8539bc3bd9220a1cc040ea76c5e99c3759584a6e646b9269ef3e3d",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "dffc08f1-695a-414a-946d-6f6e212ab328",
+      "name": "directory / Group \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1729
+      ],
+      "expected": [
+        1536,
+        1729
+      ],
+      "dimensionsPass": true,
+      "pngHash": "01950de00b3f9135948b717611f3762de778d774221e1077c7ba0f9d47705734",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "14c7bd6f-5cf2-4f6c-aa43-cd2aca605694",
+      "name": "directory / fifteen-entry sample \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        4075
+      ],
+      "expected": [
+        1280,
+        4075
+      ],
+      "dimensionsPass": true,
+      "pngHash": "587570111ee85b52c3c31d1195b7290620807fe5bc2a26b63e9311dcf8681bbd",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "5498f35c-4056-4eed-8fb5-80dd8eeb7092",
+      "name": "coverage / cycle ongoing \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1594
+      ],
+      "expected": [
+        1536,
+        1594
+      ],
+      "dimensionsPass": true,
+      "pngHash": "afab10132b500915c36010473cab0407b3120910dbea4f201c7898601eba2bb5",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "afc91559-1985-4d7a-a1cb-c865dc85b679",
+      "name": "coverage / search correction and empty \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1283
+      ],
+      "expected": [
+        1280,
+        1283
+      ],
+      "dimensionsPass": true,
+      "pngHash": "4f51b7d55c36bfc996bdf0382acbd944f08b8a8be8d813039c9f86e773805462",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "a8d59a45-1fa0-4fb1-84d4-86ed236d1586",
+      "name": "directory-error \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1002
+      ],
+      "expected": [
+        1536,
+        1002
+      ],
+      "dimensionsPass": true,
+      "pngHash": "d9814ce37051a7755de9c8b0e5a21c95590e99a616ea6347b5ab6c6d66a93e15",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "35ea3e3d-75b4-4f54-b6c8-87893743673f",
+      "name": "coverage / no cycle and unknown mechanism \u2014 1536 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        1412
+      ],
+      "expected": [
+        1536,
+        1412
+      ],
+      "dimensionsPass": true,
+      "pngHash": "42ff1b2b13b75e8ac178b239ef59a9a740237a07c6ec32acac3e26875d01e347",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "359a7eb3-6e0d-4a52-9c9a-1bccd7b304f2",
+      "name": "directory-loading \u2014 1536 \u2014 light",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1536,
+        964
+      ],
+      "expected": [
+        1536,
+        964
+      ],
+      "dimensionsPass": true,
+      "pngHash": "0abc6c2a7e94dbd0455c6be66e1ec08e4e30b9e239ec0051755a551c6cf612b5",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    },
+    {
+      "board": "bd37cec7-ad98-4e2a-947c-12734c3865e1",
+      "name": "coverage / no cycle and unknown mechanism \u2014 1280 \u2014 dark",
+      "renderStatus": "rendered",
+      "dimensions": [
+        1280,
+        1412
+      ],
+      "expected": [
+        1280,
+        1412
+      ],
+      "dimensionsPass": true,
+      "pngHash": "53b051a01ca6af57977d64e5b46a1b3dc7123cf64d4d4cbfd566631cd32bab4f",
+      "imagesFailed": [],
+      "requestsFailed": [],
+      "textOverflow": []
+    }
+  ],
+  "limitations": "Only header regions changed; full-body prior review inherited. Visual inspection recorded separately.",
+  "headerPositionDataAudit": [
+    {
+      "board": "0bcead9a-574c-4ac2-a1b0-30e9f29ec131",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "d5502b29-a41b-56f3-b9fa-951f628e8e65",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "7dae8511-83ac-4363-b197-7deddd77c4bf",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "3fc1ebe3-8a2a-43ab-b6d9-21f2cff96e7a",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "afaa1be6-40ac-475c-98c3-938788e2879c",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "932b49f0-9403-421a-9082-ba17c828c0dc",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "310829d7-5428-4a88-82b1-175b1054f2a5",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "8229e5b0-2f76-52f9-b7d0-935ba5e09333",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "4c6a28b5-2311-4e0d-8db2-a6e85836c331",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "a08278ed-09f5-4487-93dd-812ca4a47ec7",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "4bfe90e0-d8cb-4349-874b-81d8599b3f33",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "52e22f11-57e8-4c25-b081-fad922e6e0af",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "92e39ad2-ec49-4d84-b17f-d63f8f4def6b",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "d17f48a7-7666-4e3f-bb47-0462c8122c39",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "cfd3641c-68d9-49ab-95f5-02cf054cccfb",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "c3addeb7-9c13-4689-b465-584010da21fa",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "7bf7817a-b8cf-455f-8947-d245795b6f84",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "28b11f3d-4d69-40d4-8d89-b67b44390d77",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "3f1bbab0-cd49-45b5-8a84-92aa840390aa",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "df0d7a6e-c51c-4127-a5ff-d4aa968ac906",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "00ca3a36-09e7-5192-bc7b-3a3f8393fd3d",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "df1f0a29-668a-47a2-baf0-d70f9aadba42",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "07e91b54-142b-465e-ae55-f2ec1d771720",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "a8978e7b-1bf8-49af-8025-e872cbff12a0",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "3c86277b-4fa5-590e-918a-cf879e057c74",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "2a9fc3f4-c9d7-49f7-9236-a5ca3cb0a8af",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "347bda6d-b832-405b-a2e4-5d12d99920e2",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "590191a8-71b4-4a12-9202-d2c9534891b4",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "5dc3f56c-91d7-4c3a-9c56-7cc489a5a155",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "b6c0027c-2f47-4fc4-be79-2cd98d32a4c6",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "b8463c42-182d-4282-963f-86aecbad6729",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "8f123688-8d94-48ef-b7ec-a5a02fc88420",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "d4203a5a-07cf-46bb-aaf5-6ba9e4d66caf",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "490e09bc-ed14-4375-bbde-30f1a97d1ad0",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "a3d7047c-378b-40fa-b126-69d0f7046c5e",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "b1fc5b92-2f88-5991-9f91-7c2f21336f25",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "e92f0efe-538f-4d61-b935-077e800f4188",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "28cb8e9b-a09e-43a1-a4fe-568eecb1ce1d",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "8cc89c6c-3e10-4101-ae40-93509e430074",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "64485972-5d22-47aa-8d1d-bd6d122eed3c",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "676292e1-4954-553c-b7e8-9f69b64a767d",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "89a0e056-0856-4cd2-a795-4ab120bde91c",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "3e8c2b01-d770-43ea-9016-5056ffa0f0f7",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "5fce61ee-86ce-4a56-8731-258c83eba69e",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "4fb76b3b-64c0-5e08-baac-0850c4d665a9",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "b7f05f68-d4e9-572c-ba5e-1018ece60d76",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "c453b9e9-abb5-4799-bcb3-12520a7056e8",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "c387b967-f1ef-44c0-a6b9-d569bd812364",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "bba603c5-c35c-465a-b18e-b414cc6f19e0",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "126475ce-be9b-4d4f-aede-3653c9791739",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "58e4e49e-0185-48cf-8efa-bd952dd8e7af",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "412ab97e-49ae-450b-a277-296aee0eaeb4",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "33ac8b7d-f1bc-455b-b43a-03a05eec3d2a",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "fa20f260-d01a-477f-a978-25fc3cc2490f",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "8d4042ca-efa6-5f6d-97fb-9219df1d2192",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "34b804d5-28b5-5950-9bed-1e53e224481a",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "4e3a65c0-3dba-50b6-8d6a-17b54b2f976e",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "12114b7a-e652-46d3-8841-a0757c934c33",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "ef6fb238-e267-4a52-923a-a99d0b05e658",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "36f27855-75ce-4311-b5e5-216917f1fabd",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "04d19f2c-8316-4265-890e-b4723c54b0eb",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "a9faefde-1d98-45c0-bce2-5255457aee7b",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "32685c0c-dfd9-419d-bb43-e0d14bfc4770",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "cc608cc4-b8ce-53c8-8f27-2913ccc8094f",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "e71a1e03-70d3-4d89-8d04-3a2d05c49637",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "cd475329-6677-44d2-8675-91f9ae2302d3",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "83aac84e-bb29-4d28-9a3f-924a0dd52ffd",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "a3e8cfbe-04b9-4f46-873c-9ba67ae3726f",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "e00790c8-5b9e-5334-b1e4-2ff1993c0d9c",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "8b7e35dc-fdd9-5a9e-9494-bf27ce6714f6",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "b103f4fb-af8a-5d49-9d37-e40c6df62c2d",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "a3e1f568-5d77-457e-8ab1-ea08c5f81fad",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "748e35d3-bbfd-49fb-a5ba-b2c5bd23e5be",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "5454330a-6c9d-43fc-bc6a-4799a47883fb",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "80273750-eeba-5d16-ad87-fb06ffc32c14",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "6adc29d8-6c50-5b0a-87f6-61987993957e",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "6ffafd50-61a6-4d43-aa2e-04bbed011a9c",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "09cb9af8-761c-4d9c-9194-4641bb5b13f1",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "d9f32164-421d-4cb4-ae8a-e29b5d80d8df",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "3386bda0-33f7-4da4-ba15-93570bae1766",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "48b2dfd3-8362-4166-bf1e-dbabbddd43cb",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "eabfad71-df66-4897-9898-2d44038cb9f4",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "1a988372-1b86-55e2-9527-802180032767",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "268dbbf6-492d-4a0a-b7e3-1454b908f1ff",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "eefcac48-c409-5634-82d1-48f4ed18cc9f",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "3396acfd-6f0a-41fe-8288-36cedd48691a",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "446d0a5b-40a3-5d36-a9e7-b5e4b03f9dde",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "fbececbe-3ebd-4c17-be59-c052e7b8e70c",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "b983b72c-d366-4fed-bdb5-cd45a58045fc",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "35d2026c-4ba1-4339-adfa-7794d9bd5a79",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "15b2c1bd-8dde-5921-9de6-612d887a78c9",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "d3b142fc-4a65-4b05-a8aa-ba377842bc56",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "e8ed9d54-bc76-5571-a805-8038c7a28be5",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "06f786f1-b631-4d6f-88bc-027099de8917",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "a1361139-719b-4d0a-9030-c61335e8e7d9",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "486d0dea-6d71-5927-a751-3751dc3f5d85",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "7466cbea-85d9-5e18-8c3e-3f723dff84b9",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "1c6482ee-e580-53a7-bf30-3bfd48cd108d",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "d3187f80-8d5a-4ad4-9577-0df925482457",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "d48ed1a0-393a-541a-a93c-0a61105cb2a1",
+      "cachedHeaderTextNodes": 5,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "92da4bf6-9b80-4e20-893b-62a7cd0dcdeb",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "496e201f-84f1-4e79-9892-374cedb002d0",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "0e3205d6-5e7d-4b31-811d-cbcea5389832",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "6afb72e9-cedd-45ca-a77a-8858173ee3c7",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "5123457c-6177-4d70-a963-6144d8c0f094",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "cbe5731a-31c4-4f83-80d5-787e88e2809a",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "14c7bd6f-5cf2-4f6c-aa43-cd2aca605694",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "01ae2f77-8ab2-4619-aab3-661e555a46ad",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "dffc08f1-695a-414a-946d-6f6e212ab328",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "411d0efa-dff7-42c4-9725-49d33185db90",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "5498f35c-4056-4eed-8fb5-80dd8eeb7092",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "35ea3e3d-75b4-4f54-b6c8-87893743673f",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "afc91559-1985-4d7a-a1cb-c865dc85b679",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "a8d59a45-1fa0-4fb1-84d4-86ed236d1586",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "bd37cec7-ad98-4e2a-947c-12734c3865e1",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    },
+    {
+      "board": "359a7eb3-6e0d-4a52-9c9a-1bccd7b304f2",
+      "cachedHeaderTextNodes": 0,
+      "headerTextNodes": 5
+    }
+  ],
+  "visualReview": {
+    "status": "fail",
+    "method": "Inspected all8 header contact sheets, native individual crops for font mismatch and loading, full-height Amaru1536light/loading1536dark/disclosure1536dark",
+    "finding": "Some native cached-positionData header labels render serif although content declares Source Sans 3. Verified on Amaru1536light. Uncached loading1536dark renders sans. Not fixed: read-only task. Header alignment, icons, spacing and no selected underline are intact. Whole boards show no gross clipping; Amaru body/footer also exhibits cached text serif rendering.",
+    "note": "Apparent missing nav in scaled contact sheets disproved by native individual crop; not a source defect."
+  },
+  "artifacts": {
+    "nativeArchive": "9a005ee4aa824631a8271e4841105a55",
+    "dependencyHashes": "e66b7f78e96d4d8b9b5947e35cb62db9",
+    "liveFrozenComparison": "5b32a83cbce84b60a09306d293ccd145"
+  }
+}

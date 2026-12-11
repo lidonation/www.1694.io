@@ -1,9 +1,9 @@
-'use client';
-import UpdateProfileStep3 from '@/components/organisms/UpdateProfileStep3';
-import React from 'react';
-
-const page = () => {
-  return <UpdateProfileStep3 />;
-};
-
-export default page;
+import { redirect } from 'next/navigation';
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  redirect(`/${locale}/dreps/workflow/profile/update/step1#profile-links`);
+}

@@ -15,6 +15,7 @@ services:
       DATABASE_USERNAME: voltaire
       DATABASE_PASSWORD: postgres
       NODE_ENV: development
+      AUTH_ALLOWED_ORIGINS: http://localhost:3000
       REDIS_HOST: 1694-redis
       REDIS_PORT: 6379
     volumes:
@@ -108,6 +109,11 @@ services:
       - io-1694
     volumes:
       - ./frontend:/app
+      - ./backend/src/activity/activity.types.ts:/backend/src/activity/activity.types.ts:ro
+      - ./backend/src/common/drep-votes.types.ts:/backend/src/common/drep-votes.types.ts:ro
+      - ./backend/src/common/drep-timeline.contract.ts:/backend/src/common/drep-timeline.contract.ts:ro
+      - ./backend/src/attachment/upload-contract.ts:/backend/src/attachment/upload-contract.ts:ro
+      - ./backend/src/interactions/source-ceiling.ts:/backend/src/interactions/source-ceiling.ts:ro
       - /app/.next
     depends_on:
       - backend
@@ -117,18 +123,6 @@ services:
     - NODE_ENV=development
 
 
-  governance-indexer:
-    image: registry.2lovelaces.io/voltaire/governance-indexer
-    container_name: governance-indexer
-    environment:
-      DATABASE_URL: postgres://voltaire:postgres@web_db:5432/1694
-      RUST_LOG: info
-    depends_on:
-      web_db:
-        condition: service_healthy
-    networks:
-      - io-1694
-    restart: unless-stopped
 
   adminer:
     image: adminer
@@ -141,10 +135,6 @@ services:
 
 volumes:
   db-data:
-  db-sync-data:
-  dbsync-db-data:
-  node-db:
-  node-ipc:
   redis-data:
 
 

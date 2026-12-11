@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class UpdateTimelineUniqueConstraint1778100000000
-  implements MigrationInterface
-{
+export class UpdateTimelineUniqueConstraint1778100000000 implements MigrationInterface {
   name = 'UpdateTimelineUniqueConstraint1778100000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

@@ -1,0 +1,60 @@
+import en from '../../../messages/en.json';
+import de from '../../../messages/de.json';
+import ja from '../../../messages/ja.json';
+import sw from '../../../messages/sw.json';
+import vi from '../../../messages/vi.json';
+import zh from '../../../messages/zh.json';
+import {
+  fixtureDRep,
+  sampleNote,
+  notesReads,
+  visitNotes,
+  noNotesOverflow,
+} from '../../support/notesFixture';
+for (const [locale, messages] of Object.entries({ en, de, ja, sw, vi, zh })) {
+  for (const width of [375, 1280]) {
+    it(`${locale}: Notes, Write, reading, deletion and response hint at ${width}px`, () => {
+      cy.viewport(width, 1000);
+      notesReads();
+      cy.intercept('GET', '**/notes/7/single*', {
+        ...sampleNote,
+        visibility: 'everyone',
+      });
+      visitNotes(`/${locale}/dreps/${fixtureDRep}/notes`);
+      cy.get('article[id^=note-card-]').should('have.length', 10);
+      cy.contains('Maoni ya DRep 日本語').should('be.visible');
+      noNotesOverflow();
+      visitNotes(`/${locale}/dreps/workflow/notes/new`);
+      cy.get('#note-title').should('be.enabled');
+      cy.get('h1').should('have.text', messages.noteComposer.heading);
+      cy.contains('label', messages.noteComposer.myself).should('be.visible');
+      cy.contains(messages.noteDraft.draft).should('exist');
+      cy.get('[data-note-composer-page]').should('not.have.attr', 'lang', 'en');
+      noNotesOverflow();
+      visitNotes(`/${locale}/dreps/${fixtureDRep}/notes/7`);
+      cy.get('[data-note-detail] h1').should(
+        'have.text',
+        'Maoni ya DRep 日本語',
+      );
+      cy.contains('Original response 日本語').should('be.visible');
+      const hint = messages.noteResponses.hint.replace(
+        '{addImage}',
+        messages.noteResponses.addImage,
+      );
+      cy.contains(hint).should('exist');
+      cy.get('button[aria-label]')
+        .filter(
+          (_, el) => el.textContent?.trim() === messages.noteDelete.deleteNote,
+        )
+        .filter(':visible')
+        .first()
+        .click();
+      cy.get('[role=dialog]')
+        .should('contain.text', messages.noteDelete.title)
+        .and('not.have.attr', 'lang', 'en');
+      cy.contains('[role=dialog] button', messages.noteDelete.cancel).click();
+      noNotesOverflow();
+      cy.screenshot(`notes-${locale}-${width}`, { capture: 'fullPage' });
+    });
+  }
+}

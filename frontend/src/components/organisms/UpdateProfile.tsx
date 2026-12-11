@@ -1,278 +1,780 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import UpdateProfileForm from '../molecules/UpdateProfileForm';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
+import { useTimeOfDayFormatter } from '@/components/formatting/Values';
+import Image from 'next/image';
+import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  getItemFromLocalStorage,
-  renderJsonLdValue,
-  setItemToLocalStorage,
-  sha256,
-} from '@/lib';
-import { submitMetadata } from '@/lib/metadataProcessor';
-import { DRepMetadata, IPFSResponse } from '../../../types/commonTypes';
-import { setItemToIndexedDB } from '@/lib/indexedDb';
-import { postAddAttachmentToIPFS } from '@/services/requests/postAttachmentToIPFS';
-import { urls } from '@/constants';
-import { PREDEFINED_KEYS } from './NewProfile';
-import CopyToClipboard from '../atoms/CopyToClipboard';
-import { ProfileWorkflowStepKey } from '@/lib/enums';
+  useFieldArray,
+  useWatch,
+  useForm,
+  type FieldErrors,
+  type Resolver,
+} from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import { Textarea } from '@ui-sdk/react/textarea';
+import { useRouter } from 'next/navigation';
 import { useWallet } from '@/context/globalContext';
-const FormSchema = z.object({
-  profileName: z.string().min(1, { message: 'Profile name is required' }),
-  profileEmail: z.string().optional(),
-  profileBio: z.string().optional(),
-  profileUrl: z.any(),
-  objectives: z.string().optional(),
-  motivations: z.string().optional(),
-  qualifications: z.string().optional(),
-  paymentAddress: z.string().optional(),
-});
-type InputType = z.infer<typeof FormSchema>;
+import { useProfilePicturePreview } from '@/hooks/useProfilePicturePreview';
+import { useProfileDraft } from '@/hooks/useProfileDraft';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { isJsonEqual } from '@/lib/isJsonEqual';
+import { hasProfileChanges } from '@/lib/profileForm';
+import { draftOwner } from '@/lib/accountDrafts';
+import {
+  createProfileEditSchema,
+  profileEditDefaults,
+  profileEditContent,
+} from '@/lib/profileEdit';
+import { ProfileJsonLdEditor } from '@/components/atoms/ProfileJsonLdEditor';
+import {
+  mergeProfileMetadata,
+  profileMetadataDocument,
+  profileMetadataEnvelope,
+  profileMetadataIssues,
+} from '@/lib/profileMetadataMerge';
+import type { ProfileEditInput } from '@/lib/profileEdit.types';
+import { getProfileLimits, type ProfileLimits } from '@/lib/profileLimits';
+import { profileValuesFromMetadata } from '@/lib/metadataProcessor';
+import { downloadProfileDraft } from '@/lib/profileDraft';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { inputBase } from '@/components/ui/classes';
 
-const UpdateProfile = () => {
-  const {
-    register,
-    handleSubmit,
-    control,
-    formState: { errors },
-    setValue,
-    getValues,
-  } = useForm<InputType>({
-    resolver: zodResolver(FormSchema),
+function errorLinks(
+  errors: FieldErrors<ProfileEditInput>,
+  prefix = '',
+): { id: string; message: string }[] {
+  return Object.entries(errors).flatMap(([key, error]) => {
+    if (!error || key === 'ref') return [];
+    const id = prefix ? `${prefix}.${key}` : key;
+    if (typeof error.message === 'string')
+      return [{ id: id.replace(/\.root$/, ''), message: error.message }];
+    return typeof error === 'object'
+      ? errorLinks(error as FieldErrors<ProfileEditInput>, id)
+      : [];
   });
+}
+
+export default function UpdateProfile() {
+  const t = useTranslations('profileEdit');
+  const {
+    user: { dRepClaimInfo },
+  } = useWallet();
+  const draft = useProfileDraft(dRepClaimInfo.dRepIDToClaimBech32);
+  const [limits, setLimits] = useState<ProfileLimits | null>(null);
+  const [policyError, setPolicyError] = useState(false);
+  const loadLimits = () => {
+    setPolicyError(false);
+    void getProfileLimits().then(setLimits, () => setPolicyError(true));
+  };
+  useEffect(() => {
+    void getProfileLimits().then(setLimits, () => setPolicyError(true));
+  }, []);
+  if (policyError)
+    return (
+      <div className="flex flex-col gap-4 p-6">
+        <p role="alert">{t('policyError')}</p>
+        <Button onClick={loadLimits}>{t('retry')}</Button>
+      </div>
+    );
+  if (!draft.ready || !limits || !dRepClaimInfo.hasLoadedClaimMetadata)
+    return (
+      <p role="status" className="p-6">
+        {t('loading')}
+      </p>
+    );
+  return (
+    <ProfileEditForm
+      key={dRepClaimInfo.dRepIDToClaimBech32}
+      limits={limits}
+      draft={draft}
+    />
+  );
+}
+
+function ProfileEditForm({
+  limits,
+  draft,
+}: {
+  limits: ProfileLimits;
+  draft: ReturnType<typeof useProfileDraft>;
+}) {
   const {
     user: {
-      dRepClaimInfo: { dRepToBeClaimedJsonLd, dRepIDToClaimBech32 },
+      dRepClaimInfo: {
+        dRepIDToClaimBech32,
+        dRepToBeClaimedJsonLd,
+        dRepToBeClaimedJsonLdHash,
+      },
     },
-    setUserInfo,
-    handleRefreshUserJsonLd,
-    loginSignTransaction,
-    wallet: { address },
   } = useWallet();
-  const [currentProfileUrl, setCurrentProfileUrl] = useState<string | null>(
-    null,
+  const formatTime = useTimeOfDayFormatter();
+  const currentLocale = useLocale();
+  const validationMessage = useProfileValidationMessage();
+  const t = useTranslations('profileEdit');
+  const published = useMemo(
+    () => profileValuesFromMetadata(dRepToBeClaimedJsonLd),
+    [dRepToBeClaimedJsonLd],
   );
-  const [currentMetadata, setCurrentMetadata] = useState(null);
-  const { addSuccessAlert } = useGlobalNotifications();
+  const [initial] = useState(() =>
+    profileEditDefaults(draft.draft?.values ?? published, draft.draft?.image),
+  );
+  const [restored, setRestored] = useState(!!draft.draft);
+  const m = useTranslations('profileMetadata');
+  const [bodyBase, setBodyBase] = useState(draft.draft?.values ?? published);
+  const [sourceDocument, setSourceDocument] = useState(
+    () =>
+      draft.draft?.sourceDocument ??
+      profileMetadataEnvelope(dRepToBeClaimedJsonLd ?? {}),
+  );
+  const [extraTexts, setExtraTexts] = useState<Record<string, string>>({});
+  const [metadataDirty, setMetadataDirty] = useState(false);
+  const [rawOpen, setRawOpen] = useState(false);
+  const [rawDirty, setRawDirty] = useState(false);
+  const [metadataErrors, setMetadataErrors] = useState<string[]>([]);
+  const rawTrigger = useRef<HTMLButtonElement>(null);
 
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [discardError, setDiscardError] = useState(false);
+  const [imageError, setImageError] = useState('');
+  const [advancedOpen, setAdvancedOpen] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.location.hash === '#advanced-metadata',
+  );
+  const [showSummary, setShowSummary] = useState(false);
+  const summary = useRef<HTMLDivElement>(null);
+  const linksHeading = useRef<HTMLHeadingElement>(null);
+  const router = useRouter();
+  // Built once: the policy and the account's network are fixed for this mount.
+  const schema = useMemo(
+    () => createProfileEditSchema(limits, draftOwner()?.network ?? NaN),
+    [limits],
+  );
+  const form = useForm<ProfileEditInput>({
+    defaultValues: initial,
+    resolver: zodResolver(schema) as Resolver<ProfileEditInput>,
+    shouldFocusError: false,
+  });
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    getValues,
+    formState: { errors, isDirty, isSubmitting },
+  } = form;
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'references',
+  });
+  const { markSaved } = useUnsavedChanges({
+    dirty: isDirty || metadataDirty || rawDirty,
+    work: 'profile',
+  });
+  const { markUnsaved, markUnchanged } = draft;
   useEffect(() => {
-    const getDRep = () => {
-      try {
-        if (!dRepToBeClaimedJsonLd) return;
-        const metadataBody = dRepToBeClaimedJsonLd?.body;
-        setValue('profileName', renderJsonLdValue(metadataBody?.givenName));
-        setValue('profileBio', renderJsonLdValue(metadataBody?.bio));
-        setValue('profileEmail', renderJsonLdValue(metadataBody?.email));
-        setValue('motivations', renderJsonLdValue(metadataBody?.motivations));
-        setValue(
-          'qualifications',
-          renderJsonLdValue(metadataBody?.qualifications),
-        );
-        setValue('objectives', renderJsonLdValue(metadataBody?.objectives));
-        setValue(
-          'paymentAddress',
-          renderJsonLdValue(metadataBody?.paymentAddress) || address,
-        );
-        setValue(
-          'profileUrl',
-          renderJsonLdValue(metadataBody?.image?.contentUrl) || '',
-        );
-        setCurrentProfileUrl(
-          renderJsonLdValue(metadataBody?.image?.contentUrl),
-        );
-        //map through the metadata and set the current metadata for each exisitng field
-        for (let key in metadataBody) {
-          if (key === 'image') {
-            setCurrentMetadata((prev: any) => ({
-              ...prev,
-              [key]: {
-                contentUrl: renderJsonLdValue(metadataBody[key]?.contentUrl),
-                sha256: renderJsonLdValue(metadataBody[key]?.sha256),
-              },
-            }));
-            continue;
-          }
-          if (key === 'references') {
-            setCurrentMetadata((prev: any) => ({
-              ...prev,
-              [key]: metadataBody[key],
-            }));
-            continue;
-          }
-          setCurrentMetadata((prev: any) => ({
-            ...prev,
-            [key]: renderJsonLdValue(metadataBody[key]),
-          }));
-        }
-        const isUpdating = getItemFromLocalStorage('isUpdating');
-        if (isUpdating) {
-          addSuccessAlert('Draft restored!');
-        }
-        if (Boolean(getValues('profileName'))) {
-          setUserInfo({
-            dRepClaimProgress: {
-              [ProfileWorkflowStepKey.PROFILE]: 'update',
-            },
-          });
-        } else {
-          setUserInfo({
-            dRepClaimProgress: {
-              [ProfileWorkflowStepKey.PROFILE]: 'active',
-            },
-          });
-        }
-        return;
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    getDRep();
-    return () => {
-      setUserInfo({
-        dRepClaimProgress: {
-          [ProfileWorkflowStepKey.PROFILE]: 'success',
-        },
-      });
-    };
-  }, [dRepToBeClaimedJsonLd]);
-
-  const saveProfile: SubmitHandler<InputType> = async (data) => {
-    try {
-      //if previous data doesnt match with current data, set isUpdating to true
-      if (
-        currentMetadata?.givenName !== data.profileName ||
-        currentMetadata?.bio !== data.profileBio ||
-        currentMetadata?.email !== data.profileEmail ||
-        currentMetadata?.image?.contentUrl !== data.profileUrl ||
-        currentMetadata?.paymentAddress !== data.paymentAddress ||
-        currentMetadata?.qualifications !== data.qualifications ||
-        currentMetadata?.motivations !== data.motivations ||
-        currentMetadata?.objectives !== data.objectives
-      ) {
-        const rest = currentMetadata
-          ? Object.keys(currentMetadata)
-              .filter((key) => !PREDEFINED_KEYS.includes(key))
-              .reduce((acc, key) => {
-                acc[key] = currentMetadata[key];
-                return acc;
-              }, {})
-          : {};
-        const metadataJson: DRepMetadata = {
-          givenName: data.profileName,
-          bio: data.profileBio,
-          email: data.profileEmail,
-          references: currentMetadata?.references as any,
-          paymentAddress: data.paymentAddress,
-          qualifications: data.qualifications,
-          motivations: data.motivations,
-          objectives: data.objectives,
-          ...rest,
-        };
-        //add the preexisitgn image if it exists
-        if (currentMetadata?.image) {
-          metadataJson['image'] = currentMetadata.image;
-        }
-
-        if (data.profileUrl) {
-          let imageFile: File | null = null;
-
-          if (typeof data.profileUrl !== 'string') {
-            if (data.profileUrl instanceof FileList) {
-              if (data.profileUrl.length > 0) {
-                imageFile = data.profileUrl[0];
-              }
-            } else {
-              // instance of File object
-              imageFile = data.profileUrl;
-            }
-          }
-
-          if (imageFile) {
-            // upload image to ipfs first (File format)
-            const formData = new FormData();
-            formData.append('attachment', imageFile);
-            const { ipfs_hash }: IPFSResponse = await postAddAttachmentToIPFS({
-              attachment: formData,
-            });
-            const imageUrl = `${urls.ipfsGateway}/ipfs/${ipfs_hash}`;
-            // hash the image to sha256
-            const imageHash = await sha256(imageFile);
-            metadataJson['image'] = {
-              contentUrl: imageUrl,
-              sha256: imageHash,
-            };
-          } else if (typeof data.profileUrl === 'string') {
-            // If it's a string, assume it's an existing URL
-            metadataJson['image'] = {
-              contentUrl: decodeURIComponent(data?.profileUrl).replace(
-                /^"|"$/g, // sanitize the url
-                '',
-              ),
-              sha256:
-                String(currentMetadata?.image?.sha256).replace(
-                  /^"|"$/g, // sanitize the url
-                  '',
-                ) || '',
-            };
-          }
-        }
-        const metadataKeys = Object.keys(metadataJson);
-        //submit the metadata
-        const { jsonHash, jsonld } = await submitMetadata(
-          metadataKeys,
-          metadataJson as any,
-          loginSignTransaction,
-        );
-        // after saving to blockchain, save to indexedDB in jOSN format
-        await setItemToIndexedDB('metadataJsonLd', jsonld);
-        await setItemToIndexedDB('metadataJsonHash', jsonHash);
-        setItemToLocalStorage('isUpdating', 'true');
-        await handleRefreshUserJsonLd();
-      }
-
-      addSuccessAlert('Draft saved!');
-    } catch (error) {
-      console.log(error);
+    if (isDirty || metadataDirty || rawDirty) markUnsaved();
+    else markUnchanged();
+  }, [isDirty, metadataDirty, rawDirty, markUnsaved, markUnchanged]);
+  useEffect(() => {
+    if (window.location.hash === '#advanced-metadata') {
+      document.getElementById('advanced-metadata')?.focus();
     }
+    if (window.location.hash === '#profile-links') {
+      linksHeading.current?.focus();
+      linksHeading.current?.scrollIntoView({ block: 'start' });
+    }
+  }, []);
+  useEffect(() => {
+    if (!showSummary) return;
+    summary.current?.focus();
+  }, [showSummary]);
+  const picture: unknown = useWatch({ control, name: 'profileUrl' });
+  const preview = useProfilePicturePreview(picture);
+  const content = (data: ProfileEditInput) =>
+    profileEditContent(
+      mergeProfileMetadata(
+        bodyBase,
+        Object.fromEntries(
+          Object.entries(extraTexts).map(([key, value]) => [
+            key,
+            JSON.parse(value),
+          ]),
+        ),
+      ),
+      data,
+    );
+  const reviewPath = `/${currentLocale}/dreps/workflow/profile/update/step4`;
+  const save = async (data: ProfileEditInput, review: boolean) => {
+    if (imageError) {
+      setShowSummary(true);
+      return;
+    }
+    let next: ReturnType<typeof content>;
+    try {
+      next = content(data);
+    } catch {
+      setMetadataErrors([m('invalidExtra')]);
+      setShowSummary(true);
+      requestAnimationFrame(() => summary.current?.focus());
+      return;
+    }
+    const issues = profileMetadataIssues(
+      profileMetadataDocument(next.values, sourceDocument),
+      limits,
+      draftOwner()?.network ?? NaN,
+    );
+    if (issues.length) {
+      setMetadataErrors(
+        issues.map(
+          (issue) =>
+            `${issue.field}: ${validationMessage(issue.message, issue.line)}`,
+        ),
+      );
+      setShowSummary(true);
+      requestAnimationFrame(() => summary.current?.focus());
+      return;
+    }
+    setMetadataErrors([]);
+    if (
+      !review &&
+      !draft.draft &&
+      !metadataDirty &&
+      !hasProfileChanges(next, published)
+    ) {
+      reset(data);
+      markSaved();
+      draft.markUnchanged();
+      return;
+    }
+    const result = await draft.save({
+      ...next,
+      sourceDocument,
+      baseHash: draft.draft?.baseHash ?? dRepToBeClaimedJsonLdHash ?? null,
+    });
+    if (!result) return;
+    setBodyBase(next.values);
+    setExtraTexts({});
+    setMetadataDirty(false);
+    reset(data);
+    markSaved();
+    setShowSummary(false);
+    setRestored(false);
+    if (review) router.push(reviewPath);
   };
-  const onError = (err) => {
-    console.log(err);
+  const submit = (review: boolean) =>
+    handleSubmit(
+      (data) => save(data, review),
+      (invalid) => {
+        if (invalid.profileEmail || invalid.paymentAddress)
+          setAdvancedOpen(true);
+        setShowSummary(true);
+        requestAnimationFrame(() => summary.current?.focus());
+      },
+    );
+  const pickPicture = (file?: File) => {
+    if (!file) return;
+    const check = schema.shape.profileUrl.safeParse(file);
+    if (!check.success) {
+      setImageError(check.error.issues[0].message);
+      return;
+    }
+    setImageError('');
+    setValue('profileUrl', file, { shouldDirty: true, shouldValidate: true });
   };
+  const discard = async () => {
+    if (!(await draft.retire())) {
+      setDiscardError(true);
+      return;
+    }
+    setBodyBase(published);
+    setSourceDocument(profileMetadataEnvelope(dRepToBeClaimedJsonLd ?? {}));
+    setExtraTexts({});
+    setMetadataDirty(false);
+    setRawDirty(false);
+    setMetadataErrors([]);
+    reset(profileEditDefaults(published));
+    markSaved();
+    setRestored(false);
+    setShowSummary(false);
+    setImageError('');
+    setDiscardError(false);
+    setDiscardOpen(false);
+  };
+  const issues = errorLinks(errors).map((issue) => ({
+    ...issue,
+    message: validationMessage(issue.message),
+  }));
+  for (const message of metadataErrors)
+    issues.push({ id: 'advanced-metadata', message });
+  if (imageError)
+    issues.push({ id: 'profileUrl', message: validationMessage(imageError) });
+  const time = draft.savedAt ? formatTime(draft.savedAt) : '';
+  const field = (
+    name:
+      | 'profileName'
+      | 'profileEmail'
+      | 'paymentAddress'
+      | 'objectives'
+      | 'motivations'
+      | 'qualifications',
+    label: string,
+    multiline = false,
+    description?: string,
+  ) => {
+    const error = errors[name]?.message
+      ? validationMessage(errors[name].message)
+      : '';
+    return (
+      <Field
+        invalid={!!error}
+        className="flex min-w-0 flex-col gap-2"
+        key={name}
+      >
+        <FieldLabel className="type-label text-text-primary">
+          {label}
+        </FieldLabel>
+        {multiline ? (
+          <Textarea
+            id={name}
+            {...register(name)}
+            rows={5}
+            className={`${inputBase} rounded-medium h-auto min-h-32 resize-y px-3 py-2`}
+          />
+        ) : (
+          <Input
+            id={name}
+            {...register(name)}
+            required={name === 'profileName'}
+            type={name === 'profileEmail' ? 'email' : 'text'}
+            autoComplete={name === 'profileEmail' ? 'email' : 'off'}
+            spellCheck={
+              name === 'profileEmail' || name === 'paymentAddress'
+                ? false
+                : undefined
+            }
+            autoCapitalize={
+              name === 'profileEmail' || name === 'paymentAddress'
+                ? 'none'
+                : undefined
+            }
+            className={`${inputBase} rounded-medium px-3`}
+          />
+        )}
+        {description && (
+          <FieldDescription className="type-caption text-text-secondary">
+            {description}
+          </FieldDescription>
+        )}
+        {error && (
+          <FieldError match className="type-body-small text-status-danger">
+            {error}
+          </FieldError>
+        )}
+      </Field>
+    );
+  };
+  let draftStatus = t('noChanges');
+  if (draft.savedAt) draftStatus = t('savedAt', { time });
+  if (isDirty || metadataDirty || rawDirty) draftStatus = t('unsaved');
+  if (draft.state === 'failed') draftStatus = t('saveFailed');
   return (
-    <div className="flex w-full flex-col gap-5 px-10 py-5">
-      <div className="flex flex-col gap-5">
-        <h1 className="text-4xl font-bold text-zinc-800">
-          Update your Profile
+    <div className="text-text-primary mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-6 md:px-6">
+      <header className="flex min-w-0 flex-col gap-2">
+        <h1 id="edit-profile-title" className="type-title-xl">
+          {t('title')}
         </h1>
-        {dRepIDToClaimBech32 && (
-          <div className="flex flex-row flex-wrap gap-1 lg:flex-nowrap">
-            <CopyToClipboard
-              text={dRepIDToClaimBech32}
-              textStyles="w-full break-words text-slate-500 lg:w-fit"
+        <p className="type-body-small text-text-secondary break-all">
+          {dRepIDToClaimBech32}
+        </p>
+        <p
+          role="status"
+          aria-label={t('draftStatus')}
+          className="type-body-small"
+        >
+          {draftStatus}
+        </p>
+        {draft.state === 'failed' && (
+          <div>
+            <Button
+              variant="text"
+              onClick={() => downloadProfileDraft(content(getValues()).values)}
             >
-              <img src="/svgs/copy.svg" alt="copy" />
-            </CopyToClipboard>
+              {t('download')}
+            </Button>
           </div>
         )}
-        <p className="text-base font-normal text-gray-800">
-          Updating your profile is not mandatory, unless you want to become a
-          DRep.
-        </p>
-      </div>
-      <form id="profile_form" onSubmit={handleSubmit(saveProfile, onError)}>
-        <UpdateProfileForm
-          register={register}
-          control={control}
-          errors={errors}
-          setProfileUrl={setValue}
-          currentProfileUrl={currentProfileUrl}
+        <p className="type-caption text-text-secondary">{t('deviceNotice')}</p>
+      </header>
+      {restored && (
+        <div className="border-border-subtle bg-surface-sunken rounded-large flex flex-col gap-3 border p-4">
+          <p>{t('restored', { time })}</p>
+          <div>
+            <Button variant="secondary" onClick={() => setDiscardOpen(true)}>
+              {t('discardDraft')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {rawOpen && (
+        <ProfileJsonLdEditor
+          document={profileMetadataDocument(
+            content(getValues()).values,
+            sourceDocument,
+          )}
+          limits={limits}
+          network={draftOwner()?.network ?? NaN}
+          onDirty={() => setRawDirty(true)}
+          onCancel={() => {
+            setRawOpen(false);
+            setRawDirty(false);
+            requestAnimationFrame(() => rawTrigger.current?.focus());
+          }}
+          onApply={(next) => {
+            const localImage = getValues('profileUrl');
+            const keepLocalImage = isJsonEqual(
+              next.body.image,
+              content(getValues()).values.image,
+            );
+            setImageError('');
+            setBodyBase(mergeProfileMetadata(next.body, {}));
+            setSourceDocument(profileMetadataEnvelope(next));
+            setExtraTexts({});
+            setMetadataDirty(true);
+            setRawDirty(false);
+            setRawOpen(false);
+            reset(
+              profileEditDefaults(
+                next.body,
+                keepLocalImage && localImage instanceof Blob
+                  ? localImage
+                  : undefined,
+              ),
+            );
+            setMetadataErrors([]);
+            requestAnimationFrame(() => rawTrigger.current?.focus());
+          }}
         />
+      )}
+      <form
+        hidden={rawOpen}
+        id="profile_form"
+        aria-labelledby="edit-profile-title"
+        noValidate
+        onSubmit={(event) => void submit(true)(event)}
+        className={rawOpen ? 'hidden' : 'flex min-w-0 flex-col gap-8'}
+      >
+        {showSummary && issues.length > 0 && (
+          <div
+            ref={summary}
+            role="alert"
+            aria-labelledby="profile-errors-title"
+            tabIndex={-1}
+            className="border-status-danger rounded-large focus:outline-focus-ring border p-4 focus:outline-2 focus:outline-offset-2"
+          >
+            <h2 id="profile-errors-title" className="type-title-sm">
+              {t('checkDetails')}
+            </h2>
+            <ul className="mt-3 list-disc space-y-2 ps-5">
+              {issues.map(({ id, message }) => (
+                <li key={id}>
+                  <a
+                    className="text-action-primary underline"
+                    href={`#${id}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      if (
+                        id === 'profileEmail' ||
+                        id === 'paymentAddress' ||
+                        id === 'advanced-metadata'
+                      )
+                        setAdvancedOpen(true);
+                      requestAnimationFrame(() =>
+                        document.getElementById(id)?.focus(),
+                      );
+                    }}
+                  >
+                    {message}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <fieldset
+          disabled={isSubmitting}
+          className="flex min-w-0 flex-col gap-5"
+        >
+          <legend className="type-title-sm mb-5">{t('details')}</legend>
+          {field(
+            'profileName',
+            t('name'),
+            false,
+            t('maxCharacters', { max: limits.nameCharacters }),
+          )}
+          <Field
+            invalid={!!imageError || !!errors.profileUrl}
+            className="flex flex-col gap-2"
+          >
+            <FieldLabel className="type-label">{t('picture')}</FieldLabel>
+            {preview && (
+              <Image
+                src={preview}
+                width={96}
+                height={96}
+                unoptimized
+                alt={t('pictureAlt')}
+                className="h-24 w-24 rounded-full object-cover"
+              />
+            )}
+            <Input
+              id="profileUrl"
+              name="profilePicture"
+              type="file"
+              accept={limits.imageMimeTypes.join(',')}
+              onChange={(event) => {
+                pickPicture(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+              className={`${inputBase} rounded-medium h-auto px-3 py-2`}
+            />
+            <FieldDescription className="type-caption text-text-secondary">
+              {t('pictureHelp', { max: limits.imageBytes / 1_000_000 })}
+            </FieldDescription>
+            {(imageError || errors.profileUrl?.message) && (
+              <FieldError match className="type-body-small text-status-danger">
+                {validationMessage(
+                  imageError || String(errors.profileUrl?.message),
+                )}
+              </FieldError>
+            )}
+          </Field>
+          {field(
+            'objectives',
+            t('objectives'),
+            true,
+            t('maxCharacters', { max: limits.statementCharacters }),
+          )}
+          {field(
+            'motivations',
+            t('motivations'),
+            true,
+            t('maxCharacters', { max: limits.statementCharacters }),
+          )}
+          {field(
+            'qualifications',
+            t('qualifications'),
+            true,
+            t('maxCharacters', { max: limits.statementCharacters }),
+          )}
+          <details
+            open={advancedOpen}
+            onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+            id="advanced-metadata"
+            tabIndex={-1}
+            className="border-border-subtle rounded-large border p-4"
+          >
+            <summary className="type-label cursor-pointer">
+              {t('advanced')}
+            </summary>
+            <div className="mt-5 flex flex-col gap-5">
+              {field('profileEmail', t('email'), false, m('public'))}
+              {field(
+                'paymentAddress',
+                t('payment'),
+                false,
+                `${t('paymentHelp')} ${m('public')}`,
+              )}
+              <p className="type-body-small text-text-secondary">
+                {m('compatibility')}
+              </p>
+              {Object.entries(bodyBase)
+                .filter(
+                  ([key]) =>
+                    ![
+                      'givenName',
+                      'email',
+                      'paymentAddress',
+                      'objectives',
+                      'motivations',
+                      'qualifications',
+                      'references',
+                      'image',
+                    ].includes(key),
+                )
+                .map(([key, value], index) => (
+                  <Field key={key} className="flex min-w-0 flex-col gap-2">
+                    <FieldLabel className="type-label break-all">
+                      {m('extraLabel', { field: key })}
+                    </FieldLabel>
+                    <Textarea
+                      id={`extra-${index}`}
+                      name={`extra-${key}`}
+                      spellCheck={false}
+                      rows={4}
+                      value={extraTexts[key] ?? JSON.stringify(value, null, 2)}
+                      onChange={(event) => {
+                        setExtraTexts((current) => ({
+                          ...current,
+                          [key]: event.target.value,
+                        }));
+                        setMetadataDirty(true);
+                      }}
+                      className={`${inputBase} rounded-medium min-h-24 resize-y p-3 font-mono`}
+                    />
+                    <FieldDescription className="type-caption text-text-secondary">
+                      {m('jsonValue')}
+                    </FieldDescription>
+                  </Field>
+                ))}
+              <Button
+                ref={rawTrigger}
+                variant="secondary"
+                onClick={() => {
+                  try {
+                    content(getValues());
+                    setRawOpen(true);
+                  } catch {
+                    setMetadataErrors([m('invalidExtra')]);
+                    setShowSummary(true);
+                  }
+                }}
+              >
+                {m('editJson')}
+              </Button>
+            </div>
+          </details>
+        </fieldset>
+        <section
+          aria-labelledby="profile-links"
+          className="flex min-w-0 flex-col gap-5"
+        >
+          <h2
+            ref={linksHeading}
+            id="profile-links"
+            tabIndex={-1}
+            className="type-title-sm"
+          >
+            {t('links')}
+          </h2>
+          <p className="type-body-small text-text-secondary">
+            {t('linksHelp', { max: limits.linksPerKind })}
+          </p>
+          {fields.map((row, index) => (
+            <fieldset
+              disabled={isSubmitting}
+              key={row.id}
+              className="border-border-subtle rounded-large flex min-w-0 flex-col gap-4 border p-4"
+            >
+              <legend className="type-label px-1">
+                {t('linkNumber', { number: index + 1 })}
+              </legend>
+              {(['label', 'uri'] as const).map((key) => (
+                <Field
+                  key={key}
+                  invalid={!!errors.references?.[index]?.[key]}
+                  className="flex min-w-0 flex-col gap-2"
+                >
+                  <FieldLabel className="type-label">
+                    {t(key === 'label' ? 'linkLabel' : 'linkUrl', {
+                      number: index + 1,
+                    })}
+                  </FieldLabel>
+                  <Input
+                    {...register(`references.${index}.${key}`)}
+                    id={`references.${index}.${key}`}
+                    type="text"
+                    inputMode={key === 'uri' ? 'url' : undefined}
+                    spellCheck={key === 'uri' ? false : undefined}
+                    autoCapitalize={key === 'uri' ? 'none' : undefined}
+                    className={`${inputBase} rounded-medium px-3`}
+                  />
+                  {errors.references?.[index]?.[key]?.message && (
+                    <FieldError
+                      match
+                      className="type-body-small text-status-danger"
+                    >
+                      {validationMessage(errors.references[index][key].message)}
+                    </FieldError>
+                  )}
+                </Field>
+              ))}
+              <div>
+                <Button variant="text" onClick={() => remove(index)}>
+                  {t('removeLink', { number: index + 1 })}
+                </Button>
+              </div>
+            </fieldset>
+          ))}
+          {errors.references?.root?.message && (
+            <p id="references" tabIndex={-1} className="text-status-danger">
+              {validationMessage(errors.references.root.message)}
+            </p>
+          )}
+          <div>
+            <Button
+              variant="secondary"
+              disabled={isSubmitting}
+              onClick={() => append({ label: '', uri: '' })}
+            >
+              {t('addLink')}
+            </Button>
+          </div>
+        </section>
+        <div className="border-border-subtle flex flex-col gap-3 border-t pt-6 md:flex-row">
+          <Button
+            type="submit"
+            pending={isSubmitting}
+            pendingLabel={t('saving')}
+          >
+            {t('review')}
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={isSubmitting}
+            onClick={() => void submit(false)()}
+          >
+            {t('save')}
+          </Button>
+          <Button
+            variant="text"
+            disabled={isSubmitting}
+            onClick={() =>
+              router.push(
+                `/${currentLocale}/dreps/${encodeURIComponent(dRepIDToClaimBech32)}`,
+              )
+            }
+          >
+            {t('cancel')}
+          </Button>
+        </div>
       </form>
+      <Modal
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title={t('discardTitle')}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setDiscardOpen(false)}>
+              {t('keepDraft')}
+            </Button>
+            <Button onClick={discard}>{t('confirmDiscard')}</Button>
+          </>
+        }
+      >
+        <p>{t('discardBody')}</p>
+        {discardError && <p role="alert">{t('discardFailed')}</p>}
+      </Modal>
     </div>
   );
-};
-
-export default UpdateProfile;
+}

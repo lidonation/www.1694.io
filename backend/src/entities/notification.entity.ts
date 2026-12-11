@@ -1,10 +1,14 @@
 import { BaseImmutableEntity } from '../global';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Unique } from 'typeorm';
 
 //for reference to the notifications
 @Entity()
+@Unique('uq_notification_recipient_dedupe', ['recipient', 'dedupeKey'])
 export class Notification extends BaseImmutableEntity {
   declare id: number;
+
+  @Column({ type: 'integer', nullable: true })
+  sourceNoteId: number | null;
 
   @Column()
   title: string;
@@ -34,4 +38,16 @@ export class Notification extends BaseImmutableEntity {
 
   @Column({ nullable: true })
   recipient: string;
+
+  @Column({ type: 'text', nullable: true })
+  dedupeKey: string | null;
+
+  @Column({ type: 'integer', nullable: true })
+  epoch: number | null;
+
+  @Column({ type: 'text', nullable: true })
+  sourceResponseId: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  visibleToDelegatorsOf: string | null;
 }

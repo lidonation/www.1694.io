@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class MakeReturnStakeAddressNullable1764661684000
-  implements MigrationInterface
-{
+export class MakeReturnStakeAddressNullable1764661684000 implements MigrationInterface {
   name = 'MakeReturnStakeAddressNullable1764661684000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

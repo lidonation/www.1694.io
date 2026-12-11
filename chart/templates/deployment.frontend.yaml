@@ -20,6 +20,8 @@ spec:
       maxUnavailable: 0
   template:
     metadata:
+      annotations:
+        checksum/analytics: {{ include (print $.Template.BasePath "/configmap.analytics.yaml") . | sha256sum | quote }}
       labels:
         app: "nextjs"
         service: "{{ .Values.frontend.labels.service }}"
@@ -34,6 +36,8 @@ spec:
                 name: "{{ $.Chart.Name }}-global-secrets"
             - secretRef:
                 name: "{{ $.Chart.Name }}-frontend-secrets"
+            - configMapRef:
+                name: "{{ $.Chart.Name }}-analytics"
           # HTTP probes: a hung next-server keeps the TCP port open, so a
           # tcpSocket check kept routing traffic to pods that never answered.
           livenessProbe:

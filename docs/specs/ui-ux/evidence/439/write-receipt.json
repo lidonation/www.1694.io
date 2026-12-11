@@ -1,0 +1,65 @@
+{
+  "beforeRevision": 2387,
+  "pages": [
+    {
+      "id": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "name": "12 Prototype",
+      "revision": 2388,
+      "changes": 301
+    },
+    {
+      "id": "c07a9c1b-051a-502b-a817-b4f4eb8bd8f3",
+      "name": "21 Language drafts: Kiswahili (unreviewed)",
+      "revision": 2389,
+      "changes": 416
+    },
+    {
+      "id": "5f73bb05-e2f7-54d8-b541-89ad4f984216",
+      "name": "22 Language drafts: Ti\u1ebfng Vi\u1ec7t (unreviewed)",
+      "revision": 2390,
+      "changes": 374
+    },
+    {
+      "id": "42554745-f305-587d-ab50-f7f1218dd976",
+      "name": "24 Language drafts: \u7b80\u4f53\u4e2d\u6587 (unreviewed)",
+      "revision": 2391,
+      "changes": 416
+    },
+    {
+      "id": "81ebf562-988d-5f32-9188-6b07f2cea9c7",
+      "name": "23 Language drafts: \u65e5\u672c\u8a9e (unreviewed)",
+      "revision": 2392,
+      "changes": 434
+    },
+    {
+      "id": "1e885820-513f-590d-bf9e-d11a57af1c0f",
+      "name": "19 Budget proposals: languages",
+      "revision": 2393,
+      "changes": 550
+    },
+    {
+      "id": "dee7298b-a3f1-5183-91e3-85c9ac4cc26b",
+      "name": "20 Language drafts: Deutsch (unreviewed)",
+      "revision": 2394,
+      "changes": 416
+    },
+    {
+      "id": "fecf267f-5927-5e07-9ba8-3f2bd9a5c13e",
+      "name": "26 MBOs and Groups \u2014 draft",
+      "revision": 2395,
+      "changes": 8
+    },
+    {
+      "id": "1653a2bb-faea-579f-a6f7-60ba3a71f279",
+      "name": "25 Governance actions",
+      "revision": 2396,
+      "changes": 783
+    },
+    {
+      "id": "63991c06-1433-5ee7-8328-a4302f4af798",
+      "name": "18 Budget proposals",
+      "revision": 2397,
+      "changes": 976
+    }
+  ]
+}

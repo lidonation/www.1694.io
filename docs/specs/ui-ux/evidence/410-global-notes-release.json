@@ -1,0 +1,176 @@
+{
+  "issue": "voltaire/www.1694.io#410",
+  "testedRevision": "4756761b4c612c4f4174ce814be14fc4e4ea5279",
+  "observedAt": "2026-12-02T13:40:13.530546Z",
+  "environment": "Isolated local Linux; Node 26.13.1/pnpm 12.21.0; Next standalone build; Chromium 158, loopback fixture APIs, PostgreSQL 17 and Redis. Not deployed.",
+  "checks": [
+    {
+      "id": "footer",
+      "status": "pass",
+      "reason": "Existing off/on, exact order, six-locale and header-exclusion guards retained. Activation stays off.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "frontend/src/tests/lib/footerContract.test.ts"
+      ]
+    },
+    {
+      "id": "reader-matrix",
+      "status": "blocked",
+      "reason": "PostgreSQL HTTP multi-author/role permission matrix passes; first-page fixture role presentation passes. Integrated lifecycle browser matrix blocked on absent #409.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "navigation-restoration",
+      "status": "blocked",
+      "reason": "#409 absent from target; no global return-context or prefix restoration acceptance.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "paging-recovery",
+      "status": "blocked",
+      "reason": "#409 absent from target; first-page request only, no load-more control.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "session-invalidation",
+      "status": "blocked",
+      "reason": "First-page cancellation tests exist; full delegation/network/session browser matrix awaits #409.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "board-parity",
+      "status": "blocked",
+      "reason": "Exact inventory revision 1856 retained. Latest native exports, final header/date/loading variants and page-17 overlap review not yet validated.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "prototype",
+      "status": "blocked",
+      "reason": "Penpot revision3089: exact signed-out prototype frame and screenshot capture timed out. No loaded forward/Back proof; historical1856 pass not upgraded.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes",
+        "https://qm.2lovelaces.io/files?file=d2fb9b81c2904871ac6c7521e55c3585"
+      ]
+    },
+    {
+      "id": "keyboard-screen-reader",
+      "status": "blocked",
+      "reason": "Cypress native Enter/Space/Tab/Escape/focus return passes, with native Chromium Enter input transport; independent native proof retained. Native screen-reader speech remains pending.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "contrast-targets-motion-zoom",
+      "status": "blocked",
+      "reason": "48 bounded viewport/theme/locale scans, sign-in44px target and native reduced-motion/320CSSpx reflow executed; full intended-target and real zoom/human review still pending.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "built-seo-privacy",
+      "status": "pass",
+      "reason": "Six-locale standalone anonymous raw HTML/metadata/canonical/robots and unsafe-title/total rejection checks pass. Full release indexability/destination/pagination gates remain blocked separately.",
+      "evidence": [
+        "frontend/scripts/test-global-notes-browser.mjs",
+        "docs/implementation/410-global-notes-release.md"
+      ]
+    },
+    {
+      "id": "pagination-extraction",
+      "status": "blocked",
+      "reason": "#409 absent; stable crawlable public pagination cannot pass on a first-page-only route.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "advertised-destinations",
+      "status": "blocked",
+      "reason": "All-destination crawl and integrated Back journeys not yet complete; footer route families also have separate implementation dependencies.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    }
+  ],
+  "languageReviews": [
+    {
+      "locale": "en",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "de",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "ja",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "sw",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "vi",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "zh",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    }
+  ],
+  "browserBuildRevision": "75ee1742535b68fc0b5f09dc658f303622fa3cd4",
+  "frontendTree": "1610fe79b9d0bd991ecf859a416ee85fef81dbcb",
+  "refreshedTarget": "46ce5d92ed066c06ae09cf406ddef7db81a83b77",
+  "localResults": {
+    "frontend": 2904,
+    "backendUnitSql": 1385,
+    "backendHttp": 94,
+    "queue": 279,
+    "browser": 65,
+    "browserSkips": 0,
+    "browserRetries": 0,
+    "deployed": false,
+    "remoteCi": "not checked"
+  },
+  "verificationBundle": "https://qm.2lovelaces.io/files?file=03ad22379d494528b1f650bfdfb0f3bf"
+}

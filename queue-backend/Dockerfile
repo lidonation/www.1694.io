@@ -1,9 +1,14 @@
-FROM node:22-alpine AS base
+FROM node:26.13.1-alpine AS base
+
+FROM base AS pnpm
+# Same version as "packageManager" in package.json. Node 26 images ship no
+# Corepack, so install the pinned release directly.
+RUN npm install -g pnpm@12.21.0
 
 ###################
 # BUILD DEPENDENCIES
 ###################
-FROM base As dependencies
+FROM pnpm AS dependencies
 
 RUN apk add --no-cache libc6-compat
 
@@ -11,41 +16,34 @@ ENV NODE_ENV build
 
 WORKDIR /usr/src/app
 
-COPY queue-backend/package.json queue-backend/yarn.lock* queue-backend/package-lock.json* queue-backend/pnpm-lock.yaml* ./
+COPY queue-backend/package.json queue-backend/pnpm-lock.yaml queue-backend/pnpm-workspace.yaml ./
 
-RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN pnpm install --frozen-lockfile
 
 
 #######################
 # BUILD FOR PRODUCTION
 #######################
-FROM base As build
+FROM pnpm AS build
 
 WORKDIR /usr/src/app
 
 ENV NODE_ENV build
 
 COPY --chown=node:node ./queue-backend/package.json ./
-COPY --chown=node:node ./queue-backend/yarn.lock ./
+COPY --chown=node:node ./queue-backend/pnpm-lock.yaml ./queue-backend/pnpm-workspace.yaml ./
 
 COPY --chown=node:node --from=dependencies /usr/src/app/node_modules ./node_modules
 
 COPY --chown=node:node ./queue-backend .
 
-RUN yarn run build
-
-RUN yarn cache clean
+RUN pnpm run build
 
 
 ###################
 # PRODUCTION RUNTIME
 ###################
-FROM base As production
+FROM base AS production
 
 ENV NODE_ENV production
 
@@ -55,8 +53,6 @@ COPY --chown=node:node --from=build /usr/src/app/node_modules ./node_modules
 COPY --chown=node:node --from=build /usr/src/app/dist ./
 
 COPY --chown=node:node queue-backend/package.json ./
-COPY --chown=node:node queue-backend/tsconfig.json ./
-COPY --chown=node:node queue-backend/scripts ./scripts
 
 EXPOSE 9999
 

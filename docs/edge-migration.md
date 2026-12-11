@@ -371,13 +371,11 @@ the wildcard is the part with something to lose here, which is why the check
 above is not optional.
 
 One more thing about deploys. The `production` job in `.gitlab-ci.yml` is
-`when: manual`, but `deploy-indexer-production` is not: it fires on a pipeline
-trigger carrying `INDEXER_TAG` and `INDEXER_SHA`, and it runs
-`helm upgrade ./chart --reuse-values`. That means a chart change merged to `main`
-can reach production on the next governance-indexer build, with nobody watching
-and nobody running the checks above. `--reuse-values` also means new values keys
-do not reach that release, which is why the apex secret name has a `default` in
-the template rather than relying on `chart/values.yaml`.
+`when: manual`, so a chart change merged to `main` reaches production only when
+someone runs it. The `deploy-indexer-production` job, which could ship a chart
+change with `--reuse-values` on a governance-indexer build, was removed with the
+indexer (`docs/specs/remove-chain-sync.md`). The apex secret name still has a
+`default` in the template, so a manual `--reuse-values` upgrade keeps working.
 
 Second, the apex only has a Traefik router at all because
 `ingress.redirectApex` is `true` in `chart/values.prod.yaml`. If that is ever

@@ -1,3 +1,6 @@
+import { getQueueToken } from '@nestjs/bullmq';
+import { Queues } from '../queue/queue.types';
+import { describe, it, expect } from 'vitest';
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { HttpModule } from '@nestjs/axios';
@@ -31,7 +34,19 @@ describe('Cardano consumer module wiring', () => {
     async (consumer) => {
       const module = await Test.createTestingModule({
         imports: [
-          ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
+          ConfigModule.forRoot({
+            isGlobal: true,
+            ignoreEnvFile: true,
+            load: [
+              () => ({
+                PDF_BASE_URL: 'https://govtool.test',
+                GOVTOOL_SESSION_ENCRYPTION_KEY: 'ab'.repeat(32),
+                JWT_SECRET: 'module-wiring-test-only-signing-key',
+                CARDANO_API_URL: 'http://gateway.test/api/v0',
+                CARDANO_API_PROJECT_ID: 'gateway-key',
+              }),
+            ],
+          }),
           HttpModule.register({ global: true }),
           TestDatabaseModule,
           BlockfrostModule,
@@ -40,6 +55,8 @@ describe('Cardano consumer module wiring', () => {
       })
         // Unrelated repositories/guards need no external services. Never mock
         // RequestBudget: missing module visibility must fail as it does at boot.
+        .overrideProvider(getQueueToken(Queues.DREP_CLAIM))
+        .useValue({})
         .useMocker((token) =>
           token === RequestBudget || token === BlockfrostService
             ? undefined

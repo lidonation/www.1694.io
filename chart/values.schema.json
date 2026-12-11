@@ -5,6 +5,31 @@
     "preserveExistingAppEnv": {
       "type": "boolean"
     },
+    "cardanoApi": {
+      "type": "object",
+      "properties": {
+        "gatewayEgressNetworks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["preview", "mainnet"] }
+        }
+      }
+    },
+    "analytics": {
+      "type": "object",
+      "properties": {
+        "treasuryDRepTurnoutEnabled": { "type": "boolean" }
+      }
+    },
+    "claimMail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["disabled", "sandbox", "live"]
+        }
+      }
+    },
     "httpRoute": {
       "type": "object",
       "required": [
@@ -185,6 +210,29 @@
           "minLength": 1
         }
       }
+    },
+    "searchIndexing": {
+      "type": "string",
+      "enum": [
+        "noindex",
+        "page"
+      ],
+      "description": "noindex excludes Preview responses; page preserves upstream indexing directives."
+    },
+    "backend": {
+      "type": "object",
+      "properties": {
+        "votingCenterSurveyPublishEnabled": { "type": "boolean" },
+        "votingCenterWalletSecret": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
+          "description": "Existing Secret with a payment-key entry for sponsored Voting Center fees; empty disables sponsorship."
+        }
+      }
     }
-  }
+  },
+  "required": [
+    "searchIndexing"
+  ]
 }

@@ -1,0 +1,433 @@
+{
+  "ticket": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/390",
+  "environment": "preview",
+  "baseUrl": "https://preview.1694.io",
+  "deployment": {
+    "source": "GitLab deployments API (provenance, not runtime attestation)",
+    "id": 15851,
+    "job": 267796,
+    "sha": "3210f3f5f84d6ad786320345cc106f1e54f35d62",
+    "deployedAt": "2026-12-04T11:51:32.346Z"
+  },
+  "identity": "signed out; no wallet, no session, no write",
+  "command": "pnpm --dir frontend test:proposals-preview --expose evidenceFile=<path>",
+  "recordedAt": "2026-12-04T12:17:35.421Z",
+  "results": [
+    {
+      "check": "C1, SEO: the bare list gains its group and cycle without a history entry, with a normalized canonical",
+      "result": "passed"
+    },
+    {
+      "check": "C1, SEO: every old /proposals address redirects once, permanently, to its new address",
+      "result": "passed"
+    },
+    {
+      "check": "C2, C3, C21, C25, C27: each group shows its own record, one h1, nothing deeper than h3 and no research wording",
+      "result": "passed"
+    },
+    {
+      "check": "C25: an unknown group is named, then the default group is shown",
+      "result": "passed"
+    },
+    {
+      "check": "C14: no poll control, review dialog or responses by DRep under a group without a DRep poll",
+      "result": "passed"
+    },
+    {
+      "check": "C6: returned to treasury is a number, 0 included, never a stub or a bare dash",
+      "result": "failed",
+      "error": "Returned to treasury reads 'Not imported yet', not a number (see observations.returnedToTreasury)"
+    },
+    {
+      "check": "C15: a closed cycle without a stored snapshot shows no poll share or bar, and no stale warning",
+      "result": "passed"
+    },
+    {
+      "check": "C9, C11, C13: a proposal opened from its card is found, with its record and one action link",
+      "result": "failed",
+      "error": "data-proposal-state is 'not-found', expected 'found' (see observations.firstCardProposal)"
+    },
+    {
+      "check": "C4: the header and footer links to these routes land in every locale, and Proposals is current",
+      "result": "passed"
+    },
+    {
+      "check": "C21: placeholders carry one h1, nothing below it, and noindex",
+      "result": "passed"
+    },
+    {
+      "check": "C18, C20 limits: twelve cards a page at most, columns at each width and no sideways scroll at 320 px",
+      "result": "passed"
+    },
+    {
+      "check": "C19: the Group menu returns focus on Escape and each filter group has a name",
+      "result": "passed"
+    },
+    {
+      "check": "C20: axe, including contrast, passes on the list in light",
+      "result": "passed"
+    },
+    {
+      "check": "C20: axe, including contrast, passes on the list in dark",
+      "result": "passed"
+    },
+    {
+      "check": "C22, routes: no request sums voting power or carries a DRep id, and no filter or sort is stored",
+      "result": "passed"
+    }
+  ],
+  "observations": {
+    "defaultScope": "?group=intersect&cycle=cardano-budget-2026",
+    "listRawHtml": {
+      "canonical": "https://www.1694.io/en/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026",
+      "title": "Budget proposals · Intersect · Cardano Budget 2026 | 1694.io",
+      "xRobotsTag": "noindex",
+      "robotsMeta": [
+        "index, follow"
+      ],
+      "h1": [
+        "Loading page…",
+        "Budget proposals"
+      ],
+      "serverRenderedCardTitles": 15,
+      "pagerLinks": []
+    },
+    "redirects": [
+      {
+        "path": "/proposals",
+        "status": 308,
+        "location": "/cardano-governance-proposals"
+      },
+      {
+        "path": "/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/en/proposals",
+        "status": 308,
+        "location": "/en/cardano-governance-proposals"
+      },
+      {
+        "path": "/en/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/de/proposals",
+        "status": 308,
+        "location": "/de/cardano-governance-proposals"
+      },
+      {
+        "path": "/de/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/ja/proposals",
+        "status": 308,
+        "location": "/ja/cardano-governance-proposals"
+      },
+      {
+        "path": "/ja/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/sw/proposals",
+        "status": 308,
+        "location": "/sw/cardano-governance-proposals"
+      },
+      {
+        "path": "/sw/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/zh/proposals",
+        "status": 308,
+        "location": "/zh/cardano-governance-proposals"
+      },
+      {
+        "path": "/zh/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/vi/proposals",
+        "status": 308,
+        "location": "/vi/cardano-governance-proposals"
+      },
+      {
+        "path": "/vi/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/en/proposals/12",
+        "status": 308,
+        "location": "/en/cardano-governance-proposals/12"
+      },
+      {
+        "path": "/en/cardano-governance-proposals/12",
+        "status": 503
+      },
+      {
+        "path": "/en/proposals/10",
+        "status": 308,
+        "location": "/en/cardano-governance-proposals/10"
+      },
+      {
+        "path": "/en/cardano-governance-proposals/10",
+        "status": 503
+      },
+      {
+        "path": "/en/proposals/13",
+        "status": 308,
+        "location": "/en/cardano-governance-proposals/13"
+      },
+      {
+        "path": "/en/cardano-governance-proposals/13",
+        "status": 503
+      },
+      {
+        "path": "/proposals/20?page=2",
+        "status": 308,
+        "location": "/cardano-governance-proposals/20?page=2"
+      },
+      {
+        "path": "/cardano-governance-proposals/20?page=2",
+        "status": 503
+      }
+    ],
+    "groups": {
+      "intersect": {
+        "address": "?group=intersect",
+        "cards": 11,
+        "headings": [
+          "H1 Budget proposals",
+          "H2 Intersect",
+          "H2 Mandate action",
+          "H2 Cycle summary",
+          "H3 Reached the chain",
+          "H3 Governance outcome",
+          "H3 Awarded and distributed",
+          "H3 Returned to treasury",
+          "H2 Filters",
+          "H2 Proposals",
+          "H3 Withdraw 3,961,538 ada for Bringing Real-World Payments to Cardano with Wirex",
+          "H3 Withdraw 540,750 ada for by TxPipe Dolos: Maintaining Cardano's Lightweight D...",
+          "H3 Withdraw 540,750 ada for UTxO RPC by TxPipe: Maintaining Cardano’s Integratio...",
+          "H3 Withdraw 1,310,960 ada for Hardware Wallet Maintenance 2026",
+          "H3 Withdraw 1,193,000 ada for Intersect Technical Steering Committee Support",
+          "H3 Withdraw 25,400,000 ada for Intersect: Governance coordination and technical ...",
+          "H3 Withdraw 3,810,423 ada for Mithril Protocol",
+          "H3 Withdraw 1,162,746 ada for MLabs Core Tool Maintenance & Enhancement: Plutarc...",
+          "H3 Withdraw 540,750 ada for Oura by TxPipe: Maintaining Cardano’s Event Pipeline",
+          "H3 Withdraw 540,750 ada for Pallas by TxPipe: Maintaining Cardano's Core Rust Li...",
+          "H3 Withdraw 1,684,050 ada for Tx3 by TxPipe: Open API Layer for Cardano's dApp P..."
+        ],
+        "state": "cycle shown"
+      },
+      "amaru": {
+        "address": "?group=amaru",
+        "cards": 0,
+        "headings": [
+          "H1 Budget proposals",
+          "H2 Amaru",
+          "H2 Filters",
+          "H2 Proposals",
+          "H3 No dated cycle yet"
+        ],
+        "state": "no dated cycle"
+      },
+      "cardano-builder-dao": {
+        "address": "?group=cardano-builder-dao",
+        "cards": 0,
+        "headings": [
+          "H1 Budget proposals",
+          "H2 Cardano Builder DAO",
+          "H2 Filters",
+          "H2 Proposals",
+          "H3 No dated cycle yet"
+        ],
+        "state": "no dated cycle"
+      },
+      "alphagrowth": {
+        "address": "?group=alphagrowth",
+        "cards": 0,
+        "headings": [
+          "H1 Budget proposals",
+          "H2 AlphaGrowth",
+          "H2 Filters",
+          "H2 Proposals",
+          "H3 AlphaGrowth has published no awards."
+        ],
+        "state": "no dated cycle"
+      }
+    },
+    "returnedToTreasury": "Returned to treasuryNot imported yetThis figure exists in the group's tool but has not been imported yet.The additional donations seen from the Intersect treasury contract could not be attributed to this cycle.No figure from the group",
+    "intersectCycleState": {
+      "closed": true,
+      "snapshotPending": true
+    },
+    "firstCardLinks": [
+      "View the action -> /en/cardano-governance-actions/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sqcw2nc5",
+      "View proposal -> /en/cardano-governance-proposals/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%230?group=intersect&cycle=cardano-budget-2026"
+    ],
+    "firstCardProposal": {
+      "address": "/en/cardano-governance-proposals/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%230",
+      "state": "not-found",
+      "h1": "Proposal not found"
+    },
+    "headerProposalsMenu": [
+      "Off chain",
+      "On chain"
+    ],
+    "navigationTargets": [
+      {
+        "path": "/en/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/en/cardano-governance-actions",
+        "status": 200
+      },
+      {
+        "path": "/en/cardano-mbos-groups",
+        "status": 200
+      },
+      {
+        "path": "/en/cardano-funded-entities",
+        "status": 200
+      },
+      {
+        "path": "/de/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/de/cardano-governance-actions",
+        "status": 200
+      },
+      {
+        "path": "/de/cardano-mbos-groups",
+        "status": 200
+      },
+      {
+        "path": "/de/cardano-funded-entities",
+        "status": 200
+      },
+      {
+        "path": "/ja/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/ja/cardano-governance-actions",
+        "status": 200
+      },
+      {
+        "path": "/ja/cardano-mbos-groups",
+        "status": 200
+      },
+      {
+        "path": "/ja/cardano-funded-entities",
+        "status": 200
+      },
+      {
+        "path": "/sw/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/sw/cardano-governance-actions",
+        "status": 200
+      },
+      {
+        "path": "/sw/cardano-mbos-groups",
+        "status": 200
+      },
+      {
+        "path": "/sw/cardano-funded-entities",
+        "status": 200
+      },
+      {
+        "path": "/zh/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/zh/cardano-governance-actions",
+        "status": 200
+      },
+      {
+        "path": "/zh/cardano-mbos-groups",
+        "status": 200
+      },
+      {
+        "path": "/zh/cardano-funded-entities",
+        "status": 200
+      },
+      {
+        "path": "/vi/cardano-governance-proposals",
+        "status": 200
+      },
+      {
+        "path": "/vi/cardano-governance-actions",
+        "status": 200
+      },
+      {
+        "path": "/vi/cardano-mbos-groups",
+        "status": 200
+      },
+      {
+        "path": "/vi/cardano-funded-entities",
+        "status": 200
+      }
+    ],
+    "layout": [
+      {
+        "width": 320,
+        "cards": 11,
+        "columns": 1,
+        "rail": 0
+      },
+      {
+        "width": 375,
+        "cards": 11,
+        "columns": 1,
+        "rail": 0
+      },
+      {
+        "width": 768,
+        "cards": 11,
+        "columns": 2,
+        "rail": 0
+      },
+      {
+        "width": 1280,
+        "cards": 11,
+        "columns": 3,
+        "rail": 0
+      },
+      {
+        "width": 1536,
+        "cards": 11,
+        "columns": 3,
+        "rail": 304
+      }
+    ],
+    "groupMenu": [
+      "Intersect",
+      "Amaru",
+      "Cardano Builder DAO",
+      "AlphaGrowth"
+    ],
+    "localStorageKeys": [
+      "1694.preferences",
+      "profile-draft:legacy-cleared"
+    ],
+    "apiRequests": [
+      "GET https://preview-api.1694.io/dreps/epochs/latest/parameters",
+      "GET https://preview-api.1694.io/misc/epochs/first",
+      "GET https://preview-api.1694.io/funding-groups/intersect/cycles/cardano-budget-2026/summary",
+      "GET https://preview-api.1694.io/actions-proposals?group=intersect",
+      "GET https://preview-api.1694.io/actions-proposals/freshness?group=intersect&cycle=cardano-budget-2026",
+      "GET https://preview-api.1694.io/auth/session",
+      "GET https://preview-api.1694.io/actions-proposals?group=intersect&search=Mithril&page=1",
+      "POST https://preview-api.1694.io/auth/logout",
+      "GET https://preview-api.1694.io/actions-proposals?group=amaru&search=Mithril&page=1",
+      "GET https://preview-api.1694.io/actions-proposals?group=intersect&search=Mithril&page=1"
+    ]
+  }
+}

@@ -1,8 +1,7 @@
 'use client';
 import { Skeleton } from '@mui/material';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
 import React from 'react';
-import { convertString } from '@/lib';
+import { convertString, handleCopyText } from '@/lib';
 type DRepIdHolderProps = {
   loading: boolean;
   drepId: string;
@@ -25,13 +24,14 @@ function DRepIdHolder({
           convertString(drepId || '', true)
         )}
       </p>
-      <CopyToClipboard
-        text={drepId}
-        onCopy={() => {}}
+      <button
+        type="button"
+        aria-label="Copy DRep ID"
+        onClick={() => handleCopyText(drepId)}
         className={`clipboard-text flex-shrink-0 cursor-pointer rounded-xl px-1 hover:bg-blue-100 ${loading && 'hidden'}`}
       >
-        <img src="/svgs/copy.svg" alt="copy" />
-      </CopyToClipboard>
+        <img src="/svgs/copy.svg" alt="" />
+      </button>
     </div>
   );
 }

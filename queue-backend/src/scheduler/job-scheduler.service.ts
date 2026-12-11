@@ -1,93 +1,80 @@
-import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
-import { Queue } from 'bullmq';
-import { Queues, JobTypes } from '../queue.types';
+import type { Queue } from 'bullmq';
+import { Queues, RETIRED_QUEUES } from '../queue.types';
+import schedules from './recurring-jobs.json';
+
+export const RETIRED_QUEUE_OPENER = Symbol('RETIRED_QUEUE_OPENER');
+
+/** The slice of a BullMQ queue the scheduler uses. */
+export type ScheduledQueue = Pick<Queue, 'upsertJobScheduler'>;
+export type RetiredQueue = Pick<Queue, 'removeJobScheduler' | 'close'>;
+export type RetiredQueueOpener = (name: string) => RetiredQueue;
+
+const reason = (error: unknown) =>
+  error instanceof Error ? error.message : 'unknown scheduler error';
 
 @Injectable()
 export class JobSchedulerService implements OnModuleInit {
   private readonly logger = new Logger(JobSchedulerService.name);
 
   constructor(
-    @InjectQueue(Queues.STAKE_SYNC)
-    private stakeSyncQueue: Queue,
-    @InjectQueue(Queues.GOVERNANCE_SYNC)
-    private governanceSyncQueue: Queue,
-    @InjectQueue(Queues.PROPOSALS_SYNC)
-    private proposalsSyncQueue: Queue,
-    @InjectQueue(Queues.DREP_VOTES_SYNC)
-    private drepVotesSyncQueue: Queue,
-    @InjectQueue(Queues.TIMELINE_WATCHER)
-    private timelineWatcherQueue: Queue,
+    @InjectQueue(Queues.BUDGET_SNAPSHOTS)
+    private readonly budgetSnapshotsQueue: ScheduledQueue,
+    @InjectQueue(Queues.WALLET_LINK_PROOF)
+    private readonly walletLinkProofQueue: ScheduledQueue,
+    @Inject(RETIRED_QUEUE_OPENER)
+    private readonly openRetired: RetiredQueueOpener,
   ) {}
 
+  /** The app's own schedules come first, so a retired queue can never block them. */
   async onModuleInit() {
-    await this.scheduleRecurringJobs();
+    try {
+      await this.scheduleRecurringJobs();
+    } catch (error) {
+      this.logger.error(`Failed to schedule recurring jobs: ${reason(error)}`);
+    }
+    await this.retireChainSyncSchedulers();
   }
 
   async scheduleRecurringJobs() {
-    try {
-      // Stake Sync - Hourly
-      await this.stakeSyncQueue.add(
-        JobTypes.STAKE_SYNC,
-        {},
-        {
-          repeat: { pattern: '0 * * * *' },
-          jobId: 'stake-sync-recurring', // Static ID to prevent duplicates
-        },
+    const queues: Record<string, ScheduledQueue> = {
+      [Queues.BUDGET_SNAPSHOTS]: this.budgetSnapshotsQueue,
+      [Queues.WALLET_LINK_PROOF]: this.walletLinkProofQueue,
+    };
+    for (const job of schedules) {
+      const queue = queues[job.queue];
+      if (!queue) throw new Error(`Unknown recurring queue: ${job.queue}`);
+      await queue.upsertJobScheduler(
+        job.id,
+        { pattern: job.pattern },
+        { name: job.name, data: job.data, opts: job.opts },
       );
-      this.logger.log('Scheduled recurring stake sync job (Hourly)');
+      this.logger.log(`Scheduled recurring job ${job.id} (${job.pattern})`);
+    }
+  }
 
-      // Governance Sync - Daily at midnight
-      await this.governanceSyncQueue.add(
-        JobTypes.GOVERNANCE_SYNC,
-        {},
-        {
-          repeat: { pattern: '0 0 * * *' },
-          jobId: 'governance-sync-recurring', // Static ID to prevent duplicates
-        },
-      );
-      this.logger.log(
-        'Scheduled recurring governance sync job (Daily at midnight)',
-      );
-
-      // Proposals Sync - Every 6 hours
-      await this.proposalsSyncQueue.add(
-        JobTypes.PROPOSALS_SYNC,
-        { forceRefresh: false },
-        {
-          repeat: { pattern: '0 */6 * * *' },
-          jobId: 'proposals-sync-recurring',
-          removeOnComplete: 5,
-          removeOnFail: 5,
-        },
-      );
-      this.logger.log('Scheduled recurring proposals sync job (Every 6 hours)');
-
-      // DRep Votes Sync - Weekly (Sunday at midnight)
-      await this.drepVotesSyncQueue.add(
-        JobTypes.DREP_VOTES_SYNC,
-        { forceRefresh: false },
-        {
-          repeat: { pattern: '0 0 * * 0' },
-          jobId: 'drep-votes-sync-recurring',
-        },
-      );
-      this.logger.log('Scheduled recurring DRep votes sync job (Weekly)');
-
-      // Timeline Watcher - Every minute
-      await this.timelineWatcherQueue.add(
-        JobTypes.TIMELINE_WATCHER,
-        {},
-        {
-          repeat: { pattern: '*/1 * * * *' },
-          jobId: 'timeline-watcher-recurring',
-        },
-      );
-      this.logger.log(
-        'Scheduled recurring timeline watcher job (Every minute)',
-      );
-    } catch (error) {
-      this.logger.error(`Failed to schedule recurring jobs: ${error.message}`);
+  /**
+   * Chain data now comes from the gateway; stop Redis replaying the old sync
+   * schedules. Each queue is tried on its own, so one failure is logged and the
+   * rest are still removed on this boot.
+   */
+  async retireChainSyncSchedulers() {
+    for (const name of RETIRED_QUEUES) {
+      const id = `${name}-recurring`;
+      try {
+        const queue = this.openRetired(name);
+        try {
+          if (await queue.removeJobScheduler(id))
+            this.logger.log(`Removed retired scheduler ${id}`);
+        } finally {
+          await queue.close();
+        }
+      } catch (error) {
+        this.logger.error(
+          `Failed to remove retired scheduler ${id}: ${reason(error)}`,
+        );
+      }
     }
   }
 }

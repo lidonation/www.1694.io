@@ -1,0 +1,697 @@
+{
+  "sourcePage": "f50c718d-933a-517e-8668-9d0c7e74a4a8",
+  "changed": [
+    {
+      "id": "1dafe408-9455-5edb-90c4-a7a426707737",
+      "name": "Votes: rationale open \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f",
+      "name": "Votes \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "caaa3fd4-0b90-5724-82e7-33f47d5353a5",
+      "name": "Votes: owner \u2014 375 \u2014 light"
+    },
+    {
+      "id": "7bebcbae-d947-5b29-a2f9-f33802d5b25e",
+      "name": "Votes: reference missing \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "dd85da04-e4d4-5833-be82-320d53344a5e",
+      "name": "Votes: reference missing \u2014 375 \u2014 light"
+    },
+    {
+      "id": "d153f99e-e3ad-5cac-b45c-e4bb00b81fec",
+      "name": "Votes \u2014 375 \u2014 light \u2014 ja"
+    },
+    {
+      "id": "a2743b58-c54f-5b81-8695-7adc2ccb3100",
+      "name": "Votes: stale data \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "d825ef25-6ee7-5862-abaf-5645f62c59e4",
+      "name": "Votes: no votes \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "a4ab89ce-8ce3-5a95-85a7-076c8164aef1",
+      "name": "Votes: stale data \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "4f95f461-30a7-56b1-815e-8a4af095365d",
+      "name": "Votes: owner \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "0313e924-e2ed-5e15-bb9f-24b058b7d1a9",
+      "name": "Votes \u2014 768 \u2014 light"
+    },
+    {
+      "id": "519d1c0c-8378-5daa-9ff7-1564cd8f5c0e",
+      "name": "Votes \u2014 375 \u2014 light \u2014 sw"
+    },
+    {
+      "id": "687a443e-fd0a-568a-8c3d-d0cff258d1f5",
+      "name": "Votes \u2014 1536 \u2014 light"
+    },
+    {
+      "id": "b32bdedf-d477-53d3-a70f-a5e89526fc4b",
+      "name": "Votes: reference missing \u2014 375 \u2014 dark"
+    },
+    {
+      "id": "65c07a8e-c725-593c-9787-e29beb6f4599",
+      "name": "Votes: preview network \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "a95b2cf2-a710-5878-b18f-4cd7a8241dcd",
+      "name": "Votes \u2014 375 \u2014 light \u2014 vi"
+    },
+    {
+      "id": "9670f835-809d-5553-9673-58011d27b2d7",
+      "name": "Votes \u2014 375 \u2014 light \u2014 zh"
+    },
+    {
+      "id": "96e84082-65b9-591d-ae31-78f3c125259d",
+      "name": "Votes: no votes \u2014 375 \u2014 light"
+    },
+    {
+      "id": "36caa2ab-fa0c-5828-9211-84cbe0180439",
+      "name": "Votes \u2014 1280 \u2014 dark \u2014 zh"
+    },
+    {
+      "id": "04821c5d-f212-5af7-ad23-97a8a42d9ef3",
+      "name": "Votes: preview network \u2014 375 \u2014 light"
+    },
+    {
+      "id": "c295b983-7b97-5229-9612-a473c4b203ca",
+      "name": "Votes: long content \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "56fe1ca4-7db5-5125-a851-bf0903cfcedb",
+      "name": "Votes: no votes \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "608395a2-0e2b-59ba-9198-2c341738ed9f",
+      "name": "Votes: rationale open \u2014 375 \u2014 light"
+    },
+    {
+      "id": "721459c4-5712-5cd7-87b3-07cd8a0e224a",
+      "name": "Votes \u2014 1280 \u2014 light \u2014 vi"
+    },
+    {
+      "id": "74a28d9f-0f04-550f-b349-3ebdc78e6f19",
+      "name": "Votes \u2014 375 \u2014 light \u2014 de"
+    },
+    {
+      "id": "ebacae2a-a057-5f93-b114-d090e05c783f",
+      "name": "Votes: long content \u2014 375 \u2014 light"
+    },
+    {
+      "id": "76f58ce0-b257-58ed-9688-2c3e032aa585",
+      "name": "Votes: reference missing \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "6d4f2dc8-787b-5aa9-a2b1-46c593d3ab52",
+      "name": "Votes \u2014 1280 \u2014 light \u2014 sw"
+    },
+    {
+      "id": "aaa21abe-282a-5a04-92fe-1fab46e3f3a6",
+      "name": "Votes: long content \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "d077a36e-cddf-5ef1-97d1-6784572e6d0c",
+      "name": "Votes: rationale open \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "74b1ea7d-fdb2-5acd-9c75-b15b1437e67c",
+      "name": "Votes \u2014 1280 \u2014 light \u2014 zh"
+    },
+    {
+      "id": "e3374550-ab95-50a9-b5e7-e70158c61081",
+      "name": "Votes: preview network \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "95bb4287-0d6a-5bbb-934d-07b2f74fcf74",
+      "name": "Votes: stale data \u2014 375 \u2014 light"
+    },
+    {
+      "id": "776568f0-4ec4-5713-b21a-debe365f4ba6",
+      "name": "Votes: nothing matches \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "508b1fd7-6687-5d52-a168-f3b0041aeba8",
+      "name": "Votes \u2014 1280 \u2014 light \u2014 de"
+    },
+    {
+      "id": "2534c23a-42f6-51a0-91e1-cd040b752503",
+      "name": "Votes: nothing matches \u2014 375 \u2014 light"
+    },
+    {
+      "id": "97bbacdc-0b9c-51c0-be37-954c3ff0f00e",
+      "name": "Votes \u2014 375 \u2014 dark"
+    },
+    {
+      "id": "cf1c8a49-b3c5-5945-893c-54761bfb7304",
+      "name": "Votes: nothing matches \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "1ef6d251-2409-5588-a465-eef4f5334193",
+      "name": "Votes \u2014 375 \u2014 light"
+    },
+    {
+      "id": "37674da5-4867-5b89-a134-f4d408b28b86",
+      "name": "Votes: owner \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "813e8df8-a024-5d62-8386-3f363a9581b2",
+      "name": "Votes: reference missing \u2014 768 \u2014 light"
+    },
+    {
+      "id": "d5459959-9b5a-583e-8fa7-6b7449fd1dcd",
+      "name": "Votes \u2014 1280 \u2014 light \u2014 ja"
+    },
+    {
+      "id": "6b25d3d3-243e-5532-9e6e-0305025af8bb",
+      "name": "Votes \u2014 1280 \u2014 dark"
+    }
+  ],
+  "retained": [
+    {
+      "id": "399d55e4-fab4-58e0-9b2c-88c711f5a685",
+      "name": "Votes: loading \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "39c1b3fb-dc71-52e0-bc1f-aa421eac97f1",
+      "name": "Votes: could not load \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "31ca9e0e-1dba-5fc1-b24d-cd78e4c8f4be",
+      "name": "Votes: loading \u2014 1280 \u2014 light"
+    },
+    {
+      "id": "98c99bce-e923-5d8a-b5a7-9d57b2e2a920",
+      "name": "Votes: could not load \u2014 1280 \u2014 dark"
+    },
+    {
+      "id": "565c2367-1b0c-5cf1-bc27-0b373a13e752",
+      "name": "Votes: could not load \u2014 375 \u2014 light"
+    },
+    {
+      "id": "80d90221-8f19-53f9-98fb-8211df51e05c",
+      "name": "Votes: loading \u2014 375 \u2014 light"
+    }
+  ],
+  "added": [
+    {
+      "id": "7259de6b-b0f3-5842-9b92-99c0ca965b3e",
+      "name": "Votes #453: checking \u2014 1280 \u2014 light",
+      "state": "checking",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "a321168d-26f5-5a1e-a193-5dd62f85338f",
+      "name": "Votes #453: checking \u2014 1280 \u2014 dark",
+      "state": "checking",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "6f211fbe-852f-5b8c-a4a3-3f7c730cb7a1",
+      "name": "Votes #453: checking \u2014 375 \u2014 light",
+      "state": "checking",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "8d99d9b9-ad3c-5b70-aaaa-e5b3acae5399",
+      "name": "Votes #453: refreshFailed \u2014 1280 \u2014 light",
+      "state": "refreshFailed",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "a04764b9-d533-51da-aeee-09e43a5cad20",
+      "name": "Votes #453: refreshFailed \u2014 1280 \u2014 dark",
+      "state": "refreshFailed",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "4360add3-0b1c-56b4-b525-e674b7a7eac1",
+      "name": "Votes #453: refreshFailed \u2014 375 \u2014 light",
+      "state": "refreshFailed",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "31102d6b-dbb3-5d18-9069-9b5f5c69960e",
+      "name": "Votes #453: staleRefreshFailed \u2014 1280 \u2014 light",
+      "state": "staleRefreshFailed",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "d6991a22-2a6a-5e78-9173-94729765ee2d",
+      "name": "Votes #453: staleRefreshFailed \u2014 1280 \u2014 dark",
+      "state": "staleRefreshFailed",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "5dc8a9ca-197d-515f-8b9f-dc6789546e30",
+      "name": "Votes #453: staleRefreshFailed \u2014 375 \u2014 light",
+      "state": "staleRefreshFailed",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "b2f8ab8c-6b65-511b-9f5a-c815838a591f",
+      "name": "Votes #453: pageEnd \u2014 1280 \u2014 light",
+      "state": "pageEnd",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "932e78cf-4c6e-50db-b280-d18c818f07f2",
+      "name": "Votes #453: pageEnd \u2014 1280 \u2014 dark",
+      "state": "pageEnd",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "39c056a3-464f-5b8f-a5eb-7daae9d5f843",
+      "name": "Votes #453: pageEnd \u2014 375 \u2014 light",
+      "state": "pageEnd",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "64c332a4-e98e-58c3-b2ea-3924bc38b2bd",
+      "name": "Votes #453: summary \u2014 1280 \u2014 light",
+      "state": "summary",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "349367bf-1971-58bb-bc74-f4682bd69b2b",
+      "name": "Votes #453: summary \u2014 1280 \u2014 dark",
+      "state": "summary",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "ac46acd2-8da6-531f-8829-2f1f68a11757",
+      "name": "Votes #453: summary \u2014 375 \u2014 light",
+      "state": "summary",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "c2a56631-ee3b-5528-8b2f-64e7a4141afa",
+      "name": "Votes #453: zero \u2014 1280 \u2014 light",
+      "state": "zero",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "cbd78166-fd16-549c-9c0b-3d1e278a02a6",
+      "name": "Votes #453: zero \u2014 1280 \u2014 dark",
+      "state": "zero",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "f2f252f7-5717-57c9-8df3-a4f66a05dad4",
+      "name": "Votes #453: zero \u2014 375 \u2014 light",
+      "state": "zero",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "393f5522-bbaf-5cab-9673-feb898488f00",
+      "name": "Votes #453: unknown \u2014 1280 \u2014 light",
+      "state": "unknown",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "83ac84e8-4ad4-5e14-829f-a9900f05a840",
+      "name": "Votes #453: unknown \u2014 1280 \u2014 dark",
+      "state": "unknown",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "88dc1a85-987a-5f7c-8ae5-17c64ef81af4",
+      "name": "Votes #453: unknown \u2014 375 \u2014 light",
+      "state": "unknown",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "b3590ce6-b1e3-5524-968c-b9c11ef6a5fb",
+      "name": "Votes #453: open \u2014 1280 \u2014 light",
+      "state": "open",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "7e56d0a6-ed5f-5f4f-a43d-6a50bd19892a",
+      "name": "Votes #453: open \u2014 1280 \u2014 dark",
+      "state": "open",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "f4dded77-c2c6-5304-b813-9b29511147d6",
+      "name": "Votes #453: open \u2014 375 \u2014 light",
+      "state": "open",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "992c7779-4a3b-597e-a913-47fa0b5d5a45",
+      "name": "Votes #453: tally \u2014 1280 \u2014 light",
+      "state": "tally",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "e1f6aa2f-00ba-5c68-92e5-66a4155f17ac",
+      "name": "Votes #453: tally \u2014 1280 \u2014 dark",
+      "state": "tally",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "9dc20bcd-97c3-5bae-981d-4d85eb386a9c",
+      "name": "Votes #453: tally \u2014 375 \u2014 light",
+      "state": "tally",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "bb29b6c9-81a4-5ce4-a6be-d7a40dc871c9",
+      "name": "Votes #453: rationaleLoading \u2014 1280 \u2014 light",
+      "state": "rationaleLoading",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "5c43625c-aa77-5d09-bf58-6706838f1efd",
+      "name": "Votes #453: rationaleLoading \u2014 1280 \u2014 dark",
+      "state": "rationaleLoading",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "be988372-009a-5f9c-b628-761e8fd96b96",
+      "name": "Votes #453: rationaleLoading \u2014 375 \u2014 light",
+      "state": "rationaleLoading",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "c5b4a3c2-e780-5acb-9814-0c908ef285ed",
+      "name": "Votes #453: rationaleFailed \u2014 1280 \u2014 light",
+      "state": "rationaleFailed",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "94f47cca-a815-5966-b865-1beada4303b2",
+      "name": "Votes #453: rationaleFailed \u2014 1280 \u2014 dark",
+      "state": "rationaleFailed",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "ad6c1f0f-40a8-5a3a-aa59-dc26f9947caf",
+      "name": "Votes #453: rationaleFailed \u2014 375 \u2014 light",
+      "state": "rationaleFailed",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "30f439de-6d60-5a31-9a48-0530aa1b19d5",
+      "name": "Votes #453: rationaleMissing \u2014 1280 \u2014 light",
+      "state": "rationaleMissing",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "3e4cd8b4-4cd2-5288-898a-4cf633766c3e",
+      "name": "Votes #453: rationaleMissing \u2014 1280 \u2014 dark",
+      "state": "rationaleMissing",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "98fef530-6120-53bc-be17-30b236d685a2",
+      "name": "Votes #453: rationaleMissing \u2014 375 \u2014 light",
+      "state": "rationaleMissing",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "77df7d74-1188-567a-b611-2bfb38e260c6",
+      "name": "Votes #453: actionMissing \u2014 1280 \u2014 light",
+      "state": "actionMissing",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "5e743e46-59c8-5983-bd99-35ba3f31b83b",
+      "name": "Votes #453: actionMissing \u2014 1280 \u2014 dark",
+      "state": "actionMissing",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "e62f3a5e-98ed-5cf8-84c7-bf95eb68d6ef",
+      "name": "Votes #453: actionMissing \u2014 375 \u2014 light",
+      "state": "actionMissing",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "88e1eefe-96a7-53ca-bc60-1f6c1930f91c",
+      "name": "Votes #453: lookupFailed \u2014 1280 \u2014 light",
+      "state": "lookupFailed",
+      "width": 1280,
+      "theme": "light",
+      "source": "2ff14fc6-e30f-5a93-8f31-98faf880ba2f"
+    },
+    {
+      "id": "09f822e5-facc-5998-8460-e00e7dc65a76",
+      "name": "Votes #453: lookupFailed \u2014 1280 \u2014 dark",
+      "state": "lookupFailed",
+      "width": 1280,
+      "theme": "dark",
+      "source": "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+    },
+    {
+      "id": "5857a38c-af3b-5f7f-8637-7ed912b84996",
+      "name": "Votes #453: lookupFailed \u2014 375 \u2014 light",
+      "state": "lookupFailed",
+      "width": 375,
+      "theme": "light",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193"
+    },
+    {
+      "id": "09604021-0136-5884-830b-ef0002843248",
+      "name": "Votes #453: target \u2014 1280 \u2014 light",
+      "state": "target",
+      "width": 1280,
+      "theme": "light",
+      "source": "1dafe408-9455-5edb-90c4-a7a426707737"
+    },
+    {
+      "id": "68ffb4ec-748b-5070-ae09-d97706162f45",
+      "name": "Votes #453: target \u2014 1280 \u2014 dark",
+      "state": "target",
+      "width": 1280,
+      "theme": "dark",
+      "source": "d077a36e-cddf-5ef1-97d1-6784572e6d0c"
+    },
+    {
+      "id": "9cca7df6-3590-5b1f-9163-b65f4ddf552d",
+      "name": "Votes #453: target \u2014 375 \u2014 light",
+      "state": "target",
+      "width": 375,
+      "theme": "light",
+      "source": "608395a2-0e2b-59ba-9198-2c341738ed9f"
+    },
+    {
+      "id": "8b35f4f1-ed8f-5f27-bad2-531aec3987da",
+      "name": "Votes #453: absence filter \u2014 375 \u2014 light",
+      "state": "absenceFilter",
+      "width": 375,
+      "theme": "light",
+      "language": "en",
+      "source": "1ef6d251-2409-5588-a465-eef4f5334193",
+      "absenceBodies": [
+        "This DRep has not voted on this action yet. Voting is still open.",
+        "No vote is recorded. The action status is unavailable; we cannot say whether voting is open."
+      ]
+    },
+    {
+      "id": "37dfeb55-5729-5ef4-8931-c20cf26bf6b9",
+      "name": "Votes #453: absence filter \u2014 375 \u2014 light \u2014 de (draft)",
+      "state": "absenceFilter",
+      "width": 375,
+      "theme": "light",
+      "language": "de",
+      "source": "74a28d9f-0f04-550f-b349-3ebdc78e6f19",
+      "absenceBodies": [
+        "Dieser DRep hat noch nicht \u00fcber diese Aktion abgestimmt. Die Abstimmung ist noch offen.",
+        "Keine Stimme erfasst. Der Aktionsstatus ist unbekannt; ob die Abstimmung offen ist, ist unklar."
+      ]
+    },
+    {
+      "id": "80e0f5c0-e7dc-54ff-abb4-9146ca4476d7",
+      "name": "Votes #453: absence filter \u2014 375 \u2014 light \u2014 sw (draft)",
+      "state": "absenceFilter",
+      "width": 375,
+      "theme": "light",
+      "language": "sw",
+      "source": "519d1c0c-8378-5daa-9ff7-1564cd8f5c0e",
+      "absenceBodies": [
+        "DRep huyu bado hajapiga kura kwa hatua hii. Upigaji kura bado uko wazi.",
+        "Hakuna kura iliyorekodiwa. Hali ya hatua haipatikani; hatuwezi kusema ikiwa upigaji kura uko wazi."
+      ]
+    },
+    {
+      "id": "925b76cd-290e-55a8-afda-cffe66986761",
+      "name": "Votes #453: absence filter \u2014 375 \u2014 light \u2014 vi (draft)",
+      "state": "absenceFilter",
+      "width": 375,
+      "theme": "light",
+      "language": "vi",
+      "source": "a95b2cf2-a710-5878-b18f-4cd7a8241dcd",
+      "absenceBodies": [
+        "DRep n\u00e0y ch\u01b0a b\u1ecf phi\u1ebfu cho h\u00e0nh \u0111\u1ed9ng n\u00e0y. Vi\u1ec7c b\u1ecf phi\u1ebfu v\u1eabn \u0111ang m\u1edf.",
+        "Ch\u01b0a ghi nh\u1eadn phi\u1ebfu. Kh\u00f4ng c\u00f3 tr\u1ea1ng th\u00e1i h\u00e0nh \u0111\u1ed9ng; ch\u01b0a th\u1ec3 x\u00e1c nh\u1eadn vi\u1ec7c b\u1ecf phi\u1ebfu c\u00f2n m\u1edf."
+      ]
+    },
+    {
+      "id": "db8a5357-eb6f-5a7c-bd01-439845bd3096",
+      "name": "Votes #453: absence filter \u2014 375 \u2014 light \u2014 ja (draft)",
+      "state": "absenceFilter",
+      "width": 375,
+      "theme": "light",
+      "language": "ja",
+      "source": "d153f99e-e3ad-5cac-b45c-e4bb00b81fec",
+      "absenceBodies": [
+        "\u3053\u306eDRep\u306f\u307e\u3060\u3053\u306e\u30a2\u30af\u30b7\u30e7\u30f3\u306b\u6295\u7968\u3057\u3066\u3044\u307e\u305b\u3093\u3002\u6295\u7968\u306f\u53d7\u4ed8\u4e2d\u3067\u3059\u3002",
+        "\u6295\u7968\u8a18\u9332\u304c\u3042\u308a\u307e\u305b\u3093\u3002\u30a2\u30af\u30b7\u30e7\u30f3\u306e\u72b6\u614b\u3092\u53d6\u5f97\u3067\u304d\u306a\u3044\u305f\u3081\u3001\u6295\u7968\u53d7\u4ed8\u4e2d\u304b\u3069\u3046\u304b\u306f\u4e0d\u660e\u3067\u3059\u3002"
+      ]
+    },
+    {
+      "id": "8cf3969a-72e1-5ad3-9aae-c987400b9f7d",
+      "name": "Votes #453: absence filter \u2014 375 \u2014 light \u2014 zh (draft)",
+      "state": "absenceFilter",
+      "width": 375,
+      "theme": "light",
+      "language": "zh",
+      "source": "9670f835-809d-5553-9673-58011d27b2d7",
+      "absenceBodies": [
+        "\u8fd9\u4f4dDRep\u5c1a\u672a\u5bf9\u6b64\u884c\u52a8\u6295\u7968\u3002\u6295\u7968\u4ecd\u5728\u8fdb\u884c\u3002",
+        "\u65e0\u6295\u7968\u8bb0\u5f55\u3002\u884c\u52a8\u72b6\u6001\u4e0d\u53ef\u7528\uff0c\u65e0\u6cd5\u786e\u8ba4\u6295\u7968\u662f\u5426\u4ecd\u5728\u8fdb\u884c\u3002"
+      ]
+    }
+  ],
+  "originalBoards": [
+    "1dafe408-9455-5edb-90c4-a7a426707737",
+    "2ff14fc6-e30f-5a93-8f31-98faf880ba2f",
+    "caaa3fd4-0b90-5724-82e7-33f47d5353a5",
+    "7bebcbae-d947-5b29-a2f9-f33802d5b25e",
+    "dd85da04-e4d4-5833-be82-320d53344a5e",
+    "d153f99e-e3ad-5cac-b45c-e4bb00b81fec",
+    "a2743b58-c54f-5b81-8695-7adc2ccb3100",
+    "d825ef25-6ee7-5862-abaf-5645f62c59e4",
+    "a4ab89ce-8ce3-5a95-85a7-076c8164aef1",
+    "399d55e4-fab4-58e0-9b2c-88c711f5a685",
+    "4f95f461-30a7-56b1-815e-8a4af095365d",
+    "39c1b3fb-dc71-52e0-bc1f-aa421eac97f1",
+    "0313e924-e2ed-5e15-bb9f-24b058b7d1a9",
+    "31ca9e0e-1dba-5fc1-b24d-cd78e4c8f4be",
+    "519d1c0c-8378-5daa-9ff7-1564cd8f5c0e",
+    "687a443e-fd0a-568a-8c3d-d0cff258d1f5",
+    "b32bdedf-d477-53d3-a70f-a5e89526fc4b",
+    "65c07a8e-c725-593c-9787-e29beb6f4599",
+    "a95b2cf2-a710-5878-b18f-4cd7a8241dcd",
+    "9670f835-809d-5553-9673-58011d27b2d7",
+    "96e84082-65b9-591d-ae31-78f3c125259d",
+    "36caa2ab-fa0c-5828-9211-84cbe0180439",
+    "04821c5d-f212-5af7-ad23-97a8a42d9ef3",
+    "c295b983-7b97-5229-9612-a473c4b203ca",
+    "56fe1ca4-7db5-5125-a851-bf0903cfcedb",
+    "608395a2-0e2b-59ba-9198-2c341738ed9f",
+    "98c99bce-e923-5d8a-b5a7-9d57b2e2a920",
+    "565c2367-1b0c-5cf1-bc27-0b373a13e752",
+    "721459c4-5712-5cd7-87b3-07cd8a0e224a",
+    "74a28d9f-0f04-550f-b349-3ebdc78e6f19",
+    "80d90221-8f19-53f9-98fb-8211df51e05c",
+    "ebacae2a-a057-5f93-b114-d090e05c783f",
+    "76f58ce0-b257-58ed-9688-2c3e032aa585",
+    "6d4f2dc8-787b-5aa9-a2b1-46c593d3ab52",
+    "aaa21abe-282a-5a04-92fe-1fab46e3f3a6",
+    "d077a36e-cddf-5ef1-97d1-6784572e6d0c",
+    "74b1ea7d-fdb2-5acd-9c75-b15b1437e67c",
+    "e3374550-ab95-50a9-b5e7-e70158c61081",
+    "95bb4287-0d6a-5bbb-934d-07b2f74fcf74",
+    "776568f0-4ec4-5713-b21a-debe365f4ba6",
+    "508b1fd7-6687-5d52-a168-f3b0041aeba8",
+    "2534c23a-42f6-51a0-91e1-cd040b752503",
+    "97bbacdc-0b9c-51c0-be37-954c3ff0f00e",
+    "cf1c8a49-b3c5-5945-893c-54761bfb7304",
+    "1ef6d251-2409-5588-a465-eef4f5334193",
+    "37674da5-4867-5b89-a134-f4d408b28b86",
+    "813e8df8-a024-5d62-8386-3f363a9581b2",
+    "d5459959-9b5a-583e-8fa7-6b7449fd1dcd",
+    "6b25d3d3-243e-5532-9e6e-0305025af8bb"
+  ],
+  "objectsAdded": 17423,
+  "closedActionCount": 46,
+  "unfilteredEligibleCount": 48
+}

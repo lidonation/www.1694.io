@@ -1,21 +1,30 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { getStandaloneDRepFigures } from 'src/governance/pinned-drep-directory';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import { BlockfrostBlockRes, Metrics } from 'src/common/types';
+import { KoiosService } from 'src/koios/koios.service';
+import {
+  BlockfrostBlockRes,
+  Metrics,
+  GovernanceTreasury,
+} from 'src/common/types';
 
 import { BlockfrostUTXO, DbSyncUTXO, StandardizedUTXO } from './misc.types';
 import { catchError, firstValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
 import { Response } from 'express';
 import { IpfsService } from 'src/ipfs/ipfs.service';
-import {
-  sumLovelaceAsAda,
-  TOTAL_LIVE_STAKE_SQL,
-} from 'src/governance/drep-stake.util';
+import { cachedChainEpoch } from 'src/governance/profile-metrics';
+import { sumLovelaceAsAda } from 'src/governance/drep-stake.util';
+import { GatewayActions, mapBounded } from 'src/governance/gateway-actions';
 
 @Injectable()
 export class MiscellaneousService {
+  private readonly logger = new Logger(MiscellaneousService.name);
+  private metricsCache?: { value: Metrics; expiresAt: number };
+  private metricsInFlight?: Promise<Metrics>;
+  private readonly METRICS_CACHE_MS = 300_000;
   private readonly IPFS_GATEWAYS = ['ipfs.io', 'dweb.link'];
   constructor(
     @InjectDataSource('default')
@@ -23,6 +32,8 @@ export class MiscellaneousService {
     private blockfrostService: BlockfrostService,
     private ipfsService: IpfsService,
     private httpService: HttpService,
+    private koiosService: KoiosService,
+    private gatewayActions: GatewayActions,
   ) {}
   async getFirstEpoch() {
     try {
@@ -42,28 +53,6 @@ export class MiscellaneousService {
       return true;
     } catch (error) {
       return false;
-    }
-  }
-
-  async getProposalMetadataByHash(hash: string) {
-    // Use Blockfrost to get proposal metadata
-    try {
-      const proposals = await this.blockfrostService.getAllProposals();
-      const proposal = proposals.find((p) => p.tx_hash === hash);
-
-      if (!proposal) {
-        return null;
-      }
-
-      // Try to get metadata for the specific proposal
-      const metadata = await this.blockfrostService.getProposalMetadata(
-        proposal.tx_hash,
-        proposal.cert_index,
-      );
-      return metadata;
-    } catch (error) {
-      console.log(error);
-      throw new HttpException('Failed to get the proposal metadata', 500);
     }
   }
 
@@ -151,7 +140,9 @@ export class MiscellaneousService {
       const response = await this.httpService.axiosRef.get(assetUrl, {
         responseType: 'stream',
       });
-      res.setHeader('Content-Type', response.headers['content-type']);
+      const contentType = response.headers['content-type'];
+      if (typeof contentType === 'string')
+        res.setHeader('Content-Type', contentType);
       return response.data.pipe(res);
     } catch (error) {
       console.error('Error fetching media:', error);
@@ -241,50 +232,106 @@ export class MiscellaneousService {
     return protocolMatch[1].toLowerCase();
   }
 
+  async getDirectoryMetrics() {
+    const pinned = await getStandaloneDRepFigures(this.blockfrostService);
+    // The gateway has no network live-stake read; voting power is the snapshot.
+    return { ...pinned, totalLiveStake: null };
+  }
+
+  getHomeMetrics(): Promise<Metrics> {
+    return this.getMetrics();
+  }
+
   async getMetrics(): Promise<Metrics> {
-    try {
-      // Use enhanced dreps table and other local tables for metrics
-      const [
-        totalRegisteredDReps,
-        totalActiveDReps,
-        totalVotingPower,
-        totalLiveStake,
-        totalDelegators,
-        totalProposals,
-      ] = await Promise.all([
-        this.voltaireDb.query('SELECT COUNT(*) as count FROM dreps'),
-        this.voltaireDb.query(
-          'SELECT COUNT(*) as count FROM dreps WHERE active = true AND retired = false',
-        ),
-        this.voltaireDb.query(
-          'SELECT SUM(COALESCE(voting_power_ada::numeric, 0)) as total FROM dreps WHERE active = true',
-        ),
-        this.voltaireDb.query(TOTAL_LIVE_STAKE_SQL),
-        this.voltaireDb.query(
-          'SELECT COUNT(DISTINCT stake_address) as count FROM drep_delegators',
-        ),
-        this.voltaireDb.query('SELECT COUNT(*) as count FROM proposals'),
-      ]);
-
-      const metrics: Metrics = {
-        totalRegisteredDReps: parseInt(totalRegisteredDReps[0]?.count || '0'),
-        totalActiveDReps: parseInt(totalActiveDReps[0]?.count || '0'),
-        // Live stake is what delegators hold now; voting power is the epoch snapshot.
-        totalLiveStake: sumLovelaceAsAda([totalLiveStake[0]?.total_lovelace]),
-        totalProposals: parseInt(totalProposals[0]?.count || '0'),
-        totalVotingPower: parseFloat(totalVotingPower[0]?.total || '0'), // Already in ADA from enhanced table
-        totalRegisteredStakeAddresses: parseInt(
-          totalDelegators[0]?.count || '0',
-        ),
-      };
-
-      return metrics;
-    } catch (error) {
-      throw new HttpException(
-        error?.message || error || 'An error occured',
-        500,
-      );
+    if (this.metricsCache && Date.now() < this.metricsCache.expiresAt) {
+      return this.metricsCache.value;
     }
+    if (this.metricsInFlight === undefined) {
+      this.metricsInFlight = this.loadMetrics()
+        .then((value) => {
+          this.metricsCache = {
+            value,
+            expiresAt: Date.now() + this.METRICS_CACHE_MS,
+          };
+          return value;
+        })
+        .finally(() => {
+          this.metricsInFlight = undefined;
+        });
+    }
+    return this.metricsInFlight;
+  }
+
+  private async loadMetrics(): Promise<Metrics> {
+    const [figures, chainEpoch] = await Promise.all([
+      getStandaloneDRepFigures(this.blockfrostService),
+      this.getMetricsChainEpoch(),
+    ]);
+    const [proposals, open, treasury] = await Promise.all([
+      this.gatewayActions.browseProposals({
+        page: 1,
+        limit: 1,
+        sort: 'newest',
+      }),
+      chainEpoch === null
+        ? Promise.resolve(null)
+        : this.gatewayActions.openActions(),
+      this.getMetricsTreasury(chainEpoch),
+    ]);
+    return {
+      ...figures,
+      totalLiveStake: null,
+      totalProposals: proposals.total,
+      liveProposals: open === null ? null : open.length,
+      treasury,
+    };
+  }
+
+  private getMetricsChainEpoch(): Promise<number | null> {
+    return cachedChainEpoch(this.blockfrostService, (error) => {
+      const reason = error instanceof Error ? error.message : 'unknown error';
+      this.logger.warn(`Chain epoch unavailable for metrics: ${reason}`);
+    });
+  }
+
+  /** Balance and enacted withdrawals degrade separately; neither hides the other figures. */
+  private async getMetricsTreasury(
+    chainEpoch: number | null,
+  ): Promise<GovernanceTreasury> {
+    if (chainEpoch === null)
+      return { balance: null, epoch: null, withdrawn: null };
+    const [balance, withdrawn] = await Promise.all([
+      this.koiosService.getTreasuryBalance(chainEpoch).catch((error) => {
+        this.logger.warn(
+          `Treasury balance unavailable: ${error instanceof Error ? error.message : 'unknown error'}`,
+        );
+        return { balance: null, epoch: null };
+      }),
+      this.enactedWithdrawals(chainEpoch).catch((error) => {
+        this.logger.warn(
+          `Enacted withdrawals unavailable: ${error instanceof Error ? error.message : 'unknown error'}`,
+        );
+        return null;
+      }),
+    ]);
+    return { ...balance, withdrawn };
+  }
+
+  /** ADA paid by treasury withdrawals enacted up to the chain epoch. */
+  private async enactedWithdrawals(chainEpoch: number): Promise<number> {
+    const { actions } = await this.gatewayActions.listActions({
+      type: 'treasury_withdrawals',
+    });
+    const enacted = actions.filter(
+      (action) =>
+        action.enacted_epoch !== null && action.enacted_epoch <= chainEpoch,
+    );
+    const amounts = await mapBounded(enacted, async (action) =>
+      (await this.gatewayActions.withdrawals(action)).map(
+        (withdrawal) => withdrawal.amountLovelace,
+      ),
+    );
+    return sumLovelaceAsAda(amounts.flat());
   }
 
   transformDbSyncUtxos(dbUtxos: DbSyncUTXO[]): BlockfrostUTXO[] {

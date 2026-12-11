@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Ticket | [#235](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/235) |
-| Status | **Decisions D1–D8 answered by Darlington on 15 November 2026** and applied below (section 9). The follow-up items they raised were settled the same day (section 9.1) |
-| Code baseline | `dev` at `ad5c1f47` (15 November 2026). Frontend is unchanged from the ticket baseline `0b8d7313` apart from a health-check route |
+| Status | #362 coverage row added 26 November 2026 (design-only; current evidence in spec 15 §13). **Decisions D1–D8 answered by Darlington on 15 November 2026** and applied below (section 9). The follow-up items they raised were settled the same day (section 9.1). GovTool handoff table superseded by spec 25 on 11 December 2026 ([#658](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/658)) |
+| Code baseline | Documentation update against fetched release `d717a1c4690730d15b3b76eb5f62a04a1c045844` (26 November 2026). Historical audit: `dev` at `ad5c1f47` (15 November 2026), frontend unchanged from `0b8d7313` apart from a health-check route at that inspection. Spec 25 supersession note: `release/2.0.0` at `357be4f7` (11 December 2026) |
 | Design source | Penpot file [1694.io 2.0](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&project-id=c3a5d485-2367-8175-8008-649c955fd040&file-id=567e025f-9099-812e-8008-f346ae1e37b3) (`567e025f-9099-812e-8008-f346ae1e37b3`), pages `00 Read me`, `01 Sitemap`, `02 Journeys (low-fi)` |
 | Legacy reference | Penpot file `1694.io` (`2fdc6c89-2a55-808b-8008-64ac1da47b7d`), revision 8, read-only reference |
 | Scope guide | [Statement of work](https://docs.google.com/document/d/15EbJvUP-yqMH27n3WHYrmeN0IBqz_g-Wtpddtqv-YCw/edit), last modified 4 November 2026. This brief does not amend it |
@@ -13,7 +13,7 @@ This is a design-only document. It proposes; it does not change application code
 
 ## 1. What 1694.io is for
 
-1694.io is the public record of Cardano's delegated representatives: who they are, what they have said, how they have voted and who delegates to them. It sits beside GovTool. GovTool is where governance transactions and proposal discussion happen; 1694.io is where people research and follow the representatives.
+1694.io is the public record of Cardano's delegated representatives: who they are, what they have said, how they have voted and who delegates to them. It sits beside GovTool. 1694.io is where people research and follow representatives, register as DReps, and vote in the Voting Center. Proposal discussion still opens GovTool.
 
 The overhaul covers the service that exists today: DRep identity and discovery, activity, notes, wallet ownership and the handoffs to GovTool. A grants directory, project and team profiles and new social workflows are roadmap work and appear in this brief only in the roadmap lane (section 8).
 
@@ -29,7 +29,7 @@ The overhaul covers the service that exists today: DRep identity and discovery, 
 
 ### 3.1 Route inventory
 
-Every page under `frontend/src/app/[locale]/`. Decision is a proposal: **Redesign** (keep the function, redraw it), **Retain** (keep as is, restyle through the shared system only), **Archive** (keep reachable, read-only, out of primary navigation), **Defer** (not in this phase).
+Original audit: every page under `frontend/src/app/[locale]/`; later planned routes are explicitly labelled below and are not claims of implementation. Decision is a proposal: **Redesign** (keep the function, redraw it), **Retain** (keep as is, restyle through the shared system only), **Archive** (keep reachable, read-only, out of primary navigation), **Defer** (not in this phase).
 
 | # | Route | What it is today | Proposed decision | Ticket |
 | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ Every page under `frontend/src/app/[locale]/`. Decision is a proposal: **Redesig
 | 5 | `/dreps/[id]/timeline` | Activity by epoch; filters for voting activity, delegations and notes; separate mobile and desktop renderers | **Redesign** | #241 |
 | 6 | `/dreps/[id]/votes` | Vote cards with links out to GovTool and AdaStat | **Redesign** | #241 |
 | 7 | `/dreps/[id]/delegators` | Delegator cards linking to voter pages | **Redesign** | #240 |
-| 8 | `/dreps/notes` | Feed of notes, loads in both scroll directions | **Defer** (D5). Stays reachable by URL, unlinked and unchanged this phase; notes are designed on the timeline | — |
+| 8 | `/dreps/notes` | Feed of notes, loads in both scroll directions | **Defer** (D5). Stays reachable by URL, unlinked and unchanged this phase; notes are designed on the timeline. **Superseded for this route on 21 November 2026:** Darlington decided it is a linked and designed page, linked from the footer only; [spec 08](08-notes-and-publishing.md), section 3.1, now governs | — |
 | 9 | `/dreps/workflow/notes/new` | New note form: text, link, file, visibility | **Redesign** | #242 |
 | 10 | `/dreps/workflow/notes/[id]/update` | Edit note; the new-note form redirects here after creation | **Redesign** | #242 |
 | 11 | `/dreps/workflow/profile/new` | Claim / start profile; resolves the DRep ID and routes to the update steps | **Redesign** | #238, #240 |
@@ -51,6 +51,14 @@ Every page under `frontend/src/app/[locale]/`. Decision is a proposal: **Redesig
 | 16 | `/voters/[id]` | Voter wallet stats and delegation history | **Redesign** in the profile family | #240 |
 | 17 | `/voters/[id]/impact` | Governance actions the voter's delegation contributed to | **Redesign** in the profile family | #241 |
 | 18 | Not found, loading | Plain 404 that prints the URL; skeleton loaders | **Redesign** in the shell | #237 |
+| 19 | `/cardano-mbos-groups` | Planned footer destination in spec 09; not an existing route in the original audit | **Design**, [spec 15](15-mbos-and-groups.md): six-entry recipient/administrator directory design with proposed kind/name controls; four researched funding processes, PRAGMA has none. Historical render evidence exists; r2244 copy-repair visual verification is pending (spec 15 §13) | #362 |
+| 20 | `/cardano-mbos-groups/<slug>` | New proposed detail route, not an existing implementation | **Design**, [spec 15](15-mbos-and-groups.md): sourced identity/relationships and date-gated process records; separate from entity ownership/claims (#364). Historical render evidence exists; r2244 copy-repair visual verification is pending (spec 15 §13) | #362 |
+| 21 | `/analytics`, `/analytics/dreps`, `/analytics/governance-actions`, `/analytics/voting-bodies`, `/analytics/delegation` | Not an existing route in the original audit. Added to the header, the mobile menu and the footer on 17 November 2026; [#260](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/260) ships a "Page to build later" page at `/analytics` | **Design**, [spec 11](11-analytics.md): a tabbed page, one route per tab. All five tabs are drawn: the frame, Treasury and DReps in #272, Governance actions, Voting bodies and Delegation in #489 | #272, #489 |
+| 22 | `/cardano-treasury-funded-entities` (today `/cardano-funded-entities`, which will redirect) | A placeholder page behind the footer link "Cardano Entities" | **Design**, [spec 17](17-entities.md): the directory of entities, with search, kind and claimed filters. Drawn on Penpot page `28 Entities`; its 18 decisions were accepted on 2 December 2026 (spec 17 section 15) | #364 |
+| 23 | `/cardano-treasury-funded-entities/<slug>`, with `/record`, `/edit`, `/wallets`, `/claim`, `/dispute` | New proposed routes, not an existing implementation | **Design**, [spec 17](17-entities.md): the public profile and its Record; claiming, reviewed by a person; the two tabs of the approved claimant; linking a wallet on the twelve conditions of spec 09 section 10.1 | #364 |
+| 24 | `/cardano-governance-pulse` | Not an existing route in the original audit. Added to the header, the mobile menu and the footer on 17 November 2026; [#260](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/260) ships a "Page to build later" page at the route | **Design**, [spec 12](12-governance-pulse.md): the live, endless feed of votes, notes and delegations from every DRep, in the Timeline presentation. Decided on 3 December 2026 and drawn in the Penpot file `1694.io — 30 Pulse (optimized)`, 127 boards | #273 |
+| 25 | `/learn/cardano-governance-constitution`, with `?version=` and `?from=&to=` | Not an existing route in the original audit. Added to the Learn menu on 17 November 2026; [#260](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/260) ships a "Page to build later" page at the route | **Design**, [spec 13](13-constitution.md): the constitution in force, every version that reached the chain, and a comparison of any two. Drawn in the Penpot file `1694.io — 31 Constitution (optimized)`, 128 boards | #274 |
+| 26 | `/voting-center`, with `/voting-center/<action>`, `/voting-center/<action>/rationale` and `/voting-center/batch` | New proposed routes, not an existing implementation. One address for both roles: the session's role ([#561](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/561)) picks the DRep's queue or the delegator's signal page; `/<action>`, `/rationale` and `/batch` are the DRep's only. Reached from the account menu, not the main navigation | **Design**, [spec 19](19-voting-center.md) and [spec 20](20-voting-center-drep.md): the DRep's queue, action review with delegators' sentiment, rationale, vote and batch vote on CIP-179. Drawn in the Penpot file `1694.io — 33 Voting Center`; 11 decisions taken at their defaults wait for Darlington (spec 20, section 13). The delegator's side: [spec 21](21-voting-center-delegator.md), Penpot file `1694.io — 34 Voting Center: delegators`; its 11 decisions answered by Darlington on 6 December 2026, note limit 5,000 (spec 21, section 12) | #569, #570 |
 
 Overlays, which are not routes but need designs:
 
@@ -112,10 +120,20 @@ Severity: **High** blocks a primary job or misleads; **Medium** causes friction;
 │       ├── Votes                /dreps/[id]/votes
 │       └── Delegators           /dreps/[id]/delegators
 ├── Proposals                    /proposals            budget proposals by cycle (D2)
-│   └── Proposal                 /proposals/[id]
+│   ├── Proposal                 /proposals/[id]
+│   └── On chain                 /cardano-governance-actions            governance actions (#361, spec 14); Off chain is /cardano-governance-proposals (spec 09)
+│       └── Governance action    /cardano-governance-actions/[id]
+│           └── Votes            /cardano-governance-actions/[id]/votes   who voted, and how (spec 14, section 5.10)
+├── Analytics                    /analytics            Treasury tab (#272, spec 11); each tab is its own route
+│   ├── DReps                    /analytics/dreps
+│   ├── Governance actions       /analytics/governance-actions   drawn in #489 (spec 11, section 7)
+│   ├── Voting bodies            /analytics/voting-bodies        drawn in #489 (spec 11, section 7)
+│   └── Delegation               /analytics/delegation           drawn in #489 (spec 11, section 7)
+├── Pulse                        /cardano-governance-pulse   the live activity feed (#273, spec 12)
 ├── Learn
 │   ├── About DReps              /dreps                kept, linked from the directory (#232)
-│   └── CIP-1694                 /learn/cip-1694       moved from / (D1)
+│   ├── CIP-1694                 /learn/cip-1694       moved from / (D1)
+│   └── Constitution             /learn/cardano-governance-constitution   the constitution, its versions and their comparison (#274, spec 13)
 ├── Voter                        /voters/[id]          reached from delegator lists and the wallet menu
 │   └── Impact                   /voters/[id]/impact
 ├── Account (wallet menu)
@@ -128,7 +146,7 @@ Severity: **High** blocks a primary job or misleads; **Medium** causes friction;
 
 Header: **logo · DReps · Proposals · Learn · network label · language · theme · wallet / account · notifications**. External links move to the footer.
 
-One URL changes: the CIP reader moves from `/` to `/learn/cip-1694`. Links to the old in-page anchors (`/#summary`, `/#specifications` and so on) need a redirect, which is an implementation requirement to carry into the handoff. The standalone notes feed at `/dreps/notes` is left as it is and is not linked.
+One URL changes: the CIP reader moves from `/` to `/learn/cip-1694`. Links to the old in-page anchors (`/#summary`, `/#specifications` and so on) need a redirect, which is an implementation requirement to carry into the handoff. The standalone notes feed at `/dreps/notes` is linked from the footer only and gets a designed page (decided by Darlington, 21 November 2026: "linked and design page, link goes in the footer only"; [spec 08, section 3.1](08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes)).
 
 ## 5. Journeys
 
@@ -142,12 +160,14 @@ Low-fidelity flows are drawn in the Penpot file, page `02 Journeys (low-fi)`.
 
 ### What stays on 1694.io and what opens GovTool
 
+[Spec 25](25-ballot-registration-and-voter-roles.md#9-words-about-govtool) supersedes the original registration and voting handoffs. The audit rows above record the old site, not the design to build. GovTool remains a proposal discussion destination, the publisher for GovTool-origin budget polls, and an external action viewer.
+
 | Action | Today | Proposed |
 | --- | --- | --- |
-| Register as a DRep | Opens GovTool | Opens GovTool, unchanged |
+| Register as a DRep | Opened GovTool at the audit baseline | On 1694.io, including metadata update and retirement |
 | View a governance action | Opens GovTool or AdaStat | Opens GovTool or AdaStat, unchanged; labelled as external with the network named |
 | Proposal discussion | Opens GovTool | Opens GovTool, unchanged |
-| Vote on a governance action | Not offered here | Opens GovTool |
+| Vote on a governance action | Not offered here at the audit baseline | On 1694.io for eligible DReps, stake pools and committee members; open the Voting Center from the public action card |
 | Delegate to a DRep | Local wallet transaction | Stays local (D3), with a confirmation step that names the DRep and the network |
 | Update DRep metadata | Local, four steps ending in a transaction | Stays local; it is the existing owner function |
 | Claim a profile, publish notes, react, comment | Local | Stays local |
@@ -185,6 +205,14 @@ State columns: **L** loading · **E** empty · **Er** error / source unavailable
 
 | Screen | Ticket | L | E | Er | P | S | Perm | Screen-specific states |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | --- |
+| MBOs & Groups directory and group detail | [#362](15-mbos-and-groups.md#13-completion-coverage-and-evidence--26-november-2026) | ✓ | ✓ | ✓ | ✓ | ✓ | – | Read-only recipient/administrator/both; entity-linked/unlinked; no own process; dates unavailable; historical records; unknown/disputed/verified-zero; source and caller-return recovery. Expanded 1536 px coverage; tested evidence and runtime limits in spec 15 §13 |
+| Entities: directory, profile, claim, owner tabs, linking a wallet | [#364](17-entities.md#12-states-and-coverage) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | unclaimed, claim pending, claimed, wallet linked; also a group; also a DRep; no action yet; unknown address; a claim sent, in review, approved, declined; a link pending, failed, withdrawn, revoked, last confirmed; an address that cannot sign; script and Plutus addresses; a figure stubbed, a true zero, not attributable. Main states also at 768 and 1536 px ([spec 17](17-entities.md), section 12) |
+| Global Notes page (`/dreps/notes`), linked from the footer only | [#392](08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes) | ✓ | ✓ | ✓ | – | ✓ | ✓ | signed out, signed in without a delegation, a delegator, the owner (Write a note); loading older notes for each reader; long content (1,284 notes, a name that wraps, a DRep with no name, an ADA Handle); two columns at 1536 px; signed-out list in all six languages at 375 and 1280 px, Japanese dark |
+| ADA Handles beside every stake address, DRep ID and payment address | [#363](16-ada-handles.md#10-states-and-coverage) | ✓ | ✓ | ✓ | – | ✓ | ✓ | has a handle, has none, before the lookup answers (identical to none), handles hidden; 15-character handle and 28-character SubHandle cut rules; DRep handle; own handle in the account menu and the response box; About ADA Handles open; search by handle (a voter, a DRep, no holder, a script holder); `/voters/$handle` opened and not found; also drawn at 1536 px. Loading and error are drawn as the no-handle state by design |
+| Analytics: the frame, Treasury and DReps tabs | [#272](11-analytics.md#9-states) | ✓ | – | ✓ | ✓ | – | – | charts or tables; period menu, choosing epochs, epochs not valid; reading a value; a definition open; one source down; a period before the data begins; period dropped from the address; two tabs built; section select on a phone; also drawn at 1536 px ([spec 11](11-analytics.md), section 10.1) |
+| Analytics: the Governance actions, Voting bodies and Delegation tabs | [#489](11-analytics.md#7-governance-actions-voting-bodies-and-delegation-tabs) | ✓ | – | ✓ | ✓ | – | – | charts or tables; stale; one source down, a different source on each tab; a type of action with none in the period; a voting body that does not vote on a type; every state also drawn at 1536 px. Error, the period menu, a definition open and reading a value are the frame's boards of #272 ([spec 11](11-analytics.md), section 9) |
+| Analytics: naming the donor of a treasury donation (the Donations card in Tables view, the naming dialogs, My donations) | [#490](11-analytics.md#52-naming-the-donor-of-a-donation-490) | – | ✓ | ✓ | ✓ | ✓ | ✓ | not signed in; signed in with a wallet that did not pay; no name to add yet; choosing the name and the donations; the signed message, waiting, cancelled, another address signed, expired, could not save; offline signing; the wallet already carries a name; a script address; an address with no stake key; a deposit not returned; last confirmed; removing a name. Loading and error of the card are the card's own (#272). English only |
+| Learn › Constitution: the reading page, one version, the comparison | [#274](13-constitution.md#7-states-of-the-reading-page) | ✓ | – | ✓ | ✓ | ✓ | – | an older version; a version not ratified; the Interim Constitution; hash does not match; a version whose text cannot be fetched; choosing versions; the same version twice; no differences; a long change; moved and removed sections; side by side |
 | Header, footer, mobile menu | #237 | – | – | – | – | – | ✓ | mainnet / preview label; language switcher; theme switch; wallet disconnected, connecting, connected |
 | Home | #237 | ✓ | – | ✓ | ✓ | – | – | recent activity unavailable |
 | Learn › About DReps | #237 | – | – | – | – | – | ✓ | — |
@@ -206,8 +234,11 @@ State columns: **L** loading · **E** empty · **Er** error / source unavailable
 | Voter impact | #241 | ✓ | ✓ | ✓ | ✓ | – | – | — |
 | GovTool handoff | #241 | – | – | – | – | – | – | mainnet / preview destination; external marker |
 | Budget proposals list and detail | #245 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | cycle selector; closed cycle (read-only results) vs open cycle; stale warning; poll vote and comment as a DRep |
+| Governance actions list and governance action page | #361 | ✓ | ✓ | ✓ | ✓ | – | – | each of the seven types; each status; which voting bodies vote; no votes yet; anchor unreachable or hash mismatch; treasury figures (a return of 0, not attributable, not published, milestones); mandate and cycle label (a year, a round name, a version number); who voted and how; the link set under each governance action view; also drawn at 1536 px ([spec 14](14-governance-actions.md), section 7) |
 | Note on the timeline, note detail | #242 | ✓ | ✓ | ✓ | – | – | ✓ | visibility: everyone / delegators only / myself; reactions; comments |
 | New / edit note | #242 | ✓ | – | ✓ | – | ✓ | ✓ | validation; link and file attachment; unsaved changes; redirect after create |
+| Voting Center, the DRep's screens: the queue, action review with the sentiment panel, the note key, rationale, voting one action or several, the reply | [#569](20-voting-center-drep.md#15-coverage-and-evidence) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | not a DRep session; not started, drafting, voted, changed; no signals; signals could not load; low, medium and high confidence; the three flags; notes locked, filtered, none matching; the note key waiting, declined, not published, wallet cannot sign; rationale empty, too long, review, publishing, published; every outcome of the vote dialog; fee paid by 1694.io, by the DRep with a donation, sponsored transactions used up; one transaction and the 16,384-byte split into two; the second transaction declined; reply empty, too long, posted; action closed. All at 375, 768, 1280 and 1536 px in both themes; the default of each screen in the five other languages at 375 and 1280 px ([spec 20](20-voting-center-drep.md), section 15) |
+| Voting Center, the delegator's signal: the live actions with each answer, choosing one or several, changing an answer, the note for everyone or the DRep only, the public-forever warning, fees and the donation, signing, the note key, resending after redelegating | [#570](21-voting-center-delegator.md#14-coverage-and-evidence) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | not signed in; no DRep delegation; delegated to Always Abstain or Always No Confidence; DRep retired; nothing chosen; not answered, ready to send, changing, sent and not counted, counted; note empty, too long, DRep-only, DRep without a note key; the warning; sponsored 4th and 10th, the 11th paying side by side, 1694.io cannot pay, donation 2, 10 and under 2; every outcome of signing; survey closed while reviewing; wallet cannot sign with the stake key; note key waiting, declined, wallet cannot sign a message; resend: opening the notes, review, resent, notes that cannot be opened, new DRep without a key. All at 375, 768, 1280 and 1536 px in both themes; the default of each screen in the five other languages at 375 and 1280 px ([spec 21](21-voting-center-delegator.md), section 14) |
 
 "–" means not applicable to that screen.
 
@@ -225,7 +256,7 @@ Answered by Darlington on 15 November 2026.
 | D2 | The budget proposals section | Kept as a live section in primary navigation. The record will be updated for later rounds and prepared for the 2027 cycle |
 | D3 | Delegation | Stays on 1694.io as a local transaction and is designed properly |
 | D4 | Languages | Full coverage in English, Japanese, Swahili, Chinese, German and Vietnamese |
-| D5 | Where notes live | On the DRep timeline only for now. The standalone feed waits until there are enough notes |
+| D5 | Where notes live | On the DRep timeline only for now. The standalone feed waits until there are enough notes. **Superseded for the standalone feed on 21 November 2026:** it is a linked and designed page, linked from the footer only; [spec 08](08-notes-and-publishing.md), section 3.1, now governs |
 | D6 | Brand direction in section 6 | Approved as the starting point for #236 |
 | D7 | Themes | Light and dark, both in this phase |
 | D8 | Owner side bar | Replaced by the account menu and in-page owner actions |
@@ -251,7 +282,7 @@ Raised by the decisions above; settled by Darlington on 15 November 2026.
 - **#239 Directory** — heading and metrics, search, filters, sort, table and narrow-screen list, pagination, every state in the matrix.
 - **#240 Profiles and editing** — DRep profile, delegators, voter profile, claim, edit steps, review, success.
 - **#241 Activity and GovTool** — timeline, votes, voter impact, governance reference card, external handoff pattern.
-- **#242 Notes** — note card on the timeline, note detail, reactions and comments, new and edit note, visibility, attachments. The standalone feed is deferred.
+- **#242 Notes** — note card on the timeline, note detail, reactions and comments, new and edit note, visibility, attachments. The standalone feed was deferred here; since 21 November 2026 it is a linked and designed page ([spec 08](08-notes-and-publishing.md), section 3.1).
 - **#245 Budget proposals** — list with cycle selector, metrics, search, filters, sort and download; proposal page with comments, poll results and poll response; open and closed cycles.
 - **#243 Validation and handoff** — assembled prototype for the three journeys plus the budget proposals journey, render review at 375 / 768 / 1280 in both themes and six languages as set out in section 7, spec index.
 

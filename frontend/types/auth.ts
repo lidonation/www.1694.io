@@ -1,11 +1,41 @@
 import { CardanoApiWallet } from '@/models/wallet';
-import { Ed25519KeyHash } from '@emurgo/cardano-serialization-lib-asmjs';
+
+export type WalletAuthStep = 'connecting' | 'signing' | 'verifying';
+
+export interface WalletAuthProgress {
+  step: WalletAuthStep;
+  stakeAddress?: string;
+}
+
+export type WalletAuthOutcome =
+  | { kind: 'declined'; step: WalletAuthStep }
+  | { kind: 'wrong_network'; walletNetwork: number; expectedNetwork: number }
+  | { kind: 'verification_failed' }
+  | { kind: 'failed' }
+  | { kind: 'cancelled' };
+
+export interface WalletConnectOptions {
+  walletName: string;
+  rememberMe?: boolean;
+  silent?: boolean;
+  signal?: AbortSignal;
+  onProgress?: (progress: WalletAuthProgress) => void;
+}
 
 export interface AuthResult {
+  session?: SessionInfo;
+  outcome?: WalletAuthOutcome;
   success: boolean;
   accountInfo?: AccountInfo;
   walletApi?: CardanoApiWallet;
   error?: string;
+  errorCode?: string;
+}
+
+export interface SessionInfo {
+  stakeKey: string;
+  loginMethod: AuthMethod;
+  expiresAt: string;
 }
 
 export interface AccountInfo {
@@ -16,6 +46,7 @@ export interface AccountInfo {
   registeredStakeKeysListState?: string[];
   balance?: string;
   loginCredentials?: {
+    challengeId?: string;
     signature: string;
     key: string;
   } | null;
@@ -23,7 +54,8 @@ export interface AccountInfo {
     isDRep: boolean;
     dRepId: string | null;
     dRepIdBech32?: string | null;
-    dRepKeyHash?: Ed25519KeyHash | null;
+    /** DRep key hash, hex. */
+    dRepKeyHash?: string | null;
     votingPower?: string;
     delegatedTo?: string;
     delegatedToVotingPower?: string;
@@ -48,7 +80,7 @@ export interface AuthenticationProvider {
 
 export enum AuthMethod {
   HOT_WALLET = 'hot_wallet',
-  LOGIN_FILE = 'login_file',
+  CARDANO_SIGNER = 'cardano_signer',
 }
 
 export class UnifiedLoginDto {
@@ -57,4 +89,21 @@ export class UnifiedLoginDto {
   signatureKey: string;
   method: AuthMethod;
   address?: string;
+  challengeId?: string;
+  rememberMe?: boolean;
+}
+
+export interface CardanoSignerChallenge {
+  challengeId: string;
+  stakeAddress: string;
+  dataHex: string;
+  expiresAt: string;
+  networkId: number;
+}
+
+export interface CardanoSignerConnectOptions {
+  challenge: CardanoSignerChallenge;
+  signatureJSON: string;
+  rememberMe?: boolean;
+  signal?: AbortSignal;
 }

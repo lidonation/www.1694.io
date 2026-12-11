@@ -12,13 +12,10 @@ const datasource = new DataSource({
   password: process.env.DATABASE_PASSWORD,
   entities: ['src/entities/*.entity.{ts,js}'],
   migrations: ['src/migrations/**/*.{ts,js}'],
+  migrationsTransactionMode: 'each',
   extra: {
     charset: 'utf8mb4_unicode_ci',
   },
   logging: true,
-});
-datasource.initialize().catch((error) => {
-  console.error('Failed to initialize the TypeORM datasource', error);
-  process.exitCode = 1;
 });
 export default datasource;

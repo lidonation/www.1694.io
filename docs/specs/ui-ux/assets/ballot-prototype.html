@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballot prototype · 1694.io</title>
+<style>
+:root{--surface-page:#f6f7fb;--surface-raised:#fff;--surface-sunken:#edf0f7;--border-subtle:#dde2ec;--border-control:#6b7690;--text-primary:#0b1430;--text-secondary:#4f5a70;--action-primary:#0033ad;--action-on-primary:#fff;--status-success:#1a6b38;--status-success-bg:#e4f5ea;--status-warning:#7a4f00;--status-warning-bg:#fff3d1;--status-danger:#b3261e;--status-danger-bg:#fcebea;--status-info:#146c82;--status-info-bg:#e2f2f6;color-scheme:light}
+html[data-theme=dark]{--surface-page:#0b1020;--surface-raised:#141b31;--surface-sunken:#070b17;--border-subtle:#232c45;--border-control:#7c89a6;--text-primary:#eef1f8;--text-secondary:#a3aec4;--action-primary:#8fb0ff;--action-on-primary:#0b1020;--status-success:#6fdf8e;--status-success-bg:#10291a;--status-warning:#ffc14c;--status-warning-bg:#2e2200;--status-danger:#ff8a80;--status-danger-bg:#3a1414;--status-info:#a0d3e0;--status-info-bg:#082c35;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-page);color:var(--text-primary);font:16px/1.5 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main{max-width:1280px;margin:0 auto;padding:16px 24px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;border-bottom:1px solid var(--border-subtle)}
+h1{font-size:22px;margin:0;flex:1 1 260px}h2{font-size:18px;margin:0 0 4px}h3{font-size:16px;margin:0}
+p{margin:0}.muted{color:var(--text-secondary);font-size:14px}
+.note{background:var(--status-warning-bg);color:var(--status-warning);padding:8px 12px;border-radius:8px;font-size:14px;margin-bottom:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+.controls label{display:flex;gap:6px;align-items:center}
+button,select{font:inherit;color:inherit;background:var(--surface-raised);border:1px solid var(--border-control);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--action-primary);color:var(--action-on-primary);border-color:var(--action-primary);font-weight:600}
+button.link{border:0;background:none;padding:4px;min-height:0;color:var(--action-primary);text-decoration:underline}
+:focus-visible{outline:3px solid var(--action-primary);outline-offset:2px}
+.layout{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1024px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tray{position:sticky;top:16px;align-self:start}}
+.card{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:12px;padding:16px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.action{display:grid;gap:8px}
+.action .top{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button[aria-pressed=true]{background:var(--action-primary);color:var(--action-on-primary);border-color:var(--action-primary);font-weight:600}
+.badge{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--surface-sunken);border:1px solid var(--border-subtle);white-space:nowrap}
+.badge.ok{background:var(--status-success-bg);color:var(--status-success);border-color:transparent}
+.badge.bad{background:var(--status-danger-bg);color:var(--status-danger);border-color:transparent}
+.badge.info{background:var(--status-info-bg);color:var(--status-info);border-color:transparent}
+.badge.warn{background:var(--status-warning-bg);color:var(--status-warning);border-color:transparent}
+.tx{margin-top:12px}
+.tx .head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.bar{display:flex;height:20px;border-radius:6px;overflow:hidden;background:var(--surface-sunken);border:1px solid var(--border-control)}
+.bar span{display:block;height:100%;border-right:2px solid var(--surface-raised)}
+.bar .oh{background:repeating-linear-gradient(45deg,var(--border-control) 0 4px,transparent 4px 8px)}
+.bar .yes{background:var(--status-success)}.bar .no{background:var(--status-danger)}.bar .abstain{background:var(--text-secondary)}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:var(--surface-sunken);font-size:14px}
+.row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chain{margin-top:24px}
+.blocks{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:8px}
+.block{border:2px dashed var(--border-control);border-radius:12px;padding:12px;min-height:96px}
+.block.full{border-style:solid;border-color:var(--status-success)}
+.stamp{font-weight:700}
+.sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Motion: rows and bar segments move between the tray and the block. Off under reduced motion. */
+::view-transition-group(.mv){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-new(.mv):only-child{animation:in .3s ease-out}
+::view-transition-old(.mv):only-child{animation:out .2s ease-in}
+@keyframes in{from{opacity:0;scale:.92}}@keyframes out{to{opacity:0;scale:.92}}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+html.reduce::view-transition-group(*),html.reduce::view-transition-old(*),html.reduce::view-transition-new(*){animation:none!important}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ballot prototype <span class="muted">spec 25</span></h1>
+  <div class="controls">
+    <label>Role <select id="role"><option value="drep">DRep</option><option value="spo">Stake pool</option><option value="cc">Committee member</option></select></label>
+    <label><input type="checkbox" id="signAll" checked> Wallet can sign all at once</label>
+    <label><input type="checkbox" id="decline2"> Decline transaction 2</label>
+    <label><input type="checkbox" id="reduce"> Reduce motion</label>
+    <button id="theme">Light theme</button>
+    <button id="reset">Start again</button>
+  </div>
+</header>
+<main>
+  <p class="note">Prototype. Every action, size, block and wallet response here is invented and simulated in this page. Nothing is sent anywhere.</p>
+  <div class="layout">
+    <section aria-labelledby="qh"><h2 id="qh">Live actions</h2><p class="muted" id="qsub"></p><ul id="queue" style="margin-top:12px"></ul></section>
+    <section class="tray card" aria-labelledby="bh"><h2 id="bh">Your ballot</h2><div id="tray"></div></section>
+  </div>
+  <section class="chain" aria-labelledby="ch"><h2 id="ch">On chain</h2><p class="muted">Votes in one transaction land in the same block. They are shown one after another; the block is the real event.</p><div class="blocks" id="blocks"></div></section>
+  <p class="vh" role="status" aria-live="polite" id="live"></p>
+</main>
+<script>
+const MAX=16384, OVERHEAD=400;
+const A=[
+ {id:'a1',t:'Withdraw ₳ 4.2M for the 2027 core budget',type:'Treasury withdrawal',closes:'2 days',rat:1,roles:['drep','cc']},
+ {id:'a2',t:'Raise the committee term limit to 146 epochs',type:'Parameter change',closes:'2 days',rat:1,roles:['drep','cc']},
+ {id:'a3',t:'Hard fork to protocol version 11',type:'Hard fork',closes:'4 days',rat:1,roles:['drep','spo','cc']},
+ {id:'a4',t:'Work plan for 2027',type:'Info',closes:'5 days',rat:0,roles:['drep','spo','cc']},
+ {id:'a5',t:'Replace two committee members',type:'Update committee',closes:'6 days',rat:1,roles:['drep','spo']},
+ {id:'a6',t:'Lower the minimum pool cost',type:'Parameter change (security)',closes:'9 days',rat:1,roles:['drep','spo','cc']},
+ {id:'a7',t:'Withdraw ₳ 600k for audit tooling',type:'Treasury withdrawal',closes:'11 days',rat:0,roles:['drep','cc']},
+ {id:'a8',t:'New constitution, revision 3',type:'New constitution',closes:'14 days',rat:1,roles:['drep','cc']},
+];
+const NAME={drep:'DRep',spo:'stake pool',cc:'committee member'};
+const LABEL={yes:'Yes',no:'No',abstain:'Abstain'};
+let S; const $=id=>document.getElementById(id);
+function fresh(){S={role:$('role').value,choice:{},phase:'build',tx:[],landed:{},block:{}}}
+// Every role's vote carries its survey answer, which is most of its size.
+function size(a){return 2654+(a.rat?558:0)}
+function pack(){const out=[];let cur=null;
+  for(const a of A){ if(!S.choice[a.id]||S.landed[a.id]) continue; const b=size(a);
+    if(!cur||cur.bytes+b>MAX){cur={votes:[],bytes:OVERHEAD};out.push(cur)} cur.votes.push(a);cur.bytes+=b}
+  return out}
+const reduced=()=>$('reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function update(fn){const k=document.activeElement&&document.activeElement.dataset.k;
+  const go=()=>{fn&&fn();render();if(k){const e=document.querySelector('[data-k="'+k+'"]');e&&e.focus()}};
+  if(document.startViewTransition&&!reduced()) return document.startViewTransition(go).finished.catch(()=>{});
+  go();return Promise.resolve()}
+const say=m=>{$('live').textContent=m};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+  document.documentElement.classList.toggle('reduce',$('reduce').checked);
+  const building=S.phase==='build';
+  $('qsub').textContent='Closing soonest first. Choosing adds the vote to your ballot. You are voting as a '+NAME[S.role]+'.';
+  $('queue').innerHTML=A.map(a=>{const ok=a.roles.includes(S.role),c=S.choice[a.id],done=S.landed[a.id];
+    return `<li class="card action"><div class="top"><h3>${esc(a.t)}</h3><span class="badge">Closes in ${a.closes}</span></div>
+    <p class="muted">${a.type} · ${a.rat?'rationale written':'no rationale'}</p>
+    ${done?`<p><span class="badge ok">✓ Voted ${LABEL[c]} · on chain</span></p>`:!ok?`<p class="muted">A ${NAME[S.role]} does not vote on this type of action.</p>`:
+    `<div class="seg" role="group" aria-label="Your vote on ${esc(a.t)}">${['yes','no','abstain'].map(v=>`<button data-k="${a.id}-${v}" data-a="${a.id}" data-v="${v}" aria-pressed="${c===v}" ${building?'':'disabled'}>${LABEL[v]}</button>`).join('')}
+    ${c&&building?`<button class="link" data-k="${a.id}-rm" data-a="${a.id}" data-v="">Remove from ballot</button>`:''}</div>`}</li>`}).join('');
+  const txs=building?pack():S.tx, n=txs.reduce((s,t)=>s+t.votes.filter(a=>!S.landed[a.id]).length,0);
+  let h='';
+  if(!txs.length) h='<p class="muted">No votes yet. Choose Yes, No or Abstain on an action and it appears here.</p>';
+  txs.forEach((t,i)=>{const pct=Math.round(t.bytes/MAX*100),st=t.state||'ready';
+    const left=t.votes.filter(a=>!S.landed[a.id]);
+    const b={ready:['','Not signed yet'],waiting:['info','Waiting for signature…'],signed:['info','Signed'],declined:['bad','Declined, not sent'],sent:['info','Sent to the network'],confirmed:['ok','✓ In block '+(t.blockNo||'')]}[st];
+    h+=`<div class="tx" style="view-transition-name:tx${i};view-transition-class:mv"><div class="head"><h3>Transaction ${i+1} of ${txs.length}</h3><span class="badge ${b[0]}">${b[1]}</span></div>
+    <div class="bar" role="img" aria-label="Transaction ${i+1} is ${pct}% full"><span class="oh" style="width:${OVERHEAD/MAX*100}%"></span>${t.votes.map(a=>`<span class="${S.choice[a.id]}" style="width:${size(a)/MAX*100}%;view-transition-name:seg-${a.id};view-transition-class:mv"></span>`).join('')}</div>
+    <p class="muted" style="margin:4px 0 8px">${t.votes.length} vote${t.votes.length>1?'s':''} · about ${t.bytes.toLocaleString()} of ${MAX.toLocaleString()} bytes · ${pct}% full</p>
+    <ul>${left.map(a=>`<li class="row" style="view-transition-name:row-${a.id};view-transition-class:mv"><span class="t">${esc(a.t)}</span><span class="badge">${LABEL[S.choice[a.id]]}</span></li>`).join('')}</ul>
+    ${st==='declined'?`<p style="margin-top:8px"><button data-k="again${i}" data-again="${i}">Sign transaction ${i+1} again</button></p>`:''}</div>`});
+  if(txs.length&&building){const many=txs.length>1;
+    h+=`<div class="sum"><p class="muted">${n} vote${n>1?'s':''} in ${txs.length} transaction${many?'s':''}. ${many?'Each transaction stands on its own.':''} Uses ${txs.length} sponsored transaction${many?'s':''}.</p>
+    <button class="primary" data-k="sign" id="sign">${S.role==='drep'?(many?'Sign all '+txs.length+' transactions':'Sign and submit'):'Sign with Cardano Signer'}</button></div>`;
+    if(S.role!=='drep') h+=`<p class="muted" style="margin-top:8px">A ${NAME[S.role]} key is not held in a browser wallet. You sign each transaction hash with Cardano Signer where your key is kept and paste the signature back. In this prototype that step is simulated.</p>`}
+  if(S.phase==='done') h+=`<div class="sum"><p><strong>${Object.keys(S.landed).length} votes are on chain.</strong> ${txs.some(t=>t.state==='declined')?'Declined votes are kept in your ballot.':''}</p></div>`;
+  $('tray').innerHTML=h;
+  const bl=Object.entries(S.block);
+  $('blocks').innerHTML=bl.length?bl.map(([no,ids])=>`<div class="block full" style="view-transition-name:b${no};view-transition-class:mv"><p class="muted">Block ${Number(no).toLocaleString()}</p><ul style="margin-top:8px">${ids.map(id=>{const a=A.find(x=>x.id===id);return `<li class="row" style="view-transition-name:row-${id};view-transition-class:mv"><span class="t">${esc(a.t)}</span><span class="badge ok stamp">✓ ${LABEL[S.choice[id]]}</span></li>`}).join('')}</ul></div>`).join(''):'<div class="block"><p class="muted">Your votes appear here as each transaction is included in a block.</p></div>';
+}
+async function run(only){
+  if(only==null){S.tx=pack();S.phase='signing'}
+  const list=S.tx.map((t,i)=>[t,i]).filter(([t,i])=>only==null||i===only);
+  // 1. Collect every signature before anything is sent.
+  const atOnce=$('signAll').checked&&S.role==='drep';
+  await update(()=>list.forEach(([t])=>t.state='waiting'));
+  say(atOnce?'Approve all transactions in your wallet.':'Approve each transaction in your wallet, one after another.');
+  for(const [t,i] of list){ if(!atOnce||i===list[0][1]) await wait(900);
+    const dec=$('decline2').checked&&i===1&&only==null;
+    if(atOnce){ if(i===list[list.length-1][1]) await update(()=>list.forEach(([x,j])=>x.state=($('decline2').checked&&j===1&&only==null)?'declined':'signed')) }
+    else await update(()=>t.state=dec?'declined':'signed') }
+  // 2. Send what was signed. 3. Show each vote as its transaction lands.
+  S.phase='sending'; let blockNo=11482193+Object.keys(S.block).length*3;
+  for(const [t,i] of list){ if(t.state!=='signed') continue;
+    await wait(500); await update(()=>t.state='sent'); say('Transaction '+(i+1)+' sent to the network.');
+    await wait(1400); blockNo+=2; const no=blockNo; await update(()=>{t.state='confirmed';t.blockNo=no.toLocaleString();S.block[no]=[]});
+    say(t.votes.length+' votes in transaction '+(i+1)+' are on chain, in block '+no.toLocaleString()+'.');
+    for(const a of t.votes){ await update(()=>{S.landed[a.id]=1;S.block[no].push(a.id)}); if(!reduced()) await wait(90) } }
+  await update(()=>S.phase='done');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a) update(()=>{b.dataset.v?S.choice[b.dataset.a]=b.dataset.v:delete S.choice[b.dataset.a]});
+  else if(b.id==='sign') run();
+  else if(b.dataset.again) run(Number(b.dataset.again));
+  else if(b.id==='reset'){fresh();render()}
+  else if(b.id==='theme'){const d=document.documentElement,dark=d.dataset.theme==='dark';d.dataset.theme=dark?'light':'dark';b.textContent=dark?'Dark theme':'Light theme'}});
+$('role').addEventListener('change',()=>{fresh();render()});
+$('reduce').addEventListener('change',render);
+fresh();render();
+</script>
+</body>
+</html>

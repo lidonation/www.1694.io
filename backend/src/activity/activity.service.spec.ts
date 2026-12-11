@@ -1,0 +1,247 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConfigService } from '@nestjs/config';
+import type { DataSource } from 'typeorm';
+import { ActivityService } from './activity.service';
+import { activityQuerySchema } from './activity.schemas';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { GatewayActions } from '../governance/gateway-actions';
+import type { GatewayActivity } from '../governance/gateway-activity';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
+
+describe('activity chain epoch', () => {
+  beforeEach(() => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    resetProfileMetricsCache();
+  });
+  afterEach(() => {
+    resetProfileMetricsCache();
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    650,
+    0,
+    null,
+    '650',
+    -1,
+    1.5,
+    Number.MAX_SAFE_INTEGER + 1,
+    'offline',
+  ])(
+    'returns the validated chain tip, never an event-time or vote-sync estimate: %s',
+    async (epoch) => {
+      const builder = {
+        select: vi.fn().mockReturnThis(),
+        addSelect: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        andWhere: vi.fn().mockReturnThis(),
+        getQuery: () => 'SELECT 1',
+      };
+      const query = vi.fn((sql: string, parameters?: unknown[]) => {
+        if (sql.includes('sync_state'))
+          return Promise.resolve([{ updated_at: '2026-11-25', epoch: '999' }]);
+        if (sql.startsWith('/* activity figures */'))
+          return Promise.resolve([
+            {
+              figures: {
+                epoch: parameters?.[2],
+                sourceUpdatedAt: null,
+                votes: { total: 0, yes: 0, no: 0, abstain: 0 },
+                delegations: { count: 0, dreps: 0, lovelace: '0' },
+                notes: { count: 0, dreps: 0 },
+              },
+            },
+          ]);
+        return Promise.resolve([
+          {
+            items: [],
+            updated_groups: [],
+            count: '0',
+            relocated: false,
+            has_older: false,
+            has_newer: false,
+            head: null,
+          },
+        ]);
+      });
+      const source = {
+        getMetadata: () => ({ tableName: 'drep_timeline_event' }),
+        getRepository: () => ({ createQueryBuilder: () => builder }),
+        query,
+      } as unknown as DataSource;
+      const chain = {
+        readGatewayGovernance:
+          epoch === 'offline'
+            ? vi.fn().mockRejectedValue(new Error('offline'))
+            : vi.fn().mockResolvedValue({
+                source: 'dbsync',
+                epoch,
+                block_height: 2000,
+                slot: 100,
+                updated_at: '2026-11-25T00:00:00Z',
+                data: { network: 'preview' },
+                next_cursor: null,
+              }),
+      } as unknown as BlockfrostService;
+      const service = new ActivityService(
+        source,
+        new ConfigService(),
+        chain,
+        {
+          votes: () => Promise.resolve({ votes: [], next: null }),
+          delegations: () => Promise.resolve({ delegations: [], next: null }),
+          epochVotes: (epoch: number) =>
+            Promise.resolve({
+              epoch,
+              votes: 0,
+              closed: false,
+              updatedAt: null,
+            }),
+        } as unknown as GatewayActivity,
+        {} as GatewayActions,
+      );
+      const page = await service.getActivity(activityQuerySchema.parse({}));
+      const expected = epoch === 650 || epoch === 0 ? epoch : null;
+      expect(page.chainEpoch).toBe(expected);
+      // The same validated epoch, or null, drives the shared action status SQL.
+      const feedCall = query.mock.calls.find(
+        ([sql]) =>
+          !sql.includes('sync_state') &&
+          !sql.startsWith('/* activity figures */'),
+      );
+      expect(feedCall?.[1]?.[7]).toBe(expected);
+      expect(page.items).toEqual([]);
+    },
+  );
+});
+
+describe('activity head polls', () => {
+  it('keep delivering new items when the figures cards cannot be read', async () => {
+    const service = new ActivityService(
+      {} as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {} as BlockfrostService,
+      {} as GatewayActivity,
+      {} as GatewayActions,
+    );
+    const page = { items: [{ id: 'vote-1' }], nextCursor: null };
+    const internals = service as unknown as {
+      load: () => Promise<typeof page>;
+      getFigures: () => Promise<unknown>;
+    };
+    internals.load = vi.fn().mockResolvedValue(page);
+    internals.getFigures = vi.fn().mockRejectedValue(new Error('gateway 503'));
+    const head = await service.getActivity(activityQuerySchema.parse({}), true);
+    expect(head.items).toEqual([{ id: 'vote-1' }]);
+    expect(head.figures).toBeUndefined();
+  });
+});
+
+describe('activity delegations from the gateway', () => {
+  it('reads delegations from activity/events and passes them to the feed, reading no chain table', async () => {
+    const query = vi.fn((sql: string) =>
+      Promise.resolve(
+        sql.startsWith('/* activity figures */')
+          ? [{ figures: { epoch: 1, notes: { count: 0, dreps: 0 } } }]
+          : [
+              {
+                items: [],
+                updated_groups: [],
+                count: '0',
+                relocated: false,
+                has_older: false,
+                has_newer: false,
+                head: null,
+              },
+            ],
+      ),
+    );
+    const delegation = {
+      id: `${'ab'.repeat(32)}:0`,
+      time: 1_765_000_000_000_000,
+      drep_id: 'drep1abc',
+      stake_address: 'stake_test1uabc',
+      timestamp: '2025-12-06T05:46:40.000Z',
+      epoch: 1100,
+      amount_lovelace: null,
+    };
+    const delegations = vi.fn(() =>
+      Promise.resolve({ delegations: [delegation], next: null }),
+    );
+    const service = new ActivityService(
+      { query } as unknown as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {
+        readGatewayGovernance: vi.fn().mockRejectedValue(new Error('offline')),
+      } as unknown as BlockfrostService,
+      {
+        votes: () => Promise.resolve({ votes: [], next: null }),
+        delegations,
+        epochVotes: (epoch: number) =>
+          Promise.resolve({
+            epoch,
+            votes: 0,
+            delegations: 0,
+            closed: false,
+            updatedAt: null,
+          }),
+      } as unknown as GatewayActivity,
+      {} as GatewayActions,
+    );
+    await service.getActivity(
+      activityQuerySchema.parse({ groupSmallDelegations: 'true' }),
+    );
+    expect(delegations).toHaveBeenCalledWith(
+      { category: 'delegation' },
+      expect.objectContaining({ order: 'desc' }),
+    );
+    const feed = query.mock.calls.find(
+      ([sql]) => !sql.startsWith('/* activity figures */'),
+    ) as unknown as [string, unknown[]];
+    expect(feed[0]).not.toMatch(/drep_timeline_event|\bdreps\b/);
+    expect(JSON.parse(feed[1][13] as string)).toEqual([
+      {
+        id: delegation.id,
+        drep_id: 'drep1abc',
+        stake_address: 'stake_test1uabc',
+        timestamp: delegation.timestamp,
+        epoch: 1100,
+        amount_lovelace: null,
+      },
+    ]);
+  });
+
+  it('reads no delegations under an action filter', async () => {
+    const delegations = vi.fn();
+    const service = new ActivityService(
+      {
+        query: () =>
+          Promise.resolve([
+            {
+              items: [],
+              updated_groups: [],
+              count: '0',
+              relocated: false,
+              has_older: false,
+              has_newer: false,
+              head: null,
+            },
+          ]),
+      } as unknown as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {
+        readGatewayGovernance: vi.fn().mockRejectedValue(new Error('offline')),
+      } as unknown as BlockfrostService,
+      {
+        votes: () => Promise.resolve({ votes: [], next: null }),
+        delegations,
+        epochVotes: vi.fn(),
+      } as unknown as GatewayActivity,
+      {} as GatewayActions,
+    );
+    await service.getActivity(
+      activityQuerySchema.parse({ action: `${'cd'.repeat(32)}#0` }),
+    );
+    expect(delegations).not.toHaveBeenCalled();
+  });
+});

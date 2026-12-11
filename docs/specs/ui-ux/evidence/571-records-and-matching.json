@@ -1,0 +1,191 @@
+{
+ "ticket": 571,
+ "spec": "docs/specs/ui-ux/22-voting-center-records-and-matching.md",
+ "date": "2026-12-06",
+ "penpot": {
+  "file": "99b60ddb-ec88-812e-8009-0e152e497353",
+  "fileName": "1694.io — 35 Voting Center: records and matching",
+  "page": "d125b63e-bd71-5016-9636-cb0665b4a14f",
+  "pageName": "35 Voting Center: records and matching",
+  "revision": 25,
+  "library": "ab3a8046-4d50-817c-8009-01b72e8ab66c",
+  "sources": {
+   "mainFile": "567e025f-9099-812e-8008-f346ae1e37b3",
+   "mainRevision": 3394,
+   "pages": [
+    "14 DRep discovery",
+    "15 Profiles"
+   ]
+  }
+ },
+ "write": {
+  "file": "99b60ddb-ec88-812e-8009-0e152e497353",
+  "revn": 25,
+  "page": "d125b63e-bd71-5016-9636-cb0665b4a14f",
+  "boards": 304,
+  "objects": 57040,
+  "missing": 0,
+  "extra": 0,
+  "order_equal": true,
+  "interactions": 722,
+  "flows": 5
+ },
+ "coverage": {
+  "families": 33,
+  "widths": [
+   375,
+   768,
+   1280,
+   1536
+  ],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "boards_en": 264,
+  "languages": [
+   "de",
+   "ja",
+   "sw",
+   "vi",
+   "zh"
+  ],
+  "boards_languages": 40
+ },
+ "structural": {
+  "script": "docs/specs/ui-ux/checks/records_matching_boards.py",
+  "unit_tests": 17,
+  "checks": [
+   {
+    "id": "M1",
+    "check": "Every screen has its default, loading, empty, error and refusal boards at 375, 768, 1280 and 1536 px, light and dark",
+    "result": "pass",
+    "scope": "5 screens x 5 states x 8",
+    "failures": [],
+    "not_applicable": [
+     "Redelegate review, empty: a review always has exactly one DRep to move to"
+    ]
+   },
+   {
+    "id": "M2",
+    "check": "Every board family of the spec is drawn at all four widths in both themes",
+    "result": "pass",
+    "scope": "33 families",
+    "failures": []
+   },
+   {
+    "id": "M3",
+    "check": "The default of each screen is drawn in German, Japanese, Swahili, Vietnamese and Chinese at 375 and 1280 px, and its words are translated",
+    "result": "pass",
+    "scope": "4 screens x 5 languages x 2",
+    "failures": []
+   },
+   {
+    "id": "M4",
+    "check": "The Match column is on the directory at 768, 1280 and 1536 px, and below 768 px every card has its Match row",
+    "result": "pass",
+    "scope": "7 families x 8",
+    "failures": []
+   },
+   {
+    "id": "M5",
+    "check": "A Match cell reads the agreement and its count (86%, 12 of 14), \"N shared, too few\" below 5 shared actions, and a dash for an automatic option",
+    "result": "pass",
+    "scope": "2 families x 8",
+    "failures": []
+   },
+   {
+    "id": "M6",
+    "check": "Sorting by Match works in both directions, DReps below 5 shared actions sort after every scored one, and the sort menu offers it",
+    "result": "pass",
+    "scope": "3 families x 8",
+    "failures": []
+   },
+   {
+    "id": "M7",
+    "check": "Anyone not eligible sees no Match column and one line above the table",
+    "result": "pass",
+    "scope": "2 families x 8",
+    "failures": []
+   },
+   {
+    "id": "M8",
+    "check": "The record shows each answer against the DRep's vote and rationale, alignment with its count, and \"did not vote\" as its own figure, per DRep when the delegator changed",
+    "result": "pass",
+    "scope": "2 families x 8",
+    "failures": []
+   },
+   {
+    "id": "M9",
+    "check": "The match panel ranks DReps by agreement only, marks the current DRep, and Redelegate opens a review, never the wallet",
+    "result": "pass",
+    "scope": "Record x 8",
+    "failures": []
+   },
+   {
+    "id": "M10",
+    "check": "The redelegate review shows the certificate, the fee and what changes for votes, answers and notes before anything is signed",
+    "result": "pass",
+    "scope": "2 families x 8",
+    "failures": []
+   },
+   {
+    "id": "M11",
+    "check": "The scorecard shows participation, rationale rate and alignment with the DRep's own delegators, each with its count and the snapshot epoch",
+    "result": "pass",
+    "scope": "3 families x 8",
+    "failures": []
+   },
+   {
+    "id": "M12",
+    "check": "Every prototype link opens a board on the page",
+    "result": "pass",
+    "scope": "722 links",
+    "failures": []
+   },
+   {
+    "id": "M13",
+    "check": "Every board has the site header and a design note that says what on it is sample data",
+    "result": "pass",
+    "scope": "304 boards",
+    "failures": []
+   }
+  ]
+ },
+ "geometry": {
+  "tool": "lido-design geometry_audit.py",
+  "summary": {
+   "checks": 124837,
+   "failed": 138
+  },
+  "by_kind": {
+   "containment": 32859,
+   "minimum_size": 32859,
+   "non_overlap": 29950,
+   "contrast": 29169
+  },
+  "failed": {
+   "non_overlap": 138
+  },
+  "note": "138 overlaps are pre-existing pairs of the copied page-14 cards; none in a layer this design added; screen-reader-only headings excluded"
+ },
+ "textfit": {
+  "estimated": "**pass** for this design's texts: 29,169 texts. 50 footers at 768 px carry the cloned line whose box is 1 px short of the estimate (59 for 60 px), as in spec 21; 2 copied Japanese and Chinese texts of the main file's language boards are estimated a line taller than their box",
+  "rendered": {
+   "boards": 304,
+   "texts": 29465,
+   "overflow": 0,
+   "errors": 0
+  }
+ },
+ "files": {
+  "generator": "https://qm.2lovelaces.io/files?file=77f66aaa078444dcb21032cb3aba4a04",
+  "renders": "https://qm.2lovelaces.io/files?file=0273401c09134841ba959bf641c1bc13"
+ },
+ "not_run": [
+  "prototype journeys clicked",
+  "keyboard, focus, screen reader",
+  "native-speaker review of translations",
+  "implementation parity"
+ ]
+}

@@ -5,7 +5,7 @@ import MarkdownParser from '../atoms/MarkdownParser';
 
 type BudgetDiscussionInfoSegmentProps = {
   question: string;
-  answer: string;
+  answer: React.ReactNode;
   show?: boolean;
   isLoading?: boolean;
 };
@@ -20,17 +20,15 @@ const BudgetDiscussionInfoSegment = ({
     return null;
   }
 
+  const content =
+    typeof answer === 'string' ? <MarkdownParser text={answer} /> : answer;
   return (
     <Box>
       <Typography className="text-primary-300 text-base leading-relaxed">
         {question}
       </Typography>
       <Box>
-        {isLoading ? (
-          <Skeleton height={200} sx={{ m: 0, p: 0 }} />
-        ) : (
-          <MarkdownParser text={answer} />
-        )}
+        {isLoading ? <Skeleton height={200} sx={{ m: 0, p: 0 }} /> : content}
       </Box>
     </Box>
   );

@@ -1,7 +1,7 @@
+import { describe, it, expect, vi } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
-import axios from 'axios';
 import { createServer, IncomingMessage, ServerResponse } from 'node:http';
 import { AddressInfo } from 'node:net';
 import { IpfsService } from './ipfs.service';
@@ -12,6 +12,7 @@ describe('IPFS HTTP transport', () => {
   it.each([200, 401, 503, 307])(
     'preserves multipart bytes and isolates authentication when cluster returns %s',
     async (status) => {
+      const { default: axios } = await import('axios');
       const calls: Array<{
         path: string;
         auth?: string;
@@ -52,15 +53,13 @@ describe('IPFS HTTP transport', () => {
                   : { error: 'unavailable' },
               ),
             );
-        } else if (path === '/bf/ipfs/add') {
-          response.end(
-            JSON.stringify({ ipfs_hash: cid, name: 'binary.dat', size: 5 }),
-          );
         } else if (path.startsWith('/pins/')) {
           response.writeHead(202).end('{}');
         } else response.writeHead(404).end('{}');
       }
-      const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      const warn = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
       await new Promise<void>((resolve) =>
         server.listen(0, '127.0.0.1', resolve),
       );
@@ -71,27 +70,32 @@ describe('IPFS HTTP transport', () => {
             IPFS_CLUSTER_API_URL: url,
             IPFS_CLUSTER_API_USER: 'voltaire',
             IPFS_CLUSTER_API_PASSWORD: 'test-password',
-            BLOCKFROST_IPFS_URL: `${url}/bf`,
-            BLOCKFROST_IPFS_PROJECT_ID: 'bf-key',
           }),
           new HttpService(axios.create({ proxy: false })),
         );
         const bytes = new Uint8Array([0, 1, 255, 65, 10]);
         const form = new FormData();
         form.append('attachment', new Blob([bytes]), 'binary.dat');
-        expect(await service.uploadAttachmentToIPFS(form)).toEqual({
-          ipfs_hash: cid,
-          name: 'binary.dat',
-          size: 5,
-          state: 'queued',
-        });
+        const upload = service.uploadAttachmentToIPFS(form);
+        if (status === 200)
+          expect(await upload).toEqual({
+            ipfs_hash: cid,
+            name: 'binary.dat',
+            size: 5,
+            state: 'queued',
+          });
+        else await expect(upload).rejects.toThrow('All IPFS endpoints failed');
+        expect(calls).toHaveLength(1);
         expect(calls[0].auth).toBe(
           `Basic ${Buffer.from('voltaire:test-password').toString('base64')}`,
         );
         expect(calls[0].project).toBeUndefined();
-        const multipart = await new globalThis.Response(calls[0].body, {
-          headers: { 'content-type': calls[0].contentType || '' },
-        }).formData();
+        const multipart = await new globalThis.Response(
+          new Uint8Array(calls[0].body),
+          {
+            headers: { 'content-type': calls[0].contentType || '' },
+          },
+        ).formData();
         const file = multipart.get('file') as File;
         expect(file.name).toBe('binary.dat');
         expect(Buffer.from(await file.arrayBuffer())).toEqual(
@@ -100,17 +104,6 @@ describe('IPFS HTTP transport', () => {
         expect(calls.some((call) => call.path === '/credential-sink')).toBe(
           false,
         );
-        if (status !== 200) {
-          expect(calls[1].path).toBe('/bf/ipfs/add');
-          expect(calls[1].auth).toBeUndefined();
-          expect(calls[1].project).toBe('bf-key');
-          const fallbackForm = await new globalThis.Response(calls[1].body, {
-            headers: { 'content-type': calls[1].contentType || '' },
-          }).formData();
-          expect(
-            Buffer.from(await (fallbackForm.get('file') as File).arrayBuffer()),
-          ).toEqual(Buffer.from(bytes));
-        }
       } finally {
         warn.mockRestore();
         await new Promise<void>((resolve, reject) =>

@@ -1,95 +1,121 @@
-import { bech32 } from 'bech32';
-import { Brackets, SelectQueryBuilder } from 'typeorm';
-import { Note } from 'src/entities/note.entity';
-import { Signature } from 'src/entities/signatures.entity';
-import { NoteReader } from './note-reader.contract';
+import { Logger } from '@nestjs/common';
+import type { DataSource, EntityManager } from 'typeorm';
+import { drepIdAliases } from '../governance/timeline-aliases';
+import { ownedProfileIds } from '../common/profile-owner';
+import type { NoteReader } from './note-access.types';
 
-export function delegatedDrepIds(id?: string): string[] {
-  if (!id) return [];
-  try {
-    const { prefix, words } = bech32.decode(id, 1000);
-    const bytes = Buffer.from(bech32.fromWords(words));
-    let hash: Buffer;
-    let script: boolean;
-    if (bytes.length === 28 && ['drep', 'drep_script'].includes(prefix)) {
-      hash = bytes;
-      script = prefix === 'drep_script';
-    } else if (
-      prefix === 'drep' &&
-      bytes.length === 29 &&
-      [0x22, 0x23].includes(bytes[0])
-    ) {
-      hash = bytes.subarray(1);
-      script = bytes[0] === 0x23;
-    } else {
-      return [];
-    }
-    return [
-      bech32.encode(script ? 'drep_script' : 'drep', bech32.toWords(hash)),
-      bech32.encode(
-        'drep',
-        bech32.toWords(
-          Buffer.concat([Buffer.from([script ? 0x23 : 0x22]), hash]),
-        ),
-      ),
-    ];
-  } catch {
-    return [];
-  }
+const logger = new Logger('NoteVisibility');
+const publicAudience = ['everyone'];
+const delegatorAudience = ['everyone', 'delegators'];
+const ownerAudience = ['everyone', 'delegators', 'myself'];
+
+/** The one audience matrix, shared by the timeline, list SQL and single-note decisions. */
+function allowedVisibilities(owner: boolean, delegator: boolean): string[] {
+  if (owner) return [...ownerAudience];
+  if (delegator) return [...delegatorAudience];
+  return [...publicAudience];
 }
 
-export function noteOwnerQuery(
-  stakeKey: string,
-  builder: SelectQueryBuilder<Note>,
-) {
-  return builder
-    .subQuery()
-    .select('1')
-    .from(Signature, 'reader_signature')
-    .where('reader_signature.drep = note.drep')
-    .andWhere('reader_signature.stakeKey = :readerStakeKey', {
-      readerStakeKey: stakeKey,
-    });
-}
-
-export function noteVisibility(
+export function getNoteReadDecision(
+  visibility: string,
+  drepId: number,
   reader: NoteReader,
-  builder: SelectQueryBuilder<Note>,
-): Brackets {
-  return new Brackets((query) => {
-    query.where('note.visibility = :everyone', { everyone: 'everyone' });
-    if (!reader.stakeKey) return;
-    const signature = builder
-      .subQuery()
-      .select('1')
-      .from(Signature, 'reader_signature')
-      .where('reader_signature.drep = note.drep');
-    query.orWhere(
-      `note.visibility IN (:...restricted) AND EXISTS ${noteOwnerQuery(reader.stakeKey, builder).getQuery()}`,
-      { restricted: ['delegators', 'myself'], readerStakeKey: reader.stakeKey },
-    );
-    if (reader.delegatedDrepIds.length) {
-      query.orWhere(
-        `note.visibility = :delegators AND EXISTS ${signature
-          .clone()
-          .andWhere(
-            '(reader_signature.voterId IN (:...delegatedDrepIds) OR reader_signature.drep_bech32 IN (:...delegatedDrepIds))',
-          )
-          .getQuery()}`,
-        { delegators: 'delegators', delegatedDrepIds: reader.delegatedDrepIds },
-      );
-    }
-  });
+) {
+  if (
+    allowedVisibilities(
+      reader.ownedDrepIds.includes(drepId),
+      reader.delegatedDrepIds.includes(drepId),
+    ).includes(visibility)
+  )
+    return 'readable';
+  return visibility === 'delegators' ? 'for_delegators' : 'not_available';
 }
 
-export function noteReadId(value: string | number): number {
-  const id = Number(value);
-  if (
-    !/^\d+$/.test(String(value)) ||
-    !Number.isSafeInteger(id) ||
-    id < 1 ||
-    id > 2147483647
-  )
-    return null;
-  return id;
+/** A parenthesized SQL version of the same matrix. Apply before counting AND paging. */
+export function noteVisibilityPredicate(reader: NoteReader, alias = 'note') {
+  const visibility = `${alias}.visibility`;
+  const drepId = `${alias}."drepId"`;
+  return {
+    sql: `(${visibility} = ANY(:publicAudience) OR (${drepId} = ANY(:ownedDrepIds) AND ${visibility} = ANY(:ownerAudience)) OR (${drepId} = ANY(:delegatedDrepIds) AND ${visibility} = ANY(:delegatorAudience)))`,
+    parameters: {
+      publicAudience: allowedVisibilities(false, false),
+      ownerAudience: allowedVisibilities(true, false),
+      delegatorAudience: allowedVisibilities(false, true),
+      ownedDrepIds: reader.ownedDrepIds,
+      delegatedDrepIds: reader.delegatedDrepIds,
+    },
+  };
+}
+
+/** Re-read claims and the live delegation; without a delegation lookup the reader is no delegator. */
+export async function resolveNoteReader(
+  db: DataSource | EntityManager,
+  sessionStakeKey?: string,
+  currentDelegation?: () => Promise<string | null>,
+): Promise<NoteReader> {
+  const reader: NoteReader = {
+    ownedDrepIds: [],
+    delegatedDrepIds: [],
+    delegationCheckFailed: false,
+  };
+  if (!sessionStakeKey) return reader;
+  try {
+    reader.ownedDrepIds = await ownedProfileIds(db, sessionStakeKey);
+  } catch (error) {
+    logger.warn(
+      `Reader ownership lookup failed; serving public notes only: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return { ...reader, delegationCheckFailed: true };
+  }
+  try {
+    const delegatedId = currentDelegation ? await currentDelegation() : null;
+    if (delegatedId) {
+      const profiles = await db.query<{ id: number }[]>(
+        `SELECT DISTINCT s."drepId" AS id FROM signature s
+        JOIN drep d ON d.id=s."drepId" AND d."deletedAt" IS NULL
+        WHERE s.drep_bech32=ANY($1::text[])`,
+        [drepIdAliases(delegatedId)],
+      );
+      reader.delegatedDrepIds = profiles.map((row) => row.id);
+    }
+  } catch (error) {
+    logger.warn(
+      `Reader delegation lookup failed; delegator notes withheld: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    reader.delegatedDrepIds = [];
+    reader.delegationCheckFailed = true;
+  }
+  return reader;
+}
+
+/** Backward-compatible timeline contract; permission is still decided by the shared matrix. */
+export async function resolveNoteVisibility(
+  db: DataSource | EntityManager,
+  drepIds: string[],
+  sessionStakeKey?: string,
+  currentDelegation?: () => Promise<string | null>,
+): Promise<string[]> {
+  const reader = await resolveNoteReader(
+    db,
+    sessionStakeKey,
+    currentDelegation,
+  );
+  // A failed delegation lookup withholds delegator notes only; ownership still counts.
+  if (!reader.ownedDrepIds.length && !reader.delegatedDrepIds.length)
+    return allowedVisibilities(false, false);
+  try {
+    const profiles = await db.query<{ id: number }[]>(
+      'SELECT DISTINCT "drepId" AS id FROM signature WHERE drep_bech32=ANY($1::text[])',
+      [drepIds],
+    );
+    return allowedVisibilities(
+      profiles.some((row) => reader.ownedDrepIds.includes(row.id)),
+      profiles.some((row) => reader.delegatedDrepIds.includes(row.id)),
+    );
+  } catch (error) {
+    logger.warn(
+      `Timeline profile lookup failed; serving public notes only: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return allowedVisibilities(false, false);
+  }
 }

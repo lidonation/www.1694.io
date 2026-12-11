@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Grow from '@mui/material/Grow';
@@ -20,11 +20,7 @@ type MenuDropDownProps = {
 export default function MenuDropDown({ title, menuItems }: MenuDropDownProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const pathname = usePathname();
-  const [activeLink, setActiveLink] = useState<string | null>(null);
-
-  useEffect(() => {
-    setActiveLink(pathname);
-  }, [pathname]);
+  const activeLink = pathname;
 
   const open = Boolean(anchorEl);
 
@@ -59,14 +55,9 @@ export default function MenuDropDown({ title, menuItems }: MenuDropDownProps) {
           id="voltaire-menu"
           disableAutoFocusItem
           disableEnforceFocus
-          MenuListProps={{
-            'aria-labelledby': 'voltaire-dropdown',
-            autoFocusItem: false,
-          }}
           anchorEl={anchorEl}
           open={open}
           onClose={handleClose}
-          TransitionComponent={Grow}
           anchorOrigin={{
             vertical: 'bottom',
             horizontal: 'center',
@@ -84,6 +75,13 @@ export default function MenuDropDown({ title, menuItems }: MenuDropDownProps) {
             },
             '.MuiMenu-list': { padding: 0 },
           }}
+          slotProps={{
+            list: {
+              'aria-labelledby': 'voltaire-dropdown',
+              autoFocusItem: false,
+            },
+          }}
+          slots={{ transition: Grow }}
         >
           <Box>
             {menuItems.map((item, index) => {

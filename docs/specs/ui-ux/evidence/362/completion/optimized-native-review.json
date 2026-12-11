@@ -1,0 +1,120 @@
+{
+  "method": "Actual native default WASM screenshot review at original pixels; no DOM quoting, no renderer/config shim, no response rewriting, no previous/next-frame workaround",
+  "structuralStatus": "pass",
+  "sourcePreservationProofFile": "86aaa43f72114a9d8dc06f2b108b24d6",
+  "chineseIsolationProofFile": "2433390bb6b84ea7a5c8c5bbffcac02d",
+  "checks": [
+    {
+      "check": "Home1280light title+4px and body viewer",
+      "status": "pass",
+      "screenshotFile": "044d5f751e344c24bc54130a174823e3",
+      "notes": "Serif title, complete three-line title, clean separation from introductory copy."
+    },
+    {
+      "check": "Intersect768light two-line paragraph+26px downstream viewer",
+      "status": "pass",
+      "screenshotFile": "53a5b0eb2ad742ed9f33aaec84ec36e0",
+      "notes": "Complete paragraph through observation date, downstream heading clear."
+    },
+    {
+      "check": "Intersect768dark two-line paragraph+26px downstream viewer",
+      "status": "pass",
+      "screenshotFile": "4e0e314ef204434295e4cee96d718d16",
+      "notes": "Complete paragraph and clear downstream heading."
+    },
+    {
+      "check": "PRAGMA1280light header/body/footer viewer",
+      "status": "pass",
+      "screenshotFile": "48c9f9c0a72d46aa87d65a90afad7160"
+    },
+    {
+      "check": "Empty1280dark header/body/footer viewer",
+      "status": "pass",
+      "screenshotFile": "0dafe805b1a645d4a99de65443ad6c8b"
+    },
+    {
+      "check": "Amaru1536light header/body viewer",
+      "status": "pass",
+      "screenshotFile": "671314da977649e5a390dcb06c1eac5e",
+      "notes": "1536 frame exceeds1440 browser viewport; right edge outside inspected crop; no claim of full-frame width review."
+    },
+    {
+      "check": "PRAGMA1536dark header/body/footer viewer",
+      "status": "pass",
+      "screenshotFile": "01187bbbe55848ba9e90effe7899eca6",
+      "notes": "1536 frame exceeds1440 browser viewport; right edge outside inspected crop."
+    },
+    {
+      "check": "Chinese375dark ownpage viewer",
+      "status": "pass",
+      "screenshotFile": "fb2eb508c83743c49e61698bb98a4449",
+      "notes": "Standalone native page,1/1frame, clean Chinese heading/body; visual-only, no interactions."
+    },
+    {
+      "check": "Chinese375dark ownpage editor body/footer",
+      "status": "pass",
+      "screenshotFile": "b9d6e24c25ca4b8aa82a3c6a34438071",
+      "notes": "Reviewed top and lower-page native-pixel crops; Chinese labels, cards and footer remain legible, arrows present."
+    },
+    {
+      "check": "Intersect768light editor reflow/body/footer",
+      "status": "pass",
+      "screenshotFile": "6d8d3fde2683456487617d75e5776949",
+      "notes": "Correct serif headings, complete two-line paragraph, footer typography and external arrows."
+    },
+    {
+      "check": "Home1280light editor typography",
+      "status": "pass",
+      "screenshotFile": "bd4e1a2af8704e25af0326d4b77653e2",
+      "notes": "Early capture used fallback title/glyphs. Clean fresh native-editor run after65sadditionalsettle (100.7stotal) shows correct serif title, body and footer arrows; no data/font/DOM repair. Early finding retained in editor-results.json."
+    },
+    {
+      "check": "1280dark primary editor body/footer",
+      "status": "pass",
+      "screenshotFile": "18347aeb65ac44acb45fced66ae4fa27",
+      "notes": "Early native-editor screenshot had fallback typography and tofu arrows. Fresh native-editor run with65sadditionalsettle shows correct serif title, monospaced amounts, logos, body and footer arrows; no document/font/DOM repair.",
+      "seconds": 94.8
+    },
+    {
+      "check": "1280dark primary cold viewer after final cache invalidation",
+      "status": "pass",
+      "screenshotFile": "0779348c51144748ad35f1c40d163785",
+      "seconds": 97.7,
+      "notes": "Fresh browser/context, full original native page payload, exact primary frame selected directly. No prev/next workaround. Proper serif title, body typography, logos, monospaced amounts and arrow glyphs."
+    }
+  ],
+  "knownSeparateLimitation": "SVG export font-family quoting failure remains documented separately; not treated as explanation/proof for native-editor findings.",
+  "coldViewerEvidenceFile": "cce6f0101c934f78a5f2cab0dc11385e",
+  "editorFullheightEvidenceFile": "0d7f4754fc2c4649a25b31e15e2451f7",
+  "homeEditorSettledEvidenceFile": "5a8b478cd62b45fc9565a5e43d60ad87",
+  "status": "Historical r2242 named checks only; not r2244 visual proof",
+  "completedAt": "2026-11-27T00:39:43.033050+00:00",
+  "darkEditorSettledEvidenceFile": "a3a9c1e6d2924809a529d1c9e0caaafa",
+  "loadingCaveat": "Early UI readiness/OCR is insufficient: typography can still be provisional. Observed final cold-viewer captures21.9–97.7s, settled Home editor100.7s, settled1280dark editor94.8s; earlier editor71.1s and Home113.0s retained. Durations are capture times, not precise first-correct-paint measurements.",
+  "unchangedEvidence": {
+    "eightPrimaryViewerEditor": "35bf300aa21c4263a8af102ea5ce65c2",
+    "twoDirectoryJourneys": "e8c6bc397ac845d3a8d3f143a968fe04",
+    "referenceRoundtrip": "454248b19c8840d58efcfc777de2b9c3"
+  },
+  "priorFailedCapturesRetained": {
+    "headers": "e3e18713face4fc39cdc2aaf94ac8997",
+    "geometryChinese": "d0195136e29b4ca6aea6f413972c5a56",
+    "earlyEditorFullheight": "0d7f4754fc2c4649a25b31e15e2451f7"
+  },
+  "limits": [
+    "No claim of every historical frame pixel review or every prototype path execution.",
+    "No normal cookie/WebSocket collaboration verification; same-host PAT test access.",
+    "No production accessibility or implemented-site parity claim.",
+    "No claim that native initial display is immediate or always correctly typeset before settling.",
+    "Existing SVG-export-only font serialization defect remains; diagnostics are not native acceptance."
+  ],
+  "historicalSourceRevision": 2242,
+  "currentRepair": {
+    "sourceRevision": 2244,
+    "nativeAffectedBoardCount": 54,
+    "nativeVisualStatus": "pending",
+    "generalAdditionalPageCount": 227,
+    "generalAdditionalPagePasses": 0,
+    "generalAdditionalPageStatus": "pending; harness-blocked attempts are not native crash findings"
+  }
+}

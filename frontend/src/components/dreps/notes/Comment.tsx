@@ -1,5 +1,7 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import { DateValue } from '@/components/formatting/Values';
+import React, { useEffect, useState } from 'react';
+import { summarizeReactions } from '@/lib/reactions';
 import { Typography } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -9,9 +11,8 @@ import { postAddComment } from '@/services/requests/postAddComment';
 import { convertString } from '@/lib';
 import { postRemoveReaction } from '@/services/requests/postRemoveReaction';
 import { postAddReaction } from '@/services/requests/postAddReaction';
-import { processContent } from '@/lib/ContentProcessor/processContent';
 import MarkdownEditor from '@/components/atoms/MarkdownEditor';
-import DisplayParsedContent from '@/components/atoms/DisplayParsedContent';
+import UserMarkdown from '@/components/atoms/UserMarkdown';
 
 type CommentProps = {
   parentNoteId: number;
@@ -35,16 +36,36 @@ const Comment: React.FC<CommentProps> = ({
   latestComment,
 }) => {
   const [isReplying, setIsReplying] = useState(false);
-  const [userCommentReactions, setUserReactions] = useState({});
-  const [reactionCommentCounts, setReactionCounts] = useState({});
-  const [isHighlighted, setIsHighlighted] = useState(false);
+  const [userCommentReactions, setUserReactions] = useState(
+    () => summarizeReactions(comment.reactions, currentVoter).mine,
+  );
+  const [reactionCommentCounts, setReactionCounts] = useState<
+    Record<string, number>
+  >(() => summarizeReactions(comment.reactions, currentVoter).counts);
+  // Re-sync the optimistic reaction state when the server data or voter changes.
+  const [reactionSource, setReactionSource] = useState({
+    reactions: comment.reactions,
+    voter: currentVoter,
+  });
+  if (
+    reactionSource.reactions !== comment.reactions ||
+    reactionSource.voter !== currentVoter
+  ) {
+    const { mine, counts } = summarizeReactions(
+      comment.reactions,
+      currentVoter,
+    );
+    setReactionSource({ reactions: comment.reactions, voter: currentVoter });
+    setUserReactions(mine);
+    setReactionCounts(counts);
+  }
+  // currentLatestComment starts as latestComment and is only ever cleared.
+  const [isHighlighted, setIsHighlighted] = useState(!!latestComment);
   const [currentLatestComment, setCurrentLatestComment] =
     useState(latestComment);
-  const [commentContent, setCommentContent] = useState(null);
 
   useEffect(() => {
     if (currentLatestComment) {
-      setIsHighlighted(true);
       const timer = setTimeout(() => {
         setIsHighlighted(false);
         setCurrentLatestComment(null);
@@ -71,34 +92,6 @@ const Comment: React.FC<CommentProps> = ({
   });
 
   type InputType = z.infer<typeof FormSchema>;
-
-  useEffect(() => {
-    const updatedUserReactions = comment.reactions.reduce((acc, reaction) => {
-      if (reaction.voter === currentVoter) {
-        acc[reaction.type] = true;
-      }
-      return acc;
-    }, {});
-    setUserReactions(updatedUserReactions);
-    const initialReactionsCount = {
-      like: comment.reactions.filter((reaction) => reaction.type === 'like')
-        .length,
-      thumbsup: comment.reactions.filter(
-        (reaction) => reaction.type === 'thumbsup',
-      ).length,
-      thumbsdown: comment.reactions.filter(
-        (reaction) => reaction.type === 'thumbsdown',
-      ).length,
-      rocket: comment.reactions.filter((reaction) => reaction.type === 'rocket')
-        .length,
-    };
-    setReactionCounts(initialReactionsCount);
-  }, [comment.reactions, currentVoter]);
-
-  useEffect(() => {
-    const content = () => processContent(comment.content);
-    setCommentContent(content);
-  }, [comment.content]);
 
   const reactionIcons = {
     like: '/svgs/reactions/heart.svg',
@@ -186,18 +179,24 @@ const Comment: React.FC<CommentProps> = ({
       }`}
     >
       <div className="flex items-center gap-4">
-        <Typography className="font-bold underline" variant="subtitle1">
+        <Typography
+          className="font-bold underline"
+          component="p"
+          variant="subtitle1"
+        >
           {convertString(comment.voter, true)}
         </Typography>
         <div className="bg-extra_gray flex items-center gap-2 rounded px-2">
           <p className="text-sm">Posted:</p>
           <p className="text-sm">
-            {new Date(comment?.createdAt).toDateString()}
+            <DateValue value={comment?.createdAt} />
           </p>
         </div>
       </div>
 
-      {!!commentContent && <DisplayParsedContent content={commentContent} />}
+      {typeof comment.content === 'string' && comment.content && (
+        <UserMarkdown source={comment.content} uploads={comment.uploads} />
+      )}
 
       <div className="flex flex-col justify-start gap-3 md:flex-row md:gap-5">
         {!isReplying && (

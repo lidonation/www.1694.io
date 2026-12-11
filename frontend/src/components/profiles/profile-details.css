@@ -1,0 +1,9 @@
+@media (min-width: 96rem) {
+  .profile-side-cards[data-measured] {
+    grid-auto-rows: 1px;
+    row-gap: 0;
+  }
+  .profile-side-cards[data-measured] > * {
+    align-self: start;
+  }
+}
