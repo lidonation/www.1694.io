@@ -11,16 +11,24 @@ import { canonicalClaimDrep } from 'src/drep/claim-proof';
 const decode = (hex: string): unknown => {
   const values: unknown[] = cbor.decodeAllSync(Buffer.from(hex, 'hex'), {
     preferMap: true,
+    preventDuplicateKeys: true,
+    max_depth: 12,
   });
   if (values.length !== 1) throw new Error('Invalid COSE');
   return values[0];
 };
-export async function verifyGovtoolProof(input: {
-  identifier: string;
+
+/**
+ * Verify a CIP-30 signData result: an Ed25519 COSE_Key whose hash is `keyHash`
+ * and an unhashed COSE_Sign1 over `message` whose protected header names one of
+ * `addresses`.
+ */
+export async function verifyCoseSign1(input: {
   key: string;
   signature: string;
   message: string;
-  networkId?: number;
+  keyHash: string | undefined;
+  addresses: readonly Buffer[];
 }) {
   const key = decode(input.key);
   const cose = decode(input.signature);
@@ -31,25 +39,11 @@ export async function verifyGovtoolProof(input: {
     key.get(-1) !== 6
   )
     throw new Error('Invalid key');
-  const bytes = key.get(-2);
+  const bytes: unknown = key.get(-2);
   if (!Buffer.isBuffer(bytes) || bytes.length !== 32)
     throw new Error('Invalid key');
   const publicKey = PublicKey.from_bytes(bytes);
-  const isDrep = input.identifier.startsWith('drep');
-  const identifierBytes = isDrep
-    ? Buffer.from(
-        bech32.fromWords(
-          bech32.decode(canonicalClaimDrep(input.identifier)).words,
-        ),
-      )
-    : Buffer.from(Address.from_bech32(input.identifier).to_bytes());
-  const hash = isDrep
-    ? identifierBytes.toString('hex')
-    : RewardAddress.from_address(Address.from_bech32(input.identifier))
-        ?.payment_cred()
-        .to_keyhash()
-        ?.to_hex();
-  if (hash !== publicKey.hash().to_hex()) throw new Error('Wrong key');
+  if (input.keyHash !== publicKey.hash().to_hex()) throw new Error('Wrong key');
   if (!Array.isArray(cose) || cose.length !== 4)
     throw new Error('Invalid signature');
   const [headerBytes, unprotected, payload, signature] = cose as unknown[];
@@ -66,23 +60,10 @@ export async function verifyGovtoolProof(input: {
   const header = decode(headerBytes.toString('hex'));
   if (!(header instanceof Map) || header.get(1) !== -8)
     throw new Error('Invalid header');
-  const address = header.get('address');
+  const address: unknown = header.get('address');
   if (
     !Buffer.isBuffer(address) ||
-    !(
-      address.equals(identifierBytes) ||
-      (isDrep &&
-        (address.equals(
-          Buffer.concat([Buffer.from([0x22]), identifierBytes]),
-        ) ||
-          (input.networkId !== undefined &&
-            address.equals(
-              Buffer.concat([
-                Buffer.from([0x60 | input.networkId]),
-                identifierBytes,
-              ]),
-            ))))
-    )
+    !input.addresses.some((candidate) => address.equals(candidate))
   )
     throw new Error('Wrong address');
   const signedBytes = await cbor.encodeAsync([
@@ -93,4 +74,36 @@ export async function verifyGovtoolProof(input: {
   ]);
   if (!publicKey.verify(signedBytes, Ed25519Signature.from_bytes(signature)))
     throw new Error('Invalid signature');
+}
+
+export async function verifyGovtoolProof(input: {
+  identifier: string;
+  key: string;
+  signature: string;
+  message: string;
+  networkId?: number;
+}) {
+  const isDrep = input.identifier.startsWith('drep');
+  const identifierBytes = isDrep
+    ? Buffer.from(
+        bech32.fromWords(
+          bech32.decode(canonicalClaimDrep(input.identifier)).words,
+        ),
+      )
+    : Buffer.from(Address.from_bech32(input.identifier).to_bytes());
+  const keyHash = isDrep
+    ? identifierBytes.toString('hex')
+    : RewardAddress.from_address(Address.from_bech32(input.identifier))
+        ?.payment_cred()
+        .to_keyhash()
+        ?.to_hex();
+  const addresses = [identifierBytes];
+  if (isDrep) {
+    addresses.push(Buffer.concat([Buffer.from([0x22]), identifierBytes]));
+    if (input.networkId !== undefined)
+      addresses.push(
+        Buffer.concat([Buffer.from([0x60 | input.networkId]), identifierBytes]),
+      );
+  }
+  await verifyCoseSign1({ ...input, keyHash, addresses });
 }

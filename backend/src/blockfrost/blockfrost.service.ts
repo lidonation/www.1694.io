@@ -385,6 +385,15 @@ export class BlockfrostService {
     });
   }
 
+  async getNativeScript(scriptHash: string): Promise<unknown> {
+    if (!/^[0-9a-f]{56}$/.test(scriptHash))
+      throw new HttpException('Invalid script hash', 400);
+    return this.request<unknown>({
+      method: 'GET',
+      endpoint: `/scripts/${scriptHash}/json`,
+    });
+  }
+
   async getAddressesRelatedToStakeAddress(stakeAddress: string) {
     return this.request({
       method: 'GET',

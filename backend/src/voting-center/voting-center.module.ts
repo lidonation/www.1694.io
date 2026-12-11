@@ -22,6 +22,9 @@ import { DelegatorRecordController } from './delegator-record.controller';
 import { DelegatorRecordService } from './delegator-record.service';
 import { RoleVoteController } from './role-votes/role-vote.controller';
 import { RoleVoteService } from './role-votes/role-vote.service';
+import { TeamDraftStore } from './team/team-draft.store';
+import { TeamMembershipService } from './team/team-membership.service';
+import { VotingCenterTeamController } from './team/team.controller';
 
 @Module({
   imports: [
@@ -44,6 +47,7 @@ import { RoleVoteService } from './role-votes/role-vote.service';
     DrepBatchController,
     DrepReplyController,
     RoleVoteController,
+    VotingCenterTeamController,
   ],
   providers: [
     BallotService,
@@ -52,6 +56,8 @@ import { RoleVoteService } from './role-votes/role-vote.service';
     DelegatorRecordService,
     DrepReplyService,
     RoleVoteService,
+    TeamDraftStore,
+    TeamMembershipService,
   ],
 })
 export class VotingCenterModule {}
