@@ -5348,7 +5348,7 @@
       "expiredBody": "Kehren Sie zum Stimmzettel zurück und erstellen Sie neue Transaktionen.",
       "littleTime": "Wenig Zeit übrig",
       "littleTimeBody": "Signieren und senden Sie vor Ablauf der ersten Transaktion.",
-      "progress": "{signed} von {total} Transaktionen signiert",
+      "progress": "{signed} von {total, plural, one {# Transaktion} other {# Transaktionen}} signiert",
       "verifying": "Signatur wird geprüft…",
       "sending": "Ihre Transaktionen werden gesendet…",
       "sent": "Ihre Transaktionen wurden gesendet.",
