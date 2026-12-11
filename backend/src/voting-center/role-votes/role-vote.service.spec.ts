@@ -94,15 +94,44 @@ const store = {
       return Promise.resolve(true);
     },
   ),
-  beginSubmission: vi.fn((_identity: unknown, hash: string, slot: number) => {
-    const row = rows.get(hash);
-    if (Number(row.expires_slot) <= slot)
-      return Promise.reject(
-        new HttpException({ code: 'fee_transaction_expired' }, 409),
-      );
-    row.state = 'pending';
-    return Promise.resolve('started');
-  }),
+  roleBatch: vi.fn((identity: GovernanceIdentity, id: string) =>
+    Promise.resolve(
+      [...rows.entries()]
+        .filter(
+          ([, row]) =>
+            row.role === identity.role &&
+            row.credential === identity.credential &&
+            row.role_batch_id === id,
+        )
+        .map(([tx_hash, row]) => ({ ...row, tx_hash })),
+    ),
+  ),
+  beginSubmission: vi.fn(
+    (
+      _identity: unknown,
+      hash: string,
+      slot: number,
+      batch?: { id: string; hashes: string[] },
+    ) => {
+      const row = rows.get(hash);
+      if (Number(row.expires_slot) <= slot)
+        return Promise.reject(
+          new HttpException({ code: 'fee_transaction_expired' }, 409),
+        );
+      if (row.mode === 'sponsored' && row.offline_signer) {
+        if (!batch || row.role_batch_id !== batch.id)
+          return Promise.reject(
+            new HttpException({ code: 'role_vote_batch_required' }, 409),
+          );
+        if (batch.hashes.some((tx) => !rows.get(tx)?.offline_witness))
+          return Promise.reject(
+            new HttpException({ code: 'role_signature_required' }, 409),
+          );
+      }
+      row.state = 'pending';
+      return Promise.resolve('started');
+    },
+  ),
   advance: vi.fn((hash: string, state: FeeRow['state']) => {
     rows.get(hash).state = state;
     return Promise.resolve();
@@ -134,8 +163,10 @@ const store = {
           platform_key: platformKey ?? null,
           offline_signer: draft.offlineSigner,
           offline_witness: null,
+          role_batch_id: 'test-batch',
+          role_batch_size: drafts.length,
         });
-      return Promise.resolve();
+      return Promise.resolve('test-batch');
     },
   ),
 };
@@ -534,7 +565,14 @@ describe('signing and sending', () => {
       credential: pool.credential,
       ...signerOutput(poolKey, kept.txHash),
     });
-    expect(result.state).toBe('submitted');
+    expect(result.state).toBe('ready');
+    expect(chain.submitTransaction).not.toHaveBeenCalled();
+    await expect(fees.send(pool, kept.txHash)).rejects.toMatchObject({
+      response: { code: 'role_vote_batch_required' },
+    });
+    await expect(
+      service.sendBatch(request, 'test-batch'),
+    ).resolves.toMatchObject({ transactions: [{ state: 'submitted' }] });
     expect(chain.submitTransaction).toHaveBeenCalledTimes(1);
     const sent = C.FixedTransaction.from_hex(
       chain.submitTransaction.mock.calls[0][0] as string,
@@ -573,7 +611,8 @@ describe('signing and sending', () => {
         method: 'cardano-cli',
         witness: file,
       }),
-    ).resolves.toMatchObject({ state: 'submitted' });
+    ).resolves.toMatchObject({ state: 'ready' });
+    expect(chain.submitTransaction).not.toHaveBeenCalled();
   });
 
   it('refuses another key or another hash, keeps nothing and sends nothing', async () => {

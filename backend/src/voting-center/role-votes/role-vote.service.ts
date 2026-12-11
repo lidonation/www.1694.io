@@ -296,7 +296,7 @@ export class RoleVoteService {
       for (let i = 0; i < inputs.len(); i++) used.add(inputRef(inputs.get(i)));
       return { draft, ttl };
     });
-    await prepared.keepHeld(drafts.map(({ draft }) => draft));
+    const batchId = await prepared.keepHeld(drafts.map(({ draft }) => draft));
     const transactions = drafts.map(({ draft, ttl }) =>
       describeKept(
         role,
@@ -313,6 +313,7 @@ export class RoleVoteService {
       ),
     );
     return {
+      batchId,
       transactions: transactions.map((tx, i) => {
         const surveys = new Map(
           groups[i].votes.map((vote) => [vote.action, surveyReview(vote)]),
@@ -351,9 +352,8 @@ export class RoleVoteService {
   }
 
   /**
-   * Checks the signature against the kept body and the role's key, keeps it,
-   * and sends at once when nothing else is needed. A wallet-paid vote is sent
-   * by `POST /voting-center/fees/submit` with the wallet's witnesses.
+   * Verification keeps the proof but never broadcasts. The batch endpoint is
+   * the only way to submit a sponsored role vote.
    */
   async sign(request: Request, txHash: string, input: RoleVoteSignature) {
     const { role, identity } = await this.voter(request, input.credential);
@@ -371,11 +371,42 @@ export class RoleVoteService {
     ).to_hex();
     if (!row.offline_witness)
       await this.fees.keepOfflineWitness(identity, txHash, witness);
-    const signed = await this.kept(identity, txHash);
-    if (stateOf(signed, tip) === 'ready') {
-      const { state } = await this.fees.send(identity, txHash);
-      return describeKept(role, { ...signed, state }, tip);
+    return describeKept(role, await this.kept(identity, txHash), tip);
+  }
+
+  async batch(request: Request, id: string) {
+    const { role, identity } = await this.voter(request);
+    const [rows, tip] = await Promise.all([
+      this.fees.roleBatch(identity, id),
+      this.fees.currentTip(),
+    ]);
+    if (!rows.length) return feeError('fee_transaction_not_found', 404);
+    if (rows.length !== rows[0].role_batch_size)
+      return feeError('role_vote_plan_changed', 409);
+    return {
+      batchId: id,
+      transactions: rows.map((row) => describeKept(role, row, tip)),
+    };
+  }
+
+  async sendBatch(request: Request, id: string) {
+    const { role, identity } = await this.voter(request);
+    const rows = await this.fees.roleBatch(identity, id);
+    if (!rows.length) return feeError('fee_transaction_not_found', 404);
+    if (rows.length !== rows[0].role_batch_size)
+      return feeError('role_vote_plan_changed', 409);
+    if (rows.some((row) => row.mode !== 'sponsored'))
+      return feeError('invalid_wallet_witness', 409);
+    const hashes = rows.map((row) => row.tx_hash);
+    const tip = await this.fees.currentTip();
+    const transactions = [];
+    for (const row of rows) {
+      const { state } = await this.fees.send(identity, row.tx_hash, undefined, {
+        id,
+        hashes,
+      });
+      transactions.push(describeKept(role, { ...row, state }, tip));
     }
-    return describeKept(role, signed, tip);
+    return { batchId: id, transactions };
   }
 }

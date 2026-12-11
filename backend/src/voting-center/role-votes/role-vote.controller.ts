@@ -4,6 +4,7 @@ import {
   Get,
   Header,
   Param,
+  ParseUUIDPipe,
   Post,
   Req,
   Res,
@@ -51,6 +52,18 @@ export class RoleVoteController {
   @Header('Cache-Control', 'no-store')
   list(@Req() request: Request) {
     return this.votes.list(request);
+  }
+
+  @Get('batches/:id')
+  @Header('Cache-Control', 'no-store')
+  batch(@Req() request: Request, @Param('id', ParseUUIDPipe) id: string) {
+    return this.votes.batch(request, id);
+  }
+
+  @Post('batches/:id/send')
+  @Header('Cache-Control', 'no-store')
+  sendBatch(@Req() request: Request, @Param('id', ParseUUIDPipe) id: string) {
+    return this.votes.sendBatch(request, id);
   }
 
   @Get(':txHash')
