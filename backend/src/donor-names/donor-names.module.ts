@@ -1,11 +1,12 @@
 import { MiddlewareConsumer, Module, type NestModule } from '@nestjs/common';
 import type { Request, Response, NextFunction } from 'express';
 import { AuthModule } from '../auth/auth.module';
+import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { DonorNamesController } from './donor-names.controller';
 import { DonorNamesService } from './donor-names.service';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, BlockfrostModule],
   controllers: [DonorNamesController],
   providers: [DonorNamesService],
 })

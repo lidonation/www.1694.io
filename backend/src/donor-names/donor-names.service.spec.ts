@@ -80,3 +80,62 @@ describe('donor naming contract', () => {
       ).toBe(false);
   });
 });
+
+import { vi } from 'vitest';
+import { ConfigService } from '@nestjs/config';
+import type { DataSource } from 'typeorm';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { CardanoSignerService } from '../auth/cardano-signer.service';
+import { DonorNamesService } from './donor-names.service';
+
+vi.mock('../common/profile-owner', () => ({
+  ownedProfileIds: () => Promise.resolve([7]),
+}));
+vi.mock('../drep/gateway-drep-names', () => ({
+  gatewayDrepNames: (_chain: unknown, ids: string[]) =>
+    Promise.resolve(
+      new Map(ids.map((id) => [id, id === 'drep1named' ? 'Named DRep' : null])),
+    ),
+}));
+
+describe('donor name sources', () => {
+  const service = (rows: unknown[]) =>
+    new DonorNamesService(
+      { query: () => Promise.resolve(rows) } as unknown as DataSource,
+      new ConfigService({ CARDANO_NETWORK: 'preview' }),
+      {} as CardanoSignerService,
+      {} as BlockfrostService,
+    );
+  const session = { stakeKey: 'stake_test1u', sessionId: 's' };
+
+  it('names a claimed DRep profile from its on-chain metadata, falling back to its ID', async () => {
+    const names = await service([
+      {
+        drepProfileId: 7,
+        entityId: null,
+        id: 'drep1named',
+        name: 'drep1named',
+        slug: null,
+      },
+      {
+        drepProfileId: 8,
+        entityId: null,
+        id: 'drep1plain',
+        name: 'drep1plain',
+        slug: null,
+      },
+      {
+        drepProfileId: null,
+        entityId: 'e1',
+        id: 'e1',
+        name: 'Entity Name',
+        slug: 'entity',
+      },
+    ]).names(session);
+    expect(names.map((n) => n.name)).toEqual([
+      'Named DRep',
+      'drep1plain',
+      'Entity Name',
+    ]);
+  });
+});
