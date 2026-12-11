@@ -1,0 +1,231 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { expect, test, vi } from 'vitest';
+import { RoleSigning } from '@/components/votingCenter/RoleSigning';
+import type {
+  SigningActions,
+  SigningLoad,
+  SigningTransaction,
+} from '@/components/votingCenter/roleSigning.types';
+import en from '../../../../messages/en.json';
+
+const signature = 'a'.repeat(128);
+const publicKey = 'b'.repeat(64);
+function transaction(
+  n: number,
+  patch: Partial<SigningTransaction> = {},
+): SigningTransaction {
+  const txHash = n.toString(16).padStart(64, '0');
+  return {
+    txHash,
+    expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+    feeLovelace: '200000',
+    votes: [{ action: `${txHash}#0`, choice: 'yes', title: `Proposal ${n}` }],
+    state: 'awaiting_signature',
+    file: {
+      name: `vote-${n}.json`,
+      envelope: { type: 'Tx ConwayEra', description: '', cborHex: '00' },
+    },
+    commands: {
+      sign: `cardano-signer sign --data-hex ${txHash}`,
+      txid: `cardano-cli conway transaction txid --tx-file vote-${n}.json`,
+      witness: `cardano-cli conway transaction witness --tx-body-file vote-${n}.json`,
+    },
+    ...patch,
+  };
+}
+function show(load: SigningLoad, overrides: Partial<SigningActions> = {}) {
+  const actions = {
+    verify: vi.fn().mockResolvedValue(undefined),
+    send: vi.fn().mockResolvedValue(undefined),
+    ...overrides,
+  };
+  render(
+    <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <RoleSigning load={load} actions={actions} />
+    </NextIntlClientProvider>,
+  );
+  return actions;
+}
+function loaded(
+  transactions: SigningTransaction[],
+  reopened = false,
+): SigningLoad {
+  return { state: 'loaded', batch: { id: 'one', transactions, reopened } };
+}
+function paste(index: number) {
+  const section = screen
+    .getAllByRole('heading', { name: /^Transaction \d+ of/ })
+    [index].closest('section')!;
+  const card = within(section);
+  fireEvent.change(card.getByLabelText('Signature'), {
+    target: { value: signature },
+  });
+  fireEvent.change(card.getByLabelText('Public key'), {
+    target: { value: publicKey },
+  });
+  fireEvent.click(card.getByRole('button', { name: 'Check signature' }));
+}
+
+test('shows the signed intent and the tools to recompute the hash', () => {
+  const tx = transaction(1);
+  show(loaded([tx]));
+  expect(screen.getByText(tx.txHash)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Proposal 1' })).toBeVisible();
+  expect(screen.getByText(/· Yes/)).toBeVisible();
+  expect(screen.getByText(tx.commands.txid)).toBeVisible();
+  expect(screen.getByText(tx.commands.sign)).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Download transaction file' }),
+  ).toHaveAttribute('download', tx.file.name);
+  expect(
+    screen.queryByRole('button', { name: 'Sign with your browser wallet' }),
+  ).not.toBeInTheDocument();
+});
+
+test('gates one batch send on all verifications; shows sending and sent', async () => {
+  const first = transaction(1);
+  const second = transaction(2);
+  let finish!: () => void;
+  const send = vi.fn(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const actions = show(loaded([first, second]), { send });
+  const button = screen.getByRole('button', {
+    name: 'Send signed transactions',
+  });
+  expect(button).toBeDisabled();
+  paste(0);
+  await screen.findByText('1 of 2 transactions signed');
+  expect(actions.verify).toHaveBeenCalledWith('one', first.txHash, {
+    method: 'cardano-signer',
+    signature,
+    publicKey,
+  });
+  expect(button).toBeDisabled();
+  expect(send).not.toHaveBeenCalled();
+  paste(1);
+  await screen.findByText('2 of 2 transactions signed');
+  expect(send).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  expect(send).toHaveBeenCalledExactlyOnceWith('one');
+  expect(screen.getByText('Sending your transactions…')).toBeVisible();
+  await act(async () => finish());
+  expect(screen.getByText('Your transactions were sent.')).toBeVisible();
+});
+
+test('a wrong key leaves the transaction unsigned', async () => {
+  const send = vi.fn();
+  show(loaded([transaction(1)]), {
+    verify: vi.fn().mockRejectedValue(new Error('signed_with_another_key')),
+    send,
+  });
+  paste(0);
+  expect(await screen.findByText(/uses a different key/)).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Send signed transactions' }),
+  ).toBeDisabled();
+  expect(send).not.toHaveBeenCalled();
+});
+
+test('checks a witness upload and only offers the wallet when supplied', async () => {
+  const tx = transaction(1);
+  const actions = show(loaded([tx]));
+  fireEvent.click(screen.getByText('Other ways to sign'));
+  expect(
+    screen.queryByRole('button', { name: 'Sign with your browser wallet' }),
+  ).not.toBeInTheDocument();
+  const file = new File(['abcd'], 'vote.witness');
+  Object.defineProperty(file, 'text', { value: async () => 'abcd' });
+  fireEvent.change(screen.getByLabelText('Witness file'), {
+    target: { files: [file] },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Check witness' }));
+  await screen.findByText('1 of 1 transactions signed');
+  expect(actions.verify).toHaveBeenCalledWith('one', tx.txHash, {
+    method: 'cardano-cli',
+    witness: 'abcd',
+  });
+});
+
+test('wallet proof cannot bypass the verifier', async () => {
+  const tx = transaction(1);
+  const signWithWallet = vi.fn().mockResolvedValue('abcd');
+  const verify = vi
+    .fn()
+    .mockRejectedValue(new Error('signed_with_another_key'));
+  show(loaded([tx]), { signWithWallet, verify });
+  fireEvent.click(screen.getByText('Other ways to sign'));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Sign with your browser wallet' }),
+  );
+  expect(await screen.findByText(/uses a different key/)).toBeVisible();
+  expect(signWithWallet).toHaveBeenCalledWith(tx);
+  expect(verify).toHaveBeenCalledWith('one', tx.txHash, {
+    method: 'wallet',
+    witness: 'abcd',
+  });
+});
+
+test('uses kept signatures on reopen', () => {
+  show(loaded([transaction(1, { state: 'ready' }), transaction(2)], true));
+  expect(
+    screen.getByText('Continue signing where you left off.'),
+  ).toBeVisible();
+  expect(screen.getByText('1 of 2 transactions signed')).toBeVisible();
+  expect(screen.getAllByLabelText('Signature')).toHaveLength(1);
+});
+
+test.each([
+  ['little time', 10 * 60_000, 'Little time left', false],
+  ['expired', -1000, 'These transactions expired', true],
+])(
+  'shows %s without allowing an expired batch to send',
+  (_, offset, message, disabled) => {
+    show(
+      loaded([
+        transaction(1, {
+          state: 'ready',
+          expiresAt: new Date(Date.now() + offset).toISOString(),
+        }),
+      ]),
+    );
+    expect(screen.getByText(message)).toBeVisible();
+    const button = screen.getByRole('button', {
+      name: 'Send signed transactions',
+    });
+    if (disabled) expect(button).toBeDisabled();
+    else expect(button).toBeEnabled();
+  },
+);
+
+test.each([
+  ['submitted', 'Your transactions were sent.'],
+  ['confirmed', 'All transactions are on chain.'],
+] as const)('shows server state %s', (state, message) => {
+  show(loaded([transaction(1, { state })]));
+  expect(screen.getByText(message)).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Send signed transactions' }),
+  ).not.toBeInTheDocument();
+});
+
+test.each([
+  ['loading', 'Loading the transactions…'],
+  ['locked', 'Open in another tab'],
+] as const)('shows %s with no signing controls', (state, message) => {
+  show({ state });
+  expect(screen.getByText(message)).toBeVisible();
+  expect(screen.queryByLabelText('Signature')).not.toBeInTheDocument();
+});
+
+test('offers to retry a load failure', () => {
+  const retry = vi.fn();
+  show({ state: 'failed', retry });
+  expect(screen.getByText('Could not load the transactions')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(retry).toHaveBeenCalledOnce();
+});
