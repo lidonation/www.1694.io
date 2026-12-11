@@ -5356,6 +5356,15 @@
       "noChoice": "Hakuna chaguo",
       "review": "Kagua karatasi ya kura"
     },
+    "rolePayment": {
+      "connect": "Unganisha pochi",
+      "walletRequired": "Haipatikani bila pochi ya kivinjari iliyounganishwa. Ufunguo wa kupiga kura unasaini kura, si ada.",
+      "connectionFailed": "Imeshindikana kuunganisha pochi. Jaribu tena.",
+      "sponsoredCount": "Muamala unaofadhiliwa wa {next} kati ya {limit} kwa kitambulisho hiki cha kupiga kura.",
+      "estimate": "Takriban {amount} kutoka kwa pochi iliyounganishwa, {address}. Pochi inasaini malipo ya ada katika kivinjari hiki.",
+      "awaitingWallet": "Sahihi ya kupiga kura imethibitishwa. Inasubiri pochi ya malipo.",
+      "sign": "Saini malipo kwa pochi yako"
+    },
     "roleSigning": {
       "title": "Saini kura zako",
       "loading": "Inapakia miamala…",

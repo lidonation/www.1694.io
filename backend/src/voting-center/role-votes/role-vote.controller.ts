@@ -44,6 +44,12 @@ export class RoleVoteController {
     return this.votes.eligibility(request, action);
   }
 
+  @Get('sponsorship')
+  @Header('Cache-Control', 'no-store')
+  sponsorship(@Req() request: Request) {
+    return this.votes.sponsorship(request);
+  }
+
   @Post('plan')
   @Header('Cache-Control', 'no-store')
   plan(

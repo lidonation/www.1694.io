@@ -52,9 +52,18 @@ const cardanoCliWitness = z.strictObject({
   method: z.literal('cardano-cli'),
   witness: z.string().min(1).max(4096),
 });
+const paymentWalletSignature = z.strictObject({
+  ...signer,
+  method: z.literal('payment-wallet'),
+  witness: z
+    .string()
+    .max(65536)
+    .regex(/^(?:[0-9a-f]{2})+$/i),
+});
 export const roleVoteSignatureRequest = z.discriminatedUnion('method', [
   cardanoSignerSignature,
   cardanoCliWitness,
+  paymentWalletSignature,
 ]);
 
 export type RoleVotePlanRequest = z.infer<typeof roleVotePlanRequest>;
@@ -103,6 +112,7 @@ export interface RoleVoteTransaction {
   state: RoleVoteState;
   mode: 'sponsored' | 'self-pay';
   feeLovelace: string;
+  walletRequired: boolean;
   expiresSlot: number;
   expiresAt: string;
   votes: {

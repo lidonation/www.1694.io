@@ -263,6 +263,14 @@ export class VotingCenterFeesService {
     return this.store.keepWitness(identity, txHash, witness);
   }
 
+  keepWalletWitness(
+    identity: GovernanceIdentity,
+    txHash: string,
+    witness: string,
+  ) {
+    return this.store.keepWalletWitness(identity, txHash, witness);
+  }
+
   private async verifyFunding(
     draft: FeeDraft & { feeInputs: string[] },
     candidates: C.TransactionUnspentOutput[],
@@ -343,12 +351,21 @@ export class VotingCenterFeesService {
       return feeError('transaction_body_changed');
     if (row.offline_signer && !row.offline_witness)
       return feeError('role_signature_required', 409);
-    if (row.wallet_signers.length || walletCbor !== undefined) {
-      if (walletCbor === undefined) return feeError('invalid_wallet_witness');
+    if (
+      row.offline_signer &&
+      (!roleBatch || row.role_batch_id !== roleBatch.id)
+    )
+      return feeError('role_vote_batch_required', 409);
+    const paymentWitness = row.offline_signer ? row.wallet_witness : walletCbor;
+    if (
+      row.wallet_signers.length ||
+      (paymentWitness !== undefined && paymentWitness !== null)
+    ) {
+      if (!paymentWitness) return feeError('invalid_wallet_witness', 409);
       for (const witness of verifyWalletWitnesses(
         tx,
         row.wallet_signers,
-        walletCbor,
+        paymentWitness,
       ))
         tx.add_vkey_witness(witness);
     }

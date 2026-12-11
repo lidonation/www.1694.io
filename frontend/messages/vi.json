@@ -5356,6 +5356,15 @@
       "noChoice": "Chưa chọn",
       "review": "Xem lại lá phiếu"
     },
+    "rolePayment": {
+      "connect": "Kết nối ví",
+      "walletRequired": "Không khả dụng khi chưa kết nối ví trình duyệt. Khóa biểu quyết ký phiếu, không ký trả phí.",
+      "connectionFailed": "Không thể kết nối ví. Hãy thử lại.",
+      "sponsoredCount": "Giao dịch được tài trợ {next} trên {limit} cho thông tin xác thực biểu quyết này.",
+      "estimate": "Khoảng {amount} từ ví đã kết nối, {address}. Ví ký trả phí trong trình duyệt này.",
+      "awaitingWallet": "Đã xác minh chữ ký biểu quyết. Đang chờ ví thanh toán.",
+      "sign": "Ký thanh toán bằng ví"
+    },
     "roleSigning": {
       "title": "Ký phiếu biểu quyết",
       "loading": "Đang tải các giao dịch…",
