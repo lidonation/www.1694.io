@@ -164,7 +164,9 @@ export class ProposalsService {
       txHash: action.tx_hash,
       certIndex: action.cert_index,
       governanceType: action.governance_type,
-      governanceDescription: await this.gateway.description(action),
+      governanceDescription: await this.gateway
+        .description(action)
+        .catch(() => null),
       depositLovelace: action.deposit,
       returnStakeAddress: action.return_address,
       ratifiedEpoch: action.ratified_epoch,

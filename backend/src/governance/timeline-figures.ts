@@ -17,6 +17,14 @@ const PAGE = 100;
 const MAX_PAGES = 50;
 /** A held answer is re-read after this, so a new vote shows within a minute. */
 export const FIGURES_HOLD_MS = 60_000;
+/** Offset paging has no pinned view, so a vote landing mid-walk restarts that choice. */
+const RECORD_READS = 3;
+
+class RecordChanged extends Error {
+  constructor() {
+    super('DRep voting record changed while it was read');
+  }
+}
 
 const count = z.number().int().nonnegative();
 const castRow = z.object({
@@ -72,15 +80,28 @@ async function castVotes(
       slot = answer.slot;
       updatedAt = answer.updated_at;
     }
-    if (page > 0 && data.total_items !== total)
-      throw new Error('DRep voting record changed while it was read');
+    if (page > 0 && data.total_items !== total) throw new RecordChanged();
     total = data.total_items;
     rows.push(...data.rows);
     if (rows.length >= total || data.rows.length < PAGE) break;
   }
-  if (rows.length !== total)
-    throw new Error('DRep voting record changed while it was read');
+  if (rows.length !== total) throw new RecordChanged();
   return { rows, slot, updatedAt };
+}
+
+async function stableCastVotes(
+  chain: BlockfrostService,
+  drepId: string,
+  vote: 'yes' | 'no' | 'abstain',
+) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await castVotes(chain, drepId, vote);
+    } catch (error) {
+      if (!(error instanceof RecordChanged) || attempt === RECORD_READS)
+        throw error;
+    }
+  }
 }
 
 /**
@@ -118,7 +139,7 @@ export async function loadTimelineFigures(
       try {
         reads = await Promise.all(
           (['yes', 'no', 'abstain'] as const).map((vote) =>
-            castVotes(chain, voterId, vote),
+            stableCastVotes(chain, voterId, vote),
           ),
         );
       } catch (error) {

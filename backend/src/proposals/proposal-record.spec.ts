@@ -168,6 +168,15 @@ describe('canonical action detail from the gateway (#372)', () => {
     );
   });
 
+  it('keeps the action page when its on-chain body cannot be read', async () => {
+    const { service, gateway } = setup();
+    gateway.description.mockRejectedValueOnce(new Error('socket hang up'));
+    await expect(service.getProposalById(id)).resolves.toMatchObject({
+      id,
+      governanceDescription: null,
+    });
+  });
+
   it('accepts the CIP-129 ID', async () => {
     const { service } = setup();
     await expect(service.getProposalById(id)).resolves.toMatchObject({

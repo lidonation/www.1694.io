@@ -188,6 +188,21 @@ describe('hourly DRep vote notifications from the gateway', () => {
     expect(synctime.updateSyncTime).toHaveBeenCalledWith(new Date(iso(5)));
   });
 
+  it('skips a malformed vote row and still notifies the valid ones', async () => {
+    const { service, notifications, synctime } = fixture({
+      '': envelope([
+        { ...vote(drep('b'), 'd', 3), proposal_cert_index: '0' },
+        vote(drep('a'), 'c', 5, 'no'),
+      ]),
+    });
+    await service.processVoteNotifications();
+    const recipients = notifications.createNotification.mock.calls.map(
+      ([value]) => (value as { recipient: number }).recipient,
+    );
+    expect(recipients).toEqual([1]);
+    expect(synctime.updateSyncTime).toHaveBeenCalledWith(new Date(iso(5)));
+  });
+
   it('skips the DRep itself and signers inactive for two weeks', async () => {
     const { service, chain } = fixture({
       '': envelope([vote(drep('a'), 'c', 5)]),

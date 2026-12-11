@@ -124,12 +124,11 @@ export class GovernanceActionsService {
         points.flatMap((p) => (p.epoch === null ? [] : [p.epoch])),
       ),
       this.curatedLinks(page.map(actionRef)),
-      mapBounded(page, async (row) =>
+      mapBounded(page, (row): Promise<string | null> | null =>
         row.governance_type === 'treasury_withdrawals'
-          ? sum(
-              (await this.gateway.withdrawals(row)).map(
-                (w) => w.amountLovelace,
-              ),
+          ? this.gateway.withdrawals(row).then(
+              (rows) => sum(rows.map((w) => w.amountLovelace)),
+              () => null,
             )
           : null,
       ),

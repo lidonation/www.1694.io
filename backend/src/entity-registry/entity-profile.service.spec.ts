@@ -46,7 +46,9 @@ function setup({
   epoch = 601,
   chainEpoch = 601,
   updatedAt = '2026-11-30T10:00:00.000Z',
+  extraDetails = [],
 }: {
+  extraDetails?: object[];
   ties?: ReturnType<typeof tie>[];
   actions?: GatewayAction[];
   epoch?: number;
@@ -96,6 +98,7 @@ function setup({
           source: 'entity',
           recorded_on: '2026-12-01',
         },
+        ...extraDetails,
       ],
     ],
     [
@@ -263,5 +266,23 @@ describe('EntityProfileService freshness', () => {
     expect(profile.stale).toBe(false);
     expect(profile.readAt).toBe('2026-12-01T00:00:00.000Z');
     expect(gateway.point).not.toHaveBeenCalled();
+  });
+});
+
+describe('EntityProfileService published details', () => {
+  it('a legacy logo shape hides the logo instead of failing the profile', async () => {
+    const { service } = setup({
+      extraDetails: [
+        {
+          field: 'logo',
+          value: { url: 'legacy.png' },
+          source: 'entity',
+          recorded_on: '2026-12-01',
+        },
+      ],
+    });
+    const profile = (await service.read('solo')) as EntityProfile;
+    expect(profile.identity.name).toBeTruthy();
+    expect(profile.identity.logo).toBeNull();
   });
 });
