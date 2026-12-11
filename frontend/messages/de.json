@@ -5333,6 +5333,22 @@
       "unmarked": "Nicht markiert",
       "readSaved": "Gespeicherte Checkliste lesen"
     },
+    "roleAccess": {
+      "active": "Abstimmen als {credential} · {role}",
+      "add": "Weitere Abstimmungsrolle verifizieren",
+      "spo": "Stakepool",
+      "committee": "Ausschussmitglied",
+      "drep": "DRep-Rolle",
+      "delegator": "Delegierende Person",
+      "credential": "Rollenkennung",
+      "challenge": "Signaturanfrage abrufen",
+      "back": "Zurück zu Rollen oder Stimmzettel",
+      "ineligible": "Diese Rolle darf über diese Maßnahme nicht abstimmen",
+      "ineligibleBody": "Das Ledger bestimmt, welche Gremien über eine Maßnahme abstimmen dürfen. Nur offene Maßnahmen für diese Rolle können zum Stimmzettel hinzugefügt werden.",
+      "voteFor": "Abstimmen über {action}",
+      "noChoice": "Keine Auswahl",
+      "review": "Stimmzettel prüfen"
+    },
     "roleSigning": {
       "title": "Stimmen signieren",
       "loading": "Transaktionen werden geladen…",

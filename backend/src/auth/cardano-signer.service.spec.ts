@@ -1,3 +1,4 @@
+import { bech32 } from 'bech32';
 import { canonicalClaimDrep } from 'src/drep/claim-proof';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
@@ -469,3 +470,32 @@ it('requires the real DRep key and consumes a role-bound challenge once', async 
     signer.verifyGovernanceChallenge({ ...input, ...signature }),
   ).rejects.toMatchObject({ response: { code: 'challenge_expired' } });
 });
+
+it.each(['spo', 'committee'] as const)(
+  'verifies a single-use raw %s key proof',
+  async (role) => {
+    const signer = service();
+    const prefix = role === 'spo' ? 'pool' : 'cc_hot';
+    const credential = bech32.encode(
+      prefix,
+      bech32.toWords(key.to_public().hash().to_bytes()),
+    );
+    const identity = { role, credential };
+    const challenge = await signer.createGovernanceChallenge(identity);
+    const proof = (signerKey: PrivateKey) => ({
+      ...identity,
+      challengeId: challenge.challengeId,
+      signatureKey: signerKey.to_public().to_hex(),
+      signature: signerKey.sign(Buffer.from(challenge.dataHex, 'hex')).to_hex(),
+    });
+    await expect(
+      signer.verifyGovernanceChallenge(proof(otherKey)),
+    ).rejects.toMatchObject({ response: { code: 'invalid_signature' } });
+    await expect(signer.verifyGovernanceChallenge(proof(key))).resolves.toEqual(
+      { ...identity, networkId: 0 },
+    );
+    await expect(
+      signer.verifyGovernanceChallenge(proof(key)),
+    ).rejects.toMatchObject({ response: { code: 'challenge_expired' } });
+  },
+);

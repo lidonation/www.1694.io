@@ -14,7 +14,7 @@ import {
   signInForGovernance,
   verifyGovernanceProof,
   walletSupportsGovernance,
-  type GovernanceRole,
+  type WalletGovernanceRole,
   type GovernanceSession,
   type OfflineGovernanceChallenge,
 } from '@/auth/governanceSession';
@@ -130,7 +130,7 @@ function RoleProof({
     }
   };
 
-  const signIn = (role: GovernanceRole) =>
+  const signIn = (role: WalletGovernanceRole) =>
     run(async (signal) => {
       if (!stakeAddress) return;
       if (offline) {
@@ -153,7 +153,7 @@ function RoleProof({
   const canSign = Boolean(
     stakeAddress && (offline || (wallet && walletSupportsGovernance(wallet))),
   );
-  const roles: GovernanceRole[] = [];
+  const roles: WalletGovernanceRole[] = [];
   if (canSign && drepId) roles.push('drep');
   if (canSign && !session) roles.push('delegator');
 

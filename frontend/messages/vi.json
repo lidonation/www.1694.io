@@ -5333,6 +5333,22 @@
       "unmarked": "Chưa đánh dấu",
       "readSaved": "Đọc danh sách đã lưu"
     },
+    "roleAccess": {
+      "active": "Đang bỏ phiếu với tư cách {credential} · {role}",
+      "add": "Xác minh một vai trò biểu quyết khác",
+      "spo": "Nhóm cổ phần",
+      "committee": "Thành viên ủy ban",
+      "drep": "Vai trò DRep",
+      "delegator": "Người ủy quyền",
+      "credential": "Thông tin xác thực vai trò",
+      "challenge": "Lấy yêu cầu ký",
+      "back": "Quay lại vai trò hoặc lá phiếu",
+      "ineligible": "Vai trò này không thể bỏ phiếu cho hành động này",
+      "ineligibleBody": "Sổ cái xác định cơ quan nào được biểu quyết về từng hành động. Chỉ các hành động đang mở cho vai trò này mới có thể được thêm vào lá phiếu.",
+      "voteFor": "Bỏ phiếu về {action}",
+      "noChoice": "Chưa chọn",
+      "review": "Xem lại lá phiếu"
+    },
     "roleSigning": {
       "title": "Ký phiếu biểu quyết",
       "loading": "Đang tải các giao dịch…",

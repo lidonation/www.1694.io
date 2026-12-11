@@ -41,6 +41,7 @@ export interface VotingIntent {
   metadata?: GeneralTransactionMetadata;
   votes?: VotingBuilder;
   requireExplicitSigner?: boolean;
+  offlineWitness?: boolean;
 }
 
 export interface FeeDraft {

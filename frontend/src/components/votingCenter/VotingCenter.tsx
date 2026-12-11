@@ -10,6 +10,9 @@ import {
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/authContext';
+import { AuthMethod } from '../../../types/auth';
+import { RoleAccess } from './RoleAccess';
+import { RoleBallot } from './RoleBallot';
 import {
   LoadingPlaceholder,
   Skeleton,
@@ -37,8 +40,11 @@ function useAccountBoundSession() {
     : undefined;
   const drepId = accountInfo?.dRepInfo?.dRepIdBech32;
   const stale =
-    Boolean(stakeAddress && session.data) &&
-    !sessionMatchesAccount(session.data!, { stakeAddress, drepId });
+    Boolean(
+      stakeAddress &&
+      session.data &&
+      (session.data.role === 'drep' || session.data.role === 'delegator'),
+    ) && !sessionMatchesAccount(session.data!, { stakeAddress, drepId });
   const { refetch } = session;
   useEffect(() => {
     if (!stale) return;
@@ -89,26 +95,61 @@ function SessionFailed({
 /** `/[locale]/voting-center`: one address for both roles (spec 21, decision 1). */
 export function VotingCenter() {
   const { session, setSession, stale } = useAccountBoundSession();
+  const offline = useAuth().activeProvider === AuthMethod.CARDANO_SIGNER;
+  const t = useTranslations('votingCenter');
   if (session.isPending || stale) return <Settling />;
   if (session.isError)
     return (
       <SessionFailed messages="failed" onRetry={() => void session.refetch()} />
     );
+  const access = <RoleAccess session={session.data} onSession={setSession} />;
+  if (
+    session.data &&
+    (session.data.role === 'spo' ||
+      session.data.role === 'committee' ||
+      (session.data.role === 'drep' && offline))
+  )
+    return (
+      <>
+        {access}
+        <RoleBallot
+          key={`${session.data.role}:${session.data.credential}`}
+          session={session.data}
+        />
+        <div className="base_container">
+          <Button
+            variant="text"
+            onClick={() =>
+              void endGovernanceSession().then(
+                () => setSession(null),
+                () => session.refetch(),
+              )
+            }
+          >
+            {t('signOut')}
+          </Button>
+        </div>
+      </>
+    );
   if (session.data?.role === 'drep')
     return (
-      <DrepQueue
-        session={session.data}
-        onSignOut={() =>
-          // A failed sign-out re-reads the session, so the page shows what the server still holds.
-          void endGovernanceSession().then(
-            () => setSession(null),
-            () => session.refetch(),
-          )
-        }
-      />
+      <>
+        {access}
+        <DrepQueue
+          session={session.data}
+          onSignOut={() =>
+            // A failed sign-out re-reads the session, so the page shows what the server still holds.
+            void endGovernanceSession().then(
+              () => setSession(null),
+              () => session.refetch(),
+            )
+          }
+        />
+      </>
     );
   return (
     <>
+      {access}
       {session.data?.role === 'delegator' && (
         <div className="base_container pt-space-6">
           <DelegatorTabs />
@@ -127,7 +168,8 @@ export function VotingCenterAction({
   id: string;
   rationale?: boolean;
 }) {
-  const { session, stale } = useAccountBoundSession();
+  const { session, setSession, stale } = useAccountBoundSession();
+  const offline = useAuth().activeProvider === AuthMethod.CARDANO_SIGNER;
   const actionRef = governanceActionRef(id);
   if (session.isPending || stale) return <Settling />;
   if (session.isError)
@@ -136,6 +178,23 @@ export function VotingCenterAction({
         messages="review.failed"
         onRetry={() => void session.refetch()}
       />
+    );
+  if (
+    actionRef &&
+    session.data &&
+    (session.data.role === 'spo' ||
+      session.data.role === 'committee' ||
+      (session.data.role === 'drep' && offline))
+  )
+    return (
+      <>
+        <RoleAccess session={session.data} onSession={setSession} />
+        <RoleBallot
+          key={`${session.data.role}:${session.data.credential}:${actionRef}`}
+          session={session.data}
+          actionRef={actionRef}
+        />
+      </>
     );
   if (session.data?.role !== 'drep' || !actionRef)
     return <NotADrep signedIn={Boolean(session.data)} />;

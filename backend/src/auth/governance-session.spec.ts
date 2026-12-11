@@ -6,8 +6,7 @@ import { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   GOVERNANCE_COOKIE,
-  governanceIdentitySchema,
-  governanceLoginSchema,
+  governanceRoleCookie,
   type GovernanceIdentity,
   type GovernanceLogin,
   type GovernanceSignIn,
@@ -304,13 +303,17 @@ describe('stake pool and committee sessions', () => {
     ).rejects.toMatchObject({ response: { code: 'chain_unavailable' } });
   });
 
-  it('never issues a pool or committee session through the wallet challenge', () => {
-    expect(
-      governanceLoginSchema.safeParse({ ...proof(drep), role: 'spo' }).success,
-    ).toBe(false);
-    expect(
-      governanceIdentitySchema.safeParse({ role: 'committee', credential: 'x' })
-        .success,
-    ).toBe(false);
+  it('switches only to a role backed by a verified and eligible cookie', async () => {
+    const token = await roleToken(pool);
+    const req = {
+      headers: { cookie: `${governanceRoleCookie('spo')}=${token}` },
+    } as Request;
+    await expect(service.roles(req)).resolves.toMatchObject([pool]);
+    await expect(service.switchRole(req, 'spo')).resolves.toMatchObject({
+      session: pool,
+    });
+    await expect(service.switchRole(req, 'committee')).rejects.toMatchObject({
+      response: { code: 'governance_sign_in_required' },
+    });
   });
 });

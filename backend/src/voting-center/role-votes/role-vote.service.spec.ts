@@ -181,6 +181,7 @@ type Action = { type: string; expiration: number; description?: unknown };
 const actions = new Map<string, Action>();
 const closes = new Map<number, string>();
 const gateway = {
+  openActions: vi.fn<() => Promise<unknown[]>>(),
   byIds: vi.fn((refs: string[]) =>
     Promise.resolve(
       new Map(
@@ -301,6 +302,44 @@ beforeEach(() => {
   actions.set(ref(2), { type: 'hard_fork_initiation', expiration: 501 });
   closes.set(500, iso(TIME + 3600));
   closes.set(501, iso(TIME + 10 * 86400));
+});
+
+it('filters each queue and refuses an action the current role cannot vote on', async () => {
+  actions.set(ref(3), { type: 'no_confidence', expiration: 500 });
+  actions.set(ref(4), { type: 'treasury_withdrawals', expiration: 501 });
+  gateway.openActions.mockResolvedValue([
+    ...(await gateway.byIds([...actions.keys()])).values(),
+  ]);
+  const poolQueue = await service.queue(request);
+  expect(poolQueue.actions.map((item) => item.action)).toContain(ref(3));
+  expect(poolQueue.actions.map((item) => item.action)).not.toContain(ref(4));
+  sessions.require.mockResolvedValue(committee);
+  const committeeQueue = await service.queue(request);
+  expect(committeeQueue.actions.map((item) => item.action)).toContain(ref(4));
+  await expect(service.eligibility(request, ref(3))).resolves.toEqual({
+    eligible: false,
+  });
+});
+
+it('builds a kept DRep transaction for the same offline signing page', async () => {
+  const drep = {
+    role: 'drep' as const,
+    credential: C.DRep.new_key_hash(poolKey.to_public().hash()).to_bech32(true),
+  };
+  sessions.require.mockResolvedValue(drep);
+  const {
+    transactions: [tx],
+  } = await buildAll(drep, [
+    { action: ref(1), choice: 'yes', rationale: null },
+  ]);
+  expect(tx.commands.sign).toContain('--secret-key drep.skey');
+  await expect(
+    service.sign(request, tx.txHash, {
+      credential: drep.credential,
+      ...signerOutput(poolKey, tx.txHash),
+    }),
+  ).resolves.toMatchObject({ state: 'ready' });
+  expect(chain.submitTransaction).not.toHaveBeenCalled();
 });
 
 describe('planning and building', () => {
@@ -528,7 +567,7 @@ describe('planning and building', () => {
     expect(transactions[0].commands.sign).toContain('--secret-key cc-hot.skey');
   });
 
-  it('refuses a closed action, another credential and a DRep session', async () => {
+  it('refuses a closed action, another credential and a delegator session', async () => {
     actions.set(ref(9), { type: 'info_action', expiration: 499 });
     await expect(
       service.plan(
@@ -544,7 +583,10 @@ describe('planning and building', () => {
     ).rejects.toMatchObject({
       response: { code: 'invalid_governance_signer' },
     });
-    sessions.require.mockResolvedValue({ role: 'drep', credential: 'drep1x' });
+    sessions.require.mockResolvedValue({
+      role: 'delegator',
+      credential: 'stake-test',
+    });
     await expect(service.list(request)).rejects.toMatchObject({
       response: { code: 'wrong_governance_role' },
     });

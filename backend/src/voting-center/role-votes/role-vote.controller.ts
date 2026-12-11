@@ -10,6 +10,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { actionRef } from '../../action-surveys/action-surveys.contract';
 import { ZodValidationPipe } from '../../common/validation';
 import { feeSubmissionSchema } from '../../voting-center-fees/fees.contract';
 import {
@@ -27,6 +28,21 @@ const txHash = new ZodValidationPipe(feeSubmissionSchema.shape.txHash);
 @Controller('voting-center/role-votes')
 export class RoleVoteController {
   constructor(private readonly votes: RoleVoteService) {}
+
+  @Get('queue')
+  @Header('Cache-Control', 'no-store')
+  queue(@Req() request: Request) {
+    return this.votes.queue(request);
+  }
+
+  @Get('actions/:action/eligibility')
+  @Header('Cache-Control', 'no-store')
+  eligibility(
+    @Req() request: Request,
+    @Param('action', new ZodValidationPipe(actionRef)) action: string,
+  ) {
+    return this.votes.eligibility(request, action);
+  }
 
   @Post('plan')
   @Header('Cache-Control', 'no-store')

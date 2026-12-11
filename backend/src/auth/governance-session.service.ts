@@ -10,6 +10,8 @@ import { singleCookie } from './session-cookie';
 import {
   GOVERNANCE_COOKIE,
   governanceClaimsSchema,
+  governanceRoleCookie,
+  governanceRoleSchema,
   type GovernanceIdentity,
   type GovernanceLogin,
   type GovernanceRole,
@@ -194,7 +196,16 @@ export class GovernanceSessionService {
 
   /** Use for every role-specific Voting Center operation, not just for rendering. */
   async require(request: Request, expectedRole?: GovernanceRole) {
-    const token = singleCookie(request, GOVERNANCE_COOKIE);
+    return this.sessionFromToken(
+      singleCookie(request, GOVERNANCE_COOKIE),
+      expectedRole,
+    );
+  }
+
+  private async sessionFromToken(
+    token: string | undefined | null,
+    expectedRole?: GovernanceRole,
+  ) {
     if (!token) return refuse('governance_sign_in_required', 401);
     let payload: unknown;
     try {
@@ -217,6 +228,36 @@ export class GovernanceSessionService {
       credential,
       delegatedTo,
       expiresAt: new Date(exp * 1000).toISOString(),
+    };
+  }
+
+  async roles(request: Request) {
+    const roles = await Promise.all(
+      governanceRoleSchema.options.map(async (role) => {
+        const token = singleCookie(request, governanceRoleCookie(role));
+        if (!token) return null;
+        try {
+          return await this.sessionFromToken(token, role);
+        } catch (error) {
+          if (
+            error instanceof HttpException &&
+            [401, 403].includes(error.getStatus())
+          )
+            return null;
+          throw error;
+        }
+      }),
+    );
+    return roles.filter((role) => role !== null);
+  }
+
+  async switchRole(request: Request, role: GovernanceRole) {
+    const token = singleCookie(request, governanceRoleCookie(role));
+    const session = await this.sessionFromToken(token, role);
+    return {
+      token,
+      session,
+      maxAge: Math.max(0, Date.parse(session.expiresAt) - Date.now()),
     };
   }
 }
