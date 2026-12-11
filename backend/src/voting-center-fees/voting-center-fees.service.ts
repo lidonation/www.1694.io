@@ -4,7 +4,9 @@ import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
+import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { GovernanceSessionService } from '../auth/governance-session.service';
+import { committeeHotKey, poolKey } from '../auth/role-credential';
 import {
   ADDRESS_UTXO_PAGE_SIZE,
   BlockfrostService,
@@ -43,7 +45,7 @@ export class VotingCenterFeesService {
     private readonly config: ConfigService,
   ) {}
 
-  private async slot() {
+  private async tip() {
     const parsed = z
       .object({
         slot: z
@@ -51,10 +53,15 @@ export class VotingCenterFeesService {
           .int()
           .nonnegative()
           .max(Number.MAX_SAFE_INTEGER - TTL_SLOTS),
+        time: z.number().int().nonnegative().optional(),
       })
       .safeParse(await this.chain.getLatestBlock());
     if (!parsed.success) return feeError('chain_unavailable', 503);
-    return parsed.data.slot;
+    return parsed.data;
+  }
+
+  private async slot() {
+    return (await this.tip()).slot;
   }
 
   async sponsorship(request: Request, role: VotingIntent['role']) {
@@ -111,14 +118,7 @@ export class VotingCenterFeesService {
     if ((sponsored || donation !== undefined) && !platform)
       return feeError('sponsorship_unavailable', 409);
     const network = this.network.configuredNetworkId();
-    const signer =
-      identity.role === 'drep'
-        ? C.DRep.from_bech32(identity.credential).to_key_hash()
-        : C.RewardAddress.from_address(
-            C.Address.from_bech32(identity.credential),
-          )
-            ?.payment_cred()
-            .to_keyhash();
+    const signer = governanceSigner(identity);
     if (!signer) return feeError('invalid_governance_signer', 403);
 
     let walletAddress: C.Address | undefined;
@@ -143,10 +143,12 @@ export class VotingCenterFeesService {
       }
     }
 
-    const [slot, protocol]: [number, unknown] = await Promise.all([
-      this.slot(),
-      this.chain.getEpochParameters() as Promise<unknown>,
-    ]);
+    const [tip, protocol]: [Awaited<ReturnType<typeof this.tip>>, unknown] =
+      await Promise.all([
+        this.tip(),
+        this.chain.getEpochParameters() as Promise<unknown>,
+      ]);
+    const { slot } = tip;
     const ttl = slot + TTL_SLOTS;
     let platformInputs: C.TransactionUnspentOutput[] = [];
     if (sponsored && platform) {
@@ -167,7 +169,11 @@ export class VotingCenterFeesService {
         (input) => !reserved.has(inputRef(input.input())),
       );
     }
-    const measure = (intent: VotingIntent) =>
+    /** `ttl` replaces the wallet-signing window for a transaction kept while it is signed offline. */
+    const measure = (
+      intent: VotingIntent,
+      held: { ttl?: number; exclude?: ReadonlySet<string> } = {},
+    ) =>
       buildFeeTransaction({
         mode,
         donation,
@@ -177,9 +183,10 @@ export class VotingCenterFeesService {
         platformInputs,
         signer,
         intent,
-        ttl,
+        ttl: held.ttl ?? ttl,
         protocol,
         sizeMargin: batch ? BATCH_TX_SIZE_MARGIN : undefined,
+        exclude: held.exclude,
       });
     const save = async (
       draft: ReturnType<typeof measure>,
@@ -189,13 +196,36 @@ export class VotingCenterFeesService {
         identity,
         draft,
         slot,
-        ttl,
+        draft.ttl,
         sponsored ? platform?.keyHash.to_hex() : undefined,
       );
       const { txHash, unsignedTx, feeLovelace } = draft;
       return { txHash, unsignedTx, feeLovelace, mode };
     };
-    return { measure, save, remaining };
+    return { measure, save, remaining, tip };
+  }
+
+  /** The chain tip as slot and block time, for a transaction's time left. */
+  async currentTip(): Promise<{ slot: number; time: number }> {
+    const { slot, time } = await this.tip();
+    if (time === undefined) return feeError('chain_unavailable', 503);
+    return { slot, time };
+  }
+
+  heldDrafts(identity: GovernanceIdentity, slot: number) {
+    return this.store.held(identity, slot);
+  }
+
+  heldDraft(identity: GovernanceIdentity, txHash: string) {
+    return this.store.find(identity, txHash);
+  }
+
+  keepOfflineWitness(
+    identity: GovernanceIdentity,
+    txHash: string,
+    witness: string,
+  ) {
+    return this.store.keepWitness(identity, txHash, witness);
   }
 
   private async verifyFunding(
@@ -257,18 +287,37 @@ export class VotingCenterFeesService {
 
   async submit(request: Request, form: FeeSubmission) {
     const identity = await this.sessions.require(request);
-    const { txHash, walletCbor } = form;
+    return this.send(identity, form.txHash, form.walletCbor);
+  }
+
+  /**
+   * Sends a kept draft once it carries every signature: the wallet's for its
+   * own inputs and, for a pool or committee vote, the offline witness kept
+   * on 1694.io. The caller has already re-checked the session.
+   */
+  async send(
+    identity: GovernanceIdentity,
+    txHash: string,
+    walletCbor?: string,
+  ) {
     const row = await this.store.find(identity, txHash);
     if (row.state !== 'draft') return { txHash, state: row.state };
     const tx = C.FixedTransaction.from_hex(row.unsigned_tx);
     if (tx.transaction_hash().to_hex() !== txHash)
       return feeError('transaction_body_changed');
-    for (const witness of verifyWalletWitnesses(
-      tx,
-      row.wallet_signers,
-      walletCbor,
-    ))
-      tx.add_vkey_witness(witness);
+    if (row.offline_signer && !row.offline_witness)
+      return feeError('role_signature_required', 409);
+    if (row.wallet_signers.length || walletCbor !== undefined) {
+      if (walletCbor === undefined) return feeError('invalid_wallet_witness');
+      for (const witness of verifyWalletWitnesses(
+        tx,
+        row.wallet_signers,
+        walletCbor,
+      ))
+        tx.add_vkey_witness(witness);
+    }
+    if (row.offline_witness)
+      tx.add_vkey_witness(C.Vkeywitness.from_hex(row.offline_witness));
     const platform =
       row.mode === 'sponsored'
         ? platformWallet(this.config, this.network)
@@ -351,5 +400,28 @@ export class VotingCenterFeesService {
       }
     }
     return { txHash, state: row.state };
+  }
+}
+
+/** The key the ledger requires for this role's vote or survey answer. */
+export function governanceSigner(
+  identity: GovernanceIdentity,
+): C.Ed25519KeyHash | undefined {
+  try {
+    if (identity.role === 'drep')
+      return C.DRep.from_bech32(identity.credential).to_key_hash();
+    if (identity.role === 'delegator')
+      return C.RewardAddress.from_address(
+        C.Address.from_bech32(identity.credential),
+      )
+        ?.payment_cred()
+        .to_keyhash();
+    const key =
+      identity.role === 'spo'
+        ? poolKey(identity.credential)
+        : committeeHotKey(identity.credential);
+    return key && !key.script ? C.Ed25519KeyHash.from_hex(key.hash) : undefined;
+  } catch {
+    return undefined;
   }
 }

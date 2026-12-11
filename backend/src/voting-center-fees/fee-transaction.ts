@@ -1,5 +1,6 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { z } from 'zod';
+import { isOfflineVoterRole } from '../auth/governance-session.contract';
 import { feeError, MIN_DONATION } from './fees.contract';
 import type { FeeDraft, VotingIntent } from './fees.contract';
 
@@ -86,6 +87,17 @@ interface BuildOptions {
   ttl: number;
   protocol: unknown;
   sizeMargin?: number;
+  /** Inputs already spent by another transaction of the same ballot. */
+  exclude?: ReadonlySet<string>;
+}
+
+/** The voter of a key-based intent, as the ledger reads it from the body. */
+function voterKey(voter: C.Voter, role: VotingIntent['role']) {
+  if (role === 'drep') return voter.to_drep_credential()?.to_keyhash();
+  if (role === 'spo') return voter.to_stake_pool_key_hash();
+  if (role === 'committee')
+    return voter.to_constitutional_committee_hot_credential()?.to_keyhash();
+  return undefined;
 }
 
 export function buildFeeTransaction(options: BuildOptions) {
@@ -126,7 +138,11 @@ export function buildFeeTransaction(options: BuildOptions) {
   const unique = (inputs: C.TransactionUnspentOutput[]) =>
     [
       ...new Map(
-        inputs.filter(pureAda).map((u) => [inputRef(u.input()), u]),
+        inputs
+          .filter(
+            (u) => pureAda(u) && !options.exclude?.has(inputRef(u.input())),
+          )
+          .map((u) => [inputRef(u.input()), u]),
       ).values(),
     ].sort((a, b) =>
       coin(a) === coin(b)
@@ -152,7 +168,9 @@ export function buildFeeTransaction(options: BuildOptions) {
     paymentAddress(walletAddress, network).to_hex() === platformKey
   )
     return feeError('invalid_payment_address');
-  const walletSigners = new Set([signer.to_hex()]);
+  // A pool or committee key signs away from the browser; the wallet signs only for its inputs.
+  const offline = isOfflineVoterRole(intent.role);
+  const walletSigners = new Set(offline ? [] : [signer.to_hex()]);
   const builder = C.TransactionBuilder.new(config);
   builder.set_ttl_bignum(bn(ttl));
   if (!intent.votes || intent.requireExplicitSigner !== false)
@@ -220,10 +238,8 @@ export function buildFeeTransaction(options: BuildOptions) {
     const voters = tx.body().voting_procedures()?.get_voters();
     if (
       intent.votes &&
-      (intent.role !== 'drep' ||
-        voters?.len() !== 1 ||
-        voters.get(0).to_drep_credential()?.to_keyhash()?.to_hex() !==
-          signer.to_hex())
+      (voters?.len() !== 1 ||
+        voterKey(voters.get(0), intent.role)?.to_hex() !== signer.to_hex())
     ) {
       return feeError('invalid_voting_intent');
     }
@@ -233,7 +249,9 @@ export function buildFeeTransaction(options: BuildOptions) {
       unsignedTx: tx.to_hex(),
       feeLovelace: tx.body().fee().to_str(),
       walletSigners: [...walletSigners],
+      offlineSigner: offline ? signer.to_hex() : undefined,
       feeInputs,
+      ttl,
       size,
       maxTxSize,
     };

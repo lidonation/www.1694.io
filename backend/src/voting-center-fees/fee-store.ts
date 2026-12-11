@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { DataSource } from 'typeorm';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
-import { feeError, SPONSORED_LIMIT } from './fees.contract';
+import {
+  feeError,
+  RESERVING_FEE_INPUTS,
+  SPONSORED_LIMIT,
+} from './fees.contract';
 import type { FeeDraft } from './fees.contract';
 
 type State = 'draft' | 'pending' | 'submitted' | 'confirmed' | 'rejected';
@@ -14,7 +18,12 @@ export interface FeeRow {
   fee_inputs: string[];
   state: State;
   platform_key: string | null;
+  offline_signer: string | null;
+  offline_witness: string | null;
 }
+export type HeldRow = FeeRow & { tx_hash: string };
+
+const COLUMNS = `mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key, offline_signer, offline_witness`;
 
 @Injectable()
 export class FeeStore {
@@ -38,7 +47,7 @@ export class FeeStore {
     const rows: { fee_inputs: string[] }[] = await this.db.query(
       `
       SELECT fee_inputs FROM voting_center_fee_transaction
-      WHERE mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed') AND expires_slot > $1 AND fee_inputs && $2::text[]
+      WHERE ${RESERVING_FEE_INPUTS} AND expires_slot > $1 AND fee_inputs && $2::text[]
       UNION ALL SELECT fee_inputs FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[]
     `,
       [slot, inputs],
@@ -48,7 +57,11 @@ export class FeeStore {
 
   async save(
     identity: GovernanceIdentity,
-    draft: FeeDraft & { walletSigners: string[]; feeInputs: string[] },
+    draft: FeeDraft & {
+      walletSigners: string[];
+      feeInputs: string[];
+      offlineSigner?: string;
+    },
     slot: number,
     ttl: number,
     platformKey?: string,
@@ -57,36 +70,89 @@ export class FeeStore {
       `DELETE FROM voting_center_fee_transaction WHERE state = 'draft' AND expires_slot <= $1`,
       [slot],
     );
-    await this.db.query(
-      `
+    const insert = (manager: Pick<DataSource, 'query'>) =>
+      manager.query(
+        `
       INSERT INTO voting_center_fee_transaction
-        (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (tx_hash) DO NOTHING
+        (tx_hash, role, credential, mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, platform_key, offline_signer)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (tx_hash) DO NOTHING
     `,
-      [
-        draft.txHash,
-        identity.role,
-        identity.credential,
-        draft.mode,
-        draft.unsignedTx,
-        ttl,
-        draft.walletSigners,
-        draft.feeInputs,
-        platformKey ?? null,
-      ],
-    );
+        [
+          draft.txHash,
+          identity.role,
+          identity.credential,
+          draft.mode,
+          draft.unsignedTx,
+          ttl,
+          draft.walletSigners,
+          draft.feeInputs,
+          platformKey ?? null,
+          draft.offlineSigner ?? null,
+        ],
+      );
+    if (!draft.offlineSigner || draft.mode !== 'sponsored') {
+      await insert(this.db);
+      return;
+    }
+    // A held draft reserves its platform inputs for days, so it may not share one.
+    await this.db.transaction(async (manager) => {
+      await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);
+      const conflicts: unknown[] = await manager.query(
+        `
+        SELECT 1 FROM voting_center_fee_transaction
+        WHERE ${RESERVING_FEE_INPUTS} AND tx_hash <> $3 AND expires_slot > $1 AND fee_inputs && $2::text[]
+        UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
+      `,
+        [slot, draft.feeInputs, draft.txHash],
+      );
+      if (conflicts.length) return feeError('sponsorship_unavailable', 409);
+      await insert(manager);
+    });
   }
 
   async find(identity: GovernanceIdentity, hash: string): Promise<FeeRow> {
     const [row]: FeeRow[] = await this.db.query(
       `
-      SELECT mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key FROM voting_center_fee_transaction
+      SELECT ${COLUMNS} FROM voting_center_fee_transaction
       WHERE tx_hash = $1 AND role = $2 AND credential = $3
     `,
       [hash, identity.role, identity.credential],
     );
     if (!row) return feeError('fee_transaction_not_found', 404);
     return row;
+  }
+
+  /** This credential's kept pool or committee transactions that are still valid or already sent. */
+  async held(identity: GovernanceIdentity, slot: number): Promise<HeldRow[]> {
+    return this.db.query(
+      `
+      SELECT tx_hash, ${COLUMNS} FROM voting_center_fee_transaction
+      WHERE role = $1 AND credential = $2 AND offline_signer IS NOT NULL
+        AND (state <> 'draft' OR expires_slot > $3)
+      ORDER BY expires_slot, tx_hash
+    `,
+      [identity.role, identity.credential, slot],
+    );
+  }
+
+  /** Keeps a verified offline witness; false when the draft is gone, already sent or already signed. */
+  async keepWitness(
+    identity: GovernanceIdentity,
+    hash: string,
+    witness: string,
+  ): Promise<boolean> {
+    const [{ count }]: { count: number }[] = await this.db.query(
+      `
+      WITH kept AS (
+        UPDATE voting_center_fee_transaction SET offline_witness = $4
+        WHERE tx_hash = $1 AND role = $2 AND credential = $3 AND state = 'draft'
+          AND offline_signer IS NOT NULL AND offline_witness IS NULL
+        RETURNING 1
+      ) SELECT count(*)::int AS count FROM kept
+    `,
+      [hash, identity.role, identity.credential, witness],
+    );
+    return count === 1;
   }
 
   async beginSubmission(
@@ -121,10 +187,10 @@ export class FeeStore {
         const conflicts: unknown[] = await manager.query(
           `
           SELECT 1 FROM voting_center_fee_transaction
-          WHERE mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed') AND expires_slot > $1 AND fee_inputs && $2::text[]
+          WHERE ${RESERVING_FEE_INPUTS} AND tx_hash <> $3 AND expires_slot > $1 AND fee_inputs && $2::text[]
           UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
         `,
-          [slot, row.fee_inputs],
+          [slot, row.fee_inputs, hash],
         );
         if (conflicts.length) return feeError('sponsorship_unavailable', 409);
       }

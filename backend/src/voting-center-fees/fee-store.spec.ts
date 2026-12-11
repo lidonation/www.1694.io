@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
+import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { FeeStore } from './fee-store';
 
@@ -18,6 +19,7 @@ const db = new DataSource({
 });
 const migration = new VotingCenterFees1796425300000();
 const surveys = new ActionSurveys1796425400000();
+const roleVotes = new RoleVoteSigning1796426200000();
 const store = new FeeStore(
   db,
   new VotingCenterNotices(db, new ConfigService()),
@@ -27,6 +29,7 @@ const cleanup = async () => {
   const runner = db.createQueryRunner();
   try {
     await surveys.down(runner);
+    await roleVotes.down(runner);
     await migration.down(runner);
     await runner.query('DROP TABLE proposals');
   } finally {
@@ -41,6 +44,7 @@ beforeAll(async () => {
   const runner = db.createQueryRunner();
   try {
     await migration.up(runner);
+    await roleVotes.up(runner);
     await runner.query('CREATE TABLE proposals (id text PRIMARY KEY)');
     await surveys.up(runner);
   } finally {
@@ -134,5 +138,63 @@ it.skipIf(!databaseUrl)(
     await expect(
       store.beginSubmission(other, 'conflict', 4),
     ).rejects.toMatchObject({ response: { code: 'sponsorship_unavailable' } });
+  },
+);
+
+it.skipIf(!databaseUrl)(
+  'holds a pool vote draft until it is signed: its inputs stay reserved and only its own credential sees it',
+  async () => {
+    const pool = { role: 'spo' as const, credential: 'pool1held' };
+    const held = (txHash: string, feeInput: string) => ({
+      txHash,
+      unsignedTx: 'fixture',
+      mode: 'sponsored' as const,
+      feeLovelace: '190000',
+      walletSigners: [],
+      feeInputs: [feeInput],
+      offlineSigner: 'key-hash',
+    });
+    await store.save(pool, held('held-1', 'held-input'), 10, 5000, 'platform');
+    expect(await store.reserved(['held-input'], 11)).toEqual(
+      new Set(['held-input']),
+    );
+    expect(await store.reserved(['held-input'], 5000)).toEqual(new Set());
+    await expect(
+      store.save(pool, held('held-2', 'held-input'), 10, 5000, 'platform'),
+    ).rejects.toMatchObject({ response: { code: 'sponsorship_unavailable' } });
+    const drep = { role: 'drep' as const, credential: 'drep1fresh' };
+    await store.save(
+      drep,
+      {
+        txHash: 'wallet-draft',
+        unsignedTx: 'fixture',
+        mode: 'sponsored',
+        feeLovelace: '190000',
+        walletSigners: [],
+        feeInputs: ['held-input'],
+      },
+      10,
+      310,
+    );
+    await expect(
+      store.beginSubmission(drep, 'wallet-draft', 11),
+    ).rejects.toMatchObject({ response: { code: 'sponsorship_unavailable' } });
+
+    const other = { role: 'spo' as const, credential: 'pool1other' };
+    expect(await store.keepWitness(other, 'held-1', 'witness')).toBe(false);
+    expect(await store.held(other, 11)).toEqual([]);
+    expect(await store.keepWitness(pool, 'held-1', 'witness')).toBe(true);
+    expect(await store.keepWitness(pool, 'held-1', 'again')).toBe(false);
+    expect(await store.held(pool, 11)).toEqual([
+      expect.objectContaining({
+        tx_hash: 'held-1',
+        offline_signer: 'key-hash',
+        offline_witness: 'witness',
+        state: 'draft',
+      }),
+    ]);
+    expect(await store.held(pool, 5000)).toEqual([]);
+    expect(await store.beginSubmission(pool, 'held-1', 11)).toBe('started');
+    expect(await store.held(pool, 5000)).toHaveLength(1);
   },
 );
