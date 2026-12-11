@@ -13,6 +13,11 @@ type Dependencies = {
   image: (blob: Blob) => Promise<Picture>;
   upload: (text: string) => Promise<string>;
   check: (hash: string, url: string) => Promise<unknown>;
+  /** Keeps a hosted file across visits so an unchanged draft is not uploaded twice. */
+  hosted?: {
+    load: () => { text: string; url: string } | null;
+    save: (text: string, url: string) => void;
+  };
 };
 type Snapshot = {
   phase: HostingPhase;
@@ -38,7 +43,19 @@ export class ProfileHosting {
   constructor(
     private draft: ProfileDraft,
     private deps: Dependencies,
-  ) {}
+  ) {
+    const hosted = deps.hosted?.load();
+    if (hosted)
+      this.state = {
+        ...this.state,
+        phase: 'matched',
+        file: Object.freeze({
+          text: hosted.text,
+          hash: blake2bHex(hosted.text, undefined, 32),
+        }),
+        hostedUrl: hosted.url,
+      };
+  }
 
   snapshot = () => this.state;
   subscribe = (listener: () => void) => {
@@ -47,6 +64,8 @@ export class ProfileHosting {
       this.listeners.delete(listener);
     };
   };
+  /** Re-renders subscribers when the session's validity changes outside the flow. */
+  refresh = () => this.update({});
   private update(next: Partial<Snapshot>) {
     this.state = { ...this.state, ...next };
     this.listeners.forEach((notify) => notify());
@@ -113,6 +132,7 @@ export class ProfileHosting {
         this.update({ phase: 'uploading-file' });
         const hostedUrl = await this.deps.upload(file.text);
         if (!this.deps.current()) return;
+        this.deps.hosted?.save(file.text, hostedUrl);
         this.update({ hostedUrl });
       }
       this.update({ phase: 'matched' });

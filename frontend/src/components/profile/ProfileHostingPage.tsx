@@ -26,8 +26,8 @@ import { postAddAttachmentToIPFS } from '@/services/requests/postAttachmentToIPF
 import { postPreparedProfileMetadata } from '@/services/requests/postPreparedProfileMetadata';
 import { postMetadata } from '@/services/requests/postMetadata';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
+import { getSessionClaimedProfiles } from '@/services/requests/getSessionClaimedProfiles';
 import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
 import { ProfileHostingView } from './ProfileHostingView';
 import getEpochParams from '@/services/requests/getEpochParams';
 import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
@@ -76,8 +76,38 @@ function createHostingSession(
       now.network === owner.network
     );
   };
+  const hostedKey = `profile-hosted-file:${owner.network}:${owner.stakeAddress}:${id}`;
+  const draftIdentity = JSON.stringify([
+    stored.savedAt,
+    stored.revision ?? null,
+    stored.baseHash,
+  ]);
   const flow = new ProfileHosting(stored, {
     current: isCurrent,
+    hosted: {
+      load: () => {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(hostedKey) ?? 'null');
+          return saved?.draft === draftIdentity &&
+            typeof saved.text === 'string' &&
+            typeof saved.url === 'string'
+            ? { text: saved.text, url: saved.url }
+            : null;
+        } catch {
+          return null;
+        }
+      },
+      save: (text, url) => {
+        try {
+          sessionStorage.setItem(
+            hostedKey,
+            JSON.stringify({ draft: draftIdentity, text, url }),
+          );
+        } catch {
+          /* Without session storage the hosted file lasts for this visit. */
+        }
+      },
+    },
     preflight: async () => {
       const published = await currentPublished(id);
       if (!isCurrent() || published.hash !== stored.baseHash)
@@ -147,6 +177,7 @@ function createHostingSession(
     current: isCurrent,
     start: () => {
       active = true;
+      flow.refresh();
     },
     stop: () => {
       active = false;
@@ -222,11 +253,6 @@ function HostingSession({
   const locale = useLocale();
   const router = useRouter();
   const wallet = useWallet();
-  const [handoff, setHandoff] = useState<{
-    anchor: ProfileSigningAnchor;
-    draft: ProfileDraft;
-  } | null>(null);
-  const [signing, setSigning] = useState(false);
   const [failed, setFailed] = useState(false);
   const signingLock = useRef(false);
   const storageKey = `profile-hosting-url:${owner.network}:${owner.stakeAddress}:${id}`;
@@ -243,30 +269,28 @@ function HostingSession({
     hosting.start();
     return hosting.stop;
   }, [hosting]);
-  const liveHandoff = handoff?.draft === stored ? handoff.anchor : null;
-  const continueToSigning = (anchor: ProfileSigningAnchor) => {
+  const sign = async (anchor: ProfileSigningAnchor) => {
     if (signingLock.current) return;
-    setFailed(false);
-    setHandoff({ anchor, draft: stored });
-  };
-  const sign = async () => {
-    if (signingLock.current || !liveHandoff) return;
     signingLock.current = true;
-    setSigning(true);
     setFailed(false);
     const scope = { ...owner, drepId: id };
     let operation: ProfileOperation | undefined;
     const valid = () =>
       hosting.current() &&
       owner.network === CONFIGURED_NETWORK_ID &&
-      [flow.anchor('ipfs')?.url, flow.anchor('self')?.url].includes(
-        liveHandoff.url,
-      );
+      [flow.anchor('ipfs')?.url, flow.anchor('self')?.url].includes(anchor.url);
     const assertOwner = async () => {
       const drepId = profileLookupId(id);
+      if (!drepId?.startsWith('drep1')) throw new Error('ownershipBlocked');
+      const claimed = await getSessionClaimedProfiles();
+      if (
+        claimed.some(
+          (profile) => profileLookupId(profile.claimedDRepBech32) === drepId,
+        )
+      )
+        return;
       const voterId = profileLookupId(wallet.wallet.dRepIdBech32 ?? '');
       if (
-        !drepId?.startsWith('drep1') ||
         !voterId?.startsWith('drep1') ||
         (await verifyOwnership({ drepId, voterId })).result !== true
       )
@@ -282,7 +306,7 @@ function HostingSession({
         }
         operation = beginProfileOperation(
           scope,
-          liveHandoff,
+          anchor,
           stored.savedAt,
           stored.revision,
         );
@@ -295,8 +319,8 @@ function HostingSession({
           throw new Error('sessionChanged');
         const cert = await wallet.buildDRepUpdateCert(
           id,
-          liveHandoff.url,
-          liveHandoff.hash,
+          anchor.url,
+          anchor.hash,
         );
         if (!valid()) throw new Error('sessionChanged');
         const claim = wallet.user.dRepClaimInfo;
@@ -309,7 +333,6 @@ function HostingSession({
           (hot || wallet.activeWallet === AuthMethod.CARDANO_SIGNER)
         )
           deriveUtxosFrom = claim.dRepEntityToClaim?.reg_address ?? null;
-        setHandoff(null);
         const result = await wallet.signAndSubmitTransaction(
           'submitMetadataTxn',
           cert,
@@ -325,7 +348,7 @@ function HostingSession({
                 <>
                   <p>{t('nothingSent')}</p>
                   <p className="wrap-anywhere">{id}</p>
-                  <p className="wrap-anywhere">{liveHandoff.url}</p>
+                  <p className="wrap-anywhere">{anchor.url}</p>
                 </>
               ),
               beforeSubmit: async () => {
@@ -389,7 +412,6 @@ function HostingSession({
       } else setFailed(true);
     } finally {
       signingLock.current = false;
-      setSigning(false);
     }
   };
   return (
@@ -401,42 +423,12 @@ function HostingSession({
         network={owner.network}
         networkName={CONFIGURED_NETWORK_NAME}
         storageKey={storageKey}
-        onContinue={continueToSigning}
+        onContinue={(anchor) => void sign(anchor)}
       />
-      {failed && !liveHandoff ? (
+      {failed ? (
         <p role="alert" className="type-body text-status-danger px-6">
           {t('signingError')}
         </p>
-      ) : null}
-      {liveHandoff ? (
-        <Modal
-          open
-          onOpenChange={(open) => {
-            if (!open && !signing) setHandoff(null);
-          }}
-          dismissible={!signing}
-          title={t('signingTitle')}
-          focusTitle
-          actions={
-            <Button
-              pending={signing}
-              pendingLabel={t('working')}
-              data-agent-confirm={t('fee')}
-              onClick={() => void sign()}
-            >
-              {t('openSigning')}
-            </Button>
-          }
-        >
-          <p>
-            {t('fee')} · {CONFIGURED_NETWORK_NAME}
-          </p>
-          <p className="mt-3 wrap-anywhere">{id}</p>
-          <p className="mt-3 wrap-anywhere">{liveHandoff.url}</p>
-          <p className="mt-3 font-mono wrap-anywhere">{liveHandoff.hash}</p>
-          <p className="mt-3">{t('nothingSent')}</p>
-          {failed ? <p role="alert">{t('signingError')}</p> : null}
-        </Modal>
       ) : null}
     </>
   );

@@ -1316,8 +1316,6 @@
     "networkTitle": "Chuyển sang đúng mạng",
     "networkBody": "Mạng tài khoản của bạn phải khớp với trang web này trước khi lưu trữ hoặc ký.",
     "empty": "Không có thay đổi để công bố. Quay lại Chỉnh sửa để chuẩn bị bản nháp.",
-    "signingTitle": "Tiếp tục đến ký",
-    "openSigning": "Mở tùy chọn ký",
     "signingError": "Không thể hoàn tất ký. Kiểm tra trạng thái giao dịch trước khi thử lại. Bản nháp vẫn được giữ.",
     "states": {
       "idle": "Chọn nơi lưu trữ siêu dữ liệu của bạn.",

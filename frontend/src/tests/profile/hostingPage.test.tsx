@@ -27,12 +27,18 @@ const s = vi.hoisted(() => ({
   sign: vi.fn(),
   retire: vi.fn(),
   push: vi.fn(),
+  walletDrep: 'drep1owner' as string | null,
+  claimed: [] as { claimedDRepBech32: string }[],
+  verified: true,
 }));
 vi.mock('@/services/requests/getEpochParams', () => ({
   default: async () => ({}),
 }));
 vi.mock('@/services/requests/verifyOwnership', () => ({
-  verifyOwnership: async () => ({ result: true }),
+  verifyOwnership: async () => ({ result: s.verified }),
+}));
+vi.mock('@/services/requests/getSessionClaimedProfiles', () => ({
+  getSessionClaimedProfiles: async () => s.claimed,
 }));
 vi.mock('@/lib/profileRoute', () => ({ profileLookupId: (id: string) => id }));
 vi.mock('@/constants/urls', () => ({
@@ -54,7 +60,7 @@ vi.mock('@/hooks/useProfileDraft', () => ({
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
     activeWallet: 'cardano_signer',
-    wallet: { addressBech32: 'addr_test1owner', dRepIdBech32: 'drep1owner' },
+    wallet: { addressBech32: 'addr_test1owner', dRepIdBech32: s.walletDrep },
     user: {
       dRepClaimInfo: {
         dRepIDToClaimBech32: 'drep1owner',
@@ -106,6 +112,9 @@ beforeEach(() => {
     },
   });
   s.owner = { stakeAddress: 'stakeA', network: 0 };
+  s.walletDrep = 'drep1owner';
+  s.claimed = [];
+  s.verified = true;
   s.published = {
     hash: 'base',
     json_metadata: {
@@ -194,18 +203,10 @@ test('a changed published base prevents any image upload', async () => {
   expect(s.image).not.toHaveBeenCalled();
   expect(s.upload).not.toHaveBeenCalled();
 });
-test('Continue hands off without signing; explicit signing retains login-file options', async () => {
-  mount();
-  fireEvent.click(screen.getByRole('button', { name: 'Upload metadata' }));
-  await waitFor(() =>
-    expect(
-      screen.getByRole('button', { name: 'Continue to signing' }),
-    ).toBeEnabled(),
-  );
+test('Continue opens the shared signing flow directly and retains login-file options', async () => {
+  await readyToSign();
   fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
-  expect(screen.getByRole('dialog')).toHaveTextContent('Preview');
-  expect(s.sign).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Open signing options' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
   await waitFor(() => expect(s.sign).toHaveBeenCalledOnce());
   expect(s.build).toHaveBeenCalledWith(
     'drep1owner',
@@ -251,12 +252,11 @@ async function readyToSign() {
       screen.getByRole('button', { name: 'Continue to signing' }),
     ).toBeEnabled(),
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
 }
 test('decline records no hash, keeps the draft and returns to the receipt', async () => {
   s.sign.mockResolvedValueOnce({ status: 'declined' });
   await readyToSign();
-  fireEvent.click(screen.getByRole('button', { name: 'Open signing options' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
   await waitFor(() =>
     expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
   );
@@ -279,7 +279,7 @@ test('two presses build one transaction; persistence precedes sending and never 
     return { status: 'submitted', hash: 'a'.repeat(64) };
   });
   await readyToSign();
-  const button = screen.getByRole('button', { name: 'Open signing options' });
+  const button = screen.getByRole('button', { name: 'Continue to signing' });
   fireEvent.click(button);
   fireEvent.click(button);
   await waitFor(() => expect(finish).toBeTypeOf('function'));
@@ -306,7 +306,7 @@ test('a send refused after the receipt checkpoint becomes a verified rejection, 
     return { status: 'failed', reason: 'Refused' };
   });
   await readyToSign();
-  fireEvent.click(screen.getByRole('button', { name: 'Open signing options' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
   await waitFor(() =>
     expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
   );
@@ -315,4 +315,63 @@ test('a send refused after the receipt checkpoint becomes a verified rejection, 
   );
   expect(op).toMatchObject({ state: 'rejected', txHash: 'a'.repeat(64) });
   expect(s.retire).not.toHaveBeenCalled();
+});
+
+test('a profile claimed by the signed-in stake signs without a wallet DRep key', async () => {
+  s.walletDrep = null;
+  s.verified = false;
+  s.claimed = [{ claimedDRepBech32: 'drep1owner' }];
+  await readyToSign();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
+  await waitFor(() => expect(s.sign).toHaveBeenCalledOnce());
+});
+test('neither claimed nor verified is blocked before any transaction is built', async () => {
+  s.walletDrep = null;
+  s.verified = false;
+  await readyToSign();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
+  await waitFor(() =>
+    expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
+  );
+  expect(s.build).not.toHaveBeenCalled();
+  expect(s.sign).not.toHaveBeenCalled();
+  const op = JSON.parse(
+    localStorage.getItem('profile-operation:1:0:stakeA:drep1owner')!,
+  );
+  expect(op.state).toBe('blocked');
+});
+test('returning after hosting restores the hosted file without offering upload again', async () => {
+  const first = mount();
+  fireEvent.click(screen.getByRole('button', { name: 'Upload metadata' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Continue to signing' }),
+    ).toBeEnabled(),
+  );
+  first.unmount();
+  mount();
+  expect(screen.queryByRole('button', { name: 'Upload metadata' })).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'Continue to signing' }),
+  ).toBeEnabled();
+  expect(
+    screen.getByText('https://ipfs.example/ipfs/bafyMetadata'),
+  ).toBeVisible();
+  expect(s.upload).toHaveBeenCalledOnce();
+});
+test('a re-saved draft offers upload again', async () => {
+  const first = mount();
+  fireEvent.click(screen.getByRole('button', { name: 'Upload metadata' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Continue to signing' }),
+    ).toBeEnabled(),
+  );
+  first.unmount();
+  s.draft = { ...s.draft!, savedAt: 2 };
+  mount();
+  expect(screen.getByRole('button', { name: 'Upload metadata' })).toBeEnabled();
+  expect(
+    screen.getByRole('button', { name: 'Continue to signing' }),
+  ).toBeDisabled();
 });

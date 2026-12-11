@@ -1316,8 +1316,6 @@
     "networkTitle": "Zum richtigen Netzwerk wechseln",
     "networkBody": "Das Netzwerk deines Kontos muss vor dem Hosten oder Signieren mit dieser Website übereinstimmen.",
     "empty": "Keine Änderungen zum Veröffentlichen. Kehre zur Bearbeitung zurück, um einen Entwurf vorzubereiten.",
-    "signingTitle": "Weiter zum Signieren",
-    "openSigning": "Signieroptionen öffnen",
     "signingError": "Das Signieren konnte nicht abgeschlossen werden. Prüfe vor einem erneuten Versuch den Transaktionsstatus. Dein Entwurf bleibt erhalten.",
     "states": {
       "idle": "Wähle, wo deine Metadaten gehostet werden.",

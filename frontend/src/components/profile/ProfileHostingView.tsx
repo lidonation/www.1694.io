@@ -120,19 +120,20 @@ export function ProfileHostingView({
         </p>
       ) : null}
       {mode === 'ipfs' ? (
-        <div>
-          <Button
-            pending={state.busy}
-            pendingLabel={t('working')}
-            data-agent-confirm={t('ipfsNotice')}
-            onClick={() => void flow.upload()}
-            disabled={!!state.hostedUrl}
-          >
-            {state.phase === 'file-error' || state.phase === 'image-error'
-              ? t('retry')
-              : t('upload')}
-          </Button>
-        </div>
+        state.hostedUrl ? null : (
+          <div>
+            <Button
+              pending={state.busy}
+              pendingLabel={t('working')}
+              data-agent-confirm={t('ipfsNotice')}
+              onClick={() => void flow.upload()}
+            >
+              {state.phase === 'file-error' || state.phase === 'image-error'
+                ? t('retry')
+                : t('upload')}
+            </Button>
+          </div>
+        )
       ) : (
         <div className="flex min-w-0 flex-col gap-4">
           {!state.file ? (

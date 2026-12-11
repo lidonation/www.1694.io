@@ -1742,8 +1742,6 @@
     "networkTitle": "Switch to the correct network",
     "networkBody": "Your account network must match this site before hosting or signing.",
     "empty": "No changes to publish. Go back to Edit to prepare a draft.",
-    "signingTitle": "Continue to signing",
-    "openSigning": "Open signing options",
     "signingError": "Signing could not complete. Check your transaction status before trying again. Your draft is kept.",
     "states": {
       "idle": "Choose where to host your metadata.",

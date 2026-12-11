@@ -1316,8 +1316,6 @@
     "networkTitle": "Badili hadi mtandao sahihi",
     "networkBody": "Mtandao wa akaunti yako lazima ulingane na wa tovuti hii kabla ya kuhifadhi au kutia sahihi.",
     "empty": "Hakuna mabadiliko ya kuchapisha. Rudi kwenye Hariri kuandaa rasimu.",
-    "signingTitle": "Endelea kutia sahihi",
-    "openSigning": "Fungua machaguo ya kutia sahihi",
     "signingError": "Kutia sahihi hakukukamilika. Kagua hali ya muamala wako kabla ya kujaribu tena. Rasimu yako imehifadhiwa.",
     "states": {
       "idle": "Chagua mahali pa kuhifadhi metadata yako.",

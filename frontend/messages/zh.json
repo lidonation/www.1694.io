@@ -1316,8 +1316,6 @@
     "networkTitle": "切换到正确的网络",
     "networkBody": "托管或签名前，账户网络必须与此网站一致。",
     "empty": "没有可发布的更改。请返回编辑以准备草稿。",
-    "signingTitle": "继续签名",
-    "openSigning": "打开签名选项",
     "signingError": "无法完成签名。请检查交易状态后再重试。你的草稿已保留。",
     "states": {
       "idle": "选择元数据托管位置。",
