@@ -444,6 +444,17 @@ export class BlockfrostService {
     });
   }
 
+  /** A pool's registered metadata (name, ticker…); `{}`-like when it has none. */
+  async getPoolMetadata(poolId: string): Promise<unknown> {
+    if (!/^pool1[02-9ac-hj-np-z]{51}$/.test(poolId))
+      throw new HttpException('Invalid pool ID', 400);
+    return this.request<unknown>({
+      method: 'GET',
+      compatibility: 'item',
+      endpoint: `/pools/${poolId}/metadata`,
+    });
+  }
+
   async getDRepMetadata(drepId: string) {
     return this.request({
       method: 'GET',

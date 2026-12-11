@@ -583,6 +583,35 @@ describe('gateway DRep profile transport', () => {
   });
 });
 
+describe('pool metadata read', () => {
+  const pool = 'pool1pu5jlj4q9w9jlxeu370a3c9myx47md5j5m2str0naunn2q3lkdy';
+
+  it("reads a pool's metadata item from the gateway", async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      of({
+        data: wire({ pool_id: pool, name: 'Ada Pool Party', ticker: 'PARTY' }),
+      }),
+    );
+    await expect(service.getPoolMetadata(pool)).resolves.toMatchObject({
+      name: 'Ada Pool Party',
+      ticker: 'PARTY',
+    });
+    expect(http.get.mock.calls[0][0]).toBe(`${gateway}/pools/${pool}/metadata`);
+  });
+
+  it.each([`${pool}/../x`, 'pool1short', `drep1${pool.slice(5)}`])(
+    'does not dispatch on an unsafe pool ID %s',
+    async (id) => {
+      const { service, http } = setup();
+      await expect(service.getPoolMetadata(id)).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(http.get).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe('native gateway governance reads', () => {
   const tip = {
     ...wire({}),

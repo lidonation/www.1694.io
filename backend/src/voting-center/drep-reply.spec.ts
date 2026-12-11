@@ -30,6 +30,7 @@ const sessions = new GovernanceSessionService(
       Promise.resolve({ ...identity, networkId: 0 }),
     configuredNetworkId: () => 0,
   } as never,
+  { query: () => Promise.resolve([]) } as never,
 );
 const url = process.env.VOTING_FEE_TEST_DATABASE_URL;
 const schema = `test_drep_reply_${randomUUID().replaceAll('-', '')}`;

@@ -4949,6 +4949,13 @@
       "next": "Trang sau",
       "previous": "Trang trước"
     },
+    "signal": {
+      "shownToBoth": "Tín hiệu của bạn được hiển thị cho DRep của bạn, {drep}, và nhóm cổ phần của bạn, {pool}.",
+      "shownToDrep": "Tín hiệu của bạn được hiển thị cho DRep của bạn, {drep}.",
+      "countsBoth": "Bạn trả lời một lần cho mỗi hành động. Một câu trả lời đó được tính cho DRep của bạn, cho nhóm cổ phần của bạn và trong cảm nhận toàn mạng.",
+      "countsDrep": "Bạn trả lời một lần cho mỗi hành động. Một câu trả lời đó được tính cho DRep của bạn và trong cảm nhận toàn mạng. Ví của bạn không stake vào nhóm cổ phần nào.",
+      "privateNotePool": "Nhóm cổ phần của bạn, {pool}, thấy câu trả lời của bạn nhưng không thấy ghi chú này."
+    },
     "vote": {
       "title": "Xem lại phiếu bầu",
       "public": "Phiếu bầu được công khai và lưu trên chuỗi. Bạn có thể thay đổi phiếu cho đến khi hành động đóng.",

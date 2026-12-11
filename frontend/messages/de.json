@@ -4949,6 +4949,13 @@
       "next": "Nächste Seite",
       "previous": "Vorherige Seite"
     },
+    "signal": {
+      "shownToBoth": "Dein Signal wird deinem DRep, {drep}, und deinem Pool, {pool}, angezeigt.",
+      "shownToDrep": "Dein Signal wird deinem DRep, {drep}, angezeigt.",
+      "countsBoth": "Du antwortest einmal pro Aktion. Diese eine Antwort zählt für deinen DRep, für deinen Pool und in der Netzwerkstimmung.",
+      "countsDrep": "Du antwortest einmal pro Aktion. Diese eine Antwort zählt für deinen DRep und in der Netzwerkstimmung. Deine Wallet ist bei keinem Stake-Pool gestakt.",
+      "privateNotePool": "Dein Pool, {pool}, sieht deine Antwort, aber nicht diese Notiz."
+    },
     "vote": {
       "title": "Stimme überprüfen",
       "public": "Die Stimme ist öffentlich und bleibt auf der Blockchain. Bis zum Ende der Abstimmung kannst du sie ändern.",

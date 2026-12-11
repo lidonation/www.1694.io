@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { OfflineSigning } from '@/components/signing/OfflineSigning';
 import { Button } from '@/components/ui/Button';
+import { SignalAudience } from '@/components/votingCenter/SignalAudience';
 import { useAuth } from '@/context/authContext';
 import { Link } from '@/navigation';
 import type { CardanoApiWallet } from '@/models/wallet';
@@ -65,6 +66,7 @@ export function GovernanceSignIn({ session, onSession }: SessionProps) {
   return (
     <div className="base_container py-space-6 grid gap-4">
       <h1 className="type-title-xl">{t('title')}</h1>
+      {session && <SignalAudience session={session} />}
       {!stakeAddress && !session ? (
         <div className="flex flex-col items-start gap-4">
           <p>{t('accountIntro')}</p>
