@@ -8,16 +8,22 @@ import { inBatches } from '../common/in-batches';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { GatewayActions } from '../governance/gateway-actions';
 import {
+  activityDelegationParameters,
   activityVoteParameters,
   GatewayActivity,
+  type ActivityDelegation,
   type ActivityVote,
   type ActivityVoteParameters,
 } from '../governance/gateway-activity';
 import { readActionSummaries } from '../governance-actions/action-summaries';
 import { DrepGatewayReads } from '../voter/drep-gateway-reads';
-import { readVoteWindow, voterHashes } from './activity-votes';
 import {
-  activityDrepJoinSql,
+  readDelegationDay,
+  readDelegationWindow,
+  readVoteWindow,
+  type DelegationView,
+} from './activity-votes';
+import {
   activitySourceSql,
   activityRowSql,
   activityLatestSql,
@@ -37,6 +43,7 @@ import {
   ACTIVITY_CACHE_ENTRIES,
   ACTIVITY_EPOCH_CACHE_MS,
   ACTIVITY_EPOCH_CACHE_ENTRIES,
+  HOME_DELEGATION_MIN_ADA,
 } from './activity.types';
 import type {
   ActivityItem,
@@ -82,6 +89,30 @@ interface QueryResult {
 const EPOCH_COUNT_READS = 6;
 /** Every DRep vote, unfiltered: the figures count. */
 const VOTES: ActivityVoteParameters = { category: 'vote' };
+const DELEGATIONS: ActivityVoteParameters = { category: 'delegation' };
+const delegationView = (
+  query: Pick<ActivityQuery, 'minDelegationAda' | 'groupSmallDelegations'>,
+): DelegationView => ({
+  minimumLovelace:
+    query.minDelegationAda === undefined || query.minDelegationAda === null
+      ? null
+      : BigInt(query.minDelegationAda),
+  grouped: !!query.groupSmallDelegations,
+  smallLovelace: BigInt(HOME_DELEGATION_MIN_ADA) * 1_000_000n,
+});
+
+/** The feed's delegations as the query's recordset reads them. */
+const delegationRows = (rows: ActivityDelegation[]) =>
+  JSON.stringify(
+    rows.map((d) => ({
+      id: d.id,
+      drep_id: d.drep_id,
+      stake_address: d.stake_address,
+      timestamp: d.timestamp,
+      epoch: d.epoch,
+      amount_lovelace: d.amount_lovelace,
+    })),
+  );
 const key = (alias: string) => `(${alias}.time,${alias}.kind,${alias}.id)`;
 const requested = '($4::bigint,$5::text COLLATE "C",$6::text COLLATE "C")';
 
@@ -132,12 +163,14 @@ export class ActivityService {
       return structuredClone(await this.pendingFigures.value);
     const end = start + duration;
     // One epoch count from the gateway; choices are not counted there, so they are unknown.
-    const value = this.activity
-      .epochVotes(epoch, VOTES)
-      .then(async (votes) => {
+    const value = Promise.all([
+      this.activity.epochVotes(epoch, VOTES),
+      this.activity.epochVotes(epoch, DELEGATIONS),
+    ])
+      .then(async ([votes, delegations]) => {
         const [row] = await this.source.query<
-          { figures: Omit<ActivityFigures, 'votes'> }[]
-        >(activityFiguresSql(this.source), [
+          { figures: Omit<ActivityFigures, 'votes' | 'delegations'> }[]
+        >(activityFiguresSql(), [
           new Date(start).toISOString(),
           new Date(end).toISOString(),
           epoch,
@@ -146,6 +179,11 @@ export class ActivityService {
         return {
           ...row.figures,
           votes: { total: votes.votes, yes: null, no: null, abstain: null },
+          delegations: {
+            count: delegations.delegations,
+            dreps: null,
+            lovelace: null,
+          },
         };
       })
       .then((row) => {
@@ -277,17 +315,26 @@ export class ActivityService {
       !query.category || query.category.includes('va')
         ? activityVoteParameters(query)
         : null;
+    const delegationFilter = this.delegationFilter(query);
     const since = position ? Number(position.time) : null;
-    const windowed = voteFilter
-      ? await readVoteWindow(this.activity, voteFilter, {
-          head,
-          since,
-          older: window.older,
-          newer: window.newer,
-        })
-      : [];
-    const drepJoin = activityDrepJoinSql('r', '$14::jsonb');
-    const sql = `${activitySourceSql(this.source, head, window, !!query.drep)},
+    const reads = {
+      older: window.older,
+      newer: window.newer,
+    };
+    const [windowed, delegations] = await Promise.all([
+      voteFilter
+        ? readVoteWindow(this.activity, voteFilter, { head, since, ...reads })
+        : [],
+      delegationFilter
+        ? readDelegationWindow(
+            this.activity,
+            delegationFilter,
+            { head, since, ...reads },
+            delegationView(query),
+          )
+        : [],
+    ]);
+    const sql = `${activitySourceSql(head, window, !!query.drep)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
       head_bound AS (SELECT * FROM head_batch ORDER BY time DESC,kind DESC,id DESC LIMIT 1),
@@ -299,13 +346,13 @@ export class ActivityService {
       oldest AS (SELECT * FROM selected ORDER BY time,kind,id LIMIT 1),
       newest AS (SELECT * FROM selected ORDER BY time DESC,kind DESC,id DESC LIMIT 1)
       SELECT
-        COALESCE((SELECT jsonb_agg(${activityRowSql} ORDER BY r.time DESC,r.kind DESC,r.id DESC) FROM selected r ${drepJoin}),'[]') AS items,
-        COALESCE((SELECT jsonb_agg(${activityRowSql} ORDER BY r.time DESC,r.kind DESC,r.id DESC) FROM changed r ${drepJoin}),'[]') AS updated_groups,
+        COALESCE((SELECT jsonb_agg(${activityRowSql} ORDER BY r.time DESC,r.kind DESC,r.id DESC) FROM selected r),'[]') AS items,
+        COALESCE((SELECT jsonb_agg(${activityRowSql} ORDER BY r.time DESC,r.kind DESC,r.id DESC) FROM changed r),'[]') AS updated_groups,
         (SELECT count(*) FROM ${head ? `feed f WHERE (f.first_time,f.first_kind,f.first_id) > ${requested}` : 'selected'})::text AS count,
         ${!!position && !head} AND NOT EXISTS (SELECT 1 FROM feed WHERE ${key('feed')} = ${requested}) AS relocated,
         EXISTS (SELECT 1 FROM feed f, oldest o WHERE ${key('f')} < ${key('o')}) AS has_older,
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
-        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source, !!query.drep)}) latest`}) AS head`;
+        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(!!query.drep)}) latest`}) AS head`;
     const parameters = [
       this.calendar(),
       query.minDelegationAda ?? null,
@@ -323,7 +370,7 @@ export class ActivityService {
     const rows = await this.source.query<QueryResult[]>(sql, [
       ...parameters,
       JSON.stringify(await this.describeVotes(windowed, chainEpoch)),
-      JSON.stringify(voterHashes(windowed)),
+      delegationRows(delegations),
     ]);
     const row = rows[0];
     await this.resolveNames([...row.items, ...row.updated_groups]);
@@ -362,8 +409,17 @@ export class ActivityService {
       parameters,
       chainEpoch,
       voteFilter,
+      delegationFilter,
     );
     return page;
+  }
+
+  /** Gateway filter of the feed's delegations, or null when the query shows none. */
+  private delegationFilter(
+    query: Pick<ActivityQuery, 'category' | 'drep' | 'action' | 'type'>,
+  ): ActivityVoteParameters | null {
+    if (query.category && !query.category.includes('d')) return null;
+    return activityDelegationParameters(query);
   }
 
   private async resolveNames(items: Omit<ActivityItem, 'cursor'>[]) {
@@ -417,6 +473,7 @@ export class ActivityService {
     parameters: unknown[],
     chainEpoch: number | null,
     voteFilter: ActivityVoteParameters | null,
+    delegationFilter: ActivityVoteParameters | null,
   ): Promise<ActivityEpoch[]> {
     const [anchor, duration] = this.calendar();
     const { epoch: current } = this.currentEpoch();
@@ -435,21 +492,31 @@ export class ActivityService {
       const load =
         this.pendingEpochs.get(key) ??
         this.source
-          .query<{ epoch: number; count: string }[]>(
-            activityEpochCountSql(this.source),
-            [...parameters, missing],
-          )
+          .query<{ epoch: number; count: string }[]>(activityEpochCountSql(), [
+            ...parameters,
+            missing,
+          ])
           .finally(() => this.pendingEpochs.delete(key));
       this.pendingEpochs.set(key, load);
-      // Votes per epoch are the gateway's raw counts under the same filter, as
-      // the feed lists them; a page can span many epochs, so read a few at a time.
+      // Votes and delegations per epoch are the gateway's raw counts under the
+      // same filter; a page can span many epochs, so read a few at a time.
       const voteCounts = new Map<number, number>();
+      const count = (epoch: number, n: number) =>
+        voteCounts.set(epoch, (voteCounts.get(epoch) ?? 0) + n);
       const [rows] = await Promise.all([
         load,
         voteFilter &&
           inBatches(missing, EPOCH_COUNT_READS, async (epoch) => {
             const counted = await this.activity.epochVotes(epoch, voteFilter);
-            voteCounts.set(epoch, counted.votes);
+            count(epoch, counted.votes);
+          }),
+        delegationFilter &&
+          inBatches(missing, EPOCH_COUNT_READS, async (epoch) => {
+            const counted = await this.activity.epochVotes(
+              epoch,
+              delegationFilter,
+            );
+            count(epoch, counted.delegations);
           }),
       ]);
       for (const row of rows) {
@@ -492,8 +559,19 @@ export class ActivityService {
       : undefined;
     if (position && position.kind !== 'delegation')
       throw new BadRequestException('Invalid member cursor');
+    const delegationFilter = this.delegationFilter(feedQuery);
+    const delegations = delegationFilter
+      ? await readDelegationDay(
+          this.activity,
+          delegationFilter,
+          day,
+          position ? { time: Number(position.time), id: position.id } : null,
+          query.limit + 1,
+          delegationView(feedQuery),
+        )
+      : [];
     const rows = await this.source.query<Omit<ActivityItem, 'cursor'>[]>(
-      activityGroupMembersSql(this.source),
+      activityGroupMembersSql(),
       [
         this.calendar(),
         query.minDelegationAda ?? null,
@@ -508,6 +586,7 @@ export class ActivityService {
         query.drep ?? null,
         null,
         day,
+        delegationRows(delegations),
       ],
     );
     await this.resolveNames(rows.slice(0, query.limit));

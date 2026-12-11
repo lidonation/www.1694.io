@@ -16,7 +16,12 @@ const activity = (
   ) => Promise<unknown> = (epoch) =>
     Promise.resolve({ epoch, votes: 0, closed: false, updatedAt: null }),
 ) => {
-  const epochVotes = vi.fn(read);
+  const epochVotes = vi.fn(
+    async (epoch: number, parameters: Record<string, string>) => ({
+      delegations: 0,
+      ...((await read(epoch, parameters)) as object),
+    }),
+  );
   const votes = vi.fn();
   const gateway = { votes, epochVotes } as unknown as GatewayActivity;
   return Object.assign(gateway, { mocks: { votes, epochVotes } });
@@ -25,7 +30,7 @@ const empty = (epoch: number): ActivityFigures => ({
   epoch,
   sourceUpdatedAt: null,
   votes: { total: 0, yes: null, no: null, abstain: null },
-  delegations: { count: 0, dreps: 0, lovelace: '0' },
+  delegations: { count: 0, dreps: null, lovelace: null },
   notes: { count: 0, dreps: 0 },
 });
 
@@ -92,6 +97,7 @@ describe('figures votes from the Cardano gateway', () => {
       Promise.resolve({
         epoch,
         votes: 42,
+        delegations: 7,
         closed: false,
         updatedAt: '2026-12-10T06:00:00Z',
       }),
@@ -100,17 +106,23 @@ describe('figures votes from the Cardano gateway', () => {
     expect(await f.service.getFigures()).toMatchObject({
       epoch: 1,
       votes: { total: 42, yes: null, no: null, abstain: null },
+      delegations: { count: 7, dreps: null, lovelace: null },
     });
-    expect(gateway.mocks.epochVotes).toHaveBeenCalledExactlyOnceWith(1, {
+    expect(gateway.mocks.epochVotes).toHaveBeenCalledWith(1, {
       category: 'vote',
+    });
+    expect(gateway.mocks.epochVotes).toHaveBeenCalledWith(1, {
+      category: 'delegation',
     });
     expect(gateway.mocks.votes).not.toHaveBeenCalled();
     const [sql, parameters] = f.query.mock.calls[0] as [string, unknown[]];
-    expect(sql).not.toMatch(/proposal_votes|jsonb_to_recordset/);
+    expect(sql).not.toMatch(
+      /proposal_votes|drep_timeline_event|jsonb_to_recordset/,
+    );
     expect(parameters[3]).toBe('2026-12-10T06:00:00Z');
     // A second request within the cache window reads nothing again.
     await f.service.getFigures();
-    expect(gateway.mocks.epochVotes).toHaveBeenCalledTimes(1);
+    expect(gateway.mocks.epochVotes).toHaveBeenCalledTimes(2);
   });
 
   it('is unavailable, never zero, when the epoch count cannot be read', async () => {
@@ -181,9 +193,14 @@ describe('epoch vote counts', () => {
       gateway,
       {} as GatewayActions,
     );
-    const summaries = await service['epochSummaries'](epochs, 'scope', [], 39, {
-      category: 'vote',
-    });
+    const summaries = await service['epochSummaries'](
+      epochs,
+      'scope',
+      [],
+      39,
+      { category: 'vote' },
+      null,
+    );
     expect(summaries).toHaveLength(30);
     expect(summaries.every((summary) => summary.count === 3)).toBe(true);
     expect(gateway.mocks.epochVotes).toHaveBeenCalledTimes(30);

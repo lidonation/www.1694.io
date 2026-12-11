@@ -61,7 +61,8 @@ export interface ActivityFigures {
     no: number | null;
     abstain: number | null;
   };
-  delegations: { count: number; dreps: number; lovelace: string };
+  /** DReps and lovelace are null until the gateway serves them. */
+  delegations: { count: number; dreps: number | null; lovelace: string | null };
   notes: { count: number; dreps: number };
 }
 export interface ActivityPage {

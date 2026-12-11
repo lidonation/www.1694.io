@@ -86,8 +86,15 @@ function setup() {
       chain,
       {
         votes: () => Promise.resolve({ votes: [], next: null }),
+        delegations: () => Promise.resolve({ delegations: [], next: null }),
         epochVotes: (epoch: number) =>
-          Promise.resolve({ epoch, votes: 0, closed: false, updatedAt: null }),
+          Promise.resolve({
+            epoch,
+            votes: 0,
+            delegations: 0,
+            closed: false,
+            updatedAt: null,
+          }),
       } as unknown as GatewayActivity,
       {} as GatewayActions,
     ),

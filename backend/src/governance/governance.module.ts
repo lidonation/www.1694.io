@@ -7,7 +7,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { GovernanceService } from './governance.service';
 import { GatewayDRepTimeline } from './gateway-drep-timeline';
 import { GatewayActionsModule } from './gateway-actions.module';
-import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import { Drep } from '../entities/governance/drep.entity';
 import { DrepDelegator } from '../entities/governance/drep-delegator.entity';
 import { Proposal } from '../entities/governance/proposal.entity';
@@ -24,7 +23,6 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
     GatewayActionsModule,
     TypeOrmModule.forFeature(
       [
-        DrepTimelineEvent,
         Drep,
         DrepDelegator,
         GovernanceStakeEpoch,

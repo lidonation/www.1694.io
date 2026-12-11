@@ -20,6 +20,8 @@ import type { BlockfrostService } from '../src/blockfrost/blockfrost.service';
 import { timelineVoteReferenceSql } from '../src/governance/timeline.queries';
 import {
   fakeActivity,
+  seededDelegations,
+  seededDrepNames,
   seededDrepVotes,
   FAKE_GATEWAY_SQL,
   seededActionId,
@@ -36,7 +38,6 @@ import {
   encodeActivityCursor,
   decodeActivityCursor,
 } from '../src/activity/activity.cursor';
-import { DrepTimelineEvent } from '../src/entities/governance/drep-timeline-event.entity';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createValidationTestApp } from './helpers/validation-test-app';
@@ -80,8 +81,9 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       source,
       new ConfigService(),
       gatewayAtEpoch(650) as unknown as BlockfrostService,
-      fakeActivity(seededDrepVotes(source)),
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
       seededGateway(source),
+      seededDrepNames(source),
     );
   beforeAll(async () => {
     if (!process.env.ACTIVITY_TEST_DATABASE_URL)
@@ -91,7 +93,6 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     source = new DataSource({
       type: 'postgres',
       url: process.env.ACTIVITY_TEST_DATABASE_URL,
-      entities: [DrepTimelineEvent],
       extra: { max: 1 },
     });
     await source.initialize();
@@ -205,11 +206,20 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     expect((await feed({ category: 'n', type: 'info_action' })).items).toEqual(
       [],
     );
-    const view = { drep: 'drep1', groupSmallDelegations: 'true' };
+    // The gateway filters delegations by ledger DRep ID too.
+    await source.query(
+      `UPDATE drep_timeline_event SET drep_id=$1 WHERE drep_id='drep1'`,
+      [keyed],
+    );
+    await source.query(
+      `UPDATE signature SET "voterId"=$1,drep_bech32=$1 WHERE "voterId"='drep1'`,
+      [keyed],
+    );
+    const view = { drep: keyed, groupSmallDelegations: 'true' };
     const page = await feed(view);
     expect(
       page.items.every(
-        (i) => i.drep?.id === 'drep1' || i.kind === 'delegation_group',
+        (i) => i.drep?.id === keyed || i.kind === 'delegation_group',
       ),
     ).toBe(true);
     expect(page.items.find((i) => i.kind === 'delegation_group')).toMatchObject(
@@ -220,7 +230,8 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     );
     expect((await head(page.headCursor, view)).updatedGroups).toEqual([]);
     await source.query(
-      `INSERT INTO drep_timeline_event VALUES (11,'delegation','2026-11-25T10:02:00Z',650,'drep1','stake11','{"total_stake":"1000000"}')`,
+      `INSERT INTO drep_timeline_event VALUES (11,'delegation','2026-11-25T10:02:00Z',650,$1,'stake11','{"total_stake":"1000000"}')`,
+      [keyed],
     );
     const update = await head(page.headCursor, view);
     expect(update.count).toBe(0);
@@ -265,7 +276,10 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     const update = await head(grouped.headCursor, {
       groupSmallDelegations: 'true',
     });
-    expect(update.epochs.find((e) => e.epoch === 650)?.count).toBe(epoch.count);
+    // Epoch totals are the gateway's delegation counts, so a grouped member counts too.
+    expect(update.epochs.find((e) => e.epoch === 650)?.count).toBe(
+      epoch.count + 1,
+    );
   });
   it('pages a small-delegation day in place with scope-bound member cursors', async () => {
     const response = await request(app.getHttpServer() as Server)
@@ -293,7 +307,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
         expect((r.body as { items: unknown[] }).items).toEqual([]),
       );
   });
-  it('assigns a boundary-day group to its earliest member and counts it once', async () => {
+  it('assigns a boundary-day group to its earliest member; epoch totals count each delegation', async () => {
     await source.query(`TRUNCATE proposal_votes,note,drep_timeline_event;
       INSERT INTO drep_timeline_event VALUES
       (1,'delegation','2026-11-25T00:00:00Z',650,'drep1','stake1','{"total_stake":"1000000"}'),
@@ -308,11 +322,20 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       drepCount: 2,
       amountAda: '3.000000',
     });
+    // The gateway counts delegations, not the feed's groups.
     expect(grouped.epochs.map((e) => [e.epoch, e.count])).toEqual([
-      [651, 1],
+      [651, 2],
       [650, 1],
     ]);
-    const scoped = await feed({ groupSmallDelegations: 'true', drep: 'drep2' });
+    const keyed = bech32.encode(
+      'drep',
+      bech32.toWords(Buffer.from('cd'.repeat(28), 'hex')),
+    );
+    await source.query(
+      `UPDATE drep_timeline_event SET drep_id=$1 WHERE drep_id='drep2'`,
+      [keyed],
+    );
+    const scoped = await feed({ groupSmallDelegations: 'true', drep: keyed });
     expect(
       scoped.items.find((i) => i.kind === 'delegation_group'),
     ).toMatchObject({ epoch: 651, count: 1, drepCount: 1 });
@@ -349,14 +372,37 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       .get('/misc/activity/groups/2026-11-24')
       .query({ cursor })
       .expect(400);
-    const filtered = await read({ drep: 'drep1', minDelegationAda: '1' });
+    // The gateway filters delegations by ledger DRep ID.
+    const keyed = bech32.encode(
+      'drep',
+      bech32.toWords(Buffer.from('ab'.repeat(28), 'hex')),
+    );
+    await source.query(
+      `UPDATE drep_timeline_event SET drep_id=$1 WHERE drep_id='drep1'`,
+      [keyed],
+    );
+    const filtered = await read({ drep: keyed, minDelegationAda: '1' });
     expect(ids(filtered.items)).toEqual(['delegation:2']);
   });
-  it('refreshes current epoch totals for a new head row but not a group-only update', async () => {
-    const view = { drep: 'drep1', groupSmallDelegations: 'true' };
+  it('refreshes current epoch totals for a new head row and a grouped member', async () => {
+    // The gateway filters delegations by ledger DRep ID.
+    const keyed = bech32.encode(
+      'drep',
+      bech32.toWords(Buffer.from('ab'.repeat(28), 'hex')),
+    );
+    await source.query(
+      `UPDATE drep_timeline_event SET drep_id=$1 WHERE drep_id='drep1'`,
+      [keyed],
+    );
+    await source.query(
+      `UPDATE signature SET "voterId"=$1,drep_bech32=$1 WHERE "voterId"='drep1'`,
+      [keyed],
+    );
+    const view = { drep: keyed, groupSmallDelegations: 'true' };
     const initial = await feed(view);
     await source.query(
-      `INSERT INTO drep_timeline_event VALUES (10,'delegation','2026-11-25T10:01:00Z',650,'drep1','stake10','{"total_stake":"500000000"}')`,
+      `INSERT INTO drep_timeline_event VALUES (10,'delegation','2026-11-25T10:01:00Z',650,$1,'stake10','{"total_stake":"500000000"}')`,
+      [keyed],
     );
     const update = await head(initial.headCursor, view);
     expect(update.count).toBe(1);
@@ -364,11 +410,15 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       initial.epochs.find((e) => e.epoch === 650).count + 1,
     );
     await source.query(
-      `INSERT INTO drep_timeline_event VALUES (11,'delegation','2026-11-25T10:02:00Z',650,'drep1','stake11','{"total_stake":"1000000"}')`,
+      `INSERT INTO drep_timeline_event VALUES (11,'delegation','2026-11-25T10:02:00Z',650,$1,'stake11','{"total_stake":"1000000"}')`,
+      [keyed],
     );
     const groupUpdate = await head(update.headCursor, view);
     expect(groupUpdate.count).toBe(0);
-    expect(groupUpdate.epochs).toEqual(update.epochs);
+    // A group-only update adds no feed row, but the gateway counts the delegation.
+    expect(groupUpdate.epochs.find((e) => e.epoch === 650)?.count).toBe(
+      update.epochs.find((e) => e.epoch === 650).count + 1,
+    );
   });
   it('walks every filtered page, anchor and head without gaps in raw and grouped views', async () => {
     await source.query(`UPDATE proposals SET governance_type='info_action';
@@ -727,6 +777,10 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       gatewayAtEpoch(650) as unknown as BlockfrostService,
       fakeActivity(
         seededDrepVotes(source, Number(config.get('CARDANO_EPOCH_ANCHOR_MS'))),
+        seededDelegations(
+          source,
+          Number(config.get('CARDANO_EPOCH_ANCHOR_MS')),
+        ),
       ),
       seededGateway(source),
     );
@@ -909,10 +963,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       ANALYZE note;
       INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 second' FROM generate_series(1000,20999) n;
       INSERT INTO drep_timeline_event SELECT n,'delegation','2020-01-01T00:00:00Z'::timestamptz+n*interval '10 minutes',650,'drep1','stake'||n,jsonb_build_object('total_stake',(n%3*400000000)::text) FROM generate_series(1000,20999) n;
-      CREATE INDEX idx_activity_delegations_test ON drep_timeline_event (timestamp DESC,id DESC) WHERE event_type='delegation' AND drep_id IS NOT NULL;
-      CREATE INDEX idx_activity_events_drep_plan ON drep_timeline_event(drep_id,timestamp DESC,id DESC) WHERE event_type='delegation' AND drep_id IS NOT NULL;
       UPDATE proposals SET governance_type='info_action';
-      ANALYZE drep_timeline_event;
     `);
     interface PlanNode {
       'Relation Name'?: string;
@@ -977,13 +1028,12 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
               JSON.stringify(plan, null, 2),
             );
           }
-          let touched = (JSON.parse(parameters[12] as string) as unknown[])
-            .length;
+          // Votes and delegations arrive as the gateway's bounded windows.
+          let touched =
+            (JSON.parse(parameters[12] as string) as unknown[]).length +
+            (JSON.parse(parameters[13] as string) as unknown[]).length;
           const walk = (node: PlanNode) => {
-            if (
-              node['Relation Name'] === 'drep_timeline_event' ||
-              node['Relation Name'] === 'note'
-            ) {
+            if (node['Relation Name'] === 'note') {
               expect(node['Node Type']).toMatch(/Index|Bitmap Heap/);
               touched +=
                 (node['Actual Rows'] + (node['Rows Removed by Filter'] ?? 0)) *

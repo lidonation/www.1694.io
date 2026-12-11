@@ -34,10 +34,23 @@ const voteEvent = z.object({
   anchor_hash: hash.nullable().optional(),
 });
 const eventsPage = z.object({ items: z.array(voteEvent) });
+const delegationEvent = z.object({
+  kind: z.literal('delegation'),
+  tx_hash: hash,
+  index: z.number().int().nonnegative(),
+  epoch: z.number().int().nonnegative(),
+  at: z.string().refine((at) => Number.isFinite(Date.parse(at))),
+  drep_id: z.string().min(1),
+  stake_address: z.string().min(1).nullable().optional(),
+  /** Not served yet; read when the gateway adds the delegated amount. */
+  amount: z.string().regex(/^\d+$/).nullable().optional(),
+});
+const delegationsPage = z.object({ items: z.array(delegationEvent) });
+const count = z.number().int().nonnegative();
 const epochCounts = z.object({
   epoch: z.number().int().nonnegative(),
   closed: z.boolean(),
-  counts: z.object({ votes: z.number().int().nonnegative() }),
+  counts: z.object({ votes: count, delegations: count.optional() }),
 });
 
 /** One DRep vote as the activity feed shows it: a raw chain event, replaced votes included. */
@@ -55,6 +68,23 @@ export interface ActivityVote {
   anchor_url: string | null;
   anchor_hash: string | null;
   governance_type: string;
+}
+
+/** One vote delegation as the activity feed shows it; the amount is null until the gateway serves it. */
+export interface ActivityDelegation {
+  id: string;
+  /** Microseconds since the Unix epoch, as the feed orders events. */
+  time: number;
+  drep_id: string;
+  stake_address: string | null;
+  timestamp: string;
+  epoch: number;
+  amount_lovelace: string | null;
+}
+
+export interface ActivityDelegationPage {
+  delegations: ActivityDelegation[];
+  next: string | null;
 }
 
 /** The feed filters that narrow its votes. */
@@ -76,6 +106,7 @@ export interface ActivityVotePage {
 export interface ActivityEpochVotes {
   epoch: number;
   votes: number;
+  delegations: number;
   closed: boolean;
   /** The indexed tip the count was read at; null for an epoch it has not reached. */
   updatedAt: string | null;
@@ -122,6 +153,41 @@ export function activityVoteParameters(
   return parameters;
 }
 
+/**
+ * The `activity/events` parameters of the feed's delegations. Delegations
+ * answer only the DRep filter; an action or type filter matches none.
+ */
+export function activityDelegationParameters(
+  filter: ActivityVoteFilter,
+): ActivityVoteParameters | null {
+  if (filter.action || filter.type) return null;
+  const parameters: ActivityVoteParameters = { category: 'delegation' };
+  if (filter.drep) {
+    const drep = gatewayDrep(filter.drep);
+    if (!drep) return null;
+    parameters.drep = drep;
+  }
+  return parameters;
+}
+
+export interface EventsPage {
+  order: 'asc' | 'desc';
+  limit: number;
+  at?: number;
+  after?: string;
+}
+
+function pageQuery(parameters: ActivityVoteParameters, page: EventsPage) {
+  const query: Record<string, string | number> = {
+    ...parameters,
+    order: page.order,
+    limit: Math.min(Math.max(1, page.limit), ACTIVITY_EVENTS_PAGE),
+  };
+  if (page.after) query.after = page.after;
+  else if (page.at !== undefined) query.at = page.at;
+  return query;
+}
+
 /** Microseconds of an ISO time, keeping any digits below the millisecond. */
 const micros = (iso: string) =>
   Date.parse(iso) * 1000 +
@@ -157,24 +223,12 @@ export class GatewayActivity {
   /** One page of votes, newest first for `desc`; `at` is an inclusive Unix-second anchor. */
   async votes(
     parameters: ActivityVoteParameters,
-    page: {
-      order: 'asc' | 'desc';
-      limit: number;
-      at?: number;
-      after?: string;
-    },
+    page: EventsPage,
   ): Promise<ActivityVotePage> {
-    const query: Record<string, string | number> = {
-      ...parameters,
-      order: page.order,
-      limit: Math.min(Math.max(1, page.limit), ACTIVITY_EVENTS_PAGE),
-    };
-    if (page.after) query.after = page.after;
-    else if (page.at !== undefined) query.at = page.at;
     try {
       const answer = await this.chain.readGatewayGovernance<unknown>(
         'activity/events',
-        query,
+        pageQuery(parameters, page),
       );
       return {
         votes: eventsPage.parse(answer.data).items.map((event) => {
@@ -193,6 +247,33 @@ export class GatewayActivity {
             governance_type: event.governance_type,
           };
         }),
+        next: answer.next_cursor ?? null,
+      };
+    } catch (error) {
+      throw unavailable('activity/events', error, this.logger);
+    }
+  }
+
+  /** One page of vote delegations, newest first for `desc`; `at` is an inclusive Unix-second anchor. */
+  async delegations(
+    parameters: ActivityVoteParameters,
+    page: EventsPage,
+  ): Promise<ActivityDelegationPage> {
+    try {
+      const answer = await this.chain.readGatewayGovernance<unknown>(
+        'activity/events',
+        pageQuery(parameters, page),
+      );
+      return {
+        delegations: delegationsPage.parse(answer.data).items.map((event) => ({
+          id: `${event.tx_hash}:${event.index}`,
+          time: micros(event.at),
+          drep_id: event.drep_id,
+          stake_address: event.stake_address ?? null,
+          timestamp: new Date(event.at).toISOString(),
+          epoch: event.epoch,
+          amount_lovelace: event.amount ?? null,
+        })),
         next: answer.next_cursor ?? null,
       };
     } catch (error) {
@@ -249,6 +330,7 @@ export class GatewayActivity {
       return {
         epoch,
         votes: data.counts.votes,
+        delegations: data.counts.delegations ?? 0,
         closed: data.closed,
         updatedAt: answer.updated_at,
       };
@@ -257,6 +339,7 @@ export class GatewayActivity {
         return {
           epoch,
           votes: 0,
+          delegations: 0,
           closed: false,
           updatedAt: null,
         };

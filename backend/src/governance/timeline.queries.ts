@@ -1,11 +1,6 @@
-import { DataSource } from 'typeorm';
 import { TIMELINE_NOTE_PREVIEW_LENGTH } from '../activity/activity.types';
-import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 
 /** Shared timeline sources: callers supply only trusted, parameterized predicates. */
-export function timelineEventsQuery(source: DataSource) {
-  return source.getRepository(DrepTimelineEvent).createQueryBuilder('event');
-}
 export function timelineNotesSql(
   predicate: string,
   joinSignature = true,

@@ -12,7 +12,8 @@ export function isPulseFigures(value: unknown): value is ActivityFigures {
     f.votes?.total,
     ...(unknownChoices ? [] : choices),
     f.delegations?.count,
-    f.delegations?.dreps,
+    // Unknown (null) until the gateway serves per-DRep delegation figures.
+    ...(f.delegations?.dreps === null ? [] : [f.delegations?.dreps]),
     f.notes?.count,
     f.notes?.dreps,
   ];
@@ -21,8 +22,9 @@ export function isPulseFigures(value: unknown): value is ActivityFigures {
     (unknownChoices ||
       (f.votes.yes ?? 0) + (f.votes.no ?? 0) + (f.votes.abstain ?? 0) ===
         f.votes.total) &&
-    typeof f.delegations.lovelace === 'string' &&
-    /^\d+$/.test(f.delegations.lovelace) &&
+    (f.delegations.lovelace === null ||
+      (typeof f.delegations.lovelace === 'string' &&
+        /^\d+$/.test(f.delegations.lovelace))) &&
     (f.sourceUpdatedAt === null ||
       (typeof f.sourceUpdatedAt === 'string' &&
         Number.isFinite(Date.parse(f.sourceUpdatedAt))))
