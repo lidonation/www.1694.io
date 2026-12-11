@@ -3,6 +3,8 @@ import type {
   ChoiceValues,
   PanelSnapshot,
   SentimentPanelData,
+  SentimentEpochCounts,
+  SentimentTotals,
 } from './sentiment-panel.contract';
 
 function countsOf(snapshot: PanelSnapshot) {
@@ -46,6 +48,42 @@ export function projectSentimentPanel(
   history: readonly PanelSnapshot[],
   vote: Choice | null,
 ): SentimentPanelData {
+  const counts = countsOf(current);
+  const stake = { yes: 0n, no: 0n, abstain: 0n };
+  let delegated = 0n;
+  for (const [credential, lovelace] of current.delegatedStake) {
+    delegated += lovelace;
+    const choice = current.answers.get(credential);
+    if (choice) stake[choice] += lovelace;
+  }
+  return projectSentimentTotals(
+    {
+      epoch: current.epoch,
+      counts,
+      delegators: current.delegatedStake.size,
+      delegatedLovelace: delegated.toString(),
+      stakeLovelace: {
+        yes: stake.yes.toString(),
+        no: stake.no.toString(),
+        abstain: stake.abstain.toString(),
+      },
+      otherRespondents:
+        current.answers.size - counts.yes - counts.no - counts.abstain,
+    },
+    history.map((point) => ({ epoch: point.epoch, counts: countsOf(point) })),
+    vote,
+  );
+}
+
+function publicCounts({ yes, no, abstain }: ChoiceValues<number>) {
+  return { yes, no, abstain };
+}
+
+export function projectSentimentTotals(
+  current: SentimentTotals,
+  history: readonly SentimentEpochCounts[],
+  vote: Choice | null,
+): SentimentPanelData {
   // One trend column per epoch: history must be strictly earlier and ascending.
   let previous = -Infinity;
   for (const point of [...history, current]) {
@@ -55,16 +93,14 @@ export function projectSentimentPanel(
       );
     previous = point.epoch;
   }
-  const counts = countsOf(current);
+  const { delegators } = current;
+  const counts = publicCounts(current.counts);
   const signals = counts.yes + counts.no + counts.abstain;
-  const delegators = current.delegatedStake.size;
-  const stake = { yes: 0n, no: 0n, abstain: 0n };
-  let delegated = 0n;
-  for (const [credential, lovelace] of current.delegatedStake) {
-    delegated += lovelace;
-    const choice = current.answers.get(credential);
-    if (choice) stake[choice] += lovelace;
-  }
+  const stake = {
+    yes: BigInt(current.stakeLovelace.yes),
+    no: BigInt(current.stakeLovelace.no),
+    abstain: BigInt(current.stakeLovelace.abstain),
+  };
   const weighted = stake.yes + stake.no + stake.abstain;
   const [headcount, runnerUp] = ranked(counts);
   const [stakeLead, stakeRunnerUp] = ranked(stake);
@@ -82,8 +118,8 @@ export function projectSentimentPanel(
       abstain: stake.abstain.toString(),
     },
     signalledLovelace: weighted.toString(),
-    delegatedLovelace: delegated.toString(),
-    otherRespondents: current.answers.size - signals,
+    delegatedLovelace: current.delegatedLovelace,
+    otherRespondents: current.otherRespondents,
     confidence: confidenceOf(signals, delegators),
     flags: {
       disagreement:
@@ -102,7 +138,7 @@ export function projectSentimentPanel(
       ? [
           ...history.map((point) => ({
             epoch: point.epoch,
-            counts: countsOf(point),
+            counts: publicCounts(point.counts),
           })),
           { epoch: current.epoch, counts },
         ]
