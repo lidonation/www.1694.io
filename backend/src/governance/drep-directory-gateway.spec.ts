@@ -57,24 +57,10 @@ function setup({
     createdAt: updatedAt,
   };
   const query = vi.fn(async (sql: string) => {
-    if (sql.includes('FROM drep_delegators')) {
+    if (sql.includes('FROM signature s'))
       return [
-        {
-          drep_id: aliceLegacy,
-          stake_address: 'stake1',
-          amount_lovelace: '18000000',
-          updated_at: updatedAt,
-        },
-        {
-          drep_id: aliceId,
-          stake_address: 'stake1',
-          amount_lovelace: '12000000',
-          updated_at: new Date('2026-11-13T14:00:00Z'),
-        },
+        { drep_bech32: localAlice.drepId, id: localAlice.voltaireDrepId },
       ];
-    }
-    if (sql.includes('sync_state'))
-      return [{ updated_at: updatedAt, epoch: 50 }];
     throw new Error(`Unexpected query: ${sql}`);
   });
   const find = vi.fn().mockResolvedValue([localAlice]);
@@ -153,7 +139,7 @@ describe('gateway-backed DRep directory', () => {
       pagination: { total: 2, page: 1, totalPages: 2 },
       epoch: 51,
       chainEpoch: 52,
-      updatedAt: updatedAt.toISOString(),
+      updatedAt: '2026-11-14T15:00:00.000Z',
     });
     const second = await service.getAllDReps('', 2, 1, 'voting_power', 'desc');
     expect(second.data).toMatchObject([
@@ -163,7 +149,7 @@ describe('gateway-backed DRep directory', () => {
         given_name: 'Alice',
         metadataStatus: 'loaded',
         voting_power: 9,
-        live_stake: 18,
+        live_stake: null,
         delegation_vote_count: 1,
         isClaimed: true,
         voltaireDrepId: 42,

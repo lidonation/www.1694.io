@@ -8,7 +8,6 @@ import type { Metrics } from '../common/types';
 import { MiscellaneousController } from '../miscellaneous/miscellaneous.controller';
 import { MiscellaneousService } from '../miscellaneous/miscellaneous.service';
 import { GovernanceService } from './governance.service';
-import { TOTAL_LIVE_STAKE_SQL } from './drep-stake.util';
 
 const raw = 'a'.repeat(56);
 const keyHex = `22${raw}`;
@@ -101,27 +100,13 @@ function setup(
     figuresUnavailable?: boolean;
     wrongNetwork?: boolean;
     badPage?: boolean;
-    missingLocalFreshness?: boolean;
     gate?: Promise<void>;
   } = {},
 ) {
   const query = vi.fn((sql: string): Promise<unknown> => {
-    if (sql === TOTAL_LIVE_STAKE_SQL)
-      return Promise.resolve([{ total_lovelace: '13000000' }]);
-    if (sql.includes('sync_state'))
+    if (sql.includes('FROM signature s'))
       return Promise.resolve([
-        {
-          updated_at: opts.missingLocalFreshness ? null : localTime,
-          epoch: 1198,
-        },
-      ]);
-    if (sql.includes('FROM drep_delegators'))
-      return Promise.resolve([
-        {
-          drep_id: legacyKey,
-          stake_address: 'stake1',
-          amount_lovelace: '13000000',
-        },
+        { drep_bech32: local.drepId, id: local.voltaireDrepId },
       ]);
     return Promise.resolve([]);
   });
@@ -200,8 +185,8 @@ function setup(
 }
 
 describe('pinned gateway directory', () => {
-  it('reads one arbitrary numbered page and joins only its credential aliases, not gateway balances', async () => {
-    const { service, read, query, find } = setup();
+  it('reads one arbitrary numbered page and joins only the app claims of its credential aliases', async () => {
+    const { service, read, query } = setup();
     const list = await service.getAllDReps(
       '',
       4,
@@ -213,12 +198,12 @@ describe('pinned gateway directory', () => {
     expect(list).toMatchObject({
       epoch: 1199,
       chainEpoch: 1200,
-      updatedAt: new Date(localTime).toISOString(),
+      updatedAt: new Date(time).toISOString(),
       pagination: { page: 4, perPage: 1, total: 6, totalPages: 6 },
       data: [
         {
           view: keyId,
-          live_stake: 13,
+          live_stake: null,
           voting_power: 4,
           isClaimed: true,
           governance_vote_count: 5,
@@ -228,29 +213,14 @@ describe('pinned gateway directory', () => {
     expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
       ['drep-directory', { page: 4, limit: 1, status: 'active' }],
     ]);
-    expect(find).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { drepId: expect.anything() } }),
-    );
     expect(query.mock.calls).toContainEqual([
-      expect.stringContaining('WHERE drep_id=ANY'),
+      expect.stringContaining('FROM signature s'),
       [expect.arrayContaining([keyId, legacyKey])],
     ]);
     expect(
-      query.mock.calls.some(([sql]) => sql.includes('FROM proposal_votes')),
-    ).toBe(false);
-  });
-
-  it('uses gateway provenance and hides unverified local stake when the sync marker is missing', async () => {
-    const { service, query } = setup({ missingLocalFreshness: true });
-    const list = await service.getAllDReps('', 1, 1);
-    expect(list).toMatchObject({
-      epoch: 1199,
-      chainEpoch: 1200,
-      updatedAt: new Date(time).toISOString(),
-      data: [{ view: keyId, live_stake: null, voting_power: 4 }],
-    });
-    expect(
-      query.mock.calls.some(([sql]) => sql.includes('FROM drep_delegators')),
+      query.mock.calls.some(([sql]) =>
+        /proposal_votes|drep_delegators|sync_state|\bdreps\b/.test(sql),
+      ),
     ).toBe(false);
   });
 
@@ -354,7 +324,7 @@ describe('pinned gateway directory', () => {
       epoch: 1199,
       chainEpoch: 1200,
       pagination: { page: 1, perPage: 1, total: 6, totalPages: 6 },
-      data: [{ view: keyId, voting_power: 4, live_stake: 13 }],
+      data: [{ view: keyId, voting_power: 4, live_stake: null }],
     });
     expect(metrics).toMatchObject({
       epoch: 1199,

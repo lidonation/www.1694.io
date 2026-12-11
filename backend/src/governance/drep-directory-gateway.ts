@@ -1,7 +1,7 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
-import { In, type DataSource } from 'typeorm';
+import { type DataSource } from 'typeorm';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { Drep } from '../entities/governance/drep.entity';
 import { formatLovelaceAsAda, isVotingOption } from './drep-stake.util';
@@ -122,31 +122,21 @@ export async function loadGatewayDirectoryRows(
   if (!snapshot) throw directoryUnavailable();
   const localIds = pageAliases(snapshot);
 
-  const indexed = !localIds.length
+  // Claims are app data; every chain field comes from the gateway row.
+  const claims = !localIds.length
     ? []
-    : await db.getRepository(Drep).find({
-        where: { drepId: In(localIds) },
-        select: {
-          drepId: true,
-          hex: true,
-          hasScript: true,
-          isClaimed: true,
-          voltaireDrepId: true,
-          updatedAt: true,
-          createdAt: true,
-          ...(found ? { governanceVoteCount: true } : {}),
-        },
-        order: { updatedAt: 'DESC', drepId: 'ASC' },
-      });
+    : await db.query<Array<{ drep_bech32: string; id: number }>>(
+        `SELECT s.drep_bech32, MIN(s."drepId") AS id FROM signature s
+          JOIN drep d ON d.id=s."drepId" AND d."deletedAt" IS NULL
+         WHERE s.drep_bech32=ANY($1::text[]) GROUP BY s.drep_bech32`,
+        [localIds],
+      );
   const aliases = new Map<string, string>();
-  const campaignByKey = new Map<string, Drep>();
-  const latestByKey = new Map<string, Drep>();
-  for (const row of indexed) {
-    const key = pinnedDirectoryKey(row);
-    if (snapshotDrepAlias(row.drepId) !== key) continue;
-    aliases.set(row.drepId, key);
-    if (!latestByKey.has(key)) latestByKey.set(key, row);
-    if (row.isClaimed && !campaignByKey.has(key)) campaignByKey.set(key, row);
+  const claimByKey = new Map<string, number>();
+  for (const claim of claims) {
+    const key = snapshotDrepAlias(claim.drep_bech32);
+    const seen = claimByKey.get(key);
+    if (seen === undefined || claim.id < seen) claimByKey.set(key, claim.id);
   }
   const rows = snapshot.map((row): Drep => {
     const credential = {
@@ -156,8 +146,7 @@ export async function loadGatewayDirectoryRows(
     };
     const key = pinnedDirectoryKey(credential);
     aliases.set(row.drep_id, key);
-    const campaign = campaignByKey.get(key);
-    const local = latestByKey.get(key);
+    const claim = claimByKey.get(key);
     const hit = hits.get(row.drep_id);
     return Object.assign(new Drep(), {
       drepId: row.drep_id,
@@ -166,16 +155,14 @@ export async function loadGatewayDirectoryRows(
       retired: hit ? hit.status === 'retired' : row.retired,
       hasScript: row.has_script,
       delegationVoteCount: row.delegating_addresses,
-      governanceVoteCount:
-        row.voted_actions ??
-        (hit ? (local?.governanceVoteCount ?? null) : undefined),
+      governanceVoteCount: row.voted_actions ?? (hit ? null : undefined),
       votingPowerAda:
         row.amount === null ? null : formatLovelaceAsAda(BigInt(row.amount)),
       metadata: row.metadata,
-      isClaimed: !!campaign,
-      voltaireDrepId: campaign?.voltaireDrepId ?? null,
-      createdAt: local?.createdAt ?? null,
-      updatedAt: local?.updatedAt ?? null,
+      isClaimed: claim !== undefined,
+      voltaireDrepId: claim ?? null,
+      createdAt: null,
+      updatedAt: null,
     });
   });
   const keyForId = (id: string) => {
@@ -186,12 +173,10 @@ export async function loadGatewayDirectoryRows(
     }
     return key;
   };
-  const hasIndexedDRep = (id: string) => latestByKey.has(keyForId(id));
   const pinnedFreshness = page?.freshness ?? null;
   return {
     rows,
     keyForId,
-    hasIndexedDRep,
     pinnedFreshness,
     hits,
     searchTotal: found?.total,
