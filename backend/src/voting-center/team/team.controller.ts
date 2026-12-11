@@ -38,6 +38,16 @@ export class VotingCenterTeamController {
     private readonly drafts: TeamDraftStore,
   ) {}
 
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  read(
+    @Req() req: SignedInRequest,
+    @Param('credential', new ZodValidationPipe(teamCredential))
+    credential: string,
+  ) {
+    return this.members.read(credential, boundSession(req));
+  }
+
   @Post('signer/challenge')
   @Header('Cache-Control', 'no-store')
   challenge(
@@ -107,12 +117,18 @@ export class VotingCenterTeamController {
     @Param('action', new ZodValidationPipe(actionRef)) action: string,
     @Body(new ZodValidationPipe(teamDraftCommand)) command: DraftCommand,
   ) {
-    const { team, subject } = await this.members.context(
+    const { team, subject, refresh } = await this.members.context(
       credential,
       boundSession(req),
       true,
     );
-    const result = await this.drafts.change(team, action, subject, command);
+    const result = await this.drafts.change(
+      team,
+      action,
+      subject,
+      command,
+      refresh,
+    );
     if (result.ok === true) return result;
     if (result.reason === 'forbidden') throw new ForbiddenException(result);
     if (result.reason === 'invalid-comment')

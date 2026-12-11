@@ -1,3 +1,4 @@
+import { TeamVoteService } from './team/team-vote.service';
 import { BallotController } from './ballot.controller';
 import { SentimentReadController } from './action-sentiment-read/sentiment-read.controller';
 import { SentimentReadService } from './action-sentiment-read/sentiment-read.service';
@@ -68,6 +69,7 @@ import { NativeTeamSigningStore } from './team/native-team-signing.store';
     TeamDraftStore,
     NativeTeamSigningStore,
     TeamMembershipService,
+    TeamVoteService,
   ],
 })
 export class VotingCenterModule {}

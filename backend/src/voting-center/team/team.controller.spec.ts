@@ -45,7 +45,13 @@ test('derives the actor from the verified cookie, maps revision conflicts to 409
     controller.change(req, 'raw', action, command),
   ).rejects.toMatchObject({ status: 409, response: conflict });
   expect(context).toHaveBeenCalledWith('raw', session, true);
-  expect(change).toHaveBeenCalledWith(team, action, session.stakeKey, command);
+  expect(change).toHaveBeenCalledWith(
+    team,
+    action,
+    session.stakeKey,
+    command,
+    undefined,
+  );
   await expect(
     controller.change(req, 'raw', action, command),
   ).rejects.toMatchObject({ status: 403 });

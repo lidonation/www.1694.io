@@ -1,3 +1,5 @@
+import { VotingCenterFees1796425300000 } from '../../migrations/1796425300000-VotingCenterFees';
+import { TeamVoteLifecycle1797000400000 } from '../../migrations/1797000400000-TeamVoteLifecycle';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
@@ -153,9 +155,11 @@ test.skipIf(!databaseUrl)(
       await db.initialize();
       const runner = db.createQueryRunner();
       try {
+        await new VotingCenterFees1796425300000().up(runner);
         await new VotingCenterTeams1797000100000().up(runner);
         await new VotingCenterTeamMembership1797000200000().up(runner);
         await new NativeTeamVoteSigning1797000300000().up(runner);
+        await new TeamVoteLifecycle1797000400000().up(runner);
       } finally {
         await runner.release();
       }
@@ -310,3 +314,18 @@ test.skipIf(!databaseUrl)(
     }
   },
 );
+
+test('builds a committee native vote without silently encoding a DRep voter', () => {
+  const built = buildNativeTeamVote({ ...options, role: 'committee' });
+  const tx = C.FixedTransaction.from_hex(built.unsignedTx);
+  expect(
+    tx
+      .body()
+      .voting_procedures()
+      .get_voters()
+      .get(0)
+      .to_constitutional_committee_hot_credential()
+      ?.to_scripthash()
+      ?.to_hex(),
+  ).toBe(script.hash().to_hex());
+});

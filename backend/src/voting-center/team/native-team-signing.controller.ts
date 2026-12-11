@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  ForbiddenException,
   Get,
   Header,
   Param,
@@ -14,61 +13,48 @@ import {
   actionRef,
   txHash,
 } from '../../action-surveys/action-surveys.contract';
-import { ActionSurveysService } from '../../action-surveys/action-surveys.service';
 import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
 import { boundSession, type SignedInRequest } from '../../auth/session-cookie';
 import { ZodValidationPipe } from '../../common/validation';
-import { VotingCenterFeesService } from '../../voting-center-fees/voting-center-fees.service';
-import { DrepQueueService } from '../drep-queue.service';
-import {
-  NativeTeamSigningStore,
-  witnessHex,
-} from './native-team-signing.store';
+import { TeamVoteService } from './team-vote.service';
+import { teamVoteBuild, type TeamVoteBuild } from './team-vote.contract';
 import { teamCredential } from './team-membership.contract';
-import { TeamMembershipService } from './team-membership.service';
 
+import { witnessHex } from './native-team-signing.store';
 const witnessUpload = z.strictObject({
   witness: z.string().regex(witnessHex),
 });
 
-@Controller('voting-center/teams/:credential/drafts/:action/signing/:txId')
+@Controller('voting-center/teams/:credential/drafts/:action/signing')
 @UseGuards(JwtAuthGuard)
 export class NativeTeamSigningController {
-  constructor(
-    private readonly members: TeamMembershipService,
-    private readonly store: NativeTeamSigningStore,
-    private readonly fees: VotingCenterFeesService,
-    private readonly queue: DrepQueueService,
-    private readonly surveys: ActionSurveysService,
-  ) {}
+  constructor(private readonly service: TeamVoteService) {}
 
-  private async context(
-    req: SignedInRequest,
+  @Post()
+  @Header('Cache-Control', 'no-store')
+  build(
+    @Req() req: SignedInRequest,
+    @Param('credential', new ZodValidationPipe(teamCredential))
     credential: string,
-    action: string,
-    write: boolean,
+    @Param('action', new ZodValidationPipe(actionRef)) action: string,
+    @Body(new ZodValidationPipe(teamVoteBuild)) input: TeamVoteBuild,
   ) {
-    const { team, subject, drep } = await this.members.context(
-      credential,
-      boundSession(req),
-      write,
-    );
-    if (drep.kind !== 'native')
-      throw new ForbiddenException('A native script DRep team is required');
-    // Uploads need a fresh tip and an open action; status polls share the cached tip.
-    if (!write)
-      return {
-        team,
-        subject,
-        action,
-        tipSlot: await this.surveys.currentSlot(),
-      };
-    await this.queue.assertOpen(action);
-    const { slot } = await this.fees.currentTip();
-    return { team, subject, action, tipSlot: slot };
+    return this.service.build(credential, boundSession(req), action, input);
   }
 
-  @Get()
+  @Post(':txId/submit')
+  @Header('Cache-Control', 'no-store')
+  submit(
+    @Req() req: SignedInRequest,
+    @Param('credential', new ZodValidationPipe(teamCredential))
+    credential: string,
+    @Param('action', new ZodValidationPipe(actionRef)) action: string,
+    @Param('txId', new ZodValidationPipe(txHash)) txId: string,
+  ) {
+    return this.service.submit(credential, boundSession(req), action, txId);
+  }
+
+  @Get(':txId')
   @Header('Cache-Control', 'no-store')
   async status(
     @Req() req: SignedInRequest,
@@ -77,13 +63,10 @@ export class NativeTeamSigningController {
     @Param('action', new ZodValidationPipe(actionRef)) action: string,
     @Param('txId', new ZodValidationPipe(txHash)) txId: string,
   ) {
-    return this.store.status(
-      await this.context(req, credential, action, false),
-      txId,
-    );
+    return this.service.status(credential, boundSession(req), action, txId);
   }
 
-  @Post('witnesses')
+  @Post(':txId/witnesses')
   @Header('Cache-Control', 'no-store')
   async addWitness(
     @Req() req: SignedInRequest,
@@ -94,8 +77,10 @@ export class NativeTeamSigningController {
     @Body(new ZodValidationPipe(witnessUpload))
     input: z.infer<typeof witnessUpload>,
   ) {
-    return this.store.addWitness(
-      await this.context(req, credential, action, true),
+    return this.service.addWitness(
+      credential,
+      boundSession(req),
+      action,
       txId,
       input.witness,
     );
