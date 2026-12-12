@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Pages that read Cardano chain data load while the gateway's db-sync is catching up, instead of failing. The gateway now labels a tip more than 15 minutes old as stale rather than refusing it, and the home and analytics source line turns into a warning bar when the figures are stale.
+- Pages that read Cardano chain data load while the gateway's db-sync is catching up, instead of failing. The gateway now labels a tip more than 15 minutes old as stale rather than refusing it, and the home and analytics source line turns into a warning bar when the figures are stale. Committee sign-in, committee team actions and note-key publication still wait for a current tip.
 
 ## [v2.0.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.0.0) 2026-12-12
 
