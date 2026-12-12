@@ -38,9 +38,18 @@ function share(part: bigint | number, total: bigint | number) {
     : Number((BigInt(part) * BigInt(2000) + n) / (n * BigInt(2))) / 1000;
 }
 
-export function SentimentPanel({ data }: { data: Data | null }) {
+export function SentimentPanel({
+  data,
+  audience = 'drep',
+  measuredAmong,
+}: {
+  data: Data | null;
+  audience?: 'drep' | 'pool' | 'network';
+  measuredAmong?: number;
+}) {
   const heading = useId();
   const t = useTranslations('votingCenter.sentiment');
+  const audienceCopy = useTranslations('votingCenter.actionSentiment');
   const label = useTranslations('votingCenter.choice');
   const format = useFormatter();
   const countText = (value: number | bigint) => format.number(value);
@@ -71,7 +80,7 @@ export function SentimentPanel({ data }: { data: Data | null }) {
       className="@container flex min-w-0 flex-col gap-4"
     >
       <h2 id={heading} className="type-title-md">
-        {t('heading')}
+        {audience === 'drep' ? t('heading') : audienceCopy(audience)}
       </h2>
       {!data ? (
         <Alert kind="warning" title={t('unavailable.title')}>
@@ -79,6 +88,13 @@ export function SentimentPanel({ data }: { data: Data | null }) {
         </Alert>
       ) : (
         <>
+          {audience !== 'drep' && measuredAmong !== undefined && (
+            <p>
+              {audienceCopy(audience === 'pool' ? 'poolBase' : 'networkBase', {
+                count: measuredAmong,
+              })}
+            </p>
+          )}
           {data.signals === 0 && <p>{shared('noSignals')}</p>}
           <p>
             {t('participation', {
@@ -138,7 +154,11 @@ export function SentimentPanel({ data }: { data: Data | null }) {
               {flagged?.differs && (
                 <Alert
                   kind="warning"
-                  title={t('differs.title')}
+                  title={
+                    audience === 'network'
+                      ? audienceCopy('differs')
+                      : t('differs.title')
+                  }
                   announce={false}
                 >
                   {t('differs.body', {

@@ -5471,6 +5471,22 @@
       "percentFull": "使用率 {percent}%",
       "percentEstimate": "使用率 約 {percent}%",
       "add": "投票用紙に追加"
+    },
+    "roleBallot": {
+      "surveyOptedOut": "選択によりアンケート回答は含まれません。",
+      "surveyUnavailable": "この役割が回答できるアンケートはまだありません。投票は送信できます。",
+      "closesEpoch": "エポック {epoch, number} の終了時に締め切り"
+    },
+    "actionSentiment": {
+      "network": "ネットワークの意向",
+      "pool": "プールの委任者",
+      "networkBase": "シグナルを送れる {count, number} ウォレットを対象に集計。",
+      "poolBase": "シグナルを送れるプールの委任者 {count, number} 人を対象に集計。",
+      "poolExcluded": "プールの委任者 {count, number} 人は DRep に委任していないためシグナルを送れません。",
+      "privateNotes": "非公開メモ {count, number} 件は DRep のみに送信されました。",
+      "notCounted": "集計対象外：DRep に委任していないウォレット {walletsWithoutDrep, number} 件と投票機関の回答 {votingBodyAnswers, number} 件。",
+      "noSurvey": "このアクションのアンケートはまだ用意されていません。",
+      "differs": "あなたの投票はネットワークの意向と異なります"
     }
   },
   "entityTies": {

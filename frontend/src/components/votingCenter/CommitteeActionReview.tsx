@@ -9,6 +9,7 @@ import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { getCommitteeReview } from '@/services/requests/committeeReview';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import { CommitteeMemberVotes } from './CommitteeMemberVotes';
+import { ActionSentiment } from './ActionSentiment';
 import { votingCenterKey } from './useVotingCenter';
 
 /** Spec 25 §7.7: below the committee ballot, the live tally and each seated member's vote. */
@@ -16,10 +17,12 @@ export function CommitteeActionReview({
   id,
   actionRef,
   credential,
+  role = 'committee',
 }: {
   id: string;
   actionRef: string;
   credential: string;
+  role?: 'drep' | 'spo' | 'committee';
 }) {
   const t = useTranslations('votingCenter');
   const detail = useQuery({
@@ -29,6 +32,7 @@ export function CommitteeActionReview({
   });
   const committee = useQuery({
     queryKey: votingCenterKey(credential, 'committee-review', actionRef),
+    enabled: role === 'committee',
     queryFn: ({ signal }) => getCommitteeReview(actionRef, signal),
     retry: false,
   });
@@ -57,8 +61,12 @@ export function CommitteeActionReview({
           </Link>
         </div>
       </section>
-      <CommitteeMemberVotes data={committee.isError ? null : committee.data} />
-      {committee.isError && (
+      {role === 'committee' && (
+        <CommitteeMemberVotes
+          data={committee.isError ? null : committee.data}
+        />
+      )}
+      {role === 'committee' && committee.isError && (
         <div>
           <Button
             variant="secondary"
@@ -69,6 +77,7 @@ export function CommitteeActionReview({
           </Button>
         </div>
       )}
+      <ActionSentiment action={actionRef} role={role} credential={credential} />
     </div>
   );
 }

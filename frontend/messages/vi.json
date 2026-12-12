@@ -5471,6 +5471,22 @@
       "percentFull": "đầy {percent}%",
       "percentEstimate": "đầy khoảng {percent}%",
       "add": "Thêm vào phiếu bầu"
+    },
+    "roleBallot": {
+      "surveyOptedOut": "Không kèm câu trả lời khảo sát theo lựa chọn của bạn.",
+      "surveyUnavailable": "Chưa có khảo sát cho vai trò này. Bạn vẫn có thể gửi phiếu bầu.",
+      "closesEpoch": "Đóng vào cuối epoch {epoch, number}"
+    },
+    "actionSentiment": {
+      "network": "Ý kiến toàn mạng",
+      "pool": "Người ủy quyền cho pool của bạn",
+      "networkBase": "Được đo trên {count, number} ví đủ điều kiện gửi tín hiệu.",
+      "poolBase": "Được đo trên {count, number} người ủy quyền cho pool của bạn đủ điều kiện gửi tín hiệu.",
+      "poolExcluded": "{count, number} người ủy quyền cho pool chưa ủy quyền cho DRep nên không thể gửi tín hiệu.",
+      "privateNotes": "{count, number} ghi chú riêng tư chỉ được gửi cho DRep.",
+      "notCounted": "Không được tính: {walletsWithoutDrep, number} ví chưa ủy quyền cho DRep và {votingBodyAnswers, number} câu trả lời của các cơ quan bỏ phiếu.",
+      "noSurvey": "Chưa có khảo sát cho hành động này.",
+      "differs": "Phiếu bầu của bạn khác với ý kiến toàn mạng"
     }
   },
   "entityTies": {
