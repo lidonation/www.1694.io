@@ -107,6 +107,7 @@ const numberedPage = capture.extend({
   pagination: gatewayPagination,
 });
 const figures = capture.extend({
+  freshness: z.enum(['current', 'stale']),
   data: z.object({
     registered_dreps: count,
     active_dreps: count,
@@ -145,6 +146,7 @@ type DirectoryFigures = Pick<
   | 'epoch'
   | 'chainEpoch'
   | 'updatedAt'
+  | 'gatewayStale'
 >;
 type Cached<T> = {
   value?: T;
@@ -254,6 +256,7 @@ function presentFigures(value: z.infer<typeof figures>): DirectoryFigures {
     epoch: value.voting_power_epoch,
     chainEpoch: value.epoch,
     updatedAt: new Date(value.updated_at).toISOString(),
+    gatewayStale: value.freshness === 'stale',
   };
 }
 

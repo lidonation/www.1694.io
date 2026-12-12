@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { Badge } from '@/components/ui/Badge';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { cx } from '@/components/ui/classes';
+import { statusClasses } from '@/components/ui/statusClasses';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 
 export type PhoneFold = 'open' | 'closed';
@@ -233,7 +234,7 @@ export function MetricsSource({
   const epoch = typeof metrics?.epoch === 'number' ? metrics.epoch : null;
   const dated =
     metrics?.updatedAt && Number.isFinite(updatedAt) && updatedAt <= now;
-  return (
+  const line = (
     <>
       <div className="flex flex-wrap items-center gap-2">
         <span className="type-caption text-text-secondary">{t('source')}</span>
@@ -250,5 +251,17 @@ export function MetricsSource({
         </p>
       )}
     </>
+  );
+  if (!stale) return line;
+  return (
+    <div
+      data-stale
+      className={cx(
+        statusClasses.warning,
+        'flex flex-wrap items-center gap-x-3 gap-y-1 rounded border px-3 py-2',
+      )}
+    >
+      {line}
+    </div>
   );
 }
