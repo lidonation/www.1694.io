@@ -61,6 +61,27 @@ describe('server proposal route', () => {
     expect(metadata.description).toBe('Libraries · Group · Round two');
     expect(metadata.robots.index).toBe(true);
   });
+  test.each(['#', '%23'])(
+    'metadata, page, and client share the same on-chain ID with %s',
+    async (separator) => {
+      const hash = 'a'.repeat(64);
+      const id = `${hash}#0`;
+      const routeParams = Promise.resolve({
+        locale: 'en',
+        id: `${hash}${separator}0`,
+      });
+      loadProposalDetail.mockResolvedValue({ status: 'failed' });
+
+      const page = await ProposalDetailPage({ params: routeParams });
+      await generateMetadata({ params: routeParams });
+
+      expect(loadProposalDetail.mock.calls).toEqual([[id], [id]]);
+      expect(page.props.id).toBe(id);
+      expect(page.props.canonicalUrl).toBe(
+        `https://www.1694.io/en/cardano-governance-proposals/${hash}%230`,
+      );
+    },
+  );
   test('failed external text leaves a known identity rather than a false 404', async () => {
     const value = {
       record: {

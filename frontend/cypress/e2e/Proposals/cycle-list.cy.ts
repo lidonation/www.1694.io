@@ -83,6 +83,25 @@ describe('#370 cycle list API integration', () => {
       cy.screenshot(`cycle-list-${width}-dark`);
     });
   }
+  it('opens an on-chain proposal from its card and on reload', () => {
+    const proposal = fixture.data[0];
+    const recordPath = `/en/cardano-governance-proposals/${encodeURIComponent(proposal.id)}`;
+    cy.visit('/en/cardano-governance-proposals');
+    cy.wait('@list');
+    cy.contains('[data-slot=proposal-cards] article', proposal.title).within(
+      () => cy.contains('a', 'View proposal').click(),
+    );
+    cy.location('pathname').should('equal', recordPath);
+    cy.get('article[data-proposal-state="found"] h1').should(
+      'contain.text',
+      proposal.title,
+    );
+    cy.reload();
+    cy.get('article[data-proposal-state="found"] h1').should(
+      'contain.text',
+      proposal.title,
+    );
+  });
   it('search changes the URL, resets page, and downloads through one filtered CSV request', () => {
     cy.intercept('GET', '**/actions-proposals/download*', {
       headers: { 'content-type': 'text/csv' },
