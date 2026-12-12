@@ -64,7 +64,7 @@ cache:
     - ./node_modules
 
 services:
-  - name: docker:27.5.1-dind
+  - name: docker:29.9.2-dind@sha256:9e79b879b177fbd72c34376a3dd3d91747da5db49e1f560f76aea59561471977
     alias: docker
     command: ["--tls=false"]
 
@@ -90,7 +90,7 @@ services:
 
 build_frontend:
   stage: build
-  image: docker:27.5.1-cli
+  image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   # The global ./node_modules cache does not exist here and only failed to extract.
   cache: []
@@ -137,7 +137,7 @@ build_frontend:
 # Compile the same credential-free images for preview and production.
 build_backend:
   stage: build
-  image: docker:27.5.1-cli
+  image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   script:
     - |
@@ -158,7 +158,7 @@ build_backend:
 
 build_queue_backend:
   stage: build
-  image: docker:27.5.1-cli
+  image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   script:
     - |
