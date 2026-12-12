@@ -342,6 +342,31 @@ test_deploy_config:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
+# Tags, changelogs and versions each main release, then back-merges into dev
+# (docs/specs/semver-release.md). One-time setup (maintainer): a project access
+# token with Maintainer role and api + write_repository scopes, saved as the
+# masked, protected CI/CD variable GITLAB_TOKEN.
+release:
+  stage: build
+  interruptible: false
+  needs: []
+  dependencies: []
+  image: node:26.13.1-bookworm
+  services: []
+  cache: {}
+  variables:
+    GIT_DEPTH: "0"
+  before_script: []
+  script:
+    - test -n "${GITLAB_TOKEN:-}" || { echo "GITLAB_TOKEN is not set (see the release job comment)"; exit 1; }
+    - npm install -g pnpm@12.21.0
+    - pnpm --dir ci/release install --frozen-lockfile
+    - ci/release/node_modules/.bin/semantic-release
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /^chore\(release\): /'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+
 # Maps the canonical branches to the public GitHub copy so the open-source
 # listing (e.g. cardano.org) always points at fresh code. GitHub is a
 # READ-ONLY mirror — all development happens on GitLab (see CONTRIBUTING.md).
@@ -456,6 +481,7 @@ test_shared_gateway:
     - python3 ci/tests/chart-availability.test.py
     - python3 ci/tests/migration-gate.test.py
     - python3 ci/tests/acme-enrollment.test.py
+    - python3 ci/tests/release.test.py
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

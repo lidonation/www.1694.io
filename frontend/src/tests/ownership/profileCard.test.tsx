@@ -81,8 +81,6 @@ vi.mock('@/lib/indexedDb', () => ({
 }));
 vi.mock('@/components/atoms/DRepAvatarCard', () => ({ default: () => null }));
 vi.mock('@/components/atoms/DRepIdHolder', () => ({ default: () => null }));
-vi.mock('@/components/atoms/DRepSocialLinks', () => ({ default: () => null }));
-vi.mock('@/components/atoms/MetadataViewer', () => ({ default: () => null }));
 vi.mock('@/components/atoms/MetadataEditor', () => ({ default: () => null }));
 vi.mock('@/components/atoms/SubmitMetadataModal', () => ({
   default: () => null,

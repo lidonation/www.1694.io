@@ -19,6 +19,8 @@ ORIGINAL_JOB_RULES = {'build_frontend': [{'if': '$DEPLOY_WEBSITE == "true"'}],
                  'when': 'manual'}],
  'test_deploy_config': [{'if': '$CI_PIPELINE_SOURCE == "merge_request_event"'},
                         {'if': '$CI_COMMIT_BRANCH'}],
+ 'release': [{'if': '$CI_COMMIT_MESSAGE =~ /^chore\\(release\\): /', 'when': 'never'},
+             {'if': '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'}],
  'mirror_to_github': [{'if': '($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev") && '
                              '($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'}],
  'ui-chrome-tests': [{'if': '$CI_PIPELINE_SOURCE == "merge_request_event" && '
@@ -91,11 +93,11 @@ class AutoCancelTests(unittest.TestCase):
                          'interruptible')
 
     def test_job_safety_and_unchanged_job_rules(self):
-        unsafe = {'app-preview', 'production', 'mirror_to_github',
+        unsafe = {'app-preview', 'production', 'release', 'mirror_to_github',
                   'weblate_screenshots'}
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
-        self.assertEqual(len(jobs), 13)
+        self.assertEqual(len(jobs), 14)
         self.assertIs(self.config['default']['interruptible'], True)
         for name, job in jobs.items():
             with self.subTest(job=name):
