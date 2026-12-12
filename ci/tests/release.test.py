@@ -226,8 +226,9 @@ class Config(unittest.TestCase):
             sorted(git['assets']),
             sorted(['CHANGELOG.md', *(f'{name}/package.json' for name in PACKAGES)]),
         )
-        self.assertTrue(git['message'].startswith('chore(release): ${nextRelease.version}'))
-        self.assertNotIn('skip ci', git['message'])
+        # Release notes quote commit subjects, and one "[skip ci]" among them
+        # makes GitLab skip the release commit's pipelines (v2.0.0).
+        self.assertEqual(git['message'], 'chore(release): ${nextRelease.version}')
         exec_ = self.plugins['@semantic-release/exec']
         self.assertEqual(exec_['verifyReleaseCmd'], 'python3 ci/release.py verify')
         self.assertEqual(exec_['prepareCmd'], 'python3 ci/release.py prepare ${nextRelease.version}')
