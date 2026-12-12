@@ -23,10 +23,11 @@ const seat = {
   expiration_epoch: 12,
   status: 'authorized',
 };
-const gateway = (member = seat) => ({
+const gateway = (member = seat, freshness = 'current') => ({
   readGatewayGovernance: vi.fn().mockImplementation((path: string) =>
     Promise.resolve({
       epoch: 10,
+      freshness,
       data:
         path === 'tip'
           ? { network: 'preview' }
@@ -70,4 +71,11 @@ test('fails closed on network mismatch and malformed cold credentials', async ()
   await expect(
     resolveCommitteeTeam(gateway(), hot, 'preview'),
   ).rejects.toMatchObject({ status: 400 });
+});
+test('fails closed while the gateway tip is stale: a resignation or key rotation may be missing', async () => {
+  const chain = gateway(seat, 'stale');
+  await expect(
+    resolveCommitteeTeam(chain, cold, 'preview'),
+  ).rejects.toMatchObject({ status: 503 });
+  expect(chain.getScript).not.toHaveBeenCalled();
 });

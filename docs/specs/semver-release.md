@@ -25,8 +25,12 @@ pushing to protected branches.
   commit's pipeline. That pipeline must run so its images carry the new
   `APP_VERSION`.
 - R6: After a release the job opens (or reuses) a `main` → `dev` merge request
-  and sets it to auto-merge when its pipeline succeeds. When auto-merge cannot
-  be set, the job warns and leaves the merge request open for a maintainer.
+  and merges it without waiting for a pipeline. Workflow rules suppress that MR
+  pipeline and the resulting release back-merge commit's push pipeline; ordinary
+  `dev` pushes and explicitly requested pipelines still run. When the merge is
+  blocked, the job warns and leaves the merge request open for a maintainer.
+  GitLab merge policies (including required successful pipelines) must allow the
+  merge; the hook does not bypass project protections.
 - R7: The job needs a masked, protected `GITLAB_TOKEN` CI variable: a project
   access token with Maintainer role and `api`, `write_repository` scopes. When
   it is missing the job fails with a message naming the variable.
@@ -45,7 +49,7 @@ Offline tests in `ci/tests/release.test.py`:
   version, keeps its entries under it, and opens an empty `UNRELEASED` section.
 - Preparing bumps the three package versions and leaves every other byte alone.
 - Verifying fails without an `UNRELEASED` heading and passes with one.
-- Back-merge creates a `main` → `dev` merge request and sets auto-merge against
+- Back-merge creates and merges a `main` → `dev` merge request against
   a local fake GitLab API; reuses the open one on `409`; fails without
   `GITLAB_TOKEN`.
 - CI and semantic-release config satisfy R1, R2, R5 and R8.

@@ -89,3 +89,12 @@ test('accepts metrics without a network live stake, which the gateway does not s
       .totalLiveStake,
   ).toBeNull();
 });
+
+test('keeps the gateway stale label, which turns the source line into a warning', async () => {
+  const { metricsResponse } = await import('@/lib/metricsResponse');
+  const { homeMetricsFixture } = await import('../fixtures/homeMetrics');
+  expect(
+    metricsResponse.parse({ ...homeMetricsFixture, gatewayStale: true })
+      .gatewayStale,
+  ).toBe(true);
+});

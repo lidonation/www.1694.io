@@ -64,8 +64,10 @@ class AutoCancelTests(unittest.TestCase):
                    CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='', CI_PIPELINE_SOURCE='push')
         env.update(variables)
         for rule in self.config['workflow']['rules']:
-            expression = re.sub(r'\$(\w+)', lambda m: repr(env.get(m[1], '')),
+            expression = re.sub(r'\$(\w+) =~ /([^/]+)/',
+                                lambda m: repr(bool(re.search(m[2], env.get(m[1], '')))),
                                 rule.get('if', 'True'))
+            expression = re.sub(r'\$(\w+)', lambda m: repr(env.get(m[1], '')), expression)
             if eval(expression.replace('||', ' or ').replace('&&', ' and '), {'__builtins__': {}}):
                 if rule['when'] == 'never':
                     return 'suppressed'
@@ -86,6 +88,19 @@ class AutoCancelTests(unittest.TestCase):
                             'interruptible' if eligible and not protected else 'none')
         self.assertEqual(self.policy(CI_PIPELINE_SOURCE='merge_request_event',
                          CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='main'), 'none')
+
+    def test_release_backmerge_suppression_is_scoped(self):
+        mr = dict(CI_PIPELINE_SOURCE='merge_request_event',
+                  CI_MERGE_REQUEST_SOURCE_BRANCH_NAME='main',
+                  CI_MERGE_REQUEST_TARGET_BRANCH_NAME='dev')
+        self.assertEqual(self.policy(**mr), 'suppressed')
+        self.assertNotEqual(self.policy(**{**mr, 'CI_MERGE_REQUEST_TARGET_BRANCH_NAME': 'other'}), 'suppressed')
+        self.assertNotEqual(self.policy(**{**mr, 'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME': 'feature'}), 'suppressed')
+        push = dict(CI_COMMIT_BRANCH='dev', CI_COMMIT_MESSAGE='chore(release): merge v2.0.0 back into dev')
+        self.assertEqual(self.policy(**push), 'suppressed')
+        self.assertNotEqual(self.policy(**{**push, 'CI_COMMIT_BRANCH': 'main'}), 'suppressed')
+        self.assertNotEqual(self.policy(**{**push, 'CI_PIPELINE_SOURCE': 'web'}), 'suppressed')
+        self.assertNotEqual(self.policy(CI_COMMIT_BRANCH='dev', CI_COMMIT_MESSAGE='fix: ordinary change'), 'suppressed')
 
     def test_default_branch_name_is_not_hardcoded(self):
         self.assertEqual(self.policy(CI_DEFAULT_BRANCH='stable', CI_COMMIT_BRANCH='stable'), 'none')

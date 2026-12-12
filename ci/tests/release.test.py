@@ -148,7 +148,7 @@ class BackMerge(unittest.TestCase):
             'RELEASE_BACKMERGE_RETRY_SECONDS': '0',
         }
 
-    def test_opens_main_to_dev_and_sets_auto_merge(self):
+    def test_opens_and_merges_main_to_dev_without_waiting_for_ci(self):
         result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
         self.assertEqual(result.returncode, 0, result.stderr)
         post = FakeGitLab.calls[0]
@@ -158,7 +158,7 @@ class BackMerge(unittest.TestCase):
         self.assertEqual(post[3], 'dummy-token')
         put = FakeGitLab.calls[-1]
         self.assertEqual(put[:2], ('PUT', '/api/v4/projects/42/merge_requests/7/merge'))
-        self.assertIs(put[2]['auto_merge'], True)
+        self.assertEqual(put[2], {'merge_commit_message': 'chore(release): merge v2.0.0 back into dev'})
 
     def test_reuses_the_open_merge_request(self):
         FakeGitLab.existing = True
@@ -166,7 +166,7 @@ class BackMerge(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(FakeGitLab.calls[-1][1], '/api/v4/projects/42/merge_requests/9/merge')
 
-    def test_warns_and_leaves_the_merge_request_open_when_auto_merge_fails(self):
+    def test_warns_and_leaves_the_merge_request_open_when_merge_fails(self):
         FakeGitLab.merge_status = 405
         result = run('backmerge', '2.0.0', cwd=ROOT, env=self.env)
         self.assertEqual(result.returncode, 0, result.stderr)

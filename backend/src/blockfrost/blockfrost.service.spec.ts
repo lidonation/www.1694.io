@@ -208,9 +208,20 @@ describe('Cardano gateway routing', () => {
     },
   );
 
+  it('accepts a stale indexed tip: the gateway labels it, the app decides', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      of({ data: { ...wire({ known: true }), freshness: 'stale' } }),
+    );
+    await expect(
+      service.getGatewayDrepVotingData('drep-vote-anchor', ''),
+    ).resolves.toMatchObject({ known: true });
+  });
+
   it.each([
     { network: 'mainnet' },
-    { freshness: 'stale' },
+    { freshness: 'unknown' },
+    { freshness: undefined },
     { source: 'koios' },
     { data: null },
     { data: [] },
@@ -726,7 +737,7 @@ describe('native gateway governance reads', () => {
     http.get
       .mockReturnValueOnce(of({ data: cursor }))
       .mockReturnValueOnce(of({ data: numbered }))
-      .mockReturnValueOnce(of({ data: { ...cursor, freshness: 'stale' } }))
+      .mockReturnValueOnce(of({ data: { ...cursor, freshness: 'unknown' } }))
       .mockReturnValueOnce(of({ data: cursor }));
     await expect(
       service.readGatewayGovernance('search', { q: 'ab' }),
@@ -763,7 +774,7 @@ describe('native gateway governance reads', () => {
 
   it.each([
     ['wrong network', { network: 'mainnet', next_cursor: null }],
-    ['stale reader', { freshness: 'stale', next_cursor: null }],
+    ['unknown freshness', { freshness: 'unknown', next_cursor: null }],
     ['unverified history', { history: 'unverified', next_cursor: null }],
     ['missing continuation', {}],
   ])('does not publish a votes page with %s', async (_, fields) => {
@@ -772,6 +783,13 @@ describe('native gateway governance reads', () => {
     await expect(service.readGatewayGovernance('votes')).rejects.toBeInstanceOf(
       GatewayGovernanceUnavailable,
     );
+  });
+
+  it('publishes a votes page read at a stale tip', async () => {
+    const { service, http } = setup();
+    const page = { ...wire([]), freshness: 'stale', next_cursor: null };
+    http.get.mockReturnValue(of({ data: page }));
+    await expect(service.readGatewayGovernance('votes')).resolves.toBe(page);
   });
 
   it('passes the directory deadline and encodes opaque tokens on the internal gateway', async () => {

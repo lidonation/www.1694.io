@@ -2,6 +2,7 @@ import { bech32 } from 'bech32';
 import { HttpException } from '@nestjs/common';
 import { z } from 'zod';
 import type { BlockfrostService } from '../../blockfrost/blockfrost.service';
+import { requireCurrentTip } from '../../blockfrost/gateway-governance';
 import { committeeHotKey } from '../../auth/role-credential';
 import type { DrepTeamChain } from './drep-team-chain';
 import type { CommitteeReadOnlyReason } from './committee-team.contract';
@@ -63,8 +64,10 @@ export async function resolveCommitteeTeam(
         members: z.array(member),
       })
       .parse(
-        (await chain.readGatewayGovernance('committee', { epoch: tip.epoch }))
-          .data,
+        requireCurrentTip(
+          'committee',
+          await chain.readGatewayGovernance('committee', { epoch: tip.epoch }),
+        ).data,
       );
     const seats = snapshot.members.filter((m) => m.cold_id === credential);
     if (seats.length > 1) throw new Error('Ambiguous committee');

@@ -275,7 +275,7 @@ describe('gateway envelope history', () => {
     history,
     freshness,
   });
-  it('accepts unverified history on the indexed-view routes only, including a DRep voting record by credential, and never a stale tip', () => {
+  it('accepts unverified history on the indexed-view routes only, including a DRep voting record by credential, and a stale tip but not an unknown one', () => {
     for (const route of ['activity/events', 'activity/epochs/1500'])
       expect(
         gatewayEnvelope(route, answer('unverified'), 'preview').data,
@@ -297,10 +297,17 @@ describe('gateway envelope history', () => {
         'preview',
       ),
     ).toThrow(GatewayGovernanceUnavailable);
-    expect(() =>
+    expect(
       gatewayEnvelope(
         'activity/events',
         answer('unverified', 'stale'),
+        'preview',
+      ).data,
+    ).toEqual({});
+    expect(() =>
+      gatewayEnvelope(
+        'activity/events',
+        answer('unverified', 'unknown'),
         'preview',
       ),
     ).toThrow(GatewayGovernanceUnavailable);

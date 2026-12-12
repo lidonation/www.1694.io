@@ -5,9 +5,11 @@ type Provenance = {
   updatedAt?: string | null;
   epoch?: number | null;
   chainEpoch?: number | null;
+  gatewayStale?: boolean;
 };
 
 export function isMetricsStale(data: Provenance | undefined, now: number) {
+  if (data?.gatewayStale) return true;
   if (
     !data?.updatedAt ||
     typeof data.epoch !== 'number' ||
