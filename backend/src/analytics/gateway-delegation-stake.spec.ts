@@ -1,0 +1,140 @@
+import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { GatewayDelegationStake } from './gateway-delegation-stake';
+
+const row = (epoch: number) => ({
+  epoch,
+  observed_at: '2026-12-10T00:00:00Z',
+  delegated_to_dreps: '9007199254740993',
+  automatic_options: '2',
+  no_governance_delegation: '10',
+  total: '9007199254741005',
+});
+const envelope = (data: unknown, freshness = 'current') => ({
+  data,
+  freshness,
+  epoch: 1509,
+});
+
+function setup(network = 'preview', enabled = 'true') {
+  const readGatewayGovernance = vi.fn();
+  const storage = new Map<string, unknown>();
+  const set = vi.fn((key: string, value: unknown) => {
+    storage.set(key, value);
+    return Promise.resolve();
+  });
+  const reader = new GatewayDelegationStake(
+    new ConfigService({
+      CARDANO_NETWORK: network,
+      PREVIEW_DELEGATION_STAKE_ENABLED: enabled,
+    }),
+    { readGatewayGovernance } as unknown as BlockfrostService,
+    {
+      get: <T>(key: string) =>
+        Promise.resolve((storage.get(key) as T | undefined) ?? null),
+      set,
+    },
+  );
+  return { reader, readGatewayGovernance, set, storage };
+}
+
+beforeEach(() =>
+  vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {}),
+);
+afterEach(() => vi.restoreAllMocks());
+
+describe('Preview gateway delegation stake', () => {
+  it.each([
+    ['preview', 'false'],
+    ['mainnet', 'true'],
+  ])('is off for %s with switch %s', async (network, flag) => {
+    const { reader, readGatewayGovernance } = setup(network, flag);
+    expect(await reader.read({ from: 1499, to: 1500 })).toBeNull();
+    expect(readGatewayGovernance).not.toHaveBeenCalled();
+  });
+
+  it('maps exact lovelace across bounded windows and omits unrecorded epochs', async () => {
+    const { reader, readGatewayGovernance } = setup();
+    readGatewayGovernance
+      .mockResolvedValueOnce(envelope([row(1499), row(1498)]))
+      .mockResolvedValueOnce(envelope([row(1501)]));
+    const result = await reader.read({ from: 1499, to: 1501 });
+    expect(readGatewayGovernance.mock.calls).toEqual([
+      ['delegation-stake', { from: 1400, to: 1499 }],
+      ['delegation-stake', { from: 1500, to: 1599 }],
+    ]);
+    expect(result).toMatchObject({
+      status: 'partial',
+      latestEpoch: 1501,
+      updatedAt: row(1501).observed_at,
+      onRecordFromEpoch: null,
+    });
+    expect(result?.points).toEqual(
+      [1499, 1501].map((epoch) => ({
+        epoch,
+        delegatedToDReps: '9007199254740993',
+        automaticOptions: '2',
+        noGovernanceDelegation: '10',
+        total: '9007199254741005',
+      })),
+    );
+  });
+
+  it('coalesces overlapping reads and caches verified windows with a TTL', async () => {
+    const { reader, readGatewayGovernance, set } = setup();
+    readGatewayGovernance.mockResolvedValue(envelope([row(1499)]));
+    const period = { from: 1499, to: 1499 };
+    await expect(
+      Promise.all([reader.read(period), reader.read(period)]),
+    ).resolves.toEqual([
+      expect.objectContaining({ status: 'complete', reason: null }),
+      expect.objectContaining({ status: 'complete', reason: null }),
+    ]);
+    expect((await reader.read(period))?.status).toBe('complete');
+    expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
+    expect(set).toHaveBeenCalledWith(
+      'analytics:delegation-stake:v1:1400',
+      expect.any(Array),
+      60,
+    );
+  });
+
+  it.each([
+    envelope([row(1499)], 'stale'),
+    envelope([row(1499), row(1499)]),
+    envelope([{ ...row(1499), total: '0' }]),
+    envelope([row(1500)]),
+    envelope([{ ...row(1499), observed_at: 'invalid' }]),
+  ])('does not publish inconsistent gateway observations', async (answer) => {
+    const { reader, readGatewayGovernance } = setup();
+    readGatewayGovernance.mockResolvedValue(answer);
+    expect(await reader.read({ from: 1499, to: 1499 })).toMatchObject({
+      status: 'unavailable',
+      points: [],
+      latestEpoch: null,
+    });
+  });
+
+  it('preserves good windows during a partial outage and retries after eviction', async () => {
+    const { reader, readGatewayGovernance, storage } = setup();
+    readGatewayGovernance
+      .mockResolvedValueOnce(envelope([row(1499)]))
+      .mockRejectedValueOnce(new Error('down'));
+    const period = { from: 1499, to: 1500 };
+    expect(await reader.read(period)).toMatchObject({
+      status: 'partial',
+      latestEpoch: 1499,
+    });
+    await reader.read(period);
+    expect(readGatewayGovernance).toHaveBeenCalledTimes(2);
+    storage.delete('analytics:delegation-stake:v1:1500');
+    readGatewayGovernance.mockResolvedValueOnce(envelope([row(1500)]));
+    expect(await reader.read(period)).toMatchObject({
+      status: 'complete',
+      latestEpoch: 1500,
+    });
+    expect(readGatewayGovernance).toHaveBeenCalledTimes(3);
+  });
+});
