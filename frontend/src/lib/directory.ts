@@ -25,6 +25,7 @@ const sorts = ['voting_power', 'live_stake', 'delegators', 'votes'] as const;
 export const directoryMatchSortOptions = ['match-desc', 'match-asc'] as const;
 const orders = ['desc', 'asc'] as const;
 const defaultSort = 'voting_power-desc' as const;
+const browseSorts = [defaultSort, 'live_stake-desc', 'live_stake-asc'] as const;
 
 export const directorySortOptions = sorts.flatMap((sort) =>
   orders.map((order) => `${sort}-${order}` as const),
@@ -36,7 +37,7 @@ const choice = (value: string | undefined, values: readonly string[]) =>
   values.includes(value) ? value : undefined;
 
 /**
- * Without a search the API reads one gateway page in voting-power order, so
+ * Without a search the API pages by voting power or stored live stake, so
  * other sorts, match ranking and the campaign filter need a search term. The
  * API trims the term, so a blank one is no search.
  */
@@ -46,12 +47,12 @@ type DirectorySortChoice =
   | (typeof directorySortOptions)[number]
   | (typeof directoryMatchSortOptions)[number];
 
-/** Sort menu choices: one gateway order until a search is entered. */
+/** Sort menu choices depend on which numbered gateway query can serve them. */
 export function directorySortChoices(
   query: string,
   allowMatch: boolean,
 ): readonly DirectorySortChoice[] {
-  if (!hasDirectorySearch(query)) return [defaultSort];
+  if (!hasDirectorySearch(query)) return browseSorts;
   return allowMatch
     ? [...directorySortOptions, ...directoryMatchSortOptions]
     : directorySortOptions;
@@ -63,7 +64,9 @@ export function parseDirectoryState(
 ) {
   const query = first(params.s) || '';
   const searched = hasDirectorySearch(query);
-  const requestedSort = searched ? first(params.sort) : undefined;
+  const requested = first(params.sort);
+  const requestedSort =
+    searched || requested === 'live_stake' ? requested : undefined;
   const matchByDefault = requestedSort === 'match' && !matchEligible;
   const page = Number(first(params.page));
   const filters = Object.fromEntries(
@@ -82,7 +85,9 @@ export function parseDirectoryState(
         ? 'match'
         : choice(requestedSort, sorts) || 'voting_power',
     order:
-      (searched && !matchByDefault && choice(first(params.order), orders)) ||
+      ((searched || requestedSort === 'live_stake') &&
+        !matchByDefault &&
+        choice(first(params.order), orders)) ||
       'desc',
     ...filters,
   };

@@ -139,6 +139,7 @@ export type SingleDRep = {
   stake_address: string | null;
   voting_power: string | null;
   live_stake: string | null;
+  live_stake_as_of?: string | null;
   epoch_no: number | null;
   active_until: number | null;
   deposit: string | null;

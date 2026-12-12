@@ -1064,7 +1064,7 @@
     "provenanceTitle": "Woher diese Angaben stammen",
     "provenance": "IDs, Status und Kennzahlen stammen aus der Blockchain. Name, Aussagen und Links wurden vom DRep bereitgestellt.",
     "votingPowerDefinition": "Der an den DRep delegierte Stake, gezählt an der letzten Epochengrenze.",
-    "liveStakeDefinition": "Der aktuell an den DRep delegierte Stake.",
+    "liveStakeDefinition": "Stake, der bei der letzten erfolgreichen Aktualisierung an den DRep delegiert war. Änderungen beziehen sich auf den letzten gespeicherten Live-Wert der vorherigen Epoche.",
     "delegatorsDefinition": "Die Anzahl der Stake-Adressen, die derzeit an diesen DRep delegieren.",
     "participationDefinition": "Abgeschlossene Governance-Aktionen, bei denen abgestimmt wurde, im Verhältnis zu allen Aktionen, die während der Registrierung dieses DRep abgeschlossen wurden.",
     "definitionLabel": "Über {figure}",
@@ -5566,5 +5566,10 @@
       "depositReady": "Die Einlage ist verfügbar.",
       "reviewReady": "Die Transaktion kann geprüft werden."
     }
+  },
+  "liveStakeObservation": {
+    "asOf": "Stand: <time>{date}</time> UTC",
+    "networkTotal": "Live-Stake im Netzwerk",
+    "mixedTotal": "Enthält „Immer enthalten“ aus dem Snapshot der Epoche {epoch}."
   }
 }

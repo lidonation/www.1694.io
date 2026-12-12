@@ -1,3 +1,4 @@
+import { liveStakeAmount } from './gateway-live-stake';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
@@ -100,6 +101,7 @@ const pinnedRow = z.preprocess(
     active: z.boolean(),
     voted_actions: count,
     delegating_addresses: count,
+    live_stake: liveStakeAmount.optional(),
   }),
 );
 const numberedPage = capture.extend({
@@ -290,7 +292,25 @@ export type PinnedPageQuery = {
   limit: number;
   status?: 'active' | 'inactive';
   credential?: 'script';
+  sort?: 'live_stake';
+  order?: 'asc' | 'desc';
 };
+
+function directoryPairOrdered(
+  prior: PinnedDRepRow,
+  row: PinnedDRepRow,
+  query: PinnedPageQuery,
+): boolean {
+  const byLiveStake = query.sort === 'live_stake';
+  const a = byLiveStake ? prior.live_stake?.lovelace : prior.amount;
+  const b = byLiveStake ? row.live_stake?.lovelace : row.amount;
+  if (a === undefined && b !== undefined) return false;
+  if (a !== undefined && b === undefined) return true;
+  if (a === undefined || b === undefined || BigInt(a) === BigInt(b))
+    return prior.drep_id <= row.drep_id;
+  if (byLiveStake && query.order === 'asc') return BigInt(a) < BigInt(b);
+  return BigInt(a) > BigInt(b);
+}
 
 const pageRetryAt = new WeakMap<BlockfrostService, number>();
 
@@ -324,13 +344,11 @@ export async function getPinnedDRepPage(
     validateRows(value.data);
     for (const [index, row] of value.data.entries()) {
       const prior = value.data[index - 1];
+      const ordered = !prior || directoryPairOrdered(prior, row, query);
       if (
         (query.status && row.active !== (query.status === 'active')) ||
         (query.credential === 'script' && !row.has_script) ||
-        (prior &&
-          (BigInt(prior.amount) < BigInt(row.amount) ||
-            (BigInt(prior.amount) === BigInt(row.amount) &&
-              prior.drep_id > row.drep_id)))
+        !ordered
       )
         throw new Error('Unexpected filter or order in gateway directory page');
     }

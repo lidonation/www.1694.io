@@ -1,3 +1,8 @@
+import { liveStakeFor, loadLiveStake } from '../governance/gateway-live-stake';
+import {
+  formatLovelaceAsAda,
+  lovelaceAsAdaOrNull,
+} from '../governance/drep-stake.util';
 import type { DrepMatches } from '../governance/drep-match.contract';
 import { readDRepRationaleRate } from '../governance/drep-rationale-rate';
 import type { DRepRationaleRate } from '../common/drep-scorecard.types';
@@ -128,16 +133,44 @@ export class DrepService {
       throw new ServiceUnavailableException(
         'DRep lookup is temporarily unavailable',
       );
-    const profileMetrics = await getProfileMetrics(
-      this.blockfrostService,
-      profile.detail.drep_id,
-      profile.detail.retired,
-    );
-    return publicGatewayProfile(profile, {
-      ...claim,
-      view: drepVoterId,
-      profile_metrics: profileMetrics,
-    });
+    const [profileMetrics, live] = await Promise.all([
+      getProfileMetrics(
+        this.blockfrostService,
+        profile.detail.drep_id,
+        profile.detail.retired,
+      ),
+      loadLiveStake(this.blockfrostService),
+    ]);
+    const stake = liveStakeFor(live, profile.detail.drep_id);
+    const previous =
+      stake?.epoch === profileMetrics.current_epoch &&
+      stake?.previous_epoch?.epoch === profileMetrics.previous_epoch?.epoch
+        ? stake?.previous_epoch
+        : undefined;
+    return {
+      ...publicGatewayProfile(profile, {
+        ...claim,
+        view: drepVoterId,
+        profile_metrics: {
+          ...profileMetrics,
+          ...(previous
+            ? {
+                previous_epoch: {
+                  ...profileMetrics.previous_epoch,
+                  live_stake: lovelaceAsAdaOrNull(previous.lovelace),
+                  live_stake_as_of: previous.as_of,
+                },
+              }
+            : {}),
+        },
+      }),
+      ...(stake
+        ? {
+            live_stake: formatLovelaceAsAda(BigInt(stake.lovelace)),
+            live_stake_as_of: stake.as_of,
+          }
+        : {}),
+    };
   }
 
   async verifyOwnership(

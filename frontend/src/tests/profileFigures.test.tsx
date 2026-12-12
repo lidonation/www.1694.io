@@ -30,6 +30,7 @@ test('shares and signed change are meaningful text and navigation remains linked
           view: 'drep1test',
           voting_power: '319',
           live_stake: '0',
+          live_stake_as_of: '2026-12-12T02:25:00Z',
           delegation_vote_count: '1',
           profile_metrics: {
             total_voting_power: 10000,
@@ -39,6 +40,10 @@ test('shares and signed change are meaningful text and navigation remains linked
         } as SingleDRep
       }
     />,
+  );
+  expect(document.querySelector('time')).toHaveAttribute(
+    'datetime',
+    '2026-12-12T02:25:00Z',
   );
   expect(screen.getByText('3.19% of total')).toBeInTheDocument();
   expect(screen.getByText('<0.01% of total')).toBeInTheDocument();

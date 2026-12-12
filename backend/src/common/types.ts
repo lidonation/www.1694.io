@@ -303,8 +303,12 @@ export type DRepTurnout = {
 
 export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
   totalRegisteredDReps: number;
-  /** No gateway route serves network live stake; voting power is the snapshot figure. */
   totalLiveStake: number | null;
+  totalLiveStakeAsOf?: string;
+  totalLiveStakeAlwaysAbstainSnapshot?: {
+    lovelace: string;
+    epoch: number;
+  } | null;
   totalActiveDReps: number;
   totalProposals: number; // Renamed from totalGovernanceActions
   totalVotingPower: number;

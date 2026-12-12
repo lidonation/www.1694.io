@@ -1,3 +1,4 @@
+import { liveStakeAmount } from './gateway-live-stake';
 import {
   BadRequestException,
   ServiceUnavailableException,
@@ -19,6 +20,7 @@ const metadata = {
 const drep = z.object({
   ...metadata,
   type: z.literal('drep'),
+  live_stake: liveStakeAmount.optional(),
   id: z.string().regex(/^drep1[023456789acdefghjklmnpqrstuvwxyz]{53}$/),
   credential: z.enum(['key', 'script']),
   status: z.enum(['active', 'inactive', 'retired']),

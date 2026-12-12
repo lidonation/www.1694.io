@@ -1064,7 +1064,7 @@
     "provenanceTitle": "Taarifa hizi zinatoka wapi",
     "provenance": "Vitambulisho, hali na takwimu hutoka kwenye mnyororo. DRep ametoa jina, kauli na viungo.",
     "votingPowerDefinition": "Stake iliyokabidhiwa kwa DRep kama ilivyohesabiwa katika mpaka wa enzi iliyopita.",
-    "liveStakeDefinition": "Stake iliyokabidhiwa kwa DRep sasa.",
+    "liveStakeDefinition": "Dau lililokabidhiwa kwa DRep wakati wa usasishaji wa mwisho uliofanikiwa. Mabadiliko yanalinganishwa na kiasi cha mwisho kilichohifadhiwa katika enzi iliyopita.",
     "delegatorsDefinition": "Idadi ya anwani za stake zinazokabidhi kwa DRep huyu sasa.",
     "participationDefinition": "Hatua za utawala zilizofungwa alizopigia kura kati ya zile zilizofungwa wakati DRep huyu alikuwa amesajiliwa.",
     "definitionLabel": "Kuhusu {figure}",
@@ -5566,5 +5566,10 @@
       "depositReady": "Amana inapatikana.",
       "reviewReady": "Muamala uko tayari kukaguliwa."
     }
+  },
+  "liveStakeObservation": {
+    "asOf": "Kufikia <time>{date}</time> UTC",
+    "networkTotal": "Dau la moja kwa moja la mtandao",
+    "mixedTotal": "Inajumuisha “Jizuie kila wakati” kutoka kwenye picha ya enzi {epoch}."
   }
 }
