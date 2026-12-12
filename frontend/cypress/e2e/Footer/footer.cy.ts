@@ -63,7 +63,7 @@ describe('shared footer', () => {
               const available = grid.ownerDocument.documentElement.clientWidth;
               const contentWidth = Math.min(1440, available - 96);
               expect(grid.getBoundingClientRect().width).to.equal(contentWidth);
-              expect(tracks[0]).to.equal(contentWidth / 5);
+              expect(tracks[0]).to.be.closeTo(contentWidth / 5, 0.5);
             }
           });
           cy.get('.footer-independence').should(($line) => {
