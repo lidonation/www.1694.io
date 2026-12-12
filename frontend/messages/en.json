@@ -5471,6 +5471,22 @@
       "percentFull": "{percent}% full",
       "percentEstimate": "about {percent}% full",
       "add": "Add to ballot"
+    },
+    "roleBallot": {
+      "surveyOptedOut": "Survey answer not included by your choice.",
+      "surveyUnavailable": "No survey admitting this role is ready yet. Your vote can still be submitted.",
+      "closesEpoch": "Closes at the end of epoch {epoch, number}"
+    },
+    "actionSentiment": {
+      "network": "Network sentiment",
+      "pool": "Your pool’s delegators",
+      "networkBase": "Measured among {count, number} wallets that may signal.",
+      "poolBase": "Measured among {count, number} delegators to your pool who may signal.",
+      "poolExcluded": "{count, number} pool delegators are not delegated to a DRep and cannot signal.",
+      "privateNotes": "{count, plural, one {# private note was sent to DReps only.} other {# private notes were sent to DReps only.}}",
+      "notCounted": "Not counted: {walletsWithoutDrep, number} wallets without DRep delegation and {votingBodyAnswers, number} voting-body answers.",
+      "noSurvey": "No survey is ready for this action yet.",
+      "differs": "Your vote differs from the network"
     }
   },
   "entityTies": {
