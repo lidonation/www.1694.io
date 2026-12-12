@@ -5471,6 +5471,22 @@
       "percentFull": "{percent}% voll",
       "percentEstimate": "etwa {percent}% voll",
       "add": "Zum Stimmzettel hinzufügen"
+    },
+    "roleBallot": {
+      "surveyOptedOut": "Auf deinen Wunsch wird keine Umfrageantwort beigefügt.",
+      "surveyUnavailable": "Es ist noch keine Umfrage für diese Rolle verfügbar. Deine Stimme kann trotzdem abgegeben werden.",
+      "closesEpoch": "Endet am Ende von Epoche {epoch, number}"
+    },
+    "actionSentiment": {
+      "network": "Netzwerkstimmung",
+      "pool": "Delegierende deines Pools",
+      "networkBase": "Gemessen unter {count, number} Wallets, die signalisieren dürfen.",
+      "poolBase": "Gemessen unter {count, number} Delegierenden deines Pools, die signalisieren dürfen.",
+      "poolExcluded": "{count, number} Pool-Delegierende haben nicht an einen DRep delegiert und dürfen nicht signalisieren.",
+      "privateNotes": "{count, plural, one {# private Notiz wurde nur an DReps gesendet.} other {# private Notizen wurden nur an DReps gesendet.}}",
+      "notCounted": "Nicht gezählt: {walletsWithoutDrep, number} Wallets ohne DRep-Delegation und {votingBodyAnswers, number} Antworten der Abstimmungsgremien.",
+      "noSurvey": "Für diese Aktion ist noch keine Umfrage bereit.",
+      "differs": "Deine Stimme weicht vom Netzwerk ab"
     }
   },
   "entityTies": {

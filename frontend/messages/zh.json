@@ -5471,6 +5471,22 @@
       "percentFull": "已使用 {percent}%",
       "percentEstimate": "已使用约 {percent}%",
       "add": "添加到选票"
+    },
+    "roleBallot": {
+      "surveyOptedOut": "根据你的选择，不附加调查回答。",
+      "surveyUnavailable": "尚无允许此角色回答的调查。你仍可提交投票。",
+      "closesEpoch": "在纪元 {epoch, number} 结束时截止"
+    },
+    "actionSentiment": {
+      "network": "全网意见",
+      "pool": "你的池的委托者",
+      "networkBase": "统计范围：{count, number} 个可发送信号的钱包。",
+      "poolBase": "统计范围：你的池中 {count, number} 名可发送信号的委托者。",
+      "poolExcluded": "池中 {count, number} 名委托者未委托给 DRep，无法发送信号。",
+      "privateNotes": "{count, number} 条私密备注仅发送给 DRep。",
+      "notCounted": "未计入：{walletsWithoutDrep, number} 个未委托给 DRep 的钱包及 {votingBodyAnswers, number} 条投票机构的回答。",
+      "noSurvey": "此行动尚无可用调查。",
+      "differs": "你的投票与全网意见不同"
     }
   },
   "entityTies": {

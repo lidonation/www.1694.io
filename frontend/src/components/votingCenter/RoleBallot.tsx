@@ -1,24 +1,41 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Link } from '@/components/ui/Link';
+import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
+import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { errorCode } from '@/lib/cardano/votingCenterFees';
+import { lovelaceAsAda } from '@/lib/votingCenter';
 import axios from '@/services/axiosInstance';
-import { choice, type Choice } from '@/services/requests/votingCenter';
+import { choice } from '@/services/requests/votingCenter';
+import {
+  readBallot,
+  type BallotRole,
+} from '@/services/requests/votingCenterBallot';
+import {
+  planRoleBallot,
+  roleBallotInput,
+} from '@/services/requests/roleVotePlan';
 import { RoleSigning } from './RoleSigning';
+import { BallotTransaction } from './BallotTransaction';
+import { VotingCenterCrumbs } from './DrepQueue';
+import { useBallot } from './useBallot';
 import type {
   SigningActions,
   SigningLoad,
   SigningTransaction,
 } from './roleSigning.types';
 import { votingCenterKey } from './useVotingCenter';
+import './ballot.css';
 
 const base = '/voting-center/role-votes';
 type Item = {
@@ -28,15 +45,6 @@ type Item = {
   expiryEpoch: number;
 };
 type Batch = { batchId: string; transactions: SigningTransaction[] };
-type Plan = {
-  groups: {
-    votes: {
-      action: string;
-      survey?: { txHash: string; index: number; source: string } | null;
-    }[];
-    feeLovelace: string;
-  }[];
-};
 
 function useSigningLock(key: string | undefined) {
   const [lock, setLock] = useState<{ key: string; acquired: boolean }>();
@@ -77,20 +85,27 @@ export function RoleBallot({
   const t = useTranslations('votingCenter');
   const r = useTranslations('votingCenter.roleAccess');
   const s = useTranslations('votingCenter.roleSigning');
+  const ada = useAdaFormatter();
+  const role = session.role as BallotRole;
+  const ballot = useBallot(session.credential, role);
+  const votes = ballot.entries.filter((entry) => entry.inBallot);
+  const input = roleBallotInput(session.credential, ballot.entries);
   const storageKey = `1694:role-batch:${session.role}:${session.credential}`;
-  const [picked, setPicked] = useState<Record<string, Choice>>({});
-  const [plan, setPlan] = useState<Plan>();
   const [batchId, setBatchId] = useState<string>();
   const lock = useSigningLock(
     batchId ? `1694:role-sign:${batchId}` : undefined,
   );
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
+  const [problem, setProblem] = useState<'failed' | 'changed'>();
+  const [open, setOpen] = useState(false);
+  const dock = useRef<HTMLDivElement>(null);
   const queryKey = votingCenterKey(session.credential, session.role);
   const queue = useQuery({
     queryKey: [...queryKey, 'queue'],
     queryFn: async () =>
       (await axios.get<{ actions: Item[] }>(`${base}/queue`)).data.actions,
+    retry: false,
   });
   const eligibility = useQuery({
     queryKey: [...queryKey, 'eligible', actionRef],
@@ -101,6 +116,19 @@ export function RoleBallot({
           `${base}/actions/${encodeURIComponent(actionRef!)}/eligibility`,
         )
       ).data.eligible,
+    retry: false,
+  });
+  const plan = useQuery({
+    queryKey: [...queryKey, 'plan', input],
+    queryFn: ({ signal }) => planRoleBallot(input, signal),
+    enabled:
+      !ballot.isError &&
+      !ballot.isPending &&
+      !ballot.saving &&
+      votes.length > 0 &&
+      !batchId,
+    retry: false,
+    staleTime: 10_000,
   });
   const saved = useQuery({
     queryKey: [...queryKey, 'saved-batch'],
@@ -123,16 +151,25 @@ export function RoleBallot({
       )
         ? 10_000
         : false,
+    retry: false,
   });
-  const input = {
-    credential: session.credential,
-    fee: { mode: 'sponsored' },
-    votes: Object.entries(picked).map(([action, value]) => ({
-      action,
-      choice: value,
-      rationale: null,
-    })),
-  };
+  useEffect(() => {
+    const element = dock.current;
+    if (!element || !votes.length || batchId) return;
+    const page = element.closest<HTMLElement>('[data-ballot-page]');
+    const measure = () =>
+      page?.style.setProperty(
+        '--ballot-dock-height',
+        `${element.getBoundingClientRect().height}px`,
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      page?.style.removeProperty('--ballot-dock-height');
+    };
+  }, [votes.length, batchId]);
   const actions: SigningActions = {
     async verify(_, txHash, proof) {
       try {
@@ -160,37 +197,60 @@ export function RoleBallot({
     },
   };
   async function prepare() {
-    if (busy) return;
+    if (
+      inFlight.current ||
+      !plan.data ||
+      plan.isFetching ||
+      plan.isError ||
+      ballot.saving ||
+      ballot.saveError ||
+      ballot.isError ||
+      problem === 'changed'
+    )
+      return;
+    inFlight.current = true;
     setBusy(true);
-    setFailed(false);
+    setProblem(undefined);
     try {
-      if (!plan) setPlan((await axios.post<Plan>(`${base}/plan`, input)).data);
-      else {
-        const { data } = await axios.post<Batch>(`${base}/build`, {
-          ...input,
-          votes: input.votes.map((vote) => ({
-            ...vote,
-            survey:
-              plan.groups
-                .flatMap(({ votes }) => votes)
-                .find(({ action }) => action === vote.action)?.survey ?? null,
-          })),
-          groups: plan.groups.map(({ votes }) =>
-            votes.map(({ action }) => action),
-          ),
-        });
-        try {
-          localStorage.setItem(storageKey, data.batchId);
-        } catch {
-          /* the current tab can still open the batch */
-        }
-        setBatchId(data.batchId);
-        void saved.refetch();
+      const current = await readBallot(session.credential, undefined, role);
+      if (
+        JSON.stringify(roleBallotInput(session.credential, current.entries)) !==
+        JSON.stringify(input)
+      ) {
+        await ballot.refetch();
+        setProblem('changed');
+        return;
       }
-    } catch {
-      setFailed(true);
+      const { data } = await axios.post<Batch>(`${base}/build`, {
+        ...input,
+        votes: input.votes.map((vote) => ({
+          ...vote,
+          survey:
+            plan.data.groups
+              .flatMap((group) => group.votes)
+              .find((item) => item.action === vote.action)?.survey ?? null,
+        })),
+        groups: plan.data.groups.map((group) =>
+          group.votes.map((vote) => vote.action),
+        ),
+      });
+      try {
+        localStorage.setItem(storageKey, data.batchId);
+      } catch {
+        /* The open tab still retains the batch. */
+      }
+      setBatchId(data.batchId);
+      setOpen(false);
+      void saved.refetch();
+    } catch (error) {
+      const changed = [
+        'vote_survey_changed',
+        'role_vote_plan_changed',
+      ].includes(String(errorCode(error)));
+      setProblem(changed ? 'changed' : 'failed');
     } finally {
       setBusy(false);
+      inFlight.current = false;
     }
   }
   if (batchId) {
@@ -216,7 +276,7 @@ export function RoleBallot({
             variant="text"
             onClick={() => {
               setBatchId(undefined);
-              setPlan(undefined);
+              setProblem(undefined);
             }}
           >
             {r('back')}
@@ -229,104 +289,369 @@ export function RoleBallot({
   const rows = actionRef
     ? queue.data?.filter((item) => item.action === actionRef)
     : queue.data;
-  return (
-    <section className="base_container py-space-6 grid gap-4">
-      <h1 className="type-title-xl">{t('title')}</h1>
-      {actionRef && eligibility.data === false && (
-        <Alert kind="info" title={r('ineligible')}>
-          {r('ineligibleBody')}
-        </Alert>
-      )}
-      {(queue.isPending || (actionRef && eligibility.isPending)) && (
-        <p role="status">{t('loading')}</p>
-      )}
-      {(queue.isError || eligibility.isError || failed) && (
-        <Alert kind="danger" title={t('failed.title')}>
-          {t('failed.body')}
-        </Alert>
-      )}
-      {!rows?.length && queue.isSuccess && !actionRef && (
-        <p>{t('empty.title')}</p>
-      )}
-      {!actionRef && saved.data && (
-        <div>
-          <Button variant="secondary" onClick={() => setBatchId(saved.data!)}>
-            {s('reopened')}
+  const groups = plan.data?.groups;
+  const titles = new Map(
+    queue.data?.map((item) => [item.action, item.title ?? item.action]),
+  );
+  const changing = busy || ballot.saving;
+  const canSign =
+    !changing &&
+    !ballot.saveError &&
+    !ballot.isError &&
+    !plan.isFetching &&
+    !plan.isError &&
+    Boolean(groups) &&
+    votes.length > 0;
+  const controls = (action: string) => {
+    const entry = votes.find((item) => item.action === action);
+    if (!entry) return null;
+    const reviewed = groups
+      ?.flatMap((group) => group.votes)
+      .find((item) => item.action === action);
+    const missingSurvey =
+      reviewed?.surveyStatus === 'opted_out'
+        ? 'roleBallot.surveyOptedOut'
+        : 'roleBallot.surveyUnavailable';
+    return (
+      <>
+        <Checkbox
+          label={t('batch.includeSurvey')}
+          checked={entry.includeSurvey}
+          disabled={changing}
+          onCheckedChange={(includeSurvey) =>
+            ballot.save({ action, value: { ...entry, includeSurvey } })
+          }
+        />
+        {reviewed && !plan.isFetching && (
+          <p className="type-caption text-text-secondary">
+            {reviewed.survey ? (
+              <>
+                {t('batch.surveyAnswer', {
+                  choice: t(`choice.${entry.choice}`),
+                  source: t(`batch.source.${reviewed.survey.source}`),
+                })}
+                <br />
+                {t('review.surveyId', {
+                  id: `${reviewed.survey.txHash}#${reviewed.survey.index}`,
+                })}
+              </>
+            ) : (
+              t(missingSurvey)
+            )}
+          </p>
+        )}
+        <Button
+          variant="text"
+          disabled={changing}
+          onClick={() => ballot.remove({ action, value: entry })}
+        >
+          {t('ballot.remove')}
+        </Button>
+      </>
+    );
+  };
+  const renderBody = () => {
+    if (ballot.isPending) return <p role="status">{t('ballot.loading')}</p>;
+    if (ballot.isError)
+      return (
+        <>
+          <p role="alert">{t('ballot.loadFailed')}</p>
+          <Button variant="secondary" onClick={() => void ballot.refetch()}>
+            {t('failed.retry')}
           </Button>
-        </div>
-      )}
-      <ul className="grid gap-3">
-        {(!actionRef || eligibility.data === true) &&
-          rows?.map((row) => {
-            const id = canonicalGovernanceActionId(row.action);
-            return (
-              <li
-                key={row.action}
-                className="border-border-subtle rounded-medium flex flex-wrap items-center justify-between gap-3 border p-3"
-              >
-                <div className="min-w-0 wrap-anywhere">
-                  {id && !actionRef ? (
-                    <Link href={`/voting-center/actions/${id}`}>
-                      {row.title ?? row.action}
-                    </Link>
-                  ) : (
-                    (row.title ?? row.action)
-                  )}
-                </div>
-                <SelectButton
-                  label={r('voteFor', { action: row.title ?? row.action })}
-                  value={picked[row.action] ?? 'none'}
-                  disabled={busy || Boolean(plan)}
-                  options={[
-                    { value: 'none', label: r('noChoice') },
-                    ...choice.options.map((value) => ({
-                      value,
-                      label: t(`choice.${value}`),
-                    })),
-                  ]}
-                  onValueChange={(value) => {
-                    setPicked((previous) => {
-                      const next = { ...previous };
-                      const option = choice.safeParse(value);
-                      if (option.success) next[row.action] = option.data;
-                      else delete next[row.action];
-                      return next;
-                    });
-                  }}
-                />
-              </li>
-            );
-          })}
-      </ul>
-      {plan && (
-        <div className="grid gap-2">
-          {plan.groups.map((group, i) => (
-            <p key={group.votes[0].action}>
-              {t('ballot.transaction', {
-                index: i + 1,
-                total: plan.groups.length,
-              })}{' '}
-              · {group.votes.length}
-            </p>
+        </>
+      );
+    if (!votes.length) return <p>{t('ballot.empty')}</p>;
+    return (
+      <>
+        {groups?.map((group, i) => (
+          <BallotTransaction
+            key={group.votes[0].action}
+            group={group}
+            index={i}
+            total={groups.length}
+            estimated={plan.isFetching}
+            titles={titles}
+            renderControls={controls}
+          />
+        ))}
+        {!groups &&
+          votes.map((entry) => (
+            <div key={entry.action} className="grid gap-2">
+              <p>
+                {titles.get(entry.action) ?? entry.action} ·{' '}
+                {t(`choice.${entry.choice}`)}
+              </p>
+              {controls(entry.action)}
+            </div>
           ))}
-        </div>
-      )}
-      {Object.keys(picked).length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <Button pending={busy} onClick={() => void prepare()}>
-            {plan ? s('title') : r('review')}
-          </Button>
-          {plan && (
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => setPlan(undefined)}
-            >
-              {r('back')}
+        {plan.isFetching && <p role="status">{t('ballot.planning')}</p>}
+        {plan.isError && (
+          <>
+            <p role="alert">{t('ballot.planFailed')}</p>
+            <Button variant="secondary" onClick={() => void plan.refetch()}>
+              {t('failed.retry')}
             </Button>
+          </>
+        )}
+        {groups && (
+          <>
+            <p>
+              {t('ballot.summary', {
+                votes: votes.length,
+                transactions: groups.length,
+              })}
+            </p>
+            <p>
+              {t('batch.fee', {
+                fee: ada(
+                  lovelaceAsAda(
+                    groups
+                      .reduce(
+                        (sum, group) => sum + BigInt(group.feeLovelace),
+                        BigInt(0),
+                      )
+                      .toString(),
+                  ),
+                  'list',
+                ),
+              })}
+            </p>
+          </>
+        )}
+        <p className="type-caption text-text-secondary">{t('ballot.fee')}</p>
+        {problem && <p role="alert">{t(`batch.problem.${problem}`)}</p>}
+        {problem === 'changed' ? (
+          <Button
+            disabled={changing || plan.isFetching}
+            onClick={() => {
+              void plan.refetch().then((result) => {
+                if (result.isSuccess) setProblem(undefined);
+              });
+            }}
+          >
+            {r('review')}
+          </Button>
+        ) : (
+          <Button
+            pending={busy}
+            disabled={!canSign}
+            onClick={() => void prepare()}
+          >
+            {s('title')}
+          </Button>
+        )}
+      </>
+    );
+  };
+  const renderNotices = () =>
+    ballot.entries
+      .filter((entry) => entry.removedReason)
+      .map((entry) => (
+        <p role="status" key={entry.action}>
+          {t('ballot.left', {
+            action: titles.get(entry.action) ?? entry.action,
+            reason: t(`ballot.reason.${entry.removedReason!}`),
+          })}
+        </p>
+      ));
+  const saveError = ballot.saveError && (
+    <p role="alert">
+      {t('ballot.saveFailed')}{' '}
+      <Button variant="text" disabled={changing} onClick={ballot.retrySave}>
+        {t('failed.retry')}
+      </Button>
+    </p>
+  );
+  const content = (
+    <div className="grid min-w-0 gap-4 wrap-anywhere">
+      {renderBody()}
+      {renderNotices()}
+      {saveError}
+    </div>
+  );
+  return (
+    <section
+      className="base_container ballot-page py-space-6 grid gap-4"
+      data-ballot-page
+    >
+      <VotingCenterCrumbs />
+      <h1 className="type-title-xl">{t('title')}</h1>
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_432px]">
+        <div className="grid min-w-0 content-start gap-4">
+          {actionRef && eligibility.data === false && (
+            <Alert kind="info" title={r('ineligible')}>
+              {r('ineligibleBody')}
+            </Alert>
+          )}
+          {(queue.isPending || (actionRef && eligibility.isPending)) && (
+            <p role="status">{t('loading')}</p>
+          )}
+          {(queue.isError || eligibility.isError) && (
+            <>
+              <Alert kind="danger" title={t('failed.title')}>
+                {t('failed.body')}
+              </Alert>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  void queue.refetch();
+                  if (actionRef) void eligibility.refetch();
+                }}
+              >
+                {t('failed.retry')}
+              </Button>
+            </>
+          )}
+          {!rows?.length && queue.isSuccess && !actionRef && (
+            <p>{t('empty.title')}</p>
+          )}
+          {saved.data && (
+            <div>
+              <Button
+                variant="secondary"
+                onClick={() => setBatchId(saved.data!)}
+              >
+                {s('reopened')}
+              </Button>
+            </div>
+          )}
+          <ul className="grid min-w-0 gap-3">
+            {(!actionRef || eligibility.data === true) &&
+              rows?.map((row) => {
+                const id = canonicalGovernanceActionId(row.action);
+                const entry = ballot.entries.find(
+                  (item) => item.action === row.action,
+                );
+                return (
+                  <li
+                    key={row.action}
+                    className="border-border-subtle rounded-medium flex min-w-0 flex-wrap items-center justify-between gap-3 border p-4"
+                  >
+                    <div className="min-w-0 flex-1 wrap-anywhere">
+                      {id && !actionRef ? (
+                        <Link href={`/voting-center/actions/${id}`}>
+                          {row.title ?? row.action}
+                        </Link>
+                      ) : (
+                        (row.title ?? row.action)
+                      )}
+                      <p className="type-caption text-text-secondary">
+                        {t('roleBallot.closesEpoch', {
+                          epoch: row.expiryEpoch,
+                        })}
+                      </p>
+                      {entry?.inBallot && (
+                        <p className="type-caption">{t('ballot.inBallot')}</p>
+                      )}
+                    </div>
+                    <SelectButton
+                      label={r('voteFor', { action: row.title ?? row.action })}
+                      value={entry?.choice ?? 'none'}
+                      disabled={changing || ballot.isPending || ballot.isError}
+                      options={[
+                        { value: 'none', label: r('noChoice') },
+                        ...choice.options.map((value) => ({
+                          value,
+                          label: t(`choice.${value}`),
+                        })),
+                      ]}
+                      onValueChange={(value) => {
+                        const option = choice.safeParse(value);
+                        if (option.success)
+                          ballot.save({
+                            action: row.action,
+                            value: {
+                              choice: option.data,
+                              rationale: entry?.rationale ?? null,
+                              includeSurvey: entry?.includeSurvey ?? true,
+                              inBallot: true,
+                            },
+                          });
+                        else if (entry)
+                          ballot.remove({ action: row.action, value: entry });
+                      }}
+                    />
+                    {entry && !entry.inBallot && (
+                      <Button
+                        variant="secondary"
+                        disabled={changing || ballot.isError}
+                        onClick={() =>
+                          ballot.save({
+                            action: row.action,
+                            value: { ...entry, inBallot: true },
+                          })
+                        }
+                      >
+                        {t('ballot.add')}
+                      </Button>
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+        <div
+          className={
+            !actionRef ? 'ballot-layout-queue' : 'ballot-layout-detail'
+          }
+        >
+          {!actionRef && (
+            <aside
+              aria-label={t('ballot.title')}
+              className="ballot-column border-border-subtle bg-surface-raised rounded-large flex-col gap-4 border p-5"
+            >
+              <h2 className="type-title-md">{t('ballot.title')}</h2>
+              {content}
+            </aside>
+          )}
+          {(votes.length > 0 || open) && (
+            <div
+              className="ballot-dock border-border-subtle bg-surface-raised fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t p-4"
+              ref={dock}
+            >
+              <span className="type-body-strong">
+                {t('ballot.summary', {
+                  votes: votes.length,
+                  transactions: groups?.length ?? 0,
+                })}
+              </span>
+              <Modal
+                size="ballot"
+                focusTitle
+                title={t('ballot.title')}
+                open={open}
+                onOpenChange={setOpen}
+                trigger={
+                  <Button variant="secondary" aria-expanded={open}>
+                    {t('ballot.review')}
+                  </Button>
+                }
+              >
+                {content}
+              </Modal>
+            </div>
+          )}
+          {!votes.length && !open && (
+            <div className="ballot-empty-notices">
+              {renderNotices()}
+              {saveError}
+              {ballot.isPending && <p role="status">{t('ballot.loading')}</p>}
+              {ballot.isError ? (
+                <>
+                  <p role="alert">{t('ballot.loadFailed')}</p>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void ballot.refetch()}
+                  >
+                    {t('failed.retry')}
+                  </Button>
+                </>
+              ) : null}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

@@ -5471,6 +5471,22 @@
       "percentFull": "imejaa kwa {percent}%",
       "percentEstimate": "imejaa kwa takriban {percent}%",
       "add": "Ongeza kwenye kura"
+    },
+    "roleBallot": {
+      "surveyOptedOut": "Jibu la utafiti halijajumuishwa kwa chaguo lako.",
+      "surveyUnavailable": "Hakuna utafiti unaokubali jukumu hili ulio tayari. Bado unaweza kuwasilisha kura yako.",
+      "closesEpoch": "Inafungwa mwishoni mwa epoch {epoch, number}"
+    },
+    "actionSentiment": {
+      "network": "Maoni ya mtandao",
+      "pool": "Wakabidhi wa pool yako",
+      "networkBase": "Yamepimwa kati ya pochi {count, number} zinazoweza kutoa ishara.",
+      "poolBase": "Yamepimwa kati ya wakabidhi {count, number} wa pool yako wanaoweza kutoa ishara.",
+      "poolExcluded": "Wakabidhi {count, number} wa pool hawajakabidhi kwa DRep na hawawezi kutoa ishara.",
+      "privateNotes": "Maelezo {count, number} ya faragha yalitumwa kwa DRep pekee.",
+      "notCounted": "Hazijahesabiwa: pochi {walletsWithoutDrep, number} bila ukabidhi kwa DRep na majibu {votingBodyAnswers, number} ya vyombo vya kupiga kura.",
+      "noSurvey": "Hakuna utafiti ulio tayari kwa hatua hii bado.",
+      "differs": "Kura yako inatofautiana na maoni ya mtandao"
     }
   },
   "entityTies": {

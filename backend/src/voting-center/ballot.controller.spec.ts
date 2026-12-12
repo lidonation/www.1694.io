@@ -31,7 +31,7 @@ test('ballot uses the authenticated credential/role, never a body identity, acro
   expect(await controller.read(one)).toEqual(await controller.read(two));
   await controller.save(action, value, one);
   expect(save).toHaveBeenCalledWith(identity, action, value);
-  expect(require).toHaveBeenCalledWith(one, 'drep');
+  expect(require).toHaveBeenCalledWith(one);
   expect(
     ballotChoice.safeParse({ ...value, credential: 'another' }).success,
   ).toBe(false);
@@ -150,3 +150,45 @@ test('validates writes and the expected session identity at the HTTP boundary', 
     await app.close();
   }
 });
+
+test.each(['spo', 'committee'])(
+  'persists %s ballots under the verified role and credential',
+  async (role) => {
+    const identity = { role, credential: 'shared-key' };
+    const require = vi.fn(async (_request: Request, requiredRole?: string) => {
+      if (requiredRole && requiredRole !== role) throw new Error('wrong role');
+      return identity;
+    });
+    const save = vi.fn();
+    const controller = new BallotController(
+      { require } as never,
+      {
+        save,
+        read: vi.fn().mockResolvedValue({ entries: [] }),
+      } as never,
+    );
+    const req = {
+      query: { role, credential: identity.credential },
+    } as unknown as Request;
+    await controller.save(action, value, req);
+    expect(save).toHaveBeenCalledWith(identity, action, value);
+  },
+);
+
+test.each(['drep', 'spo', 'committee', 'delegator'])(
+  'rejects a stale role tab even when the credential text matches: %s',
+  async (role) => {
+    const read = vi.fn();
+    const controller = new BallotController(
+      {
+        require: vi.fn().mockResolvedValue({ role, credential: 'same' }),
+      } as never,
+      { read } as never,
+    );
+    const req = {
+      query: { credential: 'same', role: role === 'spo' ? 'committee' : 'spo' },
+    } as unknown as Request;
+    await expect(controller.read(req)).rejects.toMatchObject({ status: 403 });
+    expect(read).not.toHaveBeenCalled();
+  },
+);

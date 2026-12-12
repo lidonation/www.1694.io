@@ -133,6 +133,7 @@ export function VotingCenterAction({
 }) {
   const { session, setSession, stale } = useAccountBoundSession();
   const offline = useAuth().activeProvider === AuthMethod.CARDANO_SIGNER;
+  const roleLabel = useTranslations('votingCenter.roleAccess');
   const actionRef = governanceActionRef(id);
   if (session.isPending || stale) return <Settling />;
   if (session.isError)
@@ -157,11 +158,12 @@ export function VotingCenterAction({
           session={session.data}
           actionRef={actionRef}
         />
-        {session.data.role === 'committee' && !rationale && (
+        {!rationale && (
           <CommitteeActionReview
             id={id}
             actionRef={actionRef}
             credential={session.data.credential}
+            role={session.data.role}
           />
         )}
       </>
@@ -169,12 +171,20 @@ export function VotingCenterAction({
   if (session.data?.role !== 'drep' || !actionRef)
     return <NotADrep signedIn={Boolean(session.data)} />;
   return (
-    <ActionReview
-      key={`${session.data.credential}:${actionRef}`}
-      rationale={rationale}
-      id={id}
-      actionRef={actionRef}
-      session={session.data}
-    />
+    <>
+      <p className="base_container type-label py-space-3 wrap-anywhere">
+        {roleLabel('active', {
+          role: roleLabel(session.data.role),
+          credential: session.data.credential,
+        })}
+      </p>
+      <ActionReview
+        key={`${session.data.credential}:${actionRef}`}
+        rationale={rationale}
+        id={id}
+        actionRef={actionRef}
+        session={session.data}
+      />
+    </>
   );
 }

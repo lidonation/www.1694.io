@@ -15,11 +15,18 @@ const entry = z.object({
 const ballot = z.object({ entries: z.array(entry) });
 export type BallotEntry = z.infer<typeof entry>;
 export type BallotChoice = Omit<BallotEntry, 'action' | 'removedReason'>;
+export type BallotRole = 'drep' | 'spo' | 'committee';
 const path = '/voting-center/ballot';
-export async function readBallot(credential: string, signal?: AbortSignal) {
+const identity = (credential: string, role: BallotRole) =>
+  role === 'drep' ? { credential } : { credential, role };
+export async function readBallot(
+  credential: string,
+  signal?: AbortSignal,
+  role: BallotRole = 'drep',
+) {
   const { data } = await axiosInstance.get(path, {
     signal,
-    params: { credential },
+    params: identity(credential, role),
   });
   return ballot.parse(data);
 }
@@ -27,11 +34,12 @@ export async function writeBallot(
   credential: string,
   action: string,
   value: BallotChoice,
+  role: BallotRole = 'drep',
 ) {
   const { data } = await axiosInstance.put(
     `${path}/${encodeURIComponent(action)}`,
     value,
-    { params: { credential } },
+    { params: identity(credential, role) },
   );
   return ballot.parse(data);
 }
@@ -40,6 +48,7 @@ export async function removeBallotVote(
   credential: string,
   action: string,
   expected: BallotChoice,
+  role: BallotRole = 'drep',
 ) {
   const { data } = await axiosInstance.post(
     `${path}/${encodeURIComponent(action)}/remove`,
@@ -49,7 +58,7 @@ export async function removeBallotVote(
       includeSurvey: expected.includeSurvey,
       inBallot: expected.inBallot,
     },
-    { params: { credential } },
+    { params: identity(credential, role) },
   );
   return ballot.parse(data);
 }
