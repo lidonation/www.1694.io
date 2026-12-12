@@ -41,27 +41,3 @@ export const getNetworkFlag = (network: number) => {
       return '--testnet-magic 2';
   }
 };
-
-export function parseURL(urlString: string) {
-  // If URL already has a protocol, return as is
-  if (urlString.startsWith('http://') || urlString.startsWith('https://')) {
-    return urlString;
-  }
-
-  try {
-    // Add https:// as default protocol
-    const urlWithProtocol = `https://${urlString}`;
-    const url = new URL(urlWithProtocol);
-
-    // Ensure the URL has a valid hostname
-    if (!url.hostname) {
-      console.error('Invalid URL: missing hostname');
-      return urlString;
-    }
-
-    return url.href;
-  } catch (error) {
-    console.error('Invalid URL:', error);
-    return urlString;
-  }
-}
