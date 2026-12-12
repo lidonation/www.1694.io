@@ -70,6 +70,12 @@ export class RoleVoteController {
     return this.votes.list(request);
   }
 
+  @Get('batches')
+  @Header('Cache-Control', 'no-store')
+  resumableBatches(@Req() request: Request) {
+    return this.votes.resumableBatches(request);
+  }
+
   @Get('batches/:id')
   @Header('Cache-Control', 'no-store')
   batch(@Req() request: Request, @Param('id', ParseUUIDPipe) id: string) {
