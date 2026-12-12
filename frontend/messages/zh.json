@@ -1609,7 +1609,7 @@
     "record": "投票记录",
     "scope": "已结束行动 · 自注册以来",
     "scopeDetail": "统计此DRep注册期间结束的行动。投票中的行动和列表筛选不会改变这些数据。",
-    "sentence": "在{actions, number}项治理行动中投了{votes, number}票",
+    "sentence": "在{actions, number}项已结束的治理行动中投了{votes, number}票",
     "yes": "赞成",
     "no": "反对",
     "abstain": "弃权",
@@ -1662,7 +1662,7 @@
     "historyUnverified": "历史完整性尚未核实",
     "indexedEmpty": "索引中没有符合资格的行动",
     "indexedEmptyDetail": "此结果仅反映已索引的投票记录。",
-    "indexedScope": "合计和未投票数仅反映已索引的数据。投票历史的完整性尚未核实。",
+    "indexedScope": "不计入仍在投票中的行动所获的票。合计和未投票数仅反映已索引的数据。投票历史的完整性尚未核实。",
     "indexedMiss": "在已索引的投票记录中未找到此行动。历史完整性尚未核实。",
     "recordUnavailable": "投票记录不可用",
     "emptyDetail": "此记录中没有符合资格的治理行动。若存在此DRep尚未投票的符合资格行动，它们仍会显示在列表中。"
