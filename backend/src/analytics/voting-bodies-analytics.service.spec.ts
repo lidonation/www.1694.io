@@ -260,6 +260,42 @@ describe('voting bodies analytics from the Cardano gateway', () => {
     expect(read).not.toHaveBeenCalledWith('votes', expect.anything());
   });
 
+  it('marks committee history unavailable without hiding tallies when no epoch answers', async () => {
+    const { service, read } = setup([action(1, { expired_epoch: 11 })], () =>
+      tally(true),
+    );
+    const load = read.getMockImplementation();
+    read.mockImplementation((r, q) =>
+      r === 'committee' ? Promise.reject(new Error('down')) : load(r, q),
+    );
+    const result = await service.getVotingBodies(10, 12);
+    expect(result.closedActions).toBe(1);
+    expect(result.turnout.status).not.toBe('unavailable');
+    expect(result.committee).toMatchObject({
+      status: 'unavailable',
+      points: [],
+    });
+  });
+
+  it('reads committee history while tallies are still loading', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { service, read } = setup([action(1, { expired_epoch: 11 })], () =>
+      tally(true),
+    );
+    const load = read.getMockImplementation();
+    read.mockImplementation(async (r, q) => {
+      if (r.endsWith('/tally')) await gate;
+      return load(r, q);
+    });
+    const pending = service.getVotingBodies(10, 12);
+    await vi.waitFor(() =>
+      expect(read).toHaveBeenCalledWith('committee', expect.anything()),
+    );
+    release();
+    expect((await pending).turnout.status).toBe('complete');
+  });
+
   it('returns 503 when the tip is available but both analytics sources are down', async () => {
     const { service, read } = setup([], () => tally(true), false);
     const load = read.getMockImplementation();

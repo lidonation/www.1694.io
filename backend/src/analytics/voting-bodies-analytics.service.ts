@@ -142,18 +142,21 @@ export class VotingBodiesAnalyticsService {
       latest_epoch: ledger.epoch,
       updated_at: ledger.updatedAt,
     };
-    const counted = ledger
-      ? await this.counted(
-          ledger,
-          actions.map((a) => a.id),
-        )
-      : new Map<string, Counted>();
-    // Seats and terms use each epoch's membership, not historical vote aliases.
-    const committee = committeeNetwork
-      ? await this.read('committee epochs', () =>
-          this.gatewayCommittee(committeeNetwork, epochs),
-        )
-      : null;
+    // Independent reads: seats and terms use each epoch's membership, not
+    // historical vote aliases, so committee history need not wait for tallies.
+    const [counted, committee] = await Promise.all([
+      ledger
+        ? this.counted(
+            ledger,
+            actions.map((a) => a.id),
+          )
+        : new Map<string, Counted>(),
+      committeeNetwork
+        ? this.read('committee epochs', () =>
+            this.gatewayCommittee(committeeNetwork, epochs),
+          )
+        : null,
+    ]);
     if (!ledger && !committee)
       throw new ServiceUnavailableException(
         'Voting bodies analytics are unavailable.',
