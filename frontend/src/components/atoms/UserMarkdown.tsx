@@ -24,6 +24,9 @@ const schema = {
     'h4',
     'h5',
     'h6',
+    'blockquote',
+    'pre',
+    'code',
     'img',
     'table',
     'thead',
@@ -80,6 +83,19 @@ function UserMarkdown({
           key === 'src' ? resolveImage(url) : httpsDestination(url)
         }
         components={{
+          pre: ({ children }) => (
+            <pre
+              tabIndex={0}
+              className="border-border-subtle bg-surface-sunken rounded-medium my-3 max-h-64 max-w-full overflow-auto border p-3 font-mono text-sm whitespace-pre focus-visible:outline-2"
+            >
+              {children}
+            </pre>
+          ),
+          blockquote: ({ children }) => (
+            <blockquote className="border-border-subtle my-3 border-s-2 ps-4">
+              {children}
+            </blockquote>
+          ),
           table: ({ children, node }) => {
             const header = node?.children.find(
               (child): child is Element =>
