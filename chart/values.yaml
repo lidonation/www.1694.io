@@ -64,6 +64,8 @@ analytics:
   # Shared app release setting (Preview and production). The network's
   # internal gateway still has to serve a verified turnout source.
   treasuryDRepTurnoutEnabled: true
+  # Opt in only after validating the gateway projection on Preview.
+  previewDelegationStakeEnabled: false
 
 redis:
   enabled: true
