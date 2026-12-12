@@ -56,6 +56,9 @@ test('one named modal lists only governance wallets and exposes labelled SDK con
   ).not.toBeInTheDocument();
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
   expect(screen.getByRole('dialog')).toHaveAccessibleName('Sign in to 1694.io');
+  const heading = screen.getByRole('heading', { name: 'Sign in to 1694.io' });
+  expect(heading.parentElement).toContainElement(screen.getByText('Mainnet'));
+  expect(screen.queryByText('This site shows')).not.toBeInTheDocument();
   await waitFor(() =>
     expect(
       screen.getByRole('heading', { name: 'Sign in to 1694.io' }),
