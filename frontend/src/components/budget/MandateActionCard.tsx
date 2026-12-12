@@ -4,7 +4,8 @@ import { type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
-import { GovToolCta } from '@/components/governance/GovToolCta';
+import { Link } from '@/components/ui/Link';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { DateValue, useAdaFormatter } from '@/components/formatting/Values';
 import { referenceStatus, referenceType } from '@/lib/governanceReference';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
@@ -21,6 +22,7 @@ export function MandateActionCard({
   compact?: boolean;
 }) {
   const t = useTranslations('mandateAction');
+  const voting = useTranslations('governanceReference.votingCenter');
   const ada = useAdaFormatter();
   if (mandate === null || mandate === undefined) return null;
   if (
@@ -44,6 +46,7 @@ export function MandateActionCard({
   } catch {
     /* An unindexed source identity may not yet be a canonical action ID. */
   }
+  const votingId = canonicalGovernanceActionId(id);
   const type = referenceType(action?.governanceType);
   const status = referenceStatus(
     action?.status === 'voting' ? 'voting_open' : action?.status,
@@ -177,7 +180,11 @@ export function MandateActionCard({
           </div>
         ),
         beforeLinks:
-          status === 'voting_open' ? <GovToolCta actionId={link} /> : null,
+          status === 'voting_open' && votingId ? (
+            <Link href={`/voting-center/actions/${votingId}`}>
+              {voting('open')}
+            </Link>
+          ) : null,
       }}
     />
   );

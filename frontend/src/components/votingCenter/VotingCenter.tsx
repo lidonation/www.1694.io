@@ -1,12 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { GovernanceSignIn } from '@/app/[locale]/voting-center/signIn';
-import {
-  endGovernanceSession,
-  sessionMatchesAccount,
-} from '@/auth/governanceSession';
+import { endGovernanceSession } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/authContext';
@@ -23,41 +19,7 @@ import { CommitteeActionReview } from './CommitteeActionReview';
 import { DrepQueue } from './DrepQueue';
 import { DelegatorTabs } from './DelegatorTabs';
 import { NotADrep } from './NotADrep';
-import {
-  useGovernanceSession,
-  useSetGovernanceSession,
-} from './useVotingCenter';
-
-/**
- * The governance session, ended as soon as a different site account is signed in,
- * so one account's verified role never carries over to the next.
- */
-function useAccountBoundSession() {
-  const session = useGovernanceSession();
-  const setSession = useSetGovernanceSession();
-  const { isAuthenticated, accountInfo } = useAuth();
-  const stakeAddress = isAuthenticated
-    ? accountInfo?.stakeKeyBech32
-    : undefined;
-  const drepId = accountInfo?.dRepInfo?.dRepIdBech32;
-  const stale =
-    Boolean(
-      stakeAddress &&
-      session.data &&
-      (session.data.role === 'drep' || session.data.role === 'delegator'),
-    ) && !sessionMatchesAccount(session.data!, { stakeAddress, drepId });
-  const { refetch } = session;
-  useEffect(() => {
-    if (!stale) return;
-    void endGovernanceSession().then(
-      () => setSession(null),
-      () => refetch(),
-    );
-    // setSession is recreated each render; the stale flag drives this effect.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stale, refetch]);
-  return { session, setSession, stale };
-}
+import { useAccountBoundSession } from './useVotingCenter';
 
 function Settling() {
   const t = useTranslations('votingCenter');

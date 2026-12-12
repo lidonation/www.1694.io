@@ -44,25 +44,17 @@
 .home-learn-link:hover article {
   border-color: var(--border-control);
 }
-.home-govtool {
+.home-take-part {
   background: #e6ebf7;
 }
-[data-theme='dark'] .home-govtool {
+[data-theme='dark'] .home-take-part {
   background: #001a57;
-}
-.home-govtool-mark {
-  background: #e6ebf7;
-  flex-shrink: 0;
-}
-/* The translated label already ends in ↗; keep the shared new-tab announcement. */
-.home-govtool-action svg {
-  display: none;
 }
 @container (min-width: 40rem) {
   .home-learn-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .home-govtool {
+  .home-take-part {
     grid-template-columns: minmax(0, 1fr) minmax(220px, 264px);
     align-items: center;
   }

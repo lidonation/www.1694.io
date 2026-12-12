@@ -132,9 +132,7 @@
       "chooseBody": "Vergleichen Sie DReps nach Stimmgewicht, Aktivität und dem, was sie geschrieben haben.",
       "browse": "Alle DReps ansehen",
       "becomeTitle": "DRep werden",
-      "becomeBody": "Die Registrierung erfolgt auf GovTool. Kommen Sie danach hierher zurück, um Ihr Profil zu übernehmen.",
-      "register": "Auf GovTool registrieren",
-      "govtoolDisclosure": "Öffnet gov.tools im Mainnet in einem neuen Tab",
+      "becomeBody": "Registriere dich hier in wenigen Minuten. Danach kannst du dein Profil beanspruchen.",
       "actions": {
         "1": {
           "label": "Misstrauensantrag",
@@ -393,7 +391,7 @@
     "edit": "Profil bearbeiten",
     "write": "Notiz schreiben",
     "recent": "Neueste Aktivität",
-    "recentBody": "Die neuesten Stimmen, Notizen und Delegationen. Governance-Aktionen öffnen sich auf GovTool.",
+    "recentBody": "Die neuesten Stimmen, Notizen und Delegationen.",
     "noName": "Kein Name angegeben",
     "all": "Alle Aktivitäten ansehen",
     "loading": "Neueste Aktivität wird geladen…",
@@ -408,10 +406,9 @@
     "cipBody": "Der Vorschlag, der Cardanos On-Chain-Governance festgelegt hat, mit seiner Diskussion.",
     "longRead": "Ausführlicher Text · auf Englisch",
     "read": "Lesen",
-    "govTitle": "Auf GovTool",
-    "govBody": "Die Registrierung als DRep, Abstimmungen über Governance-Aktionen und die Diskussion von Vorschlägen finden auf GovTool statt.",
-    "govOpen": "GovTool öffnen ↗",
-    "govCaption": "Öffnet {site} ({network}) in einem neuen Tab"
+    "takePart": "Mitmachen",
+    "takePartBody": "Registriere dich als DRep oder stimme im Abstimmungszentrum über Governance-Aktionen ab.",
+    "openVotingCenter": "Abstimmungszentrum öffnen"
   },
   "walletSignIn": {
     "title": "Bei 1694.io anmelden",
@@ -554,10 +551,8 @@
     "notRegistered": {
       "title": "Diese Wallet ist nicht als DRep registriert",
       "lookup": "Zum Beanspruchen eines Profils wird die DRep-ID benötigt, die deine Wallet kontrolliert. Auf {network} wurde keine gefunden.",
-      "body": "Du kannst jetzt fortfahren und ein Profil ausfüllen, es aber erst veröffentlichen, wenn die Wallet als DRep registriert ist. Die Registrierung erfolgt auf GovTool.",
+      "body": "Du kannst jetzt ein Profil ausfüllen. Veröffentlichen kannst du es erst, wenn die Wallet als DRep registriert ist.",
       "continue": "Weiter",
-      "register": "Auf GovTool als DRep registrieren",
-      "external": "Öffnet GovTool in einem neuen Tab",
       "cancel": "Abbrechen"
     }
   },
@@ -1268,7 +1263,7 @@
       "govtool": "Aktionslinks zeigen zuerst die Seite auf 1694.io, dann GovTool. Wenn nur Platz für einen Link ist, öffnet er GovTool.",
       "adastat": "Aktionslinks zeigen zuerst die Seite auf 1694.io, dann AdaStat. Wenn nur Platz für einen Link ist, öffnet er AdaStat."
     },
-    "govToolHelp": "Abstimmungen, DRep-Registrierung und die Diskussion von Vorschlägen öffnen immer GovTool, unabhängig von deiner Auswahl.",
+    "govToolHelp": "Diskussionen zu Vorschlägen öffnen sich unabhängig von deiner Auswahl in GovTool.",
     "openGovTool": "GovTool öffnen",
     "theme": "Design",
     "themeHelp": "Dieselbe Einstellung wie bei der Design-Schaltfläche in der Kopfzeile.",
@@ -1447,12 +1442,6 @@
     "rationaleQuote": "„{text}“",
     "rationaleAndTally": "Begründung und Auszählung",
     "tableLabel": "Tabelle in der Begründung",
-    "govtool": {
-      "title": "Abgestimmt wird auf GovTool",
-      "body": "Über diese Aktion kann abgestimmt werden. DReps stimmen auf GovTool ab; 1694.io zeigt die Auszählung und nimmt keine Stimmen entgegen.",
-      "action": "Auf GovTool abstimmen",
-      "opens": "Öffnet {host} in einem neuen Tab"
-    },
     "addRationale": "Begründung hinzufügen",
     "whileDelegatedTo": "Während der Delegation an {name}",
     "rationaleBy": "vom DRep verfasst",
@@ -1480,7 +1469,19 @@
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "Dieser DRep hat über diese Aktion noch nicht abgestimmt. Die Abstimmung ist noch offen.",
-    "noVoteRecordedDetail": "Für diesen DRep ist bei dieser Aktion keine Stimme verzeichnet. Der Status ist unbekannt; die Abstimmung kann offen oder beendet sein."
+    "noVoteRecordedDetail": "Für diesen DRep ist bei dieser Aktion keine Stimme verzeichnet. Der Status ist unbekannt; die Abstimmung kann offen oder beendet sein.",
+    "votingCenter": {
+      "title": "Über diese Aktion abstimmen",
+      "voted": "Du hast bei dieser Aktion mit {choice} gestimmt",
+      "open": "Im Abstimmungszentrum öffnen",
+      "treasuryWithdrawals": "Entnahmen aus der Staatskasse",
+      "ineligible": {
+        "drep": "DReps stimmen nicht über {action} ab.",
+        "spo": "Stake-Pools stimmen nicht über {action} ab.",
+        "committee": "Ausschussmitglieder stimmen nicht über {action} ab."
+      },
+      "deciding": "Wer entscheidet: {bodies}."
+    }
   },
   "timeline": {
     "heading": "Zeitleiste",
@@ -1668,8 +1669,6 @@
     "emptyDetail": "Dieser Datensatz enthält keine berechtigten Governance-Aktionen. Aktionen, bei denen dieser DRep nicht abgestimmt hat, würden trotzdem aufgeführt."
   },
   "ownerRationale": {
-    "votingElsewhere": "Die Abstimmung erfolgt auf GovTool",
-    "govtool": "GovTool öffnen",
     "add": "Begründung hinzufügen",
     "status": "Transaktionsstatus anzeigen",
     "storageFailed": "Der Transaktionsstatus kann nicht gelesen werden. Lassen Sie diese Seite geöffnet und prüfen Sie die Transaktion, bevor Sie es erneut versuchen.",

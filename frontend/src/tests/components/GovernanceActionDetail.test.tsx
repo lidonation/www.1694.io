@@ -1,5 +1,12 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createAgent } from '@ui-sdk/react/agent';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
@@ -12,8 +19,33 @@ vi.mock('next/navigation', async (original) => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
+const { useAccountBoundSession, getActionReview } = vi.hoisted(() => ({
+  useAccountBoundSession: vi.fn(),
+  getActionReview: vi.fn(),
+}));
+vi.mock('@/components/votingCenter/useVotingCenter', async (original) => ({
+  ...(await original<object>()),
+  useAccountBoundSession,
+}));
+vi.mock('@/services/requests/votingCenter', async (original) => ({
+  ...(await original<object>()),
+  getActionReview,
+}));
+const { getCommitteeReview, getGovernanceActionVotes } = vi.hoisted(() => ({
+  getCommitteeReview: vi.fn(),
+  getGovernanceActionVotes: vi.fn(),
+}));
+vi.mock('@/services/requests/committeeReview', () => ({ getCommitteeReview }));
+vi.mock('@/services/requests/governanceActions', async (original) => ({
+  ...(await original<object>()),
+  getGovernanceActionVotes,
+}));
 const agent = createAgent();
-beforeEach(() => resetPreferences());
+beforeEach(() => {
+  resetPreferences();
+  useAccountBoundSession.mockReturnValue({ session: { data: null } });
+  getActionReview.mockResolvedValue({ vote: null });
+});
 
 const labels = {
   home: 'Home',
@@ -26,11 +58,13 @@ const record = () =>
   governanceActionDetailRecord.parse(structuredClone(fixture.record));
 function show(r = record()) {
   return renderUi(
-    <GovernanceActionDetail
-      record={r}
-      labels={labels}
-      copyUrl="https://www.1694.io/en/test"
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <GovernanceActionDetail
+        record={r}
+        labels={labels}
+        copyUrl="https://www.1694.io/en/test"
+      />
+    </QueryClientProvider>,
   );
 }
 test('renders complete title, badges, submission, freshness and copies whole ID and link', async () => {
@@ -65,15 +99,15 @@ for (const status of [
   'expired',
   'dropped',
 ] as const)
-  test(`${status}: ordered status steps and only open voting offers GovTool`, () => {
+  test(`${status}: ordered status steps with no voting CTA for visitors`, () => {
     const r = record();
     r.status = status;
     if (status === 'ratified')
       r.lifecycle.expectedEnactment = { epoch: 674, date: null };
     const { container } = show(r);
-    expect(screen.queryByText('Voting happens on GovTool') !== null).toBe(
-      status === 'voting',
-    );
+    expect(
+      screen.queryByRole('link', { name: 'Open in the Voting Center' }),
+    ).toBeNull();
     const steps = within(
       screen.getByRole('list', { name: 'Status' }),
     ).getAllByRole('listitem');
@@ -254,9 +288,7 @@ test.each(['1694', 'govtool', 'adastat'] as const)(
     }
     act(() => setPreference('governanceActionView', '1694'));
     expect(within(head as HTMLElement).queryAllByRole('link')).toHaveLength(0);
-    expect(
-      screen.getByRole('link', { name: /Vote on GovTool/ }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Vote on GovTool/ })).toBeNull();
   },
 );
 
@@ -282,3 +314,133 @@ test('the head link and copy action have names an agent can discover and operate
   });
   expect(clicked).toHaveBeenCalledOnce();
 });
+
+function openTreasury() {
+  const r = record();
+  r.status = 'voting';
+  r.type = 'treasury-withdrawal';
+  r.votes.tallyState = 'open';
+  r.votes.votingBodies = ['drep', 'committee'];
+  return r;
+}
+function signIn(role: string, stale = false) {
+  useAccountBoundSession.mockReturnValue({
+    session: { data: { role, credential: 'fixture' } },
+    stale,
+  });
+}
+
+test('deep-links an eligible voter to this action and shows their confirmed vote', async () => {
+  signIn('drep');
+  getActionReview.mockResolvedValue({ vote: { choice: 'no' } });
+  const r = openTreasury();
+  show(r);
+  expect(screen.getByText('Vote on this action')).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Open in the Voting Center' }),
+  ).toHaveAttribute('href', `/en/voting-center/actions/${r.id}`);
+  expect(await screen.findByText('You voted No on this action')).toBeVisible();
+});
+
+test('explains why a pool cannot vote and names who decides', () => {
+  signIn('spo');
+  show(openTreasury());
+  expect(
+    screen.getByText('Stake pools do not vote on treasury withdrawals.'),
+  ).toBeVisible();
+  expect(screen.getByText(/^Who decides:/)).toHaveTextContent(
+    /DReps.*Constitutional/,
+  );
+  expect(
+    screen.queryByRole('link', { name: 'Open in the Voting Center' }),
+  ).toBeNull();
+  expect(getActionReview).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['delegator', false],
+  ['drep', true],
+] as const)('leaves the tally alone for %s (stale: %s)', (role, stale) => {
+  signIn(role, stale);
+  const { container } = show(openTreasury());
+  expect(
+    container.querySelector(
+      '[data-voting-center-cta], [data-voting-center-notice]',
+    ),
+  ).toBeNull();
+});
+
+test('labels only the committee member’s own recorded vote', async () => {
+  signIn('committee');
+  getCommitteeReview.mockResolvedValue({
+    members: [
+      { own: false, vote: { choice: 'yes' } },
+      { own: true, vote: { choice: 'abstain' } },
+    ],
+  });
+  show(openTreasury());
+  expect(
+    await screen.findByText('You voted Abstain on this action'),
+  ).toBeVisible();
+});
+
+test('uses an exact pool ID match rather than the first search result', async () => {
+  signIn('spo');
+  getGovernanceActionVotes.mockResolvedValue({
+    kind: 'ok',
+    data: {
+      items: [
+        { voterId: 'other-pool', vote: 'no' },
+        { voterId: 'fixture', vote: 'yes' },
+      ],
+    },
+  });
+  const r = record();
+  r.status = 'voting';
+  show(r);
+  expect(await screen.findByText('You voted Yes on this action')).toBeVisible();
+  expect(getGovernanceActionVotes).toHaveBeenCalledWith(
+    r.id,
+    expect.objectContaining({ body: 'pools', q: 'fixture' }),
+    expect.anything(),
+  );
+});
+
+test.each(['drep', 'committee', 'spo'] as const)(
+  '%s with no recorded vote is a successful empty read, not a query error',
+  async (role) => {
+    signIn(role);
+    getActionReview.mockResolvedValue({ vote: null });
+    getCommitteeReview.mockResolvedValue({
+      members: [{ own: true, vote: null }],
+    });
+    getGovernanceActionVotes.mockResolvedValue({
+      kind: 'ok',
+      data: { items: [] },
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const r = openTreasury();
+    r.votes.votingBodies = ['drep', 'committee', 'spo'];
+    renderUi(
+      <QueryClientProvider client={client}>
+        <GovernanceActionDetail
+          record={r}
+          labels={labels}
+          copyUrl="https://www.1694.io/en/test"
+        />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => {
+      const query = client
+        .getQueryCache()
+        .getAll()
+        .find((entry) => entry.queryKey.includes('action-cta'));
+      expect(query?.state.status).toBe('success');
+      expect(query?.state.data).toBeNull();
+    });
+    expect(screen.getByText('Vote on this action')).toBeVisible();
+    expect(screen.queryByText(/^You voted/)).toBeNull();
+  },
+);

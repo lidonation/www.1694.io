@@ -14,7 +14,7 @@ import {
   type ActionFrameLabels,
 } from './GovernanceActionFrame';
 import { ActionId } from './ActionId';
-import { GovToolCta } from './GovToolCta';
+import { VotingCenterCta } from './VotingCenterCta';
 import { GovernanceTallyRows } from './GovernanceTallyRows';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
@@ -156,9 +156,7 @@ export function GovernanceActionDetail({
         data-action-columns
       >
         <div className="gap-space-6 flex min-w-0 flex-col" data-action-main>
-          {record.status === 'voting' && (
-            <GovToolCta actionId={{ id: record.id }} network={network} />
-          )}
+          {record.status === 'voting' && <VotingCenterCta record={record} />}
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />
           {whoVoted}

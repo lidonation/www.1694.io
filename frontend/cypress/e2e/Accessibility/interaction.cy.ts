@@ -1,6 +1,6 @@
 const samples = [
   'main button[type="submit"]',
-  '[data-home-govtool] a',
+  '[data-home-take-part] a',
   '.home-opening a[href="/en/dreps/list"]',
   'header .header-nav-item',
   'header .header-icon-button',
@@ -208,7 +208,7 @@ for (const theme of ['light', 'dark']) {
         expect(finished, 'keyboard reaches footer without a trap').to.eq(true);
         const lower = visited.filter((element) =>
           element.closest(
-            '[data-home-band], [data-home-activity], [data-home-learn], [data-home-govtool]',
+            '[data-home-band], [data-home-activity], [data-home-learn], [data-home-take-part]',
           ),
         );
         expect(lower.length).to.be.at.least(5);
@@ -220,7 +220,7 @@ for (const theme of ['light', 'dark']) {
           ).not.to.eq(0);
         }
         expect(
-          lower[lower.length - 1].closest('[data-home-govtool]'),
+          lower[lower.length - 1].closest('[data-home-take-part]'),
         ).not.to.eq(null);
       });
     });

@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { AddVoteRationale } from '@/components/dreps/votes/AddVoteRationale';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceReferenceCompact } from '@/components/governance/GovernanceReferenceCompact';
-import { GovToolCta } from '@/components/governance/GovToolCta';
 import { ReferenceLabels } from '@/components/governance/ReferenceLabels';
 import { resetPreferences } from '@/lib/preferences/store';
 import type {
@@ -405,31 +404,6 @@ describe('compact card', () => {
       screen.queryByRole('link', { name: 'Rationale and tally' }),
     ).toBeNull();
     expectVoteAndId();
-  });
-});
-
-describe('GovTool call to action', () => {
-  test('names GovTool, says why and links there in a new tab', async () => {
-    const { container } = show(
-      <GovToolCta actionId={{ id: hash, txHash: hash, index: 0 }} />,
-    );
-    expect(screen.getByText('Voting happens on GovTool')).toBeInTheDocument();
-    expect(
-      screen.getByText(/^Opens (preview\.)?gov\.tools in a new tab$/),
-    ).toBeInTheDocument();
-    const link = screen.getByRole('link', { name: /^Vote on GovTool/ });
-    expect(link).toHaveAttribute('href', expect.stringContaining('gov.tools'));
-    expect(link).toHaveAttribute('href', expect.stringContaining(hash));
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    await expectNoAxeViolations(container);
-  });
-
-  test('an ID it cannot read still leads to GovTool', () => {
-    show(<GovToolCta actionId="gov_action1broken" />);
-    expect(
-      screen.getByRole('link', { name: /^Vote on GovTool/ }),
-    ).toHaveAttribute('href', expect.stringContaining('gov.tools'));
   });
 });
 

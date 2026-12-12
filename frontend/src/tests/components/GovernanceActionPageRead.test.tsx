@@ -12,6 +12,10 @@ import { GovernanceActionPageRead } from '@/components/governance/GovernanceActi
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 const refresh = vi.hoisted(() => vi.fn());
+vi.mock('@/components/votingCenter/useVotingCenter', () => ({
+  useAccountBoundSession: () => ({ session: { data: null } }),
+}));
+
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   useRouter: () => ({ refresh }),
@@ -120,11 +124,7 @@ for (const theme of ['light', 'dark'])
       ];
       expect(external.length).toBeGreaterThan(0);
       for (const link of external) expect(isMainnetUrl(link.href)).toBe(false);
-      expect(
-        external.some(
-          (link) => new URL(link.href).hostname === 'preview.gov.tools',
-        ),
-      ).toBe(true);
+      expect(container.querySelector('[data-voting-center-cta]')).toBeNull();
       // jsdom does not apply Tailwind breakpoints; use the desktop trail.
       (container.querySelector('.md\\:hidden') as HTMLElement).style.display =
         'none';
