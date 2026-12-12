@@ -104,6 +104,9 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
         onRetry={ownership.retry}
         onEdit={handleEditProfile}
         editHref={editHref}
+        settingsHref={
+          canOwn ? PATHS.drepProfileSettings(drep?.view || voterId) : undefined
+        }
         notesAvailable={false}
       />
       {canOwn && ownership.isOwner && (

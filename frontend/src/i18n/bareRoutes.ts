@@ -31,6 +31,7 @@ export const bareRoutePatterns = [
   '/dreps/[drepid]/delegators',
   '/dreps/[drepid]/notes',
   '/dreps/[drepid]/notes/[noteid]',
+  '/dreps/[drepid]/settings',
   '/dreps/[drepid]/timeline',
   '/dreps/[drepid]/votes',
   '/dreps/list',
