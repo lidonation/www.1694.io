@@ -36,6 +36,7 @@ function signedIn(role: 'drep' | 'delegator' | null) {
       : { statusCode: 401, body: { code: 'governance_sign_in_required' } },
   );
   cy.intercept('GET', `${backend()}/voting-center/queue`, queue).as('queue');
+  cy.intercept('GET', `${backend()}/voting-center/ballot?*`, { entries: [] });
   cy.intercept('GET', `${backend()}/voting-center/actions/*/review`, review).as(
     'review',
   );
