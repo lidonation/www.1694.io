@@ -46,6 +46,20 @@ beforeEach(() => {
     },
   );
   cy.intercept('POST', `${backend}/auth/logout`, { success: true });
+  // Shell-wide reads behind any signed-in wallet: not a reviewer, no named
+  // donations, no claimed profile, no verified governance roles and no Voting
+  // Center notices unless a spec says otherwise.
+  cy.intercept('GET', `${backend}/donor-names/mine`, []);
+  cy.intercept('GET', `${backend}/dreps/my-claimed-profiles`, []);
+  cy.intercept('GET', `${backend}/entity-review/queues`, {
+    statusCode: 404,
+    body: {},
+  });
+  cy.intercept('GET', `${backend}/auth/governance/roles`, []);
+  cy.intercept('GET', `${backend}/voting-center/notifications`, {
+    statusCode: 404,
+    body: {},
+  });
   cy.intercept('GET', `${backend}/entities/*/me`, {
     state: 'not_signed_in',
     claimPending: false,
