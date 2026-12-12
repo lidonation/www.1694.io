@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.0.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.0.0) 2026-12-12
+
 ### Added
 
 - Register a wallet-backed DRep on 1694.io with the live refundable deposit, optional IPFS profile, and wallet-paid network fee (#655).
