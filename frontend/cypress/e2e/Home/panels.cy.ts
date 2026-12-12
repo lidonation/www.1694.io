@@ -90,7 +90,7 @@ function visit(theme = 'light') {
   cy.wait('@activity')
     .its('request.query')
     .should('include', { limit: '7', minDelegationAda: '500' });
-  cy.get('[data-home-activity] li').should('have.length', 7);
+  cy.get('[data-home-activity] [data-entry-id]').should('have.length', 7);
   cy.get('html').should('have.attr', 'data-theme', theme);
 }
 for (const width of [375, 768, 1280, 1536]) {
@@ -195,7 +195,7 @@ it('keeps Learn and GovTool usable while activity is loading', () => {
   cy.get('[data-home-learn]').should('contain.text', 'About DReps');
   cy.get('[data-home-govtool] a').should('contain.text', 'Open GovTool ↗');
   cy.wait('@activity');
-  cy.get('[data-home-activity] li').should('have.length', 7);
+  cy.get('[data-home-activity] [data-entry-id]').should('have.length', 7);
 });
 it('recovers activity in place after an error and represents an empty feed', () => {
   cy.intercept('GET', `${backend()}/misc/activity?*`, {
