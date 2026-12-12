@@ -218,7 +218,8 @@ Releases that aren't stable will be released as pre-releases and will append a -
 
 During development, on every PR;
 - Make sure `CHANGELOG.md` is kept up-to-date with high-level, technical, but user-focused list of changes according to [keepachangelog](https://keepachangelog.com/en/1.0.0/).
-- Bump `UNRELEASED` version in `CHANGELOG.md` according to [semver](https://semver.org/).
+- Add entries under `## [UNRELEASED]` only; do not put a version on it. The release job dates and versions that section.
+- Use [Conventional Commits](https://www.conventionalcommits.org/): `fix` releases a patch, `feat` a minor, and `!` or a `BREAKING CHANGE:` footer a major. Each merge to `main` with such commits is tagged and released automatically, then merged back into `dev` (see `docs/specs/semver-release.md`).
 
 ### Style Guides
 
