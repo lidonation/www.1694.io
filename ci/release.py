@@ -76,17 +76,19 @@ def backmerge(version):
         query = urlencode({'state': 'opened', 'source_branch': 'main', 'target_branch': 'dev'})
         mr = api('GET', f'/merge_requests?{query}')[0]
 
-    # The merge request pipeline may not exist yet; auto-merge is refused until it does.
+    # GitLab may need time to calculate mergeability after creating the MR.
     delay = float(os.environ.get('RELEASE_BACKMERGE_RETRY_SECONDS', '10'))
     for attempt in range(6):
         try:
-            api('PUT', f"/merge_requests/{mr['iid']}/merge", {'auto_merge': True})
-            print(f"release: back-merge {mr['web_url']} merges when its pipeline succeeds")
+            api('PUT', f"/merge_requests/{mr['iid']}/merge", {
+                'merge_commit_message': f'chore(release): merge v{version} back into dev',
+            })
+            print(f"release: merged back-merge {mr['web_url']}")
             return
         except HTTPError:
             if attempt < 5:
                 time.sleep(delay)
-    print(f"release: could not set auto-merge; merge {mr['web_url']} by hand", file=sys.stderr)
+    print(f"release: could not merge; merge {mr['web_url']} by hand", file=sys.stderr)
 
 
 def main():
