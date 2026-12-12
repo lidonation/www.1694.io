@@ -1609,7 +1609,7 @@
     "record": "Abstimmungsverlauf",
     "scope": "Abgeschlossene Aktionen · seit Registrierung",
     "scopeDetail": "Zählt Aktionen, die während der Registrierung dieses DReps abgeschlossen wurden. Offene Aktionen und Listenfilter ändern diese Zahlen nicht.",
-    "sentence": "{votes, number} Stimmen zu {actions, number} Governance-Aktionen",
+    "sentence": "{votes, number} Stimmen zu {actions, number} abgeschlossenen Governance-Aktionen",
     "yes": "Ja",
     "no": "Nein",
     "abstain": "Enthaltung",
@@ -1662,7 +1662,7 @@
     "historyUnverified": "Vollständigkeit des Verlaufs nicht bestätigt",
     "indexedEmpty": "Keine berechtigten Aktionen im Index",
     "indexedEmptyDetail": "Dieses Ergebnis beschreibt nur den indexierten Abstimmungsverlauf.",
-    "indexedScope": "Summen und verpasste Stimmen beruhen nur auf indexierten Daten. Die Vollständigkeit des Abstimmungsverlaufs ist nicht bestätigt.",
+    "indexedScope": "Stimmen zu offenen Aktionen werden nicht mitgezählt. Summen und verpasste Stimmen beruhen nur auf indexierten Daten. Die Vollständigkeit des Abstimmungsverlaufs ist nicht bestätigt.",
     "indexedMiss": "Diese Aktion wurde im indexierten Abstimmungsverlauf nicht gefunden. Die Vollständigkeit des Verlaufs ist nicht bestätigt.",
     "recordUnavailable": "Abstimmungsverlauf nicht verfügbar",
     "emptyDetail": "Dieser Datensatz enthält keine berechtigten Governance-Aktionen. Aktionen, bei denen dieser DRep nicht abgestimmt hat, würden trotzdem aufgeführt."

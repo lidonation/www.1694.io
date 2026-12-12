@@ -1609,7 +1609,7 @@
     "record": "Rekodi ya upigaji kura",
     "scope": "Hatua zilizofungwa · tangu usajili",
     "scopeDetail": "Huhesabu hatua zilizofungwa wakati DRep huyu alikuwa amesajiliwa. Hatua zilizo wazi na vichujio vya orodha havibadilishi takwimu hizi.",
-    "sentence": "Kura {votes, number} kwenye hatua {actions, number} za utawala",
+    "sentence": "Kura {votes, number} kwenye hatua {actions, number} za utawala zilizofungwa",
     "yes": "Ndiyo",
     "no": "Hapana",
     "abstain": "Kutoegemea upande",
@@ -1662,7 +1662,7 @@
     "historyUnverified": "Ukamilifu wa historia haujathibitishwa",
     "indexedEmpty": "Hakuna hatua zinazostahiki kwenye faharasa",
     "indexedEmptyDetail": "Matokeo haya yanaelezea rekodi ya upigaji kura iliyo kwenye faharasa pekee.",
-    "indexedScope": "Jumla na kura zilizokosekana zinaonyesha data iliyo kwenye faharasa pekee. Ukamilifu wa historia ya upigaji kura haujathibitishwa.",
+    "indexedScope": "Kura kwenye hatua zilizo wazi hazijajumuishwa. Jumla na kura zilizokosekana zinaonyesha data iliyo kwenye faharasa pekee. Ukamilifu wa historia ya upigaji kura haujathibitishwa.",
     "indexedMiss": "Hatua hii haikupatikana kwenye rekodi ya upigaji kura iliyo kwenye faharasa. Ukamilifu wa historia haujathibitishwa.",
     "recordUnavailable": "Rekodi ya kura haipatikani",
     "emptyDetail": "Hakuna hatua za utawala zinazostahiki katika rekodi hii. Hatua zinazostahiki ambazo DRep huyu hajazipigia kura bado zingeorodheshwa."

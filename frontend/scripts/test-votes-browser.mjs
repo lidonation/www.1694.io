@@ -207,7 +207,7 @@ try {
     const dom = new JSDOM(await response.text());
     dom.window.document.querySelectorAll('script').forEach((n) => n.remove());
     const text = dom.window.document.body.textContent;
-    assert.match(text, /41 votes on 46 governance actions/);
+    assert.match(text, /41 votes on 46 closed governance actions/);
     assert.match(text, /Governance action/);
     assert.match(text, /Published vote reason/);
     const canonical = dom.window.document
@@ -225,7 +225,7 @@ try {
     ['pageEnd', '?page=99&vote=yes', /Page unavailable/],
     ['tally', '', /Tally unavailable/],
     ['summary', '', /Voting record unavailable/],
-    ['zero', '', /0 votes on 0 governance actions/],
+    ['zero', '', /0 votes on 0 closed governance actions/],
     ['unknown', '', /No vote recorded/],
     ['rationaleMissing', '', /No rationale published/],
     ['actionMissing', `?action=${voteActionId(5)}`, /Action unavailable/],
