@@ -1609,7 +1609,7 @@
     "record": "Hồ sơ bỏ phiếu",
     "scope": "Hành động đã kết thúc · từ khi đăng ký",
     "scopeDetail": "Đếm các hành động kết thúc trong thời gian DRep này được đăng ký. Hành động đang mở và bộ lọc danh sách không thay đổi các số liệu này.",
-    "sentence": "{votes, number} phiếu bầu trên {actions, number} hành động quản trị",
+    "sentence": "{votes, number} phiếu bầu trên {actions, number} hành động quản trị đã kết thúc",
     "yes": "Có",
     "no": "Không",
     "abstain": "Phiếu trắng",
@@ -1662,7 +1662,7 @@
     "historyUnverified": "Mức độ đầy đủ của lịch sử chưa được xác minh",
     "indexedEmpty": "Không có hành động đủ điều kiện trong chỉ mục",
     "indexedEmptyDetail": "Kết quả này chỉ mô tả hồ sơ bỏ phiếu đã được lập chỉ mục.",
-    "indexedScope": "Tổng số và các phiếu bị bỏ lỡ chỉ phản ánh dữ liệu đã lập chỉ mục. Mức độ đầy đủ của lịch sử bỏ phiếu chưa được xác minh.",
+    "indexedScope": "Phiếu bầu cho các hành động đang mở không được tính. Tổng số và các phiếu bị bỏ lỡ chỉ phản ánh dữ liệu đã lập chỉ mục. Mức độ đầy đủ của lịch sử bỏ phiếu chưa được xác minh.",
     "indexedMiss": "Không tìm thấy hành động này trong hồ sơ bỏ phiếu đã lập chỉ mục. Mức độ đầy đủ của lịch sử chưa được xác minh.",
     "recordUnavailable": "Hồ sơ biểu quyết không khả dụng",
     "emptyDetail": "Hồ sơ này không có hành động quản trị đủ điều kiện. Các hành động đủ điều kiện mà DRep này chưa biểu quyết vẫn sẽ được liệt kê."

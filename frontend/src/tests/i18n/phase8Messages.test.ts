@@ -157,7 +157,7 @@ describe('Phase 8 message catalogs', () => {
   );
 
   test.each([
-    ['de', '1.234 Stimmen zu 46 Governance-Aktionen'],
+    ['de', '1.234 Stimmen zu 46 abgeschlossenen Governance-Aktionen'],
     ['ja', '1,234'],
   ] as const)(
     '%s formats the votes sentence numbers for its locale',
