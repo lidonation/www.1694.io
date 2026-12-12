@@ -1,8 +1,19 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { AuthenticationService } from '@/auth/authService';
 import { AuthMethod } from '../../../types/auth';
-import { rewardAddressFromKeyHash } from '@/lib/cardano/address';
+import {
+  drepKeyHashToBech32,
+  rewardAddressFromKeyHash,
+} from '@/lib/cardano/address';
 import type { CardanoApiWallet } from '@/models/wallet';
+const claims = vi.hoisted(() => vi.fn());
+const registration = vi.hoisted(() => vi.fn());
+vi.mock('@/services/requests/getSessionClaimedProfiles', () => ({
+  getSessionClaimedProfiles: claims,
+}));
+vi.mock('@/services/requests/getDRepRegStatus', () => ({
+  getDRepRegStatus: registration,
+}));
 const storage = vi.hoisted(() => new Map());
 const login = vi.hoisted(() => vi.fn());
 const sessionApi = vi.hoisted(() => ({
@@ -29,6 +40,8 @@ const owner = rewardAddressFromKeyHash(0, '11'.repeat(28));
 const other = rewardAddressFromKeyHash(0, '22'.repeat(28));
 beforeEach(() => {
   storage.clear();
+  claims.mockReset().mockResolvedValue([]);
+  registration.mockReset().mockResolvedValue({ registered: false });
   login.mockReset().mockResolvedValue({
     session: {
       stakeKey: owner.bech32,
@@ -249,4 +262,81 @@ test('account authentication and sign-out never read, write or clear site prefer
     write.mockRestore();
     remove.mockRestore();
   }
+});
+
+const drepId = drepKeyHashToBech32('aa'.repeat(28));
+function signerFixture() {
+  const signerSession = {
+    stakeKey: owner.bech32,
+    loginMethod: AuthMethod.CARDANO_SIGNER,
+    expiresAt: '2099-01-01',
+  };
+  login.mockResolvedValue({ session: signerSession });
+  sessionApi.getAuthSession.mockResolvedValue(signerSession);
+  return fixture(AuthMethod.CARDANO_SIGNER).service;
+}
+
+test.each(['login', 'restore'])(
+  'Cardano Signer %s recognizes its linked registered DRep',
+  async (entry) => {
+    const service = signerFixture();
+    claims.mockResolvedValue([
+      { claimedDRepBech32: drepId, voterStakeKey: owner.bech32 },
+    ]);
+    registration.mockResolvedValue({ registered: true });
+    const account =
+      entry === 'login'
+        ? await service.authenticate(AuthMethod.CARDANO_SIGNER)
+        : await service.reconnect();
+    const identity = {
+      isDRep: true,
+      dRepIdBech32: drepId,
+      dRepKeyHash: 'aa'.repeat(28),
+    };
+    expect(account.accountInfo?.dRepInfo).toMatchObject(identity);
+    expect((await service.getAccountInfo())?.dRepInfo).toMatchObject(identity);
+    expect(account.walletApi).toBeUndefined();
+  },
+);
+
+test('Cardano Signer does not use another stake account’s claim', async () => {
+  const service = signerFixture();
+  claims.mockResolvedValue([
+    { claimedDRepBech32: drepId, voterStakeKey: other.bech32 },
+  ]);
+  expect(
+    (await service.authenticate(AuthMethod.CARDANO_SIGNER)).accountInfo
+      ?.dRepInfo?.isDRep,
+  ).not.toBe(true);
+  expect(registration).not.toHaveBeenCalled();
+});
+
+test.each([false, 'unavailable'])(
+  'Cardano Signer keeps the stake session when DRep registration is %s',
+  async (status) => {
+    const service = signerFixture();
+    claims.mockResolvedValue([
+      { claimedDRepBech32: drepId, voterStakeKey: owner.bech32 },
+    ]);
+    if (status === false)
+      registration.mockResolvedValue({ registered: false, retired: true });
+    else registration.mockRejectedValue(new Error('Unavailable'));
+    const result = await service.authenticate(AuthMethod.CARDANO_SIGNER);
+    expect(result.success).toBe(true);
+    expect(result.accountInfo?.dRepInfo?.isDRep).not.toBe(true);
+  },
+);
+
+test('Cardano Signer does not guess when more than one DRep is linked', async () => {
+  const service = signerFixture();
+  claims.mockResolvedValue(
+    [drepId, drepKeyHashToBech32('bb'.repeat(28))].map((id) => ({
+      claimedDRepBech32: id,
+      voterStakeKey: owner.bech32,
+    })),
+  );
+  const result = await service.authenticate(AuthMethod.CARDANO_SIGNER);
+  expect(result.success).toBe(true);
+  expect(result.accountInfo?.dRepInfo?.isDRep).not.toBe(true);
+  expect(registration).not.toHaveBeenCalled();
 });

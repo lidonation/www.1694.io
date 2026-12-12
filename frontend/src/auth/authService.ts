@@ -193,6 +193,20 @@ export class AuthenticationService {
             : {}),
         };
       }
+      const account = result.accountInfo;
+      if (
+        providerName === AuthMethod.CARDANO_SIGNER &&
+        account?.stakeKeyBech32 &&
+        account.stakeKeyBech32 === loginRes.response.session?.stakeKey
+      ) {
+        const { findSignerDrep } = await import('./signerDrep');
+        const drep = await awaitAuthOperation(
+          findSignerDrep(account.stakeKeyBech32),
+          params?.signal,
+        );
+        if (drep && !cancelled())
+          account.dRepInfo = { ...account.dRepInfo, ...drep };
+      }
       const session = await this.prepareWalletSession(result, providerName);
       if (cancelled()) {
         session?.stop();
@@ -295,6 +309,13 @@ export class AuthenticationService {
         for (const listener of this.sessionListeners)
           listener({ reason: 'account_changed', stakeAddress: tokenStake });
         return { success: false };
+      }
+      const account = result.accountInfo;
+      if (lastProvider === AuthMethod.CARDANO_SIGNER && tokenStake && account) {
+        const { findSignerDrep } = await import('./signerDrep');
+        const drep = await findSignerDrep(tokenStake);
+        if (drep && attempt === this.authenticationAttempt)
+          account.dRepInfo = { ...account.dRepInfo, ...drep };
       }
       const session = await this.prepareWalletSession(result, lastProvider);
       if (attempt !== this.authenticationAttempt) {
