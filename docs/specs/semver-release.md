@@ -20,8 +20,10 @@ pushing to protected branches.
   to the release version, changing only the `version` value.
 - R5: semantic-release commits `CHANGELOG.md` and the three `package.json` files
   to `main` as `chore(release): X.Y.Z`, tags `vX.Y.Z`, and creates the GitLab
-  Release with generated notes. The release commit runs its own pipeline so its
-  images carry the new `APP_VERSION`.
+  Release with generated notes. The commit message is the subject alone: notes
+  quote commit subjects, and a quoted `[skip ci]` would skip the release
+  commit's pipeline. That pipeline must run so its images carry the new
+  `APP_VERSION`.
 - R6: After a release the job opens (or reuses) a `main` → `dev` merge request
   and sets it to auto-merge when its pipeline succeeds. When auto-merge cannot
   be set, the job warns and leaves the merge request open for a maintainer.
