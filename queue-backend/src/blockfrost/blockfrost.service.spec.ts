@@ -1,32 +1,42 @@
+import { describe, it, expect, vi } from 'vitest';
 import { HttpService } from '@nestjs/axios';
+import type { DataSource } from 'typeorm';
 import { HttpException } from '@nestjs/common';
 import { RequestBudget, ProviderDeferred } from './request-budget';
 import { ConfigService } from '@nestjs/config';
 import { of, throwError } from 'rxjs';
 import { BlockfrostService } from './blockfrost.service';
 
+const wire = (data: unknown, network = 'preview') => ({
+  source: 'dbsync',
+  network,
+  history: 'verified',
+  freshness: 'current',
+  epoch: 1200,
+  slot: 2400,
+  block_height: null,
+  updated_at: '2026-02-06T00:00:20Z',
+  data,
+});
+
 const gateway =
   'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0';
 const settings = {
+  CARDANO_NETWORK: 'preview',
   CARDANO_API_URL: `${gateway}/`,
   CARDANO_API_PROJECT_ID: 'gateway-key',
-  BLOCKFROST_NETWORK_URL: 'https://legacy.test/api/v0',
-  BLOCKFROST_NETWORK_PROJECT_ID: 'legacy-key',
-  BLOCKFROST_NETWORK_URL_FALLBACK:
-    'https://cardano-mainnet.blockfrost.io/api/v0',
-  BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK: 'fallback-key',
 };
 
-function setup(overrides: Record<string, string> = {}, independent = false) {
+function setup(overrides: Record<string, string> = {}) {
   const config = new ConfigService({ ...settings, ...overrides });
-  const http = { get: jest.fn(), post: jest.fn() };
+  const http = { get: vi.fn(), post: vi.fn() };
   const classifier = new RequestBudget(config, {
-    query: jest.fn().mockResolvedValue([]),
+    query: vi.fn().mockResolvedValue([]),
   } as any);
   const budget = {
-    scope: jest.fn((route: string) => (independent ? route : 'shared')),
-    acquire: jest.fn(async () => undefined),
-    failure: jest.fn((scope: string, error: unknown) =>
+    scope: vi.fn(() => 'shared'),
+    acquire: vi.fn(async () => undefined),
+    failure: vi.fn((scope: string, error: unknown) =>
       classifier.failure(scope, error),
     ),
   };
@@ -39,6 +49,50 @@ function setup(overrides: Record<string, string> = {}, independent = false) {
 }
 
 describe('Cardano gateway routing', () => {
+  it('defers the failing gateway request but still dispatches the next local read', async () => {
+    const config = new ConfigService({
+      ...settings,
+      CARDANO_NETWORK: 'preview',
+      CARDANO_QUOTA_ACCOUNTING: 'gateway-egress',
+      CARDANO_DAILY_LIMIT: '1',
+      CARDANO_BATCH_DAILY_LIMIT: '1',
+      CARDANO_QUOTA_RESET_UTC_HOUR: '0',
+    });
+    // A legacy ledger that cannot admit any more requests must be irrelevant.
+    const db = {
+      transaction: vi
+        .fn()
+        .mockRejectedValue(
+          new ProviderDeferred('shared', 'budget', Date.now() + 60000),
+        ),
+      query: vi.fn(),
+    };
+    const budget = new RequestBudget(config, db as unknown as DataSource);
+    const http = {
+      get: vi
+        .fn()
+        .mockReturnValueOnce(
+          throwError(() => ({
+            response: { status: 429, headers: { 'retry-after': '120' } },
+          })),
+        )
+        .mockReturnValueOnce(of({ data: { epoch: 1504 } })),
+    };
+    const service = new BlockfrostService(
+      config,
+      http as unknown as HttpService,
+      budget,
+    );
+    await expect(service.getLatestEpoch()).rejects.toMatchObject({
+      reason: 'throttle',
+      status: 429,
+    });
+    await expect(service.getLatestBlock()).resolves.toEqual({ epoch: 1504 });
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(db.query).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['getLatestBlock', [], '/blocks/latest'],
     ['getLatestEpoch', [], '/epochs/latest'],
@@ -55,7 +109,19 @@ describe('Cardano gateway routing', () => {
       ['hash', 3, 2, 50, 'asc'],
       '/governance/proposals/hash/3/votes?page=2&count=50&order=asc',
     ],
+    [
+      'getProposalWithdrawals',
+      ['hash', 3, 2],
+      '/governance/proposals/hash/3/withdrawals?page=2&count=100&order=asc',
+    ],
     ['getTransaction', ['hash'], '/txs/hash'],
+    [
+      'getTransactionsByMetadataLabel',
+      ['16941'],
+      '/metadata/txs/labels/16941?page=1&count=100&order=desc',
+    ],
+    ['getTransactionCbor', ['hash'], '/txs/hash/cbor'],
+    ['getBlock', ['block'], '/blocks/block'],
   ] as const)(
     'routes %s through the authenticated gateway without changing its response',
     async (method, args, endpoint) => {
@@ -63,8 +129,16 @@ describe('Cardano gateway routing', () => {
       const payload =
         method === 'getDRepInfo'
           ? { amount: '9007199254740993' }
-          : [{ amount: '9007199254740993', tx_hash: 'hash' }];
-      http.get.mockReturnValue(of({ data: payload }));
+          : endpoint.startsWith('/epochs/')
+            ? { epoch: 1200 }
+            : [{ amount: '9007199254740993', tx_hash: 'hash' }];
+      const contract =
+        endpoint.startsWith('/epochs/') ||
+        endpoint.startsWith('/governance/') ||
+        endpoint.startsWith('/metadata/');
+      http.get.mockReturnValue(
+        of({ data: contract ? wire(payload) : payload }),
+      );
       // A heterogeneous table exercises the same transport contract for each public method.
       const call = service[method] as (
         ...params: (string | number)[]
@@ -77,6 +151,26 @@ describe('Cardano gateway routing', () => {
       );
     },
   );
+
+  it('accepts a permitted provider epoch without borrowing a db-sync tip', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      of({
+        data: {
+          source: 'koios',
+          network: 'preview',
+          history: 'unknown',
+          freshness: 'unknown',
+          epoch: null,
+          block_height: null,
+          slot: null,
+          updated_at: null,
+          data: { epoch: 1200 },
+        },
+      }),
+    );
+    await expect(service.getLatestEpoch()).resolves.toEqual({ epoch: 1200 });
+  });
 
   it('keeps CBOR submission binary and authenticated', async () => {
     const { service, http } = setup();
@@ -91,27 +185,6 @@ describe('Cardano gateway routing', () => {
           'Content-Type': 'application/cbor',
         },
       }),
-    );
-  });
-
-  it('keeps legacy fallback credentials separate without gateway mode', async () => {
-    const { service, http } = setup(
-      {
-        CARDANO_API_URL: '',
-        CARDANO_API_PROJECT_ID: '',
-      },
-      true,
-    );
-    http.get
-      .mockReturnValueOnce(
-        throwError(() => ({ response: { status: 403, data: 'denied' } })),
-      )
-      .mockReturnValueOnce(of({ data: { epoch: 500 } }));
-    await expect(service.getLatestEpoch()).resolves.toEqual({ epoch: 500 });
-    expect(http.get).toHaveBeenNthCalledWith(
-      2,
-      'https://cardano-mainnet.blockfrost.io/api/v0/epochs/latest',
-      expect.objectContaining({ headers: { project_id: 'fallback-key' } }),
     );
   });
 
@@ -159,24 +232,20 @@ describe('Cardano gateway routing', () => {
       1,
     ],
   ] as const)(
-    'keeps gateway %s failures within the gateway even with independent legacy scopes',
+    'classifies a gateway %s failure without leaking its payload',
     async (_name, error, status, reason, attempts) => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       try {
-        const { service, http, budget } = setup({}, true);
-        http.get.mockImplementation((url: string) =>
-          url.startsWith(gateway)
-            ? throwError(() => error)
-            : of({ data: { epoch: 999 } }),
-        );
+        const { service, http, budget } = setup();
+        http.get.mockReturnValue(throwError(() => error));
         const result = service.getLatestEpoch().catch((e: unknown) => e);
-        await jest.runAllTimersAsync();
+        await vi.runAllTimersAsync();
         const failure = await result;
         expect(failure).toBeInstanceOf(HttpException);
         expect(failure).toMatchObject({ status });
         if (reason) {
           expect(failure).toBeInstanceOf(ProviderDeferred);
-          expect(failure).toMatchObject({ reason, scope: 'primary' });
+          expect(failure).toMatchObject({ reason, scope: 'shared' });
         }
         expect(JSON.stringify(failure)).not.toContain('sensitive');
         expect(http.get).toHaveBeenCalledTimes(attempts);
@@ -186,26 +255,17 @@ describe('Cardano gateway routing', () => {
           ),
         ).toBe(true);
         expect(budget.acquire).toHaveBeenCalledTimes(attempts);
-        expect(
-          budget.scope.mock.calls.every(([route]) => route === 'primary'),
-        ).toBe(true);
+        expect(budget.acquire).toHaveBeenCalledWith('shared', false);
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     },
   );
 
-  it('does not consult stale fallback quota configuration in gateway mode', () => {
-    const { budget } = setup({}, true);
-    expect(
-      budget.scope.mock.calls.some(([route]) => route === 'fallback'),
-    ).toBe(false);
-  });
-
   it.each([402, 429, 503, 'timeout'] as const)(
     'does not retry or fail over a CBOR submission after %s',
     async (status) => {
-      const { service, http, budget } = setup({}, true);
+      const { service, http, budget } = setup();
       http.post.mockReturnValue(
         throwError(() => ({
           code: 'ETIMEDOUT',
@@ -229,10 +289,10 @@ describe('Cardano gateway routing', () => {
   );
 
   it.each(['CARDANO_API_URL', 'CARDANO_API_PROJECT_ID'])(
-    'rejects an incomplete gateway pair missing %s',
+    'refuses to start without %s',
     (key) => {
       expect(() => setup({ [key]: '' })).toThrow(
-        'CARDANO_API_URL and CARDANO_API_PROJECT_ID must be configured together',
+        'CARDANO_API_URL and CARDANO_API_PROJECT_ID are required: chain data comes only from the Cardano gateway',
       );
     },
   );
@@ -255,47 +315,29 @@ describe('Cardano gateway routing', () => {
       CARDANO_API_URL: `  ${gateway}///  `,
       CARDANO_API_PROJECT_ID: '  gateway-key  ',
     });
-    http.get.mockReturnValue(of({ data: { epoch: 500 } }));
+    http.get.mockReturnValue(of({ data: wire({ epoch: 500 }) }));
     await service.getLatestEpoch();
     expect(http.get).toHaveBeenCalledWith(
       `${gateway}/epochs/latest`,
       expect.objectContaining({ headers: { project_id: 'gateway-key' } }),
     );
   });
-
-  it('retains legacy primary configuration outside the chart', async () => {
-    const { service, http } = setup({
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-    });
-    http.get.mockReturnValue(of({ data: { epoch: 500 } }));
-    await service.getLatestEpoch();
-    expect(http.get).toHaveBeenCalledWith(
-      'https://legacy.test/api/v0/epochs/latest',
-      expect.objectContaining({ headers: { project_id: 'legacy-key' } }),
-    );
-  });
 });
 
 describe('Gateway indexing safeguards', () => {
-  it.each([true, false])(
-    'does not turn an authoritative 404 into fallback data (gateway: %s)',
-    async (gatewayMode) => {
-      const { service, http } = setup(
-        gatewayMode ? {} : { CARDANO_API_URL: '', CARDANO_API_PROJECT_ID: '' },
-      );
-      http.get.mockReturnValue(
-        throwError(() => ({ response: { status: 404, data: 'missing' } })),
-      );
-      await expect(service.getDRepInfo('missing')).rejects.toMatchObject({
-        status: 404,
-      });
-      expect(http.get).toHaveBeenCalledTimes(1);
-    },
-  );
+  it('does not turn an authoritative 404 into other data', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(
+      throwError(() => ({ response: { status: 404, data: 'missing' } })),
+    );
+    await expect(service.getDRepInfo('missing')).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(http.get).toHaveBeenCalledTimes(1);
+  });
 
   it('defers throttling instead of immediately retrying the gateway', async () => {
-    const { service, http } = setup({}, true);
+    const { service, http } = setup();
     http.get.mockReturnValue(throwError(() => ({ response: { status: 429 } })));
     await expect(service.getLatestEpoch()).rejects.toMatchObject({
       reason: 'throttle',
@@ -303,102 +345,10 @@ describe('Gateway indexing safeguards', () => {
     });
     expect(http.get).toHaveBeenCalledTimes(1);
   });
-
-  it('denies stale gateway epochs using only the gateway block tip', async () => {
-    const { service, http } = setup();
-    http.get
-      .mockReturnValueOnce(of({ data: { epoch: 499 } }))
-      .mockReturnValueOnce(of({ data: { epoch: 500 } }));
-    await expect(service.assertGovernanceSourceFresh()).resolves.toMatchObject({
-      ok: false,
-      epoch: 499,
-    });
-    expect(http.get.mock.calls.map(([url]) => url as string)).toEqual([
-      `${gateway}/epochs/latest`,
-      `${gateway}/blocks/latest`,
-    ]);
-  });
-
-  it('retains legacy same-network freshness comparison', async () => {
-    const { service, http } = setup({
-      CARDANO_API_URL: '',
-      CARDANO_API_PROJECT_ID: '',
-      BLOCKFROST_NETWORK_URL_FALLBACK: 'https://legacy-tip.test/api/v0',
-    });
-    http.get
-      .mockReturnValueOnce(of({ data: { epoch: 499 } }))
-      .mockReturnValueOnce(of({ data: { epoch: 500 } }));
-    await expect(service.assertGovernanceSourceFresh()).resolves.toMatchObject({
-      ok: false,
-      epoch: 499,
-    });
-    expect(http.get.mock.calls.map(([url]) => url as string)).toEqual([
-      'https://legacy.test/api/v0/epochs/latest',
-      'https://legacy-tip.test/api/v0/epochs/latest',
-    ]);
-  });
-
-  it.each([undefined, -1, NaN, 1.5])(
-    'denies an invalid primary epoch %s',
-    async (epoch) => {
-      const { service, http } = setup();
-      http.get.mockReturnValue(of({ data: { epoch } }));
-      await expect(
-        service.assertGovernanceSourceFresh(),
-      ).resolves.toMatchObject({
-        ok: false,
-      });
-      expect(http.get).toHaveBeenCalledTimes(1);
-    },
-  );
-
-  it.each([402, 429, 403])(
-    'propagates gateway comparison deferral %s instead of masking an exhausted scope',
-    async (status) => {
-      const { service, http } = setup({}, true);
-      http.get
-        .mockReturnValueOnce(of({ data: { epoch: 500 } }))
-        .mockReturnValueOnce(throwError(() => ({ response: { status } })));
-      await expect(service.assertGovernanceSourceFresh()).rejects.toMatchObject(
-        { status, scope: 'primary' },
-      );
-      expect(http.get.mock.calls.map(([url]) => url)).toEqual([
-        `${gateway}/epochs/latest`,
-        `${gateway}/blocks/latest`,
-      ]);
-    },
-  );
-
-  it('propagates primary quota deferral without probing another route', async () => {
-    const { service, http } = setup({}, true);
-    http.get.mockReturnValue(throwError(() => ({ response: { status: 402 } })));
-    await expect(service.assertGovernanceSourceFresh()).rejects.toMatchObject({
-      reason: 'quota',
-    });
-    expect(http.get).toHaveBeenCalledTimes(1);
-  });
-
-  it('allows a fresh primary when the comparison source is transiently unavailable', async () => {
-    jest.useFakeTimers();
-    try {
-      const { service, http } = setup();
-      http.get
-        .mockReturnValueOnce(of({ data: { epoch: 500 } }))
-        .mockReturnValue(throwError(() => ({ response: { status: 503 } })));
-      const result = service.assertGovernanceSourceFresh();
-      await jest.runAllTimersAsync();
-      await expect(result).resolves.toEqual({ ok: true, epoch: 500 });
-    } finally {
-      jest.useRealTimers();
-    }
-  });
 });
 
 describe('Cluster IPFS gateway', () => {
-  const ipfs = {
-    IPFS_GATEWAY_URL: 'https://ipfs.cluster.test/',
-    BLOCKFROST_IPFS_PROJECT_ID: 'ipfs-key',
-  };
+  const ipfs = { IPFS_GATEWAY_URL: 'https://ipfs.cluster.test/' };
 
   it('fetches content from the cluster gateway without credentials or provider budget', async () => {
     const { service, http, budget } = setup(ipfs);
@@ -410,7 +360,12 @@ describe('Cluster IPFS gateway', () => {
     expect(http.get).toHaveBeenCalledTimes(1);
     expect(http.get).toHaveBeenCalledWith(
       'https://ipfs.cluster.test/ipfs/cid/metadata.json',
-      { timeout: 30000, maxRedirects: 0, responseType: 'arraybuffer' },
+      {
+        timeout: 30000,
+        maxRedirects: 0,
+        maxContentLength: 2 * 1024 * 1024,
+        responseType: 'arraybuffer',
+      },
     );
     expect(budget.acquire).not.toHaveBeenCalled();
   });
@@ -452,6 +407,38 @@ describe('Cluster IPFS gateway', () => {
     (address) => {
       expect(() => setup({ IPFS_GATEWAY_URL: address })).toThrow(
         'IPFS_GATEWAY_URL must be an http or https URL',
+      );
+    },
+  );
+});
+
+describe('claim lookups stay on their own gateway route', () => {
+  it.each([
+    [
+      'getStakeAddressInfo',
+      '/accounts/stake%2F..%2Fgovernance%2Fdreps%2Fdrep1',
+    ],
+    ['getDRepInfo', '/governance/dreps/drep1%2F..%2F..%2Faccounts%2Fstake'],
+  ] as const)(
+    '%s encodes its path segment, so a crafted ID cannot reach another route',
+    async (method, endpoint) => {
+      const { service, http } = setup();
+      http.get.mockReturnValue(
+        of({
+          data:
+            method === 'getDRepInfo'
+              ? wire({ amount: '1' })
+              : { controlled_amount: '1' },
+        }),
+      );
+      const id =
+        method === 'getDRepInfo'
+          ? 'drep1/../../accounts/stake'
+          : 'stake/../governance/dreps/drep1';
+      await service[method](id);
+      expect(http.get).toHaveBeenCalledWith(
+        `${gateway}${endpoint}`,
+        expect.anything(),
       );
     },
   );

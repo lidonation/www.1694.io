@@ -18,18 +18,18 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
   return (
     <nav aria-label="Breadcrumb" className="w-full border-b border-gray-300">
       <div className="base_container">
-        <ol className="inline-flex items-center space-x-1 px-1 py-2 md:space-x-2 rtl:space-x-reverse">
+        <ol className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1 px-1 py-2 md:gap-x-2">
           <li className="inline-flex items-center">
             {crumbs?.length > 0 ? (
               <Link
                 href="/"
-                className="inline-flex items-center text-sm font-medium text-black hover:text-orange-500"
+                className="text-text-primary hover:text-text-secondary inline-flex items-center text-sm font-medium"
               >
                 <HomeIcon />
                 CIP 1694
               </Link>
             ) : (
-              <span className="inline-flex items-center text-sm font-light text-orange-500">
+              <span className="text-text-secondary inline-flex items-center text-sm font-light">
                 <HomeIcon />
                 CIP 1694
               </span>
@@ -43,7 +43,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                   <div className="flex items-center">
                     <BreadCrumbSeparator />
                     {isLastCrumb ? (
-                      <span className="ms-1 text-sm font-light text-orange-500 md:ms-2">
+                      <span className="text-text-secondary ms-1 text-sm font-light md:ms-2">
                         {crumb.label.length > 10
                           ? convertString(
                               crumb.label,
@@ -54,7 +54,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                     ) : (
                       <Link
                         href={crumb.href}
-                        className="ms-1 text-sm font-medium text-black hover:text-orange-500 md:ms-2"
+                        className="text-text-primary hover:text-text-secondary ms-1 text-sm font-medium md:ms-2"
                       >
                         {crumb.label.length > 10
                           ? convertString(

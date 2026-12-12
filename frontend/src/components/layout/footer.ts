@@ -1,0 +1,26 @@
+import { entityDirectoryPath } from '@/lib/entityRoutes';
+import { headerDestinations as routes } from './header.types';
+
+// Enable only after #338's permission-safe feed and #410's journey checks land.
+export const NOTES_FOOTER_ENABLED = false;
+
+export const footerExploreLinks = [
+  { key: 'dreps', href: routes.dreps },
+  { key: 'offChain', href: routes.offChain },
+  { key: 'onChain', href: routes.onChain },
+  { key: 'analytics', href: routes.analytics },
+  { key: 'pulse', href: routes.pulse },
+  { key: 'aboutDreps', href: routes.aboutDreps },
+  { key: 'cip1694', href: routes.cip1694 },
+  { key: 'notes', href: '/dreps/notes' },
+  { key: 'mbos', href: '/cardano-mbos-groups' },
+  { key: 'entities', href: entityDirectoryPath },
+] as const;
+
+export const footerExternalUrls = {
+  cardano: 'https://cardano.org',
+  intersect: 'https://www.intersectmbo.org',
+  catalystExplorer: 'https://catalystexplorer.com',
+  lidoNation: 'https://www.lidonation.com',
+  sourceCode: 'https://gitlab.2lovelaces.io/voltaire/www.1694.io',
+} as const;

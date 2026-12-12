@@ -1,0 +1,227 @@
+'use client';
+import { useStartProfileEdit } from '@/hooks/useStartProfileEdit';
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Button as UiButton } from '@ui-sdk/react/button';
+import { Link } from '@/navigation';
+import { useWallet } from '@/context/globalContext';
+import { useGetUserNotificationQuery } from '@/hooks/useGetUserNotificationQuery';
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
+import { Modal } from '@/components/ui/Modal';
+import { NetworkLabel } from '@/components/ui/NetworkLabel';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { accountDestinations as routes } from './header.types';
+import { AccountProfileChoices } from './AccountProfileChoices';
+import { useAccountMenu } from '@/context/accountMenuContext';
+import { useAuth } from '@/context/authContext';
+import {
+  ReviewMenuText,
+  useReviewMenu,
+} from '@/components/review/ReviewMenuEntry';
+
+export function MobileMenuNotifications() {
+  const t = useTranslations('shell');
+  const {
+    user: {
+      signatureData: { currentSignatureId },
+    },
+  } = useWallet();
+  const {
+    notifications = [],
+    loading,
+    isError,
+    refetch,
+  } = useGetUserNotificationQuery({
+    recipientId: currentSignatureId ?? '',
+  });
+  const visible = notifications.filter((item) => !item.isArchived);
+  const unread = visible.filter((item) => !item.isRead).length;
+  function renderNotifications() {
+    if (loading) return <p role="status">{t('notificationsLoading')}</p>;
+    if (isError)
+      return (
+        <div role="alert">
+          <p>{t('notificationsFailed')}</p>
+          <Button
+            variant="text"
+            onClick={() => {
+              void refetch();
+            }}
+          >
+            {t('retry')}
+          </Button>
+        </div>
+      );
+    if (!visible.length) return <p>{t('notificationsEmpty')}</p>;
+    return (
+      <ul className="divide-border-subtle divide-y">
+        {visible.map((item) => (
+          <li key={item.id} className="py-3">
+            <h3 className="type-body-strong wrap-anywhere">{item.title}</h3>
+            {!item.isRead && (
+              <span className="type-caption-strong">{t('unread')}</span>
+            )}
+            <p className="type-body-small wrap-anywhere whitespace-pre-wrap">
+              {item.message}
+            </p>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <Modal
+      title={t('notifications')}
+      trigger={
+        <UiButton className="mobile-menu-row w-full justify-between">
+          <span className="flex items-center gap-3">
+            <Icon name="bell" size={20} />
+            {t('notifications')}
+          </span>{' '}
+          <span className="type-body-small text-text-secondary">
+            {!loading && !isError && t('unreadCount', { count: unread })}
+          </span>
+        </UiButton>
+      }
+    >
+      {renderNotifications()}
+    </Modal>
+  );
+}
+
+export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
+  const t = useTranslations('walletMenu');
+  const { disconnectWallet, wallet } = useWallet();
+  const {
+    profileId,
+    voterId,
+    address,
+    walletName,
+    loginFile,
+    ownership,
+    canClaimProfile,
+  } = useAccountMenu();
+  const [signOutFailed, setSignOutFailed] = useState(false);
+  const shortAddress =
+    address.length > 20
+      ? `${address.slice(0, 9)}…${address.slice(-5)}`
+      : address;
+
+  const startProfileEdit = useStartProfileEdit(profileId);
+  const { isAuthenticated, requestSignIn } = useAuth();
+  const reviewWaiting = useReviewMenu(isAuthenticated);
+  function editProfile(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    startProfileEdit(event, onNavigate);
+  }
+
+  return (
+    <div className="mobile-menu-account px-4 pt-4">
+      <div className="border-border-subtle mb-2 flex items-center gap-3 border-b pb-4">
+        <Icon name="wallet" size={20} />
+        <div className="min-w-0 flex-1">
+          <p className="type-mono-small wrap-anywhere" title={address}>
+            {shortAddress}
+          </p>
+          <p className="type-caption text-text-secondary wrap-anywhere">
+            {loginFile
+              ? t('loginFile')
+              : t('connectedWith', {
+                  wallet: walletName || t('walletFallback'),
+                })}
+          </p>
+        </div>
+        <NetworkLabel network={CONFIGURED_NETWORK} />
+      </div>
+      <AccountProfileChoices mobile />
+      {reviewWaiting !== null && (
+        <Link className="mobile-menu-row" href="/review" onClick={onNavigate}>
+          <ReviewMenuText waiting={reviewWaiting} />
+        </Link>
+      )}
+      <Link
+        className="mobile-menu-row"
+        href={routes.votingCenter}
+        onClick={onNavigate}
+      >
+        {t('votingCenter')}
+      </Link>
+      {ownership.state === 'owner-claimed' && profileId && (
+        <>
+          <Link
+            className="mobile-menu-row"
+            href={routes.profile(profileId)}
+            onClick={onNavigate}
+          >
+            {t('myProfile')}
+          </Link>
+          <Link
+            className="mobile-menu-row"
+            href={routes.edit}
+            data-profile-edit
+            onClick={editProfile}
+          >
+            {t('editProfile')}
+          </Link>
+          <Link
+            className="mobile-menu-row"
+            href={routes.noteFor(profileId)}
+            onClick={onNavigate}
+          >
+            {t('writeNote')}
+          </Link>
+        </>
+      )}
+      {ownership.state !== 'owner-claimed' && canClaimProfile && (
+        <UiButton
+          className="mobile-menu-row w-full"
+          onClick={() => {
+            requestSignIn({ kind: 'claim', drepId: wallet.dRepIdBech32 || '' });
+            onNavigate();
+          }}
+        >
+          {t('claimProfile')}
+        </UiButton>
+      )}
+      {voterId && (
+        <Link
+          className="mobile-menu-row"
+          href={routes.voter(voterId)}
+          onClick={onNavigate}
+        >
+          {t('myVoter')}
+        </Link>
+      )}
+      <div className="border-border-subtle mt-2 border-t pt-2">
+        <UiButton
+          className="mobile-menu-row text-status-danger w-full data-pending:cursor-progress"
+          onClick={async () => {
+            setSignOutFailed(false);
+            try {
+              await disconnectWallet();
+              onNavigate();
+            } catch {
+              setSignOutFailed(true);
+            }
+          }}
+        >
+          {loginFile ? t('signOut') : t('switchWallet')}
+        </UiButton>
+        {signOutFailed && (
+          <p role="alert" className="type-body-small text-status-danger py-2">
+            {t('signoutError')}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

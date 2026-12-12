@@ -1,0 +1,214 @@
+# #625: Gateway analytics rollout
+
+This change migrates `GET /analytics/governance-actions`. It does not complete
+R4 or authorize the R6 drop. The target is `release/2.0.0`, where the first
+three slices already landed.
+
+## Shipped behavior
+
+- `GatewayActions.listActions()` supplies proposals and indexed freshness
+  (the in-memory snapshot was removed by #634); historical outcomes reuse
+  `actionStatus`. No per-proposal gateway
+  requests are made for analytics. The response retains `proposals_sync` as a
+  compatibility value for the horizon source when the action list's indexed
+  point is used instead of the tip; the source itself is named Cardano gateway.
+- Treasury proposal deposits are exact lovelace strings from epoch pots, not
+  reconstructed from active proposals. Missing epochs are omitted with a
+  `deposit_history_gap` reason rather than represented as zero. A completely
+  failed series has `data: null`; when neither series is available the route
+  returns 503. The existing chart handles unavailable series.
+- Redis keys are network-scoped. Epochs at least two behind the response tip
+  are permanent; the newest two have a 60-second TTL to allow near-tip
+  corrections. Concurrent requests for the same epoch share the read, and a
+  process starts no more than eight treasury reads at once. Boot warms at most
+  the default 73-epoch window, stopping after the first batch with a gap.
+
+## Local verification and release gates
+
+The gateway fixtures cover historical expiry, ratification and drop,
+cohort/median parity, precise deposits, gaps, stale bounds, outage isolation,
+cache expiry and request coalescing. The HTTP test does not register a data
+source, so no sync schema can accidentally satisfy the endpoint.
+
+For **both mainnet and preview**, steady-state incremental cost for this
+endpoint, per continuously busy process, is bounded by approximately 4,320
+native requests/day with a working Redis cache: one shared `tip` and at most
+two near-tip `treasury` misses per minute. Boot adds at most 73 treasury
+requests with an empty cache; an epoch transition adds at most one read to
+promote an expired near-tip key. An arbitrary uncached date range costs one
+call per missing epoch (up to 4,096 by the API limit, or fewer in the actual
+on-record window). These are worst-case costs for this slice, not measured
+system totals. Failed treasury epochs back off for 60 seconds per process (at most 4,096
+failed-epoch entries are retained); gaps remain absent rather than becoming
+zero-valued pots. After the backoff, misses can recur, and the
+application-wide `RequestBudget` still applies. Multiple processes and the
+other gateway consumers share the 20,000/day ceiling: measure the real
+network budget before approving the full migration.
+
+Gateway timing is unverified. Record plan/elapsed evidence for `tip`,
+`proposals` (full and open, including deep pages) and `treasury` (recent and old
+epochs) on both networks against the 350 ms statement cap. HTTP elapsed time
+alone is not database statement time. Do not infer this from mocked tests.
+
+## Voting bodies (`GET /analytics/voting-bodies`)
+
+No synced table is read. `BODY_ACTIONS_SQL` (proposals +
+`cardano_sync_completion`), `TALLY_VOTES_SQL`, the `governance_stake_epochs`
+distributions and `BODY_POOL_COVERAGE_SQL` are gone from this route, and so is
+its dependency on the DRep analytics service.
+
+- Closed actions come from `GatewayActions.listActions()`. The closing
+  epoch is the earliest of ratified/dropped/expired/enacted, as
+  `CLOSED_EPOCH_SQL` defined it; actions closing after the tip are ignored.
+  The series' `latestEpoch`/`updatedAt` are the list's indexed point.
+- Per-body counts and lovelace come from `GatewayVotes.tallies`, i.e.
+  `/proposals/{tx}/{idx}/tally` weighed at `power_epoch` and passed through the
+  canonical `calculateTally` (thresholds, bootstrap, SPO default votes from
+  the tally's `spo.lovelace.always_abstain` / `always_no_confidence` since
+  #635, committee seats from `/committee` and the action's committee
+  `/votes`). A closed action's tally and votes are final, so they sit in the
+  network-scoped Redis cache permanently; no extra request is made for the
+  raw lovelace.
+- DRep and SPO turnout = cast lovelace / (cast + `not_voted`). That is the
+  active stake of the body at `power_epoch`; inactive DReps and the
+  `always_*` options are outside it, matching the directory turnout
+  definition. Committee turnout stays seat-based.
+- Gaps are not zeroed: an action whose tally cannot be read is omitted from
+  the points (its type still counts in `closedActions`) and both series turn
+  `partial`. A body with `lovelace: null` keeps cast shares unavailable and
+  turnout `null` with `drep_turnout_unavailable` or
+  `complete_pool_snapshot_unavailable`.
+- Committee seats and terms use `/committee?epoch` per period epoch as
+  before; they no longer depend on proposals, so they survive a proposals
+  outage. The route returns 503 only when neither the tip nor proposals can
+  be read, or when neither tallies nor committee are available.
+
+Unavailable or changed:
+
+- `coverage.poolSnapshotsFromEpoch` is now the earliest `power_epoch` with SPO
+  lovelace among the tallies of this response, not a network-wide
+  "pool snapshots complete from" epoch. The gateway has no route for that
+  claim without probing `/spo-distribution` epoch by epoch; it is `null`
+  when no tally in the period carries SPO lovelace.
+- `cast_power_exceeds_snapshot` can no longer occur (the denominator includes
+  the cast stake) and `current_stake_denominator` / `drep_turnout_source_partial`
+  are no longer emitted: there is no current-stake fallback.
+- Cost: on a cold cache, about two reads per closed action in the window (tally
+  and committee votes; SPO default votes come with the tally since #635)
+  plus one `/committee` per epoch;
+  afterwards closed actions cost nothing. Timings against the 350 ms cap are
+  unmeasured.
+
+## Not migrated
+
+- Delegation analytics: see "Delegation" below. Its service no longer reads
+  synced tables; three of its four series have no exact gateway source.
+- The remaining DRep aggregates, voting
+  power history, stake/freshness helpers, directory/profile metrics and
+  governance outlook have not been migrated or verified schema-free. The pots
+  route alone is not a replacement for the distinct delegator totals used on
+  profiles.
+- The application-wide schema-absence test, remaining chart checks, and
+  mainnet/preview timings and total request budget remain release gates. Leave
+  the work item open and do not drop the synced tables.
+
+## Delegation
+
+`/analytics/delegation` no longer reads `delegation_stake_epochs`,
+`drep_timeline_event` or `delegation_size_epochs`. Each series was checked
+against the gateway catalogue; none below is approximated. Unavailable series
+keep their shape with `status: "unavailable"`, a bounded `reason` and no
+points, and the existing per-chart unavailable state renders them.
+
+| Series                       | Gateway candidate                                                   | Outcome                         | Reason                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stakedAda`                  | `drep-distribution/{epoch}` totals, `spo-distribution/{epoch}` sums | Unavailable                     | `gateway_stake_split_not_equivalent`: the series is each address's `epoch_stake` classified by its latest vote delegation before the epoch. `drep_distr` is voting power (stake plus rewards, whether or not pool-delegated), so DRep plus automatic totals cannot be subtracted from pool stake to give "no governance delegation".                      |
+| `changes`, `changedInPeriod` | `activity/events?category=delegation`, `activity/epochs/{epoch}`    | Unavailable                     | `gateway_delegation_movements_not_reproducible`: events carry no stake amounts, no stake deregistrations (removed), and no previous target; resolving first/changed needs one `stake/{address}/delegations` read per event, outside the request budget. Epoch counts are certificates, not addresses. History is also gated by `activityHistoryComplete`. |
+| `sizes`, `latestSize`        | none                                                                | Unavailable                     | `gateway_size_bands_not_available`: no per-address stake list for the network.                                                                                                                                                                                                                                                                            |
+| `delegators`                 | unchanged                                                           | From the DRep analytics service | Migrated with that service, not here.                                                                                                                                                                                                                                                                                                                     |
+
+The response stays `200` while the chain epoch is known, so the delegator
+chart is unaffected; a missing chain epoch is still `503`.
+
+## Treasury slice
+
+`GET /analytics/treasury` no longer reads `treasury_epochs`,
+`treasury_movements`, `treasury_history_sync`, `proposals`,
+`proposal_withdrawals` or `cardano_sync_completion`; their writers were removed
+with chain sync, so those rows are frozen.
+
+- **Horizon.** The shared cached tip. Without it the route returns 503; there
+  is no fallback to the frozen checkpoint, so `horizonSource` is always
+  `chain`.
+- **Pots** come from `GatewayTreasury`, which now caches the whole pot row
+  (`treasury`, `reserves`, `fees` and the three deposit pots) under
+  `analytics:treasury-pots:v1:<epoch>`, with the same permanence, 60-second
+  near-tip TTL, coalescing, eight-read limit and failure backoff as before.
+  The governance-actions deposit series reads the same entries, so the two
+  routes share one request per epoch. Missing epochs are omitted with
+  `history_gap`.
+- **Withdrawals, Net Change Limit and groups** use treasury withdrawal actions
+  from `GatewayActions.listActions({ type: 'treasury_withdrawals' })`, with
+  each action's exact total summed from its recipients (cached permanently).
+  Lifecycle buckets are as of the period end. An amount that cannot be read
+  drops that action and adds `withdrawal_amount_gap:<count>`; the Net Change
+  Limit sum is then `null` rather than an understatement.
+  `/treasury/withdrawals` lists only enacted actions, so it cannot supply
+  requested, in-voting or expired totals and is not used.
+- **Groups** (`funding_groups`, `funding_cycle_actions`) are app-owned and stay
+  in Postgres.
+- 503 when the tip is unavailable or when both the pots and the treasury
+  withdrawal list are.
+
+### Unavailable from this slice
+
+These parts return `status: unavailable`, `data: null` and a fixed reason. The
+existing chart lists them as unavailable sources.
+
+| Part        | Reason                                     | Why                                                                                                                                                         |
+| ----------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `income`    | `income_breakdown_not_served_by_gateway`   | The split of treasury growth into fees and reserves shares was derived by the removed sync. Pots alone cannot separate them from donations and withdrawals. |
+| `donations` | `treasury_movements_not_served_by_gateway` | No gateway route lists donation transactions, unreturned deposits or pot transfers. Donor names stay in Postgres but have nothing to attach to.             |
+| `out`       | `withdrawal_payouts_not_served_by_gateway` | Paid, unpaid and legacy treasury reward payouts per epoch have no native route. Enacted withdrawals are still served under `withdrawals`.                   |
+
+The Koios treasury client (`KOIOS_TREASURY_URL`) returns only the balance for
+an epoch, which the pots already include, so it does not cover any of these.
+Restoring them needs new gateway routes over db-sync's `tx.treasury_donation`,
+`reward_rest` and `instant_reward`.
+
+Request cost: for a cached period this route adds no pots requests beyond the
+governance-actions slice. A new arbitrary range costs one `treasury` call per
+missing epoch. A withdrawal action not yet in the cache costs one paginated
+recipient read, once.
+
+## DRep analytics slice
+
+`GET /analytics/dreps` no longer reads `governance_stake_epochs`,
+`drep_epoch_stake`, `drep_analytics_epoch`, `proposals` or
+`cardano_sync_completion`; `drep-analytics.sql.ts` is removed.
+
+- `GatewayDRepDistribution` reads `drep-distribution/{epoch}` for voting power
+  (exact lovelace strings: `active_lovelace` as delegated-to-DReps, the two
+  always-options, and their total), registered (`dreps`) and active
+  (`active_dreps`) counts. Concentration is the same summary's
+  `concentration` (`top10`…`top100`, percent of `active_lovelace`, ranked by
+  the gateway with the directory's definition, #636); the per-DRep
+  `…/dreps` pages are not read. A summary without a valid `concentration`
+  (missing, null, incomplete, not numeric, out of 0–100 or out of order) keeps
+  its other figures and gives `concentration: null`.
+- Keys `analytics:drep-distribution:v1:{epoch}`; epochs at least two behind
+  the gateway tip are permanent once they carry a concentration, otherwise a
+  60-second TTL. Reads are coalesced, failed epochs back off for 60 seconds,
+  and the window starts at epoch 507 like the actions slice. Missing epochs are
+  omitted with reason `gateway_epoch_gap`; when no epoch is available the route
+  returns 503.
+- Cost: one request per uncached epoch, so a cold 73-epoch window is 73
+  requests once; afterwards only the two near-tip epochs, and any epoch still
+  without a concentration, refresh, at most once a minute per process. A
+  gateway that does not serve `concentration` yet therefore costs up to 73
+  requests a minute per process while the page is viewed.
+- `delegatingAddresses` is `unavailable` (`no_gateway_source`): the gateway has
+  per-DRep delegator lists only, no per-epoch network-wide distinct count.
+- `turnout` is `unavailable` (`not_migrated`): it needs per-action votes and
+  closing-epoch per-DRep stake, which this slice does not read. Voting-bodies
+  analytics computes its own turnout from gateway tallies and does not use it.

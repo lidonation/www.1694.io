@@ -1,0 +1,82 @@
+{
+  "availability": "imported",
+  "action": {
+    "id": "abababababababababababababababababababababababababababababababab#0",
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "certIndex": 0,
+    "governanceType": "info_action",
+    "title": "The on-chain mandate title",
+    "status": "expired",
+    "expirationEpoch": 600,
+    "enactedEpoch": null,
+    "withdrawalTotalLovelace": null,
+    "lifecycle": {
+      "submission": {
+        "epoch": 580,
+        "date": "2025-08-01T00:00:00Z"
+      },
+      "end": {
+        "epoch": 600,
+        "date": "2025-11-01T00:00:00Z"
+      }
+    },
+    "votingBodies": ["drep", "committee", "spo"],
+    "tallies": [
+      {
+        "body": "drep",
+        "yes": 123,
+        "no": 45,
+        "abstain": 6,
+        "yesStakeLovelace": "1000000",
+        "noStakeLovelace": "2000000",
+        "abstainStakeLovelace": "0",
+        "yesPercentage": 65.4,
+        "noPercentage": 34.6,
+        "threshold": 67,
+        "membersSeated": null,
+        "seatedYes": null,
+        "seatedNo": null,
+        "seatedAbstain": null,
+        "availability": []
+      },
+      {
+        "body": "committee",
+        "yes": 123,
+        "no": 45,
+        "abstain": 6,
+        "yesStakeLovelace": "1000000",
+        "noStakeLovelace": "2000000",
+        "abstainStakeLovelace": "0",
+        "yesPercentage": 65.4,
+        "noPercentage": 34.6,
+        "threshold": 67,
+        "membersSeated": 7,
+        "seatedYes": 6,
+        "seatedNo": 1,
+        "seatedAbstain": 0,
+        "availability": []
+      },
+      {
+        "body": "spo",
+        "yes": 123,
+        "no": 45,
+        "abstain": 6,
+        "yesStakeLovelace": "1000000",
+        "noStakeLovelace": "2000000",
+        "abstainStakeLovelace": "0",
+        "yesPercentage": 65.4,
+        "noPercentage": 34.6,
+        "threshold": 67,
+        "membersSeated": null,
+        "seatedYes": null,
+        "seatedNo": null,
+        "seatedAbstain": null,
+        "availability": []
+      }
+    ],
+    "tallyState": "final",
+    "bootstrapPhase": false,
+    "securityRelevant": false,
+    "evaluationEpoch": 600
+  }
+}

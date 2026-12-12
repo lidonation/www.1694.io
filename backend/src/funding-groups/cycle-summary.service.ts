@@ -1,0 +1,483 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { z } from 'zod';
+import type { GovernanceTally } from '../common/governance-tally.types';
+import type {
+  AvailableFigure,
+  Comparison,
+  CycleFigure,
+  CycleSeries,
+  CycleSummary,
+  CycleSummaryBase,
+  VendorContractReader,
+} from './cycle-summary.contract';
+import { VENDOR_CONTRACT_READER } from './cycle-summary.contract';
+import {
+  chainSnapshot,
+  contractSnapshot,
+  evidenceFor,
+  failed,
+  measured,
+  notImported,
+  notPublished,
+  primeProposal,
+  transactionSnapshot,
+} from './cycle-summary-evidence';
+import type { FundingCycle, FundingGroup } from './funding-groups.schema';
+import { FundingGroupsService } from './funding-groups.service';
+
+export const MANDATE_TALLY_READER = Symbol('MANDATE_TALLY_READER');
+export type MandateTallyReader = (
+  id: string,
+) => Promise<GovernanceTally | undefined>;
+type Evidence = NonNullable<ReturnType<typeof evidenceFor>>;
+
+const adaToLovelace = (value: number) => {
+  const lovelace = Math.round(value * 1_000_000);
+  return Number.isSafeInteger(lovelace) && lovelace >= 0
+    ? BigInt(lovelace)
+    : null;
+};
+
+const reportsAnything = (group: FundingGroup, cycle: FundingCycle) =>
+  [...group.reportedFigures, ...cycle.reportedFigures].some(
+    (figure) => figure.mark === 'reported',
+  );
+
+export const reasonOf = (error: unknown) =>
+  error instanceof Error ? error.message : 'unknown error';
+
+/** True when any figure in the response is a failed read, so it must not be cached. */
+export const hasFailedFigure = (value: unknown): boolean =>
+  Array.isArray(value)
+    ? value.some(hasFailedFigure)
+    : typeof value === 'object' &&
+      value !== null &&
+      ((value as { state?: unknown }).state === 'failed' ||
+        Object.values(value).some(hasFailedFigure));
+
+const fromReport = (
+  row: FundingCycle['reportedFigures'][number],
+): AvailableFigure<number | string> => ({
+  state: 'reported',
+  source: { name: row.sourceName, url: row.url, readAt: row.readAt },
+  value: row.value,
+});
+
+function compare(
+  cycle: FundingCycle,
+  metric: string,
+  primary: Comparison['primary'],
+  groupReports: boolean,
+): Comparison {
+  const reports = cycle.reportedFigures
+    .filter((row) => row.mark === 'reported' && row.metric === metric)
+    .map((row) => {
+      let difference: string | number | null = null;
+      if ('value' in primary && typeof row.value === 'number') {
+        if (typeof primary.value === 'number')
+          difference = Math.abs(primary.value - row.value);
+        else {
+          const report = adaToLovelace(row.value);
+          if (report !== null) {
+            const delta = BigInt(primary.value) - report;
+            difference = (delta < 0n ? -delta : delta).toString();
+          }
+        }
+      }
+      return { figure: fromReport(row), difference };
+    });
+  const absent = groupReports
+    ? 'no figure from the group'
+    : 'group does not report';
+  return {
+    metric,
+    primary,
+    reports,
+    reportState: reports.length ? 'reported' : absent,
+  };
+}
+
+function countFrom(
+  cycle: FundingCycle,
+  evidence: { count: number; source: string },
+): AvailableFigure<number> | undefined {
+  if (evidence.source === 'koios') return measured(evidence.count);
+  const source = cycle.sources.find((row) => row.key === evidence.source);
+  return source
+    ? {
+        state: 'reported',
+        source: {
+          name: source.label,
+          url: source.url,
+          readAt: chainSnapshot.readAt,
+        },
+        value: evidence.count,
+      }
+    : undefined;
+}
+
+function staticSeries(
+  cycle: FundingCycle,
+  evidence: Evidence,
+): Partial<CycleSeries> {
+  const series: Partial<CycleSeries> = {};
+  const counts = new Map(evidence.steps?.map((step) => [step.key, step]));
+  const steps = cycle.steps.flatMap(({ key }) => {
+    const evidence = counts.get(key);
+    const count = evidence && countFrom(cycle, evidence);
+    return count ? [{ key, count }] : [];
+  });
+  if (steps.length) series.steps = steps;
+  if (evidence.treasury)
+    series.returnedToTreasury = measured(
+      evidence.treasury,
+      transactionSnapshot,
+    );
+  if (evidence.monthly?.length)
+    series.withdrawalsByMonth = measured(evidence.monthly, transactionSnapshot);
+  if (evidence.byScope?.length)
+    series.byScope = measured(evidence.byScope, transactionSnapshot);
+  if (evidence.releases?.length)
+    series.releases = measured(evidence.releases, contractSnapshot);
+  if (evidence.plannedSplit?.length)
+    series.plannedSplit = {
+      state: 'reported',
+      source: primeProposal,
+      value: evidence.plannedSplit,
+    };
+  return series;
+}
+
+const stepDeadline = z.iso.datetime();
+
+function openSummary(
+  base: CycleSummaryBase,
+  cycle: FundingCycle,
+): CycleSummary {
+  const report = (metric: string) => {
+    const row = cycle.reportedFigures.find(
+      (figure) => figure.metric === metric && figure.mark === 'reported',
+    );
+    return row ? fromReport(row) : undefined;
+  };
+  const count = (metric: string): CycleFigure<number> => {
+    const row = report(metric);
+    return row &&
+      typeof row.value === 'number' &&
+      Number.isSafeInteger(row.value) &&
+      row.value >= 0
+      ? { ...row, value: row.value }
+      : notImported('No current count has been imported.');
+  };
+  const money = (metric: string): CycleFigure<string> => {
+    const row = report(metric);
+    const value =
+      row && typeof row.value === 'number' ? adaToLovelace(row.value) : null;
+    return row && value !== null
+      ? { ...row, value: value.toString() }
+      : notImported('No current amount has been imported.');
+  };
+  const requested = money('requested_ada');
+  const step = report('current_step');
+  const end = report('current_step_ends_at');
+  const currentStep: CycleFigure<{ key: string; endsAt: string }> =
+    step &&
+    end &&
+    typeof step.value === 'string' &&
+    typeof end.value === 'string' &&
+    cycle.steps.some(({ key }) => key === step.value) &&
+    step.source.url === end.source.url &&
+    step.source.readAt === end.source.readAt &&
+    stepDeadline.safeParse(end.value).success
+      ? { ...step, value: { key: step.value, endsAt: end.value } }
+      : notImported('No current step with a deadline has been imported.');
+  const threshold = cycle.pollThreshold;
+  const above = count('above_threshold_count');
+  return {
+    ...base,
+    kind: 'open-per-proposal',
+    cards: {
+      submissions: { count: count('submitted_count'), requested },
+      currentStep,
+      poll:
+        threshold && 'value' in above
+          ? {
+              ...above,
+              value: {
+                aboveThreshold: above.value,
+                threshold: threshold.percent,
+                comparison: threshold.comparison,
+              },
+            }
+          : notImported(
+              'No current result has been imported for this cycle’s poll threshold.',
+            ),
+      requestLimit: { requested, limit: money('budget_limit_ada') },
+    },
+  };
+}
+
+@Injectable()
+export class CycleSummaryService {
+  private readonly logger = new Logger(CycleSummaryService.name);
+
+  constructor(
+    private readonly groups: FundingGroupsService,
+    @Inject(VENDOR_CONTRACT_READER)
+    private readonly vendor: VendorContractReader,
+    @Inject(MANDATE_TALLY_READER) private readonly tally: MandateTallyReader,
+  ) {}
+
+  async read(groupSlug: string, cycleSlug: string): Promise<CycleSummary> {
+    const { group, cycle } = await this.groups.findCycle(groupSlug, cycleSlug);
+    const base: CycleSummaryBase = {
+      group: group.slug,
+      cycle: cycle.slug,
+      bySource: [],
+      series: {},
+    };
+    if (
+      group.fundingModel === 'per-proposal' &&
+      (cycle.state === 'open' || cycle.state === 'not-started')
+    )
+      return openSummary(base, cycle);
+
+    const evidence = evidenceFor(group.slug, cycle.slug) ?? {};
+    base.series = staticSeries(cycle, evidence);
+    const returns =
+      base.series.returnedToTreasury ??
+      notImported(
+        evidence.treasuryUnknown ??
+          'No scoped treasury scan has been imported.',
+        evidence.treasuryUnknown ? transactionSnapshot : null,
+      );
+
+    if (group.fundingModel === 'lump-sum') {
+      const cards = await this.lumpSum(base, group, cycle, evidence);
+      return {
+        ...base,
+        kind: 'lump-sum',
+        cards: { ...cards, returnedToTreasury: returns },
+      };
+    }
+
+    const recorded = evidence.closed;
+    const unknown = notImported(
+      'No cycle governance measurements have been imported.',
+    );
+    const linked = recorded ? measured(recorded.linked) : unknown;
+    const submitted =
+      (recorded?.submitted && countFrom(cycle, recorded.submitted)) ??
+      notImported('No complete submission count has been imported.');
+    const awarded = recorded ? measured(recorded.awarded) : unknown;
+    if (
+      'value' in linked &&
+      'value' in submitted &&
+      submitted.value >= linked.value
+    ) {
+      base.series.onChain = {
+        ...submitted,
+        value: {
+          linked: linked.value,
+          notLinked: submitted.value - linked.value,
+        },
+      };
+    }
+    const payment = await this.readPayments(group.slug, cycle.slug, awarded);
+    if ('value' in awarded && 'value' in payment.distribution) {
+      base.series.awardedAndDistributed = [
+        {
+          round: cycle.slug,
+          amounts: measured(
+            {
+              awarded: awarded.value,
+              distributed: payment.distribution.value.paid,
+            },
+            payment.distribution.source,
+          ),
+        },
+      ];
+    }
+    if (payment.withdrawalsByMonth?.value.length)
+      base.series.withdrawalsByMonth = payment.withdrawalsByMonth;
+    const paid =
+      'value' in payment.distribution
+        ? { ...payment.distribution, value: payment.distribution.value.paid }
+        : payment.distribution;
+    const groupReports = reportsAnything(group, cycle);
+    base.bySource = [
+      compare(cycle, 'awarded_ada', awarded, groupReports),
+      compare(cycle, 'distributed_ada', paid, groupReports),
+      compare(
+        cycle,
+        'returned_ada',
+        'value' in returns
+          ? { ...returns, value: returns.value.amount }
+          : returns,
+        groupReports,
+      ),
+    ];
+    return {
+      ...base,
+      kind: 'closed-per-proposal',
+      cards: {
+        reachedChain: { linked, submitted },
+        governanceOutcome: recorded ? measured(recorded.governance) : unknown,
+        awardedAndDistributed: {
+          awarded,
+          distribution: payment.distribution,
+          paid,
+        },
+        returnedToTreasury: returns,
+      },
+    };
+  }
+
+  private async readPayments(
+    group: string,
+    cycle: string,
+    awarded: CycleFigure<string>,
+  ) {
+    if (!('value' in awarded))
+      return {
+        distribution: notImported(
+          'The enacted withdrawal total has not been imported.',
+        ),
+      };
+    try {
+      const figures = await this.vendor.read(group, cycle, awarded.value);
+      if (!('value' in figures.distribution))
+        return { distribution: figures.distribution };
+      const { paid, scheduled, paused, cancelled, unmatched } =
+        figures.distribution.value;
+      const parts = [paid, scheduled, paused, cancelled, unmatched];
+      if (
+        parts.some((part) => !/^\d+$/.test(part)) ||
+        parts.reduce((total, part) => total + BigInt(part), 0n) !==
+          BigInt(awarded.value)
+      ) {
+        throw new Error('Inconsistent award distribution');
+      }
+      return figures;
+    } catch (error) {
+      this.logger.warn(
+        `Cycle vendor contract figures could not be read for ${group}/${cycle}: ${reasonOf(error)}`,
+      );
+      return {
+        distribution: failed(
+          'Cycle vendor contract figures could not be read.',
+        ),
+      };
+    }
+  }
+
+  private async lumpSum(
+    base: CycleSummaryBase,
+    group: FundingGroup,
+    cycle: FundingCycle,
+    evidence: Evidence,
+  ) {
+    const snapshot = evidence.lump;
+    const unknown = notImported('No figure has been imported for this cycle.');
+    const mandate =
+      snapshot && snapshot.actionId === cycle.mandateActionId
+        ? snapshot
+        : undefined;
+    const received = mandate ? measured(mandate.received) : unknown;
+    const action = mandate
+      ? measured({ id: mandate.actionId, enactedOn: mandate.enactedOn })
+      : unknown;
+    const vote = cycle.mandateActionId
+      ? await this.readTally(cycle.mandateActionId)
+      : unknown;
+    const notPublishedByGroup = snapshot?.recipientFiguresUnpublished
+      ? notPublished(
+          'Recipient awards and payments are not published.',
+          primeProposal,
+        )
+      : unknown;
+    const made =
+      snapshot?.awards === undefined
+        ? notPublishedByGroup
+        : measured(snapshot.awards, transactionSnapshot);
+    const applications =
+      snapshot?.applications === undefined
+        ? notPublishedByGroup
+        : (countFrom(cycle, snapshot.applications) ?? unknown);
+    const distributed =
+      snapshot?.distributed === undefined
+        ? notPublishedByGroup
+        : measured(snapshot.distributed, transactionSnapshot);
+    const releasedToProgramme =
+      snapshot?.released === undefined
+        ? unknown
+        : measured(snapshot.released, contractSnapshot);
+    if ('value' in distributed && 'value' in made) {
+      // The registered round's award and distribution are the same transaction.
+      base.series.awardedAndDistributed = [
+        {
+          round: cycle.slug,
+          amounts: {
+            ...distributed,
+            value: {
+              awarded: distributed.value,
+              distributed: distributed.value,
+            },
+          },
+        },
+      ];
+    }
+    const groupReports = reportsAnything(group, cycle);
+    const returns = base.series.returnedToTreasury;
+    base.bySource = [
+      compare(cycle, 'lump_sum_ada', received, groupReports),
+      compare(cycle, 'awards_count', made, groupReports),
+      compare(cycle, 'distributed_ada', distributed, groupReports),
+      compare(
+        cycle,
+        'returned_ada',
+        returns ? { ...returns, value: returns.value.amount } : unknown,
+        groupReports,
+      ),
+    ];
+    return {
+      lumpSum: { received, action, vote },
+      awards: { made, applications },
+      distribution: { distributed, received, releasedToProgramme },
+    };
+  }
+
+  private async readTally(id: string): Promise<CycleFigure<GovernanceTally>> {
+    try {
+      const tally = await this.tally(id);
+      if (!tally)
+        return notImported('The mandate action tally has not been indexed.');
+      const {
+        votingBodies,
+        securityRelevant,
+        bootstrapPhase,
+        tallyState,
+        evaluationEpoch,
+        tallies,
+      } = tally;
+      const value: GovernanceTally = {
+        votingBodies,
+        securityRelevant,
+        bootstrapPhase,
+        tallyState,
+        evaluationEpoch,
+        tallies,
+      };
+      return measured(value, {
+        name: '1694.io governance action tally',
+        url: `/proposals/${encodeURIComponent(id)}`,
+        readAt: new Date().toISOString().slice(0, 10),
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Cycle mandate tally could not be read for ${id}: ${reasonOf(error)}`,
+      );
+      return failed('Cycle mandate tally could not be read.');
+    }
+  }
+}

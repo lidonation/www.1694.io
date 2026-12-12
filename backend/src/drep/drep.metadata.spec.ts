@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Observable, of } from 'rxjs';
@@ -6,8 +7,8 @@ import { DrepService } from './drep.service';
 
 describe('DRep metadata upload', () => {
   it('sends the metadata bytes to IPFS as one multipart file', async () => {
-    const post = jest
-      .fn<Observable<unknown>, [string, unknown?]>()
+    const post = vi
+      .fn<(url: string, data?: unknown) => Observable<unknown>>()
       .mockReturnValue(
         of({ data: [{ cid: 'bafy', name: 'attachment', size: 9 }] }),
       );

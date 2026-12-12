@@ -1,15 +1,15 @@
 'use client';
-import { urls } from '@/constants';
+import { DateValue } from '@/components/formatting/Values';
+import { GovernanceLinks } from '@/components/ui/ExternalLink';
 import { useGetProposalsQuery } from '@/hooks/useGetProposalByHashQuery';
 import { useEpochParamsQuery } from '@/hooks/useEpochParamsQuery';
 import { useWallet } from '@/context/globalContext';
-import {
-  getLifecycleStatus,
-  getThresholdsForType,
-} from '@/lib/governanceThresholds';
+import { getLifecycleStatus } from '@/lib/governanceThresholds';
+import { referenceType } from '@/lib/governanceReference';
+import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
+import { useGovernanceTallyQuery } from '@/hooks/useGovernanceTallyQuery';
 import GovernanceMetaRow from '@/components/atoms/GovernanceMetaRow';
-import Link from 'next/link';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 
 const TYPE_CONFIG: Record<
   string,
@@ -84,25 +84,19 @@ const DrepGovActionSubmitCard = ({
   hash?: string;
   item?: any;
 }) => {
-  const [cardData, setCardData] = useState(item);
-  const [actionType, setActionType] = useState(actionTypeParam);
-
   const { Proposals, isProposalsLoading } = useGetProposalsQuery({
     hashQueryString: hash,
   });
   const { epochParams } = useEpochParamsQuery();
   const { latestEpoch } = useWallet();
 
-  useEffect(() => {
-    if (Proposals?.[0]) {
-      setCardData(Proposals[0]);
-      setActionType(
-        Proposals[0].governanceType ||
-          Proposals[0].description?.tag?.toLowerCase() ||
-          '',
-      );
-    }
-  }, [Proposals]);
+  const fetchedProposal = Proposals?.[0];
+  const cardData = fetchedProposal ?? item;
+  const actionType = fetchedProposal
+    ? fetchedProposal.governanceType ||
+      fetchedProposal.description?.tag?.toLowerCase() ||
+      ''
+    : actionTypeParam;
 
   const typeCfg = getTypeConfig(actionType);
 
@@ -117,10 +111,7 @@ const DrepGovActionSubmitCard = ({
     latestEpoch,
   );
 
-  const thresholds = getThresholdsForType(
-    cardData?.governanceType || actionType,
-    epochParams,
-  );
+  const { data: tally } = useGovernanceTallyQuery(fetchedProposal?.id);
 
   if (isProposalsLoading) return <SkeletonLoader />;
   if (!cardData) return <NotFoundState />;
@@ -145,7 +136,7 @@ const DrepGovActionSubmitCard = ({
         )}
         {date && (
           <p className="text-[10px] text-gray-400">
-            {new Date(date).toLocaleDateString('en-GB')}
+            <DateValue value={date} />
           </p>
         )}
       </div>
@@ -155,22 +146,26 @@ const DrepGovActionSubmitCard = ({
         {typeCfg?.label || actionType || 'Governance Action'}
       </p>
 
-      {/* Lifecycle badge + thresholds + expiration */}
       <GovernanceMetaRow
         status={lifecycleStatus}
-        thresholds={thresholds}
         expirationEpoch={cardData?.expirationEpoch ?? null}
         govActionLifetime={epochParams?.gov_action_lifetime ?? null}
       />
 
+      <GovernanceTallyRows
+        tally={tally}
+        infoAction={
+          referenceType(cardData?.governanceType || actionType) ===
+          'info_action'
+        }
+      />
+
       {/* Footer link */}
-      <Link
-        href={`${urls.govToolUrl}/governance_actions/${hash || cardData?.txHash}#0`}
-        target="_blank"
-        className="text-primary-300 hover:text-primary-400 mt-1 text-[11px] font-medium hover:underline"
-      >
-        View on GovTool →
-      </Link>
+      <GovernanceLinks
+        id={{ id: hash || cardData?.txHash || '', index: 0 }}
+        title={cardData?.title}
+        single
+      />
     </div>
   );
 };

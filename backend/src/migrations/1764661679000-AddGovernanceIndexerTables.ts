@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddGovernanceIndexerTables1764661679000
-  implements MigrationInterface
-{
+export class AddGovernanceIndexerTables1764661679000 implements MigrationInterface {
   name = 'AddGovernanceIndexerTables1764661679000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

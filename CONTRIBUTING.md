@@ -19,6 +19,11 @@ This document contains guidelines to help you get started and how to make sure y
 >   `main` is what the production pipeline (`production` job in
 >   `.gitlab-ci.yml`) deploys to www.1694.io — it is promoted by maintainers,
 >   never committed to directly.
+> - **Which branch to start from:** all new `release/2.0.0` work branches from
+>   `release/2.0.0` and merges back into it. Fixes for the currently live site
+>   target `dev`. `dev` is the Preview site; `main` is mainnet, the production
+>   site, so a fix merged into `dev` reaches production only when `dev` is
+>   promoted to `main`.
 > - **Issues / tickets:** use the
 >   [GitLab issues](https://git.2lovelaces.io/voltaire/www.1694.io/-/issues),
 >   not GitHub issues.
@@ -45,7 +50,7 @@ This document contains guidelines to help you get started and how to make sure y
     - [Branch Naming](#branch-naming)
     - [Commit Messages](#commit-messages)
       - [Rationale](#rationale)
-    - [Merge Commit MRs and Rebase Branches on top of Main](#merge-commit-mrs-and-rebase-branches-on-top-of-main)
+    - [Merge Commit MRs and Rebase Branches on top of the Branch You Started From](#merge-commit-mrs-and-rebase-branches-on-top-of-the-branch-you-started-from)
       - [Rationale](#rationale-1)
     - [Versioning](#versioning)
     - [Changelog](#changelog)
@@ -126,8 +131,9 @@ Once it's filed:
 New here? Start with the [README](./README.md) (Getting started / Running
 locally) to get the stack running in Docker, then pick a ticket from the
 GitLab issue tracker, create a [well-named branch](#branch-naming) from
-`dev`, and open a merge request back into `dev` (see
-[Developer workflow](#developer-workflow)).
+the branch the work belongs to (`release/2.0.0` for new `release/2.0.0` work,
+`dev` for a fix to the currently live site), and open a merge request back
+into that same branch (see [Developer workflow](#developer-workflow)).
 
 ## Working Conventions
 
@@ -185,22 +191,23 @@ There is plenty to say on this topic, but broadly the guidelines in [this post](
 Git commit messages are our only source of why something was changed the way it was changed.
 So we better make the readable, concise and detailed (when required).
 
-### Merge Commit MRs and Rebase Branches on top of Main
+### Merge Commit MRs and Rebase Branches on top of the Branch You Started From
 
 When closing branches / MRs use merge commits, so we have a history of MRs also in the git history.
-Do not merge main into side branches, instead rebase them on top of main.
-Try to keep branches up-to-date with main (not strict requirement though).
-Once merged to main, please delete the branch.
+Do not merge the branch you started from (`dev` or `release/2.0.0`) into side branches, instead rebase them on top of it.
+Try to keep branches up-to-date with the branch they started from (not strict requirement though).
+Once merged, please delete the branch.
 
 **Tip:** In GitLab, use the MR's Merge button (merge commit) to merge.
 If a branch is outdated, rebase it onto the target branch locally
-(`git pull --rebase origin dev`) and force-push your branch — do not merge
+(`git pull --rebase origin dev`, or `origin release/2.0.0` for
+`release/2.0.0` work) and force-push your branch — do not merge
 the target branch into your feature branch.
 
 #### Rationale
 
-Keeping branches ahead of main not only make the git history a lot nicer to process, it also makes conflict resolutions easier.
-Merging main into a branch repeatedly is a good recipe to introduce invalid conflict resolutions and loose track of the actual changes brought by a the branch.
+Keeping branches ahead of the branch they started from not only make the git history a lot nicer to process, it also makes conflict resolutions easier.
+Merging that branch into a side branch repeatedly is a good recipe to introduce invalid conflict resolutions and loose track of the actual changes brought by a the branch.
 
 ### Versioning 
 
@@ -217,15 +224,15 @@ During development, on every PR;
 
 #### React
 
-Please see [React Style Guide](./docs/style-guides/react/).
+Please see React Style Guide.
 
 #### CSS in Javascript
 
-Please see [CSS in Javascript Style Guide](./docs/style-guides/css-in-js/).
+Please see CSS in Javascript Style Guide.
 
 #### CSS / SASS
 
-Please see [CSS / SASS Style Guide](./docs/style-guides/css-sass/).
+Please see CSS / SASS Style Guide.
 
 #### Haskell
 
@@ -238,32 +245,38 @@ TODO
 <!-- CHANGE TO HOW THE PROJECT NEEDS -->
 
 - Choose ticket/issue to work on from the project, move ticket from `todo` to `in progress`.
-- Create [well named](#branch-naming) branch from `dev`, add changes, then make a merge request back to the `dev` branch.
+- Create a [well named](#branch-naming) branch from the branch the work belongs to, add changes, then make a merge request back to that same branch: all new `release/2.0.0` work branches from `release/2.0.0` and merges back into it; fixes for the currently live site branch from `dev` and target `dev`.
 - If the changes are not ready for review then feel free to create a draft PR, and link this to the ticket/issue.
 - Developers should review each other's merge requests.
-- Unit tests are run on each merge request to `dev`.
-- Once tests pass and peer review is done the branch can be merged into `dev` by author and then deployed to the dev environment (manually for now).
+- Frontend formatting, lint, application/Cypress type checks and Vitest tests run in `test_frontend` for merge requests targeting `release/2.0.0` or `dev` and pushes to those branches, once the job definition is present there. See [frontend checks](frontend/README.md#running-tests). Lint warnings are non-blocking; errors fail. Backend and queue checks remain in `test_cardano_quota`.
+- For the same target branches and events, `ui-chrome-tests` builds the frontend and runs the non-quarantined production Chrome suite. See [browser test commands and quarantine](frontend/README.md#production-browser-tests-ci-job-ui-chrome-tests). Both job definitions are delivered to `release/2.0.0` first; `dev` needs separate branch-compatible ports. The project's "Pipelines must succeed" setting remains off: read failed jobs before merging; they do not enforce a merge block.
+- Once tests pass and peer review is done the branch can be merged into its target branch by author. `dev` is the Preview site and `main` is mainnet, the production site: a fix merged into `dev` is deployed to Preview (manually for now) and reaches production only when `dev` is promoted to `main`.
 - The ticket status can then be moved ticket to `in QA` making sure that the MR/branch has been added to the ticket/issue as a comment.
 
 ### QA Workflow
 
+> The long-lived branches are `dev` (the Preview site), `main` (mainnet, the
+> production site) and `release/2.0.0` (all new 2.0 work branches from it and
+> merges back into it). There is no `test` or `staging` branch or environment:
+> QA and the PO both check on the Preview site. `staging` below is a ticket
+> status only.
+
 - Choose ticket from `in QA`.
-- Merge in the ticket's changes from `dev` branch into `test` branch.
-- Deploy to test environment (manually for now).
-- The QA tests the deployed test environment against the ticket.
-- If QA agrees that the code is good, they can make a MR from `test` branch to `staging` branch where end-to-end and performance tests are run.
-- If tests pass, then QA or tech lead can merge and deploy to staging environment (manually for now).
-- Moving ticket to `staging` status this ready for PO check.
+- Check that the ticket's changes are merged into `dev` (a fix to the currently live site).
+- Deploy `dev` to the Preview site (manually for now).
+- The QA tests the Preview site against the ticket.
+- If QA agrees that the code is good, end-to-end and performance tests are run against the Preview site.
+- If tests pass, QA moves the ticket to `staging` status: it is ready for PO check.
   
 ### PO Workflow
 
 - Choose ticket from `staging` status.
-- Compare the deployment on staging environment to the contents of the ticket.
-- If the deployment has been satisfied via the staging environment, PO comments on the ticket to be included in next release.
+- Compare the deployment on the Preview site to the contents of the ticket.
+- If the deployment has been satisfied via the Preview site, PO comments on the ticket to be included in next release.
 
 ### Tech Lead Workflow
 
 - Bundle the staging status tickets together into a new tag.
-- Merge `staging` branch into the `main` branch.
-- Deploy tagged build to `beta` environment.
+- Merge the `dev` branch into the `main` branch (`main` is promoted, never committed to directly).
+- Deploy tagged build to production (mainnet).
 - Move tickets from staging status to done status.

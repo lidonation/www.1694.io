@@ -1,3 +1,7 @@
+import type { ImpactContext, ImpactPeriod } from './voter-impact';
+import type { GovernanceTally } from './governance-tally';
+import type { CurrentDelegation, DRepProfileMetrics } from './profile-api';
+export type { DRepParticipation } from './profile-api';
 import { AuthMethod } from './auth';
 
 export type currentDelegation = {
@@ -8,54 +12,78 @@ export type currentDelegation = {
 } | null;
 
 export type Delegator = {
-  stakeAddress: string | null;
-  delegationEpoch: number | null;
-  votingPower: number | null;
+  stakeAddress: string;
+  /** ADA at the `stakeEpoch` snapshot, as an exact decimal string. */
+  votingPower: string;
+  delegationEpoch: number;
+  txHash: string;
 };
 
+/** One gateway page of a DRep's current delegators, newest or oldest delegation first. */
 export type Delegators = {
   data: Delegator[];
-  totalItems: number;
-  currentPage: number;
-  itemsPerPage: number;
-  totalPages: number;
+  stakeEpoch: number;
+  nextCursor: string | null;
+  updatedAt: string;
+  epoch: number;
+  currentEpoch: number | null;
 };
 
-export type GovAction = {
+export type GovAction = Partial<GovernanceTally> & {
   gov_action_proposal_id: string | null;
-  gov_action_proposal_index: string | null;
+  gov_action_proposal_index: string | number | null;
   type: string | null;
   governance_type: string | null;
   description: {
-    tag: string;
-    contents: string | null;
+    tag: string | null;
+    contents?: string | null;
   } | null;
   vote: string | null;
   url: string | null;
-  metadata: string | null;
+  metadata: string | Record<string, unknown> | null;
   epoch_no: number | null;
   time_voted: string | null;
   vote_tx_hash: string | null;
   drep_id: string | null;
   view: string | null;
-  vote_rationale: string | null;
+  vote_rationale?: string | null;
   enacted_epoch: number | null;
   expiration_epoch: number | null;
   ratified_epoch: number | null;
   dropped_epoch: number | null;
   expired_epoch: number | null;
-  drep_yes_count?: number;
-  drep_no_count?: number;
-  drep_abstain_count?: number;
-  drep_yes_stake?: number;
-  drep_no_stake?: number;
-  drep_abstain_stake?: number;
   txHash?: string;
   tx_hash?: string;
 };
 
-export type VoterGovActions = {
-  data: GovAction[];
+export type VoterGovActions = ImpactContext & {
+  data: Array<
+    Omit<
+      GovAction,
+      | 'gov_action_proposal_index'
+      | 'metadata'
+      | 'description'
+      | 'vote_rationale'
+    > & {
+      gov_action_proposal_index: number;
+      metadata: Record<string, unknown> | null;
+      description: { tag: string | null };
+      proposal_tx_hash: string;
+      proposal: {
+        title: string | null;
+        abstract: string | null;
+        rationale: string | null;
+        type: string | null;
+        txHash: string;
+      };
+      row_kind: 'cast' | 'counted';
+      voter: string | null;
+      counted_epoch: number | null;
+      drep_name: string | null;
+      delegation_period: ImpactPeriod | null;
+      vote_rationale?: never;
+    }
+  >;
   totalItems: number;
   currentPage: number;
   itemsPerPage: number;
@@ -74,6 +102,7 @@ export type ClaimedProfile = {
 };
 
 export type SingleDRep = {
+  profile_metrics?: DRepProfileMetrics;
   drep_deletedAt?: string | null;
   drep_id?: number | null;
   drep_createdAt?: string | null;
@@ -123,12 +152,6 @@ export type SingleDRep = {
   metadata?: any | null;
 };
 
-export type DRepStats = {
-  delegators: number;
-  votes: number;
-  votingPower: number;
-};
-
 export type DelegationData = {
   stake_address: string;
   target_drep: string;
@@ -147,11 +170,23 @@ export type DelegationData = {
   added_power: boolean;
 };
 export interface VoterData {
+  history_available?: boolean;
   address: string;
-  total_stake: number;
-  drep_id: string;
+  total_stake: number | null;
+  drep_id: string | null;
+  current_delegation: CurrentDelegation;
   stake_address: string;
-  delegationHistory: any[];
+  delegationHistory: {
+    drep_id?: string;
+    drep_name?: string;
+    is_current: boolean;
+    has_script?: boolean;
+    chain_id?: string;
+    tx_hash?: string;
+    timestamp?: string;
+    delegation_epoch?: number;
+    event_id?: string;
+  }[];
   isDelegated: boolean;
 }
 export interface BlockfrostUTXO {
@@ -175,10 +210,4 @@ export interface CxProposalsMetrics {
   funded_proposals: number;
   completed_proposals: number;
   outstanding_proposals: number;
-}
-
-export interface DRepParticipation {
-  participation: number;
-  total_actions: number;
-  non_participation: number;
 }

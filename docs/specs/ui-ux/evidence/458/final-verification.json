@@ -1,0 +1,22 @@
+{
+  "fileId": "567e025f-9099-812e-8008-f346ae1e37b3",
+  "finalWriteReadbackRevision": 3089,
+  "afterFinalPeriodRenderRevision": 3089,
+  "verifiedAt": "2026-11-30T21:35:34.099482+00:00",
+  "originalComponentAttributesCompared": 64311,
+  "componentAttributeKeys": [
+    "componentFile",
+    "componentId",
+    "componentRoot",
+    "interactions",
+    "shapeRef"
+  ],
+  "allOriginalComponentAttributesPreserved": true,
+  "nativeVisibleTextBlocks": 15798,
+  "contrastSpans": 16638,
+  "nativeRenderCoverage": {
+    "3085": 104,
+    "3089": 6
+  },
+  "note": "Final six period renders plus exact unchanged full-object proofs for104 retained3085 renders."
+}

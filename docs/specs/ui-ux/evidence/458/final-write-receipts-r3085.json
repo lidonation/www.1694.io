@@ -1,0 +1,51 @@
+[
+  {
+    "id": "10749186-2a8b-5c74-860c-24a3c8d3a4a5",
+    "name": "Impact: your own page \u2014 768 \u2014 light",
+    "fromRevision": 3078,
+    "toRevision": 3079,
+    "changes": 526
+  },
+  {
+    "id": "38a4a697-9f48-5b23-863f-6f91e8af0a6b",
+    "name": "Impact: explanation open \u2014 768 \u2014 light",
+    "fromRevision": 3079,
+    "toRevision": 3080,
+    "changes": 522
+  },
+  {
+    "id": "d2e388b8-ecd1-5c58-a07f-0ea8d44c6a31",
+    "name": "Impact: stale data \u2014 768 \u2014 light",
+    "fromRevision": 3080,
+    "toRevision": 3081,
+    "changes": 532
+  },
+  {
+    "id": "c6957119-1c8f-50fb-bc03-118729702c6b",
+    "name": "Impact: reference missing \u2014 768 \u2014 light",
+    "fromRevision": 3081,
+    "toRevision": 3082,
+    "changes": 528
+  },
+  {
+    "id": "97064c99-e4c2-5617-82c2-b6099c26d3b7",
+    "name": "Impact \u2014 768 \u2014 dark",
+    "fromRevision": 3082,
+    "toRevision": 3083,
+    "changes": 522
+  },
+  {
+    "id": "c03b0625-6dd7-505c-a5af-e4f3d7829dbd",
+    "name": "Impact: period unconfirmed \u2014 768 \u2014 dark",
+    "fromRevision": 3083,
+    "toRevision": 3084,
+    "changes": 524
+  },
+  {
+    "id": "031f1be1-3b1c-5d3d-84a6-d50a90c206eb",
+    "name": "Impact: page past end \u2014 768 \u2014 dark",
+    "fromRevision": 3084,
+    "toRevision": 3085,
+    "changes": 525
+  }
+]

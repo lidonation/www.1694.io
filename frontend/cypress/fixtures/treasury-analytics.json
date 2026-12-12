@@ -1,0 +1,328 @@
+{
+  "network": "mainnet",
+  "chainEpoch": 671,
+  "period": {
+    "from": 670,
+    "to": 671,
+    "requestedTo": 671,
+    "clamped": false,
+    "horizonSource": "chain"
+  },
+  "pots": {
+    "status": "complete",
+    "source": {
+      "name": "Chain archive",
+      "latestEpoch": 671,
+      "readAt": "2026-12-02T12:00:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 209,
+    "reasons": [],
+    "data": [
+      {
+        "epoch": 670,
+        "balance": "10000000000000001",
+        "reserves": "9000000",
+        "fees": "2000000",
+        "depositsStake": "3000000",
+        "depositsDrep": "4000000",
+        "depositsProposal": "5000000"
+      },
+      {
+        "epoch": 671,
+        "balance": "20000000000000001",
+        "reserves": "9000000",
+        "fees": "2000000",
+        "depositsStake": "3000000",
+        "depositsDrep": "4000000",
+        "depositsProposal": "5000000"
+      }
+    ]
+  },
+  "income": {
+    "status": "complete",
+    "source": {
+      "name": "Chain archive",
+      "latestEpoch": 671,
+      "readAt": "2026-12-02T12:00:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 209,
+    "reasons": [],
+    "data": [
+      {
+        "epoch": 670,
+        "fromFees": "2000000",
+        "fromReserves": "3000000",
+        "derived": true,
+        "donations": "4000000",
+        "potTransfers": "0",
+        "complete": true
+      },
+      {
+        "epoch": 671,
+        "fromFees": "2000000",
+        "fromReserves": "3000000",
+        "derived": true,
+        "donations": "0",
+        "potTransfers": "0",
+        "complete": true
+      }
+    ]
+  },
+  "donations": {
+    "status": "complete",
+    "source": {
+      "name": "Chain archive",
+      "latestEpoch": 671,
+      "readAt": "2026-12-02T12:00:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 209,
+    "reasons": [],
+    "data": {
+      "series": [
+        {
+          "epoch": 670,
+          "amount": "4000000"
+        },
+        {
+          "epoch": 671,
+          "amount": "0"
+        }
+      ],
+      "rows": [
+        {
+          "epoch": 670,
+          "reference": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+          "transaction": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "amount": "1000000",
+          "occurredAt": "2026-12-01T12:00:00Z",
+          "payingAddresses": null,
+          "kind": "deposit_not_returned",
+          "depositKind": "proposal_deposit",
+          "wallets": []
+        },
+        {
+          "epoch": 670,
+          "reference": "named-wallets",
+          "transaction": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "amount": "1000000",
+          "occurredAt": "2026-12-01T12:00:00Z",
+          "payingAddresses": null,
+          "kind": "donation",
+          "depositKind": null,
+          "wallets": [
+            {
+              "address": "addr_test1qpaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag0k08",
+              "stakeAddress": "stake_test_named",
+              "additionalAddressCount": 0,
+              "name": {
+                "text": "Jumuiya ya Wamiliki wa Ada wa Afrika Mashariki na Kati kwa Utawala Bora wa Cardano",
+                "kind": "entity",
+                "href": "/entities/baobab",
+                "method": "signed_message",
+                "provedAt": "2026-11-19T12:00:00Z",
+                "lastConfirmed": false
+              },
+              "cannotCarryName": null
+            },
+            {
+              "address": "addr_test1qpbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbz9rg2",
+              "stakeAddress": "stake_test_unnamed",
+              "additionalAddressCount": 2,
+              "name": null,
+              "cannotCarryName": null
+            }
+          ]
+        },
+        {
+          "epoch": 670,
+          "reference": "old-proof",
+          "transaction": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "amount": "1000000",
+          "occurredAt": "2026-12-01T12:00:00Z",
+          "payingAddresses": null,
+          "kind": "donation",
+          "depositKind": null,
+          "wallets": [
+            {
+              "address": "addr_test_old",
+              "stakeAddress": "stake_test_old",
+              "additionalAddressCount": 0,
+              "name": {
+                "text": "Mwangaza Governance",
+                "kind": "drep",
+                "href": "/dreps/drep1example",
+                "method": "signed_message_offline",
+                "provedAt": "2025-10-24T00:00:00Z",
+                "lastConfirmed": true
+              },
+              "cannotCarryName": null
+            }
+          ]
+        },
+        {
+          "epoch": 670,
+          "reference": "cannot-name",
+          "transaction": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "amount": "1000000",
+          "occurredAt": "2026-12-01T12:00:00Z",
+          "payingAddresses": null,
+          "kind": "donation",
+          "depositKind": null,
+          "wallets": [
+            {
+              "address": "addr_test_script",
+              "stakeAddress": "stake_test_script",
+              "additionalAddressCount": 0,
+              "name": null,
+              "cannotCarryName": "script"
+            },
+            {
+              "address": "addr_test_no_stake",
+              "stakeAddress": null,
+              "additionalAddressCount": 0,
+              "name": null,
+              "cannotCarryName": "no_stake_key"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "out": {
+    "status": "complete",
+    "source": {
+      "name": "Chain archive",
+      "latestEpoch": 671,
+      "readAt": "2026-12-02T12:00:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 209,
+    "reasons": [],
+    "data": [
+      {
+        "epoch": 670,
+        "paid": "1000000",
+        "unpaid": "1000000",
+        "legacyTreasuryRewards": "0",
+        "enacted": {
+          "amount": "2000000",
+          "count": 1
+        }
+      },
+      {
+        "epoch": 671,
+        "paid": "1000000",
+        "unpaid": "1000000",
+        "legacyTreasuryRewards": "0",
+        "enacted": {
+          "amount": "2000000",
+          "count": 1
+        }
+      }
+    ]
+  },
+  "withdrawals": {
+    "status": "complete",
+    "source": {
+      "name": "Governance actions",
+      "latestEpoch": 671,
+      "readAt": "2026-12-02T12:00:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 209,
+    "reasons": [],
+    "data": {
+      "series": [
+        {
+          "epoch": 670,
+          "amount": "2000000",
+          "count": 1,
+          "runningTotal": "2000000"
+        },
+        {
+          "epoch": 671,
+          "amount": "2000000",
+          "count": 1,
+          "runningTotal": "4000000"
+        }
+      ],
+      "period": {
+        "amount": "4000000",
+        "count": 2
+      },
+      "requested": {
+        "amount": "10000000",
+        "count": 5
+      },
+      "enacted": {
+        "amount": "4000000",
+        "count": 2
+      },
+      "inVoting": {
+        "amount": "2000000",
+        "count": 1
+      },
+      "expired": {
+        "amount": "4000000",
+        "count": 2
+      },
+      "other": {
+        "amount": "0",
+        "count": 0
+      }
+    }
+  },
+  "netChangeLimit": {
+    "status": "complete",
+    "source": {
+      "name": "Curated limit",
+      "latestEpoch": 671,
+      "readAt": "2026-12-02T12:00:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 209,
+    "reasons": [],
+    "data": {
+      "mark": "curated",
+      "amount": "20000000",
+      "firstEpoch": 613,
+      "lastEpoch": 713,
+      "infoAction": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#0",
+      "url": "https://gov.tools/governance_actions/example",
+      "readAt": "2026-11-21",
+      "inForce": true,
+      "withdrawn": "5000000",
+      "throughEpoch": 663
+    }
+  },
+  "byGroup": {
+    "status": "complete",
+    "source": {
+      "name": "Published group records",
+      "latestEpoch": 671,
+      "readAt": "2026-12-02T12:00:00Z",
+      "readAtKind": "successful_sync"
+    },
+    "onRecordFrom": 209,
+    "reasons": [],
+    "data": {
+      "groups": [
+        {
+          "slug": "intersect",
+          "name": "Intersect",
+          "amount": "3000000",
+          "count": 1,
+          "sources": []
+        }
+      ],
+      "noGroupLinked": {
+        "amount": "1000000",
+        "count": 1
+      },
+      "total": "4000000"
+    }
+  }
+}

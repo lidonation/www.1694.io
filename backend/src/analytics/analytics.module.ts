@@ -1,0 +1,30 @@
+import { HttpModule } from '@nestjs/axios';
+import { Module } from '@nestjs/common';
+import { GatewayActionsModule } from '../governance/gateway-actions.module';
+import { GatewayTreasury } from './gateway-treasury';
+import { GatewayDRepDistribution } from './gateway-drep-distribution';
+import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
+import { AnalyticsController } from './analytics.controller';
+import { AnalyticsService } from './analytics.service';
+import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
+import { DRepAnalyticsService } from './drep-analytics.service';
+import { DelegationAnalyticsService } from './delegation-analytics.service';
+import { DRepVotingPowerHistoryController } from './drep-voting-power-history.controller';
+import { DRepVotingPowerHistoryService } from './drep-voting-power-history.service';
+
+@Module({
+  imports: [BlockfrostModule, HttpModule, GatewayActionsModule],
+  controllers: [AnalyticsController, DRepVotingPowerHistoryController],
+  providers: [
+    AnalyticsService,
+    GatewayTreasury,
+    GatewayDRepDistribution,
+    DelegationAnalyticsService,
+    DRepAnalyticsService,
+    DRepVotingPowerHistoryService,
+    GovernanceActionAnalyticsService,
+    VotingBodiesAnalyticsService,
+  ],
+})
+export class AnalyticsModule {}

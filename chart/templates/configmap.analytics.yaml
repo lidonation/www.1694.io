@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "{{ .Chart.Name }}-analytics"
+  namespace: {{ .Values.namespace }}
+data:
+  {{- $analytics := .Values.analytics | default dict }}
+  TREASURY_DREP_TURNOUT_ENABLED: {{ dig "treasuryDRepTurnoutEnabled" false $analytics | quote }}

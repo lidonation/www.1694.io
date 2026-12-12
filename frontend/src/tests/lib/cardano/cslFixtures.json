@@ -1,0 +1,248 @@
+{
+  "meta": {
+    "generatedFrom": "@emurgo/cardano-serialization-lib-nodejs 17.0.0 (same Rust source as the asmjs build) via release/2.0.0 9040d81c code paths",
+    "nowMs": 1795000000000
+  },
+  "keys": {
+    "paymentPubKey": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+    "stakePubKey": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+    "drepPubKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+    "stakeKeyHash": "008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079",
+    "drepIdHex": "8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799",
+    "drepCip105": "drep1322u3m2csvrw4zyxpd2wkrr9ua7l4wve0zwvtek2qzrejen28ev",
+    "drepCip129": "drep1y29ftj8dtzpsd65gsc94f6cvvhnhm74en9ufe30xegqg0xg9gts5g",
+    "targetDrep": "drep1hz2jpnv4daas4ka6zm0s6f4aq9dyy724uwlcl2hqdygc6pan5kx",
+    "targetDrepHex": "b89520cd956f7b0adbba16df0d26bd015a427955e3bf8faae069118d"
+  },
+  "protocol": {
+    "min_fee_a": 44,
+    "min_fee_b": 155381,
+    "pool_deposit": "500000000",
+    "key_deposit": "2000000",
+    "coins_per_utxo_size": 4310,
+    "max_val_size": 5000,
+    "max_tx_size": 16384,
+    "drep_deposit": 500000000
+  },
+  "addresses": {
+    "baseHex": "000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079",
+    "baseBech32": "addr_test1qqxk54m7j3q6mrkevcunryrwf4p7e68c93cjk8gzxkhlkpsq3drcgnvjsyhuxrglptymd7lnsauvew5ahqcj4kg8jpusxyg3jw",
+    "rewardHex": "e0008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079",
+    "rewardBech32": "stake_test1uqqgk3uyfkfgzt7rp50s4jdkl0ecw7xvh2wmsvf2myreq7gk25jt6",
+    "enterpriseHex": "60b89520cd956f7b0adbba16df0d26bd015a427955e3bf8faae069118d",
+    "enterpriseBech32": "addr_test1vzuf2gxdj4hhkzkmhgtd7rfxh5q45sne2h3mlra2up53rrgxj6ez3",
+    "mainBaseHex": "010d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079",
+    "mainBaseBech32": "addr1qyxk54m7j3q6mrkevcunryrwf4p7e68c93cjk8gzxkhlkpsq3drcgnvjsyhuxrglptymd7lnsauvew5ahqcj4kg8jpus9j4373",
+    "mainRewardHex": "e1008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079",
+    "mainRewardBech32": "stake1uyqgk3uyfkfgzt7rp50s4jdkl0ecw7xvh2wmsvf2myreq7g3q7s08",
+    "scriptRewardHex": "f0ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "scriptRewardBech32": "stake_test17rllllllllllllllllllllllllllllllllllllllllllllc90g5f6",
+    "byronHex": "82d818582183581cba970ad36654d8dd8f74274b733452ddeab9a62a397746be3c42ccdda0001a9026da5b",
+    "byronBech32": "addr1stvpskppsdvpew5hptfkv4xcmk8hgf6twv699h02hxnz5wthg6lrcskvmksqqx5symd9k0a62tp"
+  },
+  "loginFile": {
+    "stakeKeyHex": "e0008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079",
+    "stakeKeyBech32": "stake_test1uqqgk3uyfkfgzt7rp50s4jdkl0ecw7xvh2wmsvf2myreq7gk25jt6",
+    "networkId": 0,
+    "mainnetStakeKeyBech32": "stake1uyqgk3uyfkfgzt7rp50s4jdkl0ecw7xvh2wmsvf2myreq7g3q7s08",
+    "mainnetNetworkId": 1,
+    "testnetNetworkIdFromBech32": 0
+  },
+  "utxos": {
+    "walletCborHex": [
+      "82825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa00825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f5e100",
+      "82825820bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb01825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079821a004c4b40a1581cdddddddddddddddddddddddddddddddddddddddddddddddddddddddda145544f4b454e05"
+    ],
+    "display": [
+      {
+        "txid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "txindx": 0,
+        "amount": "100000000",
+        "str": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa #0 = 100000000",
+        "multiAssetStr": ""
+      },
+      {
+        "txid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "txindx": 1,
+        "amount": "5000000",
+        "str": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb #1 = 5000000",
+        "multiAssetStr": "+ 5 + dddddddddddddddddddddddddddddddddddddddddddddddddddddddd.544f4b454e (TOKEN)"
+      }
+    ],
+    "blockfrost": {
+      "tx_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output_index": 0,
+      "address": "addr_test1qqxk54m7j3q6mrkevcunryrwf4p7e68c93cjk8gzxkhlkpsq3drcgnvjsyhuxrglptymd7lnsauvew5ahqcj4kg8jpusxyg3jw",
+      "amount": [
+        {
+          "unit": "lovelace",
+          "quantity": "100000000"
+        }
+      ]
+    },
+    "blockfrostDerivedCborHex": "82825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa00825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f5e100"
+  },
+  "anchor": {
+    "url": "https://ipfs.io/ipfs/QmTestAnchorCid1694",
+    "hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "cborHex": "82782868747470733a2f2f697066732e696f2f697066732f516d54657374416e63686f72436964313639345820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "certificates": {
+    "stakeRegistration": "83078200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a001e8480",
+    "voteDelegationDrep": "83098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798200581cb89520cd956f7b0adbba16df0d26bd015a427955e3bf8faae069118d",
+    "voteDelegationHex": "83098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798200581cb89520cd956f7b0adbba16df0d26bd015a427955e3bf8faae069118d",
+    "voteDelegationAbstain": "83098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798102",
+    "voteDelegationNoConfidence": "83098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798103",
+    "drepDeregistration": "83118200581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca0087991a1dcd6500",
+    "drepUpdateWithAnchor": "83128200581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca00879982782868747470733a2f2f697066732e696f2f697066732f516d54657374416e63686f72436964313639345820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "drepUpdateNoAnchor": "83128200581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799f6"
+  },
+  "votes": {
+    "yesWithAnchor": "a18202581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799a1825820cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc00820182782868747470733a2f2f697066732e696f2f697066732f516d54657374416e63686f72436964313639345820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "noNoAnchor": "a18202581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799a1825820cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc038200f6",
+    "abstain": "a18202581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799a1825820cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc018202f6"
+  },
+  "ttl": 207962509,
+  "transactions": {
+    "delegateWithStakeReg": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05d4b0e3021a0002ab9d031a0c65418d04d901028283078200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a001e848083098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798200581cb89520cd956f7b0adbba16df0d26bd015a427955e3bf8faae069118da0f5f6",
+      "fee": "175005",
+      "txHash": "34501f1bcfc3e327585a9f0411f5e8c691d02f9d497388c61604d12f06b39927"
+    },
+    "delegateAbstain": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f3413f021a00029fc1031a0c65418d04d901028183098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798102a0f5f6",
+      "fee": "171969",
+      "txHash": "467a196119a5ae4e7a7f2145b9d7facf185a139c7303604a0ba75520e531e742"
+    },
+    "delegateNoConfidence": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f3413f021a00029fc1031a0c65418d04d901028183098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798103a0f5f6",
+      "fee": "171969",
+      "txHash": "ffef59360bd6c4f8ab1694193d923a072d04f9b745ef683a436c798df7405da5"
+    },
+    "delegateHexTarget": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f33c17021a0002a4e9031a0c65418d04d901028183098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798200581cb89520cd956f7b0adbba16df0d26bd015a427955e3bf8faae069118da0f5f6",
+      "fee": "173289",
+      "txHash": "361f2ca999e93c218cbef14b666bb443a0454dae00413eabf75071a2a850719c"
+    },
+    "retireSoleVoterThenDelegate": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a23c08907021a0002bcf9031a0c65418d04d901028283118200581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca0087991a1dcd650083098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798200581cb89520cd956f7b0adbba16df0d26bd015a427955e3bf8faae069118da0f5f6",
+      "fee": "179449",
+      "txHash": "0d35643f9f69323b6f7db74e56541db7f96874487627e8e7ed36873aaef7d762"
+    },
+    "drepUpdateWithAnchor": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f3345b021a0002aca5031a0c65418d04d901028183128200581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca00879982782868747470733a2f2f697066732e696f2f697066732f516d54657374416e63686f72436964313639345820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea0f5f6",
+      "fee": "175269",
+      "txHash": "3d20defdb2d48767c17572c78a18e26f3533e1f91a9f4277e6253d8db555d0dd"
+    },
+    "drepUpdateNoAnchor": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f3416b021a00029f95031a0c65418d04d901028183128200581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799f6a0f5f6",
+      "fee": "171925",
+      "txHash": "c4c195d57925324ef194798b313ab25656821b6b1175fa513a38e6428d86612f"
+    },
+    "voteYesWithAnchor": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f32e83021a0002b27d031a0c65418d13a18202581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799a1825820cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc00820182782868747470733a2f2f697066732e696f2f697066732f516d54657374416e63686f72436964313639345820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea0f5f6",
+      "fee": "176765",
+      "txHash": "c3e3337f43c4acc008bbc22f8e50490bd8e9497ef737016376b3fb529111e5b8"
+    },
+    "voteNoNoAnchor": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f33b93021a0002a56d031a0c65418d13a18202581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799a1825820cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc038200f6a0f5f6",
+      "fee": "173421",
+      "txHash": "c90f3b7c77c1dcc0da8c82bebde4ea85d53974f0d2f1f991f799665e141adbc5"
+    },
+    "voteAbstain": {
+      "txHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05f33b93021a0002a56d031a0c65418d13a18202581c8a95c8ed588306ea88860b54eb0c65e77dfab999789cc5e6ca008799a1825820cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc018202f6a0f5f6",
+      "fee": "173421",
+      "txHash": "b112d25d57c15262d4b36b90758b7c7a7ebcff087b4651f33a5071c85547a3ea"
+    }
+  },
+  "expiredLogin": {
+    "txHex": "84a400d9010281825820bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb010183825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a000f4240825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079821a00116d86a1581cdddddddddddddddddddddddddddddddddddddddddddddddddddddddda145544f4b454e05825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a0028f7f1021a0002a3890301a0f5f6",
+    "fee": "172937",
+    "walletWitnessSetHex": "a100d90102818258208a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c5840ef236786590220f1224f784eeaf6250b5283f694a1703ae3145a381fca1492f2ab90f047cd2d4c27bf6903ac1b7191d7d60fd7e15d033795641fcc75daa6f500",
+    "signedTxHex": "84a400d9010281825820bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb010183825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a000f4240825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad9079079821a00116d86a1581cdddddddddddddddddddddddddddddddddddddddddddddddddddddddda145544f4b454e05825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a0028f7f1021a0002a3890301a100d90102818258208a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c5840ef236786590220f1224f784eeaf6250b5283f694a1703ae3145a381fca1492f2ab90f047cd2d4c27bf6903ac1b7191d7d60fd7e15d033795641fcc75daa6f500f5f6",
+    "vkeyWitnessFromWalletSign": {
+      "vkey": "ed25519_pk132yw8ht5p8cetl2jmvknewjawt9xwzdlrk2pyxlnwjyqrdq0dawqjqsszz",
+      "signature": "ef236786590220f1224f784eeaf6250b5283f694a1703ae3145a381fca1492f2ab90f047cd2d4c27bf6903ac1b7191d7d60fd7e15d033795641fcc75daa6f500"
+    },
+    "vkeyWitnessFromSignedFile": {
+      "vkey": "ed25519_pk132yw8ht5p8cetl2jmvknewjawt9xwzdlrk2pyxlnwjyqrdq0dawqjqsszz",
+      "signature": "ef236786590220f1224f784eeaf6250b5283f694a1703ae3145a381fca1492f2ab90f047cd2d4c27bf6903ac1b7191d7d60fd7e15d033795641fcc75daa6f500"
+    },
+    "txJson": {
+      "body": {
+        "inputs": [
+          {
+            "transaction_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "index": 1
+          }
+        ],
+        "outputs": [
+          {
+            "address": "addr_test1qqxk54m7j3q6mrkevcunryrwf4p7e68c93cjk8gzxkhlkpsq3drcgnvjsyhuxrglptymd7lnsauvew5ahqcj4kg8jpusxyg3jw",
+            "amount": {
+              "coin": "1000000",
+              "multiasset": null
+            },
+            "plutus_data": null,
+            "script_ref": null
+          },
+          {
+            "address": "addr_test1qqxk54m7j3q6mrkevcunryrwf4p7e68c93cjk8gzxkhlkpsq3drcgnvjsyhuxrglptymd7lnsauvew5ahqcj4kg8jpusxyg3jw",
+            "amount": {
+              "coin": "1142150",
+              "multiasset": {
+                "dddddddddddddddddddddddddddddddddddddddddddddddddddddddd": {
+                  "544f4b454e": "5"
+                }
+              }
+            },
+            "plutus_data": null,
+            "script_ref": null
+          },
+          {
+            "address": "addr_test1qqxk54m7j3q6mrkevcunryrwf4p7e68c93cjk8gzxkhlkpsq3drcgnvjsyhuxrglptymd7lnsauvew5ahqcj4kg8jpusxyg3jw",
+            "amount": {
+              "coin": "2684913",
+              "multiasset": null
+            },
+            "plutus_data": null,
+            "script_ref": null
+          }
+        ],
+        "fee": "172937",
+        "ttl": "1",
+        "certs": null,
+        "withdrawals": null,
+        "update": null,
+        "auxiliary_data_hash": null,
+        "validity_start_interval": null,
+        "mint": null,
+        "script_data_hash": null,
+        "collateral": null,
+        "required_signers": null,
+        "network_id": null,
+        "collateral_return": null,
+        "total_collateral": null,
+        "reference_inputs": null,
+        "voting_procedures": null,
+        "voting_proposals": null,
+        "donation": null,
+        "current_treasury_value": null
+      },
+      "witness_set": {
+        "vkeys": null,
+        "native_scripts": null,
+        "bootstraps": null,
+        "plutus_scripts": null,
+        "plutus_data": null,
+        "redeemers": null
+      },
+      "is_valid": true,
+      "auxiliary_data": null
+    }
+  },
+  "signedDelegate": {
+    "walletWitnessSetHex": "a100d90102818258208a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c58402c1146a0f282440003744a160d28b4a7661ead74da9baa4109309c94c22b7c3497a9d6086bf4327ff342eb954da33defd176011ffc4dacf681ef744dcd776008",
+    "signedTxHex": "84a500d9010281825820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000181825839000d6a577e9441ad8ed9663931906e4d43ece8f82c712b1d0235affb06008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a05d4b0e3021a0002ab9d031a0c65418d04d901028283078200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790791a001e848083098200581c008b47844d92812fc30d1f0ac9b6fbf38778ccba9db8312ad90790798200581cb89520cd956f7b0adbba16df0d26bd015a427955e3bf8faae069118da100d90102818258208a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c58402c1146a0f282440003744a160d28b4a7661ead74da9baa4109309c94c22b7c3497a9d6086bf4327ff342eb954da33defd176011ffc4dacf681ef744dcd776008f5f6"
+  }
+}

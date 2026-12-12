@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import { DelayedError, Job } from 'bullmq';
 import { delayBatch } from './sync-run';
 import { ProviderDeferred } from './request-budget';
@@ -9,8 +10,8 @@ describe('durable deferral contract', () => {
     const job = {
       id: 'test',
       queueName: 'governance-sync',
-      updateProgress: jest.fn(),
-      moveToDelayed: jest.fn(),
+      updateProgress: vi.fn(),
+      moveToDelayed: vi.fn(),
     };
     const at = Date.now() + 86400000;
     await expect(

@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddTypeColumnToSignature1737737954458
-  implements MigrationInterface
-{
+export class AddTypeColumnToSignature1737737954458 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
       `ALTER TABLE "signature" ADD "type" character varying`,

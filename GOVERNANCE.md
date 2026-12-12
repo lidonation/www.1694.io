@@ -118,14 +118,18 @@ Consequences for contributors:
   sync. A maintainer will review your PR on GitHub, then apply the change to the
   canonical repository with authorship preserved, and it will appear on the
   mirror on the following sync.
-- `dev` is the integration branch and the default branch. `main` tracks what is
-  deployed to production. Feature branches target `dev`.
+- `dev` is the integration branch and is deployed to the Preview site. `main`
+  is the default branch and is mainnet, the production site. All new
+  `release/2.0.0` work branches from `release/2.0.0` and merges back into it.
+  Fixes for the currently live site target `dev`.
 
 ## Releases
 
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Releases are cut from `dev`, tagged `vMAJOR.MINOR.PATCH`, recorded in
-[CHANGELOG.md](./CHANGELOG.md), and published as a release on the GitHub mirror.
+2.0 is released from `release/2.0.0`. Fixes for the live site go to `dev`
+(Preview) and reach production when `dev` is promoted to `main`. Releases are
+tagged `vMAJOR.MINOR.PATCH`, recorded in [CHANGELOG.md](./CHANGELOG.md), and
+published as a release on the GitHub mirror.
 
 - **Patch** releases carry bug fixes and security fixes only.
 - **Minor** releases add backwards-compatible functionality.

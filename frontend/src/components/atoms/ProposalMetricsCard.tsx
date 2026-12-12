@@ -6,6 +6,7 @@ import {
   ProposalMetricsCardProps as MetricsCardProps,
 } from '../../../types/commonTypes';
 import { AnimatedCounter } from './AnimatedCounter';
+import { useIsClient } from '@/hooks/useIsClient';
 
 const AnimatedMetric = ({
   value,
@@ -17,11 +18,10 @@ const AnimatedMetric = ({
   duration = 1000,
   isLoading = false,
 }: AnimatedMetricProps) => {
-  const [isClientLoaded, setIsClientLoaded] = useState(false);
+  const isClientLoaded = useIsClient();
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
-    setIsClientLoaded(true);
     if (!isLoading) {
       setTimeout(() => setDisplayValue(value), 50);
     }

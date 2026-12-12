@@ -4,6 +4,10 @@
 # CI/CD file variables. Anything added to this file is only read if a template
 # references it.
 
+# Preview opts out at the public routing boundary, independently of app builds.
+# Production explicitly selects page: preserve each page's indexing policy.
+searchIndexing: noindex
+
 image:
   # Only tag and pullPolicy are read. Each deployment takes its image from its
   # own key below (backend.image.repository and so on), so there is no
@@ -53,6 +57,13 @@ ipfs:
 # CARDANO_API_PROJECT_ID (not in these values or a frontend env file).
 cardanoApi:
   network: preview
+  # Enable only after verifying the private gateway's provider-side limits.
+  gatewayEgressNetworks: [preview]
+
+analytics:
+  # Shared app release setting (Preview and production). The network's
+  # internal gateway still has to serve a verified turnout source.
+  treasuryDRepTurnoutEnabled: true
 
 redis:
   enabled: true
@@ -70,6 +81,9 @@ networkPolicy:
   monitoringNamespace: cattle-monitoring-system
 
 backend:
+  # Existing Secret with a payment-key entry; only mounted by the backend app.
+  votingCenterWalletSecret: ""
+  votingCenterSurveyPublishEnabled: false
   replicaCount: 1
   labels:
     service: backend
@@ -78,26 +92,10 @@ backend:
 
 queue:
   replicaCount: 2
-  # lidonation's relays admit the queue's node socket connection by its pod
-  # labels, app: nestjs (set in the template) and this service label, together
-  # with the namespace (lidonation chart/values.yaml,
-  # networkPolicy.relays.crossNamespaceIpc). Renaming either label, or moving
-  # the queue to another namespace, cuts it off from the node until
-  # lidonation's list is changed to match.
   labels:
     service: queue
   image:
     repository: registry.2lovelaces.io/voltaire/www.1694.io/1694.io-queue-backend
-  # Where the ipc sidecar finds a Cardano node. The relays run in lidonation's
-  # namespaces, not ours, so this has to be the full Service name: a short name
-  # only resolves inside the pod's own namespace, and neither voltaire nor
-  # voltaire-preview has a Service by that name (voltaire/www.1694.io#230). The chart refuses to
-  # render with anything that does not end in .svc.cluster.local.
-  # Preview dials the preview relays; chart/values.prod.yaml points production
-  # at mainnet.
-  nodeSocket:
-    host: lidolovelace-cardano-relay-1-service.lidolovelace-test.svc.cluster.local
-    port: 30111
 
 frontend:
   replicaCount: 2
@@ -152,41 +150,6 @@ cnpg:
     # Must be set at deploy time: --set cnpg.migration.sourcePassword=<value>  Never committed.
     sourcePassword: ""
 
-governanceIndexer:
-  replicaCount: 1
-  labels:
-    service: governance-indexer
-  image:
-    repository: registry.2lovelaces.io/voltaire/governance-indexer
-    tag: dev      # mutable branch tag — always points to latest build on this branch
-    sha: initial  # overwritten by CI with $CI_COMMIT_SHORT_SHA on every deploy
-  # Cardano mainnet relays, tried in this order. All three were verified on
-  # 2026-09-22 with a real node-to-node handshake (each accepts protocol
-  # version 14). The previous list held two hostnames that no longer resolve:
-  # relays-new.cardano-mainnet.iohk.io returns NXDOMAIN, and
-  # backbone.mainnet.emurgornd.com resolves with no A and no AAAA record. Both
-  # failed on every bootstrap with "error connecting bearer", which left the
-  # indexer running on relay1 alone.
-  relayAddresses: "relay1.lidonation.com:3011,backbone.cardano.iog.io:3001,backbone.mainnet.cardanofoundation.org:3001"
-  # The indexer prepends this to the list above when it is not already in it,
-  # so keep it equal to one of the entries.
-  relayAddress: "relay1.lidonation.com:3011"
-
-  # DATABASE_URL is injected from www-1694-global-secrets (key: DATABASE_URL),
-  # set at deploy time via the global_env file and never committed. Expected
-  # format: postgres://voltaire:<password>@www-1694-cnpg-pooler:5432/1694
-  networkMagic: "764824073"
-  maxConcurrentWorkers: "8"
-  batchSize: "100"
-  rustLog: "info"
-  resources:
-    requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
-      memory: 1024Mi
-      cpu: 500m
-
 # Shared public routing is the default; enable ingress only when httpRoute is off.
 httpRoute:
   enabled: true
@@ -227,3 +190,16 @@ preserveExistingAppEnv: false
 probeGuard:
   enabled: true
   pathRegex: '(?i)^/(.*/)?(\.env[^/]*|\.(git|svn|hg|bzr)(/.*)?|\.(aws|ssh|docker|kube|npmrc|DS_Store|htaccess|htpasswd|vscode|idea)(/.*)?|[^/]*\.(php[0-9]?|phtml)|(wp-admin|wp-includes|wp-content|wp-json|wordpress|phpmyadmin|cgi-bin)(/.*)?|[^/]*\.(sql|bak|old|swp)|(id_rsa|id_dsa|id_ecdsa|id_ed25519|credentials|gcp-sa|service[-_]account|secrets?)\.(json|ya?ml|txt|pem|key)|[^/]*\.js\.map)$'
+
+# CloudNativePG >= 1.31 features. Both change the Cluster spec and so roll the
+# instances once. Mirrors the 2lovelaces infrastructure charts
+# (wiki/runbooks/cnpg-otel-logs.md in 2lovelaces/infrastructure).
+# -- "inPlace": resize instance Pods without a restart when only resources
+# change. "" leaves the operator default (recreate).
+cnpgResourcesUpdateStrategy: "inPlace"
+cnpgOtel:
+  # -- push instance-manager, PostgreSQL and PgBouncer logs to the cluster OTLP
+  # collector over gRPC (otel-collector in `tracing` -> Loki). The records
+  # carry statement text and error details; keep the endpoint in-cluster.
+  enabled: true
+  endpoint: "http://otel-collector.tracing.svc.cluster.local:4317"

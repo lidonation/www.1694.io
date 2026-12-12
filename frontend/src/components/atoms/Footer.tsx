@@ -1,61 +1,91 @@
 'use client';
-import Link from 'next/link';
-import React from 'react';
-import { urls } from '@/constants';
+import { externalUrl } from '@/lib/external/urls';
+
+import { useTranslations } from 'next-intl';
+import { Link } from '@/navigation';
+import { Logo } from '@/components/ui/Logo';
+import { Container } from '@/components/layout/Container';
+import {
+  footerExploreLinks,
+  footerExternalUrls,
+  NOTES_FOOTER_ENABLED,
+} from '@/components/layout/footer';
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  const t = useTranslations('footer');
+  const externalGroups = [
+    {
+      key: 'elsewhere',
+      links: [
+        { label: 'GovTool', href: externalUrl('govtoolHome') },
+        { label: 'Cardano', href: footerExternalUrls.cardano },
+        { label: 'Intersect', href: footerExternalUrls.intersect },
+        {
+          label: 'Catalyst Explorer',
+          href: footerExternalUrls.catalystExplorer,
+        },
+      ],
+    },
+    {
+      key: 'project',
+      links: [
+        { label: 'Lido Nation', href: footerExternalUrls.lidoNation },
+        {
+          label: t('sourceCode'),
+          href: footerExternalUrls.sourceCode,
+        },
+      ],
+    },
+  ] as const;
+
   return (
-    <div className="w-full flex-col items-center justify-center bg-zinc-800 py-2 text-white">
-      <div className="mb-12 flex items-center justify-center p-5">
-        <img
-          src="/img/logos/govtool-white.png"
-          alt="1694 logo"
-          width={'300px'}
-          height={'77px'}
-        />
-      </div>
-      <div className="mb-16 flex flex-wrap items-center justify-center gap-4 px-4 font-bold text-neutral-300 lg:flex-nowrap">
-        <Link target="_blank" href={urls.govToolUrl}>
-          GovTool
-        </Link>
-        <Link target="_blank" href="//www.lidonation.com">
-          Lido Nation
-        </Link>
-        <Link target="_blank" href="//catalystexplorer.com">
-          Catalyst Explorer
-        </Link>
-        <Link target="_blank" href="//cips.cardano.org">
-          Cardano CIPs
-        </Link>
-      </div>
-      <div className="mb-4 flex items-center justify-center gap-3 font-bold">
-        <a
-          target="_blank"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900"
-          href="//www.facebook.com/lidonation"
-        >
-          <img src="/svgs/fb.svg" alt="Facebook" />
-        </a>
-        <a
-          target="_blank"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900"
-          href="#"
-        >
-          <img src="/svgs/ig.svg" alt="Instagram" />
-        </a>
-        <a
-          target="_blank"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900"
-          href="//gitlab.lidonation.com/explore"
-        >
-          <img src="/svgs/github.svg" alt="Github" />
-        </a>
-      </div>
-      <div className="text-center text-sm text-white">
-        &copy; {currentYear} A LIDO Nation Community Project
-      </div>
-    </div>
+    <footer data-theme="dark" className="site-footer">
+      <Container>
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <Logo variant="stacked" size={64} theme="dark" />
+            <p className="type-body-small">{t('siteLine')}</p>
+          </div>
+          <nav className="footer-explore" aria-label={t('explore')}>
+            <h2 className="type-label">{t('explore')}</h2>
+            <ul>
+              {footerExploreLinks
+                .filter(({ key }) => key !== 'notes' || NOTES_FOOTER_ENABLED)
+                .map(({ key, href }) => (
+                  <li key={key}>
+                    <Link className="footer-link type-body-small" href={href}>
+                      {t(key)}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+          {externalGroups.map(({ key, links }) => (
+            <nav key={key} aria-label={t(key)}>
+              <h2 className="type-label">{t(key)}</h2>
+              <ul>
+                {links
+                  .filter(({ href }) => href)
+                  .map(({ label, href }) => (
+                    <li key={label}>
+                      <a
+                        className="footer-link type-body-small"
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {label}
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <p className="footer-independence type-caption">{t('independence')}</p>
+      </Container>
+    </footer>
   );
 };
 

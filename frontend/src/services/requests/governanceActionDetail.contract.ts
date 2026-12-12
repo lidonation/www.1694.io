@@ -1,0 +1,48 @@
+import { z } from 'zod';
+import { actionCards } from './governanceActionCards.contract';
+import { actionStatuses } from '@/lib/governanceActionParams';
+import { governanceActionFrameRecord } from './governanceActions.contract';
+import { governanceTally, votingBody } from '../governanceTally.schema';
+
+const count = z.number().int().nonnegative();
+const epoch = count.nullable();
+const date = z.iso.datetime().nullable();
+const point = z.object({ epoch, date });
+export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
+  // Only the list reports `pending`; the record resolves its own lifecycle.
+  status: z.enum(actionStatuses).exclude(['pending']),
+  isMandate: z.boolean(),
+  submissionEpoch: epoch,
+  submissionDate: date,
+  updatedAt: date,
+  epoch,
+  chainEpoch: epoch,
+  stale: z.boolean().nullable(),
+  lifecycle: z.object({
+    submission: point,
+    votingCloses: point.nullable(),
+    ratification: point.nullable(),
+    enactment: point.nullable(),
+    expiry: point.nullable(),
+    drop: point.nullable(),
+    votingDeadline: point
+      .extend({ epochsLeft: z.number().int().nullable() })
+      .nullable(),
+    expectedEnactment: point.nullable(),
+  }),
+  votes: governanceTally.extend({
+    cast: z.array(
+      z.object({
+        body: votingBody,
+        yes: count,
+        no: count,
+        abstain: count,
+        didNotVote: count.nullable(),
+      }),
+    ),
+  }),
+  ...actionCards.shape,
+});
+export type GovernanceActionDetailRecord = z.infer<
+  typeof governanceActionDetailRecord
+>;

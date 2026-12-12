@@ -5,9 +5,9 @@ Project 1694 is the **Voltaire DRep Campaign Platform**, a specialized explorer 
 
 ## Technical Stack
 - **Backend API**: NestJS (located in `/backend`)
-- **Indexing & Workers**: NestJS + BullMQ (located in `/queue-backend`)
+- **Workers**: NestJS + BullMQ (located in `/queue-backend`) for app-owned and off-chain jobs
 - **Frontend**: Next.js (located in `/frontend`)
-- **Data Source**: Blockfrost API & Yaci Store
+- **Data Source**: Cardano gateway (`CARDANO_API_URL`) and Koios gateway, read at request time
 - **Infrastructure**: Docker & Kubernetes (Helm)
 
 ## Required AI Skills & Knowledge
@@ -19,19 +19,12 @@ Project 1694 is the **Voltaire DRep Campaign Platform**, a specialized explorer 
 ## Operational Commands
 - **Check Status**: `make status`
 - **View Logs**: `make logs-backend`, `make logs-queue`, `make logs-frontend`
-- **Trigger Syncs**:
-  - All: `make sync-all`
-  - Proposals: `make sync-proposals`
-  - Governance: `make sync-governance`
-  - Votes: `make sync-drep-votes`
-  - Stake: `make sync-stake`
 - **Database Stats**: `make db-stats`
 - **Migrations**: `make migrate`, `make generate-migration MIGRATION_NAME=Name`
 
 ## Technical Observations
-- **Data Sourcing**: Use `BlockfrostService` for external data. Query the database before API calls to implement delta-sync.
-- **Rate Limiting**: Essential for Blockfrost API. Use `setTimeout` and check for 429 status codes.
-- **Multitenancy**: Be aware of the `dbsync_db` vs `voltaire_db` distinction.
+- **Data Sourcing**: Chain data is never synced into the app DB. Read it at request time through `BlockfrostService` (Cardano gateway) or the Koios gateway, and fail loudly (`503`) when the gateway cannot answer. See `docs/specs/remove-chain-sync.md`.
+- **Off-chain data**: off-chain proposal lists (and future Ekklesia support) are app-owned and may be synced.
 - **Resiliency**: Store transient errors in the database (e.g., `error` field in metadata) to prevent infinite retry loops.
 
 ## Code Standards & AI Behavior

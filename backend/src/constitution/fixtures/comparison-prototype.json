@@ -1,0 +1,1267 @@
+[
+  {
+    "from": "1.0",
+    "to": "2.4",
+    "counts": {
+      "changed": 16,
+      "added": 1,
+      "removed": 25,
+      "moved": 11
+    },
+    "changeCount": 225,
+    "sections": [
+      [
+        "changed",
+        "PREAMBLE|",
+        null,
+        null
+      ],
+      [
+        "added",
+        "DEFINED TERMS|",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE I|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE I|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|1",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE II|2",
+        null,
+        "ARTICLE II|2"
+      ],
+      [
+        "removed",
+        "ARTICLE II|3",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE II|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|2",
+        "ARTICLE V|2",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE V|3",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE V|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|3",
+        "ARTICLE III|1",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE III|2",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE III|3",
+        null,
+        "ARTICLE II|2"
+      ],
+      [
+        "removed",
+        "ARTICLE III|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|4",
+        "ARTICLE V|5",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE V|6",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VI|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|5",
+        "ARTICLE VI|2",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VI|3",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VI|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|6",
+        "ARTICLE III|5",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE III|6",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE IV|1",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE IV|2",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE IV|3",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE IV|4",
+        null,
+        "ARTICLE II|7"
+      ],
+      [
+        "changed",
+        "ARTICLE II|7",
+        "ARTICLE IV|5",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE V|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|1",
+        "ARTICLE VII|1",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|2",
+        "ARTICLE VII|2",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VII|3",
+        null,
+        "ARTICLE III|3"
+      ],
+      [
+        "removed",
+        "ARTICLE VII|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|3",
+        "ARTICLE VII|5",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|4",
+        "ARTICLE VII|6",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VII|7",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VII|8",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VII|9",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VIII|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE IV|1",
+        "ARTICLE VIII|2",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VIII|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.7",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|6",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|9",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX II|1",
+        null,
+        null
+      ]
+    ]
+  },
+  {
+    "from": "interim",
+    "to": "1.0",
+    "counts": {
+      "changed": 12,
+      "added": 26,
+      "removed": 9,
+      "moved": 19
+    },
+    "changeCount": 567,
+    "sections": [
+      [
+        "changed",
+        "PREAMBLE|",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE I|1",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE I|2",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE I|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE I|2",
+        "ARTICLE I|3",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|2",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE III|3",
+        null,
+        "ARTICLE III|1"
+      ],
+      [
+        "changed",
+        "ARTICLE III|3",
+        "ARTICLE III|4",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|4",
+        "ARTICLE III|5",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|5",
+        "ARTICLE III|6",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|6",
+        "ARTICLE III|7",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE IV|1",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE IV|2",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE IV|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE IV|4",
+        "ARTICLE III|8",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE IV|5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE V|1",
+        "ARTICLE IV|1",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE V|2",
+        "ARTICLE IV|2",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE V|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE V|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE V|5",
+        "ARTICLE IV|3",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE V|6",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VI|1",
+        "ARTICLE V|",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VI|2",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VI|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VI|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VII|1",
+        "ARTICLE VI|1",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VII|2",
+        "ARTICLE VI|2",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VII|5",
+        "ARTICLE VI|3",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VII|6",
+        "ARTICLE VI|4",
+        null
+      ],
+      [
+        "moved",
+        "ARTICLE VII|7",
+        "ARTICLE VI|5",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|8",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|9",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VIII|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VIII|2",
+        "ARTICLE VII|1",
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VIII|1",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "ARTICLE VIII|2",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VIII|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|1",
+        null,
+        null
+      ],
+      [
+        "added",
+        "APPENDIX I|2",
+        null,
+        null
+      ],
+      [
+        "added",
+        "APPENDIX I|2.1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.2",
+        "APPENDIX I|2",
+        null
+      ],
+      [
+        "added",
+        "APPENDIX I|2.3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "APPENDIX I|2.4",
+        null,
+        null
+      ],
+      [
+        "added",
+        "APPENDIX I|2.5",
+        null,
+        null
+      ],
+      [
+        "added",
+        "APPENDIX I|2.6",
+        null,
+        null
+      ],
+      [
+        "added",
+        "APPENDIX I|2.7",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|6",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "APPENDIX I|9",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|9",
+        "APPENDIX I|10",
+        null
+      ],
+      [
+        "removed",
+        "APPENDIX II|1",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "APPENDIX II|2",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "APPENDIX II|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "APPENDIX II|",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX II|1",
+        "INTRODUCTORY NOTES|",
+        null
+      ],
+      [
+        "added",
+        "APPENDIX II|2",
+        null,
+        null
+      ]
+    ]
+  },
+  {
+    "from": "2.0",
+    "to": "2.3",
+    "counts": {
+      "changed": 18,
+      "added": 0,
+      "removed": 0,
+      "moved": 0
+    },
+    "changeCount": 92,
+    "sections": [
+      [
+        "changed",
+        "PREAMBLE|",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "DEFINED TERMS|",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE I|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|6",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|7",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE IV|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|9",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX II|1",
+        null,
+        null
+      ]
+    ]
+  },
+  {
+    "from": "2.3",
+    "to": "2.4",
+    "counts": {
+      "changed": 10,
+      "added": 0,
+      "removed": 0,
+      "moved": 0
+    },
+    "changeCount": 30,
+    "sections": [
+      [
+        "changed",
+        "PREAMBLE|",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "DEFINED TERMS|",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE I|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|7",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX II|1",
+        null,
+        null
+      ]
+    ]
+  },
+  {
+    "from": "2.4",
+    "to": "1.0",
+    "counts": {
+      "changed": 16,
+      "added": 25,
+      "removed": 1,
+      "moved": 11
+    },
+    "changeCount": 226,
+    "sections": [
+      [
+        "changed",
+        "PREAMBLE|",
+        null,
+        null
+      ],
+      [
+        "removed",
+        "DEFINED TERMS|",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE I|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE I|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE II|1",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE II|2",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE II|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE II|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|1",
+        "ARTICLE II|3",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE III|2",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE III|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE III|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE III|5",
+        "ARTICLE II|6",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE III|6",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE IV|1",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE IV|2",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE IV|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE IV|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE IV|5",
+        "ARTICLE II|7",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE V|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE V|2",
+        "ARTICLE II|2",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE V|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE V|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE V|5",
+        "ARTICLE II|4",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE V|6",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VI|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VI|2",
+        "ARTICLE II|5",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VI|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VI|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VII|1",
+        "ARTICLE III|1",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VII|2",
+        "ARTICLE III|2",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|3",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VII|5",
+        "ARTICLE III|3",
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VII|6",
+        "ARTICLE III|4",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|7",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|8",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VII|9",
+        null,
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VIII|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "ARTICLE VIII|2",
+        "ARTICLE IV|1",
+        null
+      ],
+      [
+        "added",
+        "ARTICLE VIII|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.1",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.2",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.4",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|2.7",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|3",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|5",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|6",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX I|9",
+        null,
+        null
+      ],
+      [
+        "changed",
+        "APPENDIX II|1",
+        null,
+        null
+      ]
+    ]
+  }
+]

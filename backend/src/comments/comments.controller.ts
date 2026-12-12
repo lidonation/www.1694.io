@@ -5,63 +5,81 @@ import {
   Header,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { Request } from 'express';
-import { SessionUser } from 'src/auth/session.contract';
-import { OptionalSessionGuard } from 'src/auth/guards/optional-session.guard';
+import type { Request } from 'express';
+import type { Signature } from '../entities/signatures.entity';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
 import { CommentsService } from './comments.service';
+import { ZodValidationPipe } from '../common/validation';
+import { ResponseWritePipe } from '../interactions/response-write.pipe';
+import {
+  addCommentSchema,
+  commentParentParamsSchema,
+  removeCommentSchema,
+  responsePagingSchema,
+} from './comments.schemas';
+import type {
+  AddCommentInput,
+  CommentParentParams,
+  RemoveCommentInput,
+} from './comments.schemas';
+import type { ResponsePaging } from '../interactions/interactions.contract';
 
 @Controller('comments')
 export class CommentsController {
   constructor(private commentsService: CommentsService) {}
-  @Header('Cache-Control', 'private, no-store')
-  @UseGuards(OptionalSessionGuard)
   @Get(':parentId/:parentEntity')
-  async getComments(
-    @Param('parentId') parentId: number,
-    @Param('parentEntity') parentEntity: string,
-    @Req() req: Request & { user?: SessionUser },
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
+  getComments(
+    @Param(new ZodValidationPipe(commentParentParamsSchema))
+    { parentId, parentEntity }: CommentParentParams,
+    @Query(new ZodValidationPipe(responsePagingSchema)) paging: ResponsePaging,
+    @Req() req: Request & { user?: Signature },
   ) {
     return this.commentsService.getComments(
       parentId,
       parentEntity,
       req.user?.stakeKey,
+      paging,
     );
   }
 
   @Post(':parentId/:parentEntity/add')
-  async insertComment(
-    @Param('parentId') parentId: number,
-    @Param('parentEntity') parentEntity: string,
-    @Body('comment') comment: string,
-    @Body('voter') voter: string,
-    @Body('rootEntity') rootEntity: string,
-    @Body('rootEntityId') rootEntityId: number,
+  @UseGuards(JwtAuthGuard)
+  insertComment(
+    @Param(new ZodValidationPipe(commentParentParamsSchema))
+    { parentId, parentEntity }: CommentParentParams,
+    @Body(new ResponseWritePipe(addCommentSchema)) { comment }: AddCommentInput,
+    @Req() req: Request & { user: Signature },
   ) {
     return this.commentsService.insertComment(
       parentId,
       parentEntity,
       comment,
-      voter,
-      rootEntity,
-      rootEntityId,
+      req.user.stakeKey,
     );
   }
 
   @Post(':parentId/:parentEntity/remove')
-  async removeComment(
-    @Param('parentId') parentId: number,
-    @Param('parentEntity') parentEntity: string,
-    @Body('comment') comment: string,
-    @Body('voter') voter: string,
+  @UseGuards(JwtAuthGuard)
+  removeComment(
+    @Param(new ZodValidationPipe(commentParentParamsSchema))
+    { parentId, parentEntity }: CommentParentParams,
+    @Body(new ZodValidationPipe(removeCommentSchema))
+    { id }: RemoveCommentInput,
+    @Req() req: Request & { user: Signature },
   ) {
     return this.commentsService.removeComment(
       parentId,
       parentEntity,
-      comment,
-      voter,
+      id,
+      req.user.stakeKey,
     );
   }
 }

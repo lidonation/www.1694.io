@@ -1,0 +1,174 @@
+{
+  "record": {
+    "id": "20",
+    "title": "Libraries for all",
+    "kind": "proposal",
+    "group": {
+      "slug": "group",
+      "name": "Our group",
+      "mechanism": {
+        "kind": "drep-poll"
+      }
+    },
+    "cycle": {
+      "slug": "round-2",
+      "label": "Round two",
+      "state": "open",
+      "stale": true
+    },
+    "requested": {
+      "availability": "reported",
+      "value": 1200,
+      "unit": "ADA"
+    },
+    "action": null,
+    "mandateAction": {
+      "availability": "imported",
+      "action": {
+        "id": "abababababababababababababababababababababababababababababababab#0",
+        "txHash": "abababababababababababababababababababababababababababababababab",
+        "certIndex": 0,
+        "governanceType": "info_action",
+        "title": "The on-chain mandate title",
+        "status": "expired",
+        "expirationEpoch": 600,
+        "enactedEpoch": null,
+        "withdrawalTotalLovelace": null,
+        "lifecycle": {
+          "submission": {
+            "epoch": 580,
+            "date": "2025-08-01T00:00:00Z"
+          },
+          "end": {
+            "epoch": 600,
+            "date": "2025-11-01T00:00:00Z"
+          }
+        },
+        "votingBodies": ["drep", "committee", "spo"],
+        "tallies": [
+          {
+            "body": "drep",
+            "yes": 123,
+            "no": 45,
+            "abstain": 6,
+            "yesStakeLovelace": "1000000",
+            "noStakeLovelace": "2000000",
+            "abstainStakeLovelace": "0",
+            "yesPercentage": 65.4,
+            "noPercentage": 34.6,
+            "threshold": 67,
+            "membersSeated": null,
+            "seatedYes": null,
+            "seatedNo": null,
+            "seatedAbstain": null,
+            "availability": []
+          },
+          {
+            "body": "committee",
+            "yes": 123,
+            "no": 45,
+            "abstain": 6,
+            "yesStakeLovelace": "1000000",
+            "noStakeLovelace": "2000000",
+            "abstainStakeLovelace": "0",
+            "yesPercentage": 65.4,
+            "noPercentage": 34.6,
+            "threshold": 67,
+            "membersSeated": 7,
+            "seatedYes": 6,
+            "seatedNo": 1,
+            "seatedAbstain": 0,
+            "availability": []
+          },
+          {
+            "body": "spo",
+            "yes": 123,
+            "no": 45,
+            "abstain": 6,
+            "yesStakeLovelace": "1000000",
+            "noStakeLovelace": "2000000",
+            "abstainStakeLovelace": "0",
+            "yesPercentage": 65.4,
+            "noPercentage": 34.6,
+            "threshold": 67,
+            "membersSeated": null,
+            "seatedYes": null,
+            "seatedNo": null,
+            "seatedAbstain": null,
+            "availability": []
+          }
+        ],
+        "tallyState": "final",
+        "bootstrapPhase": false,
+        "securityRelevant": false,
+        "evaluationEpoch": 600
+      }
+    },
+    "sources": [
+      {
+        "name": "Source record",
+        "url": "https://example.org/source",
+        "readAt": "2026-12-01"
+      }
+    ]
+  },
+  "data": {
+    "id": 20,
+    "attributes": {
+      "updatedAt": "2026-12-01T10:00:00Z",
+      "creator": {
+        "data": {
+          "attributes": {
+            "govtool_username": "Ada"
+          }
+        }
+      },
+      "bd_psapb": {
+        "data": {
+          "attributes": {
+            "problem_statement": "# Heading\n<script>alert(1)</script>\n![tracker](https://elsewhere.test/a.png)",
+            "proposal_benefit": "Readable benefits",
+            "type_name": {
+              "data": {
+                "attributes": {
+                  "type_name": "Education"
+                }
+              }
+            }
+          }
+        }
+      },
+      "bd_costing": {
+        "data": {
+          "attributes": {
+            "cost_breakdown": "Proposer supplied costs",
+            "amount_in_preferred_currency": 500,
+            "preferred_currency": {
+              "data": {
+                "attributes": {
+                  "currency_name": "USD"
+                }
+              }
+            }
+          }
+        }
+      },
+      "bd_further_information": {
+        "data": {
+          "attributes": {
+            "proposal_links": [
+              {
+                "prop_link": "https://example.org/a",
+                "prop_link_text": "Safe source"
+              },
+              {
+                "prop_link": "javascript:alert(1)",
+                "prop_link_text": "Unsafe source"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

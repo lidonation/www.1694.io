@@ -1,0 +1,404 @@
+{
+  "revision": 2242,
+  "scope": "One bounded current Groups graph and fixture scan; historical/reference scenes identified separately.",
+  "rootBoards": 428,
+  "navigateEdges": 2129,
+  "missingDestinations": [],
+  "crossViewportTheme": [
+    {
+      "shape": "2565afd2-3f25-5c65-bf7e-0c5065c550e5",
+      "board": "intersect \u2014 375 \u2014 light \u2014 zh",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "3c14e3cc-db54-505e-b25f-34de2cd84c09",
+      "board": "intersect \u2014 375 \u2014 light \u2014 sw",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "f8cd2095-888e-5282-90b7-41053608b914",
+      "board": "intersect \u2014 1536 \u2014 light",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "e3716a3a-2673-51c7-804d-6999a9cee7cd",
+      "board": "intersect \u2014 1536 \u2014 dark",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "14be564e-1d48-5454-a73b-2c78dcbabae8",
+      "board": "intersect \u2014 375 \u2014 light \u2014 vi",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "db30c000-7426-5284-8c55-b0d0a3be0d99",
+      "board": "intersect \u2014 375 \u2014 light",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "58307332-ab7b-5fbe-b88f-43fe4e3816fc",
+      "board": "intersect \u2014 375 \u2014 dark \u2014 ja",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "60354c15-8e84-57d9-b0ad-e780d7385ea2",
+      "board": "intersect \u2014 768 \u2014 dark",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "7fdb5e33-ce03-5b4e-b0b0-ddee21d6603c",
+      "board": "intersect \u2014 375 \u2014 light \u2014 de",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "85e922a7-0d05-5366-a1f8-2820350d9633",
+      "board": "intersect \u2014 375 \u2014 dark",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "21d1928b-0110-5405-9e30-b8560c1bcd8d",
+      "board": "intersect \u2014 768 \u2014 light",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "b6310d80-154b-51aa-8f37-88aa599033f8",
+      "board": "intersect \u2014 1280 \u2014 dark",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "a81094b0-593f-57a9-86b0-95368ea306d4",
+      "board": "intersect \u2014 375 \u2014 light \u2014 ja",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    },
+    {
+      "shape": "aae4bd15-9cc7-5efa-a6e9-3902bbacf7b2",
+      "board": "intersect \u2014 1280 \u2014 dark \u2014 ja",
+      "target": "mandate \u2014 1280 \u2014 light",
+      "destination": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "reference": true
+    }
+  ],
+  "obsoleteGroupWalletCopy": [],
+  "obsoleteOwnAwardIds": [],
+  "matchedRecords": [
+    {
+      "group": "intersect",
+      "width": 375,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "intersect",
+      "width": 375,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "intersect",
+      "width": 768,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "intersect",
+      "width": 768,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "intersect",
+      "width": 1280,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "intersect",
+      "width": 1280,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "intersect",
+      "width": 1536,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "intersect",
+      "width": 1536,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "amaru",
+      "width": 375,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "amaru",
+      "width": 375,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "amaru",
+      "width": 768,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "amaru",
+      "width": 768,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "amaru",
+      "width": 1280,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "amaru",
+      "width": 1280,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "amaru",
+      "width": 1536,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "amaru",
+      "width": 1536,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 375,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 375,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 768,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 768,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 1280,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 1280,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 1536,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "cardano-builder-dao",
+      "width": 1536,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "alphagrowth",
+      "width": 375,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "alphagrowth",
+      "width": 375,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "alphagrowth",
+      "width": 768,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "alphagrowth",
+      "width": 768,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "alphagrowth",
+      "width": 1280,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "alphagrowth",
+      "width": 1280,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "alphagrowth",
+      "width": 1536,
+      "theme": "light",
+      "entry": true,
+      "back": true,
+      "matching": true
+    },
+    {
+      "group": "alphagrowth",
+      "width": 1536,
+      "theme": "dark",
+      "entry": true,
+      "back": true,
+      "matching": true
+    }
+  ],
+  "callerReturn": {
+    "sourceDisclosures": [
+      [
+        "948835e1-049e-444b-802c-a7d835a61392",
+        "prev-screen"
+      ],
+      [
+        "71fecb0a-993f-4350-9505-5a7e14cd6820",
+        "prev-screen"
+      ],
+      [
+        "b5579b17-9847-41e8-89ac-e59c27a97c46",
+        "prev-screen"
+      ],
+      [
+        "3f99aad3-af73-4459-8374-89a798072d64",
+        "prev-screen"
+      ],
+      [
+        "02b38662-b945-457a-886f-09bb0db2eee8",
+        "prev-screen"
+      ],
+      [
+        "5086102a-ac81-430e-a510-2ed8fdd1b0f2",
+        "prev-screen"
+      ],
+      [
+        "6df5b06b-55d8-482d-8f35-d6048d42e872",
+        "prev-screen"
+      ],
+      [
+        "331c7192-8713-45b1-87ad-24d3ddb0582a",
+        "prev-screen"
+      ]
+    ],
+    "recordsBack": "Previous-screen action preserves the actual caller; group-name link is the canonical English reference. Historical record lists are S09 English references, not a claim of implemented runtime localization."
+  }
+}

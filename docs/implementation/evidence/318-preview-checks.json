@@ -1,0 +1,183 @@
+{
+  "checkedAt": "2026-11-29",
+  "environment": "https://preview.1694.io",
+  "api": "https://preview-api.1694.io",
+  "localSourceSha": "db51ee0b36bbebb4bb4366e6760ab43ffe6dd04f",
+  "gitlabLastRecordedPreviewDeployment": {
+    "id": 15105,
+    "sha": "581016d96ff23d58fb87feb01d9a4eb5b7144942",
+    "ref": "release/2.0.0",
+    "createdAt": "2026-11-29T10:32:50.610Z"
+  },
+  "revisionCaveat": "Deployment API provenance, not an independently attested runtime build SHA. It predates local source; do not treat live checks as latest owner-workflow acceptance.",
+  "anonymousProfiles": [
+    {
+      "url": "https://preview.1694.io/en/dreps/drep1y2m6rysrd42afh25zshgaa4hm9ha2des3z8k9uzcgk2e60g46tpuk",
+      "utc": "2026-11-29T15:31:07.449307+00:00",
+      "status": 200,
+      "sha256": "56bbf6c334b7cb01106229afa3d6cfb6d80d3e0b3fc047c0fcc9e8c1afb58734",
+      "profileFrame": true,
+      "title": [
+        "DRep John \u2013 Profile | 1694.io",
+        "1694.io",
+        "1694.io"
+      ],
+      "canonical": [
+        "<link rel=\"canonical\" href=\"https://www.1694.io/en/dreps/drep1y2m6rysrd42afh25zshgaa4hm9ha2des3z8k9uzcgk2e60g46tpuk\"/>"
+      ],
+      "robots": [
+        "<meta name=\"robots\" content=\"index, follow\"/>"
+      ],
+      "headings": [
+        "Loading DReps\u2026",
+        "DRep John"
+      ]
+    },
+    {
+      "url": "https://preview.1694.io/en/dreps/drep1y2m6rysrd42afh25zshgaa4hm9ha2des3z8k9uzcgk2e60g46tpuk/delegators",
+      "utc": "2026-11-29T15:31:08.230444+00:00",
+      "status": 200,
+      "sha256": "9d604ad64f94c93d0d22714d34cbdb7f7d2de04d563605a8d5e777d9af46b347",
+      "profileFrame": true,
+      "title": [
+        "DRep John \u2013 Delegators | 1694.io",
+        "1694.io",
+        "1694.io"
+      ],
+      "canonical": [
+        "<link rel=\"canonical\" href=\"https://www.1694.io/en/dreps/drep1y2m6rysrd42afh25zshgaa4hm9ha2des3z8k9uzcgk2e60g46tpuk/delegators\"/>"
+      ],
+      "robots": [
+        "<meta name=\"robots\" content=\"index, follow\"/>"
+      ],
+      "headings": [
+        "Loading DReps\u2026",
+        "DRep John"
+      ]
+    },
+    {
+      "url": "https://preview.1694.io/en/dreps/drep_always_abstain",
+      "utc": "2026-11-29T15:31:08.660928+00:00",
+      "status": 200,
+      "sha256": "0bca7de23ee72599b8822742c9567ca56e5cff1b2214ff3155cb344d77b1cd41",
+      "profileFrame": true,
+      "title": [
+        "Always Abstain \u2013 Profile | 1694.io",
+        "1694.io",
+        "1694.io"
+      ],
+      "canonical": [
+        "<link rel=\"canonical\" href=\"https://www.1694.io/en/dreps/drep_always_abstain\"/>"
+      ],
+      "robots": [
+        "<meta name=\"robots\" content=\"index, follow\"/>"
+      ],
+      "headings": [
+        "Loading DReps\u2026",
+        "Always Abstain"
+      ]
+    },
+    {
+      "url": "https://preview.1694.io/en/dreps/drep_always_abstain/delegators",
+      "utc": "2026-11-29T15:31:09.185439+00:00",
+      "status": 200,
+      "sha256": "bff4a4832d2bb6af8306b3bb77303bf04c76c2a34a8d4736ae133b2afce3d655",
+      "profileFrame": true,
+      "title": [
+        "Always Abstain \u2013 Delegators | 1694.io",
+        "1694.io",
+        "1694.io"
+      ],
+      "canonical": [
+        "<link rel=\"canonical\" href=\"https://www.1694.io/en/dreps/drep_always_abstain/delegators\"/>"
+      ],
+      "robots": [
+        "<meta name=\"robots\" content=\"index, follow\"/>"
+      ],
+      "headings": [
+        "Loading DReps\u2026",
+        "Always Abstain"
+      ]
+    },
+    {
+      "url": "https://preview.1694.io/en/dreps/drep1unknown",
+      "utc": "2026-11-29T15:31:09.531424+00:00",
+      "status": 404,
+      "sha256": "18f0429c47b0fb19fcc34cb76ec022961a1c58f749edaeeb38a47860dbb22c03",
+      "profileFrame": false,
+      "title": [
+        "No DRep with this ID | 1694.io",
+        "1694.io",
+        "1694.io"
+      ],
+      "canonical": [],
+      "robots": [
+        "<meta name=\"robots\" content=\"noindex, nofollow\"/>"
+      ],
+      "headings": [
+        "Loading page\u2026",
+        "No DRep with this ID"
+      ]
+    },
+    {
+      "url": "https://preview.1694.io/en/dreps/drep1unknown/delegators",
+      "utc": "2026-11-29T15:31:09.853866+00:00",
+      "status": 404,
+      "sha256": "18f0429c47b0fb19fcc34cb76ec022961a1c58f749edaeeb38a47860dbb22c03",
+      "profileFrame": false,
+      "title": [
+        "No DRep with this ID | 1694.io",
+        "1694.io",
+        "1694.io"
+      ],
+      "canonical": [],
+      "robots": [
+        "<meta name=\"robots\" content=\"noindex, nofollow\"/>"
+      ],
+      "headings": [
+        "Loading page\u2026",
+        "No DRep with this ID"
+      ]
+    }
+  ],
+  "anonymousValidation": {
+    "utc": "2026-11-29T15:51:58.525569+00:00",
+    "url": "https://preview-api.1694.io/dreps/metadata/validate",
+    "origin": "https://preview.1694.io",
+    "status": 401,
+    "body": "{\"message\":\"Unauthorized\",\"statusCode\":401}"
+  },
+  "limitsPolicyRead": {
+    "status": 200,
+    "data": {
+      "nameCharacters": 80,
+      "statementCharacters": 1000,
+      "linkLabelCharacters": 80,
+      "linksPerKind": 7,
+      "linkUrlCharacters": 2048,
+      "emailCharacters": 254,
+      "bioCharacters": 1000,
+      "imageBytes": 5000000,
+      "imageMimeTypes": [
+        "image/jpeg",
+        "image/png"
+      ],
+      "metadataBytes": 1048576,
+      "anchorUrlBytes": 128,
+      "characterCounting": "utf16",
+      "urlSchemes": [
+        "https:",
+        "ipfs:"
+      ]
+    }
+  },
+  "notRun": [
+    "Authenticated Preview checks",
+    "Any real wallet signature, upload or chain transaction",
+    "Retired identity live HTTP test: no retired fixture established",
+    "Server-outage injection on Preview",
+    "Cross-epoch chain reconciliation",
+    "VoiceOver, NVDA, browser zoom and text-only enlargement",
+    "Mainnet build acceptance"
+  ]
+}

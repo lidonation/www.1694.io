@@ -1,0 +1,264 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { createAgent } from '@ui-sdk/react/agent';
+import { beforeEach, expect, test, vi } from 'vitest';
+import messages from '../../../messages/en.json';
+import { AuthMethod } from '../../../types/auth';
+import type {
+  AuthResult,
+  WalletConnectOptions,
+  WalletAuthOutcome,
+} from '../../../types/auth';
+import { SignedInNotice } from '@/components/organisms/SignedInNotice';
+import { UserLoginModal } from '@/components/organisms/UserLoginModal';
+const mocks = vi.hoisted(() => ({ connect: vi.fn() }));
+vi.mock('@/services/requests/cardanoSignerChallenge', () => ({
+  cardanoSignerChallenge: vi.fn(),
+}));
+vi.mock('@/context/globalContext', () => ({
+  useWallet: () => ({ connectWallet: mocks.connect, wallet: {} }),
+}));
+vi.mock('@/constants', () => ({ CONFIGURED_NETWORK_ID: 1 }));
+vi.mock('@/context/globalNotificationContext', () => ({
+  useGlobalNotifications: () => ({ addErrorAlert: vi.fn() }),
+}));
+
+function mount(props = {}) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <UserLoginModal {...props} />
+    </NextIntlClientProvider>,
+  );
+}
+beforeEach(() => {
+  vi.resetAllMocks();
+  window.cardano = {
+    eternl: {
+      name: 'Eternl',
+      icon: 'data:image/png;base64,AA==',
+      supportedExtensions: [{ cip: 95 }],
+    },
+    nami: { name: 'Nami', icon: 'x', supportedExtensions: [] },
+  } as unknown as typeof window.cardano;
+});
+test('one named modal lists only governance wallets and exposes labelled SDK controls', async () => {
+  const agent = createAgent();
+  mount();
+  expect(await screen.findByRole('button', { name: 'Eternl' })).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Nami' }),
+  ).not.toBeInTheDocument();
+  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  expect(screen.getByRole('dialog')).toHaveAccessibleName('Sign in to 1694.io');
+  await waitFor(() =>
+    expect(
+      screen.getByRole('heading', { name: 'Sign in to 1694.io' }),
+    ).toHaveFocus(),
+  );
+  const controls = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage && entry.component !== 'more');
+  controls.forEach((entry) =>
+    expect(entry.label, `${entry.component} missing label`).toBeTruthy(),
+  );
+  expect(controls.map((entry) => entry.label)).toContain('Eternl');
+  const remember = screen.getByRole('checkbox', {
+    name: 'Keep me signed in on this device for two weeks',
+  });
+  expect(remember).not.toBeChecked();
+  fireEvent.click(remember);
+  expect(remember).toBeChecked();
+});
+test('no-wallet recovery offers reload and file login within the same modal', async () => {
+  window.cardano = {};
+  mount();
+  expect(
+    await screen.findByText('No governance wallet found in this browser'),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Reload page' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Use CardanoSigner' }));
+  expect(screen.getByRole('tab', { name: 'CardanoSigner' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  expect(
+    screen.getByRole('button', { name: 'Get signing data' }),
+  ).toBeDisabled();
+  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+});
+test('progress, decline and retry stay in the modal; success returns the real account without navigation', async () => {
+  let complete!: (result: AuthResult) => void;
+  let options!: WalletConnectOptions;
+  mocks.connect.mockImplementation((_method, params) => {
+    options = params;
+    return new Promise((r) => {
+      complete = r;
+    });
+  });
+  const onSignedIn = vi.fn(),
+    onClose = vi.fn();
+  mount({ onSignedIn, onClose });
+  const row = await screen.findByRole('button', { name: 'Eternl' });
+  act(() => row.focus());
+  fireEvent.click(row);
+  expect(screen.getByRole('heading', { name: 'Connect Eternl' })).toBeVisible();
+  expect(screen.getByText('Connection')).toBeVisible();
+  act(() =>
+    options.onProgress!({ step: 'signing', stakeAddress: 'stake1actual' }),
+  );
+  expect(screen.getByText('Signature · no fee')).toBeVisible();
+  await waitFor(() =>
+    expect(
+      screen.getByRole('heading', { name: 'Sign a message to sign in' }),
+    ).toHaveFocus(),
+  );
+  expect(screen.getByText('stake1actual')).toBeVisible();
+  await act(async () =>
+    complete({
+      success: false,
+      outcome: { kind: 'declined', step: 'signing' },
+    }),
+  );
+  expect(screen.getByText('You declined the signature')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await act(async () =>
+    complete({
+      success: true,
+      accountInfo: {
+        address: '',
+        addressBech32: 'addr1actual',
+        stakeKeyBech32: 'stake1actual',
+      },
+    }),
+  );
+  expect(onSignedIn).toHaveBeenCalledWith('stake1actual');
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+test.each<[WalletAuthOutcome, string]>([
+  [
+    { kind: 'wrong_network', walletNetwork: 0, expectedNetwork: 1 },
+    'Your wallet is on a different network',
+  ],
+  [{ kind: 'verification_failed' }, 'We could not sign you in'],
+  [{ kind: 'failed' }, 'We could not sign you in'],
+  [{ kind: 'declined', step: 'connecting' }, 'You are not signed in'],
+])('has a recoverable screen for %j', async (outcome, title) => {
+  mocks.connect.mockResolvedValue({ success: false, outcome });
+  mount();
+  fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+  expect(await screen.findByRole('heading', { name: title })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+test('cancel aborts the request and ignores a late success', async () => {
+  let complete!: (result: AuthResult) => void;
+  let signal!: AbortSignal;
+  mocks.connect.mockImplementation((_method, params) => {
+    signal = params.signal!;
+    return new Promise((r) => {
+      complete = r;
+    });
+  });
+  const onSignedIn = vi.fn(),
+    onClose = vi.fn();
+  mount({ onSignedIn, onClose });
+  fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(signal.aborted).toBe(true);
+  await act(async () => complete({ success: true }));
+  expect(onSignedIn).not.toHaveBeenCalled();
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('success notice names the actual stake address and network, and can be dismissed', () => {
+  const onDismiss = vi.fn();
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <SignedInNotice address="stake1actual" onDismiss={onDismiss} />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByText('You are signed in')).toBeVisible();
+  expect(
+    screen.getByText(/Signed in as stake1actual on Mainnet/),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(onDismiss).toHaveBeenCalledOnce();
+});
+
+test('CardanoSigner replaces the file picker within the same named modal', async () => {
+  mount();
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  expect(
+    await screen.findByRole('textbox', { name: 'Stake address' }),
+  ).toBeVisible();
+  expect(document.querySelector('input[type="file"]')).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: /Generate file/ }),
+  ).not.toBeInTheDocument();
+  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+});
+
+test('switching back to Browser wallet clears and cancels the offline signing request', async () => {
+  const { cardanoSignerChallenge } =
+    await import('@/services/requests/cardanoSignerChallenge');
+  vi.mocked(cardanoSignerChallenge).mockImplementation(
+    () => new Promise(() => {}),
+  );
+  mount();
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  fireEvent.input(screen.getByRole('textbox', { name: 'Stake address' }), {
+    target: { value: 'stake_test1uq' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Get signing data' }));
+  const signal = vi.mocked(cardanoSignerChallenge).mock.calls[0][1];
+  fireEvent.click(screen.getByRole('tab', { name: 'Browser wallet' }));
+  expect(signal?.aborted).toBe(true);
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  expect(screen.getByRole('textbox', { name: 'Stake address' })).toHaveValue(
+    '',
+  );
+});
+
+test.each([false, true])(
+  'browser wallet forwards remembered sign-in=%s',
+  async (rememberMe) => {
+    mocks.connect.mockResolvedValue({
+      success: false,
+      outcome: { kind: 'failed' },
+    });
+    mount();
+    const checkbox = screen.getByRole('checkbox', {
+      name: messages.walletSignIn.keepSignedIn,
+    });
+    if (rememberMe) fireEvent.click(checkbox);
+    fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+    await waitFor(() =>
+      expect(mocks.connect).toHaveBeenCalledWith(
+        AuthMethod.HOT_WALLET,
+        expect.objectContaining({ rememberMe }),
+      ),
+    );
+  },
+);
+
+test('the same remembered sign-in choice is available on the signer tab with no wallet installed', async () => {
+  window.cardano = {};
+  mount();
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  const checkbox = screen.getByRole('checkbox', {
+    name: messages.walletSignIn.keepSignedIn,
+  });
+  expect(checkbox).not.toBeChecked();
+  fireEvent.click(checkbox);
+  expect(checkbox).toBeChecked();
+  fireEvent.click(screen.getByRole('tab', { name: 'Browser wallet' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  expect(
+    screen.getByRole('checkbox', { name: messages.walletSignIn.keepSignedIn }),
+  ).toBeChecked();
+});

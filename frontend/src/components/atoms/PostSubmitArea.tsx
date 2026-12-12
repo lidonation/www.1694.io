@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import DotsLoader from './DotsLoader';
 import { useWallet } from '@/context/globalContext';
+import { drepLinkPath } from '@/lib/profileTabs';
 
 type PostSubmitAreaProps = {
   isUpdating?: boolean;
@@ -60,7 +61,7 @@ const PostSubmitArea = ({
     <div
       className={`flex w-full flex-row items-center ${!!showViewTimeline ? 'justify-between' : 'justify-end'}`}
     >
-      {showViewTimeline && (
+      {showViewTimeline && dRepIdBech32 && (
         <Button
           variant="text"
           bgcolor={bgColor}
@@ -69,7 +70,7 @@ const PostSubmitArea = ({
           className="transition-all duration-3000 ease-linear"
         >
           <Link
-            href={`/dreps/${dRepIdBech32}/timeline`}
+            href={drepLinkPath(dRepIdBech32)}
             prefetch={true}
             className="text-center text-sm leading-4 font-medium text-blue-800"
           >

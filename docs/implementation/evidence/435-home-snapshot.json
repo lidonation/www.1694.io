@@ -1,0 +1,61 @@
+{
+  "conditions": "Production builds with warm servers; headless Chrome; fresh browser HTTP cache per navigation; localhost API with 150ms delay per public request; 3 alternating navigations per build; no CPU/network throttling; not field CWV.",
+  "records": [
+    {
+      "fixture": "fresh",
+      "rawHTML": "passed"
+    },
+    {
+      "fixture": "partial",
+      "rawHTML": "passed"
+    },
+    {
+      "fixture": "stale",
+      "rawHTML": "passed"
+    },
+    {
+      "fixture": "down",
+      "rawHTML": "passed"
+    }
+  ],
+  "hydration": "passed",
+  "credentialIsolation": "passed",
+  "timings": [
+    {
+      "label": "baseline",
+      "ttfbMs": 58.300000071525574,
+      "domContentLoadedMs": 390.8000000715256,
+      "firstFigureMs": 1054.6000000238419
+    },
+    {
+      "label": "seeded",
+      "ttfbMs": 37.199999928474426,
+      "domContentLoadedMs": 276.89999997615814,
+      "firstFigureMs": 275.59999990463257
+    },
+    {
+      "label": "baseline",
+      "ttfbMs": 51,
+      "domContentLoadedMs": 587.6999999284744,
+      "firstFigureMs": 1235.3999999761581
+    },
+    {
+      "label": "seeded",
+      "ttfbMs": 55.200000047683716,
+      "domContentLoadedMs": 444.5,
+      "firstFigureMs": 443.60000002384186
+    },
+    {
+      "label": "baseline",
+      "ttfbMs": 37.5,
+      "domContentLoadedMs": 509.09999990463257,
+      "firstFigureMs": 1120.7999999523163
+    },
+    {
+      "label": "seeded",
+      "ttfbMs": 44,
+      "domContentLoadedMs": 427.89999997615814,
+      "firstFigureMs": 418.09999990463257
+    }
+  ]
+}

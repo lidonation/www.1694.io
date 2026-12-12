@@ -1,71 +1,20 @@
+import { describe, expect, it } from 'vitest';
 import * as Cardano from '@emurgo/cardano-serialization-lib-nodejs';
 import { bech32 } from 'bech32';
 import * as blake from 'blakejs';
-import * as cbor from 'cbor';
+import { claimSigner } from '../../test/fixtures/claim-proof';
 import {
   claimAuxiliaryData,
   canonicalClaimDrep,
   checkClaimProof,
 } from './claim-proof';
-import { ClaimProof } from './claim.contract';
 
-const privateKey = Cardano.PrivateKey.from_normal_bytes(Buffer.alloc(32, 7));
-const publicKey = privateKey.to_public();
-const drep = bech32.encode('drep', bech32.toWords(publicKey.hash().to_bytes()));
+const { privateKey, publicKey, drep, ...signer } = claimSigner();
 const nonce = 'a'.repeat(64);
-function signedBody(aux = claimAuxiliaryData(nonce), ttl = '1'): ClaimProof {
-  const body = Cardano.TransactionBody.new_tx_body(
-    Cardano.TransactionInputs.new(),
-    Cardano.TransactionOutputs.new(),
-    Cardano.BigNum.from_str('0'),
-  );
-  body.set_ttl(Cardano.BigNum.from_str(ttl));
-  body.set_auxiliary_data_hash(Cardano.hash_auxiliary_data(aux));
-  return {
-    challengeId: 'test',
-    kind: 'transaction',
-    body: body.to_hex(),
-    key: publicKey.to_hex(),
-    signature: privateKey
-      .sign(blake.blake2b(body.to_bytes(), undefined, 32))
-      .to_hex(),
-  };
-}
-function signedMessage(message: string): ClaimProof {
-  const header = cbor.encode(
-    new Map<unknown, unknown>([
-      [1, -8],
-      ['address', Buffer.from(publicKey.hash().to_bytes())],
-    ]),
-  );
-  const payload = Buffer.from(message);
-  return {
-    challengeId: 'test',
-    kind: 'message',
-    key: cbor
-      .encode(
-        new Map<number, unknown>([
-          [1, 1],
-          [3, -8],
-          [-1, 6],
-          [-2, Buffer.from(publicKey.as_bytes())],
-        ]),
-      )
-      .toString('hex'),
-    signature: cbor
-      .encode([
-        header,
-        new Map(),
-        payload,
-        Buffer.from(
-          privateKey
-            .sign(cbor.encode(['Signature1', header, Buffer.alloc(0), payload]))
-            .to_bytes(),
-        ),
-      ])
-      .toString('hex'),
-  };
-}
+const signedBody = (aux = claimAuxiliaryData(nonce), ttl = '1') =>
+  signer.signedBody(nonce, { aux, ttl });
+const signedMessage = (message: string) => signer.signedMessage(message);
+
 describe('Claim proof', () => {
   it('accepts the DRep signature over the challenged expired body', async () => {
     await expect(
@@ -110,10 +59,14 @@ describe('Claim proof', () => {
   });
   it('accepts a fresh CIP30 message and rejects a static message', async () => {
     await expect(
-      checkClaimProof(signedMessage(`1694.io claim:${nonce}`), drep, nonce),
+      checkClaimProof(
+        await signedMessage(`1694.io claim:${nonce}`),
+        drep,
+        nonce,
+      ),
     ).resolves.toBeUndefined();
     await expect(
-      checkClaimProof(signedMessage('Verify DRep'), drep, nonce),
+      checkClaimProof(await signedMessage('Verify DRep'), drep, nonce),
     ).rejects.toThrow();
   });
   it('canonicalizes CIP129 key IDs and refuses scripts and automatic IDs', () => {

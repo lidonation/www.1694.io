@@ -11,6 +11,10 @@
 {{- if or (ne (index $annotations "meta.helm.sh/release-name") .root.Release.Name) (ne (index $annotations "meta.helm.sh/release-namespace") .root.Release.Namespace) (ne $existing.type "Opaque") (not $existing.data) }}
 {{- fail "preserveExistingAppEnv refuses an empty, invalid or differently owned Secret" }}
 {{- end }}
-{{/* Helm always selects gateway mode; never restore obsolete provider routes. */}}
-{{- omit $existing.data "BLOCKFROST_NETWORK_URL_FALLBACK" "BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK" "IPFS_KUBO_API_URL" "IPFS_KUBO_GATEWAY_URL" | toYaml }}
+{{/* Do not restore dropped app env keys or retired IPFS routes. */}}
+{{- $data := deepCopy $existing.data }}
+{{- range concat (include "www-1694.droppedAppEnvKeys" .root | fromJsonArray) (list "IPFS_KUBO_API_URL" "IPFS_KUBO_GATEWAY_URL") }}
+{{- $_ := unset $data . }}
+{{- end }}
+{{- $data | toYaml }}
 {{- end }}

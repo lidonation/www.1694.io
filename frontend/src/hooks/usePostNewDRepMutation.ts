@@ -1,8 +1,10 @@
 'use client';
-import { drepInput } from '@/models/drep';
 import { postNewDRep } from '@/services/requests/postAddDRep';
-import { useMutation } from 'react-query';
+import type { ClaimDrepRequest } from '@/services/requests/claimProof';
+import { useMutation } from '@tanstack/react-query';
 
 export const usePostNewDrepMutation = () => {
-  return useMutation(({ drep }: { drep: drepInput }) => postNewDRep(drep));
+  return useMutation({
+    mutationFn: ({ claim }: { claim: ClaimDrepRequest }) => postNewDRep(claim),
+  });
 };

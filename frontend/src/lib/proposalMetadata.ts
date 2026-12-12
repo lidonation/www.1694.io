@@ -1,0 +1,104 @@
+import {
+  proposalPath,
+  proposalTitle,
+  type ProposalDetailResult,
+} from './proposalDetail';
+import englishCatalog from '../../messages/en.json';
+const { proposalDetail: english, proposalFrame } = englishCatalog;
+import type { CycleProposalList } from './cycleProposalList';
+import { correctedProposalAddress, proposalQuery } from './proposalScope';
+import type { Metadata } from 'next';
+import type { Locale } from '@/constants/locales';
+import { headerDestinations } from '@/components/layout/header.types';
+import { publicRouteMetadata } from './publicMetadata';
+
+const listPath = headerDestinations.offChain;
+
+type Query = Record<string, string | string[] | undefined>;
+const listKeys = [
+  'search',
+  'page',
+  'categories',
+  'committees',
+  'sort',
+  'order',
+  'group',
+  'cycle',
+  'onchain',
+] as const;
+// Ad-click and campaign tags never change the list, so they do not block indexing.
+const isTrackingParam = (key: string) =>
+  key === 'gclid' || key === 'fbclid' || key.startsWith('utm_');
+
+export function proposalListMetadata(
+  locale: Locale,
+  params: Query,
+  result?: CycleProposalList,
+  title = proposalFrame.title,
+): Metadata {
+  if (result)
+    params = Object.fromEntries(
+      new URLSearchParams(
+        correctedProposalAddress(proposalQuery(params), result),
+      ),
+    );
+  if (result && params.page)
+    params = { ...params, page: String(result.current_page) };
+  const canonical = new URLSearchParams();
+  for (const key of listKeys) {
+    const raw = params[key];
+    const value = Array.isArray(raw) ? raw.at(-1) : raw;
+    if (!value) continue;
+    if (key === 'page' && (!/^[1-9]\d*$/.test(value) || value === '1'))
+      continue;
+    canonical.set(key, value);
+  }
+  return {
+    title: [title, result?.groupName, result?.cycleLabel]
+      .filter(Boolean)
+      .join(' · '),
+    ...publicRouteMetadata(locale, listPath, {
+      query: canonical.toString(),
+      indexable:
+        (result ? Boolean(result.cycle) : true) &&
+        Object.entries(params).every(([key, raw]) => {
+          const value = Array.isArray(raw) ? raw.at(-1) : raw;
+          return (
+            !value ||
+            ['page', ...(result ? ['group', 'cycle'] : [])].includes(key) ||
+            isTrackingParam(key)
+          );
+        }),
+    }),
+  };
+}
+
+export function proposalDetailMetadata(
+  locale: Locale,
+  id: string,
+  result?: ProposalDetailResult,
+  fallbackTitle = english.proposal,
+): Metadata {
+  const numeric = /^\d+$/.test(id);
+  return {
+    title:
+      result?.status === 'found' ? proposalTitle(result.value) : fallbackTitle,
+    ...(result?.status === 'found'
+      ? {
+          description: [
+            proposalTitle(result.value),
+            result.value.record?.group.name,
+            result.value.record?.cycle.label,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        }
+      : {}),
+    ...publicRouteMetadata(locale, proposalPath(id), {
+      query: '',
+      indexable: result
+        ? result.status === 'found' && !result.value.sourceFailed
+        : numeric,
+    }),
+  };
+}

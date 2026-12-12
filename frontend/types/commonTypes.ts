@@ -50,18 +50,54 @@ export type Notification = {
   message: string;
   type: NotificationType;
   createdAt: Date;
+  epoch?: number | null;
   isRead: boolean;
   isArchived: boolean;
   deletedAt: Date;
   isPersistent: boolean;
   recipient: string;
 };
+/** The freshness fields an analytics frame or source line reads from metrics. */
+export type MetricsFreshness = Pick<
+  Metrics,
+  'epoch' | 'chainEpoch' | 'updatedAt'
+>;
 export type Metrics = {
+  votingPowerConcentration?: {
+    top10: number;
+    top25: number;
+    top50: number;
+    top100: number;
+  };
+  drepTurnout?: {
+    percentage: number | null;
+    actionCount: number;
+    windowEpochs: 6;
+    denominator: 'epoch_snapshot' | 'current' | 'mixed' | 'unavailable';
+    voteCount: number;
+    storedPowerVoteCount: number;
+    missingPowerVoteCount: number;
+  };
+  votingPower?: {
+    delegatedToDReps: number;
+    alwaysAbstain: number;
+    alwaysNoConfidence: number;
+    total: number;
+  };
+  liveProposals?: number | null;
+  treasury?: {
+    withdrawn: number | null;
+    balance: number | null;
+    epoch: number | null;
+  };
+  epoch?: number | null;
+  updatedAt?: string | null;
+  chainEpoch?: number | null;
   totalRegisteredDReps: number;
-  totalLiveStake: number;
+  totalLiveStake: number | null;
   totalActiveDReps: number;
-  totalGovernanceActions: number;
   totalVotingPower: number;
+  /** Addresses delegating to DReps (distinct index rows, possibly automatic options). */
   totalRegisteredStakeAddresses: number;
   totalProposals?: number;
 };

@@ -1,3 +1,4 @@
+import type { CurrentDelegation } from './profile-api.types';
 export type StakeKeys = {
   stakeKey: string;
   stakeKeyBech32: string;
@@ -20,6 +21,8 @@ export enum MetadataStandard {
 
 export enum MetadataValidationStatus {
   URL_NOT_FOUND = 'URL_NOT_FOUND',
+  URL_NOT_ALLOWED = 'URL_NOT_ALLOWED',
+  FILE_TOO_LARGE = 'FILE_TOO_LARGE',
   INVALID_JSONLD = 'INVALID_JSONLD',
   INVALID_HASH = 'INVALID_HASH',
   INCORRECT_FORMAT = 'INCORRECT_FORMAT',
@@ -111,11 +114,27 @@ export type NodeBlockRes = {
   op_cert_counter: string;
 };
 export interface VoterData {
+  history_available?: boolean;
   address: string;
-  total_stake: number;
-  drep_id: string;
+  total_stake: number | null;
+  drep_id: string | null;
+  current_delegation: CurrentDelegation;
   stake_address: string;
-  delegationHistory: any[];
+  delegationHistory: {
+    drep_id?: string;
+    drep_name?: string;
+    given_name?: string;
+    stake_address?: string;
+    amount?: string | null;
+    timestamp?: Date | string;
+    type?: string;
+    is_current: boolean;
+    has_script?: boolean;
+    chain_id?: string;
+    tx_hash?: string;
+    delegation_epoch?: number;
+    event_id?: string;
+  }[];
   isDelegated: boolean;
 }
 export type DRepRegistrationData = {
@@ -241,11 +260,71 @@ export interface TimelineFilters {
   includeRegistration: boolean;
 }
 
-export type Metrics = {
+export type GovernanceVotingPower = {
+  delegatedToDReps: number;
+  alwaysAbstain: number;
+  alwaysNoConfidence: number;
+  total: number;
+};
+
+export type GovernanceTreasury = {
+  withdrawn: number | null;
+  balance: number | null;
+  /** Epoch of the Koios treasury balance, independent of the stake snapshot. */
+  epoch: number | null;
+};
+
+export type StakeFreshness = {
+  /** Oldest represented stake snapshot; null when provenance is incomplete. */
+  epoch: number | null;
+  updatedAt: string | null;
+};
+
+/** Percentages of power delegated to individual DReps, excluding automatic options. */
+export type VotingPowerConcentration = {
+  top10: number;
+  top25: number;
+  top50: number;
+  top100: number;
+};
+
+export type DRepTurnout = {
+  /** Mean per-action percentage (0–100); null for no actions or incomplete power. */
+  percentage: number | null;
+  actionCount: number;
+  windowEpochs: 6;
+  /** Current/mixed denominators are approximate; epoch snapshots may be incomplete. */
+  denominator: 'epoch_snapshot' | 'current' | 'mixed' | 'unavailable';
+  /** Alias-deduplicated DRep votes across eligible actions. */
+  voteCount: number;
+  storedPowerVoteCount: number;
+  missingPowerVoteCount: number;
+};
+
+export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
   totalRegisteredDReps: number;
-  totalLiveStake: number;
+  /** No gateway route serves network live stake; voting power is the snapshot figure. */
+  totalLiveStake: number | null;
   totalActiveDReps: number;
   totalProposals: number; // Renamed from totalGovernanceActions
   totalVotingPower: number;
+  /** Addresses delegating to DReps: distinct drep_delegators addresses, including any automatic-option rows; not all registered stake addresses. */
   totalRegisteredStakeAddresses: number;
+  votingPower: GovernanceVotingPower;
+  votingPowerConcentration: VotingPowerConcentration;
+  drepTurnout: DRepTurnout;
+  liveProposals: number | null;
+  treasury: GovernanceTreasury;
+  chainEpoch: number | null;
+};
+
+/** The response remains additive for legacy callers. */
+export type Metrics = GovernanceOutlookMetrics;
+
+/** Public DRep metadata availability, independent of whether a name was published. */
+export type DRepMetadataStatus = 'none' | 'loaded' | 'unavailable';
+
+export type DRepDatasetFreshness = {
+  updatedAt: string | null;
+  epoch: number | null;
 };

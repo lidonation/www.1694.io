@@ -7,6 +7,11 @@ export interface ClaimProof {
   signature: string;
   body?: string;
 }
+/** Body of POST /dreps/new; the session supplies the claimant. */
+export interface ClaimDrepRequest {
+  drep_bech32: string;
+  claimProof: ClaimProof;
+}
 export interface ClaimChallenge {
   challengeId: string;
   drepId: string;

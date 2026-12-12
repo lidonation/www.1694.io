@@ -1,7 +1,16 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { MetricsCard } from './ProposalMetricsCard';
 import { useGetProposalMetricsQuery } from '@/hooks/useGetProposalMetricsQuery';
+
+const EMPTY_PROPOSAL_METRICS = {
+  totalProposals: 0,
+  totalAda: null,
+  meanUsdToAdaConversionRate: null,
+  medianUsdToAdaConversionRate: null,
+  modeUsdToAdaConversionRate: null,
+  intersectNamedAdministrator: null,
+};
 
 const ProposalMetrics = ({
   search = '',
@@ -12,23 +21,12 @@ const ProposalMetrics = ({
   categories?: string[];
   committees?: string[];
 }) => {
-  const [metrics, setMetrics] = useState({
-    totalProposals: 0,
-    totalAda: null,
-    meanUsdToAdaConversionRate: null,
-    medianUsdToAdaConversionRate: null,
-    modeUsdToAdaConversionRate: null,
-    intersectNamedAdministrator: null,
-  });
-
   const { proposalMetrics: fetchedMetrics, isProposalMetricsLoading } =
     useGetProposalMetricsQuery(search, categories, committees);
-
-  useEffect(() => {
-    if (!isProposalMetricsLoading && fetchedMetrics) {
-      setMetrics({ ...fetchedMetrics });
-    }
-  }, [isProposalMetricsLoading, fetchedMetrics, search]);
+  const metrics =
+    !isProposalMetricsLoading && fetchedMetrics
+      ? fetchedMetrics
+      : EMPTY_PROPOSAL_METRICS;
 
   return (
     <div className="proposal_metrics mb-3 w-auto divide-y divide-gray-200">

@@ -1,14 +1,16 @@
 'use client';
+import { drepLinkPath } from '@/lib/profileTabs';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import {
+  DateValue,
+  TimeOfDay,
+  AdaAmount,
+} from '@/components/formatting/Values';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ArrowRightIcon from './svgs/ArrowRightIcon';
-import {
-  convertHexToCIP129,
-  formatAsCurrency,
-  lovelaceToAda,
-  shortenAddress,
-} from '@/lib';
-import { urls } from '@/constants';
+import { convertHexToCIP129, shortenAddress } from '@/lib';
 import { DelegationData } from '../../../types/api';
 
 const useResponsiveLengths = () => {
@@ -48,7 +50,7 @@ const DrepLink = ({
   if (isPrevious) {
     return (
       <Link
-        href={`/dreps/${drepAddress}`}
+        href={drepLinkPath(drepAddress)}
         className="text-sm font-bold text-gray-400 uppercase"
       >
         {shortenAddress(drepAddress, drepLength)}
@@ -62,7 +64,7 @@ const DrepLink = ({
     </p>
   ) : (
     <Link
-      href={`/dreps/${drepAddress}`}
+      href={drepLinkPath(drepAddress)}
       className="text-sm font-bold text-yellow-500 uppercase"
     >
       {shortenAddress(drepAddress, drepLength)}
@@ -79,13 +81,8 @@ const StakeAddressLink = ({ stakeAddress, addressLength }: any) => (
   </Link>
 );
 
-const TransactionLink = ({ txHash }: any) => (
-  <Link href={`${urls.cexplorerUrl}/tx/${txHash}`} target="_blank">
-    <div className="flex items-center justify-center gap-2 text-nowrap text-gray-500 hover:cursor-pointer hover:text-gray-800">
-      <img src="/svgs/external-link.svg" alt="external link" />
-      <p>View Tx</p>
-    </div>
-  </Link>
+const TransactionLink = ({ txHash }: { txHash: string }) => (
+  <ExplorerLink kind="transaction" id={txHash} label="View transaction" />
 );
 
 const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
@@ -107,7 +104,7 @@ const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
   const isCurrentTargetDRep = current_drep === target_drep;
   const isLeaving = item.eventType === 'undelegation';
   const stakeAda =
-    Number(total_stake) > 0 ? lovelaceToAda(Number(total_stake)) : null;
+    Number(total_stake) > 0 ? lovelaceAdaValue(total_stake) : null;
 
   return (
     <div className="flex w-full flex-col gap-2 text-center">
@@ -117,7 +114,7 @@ const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
             className={`text-sm font-bold ${isLeaving ? 'text-red-500' : 'text-green-600'}`}
           >
             {isLeaving ? '-' : '+'}
-            {formatAsCurrency(stakeAda)} ₳
+            <AdaAmount value={stakeAda} />
           </p>
           <p className="text-[10px] font-medium tracking-wide text-gray-400 uppercase">
             Voting Power
@@ -135,13 +132,10 @@ const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
           {isLeaving ? 'Delegator Left' : 'New Delegator'}
         </p>
         <p className="text-[10px] font-medium text-gray-400">
-          {new Date((item as any).timestamp).toLocaleString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          <>
+            <DateValue value={item.timestamp} epoch={item.delegation_epoch} /> ·{' '}
+            <TimeOfDay value={item.timestamp} />
+          </>
         </p>
       </div>
       <div className="flex w-full items-center justify-center">

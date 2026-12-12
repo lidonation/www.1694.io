@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest';
 import { sumTestExample } from '@/lib/utils';
 
 describe('sum module', () => {

@@ -1,7 +1,10 @@
 'use client';
-import React from 'react';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { analyticsCalendar } from '@/lib/analyticsEpochs';
+import { DateValue } from '@/components/formatting/Values';
+import React, { useState } from 'react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 
 type EpochTimelineCardProps = {
   epoch: any;
@@ -14,14 +17,13 @@ const EpochTimelineCard = ({
   minimal = false,
   hasEvents = true,
 }: EpochTimelineCardProps) => {
-  const EPOCH_DURATION_MS = 432000 * 1000;
   const startTimeMs = epoch?.start_time
     ? new Date(epoch.start_time).getTime()
     : 0;
   const endTimeMs = epoch?.end_time
     ? new Date(epoch.end_time).getTime()
     : startTimeMs
-      ? startTimeMs + EPOCH_DURATION_MS
+      ? startTimeMs + analyticsCalendar[CONFIGURED_NETWORK].length
       : 0;
   const duration = endTimeMs - startTimeMs;
 
@@ -36,11 +38,12 @@ const EpochTimelineCard = ({
         }
       : null;
 
-  const now = Date.now();
-  const isCurrent = dates && now >= dates.startTimeMs && now <= dates.endTimeMs;
+  // Captured once per mount: render stays pure and the card does not re-tick.
+  const [now] = useState(() => Date.now());
+  const isCurrent = dates && now >= dates.startTimeMs && now < dates.endTimeMs;
   const progress = isCurrent
     ? ((now - dates.startTimeMs) / dates.duration) * 100
-    : dates && now > dates.endTimeMs
+    : dates && now >= dates.endTimeMs
       ? 100
       : 0;
 
@@ -89,21 +92,12 @@ const EpochTimelineCard = ({
                 <p
                   className={`${minimal ? 'text-[10px]' : hasEvents || isCurrent ? 'text-[11px]' : 'text-[10px]'} font-bold ${isCurrent ? 'text-[#1a6e69]' : 'text-[#649c99]'}`}
                 >
-                  {dates.start.toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })}
+                  <DateValue value={dates.start} epoch={epoch.no} />
                 </p>
                 <p
                   className={`${minimal ? 'text-[9px]' : 'text-[10px]'} font-medium opacity-60 ${isCurrent ? 'text-[#1a6e69]' : 'text-[#649c99]'}`}
                 >
-                  to{' '}
-                  {dates.end.toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })}
+                  to <DateValue value={dates.end} epoch={epoch.no} />
                 </p>
               </div>
             ) : (
@@ -111,7 +105,7 @@ const EpochTimelineCard = ({
                 <p
                   className={`${minimal ? 'text-[10px]' : 'text-xs'} text-right font-semibold text-[#2d7a75]`}
                 >
-                  {new Date(epoch?.start_time).toDateString()}
+                  <DateValue value={epoch?.start_time} epoch={epoch.no} />
                 </p>
               )
             )}

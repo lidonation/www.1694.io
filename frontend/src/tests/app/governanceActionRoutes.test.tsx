@@ -1,0 +1,396 @@
+import fixture from '../../../cypress/fixtures/governance-action-route.json';
+import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
+import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
+import en from '../../../messages/en.json';
+import { act, render, screen } from '@testing-library/react';
+import { createTranslator, NextIntlClientProvider } from 'next-intl';
+import { afterEach, expect, test, vi } from 'vitest';
+import { locales, type Locale } from '@/constants/locales';
+import { getLocaleMessages } from '@/i18n/messages';
+import { expectNoAxeViolations } from '../components/ui/helpers';
+import { GovernanceActionFrame } from '@/components/governance/GovernanceActionFrame';
+import {
+  actionFrameLabels,
+  defaultActionBody,
+} from '@/lib/governanceActionPage';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import * as list from '@/app/[locale]/cardano-governance-actions/page';
+import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
+import * as votes from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/votes/page';
+import * as status from '@/app/(public-actions)/[locale]/governance-action-status/page';
+import {
+  getGovernanceAction,
+  getGovernanceActionVotes,
+} from '@/services/requests/governanceActions';
+vi.mock('@/services/requests/governanceActions', () => ({
+  getGovernanceAction: vi.fn(),
+  getGovernanceActionDetail: vi.fn(),
+  getGovernanceActions: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
+  getGovernanceActionVotes: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
+}));
+vi.mock('next-intl/server', () => ({
+  getTranslations: async (
+    options?:
+      | 'shell'
+      | 'governanceActionRoutes'
+      | { locale?: Locale; namespace?: 'shell' | 'governanceActionRoutes' },
+  ) => {
+    const locale =
+      typeof options === 'object' ? (options.locale ?? 'en') : 'en';
+    const namespace =
+      typeof options === 'string' ? options : options?.namespace;
+    return createTranslator({
+      locale,
+      messages: (await getLocaleMessages(locale)) as typeof en,
+      namespace,
+    });
+  },
+}));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  usePathname: () => '/en/cardano-governance-actions',
+  useRouter: () => ({ prefetch: vi.fn() }),
+  notFound: () => {
+    throw new Error('NOT_FOUND');
+  },
+  permanentRedirect: (url: string) => {
+    throw new Error(`REDIRECT ${url}`);
+  },
+}));
+afterEach(() => vi.clearAllMocks());
+const id = canonicalGovernanceActionId('ab'.repeat(32))!;
+const record = {
+  id,
+  title:
+    'A very long published action title about the future of Cardano & governance',
+  type: 'info' as const,
+  votes: {
+    votingBodies: ['spo' as const, 'committee' as const],
+    bootstrapPhase: false,
+  },
+};
+test('body defaults follow eligibility in DReps, pools, committee order, never response order', () => {
+  expect(defaultActionBody(record)).toBe('pools');
+  expect(
+    defaultActionBody({ ...record, votes: { votingBodies: ['committee'] } }),
+  ).toBe('committee');
+  expect(
+    defaultActionBody({
+      ...record,
+      votes: { votingBodies: ['committee', 'drep', 'spo'] },
+    }),
+  ).toBe('dreps');
+  expect(
+    defaultActionBody({
+      ...record,
+      votes: { votingBodies: ['drep', 'committee'], bootstrapPhase: true },
+    }),
+  ).toBe('committee');
+});
+for (const locale of locales.variants)
+  test(`${locale}: titles, canonical state, noindex and one list heading replace ComingLater`, async () => {
+    const messages = await getLocaleMessages(locale);
+    const params = Promise.resolve({ locale });
+    const metadata = await list.generateMetadata({
+      params,
+      searchParams: Promise.resolve({
+        q: 'Ada & +',
+        type: 'info',
+        status: 'wrong',
+        page: '2',
+        tracking: 'remove',
+      }),
+    });
+    const t = createTranslator({ locale, messages: messages as typeof en });
+    expect(metadata.title).toBe(t('governanceActionRoutes.listTitle'));
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.alternates?.canonical).toBe(
+      `https://www.1694.io/${locale}/cardano-governance-actions?q=Ada+%26+%2B&type=info&page=2`,
+    );
+    const { container } = render(
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        {await list.default({ params, searchParams: Promise.resolve({}) })}
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      t('governanceActionList.unavailable'),
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      t('governanceActionList.unavailable'),
+    );
+    expect(container.querySelector('[data-coming-later]')).toBeNull();
+    if (locale === 'en') await expectNoAxeViolations(container);
+  });
+test('desktop and mobile action/votes trails have the specified hierarchy and published source title', async () => {
+  const messages = await getLocaleMessages('en');
+  const labels = await actionFrameLabels('en');
+  for (const kind of ['action', 'votes'] as const) {
+    const { container, unmount } = render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <GovernanceActionFrame
+          {...(kind === 'votes'
+            ? { kind, actionPath: `/cardano-governance-actions/${id}` }
+            : { kind })}
+          title={kind === 'action' ? record.title : 'Who voted'}
+          actionTitle={record.title}
+          labels={labels}
+        />
+      </NextIntlClientProvider>,
+    );
+    const trails = [...container.querySelectorAll('nav')];
+    expect(trails).toHaveLength(2);
+    expect(
+      [...trails[0].querySelectorAll('li')].map((li) =>
+        li.textContent?.replace(/^\//, ''),
+      ),
+    ).toEqual([
+      'Home',
+      'Proposals',
+      'On chain',
+      record.title,
+      ...(kind === 'votes' ? ['Votes'] : []),
+    ]);
+    expect(
+      [...trails[1].querySelectorAll('li')].map((li) =>
+        li.textContent?.replace(/^\//, ''),
+      ),
+    ).toEqual(
+      kind === 'action'
+        ? ['On chain', 'Governance action']
+        : ['Governance action', 'Votes'],
+    );
+    expect(trails[0].querySelectorAll('a')).toHaveLength(
+      kind === 'action' ? 2 : 3,
+    );
+    expect(container.querySelector('h1')).toHaveTextContent(
+      kind === 'action' ? record.title : 'Who voted',
+    );
+    expect(trails[0].querySelector('[lang="und"]')).toHaveAttribute(
+      'translate',
+      'no',
+    );
+    unmount();
+  }
+});
+test('record and votes frames derive titles and body-default canonicals from the same validated action', async () => {
+  vi.mocked(getGovernanceAction).mockResolvedValue({
+    kind: 'ok',
+    data: record,
+  });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'ok',
+    data: {
+      ...governanceActionDetailRecord.parse(fixture.record),
+      title: record.title,
+    },
+  });
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  const actionMetadata = await action.generateMetadata({ params });
+  expect(actionMetadata.title).toBe(record.title);
+  expect(actionMetadata.description).toBe(fixture.record.anchor.abstract);
+  expect(actionMetadata.alternates?.canonical).toBe(
+    `https://www.1694.io/en/cardano-governance-actions/${id}`,
+  );
+  const parsed = governanceActionDetailRecord.parse(fixture.record);
+  vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+    kind: 'ok',
+    data: {
+      ...parsed,
+      anchor: {
+        ...parsed.anchor,
+        abstract: `Long\n\n  abstract ${'word '.repeat(600)}`,
+      },
+    },
+  });
+  const long = (await action.generateMetadata({ params })).description;
+  expect(long?.length).toBeLessThanOrEqual(160);
+  expect(long).toMatch(/^Long abstract word .*…$/);
+  vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+    kind: 'ok',
+    data: { ...parsed, anchor: { ...parsed.anchor, abstract: null } },
+  });
+  expect(await action.generateMetadata({ params })).not.toHaveProperty(
+    'description',
+  );
+  const voteProps = {
+    params,
+    searchParams: Promise.resolve({
+      body: 'pools',
+      vote: 'yes',
+      sort: 'newest',
+      page: '3',
+    }),
+  };
+  const metadata = await votes.generateMetadata(voteProps);
+  expect(metadata.title).toBe(`Who voted · ${record.title}`);
+  expect(metadata.alternates?.canonical).toBe(
+    `https://www.1694.io/en/cardano-governance-actions/${id}/votes?vote=yes&sort=newest&page=3`,
+  );
+  const messages = await getLocaleMessages('en');
+  const { unmount } = render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      {await action.default({ params })}
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    record.title,
+  );
+  expect(
+    await screen.findByRole('heading', {
+      level: 3,
+      name: 'We could not load the votes',
+    }),
+  ).toBeInTheDocument();
+  // Who voted sits under Votes in the main column.
+  const main = document.querySelector('[data-action-main]')!;
+  expect(
+    [...main.querySelectorAll('h2')].map((heading) => heading.textContent),
+  ).toEqual(expect.arrayContaining(['Votes', 'Who voted']));
+  const headings = [...main.querySelectorAll('h2')].map(
+    (heading) => heading.textContent,
+  );
+  expect(headings.indexOf('Who voted')).toBe(headings.indexOf('Votes') + 1);
+  expect(
+    vi
+      .mocked(getGovernanceActionVotes)
+      .mock.calls.map(([, state]) => state.body),
+  ).toEqual(['dreps', 'pools', 'committee']);
+  unmount();
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      {await votes.default(voteProps)}
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    'Who voted',
+  );
+});
+test('a pending votes read does not hold back the action page; the card streams in', async () => {
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'ok',
+    data: governanceActionDetailRecord.parse(fixture.record),
+  });
+  let settle!: (read: { kind: 'unavailable' }) => void;
+  const pending = new Promise<{ kind: 'unavailable' }>(
+    (resolve) => (settle = resolve),
+  );
+  vi.mocked(getGovernanceActionVotes).mockImplementation(() => pending);
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      messages={await getLocaleMessages('en')}
+    >
+      {await action.default({ params })}
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { level: 2, name: 'Who voted' }),
+  ).toBeNull();
+  await act(async () => settle({ kind: 'unavailable' }));
+  expect(
+    await screen.findByRole('heading', { level: 2, name: 'Who voted' }),
+  ).toBeInTheDocument();
+  vi.mocked(getGovernanceActionVotes).mockResolvedValue({
+    kind: 'unavailable',
+  });
+});
+test('client route misses are not a successful empty action shell', async () => {
+  vi.mocked(getGovernanceAction).mockResolvedValue({ kind: 'not-found' });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({ kind: 'not-found' });
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  const page = await action.default({ params });
+  expect(page.props).toMatchObject({ result: { kind: 'not-found' }, id });
+  await expect(
+    votes.default({ params, searchParams: Promise.resolve({}) }),
+  ).rejects.toThrow('NOT_FOUND');
+});
+test('error surface metadata uses the error as the localized title and stays noindex', async () => {
+  const params = Promise.resolve({ locale: 'de' as const });
+  const metadata = await status.generateMetadata({
+    params,
+    searchParams: Promise.resolve({ status: '503' }),
+  });
+  const t = createTranslator({
+    locale: 'de',
+    messages: (await getLocaleMessages('de')) as typeof en,
+  });
+  expect(metadata.title).toBe(t('governanceActionStates.unavailable'));
+  expect(metadata.robots).toEqual({ index: false, follow: true });
+});
+
+test('votes metadata indexes only the default public ordering, including crawlable later pages', async () => {
+  vi.mocked(getGovernanceAction).mockResolvedValue({
+    kind: 'ok',
+    data: record,
+  });
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  const cases: [Record<string, string>, boolean][] = [
+    [{}, true],
+    [{ page: '2' }, true],
+    [{ q: 'Alice' }, false],
+    [{ vote: 'yes' }, false],
+    [{ sort: 'newest' }, false],
+    [{ body: 'committee' }, false],
+  ];
+  for (const [searchParams, index] of cases) {
+    const metadata = await votes.generateMetadata({
+      params,
+      searchParams: Promise.resolve(searchParams),
+    });
+    expect(metadata.robots, JSON.stringify(searchParams)).toEqual({
+      index,
+      follow: true,
+    });
+    expect(metadata.title).toBe(`Who voted · ${record.title}`);
+    expect(metadata.alternates?.canonical).toContain(
+      `/en/cardano-governance-actions/${id}/votes`,
+    );
+  }
+});
+
+test('votes page labels its action link with the catalogued, localized term', async () => {
+  vi.mocked(getGovernanceAction).mockResolvedValue({
+    kind: 'ok',
+    data: record,
+  });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'unavailable',
+  });
+  const props = {
+    params: Promise.resolve({ locale: 'de' as const, id }),
+    searchParams: Promise.resolve({}),
+  };
+  const messages = (await getLocaleMessages('de')) as typeof en;
+  render(
+    <NextIntlClientProvider locale="de" messages={messages}>
+      {await votes.default(props)}
+    </NextIntlClientProvider>,
+  );
+  const link = screen
+    .getAllByRole('link', { name: record.title })
+    .find((element) => element.closest('p'));
+  expect(link?.closest('p')).toHaveTextContent(
+    `${messages.governanceActionRoutes.actionTitle} · ${record.title}`,
+  );
+});
+
+test('votes page starts its freshness read alongside the action frame read', async () => {
+  let settle!: (read: { kind: 'ok'; data: typeof record }) => void;
+  vi.mocked(getGovernanceAction).mockImplementation(
+    () => new Promise((resolve) => (settle = resolve)),
+  );
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'unavailable',
+  });
+  const page = votes.default({
+    params: Promise.resolve({ locale: 'en' as const, id }),
+    searchParams: Promise.resolve({}),
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(getGovernanceActionDetail).toHaveBeenCalledWith(id);
+  settle({ kind: 'ok', data: record });
+  await page;
+});

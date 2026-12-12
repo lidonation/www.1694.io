@@ -1,0 +1,602 @@
+'use client';
+
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type HTMLAttributes,
+} from 'react';
+import { useTranslations } from 'next-intl';
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@ui-sdk/react/collapsible';
+import { usePulseGroup } from '@/hooks/usePulseGroup';
+import { homeTimelineEntry } from '@/lib/homeActivity';
+import { HOME_DELEGATION_MIN_ADA } from '../../../types/activity';
+import type { SiteWideDelegationSummary } from './delegationBundle.types';
+import { Button as UiButton } from '@ui-sdk/react/button';
+import type { DelegationTarget } from '../../../../backend/src/common/drep-timeline.contract';
+import type { TimelineApiEntry } from '../../../types/drep-timeline';
+import {
+  AdaAmount,
+  DateValue,
+  TimeOfDay,
+} from '@/components/formatting/Values';
+import { GovernanceReferenceCompact } from '@/components/governance/GovernanceReferenceCompact';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
+import { Link } from '@/components/ui/Link';
+import { cx, focusRing, outlinedControl } from '@/components/ui/classes';
+import { accountDestinations } from '@/components/layout/header.types';
+import { timelineVoteReference } from '@/lib/governanceReference';
+import type { TimelineVoteSource } from '@/lib/governanceReference.types';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import {
+  isTimelineDelegation,
+  orderedBundleMembers,
+  timelineNoteId,
+} from '@/lib/timeline';
+import { sourceLanguage } from '@/lib/sourceLanguage';
+import { profileTabPath, drepLinkPath } from '@/lib/profileTabs';
+import type { GovernanceReference } from '@/lib/governanceReference.types';
+import { Link as LocaleLink } from '@/navigation';
+import dynamic from 'next/dynamic';
+import { SignedAdaAmount } from './SignedAdaAmount';
+
+const NoteRationaleEntry = dynamic(
+  () =>
+    import('@/components/votes/NoteRationaleEntry').then(
+      (module) => module.NoteRationaleEntry,
+    ),
+  { ssr: false },
+);
+
+export interface TimelineDRep {
+  id: string;
+  name: string | null;
+}
+export interface TimelineEntryProps {
+  entry: TimelineApiEntry;
+  drepId: string;
+  chainEpoch?: number | null;
+  drep?: TimelineDRep;
+  showAllTimes?: boolean;
+  voteReference?: GovernanceReference;
+  omitUnknownStatus?: boolean;
+  articleProps?: HTMLAttributes<HTMLElement>;
+  /** Set once when the entry lands after the view first rendered. */
+  arrival?: 'chain' | 'site';
+}
+const short = (value: string) =>
+  value.length > 30 ? `${value.slice(0, 16)}…${value.slice(-10)}` : value;
+const BUNDLE_PAGE_SIZE = 10;
+const PROFILE_TITLES = new Map([
+  ['registration', 'registered'],
+  ['retirement', 'retired'],
+  ['profile_claim', 'claimed'],
+]);
+
+export function DelegationContext({
+  target,
+  leaving,
+}: {
+  target?: DelegationTarget;
+  leaving: boolean;
+}) {
+  const t = useTranslations('timeline');
+  if (!target || target.kind === 'unknown') return null;
+  if (target.kind === 'none') return <p>{t(leaving ? 'stopped' : 'first')}</p>;
+  if (!('id' in target)) return null;
+  let name = t(target.kind === 'always_abstain' ? 'abstain' : 'noConfidence');
+  if (target.kind === 'drep') name = target.name || short(target.id);
+  return (
+    <p>
+      {t(leaving ? 'to' : 'from')}{' '}
+      <Link href={drepLinkPath(target.id)}>{name}</Link>
+    </p>
+  );
+}
+
+export function TimelineSignedAmount({ entry }: { entry: TimelineApiEntry }) {
+  return (
+    <SignedAdaAmount
+      lovelace={
+        entry.type === 'stake_change' ? entry.deltaLovelace : entry.total_stake
+      }
+      negative={entry.type === 'undelegation'}
+    />
+  );
+}
+
+function DelegationBody({
+  entry,
+  compact = false,
+  headingId,
+}: {
+  entry: TimelineApiEntry;
+  compact?: boolean;
+  headingId?: string;
+}) {
+  const t = useTranslations('timeline');
+  const leaving = entry.type === 'undelegation';
+  const changed = entry.type === 'stake_change';
+  const decreased = entry.deltaLovelace?.startsWith('-') ?? false;
+  let title = 'join';
+  if (leaving) title = 'leave';
+  if (changed) title = decreased ? 'decrease' : 'increase';
+  const address = entry.stake_address;
+  let context = null;
+  if (
+    changed &&
+    entry.stakeAfterLovelace !== null &&
+    entry.stakeAfterLovelace !== undefined
+  )
+    context = (
+      <p>
+        {t('now')}{' '}
+        <AdaAmount value={lovelaceAdaValue(entry.stakeAfterLovelace)} />
+      </p>
+    );
+  if (!changed)
+    context = (
+      <DelegationContext
+        target={leaving ? entry.to : entry.from}
+        leaving={leaving}
+      />
+    );
+  let addressLine = null;
+  if (address) {
+    let text: ReactNode = short(address);
+    if (compact)
+      text = (
+        <Link
+          href={accountDestinations.voter(address)}
+          aria-label={t('voterPageName', { address })}
+        >
+          {text}
+        </Link>
+      );
+    addressLine = (
+      <>
+        <p className="font-mono">{text}</p>
+        <p>
+          <TimelineSignedAmount entry={entry} />
+        </p>
+      </>
+    );
+  }
+  return (
+    <div className="type-body-small flex min-w-0 flex-col gap-2 wrap-anywhere">
+      {!compact ? (
+        <h4 id={headingId} className="type-label">
+          {t(title)}
+        </h4>
+      ) : null}
+      {addressLine ?? <p>{t('notAvailable')}</p>}
+      {context}
+      {address && !compact ? (
+        <span className="inline-flex min-h-11 items-center">
+          <Link
+            href={accountDestinations.voter(address)}
+            aria-label={t('voterPageName', { address })}
+          >
+            {t('voterPage')}
+          </Link>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export function TimelineDelegationBundle({
+  entry,
+  siteWide,
+}: {
+  entry: TimelineApiEntry;
+  siteWide?: SiteWideDelegationSummary;
+}) {
+  const t = useTranslations('timeline');
+  const pulse = useTranslations('pulse');
+  const [visible, setVisible] = useState(0);
+  const group = usePulseGroup(siteWide?.day, siteWide?.drep, visible > 0);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  const retry = useRef<HTMLButtonElement>(null);
+  const moreHadFocus = useRef(false);
+  // A finished page removes "Show more" (last page) or swaps it for Try again;
+  // keep keyboard focus in the bundle instead of dropping it to the page.
+  useEffect(() => {
+    if (!moreHadFocus.current || group.loading) return;
+    moreHadFocus.current = false;
+    if (more.current) return;
+    (group.error ? retry.current : trigger.current)?.focus();
+  }, [group.loading, group.error, group.nextCursor]);
+  const members = orderedBundleMembers(entry.items ?? []);
+  const count = entry.count ?? members.length;
+  const collapse = () => {
+    if (list.current?.contains(document.activeElement))
+      trigger.current?.focus();
+    setVisible(0);
+  };
+  const memberLabel = (member: TimelineApiEntry) => {
+    if (member.type === 'undelegation') return 'left';
+    if (member.type === 'stake_change')
+      return member.deltaLovelace?.startsWith('-') ? 'decreased' : 'increased';
+    return 'joined';
+  };
+  const memberArrow = (member: TimelineApiEntry) => {
+    if (member.type === 'undelegation') return '↗';
+    if (member.type === 'stake_change') return '↕';
+    return '↙';
+  };
+  let net: ReactNode = null;
+  if (entry.netLovelace !== null && entry.netLovelace !== undefined)
+    net = (
+      <>
+        {' '}
+        · {t('net')} <SignedAdaAmount lovelace={entry.netLovelace} />
+      </>
+    );
+  let moreControl: ReactNode = null;
+  if (siteWide && group.nextCursor && !group.error) {
+    moreControl = (
+      <UiButton
+        ref={more}
+        disabled={group.loading}
+        focusableWhenDisabled
+        onClick={() => {
+          moreHadFocus.current = document.activeElement === more.current;
+          group.load();
+        }}
+        className={cx('min-h-11 underline', focusRing)}
+      >
+        {pulse('moreDelegations')}
+      </UiButton>
+    );
+  } else if (!siteWide && visible < members.length) {
+    moreControl = (
+      <UiButton
+        className={cx('min-h-11 underline', focusRing)}
+        onClick={() => {
+          if (visible + BUNDLE_PAGE_SIZE >= members.length)
+            trigger.current?.focus();
+          setVisible((value) => value + BUNDLE_PAGE_SIZE);
+        }}
+      >
+        {t('showMore', {
+          count: Math.min(BUNDLE_PAGE_SIZE, members.length - visible),
+        })}
+      </UiButton>
+    );
+  }
+  return (
+    <Collapsible
+      open={visible > 0}
+      onOpenChange={(open) =>
+        open ? setVisible(BUNDLE_PAGE_SIZE) : collapse()
+      }
+      className="type-body-small flex min-w-0 flex-col gap-2"
+    >
+      <h4 id={siteWide?.titleId} className="type-label">
+        {siteWide
+          ? pulse('smallDelegations', { count })
+          : t('bundle', { count })}
+      </h4>
+      {siteWide ? (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p>{pulse('underFloor', { amount: HOME_DELEGATION_MIN_ADA })}</p>
+          <p>
+            <SignedAdaAmount lovelace={entry.total_stake} />
+          </p>
+          {siteWide.drepCount !== undefined ? (
+            <p>{pulse('toDreps', { count: siteWide.drepCount })}</p>
+          ) : null}
+        </div>
+      ) : (
+        <p>
+          {t('bundleSummary', {
+            joined: entry.joinedCount ?? 0,
+            left: entry.leftCount ?? 0,
+          })}
+          {entry.stakeChangeCount
+            ? ` · ${t('changedStake', { count: entry.stakeChangeCount })}`
+            : null}
+          {net}
+        </p>
+      )}
+      <CollapsibleTrigger
+        ref={trigger}
+        aria-label={
+          siteWide?.dayLabel
+            ? pulse('showGroup', { count, day: siteWide.dayLabel })
+            : undefined
+        }
+        className={cx('min-h-11 self-start underline', focusRing)}
+      >
+        {t('showAll', { count })}
+      </CollapsibleTrigger>
+      <CollapsiblePanel
+        keepMounted
+        render={<ul ref={list} />}
+        className="border-border-subtle divide-border-subtle flex flex-col divide-y border-s ps-4"
+      >
+        {siteWide
+          ? group.items.map((member) => (
+              <li
+                key={member.id}
+                className="flex min-w-0 flex-col gap-2 py-3 wrap-anywhere"
+              >
+                <Link href={drepLinkPath(member.drep.id)}>
+                  {member.drep.name || pulse('noDrepName')}
+                </Link>
+                {!member.drep.name ? (
+                  <p className="type-caption font-mono">{member.drep.id}</p>
+                ) : null}
+                <DelegationBody entry={homeTimelineEntry(member)} compact />
+              </li>
+            ))
+          : members.slice(0, visible).map((member) => (
+              <li key={member.id} className="py-3">
+                <p className="type-caption text-text-secondary">
+                  <span aria-hidden="true">{memberArrow(member)}</span>
+                  {t(memberLabel(member))}
+                </p>
+                <DelegationBody entry={member} compact />
+              </li>
+            ))}
+      </CollapsiblePanel>
+      {siteWide ? (
+        // Stays mounted so screen readers announce each loading or failed read.
+        <p role="status" className="empty:sr-only">
+          {visible > 0 && group.loading ? pulse('loadingDelegations') : null}
+          {visible > 0 && group.error ? pulse('failedDelegations') : null}
+        </p>
+      ) : null}
+      {siteWide && visible > 0 && group.error ? (
+        <div>
+          <UiButton
+            ref={retry}
+            onClick={group.load}
+            className={cx('min-h-11 underline', focusRing)}
+          >
+            {pulse('retry')}
+          </UiButton>
+        </div>
+      ) : null}
+      {visible > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {moreControl}
+          <UiButton
+            className={cx('min-h-11 underline', focusRing)}
+            onClick={() => {
+              trigger.current?.focus();
+              collapse();
+            }}
+          >
+            {t('showFewer')}
+          </UiButton>
+        </div>
+      )}
+    </Collapsible>
+  );
+}
+
+export function TimelineEntry({
+  entry,
+  drepId,
+  chainEpoch,
+  drep,
+  showAllTimes = false,
+  voteReference,
+  omitUnknownStatus = false,
+  articleProps,
+  arrival,
+}: TimelineEntryProps) {
+  const headingId = useId();
+  const Root = articleProps ? 'article' : 'li';
+  const t = useTranslations('timeline');
+  const labels = useTranslations('homePanels');
+  const drepName = drep?.name?.trim() || labels('noName');
+  const type = entry.type;
+  const vote = type === 'voting_activity';
+  const note = type === 'note';
+  const bundle = type === 'bundled_delegations';
+  const delegation = isTimelineDelegation(type);
+  const claim = type === 'profile_claim';
+  const profileTitle = t(PROFILE_TITLES.get(type ?? '') ?? 'updatedProfile');
+  let originKey = 'profileOrigin';
+  if (claim) originKey = 'claimOrigin';
+  if (delegation) originKey = 'delegationOrigin';
+  if (note) originKey = 'noteOrigin';
+  if (vote) originKey = 'voteOrigin';
+  const origin = t(originKey);
+  const reference = vote
+    ? (voteReference ??
+      timelineVoteReference(entry as TimelineVoteSource, chainEpoch))
+    : null;
+  const title = entry.title || entry.id;
+  const context = reference?.title || reference?.id || entry.id;
+  const body = () => {
+    if (reference)
+      return (
+        <GovernanceReferenceCompact
+          reference={reference}
+          drepId={drepId}
+          headingLevel={4}
+          headingId={articleProps ? headingId : undefined}
+          linkContext={context}
+          showStatus={!omitUnknownStatus || reference.status !== 'unknown'}
+        />
+      );
+    if (note) {
+      let audience: ReactNode = null;
+      if (['delegators', 'myself', 'only_me'].includes(entry.visibility ?? ''))
+        audience = (
+          <p className="type-caption-strong">
+            {t(
+              entry.visibility === 'delegators' ? 'delegatorsOnly' : 'onlyYou',
+            )}
+          </p>
+        );
+      return (
+        <div className="reference-card-container min-w-0">
+          <div className="timeline-note-layout flex min-w-0 flex-col gap-2">
+            {audience}
+            <h4
+              id={articleProps ? headingId : undefined}
+              className="reference-title type-title-sm wrap-anywhere"
+              translate="no"
+              lang={sourceLanguage(title)}
+            >
+              {title}
+            </h4>
+            {entry.preview ? (
+              <p
+                className="timeline-note-excerpt type-body-small line-clamp-2 wrap-anywhere"
+                translate="no"
+                lang={sourceLanguage(entry.preview ?? '')}
+              >
+                {entry.preview}
+              </p>
+            ) : null}
+            {drepId ? (
+              <span className="reference-left inline-flex min-h-11 flex-wrap items-center gap-3">
+                <Link
+                  href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(typeof entry.noteId === 'string' ? entry.noteId : entry.id))}`}
+                  aria-label={
+                    drep?.name?.trim()
+                      ? t('readNoteByName', { title, author: drepName })
+                      : t('readNoteName', { title })
+                  }
+                >
+                  {t('readNote')}
+                </Link>
+                <NoteRationaleEntry
+                  drepId={drepId}
+                  noteId={Number(
+                    timelineNoteId(
+                      typeof entry.noteId === 'string'
+                        ? entry.noteId
+                        : entry.id,
+                    ),
+                  )}
+                  title={title}
+                />
+              </span>
+            ) : null}
+          </div>
+        </div>
+      );
+    }
+    if (bundle) return <TimelineDelegationBundle entry={entry} />;
+    if (delegation)
+      return (
+        <DelegationBody
+          headingId={articleProps ? headingId : undefined}
+          entry={entry}
+        />
+      );
+    return (
+      <div className="flex flex-col gap-2">
+        <h4 className="type-label">{profileTitle}</h4>
+        {!claim && entry.txHash && (
+          <span className="inline-flex min-h-11 items-center">
+            <ExplorerLink
+              kind="transaction"
+              id={entry.txHash}
+              label={t('transactionName', { event: profileTitle })}
+            >
+              {t('transaction')}
+            </ExplorerLink>
+          </span>
+        )}
+      </div>
+    );
+  };
+  return (
+    <Root
+      {...articleProps}
+      aria-labelledby={articleProps ? headingId : undefined}
+      data-entry-id={entry.id}
+      data-timeline-arrival={arrival}
+      className={cx(
+        'grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]',
+        showAllTimes && 'relative',
+      )}
+    >
+      <div
+        className={cx(
+          'type-caption text-text-secondary min-w-0',
+          showAllTimes && 'pe-28 md:pe-0',
+        )}
+      >
+        <DateValue value={entry.timestamp} epoch={entry.epochNo} />
+        {showAllTimes ? (
+          <span
+            className={cx(
+              'absolute end-0 top-4',
+              note ? 'md:end-4 md:top-8' : 'md:end-0 md:top-4',
+            )}
+          >
+            <TimeOfDay value={entry.timestamp} />
+          </span>
+        ) : null}
+      </div>
+      <div className="border-border-control before:bg-text-secondary relative min-w-0 border-s-2 ps-5 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5 before:rounded-full">
+        <div
+          className={cx(
+            'min-w-0',
+            note &&
+              'bg-status-info-bg border-status-info rounded-small border-s-4 p-4',
+          )}
+        >
+          <p
+            className={cx(
+              'type-caption-strong text-text-secondary mb-2 flex flex-wrap items-center gap-x-3 gap-y-1',
+              showAllTimes && 'md:pe-24',
+            )}
+          >
+            {origin}
+            {vote && !showAllTimes ? (
+              <TimeOfDay value={entry.timestamp} />
+            ) : null}
+          </p>
+          {drep ? (
+            <p className="mb-2">
+              <LocaleLink
+                href={drepLinkPath(drep.id)}
+                aria-label={t('viewDrep', { name: drepName, id: drep.id })}
+                className={cx(
+                  'type-label text-action-primary hover:text-action-primary-hover rounded-small inline-flex min-h-11 max-w-full flex-col justify-center no-underline hover:underline focus-visible:underline',
+                  focusRing,
+                )}
+              >
+                <span
+                  className={cx(
+                    'line-clamp-2 wrap-anywhere',
+                    !drep.name?.trim() && 'text-text-secondary',
+                  )}
+                >
+                  {drepName}
+                </span>
+                {!drep.name?.trim() ? (
+                  <>
+                    {' '}
+                    <span className="text-text-secondary max-w-full truncate font-mono">
+                      ({drep.id})
+                    </span>
+                  </>
+                ) : null}
+              </LocaleLink>
+            </p>
+          ) : null}
+          {body()}
+        </div>
+      </div>
+    </Root>
+  );
+}

@@ -1,3 +1,4 @@
+import type { VoterData } from '../../../types/api';
 import axiosInstance from '../axiosInstance';
 
 export const getVoterDataByIdentity = async ({
@@ -5,6 +6,8 @@ export const getVoterDataByIdentity = async ({
 }: {
   voterIdentity: string;
 }) => {
-  const response = await axiosInstance.get(`/voters/${voterIdentity}`);
+  const response = await axiosInstance.get<VoterData | null>(
+    `/voters/${voterIdentity}`,
+  );
   return response.data;
 };

@@ -1,8 +1,10 @@
 'use client';
-import { noteInput } from '@/models/note';
+import { CreateNoteInput } from '@/models/note';
 import { postNewDRepNote } from '@/services/requests/postAddDRepNote';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 
 export const usePostNewNoteMutation = () => {
-  return useMutation(({ note }: { note: noteInput }) => postNewDRepNote(note));
+  return useMutation({
+    mutationFn: ({ note }: { note: CreateNoteInput }) => postNewDRepNote(note),
+  });
 };

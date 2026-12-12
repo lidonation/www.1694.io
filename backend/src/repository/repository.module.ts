@@ -3,7 +3,6 @@ import { AttachmentRepository } from './voltaire/attachment.repository';
 import { DRepRepository } from './voltaire/dRep.repository';
 import { NoteRepository } from './voltaire/note.repository';
 import { NotificationRepository } from './voltaire/notifications.repository';
-import { OAuthRepository } from './voltaire/oAuth.repository';
 import { ReactionRepository } from './voltaire/reactions.repository';
 import { SignatureRepository } from './voltaire/signature.repository';
 import { SynctimeRepository } from './voltaire/synctime.repository';
@@ -19,7 +18,6 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
     NoteRepository,
     CommentRepository,
     NotificationRepository,
-    OAuthRepository,
     ReactionRepository,
     SignatureRepository,
     SynctimeRepository,
@@ -30,7 +28,6 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
     NoteRepository,
     NotificationRepository,
     CommentRepository,
-    OAuthRepository,
     ReactionRepository,
     SignatureRepository,
     SynctimeRepository,

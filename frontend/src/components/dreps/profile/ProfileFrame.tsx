@@ -1,0 +1,179 @@
+'use client';
+
+import { RouteSkeleton } from '@/components/ui/ShapedLoader';
+import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
+import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { createContext, type ReactNode } from 'react';
+import type { ProfileOverviewChrome } from '@/components/profiles/DRepProfile';
+import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
+import { headerDestinations as routes } from '@/components/layout/header.types';
+import { Alert } from '@/components/ui/Alert';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
+import { Icon } from '@/components/ui/Icon';
+import { StatePanel } from '@/components/ui/StatePanel';
+import { cx, focusRing } from '@/components/ui/classes';
+import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
+import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
+import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
+import { profileKind } from '@/components/profiles/profileStates';
+import { profileNameLanguage, publicProfileName } from '@/lib/profileIdentity';
+import { profileTabFromPath } from '@/lib/profileTabs';
+import { Link } from '@/navigation';
+import type { SingleDRep } from '../../../../types/api';
+import { NotesOwnershipBand } from '../notes/NotesOwnershipBand';
+import { ProfileNav } from './ProfileNav';
+import { ProfileTabSection } from './ProfileTabSection';
+
+export const ProfileOverviewContext = createContext<{
+  drep: SingleDRep;
+  drepId: string;
+  frame: ProfileOverviewChrome;
+} | null>(null);
+
+export function ProfileFrame({
+  drepId,
+  initialDRep,
+  children,
+}: {
+  drepId: string;
+  // The record the server resolved; null when it could not reach the API.
+  initialDRep: SingleDRep | null;
+  children: ReactNode;
+}) {
+  const t = useTranslations('profileFrame');
+  const profileText = useTranslations('profilePublic');
+  const system = useTranslations('system');
+  const directoryText = useTranslations('directory.list');
+  const pathname = usePathname();
+  const { dRep, isDRepLoading, fetchError, refetch } = useGetSingleDRepQuery(
+    drepId,
+    initialDRep ?? undefined,
+  );
+  const metadataMissing =
+    dRep?.metadata?.json_metadata === null ||
+    dRep?.metadata?.json_metadata === undefined;
+  const { metadata } = useGetDRepMetadataQuery(
+    dRep && profileKind(dRep) !== 'automatic' && metadataMissing ? drepId : '',
+  );
+  // The list view this DRep was opened from in this tab (#298); following
+  // either link back restores the person's place in it.
+  const directory = useDirectoryReturn(drepId);
+
+  if (!dRep && isDRepLoading)
+    return <RouteSkeleton shape="profile" label={system('loadingDReps')} />;
+  if (!dRep && fetchError?.response?.status === 404)
+    return <UnknownDRep key={drepId} />;
+
+  const tab = profileTabFromPath(pathname);
+  const resolvedDRep =
+    dRep && metadataMissing && metadata
+      ? { ...dRep, metadata: { json_metadata: metadata } }
+      : dRep || ({ view: drepId } as SingleDRep);
+  const language = profileNameLanguage(resolvedDRep);
+  const name = publicProfileName(resolvedDRep, profileText('noName'), {
+    abstain: directoryText('abstain'),
+    noConfidence: directoryText('noConfidence'),
+  });
+  const heading = (
+    <h1
+      className="type-title-xl max-w-full wrap-anywhere"
+      translate={language === undefined ? undefined : 'no'}
+      lang={language}
+    >
+      {name}
+    </h1>
+  );
+  const navigation = <ProfileNav drepId={drepId} current={tab} />;
+  const sectionTitle = t(`tabs.${tab}`);
+  const overview = tab === 'profile' && dRep;
+
+  return (
+    <BreadcrumbNoticeFrame
+      data-profile-frame=""
+      data-content-reveal
+      className="text-text-primary gap-space-5 py-space-6 flex min-w-0 flex-col"
+      trail={
+        <Breadcrumbs
+          items={[
+            { label: system('home'), href: routes.home },
+            {
+              label: system('dreps'),
+              href: directory.href,
+              onClick: directory.onClick,
+            },
+            { label: name, sourceLanguage: language },
+          ]}
+        />
+      }
+    >
+      <div className="gap-space-3 flex min-w-0 flex-col items-start">
+        <Link
+          href={directory.href}
+          onClick={directory.onClick}
+          data-profile-back=""
+          className={cx(
+            'type-label text-action-primary rounded-small ui-hover:underline inline-flex items-center gap-1 underline-offset-4',
+            focusRing,
+          )}
+        >
+          <Icon name="chevron-left" size={16} />
+          {t('back')}
+        </Link>
+        {!overview && !dRep && heading}
+      </div>
+      {overview ? (
+        <ProfileOverviewContext
+          value={{
+            drep: overview,
+            drepId,
+            frame: { heading, navigation, sectionTitle },
+          }}
+        >
+          {children}
+        </ProfileOverviewContext>
+      ) : (
+        <>
+          {dRep ? (
+            <DynamicDRepProfileCard
+              drep={resolvedDRep}
+              voterId={drepId}
+              frame={{
+                heading,
+                navigation,
+                sectionTitle,
+                band:
+                  tab === 'notes' ? (
+                    <NotesOwnershipBand drepId={drepId} />
+                  ) : undefined,
+              }}
+              content={children}
+            />
+          ) : (
+            <>
+              {navigation}
+              <ProfileTabSection title={sectionTitle}>
+                <div data-system-page="error" className="max-w-[40rem]">
+                  <StatePanel
+                    title={t('couldNotLoad')}
+                    actions={[
+                      {
+                        onClick: () => void refetch(),
+                        children: system('tryAgain'),
+                      },
+                    ]}
+                  >
+                    <Alert kind="warning" title={system('loadReason')}>
+                      {system('settingsSafe')}
+                    </Alert>
+                  </StatePanel>
+                </div>
+              </ProfileTabSection>
+            </>
+          )}
+        </>
+      )}
+    </BreadcrumbNoticeFrame>
+  );
+}

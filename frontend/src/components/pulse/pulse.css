@@ -1,0 +1,132 @@
+.pulse-page {
+  overflow-anchor: none;
+}
+.pulse-page [data-epoch-header] {
+  top: var(--pulse-bar-height);
+}
+.pulse-page [data-pulse-cursor],
+.pulse-page [data-entry-id],
+.pulse-page h2[tabindex],
+.pulse-page [data-epoch-header] h3 {
+  scroll-margin-top: calc(var(--pulse-bar-height) + 5.5rem);
+}
+.pulse-figure-card {
+  min-block-size: 4.625rem;
+  overflow-wrap: anywhere;
+}
+.pulse-figures-caption {
+  min-block-size: 1rem;
+}
+@media (min-width: 1024px) {
+  .pulse-side {
+    position: sticky;
+    /* useStickyAside holds it below the live bar and lets a tall aside scroll to its end. */
+    top: var(--sticky-aside-top, calc(var(--pulse-bar-height) + 1.5rem));
+  }
+  .pulse-figure-card:nth-child(-n + 2) {
+    min-block-size: 9.125rem;
+  }
+  .pulse-figure-card:nth-child(3) {
+    min-block-size: 6.875rem;
+  }
+}
+.pulse-edge {
+  min-height: 3.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pulse-mobile-waiting {
+  position: sticky;
+  top: calc(var(--pulse-bar-height) + 4rem);
+  height: 0;
+  z-index: 20;
+  text-align: end;
+  pointer-events: none;
+}
+.pulse-mobile-waiting button {
+  pointer-events: auto;
+  box-shadow: var(--shadow-card);
+  max-width: 100%;
+}
+.pulse-entry [data-entry-id]:focus {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+/* Tint only the activity body, not the date, rail or keyboard focus outline. */
+.pulse-entry[data-fresh] > [data-entry-id] > :last-child:not(.relative),
+.pulse-entry[data-fresh] > [data-entry-id] > :last-child.relative > div {
+  --pulse-card-surface: var(--color-surface-page);
+  background-color: color-mix(
+    in srgb,
+    var(--pulse-card-surface),
+    var(--color-action-primary) 9%
+  );
+  border-radius: var(--radius-small);
+}
+.pulse-entry[data-fresh] [data-entry-id] .bg-status-info-bg {
+  --pulse-card-surface: var(--color-status-info-bg);
+}
+.pulse-entry[data-fresh] [data-entry-id] .bg-surface-sunken {
+  --pulse-card-surface: var(--color-surface-sunken);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse-entry[data-fresh] > [data-entry-id] {
+    animation: pulse-entry-in 240ms ease-out;
+  }
+  .pulse-entry[data-fresh] > [data-entry-id] > :last-child:not(.relative),
+  .pulse-entry[data-fresh] > [data-entry-id] > :last-child.relative > div {
+    animation: pulse-tint 1.8s ease-out forwards;
+  }
+}
+@keyframes pulse-entry-in {
+  from {
+    opacity: 0.65;
+    translate: 0 -6px;
+  }
+}
+@keyframes pulse-tint {
+  to {
+    background-color: var(--pulse-card-surface);
+  }
+}
+.pulse-selection button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (width < 48rem) {
+  .pulse-selection {
+    max-width: 24ch;
+  }
+}
+
+@media (width < 48rem) {
+  .pulse-filter-panel[data-mobile-open='false'] {
+    display: none;
+  }
+}
+
+.pulse-page:lang(ja) {
+  --font-family-sans:
+    var(--font-source-sans), var(--font-noto-sans-jp), var(--font-noto-sans),
+    sans-serif;
+  --font-family-serif:
+    var(--font-source-serif), var(--font-noto-serif-jp), serif;
+}
+.pulse-page:lang(zh) {
+  --font-family-sans:
+    var(--font-source-sans), var(--font-noto-sans-sc), var(--font-noto-sans),
+    sans-serif;
+  --font-family-serif:
+    var(--font-source-serif), var(--font-noto-serif-sc), serif;
+}
+/* from-font resolves against this Latin-first primary font, so restate it.
+   body:lang(ja|zh) already supplies the 1.7 line-height everywhere. */
+.pulse-page:lang(ja),
+.pulse-page:lang(zh) {
+  font-family: var(--font-family-sans);
+  font-size-adjust: from-font;
+}

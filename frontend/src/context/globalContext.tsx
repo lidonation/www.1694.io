@@ -1,9 +1,12 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
+import type { AuthResult } from '../../types/auth';
 import React, {
   createContext,
   useContext,
   useState,
   useEffect,
+  useEffectEvent,
   ReactNode,
   useMemo,
   useCallback,
@@ -11,27 +14,18 @@ import React, {
 } from 'react';
 import { useAuth } from './authContext';
 import { AuthMethod } from '../../types/auth';
+import type { MeshTxBuilder } from '@meshsdk/transaction';
 import {
-  AuxiliaryData,
-  BigNum,
-  Certificate,
-  Credential,
-  DRep,
-  DRepDeregistration,
-  DRepUpdate,
-  Ed25519KeyHash,
-  GovernanceActionId,
-  LinearFee,
-  ScriptHash,
-  StakeRegistration,
-  TransactionBuilder,
-  TransactionBuilderConfigBuilder,
-  TransactionHash,
-  VoteDelegation,
-  Voter,
-  VotingBuilder,
-  VotingProcedure,
-} from '@emurgo/cardano-serialization-lib-asmjs';
+  drepDeregistrationCertificate,
+  drepUpdateCertificate,
+  drepVote,
+  GovernanceCertificate,
+  GovernanceTxParts,
+  GovernanceVote,
+  stakeRegistrationCertificate,
+  voteDelegationCertificate,
+} from '@/lib/cardano/governance';
+import { toKeyHashHex } from '@/lib/cardano/address';
 import {
   TxnTypes,
   useTransactionHandler,
@@ -50,13 +44,14 @@ import {
   setEpochParams,
   setItemToLocalStorage,
 } from '@/lib';
-import { AutomatedVotingOptionDelegationId } from '@/models/enums';
 import { generateAnchor } from '@/lib/generateAnchor';
 import getEpochParams from '@/services/requests/getEpochParams';
 import getFirstEpoch from '@/services/requests/getFIrstEpoch';
-import { getItemFromIndexedDB } from '@/lib/indexedDb';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
-import { ChooseWalletModal } from '@/components/organisms';
+import { SignedInNotice } from '@/components/organisms/SignedInNotice';
+import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
+import { WalletSessionNotice } from '@/components/organisms/WalletSessionNotice';
+import { SessionEndedNotice } from '@/components/organisms/SessionEndedNotice';
 import { UserLoginModal } from '@/components/organisms/UserLoginModal';
 import {
   ActionModal,
@@ -64,18 +59,47 @@ import {
 } from '@/components/organisms/ActionModal';
 import GovToolUserNameModal from '@/components/organisms/GovtoolUserNameModal';
 import CardanoTxModal from '@/components/atoms/TxnModal';
+import { DelegationConfirmation } from '@/components/organisms/DelegationConfirmation';
+import { DelegationResult } from '@/components/organisms/DelegationResult';
+import { transactionReason } from '@/lib/transactionOutcome';
+import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
+import type { SubmissionOutcome } from '../../types/transactionOutcome';
+import type { DelegationResultProps } from '../../types/transactionOutcome';
+import { DelegationSigning } from '@/components/organisms/DelegationSigning';
+import type {
+  DelegationConfirmationProps,
+  TransactionReview,
+} from '../../types/transactionReview';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { getDRepRegStatus } from '@/services/requests/getDRepRegStatus';
-import { getDRepMetadata } from '@/services/requests/getDRepMetadata';
-import { blake2bHex } from 'blakejs';
 import { usePathname } from 'next/navigation';
 import { useGetVoterClaimedProfilesQuery } from '@/hooks/useGetVoterClaimedProfilesQuery';
 import { ClaimedProfile, SingleDRep } from '../../types/api';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
 import SaveJwtModal from '@/components/molecules/SaveJwtTokenModal';
-import { ExternalOAuthMetadata, OAuthProviderType } from '@/models/oauth';
-import { syncSavedGovToolSession } from '@/lib/savedGovTool';
+import { OAuthProviderType } from '@/models/oauth';
 import { useOAuth } from '@/hooks/useOAuth';
+
+function walletFromAccount(accountInfo): WalletState {
+  return {
+    address: accountInfo.address,
+    addressBech32: accountInfo.addressBech32,
+    stakeKey: accountInfo.stakeKey || null,
+    stakeKeyBech32: accountInfo.stakeKeyBech32 || null,
+    isConnected: true,
+    balance: accountInfo.balance || null,
+    isDRep: accountInfo.dRepInfo?.isDRep || false,
+    dRepId: accountInfo.dRepInfo?.dRepId || null,
+    dRepIdBech32: accountInfo.dRepInfo?.dRepIdBech32 || null,
+    dRepKeyHash: accountInfo.dRepInfo?.dRepKeyHash || null,
+    dRepDelegatedTo: accountInfo.dRepInfo?.delegatedTo || null,
+    dRepDelegatedToVotingPower: accountInfo.dRepInfo?.votingPower || null,
+    isConnecting: false,
+    error: null,
+    registeredStakeKeysListState: accountInfo.registeredStakeKeysListState,
+    walletBeingConnected: null,
+  };
+}
 
 export type StepStatus = 'success' | 'active' | 'pending' | 'update';
 
@@ -91,7 +115,8 @@ interface WalletState {
   balance: string | null;
   isDRep: boolean;
   dRepId: string | null;
-  dRepKeyHash: Ed25519KeyHash | null;
+  /** DRep key hash, hex. */
+  dRepKeyHash: string | null;
   dRepIdBech32: string | null;
   dRepDelegatedTo?: string | null;
   dRepDelegatedToVotingPower?: string | null;
@@ -105,10 +130,6 @@ interface UserInfo {
     currentSignatureId: string;
   }>; //TODO: define the type
   dRepProfilesClaimed: ClaimedProfile[] | null;
-  drepMetadata: {
-    jsonLd: any; //TODO: define the type
-    jsonLdHash: string;
-  }; //TODO: define the type
   dRepClaimInfo: Partial<{
     dRepIDToClaimBech32: string;
     dRepEntityToClaim: SingleDRep | null;
@@ -116,6 +137,8 @@ interface UserInfo {
     isCurrentOwnerOfDRepToClaim: boolean;
     isDRepTobeClaimedRegistered: boolean;
     isFetchingMetadataForClaim: boolean;
+    hasLoadedClaimMetadata: boolean;
+    metadataLoadFailed: boolean;
     dRepToBeClaimedJsonLd: any;
     dRepToBeClaimedJsonLdHash: string;
   }>;
@@ -127,11 +150,7 @@ interface UserInfo {
     currentRegistrationStep: number;
   }>;
   externalLogins: Partial<{
-    [OAuthProviderType.GOVTOOLS]: {
-      jwt: string;
-      expiresAt: Date;
-      metadata: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
-    };
+    [OAuthProviderType.GOVTOOLS]: { authenticated: boolean };
   }>;
 }
 
@@ -145,13 +164,7 @@ interface WalletContextType {
   firstEpoch?: number;
   walletApi?: CardanoApiWallet;
   activeWallet: AuthMethod | null;
-  connectWallet: (
-    method: string,
-    params?: any,
-  ) => Promise<{
-    success: boolean;
-    error?: string;
-  }>;
+  connectWallet: (method: string, params?: any) => Promise<AuthResult>;
   signMessage: (
     message: string,
     signingKey?: string,
@@ -167,11 +180,10 @@ interface WalletContextType {
     disableSigning?: boolean;
     disableDownload?: boolean;
     autoLogin?: boolean;
-    claimAuxiliaryData?: string;
-    claimDrepId?: string;
   }) => Promise<any>;
-  initTransactionBuilder: () => Promise<TransactionBuilder>;
-  buildCredentialFromBech32Key: (key: string) => Promise<Credential>;
+  initTransactionBuilder: () => Promise<MeshTxBuilder>;
+  /** Validates a key hash (hex) and returns it normalised. */
+  buildCredentialFromBech32Key: (key: string) => Promise<string>;
   buildVote: (
     voteChoice: string,
     txHash: string,
@@ -179,30 +191,46 @@ interface WalletContextType {
     voterId: string,
     cip95MetadataURL?: string,
     cip95MetadataHash?: string,
-  ) => Promise<VotingBuilder>;
-  buildStakeKeyRegCert: () => Promise<Certificate>;
-  buildVoteDelegationCert: (target: string) => Promise<Certificate>;
-  buildDRepRetirementCert: (voterDeposit: string) => Promise<Certificate>;
+  ) => Promise<GovernanceVote>;
+  buildStakeKeyRegCert: () => Promise<GovernanceCertificate>;
+  buildVoteDelegationCert: (target: string) => Promise<GovernanceCertificate>;
+  buildDRepRetirementCert: (
+    voterDeposit: string,
+  ) => Promise<GovernanceCertificate>;
   buildDRepUpdateCert: (
     drepToUpdate: string,
     cip95MetadataURL?: string,
     cip95MetadataHash?: string,
-  ) => Promise<Certificate>;
-  signAndSubmitTransaction: (
-    type: TxnTypes,
-    certBuilder?: Certificate | VotingBuilder,
-    options?: {
-      disableSigning?: boolean;
-      disableDownload?: boolean;
-      deriveUtxosFrom?: string;
-    },
-  ) => Promise<any>;
-  handleRefreshUserJsonLd: () => Promise<void>;
+  ) => Promise<GovernanceCertificate>;
+  signAndSubmitTransaction: {
+    (
+      type: 'delegationTxn',
+      certBuilder: GovernanceTxParts,
+      options: {
+        review: TransactionReview;
+        disableSigning?: boolean;
+        disableDownload?: boolean;
+        deriveUtxosFrom?: string;
+      },
+    ): Promise<SubmissionOutcome>;
+    // Unreviewed legacy flows return provider-specific signing values.
+    (
+      type: TxnTypes,
+      certBuilder?: GovernanceTxParts,
+      options?: {
+        review?: TransactionReview;
+        disableSigning?: boolean;
+        disableDownload?: boolean;
+        deriveUtxosFrom?: string;
+      },
+    ): Promise<any>;
+  };
   disconnectWallet: () => Promise<void>;
 }
 
 export enum ModalType {
-  WALLET_LIST = 'walletList',
+  DELEGATION = 'delegation',
+  DELEGATION_RESULT = 'delegationResult',
   LOGIN = 'login',
   USERNAME = 'username',
   DREP_ERROR = 'drepError',
@@ -212,9 +240,8 @@ export enum ModalType {
 }
 
 export type ModalProps = {
-  [ModalType.WALLET_LIST]: {
-    hideCloseButton?: boolean;
-  };
+  [ModalType.DELEGATION]: DelegationConfirmationProps;
+  [ModalType.DELEGATION_RESULT]: DelegationResultProps;
   [ModalType.LOGIN]: {
     hideCloseButton?: boolean;
   };
@@ -227,21 +254,13 @@ export type ModalProps = {
   [ModalType.ACTION]: ActionModalProps;
   [ModalType.TRANSACTION]: TxnModalState;
   [ModalType.SAVE_JWT]: {
-    jwt: string;
-    refreshToken?: string;
-    stakeKeyBech32: string;
-    expiresAt?: Date;
-    metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
     hideCloseButton?: boolean;
   };
 };
 
 interface ModalContextState {
-  walletListModal: {
-    isOpen: boolean;
-    hideCloseButton: boolean;
-  };
-
+  delegationConfirmation: DelegationConfirmationProps | null;
+  delegationResult: DelegationResultProps | null;
   loginModal: {
     isOpen: boolean;
     hideCloseButton: boolean;
@@ -263,11 +282,6 @@ interface ModalContextState {
 
   saveJwtModal: {
     isOpen: boolean;
-    jwt: string | null;
-    refreshToken?: string | null;
-    stakeKeyBech32: string | null;
-    expiresAt?: Date;
-    metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS] | null;
     hideCloseButton: boolean;
   };
 
@@ -284,10 +298,8 @@ interface ModalContextActions {
 interface ModalContextType extends ModalContextState, ModalContextActions {}
 
 const defaultModalState: ModalContextState = {
-  walletListModal: {
-    isOpen: false,
-    hideCloseButton: false,
-  },
+  delegationConfirmation: null,
+  delegationResult: null,
   loginModal: {
     isOpen: false,
     hideCloseButton: false,
@@ -324,11 +336,6 @@ const defaultModalState: ModalContextState = {
   },
   saveJwtModal: {
     isOpen: false,
-    jwt: null,
-    refreshToken: null,
-    stakeKeyBech32: null,
-    expiresAt: undefined,
-    metadata: null,
     hideCloseButton: false,
   },
 };
@@ -340,43 +347,103 @@ interface GlobalProviderProps {
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 
+const INITIAL_USER = {
+  dRepClaimInfo: {
+    dRepIDToClaimBech32: null,
+    isCurrentlyClaiming: 'no',
+    isCurrentOwnerOfDRepToClaim: false,
+    isDRepTobeClaimedRegistered: false,
+    dRepToBeClaimedJsonLd: null,
+    isFetchingMetadataForClaim: false,
+    dRepToBeClaimedJsonLdHash: null,
+  },
+  signatureData: {
+    currentSignatureId: null,
+  },
+  dRepProfilesClaimed: [],
+  dRepClaimProgress: {
+    currentRegistrationStep: 0,
+    [ProfileWorkflowStepKey.PROFILE]: 'pending',
+    [ProfileWorkflowStepKey.SIGNATURES]: 'pending',
+    [ProfileWorkflowStepKey.SOCIALS]: 'pending',
+    [ProfileWorkflowStepKey.REVIEW]: 'pending',
+  },
+  externalLogins: {
+    [OAuthProviderType.GOVTOOLS]: { authenticated: false },
+  },
+} as UserInfo;
+
 export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
+  const { accountInfo, returnFocus } = useAuth();
+  const [signedInAddress, setSignedInAddress] = useState<string | null>(null);
+  const stakeAddress = accountInfo?.stakeKeyBech32;
+  useEffect(() => {
+    if (!signedInAddress || signedInAddress !== stakeAddress) return;
+    const frame = requestAnimationFrame(() =>
+      (
+        returnFocus() ??
+        document.querySelector<HTMLElement>('[data-wallet-trigger]')
+      )?.focus(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [signedInAddress, stakeAddress, returnFocus]);
+  return (
+    <AccountGlobalProvider
+      signedInAddress={signedInAddress}
+      setSignedInAddress={setSignedInAddress}
+      key={accountInfo?.stakeKeyBech32 ?? 'signed-out'}
+    >
+      {children}
+    </AccountGlobalProvider>
+  );
+};
+
+const AccountGlobalProvider: React.FC<
+  GlobalProviderProps & {
+    signedInAddress: string | null;
+    setSignedInAddress: React.Dispatch<React.SetStateAction<string | null>>;
+  }
+> = ({ children, signedInAddress, setSignedInAddress }) => {
+  const draftKey = useAccountDraftKey();
   const pathname = usePathname();
-  const [user, setUser] = useState<UserInfo>({
-    dRepClaimInfo: {
-      dRepIDToClaimBech32: null,
-      isCurrentlyClaiming: 'no',
-      isCurrentOwnerOfDRepToClaim: false,
-      isDRepTobeClaimedRegistered: false,
-      dRepToBeClaimedJsonLd: null,
-      isFetchingMetadataForClaim: false,
-      dRepToBeClaimedJsonLdHash: null,
-    },
-    drepMetadata: {
-      jsonLd: null,
-      jsonLdHash: null,
-    },
-    signatureData: {
-      currentSignatureId: null,
-    },
-    dRepProfilesClaimed: [],
-    dRepClaimProgress: {
-      currentRegistrationStep: 0,
-      [ProfileWorkflowStepKey.PROFILE]: 'pending',
-      [ProfileWorkflowStepKey.SIGNATURES]: 'pending',
-      [ProfileWorkflowStepKey.SOCIALS]: 'pending',
-      [ProfileWorkflowStepKey.REVIEW]: 'pending',
-    },
-    externalLogins: {
-      [OAuthProviderType.GOVTOOLS]: {
-        jwt: null,
-        expiresAt: undefined,
-        metadata: null,
-      },
-    },
-  } as UserInfo);
+  // Captured at mount so this account's tree never writes into the next owner's draft.
+  const profileDraftKey = draftKey('profile-context');
+  const [user, setUser] = useState<UserInfo>(() => {
+    const defaults = INITIAL_USER;
+    const key = profileDraftKey;
+    try {
+      const saved = key ? localStorage.getItem(key) : null;
+      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
+    } catch {
+      return defaults;
+    }
+  });
+  useEffect(() => {
+    const key = profileDraftKey;
+    if (!key) return;
+    const { dRepClaimInfo, dRepClaimProgress } = user;
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify({ dRepClaimInfo, dRepClaimProgress }),
+      );
+    } catch {
+      /* Editing remains available when device storage is unavailable. */
+    }
+  }, [user, profileDraftKey]);
   const drepIdBeingClaimedRef = useRef<string | null>(null);
-  const hasInitializedUpdateDataRef = useRef(false);
+  const initializedUpdateTarget = useRef<string | null>(null);
+  const claimLoadGeneration = useRef(0);
+  const mountedAccount = useRef(true);
+  useEffect(() => {
+    const generation = claimLoadGeneration;
+    mountedAccount.current = true;
+    return () => {
+      mountedAccount.current = false;
+      generation.current++;
+      initializedUpdateTarget.current = null;
+    };
+  }, []);
   //for fns that nned quick access to the wallet state
   const walletRef = useRef<WalletState>({
     address: null,
@@ -395,8 +462,28 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     isConnecting: false,
     error: null,
   });
+  const [wallet, setWallet] = useState<WalletState>({
+    address: null,
+    addressBech32: null,
+    stakeKey: null,
+    stakeKeyBech32: null,
+    isConnected: false,
+    balance: null,
+    isDRep: false,
+    dRepId: null,
+    registeredStakeKeysListState: null,
+    dRepIdBech32: null,
+    dRepKeyHash: null,
+    dRepDelegatedTo: null,
+    dRepDelegatedToVotingPower: null,
+    isConnecting: false,
+    error: null,
+  });
   const { claimedProfiles, isClaimedProfilesLoading } =
-    useGetVoterClaimedProfilesQuery(walletRef.current?.dRepIdBech32);
+    useGetVoterClaimedProfilesQuery(
+      wallet.dRepIdBech32,
+      wallet.isConnected ? wallet.stakeKeyBech32 || undefined : undefined,
+    );
   const [currentLocale, setCurrentLocale] = useState<string | null>('en');
   const [latestEpoch, setLatestEpoch] = useState<number | undefined>(undefined);
   const [firstEpoch, setFirstEpoch] = useState<number | undefined>(undefined);
@@ -413,9 +500,17 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     activeProvider,
     walletApi,
     walletBeingConnected,
+    sessionChange,
+    dismissSessionChange,
+    returnFocus,
+    sessionEnded,
+    dismissSessionEnded,
+    requestSignIn,
+    signInRequested,
+    cancelSignIn,
   } = useAuth();
 
-  const { oAuthProviders } = useOAuth(walletRef.current?.stakeKeyBech32);
+  const { oAuthProviders } = useOAuth(wallet.stakeKeyBech32);
 
   const updateTxnModalState = useCallback(
     (options: Partial<TransactionHandler>) => {
@@ -439,61 +534,37 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     updateTxnModalState,
   });
 
-  const [wallet, setWallet] = useState<WalletState>({
-    address: null,
-    addressBech32: null,
-    stakeKey: null,
-    stakeKeyBech32: null,
-    isConnected: false,
-    balance: null,
-    isDRep: false,
-    dRepId: null,
-    registeredStakeKeysListState: null,
-    dRepIdBech32: null,
-    dRepKeyHash: null,
-    dRepDelegatedTo: null,
-    dRepDelegatedToVotingPower: null,
-    isConnecting: false,
-    error: null,
-  });
-
-  useEffect(() => {
-    if (isAuthenticated && !isAuthenticating && accountInfo) {
-      let walletState: WalletState = {
-        address: accountInfo.address,
-        addressBech32: accountInfo.addressBech32,
-        stakeKey: accountInfo.stakeKey || null,
-        stakeKeyBech32: accountInfo.stakeKeyBech32 || null,
-        isConnected: true,
-        balance: accountInfo.balance || null,
-        isDRep: accountInfo.dRepInfo?.isDRep || false,
-        dRepId: accountInfo.dRepInfo?.dRepId || null,
-        dRepIdBech32: accountInfo.dRepInfo?.dRepIdBech32 || null,
-        dRepKeyHash: accountInfo.dRepInfo?.dRepKeyHash || null,
-        dRepDelegatedTo: accountInfo.dRepInfo?.delegatedTo || null,
-        dRepDelegatedToVotingPower: accountInfo.dRepInfo?.votingPower || null,
-        isConnecting: false,
-        error: null,
-        registeredStakeKeysListState: accountInfo.registeredStakeKeysListState,
-        walletBeingConnected: null,
-      };
-      walletRef.current = walletState;
-      setWallet(walletState);
-    } else {
-      setWallet((prevWallet) => ({
-        ...prevWallet,
-        isConnecting: isAuthenticating,
-        isConnected: isAuthenticated,
-        walletBeingConnected,
-      }));
-    }
-  }, [
+  // Mirror the auth state into the wallet during render (no extra effect pass).
+  const authSnapshot = [
     isAuthenticated,
     accountInfo,
     isAuthenticating,
     authError,
     walletBeingConnected,
-  ]);
+  ];
+  const [syncedAuth, setSyncedAuth] = useState<unknown[] | null>(null);
+  const isWalletAuthenticated =
+    isAuthenticated && !isAuthenticating && !!accountInfo;
+  if (
+    !syncedAuth ||
+    authSnapshot.some((value, index) => !Object.is(value, syncedAuth[index]))
+  ) {
+    setSyncedAuth(authSnapshot);
+    if (isWalletAuthenticated) {
+      setWallet(walletFromAccount(accountInfo));
+    } else {
+      setWallet((prevWallet) => ({
+        ...walletFromAccount({}),
+        isConnecting: isAuthenticating,
+        isConnected: isAuthenticated,
+        walletBeingConnected,
+      }));
+    }
+  }
+  // Functions that need the latest connected wallet read it from this ref.
+  useEffect(() => {
+    walletRef.current = wallet;
+  }, [wallet, isWalletAuthenticated]);
 
   useEffect(() => {
     const getLatestEpoch = async () => {
@@ -517,51 +588,39 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     getLatestEpoch();
   }, []);
 
-  useEffect(() => {
-    //auto set the drep to be claimed from local storage
-    if (hasInitializedUpdateDataRef.current) return;
-    const dRepIdToClaimBech32 = getItemFromLocalStorage(
-      DREP_ID_CLAIM_LS_KEY,
-    ) as string;
-    const isOnUpdatePage = pathname.includes(
-      `/${currentLocale}/dreps/workflow/profile/update`,
-    );
-    if (
-      dRepIdToClaimBech32 &&
-      getItemFromLocalStorage('isUpdating') &&
-      isOnUpdatePage &&
-      walletRef.current.isConnected
-    ) {
-      drepIdBeingClaimedRef.current = dRepIdToClaimBech32;
-      setUserInfo({
-        dRepClaimInfo: {
-          dRepIDToClaimBech32: dRepIdToClaimBech32,
-          isCurrentlyClaiming: 'yes',
-        },
-      });
-      hasInitializedUpdateDataRef.current = true;
-    }
-  }, [pathname, walletRef.current.isConnected]);
-
-  useEffect(() => {
-    if (claimedProfiles && !isClaimedProfilesLoading) {
-      setUser((prevUser) => ({
-        ...prevUser,
-        dRepProfilesClaimed: claimedProfiles,
-      }));
-    }
-  }, [claimedProfiles, isClaimedProfilesLoading]);
-
-  useEffect(() => {
-    if (!oAuthProviders) return;
-    const govtools = syncSavedGovToolSession(oAuthProviders);
-    setUser((prev) => ({
-      ...prev,
-      externalLogins: {
-        ...prev.externalLogins,
-        [OAuthProviderType.GOVTOOLS]: govtools,
-      },
+  const [syncedClaimedProfiles, setSyncedClaimedProfiles] = useState(null);
+  if (
+    claimedProfiles &&
+    !isClaimedProfilesLoading &&
+    claimedProfiles !== syncedClaimedProfiles
+  ) {
+    setSyncedClaimedProfiles(claimedProfiles);
+    setUser((prevUser) => ({
+      ...prevUser,
+      dRepProfilesClaimed: claimedProfiles,
     }));
+  }
+
+  useEffect(() => {
+    if (oAuthProviders && oAuthProviders.length > 0) {
+      oAuthProviders.forEach((provider) => {
+        switch (provider.provider) {
+          case OAuthProviderType.GOVTOOLS:
+            if (provider.authenticated) {
+              setUser((prevUser) => ({
+                ...prevUser,
+                externalLogins: {
+                  ...prevUser.externalLogins,
+                  [OAuthProviderType.GOVTOOLS]: { authenticated: true },
+                },
+              }));
+            }
+            break;
+          default:
+            break;
+        }
+      });
+    }
   }, [oAuthProviders]);
 
   /**
@@ -573,12 +632,12 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   const connectWallet = async (
     method: string,
     params?: any,
-  ): Promise<{
-    success: boolean;
-    error?: string;
-  }> => {
+  ): Promise<AuthResult> => {
     try {
-      return await authenticate(method, params);
+      const result = await authenticate(method, params);
+      if (result.success)
+        setSignedInAddress(result.accountInfo?.stakeKeyBech32 ?? null);
+      return result;
     } catch (error) {
       console.error('Error connecting wallet:', error);
       return {
@@ -590,29 +649,6 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
               ? JSON.stringify(error)
               : String(error),
       };
-    }
-  };
-
-  const handleRefreshUserJsonLd = async () => {
-    const locallySavedJsonld = await getItemFromIndexedDB('metadataJsonLd');
-    const locallySavedHash = await getItemFromIndexedDB('metadataJsonHash');
-    if (locallySavedHash) {
-      setUser((prevUser) => ({
-        ...prevUser,
-        drepMetadata: {
-          ...prevUser.drepMetadata,
-          jsonLdHash: locallySavedHash,
-        },
-      }));
-    }
-    if (locallySavedJsonld) {
-      setUser((prevUser) => ({
-        ...prevUser,
-        drepMetadata: {
-          ...prevUser.drepMetadata,
-          jsonLd: locallySavedJsonld,
-        },
-      }));
     }
   };
 
@@ -654,7 +690,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
         `Verify DRep ${drepToVerify || wallet.dRepIdBech32}`,
         wallet.dRepId,
         activeProvider === AuthMethod.HOT_WALLET,
-        activeProvider === AuthMethod.LOGIN_FILE,
+        activeProvider === AuthMethod.CARDANO_SIGNER,
         requiredSigningKeys,
       );
     } catch (e) {
@@ -670,26 +706,9 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       protocolParams = await setEpochParams();
     }
 
-    const txBuilder = TransactionBuilder.new(
-      TransactionBuilderConfigBuilder.new()
-        .fee_algo(
-          LinearFee.new(
-            BigNum.from_str(String(protocolParams.min_fee_a)),
-            BigNum.from_str(String(protocolParams.min_fee_b)),
-          ),
-        )
-        .pool_deposit(BigNum.from_str(protocolParams.pool_deposit))
-        .key_deposit(BigNum.from_str(protocolParams.key_deposit))
-        .coins_per_utxo_byte(
-          BigNum.from_str(String(protocolParams.coins_per_utxo_size)),
-        )
-        .max_value_size(protocolParams.max_val_size)
-        .max_tx_size(protocolParams.max_tx_size)
-        .prefer_pure_change(true)
-        .build(),
-    );
-
-    return txBuilder;
+    // Loaded on demand: Mesh's builder and Cardano core are several MB.
+    const { createMeshTxBuilder } = await import('@/lib/cardano/transaction');
+    return createMeshTxBuilder(protocolParams);
   };
 
   const getAddressToDeriveUtxosFrom = () => {
@@ -702,7 +721,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       case !user.dRepClaimInfo.isCurrentOwnerOfDRepToClaim &&
         activeProvider === AuthMethod.HOT_WALLET:
       case !user.dRepClaimInfo.isCurrentOwnerOfDRepToClaim &&
-        activeProvider === AuthMethod.LOGIN_FILE:
+        activeProvider === AuthMethod.CARDANO_SIGNER:
         return user.dRepClaimInfo.dRepEntityToClaim?.reg_address;
       default:
         //use address from state
@@ -715,8 +734,6 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       disableSigning?: boolean;
       disableDownload?: boolean;
       autoLogin?: boolean;
-      claimAuxiliaryData?: string;
-      claimDrepId?: string;
     } = { autoLogin: true },
   ) => {
     if (!walletApi && activeProvider === AuthMethod.HOT_WALLET)
@@ -724,14 +741,6 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
 
     try {
       const txBuilder = await initTransactionBuilder();
-      if (options.claimAuxiliaryData && options.claimDrepId) {
-        txBuilder.set_auxiliary_data(
-          AuxiliaryData.from_hex(options.claimAuxiliaryData),
-        );
-        txBuilder.add_required_signer(
-          Ed25519KeyHash.from_bech32(options.claimDrepId),
-        );
-      }
       const result = await handleTransaction(
         walletApi,
         'loginViaExpiredTxnSigning',
@@ -750,8 +759,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
 
   const buildCredentialFromBech32Key = useCallback(async (key: string) => {
     try {
-      const keyHash = Ed25519KeyHash.from_hex(key);
-      return Credential.from_keyhash(keyHash);
+      return toKeyHashHex(key);
     } catch (e) {
       console.error(e);
       throw e;
@@ -766,45 +774,21 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       voterId: string, //in bech32
       cip95MetadataURL?: string,
       cip95MetadataHash?: string,
-    ): Promise<VotingBuilder> => {
+    ): Promise<GovernanceVote> => {
       try {
         // Get wallet's DRep credential
         const dRepId = fromBech32ToHex(voterId);
-        const dRepCredential = await buildCredentialFromBech32Key(dRepId);
-        // Vote credential
-        const voter = Voter.new_drep_credential(dRepCredential);
-        const govActionId = GovernanceActionId.new(
-          // placeholder
-          TransactionHash.from_hex(txHash),
-          index,
-        );
-
-        let votingChoice;
-        voteChoice = voteChoice.toLowerCase();
-        if (voteChoice === 'yes') {
-          votingChoice = 1;
-        } else if (voteChoice === 'no') {
-          votingChoice = 0;
-        } else {
-          votingChoice = 2;
-        }
-
-        let votingProcedure;
-        if (cip95MetadataURL && cip95MetadataHash) {
-          const anchor = generateAnchor(cip95MetadataURL, cip95MetadataHash);
-          // Create cert object using one Ada as the deposit
-          votingProcedure = VotingProcedure.new_with_anchor(
-            votingChoice,
-            anchor,
-          );
-        } else {
-          votingProcedure = VotingProcedure.new(votingChoice);
-        }
-
-        const votingBuilder = VotingBuilder.new();
-        votingBuilder.add(voter, govActionId, votingProcedure);
-
-        return votingBuilder;
+        const dRepKeyHashHex = await buildCredentialFromBech32Key(dRepId);
+        return drepVote({
+          drepKeyHashHex: dRepKeyHashHex,
+          govActionTxHash: txHash,
+          govActionIndex: index,
+          choice: voteChoice,
+          anchor:
+            cip95MetadataURL && cip95MetadataHash
+              ? generateAnchor(cip95MetadataURL, cip95MetadataHash)
+              : undefined,
+        });
       } catch (e) {
         console.error(e);
         throw e;
@@ -813,57 +797,28 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     [],
   );
 
-  const buildStakeKeyRegCert = useCallback(async (): Promise<Certificate> => {
-    try {
-      if (!wallet.stakeKey) {
-        throw new Error('No stake key selected');
-      }
-      const stakeKeyHash = Ed25519KeyHash.from_hex(
-        wallet.stakeKey.substring(2),
-      );
-      const epochParams = await getEpochParams();
-      const stakeCred = Credential.from_keyhash(stakeKeyHash);
-      const stakeKeyRegCert = StakeRegistration.new_with_explicit_deposit(
-        stakeCred,
-        BigNum.from_str(`${epochParams.key_deposit}`),
-      );
-      return Certificate.new_stake_registration(stakeKeyRegCert);
-    } catch (e) {
-      console.error(e);
-      throw e;
-    }
-  }, [wallet.stakeKey]);
-
-  const buildVoteDelegationCert = useCallback(
-    async (target: string): Promise<Certificate> => {
+  const buildStakeKeyRegCert =
+    useCallback(async (): Promise<GovernanceCertificate> => {
       try {
-        // Build Vote Delegation Certificate
         if (!wallet.stakeKey) {
           throw new Error('No stake key selected');
         }
-        // Remove network tag from stake key hash
-        const stakeKeyHash = Ed25519KeyHash.from_hex(
-          wallet.stakeKey.substring(2),
-        );
-        const stakeCred = Credential.from_keyhash(stakeKeyHash);
+        // The key deposit comes from the protocol parameters the transaction
+        // is built with, as the ledger requires.
+        return stakeRegistrationCertificate(wallet.stakeKey);
+      } catch (e) {
+        console.error(e);
+        throw e;
+      }
+    }, [wallet.stakeKey]);
 
-        // Create correct DRep
-        let targetDRep;
-        if (target === AutomatedVotingOptionDelegationId.abstain) {
-          targetDRep = DRep.new_always_abstain();
-        } else if (target === AutomatedVotingOptionDelegationId.no_confidence) {
-          targetDRep = DRep.new_always_no_confidence();
-        } else if (target.includes('drep1')) {
-          targetDRep = DRep.new_key_hash(Ed25519KeyHash.from_bech32(target));
-        } else if (target.includes('drep_script1')) {
-          targetDRep = DRep.new_script_hash(ScriptHash.from_hex(target));
-        } else {
-          targetDRep = DRep.new_key_hash(Ed25519KeyHash.from_hex(target));
+  const buildVoteDelegationCert = useCallback(
+    async (target: string): Promise<GovernanceCertificate> => {
+      try {
+        if (!wallet.stakeKey) {
+          throw new Error('No stake key selected');
         }
-        // Create cert object
-        const voteDelegationCert = VoteDelegation.new(stakeCred, targetDRep);
-        // add cert to tbuilder
-        return Certificate.new_vote_delegation(voteDelegationCert);
+        return voteDelegationCertificate(wallet.stakeKey, target);
       } catch (e) {
         console.error(e);
         throw e;
@@ -873,18 +828,10 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   );
 
   const buildDRepRetirementCert = useCallback(
-    async (voterDeposit: string): Promise<Certificate> => {
+    async (voterDeposit: string): Promise<GovernanceCertificate> => {
       try {
         // Get wallet's DRep key
-        const dRepKeyHash = Ed25519KeyHash.from_hex(wallet.dRepId);
-        const dRepCred = Credential.from_keyhash(dRepKeyHash);
-
-        const dRepRetirementCert = DRepDeregistration.new(
-          dRepCred,
-          BigNum.from_str(voterDeposit),
-        );
-
-        return Certificate.new_drep_deregistration(dRepRetirementCert);
+        return drepDeregistrationCertificate(wallet.dRepId, voterDeposit);
       } catch (e) {
         console.error(e);
         throw e;
@@ -897,23 +844,14 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     drepToUpdate: string,
     cip95MetadataURL?: string,
     cip95MetadataHash?: string,
-  ): Promise<Certificate> => {
+  ): Promise<GovernanceCertificate> => {
     try {
-      const dRepToUpdateKeyHash = Ed25519KeyHash.from_hex(
+      return drepUpdateCertificate(
         dRepPhraseProcessor(drepToUpdate),
+        cip95MetadataURL && cip95MetadataHash
+          ? generateAnchor(cip95MetadataURL, cip95MetadataHash)
+          : undefined,
       );
-      const dRepCred = Credential.from_keyhash(dRepToUpdateKeyHash);
-
-      let dRepUpdateCert;
-      // If there is an anchor
-      if (cip95MetadataURL && cip95MetadataHash) {
-        const anchor = generateAnchor(cip95MetadataURL, cip95MetadataHash);
-        // Create cert object using one Ada as the deposit
-        dRepUpdateCert = DRepUpdate.new_with_anchor(dRepCred, anchor);
-      } else {
-        dRepUpdateCert = DRepUpdate.new(dRepCred);
-      }
-      return Certificate.new_drep_update(dRepUpdateCert);
     } catch (e) {
       console.error(e);
       throw e;
@@ -922,17 +860,18 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
 
   const signAndSubmitTransaction = async (
     type: TxnTypes,
-    certBuilder?: Certificate | VotingBuilder,
+    certBuilder?: GovernanceTxParts,
     options?: {
       disableSigning?: boolean;
       disableDownload?: boolean;
       deriveUtxosFrom?: string;
+      review?: TransactionReview;
     },
   ) => {
-    if (!walletApi && activeProvider === AuthMethod.HOT_WALLET) {
-      throw new Error('Wallet not connected');
-    }
     try {
+      if (!walletApi && activeProvider === AuthMethod.HOT_WALLET) {
+        throw new Error('Wallet not connected');
+      }
       const txBuilder = await initTransactionBuilder();
       const result = await handleTransaction(
         activeProvider === AuthMethod.HOT_WALLET ? walletApi : null,
@@ -942,6 +881,16 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       );
       return result;
     } catch (error) {
+      if (
+        type === 'delegationTxn' &&
+        options?.review &&
+        !(error instanceof Error && error.message === TRANSACTION_CANCELLED)
+      ) {
+        return {
+          status: 'failed',
+          reason: transactionReason(error),
+        } satisfies SubmissionOutcome;
+      }
       console.error('Transaction creation/submission error:', error);
       throw error;
     }
@@ -970,122 +919,104 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     walletRef.current = nullWalletState;
   };
 
-  const handleFetchDRepMetadata = async (
-    dRepBech32: string,
-  ): Promise<{
-    jsonLd: any;
-    jsonLdHash: string;
-  }> => {
-    try {
-      if (getItemFromLocalStorage('isUpdating')) {
-        const metadata = await getItemFromIndexedDB('metadataJsonLd');
-        const metadataHash = await getItemFromIndexedDB('metadataJsonHash');
-        if (!metadata && !metadataHash) {
-          const fetchedMetadata = await getDRepMetadata(dRepBech32);
-          const fetchedMetadataHash = blake2bHex(
-            JSON.stringify(fetchedMetadata),
-            undefined,
-            32,
-          );
-          return {
-            jsonLd: fetchedMetadata,
-            jsonLdHash: fetchedMetadataHash,
-          };
-        }
-        return { jsonLd: metadata, jsonLdHash: metadataHash };
-      } else {
-        const metadata = await getDRepMetadata(dRepBech32);
-        const metadataHash = blake2bHex(
-          JSON.stringify(metadata),
-          undefined,
-          32,
-        );
-        return {
-          jsonLd: metadata,
-          jsonLdHash: metadataHash,
-        };
-      }
-    } catch (error) {
-      console.error('Error fetching DRep metadata:', error);
-      return {
-        jsonLd: null,
-        jsonLdHash: null,
+  const setUserInfo = async (requested: Partial<UserInfo>) => {
+    const userInfo = { ...requested };
+    const incoming = userInfo.dRepClaimInfo;
+    const selectedId = incoming?.dRepIDToClaimBech32;
+    if (
+      selectedId !== undefined &&
+      selectedId !== drepIdBeingClaimedRef.current
+    ) {
+      claimLoadGeneration.current++;
+      initializedUpdateTarget.current = null;
+      drepIdBeingClaimedRef.current = selectedId || null;
+      userInfo.dRepClaimInfo = {
+        ...INITIAL_USER.dRepClaimInfo,
+        ...incoming,
+        dRepEntityToClaim: null,
+        dRepToBeClaimedJsonLd: null,
+        dRepToBeClaimedJsonLdHash: null,
+        hasLoadedClaimMetadata: false,
+        metadataLoadFailed: false,
+      };
+      userInfo.dRepClaimProgress = {
+        ...INITIAL_USER.dRepClaimProgress,
+        ...userInfo.dRepClaimProgress,
       };
     }
-  };
-
-  const setUserInfo = async (userInfo: Partial<UserInfo>) => {
-    if (userInfo.dRepClaimInfo) {
-      if (userInfo.dRepClaimInfo.isCurrentlyClaiming) {
-        if (!walletRef.current.dRepIdBech32) {
-          console.error(
-            'Insufficient parameters, adding buffer time for wallet connection',
-          );
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
-        const { isCurrentlyClaiming } = userInfo.dRepClaimInfo;
-        const dRepIDToClaimBech32 = drepIdBeingClaimedRef.current;
-        switch (isCurrentlyClaiming) {
-          case 'yes':
-            setUser((prevUser) => ({
-              ...prevUser,
-              dRepClaimInfo: {
-                ...prevUser.dRepClaimInfo,
-                isFetchingMetadataForClaim: true,
-              },
-            }));
-            const regData = await getDRepRegStatus(dRepIDToClaimBech32);
-            const drepData = await getSingleDRepViaVoterId(dRepIDToClaimBech32);
-            const jsonLd = drepData.metadata?.json_metadata || null;
-            const jsonLdHash = drepData.metadata?.hash || null;
-            userInfo.dRepClaimInfo = {
-              ...user.dRepClaimInfo,
-              dRepIDToClaimBech32,
-              isCurrentOwnerOfDRepToClaim: compareDRepIDs(
-                dRepIDToClaimBech32,
-                walletRef.current.dRepIdBech32,
-              ),
-              isCurrentlyClaiming,
-              isDRepTobeClaimedRegistered: regData?.registered,
-              dRepToBeClaimedJsonLd: jsonLd,
-              dRepEntityToClaim: drepData,
-              dRepToBeClaimedJsonLdHash: jsonLdHash,
-              isFetchingMetadataForClaim: false,
-            };
-            break;
-          case 'no':
-            userInfo.dRepClaimInfo = {
-              ...user.dRepClaimInfo,
-              dRepIDToClaimBech32: null,
-              isCurrentlyClaiming: 'no',
-              dRepEntityToClaim: null,
-              isCurrentOwnerOfDRepToClaim: false,
-              isDRepTobeClaimedRegistered: false,
-              dRepToBeClaimedJsonLd: null,
-              dRepToBeClaimedJsonLdHash: null,
-            };
-            drepIdBeingClaimedRef.current = null;
-            removeItemFromLocalStorage(DREP_ID_CLAIM_LS_KEY);
-            break;
-          default:
-            console.log('unknown claiming status');
-            break;
-        }
-      } else {
-        //normal state update
-        userInfo.dRepClaimInfo = {
-          ...user.dRepClaimInfo,
+    if (userInfo.dRepClaimInfo?.isCurrentlyClaiming === 'yes') {
+      const target = drepIdBeingClaimedRef.current;
+      if (!target) return;
+      const generation = ++claimLoadGeneration.current;
+      const current = () =>
+        mountedAccount.current &&
+        generation === claimLoadGeneration.current &&
+        target === drepIdBeingClaimedRef.current &&
+        walletRef.current.isConnected;
+      setUser((prev) => ({
+        ...prev,
+        ...userInfo,
+        dRepClaimInfo: {
+          ...prev.dRepClaimInfo,
           ...userInfo.dRepClaimInfo,
+          dRepIDToClaimBech32: target,
+          dRepEntityToClaim: null,
+          dRepToBeClaimedJsonLd: null,
+          dRepToBeClaimedJsonLdHash: null,
+          isFetchingMetadataForClaim: true,
+          hasLoadedClaimMetadata: false,
+          metadataLoadFailed: false,
+        },
+      }));
+      try {
+        const [regData, drepData] = await Promise.all([
+          getDRepRegStatus(target),
+          getSingleDRepViaVoterId(target),
+        ]);
+        if (!current()) return;
+        userInfo.dRepClaimInfo = {
+          dRepIDToClaimBech32: target,
+          isCurrentOwnerOfDRepToClaim: compareDRepIDs(
+            target,
+            walletRef.current.dRepIdBech32,
+          ),
+          isCurrentlyClaiming: 'yes',
+          isDRepTobeClaimedRegistered: regData?.registered,
+          dRepToBeClaimedJsonLd: drepData.metadata?.json_metadata || null,
+          dRepEntityToClaim: drepData,
+          dRepToBeClaimedJsonLdHash: drepData.metadata?.hash || null,
+          isFetchingMetadataForClaim: false,
+          hasLoadedClaimMetadata: true,
+          metadataLoadFailed: false,
         };
-        if (userInfo.dRepClaimInfo.dRepIDToClaimBech32) {
-          drepIdBeingClaimedRef.current =
-            userInfo.dRepClaimInfo.dRepIDToClaimBech32;
-          setItemToLocalStorage(
-            DREP_ID_CLAIM_LS_KEY,
-            userInfo.dRepClaimInfo.dRepIDToClaimBech32,
-          );
-        }
+      } catch {
+        if (!current()) return;
+        setUser((prev) => ({
+          ...prev,
+          dRepClaimInfo: {
+            ...prev.dRepClaimInfo,
+            isFetchingMetadataForClaim: false,
+            hasLoadedClaimMetadata: false,
+            metadataLoadFailed: true,
+          },
+        }));
+        return;
       }
+    } else if (incoming?.isCurrentlyClaiming === 'no') {
+      claimLoadGeneration.current++;
+      initializedUpdateTarget.current = null;
+      drepIdBeingClaimedRef.current = null;
+      userInfo.dRepClaimInfo = {
+        ...INITIAL_USER.dRepClaimInfo,
+        dRepEntityToClaim: null,
+        hasLoadedClaimMetadata: false,
+        metadataLoadFailed: false,
+      };
+      removeItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY));
+    }
+    const target = drepIdBeingClaimedRef.current;
+    if (target && userInfo.dRepClaimInfo?.dRepIDToClaimBech32) {
+      setItemToLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY), target);
     }
 
     setUser((prevUser) => {
@@ -1114,9 +1045,43 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
         return result;
       };
 
-      return deepMerge(prevUser, userInfo);
+      const { dRepClaimInfo, ...other } = userInfo;
+      const next = deepMerge(prevUser, other);
+      return dRepClaimInfo
+        ? {
+            ...next,
+            dRepClaimInfo: { ...prevUser.dRepClaimInfo, ...dRepClaimInfo },
+          }
+        : next;
     });
   };
+
+  const initializeUpdate = useEffectEvent(() => {
+    if (!wallet.isConnected) return;
+    const target =
+      user.dRepClaimInfo.dRepIDToClaimBech32 ||
+      (getItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY)) as string);
+    if (!target || initializedUpdateTarget.current === target) return;
+    void setUserInfo({
+      dRepClaimInfo: {
+        dRepIDToClaimBech32: target,
+        isCurrentlyClaiming: 'yes',
+      },
+    });
+    initializedUpdateTarget.current = target;
+  });
+  useEffect(() => {
+    if (!pathname.includes('/dreps/workflow/profile/update')) {
+      initializedUpdateTarget.current = null;
+      return;
+    }
+    initializeUpdate();
+  }, [
+    pathname,
+    wallet.isConnected,
+    currentLocale,
+    user.dRepClaimInfo.dRepIDToClaimBech32,
+  ]);
 
   const handleSetCurrentLocale = useCallback((locale: string) => {
     setCurrentLocale(locale);
@@ -1126,17 +1091,16 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     <T extends ModalType>(type: T, props?: ModalProps[T]) => {
       setModalState((prev) => {
         switch (type) {
-          case ModalType.WALLET_LIST:
+          case ModalType.DELEGATION_RESULT:
             return {
               ...prev,
-              walletListModal: {
-                isOpen: true,
-                hideCloseButton:
-                  (props as ModalProps[ModalType.WALLET_LIST])
-                    ?.hideCloseButton || false,
-              },
+              delegationResult: props as DelegationResultProps,
             };
-
+          case ModalType.DELEGATION:
+            return {
+              ...prev,
+              delegationConfirmation: props as DelegationConfirmationProps,
+            };
           case ModalType.LOGIN:
             return {
               ...prev,
@@ -1197,11 +1161,6 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
               ...prev,
               saveJwtModal: {
                 isOpen: true,
-                jwt: saveJwtProps?.jwt || null,
-                refreshToken: saveJwtProps?.refreshToken || null,
-                stakeKeyBech32: saveJwtProps?.stakeKeyBech32 || null,
-                expiresAt: saveJwtProps?.expiresAt,
-                metadata: saveJwtProps?.metadata || null,
                 hideCloseButton: saveJwtProps?.hideCloseButton || false,
               },
             };
@@ -1218,15 +1177,10 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   const closeModal = useCallback((type: ModalType) => {
     setModalState((prev) => {
       switch (type) {
-        case ModalType.WALLET_LIST:
-          return {
-            ...prev,
-            walletListModal: {
-              ...prev.walletListModal,
-              isOpen: false,
-            },
-          };
-
+        case ModalType.DELEGATION_RESULT:
+          return { ...prev, delegationResult: null };
+        case ModalType.DELEGATION:
+          return { ...prev, delegationConfirmation: null };
         case ModalType.LOGIN:
           return {
             ...prev,
@@ -1334,7 +1288,6 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       setUserInfo,
       currentLocale,
       setCurrentLocale: handleSetCurrentLocale,
-      handleRefreshUserJsonLd,
     }),
     [wallet, user, latestEpoch, firstEpoch, currentLocale, walletApi],
   );
@@ -1344,42 +1297,68 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       value={{ ...walletContextValue, ...modalContextValue }}
     >
       {children}
-      {modalState.walletListModal.isOpen && (
-        <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
-          <ChooseWalletModal
-            open={modalState.walletListModal.isOpen}
-            hideCloseButton={modalState.walletListModal.hideCloseButton}
-            onClose={() => closeModal(ModalType.WALLET_LIST)}
+      {signedInAddress &&
+        signedInAddress === accountInfo?.stakeKeyBech32 &&
+        isAuthenticated && (
+          <SignedInNotice
+            address={signedInAddress}
+            onDismiss={() => setSignedInAddress(null)}
           />
-        </div>
+        )}
+      {sessionEnded && (
+        <SessionEndedNotice
+          finalFocus={returnFocus}
+          onDismiss={dismissSessionEnded}
+          onSignIn={() => requestSignIn()}
+        />
       )}
-
-      {modalState.loginModal.isOpen && (
-        <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
+      {sessionChange && sessionChange.reason !== 'wrong_network' && (
+        <WalletSessionNotice
+          change={sessionChange}
+          onDismiss={dismissSessionChange}
+          onSignIn={() => {
+            dismissSessionChange();
+            openModal(ModalType.LOGIN);
+          }}
+        />
+      )}
+      {sessionChange?.reason === 'wrong_network' && (
+        <UserLoginModal
+          initialNetworkChange={{
+            walletNetwork: sessionChange.walletNetwork,
+            expectedNetwork: sessionChange.expectedNetwork,
+            walletId: sessionChange.walletId,
+          }}
+          onClose={dismissSessionChange}
+          onSignedIn={setSignedInAddress}
+        />
+      )}
+      {!sessionEnded &&
+        !sessionChange &&
+        (signInRequested || modalState.loginModal.isOpen) && (
           <UserLoginModal
+            finalFocus={returnFocus}
             hideCloseButton={modalState.loginModal.hideCloseButton}
-            onClose={() => {
+            onClose={(signedIn) => {
+              if (!signedIn) cancelSignIn();
               closeModal(ModalType.LOGIN);
-              if (modalState.walletListModal.isOpen) {
-                closeModal(ModalType.WALLET_LIST);
-              }
             }}
-            handleHotWalletLogin={() => {
-              openModal(ModalType.WALLET_LIST, {
-                hideCloseButton: false,
-              });
-            }}
+            onSignedIn={setSignedInAddress}
           />
-        </div>
-      )}
+        )}
 
+      {modalState.drepErrorModal.isOpen && (
+        <NotDRepErrorModal
+          onConfirm={() => closeModal(ModalType.DREP_ERROR)}
+          onCancel={() => closeModal(ModalType.DREP_ERROR)}
+          onClose={() => closeModal(ModalType.DREP_ERROR)}
+        />
+      )}
       {modalState.usernameModal.isOpen && (
-        <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
-          <GovToolUserNameModal
-            hideCloseButton={modalState.usernameModal.hideCloseButton}
-            onClose={() => closeModal(ModalType.USERNAME)}
-          />
-        </div>
+        <GovToolUserNameModal
+          hideCloseButton={modalState.usernameModal.hideCloseButton}
+          onClose={() => closeModal(ModalType.USERNAME)}
+        />
       )}
 
       {modalState.actionModal.isOpen && modalState.actionModal.props && (
@@ -1391,53 +1370,79 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
         </div>
       )}
 
-      {modalState.saveJwtModal.isOpen &&
-        modalState.saveJwtModal.jwt &&
-        modalState.saveJwtModal.stakeKeyBech32 && (
-          <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
-            <SaveJwtModal
-              {...modalState.saveJwtModal}
-              onClose={() => closeModal(ModalType.SAVE_JWT)}
-            />
-          </div>
-        )}
-
-      {modalState.txnModal.txnModalState.isOpen && (
-        <CardanoTxModal
-          isPrepping={modalState.txnModal.txnModalState.isPrepping}
-          onClose={modalState.txnModal.closeTxnModal}
-          onWalletSign={() =>
-            modalState.txnModal.handleWalletSign(
-              modalState.txnModal.txnModalState.currentWalletApi,
-            )
-          }
-          onDownloadUnsigned={modalState.txnModal.handleDownloadUnsigned}
-          onSubmitSignedTx={(signedTxHash: File) =>
-            modalState.txnModal.handleSubmitSignedTxFile(
-              signedTxHash,
-              modalState.txnModal.txnModalState.currentWalletApi,
-            )
-          }
-          fileToDownload={modalState.txnModal.txnModalState.fileToDownload}
-          currentNetwork={CONFIGURED_NETWORK_ID}
-          error={modalState.txnModal.txnModalState.error}
-          disableDownload={modalState.txnModal.userActionState.disableDownload}
-          disableSigning={modalState.txnModal.userActionState.disableSigning}
-          txHash={modalState.txnModal.txnModalState.txHash}
-          txType={modalState.txnModal.txnModalState.type}
-          isLoading={modalState.txnModal.isLoading}
-          requiredSigningKey={
-            Array.isArray(
-              modalState.txnModal.txnModalState.pendingTx?.requiredSigningKeys,
-            ) &&
-            modalState.txnModal.txnModalState.pendingTx?.requiredSigningKeys
-              .length > 0
-              ? modalState.txnModal.txnModalState.pendingTx
-                  ?.requiredSigningKeys[0].type
-              : undefined
-          }
+      {modalState.saveJwtModal.isOpen && (
+        <SaveJwtModal
+          {...modalState.saveJwtModal}
+          onClose={() => closeModal(ModalType.SAVE_JWT)}
         />
       )}
+
+      {modalState.delegationResult && (
+        <DelegationResult {...modalState.delegationResult} />
+      )}
+      {modalState.delegationConfirmation && (
+        <DelegationConfirmation {...modalState.delegationConfirmation} />
+      )}
+      {modalState.txnModal.txnModalState.isOpen &&
+        modalState.txnModal.txnModalState.pendingTx?.review && (
+          <DelegationSigning
+            state={modalState.txnModal.txnModalState}
+            loading={modalState.txnModal.isLoading}
+            onClose={modalState.txnModal.closeTxnModal}
+            onWalletSign={(api) =>
+              modalState.txnModal.handleWalletSign(
+                api ?? modalState.txnModal.txnModalState.currentWalletApi,
+              )
+            }
+            onDownload={modalState.txnModal.handleDownloadUnsigned}
+            onSubmit={(file) =>
+              modalState.txnModal.handleSubmitSignedTxFile(
+                file,
+                modalState.txnModal.txnModalState.currentWalletApi,
+              )
+            }
+          />
+        )}
+      {modalState.txnModal.txnModalState.isOpen &&
+        !modalState.txnModal.txnModalState.pendingTx?.review && (
+          <CardanoTxModal
+            isPrepping={modalState.txnModal.txnModalState.isPrepping}
+            onClose={modalState.txnModal.closeTxnModal}
+            onWalletSign={() =>
+              modalState.txnModal.handleWalletSign(
+                modalState.txnModal.txnModalState.currentWalletApi,
+              )
+            }
+            onDownloadUnsigned={modalState.txnModal.handleDownloadUnsigned}
+            onSubmitSignedTx={(signedTxHash: File) =>
+              modalState.txnModal.handleSubmitSignedTxFile(
+                signedTxHash,
+                modalState.txnModal.txnModalState.currentWalletApi,
+              )
+            }
+            fileToDownload={modalState.txnModal.txnModalState.fileToDownload}
+            currentNetwork={CONFIGURED_NETWORK_ID}
+            error={modalState.txnModal.txnModalState.error}
+            disableDownload={
+              modalState.txnModal.userActionState.disableDownload
+            }
+            disableSigning={modalState.txnModal.userActionState.disableSigning}
+            txHash={modalState.txnModal.txnModalState.txHash}
+            txType={modalState.txnModal.txnModalState.type}
+            isLoading={modalState.txnModal.isLoading}
+            requiredSigningKey={
+              Array.isArray(
+                modalState.txnModal.txnModalState.pendingTx
+                  ?.requiredSigningKeys,
+              ) &&
+              modalState.txnModal.txnModalState.pendingTx?.requiredSigningKeys
+                .length > 0
+                ? modalState.txnModal.txnModalState.pendingTx
+                    ?.requiredSigningKeys[0].type
+                : undefined
+            }
+          />
+        )}
     </GlobalContext.Provider>
   );
 };

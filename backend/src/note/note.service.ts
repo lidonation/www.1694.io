@@ -1,83 +1,177 @@
-import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
-import { VoterService } from 'src/voter/voter.service';
-import { NoteUpdate } from './note-update.contract';
-import { NoteReader } from './note-reader.contract';
-import { delegatedDrepIds, noteReadId } from './note-visibility';
-import { createNoteDto } from 'src/dto';
-import { NotificationsService } from 'src/notifications/notifications.service';
+import { createHash } from 'node:crypto';
+import type { Signature } from '../entities/signatures.entity';
+import { noteResponse } from './note-writer';
+import type {
+  ProfileNotesQuery,
+  ProfileNotesResponse,
+} from './profile-notes.contract';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
+import { getNoteReadDecision, resolveNoteReader } from './note-visibility';
+import type { EntityManager } from 'typeorm';
+import { createNoteDto, UpdateNoteDto } from 'src/dto';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
-import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { NoteRepository } from 'src/repository/voltaire/note.repository';
 import { ReactionRepository } from 'src/repository/voltaire/reactions.repository';
-import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
+
+import type { GetAllNotesQuery } from './note.schemas';
+import type { GlobalNotesResponse } from './global-notes.contract';
+import { stakeDelegation } from './stake-delegation';
+import { gatewayDrepProfile } from '../drep/gateway-drep-profile';
+import { drepProfileFields } from '../common/drep-profile-fields';
+import { mapBounded } from '../governance/gateway-actions';
+import { authorImageUrl } from './author-image-url';
+import type { DelegatorsOf } from './note-writer';
+import { drepIdAliases } from '../governance/timeline-aliases';
 
 @Injectable()
 export class NoteService {
   constructor(
     private readonly noteRepository: NoteRepository,
-    private readonly signatureRepository: SignatureRepository,
-    private readonly drepRepository: DRepRepository,
     private readonly reactionsRepository: ReactionRepository,
     private readonly commentRepository: CommentRepository,
-    private readonly notificationsService: NotificationsService,
-    private readonly voterService: VoterService,
+    private readonly blockfrostService: BlockfrostService,
   ) {}
 
-  async getAllNotes(
-    stakeKeyBech32?: string,
-    currentNote?: number,
-    request?: string,
-  ) {
-    const allNotes = await this.noteRepository.getNotesWithVisibility(
-      await this.getReader(stakeKeyBech32),
-      currentNote,
-      request,
-    );
+  resolveReader(stakeKey?: string, manager?: EntityManager) {
+    const delegation = stakeKey
+      ? stakeDelegation(this.blockfrostService, stakeKey)
+      : undefined;
+    return manager
+      ? resolveNoteReader(manager, stakeKey, delegation)
+      : this.noteRepository.resolveReader(stakeKey, delegation);
+  }
 
-    return Promise.all(
-      allNotes.map(async (note) => {
-        const reactions = await this.reactionsRepository.findByParent(
-          note.note_id,
-          'note',
-        );
-        const comments =
-          await this.commentRepository.getCommentsWithReactionsAndReplies(
-            note.note_id,
-            'note',
-          );
-        return { ...note, reactions, comments };
+  async getProfileNotes(
+    drepId: number,
+    query: ProfileNotesQuery,
+    sessionStakeKey?: string,
+  ): Promise<ProfileNotesResponse> {
+    const reader = await this.resolveReader(sessionStakeKey);
+    const owner = reader.ownedDrepIds.includes(drepId);
+    if (query.ownerOnly === 'true' && !owner)
+      throw new NotFoundException('This note is not available.');
+    let category: ProfileNotesResponse['reader'] = 'anonymous';
+    if (owner) category = 'owner';
+    else if (reader.delegationCheckFailed) category = 'unchecked';
+    else if (reader.delegatedDrepIds.includes(drepId)) category = 'delegator';
+    else if (sessionStakeKey) category = 'non-delegator';
+    const updatedAt =
+      sessionStakeKey && !reader.delegationCheckFailed
+        ? new Date().toISOString()
+        : null;
+    const page = await this.noteRepository.getProfileNotes(
+      drepId,
+      reader,
+      query,
+    );
+    return {
+      ...page,
+      reader: category,
+      delegationCheckFailed: reader.delegationCheckFailed,
+      updatedAt,
+      epoch: null,
+      chainEpoch: null,
+    };
+  }
+
+  async getAllNotes(
+    sessionStakeKey?: string,
+    query: GetAllNotesQuery = {},
+  ): Promise<GlobalNotesResponse> {
+    const reader = await this.resolveReader(sessionStakeKey);
+    const page = await this.noteRepository.getNotesWithVisibility(
+      reader,
+      query,
+      sessionStakeKey,
+    );
+    await this.nameAuthors(page.notes);
+    const readerScope = createHash('sha256')
+      .update(
+        JSON.stringify([
+          sessionStakeKey ?? null,
+          [...reader.ownedDrepIds].sort((a, b) => a - b),
+          [...reader.delegatedDrepIds].sort((a, b) => a - b),
+          reader.delegationCheckFailed,
+        ]),
+      )
+      .digest('hex');
+    return {
+      ...page,
+      delegationCheckFailed: reader.delegationCheckFailed,
+      readerScope,
+    };
+  }
+
+  /** Author names and pictures come from on-chain metadata; the credential stays the fallback. */
+  private async nameAuthors(
+    notes: {
+      author: {
+        voterId: string | null;
+        displayName: string;
+        imageUrl: string | null;
+      };
+    }[],
+  ) {
+    const ids = [
+      ...new Set(
+        notes.flatMap(({ author }) => (author.voterId ? [author.voterId] : [])),
+      ),
+    ];
+    const profiles = new Map(
+      await mapBounded(ids, async (id) => {
+        const profile = await gatewayDrepProfile(this.blockfrostService, id);
+        const document =
+          profile.status === 'found' && profile.metadata.status === 'loaded'
+            ? profile.metadata.document
+            : null;
+        return [id, drepProfileFields(document)] as const;
       }),
     );
-  }
-
-  async assertReadableNote(noteId: string | number, stakeKey?: string) {
-    const id = noteReadId(noteId);
-    const note =
-      id &&
-      (await this.noteRepository.findReadableById(
-        id,
-        await this.getReader(stakeKey),
-      ));
-    if (!note) throw new NotFoundException('Note not found!');
-    return note;
-  }
-
-  private async getReader(stakeKey?: string): Promise<NoteReader> {
-    if (!stakeKey) return { delegatedDrepIds: [] };
-    try {
-      const delegation =
-        await this.voterService.getAdaHolderCurrentDelegation(stakeKey);
-      return {
-        stakeKey,
-        delegatedDrepIds: delegatedDrepIds(delegation?.drep_view),
-      };
-    } catch {
-      return { stakeKey, delegatedDrepIds: [] };
+    for (const { author } of notes) {
+      const fields = author.voterId ? profiles.get(author.voterId) : undefined;
+      const name =
+        typeof fields?.given_name === 'string' ? fields.given_name.trim() : '';
+      if (name) author.displayName = name;
+      const image = authorImageUrl(
+        typeof fields?.image_url === 'string' ? fields.image_url : null,
+      );
+      if (image) author.imageUrl = image;
     }
   }
 
-  async getSingleNote(noteId: string, stakeKey?: string) {
-    const note = await this.assertReadableNote(noteId, stakeKey);
+  async getSingleNote(
+    noteId: string,
+    sessionStakeKey?: string,
+    ownerOnly = false,
+  ) {
+    const reader = await this.resolveReader(sessionStakeKey);
+    const target = await this.noteRepository.findReadTarget(Number(noteId));
+    const unavailable = () =>
+      new NotFoundException({
+        statusCode: 404,
+        error: 'Not Found',
+        message: 'This note is not available.',
+        delegationCheckFailed: reader.delegationCheckFailed,
+      });
+    if (!target || (ownerOnly && !reader.ownedDrepIds.includes(target.drepId)))
+      throw unavailable();
+    const decision = getNoteReadDecision(
+      target.visibility,
+      target.drepId,
+      reader,
+    );
+    if (decision === 'not_available') throw unavailable();
+    if (decision === 'for_delegators') {
+      return {
+        status: 'for_delegators',
+        author: target.author,
+        delegationCheckFailed: reader.delegationCheckFailed,
+      };
+    }
+    // Re-apply permissions on the content query in case visibility changed after the target read.
+    const note = await this.noteRepository.findReadableById(target.id, reader);
+    if (!note) throw unavailable();
     const reactions = await this.reactionsRepository.findByParent(
       note.id,
       'note',
@@ -87,65 +181,57 @@ export class NoteService {
         note.id,
         'note',
       );
-    return { ...note, reactions: reactions, comments: comments };
+    return {
+      ...note,
+      author: target.author,
+      reactions,
+      comments,
+      delegationCheckFailed: reader.delegationCheckFailed,
+    };
   }
 
-  async registerNote(noteDto: createNoteDto) {
-    try {
-      const isDRepPresent = await this.drepRepository.getSingleDrepViaVoterID(
-        noteDto.drep,
-      );
-      const author = await this.signatureRepository.findByStakeKey(
-        noteDto.stake_addr,
-      );
-      if (!author) {
-        throw new NotFoundException('Author details not found!');
-      }
-      const modifiedNoteDto = {
-        ...noteDto,
-        drep: isDRepPresent.drep_id,
-      };
-      const res = await this.noteRepository.createNote(modifiedNoteDto);
+  /** Delegation is read live per signer; one that cannot be read gets no notification. */
+  private readonly delegatorsOf: DelegatorsOf = async (drepId, stakeKeys) => {
+    const aliases = new Set(drepIdAliases(drepId));
+    const targets = await mapBounded(stakeKeys, (key) =>
+      stakeDelegation(this.blockfrostService, key)().catch(() => null),
+    );
+    return stakeKeys.filter((_, i) => {
+      const target = targets[i];
+      return target !== null && aliases.has(target);
+    });
+  };
 
-      if (isDRepPresent && noteDto.visibility !== 'myself') {
-        await this.notificationsService.processNewNoteNotificationsForDelegators(
-          isDRepPresent.view,
-          new Date(),
-        );
-      }
-      return { noteAdded: res?.id, message: 'Note added successfully!' };
-    } catch (error) {
-      console.log(error);
-      throw new HttpException(
-        (error?.code == 23505 && 'Duplicate Note found') ||
-          error?.message ||
-          error?.status ||
-          'An error occured',
-        (error?.code == 23505 && 409) || 500,
-      );
-    }
+  async registerNote(noteDto: createNoteDto, session: Signature) {
+    const note = await this.noteRepository.write(
+      session,
+      noteDto,
+      undefined,
+      this.delegatorsOf,
+    );
+    return {
+      noteAdded: note.id,
+      attachments: note.attachments,
+      uploads: note.uploads,
+      message: 'Note added successfully!',
+      version: note.version,
+    };
   }
 
-  async updateNoteInfo(noteId: string, note: NoteUpdate, stakeKey: string) {
-    const id = noteReadId(noteId);
-    const foundNote =
-      id && stakeKey && (await this.noteRepository.findOwnedById(id, stakeKey));
-    if (!foundNote) {
-      throw new NotFoundException('Note to be updated not found!');
-    }
-    if (note.drep !== undefined) {
-      const drep = (await this.drepRepository.getSingleDrepViaVoterID(
-        note.drep,
-      )) as { drep_id?: number } | null;
-      if (!drep || drep.drep_id !== foundNote.drep?.id) {
-        throw new NotFoundException('DRep associated with note not found!');
-      }
-    }
-    for (const field of ['title', 'content', 'tag', 'visibility'] as const) {
-      if (Object.prototype.hasOwnProperty.call(note, field)) {
-        Object.assign(foundNote, { [field]: note[field] });
-      }
-    }
-    return this.noteRepository.save(foundNote);
+  async updateNoteInfo(
+    noteId: string,
+    note: UpdateNoteDto,
+    session: Signature,
+  ) {
+    const saved = await this.noteRepository.write(
+      session,
+      note,
+      Number(noteId),
+      this.delegatorsOf,
+    );
+    return noteResponse(saved);
+  }
+  deleteNote(noteId: number, session?: Signature) {
+    return this.noteRepository.deleteOwnedNote(noteId, session);
   }
 }

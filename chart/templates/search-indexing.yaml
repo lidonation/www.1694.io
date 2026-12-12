@@ -1,0 +1,28 @@
+{{- $hosts := .Values.gateway.hosts | default list }}
+{{- $api := .Values.gateway.api | default "" }}
+{{- $apex := .Values.gateway.apexHost | default "" }}
+{{- if not (.Values.httpRoute | default dict).enabled }}
+{{- $hosts = .Values.ingress.hosts | default list }}
+{{- $api = .Values.ingress.api | default "" }}
+{{- $apex = .Values.ingress.apexHost | default "" }}
+{{- end }}
+{{- if eq .Values.searchIndexing "noindex" }}
+{{- range concat $hosts (list $api $apex) }}
+{{- if has (trimSuffix "." (lower .)) (list "1694.io" "www.1694.io" "api.1694.io") }}
+{{- fail "searchIndexing=noindex cannot target a production hostname; load values.prod.yaml" }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- if and (.Values.ingress | default dict).enabled (not (.Values.httpRoute | default dict).enabled) (eq .Values.searchIndexing "noindex") }}
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: "{{ .Chart.Name }}-search-indexing"
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/managed-by: Helm
+spec:
+  headers:
+    customResponseHeaders:
+      X-Robots-Tag: noindex
+{{- end }}

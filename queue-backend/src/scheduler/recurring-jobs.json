@@ -1,0 +1,18 @@
+[
+  {
+    "queue": "budget-snapshots",
+    "id": "budget-snapshots-recurring",
+    "name": "budget-snapshots-job",
+    "pattern": "*/1 * * * *",
+    "data": {},
+    "opts": {}
+  },
+  {
+    "queue": "wallet-link-proof",
+    "id": "wallet-link-proof-recurring",
+    "name": "wallet-link-proof-job",
+    "pattern": "*/2 * * * *",
+    "data": {},
+    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "sourceArtifact": "bbe76bb228b5419f80e9fcf1114e530c",
+    "name": "groups-362-r2239-native-140.tar.gz",
+    "bytes": 30379056,
+    "sha256": "75a00196989ab2eb31c6eb5dbad1b2855f3a9a918aff284f9e5367c5369b1aaf",
+    "url": "https://gitlab.2lovelaces.io/-/project/13/uploads/6dfe0562ac8e6de556b9e5135589cd2b/groups-362-r2239-native-140.tar.gz",
+    "upload": {
+      "id": 876,
+      "alt": "groups-362-r2239-native-140.tar.gz",
+      "url": "/uploads/6dfe0562ac8e6de556b9e5135589cd2b/groups-362-r2239-native-140.tar.gz",
+      "full_path": "/-/project/13/uploads/6dfe0562ac8e6de556b9e5135589cd2b/groups-362-r2239-native-140.tar.gz",
+      "markdown": "[groups-362-r2239-native-140.tar.gz](/uploads/6dfe0562ac8e6de556b9e5135589cd2b/groups-362-r2239-native-140.tar.gz)"
+    },
+    "readbackVerified": true
+  },
+  {
+    "sourceArtifact": "f4b09f9ebeba4a6ba7fbe2b097568640",
+    "name": "groups-362-r2239-visual-review.tar.gz",
+    "bytes": 4670128,
+    "sha256": "d62105d2cebf9a68b62bb6a7778e6b53bb6b8b1b52fc25b4a5d8928b28c573bd",
+    "url": "https://gitlab.2lovelaces.io/-/project/13/uploads/36f69f36d0f5e38bbe46cca800a4d5d1/groups-362-r2239-visual-review.tar.gz",
+    "upload": {
+      "id": 877,
+      "alt": "groups-362-r2239-visual-review.tar.gz",
+      "url": "/uploads/36f69f36d0f5e38bbe46cca800a4d5d1/groups-362-r2239-visual-review.tar.gz",
+      "full_path": "/-/project/13/uploads/36f69f36d0f5e38bbe46cca800a4d5d1/groups-362-r2239-visual-review.tar.gz",
+      "markdown": "[groups-362-r2239-visual-review.tar.gz](/uploads/36f69f36d0f5e38bbe46cca800a4d5d1/groups-362-r2239-visual-review.tar.gz)"
+    },
+    "readbackVerified": true
+  },
+  {
+    "sourceArtifact": "e0a51ec1dff248d5ad8f7da616b80680",
+    "name": "groups-362-r2226-consistency-37.tar.gz",
+    "bytes": 8130122,
+    "sha256": "582e71daf24082cf5a5b5c3adc9fefc2c1fdef41156f039c68638c29ea7becbe",
+    "url": "https://gitlab.2lovelaces.io/-/project/13/uploads/9b603751b3b3444f2d2872a4e696b7fa/groups-362-r2226-consistency-37.tar.gz",
+    "upload": {
+      "id": 878,
+      "alt": "groups-362-r2226-consistency-37.tar.gz",
+      "url": "/uploads/9b603751b3b3444f2d2872a4e696b7fa/groups-362-r2226-consistency-37.tar.gz",
+      "full_path": "/-/project/13/uploads/9b603751b3b3444f2d2872a4e696b7fa/groups-362-r2226-consistency-37.tar.gz",
+      "markdown": "[groups-362-r2226-consistency-37.tar.gz](/uploads/9b603751b3b3444f2d2872a4e696b7fa/groups-362-r2226-consistency-37.tar.gz)"
+    },
+    "readbackVerified": true
+  },
+  {
+    "sourceArtifact": "c7046cb7db6a45de95f90adae9b9ffb9",
+    "name": "groups-362-r2242-native-final-71.tar.gz",
+    "bytes": 13213650,
+    "sha256": "261058f49fec1aa45c2ca19038ef984747f234e71c55852a3d766a95c82a66de",
+    "url": "https://gitlab.2lovelaces.io/-/project/13/uploads/94fde27fc2ca270239cd9c02f3781898/groups-362-r2242-native-final-71.tar.gz",
+    "upload": {
+      "id": 882,
+      "alt": "groups-362-r2242-native-final-71.tar.gz",
+      "url": "/uploads/94fde27fc2ca270239cd9c02f3781898/groups-362-r2242-native-final-71.tar.gz",
+      "full_path": "/-/project/13/uploads/94fde27fc2ca270239cd9c02f3781898/groups-362-r2242-native-final-71.tar.gz",
+      "markdown": "[groups-362-r2242-native-final-71.tar.gz](/uploads/94fde27fc2ca270239cd9c02f3781898/groups-362-r2242-native-final-71.tar.gz)"
+    },
+    "readbackVerified": true
+  }
+]

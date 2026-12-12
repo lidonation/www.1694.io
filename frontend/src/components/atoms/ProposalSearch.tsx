@@ -55,7 +55,7 @@ const ProposalSearch: React.FC<ProposalSearchProps> = ({
   };
 
   return (
-    <Box display="flex" alignItems="center" gap={1} width="100%">
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
       <Box
         sx={{
           display: 'flex',

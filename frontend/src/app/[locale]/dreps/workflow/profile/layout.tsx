@@ -1,36 +1,44 @@
 'use client';
 import SetupProgressBar from '@/components/atoms/SetupProgressBar';
-import React, { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
+import React, { useEffect, useEffectEvent, useRef } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { usePathname, useRouter } from 'next/navigation';
+import { useProfileUnsavedChanges } from '@/hooks/useProfileUnsavedChanges';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
-import { useModals, useWallet, ModalType } from '@/context/globalContext';
+import { useWallet } from '@/context/globalContext';
+import { ProfileEditAccess } from '@/components/ownership/ProfileEditAccess';
 
 interface Props {
   children?: React.ReactNode;
 }
 
 const Layout = ({ children }: Props) => {
+  const resultText = useTranslations('profileSubmission');
   const {
-    wallet: { isConnected, dRepIdBech32 },
-    currentLocale,
+    wallet: { dRepIdBech32 },
+    user: {
+      dRepClaimInfo: { dRepIDToClaimBech32 },
+    },
     setUserInfo,
   } = useWallet();
-  const [isMounted, setIsMounted] = useState(false);
-  const { openModal, closeModal } = useModals();
+  // Only the first new-profile render starts the claim; a ref avoids a re-render.
+  const hasStartedClaim = useRef(false);
+  const updateUser = useEffectEvent(setUserInfo);
+  const currentLocale = useLocale();
+  const router = useRouter();
   const pathname = usePathname();
-
-  const { addWarningAlert } = useGlobalNotifications();
-
   useEffect(() => {
-    if (pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`)) {
-      if (!isConnected) {
-        openModal(ModalType.LOGIN, {
-          hideCloseButton: true,
-        });
-      } else closeModal(ModalType.LOGIN);
-    }
-  }, [isConnected, currentLocale]);
+    if (pathname.endsWith('/update/step3'))
+      router.replace(
+        `/${currentLocale}/dreps/workflow/profile/update/step1#profile-links`,
+      );
+  }, [pathname, currentLocale, router]);
+
+  const guardEvents = useProfileUnsavedChanges(
+    !pathname.includes('/profile/success') &&
+      !pathname.includes('/update/step1'),
+    dRepIDToClaimBech32,
+  );
 
   useEffect(() => {
     const isInDrepWorkflow =
@@ -38,17 +46,24 @@ const Layout = ({ children }: Props) => {
       pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`);
 
     switch (true) {
-      case isInDrepWorkflow && !isMounted:
-        setTimeout(() => {
-          setUserInfo({
+      case pathname.includes(`/${currentLocale}/dreps/workflow/profile/new`) &&
+        !hasStartedClaim.current: {
+        hasStartedClaim.current = true;
+        const timer = setTimeout(() => {
+          updateUser({
             dRepClaimInfo: {
               isCurrentlyClaiming: 'yes',
             },
           });
         }, 250);
-        break;
+        return () => {
+          clearTimeout(timer);
+          hasStartedClaim.current = false;
+        };
+      }
       case !isInDrepWorkflow:
-        setUserInfo({
+        hasStartedClaim.current = false;
+        updateUser({
           dRepClaimInfo: {
             isCurrentlyClaiming: 'no',
           },
@@ -57,39 +72,26 @@ const Layout = ({ children }: Props) => {
       default:
         break;
     }
-    setIsMounted(true);
   }, [pathname, currentLocale]);
-
-  useEffect(() => {
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      addWarningAlert(
-        'Changes made will be stored locally, until you submit onchain',
-      );
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
 
   const generateCrumbs = () => {
     const pathSegments = pathname
       .split('/')
       .filter(
         (segment) =>
-          segment !== '' && segment !== 'en' && segment !== 'workflow',
+          segment !== '' &&
+          segment !== currentLocale &&
+          segment !== 'workflow' &&
+          !/^step\d+$/.test(segment),
       );
 
     const crumbs = [];
     const customUrls = {
-      dreps: '/en/dreps',
-      profile: `/en/dreps/${dRepIdBech32}`,
-      new: '/en/dreps/workflow/profile/new',
-      update: '/en/dreps/workflow/profile/update/step1',
-      success: '/en/dreps/workflow/profile/success',
+      dreps: `/${currentLocale}/dreps`,
+      profile: `/${currentLocale}/dreps/${dRepIDToClaimBech32 || dRepIdBech32}`,
+      new: `/${currentLocale}/dreps/workflow/profile/new`,
+      update: `/${currentLocale}/dreps/workflow/profile/update/step1`,
+      success: `/${currentLocale}/dreps/workflow/profile/success`,
     };
 
     for (let i = 0; i < pathSegments.length; i++) {
@@ -100,7 +102,7 @@ const Layout = ({ children }: Props) => {
       if (segment === 'profile') label = 'DRep';
       if (segment === 'new') label = 'New';
       if (segment === 'update') label = 'Update';
-      if (segment === 'success') label = 'Success';
+      if (segment === 'success') label = resultText('title');
       if (
         segment === 'new' &&
         crumbs.length > 0 &&
@@ -121,14 +123,18 @@ const Layout = ({ children }: Props) => {
   const crumbs = generateCrumbs();
 
   return (
-    <div>
+    <div {...(!pathname.includes('/update/step1') ? guardEvents : {})}>
       <BreadCrumbs crumbs={crumbs} />
-      <div className="form_container mt-4 bg-white px-2 py-10 lg:px-5">
+      <div className="bg-surface-raised text-text-primary mt-4 px-2 py-6 lg:px-5">
         <div className="flex w-full flex-col items-center justify-center gap-2">
           {pathname !== `/${currentLocale}/dreps/workflow/profile/success` && (
             <SetupProgressBar />
           )}
-          {children}
+          {pathname.includes('/profile/update/') ? (
+            <ProfileEditAccess>{children}</ProfileEditAccess>
+          ) : (
+            children
+          )}
         </div>
       </div>
     </div>

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "acc89c65-cf9a-5f90-912b-522846a08243",
+    "name": "Impact: unknown \u2014 768 \u2014 dark",
+    "fromRevision": 3039,
+    "toRevision": 3040,
+    "changes": 525
+  },
+  {
+    "id": "c534483c-6ffd-5c6d-bde4-54a977a243e8",
+    "name": "Impact: unknown \u2014 375 \u2014 light",
+    "fromRevision": 3040,
+    "toRevision": 3041,
+    "changes": 522
+  },
+  {
+    "id": "4dfe6d3e-aba0-5ae2-b3e4-2a9ccd156db6",
+    "name": "Impact: unknown \u2014 375 \u2014 dark",
+    "fromRevision": 3041,
+    "toRevision": 3042,
+    "changes": 522
+  },
+  {
+    "id": "c03b0625-6dd7-505c-a5af-e4f3d7829dbd",
+    "name": "Impact: period unconfirmed \u2014 768 \u2014 dark",
+    "fromRevision": 3042,
+    "toRevision": 3043,
+    "changes": 524
+  },
+  {
+    "id": "b6cef2a6-edac-5418-96a3-da3798e963dd",
+    "name": "Impact: period unconfirmed \u2014 375 \u2014 light",
+    "fromRevision": 3043,
+    "toRevision": 3044,
+    "changes": 521
+  },
+  {
+    "id": "f1b5cbec-e489-52f6-a55b-cd1305c50763",
+    "name": "Impact: period unconfirmed \u2014 375 \u2014 dark",
+    "fromRevision": 3044,
+    "toRevision": 3045,
+    "changes": 521
+  },
+  {
+    "id": "34e3d59d-e759-55b9-a5dd-cd6cadc5d6e9",
+    "name": "Impact: DRep not in this record \u2014 768 \u2014 dark",
+    "fromRevision": 3045,
+    "toRevision": 3046,
+    "changes": 525
+  },
+  {
+    "id": "fc18c29a-b1b3-5181-bc9a-b9eb03bf22a7",
+    "name": "Impact: DRep not in this record \u2014 375 \u2014 light",
+    "fromRevision": 3046,
+    "toRevision": 3047,
+    "changes": 522
+  },
+  {
+    "id": "62d1f6c7-78fa-5eff-8e81-1f4f5ac01936",
+    "name": "Impact: DRep not in this record \u2014 375 \u2014 dark",
+    "fromRevision": 3047,
+    "toRevision": 3048,
+    "changes": 522
+  },
+  {
+    "id": "031f1be1-3b1c-5d3d-84a6-d50a90c206eb",
+    "name": "Impact: page past end \u2014 768 \u2014 dark",
+    "fromRevision": 3048,
+    "toRevision": 3049,
+    "changes": 525
+  },
+  {
+    "id": "8654b647-7bf8-5ccd-a624-301b7e39f381",
+    "name": "Impact: page past end \u2014 375 \u2014 light",
+    "fromRevision": 3049,
+    "toRevision": 3050,
+    "changes": 522
+  },
+  {
+    "id": "e6394fb8-6757-5ee6-a937-acd2f7a88962",
+    "name": "Impact: page past end \u2014 375 \u2014 dark",
+    "fromRevision": 3050,
+    "toRevision": 3051,
+    "changes": 522
+  }
+]

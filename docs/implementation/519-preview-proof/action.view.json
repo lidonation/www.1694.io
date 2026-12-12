@@ -1,0 +1,67 @@
+{
+    "auxiliary scripts": null,
+    "certificates": null,
+    "collateral inputs": [],
+    "currentTreasuryValue": null,
+    "datums": [],
+    "era": "Conway",
+    "fee": "173993 Lovelace",
+    "governance actions": [
+        {
+            "anchor": {
+                "dataHash": "ee2d1d315fa6d5740b65391bdb97c41c1d0d45e7ae3667b59fdb76b9bc314d86",
+                "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/raw/feat/519-preview-proof/docs/implementation/519-anchor.json"
+            },
+            "deposit": 1000000000,
+            "governance action": {
+                "tag": "InfoAction"
+            },
+            "return address": {
+                "credential": {
+                    "scriptHash": "3a8edb124c9b0288b884abfe970473dcaf9e240883cdb367623e5dc6"
+                },
+                "network": "Testnet"
+            }
+        }
+    ],
+    "inputs": [
+        "7eb1d0b3ab64505739dba9a789977ef3f0e24ca8716e5a2a2e81cd56813e5eab#0"
+    ],
+    "metadata": null,
+    "mint": null,
+    "outputs": [
+        {
+            "address": "addr_test1qrsxnj5fjuklej322m03z6dcx8k79jztyff3jr9g0rh093ge7jj9shw4kaq299d8uc7wtp287nt8e96p3kn0jtkekhqqul0ma4",
+            "address era": "Shelley",
+            "amount": {
+                "lovelace": 103106727093
+            },
+            "datum": null,
+            "network": "Testnet",
+            "payment credential key hash": "e069ca89972dfcca2a56df1169b831ede2c84b2253190ca878eef2c5",
+            "reference script": null,
+            "stake reference": {
+                "stake credential key hash": "19f4a4585dd5b740a295a7e63ce58547f4d67c97418da6f92ed9b5c0"
+            }
+        }
+    ],
+    "redeemers": [],
+    "reference inputs": [],
+    "required signers (payment key hashes needed for scripts)": null,
+    "return collateral": null,
+    "scripts": [],
+    "total collateral": null,
+    "treasuryDonation": 0,
+    "validity range": {
+        "lower bound": null,
+        "upper bound": null
+    },
+    "voters": {},
+    "withdrawals": null,
+    "witnesses": [
+        {
+            "key": "VKey (VerKeyEd25519DSIGN \"9adcf9c23163bdd0295c9277714aad5e8b467ecde3f435fd650707b911094ec2\")",
+            "signature": "SignedDSIGN (SigEd25519DSIGN \"d25e310c5743a5ef86382ae0727990006cf1ac90eb28a68faf77ea0ef180912eecfe92659fce1cbfa82b56e0246a68c619dc25bb4a5c1055bf4b582ef1e81e05\")"
+        }
+    ]
+}

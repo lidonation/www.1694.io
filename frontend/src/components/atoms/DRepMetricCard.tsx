@@ -3,6 +3,7 @@ import { shortNumberWithAnnotation } from '@/lib';
 import { Skeleton } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { AnimatedCounter } from './AnimatedCounter';
+import { useIsClient } from '@/hooks/useIsClient';
 
 export const AnimatedOdometer = ({
   value,
@@ -13,11 +14,10 @@ export const AnimatedOdometer = ({
   isLoading = false,
   format = '(,ddd).dd',
 }) => {
-  const [isClientLoaded, setIsClientLoaded] = useState(false);
+  const isClientLoaded = useIsClient();
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
-    setIsClientLoaded(true);
     if (!isLoading) {
       setTimeout(() => {
         setDisplayValue(value);
@@ -54,23 +54,3 @@ export const AnimatedOdometer = ({
     </div>
   );
 };
-export const MetricCard = ({
-  value,
-  label,
-  width = 80,
-  height = 40,
-  isLoading,
-}) => (
-  <td className="w-32 px-2 py-3 text-left">
-    <div className="flex items-start">
-      <AnimatedOdometer
-        value={value}
-        width={width}
-        height={height}
-        className="text-xl font-black"
-        isLoading={isLoading}
-      />
-    </div>
-    <div className="min-h-5 text-xs text-wrap text-gray-500">{label}</div>
-  </td>
-);

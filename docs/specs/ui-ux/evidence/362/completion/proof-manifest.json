@@ -1,0 +1,104 @@
+{
+  "status": "DRAFT: source/API integration verified; native viewer target fit 47/54 boards; visual completion, editor font fidelity and human gates pending",
+  "sourceRevision": 2244,
+  "sourceFreezeFile": "5c800e81627d4d29943374a4d21bd37c",
+  "applicationReportFile": "19a43830c83b4c76962c3c4b3ef2509d",
+  "cacheReconciliationFile": "1c1495eca07d484a9108db9c95dbfb1a",
+  "approvedContract": {
+    "commit": "4301658acb24e9b0a4d3a569d1b5e94a64c917fb",
+    "commitRole": "!602 source head",
+    "mergeRequest": 602,
+    "mergeCommit": "d717a1c4690730d15b3b76eb5f62a04a1c045844",
+    "sections": [
+      7,
+      8,
+      10
+    ]
+  },
+  "currentSource": "source.json",
+  "sourceDelta": "copy-repair-r2244.json",
+  "boardInventory": "boards.json",
+  "boardHashes": "final-board-hashes.json",
+  "catalogValidation": "catalog-validation.json",
+  "dateValidation": "date-localization-r2244.json",
+  "nativeAffectedBoardReview": {
+    "required": 54,
+    "requiredNodes": 212,
+    "reviewedBoards": 47,
+    "reviewedNodes": 177,
+    "targetTextFitPass": 47,
+    "notCapturedBoards": 7,
+    "notCapturedNodes": 35,
+    "status": "partial; target-correction fit only, not whole-board quality; 7 boards pending recapture (credential grant pending)",
+    "record": "native-visual-review-r2244.json",
+    "evidenceBundleFile": "5fa23545b7a84f768eafee7232a6fc3b"
+  },
+  "additionalGeneralPageAudit": {
+    "required": 227,
+    "coverage": "unestablished; no per-entry inventory yet",
+    "status": "pending"
+  },
+  "historicalEvidence": [
+    "historical-board-hashes-r2239.json",
+    "final-native-2242.json",
+    "qa-final-index.json"
+  ],
+  "productionGates": [
+    "keyboard/screen-reader/reflow",
+    "routing/query recovery",
+    "backend/source validity",
+    "runtime localization installation"
+  ],
+  "humanLanguageReview": "pending; no human signoff claimed",
+  "ci": "Old-head automatic passes are historical only; no new-head CI claimed. Manual app-preview is optional and not deployed.",
+  "remoteActions": "No push, publication, merge, closure or deployment authorized in this preparation.",
+  "independentWorkerCrossChecks": {
+    "catalogFile": "c5ae4bc59bb44c88bf9c4ad193c7eab5",
+    "catalogValuesMatch": true,
+    "projectionFile": "26fdf0861d6445dfb784de66db21b9fd",
+    "projectionValuesMatch": true,
+    "projectionNamespaceNote": "Worker design_ hash keys map exactly by source text to existing groups.copy.* keys. Canonical proposed groups.copy namespace retained, not installed.",
+    "financialFile": "1a9ea299f8924bf5a5b68a6853dc076b",
+    "copyParityFile": "e1b96daa63334a71a574d2ab83c8ec63",
+    "copyParityNodes": 212,
+    "expectedExistingLibraryReferenceNormalizations": 848
+  },
+  "additionalQualityFindings": "native-visual-review-r2244.json#additionalQualityFindings; triage proposals layout-triage-proposals-r2244.json: 55 primary findings on 29 captured boards, open, not applied",
+  "editorFontFidelity": "unverified; diagnostic d2c4f53101fe441a892829f21f43114b shows deployed editor computes text caches with the embedded fallback font; fix proposal pending approval",
+  "currentScopedEvidence": "current-scoped-evidence-r2245.json",
+  "currentSourceReread": {
+    "original": 2245,
+    "library": 35,
+    "copies": {
+      "1280 light": 88,
+      "375 light": 68,
+      "1280 dark": 53,
+      "375 dark": 47
+    },
+    "note": "r2244 is the historical copy-repair checkpoint; r2245 freeze/hashes not yet produced"
+  },
+  "originalNative": "unverified: two renderer crashes",
+  "approvalWording": "Ordinary confirmed layout fixes are within the existing design request; what is pending for them is parent safety review/go-ahead plus the Penpot API grant, not a new blanket owner-consent gate. Optional stylistic changes and human translation acceptance remain separate. Frontend deployment still needs explicit owner approval.",
+  "scopedP1GroupsReview": {
+    "boards": 9,
+    "views": 27,
+    "humanLabels": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      16
+    ],
+    "page": "fecf267f (26 MBOs and Groups)",
+    "status": "scoped export/render evidence only; not normal-browser or font-fidelity pass",
+    "sourceFontDefects": {
+      "CJK": 13,
+      "SourceSans3": 10
+    },
+    "record": "current-scoped-evidence-r2245.json#generalAudit"
+  }
+}

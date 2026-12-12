@@ -1,4 +1,5 @@
 'use client';
+import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import {
   Box,
   Typography,
@@ -16,7 +17,6 @@ import {
 } from '@mui/material';
 import MarkdownParser from '@/components/atoms/MarkdownParser';
 import React, { useState, useEffect } from 'react';
-import { formatProposalCardDate } from '@/lib/utils';
 import {
   Chat as ChatIcon,
   Info as InfoIcon,
@@ -24,6 +24,8 @@ import {
   Share as ShareIcon,
 } from '@mui/icons-material';
 import Link from 'next/link';
+import { useLocale } from 'next-intl';
+import { headerDestinations } from '@/components/layout/header.types';
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
 import { useGetActionProposalPollQuery } from '@/hooks/useGetActionProposalPollQuery';
 import ProposalVotesBadge from './proposalVotesBadge';
@@ -40,25 +42,24 @@ const StyledBadge = styled(Badge)(({ theme }) => ({
 }));
 
 function ProposalCard({ proposal }: { proposal: any }) {
+  const locale = useLocale();
   const [shareAnchorEl, setShareAnchorEl] = useState(null);
   const [disableShare, setDisableShare] = useState(false);
   const openShare = Boolean(shareAnchorEl);
   const { poll } = useGetActionProposalPollQuery(proposal?.govToolProposalId);
   const { wallet } = useWallet();
 
-  const budgetRequested = Number(proposal?.adaAmount) || 0;
-  const formattedBudget = new Intl.NumberFormat('en-US').format(
-    budgetRequested,
-  );
+  const budgetRequested = proposal?.adaAmount;
   const proposalBenefit = proposal?.proposalBenefit || 'No benefit info';
   const username = proposal?.govToolUserName || 'anonymous';
   const { data: proposalMetrics } = useUserParticipationQuery(username);
 
-  const proposedDate = formatProposalCardDate(proposal?.updatedAt);
+  const proposedDate = <DateValue value={proposal?.updatedAt} />;
 
   const handleShareClick = (event) => setShareAnchorEl(event.currentTarget);
   const handleShareClose = () => setShareAnchorEl(null);
-  const proposalUrl = `${window.location.origin}/proposals/${proposal?.govToolProposalId}`;
+  const proposalPath = `/${locale}${headerDestinations.offChain}/${proposal?.govToolProposalId}`;
+  const proposalUrl = `${window.location.origin}${proposalPath}`;
   return (
     <Card
       sx={{
@@ -84,22 +85,19 @@ function ProposalCard({ proposal }: { proposal: any }) {
           }}
         >
           <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="flex-start"
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+            }}
           >
             <Box>
-              <Link
-                href={`/proposals/${proposal?.govToolProposalId}`}
-                passHref
-                legacyBehavior
-              >
+              <Link href={proposalPath} passHref legacyBehavior>
                 <Typography
                   component="a"
                   variant="h6"
-                  fontWeight="bold"
-                  display="block"
                   style={{ textDecoration: 'none', color: 'inherit' }}
+                  sx={{ fontWeight: 'bold', display: 'block' }}
                 >
                   {proposal?.proposalName || 'Untitled Proposal'}
                 </Typography>
@@ -108,7 +106,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
                 component="span"
                 variant="caption"
                 color="text.secondary"
-                display="block"
+                sx={{ display: 'block' }}
               >
                 @{username}
               </Typography>
@@ -133,7 +131,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               <Typography
                 component="p"
                 variant="subtitle2"
-                fontWeight="semi-bold"
+                sx={{ fontWeight: 'semi-bold' }}
               >
                 Budget Category
               </Typography>
@@ -154,7 +152,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
             <Typography
               component="p"
               variant="subtitle2"
-              fontWeight="semi-bold"
+              sx={{ fontWeight: 'semi-bold' }}
             >
               Committee
             </Typography>
@@ -167,7 +165,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
             <Typography
               component="p"
               variant="subtitle2"
-              fontWeight="semi-bold"
+              sx={{ fontWeight: 'semi-bold' }}
             >
               Budget Requested
             </Typography>
@@ -177,7 +175,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               color="text.darkPurple"
               data-testid="budget-requested-amount"
             >
-              ₳ {formattedBudget}
+              <AdaAmount value={budgetRequested} />
             </Typography>
           </Box>
 
@@ -186,7 +184,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               <Typography
                 component="p"
                 variant="subtitle2"
-                fontWeight="semi-bold"
+                sx={{ fontWeight: 'semi-bold' }}
               >
                 Proposal Benefit
               </Typography>
@@ -220,7 +218,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
                   <Typography
                     component="p"
                     variant="subtitle2"
-                    fontWeight="semi-bold"
+                    sx={{ fontWeight: 'semi-bold' }}
                   >
                     Unknown
                   </Typography>
@@ -232,7 +230,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
                   component="p"
                   className="rounded-t-lg bg-gray-100 p-1"
                   variant="subtitle2"
-                  fontWeight="semi-bold"
+                  sx={{ fontWeight: 'semi-bold' }}
                 >
                   Catalyst Participation:
                 </Typography>
@@ -302,14 +300,14 @@ function ProposalCard({ proposal }: { proposal: any }) {
           alignItems: 'center',
         }}
       >
-        <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <InfoIcon fontSize="small" color="action" />
           <Typography component="span" variant="caption" color="text.secondary">
             {proposedDate}
           </Typography>
         </Box>
 
-        <Box display="flex" alignItems="center" gap={2}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Tooltip title="Comments">
             <span>
               <IconButton size="small" disabled>
@@ -319,7 +317,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               </IconButton>
             </span>
           </Tooltip>
-          <Link href={`/proposals/${proposal?.govToolProposalId}`}>
+          <Link href={proposalPath}>
             <Button variant="contained" size="small">
               View Details
             </Button>
@@ -344,7 +342,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
           },
         }}
       >
-        <Stack spacing={1} px={1} py={0.5}>
+        <Stack spacing={1} sx={{ px: 1, py: 0.5 }}>
           <Typography component="div" variant="subtitle2">
             Share Link
           </Typography>

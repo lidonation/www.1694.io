@@ -1,96 +1,108 @@
 'use client';
-import React, { useState } from 'react';
-import NewNotePostForm from '../molecules/NewNotePostForm';
-import { Address } from '@emurgo/cardano-serialization-lib-asmjs';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { useRouter } from 'next/navigation';
-import { usePostNewNoteMutation } from '@/hooks/usePostNewNoteMutation';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { useWallet, ModalType, useModals } from '@/context/globalContext';
-const FormSchema = z.object({
-  postTitle: z
-    .string()
-    .min(3, "Title can't be less than 3 chars")
-    .max(255, "Title can't be more than 255 chars"),
-  postTag: z.array(z.string()).optional(),
-  postText: z.string().min(10, "Content can't be less than 10 chars"),
-  postVisibility: z.string().min(1, "Visibility status can't be empty"),
-});
+import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
+import { useAuth } from '@/context/authContext';
+import { useAccountMenu } from '@/context/accountMenuContext';
+import { useWallet } from '@/context/globalContext';
+import { useProfileOwnership } from '@/hooks/useProfileOwnership';
+import { profileLookupId } from '@/lib/profileRoute';
+import { StatePanel } from '@/components/ui/StatePanel';
+import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
 
-type InputType = z.infer<typeof FormSchema>;
-
-const NewNoteForm = () => {
+export default function NewNoteForm() {
+  return <NoteEditorAccess />;
+}
+function NoteEditorAccess() {
+  const t = useTranslations('noteComposer');
   const {
-    register,
-    handleSubmit,
-    control,
-    formState: { errors },
-  } = useForm<InputType>({
-    resolver: zodResolver(FormSchema),
-    defaultValues: { postText: '' },
-  });
-  const [isLoading, setIsLoading] = useState(false);
-
-  const {
-    wallet: { dRepIdBech32, stakeKey, isDRep, isConnected },
-  } = useWallet();
-  const { openModal } = useModals();
-  const router = useRouter();
-  const mutation = usePostNewNoteMutation();
-  const { addSuccessAlert, addErrorAlert } = useGlobalNotifications();
-
-  const saveNote: SubmitHandler<InputType> = async (data) => {
-    try {
-      if (!isDRep) {
-        openModal(ModalType.DREP_ERROR);
-        return;
-      }
-      setIsLoading(true);
-      const stakeAddress = Address.from_bytes(
-        Buffer.from(stakeKey, 'hex') as any,
-      ).to_bech32();
-      const { postTag, postText, postTitle, postVisibility } = data;
-      const newNote = {
-        title: postTitle,
-        tag: postTag,
-        content: postText,
-        visibility: postVisibility,
-        stake_addr: stakeAddress,
-        drep: dRepIdBech32,
-      };
-      const { noteAdded } = await mutation.mutateAsync({ note: newNote });
-      router.push(`/dreps/workflow/notes/${noteAdded}/update`);
-      addSuccessAlert('Note Created Successfully!');
-      setIsLoading(false);
-    } catch (error) {
-      addErrorAlert(
-        String(error?.response?.data?.message) || 'Note Creation Failed!',
-      );
-      console.log(error);
-      setIsLoading(false);
-    }
-  };
-
-  const onError = (err) => {
-    console.log(err);
-  };
-
+    isAuthenticated,
+    isAuthenticating,
+    accountInfo,
+    requestSignIn,
+    logout,
+  } = useAuth();
+  const { wallet } = useWallet();
+  const { profileId, profiles } = useAccountMenu();
+  const requested = useSearchParams().get('drep');
+  const targetId =
+    requested ||
+    profileId ||
+    accountInfo?.dRepInfo?.dRepIdBech32 ||
+    wallet.dRepIdBech32 ||
+    '';
+  const ownership = useProfileOwnership(isAuthenticated ? targetId : '');
+  if (isAuthenticating || (isAuthenticated && ownership.state === 'checking'))
+    return <p role="status">{t('checking')}</p>;
+  if (!isAuthenticated)
+    return (
+      <StatePanel
+        headingLevel={2}
+        title={t('signIn')}
+        actions={[
+          {
+            children: t('signIn'),
+            onClick: () => requestSignIn({ kind: 'write-note' }),
+          },
+        ]}
+      >
+        {t('signedOut')}
+      </StatePanel>
+    );
+  if (targetId && ownership.state === 'unavailable')
+    return (
+      <StatePanel
+        headingLevel={2}
+        title={t('heading')}
+        actions={[
+          { children: t('retry'), onClick: () => void ownership.retry() },
+        ]}
+      >
+        {t('unavailable')}
+      </StatePanel>
+    );
+  if (ownership.state !== 'owner-claimed')
+    return (
+      <StatePanel
+        headingLevel={2}
+        title={t('heading')}
+        actions={[
+          {
+            children: t('claim'),
+            onClick: () => requestSignIn({ kind: 'claim', drepId: targetId }),
+          },
+          {
+            children: t('switch'),
+            variant: 'secondary',
+            onClick: () =>
+              void logout().then(() => requestSignIn({ kind: 'write-note' })),
+          },
+        ]}
+      >
+        {requested && ownership.state === 'not-owner'
+          ? t('notOwner')
+          : t('noProfile', {
+              address:
+                accountInfo?.addressBech32 || accountInfo?.stakeKeyBech32 || '',
+            })}
+      </StatePanel>
+    );
+  const canonical = profileLookupId(targetId);
+  const siteProfileId = canonical
+    ? Number(
+        profiles.find(
+          (profile) => profileLookupId(profile.claimedDRepBech32) === canonical,
+        )?.claimedDRepId,
+      )
+    : NaN;
   return (
-    <form
-      className="mt-4 mb-48 rounded-3xl bg-slate-50 p-5 shadow-lg"
-      onSubmit={handleSubmit(saveNote, onError)}
-    >
-      <NewNotePostForm
-        register={register}
-        control={control}
-        errors={errors}
-        isLoading={isLoading}
-        isDisabled={!isConnected}
-      />
-    </form>
+    <NoteComposer
+      key={`${targetId}:${accountInfo?.stakeKeyBech32 || ''}`}
+      targetId={targetId}
+      siteProfileId={
+        Number.isInteger(siteProfileId) && siteProfileId > 0
+          ? siteProfileId
+          : undefined
+      }
+    />
   );
-};
-
-export default NewNoteForm;
+}

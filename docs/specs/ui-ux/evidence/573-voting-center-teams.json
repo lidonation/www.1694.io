@@ -1,0 +1,160 @@
+{
+ "ticket": 573,
+ "spec": "docs/specs/ui-ux/24-voting-center-team-and-script-dreps.md",
+ "date": "2026-12-06",
+ "penpot": {
+  "file": "99b60ddb-ec88-812e-8009-0e555ddbb827",
+  "fileName": "1694.io — 37 Voting Center: team and script DReps",
+  "page": "f6bf2505-3319-5e5e-bef5-cb2a7cb2f728",
+  "pageName": "37 Voting Center: team and script DReps",
+  "revision": 86,
+  "library": "ab3a8046-4d50-817c-8009-01b72e8ab66c",
+  "sources": {
+   "generators": [
+    "#494",
+    "#569",
+    "#570",
+    "#571",
+    "#572"
+   ]
+  }
+ },
+ "write": {
+  "file": "99b60ddb-ec88-812e-8009-0e555ddbb827",
+  "revn": 86,
+  "page": "f6bf2505-3319-5e5e-bef5-cb2a7cb2f728",
+  "boards": 402,
+  "objects": 63503,
+  "missing": 0,
+  "extra": 0,
+  "order_equal": true,
+  "interactions": 986
+ },
+ "coverage": {
+  "families": 44,
+  "widths": [
+   375,
+   768,
+   1280,
+   1536
+  ],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "boards_en": 352,
+  "languages": [
+   "de",
+   "ja",
+   "sw",
+   "vi",
+   "zh"
+  ],
+  "boards_languages": 50
+ },
+ "structural": {
+  "script": "docs/specs/ui-ux/checks/voting_center_team_boards.py",
+  "unit_tests": 17,
+  "result": "pass",
+  "checks": [
+   {
+    "id": "S1",
+    "check": "Every screen has its default, loading, empty, error and refusal boards at 375, 768, 1280 and 1536 px, light and dark",
+    "result": "pass",
+    "scope": "10 screens x 5 states x 8"
+   },
+   {
+    "id": "S2",
+    "check": "Every board family of the spec is drawn at all four widths in both themes",
+    "result": "pass",
+    "scope": "44 families"
+   },
+   {
+    "id": "S3",
+    "check": "The default of five screens is drawn in German, Japanese, Swahili, Vietnamese and Chinese at 375 and 1280 px with its words translated",
+    "result": "pass",
+    "scope": "5 screens x 5 languages x 2"
+   },
+   {
+    "id": "S4",
+    "check": "A team shows its members with three roles, signers taken from the script, and its approval rule; an invitation names the roles and what the team sees",
+    "result": "pass",
+    "scope": "4 families x 8"
+   },
+   {
+    "id": "S5",
+    "check": "A draft is reviewed by an approver other than its drafter; approving signs nothing; asking for changes and editing an approved draft clear approvals and discard signatures",
+    "result": "pass",
+    "scope": "7 families x 8"
+   },
+   {
+    "id": "S6",
+    "check": "Building names the signers when a survey answer is proven by required signers, states when signatures expire, and refuses a Plutus script's answer on a survey the action does not link",
+    "result": "pass",
+    "scope": "2 families x 8"
+   },
+   {
+    "id": "S7",
+    "check": "The signatures page shows who signed and who is missing, the expiry, the last signature that submits, and what happens on expiry, discarding, a signer not named and a rejection",
+    "result": "pass",
+    "scope": "7 families x 8"
+   },
+   {
+    "id": "S8",
+    "check": "The team note key is announced by the signers, sealed to each member, replaced when someone leaves, and a new member's notes wait for it",
+    "result": "pass",
+    "scope": "3 families x 8"
+   },
+   {
+    "id": "S9",
+    "check": "A Plutus script DRep says how 1694.io builds with it and when it cannot; a script whose time has run out is refused",
+    "result": "pass",
+    "scope": "3 families x 8"
+   },
+   {
+    "id": "S10",
+    "check": "Every prototype link opens a board on the page",
+    "result": "pass",
+    "scope": "986 links"
+   },
+   {
+    "id": "S11",
+    "check": "Every board has the site header and a design note that says what on it is sample data",
+    "result": "pass",
+    "scope": "402 boards"
+   }
+  ]
+ },
+ "geometry": {
+  "tool": "lido-design geometry_audit.py",
+  "status": "pass",
+  "summary": {
+   "checks": 129530,
+   "failed": 0
+  },
+  "scope": "Declared rectangles, pairs and flat sRGB samples only; not a whole-design accessibility certification."
+ },
+ "textfit": {
+  "estimated_texts": 32268,
+  "estimated_misfits_shell_header_768": 70,
+  "rendered": {
+   "rendered": 402,
+   "texts": 32268,
+   "overflow": 0,
+   "errors": 0,
+   "revision": 86
+  }
+ },
+ "files": {
+  "generator": "https://qm.2lovelaces.io/files?file=a955d327a2ff44d0b6e780f916e73fbb",
+  "renders": "https://qm.2lovelaces.io/files?file=c58a73d95e394fa08099c994ec9e5cb8"
+ },
+ "not_run": [
+  "prototype journeys clicked through",
+  "keyboard, focus, screen reader, reduced motion",
+  "signing with real or hardware wallets",
+  "a Plutus script DRep",
+  "native-speaker translation review",
+  "implementation parity"
+ ]
+}

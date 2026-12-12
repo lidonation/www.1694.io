@@ -1,12 +1,10 @@
-import { NoteModule } from 'src/note/note.module';
 import { Module } from '@nestjs/common';
 import { CommentsController } from './comments.controller';
 import { CommentsService } from './comments.service';
-import { NotificationsService } from 'src/notifications/notifications.service';
-
+import { InteractionsModule } from '../interactions/interactions.module';
 @Module({
-  imports: [NoteModule],
+  imports: [InteractionsModule],
   controllers: [CommentsController],
-  providers: [CommentsService, NotificationsService],
+  providers: [CommentsService],
 })
 export class CommentsModule {}

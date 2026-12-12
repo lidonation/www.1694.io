@@ -36,12 +36,12 @@ retired `lidolovelace-ipfs-cluster-service`.
    renders discard them. The backend accepts the old gateway key only for local
    migration, with `IPFS_GATEWAY_URL` taking precedence. It never reads the old
    RPC key.
-4. Rotate the exposed `BLOCKFROST_IPFS_PROJECT_ID` and
-   `BLOCKFROST_IPFS_PROJECT_ID_FALLBACK` in their source configuration for both
-   environments through the existing credential-management process. Verify the
-   replacements, then revoke the exposed credentials. These are **IPFS** project
-   IDs, independent of Cardano gateway keys. Do not paste their values into a
-   terminal transcript, MR, issue or chat.
+4. Revoke the exposed `BLOCKFROST_IPFS_PROJECT_ID` and
+   `BLOCKFROST_IPFS_PROJECT_ID_FALLBACK` and remove every `BLOCKFROST_IPFS_*`
+   setting from the source configuration of both environments. The applications
+   no longer read them. These are **IPFS** project IDs, independent of Cardano
+   gateway keys. Do not paste their values into a terminal transcript, MR, issue
+   or chat.
 
 ## Preview and production
 
@@ -70,8 +70,7 @@ retired `lidolovelace-ipfs-cluster-service`.
   the uploaded file. Check an existing metadata CID and attachment download
   still work. The in-cluster gateway path is `/ipfs/<cid>`; public links use
   `/cid/<cid>`.
-- Verify Blockfrost failover with an isolated preview test configuration, never
-  by disrupting the shared IPFS service. Local HTTP fixtures already cover
+- There is no Blockfrost failover to verify. Local HTTP fixtures cover
   authentication failures, service errors and redirects without real credentials.
 - After preview evidence is accepted, perform the same authorized full production
   deployment and smoke checks. This MR alone does not complete live acceptance.
@@ -80,13 +79,13 @@ retired `lidolovelace-ipfs-cluster-service`.
 
 Prefer correcting credentials/endpoints or rolling back this application release
 through the normal manual workflow. Do not restore the dead Kubo endpoint or
-expose its unauthenticated RPC. Blockfrost fallback can keep serving during a
-cluster outage; it is not evidence that content is replicated on our cluster.
+expose its unauthenticated RPC. There is no Blockfrost fallback: during a
+cluster outage IPFS reads, uploads and pins fail until the cluster recovers.
 
 ## Local verification
 
-From `backend`: `yarn test --maxWorkers=6`, `yarn build`, `yarn lint` and
-`yarn prettier --check 'src/ipfs/*.ts'`.
+From `backend`: `pnpm test --maxWorkers=6`, `pnpm build`, `pnpm lint` and
+`pnpm exec prettier --check 'src/ipfs/*.ts'`.
 From the root: run `ci/tests/check-ipfs-settings.test.sh`,
 `ci/tests/chart-ipfs.test.sh`, `ci/tests/ci-config-ipfs.test.sh` with `sh`, plus
 `python3 ci/tests/cardano-fallback.test.py` for preserved-Secret cleanup.

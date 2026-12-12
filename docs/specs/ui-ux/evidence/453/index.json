@@ -1,0 +1,27 @@
+{
+  "issue": 453,
+  "file": "567e025f-9099-812e-8008-f346ae1e37b3",
+  "beforeRevision": 2519,
+  "afterRevision": 2700,
+  "existingVotesBoardsPreserved": 51,
+  "existingVotesBoardsWritten": 45,
+  "newBoards": 51,
+  "renderedBoards": 102,
+  "domParagraphsMeasured": 10621,
+  "glyphEvidenceNotRun": 9,
+  "prototypeLayouts": 160,
+  "prototypeJourneys": 11,
+  "unitTests": 38,
+  "tally": {
+    "sentences": 761,
+    "tracks": 1320,
+    "languages": 6,
+    "referenceSheets": 5
+  },
+  "completeHandoff": "https://qm.2lovelaces.io/files?file=fe01e94455234d37ae269520c0fbbf61",
+  "prototype": "https://qm.2lovelaces.io/files?file=f12bd73669b24268b2e0ee4f03ee4b8b",
+  "applicationParity": "not-run; #331/#332/#337",
+  "communityApproval": "not-run; #336",
+  "remoteCI": "not checked",
+  "manualJobsTriggered": []
+}

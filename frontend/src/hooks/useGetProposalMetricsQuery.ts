@@ -1,6 +1,6 @@
 'use client';
 import { getAllMetrics } from '@/services/requests/getProposalMetrics';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { ProposalMetrics } from '../../types/commonTypes';
 
 export const useGetProposalMetricsQuery = (

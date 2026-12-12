@@ -1,0 +1,22 @@
+{
+  "totalRegisteredDReps": 1204,
+  "totalActiveDReps": 812,
+  "totalLiveStake": 0,
+  "totalVotingPower": 99,
+  "totalRegisteredStakeAddresses": 1,
+  "totalProposals": 63,
+  "liveProposals": 7,
+  "votingPower": {
+    "delegatedToDReps": 5210000000,
+    "alwaysAbstain": 4380000000,
+    "alwaysNoConfidence": 212460000,
+    "total": 9802460000
+  },
+  "treasury": {
+    "withdrawn": 312400000,
+    "balance": 1680000000,
+    "epoch": 594
+  },
+  "epoch": 594,
+  "chainEpoch": 594
+}

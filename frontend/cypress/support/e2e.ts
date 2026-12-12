@@ -15,6 +15,76 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands';
+import outlook from '../fixtures/governance-outlook.json';
 
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
+
+// Registered before per-spec intercepts, so those can override these fixtures.
+// Any unstubbed API call fails instead of silently reaching a real service.
+beforeEach(() => {
+  const backend = Cypress.expose('backendUrl') as string;
+  cy.intercept(`${backend}/**`, (request) => {
+    throw new Error(`Unstubbed API request: ${request.method} ${request.url}`);
+  });
+  cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });
+  cy.intercept('GET', `${backend}/auth/governance/session`, {
+    statusCode: 401,
+    body: { code: 'governance_sign_in_required' },
+  });
+  cy.intercept(
+    'POST',
+    `${backend}/auth/browser-wallet/challenge`,
+    (request) => {
+      request.reply({
+        challengeId: '21ad55eb-5d15-4ae3-a447-35451321e033',
+        expiresAt: '2099-01-01',
+        networkId: 0,
+        dataHex: 'aabb',
+        stakeAddress: request.body.stakeAddress,
+      });
+    },
+  );
+  cy.intercept('POST', `${backend}/auth/logout`, { success: true });
+  cy.intercept('GET', `${backend}/entities/*/me`, {
+    state: 'not_signed_in',
+    claimPending: false,
+  });
+  cy.intercept('GET', `${backend}/dreps?*`, {
+    fixture: 'drepresexample.json',
+  });
+  cy.intercept('GET', `${backend}/dreps/epochs/latest/parameters`, {
+    epoch: 400,
+    gov_action_lifetime: 6,
+  });
+  cy.intercept('GET', `${backend}/misc/epochs/first`, {
+    no: 1,
+    start_time: '2022-10-25T00:00:00Z',
+  });
+  cy.intercept('GET', `${backend}/metrics*`, {
+    totalProposals: 1,
+    totalAda: 1000,
+    meanUsdToAdaConversionRate: 1,
+    medianUsdToAdaConversionRate: 1,
+    modeUsdToAdaConversionRate: 1,
+    intersectNamedAdministrator: 0,
+  });
+  cy.intercept('GET', `${backend}/misc/metrics*`, {
+    ...outlook,
+    updatedAt: new Date().toISOString(),
+  });
+});
+
+// Home is present in shell journeys too; specs override this empty feed as needed.
+beforeEach(() => {
+  const backend = Cypress.expose('backendUrl') as string;
+  cy.intercept('GET', `${backend}/misc/activity?*`, {
+    items: [],
+    nextCursor: null,
+    prevCursor: null,
+    relocated: false,
+    count: 0,
+    updatedGroups: [],
+    headCursor: null,
+  });
+});

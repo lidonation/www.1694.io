@@ -5,13 +5,18 @@ import { HtmlTooltip } from '../atoms/HoverChip';
 import { urls } from '@/constants';
 import axiosInstance from '@/services/axiosInstance';
 import { CircularProgress } from '@mui/material';
-import { MDXEditorMethods } from '@mdxeditor/editor';
+import type { MarkdownEditorHandle } from '@/models/editor';
+import {
+  isUploadAddress,
+  UPLOAD_DEFAULT_API_ORIGIN,
+  type UploadReceipt,
+} from '../../../../backend/src/attachment/upload-contract';
 interface MultipartDataFormProps {
   activeForm: string;
   setImagePayload?: (payload: any) => void;
   setLinkPayload?: (payload: any) => void;
   nullify: () => void;
-  editor?: MDXEditorMethods | any; // any type of editor
+  editor?: MarkdownEditorHandle; // any type of editor
 }
 const MultipartDataForm = ({
   activeForm,
@@ -114,35 +119,37 @@ const MultipartDataForm = ({
   const uploadFilesAndSendIds = async () => {
     try {
       setIsUploading(true);
+      const base = urls.baseServerUrl || UPLOAD_DEFAULT_API_ORIGIN;
       const insertedFiles = await Promise.all(
         Array.from(files as FileList).map(async (file) => {
           const formData = new FormData();
           formData.append('attachment', file);
           formData.append('parentEntity', 'note');
           formData.append('parentId', null);
-          const mimeType = file.type;
-          const res = await axiosInstance.post(`/attachments/add`, formData);
-          return { name: res.data.name, type: mimeType };
+          const { data: upload } = await axiosInstance.post<UploadReceipt>(
+            `/attachments/add`,
+            formData,
+          );
+          // Only the guarded address renders; never fall back to the old /attachments/<name> form.
+          if (
+            typeof upload?.url !== 'string' ||
+            !isUploadAddress(upload.url, base)
+          )
+            throw new Error('Upload response has no guarded address');
+          const address = new URL(upload.url, base).href;
+          const markdown = (upload.mediaType ?? file.type).includes('pdf')
+            ? `[pdf](${address})`
+            : `![image](${address})`;
+          return { upload, markdown };
         }),
       );
       setIsUploading(false);
-      insertedFiles.forEach((file) => {
-        const encodedFileName = encodeURIComponent(file.name);
-        const markdown = file.type.includes('pdf')
-          ? `[pdf](${urls.baseServerUrl}/attachments/${encodedFileName})`
-          : `![image](${urls.baseServerUrl}/attachments/${encodedFileName})`;
-        if (editor)
-          editor.focus(
-            () => {
-              editor.insertMarkdown(markdown);
-            },
-            {
-              defaultSelection: 'rootEnd',
-            },
-          );
-        file['markdown'] = markdown;
-        return file;
-      });
+      if (editor)
+        insertedFiles.forEach(({ markdown }) =>
+          editor.focus(() => editor.insertMarkdown(markdown), {
+            defaultSelection: 'rootEnd',
+          }),
+        );
       setImagePayload(insertedFiles);
       setFiles(null);
       setPreview(null);

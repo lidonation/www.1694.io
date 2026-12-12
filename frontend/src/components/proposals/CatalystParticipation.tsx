@@ -39,7 +39,7 @@ const CatalystParticipation = ({
 
       {!metrics || typeof metrics === 'undefined' || !metrics?.proposals ? (
         <Box className="overflow-hidden rounded-xl border border-blue-100 px-3 py-2 text-center">
-          <Typography variant="subtitle2" fontWeight="semi-bold">
+          <Typography variant="subtitle2" sx={{ fontWeight: 'semi-bold' }}>
             Unknown
           </Typography>
         </Box>

@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Box,
@@ -12,11 +12,6 @@ import {
   Popover,
 } from '@mui/material';
 import DotIndicator from '@/components/atoms/DotIndicator';
-import {
-  PROPOSAL_FILTERS_LS_KEY,
-  getItemFromLocalStorage,
-  setItemToLocalStorage,
-} from '@/lib/localStorage';
 
 type FilterOption = {
   label: string;
@@ -96,8 +91,6 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
 
     params.set('page', '1');
     router.push(`?${params.toString()}`);
-
-    setItemToLocalStorage(PROPOSAL_FILTERS_LS_KEY, newFilters);
   };
 
   const handleCategoryChange = (value: string, checked: boolean) =>
@@ -116,31 +109,7 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
     ['categories', 'committees'].forEach((key) => params.delete(key));
     params.set('page', '1');
     router.push(`?${params.toString()}`);
-    localStorage.removeItem(PROPOSAL_FILTERS_LS_KEY);
   };
-
-  useEffect(() => {
-    const stored = getItemFromLocalStorage(PROPOSAL_FILTERS_LS_KEY);
-    if (!stored) return;
-
-    const {
-      categories: storedCategories = [],
-      committees: storedCommittees = [],
-    } = stored;
-
-    const needsApply =
-      (!searchParams.has('categories') && storedCategories.length) ||
-      (!searchParams.has('committees') && storedCommittees.length);
-
-    if (needsApply) {
-      if (!searchParams.has('categories'))
-        params.set('categories', storedCategories.join(','));
-      if (!searchParams.has('committees'))
-        params.set('committees', storedCommittees.join(','));
-      params.set('page', '1');
-      router.push(`?${params.toString()}`);
-    }
-  }, [searchParams]);
 
   return (
     <>
@@ -157,20 +126,22 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
 
       <Popover
         open={showFilter}
-        anchorEl={buttonRef.current}
+        anchorEl={() => buttonRef.current}
         onClose={() => setShowFilter(false)}
         anchorOrigin={{
           vertical: 'bottom',
           horizontal: 'left',
         }}
-        PaperProps={{
-          sx: {
-            mt: 1,
-            width: { xs: '90vw', sm: 300 },
-            bgcolor: '#f1f3fe',
-            borderRadius: 2,
-            boxShadow: 4,
-            p: { xs: 2, sm: 2 },
+        slotProps={{
+          paper: {
+            sx: {
+              mt: 1,
+              width: { xs: '90vw', sm: 300 },
+              bgcolor: '#f1f3fe',
+              borderRadius: 2,
+              boxShadow: 4,
+              p: { xs: 2, sm: 2 },
+            },
           },
         }}
       >
@@ -185,7 +156,7 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
           Filter by Category
         </Typography>
 
-        <Box mt={1}>
+        <Box sx={{ mt: 1 }}>
           <FormGroup>
             {categoryOptions.map((option) => (
               <FormControlLabel
@@ -216,7 +187,7 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
           Filter by Committee
         </Typography>
 
-        <Box mt={1}>
+        <Box sx={{ mt: 1 }}>
           <FormGroup>
             {committeeOptions.map((option) => (
               <FormControlLabel
@@ -236,7 +207,7 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
         </Box>
 
         {hasActiveFilters && (
-          <Box display="flex" justifyContent="flex-end" mt={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               variant="contained"
               size="small"

@@ -1,5 +1,5 @@
 'use client';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getUserNotifications } from '@/services/requests/getUserNotifications';
 
 export const useGetUserNotificationQuery = ({
@@ -7,11 +7,11 @@ export const useGetUserNotificationQuery = ({
 }: {
   recipientId: string;
 }) => {
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['notifications', recipientId],
     queryFn: async () => await getUserNotifications({ recipientId }),
-    enabled: typeof window !== 'undefined' && !!recipientId,
+    enabled: !!recipientId,
   });
 
-  return { notifications: data, loading: isLoading, refetch };
+  return { notifications: data, loading: isLoading, isError, refetch };
 };

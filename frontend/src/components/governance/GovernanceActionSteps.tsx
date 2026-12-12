@@ -1,0 +1,150 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { cx } from '@/components/ui/classes';
+import { longDateValue } from '@/lib/valueFormatters';
+import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
+
+type Point = GovernanceActionDetailRecord['lifecycle']['submission'] | null;
+type Step = {
+  name:
+    'submission' | 'voting' | 'ratification' | 'enactment' | 'expiry' | 'drop';
+  point: Point;
+  state: 'reached' | 'current' | 'notReached' | 'ended';
+  detail?: 'votingUntil' | 'votingClosed' | 'expected';
+};
+const markClasses: Record<Step['state'], string> = {
+  reached: 'border-action-primary bg-action-primary text-action-on-primary',
+  current:
+    'border-action-primary bg-surface-raised ring-action-primary/20 ring-4',
+  ended: 'border-text-secondary text-text-secondary rounded-small',
+  notReached: 'border-border-control bg-surface-raised',
+};
+const marks: Record<Step['state'], string> = {
+  reached: '✓',
+  current: '',
+  ended: '×',
+  notReached: '',
+};
+
+export function GovernanceActionSteps({
+  record,
+}: {
+  record: GovernanceActionDetailRecord;
+}) {
+  const t = useTranslations('governanceActionDetail');
+  const locale = useLocale();
+  const { lifecycle: life, status } = record;
+  const steps: Step[] = [
+    { name: 'submission', point: life.submission, state: 'reached' },
+  ];
+  if (status === 'dropped')
+    steps.push({ name: 'drop', point: life.drop, state: 'ended' });
+  else {
+    steps.push({
+      name: 'voting',
+      point: status === 'voting' ? life.votingDeadline : life.votingCloses,
+      state: status === 'voting' ? 'current' : 'reached',
+      detail: status === 'voting' ? 'votingUntil' : 'votingClosed',
+    });
+    if (status === 'expired')
+      steps.push({ name: 'expiry', point: life.expiry, state: 'ended' });
+    else {
+      steps.push({
+        name: 'ratification',
+        point: life.ratification,
+        state: status === 'voting' ? 'notReached' : 'reached',
+      });
+      let enactmentState: Step['state'] = 'reached';
+      if (status === 'voting') enactmentState = 'notReached';
+      else if (status === 'ratified') enactmentState = 'current';
+      steps.push({
+        name: 'enactment',
+        point: status === 'ratified' ? life.expectedEnactment : life.enactment,
+        state: enactmentState,
+        ...(status === 'ratified' ? { detail: 'expected' as const } : {}),
+      });
+    }
+  }
+  const pointText = (step: Step) => {
+    if (step.state === 'notReached') return t('notReached');
+    return t(step.detail ?? 'epochDate', {
+      epoch: step.point?.epoch ?? 'none',
+      date: longDateValue(step.point?.date, locale) ?? t('dateUnavailable'),
+    });
+  };
+  return (
+    <section
+      aria-labelledby="action-status-title"
+      className="rounded-large border-border-subtle bg-surface-raised gap-space-4 p-space-6 flex min-w-0 flex-col border"
+    >
+      <h2 id="action-status-title" className="type-title-md">
+        {t('status')}
+      </h2>
+      <ol aria-label={t('status')} className="m-0 list-none p-0">
+        {steps.map((step, index) => (
+          <li
+            key={step.name}
+            data-step={step.name}
+            data-state={step.state}
+            aria-current={step.state === 'current' ? 'step' : undefined}
+            className="gap-space-3 relative flex min-w-0 pb-6 last:pb-0"
+          >
+            {index < steps.length - 1 && (
+              <span
+                aria-hidden="true"
+                className="bg-border-subtle absolute start-[11px] top-6 bottom-0 w-0.5"
+              />
+            )}
+            <span
+              aria-hidden="true"
+              className={cx(
+                'relative flex size-6 shrink-0 items-center justify-center rounded-full border-2',
+                markClasses[step.state],
+              )}
+            >
+              {marks[step.state]}
+            </span>
+            <div className="gap-space-1 flex min-w-0 flex-col">
+              <h3 className="type-body-strong">
+                {t(`step.${step.name}`)}
+                {/* An ended step's name already states its outcome. */}
+                {step.state !== 'ended' && (
+                  <span className="sr-only"> · {t(step.state)}</span>
+                )}
+              </h3>
+              <p className="type-body-small text-text-secondary">
+                {pointText(step)}
+              </p>
+              {step.name === 'voting' &&
+                status === 'voting' &&
+                life.votingDeadline?.epochsLeft !== null &&
+                life.votingDeadline?.epochsLeft !== undefined && (
+                  <p className="type-caption text-text-secondary">
+                    {t('epochsLeft', {
+                      count: Math.max(0, life.votingDeadline.epochsLeft),
+                    })}
+                  </p>
+                )}
+              {step.name === 'ratification' && status === 'ratified' && (
+                <p className="type-body-small text-text-secondary">
+                  {t('ratified')}
+                </p>
+              )}
+              {step.name === 'expiry' && (
+                <p className="type-body-small text-text-secondary">
+                  {t(record.type === 'info' ? 'infoExpired' : 'expired')}
+                </p>
+              )}
+              {step.name === 'drop' && (
+                <p className="type-body-small text-text-secondary">
+                  {t('dropped')}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
