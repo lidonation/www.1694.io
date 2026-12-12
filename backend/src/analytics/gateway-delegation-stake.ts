@@ -47,8 +47,13 @@ export class GatewayDelegationStake {
     @Inject(CHAIN_CACHE) private readonly cache: ChainCache,
   ) {}
 
+  /**
+   * `chainEpoch` is the open epoch: the projection only records closed
+   * epochs, so its absence is reported apart from a real gap.
+   */
   async read(
     period: EpochPeriod,
+    chainEpoch: number,
   ): Promise<DelegationAnalytics['stakedAda'] | null> {
     if (
       this.config.get('CARDANO_NETWORK') !== 'preview' ||
@@ -70,6 +75,10 @@ export class GatewayDelegationStake {
       .filter(({ epoch }) => epoch >= period.from && epoch <= period.to);
     const latest = observations.at(-1);
     const complete = observations.length === period.to - period.from + 1;
+    const settledEnd = Math.min(period.to, chainEpoch - 1);
+    const settledGap =
+      observations.filter(({ epoch }) => epoch <= settledEnd).length <
+      Math.max(0, settledEnd - period.from + 1);
     return {
       source: SOURCE,
       status: complete ? 'complete' : latest ? 'partial' : 'unavailable',
@@ -80,7 +89,11 @@ export class GatewayDelegationStake {
       points: observations.map(
         ({ observedAt: _observedAt, ...point }) => point,
       ),
-      reason: complete ? null : 'gateway_delegation_stake_gap',
+      reason: complete
+        ? null
+        : settledGap
+          ? 'gateway_delegation_stake_gap'
+          : 'latest_epoch_not_settled',
     };
   }
 

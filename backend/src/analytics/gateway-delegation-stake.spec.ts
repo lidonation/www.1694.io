@@ -51,7 +51,7 @@ describe('Preview gateway delegation stake', () => {
     ['mainnet', 'true'],
   ])('is off for %s with switch %s', async (network, flag) => {
     const { reader, readGatewayGovernance } = setup(network, flag);
-    expect(await reader.read({ from: 1499, to: 1500 })).toBeNull();
+    expect(await reader.read({ from: 1499, to: 1500 }, 1509)).toBeNull();
     expect(readGatewayGovernance).not.toHaveBeenCalled();
   });
 
@@ -60,7 +60,7 @@ describe('Preview gateway delegation stake', () => {
     readGatewayGovernance
       .mockResolvedValueOnce(envelope([row(1499), row(1498)]))
       .mockResolvedValueOnce(envelope([row(1501)]));
-    const result = await reader.read({ from: 1499, to: 1501 });
+    const result = await reader.read({ from: 1499, to: 1501 }, 1509);
     expect(readGatewayGovernance.mock.calls).toEqual([
       ['delegation-stake', { from: 1400, to: 1499 }],
       ['delegation-stake', { from: 1500, to: 1599 }],
@@ -70,6 +70,7 @@ describe('Preview gateway delegation stake', () => {
       latestEpoch: 1501,
       updatedAt: row(1501).observed_at,
       onRecordFromEpoch: null,
+      reason: 'gateway_delegation_stake_gap',
     });
     expect(result?.points).toEqual(
       [1499, 1501].map((epoch) => ({
@@ -87,12 +88,12 @@ describe('Preview gateway delegation stake', () => {
     readGatewayGovernance.mockResolvedValue(envelope([row(1499)]));
     const period = { from: 1499, to: 1499 };
     await expect(
-      Promise.all([reader.read(period), reader.read(period)]),
+      Promise.all([reader.read(period, 1509), reader.read(period, 1509)]),
     ).resolves.toEqual([
       expect.objectContaining({ status: 'complete', reason: null }),
       expect.objectContaining({ status: 'complete', reason: null }),
     ]);
-    expect((await reader.read(period))?.status).toBe('complete');
+    expect((await reader.read(period, 1509))?.status).toBe('complete');
     expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
     expect(set).toHaveBeenCalledWith(
       'analytics:delegation-stake:v1:1400',
@@ -107,13 +108,32 @@ describe('Preview gateway delegation stake', () => {
     envelope([{ ...row(1499), total: '0' }]),
     envelope([row(1500)]),
     envelope([{ ...row(1499), observed_at: 'invalid' }]),
+    { ...envelope([row(1499)]), epoch: 1499 },
   ])('does not publish inconsistent gateway observations', async (answer) => {
     const { reader, readGatewayGovernance } = setup();
     readGatewayGovernance.mockResolvedValue(answer);
-    expect(await reader.read({ from: 1499, to: 1499 })).toMatchObject({
+    expect(await reader.read({ from: 1499, to: 1499 }, 1509)).toMatchObject({
       status: 'unavailable',
       points: [],
       latestEpoch: null,
+    });
+  });
+
+  it('reports the open epoch apart from a gap in closed epochs', async () => {
+    const { reader, readGatewayGovernance } = setup();
+    readGatewayGovernance.mockResolvedValue({
+      ...envelope([row(1498), row(1499)]),
+      epoch: 1500,
+    });
+    expect(await reader.read({ from: 1498, to: 1500 }, 1500)).toMatchObject({
+      status: 'partial',
+      latestEpoch: 1499,
+      reason: 'latest_epoch_not_settled',
+    });
+    expect(await reader.read({ from: 1500, to: 1500 }, 1500)).toMatchObject({
+      status: 'unavailable',
+      points: [],
+      reason: 'latest_epoch_not_settled',
     });
   });
 
@@ -123,15 +143,15 @@ describe('Preview gateway delegation stake', () => {
       .mockResolvedValueOnce(envelope([row(1499)]))
       .mockRejectedValueOnce(new Error('down'));
     const period = { from: 1499, to: 1500 };
-    expect(await reader.read(period)).toMatchObject({
+    expect(await reader.read(period, 1509)).toMatchObject({
       status: 'partial',
       latestEpoch: 1499,
     });
-    await reader.read(period);
+    await reader.read(period, 1509);
     expect(readGatewayGovernance).toHaveBeenCalledTimes(2);
     storage.delete('analytics:delegation-stake:v1:1500');
     readGatewayGovernance.mockResolvedValueOnce(envelope([row(1500)]));
-    expect(await reader.read(period)).toMatchObject({
+    expect(await reader.read(period, 1509)).toMatchObject({
       status: 'complete',
       latestEpoch: 1500,
     });
