@@ -131,9 +131,10 @@ function numberedPage(
   total: number,
   { page, limit }: { page: number; limit: number },
 ) {
+  const answer: Partial<ReturnType<typeof envelope>> = envelope(data);
+  delete answer.next_cursor;
   return {
-    ...envelope(data),
-    next_cursor: undefined,
+    ...answer,
     pagination: { page, limit, total, total_pages: Math.ceil(total / limit) },
   };
 }
