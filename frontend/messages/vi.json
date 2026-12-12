@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "Không có ngày · Không có epoch"
   },
   "proposalDetail": {
+    "archiveNotice": "Chỉ đọc. Đề xuất này và phần thảo luận đến từ kho lưu trữ Cardano mainnet năm 2025 của GovTool, không phải Preview.",
+    "archivePoll": "Kết quả cuối cùng của cuộc thăm dò đã lưu trữ",
+    "archiveCounts": "Có: {yes, number} phiếu. Không: {no, number} phiếu.",
+    "archiveNoPoll": "Không có cuộc thăm dò nào được công bố trong kho lưu trữ.",
     "home": "Trang chủ",
     "proposals": "Đề xuất",
     "offchain": "Ngoài chuỗi",

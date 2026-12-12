@@ -3270,6 +3270,10 @@
     "undatedNoEpoch": "Date unavailable · Epoch unavailable"
   },
   "proposalDetail": {
+    "archiveNotice": "Read-only. This proposal and its discussion are from GovTool’s 2025 Cardano mainnet archive, not Preview.",
+    "archivePoll": "Final archived poll",
+    "archiveCounts": "Yes: {yes, number} votes. No: {no, number} votes.",
+    "archiveNoPoll": "No poll was published in the archive.",
     "home": "Home",
     "proposals": "Proposals",
     "offchain": "Off chain",

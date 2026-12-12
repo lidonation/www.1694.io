@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "Tarehe haipatikani · Epoch haipatikani"
   },
   "proposalDetail": {
+    "archiveNotice": "Ya kusoma tu. Pendekezo hili na majadiliano yake yanatoka kwenye kumbukumbu ya GovTool ya mtandao mkuu wa Cardano ya 2025, si Preview.",
+    "archivePoll": "Matokeo ya mwisho ya kura iliyohifadhiwa",
+    "archiveCounts": "Ndiyo: kura {yes, number}. Hapana: kura {no, number}.",
+    "archiveNoPoll": "Hakuna kura iliyochapishwa kwenye kumbukumbu.",
     "home": "Mwanzo",
     "proposals": "Mapendekezo",
     "offchain": "Nje ya mnyororo",

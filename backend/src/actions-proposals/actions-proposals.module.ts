@@ -1,3 +1,4 @@
+import { GovtoolBudgetArchiveService } from './govtool-budget-archive.service';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { AttachmentModule } from '../attachment/attachment.module';
 import { ProposalRecordService } from './proposal-record.service';
@@ -23,6 +24,7 @@ import { ActionsProposalsController } from './actions-proposals.controller';
   controllers: [ActionsProposalsController],
   providers: [
     ActionsProposalsService,
+    GovtoolBudgetArchiveService,
     ProposalRecordService,
     CycleProposalsService,
     BudgetInteractionService,
