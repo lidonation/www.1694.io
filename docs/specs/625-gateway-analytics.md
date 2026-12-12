@@ -76,14 +76,16 @@ its dependency on the DRep analytics service.
 - Gaps are not zeroed: an action whose tally cannot be read is omitted from
   the points (its type still counts in `closedActions`) and both series turn
   `partial` if any tallies remain. If all tallies fail, both series are
-  `unavailable` and the known `closedActions` still renders. A body with `lovelace: null` keeps cast shares unavailable and
-  turnout `null` with `drep_turnout_unavailable` or
-  `complete_pool_snapshot_unavailable`.
+  `unavailable` and the known `closedActions` still renders. A body with
+  `lovelace: null` keeps cast shares unavailable and turnout `null` with
+  `drep_turnout_unavailable` or `complete_pool_snapshot_unavailable`.
 - Committee seats and terms use `/committee?epoch` per period epoch as
   before. They do not depend on proposals or vote history; resolving old hot
-  keys is only needed for turnout, not seats or terms. The route returns 503
-  when neither the tip nor proposals can establish the period, or when
-  both the proposal list and committee history are unavailable.
+  keys is only needed for turnout, not seats or terms. Committee history is
+  read alongside the tallies, not after them, and is `unavailable` when no
+  period epoch answers. The route returns 503 when neither the tip nor
+  proposals can establish the period, or when both the proposal list and
+  committee history are unavailable.
 
 Unavailable or changed:
 
