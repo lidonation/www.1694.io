@@ -1,18 +1,15 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Link as LocaleLink } from '@/navigation';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { CONFIGURED_NETWORK } from '@/constants/urls';
-import { externalUrl } from '@/lib/external/urls';
 import './panels.css';
 
 export function HomeLearning() {
   const t = useTranslations('homePanels');
-  const govTool = new URL(externalUrl('govtoolHome'));
+  const registration = useTranslations('drepRegistration');
   const cards = [
     { title: 'about', body: 'aboutBody', href: routes.aboutDreps },
     { title: 'cip', body: 'cipBody', href: routes.cip1694 },
@@ -55,33 +52,25 @@ export function HomeLearning() {
         </div>
       </section>
       <section
-        aria-labelledby="home-govtool"
-        className="home-govtool rounded-large p-space-5 mt-space-5 gap-space-4 grid"
-        data-home-govtool=""
+        aria-labelledby="home-take-part"
+        className="home-take-part rounded-large p-space-5 mt-space-5 gap-space-4 grid"
+        data-home-take-part=""
       >
         <div className="min-w-0">
-          <div className="gap-space-3 flex items-center">
-            <span className="home-govtool-mark rounded-small p-1">
-              <Image src="/govtool/AppLogo.svg" alt="" width={38} height={34} />
-            </span>
-            <h2 id="home-govtool" className="type-title-sm text-text-primary">
-              {t('govTitle')}
-            </h2>
-          </div>
+          <h2 id="home-take-part" className="type-title-sm text-text-primary">
+            {t('takePart')}
+          </h2>
           <p className="type-body text-text-secondary mt-space-3">
-            {t('govBody')}
+            {t('takePartBody')}
           </p>
         </div>
-        <div className="home-govtool-action min-w-0">
-          <Button variant="secondary" href={govTool.href} external fullWidth>
-            {t('govOpen')}
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" href="/dreps/register">
+            {registration('title')}
           </Button>
-          <p className="type-caption text-text-secondary mt-space-2 wrap-anywhere">
-            {t('govCaption', {
-              site: govTool.hostname,
-              network: CONFIGURED_NETWORK,
-            })}
-          </p>
+          <Button variant="secondary" href="/voting-center">
+            {t('openVotingCenter')}
+          </Button>
         </div>
       </section>
     </div>

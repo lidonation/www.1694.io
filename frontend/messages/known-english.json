@@ -9,8 +9,6 @@
     "directory.list.status",
     "directory.toolbar.groups.onChainStatus",
     "directory.top",
-    "feedback.mainnet",
-    "feedback.preview",
     "learn.aboutDreps.actions.7.label",
     "profileEdit.linkNumber",
     "profileEdit.links",
@@ -23,18 +21,9 @@
     "shell.wallet",
     "ui.labelledValue",
     "walletMenu.wallet",
-    "walletSignIn.fileTab",
-    "walletSignIn.mainnet",
-    "walletSignIn.preview"
+    "walletSignIn.fileTab"
   ],
-  "ja": [
-    "delegationReview.drepId",
-    "feedback.mainnet",
-    "feedback.preview",
-    "walletSignIn.fileTab",
-    "walletSignIn.mainnet",
-    "walletSignIn.preview"
-  ],
+  "ja": ["delegationReview.drepId", "walletSignIn.fileTab"],
   "sw": [
     "analytics.actions.definitions.epoch",
     "analytics.bodies.definitions.epoch",
@@ -46,22 +35,11 @@
     "analytics.treasury.d1",
     "analytics.treasury.epoch",
     "cipReader.commit",
-    "feedback.mainnet",
-    "feedback.preview",
     "homeOpening.epochLabel",
     "ui.labelledValue",
-    "walletSignIn.fileTab",
-    "walletSignIn.mainnet",
-    "walletSignIn.preview"
+    "walletSignIn.fileTab"
   ],
-  "zh": [
-    "delegationReview.drepId",
-    "feedback.mainnet",
-    "feedback.preview",
-    "walletSignIn.fileTab",
-    "walletSignIn.mainnet",
-    "walletSignIn.preview"
-  ],
+  "zh": ["delegationReview.drepId", "walletSignIn.fileTab"],
   "vi": [
     "analytics.actions.definitions.epoch",
     "analytics.bodies.definitions.epoch",
@@ -72,13 +50,9 @@
     "analytics.dreps.epoch",
     "analytics.treasury.d1",
     "analytics.treasury.epoch",
-    "feedback.mainnet",
-    "feedback.preview",
     "homeOpening.epochLabel",
     "shell.menu",
     "ui.labelledValue",
-    "walletSignIn.fileTab",
-    "walletSignIn.mainnet",
-    "walletSignIn.preview"
+    "walletSignIn.fileTab"
   ]
 }

@@ -177,20 +177,19 @@ test('gate off preserves builder external stand-ins, with no dead internal link'
   expect(links).toHaveLength(2);
 });
 
-test('only open voting has branded GovTool CTA, preceding reference links', () => {
+test('open voting links to the action in the Voting Center before the reference links', () => {
   renderUi(
     <MandateActionCard
       mandate={{ ...mandate, action: { ...mandate.action, status: 'voting' } }}
       compact
     />,
   );
-  const cta = screen.getByRole('complementary', {
-    name: 'Voting happens on GovTool',
-  });
-  expect(
-    within(cta).getByRole('link', { name: /Vote on GovTool/ }),
-  ).toHaveAttribute('target', '_blank');
-  expect(screen.getAllByRole('link')[0]).toHaveTextContent('Vote on GovTool');
+  const link = screen.getByRole('link', { name: 'Open in the Voting Center' });
+  expect(link).toHaveAttribute(
+    'href',
+    expect.stringMatching(/^\/voting-center\/actions\/gov_action1/),
+  );
+  expect(screen.getAllByRole('link')[0]).toBe(link);
 });
 
 test('configured but unindexed retains ID, warning and shared outgoing links, never fabricated votes', () => {

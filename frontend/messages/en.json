@@ -132,9 +132,7 @@
       "chooseBody": "Compare DReps by voting power, activity and what they have written.",
       "browse": "Browse all DReps",
       "becomeTitle": "Become a DRep",
-      "becomeBody": "Registration happens on GovTool. After you register, come back here to claim your profile.",
-      "register": "Register on GovTool",
-      "govtoolDisclosure": "Opens gov.tools on mainnet in a new tab",
+      "becomeBody": "Register here in a few minutes. After registering, you can claim your profile.",
       "actions": {
         "1": {
           "label": "Motion of no confidence",
@@ -819,7 +817,7 @@
     "edit": "Edit your profile",
     "write": "Write a note",
     "recent": "Recent activity",
-    "recentBody": "The latest votes, notes and delegations. Governance actions open on GovTool.",
+    "recentBody": "The latest votes, notes and delegations.",
     "noName": "No name provided",
     "all": "See all activity",
     "loading": "Loading recent activity…",
@@ -834,10 +832,9 @@
     "cipBody": "The proposal that set out Cardano’s on-chain governance, with its discussion.",
     "longRead": "Long read · in English",
     "read": "Read",
-    "govTitle": "On GovTool",
-    "govBody": "Registering as a DRep, voting on governance actions and proposal discussion happen on GovTool.",
-    "govOpen": "Open GovTool ↗",
-    "govCaption": "Opens {site} on {network} in a new tab"
+    "takePart": "Take part",
+    "takePartBody": "Register as a DRep or vote on governance actions in the Voting Center.",
+    "openVotingCenter": "Open the Voting Center"
   },
   "walletSignIn": {
     "title": "Sign in to 1694.io",
@@ -981,10 +978,8 @@
     "notRegistered": {
       "title": "This wallet is not registered as a DRep",
       "lookup": "Claiming a profile needs the DRep ID that your wallet controls. We did not find one on {network}.",
-      "body": "You can continue and fill in a profile now, but it cannot be published until the wallet is registered as a DRep. Registration happens on GovTool.",
+      "body": "You can continue and fill in a profile now, but it cannot be published until the wallet is registered as a DRep.",
       "continue": "Continue",
-      "register": "Register as a DRep on GovTool",
-      "external": "Opens GovTool in a new tab",
       "cancel": "Cancel"
     }
   },
@@ -1695,7 +1690,7 @@
       "govtool": "Action links show the 1694.io page first, then GovTool. Where there is room for one link, it opens GovTool.",
       "adastat": "Action links show the 1694.io page first, then AdaStat. Where there is room for one link, it opens AdaStat."
     },
-    "govToolHelp": "Voting, DRep registration and proposal discussion always open on GovTool, whatever you choose.",
+    "govToolHelp": "Proposal discussion opens on GovTool, whatever you choose.",
     "openGovTool": "Open GovTool",
     "theme": "Theme",
     "themeHelp": "The same setting as the theme button in the header.",
@@ -1874,12 +1869,6 @@
     "rationaleQuote": "“{text}”",
     "rationaleAndTally": "Rationale and tally",
     "tableLabel": "Table in the rationale",
-    "govtool": {
-      "title": "Voting happens on GovTool",
-      "body": "This action is open for voting. DReps cast their votes on GovTool; 1694.io shows the tally and does not take votes.",
-      "action": "Vote on GovTool",
-      "opens": "Opens {host} in a new tab"
-    },
     "addRationale": "Add rationale",
     "whileDelegatedTo": "While delegated to {name}",
     "rationaleBy": "written by the DRep",
@@ -1907,7 +1896,19 @@
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "This DRep has not voted on this action yet. Voting is still open.",
-    "noVoteRecordedDetail": "No vote is recorded for this DRep on this action. Its status is unknown; voting may be open or closed."
+    "noVoteRecordedDetail": "No vote is recorded for this DRep on this action. Its status is unknown; voting may be open or closed.",
+    "votingCenter": {
+      "title": "Vote on this action",
+      "voted": "You voted {choice} on this action",
+      "open": "Open in the Voting Center",
+      "treasuryWithdrawals": "treasury withdrawals",
+      "ineligible": {
+        "drep": "DReps do not vote on {action}.",
+        "spo": "Stake pools do not vote on {action}.",
+        "committee": "Committee members do not vote on {action}."
+      },
+      "deciding": "Who decides: {bodies}."
+    }
   },
   "timeline": {
     "heading": "Timeline",
@@ -2095,8 +2096,6 @@
     "emptyDetail": "There are no eligible governance actions in this record. Actions this DRep has not voted on would still be listed."
   },
   "ownerRationale": {
-    "votingElsewhere": "Voting happens on GovTool",
-    "govtool": "Open GovTool",
     "add": "Add rationale",
     "status": "View transaction status",
     "storageFailed": "Transaction status cannot be read. Keep this page open and check the transaction before trying again.",
