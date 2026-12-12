@@ -223,6 +223,7 @@
     "backend": {
       "type": "object",
       "properties": {
+        "govtoolBudgetArchiveEnabled": { "type": "boolean" },
         "votingCenterSurveyPublishEnabled": { "type": "boolean" },
         "votingCenterWalletSecret": {
           "type": "string",

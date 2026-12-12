@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "日付を取得できません · エポックを取得できません"
   },
   "proposalDetail": {
+    "archiveNotice": "閲覧専用です。この提案と議論は、Preview ではなく GovTool の 2025 年 Cardano メインネットアーカイブに由来します。",
+    "archivePoll": "アーカイブされた投票の最終結果",
+    "archiveCounts": "賛成：{yes, number} 票。反対：{no, number} 票。",
+    "archiveNoPoll": "このアーカイブには投票が公開されていません。",
     "home": "ホーム",
     "proposals": "提案",
     "offchain": "オフチェーン",

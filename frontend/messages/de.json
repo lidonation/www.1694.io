@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "Datum nicht verfügbar · Epoche nicht verfügbar"
   },
   "proposalDetail": {
+    "archiveNotice": "Schreibgeschützt. Dieser Vorschlag und seine Diskussion stammen aus dem Cardano-Mainnet-Archiv 2025 von GovTool, nicht aus Preview.",
+    "archivePoll": "Endergebnis der archivierten Abstimmung",
+    "archiveCounts": "Ja: {yes, number} Stimmen. Nein: {no, number} Stimmen.",
+    "archiveNoPoll": "Im Archiv wurde keine Abstimmung veröffentlicht.",
     "home": "Startseite",
     "proposals": "Vorschläge",
     "offchain": "Off-Chain",

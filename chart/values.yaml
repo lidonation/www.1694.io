@@ -83,6 +83,7 @@ networkPolicy:
   monitoringNamespace: cattle-monitoring-system
 
 backend:
+  govtoolBudgetArchiveEnabled: false
   # Existing Secret with a payment-key entry; only mounted by the backend app.
   votingCenterWalletSecret: ""
   votingCenterSurveyPublishEnabled: false

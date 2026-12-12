@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "日期不可用 · 纪元不可用"
   },
   "proposalDetail": {
+    "archiveNotice": "只读。此提案及其讨论来自 GovTool 的 2025 年 Cardano 主网档案，而非 Preview 测试网。",
+    "archivePoll": "历史投票最终结果",
+    "archiveCounts": "赞成：{yes, number} 票。反对：{no, number} 票。",
+    "archiveNoPoll": "档案中没有发布投票结果。",
     "home": "首页",
     "proposals": "提案",
     "offchain": "链下",

@@ -1,3 +1,7 @@
+import {
+  archiveEligibility,
+  GovtoolBudgetArchiveService,
+} from './govtool-budget-archive.service';
 import { ProposalRecordService } from './proposal-record.service';
 import { ACTION_REFERENCE } from '../proposals/proposals.service';
 import { CycleProposalsService } from './cycle-proposals.service';
@@ -39,6 +43,7 @@ export class ActionsProposalsService {
     @Optional() private readonly budget?: BudgetInteractionService,
     @Optional() private readonly lists?: CycleProposalsService,
     @Optional() private readonly records?: ProposalRecordService,
+    @Optional() private readonly archive?: GovtoolBudgetArchiveService,
   ) {
     this.BASE_URL = this.configService.get<string>('PDF_BASE_URL') || '';
   }
@@ -92,6 +97,17 @@ export class ActionsProposalsService {
     return { record };
   }
   async findOne(id: string): Promise<any> {
+    if (this.archive && (await this.archive.applies(id))) {
+      const [archived, record] = await Promise.all([
+        this.archive.read(id),
+        this.records?.findOne(id),
+      ]);
+      return {
+        data: archived.document,
+        record: record ?? null,
+        archive: archived.source,
+      };
+    }
     const pendingRecord = this.records?.findOne(id) ?? Promise.resolve(null);
     if (ACTION_REFERENCE.test(id)) {
       const record = await pendingRecord;
@@ -153,6 +169,10 @@ export class ActionsProposalsService {
   }
 
   async findComments(id: string): Promise<any> {
+    if (this.archive && (await this.archive.applies(id))) {
+      const record = await this.archive.read(id);
+      return { data: record.comments, archive: record.source };
+    }
     try {
       const url = `${this.BASE_URL}/comments`;
       const { data } = await firstValueFrom(
@@ -187,15 +207,21 @@ export class ActionsProposalsService {
     }
   }
 
-  uploadCommentImage(
+  async uploadCommentImage(
     id: string,
     file: Express.Multer.File,
     session: Signature,
   ) {
+    await this.archive?.guardWrite(id);
     return this.interactions().uploadCommentImage(id, file, session);
   }
 
-  createComment(id: string, body: BudgetCommentInput, session: Signature) {
+  async createComment(
+    id: string,
+    body: BudgetCommentInput,
+    session: Signature,
+  ) {
+    await this.archive?.guardWrite(id);
     return this.interactions().createComment(id, body, session);
   }
   private interactions() {
@@ -205,20 +231,29 @@ export class ActionsProposalsService {
       );
     return this.budget;
   }
-  eligibility(id: string, session?: Signature) {
+  async eligibility(id: string, session?: Signature) {
+    if (await this.archive?.applies(id)) return archiveEligibility;
     return this.interactions().eligibility(id, session);
   }
-  tally(id: string) {
+  async tally(id: string) {
+    if (this.archive && (await this.archive.applies(id)))
+      return this.archive.tally(id);
     return this.interactions().tally(id);
   }
-  changeVote(id: string, body: BudgetChangeInput, session: Signature) {
+  async changeVote(id: string, body: BudgetChangeInput, session: Signature) {
+    await this.archive?.guardWrite(id);
     return this.interactions().changeVote(id, body, session);
   }
-  withdrawVote(id: string, session: Signature) {
+  async withdrawVote(id: string, session: Signature) {
+    await this.archive?.guardWrite(id);
     return this.interactions().withdrawVote(id, session);
   }
 
   async findPoll(id: string): Promise<any> {
+    if (this.archive && (await this.archive.applies(id))) {
+      const record = await this.archive.read(id);
+      return { data: record.poll ? [record.poll] : [], archive: record.source };
+    }
     try {
       const url = `${this.BASE_URL}/bd-polls`;
       const { data } = await firstValueFrom(
@@ -250,7 +285,8 @@ export class ActionsProposalsService {
     }
   }
 
-  createVote(id: string, body: BudgetVoteInput, session: Signature) {
+  async createVote(id: string, body: BudgetVoteInput, session: Signature) {
+    await this.archive?.guardWrite(id);
     return this.interactions().createVote(id, body, session);
   }
 }
