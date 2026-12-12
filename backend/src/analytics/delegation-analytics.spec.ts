@@ -79,7 +79,7 @@ describe('delegation analytics without synced tables', () => {
     const stakedAda = { status: 'partial', points: [{ epoch: 99 }] };
     read.mockResolvedValue(stakedAda);
     const result = await service.getDelegation(99, 100);
-    expect(read).toHaveBeenCalledWith({ from: 99, to: 100 });
+    expect(read).toHaveBeenCalledWith({ from: 99, to: 100 }, 100);
     expect(result.stakedAda).toBe(stakedAda);
     expect(result.delegators).toBe(delegators);
     expect(result.sizes.status).toBe('unavailable');
@@ -94,6 +94,22 @@ describe('delegation analytics without synced tables', () => {
     const result = await service.getDelegation(99, 100);
     expect(result.delegators.status).toBe('unavailable');
     expect(result.delegators.points).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain('detail');
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it('keeps the response when the stake reader rejects, without leaking the cause', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
+    const { service, read } = setup();
+    read.mockRejectedValue(new Error('detail'));
+    const result = await service.getDelegation(99, 100);
+    expect(result.stakedAda).toMatchObject({
+      status: 'unavailable',
+      reason: DELEGATION_UNAVAILABLE.stakedAda.reason,
+    });
+    expect(result.delegators).toBe(delegators);
     expect(JSON.stringify(result)).not.toContain('detail');
     expect(warn).toHaveBeenCalled();
   });
