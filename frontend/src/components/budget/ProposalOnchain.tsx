@@ -49,16 +49,15 @@ export function ProposalFact({
 export function ProposalActionLink({ record }: { record: ProposalRecord }) {
   const t = useOnchainTranslations();
   const action = record.onchain?.action ?? record.onchain?.lumpSumAction;
-  if (!action) return null;
-  const id =
-    action.availability === 'imported'
-      ? {
-          id: action.action.id,
-          txHash: action.action.txHash,
-          index: action.action.certIndex,
-        }
-      : action.id;
-  return id ? <GovernanceLinks id={id} single label={t('viewAction')} /> : null;
+  if (action?.availability !== 'imported') return null;
+  const { id, txHash, certIndex } = action.action;
+  return (
+    <GovernanceLinks
+      id={{ id, txHash, index: certIndex }}
+      single
+      label={t('viewAction')}
+    />
+  );
 }
 
 export function ProposalOnchain({ record }: { record: ProposalRecord }) {

@@ -192,27 +192,30 @@ test('open voting links to the action in the Voting Center before the reference 
   expect(screen.getAllByRole('link')[0]).toBe(link);
 });
 
-test('configured but unindexed retains ID, warning and shared outgoing links, never fabricated votes', () => {
-  const { container } = renderUi(
-    <MandateActionCard
-      mandate={{
-        availability: 'not imported',
-        id: mandate.action.id,
-        reason: 'Not indexed',
-      }}
-    />,
-  );
-  expect(
-    screen.getByRole('heading', { name: 'Mandate action' }),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByText(/mandate action has not been imported/i),
-  ).toBeInTheDocument();
-  expect(container.querySelector('[data-tally-bar]')).toBeNull();
-  expect(
-    screen.getByRole('link', { name: /View the action/ }),
-  ).toBeInTheDocument();
-});
+test.each(['1694', 'govtool', 'adastat'] as const)(
+  'unindexed mandate retains ID and warning without offering an action link (%s)',
+  (view) => {
+    setPreference('governanceActionView', view);
+    const { container } = renderUi(
+      <MandateActionCard
+        mandate={{
+          availability: 'not imported',
+          id: mandate.action.id,
+          reason: 'Not indexed',
+        }}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Mandate action' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/mandate action has not been imported/i),
+    ).toBeInTheDocument();
+    expect(container.querySelector('[data-tally-bar]')).toBeNull();
+    expect(screen.getByRole('button', { name: /Copy/ })).toBeInTheDocument();
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+  },
+);
 
 test('partial title, tally and dates remain explicit, never zero or blank headings', () => {
   renderUi(

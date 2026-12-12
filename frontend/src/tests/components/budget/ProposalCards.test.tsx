@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import { ProposalCardList } from '@/components/budget/ProposalCardList';
 import { externalConfig } from '@/lib/external/config';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 import type {
   CycleProposal,
   ProposalCardContext,
@@ -61,6 +62,7 @@ export const row: CycleProposal = {
   action: {
     id: `${'a'.repeat(64)}#0`,
     shortId: 'aaaa…#0',
+    network: CONFIGURED_NETWORK,
     type: 'Treasury withdrawal',
     status: 'Enacted',
     drepYesShare: 71.4,
@@ -106,6 +108,32 @@ test.each(['Milestone payments in progress', 'Funded', 'Contract completed'])(
   (label) => {
     card({ ...row, status: { ...row.status, label } });
     expect(screen.getByText(label)).toBeVisible();
+  },
+);
+test.runIf(CONFIGURED_NETWORK === 'preview')(
+  'legacy untagged mainnet action is not linked on Preview',
+  () => {
+    card({ ...row, action: { ...row.action!, network: undefined } });
+    expect(
+      within(screen.getByTestId('onchain-line')).queryByRole('link'),
+    ).toBeNull();
+  },
+);
+test.each(['1694', 'govtool', 'adastat'] as const)(
+  'keeps wrong-network action evidence without a link (%s)',
+  (view) => {
+    updatePreferences({ governanceActionView: view });
+    card({
+      ...row,
+      action: {
+        ...row.action!,
+        network: CONFIGURED_NETWORK === 'preview' ? 'mainnet' : 'preview',
+      },
+    });
+    const line = within(screen.getByTestId('onchain-line'));
+    expect(line.queryByRole('link')).not.toBeInTheDocument();
+    expect(line.getByText(/aaaa…#0/)).toBeVisible();
+    expect(screen.getByRole('link', { name: /View proposal/ })).toBeVisible();
   },
 );
 test.each(['1694', 'govtool', 'adastat'] as const)(

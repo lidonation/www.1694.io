@@ -132,6 +132,7 @@ export function MandateActionCard({
       tally={rows}
       mandate={{
         label: t('heading'),
+        hideActionLinks: !action,
         details: (
           <div className="flex min-w-0 flex-col gap-3">
             {!action ? (

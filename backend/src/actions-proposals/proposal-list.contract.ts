@@ -40,6 +40,7 @@ export const proposalListRowSchema = z.object({
   action: z
     .object({
       id: text.regex(/^[a-f0-9]{64}#\d+$/),
+      network: z.enum(['mainnet', 'preview']).optional(),
       type: text,
       status: text,
       drepYesShare: z.number().min(0).max(100).nullable(),

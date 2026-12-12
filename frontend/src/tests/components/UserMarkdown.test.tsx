@@ -47,7 +47,7 @@ test.each([
   ['## A\n### B', [4, 5]],
   ['# A\n#### B', [4, 5]],
   ['A\n===\n\nB\n---', [4, 5]],
-  ['#### A\n\n# B\n\n> ## Not a heading', [5, 4]],
+  ['#### A\n\n# B\n\n> ## Quoted heading', [6, 4, 5]],
 ] as const)(
   'ranks only the actual heading levels used in %s',
   (source, ranks) => {
@@ -66,9 +66,6 @@ test('shows unsupported syntax literally without turning HTML into DOM', () => {
     '<img alt="raw image">',
     '<svg><title>icon</title></svg>',
     '<!-- retained comment -->',
-    '> **quoted text**',
-    '`<b>inline code</b>`',
-    '```html\n<p>code block</p>\n```',
     '---',
     '~~struck text~~',
   ];
@@ -81,6 +78,27 @@ test('shows unsupported syntax literally without turning HTML into DOM', () => {
         ['P', 'BR'].includes(node.tagName) && node.attributes.length === 0,
     ),
   ).toBe(true);
+});
+
+test('renders code and quoted code in bounded scrollable blocks without interpreting HTML', () => {
+  const source =
+    'Inline `<b>safe</b>`\n\n```html\n<script>unsafe()</script>\n```\n\n> ```\n> quoted code\n> ```';
+  const { container } = render(<UserMarkdown source={source} />);
+  const blocks = container.querySelectorAll('pre');
+  expect(blocks).toHaveLength(2);
+  expect(blocks[0]).toHaveClass('max-h-64', 'overflow-auto');
+  expect(blocks[0]).toHaveAttribute('tabindex', '0');
+  expect(blocks[0].querySelector('code')).toHaveTextContent(
+    '<script>unsafe()</script>',
+  );
+  expect(container.querySelector('blockquote pre code')).toHaveTextContent(
+    'quoted code',
+  );
+  expect(container.querySelector('p code')).toHaveTextContent('<b>safe</b>');
+  expect(container.querySelector('script, b')).toBeNull();
+  expect(userMarkdownPlainText(source)).toBe(
+    'Inline <b>safe</b> <script>unsafe()</script> quoted code',
+  );
 });
 
 test('renders safe Markdown tables with formatting and scrollable semantics', () => {

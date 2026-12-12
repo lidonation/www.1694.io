@@ -1,4 +1,5 @@
 'use client';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import { ProposalCardList } from '@/components/budget/ProposalCardList';
 import { Button } from '@/components/ui/Button';
@@ -44,6 +45,7 @@ const base: CycleProposal = {
     note: 'Sample group step',
   },
   action: {
+    network: CONFIGURED_NETWORK,
     id: 'a'.repeat(64) + '#0',
     type: 'Treasury withdrawal',
     status: 'Enacted',

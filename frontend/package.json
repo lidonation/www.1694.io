@@ -58,6 +58,7 @@
     "test:poll-response-browser": "node scripts/test-poll-response-browser.mjs",
     "test:pulse-browser": "node scripts/test-pulse-browser.mjs",
     "test:comments-browser": "CYPRESS_SPEC=Proposals/comments.cy.ts node ../ci/run-browser-tests.mjs",
+    "test:proposal-cards-browser": "node scripts/test-proposal-cards-browser.mjs",
     "test:proposals-preview": "cypress run --browser chrome --config-file cypress.proposals-preview.config.ts",
     "test:mbo-groups-preview": "cypress run --config-file cypress.mbo-groups-preview.config.ts",
     "test:entities-preview": "cypress run --browser electron --config-file cypress.entities-preview.config.ts",
