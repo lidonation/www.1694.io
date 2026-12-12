@@ -1064,7 +1064,7 @@
     "provenanceTitle": "信息来源",
     "provenance": "标识符、状态和指标来自链上。姓名、声明和链接由 DRep 提供。",
     "votingPowerDefinition": "在最近的纪元边界统计的、委托给此 DRep 的质押。",
-    "liveStakeDefinition": "当前委托给此 DRep 的质押。",
+    "liveStakeDefinition": "最近一次成功刷新时委托给该 DRep 的质押。变化率与上个纪元最后保存的实时值比较。",
     "delegatorsDefinition": "当前委托给此 DRep 的质押地址数量。",
     "participationDefinition": "此 DRep 注册期间已结束的治理行动中，其参与投票的数量占比。",
     "definitionLabel": "关于{figure}",
@@ -5566,5 +5566,10 @@
       "depositReady": "已获取押金。",
       "reviewReady": "交易已准备好核对。"
     }
+  },
+  "liveStakeObservation": {
+    "asOf": "截至 <time>{date}</time> UTC",
+    "networkTotal": "全网实时质押",
+    "mixedTotal": "包含纪元 {epoch} 快照中的“始终弃权”质押。"
   }
 }

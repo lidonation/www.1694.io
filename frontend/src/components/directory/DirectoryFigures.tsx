@@ -1,5 +1,7 @@
 'use client';
 
+import { AdaAmount } from '@/components/formatting/Values';
+import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
@@ -99,6 +101,7 @@ function ConcentrationFigure({
 
 export function DirectoryFigures() {
   const t = useTranslations('directory');
+  const live = useTranslations('liveStakeObservation');
   const format = useFormatter();
   const {
     metrics,
@@ -185,6 +188,25 @@ export function DirectoryFigures() {
             {t('turnoutNote', { epochs: TURNOUT_WINDOW_EPOCHS })}
           </p>
         </div>
+      </div>
+      <div data-figure="live-stake" className={cx(figure, 'border-t')}>
+        <dl>
+          <MetricRow label={live('networkTotal')} loading={loading}>
+            {data?.totalLiveStakeAsOf && data.totalLiveStake !== null ? (
+              <AdaAmount value={data.totalLiveStake} context="headline" />
+            ) : (
+              '—'
+            )}
+          </MetricRow>
+        </dl>
+        <LiveStakeObservation asOf={data?.totalLiveStakeAsOf} />
+        {data?.totalLiveStakeAlwaysAbstainSnapshot && (
+          <p className={caption}>
+            {live('mixedTotal', {
+              epoch: data.totalLiveStakeAlwaysAbstainSnapshot.epoch,
+            })}
+          </p>
+        )}
       </div>
       <div className="border-border-subtle border-t py-2 md:hidden">
         <Button

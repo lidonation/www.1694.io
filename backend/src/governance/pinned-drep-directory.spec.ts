@@ -138,7 +138,23 @@ function setup(
     return {
       ...envelope,
       network: opts.wrongNetwork ? 'mainnet' : 'preview',
-      data: page <= 6 ? [params.credential === 'script' ? script : row] : [],
+      data:
+        page <= 6
+          ? [
+              params.credential === 'script'
+                ? script
+                : params.sort === 'live_stake'
+                  ? {
+                      ...row,
+                      live_stake: {
+                        lovelace: '1250000',
+                        as_of: time,
+                        epoch: 1200,
+                      },
+                    }
+                  : row,
+            ]
+          : [],
       pagination: {
         page: opts.badPage ? page + 1 : page,
         limit,
@@ -312,6 +328,19 @@ describe('pinned gateway directory', () => {
     });
     const list = await service.getAllDReps('', 1, 1);
     expect(list.data.map((item) => item.view)).toEqual([scriptId]);
+  });
+
+  it('sorts a numbered browse page by the same observed stake it displays', async () => {
+    const { service, read } = setup();
+    const page = await service.getAllDReps('', 1, 1, 'live_stake', 'asc');
+    expect(page.data).toMatchObject([
+      { view: keyId, live_stake: 1.25, live_stake_as_of: time },
+    ]);
+    expect(read).toHaveBeenCalledWith(
+      'drep-directory',
+      { page: 1, limit: 1, sort: 'live_stake', order: 'asc' },
+      expect.any(AbortSignal),
+    );
   });
 
   it('serves a first directory page with one page read and one figures read', async () => {

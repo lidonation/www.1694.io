@@ -179,6 +179,7 @@ export async function loadGatewayDirectoryRows(
     keyForId,
     pinnedFreshness,
     hits,
+    liveStake: new Map(page?.rows.map((row) => [row.drep_id, row.live_stake])),
     searchTotal: found?.total,
     pagination: page?.pagination,
     localIds,

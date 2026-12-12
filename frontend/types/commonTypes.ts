@@ -95,6 +95,11 @@ export type Metrics = {
   chainEpoch?: number | null;
   totalRegisteredDReps: number;
   totalLiveStake: number | null;
+  totalLiveStakeAsOf?: string;
+  totalLiveStakeAlwaysAbstainSnapshot?: {
+    lovelace: string;
+    epoch: number;
+  } | null;
   totalActiveDReps: number;
   totalVotingPower: number;
   /** Addresses delegating to DReps (distinct index rows, possibly automatic options). */

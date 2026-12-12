@@ -1,3 +1,5 @@
+import { liveStakeFor, loadLiveStake } from './gateway-live-stake';
+import { lovelaceAsAdaOrNull } from './drep-stake.util';
 import { compareDrepMatches, matchForDrep } from './drep-match';
 import type { DrepMatches } from './drep-match.contract';
 import { snapshotDrepAlias } from './delegator-stake.sql';
@@ -83,15 +85,18 @@ export class GovernanceService {
     };
     const useSearchPage =
       !!search && !!gatewaySort && !campaignStatus && !byMatch;
-    // The gateway pages the directory in one order only; other views need a search.
+    const byLiveStake = sortCol === 'liveStakeAda';
     if (
       !search &&
       (byMatch ||
         !!campaignStatus ||
-        sortCol !== 'votingPowerAda' ||
-        sortOrder !== 'DESC')
+        (!byLiveStake &&
+          (sortCol !== 'votingPowerAda' || sortOrder !== 'DESC')))
     )
       throw new BadRequestException(DIRECTORY_NEEDS_SEARCH);
+    const livePromise = byLiveStake
+      ? Promise.resolve(null)
+      : loadLiveStake(this.blockfrostService);
     const gateway = await loadGatewayDirectoryRows(
       this.blockfrostService,
       this.governanceDataSource,
@@ -110,6 +115,12 @@ export class GovernanceService {
               // Any page past the gateway's limit is past the end of the list.
               page: Math.min(page, MAX_NUMBERED_PAGE),
               limit: perPage,
+              ...(byLiveStake
+                ? {
+                    sort: 'live_stake',
+                    order: sortOrder === 'ASC' ? 'asc' : 'desc',
+                  }
+                : {}),
               ...(onChainStatus ? { status: onChainStatus } : {}),
               ...(type === 'has_script' ? { credential: 'script' } : {}),
             },
@@ -153,8 +164,6 @@ export class GovernanceService {
             group.find((m) => m.governanceVoteCount != null)
               ?.governanceVoteCount ?? null,
         },
-        // The gateway has no live-stake read; voting power is the snapshot.
-        liveStakeAda: null,
       };
     });
 
@@ -189,7 +198,7 @@ export class GovernanceService {
         ? consolidatedDReps
         : consolidatedDReps.slice((page - 1) * perPage, page * perPage);
 
-    const [chainEpoch, searchPower] = await Promise.all([
+    const [chainEpoch, searchPower, live] = await Promise.all([
       pinned?.chainEpoch ?? this.getChainEpoch(),
       search
         ? readSearchVotingPower(
@@ -197,17 +206,22 @@ export class GovernanceService {
             paginated.map(({ drep }) => drep),
           )
         : [],
+      livePromise,
     ]);
     return {
       updatedAt: pinned?.updatedAt ?? null,
       // Only the native route attests to the voting-power epoch across pages.
       epoch: pinned?.epoch ?? null,
       chainEpoch,
-      data: paginated.map(({ drep, liveStakeAda }, i) => {
+      data: paginated.map(({ drep }, i) => {
         const hit = gateway.hits.get(drep.drepId);
         if (hit) drep.votingPowerAda = searchPower[i];
+        const stake = byLiveStake
+          ? (hit?.live_stake ?? gateway.liveStake.get(drep.drepId) ?? null)
+          : liveStakeFor(live, drep.drepId);
         return {
-          ...this.formatDRepForAPI(drep, liveStakeAda),
+          ...this.formatDRepForAPI(drep, lovelaceAsAdaOrNull(stake?.lovelace)),
+          ...(stake ? { live_stake_as_of: stake.as_of } : {}),
           ...(hit
             ? {
                 givenName: hit.title,
@@ -270,8 +284,8 @@ export class GovernanceService {
   }
 
   private compareDirectoryRows(
-    rowA: { drep: Drep; liveStakeAda: number | null },
-    rowB: { drep: Drep; liveStakeAda: number | null },
+    rowA: { drep: Drep },
+    rowB: { drep: Drep },
     sortCol: string,
     sortOrder: string,
   ): number {

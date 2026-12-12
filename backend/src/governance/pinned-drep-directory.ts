@@ -1,3 +1,4 @@
+import { liveStakeAmount } from './gateway-live-stake';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
@@ -100,6 +101,7 @@ const pinnedRow = z.preprocess(
     active: z.boolean(),
     voted_actions: count,
     delegating_addresses: count,
+    live_stake: liveStakeAmount.optional(),
   }),
 );
 const numberedPage = capture.extend({
@@ -287,6 +289,8 @@ export type PinnedPageQuery = {
   limit: number;
   status?: 'active' | 'inactive';
   credential?: 'script';
+  sort?: 'live_stake';
+  order?: 'asc' | 'desc';
 };
 
 const pageRetryAt = new WeakMap<BlockfrostService, number>();
@@ -321,13 +325,33 @@ export async function getPinnedDRepPage(
     validateRows(value.data);
     for (const [index, row] of value.data.entries()) {
       const prior = value.data[index - 1];
+      const ordered =
+        !prior ||
+        (query.sort === 'live_stake'
+          ? (() => {
+              const a = prior.live_stake?.lovelace;
+              const b = row.live_stake?.lovelace;
+              if (a === undefined || b === undefined) {
+                return (
+                  a !== undefined ||
+                  (b === undefined && prior.drep_id <= row.drep_id)
+                );
+              }
+              const x = BigInt(a),
+                y = BigInt(b);
+              return x === y
+                ? prior.drep_id <= row.drep_id
+                : query.order === 'asc'
+                  ? x < y
+                  : x > y;
+            })()
+          : BigInt(prior.amount) > BigInt(row.amount) ||
+            (BigInt(prior.amount) === BigInt(row.amount) &&
+              prior.drep_id <= row.drep_id));
       if (
         (query.status && row.active !== (query.status === 'active')) ||
         (query.credential === 'script' && !row.has_script) ||
-        (prior &&
-          (BigInt(prior.amount) < BigInt(row.amount) ||
-            (BigInt(prior.amount) === BigInt(row.amount) &&
-              prior.drep_id > row.drep_id)))
+        !ordered
       )
         throw new Error('Unexpected filter or order in gateway directory page');
     }

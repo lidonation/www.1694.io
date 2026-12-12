@@ -293,9 +293,11 @@ test('automatic option has explicit identity, no copy or ID, and a votes dash', 
   expect(option.querySelector('td:last-child')).toHaveTextContent('—');
 });
 
-test('without a search the headings show the voting-power order but do not sort', () => {
+test('without a search only live stake is an alternate sortable heading', () => {
   render(<DRepsTable sort="voting_power" order="desc" />);
   const table = screen.getByRole('table');
+  fireEvent.click(within(table).getByRole('button', { name: 'Live stake' }));
+  expect(navigation.replace.mock.lastCall?.[0]).toContain('sort=live_stake');
   expect(within(table).queryAllByRole('button', { name: 'Votes' })).toEqual([]);
   expect(
     within(table).getByRole('columnheader', { name: 'Voting power' }),

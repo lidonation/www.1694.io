@@ -1064,7 +1064,7 @@
     "provenanceTitle": "情報の出所",
     "provenance": "識別子、状態、指標はチェーンに由来します。名前、声明、リンクは DRep が提供しました。",
     "votingPowerDefinition": "直近のエポック境界で集計された、この DRep に委任されたステークです。",
-    "liveStakeDefinition": "現在この DRep に委任されているステークです。",
+    "liveStakeDefinition": "直近の正常更新時に DRep に委任されていたステークです。変化率は前のエポックに保存された最後のライブ値との比較です。",
     "delegatorsDefinition": "現在この DRep に委任しているステークアドレスの数です。",
     "participationDefinition": "この DRep の登録期間中に終了したガバナンスアクションのうち、投票したものの割合です。",
     "definitionLabel": "{figure} について",
@@ -5566,5 +5566,10 @@
       "depositReady": "預託金を確認しました。",
       "reviewReady": "トランザクションを確認できます。"
     }
+  },
+  "liveStakeObservation": {
+    "asOf": "<time>{date}</time> UTC 時点",
+    "networkTotal": "ネットワークのライブステーク",
+    "mixedTotal": "エポック {epoch} のスナップショットの「常に棄権」を含みます。"
   }
 }
