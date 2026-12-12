@@ -18,10 +18,16 @@ const publicKey = '1c'.repeat(32);
 const request = {} as Request;
 const input = { credential, publicKey, version: 1 } as const;
 
-function fixture(data: unknown = [], enabled = true) {
+function fixture(
+  data: unknown = [],
+  enabled = true,
+  freshness: 'current' | 'stale' = 'current',
+) {
   const require = vi.fn(() => Promise.resolve({ credential, role: 'drep' }));
   const build = vi.fn();
-  const readGatewayGovernance = vi.fn(() => Promise.resolve({ data }));
+  const readGatewayGovernance = vi.fn(() =>
+    Promise.resolve({ data, freshness }),
+  );
   const get = vi.fn(() => (enabled ? 'true' : undefined));
   return {
     controller: new NoteKeyAnnouncementController(
@@ -96,6 +102,7 @@ test('permits a first key on a definitive ledger miss, not on a missing route', 
     .mockRejectedValueOnce(
       new GatewayGovernanceUnavailable('note-keys', 404, 'not_found'),
     )
+    .mockResolvedValueOnce({ data: {}, freshness: 'current' })
     .mockRejectedValueOnce(new GatewayGovernanceUnavailable('note-keys', 404));
   await controller.build(input, request);
   await expect(controller.build(input, request)).rejects.toThrow(
@@ -123,4 +130,19 @@ test('fails closed on unavailable, disabled and unproven gateway state', async (
     invalid.controller.build({ ...input, credential: 'another_drep' }, request),
   ).rejects.toThrow('note_key_credential_changed');
   expect(invalid.build).not.toHaveBeenCalled();
+});
+
+test('refuses a version derived from a stale index, which could reissue one already on chain', async () => {
+  const stale = fixture([latest(1)], true, 'stale');
+  await expect(
+    stale.controller.build({ ...input, version: 2 }, request),
+  ).rejects.toThrow('note_key_index_unavailable');
+  stale.readGatewayGovernance.mockRejectedValueOnce(
+    new GatewayGovernanceUnavailable('note-keys', 404, 'not_found'),
+  );
+  await expect(stale.controller.build(input, request)).rejects.toThrow(
+    'note_key_index_unavailable',
+  );
+  expect(stale.readGatewayGovernance).toHaveBeenLastCalledWith('tip');
+  expect(stale.build).not.toHaveBeenCalled();
 });
