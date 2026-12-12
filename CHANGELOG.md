@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Add DRep profile settings with metadata editing and wallet-signed retirement.
+
 ## [v2.2.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.2.1) 2026-12-12
 
 ### Fixed

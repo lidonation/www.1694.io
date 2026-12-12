@@ -379,6 +379,11 @@ export function ProposalPage({
               )}
             </div>
           </header>
+          {detail.archive && (
+            <p className="type-body-small text-text-secondary">
+              {t('archiveNotice')}
+            </p>
+          )}
           {detail.sourceFailed && (
             <>
               <Alert kind="warning" title={t('proposal')}>
@@ -494,12 +499,23 @@ export function ProposalPage({
                   {hasPollMechanism ? responseSlot : null}
                 </div>
                 <div id="decision" data-slot="decision" className={panel}>
-                  {slots.decision ?? (
-                    <DecisionCard
-                      group={record?.group ?? { name: '' }}
-                      figures={record?.roundReportedFigures}
-                      poll={fallbackPoll}
-                    />
+                  {detail.archive ? (
+                    <>
+                      <h2 className="type-title-md">{t('archivePoll')}</h2>
+                      {detail.archive.counts ? (
+                        <p>{t('archiveCounts', detail.archive.counts)}</p>
+                      ) : (
+                        <p>{t('archiveNoPoll')}</p>
+                      )}
+                    </>
+                  ) : (
+                    (slots.decision ?? (
+                      <DecisionCard
+                        group={record?.group ?? { name: '' }}
+                        figures={record?.roundReportedFigures}
+                        poll={fallbackPoll}
+                      />
+                    ))
                   )}
                 </div>
               </div>

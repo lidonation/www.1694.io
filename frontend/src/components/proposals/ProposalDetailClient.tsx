@@ -4,6 +4,7 @@ import { getProposalDetail } from '@/services/requests/getProposalDetail';
 import {
   catalystRecordSchema,
   type ProposalDetailResult,
+  type ProposalSlots,
 } from '@/lib/proposalDetail';
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
 import axiosInstance from '@/services/axiosInstance';
@@ -11,6 +12,7 @@ import { ProposalPage } from './ProposalPage';
 import { ProposalDecision } from './ProposalDecision';
 import { ProposalResponse } from './ProposalResponse';
 import ProposalComments from './ProposalComments';
+import { ArchivedBudgetComments } from './ArchivedBudgetComments';
 
 export function ProposalDetailClient({
   id,
@@ -63,23 +65,29 @@ export function ProposalDetailClient({
     staleTime: 60_000,
   });
   const metrics = catalystRecordSchema.safeParse(catalyst.data);
-  const response = detail ? (
-    <ProposalResponse key={id} id={id} detail={detail} />
-  ) : undefined;
+  const response =
+    detail && !detail.archive ? (
+      <ProposalResponse key={id} id={id} detail={detail} />
+    ) : undefined;
+  let comments: ProposalSlots['comments'];
+  if (detail?.archive) {
+    comments = <ArchivedBudgetComments key={id} id={id} />;
+  } else if (detail) {
+    comments = <ProposalComments key={id} id={id} detail={detail} />;
+  }
   return (
     <ProposalPage
       id={id}
       canonicalUrl={canonicalUrl}
       catalyst={metrics.success ? metrics.data : undefined}
       slots={{
-        comments: detail ? (
-          <ProposalComments key={id} id={id} detail={detail} />
-        ) : undefined,
+        comments,
         response,
         ownResponse: response,
-        decision: detail ? (
-          <ProposalDecision key={id} id={id} detail={detail} />
-        ) : undefined,
+        decision:
+          detail && !detail.archive ? (
+            <ProposalDecision key={id} id={id} detail={detail} />
+          ) : undefined,
       }}
       freshness={{
         stale: freshness.data?.stale ?? record?.cycle.stale,

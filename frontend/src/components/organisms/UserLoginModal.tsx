@@ -247,12 +247,6 @@ export function UserLoginModal({
                       />
                     ))}
                   </div>
-                  <div>
-                    <p className="type-caption text-text-secondary mb-1">
-                      {t('thisSiteShows')}
-                    </p>
-                    <NetworkLabel network={network} />
-                  </div>
                   {rememberMeControl}
                   <p className="type-caption text-text-secondary">
                     {t('cip95Caption')}
@@ -398,6 +392,9 @@ export function UserLoginModal({
         focusTitle
         hideCloseButton={hideCloseButton}
         title={title}
+        titleAccessory={
+          state === 'choose' ? <NetworkLabel network={network} /> : undefined
+        }
         onOpenChange={(open) => {
           if (!open) close();
         }}

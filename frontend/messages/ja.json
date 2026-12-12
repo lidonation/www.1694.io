@@ -132,9 +132,7 @@
       "chooseBody": "投票力、活動、書いた内容でDRepを比較できます。",
       "browse": "すべてのDRepを見る",
       "becomeTitle": "DRepになる",
-      "becomeBody": "登録はGovToolで行います。登録後、ここに戻ってプロフィールの管理権限を確認してください。",
-      "register": "GovToolで登録",
-      "govtoolDisclosure": "メインネットのgov.toolsを新しいタブで開きます",
+      "becomeBody": "ここで数分で登録できます。登録後はプロフィールを取得できます。",
       "actions": {
         "1": {
           "label": "不信任動議",
@@ -393,7 +391,7 @@
     "edit": "プロフィールを編集",
     "write": "ノートを書く",
     "recent": "最近のアクティビティ",
-    "recentBody": "最新の投票、ノート、委任。ガバナンスアクションは GovTool で開きます。",
+    "recentBody": "最新の投票、ノート、委任。",
     "noName": "名前がありません",
     "all": "すべてのアクティビティを見る",
     "loading": "最近のアクティビティを読み込み中…",
@@ -408,10 +406,9 @@
     "cipBody": "Cardano のオンチェーンガバナンスを定めた提案と、その議論。",
     "longRead": "長文 · 英語",
     "read": "読む",
-    "govTitle": "GovTool で",
-    "govBody": "DRep の登録、ガバナンスアクションへの投票、提案の議論は GovTool で行います。",
-    "govOpen": "GovTool を開く ↗",
-    "govCaption": "{site}（{network}）を新しいタブで開きます"
+    "takePart": "参加する",
+    "takePartBody": "DRep として登録するか、投票センターでガバナンスアクションに投票できます。",
+    "openVotingCenter": "投票センターを開く"
   },
   "walletSignIn": {
     "title": "1694.io にサインイン",
@@ -526,6 +523,7 @@
     "notNow": "後で"
   },
   "ownership": {
+    "settings": "プロフィール設定",
     "yourId": "あなたの DRep ID",
     "checking": "ウォレットがこの DRep ID を管理しているか確認中…",
     "unavailableTitle": "所有権を確認できませんでした",
@@ -554,10 +552,8 @@
     "notRegistered": {
       "title": "このウォレットは DRep として登録されていません",
       "lookup": "プロフィールを取得するには、ウォレットが管理する DRep ID が必要です。{network} では見つかりませんでした。",
-      "body": "今すぐプロフィールの入力を続けられますが、ウォレットを DRep として登録するまで公開できません。登録は GovTool で行います。",
+      "body": "今すぐプロフィールの入力を続けられますが、ウォレットが DRep として登録されるまで公開できません。",
       "continue": "続ける",
-      "register": "GovTool で DRep に登録",
-      "external": "GovTool を新しいタブで開きます",
       "cancel": "キャンセル"
     }
   },
@@ -1268,7 +1264,7 @@
       "govtool": "アクションのリンクは、1694.ioのページ、GovToolの順で表示されます。リンクを1つしか表示できない場合は、GovToolを開きます。",
       "adastat": "アクションのリンクは、1694.ioのページ、AdaStatの順で表示されます。リンクを1つしか表示できない場合は、AdaStatを開きます。"
     },
-    "govToolHelp": "投票、DRepの登録、提案の議論は、選択した設定に関係なく、常にGovToolで開きます。",
+    "govToolHelp": "どの設定でも、提案の議論は GovTool で開きます。",
     "openGovTool": "GovToolを開く",
     "theme": "テーマ",
     "themeHelp": "ヘッダーのテーマボタンと同じ設定です。",
@@ -1447,12 +1443,6 @@
     "rationaleQuote": "「{text}」",
     "rationaleAndTally": "理由と集計",
     "tableLabel": "理由内の表",
-    "govtool": {
-      "title": "投票は GovTool で行います",
-      "body": "このアクションは投票受付中です。DRep は GovTool で投票します。1694.io は集計を表示するだけで、投票は受け付けません。",
-      "action": "GovTool で投票",
-      "opens": "{host} を新しいタブで開きます"
-    },
     "addRationale": "理由を追加",
     "whileDelegatedTo": "{name} に委任していた期間",
     "rationaleBy": "DRep が記述",
@@ -1480,7 +1470,19 @@
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "このDRepはこのアクションにまだ投票していません。投票は受付中です。",
-    "noVoteRecordedDetail": "このアクションに対するこのDRepの投票は記録されていません。ステータスが不明のため、投票が受付中か終了しているかはわかりません。"
+    "noVoteRecordedDetail": "このアクションに対するこのDRepの投票は記録されていません。ステータスが不明のため、投票が受付中か終了しているかはわかりません。",
+    "votingCenter": {
+      "title": "このアクションに投票",
+      "voted": "このアクションに「{choice}」で投票しました",
+      "open": "投票センターで開く",
+      "treasuryWithdrawals": "トレジャリーからの引き出し",
+      "ineligible": {
+        "drep": "DRep は「{action}」には投票しません。",
+        "spo": "ステークプールは「{action}」には投票しません。",
+        "committee": "委員会のメンバーは「{action}」には投票しません。"
+      },
+      "deciding": "決定する投票主体：{bodies}。"
+    }
   },
   "timeline": {
     "heading": "タイムライン",
@@ -1668,8 +1670,6 @@
     "emptyDetail": "この記録には対象となるガバナンスアクションがありません。このDRepが投票していない対象アクションも、存在する場合は表示されます。"
   },
   "ownerRationale": {
-    "votingElsewhere": "投票は GovTool で行われます",
-    "govtool": "GovTool を開く",
     "add": "理由を追加",
     "status": "トランザクションの状況を表示",
     "storageFailed": "トランザクションの状況を読み取れません。このページを開いたままにして、トランザクションを確認してからもう一度お試しください。",
@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "日付を取得できません · エポックを取得できません"
   },
   "proposalDetail": {
+    "archiveNotice": "閲覧専用です。この提案と議論は、Preview ではなく GovTool の 2025 年 Cardano メインネットアーカイブに由来します。",
+    "archivePoll": "アーカイブされた投票の最終結果",
+    "archiveCounts": "賛成：{yes, number} 票。反対：{no, number} 票。",
+    "archiveNoPoll": "このアーカイブには投票が公開されていません。",
     "home": "ホーム",
     "proposals": "提案",
     "offchain": "オフチェーン",
@@ -5571,5 +5575,51 @@
     "asOf": "<time>{date}</time> UTC 時点",
     "networkTotal": "ネットワークのライブステーク",
     "mixedTotal": "エポック {epoch} のスナップショットの「常に棄権」を含みます。"
+  },
+  "drepRetirement": {
+    "registrationTitle": "DRep登録",
+    "registrationStatus": "状態",
+    "drepId": "DRep 識別子",
+    "active": "有効な登録",
+    "inactive": "非アクティブな登録",
+    "about": "この設定について",
+    "aboutBody": "このDRep鍵を保持するウォレットだけが引退トランザクションに署名できます。投じた票はブロックチェーンに残ります。",
+    "title": "プロフィール設定",
+    "profile": "DRepプロフィール",
+    "loading": "プロフィール設定を読み込み中…",
+    "unavailable": "プロフィール設定を利用できません。",
+    "retry": "再試行",
+    "ownerOnly": "プロフィールの所有者のみがこの設定を変更できます。",
+    "retiredTitle": "引退済み",
+    "retiredBody": "DRepとして再登録できます。",
+    "register": "再登録",
+    "updateTitle": "プロフィールを更新",
+    "updateBody": "公開DRepプロフィールを編集します。",
+    "retireTitle": "DRepを引退する",
+    "retireBody": "オンチェーンで委任者を代表する役割を終了します。",
+    "viewStatus": "引退状況を確認",
+    "votes": "投じた票はブロックチェーンに残ります。",
+    "delegators": "委任者が別の選択肢を選ぶまで委任は続きますが、このDRepの投票力には加算されません。",
+    "deposit": "引退トランザクションで台帳からDRepの預託金が返還されます。",
+    "fee": "ウォレットが取引手数料を支払います。",
+    "label": "確認のため完全なDRep IDを入力してください",
+    "mismatch": "入力がDRep IDと一致しません。",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "checkAgain": "再確認",
+    "transaction": "トランザクションID：{hash}",
+    "state": {
+      "preparing": "引退を準備中…",
+      "waiting": "ウォレットの応答を待っています…",
+      "sending": "トランザクションを送信中…",
+      "wrongKey": "このネットワークで対象のDRep鍵を持つウォレットを接続してください。",
+      "declined": "ウォレットでトランザクションを拒否しました。",
+      "signFailed": "トランザクションに署名できませんでした。",
+      "prepareFailed": "引退を準備できませんでした。再試行してください。",
+      "rejected": "ネットワークがトランザクションを受け付けませんでした。",
+      "submitted": "送信しました。ネットワークの確認を待っています。",
+      "timedOut": "時間内に確認できませんでした。再送信せずに状況を再確認してください。",
+      "retired": "オンチェーンで引退しました。台帳から預託金が返還されました。"
+    }
   }
 }

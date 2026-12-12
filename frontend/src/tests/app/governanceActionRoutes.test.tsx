@@ -22,6 +22,10 @@ import {
   getGovernanceAction,
   getGovernanceActionVotes,
 } from '@/services/requests/governanceActions';
+vi.mock('@/components/votingCenter/useVotingCenter', () => ({
+  useAccountBoundSession: () => ({ session: { data: null } }),
+}));
+
 vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceAction: vi.fn(),
   getGovernanceActionDetail: vi.fn(),
@@ -228,10 +232,13 @@ test('record and votes frames derive titles and body-default canonicals from the
     `https://www.1694.io/en/cardano-governance-actions/${id}/votes?vote=yes&sort=newest&page=3`,
   );
   const messages = await getLocaleMessages('en');
-  const { unmount } = render(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      {await action.default({ params })}
-    </NextIntlClientProvider>,
+  const actionView = await action.default({ params });
+  const { unmount } = await act(async () =>
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        {actionView}
+      </NextIntlClientProvider>,
+    ),
   );
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     record.title,
@@ -277,14 +284,15 @@ test('a pending votes read does not hold back the action page; the card streams 
   );
   vi.mocked(getGovernanceActionVotes).mockImplementation(() => pending);
   const params = Promise.resolve({ locale: 'en' as const, id });
-  render(
-    <NextIntlClientProvider
-      locale="en"
-      messages={await getLocaleMessages('en')}
-    >
-      {await action.default({ params })}
-    </NextIntlClientProvider>,
-  );
+  const messages = await getLocaleMessages('en');
+  const actionView = await action.default({ params });
+  await act(async () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        {actionView}
+      </NextIntlClientProvider>,
+    );
+  });
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   expect(
     screen.queryByRole('heading', { level: 2, name: 'Who voted' }),

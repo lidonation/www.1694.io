@@ -37,6 +37,7 @@ export function Modal({
   defaultOpen,
   onOpenChange,
   title,
+  titleAccessory,
   trigger,
   children,
   actions,
@@ -84,18 +85,36 @@ export function Modal({
         )}
       >
         <div className="flex items-start justify-between gap-4 ps-6 pe-3 pt-3">
-          <DialogTitle
-            ref={titleRef}
-            tabIndex={focusTitle ? -1 : undefined}
-            className={cx(
-              size === 'rationale'
-                ? 'type-title-lg outline-none'
-                : 'type-title-sm',
-              'pt-3',
-            )}
-          >
-            {title}
-          </DialogTitle>
+          {titleAccessory ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <DialogTitle
+                ref={titleRef}
+                tabIndex={focusTitle ? -1 : undefined}
+                className={cx(
+                  size === 'rationale'
+                    ? 'type-title-lg outline-none'
+                    : 'type-title-sm',
+                  'pt-3',
+                )}
+              >
+                {title}
+              </DialogTitle>
+              <div className="pt-3">{titleAccessory}</div>
+            </div>
+          ) : (
+            <DialogTitle
+              ref={titleRef}
+              tabIndex={focusTitle ? -1 : undefined}
+              className={cx(
+                size === 'rationale'
+                  ? 'type-title-lg outline-none'
+                  : 'type-title-sm',
+                'pt-3',
+              )}
+            >
+              {title}
+            </DialogTitle>
+          )}
           {!hideCloseButton && (
             <DialogClose render={<IconButton icon="x" label={t('close')} />} />
           )}

@@ -1,10 +1,11 @@
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
-import { externalUrl } from '@/lib/external/urls';
 
 export default function BecomeADRepButton() {
+  const t = useTranslations('drepRegistration');
   return (
-    <Button variant="secondary" href={externalUrl('registerDrep')} external>
-      Register on GovTool
+    <Button variant="secondary" href="/dreps/register">
+      {t('title')}
     </Button>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 import { drepLinkPath } from '@/lib/profileTabs';
-import { externalUrl } from '@/lib/external/urls';
+import { useLocale, useTranslations } from 'next-intl';
 import React from 'react';
 import DrepInfoCard from '../atoms/DrepInfoCard';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
@@ -14,6 +14,8 @@ const DrepInfoCardRow = () => {
   } = useWallet();
   const { openModal } = useModals();
   const { requestSignIn } = useAuth();
+  const t = useTranslations('drepRegistration');
+  const locale = useLocale();
   const currentDelegation = useGetAdaHolderCurrentDelegationQuery(stakeKey);
 
   return (
@@ -22,11 +24,9 @@ const DrepInfoCardRow = () => {
         img={'/img/regImg.png'}
         title={'Registration'}
         action={{
-          label: isConnected ? 'Register on GovTool ↗' : 'Connect Wallet',
-          href: isConnected ? externalUrl('registerDrep') : '',
-          target: isConnected ? '_blank' : undefined,
+          label: t('title'),
+          href: `/${locale}/dreps/register`,
         }}
-        clicked={isConnected ? undefined : () => openModal(ModalType.LOGIN)}
         description={
           'Like stake pools, DRep registers their intention on chain via DRep Certificates.'
         }

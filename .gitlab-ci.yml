@@ -226,6 +226,7 @@ app-preview:
         --set image.tag=$CI_APPLICATION_TAG \
         --set-string claimMail.mode="$claim_mail_mode" \
         --set analytics.previewDelegationStakeEnabled="${PREVIEW_DELEGATION_STAKE_ENABLED:-false}" \
+        --set backend.govtoolBudgetArchiveEnabled=true \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
@@ -338,6 +339,7 @@ test_deploy_config:
     - sh ci/tests/chart-cardano-api.test.sh
     - sh ci/tests/chart-claim-mail.test.sh
     - sh ci/tests/chart-voting-center-wallet.test.sh
+    - sh ci/tests/chart-govtool-archive.test.sh
     - sh ci/tests/check-cardano-settings.test.sh
     - sh ci/tests/backup-exclusions.test.sh
     - sh ci/tests/ci-config-ipfs.test.sh

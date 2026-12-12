@@ -132,9 +132,7 @@
       "chooseBody": "Vergleichen Sie DReps nach Stimmgewicht, Aktivität und dem, was sie geschrieben haben.",
       "browse": "Alle DReps ansehen",
       "becomeTitle": "DRep werden",
-      "becomeBody": "Die Registrierung erfolgt auf GovTool. Kommen Sie danach hierher zurück, um Ihr Profil zu übernehmen.",
-      "register": "Auf GovTool registrieren",
-      "govtoolDisclosure": "Öffnet gov.tools im Mainnet in einem neuen Tab",
+      "becomeBody": "Registriere dich hier in wenigen Minuten. Danach kannst du dein Profil beanspruchen.",
       "actions": {
         "1": {
           "label": "Misstrauensantrag",
@@ -393,7 +391,7 @@
     "edit": "Profil bearbeiten",
     "write": "Notiz schreiben",
     "recent": "Neueste Aktivität",
-    "recentBody": "Die neuesten Stimmen, Notizen und Delegationen. Governance-Aktionen öffnen sich auf GovTool.",
+    "recentBody": "Die neuesten Stimmen, Notizen und Delegationen.",
     "noName": "Kein Name angegeben",
     "all": "Alle Aktivitäten ansehen",
     "loading": "Neueste Aktivität wird geladen…",
@@ -408,10 +406,9 @@
     "cipBody": "Der Vorschlag, der Cardanos On-Chain-Governance festgelegt hat, mit seiner Diskussion.",
     "longRead": "Ausführlicher Text · auf Englisch",
     "read": "Lesen",
-    "govTitle": "Auf GovTool",
-    "govBody": "Die Registrierung als DRep, Abstimmungen über Governance-Aktionen und die Diskussion von Vorschlägen finden auf GovTool statt.",
-    "govOpen": "GovTool öffnen ↗",
-    "govCaption": "Öffnet {site} ({network}) in einem neuen Tab"
+    "takePart": "Mitmachen",
+    "takePartBody": "Registriere dich als DRep oder stimme im Abstimmungszentrum über Governance-Aktionen ab.",
+    "openVotingCenter": "Abstimmungszentrum öffnen"
   },
   "walletSignIn": {
     "title": "Bei 1694.io anmelden",
@@ -526,6 +523,7 @@
     "notNow": "Nicht jetzt"
   },
   "ownership": {
+    "settings": "Profileinstellungen",
     "yourId": "Deine DRep-ID",
     "checking": "Es wird geprüft, ob deine Wallet diese DRep-ID kontrolliert…",
     "unavailableTitle": "Die Inhaberschaft konnte nicht geprüft werden",
@@ -554,10 +552,8 @@
     "notRegistered": {
       "title": "Diese Wallet ist nicht als DRep registriert",
       "lookup": "Zum Beanspruchen eines Profils wird die DRep-ID benötigt, die deine Wallet kontrolliert. Auf {network} wurde keine gefunden.",
-      "body": "Du kannst jetzt fortfahren und ein Profil ausfüllen, es aber erst veröffentlichen, wenn die Wallet als DRep registriert ist. Die Registrierung erfolgt auf GovTool.",
+      "body": "Du kannst jetzt ein Profil ausfüllen. Veröffentlichen kannst du es erst, wenn die Wallet als DRep registriert ist.",
       "continue": "Weiter",
-      "register": "Auf GovTool als DRep registrieren",
-      "external": "Öffnet GovTool in einem neuen Tab",
       "cancel": "Abbrechen"
     }
   },
@@ -1268,7 +1264,7 @@
       "govtool": "Aktionslinks zeigen zuerst die Seite auf 1694.io, dann GovTool. Wenn nur Platz für einen Link ist, öffnet er GovTool.",
       "adastat": "Aktionslinks zeigen zuerst die Seite auf 1694.io, dann AdaStat. Wenn nur Platz für einen Link ist, öffnet er AdaStat."
     },
-    "govToolHelp": "Abstimmungen, DRep-Registrierung und die Diskussion von Vorschlägen öffnen immer GovTool, unabhängig von deiner Auswahl.",
+    "govToolHelp": "Diskussionen zu Vorschlägen öffnen sich unabhängig von deiner Auswahl in GovTool.",
     "openGovTool": "GovTool öffnen",
     "theme": "Design",
     "themeHelp": "Dieselbe Einstellung wie bei der Design-Schaltfläche in der Kopfzeile.",
@@ -1447,12 +1443,6 @@
     "rationaleQuote": "„{text}“",
     "rationaleAndTally": "Begründung und Auszählung",
     "tableLabel": "Tabelle in der Begründung",
-    "govtool": {
-      "title": "Abgestimmt wird auf GovTool",
-      "body": "Über diese Aktion kann abgestimmt werden. DReps stimmen auf GovTool ab; 1694.io zeigt die Auszählung und nimmt keine Stimmen entgegen.",
-      "action": "Auf GovTool abstimmen",
-      "opens": "Öffnet {host} in einem neuen Tab"
-    },
     "addRationale": "Begründung hinzufügen",
     "whileDelegatedTo": "Während der Delegation an {name}",
     "rationaleBy": "vom DRep verfasst",
@@ -1480,7 +1470,19 @@
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "Dieser DRep hat über diese Aktion noch nicht abgestimmt. Die Abstimmung ist noch offen.",
-    "noVoteRecordedDetail": "Für diesen DRep ist bei dieser Aktion keine Stimme verzeichnet. Der Status ist unbekannt; die Abstimmung kann offen oder beendet sein."
+    "noVoteRecordedDetail": "Für diesen DRep ist bei dieser Aktion keine Stimme verzeichnet. Der Status ist unbekannt; die Abstimmung kann offen oder beendet sein.",
+    "votingCenter": {
+      "title": "Über diese Aktion abstimmen",
+      "voted": "Du hast bei dieser Aktion mit {choice} gestimmt",
+      "open": "Im Abstimmungszentrum öffnen",
+      "treasuryWithdrawals": "Entnahmen aus der Staatskasse",
+      "ineligible": {
+        "drep": "DReps stimmen nicht über {action} ab.",
+        "spo": "Stake-Pools stimmen nicht über {action} ab.",
+        "committee": "Ausschussmitglieder stimmen nicht über {action} ab."
+      },
+      "deciding": "Wer entscheidet: {bodies}."
+    }
   },
   "timeline": {
     "heading": "Zeitleiste",
@@ -1668,8 +1670,6 @@
     "emptyDetail": "Dieser Datensatz enthält keine berechtigten Governance-Aktionen. Aktionen, bei denen dieser DRep nicht abgestimmt hat, würden trotzdem aufgeführt."
   },
   "ownerRationale": {
-    "votingElsewhere": "Die Abstimmung erfolgt auf GovTool",
-    "govtool": "GovTool öffnen",
     "add": "Begründung hinzufügen",
     "status": "Transaktionsstatus anzeigen",
     "storageFailed": "Der Transaktionsstatus kann nicht gelesen werden. Lassen Sie diese Seite geöffnet und prüfen Sie die Transaktion, bevor Sie es erneut versuchen.",
@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "Datum nicht verfügbar · Epoche nicht verfügbar"
   },
   "proposalDetail": {
+    "archiveNotice": "Schreibgeschützt. Dieser Vorschlag und seine Diskussion stammen aus dem Cardano-Mainnet-Archiv 2025 von GovTool, nicht aus Preview.",
+    "archivePoll": "Endergebnis der archivierten Abstimmung",
+    "archiveCounts": "Ja: {yes, number} Stimmen. Nein: {no, number} Stimmen.",
+    "archiveNoPoll": "Im Archiv wurde keine Abstimmung veröffentlicht.",
     "home": "Startseite",
     "proposals": "Vorschläge",
     "offchain": "Off-Chain",
@@ -5571,5 +5575,51 @@
     "asOf": "Stand: <time>{date}</time> UTC",
     "networkTotal": "Live-Stake im Netzwerk",
     "mixedTotal": "Enthält „Immer enthalten“ aus dem Snapshot der Epoche {epoch}."
+  },
+  "drepRetirement": {
+    "registrationTitle": "DRep-Registrierung",
+    "registrationStatus": "Status",
+    "drepId": "DRep-ID",
+    "active": "Aktive Registrierung",
+    "inactive": "Inaktive Registrierung",
+    "about": "Über diese Einstellungen",
+    "aboutBody": "Nur die Wallet mit diesem DRep-Schlüssel kann die Rücktrittstransaktion signieren. Bereits abgegebene Stimmen bleiben auf der Blockchain.",
+    "title": "Profileinstellungen",
+    "profile": "DRep-Profil",
+    "loading": "Profileinstellungen werden geladen …",
+    "unavailable": "Profileinstellungen sind nicht verfügbar.",
+    "retry": "Erneut versuchen",
+    "ownerOnly": "Nur der Profilinhaber kann diese Einstellungen verwalten.",
+    "retiredTitle": "Zurückgetreten",
+    "retiredBody": "Sie können sich erneut als DRep registrieren.",
+    "register": "Erneut registrieren",
+    "updateTitle": "Profil aktualisieren",
+    "updateBody": "Bearbeiten Sie Ihr öffentliches DRep-Profil.",
+    "retireTitle": "Als DRep zurücktreten",
+    "retireBody": "Vertreten Sie Ihre Delegierenden nicht mehr auf der Blockchain.",
+    "viewStatus": "Rücktrittsstatus anzeigen",
+    "votes": "Bereits abgegebene Stimmen bleiben auf der Blockchain.",
+    "delegators": "Die Delegation bleibt bestehen, bis Delegierende eine andere Option wählen. Ihr Stake zählt aber nicht mehr zur Stimmkraft dieses DReps.",
+    "deposit": "Das Ledger erstattet Ihre DRep-Einlage mit der Rücktrittstransaktion.",
+    "fee": "Ihre Wallet trägt die Transaktionsgebühr.",
+    "label": "Geben Sie zur Bestätigung Ihre vollständige DRep-ID ein",
+    "mismatch": "Die Eingabe stimmt nicht mit Ihrer DRep-ID überein.",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "checkAgain": "Erneut prüfen",
+    "transaction": "Transaktions-ID: {hash}",
+    "state": {
+      "preparing": "Rücktritt wird vorbereitet …",
+      "waiting": "Warten auf Ihre Wallet …",
+      "sending": "Transaktion wird gesendet …",
+      "wrongKey": "Verbinden Sie die Wallet mit diesem DRep-Schlüssel im richtigen Netzwerk.",
+      "declined": "Sie haben die Transaktion in Ihrer Wallet abgelehnt.",
+      "signFailed": "Die Transaktion konnte nicht signiert werden.",
+      "prepareFailed": "Der Rücktritt konnte nicht vorbereitet werden. Versuchen Sie es erneut.",
+      "rejected": "Das Netzwerk hat die Transaktion nicht angenommen.",
+      "submitted": "Gesendet. Die Netzwerkbestätigung steht noch aus.",
+      "timedOut": "Nicht rechtzeitig bestätigt. Prüfen Sie erneut, statt eine weitere Transaktion zu senden.",
+      "retired": "Auf der Blockchain zurückgetreten. Das Ledger hat Ihre Einlage erstattet."
+    }
   }
 }

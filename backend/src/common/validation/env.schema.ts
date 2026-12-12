@@ -67,6 +67,7 @@ const envFields = z.looseObject({
   AUTH_NETWORK_ID: unsetIfEmpty(z.enum(['0', '1'])),
   AUTH_LOGIN_DOMAIN: unsetIfEmpty(z.string().min(1).max(200)),
   PDF_BASE_URL: url,
+  GOVTOOL_BUDGET_ARCHIVE_ENABLED: unsetIfEmpty(z.enum(['true', 'false'])),
   METRICS_BASE_URL: url,
   CARDANO_API_URL: z.url({ protocol: /^https?$/ }),
   CARDANO_API_PROJECT_ID: z.string().trim().min(1),

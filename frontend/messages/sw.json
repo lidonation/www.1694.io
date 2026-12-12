@@ -132,9 +132,7 @@
       "chooseBody": "Linganisha DReps kwa nguvu ya kura, shughuli na walichoandika.",
       "browse": "Tazama DReps wote",
       "becomeTitle": "Kuwa DRep",
-      "becomeBody": "Usajili hufanyika kwenye GovTool. Baada ya kujisajili, rudi hapa kudai wasifu wako.",
-      "register": "Jisajili kwenye GovTool",
-      "govtoolDisclosure": "Hufungua gov.tools ya mainnet kwenye kichupo kipya",
+      "becomeBody": "Jisajili hapa kwa dakika chache. Baada ya kujisajili, unaweza kudai wasifu wako.",
       "actions": {
         "1": {
           "label": "Hoja ya kutokuwa na imani",
@@ -393,7 +391,7 @@
     "edit": "Hariri wasifu wako",
     "write": "Andika dokezo",
     "recent": "Shughuli za hivi karibuni",
-    "recentBody": "Kura, madokezo na ukabidhi wa hivi karibuni. Hatua za utawala hufunguliwa kwenye GovTool.",
+    "recentBody": "Kura, maelezo na uwakilishi wa hivi karibuni.",
     "noName": "Hakuna jina lililotolewa",
     "all": "Tazama shughuli zote",
     "loading": "Inapakia shughuli za hivi karibuni…",
@@ -408,10 +406,9 @@
     "cipBody": "Pendekezo lililoweka utawala wa Cardano kwenye mnyororo, pamoja na majadiliano yake.",
     "longRead": "Makala ndefu · kwa Kiingereza",
     "read": "Soma",
-    "govTitle": "Kwenye GovTool",
-    "govBody": "Kujisajili kama DRep, kupiga kura kwenye hatua za utawala na majadiliano ya mapendekezo hufanyika kwenye GovTool.",
-    "govOpen": "Fungua GovTool ↗",
-    "govCaption": "Hufungua {site} kwenye {network} katika kichupo kipya"
+    "takePart": "Shiriki",
+    "takePartBody": "Jisajili kama DRep au piga kura kuhusu hatua za utawala katika Kituo cha Kupigia Kura.",
+    "openVotingCenter": "Fungua Kituo cha Kupigia Kura"
   },
   "walletSignIn": {
     "title": "Ingia kwenye 1694.io",
@@ -526,6 +523,7 @@
     "notNow": "Si sasa"
   },
   "ownership": {
+    "settings": "Mipangilio ya wasifu",
     "yourId": "Kitambulisho chako cha DRep",
     "checking": "Inakagua kama pochi yako inadhibiti kitambulisho hiki cha DRep…",
     "unavailableTitle": "Hatukuweza kukagua umiliki",
@@ -554,10 +552,8 @@
     "notRegistered": {
       "title": "Pochi hii haijasajiliwa kama DRep",
       "lookup": "Kudai wasifu kunahitaji kitambulisho cha DRep kinachodhibitiwa na pochi yako. Hatukupata kimoja kwenye {network}.",
-      "body": "Unaweza kuendelea na kujaza wasifu sasa, lakini hauwezi kuchapishwa mpaka pochi isajiliwe kama DRep. Usajili hufanyika kwenye GovTool.",
+      "body": "Unaweza kuendelea kujaza wasifu sasa, lakini hauwezi kuchapishwa hadi pochi isajiliwe kama DRep.",
       "continue": "Endelea",
-      "register": "Jisajili kama DRep kwenye GovTool",
-      "external": "Hufungua GovTool kwenye kichupo kipya",
       "cancel": "Ghairi"
     }
   },
@@ -1268,7 +1264,7 @@
       "govtool": "Viungo vya hatua huonyesha ukurasa wa 1694.io kwanza, kisha GovTool. Panapokuwa na nafasi ya kiungo kimoja tu, hufungua GovTool.",
       "adastat": "Viungo vya hatua huonyesha ukurasa wa 1694.io kwanza, kisha AdaStat. Panapokuwa na nafasi ya kiungo kimoja tu, hufungua AdaStat."
     },
-    "govToolHelp": "Upigaji kura, usajili wa DRep na majadiliano ya mapendekezo hufunguliwa kwenye GovTool kila mara, bila kujali chaguo lako.",
+    "govToolHelp": "Majadiliano ya mapendekezo hufunguka kwenye GovTool bila kujali chaguo lako.",
     "openGovTool": "Fungua GovTool",
     "theme": "Mandhari",
     "themeHelp": "Ni mpangilio uleule wa kitufe cha mandhari kwenye kichwa cha ukurasa.",
@@ -1447,12 +1443,6 @@
     "rationaleQuote": "“{text}”",
     "rationaleAndTally": "Sababu na hesabu ya kura",
     "tableLabel": "Jedwali ndani ya sababu",
-    "govtool": {
-      "title": "Upigaji kura hufanyika kwenye GovTool",
-      "body": "Hatua hii iko wazi kwa kupigiwa kura. DReps hupiga kura zao kwenye GovTool; 1694.io inaonyesha hesabu na haipokei kura.",
-      "action": "Piga kura kwenye GovTool",
-      "opens": "Hufungua {host} kwenye kichupo kipya"
-    },
     "addRationale": "Ongeza sababu",
     "whileDelegatedTo": "Wakati wa kukabidhi kwa {name}",
     "rationaleBy": "imeandikwa na DRep",
@@ -1480,7 +1470,19 @@
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "DRep huyu bado hajapiga kura kuhusu hatua hii. Upigaji kura bado uko wazi.",
-    "noVoteRecordedDetail": "Hakuna kura iliyorekodiwa ya DRep huyu kwa hatua hii. Hali yake haijulikani; upigaji kura huenda bado uko wazi au umefungwa."
+    "noVoteRecordedDetail": "Hakuna kura iliyorekodiwa ya DRep huyu kwa hatua hii. Hali yake haijulikani; upigaji kura huenda bado uko wazi au umefungwa.",
+    "votingCenter": {
+      "title": "Piga kura kuhusu hatua hii",
+      "voted": "Ulipiga kura ya {choice} kuhusu hatua hii",
+      "open": "Fungua katika Kituo cha Kupigia Kura",
+      "treasuryWithdrawals": "utoaji wa fedha kutoka hazina",
+      "ineligible": {
+        "drep": "Wawakilishi wa DRep hawapigi kura kuhusu {action}.",
+        "spo": "Mabwawa ya hisa hayapigi kura kuhusu {action}.",
+        "committee": "Wajumbe wa kamati hawapigi kura kuhusu {action}."
+      },
+      "deciding": "Wanaoamua: {bodies}."
+    }
   },
   "timeline": {
     "heading": "Mfuatano wa matukio",
@@ -1668,8 +1670,6 @@
     "emptyDetail": "Hakuna hatua za utawala zinazostahiki katika rekodi hii. Hatua zinazostahiki ambazo DRep huyu hajazipigia kura bado zingeorodheshwa."
   },
   "ownerRationale": {
-    "votingElsewhere": "Upigaji kura unafanyika kwenye GovTool",
-    "govtool": "Fungua GovTool",
     "add": "Ongeza sababu",
     "status": "Tazama hali ya muamala",
     "storageFailed": "Hali ya muamala haiwezi kusomwa. Acha ukurasa huu wazi na ukague muamala kabla ya kujaribu tena.",
@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "Tarehe haipatikani · Epoch haipatikani"
   },
   "proposalDetail": {
+    "archiveNotice": "Ya kusoma tu. Pendekezo hili na majadiliano yake yanatoka kwenye kumbukumbu ya GovTool ya mtandao mkuu wa Cardano ya 2025, si Preview.",
+    "archivePoll": "Matokeo ya mwisho ya kura iliyohifadhiwa",
+    "archiveCounts": "Ndiyo: kura {yes, number}. Hapana: kura {no, number}.",
+    "archiveNoPoll": "Hakuna kura iliyochapishwa kwenye kumbukumbu.",
     "home": "Mwanzo",
     "proposals": "Mapendekezo",
     "offchain": "Nje ya mnyororo",
@@ -5571,5 +5575,51 @@
     "asOf": "Kufikia <time>{date}</time> UTC",
     "networkTotal": "Dau la moja kwa moja la mtandao",
     "mixedTotal": "Inajumuisha “Jizuie kila wakati” kutoka kwenye picha ya enzi {epoch}."
+  },
+  "drepRetirement": {
+    "registrationTitle": "Usajili wa DRep",
+    "registrationStatus": "Hali",
+    "drepId": "Kitambulisho cha DRep",
+    "active": "Usajili unaotumika",
+    "inactive": "Usajili usiotumika",
+    "about": "Kuhusu mipangilio hii",
+    "aboutBody": "Pochi yenye ufunguo huu wa DRep pekee ndiyo inaweza kusaini muamala wa kujiuzulu. Kura zako zitabaki kwenye mnyororo.",
+    "title": "Mipangilio ya wasifu",
+    "profile": "Wasifu wa DRep",
+    "loading": "Inapakia mipangilio ya wasifu…",
+    "unavailable": "Mipangilio ya wasifu haipatikani.",
+    "retry": "Jaribu tena",
+    "ownerOnly": "Mwenye wasifu pekee anaweza kudhibiti mipangilio hii.",
+    "retiredTitle": "Umejiuzulu",
+    "retiredBody": "Unaweza kujiandikisha tena kuwa DRep.",
+    "register": "Jiandikishe tena",
+    "updateTitle": "Sasisha wasifu",
+    "updateBody": "Hariri maelezo ya umma ya wasifu wako wa DRep.",
+    "retireTitle": "Jiuzulu kama DRep",
+    "retireBody": "Acha kuwawakilisha waliokukabidhi kura kwenye mnyororo.",
+    "viewStatus": "Angalia hali ya kujiuzulu",
+    "votes": "Kura ulizopiga zinabaki kwenye mnyororo.",
+    "delegators": "Ugawaji wa kura unaendelea hadi waliokukabidhi wachague chaguo jingine, lakini hisa yao haihesabiwi tena katika nguvu ya kura ya DRep huyu.",
+    "deposit": "Leja inarudisha amana yako ya DRep katika muamala wa kujiuzulu.",
+    "fee": "Pochi yako inalipa ada ya muamala.",
+    "label": "Weka kitambulisho kamili cha DRep ili kuthibitisha",
+    "mismatch": "Ulichoweka hakilingani na kitambulisho chako cha DRep.",
+    "cancel": "Ghairi",
+    "close": "Funga",
+    "checkAgain": "Angalia tena",
+    "transaction": "Kitambulisho cha muamala: {hash}",
+    "state": {
+      "preparing": "Inaandaa kujiuzulu…",
+      "waiting": "Inasubiri pochi yako…",
+      "sending": "Inatuma muamala…",
+      "wrongKey": "Unganisha pochi yenye ufunguo wa DRep huyu kwenye mtandao huu.",
+      "declined": "Ulikataa muamala kwenye pochi yako.",
+      "signFailed": "Muamala haukuweza kusainiwa.",
+      "prepareFailed": "Haikuwezekana kuandaa kujiuzulu. Jaribu tena.",
+      "rejected": "Mtandao haukukubali muamala.",
+      "submitted": "Muamala umetumwa. Inasubiri uthibitisho wa mtandao.",
+      "timedOut": "Haujathibitishwa kwa wakati. Angalia tena badala ya kutuma muamala mwingine.",
+      "retired": "Umejiuzulu kwenye mnyororo. Leja imerudisha amana yako."
+    }
   }
 }

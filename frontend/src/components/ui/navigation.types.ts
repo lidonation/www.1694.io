@@ -132,6 +132,7 @@ export type ModalProps = {
   onOpenChange?: (open: boolean) => void;
   // Rendered as the dialog's only heading, an h2.
   title: string;
+  titleAccessory?: ReactNode;
   // Opens the modal; omit when the screen controls `open` itself.
   trigger?: ReactElement;
   children: ReactNode;

@@ -5,6 +5,10 @@ import { governanceActionDetailRecord } from '@/services/requests/governanceActi
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 import { updatePreferences, resetPreferences } from '@/lib/preferences/store';
+vi.mock('@/components/votingCenter/useVotingCenter', () => ({
+  useAccountBoundSession: () => ({ session: { data: null } }),
+}));
+
 vi.mock('@/constants/urls', async (original) => {
   const actual = await original<typeof import('@/constants/urls')>();
   return {

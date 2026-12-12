@@ -65,6 +65,8 @@ spec:
             {{- include "www-1694.databaseEnv" . | nindent 12 }}
             - name: DATABASE_URL
               value: "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@www-1694-cnpg-pooler:5432/$(DATABASE_NAME)"
+            - name: GOVTOOL_BUDGET_ARCHIVE_ENABLED
+              value: {{ .Values.backend.govtoolBudgetArchiveEnabled | quote }}
             - name: VOTING_CENTER_SURVEY_PUBLISH_ENABLED
               value: {{ .Values.backend.votingCenterSurveyPublishEnabled | quote }}
             {{- with .Values.backend.votingCenterWalletSecret }}

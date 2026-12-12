@@ -6,6 +6,7 @@ const path = `${list}/${fixture.record.id}`;
 describe('governance action detail (#419)', () => {
   beforeEach(() => {
     cy.intercept('**/auth/session', { statusCode: 401, body: {} });
+    cy.intercept('**/auth/governance/session', { statusCode: 401, body: {} });
     cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
     cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
   });
@@ -24,15 +25,14 @@ describe('governance action detail (#419)', () => {
         doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
       ).to.contain(path);
       expect(doc.querySelector('[data-action-main]')?.textContent)
-        .to.contain('Voting happens on GovTool')
-        .and.contain('Votes cast')
+        .to.contain('Votes cast')
         .and.contain('1 did not vote')
         .and.contain('4 epochs left');
-      const link = doc.querySelector('[data-action-main] a[target="_blank"]');
-      expect(link?.getAttribute('href')).to.match(
-        /^https:\/\/(preview\.)?gov.tools\//,
-      );
-      expect(link?.textContent).to.contain('Vote on GovTool');
+      expect(
+        doc.querySelector(
+          '[data-voting-center-cta], [data-voting-center-notice]',
+        ),
+      ).to.equal(null);
     });
   });
   for (const width of [375, 768, 1024, 1280, 1536])
@@ -80,23 +80,20 @@ describe('governance action detail (#419)', () => {
         cy.get('main nav').filter(':visible').contains('a', 'On chain').click();
         cy.location('pathname').should('equal', list);
       });
-  for (const preference of ['1694', 'govtool', 'adastat'])
-    it(`GovTool voting ignores ${preference} view preference`, () => {
-      cy.visit(path, {
-        onBeforeLoad(win) {
-          win.localStorage.setItem(
-            '1694.preferences',
-            JSON.stringify({ v: 1, governanceActionView: preference }),
-          );
-        },
-      });
-      cy.contains('Voting happens on GovTool').should('be.visible');
-      cy.contains('a', 'Vote on GovTool').should(
-        'have.attr',
-        'target',
-        '_blank',
-      );
+  it('does not send anonymous visitors to vote even with the GovTool view preference', () => {
+    cy.visit(path, {
+      onBeforeLoad(win) {
+        win.localStorage.setItem(
+          '1694.preferences',
+          JSON.stringify({ v: 1, governanceActionView: 'govtool' }),
+        );
+      },
     });
+    cy.get('[data-action-main]').should('contain.text', 'Votes cast');
+    cy.get('[data-voting-center-cta], [data-voting-center-notice]').should(
+      'not.exist',
+    );
+  });
 });
 
 describe('governance action preference activation (#424)', () => {
@@ -164,7 +161,7 @@ describe('governance action preference activation (#424)', () => {
           .and('contain', 'Open on GovTool')
           .and('have.attr', 'target', '_blank');
         cy.get('[data-action-head-links]').should('not.contain', 'AdaStat');
-        cy.contains('a', 'Vote on GovTool').should('be.visible');
+        cy.get('[data-voting-center-cta]').should('not.exist');
         cy.document().then((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
         );

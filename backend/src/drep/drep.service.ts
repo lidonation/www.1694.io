@@ -1,3 +1,4 @@
+import { readDrepRetirement } from './drep-retirement';
 import { liveStakeFor, loadLiveStake } from '../governance/gateway-live-stake';
 import {
   formatLovelaceAsAda,
@@ -396,6 +397,10 @@ export class DrepService {
       console.error(error);
       throw new HttpException(error, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+  }
+
+  getRetirementDetails(voterId: string) {
+    return readDrepRetirement(this.blockfrostService, voterId);
   }
 
   async isDrepRegistered(voterId: string) {

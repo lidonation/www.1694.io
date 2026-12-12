@@ -132,9 +132,7 @@
       "chooseBody": "按投票权、活跃度和所写内容比较 DRep。",
       "browse": "浏览全部 DRep",
       "becomeTitle": "成为 DRep",
-      "becomeBody": "注册在 GovTool 上进行。注册后，请回到这里认领你的档案。",
-      "register": "在 GovTool 上注册",
-      "govtoolDisclosure": "在新标签页中打开主网的 gov.tools",
+      "becomeBody": "几分钟即可在此注册。注册后即可认领个人资料。",
       "actions": {
         "1": {
           "label": "不信任动议",
@@ -393,7 +391,7 @@
     "edit": "编辑档案",
     "write": "写笔记",
     "recent": "最新动态",
-    "recentBody": "最新的投票、笔记和委托。治理行动在 GovTool 上打开。",
+    "recentBody": "最新的投票、笔记和委托。",
     "noName": "未提供名称",
     "all": "查看全部动态",
     "loading": "正在加载最新动态…",
@@ -408,10 +406,9 @@
     "cipBody": "确立 Cardano 链上治理的提案及其讨论。",
     "longRead": "长文 · 英文",
     "read": "阅读",
-    "govTitle": "在 GovTool 上",
-    "govBody": "注册成为 DRep、对治理行动投票以及提案讨论都在 GovTool 上进行。",
-    "govOpen": "打开 GovTool ↗",
-    "govCaption": "在新标签页中打开 {network} 上的 {site}"
+    "takePart": "参与治理",
+    "takePartBody": "注册成为 DRep，或在投票中心就治理行动投票。",
+    "openVotingCenter": "打开投票中心"
   },
   "walletSignIn": {
     "title": "登录 1694.io",
@@ -526,6 +523,7 @@
     "notNow": "暂时不要"
   },
   "ownership": {
+    "settings": "个人资料设置",
     "yourId": "你的 DRep ID",
     "checking": "正在检查你的钱包是否控制此 DRep ID…",
     "unavailableTitle": "无法检查所有权",
@@ -554,10 +552,8 @@
     "notRegistered": {
       "title": "此钱包尚未注册为 DRep",
       "lookup": "认领个人资料需要钱包所控制的 DRep ID。我们未在 {network} 上找到该 ID。",
-      "body": "你现在可以继续填写个人资料，但必须先将钱包注册为 DRep 才能发布。注册在 GovTool 上进行。",
+      "body": "你可以继续填写个人资料，但必须先将钱包注册为 DRep 才能发布。",
       "continue": "继续",
-      "register": "在 GovTool 上注册为 DRep",
-      "external": "在新标签页中打开 GovTool",
       "cancel": "取消"
     }
   },
@@ -1268,7 +1264,7 @@
       "govtool": "行动链接先显示1694.io页面，再显示GovTool。如果只能容纳一个链接，则打开GovTool。",
       "adastat": "行动链接先显示1694.io页面，再显示AdaStat。如果只能容纳一个链接，则打开AdaStat。"
     },
-    "govToolHelp": "无论你选择什么，投票、DRep注册和提案讨论始终在GovTool上打开。",
+    "govToolHelp": "无论如何设置，提案讨论都会在 GovTool 中打开。",
     "openGovTool": "打开GovTool",
     "theme": "主题",
     "themeHelp": "与页眉中的主题按钮使用同一设置。",
@@ -1447,12 +1443,6 @@
     "rationaleQuote": "“{text}”",
     "rationaleAndTally": "理由与计票",
     "tableLabel": "理由中的表格",
-    "govtool": {
-      "title": "投票在 GovTool 上进行",
-      "body": "此提案正在开放投票。DRep 在 GovTool 上投票；1694.io 展示计票，不接收投票。",
-      "action": "在 GovTool 上投票",
-      "opens": "在新标签页中打开 {host}"
-    },
     "addRationale": "添加理由",
     "whileDelegatedTo": "委托给 {name} 期间",
     "rationaleBy": "由 DRep 撰写",
@@ -1480,7 +1470,19 @@
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "此DRep尚未对该行动投票。投票仍在进行中。",
-    "noVoteRecordedDetail": "未记录到此DRep对该行动的投票。行动状态未知，投票可能仍开放，也可能已结束。"
+    "noVoteRecordedDetail": "未记录到此DRep对该行动的投票。行动状态未知，投票可能仍开放，也可能已结束。",
+    "votingCenter": {
+      "title": "为此行动投票",
+      "voted": "你已对此行动投了「{choice}」",
+      "open": "在投票中心打开",
+      "treasuryWithdrawals": "国库提款",
+      "ineligible": {
+        "drep": "DRep 不参与「{action}」投票。",
+        "spo": "权益池不参与「{action}」投票。",
+        "committee": "委员会成员不参与「{action}」投票。"
+      },
+      "deciding": "由以下投票主体决定：{bodies}。"
+    }
   },
   "timeline": {
     "heading": "时间线",
@@ -1668,8 +1670,6 @@
     "emptyDetail": "此记录中没有符合资格的治理行动。若存在此DRep尚未投票的符合资格行动，它们仍会显示在列表中。"
   },
   "ownerRationale": {
-    "votingElsewhere": "投票在 GovTool 上进行",
-    "govtool": "打开 GovTool",
     "add": "添加理由",
     "status": "查看交易状态",
     "storageFailed": "无法读取交易状态。请保持此页面打开，并先检查交易，再重试。",
@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "日期不可用 · 纪元不可用"
   },
   "proposalDetail": {
+    "archiveNotice": "只读。此提案及其讨论来自 GovTool 的 2025 年 Cardano 主网档案，而非 Preview 测试网。",
+    "archivePoll": "历史投票最终结果",
+    "archiveCounts": "赞成：{yes, number} 票。反对：{no, number} 票。",
+    "archiveNoPoll": "档案中没有发布投票结果。",
     "home": "首页",
     "proposals": "提案",
     "offchain": "链下",
@@ -5571,5 +5575,51 @@
     "asOf": "截至 <time>{date}</time> UTC",
     "networkTotal": "全网实时质押",
     "mixedTotal": "包含纪元 {epoch} 快照中的“始终弃权”质押。"
+  },
+  "drepRetirement": {
+    "registrationTitle": "DRep 注册",
+    "registrationStatus": "状态",
+    "drepId": "DRep 标识符",
+    "active": "注册有效",
+    "inactive": "注册不活跃",
+    "about": "关于这些设置",
+    "aboutBody": "只有持有此 DRep 密钥的钱包才能签署退出交易。退出不会从链上删除已投出的票。",
+    "title": "个人资料设置",
+    "profile": "DRep 个人资料",
+    "loading": "正在加载个人资料设置…",
+    "unavailable": "个人资料设置不可用。",
+    "retry": "重试",
+    "ownerOnly": "只有资料所有者可以管理这些设置。",
+    "retiredTitle": "已退出",
+    "retiredBody": "你可以重新注册成为 DRep。",
+    "register": "重新注册",
+    "updateTitle": "更新个人资料",
+    "updateBody": "编辑公开的 DRep 个人资料。",
+    "retireTitle": "退出 DRep 角色",
+    "retireBody": "不再在链上代表委托人。",
+    "viewStatus": "查看退出状态",
+    "votes": "已投出的票会保留在链上。",
+    "delegators": "委托关系会保留到委托人选择其他选项为止，但其权益不再计入这个 DRep 的投票权。",
+    "deposit": "账本会在退出交易中退还 DRep 押金。",
+    "fee": "你的钱包将支付交易手续费。",
+    "label": "输入完整的 DRep ID 以确认",
+    "mismatch": "输入内容与 DRep ID 不匹配。",
+    "cancel": "取消",
+    "close": "关闭",
+    "checkAgain": "再次检查",
+    "transaction": "交易 ID：{hash}",
+    "state": {
+      "preparing": "正在准备退出…",
+      "waiting": "正在等待钱包响应…",
+      "sending": "正在发送交易…",
+      "wrongKey": "请在此网络上连接持有该 DRep 密钥的钱包。",
+      "declined": "你已在钱包中拒绝此交易。",
+      "signFailed": "无法签署交易。",
+      "prepareFailed": "无法准备退出交易。请重试。",
+      "rejected": "网络未接受此交易。",
+      "submitted": "交易已提交，正在等待网络确认。",
+      "timedOut": "未能及时确认。请再次检查，不要另发交易。",
+      "retired": "已在链上退出。账本已退还押金。"
+    }
   }
 }

@@ -13,10 +13,9 @@ import { onSessionEnded, sessionGeneration } from '@/auth/sessionState';
 import { useAuth } from '@/context/authContext';
 import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
-import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { ExplorerLink, ExternalLink } from '@/components/ui/ExternalLink';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { RationalePreview } from '@/components/governance/VoteRationale';
 import { ProfileHostingView } from '@/components/profile/ProfileHostingView';
 import { ProfileHosting } from '@/lib/profileHosting';
@@ -59,13 +58,14 @@ import { AuthMethod } from '../../../types/auth';
 
 export function VotesOwnerBand({ drepId }: { drepId: string }) {
   const { isOwner } = useProfileOwnership(drepId);
-  const { link } = useExternalLinks();
-  const t = useTranslations('ownerRationale');
+  const t = useTranslations('homePanels');
   if (!isOwner) return null;
   return (
     <div className="border-border-subtle bg-surface-sunken rounded-large flex flex-wrap items-center justify-between gap-3 border p-4">
-      <p className="type-body-strong">{t('votingElsewhere')}</p>
-      <ExternalLink handoff={link('govtoolHome')} label={t('govtool')} />
+      <p className="type-body-strong">{t('takePart')}</p>
+      <Button variant="secondary" href="/voting-center">
+        {t('openVotingCenter')}
+      </Button>
     </div>
   );
 }

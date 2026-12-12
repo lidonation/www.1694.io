@@ -132,9 +132,7 @@
       "chooseBody": "So sánh các DRep theo quyền biểu quyết, hoạt động và những gì họ đã viết.",
       "browse": "Xem tất cả DRep",
       "becomeTitle": "Trở thành DRep",
-      "becomeBody": "Việc đăng ký diễn ra trên GovTool. Sau khi đăng ký, hãy quay lại đây để xác nhận quyền quản lý hồ sơ của bạn.",
-      "register": "Đăng ký trên GovTool",
-      "govtoolDisclosure": "Mở gov.tools trên mainnet trong thẻ mới",
+      "becomeBody": "Đăng ký ngay tại đây trong vài phút. Sau khi đăng ký, bạn có thể xác nhận quyền sở hữu hồ sơ.",
       "actions": {
         "1": {
           "label": "Kiến nghị bất tín nhiệm",
@@ -393,7 +391,7 @@
     "edit": "Chỉnh sửa hồ sơ",
     "write": "Viết ghi chú",
     "recent": "Hoạt động gần đây",
-    "recentBody": "Các phiếu bầu, ghi chú và ủy quyền mới nhất. Hành động quản trị mở trên GovTool.",
+    "recentBody": "Các phiếu bầu, ghi chú và lượt ủy quyền mới nhất.",
     "noName": "Chưa có tên",
     "all": "Xem tất cả hoạt động",
     "loading": "Đang tải hoạt động gần đây…",
@@ -408,10 +406,9 @@
     "cipBody": "Đề xuất đặt nền tảng cho quản trị trên chuỗi của Cardano, kèm phần thảo luận.",
     "longRead": "Bài dài · bằng tiếng Anh",
     "read": "Đọc",
-    "govTitle": "Trên GovTool",
-    "govBody": "Đăng ký làm DRep, bỏ phiếu cho hành động quản trị và thảo luận đề xuất diễn ra trên GovTool.",
-    "govOpen": "Mở GovTool ↗",
-    "govCaption": "Mở {site} trên {network} trong thẻ mới"
+    "takePart": "Tham gia",
+    "takePartBody": "Đăng ký làm DRep hoặc bỏ phiếu cho các hành động quản trị tại Trung tâm bỏ phiếu.",
+    "openVotingCenter": "Mở Trung tâm bỏ phiếu"
   },
   "walletSignIn": {
     "title": "Đăng nhập vào 1694.io",
@@ -526,6 +523,7 @@
     "notNow": "Để sau"
   },
   "ownership": {
+    "settings": "Cài đặt hồ sơ",
     "yourId": "ID DRep của bạn",
     "checking": "Đang kiểm tra xem ví có kiểm soát ID DRep này không…",
     "unavailableTitle": "Không thể kiểm tra quyền sở hữu",
@@ -554,10 +552,8 @@
     "notRegistered": {
       "title": "Ví này chưa đăng ký làm DRep",
       "lookup": "Để nhận quyền quản lý hồ sơ, cần ID DRep do ví của bạn kiểm soát. Chúng tôi không tìm thấy ID nào trên {network}.",
-      "body": "Bạn có thể tiếp tục điền hồ sơ ngay, nhưng chưa thể đăng cho đến khi ví được đăng ký làm DRep. Việc đăng ký thực hiện trên GovTool.",
+      "body": "Bạn có thể tiếp tục điền thông tin hồ sơ ngay bây giờ, nhưng chỉ có thể công bố sau khi ví được đăng ký làm DRep.",
       "continue": "Tiếp tục",
-      "register": "Đăng ký làm DRep trên GovTool",
-      "external": "Mở GovTool trong thẻ mới",
       "cancel": "Hủy"
     }
   },
@@ -1268,7 +1264,7 @@
       "govtool": "Các liên kết hành động hiển thị trang 1694.io trước, rồi đến GovTool. Khi chỉ có chỗ cho một liên kết, liên kết đó mở GovTool.",
       "adastat": "Các liên kết hành động hiển thị trang 1694.io trước, rồi đến AdaStat. Khi chỉ có chỗ cho một liên kết, liên kết đó mở AdaStat."
     },
-    "govToolHelp": "Bỏ phiếu, đăng ký DRep và thảo luận đề xuất luôn mở trên GovTool, bất kể lựa chọn của bạn.",
+    "govToolHelp": "Thảo luận về đề xuất sẽ mở trên GovTool dù bạn chọn tùy chọn nào.",
     "openGovTool": "Mở GovTool",
     "theme": "Giao diện",
     "themeHelp": "Cùng một cài đặt với nút giao diện ở đầu trang.",
@@ -1447,12 +1443,6 @@
     "rationaleQuote": "“{text}”",
     "rationaleAndTally": "Lý do và kết quả kiểm phiếu",
     "tableLabel": "Bảng trong phần lý do",
-    "govtool": {
-      "title": "Việc bỏ phiếu diễn ra trên GovTool",
-      "body": "Hành động này đang mở bỏ phiếu. Các DRep bỏ phiếu trên GovTool; 1694.io hiển thị kết quả kiểm phiếu và không nhận phiếu bầu.",
-      "action": "Bỏ phiếu trên GovTool",
-      "opens": "Mở {host} trong thẻ mới"
-    },
     "addRationale": "Thêm lý do",
     "whileDelegatedTo": "Trong thời gian ủy quyền cho {name}",
     "rationaleBy": "do DRep viết",
@@ -1480,7 +1470,19 @@
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "DRep này chưa bỏ phiếu cho hành động này. Cuộc bỏ phiếu vẫn đang mở.",
-    "noVoteRecordedDetail": "Không có phiếu biểu quyết nào được ghi nhận cho DRep này về hành động này. Trạng thái chưa rõ; việc biểu quyết có thể còn mở hoặc đã kết thúc."
+    "noVoteRecordedDetail": "Không có phiếu biểu quyết nào được ghi nhận cho DRep này về hành động này. Trạng thái chưa rõ; việc biểu quyết có thể còn mở hoặc đã kết thúc.",
+    "votingCenter": {
+      "title": "Bỏ phiếu cho hành động này",
+      "voted": "Bạn đã bỏ phiếu {choice} cho hành động này",
+      "open": "Mở trong Trung tâm bỏ phiếu",
+      "treasuryWithdrawals": "rút tiền từ kho bạc",
+      "ineligible": {
+        "drep": "Các DRep không bỏ phiếu cho {action}.",
+        "spo": "Các nhóm cổ phần không bỏ phiếu cho {action}.",
+        "committee": "Các thành viên ủy ban không bỏ phiếu cho {action}."
+      },
+      "deciding": "Bên quyết định: {bodies}."
+    }
   },
   "timeline": {
     "heading": "Dòng thời gian",
@@ -1668,8 +1670,6 @@
     "emptyDetail": "Hồ sơ này không có hành động quản trị đủ điều kiện. Các hành động đủ điều kiện mà DRep này chưa biểu quyết vẫn sẽ được liệt kê."
   },
   "ownerRationale": {
-    "votingElsewhere": "Việc bỏ phiếu diễn ra trên GovTool",
-    "govtool": "Mở GovTool",
     "add": "Thêm lý do",
     "status": "Xem trạng thái giao dịch",
     "storageFailed": "Không thể đọc trạng thái giao dịch. Hãy để trang này mở và kiểm tra giao dịch trước khi thử lại.",
@@ -2844,6 +2844,10 @@
     "undatedNoEpoch": "Không có ngày · Không có epoch"
   },
   "proposalDetail": {
+    "archiveNotice": "Chỉ đọc. Đề xuất này và phần thảo luận đến từ kho lưu trữ Cardano mainnet năm 2025 của GovTool, không phải Preview.",
+    "archivePoll": "Kết quả cuối cùng của cuộc thăm dò đã lưu trữ",
+    "archiveCounts": "Có: {yes, number} phiếu. Không: {no, number} phiếu.",
+    "archiveNoPoll": "Không có cuộc thăm dò nào được công bố trong kho lưu trữ.",
     "home": "Trang chủ",
     "proposals": "Đề xuất",
     "offchain": "Ngoài chuỗi",
@@ -5571,5 +5575,51 @@
     "asOf": "Tính đến <time>{date}</time> UTC",
     "networkTotal": "Stake trực tiếp của mạng",
     "mixedTotal": "Bao gồm “Luôn bỏ phiếu trắng” từ ảnh chụp kỷ nguyên {epoch}."
+  },
+  "drepRetirement": {
+    "registrationTitle": "Đăng ký DRep",
+    "registrationStatus": "Trạng thái",
+    "drepId": "ID DRep",
+    "active": "Đăng ký đang hoạt động",
+    "inactive": "Đăng ký không hoạt động",
+    "about": "Về các cài đặt này",
+    "aboutBody": "Chỉ ví giữ khóa DRep này mới có thể ký giao dịch thôi vai trò. Các phiếu đã bỏ không bị xóa khỏi chuỗi.",
+    "title": "Cài đặt hồ sơ",
+    "profile": "Hồ sơ DRep",
+    "loading": "Đang tải cài đặt hồ sơ…",
+    "unavailable": "Không thể tải cài đặt hồ sơ.",
+    "retry": "Thử lại",
+    "ownerOnly": "Chỉ chủ sở hữu hồ sơ mới có thể quản lý các cài đặt này.",
+    "retiredTitle": "Đã thôi vai trò",
+    "retiredBody": "Bạn có thể đăng ký lại làm DRep.",
+    "register": "Đăng ký lại",
+    "updateTitle": "Cập nhật hồ sơ",
+    "updateBody": "Chỉnh sửa thông tin công khai trong hồ sơ DRep.",
+    "retireTitle": "Thôi vai trò DRep",
+    "retireBody": "Ngừng đại diện cho người ủy quyền trên chuỗi.",
+    "viewStatus": "Xem trạng thái thôi vai trò",
+    "votes": "Các phiếu đã bỏ vẫn được lưu trên chuỗi.",
+    "delegators": "Người ủy quyền vẫn ủy quyền cho DRep này cho đến khi chọn phương án khác, nhưng cổ phần của họ không còn được tính vào quyền biểu quyết của DRep này.",
+    "deposit": "Sổ cái hoàn trả tiền đặt cọc DRep trong giao dịch thôi vai trò.",
+    "fee": "Ví của bạn thanh toán phí giao dịch.",
+    "label": "Nhập đầy đủ ID DRep để xác nhận",
+    "mismatch": "Nội dung đã nhập không khớp với ID DRep.",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "checkAgain": "Kiểm tra lại",
+    "transaction": "ID giao dịch: {hash}",
+    "state": {
+      "preparing": "Đang chuẩn bị giao dịch thôi vai trò…",
+      "waiting": "Đang chờ ví của bạn…",
+      "sending": "Đang gửi giao dịch…",
+      "wrongKey": "Kết nối ví giữ khóa DRep này trên đúng mạng.",
+      "declined": "Bạn đã từ chối giao dịch trong ví.",
+      "signFailed": "Không thể ký giao dịch.",
+      "prepareFailed": "Không thể chuẩn bị giao dịch thôi vai trò. Hãy thử lại.",
+      "rejected": "Mạng không chấp nhận giao dịch.",
+      "submitted": "Đã gửi giao dịch. Đang chờ mạng xác nhận.",
+      "timedOut": "Không được xác nhận kịp thời. Hãy kiểm tra lại thay vì gửi giao dịch khác.",
+      "retired": "Đã thôi vai trò trên chuỗi. Sổ cái đã hoàn trả tiền đặt cọc."
+    }
   }
 }

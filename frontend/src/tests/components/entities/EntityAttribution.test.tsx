@@ -13,6 +13,10 @@ import action from '../../../../cypress/fixtures/governance-action-route.json';
 import { envelope } from '@/dev/fixtures/proposalDetail';
 import { renderUi, expectNoAxeViolations } from '../ui/helpers';
 
+vi.mock('@/components/votingCenter/useVotingCenter', () => ({
+  useAccountBoundSession: () => ({ session: { data: null } }),
+}));
+
 vi.mock('@/navigation', async (original) => ({
   ...(await original<typeof import('@/navigation')>()),
   useRouter: () => ({ refresh: vi.fn() }),
