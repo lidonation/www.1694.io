@@ -51,6 +51,16 @@ beforeEach(() => {
   // Center notices unless a spec says otherwise.
   cy.intercept('GET', `${backend}/donor-names/mine`, []);
   cy.intercept('GET', `${backend}/dreps/my-claimed-profiles`, []);
+  // A DRep wallet without a claim fetches its claim challenge up front (#405).
+  cy.intercept('POST', `${backend}/dreps/claim-challenge`, (request) => {
+    request.reply({
+      challengeId: '7f0c2a52-4d55-4b8e-9d0e-0c5b8f6f2a11',
+      drepId: request.body.drepId,
+      message: 'fixture claim challenge',
+      auxiliaryData: 'a0',
+      expiresAt: '2099-01-01T00:00:00.000Z',
+    });
+  });
   cy.intercept('GET', `${backend}/entity-review/queues`, {
     statusCode: 404,
     body: {},
