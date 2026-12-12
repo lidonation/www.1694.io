@@ -23,9 +23,9 @@ import {
 
 const DIRECTORY_READ_TIMEOUT_MS = 3_000;
 
-/** The 400 for a list view the gateway's voting-power pages cannot serve. */
+// Numbered browsing supports descending voting power and both live-stake orders.
 export const DIRECTORY_NEEDS_SEARCH =
-  'Sort by voting power, highest first, or search to use other sorts, match ranking or the campaign filter.';
+  'Sort by voting power, highest first, or live stake in either direction. Search to use other sorts, match ranking or the campaign filter.';
 
 const directoryUnavailable = () =>
   new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
@@ -179,6 +179,7 @@ export async function loadGatewayDirectoryRows(
     keyForId,
     pinnedFreshness,
     hits,
+    liveStake: new Map(page?.rows.map((row) => [row.drep_id, row.live_stake])),
     searchTotal: found?.total,
     pagination: page?.pagination,
     localIds,

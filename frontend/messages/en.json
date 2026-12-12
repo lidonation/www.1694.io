@@ -1432,7 +1432,7 @@
     "provenanceTitle": "Where this comes from",
     "provenance": "IDs, status and figures come from the chain. The DRep supplied the name, statements and links.",
     "votingPowerDefinition": "The stake delegated to the DRep as counted at the last epoch boundary.",
-    "liveStakeDefinition": "The stake delegated to the DRep now.",
+    "liveStakeDefinition": "Stake delegated to the DRep at the last successful refresh. Changes compare against the last stored live figure from the previous epoch.",
     "delegatorsDefinition": "The number of stake addresses currently delegating to this DRep.",
     "participationDefinition": "Closed governance actions voted on out of those that closed while this DRep was registered.",
     "definitionLabel": "About {figure}",
@@ -5566,5 +5566,10 @@
       "depositReady": "The deposit is available.",
       "reviewReady": "The transaction is ready to review."
     }
+  },
+  "liveStakeObservation": {
+    "asOf": "As of <time>{date}</time> UTC",
+    "networkTotal": "Network live stake",
+    "mixedTotal": "Includes “Always Abstain” from the epoch {epoch} snapshot."
   }
 }

@@ -1064,7 +1064,7 @@
     "provenanceTitle": "Nguồn thông tin",
     "provenance": "ID, trạng thái và số liệu lấy từ chuỗi. DRep cung cấp tên, tuyên bố và liên kết.",
     "votingPowerDefinition": "Stake được ủy quyền cho DRep, tính tại ranh giới epoch gần nhất.",
-    "liveStakeDefinition": "Stake hiện được ủy quyền cho DRep.",
+    "liveStakeDefinition": "Stake được ủy quyền cho DRep tại lần cập nhật thành công gần nhất. Mức thay đổi được so với giá trị trực tiếp cuối cùng đã lưu ở kỷ nguyên trước.",
     "delegatorsDefinition": "Số địa chỉ stake hiện đang ủy quyền cho DRep này.",
     "participationDefinition": "Số hành động quản trị đã kết thúc mà DRep đã bỏ phiếu trên tổng số hành động kết thúc khi DRep này còn đăng ký.",
     "definitionLabel": "Về {figure}",
@@ -5566,5 +5566,10 @@
       "depositReady": "Đã đọc được tiền đặt cọc.",
       "reviewReady": "Giao dịch đã sẵn sàng để xem lại."
     }
+  },
+  "liveStakeObservation": {
+    "asOf": "Tính đến <time>{date}</time> UTC",
+    "networkTotal": "Stake trực tiếp của mạng",
+    "mixedTotal": "Bao gồm “Luôn bỏ phiếu trắng” từ ảnh chụp kỷ nguyên {epoch}."
   }
 }

@@ -1,4 +1,5 @@
 'use client';
+import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { AdaAmount } from '@/components/formatting/Values';
 
 import { useLocale, useTranslations } from 'next-intl';
@@ -61,6 +62,7 @@ function Figure({
   value,
   total,
   previous,
+  asOf,
   ada,
   href,
 }: {
@@ -69,6 +71,7 @@ function Figure({
   value: unknown;
   total?: unknown;
   previous?: unknown;
+  asOf?: string | null;
   ada?: boolean;
   href?: string;
 }) {
@@ -135,6 +138,7 @@ function Figure({
         ) : (
           <span className="type-title-sm">{amountText}</span>
         )}
+        <LiveStakeObservation asOf={asOf} />
         {shareText !== null && (
           <span className="type-caption text-text-secondary">
             {t('share', { percent: shareText })}
@@ -182,6 +186,7 @@ export function ProfileFigures({
         label={states('liveStake')}
         definition={t('liveStakeDefinition')}
         value={drep.live_stake}
+        asOf={drep.live_stake_as_of}
         previous={metrics?.previous_epoch?.live_stake}
         ada
       />

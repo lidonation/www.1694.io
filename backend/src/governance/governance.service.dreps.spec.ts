@@ -217,10 +217,7 @@ describe('GovernanceService DRep list', () => {
       'drep_always_no_confidence',
       B_ID,
     ]);
-    for (const [sort, order] of [
-      ['live_stake', 'desc'],
-      ['voting_power', 'asc'],
-    ])
+    for (const [sort, order] of [['voting_power', 'asc']])
       await expect(
         service.getAllDReps('', 1, 24, sort, order),
       ).rejects.toBeInstanceOf(BadRequestException);

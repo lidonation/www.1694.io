@@ -1,5 +1,6 @@
 'use client';
 import '../directory/directory-results.css';
+import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
 import { drepLinkPath } from '@/lib/profileTabs';
 import {
@@ -76,6 +77,7 @@ export type DirectoryDRep = {
   retired?: boolean;
   voting_power?: number | string | null;
   live_stake?: number | string | null;
+  live_stake_as_of?: string | null;
   delegation_vote_count?: number | string | null;
   governance_vote_count?: number | string | null;
   metadata?: { json_metadata?: { body?: { image?: { contentUrl?: string } } } };
@@ -154,6 +156,7 @@ function StakeFigure({ drep }: { drep: DirectoryDRep }) {
   return (
     <div>
       <AdaFigure value={drep.live_stake} />
+      <LiveStakeObservation asOf={drep.live_stake_as_of} />
       {change !== null && (
         <div
           className={cx(
@@ -416,8 +419,7 @@ export default function DRepsTable(props: DRepsTableProps) {
     cell,
     mono: true,
     align: 'end',
-    // Without a search the list keeps the gateway's voting-power order.
-    sortable: hasDirectorySearch(query),
+    sortable: key === 'live_stake' || hasDirectorySearch(query),
     sortFromDesktop: true,
     className,
   });

@@ -280,7 +280,7 @@ describe('sort', () => {
     );
   });
 
-  test('offers only voting power, high to low, without a search', () => {
+  test('offers voting power and both live stake orders without a search', () => {
     renderToolbar('sort=delegators&order=asc');
     const trigger = screen.getByRole('combobox', { name: 'Sort by' });
     expect(trigger).toHaveTextContent(/^Voting power, high to low$/);
@@ -290,7 +290,11 @@ describe('sort', () => {
     });
     expect(
       screen.getAllByRole('option').map((option) => option.textContent),
-    ).toEqual(['Voting power, high to low']);
+    ).toEqual([
+      'Voting power, high to low',
+      'Live stake, high to low',
+      'Live stake, low to high',
+    ]);
   });
 
   test('offers exactly the eight named options with the current one selected', () => {
