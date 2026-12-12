@@ -116,6 +116,83 @@ it('mobile entry nests and returns focus; radio arrows and Tab stay inside Prefe
   cy.get('.mobile-menu-dialog [data-preferences-entry]').should('be.focused');
 });
 
+it('keeps keyboard-focused settings and actions fully visible at 360×204', () => {
+  cy.viewport(360, 204);
+  cy.visit('/en', {
+    onBeforeLoad(win) {
+      win.localStorage.removeItem('1694.preferences');
+    },
+  });
+  openWallet();
+  cy.get('[role=dialog]').should(($dialog) => {
+    expect($dialog[0].scrollWidth).to.equal($dialog[0].clientWidth);
+  });
+
+  function expectVisibleFocus(name: string) {
+    cy.focused().should(($focused) => {
+      const control = $focused[0];
+      const rect = control.getBoundingClientRect();
+      const win = control.ownerDocument.defaultView!;
+      const labelId = control.getAttribute('aria-labelledby');
+      const label = labelId && control.ownerDocument.getElementById(labelId);
+      expect(
+        label ? label.textContent?.trim() : control.textContent?.trim(),
+      ).to.equal(name);
+      const dialog = control.closest('[role=dialog]')!;
+      expect(dialog).not.to.be.null;
+      expect(rect.top).to.be.at.least(0);
+      expect(rect.bottom).to.be.at.most(win.innerHeight);
+      for (
+        let ancestor = control.parentElement;
+        ancestor && dialog.contains(ancestor);
+        ancestor = ancestor.parentElement
+      ) {
+        if (win.getComputedStyle(ancestor).overflowY === 'visible') continue;
+        const top = ancestor.getBoundingClientRect().top + ancestor.clientTop;
+        expect(rect.top, 'above scrollport').to.be.at.least(top - 1);
+        expect(rect.bottom, 'below scrollport').to.be.at.most(
+          top + ancestor.clientHeight + 1,
+        );
+      }
+    });
+  }
+
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  expectVisibleFocus('Close');
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  expectVisibleFocus('Cardanoscan');
+  cy.press(Cypress.Keyboard.Keys.RIGHT);
+  expectVisibleFocus('Cexplorer');
+  cy.focused().should('have.attr', 'aria-checked', 'true');
+  for (const name of [
+    '1694.io',
+    'Open GovTool (opens in a new tab)',
+    'System',
+    'Language',
+    'Full',
+    'Date',
+    'UTC',
+    'Done',
+    'Reset to defaults',
+  ]) {
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    expectVisibleFocus(name);
+  }
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.contains('[role=radio][aria-checked=true]', 'Cardanoscan').should('exist');
+  cy.contains('[role=dialog] button', 'Done').focus();
+  expectVisibleFocus('Done');
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.get('[role=dialog]').should('not.exist');
+  cy.get('[data-preferences-entry]').should('be.focused');
+
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.get('[role=dialog]').should('contain', 'Preferences');
+  cy.press(Cypress.Keyboard.Keys.ESC);
+  cy.get('[role=dialog]').should('not.exist');
+  cy.get('[data-preferences-entry]').should('be.focused');
+});
+
 it('language navigation reopens Preferences on the same page, preserves URL and synchronizes the header', () => {
   cy.viewport(1280, 900);
   cy.visit('/en?search=ada#votes');

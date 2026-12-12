@@ -121,6 +121,33 @@ for (const width of capture ? [375, 1280] : [320, 390, 1280])
       cy.get('[data-slot=textarea]').should('have.value', text);
     });
   }
+it('reveals the focused heading after a rationale step change at high zoom', () => {
+  cy.viewport(360, 204);
+  open();
+  cy.get('[data-slot=textarea]').type(text, {
+    delay: 0,
+    parseSpecialCharSequences: false,
+  });
+  cy.contains('button', 'Review').click();
+  cy.get('[data-rationale-stage=review]').should('exist');
+  cy.get('[role=dialog]').should(($dialog) => {
+    expect($dialog[0].scrollTop).to.equal(0);
+  });
+  cy.get('[role=dialog] h2')
+    .should('be.focused')
+    .should(($heading) => {
+      const rect = $heading[0].getBoundingClientRect();
+      expect(rect.top).to.be.at.least(0);
+      expect(rect.bottom).to.be.at.most(204);
+    });
+  cy.contains('button', 'Edit text').click();
+  cy.get('[data-slot=textarea]').should('have.value', text);
+  cy.get('[role=dialog]').should(($dialog) => {
+    expect($dialog[0].scrollTop).to.equal(0);
+  });
+  cy.get('[role=dialog] h2').should('be.focused');
+});
+
 it('self-hosting downloads exact CIP-100 bytes and validates the same hash', () => {
   cy.viewport(390, 640);
   open();
