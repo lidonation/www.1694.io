@@ -197,7 +197,7 @@ describe('budget proposals on a deployed build (#390)', () => {
     cy.get('main [data-testid=poll-bar]').should('not.exist');
   });
 
-  it('C9, C11, C13: a proposal opened from its card is found, with its record and one action link', () => {
+  it('C9, C11, C13: a proposal opened from its card is found, with its record and captured card links', () => {
     visitGroup('intersect');
     cy.get('main [data-proposal-card]').first().as('card');
     cy.get('@card')
@@ -225,6 +225,29 @@ describe('budget proposals on a deployed build (#390)', () => {
       'data-proposal-state',
       'found',
     );
+  });
+
+  it('#566, C11: Preview keeps Intersect 2026 records without links to missing actions', function () {
+    if (new URL(Cypress.config('baseUrl')!).hostname !== 'preview.1694.io')
+      this.skip();
+    const actionLink =
+      'a[href*="/cardano-governance-actions/"], a[href*="/governance_actions/"], a[href*="/governances/"]';
+    cy.visit(`${list}?group=intersect&cycle=cardano-budget-2026`);
+    cy.get('#proposal-group-name', { timeout: 20_000 }).should('be.visible');
+    settled();
+    cy.get('main [data-proposal-card] [data-chain-icon="linked"]')
+      .first()
+      .closest('[data-proposal-card]')
+      .as('linkedCard');
+    cy.get('@linkedCard').find(actionLink).should('not.exist');
+    cy.get('main .governance-reference')
+      .contains('Mandate action')
+      .should('be.visible');
+    cy.get('main .governance-reference').find(actionLink).should('not.exist');
+    cy.get('@linkedCard').contains('a', 'View proposal').click();
+    cy.get('main [data-proposal-state="found"]', { timeout: 20_000 })
+      .find(actionLink)
+      .should('not.exist');
   });
 
   it('C4: the header and footer links to these routes land in every locale, and Proposals is current', () => {

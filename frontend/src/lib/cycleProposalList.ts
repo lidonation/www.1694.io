@@ -91,6 +91,7 @@ export const cycleProposalListSchema = z.object({
           type: z.string(),
           status: z.string(),
           shortId: z.string(),
+          network: z.enum(['mainnet', 'preview']).optional(),
           drepYesShare: z.number().nullable(),
         })
         .nullable(),
