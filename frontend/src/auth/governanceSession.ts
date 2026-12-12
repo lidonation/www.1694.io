@@ -1,10 +1,11 @@
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import {
   addressHexToBech32,
+  drepKeyHash,
   drepKeyHashToBech32,
   networkIdFromRewardAddress,
 } from '@/lib/cardano/address';
-import { fromBech32ToHex, getPubDRepID } from '@/lib/getDrepId';
+import { getPubDRepID } from '@/lib/getDrepId';
 import type { CardanoApiWallet } from '@/models/wallet';
 import axiosInstance from '@/services/axiosInstance';
 
@@ -112,19 +113,6 @@ export async function verifyGovernanceProof(
     { role, credential, challengeId, signature, signatureKey },
   );
   return session;
-}
-
-/** A DRep id's 28-byte key hash, accepting both CIP-105 and CIP-129 (`22` header) forms. */
-function drepKeyHash(drepId: string): string | undefined {
-  if (!drepId.startsWith('drep1')) return undefined;
-  let hash: string;
-  try {
-    hash = fromBech32ToHex(drepId);
-  } catch {
-    return undefined;
-  }
-  if (hash.length === 58 && hash.startsWith('22')) hash = hash.slice(2);
-  return /^[0-9a-f]{56}$/.test(hash) ? hash : undefined;
 }
 
 /** Whether a verified role belongs to the site account that is signed in now. */
