@@ -177,9 +177,14 @@ const member = (overrides: Record<string, unknown> = {}) => ({
   hot_has_script: false,
   ...overrides,
 });
-const seat = (members: unknown[], extra: Record<string, unknown> = {}) =>
+const seat = (
+  members: unknown[],
+  extra: Record<string, unknown> = {},
+  freshness: 'current' | 'stale' = 'current',
+) =>
   chain.readGatewayGovernance.mockResolvedValue({
     epoch: 500,
+    freshness,
     data: {
       epoch: 500,
       no_confidence: false,
@@ -310,6 +315,13 @@ describe('stake pool and committee sessions', () => {
     ).rejects.toMatchObject({
       response: { code: 'committee_script_hot_credential' },
     });
+  });
+
+  it('fails closed while the gateway tip is stale: a resignation or key rotation may be missing', async () => {
+    seat([member()], {}, 'stale');
+    await expect(
+      service.require(request(await roleToken(committee)), 'committee'),
+    ).rejects.toMatchObject({ response: { code: 'chain_unavailable' } });
   });
 
   it('fails closed when the committee cannot be read', async () => {

@@ -69,7 +69,7 @@ function setup() {
           hot_id: hot(n === 2 && epoch === 10 ? 3 : n),
         })),
       };
-      return Promise.resolve({ data, epoch: 11 });
+      return Promise.resolve({ data, epoch: 11, freshness: 'current' });
     },
   );
   const query = vi

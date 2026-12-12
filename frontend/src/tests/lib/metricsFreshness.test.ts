@@ -32,3 +32,12 @@ test.each([
     expect(isMetricsStale(value, now)).toBe(true);
   },
 );
+
+test('presents data the gateway labels stale as stale, however recent', () => {
+  expect(isMetricsStale({ ...snapshot(1), gatewayStale: true }, now)).toBe(
+    true,
+  );
+  expect(isMetricsStale({ ...snapshot(1), gatewayStale: false }, now)).toBe(
+    false,
+  );
+});
