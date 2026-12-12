@@ -75,13 +75,17 @@ its dependency on the DRep analytics service.
   definition. Committee turnout stays seat-based.
 - Gaps are not zeroed: an action whose tally cannot be read is omitted from
   the points (its type still counts in `closedActions`) and both series turn
-  `partial`. A body with `lovelace: null` keeps cast shares unavailable and
-  turnout `null` with `drep_turnout_unavailable` or
-  `complete_pool_snapshot_unavailable`.
+  `partial` if any tallies remain. If all tallies fail, both series are
+  `unavailable` and the known `closedActions` still renders. A body with
+  `lovelace: null` keeps cast shares unavailable and turnout `null` with
+  `drep_turnout_unavailable` or `complete_pool_snapshot_unavailable`.
 - Committee seats and terms use `/committee?epoch` per period epoch as
-  before; they no longer depend on proposals, so they survive a proposals
-  outage. The route returns 503 only when neither the tip nor proposals can
-  be read, or when neither tallies nor committee are available.
+  before. They do not depend on proposals or vote history; resolving old hot
+  keys is only needed for turnout, not seats or terms. Committee history is
+  read alongside the tallies, not after them, and is `unavailable` when no
+  period epoch answers. The route returns 503 when neither the tip nor
+  proposals can establish the period, or when both the proposal list and
+  committee history are unavailable.
 
 Unavailable or changed:
 
@@ -129,6 +133,12 @@ points, and the existing per-chart unavailable state renders them.
 
 The response stays `200` while the chain epoch is known, so the delegator
 chart is unaffected; a missing chain epoch is still `503`.
+
+### Preview staked-ADA pilot
+
+After validating the [gateway projection](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/main/wiki/runbooks/gateway-delegation-stake-preview.md) for recent Preview epochs (parity, coverage and the 350 ms SQL cap), add `PREVIEW_DELEGATION_STAKE_ENABLED=true` as a project CI/CD variable scoped to the `preview` environment, then run the manual `app-preview` job. `app-preview` passes `false` whenever the variable is unset, so a one-off pipeline variable is switched off again by the next Preview deployment. Helm controls the switch as `analytics.previewDelegationStakeEnabled`; it defaults to `false` and the backend ignores it outside Preview. Verify `/analytics/delegation` and the chart after deployment. To roll back the reader, set the variable to `false` (or delete it) and rerun `app-preview`.
+
+The pilot reads exact staked ADA, not DRep voting power. Fixed 100-epoch windows reuse the network-scoped Redis cache for 60 seconds, including gaps, so backfills and rollbacks are picked up after expiry. Requests for the same window coalesce in-process; the existing gateway request budget and per-request batching apply. The cold default period needs at most two calls, no more than 2,880/day for a continuously busy default range with a shared healthy cache (plus up to one newly touched window when the range shifts). An arbitrary cold period needs at most 42 calls; Mainnet adds zero. The response exposes only observations inside the selected period, leaves missing epochs as gaps and does not infer a global start. The projection records closed epochs only, so a period that ends at the open epoch is `partial` with reason `latest_epoch_not_settled`; `gateway_delegation_stake_gap` means a closed epoch is missing. This pilot does not restore movements, delegator counts or size bands.
 
 ## Treasury slice
 
