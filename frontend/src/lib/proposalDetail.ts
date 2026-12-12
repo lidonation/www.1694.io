@@ -196,6 +196,11 @@ export function proposalSourceId(
   const id = document.id === undefined ? routeId : String(document.id);
   return /^[1-9]\d{0,14}$/.test(id) ? id : undefined;
 }
+// The app route can receive the on-chain separator still URL-escaped.
+export function normalizeProposalRouteId(id: string) {
+  return id.replace(/^([a-f0-9]{64})%23(\d+)$/i, '$1#$2');
+}
+
 export function canonicalProposalId(id: string) {
   return /^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, '') : id;
 }
