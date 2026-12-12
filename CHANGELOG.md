@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.2.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.2.0) 2026-12-12
+
 ### Fixed
 
 - Keep the observed network live-stake figure inside the directory's mobile figures toggle, and clarify the supported browse sorts (infrastructure #109).
