@@ -55,7 +55,7 @@ const searchEnvelope = z.object({
 });
 const pageSchema = searchEnvelope.extend({ next_cursor: token.nullable() });
 const numberedPageSchema = searchEnvelope.extend({
-  next_cursor: z.undefined(),
+  next_cursor: z.never().optional(),
   snapshot: token,
   pagination: z.object({
     page: unsigned.min(1),
