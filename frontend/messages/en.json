@@ -2035,7 +2035,7 @@
     "record": "Voting record",
     "scope": "Closed actions · since registration",
     "scopeDetail": "Counts actions that closed while this DRep was registered. Open actions and list filters do not change these figures.",
-    "sentence": "{votes, number} votes on {actions, number} governance actions",
+    "sentence": "{votes, number} votes on {actions, number} closed governance actions",
     "yes": "Yes",
     "no": "No",
     "abstain": "Abstain",
@@ -2088,7 +2088,7 @@
     "historyUnverified": "History coverage is unverified",
     "indexedEmpty": "No eligible actions in the index",
     "indexedEmptyDetail": "This result describes the indexed voting record only.",
-    "indexedScope": "Totals and missed votes reflect indexed data only. Voting history coverage is unverified.",
+    "indexedScope": "Votes on open actions aren’t included. Totals and missed votes reflect indexed data only. Voting history coverage is unverified.",
     "indexedMiss": "This action was not found in the indexed voting record. History coverage is unverified.",
     "recordUnavailable": "Voting record unavailable",
     "emptyDetail": "There are no eligible governance actions in this record. Actions this DRep has not voted on would still be listed."

@@ -14,7 +14,12 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { VotesTab, VotingRecord } from '@/components/votes/VotesTab';
 import axiosInstance from '@/services/axiosInstance';
 import messages from '../../../messages/en.json';
-import { VOTES_DREP, voteActionId, votesPage } from '../fixtures/votes';
+import {
+  VOTES_DREP,
+  voteActionId,
+  votesPage,
+  votesRow,
+} from '../fixtures/votes';
 import { actionAnchorId } from '@/lib/governanceReference';
 import { votesRequest, readVotesState, rationaleKey } from '@/lib/drepVotes';
 const nav = vi.hoisted(() => ({ params: '', push: vi.fn(), replace: vi.fn() }));
@@ -143,9 +148,30 @@ test('null record is not zero and genuine zero has no divided bar', () => {
     />,
   );
   expect(
-    screen.getByText('0 votes on 0 governance actions'),
+    screen.getByText('0 votes on 0 closed governance actions'),
   ).toBeInTheDocument();
   expect(container.querySelector('[data-record-bar]')).toBeNull();
+});
+test('a vote on an open action is visible but excluded from the closed-action summary', () => {
+  nav.params = '';
+  const page = {
+    ...votesPage(),
+    data: [votesRow(3)],
+    totalItems: 1,
+    totalPages: 1,
+    history: 'unverified' as const,
+    totals: { yes: 0, no: 0, abstain: 0, didNotVote: 3, votes: 0, actions: 3 },
+  };
+  show(<VotesTab drepId={VOTES_DREP} opening={{ ...opening(), page }} />);
+  expect(
+    screen.getByRole('article', { name: 'Governance action 3' }),
+  ).toHaveTextContent('Voted Yes');
+  expect(
+    screen.getByText('0 votes on 3 closed governance actions'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/Votes on open actions aren’t included/),
+  ).toBeInTheDocument();
 });
 test('linked target uses atomic page, clears filters, opens rationale, focuses only once', async () => {
   const action = voteActionId(5);
@@ -220,7 +246,7 @@ test('failed filter keeps successful rows and unfiltered totals for scoped recov
     screen.getByRole('article', { name: 'Governance action 10' }),
   ).toBeInTheDocument();
   expect(
-    screen.getByText('41 votes on 46 governance actions'),
+    screen.getByText('41 votes on 46 closed governance actions'),
   ).toBeInTheDocument();
 });
 test('locator failure stays retryable, while confirmed absence has its own recovery', async () => {

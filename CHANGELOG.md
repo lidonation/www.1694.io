@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Allow Preview Delegation Analytics to show verified epoch-opening staked ADA from the gateway once the Preview pilot is enabled. Other delegation figures remain unavailable where the gateway has no equivalent.
+- Clarify that the DRep Votes tab summary counts votes on closed actions only.
 
 ## [v2.2.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.2.0) 2026-12-12
 
