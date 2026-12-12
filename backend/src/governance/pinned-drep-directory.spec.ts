@@ -30,6 +30,7 @@ const envelope = {
   epoch: 1200,
   voting_power_epoch: 1199,
   updated_at: time,
+  freshness: 'current',
 };
 const row = {
   drep_id: keyId,
@@ -99,6 +100,7 @@ function setup(
   opts: {
     enabled?: boolean;
     figuresUnavailable?: boolean;
+    figuresFreshness?: string;
     wrongNetwork?: boolean;
     badPage?: boolean;
     gate?: Promise<void>;
@@ -129,6 +131,8 @@ function setup(
     if (route.endsWith('/figures')) {
       if (opts.figuresUnavailable) throw new Error('unavailable');
       if (opts.wrongNetwork) return { ...figures, network: 'mainnet' };
+      if ('figuresFreshness' in opts)
+        return { ...figures, freshness: opts.figuresFreshness };
       return figures;
     }
     if (!params.page) throw new Error('Directory read without a page');
@@ -424,6 +428,30 @@ describe('pinned gateway directory', () => {
       warn.mockRestore();
     }
   });
+
+  it.each([
+    ['stale', true],
+    ['current', false],
+  ])(
+    'reports a %s gateway capture as gatewayStale %s',
+    async (freshness, gatewayStale) => {
+      const { controller } = setup({ figuresFreshness: freshness });
+      expect(await controller.getMetrics('directory')).toMatchObject({
+        totalActiveDReps: 1,
+        gatewayStale,
+      });
+    },
+  );
+
+  it.each([undefined, 'unknown'])(
+    'answers 503 for DRep figures with freshness %s',
+    async (freshness) => {
+      const { controller } = setup({ figuresFreshness: freshness });
+      await expect(controller.getMetrics('directory')).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    },
+  );
 
   it('answers 503 for DRep figures without a pinned network, never indexed metrics', async () => {
     const { controller, read } = setup({ enabled: false });

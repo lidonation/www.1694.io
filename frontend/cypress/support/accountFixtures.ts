@@ -40,6 +40,10 @@ export function stubDRepSession() {
   cy.intercept('GET', `${api}/dreps/*/claimed-profiles`, [
     { claimedDRepBech32: fixtureDRep },
   ]);
+  // Ownership is read from the session since add2fa45.
+  cy.intercept('GET', `${api}/dreps/my-claimed-profiles`, [
+    { claimedDRepBech32: fixtureDRep },
+  ]);
   cy.intercept('GET', `${api}/dreps/verify-ownership*`, {
     result: true,
     signatures: [],

@@ -320,6 +320,8 @@ export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
   liveProposals: number | null;
   treasury: GovernanceTreasury;
   chainEpoch: number | null;
+  /** The gateway answered from a db-sync tip more than 15 minutes old. */
+  gatewayStale?: boolean;
 };
 
 /** The response remains additive for legacy callers. */

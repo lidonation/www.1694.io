@@ -38,11 +38,11 @@ function signIn(theme = 'light', owner = true) {
     user: {},
   }).as('login');
   cy.intercept('GET', '**/dreps/*/is-registered', { registered: owner });
-  cy.intercept(
-    'GET',
-    '**/dreps/*/claimed-profiles',
-    owner ? [{ claimedDRepBech32: first }, { claimedDRepBech32: second }] : [],
-  );
+  const claimed = owner
+    ? [{ claimedDRepBech32: first }, { claimedDRepBech32: second }]
+    : [];
+  cy.intercept('GET', '**/dreps/*/claimed-profiles', claimed);
+  cy.intercept('GET', '**/dreps/my-claimed-profiles', claimed);
   cy.intercept('GET', '**/dreps/verify-ownership*', { result: owner });
   cy.intercept('GET', '**/voters/*/delegation', {});
   cy.intercept('GET', '**/dreps/*/voter', {});

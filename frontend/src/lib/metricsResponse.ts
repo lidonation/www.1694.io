@@ -35,6 +35,7 @@ export const metricsResponse = z.object({
   epoch: epoch.optional(),
   chainEpoch: epoch.optional(),
   updatedAt: z.string().nullable().optional(),
+  gatewayStale: z.boolean().optional(),
   votingPowerConcentration: z
     .object({
       top10: amount,

@@ -163,20 +163,26 @@ it('storage refusal explains duration and Retry saves all selected values', () =
   );
 });
 
-it('shows the fallback and persists every governance action view before the internal page is available', () => {
+// The 1694.io action page is live since #424, so each view describes its own links.
+it('describes and persists every governance action view', () => {
+  const descriptions = {
+    '1694.io': 'Action links open the action’s page on 1694.io.',
+    GovTool:
+      'Action links show the 1694.io page first, then GovTool. Where there is room for one link, it opens GovTool.',
+    AdaStat:
+      'Action links show the 1694.io page first, then AdaStat. Where there is room for one link, it opens AdaStat.',
+  };
   cy.viewport(1280, 900);
   cy.visit('/en');
   openWallet();
-  cy.contains(
-    '[role=dialog]',
-    'Your choice is saved. Until the 1694.io action page is available, action links use GovTool and AdaStat.',
-  ).should('be.visible');
+  cy.contains('[role=dialog]', descriptions['1694.io']).should('be.visible');
   cy.contains('[role=radio][aria-checked=true]', /^1694\.io$/).should('exist');
-  for (const value of ['GovTool', 'AdaStat', '1694.io']) {
+  for (const value of ['GovTool', 'AdaStat', '1694.io'] as const) {
     choose('Governance action view', value);
     cy.reload();
     openWallet();
     cy.contains('[role=radio][aria-checked=true]', value).should('exist');
+    cy.contains('[role=dialog]', descriptions[value]).should('be.visible');
   }
 });
 

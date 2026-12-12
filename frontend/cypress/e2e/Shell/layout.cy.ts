@@ -25,7 +25,8 @@ function marginAt(width: number) {
 function assertShell() {
   cy.get('header').not('main header').should('have.length', 1);
   cy.get('main').should('have.length', 1).and('have.attr', 'id', 'content');
-  cy.get('footer').should('have.length', 1);
+  // Cards may carry their own <footer> inside main; only the site footer counts.
+  cy.get('footer').not('main footer').should('have.length', 1);
   cy.get('main main, main [role="banner"], main [role="contentinfo"]').should(
     'not.exist',
   );

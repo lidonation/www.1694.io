@@ -3,11 +3,13 @@ import { hasGatewayProvenance } from './gateway-provenance';
 /**
  * The gateway's native `/api/v2/governance` reads, served only from our db-sync.
  * Unlike the Blockfrost-compatible `/api/v0` routes they never fall back to an
- * upstream: a route that is switched off, stale or over budget answers 503.
+ * upstream: a route that is switched off or over budget answers 503. A tip more
+ * than 15 minutes old is served and labelled `stale`.
  */
 export interface GatewayGovernanceEnvelope<T> {
   source: 'dbsync';
   history: 'verified' | 'unverified';
+  freshness: 'current' | 'stale';
   /** Indexed tip the whole answer was read at. */
   epoch: number;
   block_height: number | null;
@@ -61,4 +63,14 @@ export function gatewayEnvelope<T>(
   )
     throw new GatewayGovernanceUnavailable(route, 200);
   return value as unknown as GatewayGovernanceEnvelope<T>;
+}
+
+/** Authority and key-trust decisions need the chain as it is now, never a lagging tip. */
+export function requireCurrentTip<T>(
+  route: string,
+  answer: GatewayGovernanceEnvelope<T>,
+): GatewayGovernanceEnvelope<T> {
+  if (answer.freshness !== 'current')
+    throw new GatewayGovernanceUnavailable(route, 200, 'stale_tip');
+  return answer;
 }

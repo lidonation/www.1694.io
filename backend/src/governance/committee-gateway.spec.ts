@@ -8,7 +8,9 @@ import {
   hotCredentialAliases,
   COMMITTEE_GATEWAY_SOURCE,
   FAILED_READ_MS,
+  committeeInForce,
   loadGatewayCommittees,
+  resetCommitteeGatewayCache,
   type GatewayCommittee,
 } from './committee-gateway';
 
@@ -197,6 +199,7 @@ describe('direct committee reads', () => {
     block_height: 1,
     slot: 1,
     updated_at: '2026-12-05T00:00:00Z',
+    freshness: 'current' as 'current' | 'stale',
     data,
   });
   const at = (epoch: number, hotFill: number) => ({
@@ -318,5 +321,37 @@ describe('direct committee reads', () => {
     vi.advanceTimersByTime(FAILED_READ_MS + 1);
     const out = await loadGatewayCommittees(chain, 'preview', [12], []);
     expect([...out.keys()]).toEqual([12]);
+  });
+
+  describe('the committee in force, which decides sign-in and seats', () => {
+    const atTip = (tip: number, freshness: 'current' | 'stale') =>
+      chainWith((route, q) => ({
+        ...(route === 'tip'
+          ? envelope({ network: 'preview' }, tip)
+          : envelope(at(q.epoch, q.epoch), tip)),
+        freshness,
+      }));
+
+    it('is unavailable for an open epoch read at a stale tip, which pages still show', async () => {
+      const chain = atTip(12, 'stale');
+      await expect(committeeInForce(chain, 12)).resolves.toBeNull();
+      resetCommitteeGatewayCache(chain);
+      const shown = await loadGatewayCommittees(chain, 'preview', [12], []);
+      expect(shown.get(12)?.members[0].hotCredential).toBe(hot(12));
+    });
+
+    it('answers for an open epoch at a current tip', async () => {
+      const chain = atTip(12, 'current');
+      expect((await committeeInForce(chain, 12))?.members[0].hot_id).toBe(
+        hot(12),
+      );
+    });
+
+    it('answers for an epoch a stale tip has already passed', async () => {
+      const chain = atTip(30, 'stale');
+      expect((await committeeInForce(chain, 12))?.members[0].hot_id).toBe(
+        hot(12),
+      );
+    });
   });
 });
