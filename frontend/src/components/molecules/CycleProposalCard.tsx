@@ -19,6 +19,7 @@ import {
   GovernanceLinks,
 } from '@/components/ui/ExternalLink';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
@@ -116,7 +117,11 @@ function OnChainLine({
   const action = proposal.action;
   let content: ReactNode;
   if (action) {
-    const handoff = governance(action.id, { single: true })[0];
+    // Existing budget snapshots report mainnet actions unless tagged otherwise.
+    const handoff =
+      (action.network ?? 'mainnet') === CONFIGURED_NETWORK
+        ? governance(action.id, { single: true })[0]
+        : undefined;
     const label = handoff?.external
       ? t('actionExternal', {
           type: action.type,

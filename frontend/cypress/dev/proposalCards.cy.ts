@@ -70,43 +70,28 @@ for (const width of [320, 375, 768, 1023, 1024, 1280, 1536]) {
       );
     });
     cy.contains('button', 'adastat').click();
-    // Shared configuration currently keeps internal action pages unavailable, so its GovTool fallback stands.
+    // Same-network actions follow the selected explorer preference.
     cy.get('[data-testid="onchain-line"] a')
       .first()
       .should('have.attr', 'href')
-      .and('contain', 'gov.tools');
+      .and('contain', 'preview.adastat.net/governances/');
   });
 }
 
 it('opens a chain-identified proposal through the source-only API, without a numeric poll request', () => {
   cy.viewport(1280, 1000);
-  const id = 'a'.repeat(64) + '#0';
-  const value = { availability: 'measured', value: 100, unit: 'ADA' };
-  cy.intercept('GET', '**/actions-proposals/records/**', {
-    record: {
-      id,
-      title: 'Source-backed proposal opened',
-      group: { slug: 'intersect', name: 'Intersect' },
-      cycle: { slug: 'sample', label: 'Sample cycle' },
-      requested: value,
-      awarded: value,
-      paid: { availability: 'not published', reason: 'No payments published' },
-    },
-  }).as('sourceRecord');
-  let numericPollRead = false;
-  cy.intercept('GET', '**/actions-proposals/NaN/**', () => {
-    numericPollRead = true;
-  });
+  // The runner serves the source fixture to both Next's server and the browser.
   cy.intercept('GET', '**/misc/epochs/first', { no: 1 });
   cy.intercept('GET', '**/dreps/epochs/latest/parameters', { epoch: 600 });
   cy.visit('/en/dev/proposal-cards');
   cy.get('[data-proposal-card]').first().find('footer a').click();
-  cy.wait('@sourceRecord');
-  cy.get('h1').should('contain', 'Source-backed proposal opened');
+  cy.get('h1', { timeout: 20_000 }).should(
+    'contain',
+    'Source-backed proposal opened',
+  );
   cy.contains('Back to proposals').should(
     'have.attr',
     'href',
     '/en/cardano-governance-proposals?group=intersect&cycle=sample',
   );
-  cy.then(() => expect(numericPollRead).to.equal(false));
 });

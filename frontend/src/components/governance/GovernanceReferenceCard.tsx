@@ -22,7 +22,12 @@ import { VoteRationale } from './VoteRationale';
 
 export type GovernanceReferenceCardProps = {
   reference: GovernanceReference;
-  mandate?: { label: string; details?: ReactNode; beforeLinks?: ReactNode };
+  mandate?: {
+    label: string;
+    details?: ReactNode;
+    beforeLinks?: ReactNode;
+    hideActionLinks?: boolean;
+  };
   externalLabel?: (destination: string) => string;
   /** The Votes list mutes a not-voted row; the card itself never decides to. */
   muted?: boolean;
@@ -176,16 +181,18 @@ export function GovernanceReferenceCard({
         {rationale && <div className="reference-left min-w-0">{rationale}</div>}
         {mandate?.details}
         {mandate?.beforeLinks}
-        <div
-          data-reference-links=""
-          className="reference-left flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 empty:hidden"
-        >
-          <ReferenceLinks
-            reference={reference}
-            currentActionId={currentActionId}
-            externalLabel={externalLabel}
-          />
-        </div>
+        {!mandate?.hideActionLinks && (
+          <div
+            data-reference-links=""
+            className="reference-left flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 empty:hidden"
+          >
+            <ReferenceLinks
+              reference={reference}
+              currentActionId={currentActionId}
+              externalLabel={externalLabel}
+            />
+          </div>
+        )}
         {actions && <div className="reference-left min-w-0">{actions}</div>}
       </div>
     </article>
