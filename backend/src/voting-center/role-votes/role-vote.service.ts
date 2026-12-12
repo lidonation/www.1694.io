@@ -421,6 +421,16 @@ export class RoleVoteService {
     return describeKept(role, await this.kept(identity, txHash), tip);
   }
 
+  async resumableBatches(request: Request) {
+    const { role, identity } = await this.voter(request);
+    if (!isOfflineVoterRole(role))
+      return feeError('wrong_governance_role', 403);
+    const tip = await this.fees.currentTip();
+    return {
+      batches: await this.fees.resumableRoleBatches(identity, tip.slot),
+    };
+  }
+
   async batch(request: Request, id: string) {
     const { role, identity } = await this.voter(request);
     const [rows, tip] = await Promise.all([

@@ -94,6 +94,7 @@ const store = {
       return Promise.resolve(true);
     },
   ),
+  resumableRoleBatches: vi.fn(),
   roleBatch: vi.fn((identity: GovernanceIdentity, id: string) =>
     Promise.resolve(
       [...rows.entries()]
@@ -781,6 +782,35 @@ describe('signing and sending', () => {
     await expect(fees.send(pool, kept.txHash)).rejects.toMatchObject({
       response: { code: 'role_signature_required' },
     });
+  });
+
+  it('lists recovery summaries for the session identity and refuses a delegator before storage', async () => {
+    const batches = [{ batchId: 'batch-fixture', transactionCount: 2 }];
+    store.resumableRoleBatches.mockClear().mockResolvedValue(batches);
+    await expect(service.resumableBatches(request)).resolves.toEqual({
+      batches,
+    });
+    expect(store.resumableRoleBatches).toHaveBeenCalledWith(pool, SLOT);
+    sessions.require.mockResolvedValue({ ...pool, role: 'delegator' });
+    await expect(service.resumableBatches(request)).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(store.resumableRoleBatches).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses batch discovery for a valid DRep session before querying the tip or storage', async () => {
+    sessions.require.mockResolvedValue({
+      role: 'drep',
+      credential: C.DRep.new_key_hash(poolKey.to_public().hash()).to_bech32(
+        true,
+      ),
+    });
+    await expect(service.resumableBatches(request)).rejects.toMatchObject({
+      status: 403,
+      response: { code: 'wrong_governance_role' },
+    });
+    expect(chain.getLatestBlock).not.toHaveBeenCalled();
+    expect(store.resumableRoleBatches).not.toHaveBeenCalled();
   });
 
   it('shows a credential only its own kept transactions', async () => {

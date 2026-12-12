@@ -302,3 +302,75 @@ it.skipIf(!databaseUrl)(
     ).toBe('started');
   },
 );
+
+it.skipIf(!databaseUrl)(
+  'discovers only complete, unexpired sponsored batches within the exact voting identity',
+  async () => {
+    const pool = { role: 'spo' as const, credential: 'recovery-fixture' };
+    const committee = { ...pool, role: 'committee' as const };
+    const id = await store.replaceHeld(
+      pool,
+      [
+        held('recovery-1', 'recovery-input-1'),
+        held('recovery-2', 'recovery-input-2'),
+      ],
+      10,
+      'platform',
+    );
+    const committeeId = await store.replaceHeld(
+      committee,
+      [held('recovery-3', 'recovery-input-3')],
+      10,
+      'platform',
+    );
+    expect(await store.resumableRoleBatches(pool, 11)).toEqual([
+      { batchId: id, transactionCount: 2 },
+    ]);
+    expect(await store.resumableRoleBatches(committee, 11)).toEqual([
+      { batchId: committeeId, transactionCount: 1 },
+    ]);
+    expect(
+      await store.resumableRoleBatches({ ...pool, credential: 'other' }, 11),
+    ).toEqual([]);
+    expect(await store.resumableRoleBatches(pool, 5000)).toEqual([]);
+    await db.query(
+      'DELETE FROM voting_center_fee_transaction WHERE tx_hash = $1',
+      ['recovery-2'],
+    );
+    expect(await store.resumableRoleBatches(pool, 11)).toEqual([]);
+  },
+);
+
+it.skipIf(!databaseUrl).each([
+  { state: 'pending', discoverable: true },
+  { state: 'submitted', discoverable: true },
+  { state: 'confirmed', discoverable: false },
+  { state: 'rejected', discoverable: false },
+] as const)(
+  'reports a partially confirmed batch with a $state member only if it can still progress',
+  async ({ state, discoverable }) => {
+    const voter = {
+      role: 'committee' as const,
+      credential: `recovery-${state}`,
+    };
+    const first = `recovery-confirmed-${state}`;
+    const second = `recovery-other-${state}`;
+    const batchId = await store.replaceHeld(
+      voter,
+      [held(first, first), held(second, second)],
+      10,
+      'platform',
+    );
+    await db.query(
+      'UPDATE voting_center_fee_transaction SET state = $2 WHERE tx_hash = $1',
+      [first, 'confirmed'],
+    );
+    await db.query(
+      'UPDATE voting_center_fee_transaction SET state = $2 WHERE tx_hash = $1',
+      [second, state],
+    );
+    expect(await store.resumableRoleBatches(voter, 5000)).toEqual(
+      discoverable ? [{ batchId, transactionCount: 2 }] : [],
+    );
+  },
+);
