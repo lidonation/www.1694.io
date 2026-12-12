@@ -189,7 +189,11 @@ export function DirectoryFigures() {
           </p>
         </div>
       </div>
-      <div data-figure="live-stake" className={cx(figure, 'border-t')}>
+      <div
+        data-figure="live-stake"
+        data-phone-fold={fold}
+        className={cx(figure, 'border-t', phoneFoldClass(fold))}
+      >
         <dl>
           <MetricRow label={live('networkTotal')} loading={loading}>
             {data?.totalLiveStakeAsOf && data.totalLiveStake !== null ? (

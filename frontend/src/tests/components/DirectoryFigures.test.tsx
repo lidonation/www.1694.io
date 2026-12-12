@@ -163,7 +163,7 @@ test('the fourth figure is never called registered stake addresses', () => {
   expect(container.textContent).not.toMatch(/registered stake addresses/i);
 });
 
-test('on a phone the last three figures and the voting power rows stay folded until asked for', () => {
+test('on a phone the secondary figures and the voting power rows stay folded until asked for', () => {
   const { container } = renderUi(<DirectoryFigures />);
   const folded = () =>
     [...container.querySelectorAll<HTMLElement>('[data-phone-fold]')].map(
@@ -178,6 +178,7 @@ test('on a phone the last three figures and the voting power rows stay folded un
     ['concentration', 'closed', true],
     ['addresses', 'closed', true],
     ['turnout', 'closed', true],
+    ['live-stake', 'closed', true],
   ]);
   expect(figure(container, 'active')).not.toHaveAttribute('data-phone-fold');
   expect(figure(container, 'voting')).not.toHaveAttribute('data-phone-fold');
@@ -189,7 +190,7 @@ test('on a phone the last three figures and the voting power rows stay folded un
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(toggle).toHaveAccessibleName('Show fewer figures');
   expect(folded().map(([, fold, hidden]) => [fold, hidden])).toEqual(
-    Array(4).fill(['open', false]),
+    Array(5).fill(['open', false]),
   );
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute('aria-expanded', 'false');

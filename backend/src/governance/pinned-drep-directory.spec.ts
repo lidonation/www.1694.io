@@ -8,6 +8,7 @@ import type { Metrics } from '../common/types';
 import { MiscellaneousController } from '../miscellaneous/miscellaneous.controller';
 import { MiscellaneousService } from '../miscellaneous/miscellaneous.service';
 import { GovernanceService } from './governance.service';
+import { getPinnedDRepPage } from './pinned-drep-directory';
 
 const raw = 'a'.repeat(56);
 const keyHex = `22${raw}`;
@@ -135,26 +136,18 @@ function setup(
     const limit = Number(params.limit);
     // The gateway reads the page as an unsigned 32-bit number.
     if (page > 0xffff_ffff) throw new Error('Request failed with status 400');
+    const selected = params.credential === 'script' ? script : row;
+    const pageRow =
+      params.sort === 'live_stake'
+        ? {
+            ...selected,
+            live_stake: { lovelace: '1250000', as_of: time, epoch: 1200 },
+          }
+        : selected;
     return {
       ...envelope,
       network: opts.wrongNetwork ? 'mainnet' : 'preview',
-      data:
-        page <= 6
-          ? [
-              params.credential === 'script'
-                ? script
-                : params.sort === 'live_stake'
-                  ? {
-                      ...row,
-                      live_stake: {
-                        lovelace: '1250000',
-                        as_of: time,
-                        epoch: 1200,
-                      },
-                    }
-                  : row,
-            ]
-          : [],
+      data: page <= 6 ? [pageRow] : [],
       pagination: {
         page: opts.badPage ? page + 1 : page,
         limit,
@@ -439,4 +432,92 @@ describe('pinned gateway directory', () => {
     );
     expect(read).not.toHaveBeenCalled();
   });
+});
+
+describe('live stake page ordering contract', () => {
+  const pageFor = (
+    values: Array<string | undefined>,
+    order: 'asc' | 'desc',
+  ) => {
+    const data = values.map((value, index) => {
+      const hex = `22${index.toString(16).padStart(56, '0')}`;
+      return {
+        ...row,
+        drep_id: credential(hex),
+        hex,
+        ...(value === undefined
+          ? {}
+          : {
+              live_stake: { lovelace: value, as_of: time, epoch: 1200 },
+            }),
+      };
+    });
+    // Equal amounts and absent values use the canonical ID, not input position.
+    data.sort((a, b) => (a.drep_id < b.drep_id ? -1 : 1));
+    data.forEach((item, index) => {
+      const value = values[index];
+      if (value === undefined) delete item.live_stake;
+      else item.live_stake = { lovelace: value, as_of: time, epoch: 1200 };
+    });
+    const gateway = {
+      gatewayDrepDirectorySnapshotNetwork: 'preview',
+      readGatewayGovernance: vi.fn().mockResolvedValue({
+        ...envelope,
+        data,
+        pagination: { page: 1, limit: 24, total: data.length, total_pages: 1 },
+      }),
+    } as unknown as BlockfrostService;
+    return {
+      gateway,
+      data,
+      query: { page: 1, limit: 24, sort: 'live_stake' as const, order },
+    };
+  };
+
+  it.each([
+    [
+      'asc',
+      ['0', '9007199254740992', '9007199254740993', undefined, undefined],
+    ],
+    [
+      'desc',
+      ['9007199254740993', '9007199254740992', '0', undefined, undefined],
+    ],
+    ['asc', ['0', '0', undefined]],
+    ['desc', ['0', '0', undefined]],
+  ] as const)(
+    'accepts exact %s amounts, zero, ties and unknowns last',
+    async (order, values) => {
+      const { gateway, data, query } = pageFor([...values], order);
+      await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        rows: data,
+      });
+    },
+  );
+
+  it.each([
+    ['asc', ['2', '1']],
+    ['desc', ['1', '2']],
+    ['asc', [undefined, '0']],
+    ['desc', [undefined, '0']],
+  ] as const)(
+    'rejects wrong %s amount or null ordering',
+    async (order, values) => {
+      const { gateway, query } = pageFor([...values], order);
+      await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    },
+  );
+
+  it.each(['asc', 'desc'] as const)(
+    'rejects reversed ID ties in %s order',
+    async (order) => {
+      const { gateway, data, query } = pageFor(['0', '0'], order);
+      data.reverse();
+      await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    },
+  );
 });

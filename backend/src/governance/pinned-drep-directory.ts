@@ -293,6 +293,22 @@ export type PinnedPageQuery = {
   order?: 'asc' | 'desc';
 };
 
+function directoryPairOrdered(
+  prior: PinnedDRepRow,
+  row: PinnedDRepRow,
+  query: PinnedPageQuery,
+): boolean {
+  const byLiveStake = query.sort === 'live_stake';
+  const a = byLiveStake ? prior.live_stake?.lovelace : prior.amount;
+  const b = byLiveStake ? row.live_stake?.lovelace : row.amount;
+  if (a === undefined && b !== undefined) return false;
+  if (a !== undefined && b === undefined) return true;
+  if (a === undefined || b === undefined || BigInt(a) === BigInt(b))
+    return prior.drep_id <= row.drep_id;
+  if (byLiveStake && query.order === 'asc') return BigInt(a) < BigInt(b);
+  return BigInt(a) > BigInt(b);
+}
+
 const pageRetryAt = new WeakMap<BlockfrostService, number>();
 
 /**
@@ -325,29 +341,7 @@ export async function getPinnedDRepPage(
     validateRows(value.data);
     for (const [index, row] of value.data.entries()) {
       const prior = value.data[index - 1];
-      const ordered =
-        !prior ||
-        (query.sort === 'live_stake'
-          ? (() => {
-              const a = prior.live_stake?.lovelace;
-              const b = row.live_stake?.lovelace;
-              if (a === undefined || b === undefined) {
-                return (
-                  a !== undefined ||
-                  (b === undefined && prior.drep_id <= row.drep_id)
-                );
-              }
-              const x = BigInt(a),
-                y = BigInt(b);
-              return x === y
-                ? prior.drep_id <= row.drep_id
-                : query.order === 'asc'
-                  ? x < y
-                  : x > y;
-            })()
-          : BigInt(prior.amount) > BigInt(row.amount) ||
-            (BigInt(prior.amount) === BigInt(row.amount) &&
-              prior.drep_id <= row.drep_id));
+      const ordered = !prior || directoryPairOrdered(prior, row, query);
       if (
         (query.status && row.active !== (query.status === 'active')) ||
         (query.credential === 'script' && !row.has_script) ||

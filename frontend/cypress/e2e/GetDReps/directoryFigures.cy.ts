@@ -1,8 +1,11 @@
 import outlook from '../../fixtures/governance-outlook.json';
 
 const backend = () => Cypress.expose('backendUrl') as string;
+const observedAt = '2026-12-12T02:25:00Z';
 const metrics = {
   ...outlook,
+  totalLiveStakeAsOf: observedAt,
+  totalLiveStakeAlwaysAbstainSnapshot: { lovelace: '0', epoch: 593 },
   totalRegisteredStakeAddresses: 1318402,
   votingPowerConcentration: { top10: 31, top25: 48, top50: 63, top100: 78 },
   drepTurnout: {
@@ -73,7 +76,12 @@ describe('Directory governance figures', () => {
         .contains('₳ 9.8B')
         .should('be.visible');
       cy.get(`${figures} [data-voting-breakdown]`).should('not.be.visible');
-      for (const name of ['concentration', 'addresses', 'turnout'])
+      for (const name of [
+        'concentration',
+        'addresses',
+        'turnout',
+        'live-stake',
+      ])
         cy.get(`${figures} [data-figure=${name}]`).should('not.be.visible');
       cy.get(figures).screenshot(`directory-figures-375-${theme}-folded`);
       cy.location('search').then((search) => {
@@ -100,20 +108,15 @@ describe('Directory governance figures', () => {
       cy.get(`${figures} [data-figure=turnout]`)
         .contains('64%')
         .should('be.visible');
+      cy.get(`${figures} [data-figure=live-stake]`).should('be.visible');
       cy.get(figures).should('not.contain.text', 'Registered stake addresses');
-      cy.contains(/Epoch 594/).should('be.visible');
-      cy.get(`${figures} time`)
-        .first()
-        .then(($time) =>
-          expect($time.text()).to.equal(
-            new Intl.DateTimeFormat('en', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-              timeZone: 'UTC',
-            }).format(new Date($time.attr('datetime')!)),
-          ),
-        );
+      cy.get(`${figures} [data-figure=live-stake]`).within(() => {
+        cy.contains('₳ 0').should('be.visible');
+        cy.contains(
+          'Includes “Always Abstain” from the epoch 593 snapshot.',
+        ).should('be.visible');
+        cy.get('time').should('have.attr', 'datetime', observedAt);
+      });
       fitsItsBox();
       cy.get(figures).screenshot(`directory-figures-375-${theme}-open`);
       cy.get(figures).contains('button', 'Show fewer figures').click();
@@ -128,6 +131,7 @@ describe('Directory governance figures', () => {
       cy.get(`${figures} [data-figure=turnout]`)
         .contains('64%')
         .should('be.visible');
+      cy.get(`${figures} [data-figure=live-stake]`).should('be.visible');
       box('active').then((active) => {
         box('voting').then((voting) => {
           expect(Math.abs(voting.left - active.left)).to.be.lessThan(2);
