@@ -231,6 +231,46 @@ describe('voting bodies analytics from the Cardano gateway', () => {
     expect(result.committee.points).toHaveLength(3);
   });
 
+  it('keeps the verified closed-action count when tallies are out of budget and committee is disabled', async () => {
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
+    const { service, read } = setup([action(1, { expired_epoch: 11 })], () =>
+      Object.assign(new Error('budget_exhausted'), { status: 503 }),
+    );
+    const result = await service.getVotingBodies(10, 12);
+    expect(result).toMatchObject({
+      period: { from: 10, to: 12 },
+      chainEpoch: 12,
+      closedActions: 1,
+      votesByType: { status: 'unavailable', points: [] },
+      turnout: { status: 'unavailable', points: [] },
+      committee: { status: 'unavailable', points: [] },
+      coverage: { poolSnapshotsFromEpoch: null },
+    });
+    expect(read).not.toHaveBeenCalledWith('votes', expect.anything());
+  });
+
+  it('keeps seats and terms independent of failed tallies and vote history', async () => {
+    const { service, read } = setup(
+      [action(1, { expired_epoch: 11 })],
+      () => new Error('budget_exhausted'),
+    );
+    const result = await service.getVotingBodies(10, 12);
+    expect(result.votesByType.status).toBe('unavailable');
+    expect(result.committee.points.map((p) => p.epoch)).toEqual([10, 11, 12]);
+    expect(read).not.toHaveBeenCalledWith('votes', expect.anything());
+  });
+
+  it('returns 503 when the tip is available but both analytics sources are down', async () => {
+    const { service, read } = setup([], () => tally(true), false);
+    const load = read.getMockImplementation();
+    read.mockImplementation((r, q) =>
+      r === 'committee' ? Promise.reject(new Error('down')) : load(r, q),
+    );
+    await expect(service.getVotingBodies(10, 12)).rejects.toMatchObject({
+      status: 503,
+    });
+  });
+
   it('returns 503 when neither the tip nor proposals can be read', async () => {
     const { service, read } = setup([], () => tally(true), false);
     read.mockRejectedValue(new Error('down'));

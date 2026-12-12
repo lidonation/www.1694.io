@@ -15,11 +15,7 @@ import {
   type GatewayAction,
 } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
-import {
-  GatewayVotes,
-  type GatewayTally,
-  type GatewayVote,
-} from '../governance/gateway-votes';
+import { GatewayVotes, type GatewayTally } from '../governance/gateway-votes';
 import type { SnapshotNetwork } from '../governance/snapshot-network';
 import { inBatches } from '../common/in-batches';
 import {
@@ -152,15 +148,16 @@ export class VotingBodiesAnalyticsService {
           actions.map((a) => a.id),
         )
       : new Map<string, Counted>();
-    const committeeVotes = ledger
-      ? await this.committeeVoteEpochs(ledger, actions)
-      : null;
-    // Seats and terms need no votes; vote epochs only widen hot-key resolution.
+    // Seats and terms use each epoch's membership, not historical vote aliases.
     const committee = committeeNetwork
       ? await this.read('committee epochs', () =>
-          this.gatewayCommittee(committeeNetwork, epochs, committeeVotes ?? []),
+          this.gatewayCommittee(committeeNetwork, epochs),
         )
       : null;
+    if (!ledger && !committee)
+      throw new ServiceUnavailableException(
+        'Voting bodies analytics are unavailable.',
+      );
     const snapshots = new Map<number, unknown>();
     const duplicate = new Set<number>();
     for (const s of committee?.snapshots ?? []) {
@@ -220,10 +217,6 @@ export class VotingBodiesAnalyticsService {
       .map((c) => c.raw.power_epoch);
     const tallied =
       ledger !== null && (actions.length === 0 || counted.size > 0);
-    if (!tallied && !committee)
-      throw new ServiceUnavailableException(
-        'Voting bodies analytics are unavailable.',
-      );
     return {
       period,
       chainEpoch,
@@ -274,50 +267,18 @@ export class VotingBodiesAnalyticsService {
     return new Map(rows.filter((r) => r !== null));
   }
 
-  /**
-   * The tally has committee counts but not vote epochs, and the voters list
-   * has no `counted` flag. Keep the cached committee walk: every counted vote
-   * can require its own epoch to resolve the hot credential.
-   */
-  private async committeeVoteEpochs(
-    ledger: ActionList,
-    actions: ClosedBodyAction[],
-  ): Promise<{ vote_epoch: number }[] | null> {
-    const byId = new Map(ledger.actions.map((a) => [a.id, a]));
-    try {
-      const lists = await mapBounded(actions, (a) => {
-        const action = byId.get(a.id);
-        return action
-          ? this.votes.committeeVotes(action)
-          : Promise.resolve<GatewayVote[]>([]);
-      });
-      return lists
-        .flat()
-        .filter((v) => v.counted)
-        .map((v) => ({ vote_epoch: v.epoch }));
-    } catch (error) {
-      this.warn('committee votes', error);
-      return null;
-    }
-  }
-
   /** Same coverage shape as the former committee SQL, over the epochs the gateway answered. */
   private async gatewayCommittee(
     network: SnapshotNetwork,
     epochs: number[],
-    votes: { vote_epoch: number }[],
-  ): Promise<CommitteeRead> {
-    const loaded = await loadGatewayCommittees(
-      this.chain,
-      network,
-      epochs,
-      votes,
-    );
+  ): Promise<CommitteeRead | null> {
+    const loaded = await loadGatewayCommittees(this.chain, network, epochs, []);
+    if (!loaded.size) return null;
     const answered = [...loaded.keys()].sort((a, b) => a - b);
     return {
       first_epoch: answered[0] ?? null,
       latest_epoch: answered.at(-1) ?? null,
-      updated_at: answered.length ? new Date() : null,
+      updated_at: new Date(),
       snapshots: answered.flatMap((e) => loaded.get(e) ?? []),
     };
   }
