@@ -3,6 +3,9 @@ export const PATHS = {
   drepList: '/dreps/list',
   notes: '/dreps/notes',
   drepProfile: (drepId: string) => `/dreps/${encodeURIComponent(drepId)}`,
+  drepProfileSettings: (drepId: string) =>
+    `/dreps/${encodeURIComponent(drepId)}/settings`,
+  registerDrep: '/dreps/register',
   claimDrepProfile: (drepId: string) =>
     `/dreps/workflow/profile/new?drep=${encodeURIComponent(drepId)}`,
   editDrepProfile: '/dreps/workflow/profile/update/step1',

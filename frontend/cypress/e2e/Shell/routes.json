@@ -24,6 +24,7 @@
   "dreps/[drepid]/notes/[noteid]/page.tsx",
   "dreps/[drepid]/notes/page.tsx",
   "dreps/[drepid]/page.tsx",
+  "dreps/[drepid]/settings/page.tsx",
   "dreps/[drepid]/timeline/page.tsx",
   "dreps/[drepid]/votes/page.tsx",
   "dreps/list/page.tsx",

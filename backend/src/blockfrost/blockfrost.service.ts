@@ -495,6 +495,14 @@ export class BlockfrostService {
     });
   }
 
+  async getDRepUpdates(drepId: string, page: number, count: number) {
+    return this.request<unknown>({
+      method: 'GET',
+      compatibility: 'list',
+      endpoint: `/governance/dreps/${encodeURIComponent(drepId)}/updates?page=${page}&count=${count}&order=desc`,
+    });
+  }
+
   async getDRepMetadata(drepId: string) {
     return this.request({
       method: 'GET',
