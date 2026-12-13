@@ -220,6 +220,26 @@ export class FeeStore {
     return count === 1;
   }
 
+  resumableRoleBatches(
+    identity: GovernanceIdentity,
+    slot: number,
+  ): Promise<{ batchId: string; transactionCount: number }[]> {
+    return this.db.query(
+      `SELECT role_batch_id AS "batchId", count(*)::int AS "transactionCount"
+         FROM voting_center_fee_transaction
+        WHERE role = $1 AND credential = $2 AND role_batch_id IS NOT NULL
+        GROUP BY role_batch_id
+       HAVING count(*) = min(role_batch_size)
+          AND bool_and(role_batch_size IS NOT NULL AND mode = 'sponsored' AND offline_signer IS NOT NULL)
+          AND min(role_batch_size) = max(role_batch_size)
+          AND bool_and(state <> 'rejected' AND (state <> 'draft' OR expires_slot > $3))
+          AND bool_or(state IN ('draft', 'pending', 'submitted'))
+        ORDER BY max(expires_slot) DESC, role_batch_id
+        LIMIT 20`,
+      [identity.role, identity.credential, slot],
+    );
+  }
+
   async roleBatch(
     identity: GovernanceIdentity,
     batchId: string,

@@ -5400,6 +5400,7 @@
       "locked": "已在另一个标签页打开",
       "lockedBody": "请在另一个标签页完成签名，或关闭它后再继续。",
       "empty": "没有需要签名的交易。",
+      "resumeBatch": "继续第 {number} 批（{count} 笔交易）",
       "reopened": "您的交易仍在此处",
       "reopenedBody": "从上次中断的位置继续签名。",
       "expired": "这些交易已过期",
