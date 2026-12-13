@@ -9,6 +9,7 @@ import {
   getGovernanceActionVotes,
 } from '@/services/requests/governanceActions';
 import type { GovernanceActionFrameRecord } from '@/services/requests/governanceActions.contract';
+import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { canonicalGovernanceActionId } from './governanceActionId';
 import {
   actionVoterBodies,
@@ -89,8 +90,14 @@ export function actionFrameMetadata(
 
 /** The Who voted card: the largest voters of each body, every committee seat. */
 export async function loadWhoVoted(
-  record: Pick<GovernanceActionFrameRecord, 'id' | 'votes'>,
+  record: Pick<GovernanceActionDetailRecord, 'id'> & {
+    votes: Pick<
+      GovernanceActionDetailRecord['votes'],
+      'votingBodies' | 'bootstrapPhase' | 'tallyState'
+    >;
+  },
 ): Promise<WhoVotedRead> {
+  if (record.votes.tallyState === 'unavailable') return { kind: 'unavailable' };
   const bodies = actionVoterBodies(record.votes);
   const reads = await Promise.all(
     bodies.map((body) =>

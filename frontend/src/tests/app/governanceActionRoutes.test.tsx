@@ -273,6 +273,43 @@ test('record and votes frames derive titles and body-default canonicals from the
     'Who voted',
   );
 });
+test('a tally outage keeps the action visible and offers a retry without requesting voter rows', async () => {
+  vi.mocked(getGovernanceActionVotes).mockClear();
+  vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+    kind: 'ok',
+    data: governanceActionDetailRecord.parse({
+      ...fixture.record,
+      votes: {
+        votingBodies: [],
+        tallies: [],
+        cast: [],
+        tallyState: 'unavailable',
+        evaluationEpoch: null,
+        bootstrapPhase: null,
+        securityRelevant: null,
+      },
+    }),
+  });
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  const view = await action.default({ params });
+  const messages = await getLocaleMessages('en');
+  await act(async () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        {view}
+      </NextIntlClientProvider>,
+    );
+  });
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    fixture.record.title,
+  );
+  expect(screen.getByText('Tally unavailable')).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: 'We could not load the votes' }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  expect(getGovernanceActionVotes).not.toHaveBeenCalled();
+});
 test('a pending votes read does not hold back the action page; the card streams in', async () => {
   vi.mocked(getGovernanceActionDetail).mockResolvedValue({
     kind: 'ok',
