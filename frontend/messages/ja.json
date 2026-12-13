@@ -247,7 +247,9 @@
     "editLoading": "プロフィールを読み込み中…",
     "editLoadError": "プロフィールを読み込めませんでした。もう一度お試しください。",
     "retry": "再試行",
-    "chooseEditProfile": "アカウントメニューから編集するプロフィールを選んでください。"
+    "chooseEditProfile": "アカウントメニューから編集するプロフィールを選んでください。",
+    "roleOnly": "投票用にサインインしています。サイトのアカウント機能を使うには、ステークアカウントでサインインしてください。",
+    "signInSite": "ステークアカウントでサインイン"
   },
   "notificationMenu": {
     "title": "通知",
@@ -5106,6 +5108,20 @@
         "checking": "アクションが投票可能か確認しています…",
         "signing": "ウォレットの応答を待っています…",
         "sending": "署名済みトランザクションを送信し、確定を確認しています…"
+      },
+      "back": "設定に戻る",
+      "done": "完了",
+      "chooseWallet": "ウォレットを選択",
+      "tracker": {
+        "title": "バッチのトランザクション",
+        "witnesses": "ウォレットの署名証明：{count, number} / {total, number}",
+        "confirmed": "オンチェーン確認済み：{count, number} / {total, number}",
+        "votes": "{count, plural, other {# 票}}",
+        "id": "トランザクションID",
+        "block": "ブロックハッシュ",
+        "blockHeight": "ブロック番号 {height, number}",
+        "explorer": "ブロックエクスプローラー",
+        "open": "エクスプローラーでトランザクションを表示"
       }
     },
     "summary": "有効なアクション{live, number}件 · 今エポックで締め切り{closing, number}件 · まだ投票していません{open, number}件 · 投票後に変更{changed, number}件",
@@ -5526,6 +5542,30 @@
       "notCounted": "集計対象外：DRep に委任していないウォレット {walletsWithoutDrep, number} 件と投票機関の回答 {votingBodyAnswers, number} 件。",
       "noSurvey": "このアクションのアンケートはまだ用意されていません。",
       "differs": "あなたの投票はネットワークの意向と異なります"
+    },
+    "read": {
+      "view": "閲覧表示",
+      "edit": "投票して署名",
+      "caption": "あなたのステークプールが投票できる受付中のアクション",
+      "closes": "締め切り",
+      "signals": "あなたのプールへの委任者",
+      "network": "ネットワークの意見",
+      "committeeCaption": "あなたの委員会ロールが投票できる受付中のアクション",
+      "committeeSummary": "受付中の全{total, number}件のうち{eligible, number}件が委員会メンバーの投票対象 · 投票用紙に{queued, number}件 · 投票済み{voted, number}件",
+      "committeeExcluded": "{count, plural, other {受付中の他の#件は、委員会メンバーが投票できないため表示されていません。}}",
+      "security": "セキュリティパラメータ",
+      "unavailable": "利用不可",
+      "delegators": "{count, plural, other {委任者#人}}",
+      "stake": "プールにステークされた額：{stake}",
+      "eligible": "投票できるアクション（{count, number}件）",
+      "inBallot": "投票用紙に追加済み（{count, number}件）",
+      "voted": "投票済み（{count, number}件）",
+      "latest": "締め切りが遅い順",
+      "summary": "受付中の全{total, number}件のうち{eligible, number}件がステークプールの投票対象 · 投票用紙に{queued, number}件 · 投票済み{voted, number}件",
+      "audience": "プールへの委任者のうち、DRepにも委任している人の意見が集計されます。",
+      "empty": "このフィルターに一致するアクションはありません。",
+      "excluded": "{count, plural, other {受付中の他の#件は、ステークプールが投票できないため表示されていません。}}",
+      "allLive": "受付中のすべてのアクションを表示"
     }
   },
   "entityTies": {

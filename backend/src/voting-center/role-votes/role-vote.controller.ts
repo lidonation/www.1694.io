@@ -35,6 +35,12 @@ export class RoleVoteController {
     return this.votes.queue(request);
   }
 
+  @Get('queue/read')
+  @Header('Cache-Control', 'no-store')
+  readQueue(@Req() request: Request) {
+    return this.votes.queue(request, true);
+  }
+
   @Get('actions/:action/eligibility')
   @Header('Cache-Control', 'no-store')
   eligibility(

@@ -92,6 +92,8 @@ export function WalletDropdown() {
   const reviewWaiting = useReviewMenu(isAuthenticated);
   let label = t('wallet');
   if (isConnected) label = t('walletConnected');
+  else if (activeRole)
+    label = roleText('votingAs', { role: roleText(activeRole.role) });
   if (isConnecting) label = t('connecting');
 
   async function signOut() {
@@ -185,6 +187,10 @@ export function WalletDropdown() {
         setWalletMenuOpen(open);
       }}
       onAction={(value) => {
+        if (value === 'site-signin') {
+          continueAfterSignIn('main');
+          return openModal(ModalType.LOGIN);
+        }
         if (value === 'connect') {
           return openModal(ModalType.LOGIN, { roleFirst: true });
         }
@@ -218,7 +224,7 @@ export function WalletDropdown() {
         >
           <span
             className={
-              isConnected
+              isConnected || activeRole
                 ? 'text-action-primary relative inline-flex'
                 : 'relative inline-flex'
             }
@@ -231,7 +237,7 @@ export function WalletDropdown() {
                 size={20}
               />
             </span>
-            {isConnected && (
+            {(isConnected || activeRole) && (
               <span className="bg-surface-raised absolute -right-1 -bottom-1 rounded-full">
                 <Icon name="check" size={16} />
               </span>
@@ -277,7 +283,7 @@ export function WalletDropdown() {
         ) : (
           <>
             <div className="border-border-subtle mb-2 border-b px-4 py-3">
-              {isConnected ? (
+              {isConnected && (
                 <>
                   {address && (
                     <p className="type-body-strong break-all" title={address}>
@@ -294,12 +300,40 @@ export function WalletDropdown() {
                         })}
                   </p>
                 </>
-              ) : (
+              )}
+              {!isConnected && activeRole && (
+                <>
+                  <p className="type-body-strong">
+                    {roleText('votingAs', { role: roleText(activeRole.role) })}
+                  </p>
+                  <p className="type-caption text-text-secondary mb-2">
+                    {t('roleOnly')}
+                  </p>
+                </>
+              )}
+              {!isConnected && !activeRole && (
                 <p className="type-body mb-2">{t('noWallet')}</p>
               )}
               <NetworkLabel network={CONFIGURED_NETWORK} />
             </div>
-            {!isConnected ? (
+            {!isConnected && activeRole && (
+              <>
+                {destination(
+                  'voting-center',
+                  t('votingCenter'),
+                  routes.votingCenter,
+                )}
+                {rolesRow}
+                <MenuItem
+                  value="site-signin"
+                  className={`${rowClass} data-highlighted:bg-state-hover`}
+                >
+                  {t('signInSite')}
+                </MenuItem>
+                <PreferencesEntry />
+              </>
+            )}
+            {!isConnected && !activeRole && (
               <>
                 <MenuItem
                   value="connect"
@@ -311,7 +345,8 @@ export function WalletDropdown() {
                 {rolesRow}
                 <PreferencesEntry />
               </>
-            ) : (
+            )}
+            {isConnected && (
               <>
                 <AccountProfileChoices />
                 {rolesRow}

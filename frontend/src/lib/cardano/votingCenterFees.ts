@@ -19,7 +19,8 @@ export type FeeDraft = {
   unsignedTx: string;
   feeLovelace: string;
 };
-type FeeState = {
+export type FeeState = {
+  block?: { hash: string; height?: number };
   txHash: string;
   state:
     'draft' | 'pending' | 'submitted' | 'confirmed' | 'rejected' | 'expired';

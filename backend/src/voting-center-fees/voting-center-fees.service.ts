@@ -422,12 +422,22 @@ export class VotingCenterFeesService {
   async status(request: Request, txHash: string) {
     const identity = await this.sessions.require(request);
     const row = await this.store.find(identity, txHash);
-    if (row.state === 'pending' || row.state === 'submitted') {
+    if (
+      row.state === 'pending' ||
+      row.state === 'submitted' ||
+      row.state === 'confirmed'
+    ) {
       try {
         const lookup = z
           .object({
             hash: z.literal(txHash),
             block: z.string().regex(/^[0-9a-f]{64}$/),
+            block_height: z
+              .number()
+              .int()
+              .nonnegative()
+              .optional()
+              .catch(undefined),
             block_time: z
               .number()
               .int()
@@ -443,16 +453,25 @@ export class VotingCenterFeesService {
           })
           .safeParse(await this.chain.getTransaction(txHash));
         if (lookup.success) {
-          await this.store.confirm(txHash, {
-            at:
-              lookup.data.block_time === undefined
-                ? new Date()
-                : new Date(lookup.data.block_time * 1000),
-            feeLovelace: lookup.data.fees,
-          });
-          return { txHash, state: 'confirmed' as const };
+          if (row.state !== 'confirmed')
+            await this.store.confirm(txHash, {
+              at:
+                lookup.data.block_time === undefined
+                  ? new Date()
+                  : new Date(lookup.data.block_time * 1000),
+              feeLovelace: lookup.data.fees,
+            });
+          return {
+            txHash,
+            state: 'confirmed' as const,
+            block: {
+              hash: lookup.data.block,
+              height: lookup.data.block_height,
+            },
+          };
         }
       } catch (error) {
+        if (row.state === 'confirmed') return { txHash, state: row.state };
         if (!(error instanceof HttpException && error.getStatus() === 404))
           throw error;
         // A provider 404 after the ledger TTL and an indexer grace period is

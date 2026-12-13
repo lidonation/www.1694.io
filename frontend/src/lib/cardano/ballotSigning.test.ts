@@ -6,10 +6,13 @@ const bodies = ['aa', 'bb'];
 test('bulk signing is ordered and partial for both transactions', async () => {
   const signTxs = vi.fn().mockResolvedValue(['a0', 'b0']);
   const signTx = vi.fn();
+  const onWitness = vi.fn();
   const results = await collectBallotWitnesses(
     { signTx, cip103: { signTxs } },
     bodies,
+    onWitness,
   );
+  expect(onWitness).toHaveBeenCalledExactlyOnceWith(2);
   expect(signTxs).toHaveBeenCalledExactlyOnceWith(
     bodies.map((cbor) => ({ cbor, partialSign: true })),
   );
@@ -22,10 +25,11 @@ test('separate prompts keep the first witness when the second is declined', asyn
     .fn()
     .mockResolvedValueOnce('a0')
     .mockRejectedValueOnce({ code: 2 });
-  await expect(collectBallotWitnesses({ signTx }, bodies)).resolves.toEqual([
-    { witness: 'a0' },
-    { outcome: 'declined' },
-  ]);
+  const onWitness = vi.fn();
+  await expect(
+    collectBallotWitnesses({ signTx }, bodies, onWitness),
+  ).resolves.toEqual([{ witness: 'a0' }, { outcome: 'declined' }]);
+  expect(onWitness).toHaveBeenCalledExactlyOnceWith(1);
   expect(signTx.mock.calls).toEqual([
     ['aa', true],
     ['bb', true],

@@ -101,7 +101,11 @@ describe('DRep batch voting', () => {
       reply({ txHash: body.txHash, state: 'submitted' });
     }).as('submit');
     for (const txHash of [first, second])
-      cy.intercept('GET', `**/fees/${txHash}`, { txHash, state: 'confirmed' });
+      cy.intercept('GET', `**/fees/${txHash}`, {
+        txHash,
+        state: 'confirmed',
+        block: { hash: hash(900), height: 110020 },
+      });
     cy.viewport(1280, 900);
     cy.visit('/en/voting-center', {
       onBeforeLoad(win) {
@@ -132,13 +136,21 @@ describe('DRep batch voting', () => {
     cy.contains('button', 'Review and sign', { timeout: 15000 })
       .should('be.enabled')
       .click();
+    cy.screenshot('batch-voting-setup');
     cy.contains('button', 'Review transactions').click();
     cy.get('[data-batch-group="1"] li').should('have.length', 5);
     cy.get('[data-batch-group="2"] li').should('have.length', 3);
     cy.contains('Your wallet will ask for 2 approvals');
+    cy.screenshot('batch-voting-review');
     cy.contains('button', /^Sign all transactions$/).click();
     cy.wait('@submit').its('request.body.txHash').should('equal', first);
     cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
+    cy.get('[data-batch-group="1"] .ballot-vote-check').should(
+      'have.length',
+      5,
+    );
+    cy.get('[data-batch-group="2"] .ballot-vote-check').should('not.exist');
+    cy.screenshot('batch-voting-partial-success');
     cy.get('[data-batch-group="2"]').contains('Declined — not sent');
     cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
     cy.get('@remove.all').should('have.length', 5);
@@ -156,12 +168,29 @@ describe('DRep batch voting', () => {
     );
     cy.contains('button', /^Review unsent votes$/).click();
     cy.contains('button', /^Review transactions$/).click();
-    cy.get('[data-batch-group="1"] li').should('have.length', 3);
+    cy.get('[data-batch-group="1"] li', { timeout: 15000 }).should(
+      'have.length',
+      3,
+    );
     cy.contains('button', /^Sign all transactions$/).click();
     cy.wait('@submit').its('request.body.txHash').should('equal', second);
     cy.get('[data-batch-group="1"]').contains(/^Confirmed$/);
     cy.get('@build.all').should('have.length', 2);
     cy.get('@submit.all').should('have.length', 2);
     cy.get('@remove.all').should('have.length', 8);
+    cy.contains('button', 'Done').click();
+    cy.get('aside')
+      .contains('Wallet witnesses: 1 of 1 · On chain: 1 of 1')
+      .should('be.visible');
+    cy.get('aside').contains('Block #110,020').should('be.visible');
+    cy.get('aside')
+      .contains('View transaction on explorer')
+      .should('have.attr', 'href')
+      .and('include', second);
+    cy.get('aside').contains('Your ballot').should('not.exist');
+    cy.screenshot('batch-voting-tracker');
+    cy.reload();
+    cy.get('aside').contains('Block #110,020').should('be.visible');
+    cy.get('@submit.all').should('have.length', 2);
   });
 });

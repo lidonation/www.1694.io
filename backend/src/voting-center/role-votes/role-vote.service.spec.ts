@@ -249,11 +249,15 @@ const roleAssignments = vi.fn<
     >
   >
 >();
+const sentiment = { vote: vi.fn(), read: vi.fn() };
+const poolDetails = { getPool: vi.fn(), getPoolMetadata: vi.fn() };
 const service = new RoleVoteService(
   sessions as never,
   { currentEpoch: () => Promise.resolve(500), roleAssignments } as never,
   gateway as never,
   fees,
+  sentiment as never,
+  poolDetails as never,
 );
 const plan = (
   identity: GovernanceIdentity,
@@ -1074,4 +1078,84 @@ it('resumes a partially submitted batch without broadcasting accepted members tw
   expect(chain.submitTransaction).toHaveBeenCalledTimes(
     transactions.length - 1,
   );
+});
+
+describe('read queue', () => {
+  beforeEach(async () => {
+    gateway.openActions.mockResolvedValue([
+      ...(await gateway.byIds([...actions.keys()])).values(),
+    ]);
+    sentiment.vote.mockResolvedValue('yes');
+    sentiment.read.mockResolvedValue({
+      pool: {
+        signals: 2,
+        counts: { yes: 2, no: 0, abstain: 0 },
+        measuredAmong: 5,
+        flags: { closeLeadPoints: null },
+      },
+      network: {
+        signals: 4,
+        counts: { yes: 2, no: 2, abstain: 0 },
+        measuredAmong: 10,
+        flags: { closeLeadPoints: 0 },
+      },
+    });
+    poolDetails.getPool.mockResolvedValue({
+      live_delegators: 5,
+      live_stake: '10000000',
+    });
+    poolDetails.getPoolMetadata.mockResolvedValue({
+      name: 'Pool',
+      ticker: 'POOL',
+    });
+  });
+
+  it('uses pool sentiment and the authenticated pool for pool facts and votes', async () => {
+    const result = await service.queue(request, true);
+    expect(result).toMatchObject({
+      totalLive: 2,
+      pool: { name: 'Pool', delegators: 5, stakeLovelace: '10000000' },
+    });
+    expect(result.actions[0]).toMatchObject({
+      vote: 'yes',
+      signals: { count: 2, measuredAmong: 5, tooClose: false },
+    });
+    expect(sentiment.vote).toHaveBeenCalledWith(ref(1), 'spo', pool.credential);
+    expect(poolDetails.getPool).toHaveBeenCalledExactlyOnceWith(
+      pool.credential,
+    );
+  });
+
+  it('uses network sentiment for committee members without requesting pool data', async () => {
+    sessions.require.mockResolvedValue(committee);
+    const result = await service.queue(request, true);
+    expect(result).toMatchObject({ pool: null });
+    expect(result.actions[0]).toMatchObject({
+      signals: { count: 4, measuredAmong: 10, tooClose: true },
+    });
+    expect(poolDetails.getPool).not.toHaveBeenCalled();
+  });
+
+  it('keeps unavailable enrichment distinct from a missing vote or zero sentiment', async () => {
+    sentiment.vote.mockRejectedValue(new Error('unavailable'));
+    sentiment.read.mockRejectedValue(new Error('unavailable'));
+    poolDetails.getPool.mockRejectedValue(new Error('unavailable'));
+    poolDetails.getPoolMetadata.mockRejectedValue(new Error('unavailable'));
+    const result = await service.queue(request, true);
+    expect(result.actions[0]).toMatchObject({ vote: undefined, signals: null });
+    expect(result).toMatchObject({
+      pool: { name: null, delegators: null, stakeLovelace: null },
+    });
+  });
+
+  it('does not claim unknown parameter eligibility means the pool cannot vote', async () => {
+    actions.set(ref(3), { type: 'parameter_change', expiration: 501 });
+    gateway.openActions.mockResolvedValue([
+      ...(await gateway.byIds([...actions.keys()])).values(),
+    ]);
+    await expect(service.queue(request, true)).rejects.toMatchObject({
+      response: { code: 'chain_unavailable' },
+      status: 503,
+    });
+  });
 });
