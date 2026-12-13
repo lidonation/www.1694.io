@@ -16,6 +16,7 @@ import { HealthzModule } from './healthz/healthz.module';
 import { AuthModule } from './auth/auth.module';
 import { VotingCenterFeesModule } from './voting-center-fees/voting-center-fees.module';
 import { ActionSurveysModule } from './action-surveys/action-surveys.module';
+import { PlatformInputLocksModule } from './voting-center-fees/platform-input-locks';
 import { VotingCenterModule } from './voting-center/voting-center.module';
 import { VoterModule } from './voter/voter.module';
 import { CommentsModule } from './comments/comments.module';
@@ -81,6 +82,7 @@ import { FundingGroupsModule } from './funding-groups/funding-groups.module';
     AttachmentModule,
     HealthzModule,
     AuthModule,
+    PlatformInputLocksModule,
     VotingCenterFeesModule,
     ActionSurveysModule,
     VotingCenterModule,

@@ -1,3 +1,4 @@
+import { PlatformInputLocks } from './platform-input-locks';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
@@ -6,6 +7,7 @@ import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-Votin
 import { ActionSurveys1796425400000 } from '../migrations/1796425400000-ActionSurveys';
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
 import { RoleVoteBatches1797000000000 } from '../migrations/1797000000000-RoleVoteBatches';
+import { RoleVoteWalletWitness1797000001000 } from '../migrations/1797000001000-RoleVoteWalletWitness';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
 import { FeeStore } from './fee-store';
 
@@ -20,11 +22,13 @@ const db = new DataSource({
 });
 const migration = new VotingCenterFees1796425300000();
 const surveys = new ActionSurveys1796425400000();
+const walletWitness = new RoleVoteWalletWitness1797000001000();
 const batches = new RoleVoteBatches1797000000000();
 const roleVotes = new RoleVoteSigning1796426200000();
 const store = new FeeStore(
   db,
   new VotingCenterNotices(db, new ConfigService()),
+  new PlatformInputLocks(),
 );
 const identity = { role: 'delegator' as const, credential: 'fixture' };
 const held = (txHash: string, feeInput: string) => ({
@@ -41,6 +45,7 @@ const cleanup = async () => {
   const runner = db.createQueryRunner();
   try {
     await surveys.down(runner);
+    await walletWitness.down(runner);
     await batches.down(runner);
     await roleVotes.down(runner);
     await migration.down(runner);
@@ -59,6 +64,7 @@ beforeAll(async () => {
     await migration.up(runner);
     await roleVotes.up(runner);
     await batches.up(runner);
+    await walletWitness.up(runner);
     await runner.query('CREATE TABLE proposals (id text PRIMARY KEY)');
     await surveys.up(runner);
   } finally {
@@ -304,6 +310,39 @@ it.skipIf(!databaseUrl)(
 );
 
 it.skipIf(!databaseUrl)(
+  'rejects a mixed-signature self-pay batch until every payment proof is kept',
+  async () => {
+    const pool = { role: 'spo' as const, credential: 'pool1selfpay' };
+    const other = { role: 'spo' as const, credential: 'pool1other' };
+    const hashes = ['self1', 'self2'];
+    const id = await store.replaceHeld(
+      pool,
+      hashes.map((hash) => ({
+        ...held(hash, ''),
+        mode: 'self-pay' as const,
+        feeInputs: [],
+        walletSigners: ['wallet'],
+      })),
+      10,
+    );
+    for (const hash of hashes) await store.keepWitness(pool, hash, 'role');
+    await store.keepWalletWitness(pool, hashes[0], 'payment');
+    await store.keepWalletWitness(other, hashes[1], 'wrong-session');
+    await expect(
+      store.beginSubmission(pool, hashes[0], 11, { id, hashes }),
+    ).rejects.toMatchObject({ response: { code: 'invalid_wallet_witness' } });
+    expect((await store.roleBatch(pool, id)).map(({ state }) => state)).toEqual(
+      ['draft', 'draft'],
+    );
+    await store.keepWalletWitness(pool, hashes[1], 'payment');
+    expect(
+      await store.beginSubmission(pool, hashes[0], 11, { id, hashes }),
+    ).toBe('started');
+    expect(await store.quota(pool)).toBe(0);
+  },
+);
+
+it.skipIf(!databaseUrl)(
   'discovers only complete, unexpired sponsored batches within the exact voting identity',
   async () => {
     const pool = { role: 'spo' as const, credential: 'recovery-fixture' };
@@ -371,6 +410,52 @@ it.skipIf(!databaseUrl).each([
     );
     expect(await store.resumableRoleBatches(voter, 5000)).toEqual(
       discoverable ? [{ batchId, transactionCount: 2 }] : [],
+    );
+  },
+);
+
+it.skipIf(!databaseUrl)(
+  'keeps the inputs of an in-flight survey batch out of sponsorship until its TTL',
+  async () => {
+    const locks = new PlatformInputLocks();
+    const guarded = new FeeStore(
+      db,
+      new VotingCenterNotices(db, new ConfigService()),
+      locks,
+    );
+    const voter = { role: 'delegator' as const, credential: 'survey-lock' };
+    const unavailable = { response: { code: 'sponsorship_unavailable' } };
+    locks.hold(['survey-input'], 100);
+    expect(await guarded.reserved(['survey-input', 'free-input'], 50)).toEqual(
+      new Set(['survey-input']),
+    );
+    expect(await guarded.reserved(['survey-input'], 101)).toEqual(new Set());
+    await expect(
+      guarded.replaceHeld(
+        { role: 'spo', credential: 'survey-pool' },
+        [held('survey-held', 'survey-input')],
+        50,
+        'platform',
+      ),
+    ).rejects.toMatchObject(unavailable);
+    await guarded.save(
+      voter,
+      {
+        txHash: 'survey-draft',
+        unsignedTx: 'fixture',
+        mode: 'sponsored',
+        feeLovelace: '190000',
+        walletSigners: [],
+        feeInputs: ['survey-input'],
+      },
+      1,
+      200,
+    );
+    await expect(
+      guarded.beginSubmission(voter, 'survey-draft', 50),
+    ).rejects.toMatchObject(unavailable);
+    expect(await guarded.beginSubmission(voter, 'survey-draft', 101)).toBe(
+      'started',
     );
   },
 );

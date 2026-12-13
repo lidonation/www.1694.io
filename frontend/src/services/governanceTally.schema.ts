@@ -11,7 +11,7 @@ export const governanceTally = z.object({
   votingBodies: z.array(votingBody),
   securityRelevant: z.boolean().nullable(),
   bootstrapPhase: z.boolean().nullable(),
-  tallyState: z.enum(['open', 'final', 'unknown']),
+  tallyState: z.enum(['open', 'final', 'unknown', 'unavailable']),
   evaluationEpoch: count.nullable(),
   // strict is off, so Zod infers .nullable() fields as optional; pin the
   // inferred row to the runtime type GovernanceTallyRows reads.

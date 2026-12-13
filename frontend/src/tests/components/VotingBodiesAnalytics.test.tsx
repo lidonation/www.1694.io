@@ -43,6 +43,15 @@ test('four cards, seven type rows, served bodies, no tally inflation, definition
   const { container } = page();
   expect(container.querySelectorAll('[data-chart-card]')).toHaveLength(4);
   expect(container.querySelectorAll('[data-voting-type]')).toHaveLength(7);
+  expect(screen.getByText('voting ended in the period')).toBeInTheDocument();
+  expect(
+    screen.getByText('epoch and date · each seated member'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      'A decision of the committee needs 2 of every 3 seated members to vote Yes.',
+    ),
+  ).toBeInTheDocument();
   expect(container.querySelector('#bodies-turnout')).toHaveClass(
     'shell:[column-span:all]',
   );
@@ -238,3 +247,22 @@ test('page failure offers a working retry without losing the tab', () => {
     screen.getByRole('heading', { level: 2, name: 'Voting bodies' }),
   ).toBeInTheDocument();
 });
+
+test.each([
+  [
+    200 / 3,
+    'A decision of the committee needs 2 of every 3 seated members to vote Yes.',
+  ],
+  [
+    60,
+    'A decision of the committee needs 60.0% of seated members to vote Yes.',
+  ],
+])(
+  'committee threshold %s renders as a percentage of seats',
+  (threshold, sentence) => {
+    const data = response();
+    for (const p of data.committee.points) p.threshold = threshold;
+    page(data);
+    expect(screen.getByText(sentence)).toBeInTheDocument();
+  },
+);

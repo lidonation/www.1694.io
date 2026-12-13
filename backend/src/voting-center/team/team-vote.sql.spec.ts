@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { PlatformInputLocks } from '../../voting-center-fees/platform-input-locks';
 import { randomUUID } from 'node:crypto';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import * as cbor from 'cbor';
@@ -208,15 +209,22 @@ async function fixture(role: 'drep' | 'committee') {
       .fn()
       .mockResolvedValue({ ipfs_hash: 'bafy' + 'a'.repeat(55) }),
   };
+  const roleAssignments = vi
+    .fn()
+    .mockImplementation(() => Promise.resolve(new Map()));
   const service = new TeamVoteService(
     members,
     store,
     chain as never,
     gateway as never,
-    { currentSlot: () => Promise.resolve(tipSlot) } as never,
+    {
+      currentSlot: () => Promise.resolve(tipSlot),
+      roleAssignments,
+    } as never,
     ipfs as never,
     config,
     { configuredNetworkId: () => 0 } as never,
+    new PlatformInputLocks(),
   );
   const sessions = signers.map((key, i) => ({
     stakeKey: C.RewardAddress.new(
@@ -315,6 +323,7 @@ async function fixture(role: 'drep' | 'committee') {
     drafts,
     chain,
     ipfs,
+    roleAssignments,
     credential,
     sessions,
     hashes,
@@ -634,24 +643,21 @@ test.skipIf(!url)(
 );
 
 test.skipIf(!url).each(['drep', 'committee'] as const)(
-  '%s: resolves a pinned survey, binds the approved rationale and enforces named signers',
+  '%s: resolves a platform survey, binds the approved rationale and enforces named signers',
   async (role) => {
     const f = await fixture(role);
     try {
       await f.approve();
       const hash = 'dd'.repeat(32);
-      await f.db.query(`INSERT INTO proposals(id) VALUES($1)`, [action()]);
-      await f.db.query(
-        `INSERT INTO cip179_surveys(tx_hash,survey_index,slot,block_hash,tx_index,epoch,spec_version,eligible_roles,end_epoch,submission_mode,valid) VALUES($1,0,50,$1,0,10,5,'{0,2,3}',12,0,true)`,
-        [hash],
-      );
-      await f.db.query(
-        `INSERT INTO cip179_questions(survey_tx_hash,survey_index,question_index,spec_version,type_tag,prompt,required,options,option_count,spec) VALUES($1,0,0,5,1,'Vote?',true,ARRAY['Yes','No','Abstain'],3,'{}')`,
-        [hash],
-      );
-      await f.db.query(
-        `INSERT INTO voting_center_survey_pin(proposal_id,survey_tx_hash,survey_index,pinned_by) VALUES($1,$2,0,'reviewer')`,
-        [action(), hash],
+      const survey = {
+        txHash: hash,
+        index: 0,
+        source: 'platform',
+        question: 0,
+        options: { yes: 0, no: 1, abstain: 2 },
+      };
+      f.roleAssignments.mockResolvedValue(
+        new Map([[action(), { drep: survey, committee: survey }]]),
       );
       await expect(
         f.service.build(f.credential, f.sessions[0], action(), {

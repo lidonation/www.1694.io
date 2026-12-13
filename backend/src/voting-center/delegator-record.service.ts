@@ -4,7 +4,6 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { drepIdAliasKey } from '../governance/drep-stake.util';
@@ -27,7 +26,8 @@ import type {
   RecordPeriod,
   RecordStatus,
 } from './delegator-record.contract';
-import { readIndexedSignals, verifySignalSnapshot } from './delegator-signals';
+import { ActionSurveysService } from '../action-surveys/action-surveys.service';
+import { readSignals } from './delegator-signals';
 import { gatewayDrepNames } from '../drep/gateway-drep-names';
 
 const canonicalDrep = (id: string) => DRep.from_bech32(id).to_bech32(true);
@@ -239,19 +239,19 @@ export class DelegatorRecordService {
   private readonly logger = new Logger(DelegatorRecordService.name);
 
   constructor(
-    private readonly db: DataSource,
     private readonly chain: BlockfrostService,
     private readonly gateway: GatewayActions,
     private readonly votes: GatewayVotes,
+    private readonly surveys: ActionSurveysService,
   ) {}
 
   async read(address: string, delegatedTo: string): Promise<DelegatorRecord> {
     try {
-      const { answers, cursor } = await this.db.transaction(
-        'REPEATABLE READ',
-        (db) => readIndexedSignals(db, address),
+      const { answers, snapshot: tip } = await readSignals(
+        this.surveys.source(),
+        this.gateway,
+        address,
       );
-      const tip = await verifySignalSnapshot(this.chain, cursor, answers);
       const periods = delegationPeriods(
         (await readDelegationCertificates(this.chain, address)).filter(
           (c) => BigInt(c.slot) <= BigInt(tip.slot),

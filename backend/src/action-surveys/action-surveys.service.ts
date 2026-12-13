@@ -1,28 +1,20 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  UnprocessableEntityException,
-} from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { z } from 'zod';
+import { CardanoSignerService } from '../auth/cardano-signer.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import {
+  actionRef,
   GatewayActions,
   type GatewayAction,
 } from '../governance/gateway-actions';
-import {
-  LOCK_ACTION_SURVEYS,
-  STAKEHOLDER,
-  type Pin,
-} from './action-surveys.contract';
+import { platformWallet } from '../voting-center-fees/platform-wallet';
 import {
   activeActions,
   assignments,
-  candidates,
-  matching,
-  savePin,
+  type SurveySource,
 } from './action-survey.store';
-import { z } from 'zod';
+import { GatewaySurveys } from './gateway-surveys';
 
 export const chainTip = z.object({
   slot: z.number().int().nonnegative(),
@@ -35,10 +27,14 @@ const TIP_TTL_MS = 30_000;
 @Injectable()
 export class ActionSurveysService {
   private tip?: { value: Promise<z.infer<typeof chainTip>>; until: number };
+  /** Platform payment key hash, read from config once; undefined until then. */
+  private owner?: string | null;
   constructor(
-    private readonly db: DataSource,
     private readonly chain: BlockfrostService,
     private readonly gateway: GatewayActions,
+    private readonly surveys: GatewaySurveys,
+    private readonly config: ConfigService,
+    private readonly network: CardanoSignerService,
   ) {}
 
   private cachedTip() {
@@ -69,52 +65,48 @@ export class ActionSurveysService {
     return (await this.cachedTip()).slot;
   }
 
-  async read(ref: string) {
-    const epoch = await this.currentEpoch();
-    return this.db.transaction('REPEATABLE READ', async (db) => {
-      const actions = await activeActions(db, this.gateway, epoch, ref);
-      if (!actions.length)
-        throw new NotFoundException('Action is not open for voting');
-      const [selected] = await assignments(db, actions);
-      return { action: ref, ...selected };
+  source(): SurveySource {
+    if (this.owner === undefined)
+      this.owner =
+        platformWallet(this.config, this.network)?.keyHash.to_hex() ?? null;
+    return { surveys: this.surveys, owner: this.owner };
+  }
+
+  /** Open actions (or the one `ref`) with the surveys the chain attaches to each. */
+  open(epoch: number, ref?: string) {
+    return activeActions(this.source(), this.gateway, epoch, ref);
+  }
+
+  /** The open actions among `refs`, reading surveys for those actions only. */
+  async openAmong(epoch: number, refs: ReadonlySet<string>) {
+    const listedActions = (await this.gateway.openActions()).filter((a) =>
+      refs.has(actionRef(a)),
+    );
+    return activeActions(this.source(), this.gateway, epoch, undefined, {
+      listedActions,
     });
+  }
+
+  async read(ref: string) {
+    const actions = await this.open(await this.currentEpoch(), ref);
+    if (!actions.length)
+      throw new NotFoundException('Action is not open for voting');
+    const [selected] = assignments(actions);
+    return { action: ref, ...selected };
   }
 
   async roleAssignments(
     epoch: number,
     listedActions: readonly GatewayAction[],
   ) {
-    return this.db.transaction('REPEATABLE READ', async (db) => {
-      const actions = await activeActions(db, this.gateway, epoch, undefined, {
-        listedActions,
-        strictAnchors: true,
-      });
-      const selected = await assignments(db, actions);
-      return new Map(actions.map(({ ref }, i) => [ref, selected[i]]));
-    });
-  }
-
-  async pin(pin: Pin, reviewer: string) {
-    const epoch = await this.currentEpoch();
-    return this.db.transaction(async (db) => {
-      await db.query(LOCK_ACTION_SURVEYS);
-      const [action] = await activeActions(db, this.gateway, epoch, pin.action);
-      if (!action) throw new NotFoundException('Action is not open for voting');
-      if (!action.grace_open)
-        throw new ConflictException('The six-hour pin window has closed');
-      const proposed = matching(
-        await candidates(db, [pin.survey]),
-        pin.survey.txHash,
-        pin.survey.index,
-        action.expiry,
-      );
-      if (!proposed?.roles.includes(STAKEHOLDER))
-        throw new UnprocessableEntityException(
-          'Survey must be valid and public, admit Stakeholders, end at the action expiry and map to Yes, No and Abstain',
-        );
-      if (!(await savePin(db, this.gateway, action, pin, reviewer)))
-        throw new ConflictException('The six-hour pin window has closed');
-      return { pinned: pin.survey };
-    });
+    const actions = await activeActions(
+      this.source(),
+      this.gateway,
+      epoch,
+      undefined,
+      { listedActions },
+    );
+    const selected = assignments(actions);
+    return new Map(actions.map(({ ref }, i) => [ref, selected[i]]));
   }
 }

@@ -1,5 +1,7 @@
 # Action survey assignment and publication (#576)
 
+> Superseded in part by [gateway-action-surveys](gateway-action-surveys.md): surveys are read from the gateway and the app keeps no poll state (no index, batches, definitions or pins).
+
 - `GET /voting-center/actions/{txHash%23index}/survey` returns `action`, `drep` and `stakeholder`. Each role has either `null` or `{ txHash, index, source, question, options: { yes, no, abstain } }`. The indices are zero-based ledger indices, not display order. A non-voting action returns 404.
 - `POST /entity-review/action-surveys/pin` takes `{ action: "txHash#index", survey: { txHash, index } }`. Only a signed-in reviewer on the network allowlist can write. See **Review → Action surveys**. The API returns 409 once the six hours since `proposals.created_at` have elapsed, and 422 if the survey cannot accept a Voting Center signal. Updating a pin is allowed inside the window; a qualifying linked survey always wins.
 - Matching requires a valid, uncancelled public v5 definition ending at the action expiry and exactly one unambiguous single-choice Yes/No/Abstain mapping. Trim and compare option labels case-insensitively; read external labels only from a hash-verified presentation. Additional required questions would prevent submitting one signal and are refused. A DRep-only link keeps the DRep role and the platform survey serves Stakeholders once indexed. A Stakeholder-only definition does not yield a DRep assignment.

@@ -289,6 +289,41 @@ test('offers to retry a load failure', () => {
   expect(retry).toHaveBeenCalledOnce();
 });
 
+test('requires the payment wallet after the role signature and verifies it without sending', async () => {
+  const tx = transaction(1, { state: 'awaiting_wallet', walletRequired: true });
+  const signPayment = vi.fn().mockResolvedValue('ab');
+  const actions = show(loaded([tx]), { signPayment });
+  await act(async () => {
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign the payment with your wallet' }),
+    );
+  });
+  expect(signPayment).toHaveBeenCalledWith(tx);
+  expect(actions.verify).toHaveBeenCalledWith('one', tx.txHash, {
+    method: 'payment-wallet',
+    witness: 'ab',
+  });
+  expect(
+    screen.getByRole('button', { name: 'Send signed transactions' }),
+  ).toBeDisabled();
+  expect(actions.send).not.toHaveBeenCalled();
+});
+
+test('offers a wallet connection when the role signature is present but no payment wallet is connected', () => {
+  const connectPaymentWallet = vi.fn();
+  show(
+    loaded([
+      transaction(1, { state: 'awaiting_wallet', walletRequired: true }),
+    ]),
+    { connectPaymentWallet },
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Connect a wallet' }));
+  expect(connectPaymentWallet).toHaveBeenCalledOnce();
+  expect(
+    screen.getByRole('button', { name: 'Send signed transactions' }),
+  ).toBeDisabled();
+});
+
 test.each(['submitted', 'confirmed', 'pending'] as const)(
   'resumes a reopened batch with a %s member without signing or sending it again',
   async (state) => {

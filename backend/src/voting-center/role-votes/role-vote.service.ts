@@ -18,7 +18,10 @@ import {
   securityRelevance,
 } from '../../governance/governance-tally';
 import type { FeeRow } from '../../voting-center-fees/fee-store';
-import { inputRef } from '../../voting-center-fees/fee-transaction';
+import {
+  inputRef,
+  verifyWalletWitnesses,
+} from '../../voting-center-fees/fee-transaction';
 import { feeError } from '../../voting-center-fees/fees.contract';
 import {
   governanceSigner,
@@ -66,6 +69,7 @@ type Kept = Pick<
   | 'wallet_signers'
   | 'state'
   | 'offline_witness'
+  | 'wallet_witness'
 > & { tx_hash: string };
 
 const KEY_FILES: Record<OfflineBallotRole, string> = {
@@ -74,11 +78,19 @@ const KEY_FILES: Record<OfflineBallotRole, string> = {
   committee: 'cc-hot.skey',
 };
 
+/** Marks a draft's inputs as spent so the next transaction of the batch funds itself from others. */
+function spendInputs(spent: Set<string>, unsignedTx: string) {
+  const inputs = C.FixedTransaction.from_hex(unsignedTx).body().inputs();
+  for (let i = 0; i < inputs.len(); i++) spent.add(inputRef(inputs.get(i)));
+}
+
 function stateOf(row: Kept, tip: Tip): RoleVoteState {
   if (row.state !== 'draft') return row.state;
   if (Number(row.expires_slot) <= tip.slot) return 'expired';
   if (!row.offline_witness) return 'awaiting_signature';
-  return row.wallet_signers.length ? 'awaiting_wallet' : 'ready';
+  return row.wallet_signers.length && !row.wallet_witness
+    ? 'awaiting_wallet'
+    : 'ready';
 }
 
 /** The page's view of one kept transaction, read from its stored body. */
@@ -96,6 +108,7 @@ export function describeKept(
     txHash,
     state: stateOf(row, tip),
     mode: row.mode,
+    walletRequired: row.wallet_signers.length > 0,
     feeLovelace: tx.body().fee().to_str(),
     expiresSlot,
     expiresAt: new Date(
@@ -265,12 +278,33 @@ export class RoleVoteService {
     });
     if (prepared.remaining !== undefined && groups.length > prepared.remaining)
       return feeError('sponsorship_limit_reached', 409);
-    return { role, key, closes, groups, prepared };
+    return { role, key, closes, groups, prepared, longest };
+  }
+
+  async sponsorship(request: Request) {
+    const { role } = await this.voter(request);
+    return this.fees.sponsorship(request, role);
   }
 
   async plan(request: Request, input: RoleVotePlanRequest) {
-    const { groups } = await this.pack(request, input);
+    const { role, key, groups, prepared, longest } = await this.pack(
+      request,
+      input,
+    );
+    // Each transaction of a batch spends its own inputs, as the build does, so an unfundable split is refused at review.
+    if (groups.length > 1) {
+      const spent = new Set<string>();
+      for (const group of groups)
+        spendInputs(
+          spent,
+          prepared.measure(roleVoteIntent(role, key, group.votes), {
+            ...longest,
+            excluded: spent,
+          }).unsignedTx,
+        );
+    }
     return {
+      payerAddress: prepared.walletAddress?.to_bech32(),
       groups: groups.map((group) => ({
         ...group,
         votes: group.votes.map((vote) => {
@@ -337,10 +371,7 @@ export class RoleVoteService {
         ttl,
         excluded: used,
       });
-      const inputs = C.FixedTransaction.from_hex(draft.unsignedTx)
-        .body()
-        .inputs();
-      for (let i = 0; i < inputs.len(); i++) used.add(inputRef(inputs.get(i)));
+      spendInputs(used, draft.unsignedTx);
       return { draft, ttl };
     });
     const batchId = await prepared.keepHeld(drafts.map(({ draft }) => draft));
@@ -400,7 +431,7 @@ export class RoleVoteService {
 
   /**
    * Verification keeps the proof but never broadcasts. The batch endpoint is
-   * the only way to submit a sponsored role vote.
+   * the only way to submit a role vote.
    */
   async sign(request: Request, txHash: string, input: RoleVoteSignature) {
     const { role, identity } = await this.voter(request, input.credential);
@@ -411,13 +442,22 @@ export class RoleVoteService {
     if (row.state !== 'draft') return describeKept(role, row, tip);
     if (Number(row.expires_slot) <= tip.slot)
       return feeError('role_vote_expired', 409);
-    const witness = verifyOfflineSignature(
-      C.FixedTransaction.from_hex(row.unsigned_tx),
-      row.offline_signer,
-      input,
-    ).to_hex();
-    if (!row.offline_witness)
-      await this.fees.keepOfflineWitness(identity, txHash, witness);
+    const tx = C.FixedTransaction.from_hex(row.unsigned_tx);
+    if (input.method === 'payment-wallet') {
+      if (!row.role_batch_id || !row.wallet_signers.length)
+        return feeError('invalid_wallet_witness', 409);
+      verifyWalletWitnesses(tx, row.wallet_signers, input.witness);
+      if (!row.wallet_witness)
+        await this.fees.keepWalletWitness(identity, txHash, input.witness);
+    } else {
+      const witness = verifyOfflineSignature(
+        tx,
+        row.offline_signer,
+        input,
+      ).to_hex();
+      if (!row.offline_witness)
+        await this.fees.keepOfflineWitness(identity, txHash, witness);
+    }
     return describeKept(role, await this.kept(identity, txHash), tip);
   }
 
@@ -455,8 +495,6 @@ export class RoleVoteService {
     if (!rows.length) return feeError('fee_transaction_not_found', 404);
     if (rows.length !== rows[0].role_batch_size)
       return feeError('role_vote_plan_changed', 409);
-    if (rows.some((row) => row.mode !== 'sponsored'))
-      return feeError('invalid_wallet_witness', 409);
     const hashes = rows.map((row) => row.tx_hash);
     const tip = await this.fees.currentTip();
     const transactions = [];

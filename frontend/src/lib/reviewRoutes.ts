@@ -13,11 +13,7 @@ export const reviewQueues = [
 ] as const;
 export type ReviewQueue = (typeof reviewQueues)[number];
 /** Every first segment under /review: the queues, then the look-up. */
-export const reviewSections = [
-  ...reviewQueues,
-  'entities',
-  'action-surveys',
-] as const;
+export const reviewSections = [...reviewQueues, 'entities'] as const;
 export type ReviewSection = (typeof reviewSections)[number];
 /** Sections with a page per item. */
 export const reviewItemSections = [

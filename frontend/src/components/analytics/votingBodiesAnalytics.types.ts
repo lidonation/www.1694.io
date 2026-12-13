@@ -53,7 +53,7 @@ export const votingBodiesAnalyticsResponse = z.object({
       no: share,
       abstain: share,
       turnout: share,
-      threshold: z.number().min(0).max(1).nullable(),
+      threshold: share,
       denominator: z.enum([
         'epoch_snapshot',
         'current',
@@ -73,7 +73,7 @@ export const votingBodiesAnalyticsResponse = z.object({
       epoch: whole,
       seated: whole.nullable(),
       minimumSize: whole.nullable(),
-      threshold: z.number().min(0).max(1).nullable(),
+      threshold: share,
       members: z
         .array(
           z.object({

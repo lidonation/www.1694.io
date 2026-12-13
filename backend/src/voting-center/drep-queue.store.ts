@@ -1,11 +1,12 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
-import type { EntityManager } from 'typeorm';
 import { STAKEHOLDER } from '../action-surveys/action-surveys.contract';
+import {
+  surveyKey,
+  type GatewaySurveys,
+} from '../action-surveys/gateway-surveys';
 import { readActionSummaries } from '../governance-actions/action-summaries';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import { mapBounded, type GatewayActions } from '../governance/gateway-actions';
-
-type Db = Pick<EntityManager, 'query'>;
 
 const logger = new Logger('DrepQueue');
 
@@ -102,33 +103,50 @@ export interface AnswerRow {
  * oldest first, so the newest per credential at any chain position can be taken.
  */
 export async function stakeholderAnswers(
-  db: Db,
-  surveys: { txHash: string; index: number; question: number }[],
-) {
-  if (!surveys.length) return [];
-  const rows: AnswerRow[] = await db.query(
-    `SELECT r.survey_tx_hash || '#' || r.survey_index AS survey, r.credential_kind, r.credential_hash,
-      r.slot::text AS slot, r.tx_index, r.response_index, (a->>'option')::int AS option
-    FROM unnest($1::text[], $2::int[], $3::int[]) s(tx_hash, survey_index, question)
-    JOIN cip179_responses r ON (r.survey_tx_hash, r.survey_index) = (s.tx_hash, s.survey_index)
-    CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(r.answers)='array' THEN r.answers ELSE '[]' END) a
-    WHERE r.counted AND r.role = $4 AND r.credential_hash IS NOT NULL AND r.credential_kind IS NOT NULL
-      AND a->>'tag' = '1' AND a->>'question' = s.question::text AND jsonb_typeof(a->'option') = 'number'
-    ORDER BY r.slot, r.tx_index, r.response_index`,
-    [
-      surveys.map((s) => s.txHash),
-      surveys.map((s) => s.index),
-      surveys.map((s) => s.question),
-      STAKEHOLDER,
-    ],
+  surveys: GatewaySurveys,
+  wanted: { txHash: string; index: number; question: number }[],
+): Promise<AnswerRow[]> {
+  const reads = await mapBounded(wanted, (s) =>
+    surveys.answers(s.txHash, s.index, STAKEHOLDER),
   );
-  return rows;
+  return wanted
+    .flatMap((s, i) =>
+      reads[i].rows.flatMap((r) => {
+        const option = r.answers?.find(
+          (a) => a.tag === 1 && a.question === s.question,
+        )?.option;
+        return r.counted && r.credential && option !== undefined
+          ? [
+              {
+                survey: surveyKey(s.txHash, s.index),
+                credential_kind: r.credential.kind,
+                credential_hash: r.credential.hash,
+                slot: String(r.slot),
+                tx_index: r.tx_index,
+                response_index: r.response_index,
+                option,
+              },
+            ]
+          : [];
+      }),
+    )
+    .sort(
+      (a, b) =>
+        Number(BigInt(a.slot) - BigInt(b.slot)) ||
+        a.tx_index - b.tx_index ||
+        a.response_index - b.response_index,
+    );
 }
 
-export async function surveyTitle(db: Db, txHash: string, index: number) {
-  const [row]: { title: string | null; end_epoch: number }[] = await db.query(
-    `SELECT title, end_epoch FROM cip179_surveys WHERE tx_hash=$1 AND survey_index=$2`,
-    [txHash, index],
+export async function surveyTitle(
+  surveys: GatewaySurveys,
+  txHash: string,
+  index: number,
+) {
+  const survey = (await surveys.details([{ txHash, index }])).get(
+    surveyKey(txHash, index),
   );
-  return row ?? null;
+  return survey && survey.end_epoch !== null
+    ? { title: survey.title ?? null, end_epoch: survey.end_epoch }
+    : null;
 }

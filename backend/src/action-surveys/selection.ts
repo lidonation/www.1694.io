@@ -29,7 +29,6 @@ export function mapChoices(question: number, labels: unknown): Mapping | null {
 
 export function choose(
   linked: Candidate | null,
-  pinned: Candidate | null,
   platform: Candidate | null,
 ): Assignments {
   const assignment = (
@@ -49,18 +48,12 @@ export function choose(
       drep: linked.roles.includes(DREP) ? survey : null,
     };
   }
+  const own = platform ? assignment(platform, 'platform') : null;
   if (linked?.roles.includes(DREP))
-    return {
-      drep: assignment(linked, 'linked'),
-      stakeholder: platform ? assignment(platform, 'platform') : null,
-    };
-  const selected = pinned ?? platform;
-  const survey = selected
-    ? assignment(selected, pinned ? 'pinned' : 'platform')
-    : null;
+    return { drep: assignment(linked, 'linked'), stakeholder: own };
   return {
-    stakeholder: survey,
-    drep: selected?.roles.includes(DREP) ? survey : null,
+    stakeholder: own,
+    drep: platform?.roles.includes(DREP) ? own : null,
   };
 }
 
@@ -68,12 +61,10 @@ export function choose(
 export function chooseRole(
   role: SurveyVoterRole,
   linked: Candidate | null,
-  pinned: Candidate | null,
   platform: Candidate | null,
 ): SurveyAssignment | null {
   const choices: [Candidate | null, SurveyAssignment['source']][] = [
     [linked, 'linked'],
-    [linked ? null : pinned, 'pinned'],
     [platform, 'platform'],
   ];
   for (const [candidate, source] of choices) {

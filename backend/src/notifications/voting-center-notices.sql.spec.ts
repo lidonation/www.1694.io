@@ -1,8 +1,10 @@
+import { PlatformInputLocks } from '../voting-center-fees/platform-input-locks';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { VotingCenterFees1796425300000 } from '../migrations/1796425300000-VotingCenterFees';
+import { RoleVoteWalletWitness1797000001000 } from '../migrations/1797000001000-RoleVoteWalletWitness';
 import { RoleVoteBatches1797000000000 } from '../migrations/1797000000000-RoleVoteBatches';
 import { RoleVoteSigning1796426200000 } from '../migrations/1796426200000-RoleVoteSigning';
 import { VotingCenterNotices1796426000000 } from '../migrations/1796426000000-VotingCenterNotices';
@@ -21,7 +23,7 @@ const db = new DataSource({
   extra: { options: `-c search_path=${schema}` },
 });
 const notices = new VotingCenterNotices(db, new ConfigService());
-const fees = new FeeStore(db, notices);
+const fees = new FeeStore(db, notices, new PlatformInputLocks());
 const at = new Date('2026-12-07T12:31:00Z');
 const user = {
   role: 'delegator',
@@ -59,6 +61,7 @@ beforeAll(async () => {
     await new VotingCenterFees1796425300000().up(runner);
     await new RoleVoteSigning1796426200000().up(runner);
     await new RoleVoteBatches1797000000000().up(runner);
+    await new RoleVoteWalletWitness1797000001000().up(runner);
     await new VotingCenterNotices1796426000000().up(runner);
   } finally {
     await runner.release();

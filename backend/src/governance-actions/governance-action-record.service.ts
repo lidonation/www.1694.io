@@ -45,7 +45,10 @@ export class GovernanceActionRecordService {
     if (!action) throw new NotFoundException('Governance action not found');
 
     const [tallies, funding, entity] = await Promise.all([
-      this.votes.tallies([action.id], { includeCommitteeNonVoters: true }),
+      this.votes.tallies([action.id], {
+        includeCommitteeNonVoters: true,
+        includeUnavailable: true,
+      }),
       readActionFunding(this.db, ref),
       readActionEntity(
         this.db,
@@ -80,7 +83,7 @@ export class GovernanceActionRecordService {
             tallies: [],
             votingBodies: [],
             evaluationEpoch: null,
-            tallyState: 'unknown',
+            tallyState: tally === null ? 'unavailable' : 'unknown',
             bootstrapPhase: null,
             securityRelevant: null,
             cast: [],

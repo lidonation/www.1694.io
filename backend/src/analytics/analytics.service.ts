@@ -16,6 +16,7 @@ import {
 } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import { clampedPeriod } from './analytics-period';
+import { GatewayTreasuryFlow } from './gateway-treasury-flow';
 import { MAINNET_NET_CHANGE_LIMIT } from './net-change-limit';
 import { TREASURY_GROUPS_SQL } from './analytics.sql';
 import { ACTIONS_ON_RECORD_FROM, GatewayTreasury } from './gateway-treasury';
@@ -48,14 +49,8 @@ type GroupRow = {
 const POTS_SOURCE = 'Cardano gateway / treasury';
 const WITHDRAWAL_SOURCE = 'Cardano gateway / proposals';
 const GROUP_SOURCE = 'curated funding groups / Cardano gateway proposals';
-/**
- * The gateway serves ledger pots and governance withdrawals only. These parts
- * were reconstructed by the removed chain sync and have no native equivalent;
- * the Koios treasury client reads the balance alone.
- */
-export const INCOME_UNAVAILABLE = 'income_breakdown_not_served_by_gateway';
+// The flow endpoint has totals, not the transaction evidence for this card.
 export const MOVEMENTS_UNAVAILABLE = 'treasury_movements_not_served_by_gateway';
-export const PAYOUTS_UNAVAILABLE = 'withdrawal_payouts_not_served_by_gateway';
 const amountCount = (): AmountCount => ({ amount: '0', count: 0 });
 function add(target: AmountCount, amount: string) {
   target.amount = (BigInt(target.amount) + BigInt(amount)).toString();
@@ -141,6 +136,8 @@ export class AnalyticsService {
     @Inject(ConfigService) private readonly config: ConfigService,
     @Inject(GatewayTreasury) private readonly treasuryReader: GatewayTreasury,
     @Inject(GatewayActions) private readonly actions: GatewayActions,
+    @Inject(GatewayTreasuryFlow)
+    private readonly treasuryFlow: GatewayTreasuryFlow,
   ) {}
 
   async treasury(query: TreasuryQuery): Promise<TreasuryAnalytics> {
@@ -155,7 +152,7 @@ export class AnalyticsService {
     const clamped = clampedPeriod(query, chainEpoch);
     const { from, to } = clamped;
     const period = { ...clamped, horizonSource: 'chain' as const };
-    const [potRows, withdrawalResult, groupResult] = await Promise.all([
+    const [potRows, withdrawalResult, groupResult, flow] = await Promise.all([
       this.treasuryReader.pots(from, to),
       this.actions.listActions({ type: 'treasury_withdrawals' }).then(
         (value) => ({ ok: true as const, value }),
@@ -171,6 +168,7 @@ export class AnalyticsService {
           return { ok: false as const };
         },
       ),
+      this.treasuryFlow.read(from, to, chainEpoch),
     ]);
 
     const latestPot = potRows.at(-1);
@@ -237,9 +235,13 @@ export class AnalyticsService {
       : part<TreasuryWithdrawalData>(proposalSource, governanceStart, null, [
           'source_read_failed',
         ]);
-    if (pots.data === null && withdrawals.data === null)
+    if (
+      pots.data === null &&
+      withdrawals.data === null &&
+      flow.out.data === null
+    )
       throw new ServiceUnavailableException(
-        'Treasury pots and withdrawals are unavailable',
+        'Treasury analytics sources are unavailable',
       );
 
     const limit = MAINNET_NET_CHANGE_LIMIT;
@@ -277,9 +279,9 @@ export class AnalyticsService {
       chainEpoch,
       period,
       pots,
-      income: failed(POTS_SOURCE, INCOME_UNAVAILABLE),
+      income: flow.income,
       donations: failed(POTS_SOURCE, MOVEMENTS_UNAVAILABLE),
-      out: failed(POTS_SOURCE, PAYOUTS_UNAVAILABLE),
+      out: flow.out,
       withdrawals,
       netChangeLimit,
       byGroup: this.groups(
