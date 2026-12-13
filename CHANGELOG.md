@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.5.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.5.1) 2026-12-13
+
 ### Fixed
 
 - Reuse Pulse event colors for the homepage activity rails and markers.
