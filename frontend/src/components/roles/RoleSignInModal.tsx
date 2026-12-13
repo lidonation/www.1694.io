@@ -1,0 +1,412 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import {
+  endGovernanceSession,
+  requestOfflineGovernanceChallenge,
+  requestRoleChallenge,
+  signInForGovernance,
+  verifyGovernanceProof,
+  walletSupportsGovernance,
+  type GovernanceRole,
+  type GovernanceSession,
+  type OfflineGovernanceChallenge,
+} from '@/auth/governanceSession';
+import { OfflineSigning } from '@/components/signing/OfflineSigning';
+import { accountDestinations as routes } from '@/components/layout/header.types';
+import { useSetGovernanceSession } from '@/components/votingCenter/useVotingCenter';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Icon } from '@/components/ui/Icon';
+import { Link } from '@/components/ui/Link';
+import { Modal } from '@/components/ui/Modal';
+import { NetworkLabel } from '@/components/ui/NetworkLabel';
+import { focusRing } from '@/components/ui/classes';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { useAuth } from '@/context/authContext';
+import { usePathname, useRouter } from '@/navigation';
+import { AuthMethod } from '../../../types/auth';
+import {
+  endRoleSignIn,
+  openWalletMenu,
+  startRoleSignIn,
+  takeAfterSignIn,
+  useRoleMenu,
+} from './roleMenu';
+
+const delegationErrors = [
+  'not_delegated',
+  'always_abstain',
+  'always_no_confidence',
+  'drep_retired',
+  'drep_not_registered',
+];
+const errors = [
+  ...delegationErrors,
+  'wrong_network',
+  'account_changed',
+  'wallet_credential_missing',
+  'chain_unavailable',
+  'cip95_required',
+  'challenge_expired',
+] as const;
+function errorCode(error: unknown) {
+  if (typeof error === 'object' && error && 'response' in error)
+    return (error.response as { data?: { code?: string } })?.data?.code;
+  if (error instanceof Error) return error.message;
+}
+
+/** A site sign-in lasting past a day was made with "Keep me signed in". */
+const DAY_MS = 24 * 60 * 60 * 1000;
+function remembered(expiresAt?: string) {
+  return Boolean(expiresAt && Date.parse(expiresAt) - Date.now() > DAY_MS);
+}
+
+/**
+ * The one place roles are signed in: rendered once beside the wallet sign-in
+ * popup, opened from the wallet menu's role picker.
+ */
+export function RoleSignInHost() {
+  const { signingIn } = useRoleMenu();
+  const { isAuthenticated, activeProvider, accountInfo } = useAuth();
+  // A sign-in started from the wallet menu continues to the role picker, or
+  // straight to the role that asked for it.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const next = takeAfterSignIn();
+    if (next === 'roles') openWalletMenu('roles');
+    else if (next && next !== 'main') startRoleSignIn(next);
+  }, [isAuthenticated]);
+  if (!signingIn) return null;
+  const accountKey = isAuthenticated
+    ? `${activeProvider}:${accountInfo?.stakeKeyBech32}:${accountInfo?.dRepInfo?.dRepIdBech32}`
+    : 'signed-out';
+  return (
+    <RoleSignInModal key={`${signingIn}:${accountKey}`} role={signingIn} />
+  );
+}
+
+function RoleSignInModal({ role }: { role: GovernanceRole }) {
+  const t = useTranslations('roleSignIn');
+  const errorText = useTranslations('governanceSignIn');
+  const signing = useTranslations('votingCenter.roleSigning');
+  const router = useRouter();
+  const pathname = usePathname();
+  const setSession = useSetGovernanceSession();
+  const {
+    isAuthenticated,
+    accountInfo,
+    activeProvider,
+    walletApi,
+    serverSession,
+  } = useAuth();
+  const stakeAddress = isAuthenticated
+    ? accountInfo?.stakeKeyBech32
+    : undefined;
+  const drepId = stakeAddress ? accountInfo?.dRepInfo?.dRepIdBech32 : undefined;
+  const offline = activeProvider === AuthMethod.CARDANO_SIGNER;
+  const walletRole = role === 'delegator' || role === 'drep' ? role : null;
+
+  const [keepSignedIn, setKeepSignedIn] = useState(() =>
+    remembered(serverSession?.expiresAt),
+  );
+  const [credential, setCredential] = useState('');
+  const [signature, setSignature] = useState('');
+  const [publicKey, setPublicKey] = useState('');
+  const [roleChallenge, setRoleChallenge] =
+    useState<Awaited<ReturnType<typeof requestRoleChallenge>>>();
+  const [walletChallenge, setWalletChallenge] =
+    useState<OfflineGovernanceChallenge>();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
+  const attempt = useRef<AbortController | null>(null);
+  const activeChallenge = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      activeChallenge.current = null;
+      attempt.current?.abort();
+    },
+    [],
+  );
+
+  const close = () => {
+    activeChallenge.current = null;
+    attempt.current?.abort();
+    endRoleSignIn();
+  };
+  const done = (session: GovernanceSession) => {
+    setSession(session);
+    endRoleSignIn();
+    if (!pathname.startsWith(routes.votingCenter))
+      router.push(routes.votingCenter);
+  };
+  const run = async (perform: (signal: AbortSignal) => Promise<void>) => {
+    if (attempt.current) return;
+    const current = new AbortController();
+    attempt.current = current;
+    setPending(true);
+    setError(undefined);
+    try {
+      await perform(current.signal);
+    } catch (failure) {
+      if (!current.signal.aborted) setError(errorCode(failure) ?? 'failed');
+    } finally {
+      attempt.current = null;
+      if (!current.signal.aborted) setPending(false);
+    }
+  };
+
+  const signWithWallet = () =>
+    run(async (signal) => {
+      if (!walletRole || !stakeAddress) throw new Error('account_changed');
+      if (offline) {
+        const accountCredential = walletRole === 'drep' ? drepId : stakeAddress;
+        if (!accountCredential) throw new Error('wallet_credential_missing');
+        const next = await requestOfflineGovernanceChallenge(
+          walletRole,
+          accountCredential,
+        );
+        signal.throwIfAborted();
+        activeChallenge.current = next.challengeId;
+        setWalletChallenge(next);
+        return;
+      }
+      if (!walletApi) throw new Error('account_changed');
+      if (!walletSupportsGovernance(walletApi))
+        throw new Error('cip95_required');
+      const session = await signInForGovernance(
+        walletApi,
+        walletRole,
+        { stakeAddress, signal },
+        keepSignedIn,
+      );
+      signal.throwIfAborted();
+      done(session);
+    });
+
+  const keepControl = (
+    <label className="type-body-small flex cursor-pointer items-start gap-3">
+      <Checkbox
+        checked={keepSignedIn}
+        disabled={pending}
+        onCheckedChange={(next) => setKeepSignedIn(next === true)}
+        className={`border-border-control data-checked:bg-action-primary data-checked:text-action-on-primary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border ${focusRing}`}
+      >
+        <CheckboxIndicator>
+          <Icon name="check" size={16} />
+        </CheckboxIndicator>
+      </Checkbox>
+      <span>{t('keepSignedIn')}</span>
+    </label>
+  );
+
+  function body() {
+    if (walletRole && !stakeAddress)
+      return <p role="alert">{errorText('accountIntro')}</p>;
+    if (walletRole && walletChallenge)
+      return (
+        <OfflineSigning
+          challenge={{
+            ...walletChallenge,
+            stakeAddress: walletChallenge.signingAddress,
+          }}
+          keyFile={walletRole === 'drep' ? 'drep.skey' : 'stake.skey'}
+          busy={pending}
+          intro={errorText('offlineIntro')}
+          onProof={(proof) => {
+            if (activeChallenge.current !== walletChallenge.challengeId) return;
+            void run(async (signal) => {
+              const session = await verifyGovernanceProof(
+                walletChallenge,
+                proof,
+                keepSignedIn,
+              );
+              if (signal.aborted) {
+                await endGovernanceSession();
+                return;
+              }
+              activeChallenge.current = null;
+              done(session);
+            });
+          }}
+        />
+      );
+    if (walletRole)
+      return (
+        <>
+          <p>{t(`intro.${walletRole}`)}</p>
+          {keepControl}
+        </>
+      );
+    if (!roleChallenge)
+      return (
+        <form
+          id="role-credential-form"
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void run(async (signal) => {
+              const next = await requestRoleChallenge(
+                role as 'spo' | 'committee',
+                credential.trim(),
+              );
+              signal.throwIfAborted();
+              setRoleChallenge(next);
+            });
+          }}
+        >
+          <p>{t(`intro.${role}`)}</p>
+          <Field
+            label={t(`credential.${role}`)}
+            required
+            maxLength={128}
+            value={credential}
+            disabled={pending}
+            onChange={(event) => setCredential(event.target.value)}
+          />
+          {keepControl}
+        </form>
+      );
+    return (
+      <form
+        id="role-proof-form"
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void run(async (signal) => {
+            const session = await verifyGovernanceProof(
+              roleChallenge,
+              { signature: signature.trim(), signatureKey: publicKey.trim() },
+              keepSignedIn,
+            );
+            if (signal.aborted) {
+              await endGovernanceSession();
+              return;
+            }
+            done(session);
+          });
+        }}
+      >
+        <p>{t('command')}</p>
+        <code
+          className="bg-surface-sunken rounded-small block w-full p-3 font-mono text-sm wrap-anywhere"
+          tabIndex={0}
+        >{`cardano-signer sign --json --data-hex ${roleChallenge.dataHex} --secret-key ${role === 'spo' ? 'cold.skey' : 'cc-hot.skey'}`}</code>
+        <Field
+          label={signing('signature')}
+          required
+          pattern="[0-9a-fA-F]{128}"
+          value={signature}
+          disabled={pending}
+          onChange={(event) => setSignature(event.target.value)}
+        />
+        <Field
+          label={signing('publicKey')}
+          required
+          pattern="[0-9a-fA-F]{64}"
+          value={publicKey}
+          disabled={pending}
+          onChange={(event) => setPublicKey(event.target.value)}
+        />
+      </form>
+    );
+  }
+
+  function actions() {
+    const back = (onBack: () => void) => (
+      <Button variant="secondary" disabled={pending} onClick={onBack}>
+        {t('back')}
+      </Button>
+    );
+    if (walletRole && !stakeAddress)
+      return (
+        <Button variant="secondary" onClick={close}>
+          {t('cancel')}
+        </Button>
+      );
+    if (walletRole && walletChallenge)
+      return back(() => {
+        activeChallenge.current = null;
+        setWalletChallenge(undefined);
+        setError(undefined);
+      });
+    if (walletRole)
+      return (
+        <>
+          <Button variant="secondary" disabled={pending} onClick={close}>
+            {t('cancel')}
+          </Button>
+          <Button disabled={pending} onClick={() => void signWithWallet()}>
+            {t(offline ? 'signOffline' : 'sign')}
+          </Button>
+        </>
+      );
+    if (!roleChallenge)
+      return (
+        <>
+          <Button variant="secondary" disabled={pending} onClick={close}>
+            {t('cancel')}
+          </Button>
+          <Button type="submit" form="role-credential-form" disabled={pending}>
+            {t('challenge')}
+          </Button>
+        </>
+      );
+    return (
+      <>
+        {back(() => {
+          setRoleChallenge(undefined);
+          setSignature('');
+          setPublicKey('');
+          setError(undefined);
+        })}
+        <Button type="submit" form="role-proof-form" disabled={pending}>
+          {signing('verify')}
+        </Button>
+      </>
+    );
+  }
+
+  const known = errors.find((code) => code === error);
+  return (
+    <Modal
+      open
+      size="wallet"
+      focusTitle
+      title={t(`title.${role}`)}
+      titleAccessory={<NetworkLabel network={CONFIGURED_NETWORK} />}
+      finalFocus={() =>
+        document.querySelector<HTMLElement>('[data-wallet-trigger]')
+      }
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+      actions={actions()}
+    >
+      <div
+        className="flex flex-col gap-4"
+        data-testid="role-sign-in"
+        data-role={role}
+      >
+        {body()}
+        {pending && <p role="status">{errorText('waiting')}</p>}
+        {error && (
+          <Alert
+            kind="danger"
+            title={known ? errorText(known) : signing('refused')}
+          >
+            {known ? null : signing('signatureRefused')}
+          </Alert>
+        )}
+        {error && delegationErrors.includes(error) && (
+          <Link href="/dreps" onClick={close}>
+            {errorText('findDrep')}
+          </Link>
+        )}
+      </div>
+    </Modal>
+  );
+}

@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number} byte",
       "signalCount": "{count, number} người đã gửi tín hiệu",
       "number": "{count, number}",
-      "draftLabel": "Bản nháp lý do"
+      "draftLabel": "Bản nháp lý do",
+      "savedWithBallot": "Đã lưu bản nháp cùng phiếu bầu của bạn."
     },
     "sentiment": {
       "heading": "Xu hướng của người ủy quyền",
@@ -5379,19 +5380,36 @@
     },
     "roleAccess": {
       "active": "Đang bỏ phiếu với tư cách {credential} · {role}",
-      "add": "Xác minh một vai trò biểu quyết khác",
-      "spo": "Nhóm cổ phần",
+      "spo": "Nhà vận hành nhóm cổ phần",
       "committee": "Thành viên ủy ban",
       "drep": "Vai trò DRep",
-      "delegator": "Người ủy quyền",
-      "credential": "Thông tin xác thực vai trò",
-      "challenge": "Lấy yêu cầu ký",
+      "delegator": "Công dân Cardano",
       "back": "Quay lại vai trò hoặc lá phiếu",
       "ineligible": "Vai trò này không thể bỏ phiếu cho hành động này",
       "ineligibleBody": "Sổ cái xác định cơ quan nào được biểu quyết về từng hành động. Chỉ các hành động đang mở cho vai trò này mới có thể được thêm vào lá phiếu.",
       "voteFor": "Bỏ phiếu về {action}",
       "noChoice": "Chưa chọn",
-      "review": "Xem lại lá phiếu"
+      "review": "Xem lại lá phiếu",
+      "menu": "Vai trò biểu quyết",
+      "votingAs": "Đang bỏ phiếu với tư cách {role}",
+      "noneYet": "Chọn một vai trò để bỏ phiếu hoặc chia sẻ ý kiến",
+      "pickerBack": "Quay lại",
+      "choose": "Chọn vai trò biểu quyết",
+      "chooseBody": "Đăng nhập vào từng vai trò bạn dùng để bỏ phiếu: Công dân Cardano, DRep, nhà vận hành nhóm cổ phần hoặc thành viên ủy ban. Bạn có thể thêm vai trò từ menu ví bất cứ lúc nào.",
+      "change": "Đổi vai trò biểu quyết",
+      "noDrepKey": "Ví này không có khóa DRep",
+      "hint": {
+        "delegator": "Chia sẻ ý kiến với DRep và nhóm của bạn",
+        "drep": "Bỏ phiếu bằng khóa DRep",
+        "spo": "Bỏ phiếu bằng khóa lạnh của nhóm",
+        "committee": "Bỏ phiếu bằng khóa nóng của ủy ban"
+      },
+      "status": {
+        "active": "Đang dùng",
+        "verified": "Đã đăng nhập",
+        "available": "Đăng nhập"
+      },
+      "signOutRoles": "Đăng xuất khỏi tất cả vai trò biểu quyết"
     },
     "rolePayment": {
       "connect": "Kết nối ví",
@@ -5482,7 +5500,12 @@
       "changesVote": "Đổi phiếu của bạn từ {from} thành {to}",
       "percentFull": "đầy {percent}%",
       "percentEstimate": "đầy khoảng {percent}%",
-      "add": "Thêm vào phiếu bầu"
+      "add": "Thêm vào phiếu bầu",
+      "rationaleLabel": "Lý do",
+      "rationaleCount": "{characters, number} / {limit, number} ký tự",
+      "rationalePublish": "Xem lại và xuất bản",
+      "rationaleSaving": "Đang lưu lý do của bạn…",
+      "rationaleSaveFailed": "Chưa lưu được lý do của bạn. Hãy thử lại."
     },
     "roleBallot": {
       "surveyOptedOut": "Không kèm câu trả lời khảo sát theo lựa chọn của bạn.",
@@ -5649,5 +5672,30 @@
       "timedOut": "Không được xác nhận kịp thời. Hãy kiểm tra lại thay vì gửi giao dịch khác.",
       "retired": "Đã thôi vai trò trên chuỗi. Sổ cái đã hoàn trả tiền đặt cọc."
     }
+  },
+  "roleSignIn": {
+    "title": {
+      "delegator": "Đăng nhập với tư cách Công dân Cardano",
+      "drep": "Đăng nhập với tư cách DRep",
+      "spo": "Đăng nhập với tư cách nhà vận hành nhóm cổ phần",
+      "committee": "Đăng nhập với tư cách thành viên ủy ban"
+    },
+    "intro": {
+      "delegator": "Ký một tin nhắn bằng khóa stake của ví để cho thấy bạn ủy quyền cho một DRep. Không có giao dịch và không mất phí.",
+      "drep": "Ký một tin nhắn bằng khóa DRep của ví. Không có giao dịch và không mất phí.",
+      "spo": "Nhập ID nhóm, sau đó ký yêu cầu bằng khóa lạnh của nhóm trong Cardano Signer. Không có giao dịch và không mất phí.",
+      "committee": "Nhập thông tin xác thực nóng của ủy ban, sau đó ký yêu cầu bằng khóa nóng trong Cardano Signer. Không có giao dịch và không mất phí."
+    },
+    "credential": {
+      "spo": "ID nhóm",
+      "committee": "Thông tin xác thực nóng của ủy ban"
+    },
+    "keepSignedIn": "Giữ vai trò này đăng nhập trên thiết bị này trong hai tuần",
+    "sign": "Ký bằng ví của bạn",
+    "signOffline": "Lấy yêu cầu ký",
+    "challenge": "Lấy yêu cầu ký",
+    "command": "Chạy lệnh này, sau đó dán chữ ký và khóa công khai mà nó in ra.",
+    "back": "Quay lại",
+    "cancel": "Hủy"
   }
 }

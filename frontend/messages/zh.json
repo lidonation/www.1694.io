@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number} 字节",
       "signalCount": "{count, number} 人已表达意向",
       "number": "{count, number}",
-      "draftLabel": "投票理由草稿"
+      "draftLabel": "投票理由草稿",
+      "savedWithBallot": "草稿已随你的选票保存。"
     },
     "sentiment": {
       "heading": "委托人倾向",
@@ -5379,19 +5380,36 @@
     },
     "roleAccess": {
       "active": "以 {credential} 身份投票 · {role}",
-      "add": "验证另一个投票角色",
-      "spo": "权益池",
+      "spo": "权益池运营者",
       "committee": "委员会成员",
       "drep": "DRep 角色",
-      "delegator": "委托人",
-      "credential": "角色凭证",
-      "challenge": "获取签名请求",
+      "delegator": "Cardano 公民",
       "back": "返回角色或选票",
       "ineligible": "此角色无法对该行动投票",
       "ineligibleBody": "账本决定哪些投票机构可以对各行动投票。只有此角色可投票且仍开放的行动才能加入选票。",
       "voteFor": "对 {action} 投票",
       "noChoice": "未选择",
-      "review": "查看选票"
+      "review": "查看选票",
+      "menu": "投票角色",
+      "votingAs": "以{role}身份投票",
+      "noneYet": "选择一个角色来投票或分享你的观点",
+      "pickerBack": "返回",
+      "choose": "选择你的投票角色",
+      "chooseBody": "登录你用于投票的每个角色：Cardano 公民、DRep、权益池运营者或委员会成员。你可以随时在钱包菜单中添加更多角色。",
+      "change": "更换投票角色",
+      "noDrepKey": "此钱包没有 DRep 密钥",
+      "hint": {
+        "delegator": "与你的 DRep 和权益池分享观点",
+        "drep": "使用 DRep 密钥投票",
+        "spo": "使用权益池冷密钥投票",
+        "committee": "使用委员会热密钥投票"
+      },
+      "status": {
+        "active": "使用中",
+        "verified": "已登录",
+        "available": "登录"
+      },
+      "signOutRoles": "退出所有投票角色"
     },
     "rolePayment": {
       "connect": "连接钱包",
@@ -5482,7 +5500,12 @@
       "changesVote": "将你的投票从{from}改为{to}",
       "percentFull": "已使用 {percent}%",
       "percentEstimate": "已使用约 {percent}%",
-      "add": "添加到选票"
+      "add": "添加到选票",
+      "rationaleLabel": "理由",
+      "rationaleCount": "{characters, number} / {limit, number} 个字符",
+      "rationalePublish": "检查并发布",
+      "rationaleSaving": "正在保存你的理由…",
+      "rationaleSaveFailed": "你的理由未能保存。请重试。"
     },
     "roleBallot": {
       "surveyOptedOut": "根据你的选择，不附加调查回答。",
@@ -5649,5 +5672,30 @@
       "timedOut": "未能及时确认。请再次检查，不要另发交易。",
       "retired": "已在链上退出。账本已退还押金。"
     }
+  },
+  "roleSignIn": {
+    "title": {
+      "delegator": "以 Cardano 公民身份登录",
+      "drep": "以 DRep 身份登录",
+      "spo": "以权益池运营者身份登录",
+      "committee": "以委员会成员身份登录"
+    },
+    "intro": {
+      "delegator": "用钱包的质押密钥签署一条消息，证明你已委托给某个 DRep。无需交易，也无需手续费。",
+      "drep": "用钱包的 DRep 密钥签署一条消息。无需交易，也无需手续费。",
+      "spo": "输入你的权益池 ID，然后在 Cardano Signer 中用权益池冷密钥签署请求。无需交易，也无需手续费。",
+      "committee": "输入你的委员会热凭证，然后在 Cardano Signer 中用热密钥签署请求。无需交易，也无需手续费。"
+    },
+    "credential": {
+      "spo": "权益池 ID",
+      "committee": "委员会热凭证"
+    },
+    "keepSignedIn": "在此设备上保持此角色登录两周",
+    "sign": "用你的钱包签名",
+    "signOffline": "获取签名请求",
+    "challenge": "获取签名请求",
+    "command": "运行此命令，然后粘贴它输出的签名和公钥。",
+    "back": "返回",
+    "cancel": "取消"
   }
 }

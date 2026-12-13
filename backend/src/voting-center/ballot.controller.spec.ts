@@ -40,7 +40,9 @@ test('expired actions leave the ballot with a reason; unavailable chain data nev
   const db = {
     query: vi
       .fn<(sql: string, parameters: unknown[]) => Promise<BallotEntry[]>>()
-      .mockResolvedValue([{ action, ...value, removedReason: null }]),
+      .mockResolvedValue([
+        { action, ...value, rationaleDraft: null, removedReason: null },
+      ]),
   };
   const gateway = {
     openActions: vi.fn().mockResolvedValue([]),
@@ -52,7 +54,15 @@ test('expired actions leave the ballot with a reason; unavailable chain data nev
     gateway as never,
   );
   expect(await service.read({ role: 'drep', credential: 'one' })).toEqual({
-    entries: [{ action, ...value, inBallot: false, removedReason: 'closed' }],
+    entries: [
+      {
+        action,
+        ...value,
+        inBallot: false,
+        rationaleDraft: null,
+        removedReason: 'closed',
+      },
+    ],
   });
   expect(
     db.query.mock.calls.every(
@@ -192,3 +202,45 @@ test.each(['drep', 'spo', 'committee', 'delegator'])(
     expect(read).not.toHaveBeenCalled();
   },
 );
+
+test('rationale drafts use the session identity and a bounded text body', async () => {
+  const saveRationaleDraft = vi.fn().mockResolvedValue(undefined);
+  const app = await createValidationTestApp(BallotController, [
+    {
+      provide: GovernanceSessionService,
+      useValue: {
+        require: () => Promise.resolve({ role: 'drep', credential: 'drep1' }),
+      },
+    },
+    {
+      provide: BallotService,
+      useValue: {
+        saveRationaleDraft,
+        read: () => Promise.resolve({ entries: [] }),
+      },
+    },
+  ]);
+  try {
+    const path = (credential: string) =>
+      `/voting-center/ballot/${encodeURIComponent(action)}/rationale-draft?credential=${credential}`;
+    const server = app.getHttpServer() as Server;
+    await request(server)
+      .put(path('drep1'))
+      .send({ text: 'Because.' })
+      .expect(200);
+    await request(server).put(path('other')).send({ text: 'x' }).expect(403);
+    await request(server).put(path('drep1')).send({}).expect(400);
+    await request(server)
+      .put(path('drep1'))
+      .send({ text: 'x'.repeat(10_001) })
+      .expect(400);
+    expect(saveRationaleDraft).toHaveBeenCalledTimes(1);
+    expect(saveRationaleDraft).toHaveBeenCalledWith(
+      { role: 'drep', credential: 'drep1' },
+      action,
+      'Because.',
+    );
+  } finally {
+    await app.close();
+  }
+});

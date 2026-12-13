@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { beforeAll, afterAll, expect, test } from 'vitest';
 import { PersistentBallot1796426100000 } from '../migrations/1796426100000-PersistentBallot';
+import { BallotRationaleDraft1797000600000 } from '../migrations/1797000600000-BallotRationaleDraft';
 import { BallotService } from './ballot.service';
 
 const url = process.env.BALLOT_TEST_DB_URL;
@@ -41,6 +42,7 @@ beforeAll(async () => {
   const runner = db.createQueryRunner();
   try {
     await new PersistentBallot1796426100000().up(runner);
+    await new BallotRationaleDraft1797000600000().up(runner);
   } finally {
     await runner.release();
   }
@@ -73,7 +75,7 @@ test.skipIf(!url)(
   async () => {
     await service.save(first, action, value);
     expect((await service.read(first)).entries).toEqual([
-      { action, ...value, removedReason: null },
+      { action, ...value, rationaleDraft: null, removedReason: null },
     ]);
     expect(
       (await service.read({ role: 'pool', credential: 'one' })).entries,
@@ -157,5 +159,40 @@ test.skipIf(!url)(
       inBallot: false,
       removedReason: null,
     });
+  },
+);
+
+test.skipIf(!url)(
+  'keeps a rationale draft with the ballot entry and drops an anchor that no longer matches it',
+  async () => {
+    const voter = { role: 'drep', credential: 'four' };
+    const anchor = { url: 'ipfs://bafyexample', hash: 'b'.repeat(64) };
+    await expect(
+      service.saveRationaleDraft(voter, action, 'Too early'),
+    ).rejects.toMatchObject({ status: 404 });
+    await service.save(voter, action, { ...value, rationale: anchor });
+    await service.saveRationaleDraft(voter, action, 'Because.');
+    expect((await service.read(voter)).entries[0]).toMatchObject({
+      rationaleDraft: 'Because.',
+      rationale: null,
+    });
+    await service.save(voter, action, { ...value, rationale: anchor });
+    await service.saveRationaleDraft(voter, action, 'Because.');
+    expect((await service.read(voter)).entries[0]).toMatchObject({
+      rationaleDraft: 'Because.',
+      rationale: anchor,
+    });
+    await service.save(voter, action, { ...value, choice: 'no' });
+    expect((await service.read(voter)).entries[0].rationaleDraft).toBe(
+      'Because.',
+    );
+    await service.saveRationaleDraft(voter, action, '   ');
+    expect((await service.read(voter)).entries[0].rationaleDraft).toBeNull();
+    await expect(
+      db.query(
+        `UPDATE voting_center_ballot SET rationale_draft=$1 WHERE credential='four'`,
+        ['x'.repeat(10_001)],
+      ),
+    ).rejects.toThrow();
   },
 );

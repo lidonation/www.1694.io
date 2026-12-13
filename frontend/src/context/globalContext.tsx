@@ -53,6 +53,8 @@ import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
 import { WalletSessionNotice } from '@/components/organisms/WalletSessionNotice';
 import { SessionEndedNotice } from '@/components/organisms/SessionEndedNotice';
 import { UserLoginModal } from '@/components/organisms/UserLoginModal';
+import { RoleSignInHost } from '@/components/roles/RoleSignInModal';
+import { continueAfterSignIn } from '@/components/roles/roleMenu';
 import {
   ActionModal,
   ActionModalProps,
@@ -1340,12 +1342,16 @@ const AccountGlobalProvider: React.FC<
             finalFocus={returnFocus}
             hideCloseButton={modalState.loginModal.hideCloseButton}
             onClose={(signedIn) => {
-              if (!signedIn) cancelSignIn();
+              if (!signedIn) {
+                cancelSignIn();
+                continueAfterSignIn(null);
+              }
               closeModal(ModalType.LOGIN);
             }}
             onSignedIn={setSignedInAddress}
           />
         )}
+      <RoleSignInHost />
 
       {modalState.drepErrorModal.isOpen && (
         <NotDRepErrorModal

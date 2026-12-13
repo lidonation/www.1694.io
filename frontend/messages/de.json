@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number} Byte",
       "signalCount": "{count, number} haben ein Signal gegeben",
       "number": "{count, number}",
-      "draftLabel": "Begründungsentwurf"
+      "draftLabel": "Begründungsentwurf",
+      "savedWithBallot": "Entwurf mit deinem Stimmzettel gespeichert."
     },
     "sentiment": {
       "heading": "Stimmung der Delegierenden",
@@ -5379,19 +5380,36 @@
     },
     "roleAccess": {
       "active": "Abstimmen als {credential} · {role}",
-      "add": "Weitere Abstimmungsrolle verifizieren",
-      "spo": "Stakepool",
+      "spo": "Stake-Pool-Betreiber",
       "committee": "Ausschussmitglied",
       "drep": "DRep-Rolle",
-      "delegator": "Delegierende Person",
-      "credential": "Rollenkennung",
-      "challenge": "Signaturanfrage abrufen",
+      "delegator": "Cardano-Bürger",
       "back": "Zurück zu Rollen oder Stimmzettel",
       "ineligible": "Diese Rolle darf über diese Maßnahme nicht abstimmen",
       "ineligibleBody": "Das Ledger bestimmt, welche Gremien über eine Maßnahme abstimmen dürfen. Nur offene Maßnahmen für diese Rolle können zum Stimmzettel hinzugefügt werden.",
       "voteFor": "Abstimmen über {action}",
       "noChoice": "Keine Auswahl",
-      "review": "Stimmzettel prüfen"
+      "review": "Stimmzettel prüfen",
+      "menu": "Abstimmungsrollen",
+      "votingAs": "Abstimmen als {role}",
+      "noneYet": "Wählen Sie eine Rolle, um abzustimmen oder Ihre Meinung zu teilen",
+      "pickerBack": "Zurück",
+      "choose": "Abstimmungsrolle wählen",
+      "chooseBody": "Melden Sie sich mit jeder Rolle an, mit der Sie abstimmen: Cardano-Bürger, DRep, Stake-Pool-Betreiber oder Ausschussmitglied. Weitere Rollen können Sie jederzeit über das Wallet-Menü hinzufügen.",
+      "change": "Abstimmungsrolle wechseln",
+      "noDrepKey": "Diese Wallet hat keinen DRep-Schlüssel",
+      "hint": {
+        "delegator": "Teilen Sie Ihre Meinung mit Ihrer DRep und Ihrem Pool",
+        "drep": "Mit Ihrem DRep-Schlüssel abstimmen",
+        "spo": "Mit dem Cold Key Ihres Pools abstimmen",
+        "committee": "Mit Ihrem Hot Key des Ausschusses abstimmen"
+      },
+      "status": {
+        "active": "Aktiv",
+        "verified": "Angemeldet",
+        "available": "Anmelden"
+      },
+      "signOutRoles": "Von allen Abstimmungsrollen abmelden"
     },
     "rolePayment": {
       "connect": "Wallet verbinden",
@@ -5482,7 +5500,12 @@
       "changesVote": "Ändert Ihre Stimme von {from} zu {to}",
       "percentFull": "{percent}% voll",
       "percentEstimate": "etwa {percent}% voll",
-      "add": "Zum Stimmzettel hinzufügen"
+      "add": "Zum Stimmzettel hinzufügen",
+      "rationaleLabel": "Begründung",
+      "rationaleCount": "{characters, number} von {limit, number} Zeichen",
+      "rationalePublish": "Prüfen und veröffentlichen",
+      "rationaleSaving": "Deine Begründung wird gespeichert…",
+      "rationaleSaveFailed": "Deine Begründung wurde nicht gespeichert. Versuche es erneut."
     },
     "roleBallot": {
       "surveyOptedOut": "Auf deinen Wunsch wird keine Umfrageantwort beigefügt.",
@@ -5649,5 +5672,30 @@
       "timedOut": "Nicht rechtzeitig bestätigt. Prüfen Sie erneut, statt eine weitere Transaktion zu senden.",
       "retired": "Auf der Blockchain zurückgetreten. Das Ledger hat Ihre Einlage erstattet."
     }
+  },
+  "roleSignIn": {
+    "title": {
+      "delegator": "Als Cardano-Bürger anmelden",
+      "drep": "Als DRep anmelden",
+      "spo": "Als Stake-Pool-Betreiber anmelden",
+      "committee": "Als Ausschussmitglied anmelden"
+    },
+    "intro": {
+      "delegator": "Signieren Sie eine Nachricht mit dem Stake-Schlüssel Ihrer Wallet, um zu zeigen, dass Sie an eine DRep delegieren. Keine Transaktion, keine Gebühr.",
+      "drep": "Signieren Sie eine Nachricht mit dem DRep-Schlüssel Ihrer Wallet. Keine Transaktion, keine Gebühr.",
+      "spo": "Geben Sie Ihre Pool-ID ein und signieren Sie die Anfrage dann mit dem Cold Key Ihres Pools in Cardano Signer. Keine Transaktion, keine Gebühr.",
+      "committee": "Geben Sie Ihre Hot-Kennung des Ausschusses ein und signieren Sie die Anfrage dann mit Ihrem Hot Key in Cardano Signer. Keine Transaktion, keine Gebühr."
+    },
+    "credential": {
+      "spo": "Pool-ID",
+      "committee": "Hot-Kennung des Ausschusses"
+    },
+    "keepSignedIn": "Diese Rolle zwei Wochen lang auf diesem Gerät angemeldet lassen",
+    "sign": "Mit Ihrer Wallet signieren",
+    "signOffline": "Signaturanfrage abrufen",
+    "challenge": "Signaturanfrage abrufen",
+    "command": "Führen Sie diesen Befehl aus und fügen Sie dann die ausgegebene Signatur und den öffentlichen Schlüssel ein.",
+    "back": "Zurück",
+    "cancel": "Abbrechen"
   }
 }

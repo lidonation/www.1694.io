@@ -10,6 +10,7 @@ import {
   readBallot,
   removeBallotVote,
   writeBallot,
+  writeRationaleDraft,
   type BallotChoice,
   type BallotRole,
 } from '@/services/requests/votingCenterBallot';
@@ -50,7 +51,18 @@ export function useBallot(credential: string, role: BallotRole = 'drep') {
       client.setQueryData(key, data);
     },
   });
-  const saving = useIsMutating({ mutationKey: key }) > 0;
+  // Shares the ballot's scope so a draft never races a choice write.
+  const draft = useMutation({
+    mutationKey: [...key, 'rationale-draft'],
+    scope: { id: key.join(':') },
+    mutationFn: ({ action, text }: { action: string; text: string }) =>
+      writeRationaleDraft(credential, action, text, role),
+    onSuccess: async (data) => {
+      await client.cancelQueries({ queryKey: key, exact: true });
+      client.setQueryData(key, data);
+    },
+  });
+  const saving = useIsMutating({ mutationKey: key, exact: true }) > 0;
   return {
     ...query,
     entries: query.data?.entries ?? [],
@@ -63,5 +75,7 @@ export function useBallot(credential: string, role: BallotRole = 'drep') {
       if (mutation.isError && mutation.variables)
         mutation.mutate(mutation.variables);
     },
+    saveRationaleDraft: (action: string, text: string) =>
+      draft.mutateAsync({ action, text }),
   };
 }

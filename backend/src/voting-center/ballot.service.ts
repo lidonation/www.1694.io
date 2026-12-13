@@ -12,7 +12,8 @@ import type {
   BallotIdentity,
 } from './ballot.contract';
 
-const columns = `action, choice, rationale, include_survey AS "includeSurvey",
+const columns = `action, choice, rationale, rationale_draft AS "rationaleDraft",
+  include_survey AS "includeSurvey",
   in_ballot AS "inBallot", removed_reason AS "removedReason"`;
 
 type RemovedReason = NonNullable<BallotEntry['removedReason']>;
@@ -134,6 +135,28 @@ export class BallotService {
         );
     if (!changed.length)
       throw new NotFoundException('Action is not open for voting');
+  }
+
+  /**
+   * Stores the draft text on a row the voter already has. A published anchor
+   * describes the old text, so it is dropped when the text changes.
+   */
+  async saveRationaleDraft(
+    { role, credential }: BallotIdentity,
+    action: string,
+    text: string,
+  ) {
+    const changed: unknown[] = await this.db.query(
+      `WITH changed AS (
+         UPDATE voting_center_ballot SET rationale_draft=$4,
+           rationale=CASE WHEN rationale_draft IS NOT DISTINCT FROM $4 THEN rationale END,
+           updated_at=now()
+         WHERE role=$1 AND credential=$2 AND action=$3 RETURNING action)
+       SELECT action FROM changed`,
+      [role, credential, action, text.trim() ? text : null],
+    );
+    if (!changed.length)
+      throw new NotFoundException('Choose a vote before writing a rationale');
   }
 
   async removeMatching(

@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number}バイト",
       "signalCount": "{count, number}人が意向を表明",
       "number": "{count, number}",
-      "draftLabel": "投票理由の下書き"
+      "draftLabel": "投票理由の下書き",
+      "savedWithBallot": "下書きを投票用紙と一緒に保存しました。"
     },
     "sentiment": {
       "heading": "委任者のセンチメント",
@@ -5379,19 +5380,36 @@
     },
     "roleAccess": {
       "active": "{credential} として投票 · {role}",
-      "add": "別の投票ロールを確認",
-      "spo": "ステークプール",
+      "spo": "ステークプール運営者",
       "committee": "委員会メンバー",
       "drep": "DRep ロール",
-      "delegator": "委任者",
-      "credential": "ロールの認証情報",
-      "challenge": "署名リクエストを取得",
+      "delegator": "Cardano 市民",
       "back": "ロールまたは投票用紙に戻る",
       "ineligible": "このロールはこのアクションに投票できません",
       "ineligibleBody": "投票できる組織は台帳が決定します。このロールで投票できる受付中のアクションのみ追加できます。",
       "voteFor": "{action} に投票",
       "noChoice": "未選択",
-      "review": "投票用紙を確認"
+      "review": "投票用紙を確認",
+      "menu": "投票ロール",
+      "votingAs": "{role}として投票",
+      "noneYet": "ロールを選んで投票や意見の共有を始めましょう",
+      "pickerBack": "戻る",
+      "choose": "投票ロールを選択",
+      "chooseBody": "投票に使う各ロールでサインインしてください：Cardano 市民、DRep、ステークプール運営者、委員会メンバー。ロールはいつでもウォレットメニューから追加できます。",
+      "change": "投票ロールを変更",
+      "noDrepKey": "このウォレットには DRep キーがありません",
+      "hint": {
+        "delegator": "DRep とプールに意見を共有",
+        "drep": "DRep キーで投票",
+        "spo": "プールのコールドキーで投票",
+        "committee": "委員会のホットキーで投票"
+      },
+      "status": {
+        "active": "有効",
+        "verified": "サインイン済み",
+        "available": "サインイン"
+      },
+      "signOutRoles": "すべての投票ロールからサインアウト"
     },
     "rolePayment": {
       "connect": "ウォレットを接続",
@@ -5482,7 +5500,12 @@
       "changesVote": "投票を{from}から{to}に変更",
       "percentFull": "使用率 {percent}%",
       "percentEstimate": "使用率 約 {percent}%",
-      "add": "投票用紙に追加"
+      "add": "投票用紙に追加",
+      "rationaleLabel": "理由",
+      "rationaleCount": "{characters, number} / {limit, number} 文字",
+      "rationalePublish": "確認して公開",
+      "rationaleSaving": "理由を保存しています…",
+      "rationaleSaveFailed": "理由を保存できませんでした。もう一度お試しください。"
     },
     "roleBallot": {
       "surveyOptedOut": "選択によりアンケート回答は含まれません。",
@@ -5649,5 +5672,30 @@
       "timedOut": "時間内に確認できませんでした。再送信せずに状況を再確認してください。",
       "retired": "オンチェーンで引退しました。台帳から預託金が返還されました。"
     }
+  },
+  "roleSignIn": {
+    "title": {
+      "delegator": "Cardano 市民としてサインイン",
+      "drep": "DRep としてサインイン",
+      "spo": "ステークプール運営者としてサインイン",
+      "committee": "委員会メンバーとしてサインイン"
+    },
+    "intro": {
+      "delegator": "ウォレットのステークキーでメッセージに署名し、DRep に委任していることを示します。取引も手数料も不要です。",
+      "drep": "ウォレットの DRep キーでメッセージに署名します。取引も手数料も不要です。",
+      "spo": "プール ID を入力し、Cardano Signer でプールのコールドキーを使ってリクエストに署名します。取引も手数料も不要です。",
+      "committee": "委員会のホット認証情報を入力し、Cardano Signer でホットキーを使ってリクエストに署名します。取引も手数料も不要です。"
+    },
+    "credential": {
+      "spo": "プール ID",
+      "committee": "委員会のホット認証情報"
+    },
+    "keepSignedIn": "このデバイスでこのロールを2週間サインインしたままにする",
+    "sign": "ウォレットで署名",
+    "signOffline": "署名リクエストを取得",
+    "challenge": "署名リクエストを取得",
+    "command": "このコマンドを実行し、出力された署名と公開鍵を貼り付けてください。",
+    "back": "戻る",
+    "cancel": "キャンセル"
   }
 }

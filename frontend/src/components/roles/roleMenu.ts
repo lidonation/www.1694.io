@@ -1,0 +1,77 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+import type { GovernanceRole } from '@/auth/governanceSession';
+
+export const PICKER_ROLES = ['delegator', 'drep', 'spo', 'committee'] as const;
+/** Roles proved with the signed-in wallet's own keys; they need a site sign-in first. */
+export const isWalletRole = (role: GovernanceRole) =>
+  role === 'delegator' || role === 'drep';
+
+export type WalletMenuView = 'main' | 'roles';
+type RoleMenuState = {
+  /** The header wallet menu, opened by its trigger or from any page. */
+  menuOpen: boolean;
+  view: WalletMenuView;
+  /** The role the global role sign-in popup is proving, if open. */
+  signingIn: GovernanceRole | null;
+  /** What follows a site sign-in started from the wallet menu. */
+  afterSignIn: WalletMenuView | GovernanceRole | null;
+};
+
+let state: RoleMenuState = {
+  menuOpen: false,
+  view: 'main',
+  signingIn: null,
+  afterSignIn: null,
+};
+const listeners = new Set<() => void>();
+function set(next: Partial<RoleMenuState>) {
+  state = { ...state, ...next };
+  for (const listener of listeners) listener();
+}
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+const serverState = state;
+
+export function useRoleMenu() {
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => serverState,
+  );
+}
+
+/** Open the header wallet menu, on its role picker when `view` is `roles`. */
+export function openWalletMenu(view: WalletMenuView = 'main') {
+  set({ menuOpen: true, view });
+}
+export function setWalletMenuOpen(open: boolean) {
+  set(open ? { menuOpen: true } : { menuOpen: false, view: 'main' });
+}
+export function setWalletMenuView(view: WalletMenuView) {
+  set({ view });
+}
+export function startRoleSignIn(role: GovernanceRole) {
+  set({ menuOpen: false, view: 'main', signingIn: role });
+}
+export function endRoleSignIn() {
+  set({ signingIn: null });
+}
+export function continueAfterSignIn(next: RoleMenuState['afterSignIn']) {
+  set({ afterSignIn: next });
+}
+/** The step queued for after a site sign-in, cleared as it is read. */
+export function takeAfterSignIn() {
+  const next = state.afterSignIn;
+  if (next !== null) set({ afterSignIn: null });
+  return next;
+}
+export const getRoleMenuState = () => state;
+export function resetRoleMenuForTests() {
+  state = { ...serverState };
+}

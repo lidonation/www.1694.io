@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { DrepBatch } from '@/components/votingCenter/DrepBatch';
 import { Ballot } from '@/components/votingCenter/Ballot';
 import { BallotChoiceControls } from '@/components/votingCenter/BallotChoiceControls';
+import { BallotRationaleDraft } from '@/components/votingCenter/BallotRationaleDraft';
 import { ballotKey } from '@/components/votingCenter/useBallot';
 import type { BallotEntry } from '@/services/requests/votingCenterBallot';
 import en from '../../../../messages/en.json';
@@ -76,6 +77,17 @@ beforeEach(() => {
   api.entries = [];
   api.get.mockImplementation(async () => ({ data: { entries: api.entries } }));
   api.put.mockImplementation(async (url: string, value: BallotEntry) => {
+    const draft = url.match(/\/([^/]+)\/rationale-draft$/);
+    if (draft) {
+      const action = decodeURIComponent(draft[1]);
+      const { text } = value as unknown as { text: string };
+      api.entries = api.entries.map((entry) =>
+        entry.action === action
+          ? { ...entry, rationaleDraft: text.trim() ? text : null }
+          : entry,
+      );
+      return { data: { entries: api.entries } };
+    }
     const action = decodeURIComponent(url.split('/').at(-1)!);
     api.entries = [
       ...api.entries.filter((entry) => entry.action !== action),
@@ -386,3 +398,55 @@ test.each([
       );
   },
 );
+test('the queue ballot column holds a sticky offset so a tall ballot still reaches its end', async () => {
+  wrap(<Ballot credential="one" queue />);
+  const column = await screen.findByRole('complementary', {
+    name: en.votingCenter.ballot.title,
+  });
+  expect(column.style.getPropertyValue('--sticky-aside-top')).toMatch(/px$/);
+});
+
+test('a vote’s rationale draft is saved to the server and comes back after a reload', async () => {
+  api.entries = [vote(1)];
+  const first = wrap(<BallotRationaleDraft credential="one" action={ref(1)} />);
+  const box = await screen.findByRole('textbox', {
+    name: en.votingCenter.ballot.rationaleLabel,
+  });
+  fireEvent.input(box, { target: { value: 'Funds a public good.' } });
+  fireEvent.blur(box);
+  await vi.waitFor(() =>
+    expect(api.put).toHaveBeenCalledWith(
+      `/voting-center/ballot/${encodeURIComponent(ref(1))}/rationale-draft`,
+      { text: 'Funds a public good.' },
+      { params: { credential: 'one' } },
+    ),
+  );
+  first.unmount();
+  wrap(<BallotRationaleDraft credential="one" action={ref(1)} />);
+  expect(
+    await screen.findByDisplayValue('Funds a public good.'),
+  ).toBeInTheDocument();
+});
+
+test('a rationale draft saves once typing pauses, without waiting for blur', async () => {
+  api.entries = [vote(1)];
+  wrap(<BallotRationaleDraft credential="one" action={ref(1)} />);
+  const box = await screen.findByRole('textbox', {
+    name: en.votingCenter.ballot.rationaleLabel,
+  });
+  vi.useFakeTimers();
+  try {
+    fireEvent.input(box, { target: { value: 'Draft' } });
+    expect(api.put).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(api.put).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('no rationale box before a vote is chosen', async () => {
+  wrap(<BallotRationaleDraft credential="one" action={ref(1)} />);
+  await vi.waitFor(() => expect(api.get).toHaveBeenCalled());
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});

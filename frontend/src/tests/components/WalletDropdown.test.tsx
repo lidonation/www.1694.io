@@ -9,11 +9,18 @@ import { MobileMenuAccount } from '@/components/layout/MobileMenuAccount';
 import { PreferencesDialog } from '@/components/preferences/PreferencesDialog';
 import { closePreferences } from '@/components/preferences/dialogState';
 import { AccountMenuProvider } from '@/context/accountMenuContext';
+import {
+  getRoleMenuState,
+  openWalletMenu,
+  resetRoleMenuForTests,
+} from '@/components/roles/roleMenu';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 const state = vi.hoisted(() => ({
   roles: vi.fn(),
   switchRole: vi.fn(),
+  session: vi.fn(),
+  endRole: vi.fn(),
   connected: false,
   mine: vi.fn(),
   connecting: false,
@@ -31,6 +38,8 @@ const state = vi.hoisted(() => ({
 vi.mock('@/auth/governanceSession', () => ({
   getVerifiedRoles: state.roles,
   switchGovernanceRole: state.switchRole,
+  getGovernanceSession: state.session,
+  endGovernanceSession: state.endRole,
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
@@ -136,6 +145,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   state.mine.mockResolvedValue([]);
   state.roles.mockResolvedValue([]);
+  state.session.mockRejectedValue({ response: { status: 401 } });
+  state.endRole.mockResolvedValue(undefined);
+  resetRoleMenuForTests();
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   Object.assign(state, {
     connected: false,
@@ -159,11 +171,13 @@ test('signed out shows one connect action and network, never wallet choices or o
   const menu = await open();
   expect(within(menu).getByText('No wallet connected')).toBeVisible();
   expect(within(menu).getByText('Preview')).toBeVisible();
-  expect(within(menu).getAllByRole('menuitem')).toHaveLength(2);
+  expect(within(menu).getAllByRole('menuitem')).toHaveLength(3);
   fireEvent.click(
     within(menu).getByRole('menuitem', { name: 'Connect wallet' }),
   );
   expect(state.openModal).toHaveBeenCalledWith('login');
+  // The first sign-in continues to the role picker.
+  expect(getRoleMenuState().afterSignIn).toBe('roles');
   expect(state.ownership).toHaveBeenCalledWith('');
 });
 test('connecting trigger is busy, disabled and cannot start a second login', async () => {
@@ -503,6 +517,7 @@ test.each([
     else
       expect(rows.map((item) => item.textContent)).toEqual([
         'Connect wallet',
+        expect.stringContaining('Voting roles'),
         'Preferences',
       ]);
     row.focus();
@@ -631,12 +646,97 @@ test('shows a failed role switch and keeps the menu open for retry', async () =>
   state.switchRole.mockRejectedValue(new Error('chain_unavailable'));
   renderUi(<WalletDropdown />);
   await open();
-  fireEvent.click(
-    await screen.findByRole('menuitem', { name: /Voting as pool1fixture/ }),
-  );
+  fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
+  const spo = await screen.findByRole('menuitem', {
+    name: /Stake pool operator.*Signed in/,
+  });
+  fireEvent.click(spo);
   expect(
     await screen.findByText(messages.votingCenter.failed.body),
   ).toBeVisible();
   expect(screen.getByRole('menu')).toBeVisible();
   expect(state.switchRole).toHaveBeenCalledExactlyOnceWith('spo');
+});
+
+test('the role picker slides up in the menu with all four roles and their state', async () => {
+  state.connected = true;
+  state.roles.mockResolvedValue([{ role: 'spo', credential: 'pool1fixture' }]);
+  state.session.mockResolvedValue({
+    role: 'spo',
+    credential: 'pool1fixture',
+    expiresAt: '2099-01-01T00:00:00Z',
+  });
+  renderUi(<WalletDropdown />);
+  const menu = await open();
+  await vi.waitFor(() =>
+    expect(within(menu).getByTestId('wallet-menu-roles')).toHaveTextContent(
+      'Voting as Stake pool operator',
+    ),
+  );
+  fireEvent.click(within(menu).getByTestId('wallet-menu-roles'));
+  const picker = await screen.findByTestId('wallet-role-picker');
+  const rows = within(picker)
+    .getAllByRole('menuitem')
+    .filter((row) => row.dataset.role);
+  expect(rows.map((row) => [row.dataset.role, row.dataset.status])).toEqual([
+    ['delegator', 'available'],
+    ['drep', 'available'],
+    ['spo', 'active'],
+    ['committee', 'available'],
+  ]);
+  expect(within(picker).getByText('Cardanizen')).toBeVisible();
+  await expectNoAxeViolations(screen.getByRole('menu'));
+  fireEvent.click(rows[3]);
+  expect(getRoleMenuState()).toMatchObject({
+    signingIn: 'committee',
+    menuOpen: false,
+  });
+  expect(state.openModal).not.toHaveBeenCalled();
+});
+
+test('a signed-out visitor choosing Cardanizen signs in first, then continues to that role', async () => {
+  renderUi(<WalletDropdown />);
+  await open();
+  fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
+  fireEvent.click(await screen.findByRole('menuitem', { name: /Cardanizen/ }));
+  expect(state.openModal).toHaveBeenCalledWith('login');
+  expect(getRoleMenuState().afterSignIn).toBe('delegator');
+});
+
+test('a signed-out committee member signs in to the role without a wallet', async () => {
+  renderUi(<WalletDropdown />);
+  await open();
+  fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
+  fireEvent.click(
+    await screen.findByRole('menuitem', { name: /Committee member/ }),
+  );
+  expect(state.openModal).not.toHaveBeenCalled();
+  expect(getRoleMenuState().signingIn).toBe('committee');
+});
+
+test('any page can open the wallet menu on its role picker, and Back returns to the menu', async () => {
+  state.connected = true;
+  renderUi(<WalletDropdown />);
+  act(() => openWalletMenu('roles'));
+  const picker = await screen.findByTestId('wallet-role-picker');
+  fireEvent.click(within(picker).getByRole('menuitem', { name: /Back/ }));
+  expect(await screen.findByTestId('wallet-menu-roles')).toBeVisible();
+  expect(screen.queryByTestId('wallet-role-picker')).not.toBeInTheDocument();
+});
+
+test('role sign-out names its all-role scope before clearing the sessions', async () => {
+  state.session.mockResolvedValue({ role: 'drep', credential: 'drep1voter' });
+  state.roles.mockResolvedValue([
+    { role: 'drep', credential: 'drep1voter' },
+    { role: 'spo', credential: 'pool1fixture' },
+  ]);
+  renderUi(<WalletDropdown />);
+  await open();
+  fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
+  fireEvent.click(
+    await screen.findByRole('menuitem', {
+      name: 'Sign out of all voting roles',
+    }),
+  );
+  await vi.waitFor(() => expect(state.endRole).toHaveBeenCalledOnce());
 });

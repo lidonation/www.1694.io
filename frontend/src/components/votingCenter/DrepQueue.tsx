@@ -30,6 +30,7 @@ import {
   type StatusFilter,
 } from '@/lib/votingCenter';
 import { readRationaleDraft } from '@/lib/votingCenterRationale';
+import { BallotRationaleDraft } from './BallotRationaleDraft';
 import {
   getDrepQueue,
   type QueueAction,
@@ -95,13 +96,13 @@ export function DrepQueue({
           credential: session.credential,
           actionRef: action.action,
         });
+        const entry = ballot.entries.find(
+          (entry) => entry.action === action.action,
+        );
         return {
           ...action,
-          queueStatus: queueStatus(
-            action.status,
-            ballot.entries.find((entry) => entry.action === action.action)
-              ?.choice ?? null,
-          ),
+          queueStatus: queueStatus(action.status, entry?.choice ?? null),
+          hasEntry: Boolean(entry),
           hasRationale: Boolean(rationale?.text.trim() || rationale?.checklist),
         };
       }),
@@ -182,7 +183,11 @@ export function DrepQueue({
         action={row.action}
         previousChoice={row.vote?.choice}
       />
-      {row.hasRationale && (
+      <BallotRationaleDraft
+        credential={session.credential}
+        action={row.action}
+      />
+      {row.hasRationale && !row.hasEntry && (
         <span className="type-caption text-text-secondary">
           {t('rationale.draftLabel')}
         </span>
@@ -222,27 +227,31 @@ export function DrepQueue({
       );
     return (
       <>
-        <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
-          <SelectButton
-            label={t('statusLabel')}
-            labelAboveOnMobile
-            value={filter}
-            onValueChange={(value) => setFilter(value as StatusFilter)}
-            options={statusFilters.map((value) => ({
-              value,
-              label: t(`filters.${value}`, { count: counts[value] }),
-            }))}
-          />
-          <SelectButton
-            label={t('orderLabel')}
-            labelAboveOnMobile
-            value={order}
-            onValueChange={(value) => setOrder(value as QueueOrder)}
-            options={queueOrders.map((value) => ({
-              value,
-              label: t(`orders.${value}`),
-            }))}
-          />
+        <div className="grid grid-cols-2 items-end gap-3">
+          <div className="min-w-0">
+            <SelectButton
+              label={t('statusLabel')}
+              labelAboveOnMobile
+              value={filter}
+              onValueChange={(value) => setFilter(value as StatusFilter)}
+              options={statusFilters.map((value) => ({
+                value,
+                label: t(`filters.${value}`, { count: counts[value] }),
+              }))}
+            />
+          </div>
+          <div className="min-w-0">
+            <SelectButton
+              label={t('orderLabel')}
+              labelAboveOnMobile
+              value={order}
+              onValueChange={(value) => setOrder(value as QueueOrder)}
+              options={queueOrders.map((value) => ({
+                value,
+                label: t(`orders.${value}`),
+              }))}
+            />
+          </div>
         </div>
         <p className="type-body-small text-text-secondary" role="status">
           {t('summary', {

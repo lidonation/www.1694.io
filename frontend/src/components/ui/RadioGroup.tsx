@@ -53,7 +53,7 @@ export function RadioGroup({
                   option.description ? `${id}-${option.value}` : undefined
                 }
                 className={cx(
-                  'border-border-control bg-surface-raised flex size-5 shrink-0 items-center justify-center rounded-full border',
+                  'border-border-control bg-surface-raised flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border data-disabled:cursor-not-allowed',
                   'data-checked:border-action-primary',
                   focusRing,
                 )}

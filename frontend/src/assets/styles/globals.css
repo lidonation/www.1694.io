@@ -468,6 +468,18 @@ table.dreps-table .drep_always_no_confidence > td {
   gap: 8px;
   margin-inline-start: auto;
 }
+/* The wallet menu's role picker slides up in place of the menu. */
+@media (prefers-reduced-motion: no-preference) {
+  .wallet-role-picker {
+    animation: wallet-role-slide-up 180ms ease-out;
+  }
+}
+@keyframes wallet-role-slide-up {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
 .header-actions .size-10,
 .header-icon-button {
   display: inline-flex;

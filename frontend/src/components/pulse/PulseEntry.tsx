@@ -59,7 +59,10 @@ export function PulseEntry({
           className="grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]"
         >
           <div className="type-caption text-text-secondary">{dayLabel}</div>
-          <div className="type-body-small bg-surface-sunken border-border-control rounded-large min-w-0 border-s-2 p-4">
+          <div
+            data-pulse-group-rail=""
+            className="type-body-small bg-surface-sunken border-border-control rounded-large min-w-0 border-s-2 p-4"
+          >
             <p className="type-caption text-text-secondary mb-2">
               {t('delegationsOrigin')}
             </p>
@@ -98,6 +101,7 @@ export function PulseEntry({
       ref={ref}
       data-pulse-cursor={item.cursor}
       data-pulse-index={index}
+      data-pulse-kind={item.kind}
       data-fresh={fresh || undefined}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={(e) => {

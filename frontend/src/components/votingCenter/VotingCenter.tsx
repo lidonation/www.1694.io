@@ -1,13 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { GovernanceSignIn } from '@/app/[locale]/voting-center/signIn';
 import { endGovernanceSession } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/authContext';
 import { AuthMethod } from '../../../types/auth';
-import { RoleAccess } from './RoleAccess';
+import { ChooseRole, RoleBar } from './RoleBar';
 import { RoleBallot } from './RoleBallot';
 import {
   LoadingPlaceholder,
@@ -65,7 +64,7 @@ export function VotingCenter() {
     return (
       <SessionFailed messages="failed" onRetry={() => void session.refetch()} />
     );
-  const access = <RoleAccess session={session.data} onSession={setSession} />;
+  const access = session.data ? <RoleBar session={session.data} /> : null;
   if (
     session.data &&
     (session.data.role === 'spo' ||
@@ -118,7 +117,7 @@ export function VotingCenter() {
           <DelegatorTabs />
         </div>
       )}
-      <GovernanceSignIn session={session.data ?? null} onSession={setSession} />
+      <ChooseRole session={session.data} />
     </>
   );
 }
@@ -131,9 +130,8 @@ export function VotingCenterAction({
   id: string;
   rationale?: boolean;
 }) {
-  const { session, setSession, stale } = useAccountBoundSession();
+  const { session, stale } = useAccountBoundSession();
   const offline = useAuth().activeProvider === AuthMethod.CARDANO_SIGNER;
-  const roleLabel = useTranslations('votingCenter.roleAccess');
   const actionRef = governanceActionRef(id);
   if (session.isPending || stale) return <Settling />;
   if (session.isError)
@@ -152,7 +150,7 @@ export function VotingCenterAction({
   )
     return (
       <>
-        <RoleAccess session={session.data} onSession={setSession} />
+        <RoleBar session={session.data} />
         <RoleBallot
           key={`${session.data.role}:${session.data.credential}:${actionRef}`}
           session={session.data}
@@ -172,12 +170,7 @@ export function VotingCenterAction({
     return <NotADrep signedIn={Boolean(session.data)} />;
   return (
     <>
-      <p className="base_container type-label py-space-3 wrap-anywhere">
-        {roleLabel('active', {
-          role: roleLabel(session.data.role),
-          credential: session.data.credential,
-        })}
-      </p>
+      <RoleBar session={session.data} />
       <ActionReview
         key={`${session.data.credential}:${actionRef}`}
         rationale={rationale}

@@ -68,8 +68,10 @@ an Intersect-confirmed mapping.
 - Intersect 2026 uses stablecoin as well as ADA milestones. An incomplete ADA
   partition is not substituted for the full distribution. The known donations
   cannot be attributed to that cycle and its cycle-level return remains not
-  imported. Obtaining bounded, attributable chain evidence is a completion gate
-  for the ticket's always-numeric return requirement.
+  imported. Spec 09 section 6.2 proposes an exception (#567), pending spec-owner
+  approval. The always-numeric acceptance requirement remains unresolved; the
+  current implementation publishes no cycle amount without bounded, attributable
+  chain evidence.
 - Five cycles remain deferred by the funding registry pending source-backed dates.
   Their figures are tested on explicit fixtures but the public route cannot bypass
   the registry or publish a deferred cycle. Live open-cycle feeds, additional

@@ -20,6 +20,24 @@ import {
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { getDRepRegStatus } from '@/services/requests/getDRepRegStatus';
 
+const WALLET_WAIT_MS = 3000;
+
+/** Resolves once the named CIP-30 extension is on window.cardano, or after a few seconds. */
+export async function waitForWallet(
+  name: string,
+  signal?: AbortSignal,
+  timeoutMs = WALLET_WAIT_MS,
+) {
+  const deadline = Date.now() + timeoutMs;
+  while (
+    typeof window !== 'undefined' &&
+    !window.cardano?.[name] &&
+    !signal?.aborted &&
+    Date.now() < deadline
+  )
+    await new Promise((resolve) => setTimeout(resolve, 100));
+}
+
 export class CardanoMeshProvider implements AuthenticationProvider {
   private connected: boolean = false;
   private accountInfo: AccountInfo | null = null;
@@ -131,7 +149,13 @@ export class CardanoMeshProvider implements AuthenticationProvider {
         walletApi,
       };
     } catch (error) {
-      if (attempt === this.connectionAttempt) await this.disconnect();
+      if (attempt === this.connectionAttempt) {
+        // A silent reconnect keeps the saved wallet so the next load can try again.
+        if (options.silent) {
+          this.connected = false;
+          this.accountInfo = null;
+        } else await this.disconnect();
+      }
       if (signal?.aborted || attempt !== this.connectionAttempt)
         return { success: false, outcome: { kind: 'cancelled' } };
       const errorMessage =
@@ -157,6 +181,8 @@ export class CardanoMeshProvider implements AuthenticationProvider {
   async reconnect(params?: any): Promise<AuthResult> {
     const savedName = getItemFromLocalStorage(`${WALLET_LS_KEY}_name`);
     if (savedName) {
+      // Extensions inject window.cardano after the page starts, often after hydration.
+      await waitForWallet(savedName, params?.signal);
       return this.connect(savedName, params);
     }
     return { success: false, error: 'No saved wallet found' };

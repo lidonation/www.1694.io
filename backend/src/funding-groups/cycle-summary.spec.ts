@@ -343,8 +343,17 @@ describe('public whole-cycle summary', () => {
       await get(route('intersect', 'cardano-budget-2026')).expect(200),
       'closed-per-proposal',
     );
-    expect(cards.returnedToTreasury.state).toBe('not imported');
+    expect(cards.returnedToTreasury).toMatchObject({
+      state: 'not imported',
+      source: {
+        name: 'Koios chain transaction snapshot',
+        readAt: '2026-11-19',
+      },
+    });
     expect(cards.returnedToTreasury).not.toHaveProperty('value');
+    expect(
+      'reason' in cards.returnedToTreasury && cards.returnedToTreasury.reason,
+    ).toContain('could not be attributed to this cycle');
     expect(series).not.toHaveProperty('returnedToTreasury');
   });
 
