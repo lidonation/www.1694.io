@@ -5380,19 +5380,36 @@
     },
     "roleAccess": {
       "active": "Unapiga kura kama {credential} · {role}",
-      "add": "Thibitisha jukumu jingine la kupiga kura",
-      "spo": "Bwawa la hisa",
+      "spo": "Mwendeshaji wa bwawa la hisa",
       "committee": "Mjumbe wa kamati",
       "drep": "Jukumu la DRep",
-      "delegator": "Mkabidhi",
-      "credential": "Kitambulisho cha jukumu",
-      "challenge": "Pata ombi la kusaini",
+      "delegator": "Mwanacardano",
       "back": "Rudi kwenye majukumu au karatasi ya kura",
       "ineligible": "Jukumu hili haliwezi kupigia hatua hii kura",
       "ineligibleBody": "Leja huamua ni makundi gani yanayoweza kupigia kila hatua kura. Hatua zilizo wazi na zinazoruhusu jukumu hili pekee ndizo zinaweza kuongezwa.",
       "voteFor": "Piga kura kuhusu {action}",
       "noChoice": "Hakuna chaguo",
-      "review": "Kagua karatasi ya kura"
+      "review": "Kagua karatasi ya kura",
+      "menu": "Majukumu ya kupiga kura",
+      "votingAs": "Unapiga kura kama {role}",
+      "noneYet": "Chagua jukumu ili kupiga kura au kutoa maoni yako",
+      "pickerBack": "Rudi",
+      "choose": "Chagua jukumu lako la kupiga kura",
+      "chooseBody": "Ingia kwa kila jukumu unalopigia kura: Mwanacardano, DRep, mwendeshaji wa bwawa la hisa au mjumbe wa kamati. Unaweza kuongeza majukumu zaidi kwenye menyu ya pochi wakati wowote.",
+      "change": "Badilisha jukumu la kupiga kura",
+      "noDrepKey": "Pochi hii haina ufunguo wa DRep",
+      "hint": {
+        "delegator": "Shiriki maoni yako na DRep wako na bwawa lako",
+        "drep": "Piga kura kwa ufunguo wako wa DRep",
+        "spo": "Piga kura kwa ufunguo baridi wa bwawa lako",
+        "committee": "Piga kura kwa ufunguo moto wa kamati"
+      },
+      "status": {
+        "active": "Linatumika",
+        "verified": "Umeingia",
+        "available": "Ingia"
+      },
+      "signOutRoles": "Toka kwenye majukumu yote ya kupiga kura"
     },
     "rolePayment": {
       "connect": "Unganisha pochi",
@@ -5655,5 +5672,30 @@
       "timedOut": "Haujathibitishwa kwa wakati. Angalia tena badala ya kutuma muamala mwingine.",
       "retired": "Umejiuzulu kwenye mnyororo. Leja imerudisha amana yako."
     }
+  },
+  "roleSignIn": {
+    "title": {
+      "delegator": "Ingia kama Mwanacardano",
+      "drep": "Ingia kama DRep",
+      "spo": "Ingia kama mwendeshaji wa bwawa la hisa",
+      "committee": "Ingia kama mjumbe wa kamati"
+    },
+    "intro": {
+      "delegator": "Saini ujumbe kwa ufunguo wa hisa wa pochi yako kuonyesha kwamba umekabidhi kwa DRep. Hakuna muamala wala ada.",
+      "drep": "Saini ujumbe kwa ufunguo wa DRep wa pochi yako. Hakuna muamala wala ada.",
+      "spo": "Weka kitambulisho cha bwawa lako, kisha saini ombi kwa ufunguo baridi wa bwawa katika Cardano Signer. Hakuna muamala wala ada.",
+      "committee": "Weka kitambulisho moto cha kamati, kisha saini ombi kwa ufunguo wako moto katika Cardano Signer. Hakuna muamala wala ada."
+    },
+    "credential": {
+      "spo": "Kitambulisho cha bwawa",
+      "committee": "Kitambulisho moto cha kamati"
+    },
+    "keepSignedIn": "Endelea kuingia kwa jukumu hili kwenye kifaa hiki kwa wiki mbili",
+    "sign": "Saini kwa pochi yako",
+    "signOffline": "Pata ombi la kusaini",
+    "challenge": "Pata ombi la kusaini",
+    "command": "Endesha amri hii, kisha bandika saini na ufunguo wa umma inaochapisha.",
+    "back": "Rudi",
+    "cancel": "Ghairi"
   }
 }

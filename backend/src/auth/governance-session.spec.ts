@@ -469,3 +469,15 @@ describe('who sees a delegator signal (spec 25, section 7.5)', () => {
     expect(db.query).not.toHaveBeenCalled();
   });
 });
+
+it('keeps a verified role for two weeks only when the person asked to stay signed in', async () => {
+  const hour = await service.login(proof(drep));
+  expect(hour.lifetime).toBe(60 * 60);
+  const remembered = await service.login({ ...proof(drep), rememberMe: true });
+  expect(remembered.lifetime).toBe(14 * 24 * 60 * 60);
+  const lasts = Date.parse(remembered.session.expiresAt) - Date.now();
+  expect(lasts).toBeGreaterThan(13 * 24 * 60 * 60 * 1000);
+  await expect(
+    service.require(request(remembered.token), 'drep'),
+  ).resolves.toMatchObject(drep);
+});

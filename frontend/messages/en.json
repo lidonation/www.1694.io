@@ -5380,19 +5380,36 @@
     },
     "roleAccess": {
       "active": "Voting as {credential} · {role}",
-      "add": "Verify another voting role",
-      "spo": "Stake pool",
+      "spo": "Stake pool operator",
       "committee": "Committee member",
       "drep": "DRep",
-      "delegator": "Delegator",
-      "credential": "Role credential",
-      "challenge": "Get signing challenge",
+      "delegator": "Cardanizen",
       "back": "Back to roles or ballot",
       "ineligible": "This role cannot vote on this action",
       "ineligibleBody": "The ledger decides which voting bodies can vote on each action. Only open actions eligible for this role can be added to this ballot.",
       "voteFor": "Vote on {action}",
       "noChoice": "No choice",
-      "review": "Review ballot"
+      "review": "Review ballot",
+      "menu": "Voting roles",
+      "votingAs": "Voting as {role}",
+      "noneYet": "Choose a role to vote or share your view",
+      "pickerBack": "Back",
+      "choose": "Choose your voting role",
+      "chooseBody": "Sign in to each role you vote with: Cardanizen, DRep, stake pool operator or committee member. You can add more roles from the wallet menu at any time.",
+      "change": "Change voting role",
+      "noDrepKey": "This wallet has no DRep key",
+      "hint": {
+        "delegator": "Share your view with your DRep and pool",
+        "drep": "Vote with your DRep key",
+        "spo": "Vote with your pool cold key",
+        "committee": "Vote with your committee hot key"
+      },
+      "status": {
+        "active": "Active",
+        "verified": "Signed in",
+        "available": "Sign in"
+      },
+      "signOutRoles": "Sign out of all voting roles"
     },
     "rolePayment": {
       "connect": "Connect a wallet",
@@ -5655,5 +5672,30 @@
       "timedOut": "Not confirmed in time. Check again rather than submitting another transaction.",
       "retired": "Retired on-chain. The ledger returned your deposit."
     }
+  },
+  "roleSignIn": {
+    "title": {
+      "delegator": "Sign in as a Cardanizen",
+      "drep": "Sign in as a DRep",
+      "spo": "Sign in as a stake pool operator",
+      "committee": "Sign in as a committee member"
+    },
+    "intro": {
+      "delegator": "Sign a message with your wallet's stake key to show you delegate to a DRep. There is no transaction and no fee.",
+      "drep": "Sign a message with your wallet's DRep key. There is no transaction and no fee.",
+      "spo": "Enter your pool ID, then sign the request with your pool cold key in Cardano Signer. There is no transaction and no fee.",
+      "committee": "Enter your committee hot credential, then sign the request with your hot key in Cardano Signer. There is no transaction and no fee."
+    },
+    "credential": {
+      "spo": "Pool ID",
+      "committee": "Committee hot credential"
+    },
+    "keepSignedIn": "Keep this role signed in on this device for two weeks",
+    "sign": "Sign with your wallet",
+    "signOffline": "Get the signing request",
+    "challenge": "Get the signing request",
+    "command": "Run this command, then paste the signature and public key it prints.",
+    "back": "Back",
+    "cancel": "Cancel"
   }
 }

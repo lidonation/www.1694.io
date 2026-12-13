@@ -107,10 +107,11 @@ export async function switchGovernanceRole(role: GovernanceRole) {
 export async function verifyGovernanceProof(
   { role, credential, challengeId }: Challenge,
   { signature, signatureKey }: GovernanceProof,
+  rememberMe = false,
 ) {
   const { data: session } = await axiosInstance.post<GovernanceSession>(
     '/auth/governance/login',
-    { role, credential, challengeId, signature, signatureKey },
+    { role, credential, challengeId, signature, signatureKey, rememberMe },
   );
   return session;
 }
@@ -153,6 +154,7 @@ export async function signInForGovernance(
   wallet: CardanoApiWallet,
   role: WalletGovernanceRole,
   account?: { stakeAddress: string; signal: AbortSignal },
+  rememberMe = false,
 ): Promise<GovernanceSession> {
   const { credential, signingAddress } = await readRoleKey(wallet, role);
   const assertCurrent = async () => {
@@ -174,10 +176,11 @@ export async function signInForGovernance(
     challenge.dataHex,
   );
   await assertCurrent();
-  const session = await verifyGovernanceProof(challenge, {
-    signature,
-    signatureKey: key,
-  });
+  const session = await verifyGovernanceProof(
+    challenge,
+    { signature, signatureKey: key },
+    rememberMe,
+  );
   try {
     await assertCurrent();
   } catch (error) {

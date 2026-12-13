@@ -15,6 +15,7 @@ import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { accountDestinations as routes } from './header.types';
 import { AccountProfileChoices } from './AccountProfileChoices';
 import { useAccountMenu } from '@/context/accountMenuContext';
+import { openWalletMenu } from '@/components/roles/roleMenu';
 import { useAuth } from '@/context/authContext';
 import {
   ReviewMenuText,
@@ -93,6 +94,7 @@ export function MobileMenuNotifications() {
 
 export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
   const t = useTranslations('walletMenu');
+  const roleText = useTranslations('votingCenter.roleAccess');
   const { disconnectWallet, wallet } = useWallet();
   const {
     profileId,
@@ -155,6 +157,16 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
       >
         {t('votingCenter')}
       </Link>
+      <UiButton
+        className="mobile-menu-row w-full"
+        data-testid="mobile-menu-roles"
+        onClick={() => {
+          onNavigate();
+          openWalletMenu('roles');
+        }}
+      >
+        {roleText('menu')}
+      </UiButton>
       {ownership.state === 'owner-claimed' && profileId && (
         <>
           <Link

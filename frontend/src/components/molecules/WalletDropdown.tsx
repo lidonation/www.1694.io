@@ -1,7 +1,7 @@
 'use client';
 
 import { PreferencesEntry } from '@/components/preferences/PreferencesEntry';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Menu,
@@ -18,10 +18,24 @@ import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { Link, useRouter } from '@/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
+  endGovernanceSession,
   getVerifiedRoles,
   switchGovernanceRole,
+  type GovernanceRole,
 } from '@/auth/governanceSession';
-import { useSetGovernanceSession } from '@/components/votingCenter/useVotingCenter';
+import {
+  useGovernanceSession,
+  useSetGovernanceSession,
+} from '@/components/votingCenter/useVotingCenter';
+import { RolePicker } from '@/components/roles/RolePicker';
+import {
+  continueAfterSignIn,
+  isWalletRole,
+  setWalletMenuOpen,
+  setWalletMenuView,
+  startRoleSignIn,
+  useRoleMenu,
+} from '@/components/roles/roleMenu';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useAccountMenu } from '@/context/accountMenuContext';
 import { useAuth } from '@/context/authContext';
@@ -50,12 +64,19 @@ export function WalletDropdown() {
   const [signoutError, setSignoutError] = useState(false);
   const [roleError, setRoleError] = useState(false);
   const { isConnected, isConnecting, dRepIdBech32 } = wallet;
+  const { menuOpen, view } = useRoleMenu();
+  // A header remounted by navigation starts closed, like any other menu.
+  useEffect(() => () => setWalletMenuOpen(false), []);
+  // Read only when the menu opens; a page that already holds it shares the cache.
+  const governance = useGovernanceSession(menuOpen);
+  const activeRole = governance.data ?? null;
   const roles = useQuery({
     queryKey: ['voting-center', 'menu-roles'],
     queryFn: getVerifiedRoles,
-    enabled: isConnected,
+    enabled: menuOpen,
     retry: false,
   });
+  const verifiedRoles = Array.isArray(roles.data) ? roles.data : [];
   const {
     profileId,
     voterId,
@@ -85,6 +106,51 @@ export function WalletDropdown() {
 
   const startProfileEdit = useStartProfileEdit(profileId);
 
+  /** A verified role becomes the active one; any other role is signed in from the global popup. */
+  function chooseRole(role: GovernanceRole) {
+    setRoleError(false);
+    if (activeRole?.role === role) return router.push(routes.votingCenter);
+    if (verifiedRoles.some((item) => item.role === role))
+      return switchGovernanceRole(role).then(
+        (session) => {
+          setGovernanceSession(session);
+          router.push(routes.votingCenter);
+        },
+        (error: unknown) => {
+          setRoleError(true);
+          throw error;
+        },
+      );
+    if (isWalletRole(role) && !isAuthenticated) {
+      continueAfterSignIn(role);
+      return openModal(ModalType.LOGIN);
+    }
+    startRoleSignIn(role);
+  }
+
+  const showRoles = (event: Event) => {
+    event.preventDefault();
+    setWalletMenuView('roles');
+  };
+  const rolesRow = (
+    <MenuItem
+      value="roles"
+      onSelect={showRoles}
+      className={`${rowClass} data-highlighted:bg-state-hover justify-between gap-3`}
+      data-testid="wallet-menu-roles"
+    >
+      <span className="flex min-w-0 flex-col">
+        <span>{roleText('menu')}</span>
+        <span className="type-caption text-text-secondary wrap-anywhere">
+          {activeRole
+            ? roleText('votingAs', { role: roleText(activeRole.role) })
+            : roleText('noneYet')}
+        </span>
+      </span>
+      <Icon name="chevron-right" size={16} />
+    </MenuItem>
+  );
+
   function destination(
     value: string,
     text: React.ReactNode,
@@ -110,32 +176,33 @@ export function WalletDropdown() {
 
   return (
     <Menu
+      open={menuOpen}
+      presentation="auto"
       pendingAnnouncement={t('signingOut')}
       onOpenChange={(open, details) => {
-        if (open && isConnecting) details.cancel();
-        else if (open) setSignoutError(false);
+        if (open && isConnecting) return details.cancel();
+        if (open) setSignoutError(false);
+        setWalletMenuOpen(open);
       }}
       onAction={(value) => {
-        if (value === 'connect') return openModal(ModalType.LOGIN);
+        if (value === 'connect') {
+          // The first sign-in continues to the role picker.
+          continueAfterSignIn('roles');
+          return openModal(ModalType.LOGIN);
+        }
         if (value === 'claim')
           return requestSignIn({ kind: 'claim', drepId: dRepIdBech32 || '' });
         if (value === 'signout') return signOut();
-        const role =
-          Array.isArray(roles.data) &&
-          roles.data.find((item) => value === `vote-as-${item.role}`);
-        if (role) {
-          setRoleError(false);
-          return switchGovernanceRole(role.role).then(
-            (session) => {
-              setGovernanceSession(session);
-              router.push(routes.votingCenter);
-            },
+        if (value === 'role-signout')
+          return endGovernanceSession().then(
+            () => setGovernanceSession(null),
             (error: unknown) => {
               setRoleError(true);
               throw error;
             },
           );
-        }
+        if (value.startsWith('role:'))
+          return chooseRole(value.slice(5) as GovernanceRole);
       }}
     >
       <Tooltip type="label">
@@ -186,123 +253,146 @@ export function WalletDropdown() {
         aria-label={t('wallet')}
         className="border-border-control bg-surface-raised text-text-primary rounded-medium z-50 max-h-[var(--available-height,80vh)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto border p-2 shadow-lg"
       >
-        <div className="border-border-subtle mb-2 border-b px-4 py-3">
-          {isConnected ? (
-            <>
-              {address && (
-                <p className="type-body-strong break-all" title={address}>
-                  {address.length > 16
-                    ? `${address.slice(0, 8)}…${address.slice(-4)}`
-                    : address}
+        {view === 'roles' ? (
+          <RolePicker
+            rowClass={rowClass}
+            active={activeRole}
+            verified={verifiedRoles}
+            loading={roles.isPending}
+            signedIn={isAuthenticated}
+            hasDrepKey={Boolean(dRepIdBech32)}
+            onBack={(event) => {
+              event.preventDefault();
+              setWalletMenuView('main');
+            }}
+            error={
+              roleError && (
+                <p
+                  role="alert"
+                  className="type-caption text-status-danger px-4 py-2"
+                >
+                  {votingText('failed.body')}
                 </p>
-              )}
-              <p className="type-caption text-text-secondary mb-2">
-                {signerSession
-                  ? t('loginFile')
-                  : t('connectedWith', {
-                      wallet: walletName || t('walletFallback'),
-                    })}
-              </p>
-            </>
-          ) : (
-            <p className="type-body mb-2">{t('noWallet')}</p>
-          )}
-          <NetworkLabel network={CONFIGURED_NETWORK} />
-        </div>
-        {!isConnected ? (
-          <>
-            <MenuItem
-              value="connect"
-              className={`${rowClass} bg-action-primary text-action-on-primary data-highlighted:bg-action-primary-hover justify-center`}
-              data-testid="header-connect-wallet-button"
-            >
-              {t('connect')}
-            </MenuItem>
-            <PreferencesEntry />
-          </>
+              )
+            }
+          />
         ) : (
           <>
-            <AccountProfileChoices />
-            {Array.isArray(roles.data) &&
-              roles.data.map(({ role, credential }) => (
-                <MenuItem
-                  key={role}
-                  value={`vote-as-${role}`}
-                  className={`${rowClass} data-highlighted:bg-state-hover wrap-anywhere`}
-                >
-                  {roleText('active', { role: roleText(role), credential })}
-                </MenuItem>
-              ))}
-            {profiles.length > 1 && (
-              <MenuSeparator className="border-border-subtle my-2 border-t" />
-            )}
-            {reviewWaiting !== null &&
-              destination(
-                'review',
-                <ReviewMenuText waiting={reviewWaiting} />,
-                '/review',
+            <div className="border-border-subtle mb-2 border-b px-4 py-3">
+              {isConnected ? (
+                <>
+                  {address && (
+                    <p className="type-body-strong break-all" title={address}>
+                      {address.length > 16
+                        ? `${address.slice(0, 8)}…${address.slice(-4)}`
+                        : address}
+                    </p>
+                  )}
+                  <p className="type-caption text-text-secondary mb-2">
+                    {signerSession
+                      ? t('loginFile')
+                      : t('connectedWith', {
+                          wallet: walletName || t('walletFallback'),
+                        })}
+                  </p>
+                </>
+              ) : (
+                <p className="type-body mb-2">{t('noWallet')}</p>
               )}
-            {destination(
-              'voting-center',
-              t('votingCenter'),
-              routes.votingCenter,
-            )}
-            {isOwner && profileId && (
+              <NetworkLabel network={CONFIGURED_NETWORK} />
+            </div>
+            {!isConnected ? (
               <>
-                {destination(
-                  'profile',
-                  t('myProfile'),
-                  routes.profile(profileId),
+                <MenuItem
+                  value="connect"
+                  className={`${rowClass} bg-action-primary text-action-on-primary data-highlighted:bg-action-primary-hover justify-center`}
+                  data-testid="header-connect-wallet-button"
+                >
+                  {t('connect')}
+                </MenuItem>
+                {rolesRow}
+                <PreferencesEntry />
+              </>
+            ) : (
+              <>
+                <AccountProfileChoices />
+                {rolesRow}
+                {profiles.length > 1 && (
+                  <MenuSeparator className="border-border-subtle my-2 border-t" />
                 )}
+                {reviewWaiting !== null &&
+                  destination(
+                    'review',
+                    <ReviewMenuText waiting={reviewWaiting} />,
+                    '/review',
+                  )}
                 {destination(
-                  'edit',
-                  t('editProfile'),
-                  routes.edit,
-                  startProfileEdit,
+                  'voting-center',
+                  t('votingCenter'),
+                  routes.votingCenter,
                 )}
-                {destination('note', t('writeNote'), routes.noteFor(profileId))}
+                {isOwner && profileId && (
+                  <>
+                    {destination(
+                      'profile',
+                      t('myProfile'),
+                      routes.profile(profileId),
+                    )}
+                    {destination(
+                      'edit',
+                      t('editProfile'),
+                      routes.edit,
+                      startProfileEdit,
+                    )}
+                    {destination(
+                      'note',
+                      t('writeNote'),
+                      routes.noteFor(profileId),
+                    )}
+                  </>
+                )}
+                {voterId &&
+                  destination('voter', t('myVoter'), routes.voter(voterId))}
+                {Boolean(donations.data?.length) &&
+                  destination(
+                    'donations',
+                    donationText('title'),
+                    routes.myDonations,
+                  )}
+                {!isOwner && canClaimProfile && (
+                  <MenuItem
+                    value="claim"
+                    className={`${rowClass} data-highlighted:bg-state-hover`}
+                  >
+                    {t('claimProfile')}
+                  </MenuItem>
+                )}
+                <MenuSeparator className="border-border-subtle my-2 border-t" />
+                <PreferencesEntry />
+                {roleError && (
+                  <p
+                    role="alert"
+                    className="type-caption text-status-danger px-4 py-2"
+                  >
+                    {votingText('failed.body')}
+                  </p>
+                )}
+                {signoutError && (
+                  <p
+                    role="alert"
+                    className="type-caption text-status-danger px-4 py-2"
+                  >
+                    {t('signoutError')}
+                  </p>
+                )}
+                <MenuItem
+                  value="signout"
+                  className={`${rowClass} text-status-danger data-highlighted:bg-state-hover`}
+                >
+                  {signerSession ? t('signOut') : t('switchWallet')}
+                </MenuItem>
               </>
             )}
-            {voterId &&
-              destination('voter', t('myVoter'), routes.voter(voterId))}
-            {Boolean(donations.data?.length) &&
-              destination(
-                'donations',
-                donationText('title'),
-                routes.myDonations,
-              )}
-            {!isOwner && canClaimProfile && (
-              <MenuItem
-                value="claim"
-                className={`${rowClass} data-highlighted:bg-state-hover`}
-              >
-                {t('claimProfile')}
-              </MenuItem>
-            )}
-            <MenuSeparator className="border-border-subtle my-2 border-t" />
-            <PreferencesEntry />
-            {roleError && (
-              <p
-                role="alert"
-                className="type-caption text-status-danger px-4 py-2"
-              >
-                {votingText('failed.body')}
-              </p>
-            )}
-            {signoutError && (
-              <p
-                role="alert"
-                className="type-caption text-status-danger px-4 py-2"
-              >
-                {t('signoutError')}
-              </p>
-            )}
-            <MenuItem
-              value="signout"
-              className={`${rowClass} text-status-danger data-highlighted:bg-state-hover`}
-            >
-              {signerSession ? t('signOut') : t('switchWallet')}
-            </MenuItem>
           </>
         )}
       </MenuContent>

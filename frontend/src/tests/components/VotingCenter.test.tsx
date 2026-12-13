@@ -26,6 +26,12 @@ import {
   VotingCenterAction,
 } from '@/components/votingCenter/VotingCenter';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { RoleSignInHost } from '@/components/roles/RoleSignInModal';
+import {
+  getRoleMenuState,
+  resetRoleMenuForTests,
+  startRoleSignIn,
+} from '@/components/roles/roleMenu';
 
 import en from '../../../messages/en.json';
 import { expectNoAxeViolations } from './ui/helpers';
@@ -50,6 +56,14 @@ const api = vi.hoisted(() => ({
   account: null as null | { stake: string; method: string; wallet?: object },
   requestSignIn: vi.fn(),
   getNote: vi.fn(),
+  serverSession: null as null | { expiresAt: string },
+  push: vi.fn(),
+}));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ replace: vi.fn(), push: api.push, prefetch: vi.fn() }),
+  usePathname: () => '/en/dreps',
+  useParams: () => ({ locale: 'en' }),
 }));
 vi.mock('@/services/axiosInstance', () => ({
   default: { get: api.get, put: api.put, delete: api.delete, post: api.post },
@@ -65,6 +79,7 @@ vi.mock('@/context/authContext', () => ({
       dRepInfo: { dRepIdBech32: api.owner },
     },
     requestSignIn: api.requestSignIn,
+    serverSession: api.serverSession,
   }),
 }));
 vi.mock('@/services/requests/getRationaleNotes', () => ({
@@ -363,6 +378,8 @@ afterEach(() => {
   api.session = null;
   api.owner = null;
   api.account = null;
+  api.serverSession = null;
+  resetRoleMenuForTests();
   api.getNote.mockReset();
   api.post.mockReset();
   vi.clearAllMocks();
@@ -425,11 +442,16 @@ test('a DRep session sees the queue closing soonest first with each status', asy
   await expectNoAxeViolations(container);
 });
 
-test('a signed-out visitor opens the normal account sign-in', async () => {
+test('a signed-out visitor is sent to the wallet menu role picker, not an on-page form', async () => {
   renderPage(<VotingCenter />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
-  expect(api.requestSignIn).toHaveBeenCalledOnce();
-  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Choose your voting role' }),
+  );
+  expect(getRoleMenuState()).toMatchObject({ menuOpen: true, view: 'roles' });
+  expect(screen.queryByLabelText('Role credential')).not.toBeInTheDocument();
+  expect(
+    screen.queryByText('Verify another voting role'),
+  ).not.toBeInTheDocument();
   expect(api.post).not.toHaveBeenCalled();
 });
 
@@ -437,9 +459,10 @@ test('a verified delegator stays signed in without reconnecting and never reads 
   api.session = { role: 'delegator', credential: 'stake_test1fixture' };
   renderPage(<VotingCenter />);
   expect(
-    await screen.findByText('Signed in as a delegator'),
+    await screen.findByText('Voting as stake_test1fixture · Cardanizen'),
   ).toBeInTheDocument();
-  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Change voting role' }));
+  expect(getRoleMenuState()).toMatchObject({ menuOpen: true, view: 'roles' });
   expect(
     api.get.mock.calls.some(([url]) => url === '/voting-center/queue'),
   ).toBe(false);
@@ -459,7 +482,6 @@ test('a delegator session names the DRep and the pool their signal is shown to',
       'Your signal is shown to your DRep, Kijani Governance, and your pool, BAOB.',
     ),
   ).toBeVisible();
-  expect(screen.getByText('Signed in as a delegator')).toBeInTheDocument();
 });
 
 const reward = `e${CONFIGURED_NETWORK_ID}${'11'.repeat(28)}`;
@@ -478,6 +500,15 @@ function stubRoleProof() {
   }));
 }
 
+function renderWithRolePopup() {
+  return renderPage(
+    <>
+      <VotingCenter />
+      <RoleSignInHost />
+    </>,
+  );
+}
+
 test('a verified role from another account is ended when a different account signs in', async () => {
   api.session = { role: 'delegator', credential: 'stake_test1previous' };
   api.account = {
@@ -488,15 +519,15 @@ test('a verified role from another account is ended when a different account sig
   api.delete.mockResolvedValue({});
   renderPage(<VotingCenter />);
   expect(
-    await screen.findByText(en.governanceSignIn.intro),
+    await screen.findByRole('button', { name: 'Choose your voting role' }),
   ).toBeInTheDocument();
   expect(api.delete).toHaveBeenCalledOnce();
   expect(
-    screen.queryByText('Signed in as a delegator'),
+    screen.queryByText(/Voting as stake_test1previous/),
   ).not.toBeInTheDocument();
 });
 
-test('a signed-in wallet verifies its governance role without a second connection', async () => {
+test('a signed-in wallet verifies its role in the global popup without a second connection', async () => {
   const signData = vi.fn().mockResolvedValue({ signature: '84', key: 'a4' });
   api.account = {
     stake,
@@ -508,18 +539,69 @@ test('a signed-in wallet verifies its governance role without a second connectio
     },
   };
   stubRoleProof();
-  renderPage(<VotingCenter />);
-  const button = await screen.findByRole('button', {
-    name: 'Sign in as a delegator',
+  renderWithRolePopup();
+  await screen.findByRole('button', { name: 'Choose your voting role' });
+  act(() => startRoleSignIn('delegator'));
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Sign in as a Cardanizen',
   });
   expect(api.post).not.toHaveBeenCalled();
-  expect(screen.queryByLabelText('Browser wallet')).not.toBeInTheDocument();
-  fireEvent.click(button);
   expect(
-    await screen.findByText('Signed in as a delegator'),
+    within(dialog).getByRole('checkbox', {
+      name: en.roleSignIn.keepSignedIn,
+    }),
+  ).not.toBeChecked();
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Sign with your wallet' }),
+  );
+  expect(
+    await screen.findByText(`Voting as ${stake} · Cardanizen`),
   ).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(signData).toHaveBeenCalledExactlyOnceWith(reward, 'aabb');
+  expect(api.post).toHaveBeenLastCalledWith(
+    '/auth/governance/login',
+    expect.objectContaining({ role: 'delegator', rememberMe: false }),
+  );
+  expect(api.push).toHaveBeenCalledWith('/en/voting-center');
   expect(api.requestSignIn).not.toHaveBeenCalled();
+});
+
+test('a remembered site sign-in keeps the verified role for two weeks too', async () => {
+  api.serverSession = {
+    expiresAt: new Date(Date.now() + 13 * 24 * 60 * 60 * 1000).toISOString(),
+  };
+  api.account = {
+    stake,
+    method: AuthMethod.HOT_WALLET,
+    wallet: {
+      getNetworkId: async () => CONFIGURED_NETWORK_ID,
+      getRewardAddresses: async () => [reward],
+      cip95: {
+        signData: vi.fn().mockResolvedValue({ signature: '84', key: 'a4' }),
+      },
+    },
+  };
+  stubRoleProof();
+  renderWithRolePopup();
+  act(() => startRoleSignIn('delegator'));
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Sign in as a Cardanizen',
+  });
+  expect(
+    within(dialog).getByRole('checkbox', {
+      name: en.roleSignIn.keepSignedIn,
+    }),
+  ).toBeChecked();
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Sign with your wallet' }),
+  );
+  await vi.waitFor(() =>
+    expect(api.post).toHaveBeenLastCalledWith(
+      '/auth/governance/login',
+      expect.objectContaining({ rememberMe: true }),
+    ),
+  );
 });
 
 test('a wallet staked with a pool but delegated to no DRep is refused as before', async () => {
@@ -542,21 +624,22 @@ test('a wallet staked with a pool but delegated to no DRep is refused as before'
       response: { status: 403, data: { code: 'not_delegated' } },
     };
   });
-  renderPage(<VotingCenter />);
+  renderWithRolePopup();
+  act(() => startRoleSignIn('delegator'));
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Sign in as a Cardanizen',
+  });
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Sign in as a delegator' }),
+    within(dialog).getByRole('button', { name: 'Sign with your wallet' }),
   );
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    en.governanceSignIn.not_delegated,
-  );
-  expect(screen.getByRole('link', { name: 'Find a DRep' })).toHaveAttribute(
-    'href',
-    expect.stringContaining('/dreps'),
-  );
-  expect(screen.queryByText(/Your signal is shown/)).not.toBeInTheDocument();
   expect(
-    screen.queryByText('Signed in as a delegator'),
-  ).not.toBeInTheDocument();
+    await within(dialog).findByText(en.governanceSignIn.not_delegated),
+  ).toBeVisible();
+  expect(
+    within(dialog).getByRole('link', { name: 'Find a DRep' }),
+  ).toHaveAttribute('href', expect.stringContaining('/dreps'));
+  expect(screen.queryByText(/Your signal is shown/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/· Cardanizen/)).not.toBeInTheDocument();
 });
 
 test('a Cardano Signer account can verify a DRep key offline without a browser wallet', async () => {
@@ -564,9 +647,13 @@ test('a Cardano Signer account can verify a DRep key offline without a browser w
   const roleDrep = drepKeyHashToBech32('11'.repeat(28));
   api.owner = roleDrep;
   stubRoleProof();
-  const { container } = renderPage(<VotingCenter />);
+  renderWithRolePopup();
+  act(() => startRoleSignIn('drep'));
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Sign in as a DRep',
+  });
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Sign in as a DRep' }),
+    within(dialog).getByRole('button', { name: 'Get the signing request' }),
   );
   expect(
     await screen.findByRole('region', {
@@ -584,7 +671,7 @@ test('a Cardano Signer account can verify a DRep key offline without a browser w
   Object.defineProperty(file, 'text', {
     value: async () => '{"COSE_Sign1_hex":"84","COSE_Key_hex":"a4"}',
   });
-  fireEvent.change(container.querySelector('input[type=file]')!, {
+  fireEvent.change(dialog.querySelector('input[type=file]')!, {
     target: { files: [file] },
   });
   expect(
@@ -597,7 +684,103 @@ test('a Cardano Signer account can verify a DRep key offline without a browser w
     challengeId: 'fixture-challenge',
     signature: '84',
     signatureKey: 'a4',
+    rememberMe: false,
   });
+});
+
+test.each(['back', 'close', 'account', 'logout'] as const)(
+  'an offline proof file finishing after %s cannot sign in the old role',
+  async (leave) => {
+    api.account = { stake, method: AuthMethod.CARDANO_SIGNER };
+    api.owner = drepKeyHashToBech32('11'.repeat(28));
+    stubRoleProof();
+    renderWithRolePopup();
+    act(() => startRoleSignIn('drep'));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Sign in as a DRep',
+    });
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Get the signing request' }),
+    );
+    await screen.findByRole('region', {
+      name: en.signedMessage.offlineCommand,
+    });
+    let finish!: (value: string) => void;
+    const file = new File([], 'signature.json');
+    Object.defineProperty(file, 'text', {
+      value: () =>
+        new Promise<string>((resolve) => {
+          finish = resolve;
+        }),
+    });
+    fireEvent.change(dialog.querySelector('input[type=file]')!, {
+      target: { files: [file] },
+    });
+    if (leave === 'back')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Back' }));
+    else if (leave === 'close')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    else {
+      api.account =
+        leave === 'logout'
+          ? null
+          : { stake: 'stake_test1other', method: AuthMethod.CARDANO_SIGNER };
+      api.owner =
+        leave === 'logout' ? null : drepKeyHashToBech32('22'.repeat(28));
+      // Notify the host after the auth context changes, without changing its role.
+      act(() => startRoleSignIn('drep'));
+      expect(
+        screen.queryByRole('region', { name: en.signedMessage.offlineCommand }),
+      ).not.toBeInTheDocument();
+    }
+    await act(async () => {
+      finish('{"COSE_Sign1_hex":"84","COSE_Key_hex":"a4"}');
+    });
+    expect(
+      api.post.mock.calls.filter(([url]) => url === '/auth/governance/login'),
+    ).toHaveLength(0);
+    expect(api.push).not.toHaveBeenCalled();
+  },
+);
+
+test('a stake pool operator signs in from the popup with the pool ID and cold key signature', async () => {
+  stubRoleProof();
+  renderWithRolePopup();
+  act(() => startRoleSignIn('spo'));
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Sign in as a stake pool operator',
+  });
+  fireEvent.change(within(dialog).getByLabelText(/Pool ID/), {
+    target: { value: ' pool1fixture ' },
+  });
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Get the signing request' }),
+  );
+  expect(
+    await within(dialog).findByText(/--secret-key cold.skey/),
+  ).toBeVisible();
+  fireEvent.change(within(dialog).getByLabelText(/Signature/), {
+    target: { value: 'ab'.repeat(64) },
+  });
+  fireEvent.change(within(dialog).getByLabelText(/Public key/), {
+    target: { value: 'cd'.repeat(32) },
+  });
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Check signature' }),
+  );
+  await vi.waitFor(() =>
+    expect(api.post).toHaveBeenLastCalledWith('/auth/governance/login', {
+      role: 'spo',
+      credential: 'pool1fixture',
+      challengeId: 'fixture-challenge',
+      signature: 'ab'.repeat(64),
+      signatureKey: 'cd'.repeat(32),
+      rememberMe: false,
+    }),
+  );
+  expect(
+    await screen.findByText('Voting as pool1fixture · Stake pool operator'),
+  ).toBeInTheDocument();
 });
 
 test.each([
@@ -768,7 +951,7 @@ test('signing out shows the sign-in; a failed sign-out keeps what the server sti
     screen.getByRole('button', { name: 'Sign out / switch wallet' }),
   );
   expect(
-    await screen.findByRole('button', { name: 'Sign in' }),
+    await screen.findByRole('button', { name: 'Choose your voting role' }),
   ).toBeInTheDocument();
 });
 

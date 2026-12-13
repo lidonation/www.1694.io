@@ -14,9 +14,10 @@ import { responseStatus } from '@/services/requests/votingCenter';
 export const governanceSessionKey = ['governance-session'] as const;
 
 /** The Voting Center session for this browser; null when signed out or refused. */
-export function useGovernanceSession() {
+export function useGovernanceSession(enabled = true) {
   return useQuery<GovernanceSession | null>({
     queryKey: governanceSessionKey,
+    enabled,
     queryFn: async () => {
       try {
         return await getGovernanceSession();

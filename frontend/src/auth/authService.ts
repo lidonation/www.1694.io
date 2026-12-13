@@ -97,6 +97,15 @@ export class AuthenticationService {
     this.walletApi = session?.api;
     session?.observe();
   }
+  /** Forget the in-memory wallet without ending the server session or the saved wallet choice. */
+  private releaseLocally(attempt: number) {
+    if (attempt !== this.authenticationAttempt) return;
+    this.session?.stop();
+    this.session = undefined;
+    this.walletApi = undefined;
+    this.activeProvider = null;
+  }
+
   private async discardAuthentication(providerName: string, attempt: number) {
     if (attempt !== this.authenticationAttempt) return;
     const provider = this.providers[providerName];
@@ -292,7 +301,12 @@ export class AuthenticationService {
       });
       if (attempt !== this.authenticationAttempt) return { success: false };
       if (!result.success) {
-        void this.disconnect().catch(() => undefined);
+        // Only a wallet on the wrong network ends the sign-in. A wallet that is
+        // locked, slow to load or declines the silent reconnect keeps the
+        // (possibly two-week) server session for the next page load.
+        if (result.outcome?.kind === 'wrong_network')
+          void this.disconnect().catch(() => undefined);
+        else this.releaseLocally(attempt);
         if (tokenStake && result.outcome?.kind === 'wrong_network') {
           for (const listener of this.sessionListeners)
             listener({
@@ -330,7 +344,8 @@ export class AuthenticationService {
       this.setActiveProvider(lastProvider);
       return { ...result, session: serverSession, walletApi: this.walletApi };
     } catch {
-      await this.discardAuthentication(this.activeProvider ?? '', attempt);
+      // A failed session read or wallet hiccup is not a sign-out.
+      this.releaseLocally(attempt);
       return {
         success: false,
         error: 'Could not reconnect with the last provider',
