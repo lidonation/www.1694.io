@@ -30,6 +30,7 @@ import {
   type StatusFilter,
 } from '@/lib/votingCenter';
 import { readRationaleDraft } from '@/lib/votingCenterRationale';
+import { BallotRationaleDraft } from './BallotRationaleDraft';
 import {
   getDrepQueue,
   type QueueAction,
@@ -95,13 +96,13 @@ export function DrepQueue({
           credential: session.credential,
           actionRef: action.action,
         });
+        const entry = ballot.entries.find(
+          (entry) => entry.action === action.action,
+        );
         return {
           ...action,
-          queueStatus: queueStatus(
-            action.status,
-            ballot.entries.find((entry) => entry.action === action.action)
-              ?.choice ?? null,
-          ),
+          queueStatus: queueStatus(action.status, entry?.choice ?? null),
+          hasEntry: Boolean(entry),
           hasRationale: Boolean(rationale?.text.trim() || rationale?.checklist),
         };
       }),
@@ -182,7 +183,11 @@ export function DrepQueue({
         action={row.action}
         previousChoice={row.vote?.choice}
       />
-      {row.hasRationale && (
+      <BallotRationaleDraft
+        credential={session.credential}
+        action={row.action}
+      />
+      {row.hasRationale && !row.hasEntry && (
         <span className="type-caption text-text-secondary">
           {t('rationale.draftLabel')}
         </span>

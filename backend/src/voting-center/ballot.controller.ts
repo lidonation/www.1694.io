@@ -16,6 +16,7 @@ import { ZodValidationPipe } from '../common/validation';
 import {
   ballotAction,
   ballotChoice,
+  rationaleDraftRequest,
   type BallotChoice,
 } from './ballot.contract';
 import { BallotService } from './ballot.service';
@@ -56,6 +57,19 @@ export class BallotController {
     await this.ballots.save(identity, action, value);
     return this.ballots.read(identity);
   }
+  @Put(':action/rationale-draft')
+  @Header('Cache-Control', 'no-store')
+  async saveRationaleDraft(
+    @Param('action', new ZodValidationPipe(ballotAction)) action: string,
+    @Body(new ZodValidationPipe(rationaleDraftRequest))
+    { text }: { text: string },
+    @Req() request: Request,
+  ) {
+    const identity = await this.identity(request);
+    await this.ballots.saveRationaleDraft(identity, action, text);
+    return this.ballots.read(identity);
+  }
+
   @Post(':action/remove')
   @Header('Cache-Control', 'no-store')
   async remove(

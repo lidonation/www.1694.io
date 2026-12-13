@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number} Byte",
       "signalCount": "{count, number} haben ein Signal gegeben",
       "number": "{count, number}",
-      "draftLabel": "Begründungsentwurf"
+      "draftLabel": "Begründungsentwurf",
+      "savedWithBallot": "Entwurf mit deinem Stimmzettel gespeichert."
     },
     "sentiment": {
       "heading": "Stimmung der Delegierenden",
@@ -5482,7 +5483,12 @@
       "changesVote": "Ändert Ihre Stimme von {from} zu {to}",
       "percentFull": "{percent}% voll",
       "percentEstimate": "etwa {percent}% voll",
-      "add": "Zum Stimmzettel hinzufügen"
+      "add": "Zum Stimmzettel hinzufügen",
+      "rationaleLabel": "Begründung",
+      "rationaleCount": "{characters, number} von {limit, number} Zeichen",
+      "rationalePublish": "Prüfen und veröffentlichen",
+      "rationaleSaving": "Deine Begründung wird gespeichert…",
+      "rationaleSaveFailed": "Deine Begründung wurde nicht gespeichert. Versuche es erneut."
     },
     "roleBallot": {
       "surveyOptedOut": "Auf deinen Wunsch wird keine Umfrageantwort beigefügt.",

@@ -8,13 +8,19 @@ const entry = z.object({
   rationale: z.object({ url: z.string(), hash: z.string() }).nullable(),
   includeSurvey: z.boolean(),
   inBallot: z.boolean(),
+  rationaleDraft: z.string().nullish(),
   removedReason: z
     .enum(['closed', 'enacted', 'dropped', 'draft_deleted'])
     .nullable(),
 });
 const ballot = z.object({ entries: z.array(entry) });
 export type BallotEntry = z.infer<typeof entry>;
-export type BallotChoice = Omit<BallotEntry, 'action' | 'removedReason'>;
+export type BallotChoice = Omit<
+  BallotEntry,
+  'action' | 'removedReason' | 'rationaleDraft'
+>;
+/** Measured in UTF-16 code units, the same limit as a published rationale. */
+export const RATIONALE_DRAFT_MAX = 10_000;
 export type BallotRole = 'drep' | 'spo' | 'committee';
 const path = '/voting-center/ballot';
 const identity = (credential: string, role: BallotRole) =>
@@ -58,6 +64,20 @@ export async function removeBallotVote(
       includeSurvey: expected.includeSurvey,
       inBallot: expected.inBallot,
     },
+    { params: identity(credential, role) },
+  );
+  return ballot.parse(data);
+}
+
+export async function writeRationaleDraft(
+  credential: string,
+  action: string,
+  text: string,
+  role: BallotRole = 'drep',
+) {
+  const { data } = await axiosInstance.put(
+    `${path}/${encodeURIComponent(action)}/rationale-draft`,
+    { text },
     { params: identity(credential, role) },
   );
   return ballot.parse(data);

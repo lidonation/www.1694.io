@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number} bytes",
       "signalCount": "{count, number} signalled",
       "number": "{count, number}",
-      "draftLabel": "Rationale draft"
+      "draftLabel": "Rationale draft",
+      "savedWithBallot": "Draft saved with your ballot."
     },
     "sentiment": {
       "heading": "Delegator sentiment",
@@ -5482,7 +5483,12 @@
       "changesVote": "Changes your vote from {from} to {to}",
       "percentFull": "{percent}% full",
       "percentEstimate": "about {percent}% full",
-      "add": "Add to ballot"
+      "add": "Add to ballot",
+      "rationaleLabel": "Rationale",
+      "rationaleCount": "{characters, number} of {limit, number} characters",
+      "rationalePublish": "Review and publish",
+      "rationaleSaving": "Saving your rationale…",
+      "rationaleSaveFailed": "Your rationale was not saved. Try again."
     },
     "roleBallot": {
       "surveyOptedOut": "Survey answer not included by your choice.",

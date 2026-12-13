@@ -1,5 +1,9 @@
 # #582 Voting Center rationale contract
 
+> R1's device-local draft text is superseded by
+> [Ballot rationale drafts](ballot-rationale-drafts.md): the text is kept with
+> the ballot entry on the server.
+
 - R1: Reopen a device-local draft from the queue's action review. Partition by
   configured network, verified DRep credential and canonical `tx#idx`. No server
   draft, no note ID or title in storage. Editing clears the current publication.

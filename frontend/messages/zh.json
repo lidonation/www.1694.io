@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number} 字节",
       "signalCount": "{count, number} 人已表达意向",
       "number": "{count, number}",
-      "draftLabel": "投票理由草稿"
+      "draftLabel": "投票理由草稿",
+      "savedWithBallot": "草稿已随你的选票保存。"
     },
     "sentiment": {
       "heading": "委托人倾向",
@@ -5482,7 +5483,12 @@
       "changesVote": "将你的投票从{from}改为{to}",
       "percentFull": "已使用 {percent}%",
       "percentEstimate": "已使用约 {percent}%",
-      "add": "添加到选票"
+      "add": "添加到选票",
+      "rationaleLabel": "理由",
+      "rationaleCount": "{characters, number} / {limit, number} 个字符",
+      "rationalePublish": "检查并发布",
+      "rationaleSaving": "正在保存你的理由…",
+      "rationaleSaveFailed": "你的理由未能保存。请重试。"
     },
     "roleBallot": {
       "surveyOptedOut": "根据你的选择，不附加调查回答。",

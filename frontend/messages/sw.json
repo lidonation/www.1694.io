@@ -5237,7 +5237,8 @@
       "fileSize": "Baiti {bytes, number}",
       "signalCount": "Watu {count, number} wametoa ishara",
       "number": "{count, number}",
-      "draftLabel": "Rasimu ya sababu"
+      "draftLabel": "Rasimu ya sababu",
+      "savedWithBallot": "Rasimu imehifadhiwa pamoja na kura yako."
     },
     "sentiment": {
       "heading": "Maoni ya wanaokabidhi",
@@ -5482,7 +5483,12 @@
       "changesVote": "Hubadilisha kura yako kutoka {from} hadi {to}",
       "percentFull": "imejaa kwa {percent}%",
       "percentEstimate": "imejaa kwa takriban {percent}%",
-      "add": "Ongeza kwenye kura"
+      "add": "Ongeza kwenye kura",
+      "rationaleLabel": "Sababu",
+      "rationaleCount": "Herufi {characters, number} kati ya {limit, number}",
+      "rationalePublish": "Kagua na uchapishe",
+      "rationaleSaving": "Inahifadhi sababu yako…",
+      "rationaleSaveFailed": "Sababu yako haikuhifadhiwa. Jaribu tena."
     },
     "roleBallot": {
       "surveyOptedOut": "Jibu la utafiti halijajumuishwa kwa chaguo lako.",

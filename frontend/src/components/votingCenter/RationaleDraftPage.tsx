@@ -63,7 +63,12 @@ function publicationProblem(status: number | undefined): Problem {
   return 'uploadFailed';
 }
 
-function storageMessage(saved: boolean | null, hasText: boolean) {
+function storageMessage(
+  saved: boolean | null,
+  hasText: boolean,
+  onServer: boolean,
+) {
+  if (onServer && hasText) return 'savedWithBallot';
   if (saved === false) return 'notSaved';
   return saved && hasText ? 'saved' : 'localOnly';
 }
@@ -128,12 +133,46 @@ export function RationaleDraftPage({
   }, [stage]);
   useEffect(() => () => operation.current?.abort(), []);
 
+  const entry = ballot.entries.find(
+    (entry) => entry.action === scope.actionRef,
+  );
+  // The ballot's server draft is the text of record; a local publication of other text is stale.
+  const [adopted, setAdopted] = useState(false);
+  const [onServer, setOnServer] = useState<boolean | null>(null);
+  if (!adopted && ballot.isSuccess) {
+    setAdopted(true);
+    const server = entry?.rationaleDraft ?? '';
+    if (server && server !== draft.text) {
+      setDraft({ ...draft, text: server, publication: null });
+      setStage('write');
+    }
+    if (server) setOnServer(true);
+  }
+  const serverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pushDraft = (text: string) => {
+    clearTimeout(serverTimer.current);
+    serverTimer.current = setTimeout(() => {
+      ballot.saveRationaleDraft(scope.actionRef, text).then(
+        () => setOnServer(true),
+        () => setOnServer(false),
+      );
+    }, 800);
+  };
+  useEffect(() => () => clearTimeout(serverTimer.current), []);
+  useEffect(() => {
+    // A draft written before drafts were kept with the ballot moves there once.
+    if (adopted && entry && !entry.rationaleDraft && draft.text.trim())
+      pushDraft(draft.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adopted]);
+
   const store = (next: RationaleDraft) => {
     setDraft(next);
     setSaved(saveRationaleDraft(scope, next));
-    const entry = ballot.entries.find(
-      (entry) => entry.action === scope.actionRef,
-    );
+    if (entry && next.text !== (entry.rationaleDraft ?? '')) {
+      setOnServer(null);
+      pushDraft(next.text);
+    }
     if (
       entry &&
       JSON.stringify(entry.rationale) !== JSON.stringify(next.publication)
@@ -297,7 +336,11 @@ export function RationaleDraftPage({
             <div className="type-caption text-text-secondary flex flex-wrap justify-between gap-2">
               <p role="status">
                 {t(
-                  storageMessage(saved, Boolean(draft.text || draft.checklist)),
+                  storageMessage(
+                    saved,
+                    Boolean(draft.text || draft.checklist),
+                    onServer === true,
+                  ),
                 )}
               </p>
               <p>

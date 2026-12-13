@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number} byte",
       "signalCount": "{count, number} người đã gửi tín hiệu",
       "number": "{count, number}",
-      "draftLabel": "Bản nháp lý do"
+      "draftLabel": "Bản nháp lý do",
+      "savedWithBallot": "Đã lưu bản nháp cùng phiếu bầu của bạn."
     },
     "sentiment": {
       "heading": "Xu hướng của người ủy quyền",
@@ -5482,7 +5483,12 @@
       "changesVote": "Đổi phiếu của bạn từ {from} thành {to}",
       "percentFull": "đầy {percent}%",
       "percentEstimate": "đầy khoảng {percent}%",
-      "add": "Thêm vào phiếu bầu"
+      "add": "Thêm vào phiếu bầu",
+      "rationaleLabel": "Lý do",
+      "rationaleCount": "{characters, number} / {limit, number} ký tự",
+      "rationalePublish": "Xem lại và xuất bản",
+      "rationaleSaving": "Đang lưu lý do của bạn…",
+      "rationaleSaveFailed": "Chưa lưu được lý do của bạn. Hãy thử lại."
     },
     "roleBallot": {
       "surveyOptedOut": "Không kèm câu trả lời khảo sát theo lựa chọn của bạn.",

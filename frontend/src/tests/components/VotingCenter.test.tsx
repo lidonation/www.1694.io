@@ -290,10 +290,34 @@ beforeEach(() => {
   });
   api.ballot = [];
   api.put.mockImplementation(async (url: string, value: object) => {
+    if (url.endsWith('/rationale-draft')) {
+      const action = decodeURIComponent(url.split('/').at(-2)!);
+      const { text } = value as { text: string };
+      const draft = text.trim() ? text : null;
+      api.ballot = api.ballot.map((entry) =>
+        entry.action === action
+          ? {
+              ...entry,
+              rationaleDraft: draft,
+              rationale:
+                (entry.rationaleDraft ?? null) === draft
+                  ? entry.rationale
+                  : null,
+            }
+          : entry,
+      );
+      return { data: { entries: api.ballot } };
+    }
     const action = decodeURIComponent(url.split('/').at(-1)!);
+    const kept = api.ballot.find((entry) => entry.action === action);
     api.ballot = [
       ...api.ballot.filter((entry) => entry.action !== action),
-      { action, ...value, removedReason: null } as BallotEntry,
+      {
+        action,
+        rationaleDraft: kept?.rationaleDraft ?? null,
+        ...value,
+        removedReason: null,
+      } as BallotEntry,
     ];
     return { data: { entries: api.ballot } };
   });
@@ -370,11 +394,9 @@ test('a DRep session sees the queue closing soonest first with each status', asy
     name: 'Live actions you can vote on',
   });
   const rows = within(table).getAllByRole('row').slice(1);
-  expect(rows.map((row) => within(row).getByRole('link').textContent)).toEqual([
-    'Action 1',
-    'Action 2',
-    'Action 3',
-  ]);
+  expect(
+    rows.map((row) => within(row).getAllByRole('link')[0].textContent),
+  ).toEqual(['Action 1', 'Action 2', 'Action 3']);
   expect(within(rows[0]).getByText('Drafting')).toBeInTheDocument();
   expect(within(rows[0]).getByText('96 of 412 signalled')).toBeInTheDocument();
   expect(
@@ -386,7 +408,9 @@ test('a DRep session sees the queue closing soonest first with each status', asy
   expect(
     within(rows[2]).getByText('You voted No. Your delegators now lean Yes.'),
   ).toBeInTheDocument();
-  expect(within(rows[0]).getByRole('link')).toHaveAttribute(
+  expect(
+    within(rows[0]).getByRole('link', { name: 'Action 1' }),
+  ).toHaveAttribute(
     'href',
     `/en/voting-center/actions/${canonicalGovernanceActionId(`${hash(1)}#0`)}`,
   );
@@ -746,6 +770,32 @@ test('signing out shows the sign-in; a failed sign-out keeps what the server sti
   expect(
     await screen.findByRole('button', { name: 'Sign in' }),
   ).toBeInTheDocument();
+});
+
+test('the rationale page starts from the ballot’s server draft and saves edits back to it', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const ref = `${hash(1)}#0`;
+  api.ballot = [
+    {
+      action: ref,
+      choice: 'yes',
+      rationale: null,
+      includeSurvey: true,
+      inBallot: true,
+      rationaleDraft: 'Written on another device.',
+      removedReason: null,
+    },
+  ];
+  renderPage(
+    <VotingCenterAction id={canonicalGovernanceActionId(ref)!} rationale />,
+  );
+  const box = await screen.findByRole('textbox', { name: 'Rationale' });
+  await vi.waitFor(() => expect(box).toHaveValue('Written on another device.'));
+  fireEvent.input(box, { target: { value: 'Edited here.' } });
+  await vi.waitFor(() =>
+    expect(api.ballot[0].rationaleDraft).toBe('Edited here.'),
+  );
+  expect(screen.getByText('Draft saved with your ballot.')).toBeInTheDocument();
 });
 
 test('reopens the draft from the queue and uploads only the reviewed bytes before the separate vote', async () => {

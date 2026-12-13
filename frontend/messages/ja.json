@@ -5237,7 +5237,8 @@
       "fileSize": "{bytes, number}バイト",
       "signalCount": "{count, number}人が意向を表明",
       "number": "{count, number}",
-      "draftLabel": "投票理由の下書き"
+      "draftLabel": "投票理由の下書き",
+      "savedWithBallot": "下書きを投票用紙と一緒に保存しました。"
     },
     "sentiment": {
       "heading": "委任者のセンチメント",
@@ -5482,7 +5483,12 @@
       "changesVote": "投票を{from}から{to}に変更",
       "percentFull": "使用率 {percent}%",
       "percentEstimate": "使用率 約 {percent}%",
-      "add": "投票用紙に追加"
+      "add": "投票用紙に追加",
+      "rationaleLabel": "理由",
+      "rationaleCount": "{characters, number} / {limit, number} 文字",
+      "rationalePublish": "確認して公開",
+      "rationaleSaving": "理由を保存しています…",
+      "rationaleSaveFailed": "理由を保存できませんでした。もう一度お試しください。"
     },
     "roleBallot": {
       "surveyOptedOut": "選択によりアンケート回答は含まれません。",
