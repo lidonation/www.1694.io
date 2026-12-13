@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { CONFIGURED_NETWORK } from '@/constants';
 import { checkVotingFees } from '@/lib/cardano/votingCenterFees';
 import {
+  readBatchReceipt,
   writeBatchReceipt,
   type BatchProgress,
 } from '@/lib/votingCenterBatchReceipt';
@@ -67,3 +68,31 @@ test.each([false, true])(
     expect(checkVotingFees).toHaveBeenCalledTimes(calls);
   },
 );
+
+test('retains a recovered confirmation across reloads without extending receipt retention', async () => {
+  vi.useFakeTimers();
+  vi.mocked(checkVotingFees).mockResolvedValue({
+    txHash: hash,
+    state: 'confirmed',
+    block: { hash: 'b'.repeat(64), height: 123 },
+  });
+  const started = Date.now();
+  const { result } = mount();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(100);
+  });
+  expect(result.current?.groups[0].outcome).toBe('confirmed');
+  expect(readBatchReceipt(CONFIGURED_NETWORK, credential)?.groups[0]).toEqual({
+    hash,
+    count: 1,
+    outcome: 'confirmed',
+    block: { hash: 'b'.repeat(64), height: 123 },
+  });
+  expect(
+    readBatchReceipt(
+      CONFIGURED_NETWORK,
+      credential,
+      started + 24 * 60 * 60_000,
+    ),
+  ).toBeNull();
+});

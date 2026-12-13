@@ -194,3 +194,52 @@ describe('DRep batch voting', () => {
     cy.get('@submit.all').should('have.length', 2);
   });
 });
+
+it('keeps a recovered confirmation after reload while the provider is unavailable', () => {
+  const txHash = hash(999);
+  let lookups = 0;
+  cy.intercept('GET', '**/auth/governance/session', {
+    role: 'drep',
+    credential,
+  });
+  cy.intercept('GET', '**/voting-center/ballot*', { entries: [] });
+  cy.intercept('GET', '**/voting-center/queue', {
+    drep: {
+      id: credential,
+      name: 'Fixture DRep',
+      delegators: 0,
+      stakeLovelace: '0',
+    },
+    epoch: 640,
+    actions: [],
+  });
+  cy.intercept('GET', `**/fees/${txHash}`, (req) => {
+    lookups++;
+    if (lookups > 1) return req.reply({ statusCode: 503, body: {} });
+    req.reply({
+      txHash,
+      state: 'confirmed',
+      block: { hash: hash(900), height: 110020 },
+    });
+  });
+  cy.viewport(1280, 900);
+  cy.visit('/en/voting-center', {
+    onBeforeLoad(win) {
+      win.localStorage.clear();
+      win.localStorage.setItem(
+        `1694.votingCenter.batch.v1:preview:${credential}`,
+        JSON.stringify({
+          savedAt: Date.now(),
+          progress: {
+            witnesses: 1,
+            groups: [{ hash: txHash, count: 1, outcome: 'timedOut' }],
+          },
+        }),
+      );
+    },
+  });
+  cy.get('aside').contains('Block #110,020').should('be.visible');
+  cy.reload();
+  cy.get('aside').contains('Block #110,020').should('be.visible');
+  cy.then(() => expect(lookups).to.equal(1));
+});
