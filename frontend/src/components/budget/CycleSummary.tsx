@@ -709,17 +709,17 @@ export function CycleSummaryCards({
       </>
     );
   };
-  const Heading = embedded ? 'h3' : 'h2';
-  const CardHeading = embedded ? 'h4' : 'h3';
+  // When embedded, Cycle figures is the h2 for these card headings.
+  const Title = embedded ? 'p' : 'h2';
   return (
     <section
       aria-labelledby={`${id}-title`}
       aria-busy={loading}
       className="min-w-0"
     >
-      <Heading id={`${id}-title`} className="sr-only">
+      <Title id={`${id}-title`} className="sr-only">
         {t('region')}
-      </Heading>
+      </Title>
       {loading && (
         <p role="status" className="sr-only">
           {t('loading')}
@@ -737,9 +737,7 @@ export function CycleSummaryCards({
             key={card.key}
             className="border-border-subtle bg-surface-raised p-space-4 gap-space-3 rounded-medium flex min-w-0 flex-col border wrap-anywhere"
           >
-            <CardHeading className="type-title-sm text-text-secondary">
-              {card.label}
-            </CardHeading>
+            <h3 className="type-title-sm text-text-secondary">{card.label}</h3>
             {renderContent(card)}
           </article>
         ))}

@@ -91,10 +91,10 @@ function Sources({ rows }: { rows: Row[] }) {
 
 function FigureChart({
   chart,
-  Heading = 'h3',
+  Title = 'h3',
 }: {
   chart: Chart;
-  Heading?: 'h3' | 'h4';
+  Title?: 'h3' | 'p';
 }) {
   const id = useId();
   const t = useCycleFiguresTranslations();
@@ -114,10 +114,11 @@ function FigureChart({
     <article
       className={cx(cardClass, '@container')}
       data-cycle-chart={chart.key}
+      aria-labelledby={`${id}-title`}
     >
-      <Heading id={`${id}-title`} className="type-title-sm">
+      <Title id={`${id}-title`} className="type-title-sm">
         {chart.title}
-      </Heading>
+      </Title>
       {chart.note}
       <ChartTableSwitch
         table={table}
@@ -525,7 +526,7 @@ export function CycleFiguresCards({
               <FigureChart
                 key={chart.key}
                 chart={chart}
-                Heading={selectedOnly ? 'h4' : 'h3'}
+                Title={selectedOnly ? 'p' : 'h3'}
               />
             ))}
           </div>

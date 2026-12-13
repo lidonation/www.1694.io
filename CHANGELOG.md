@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Fixed
+
+- Keep group cycle summaries and charts within the page’s h2/h3 heading outline.
+
 ## [v2.5.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.5.1) 2026-12-13
 
 ### Fixed
