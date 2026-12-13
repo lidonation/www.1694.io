@@ -292,7 +292,7 @@ test('signed out has one Connect wallet action, opens login and dismisses the dr
   ).toHaveLength(1);
   fireEvent.click(screen.getByRole('button', { name: 'Connect wallet' }));
   await settle();
-  expect(state.openModal).toHaveBeenCalledWith('login');
+  expect(state.openModal).toHaveBeenCalledWith('login', { roleFirst: true });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
