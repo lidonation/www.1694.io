@@ -42,7 +42,8 @@ class FrontendChecks(unittest.TestCase):
                     'cache', 'rules'):
             self.assertEqual(self.unit.get(key), self.job.get(key), key)
         self.assertEqual(self.unit.get('script'),
-                         self.job['script'][:2] + ['pnpm --dir frontend test --maxWorkers=6'])
+                         self.job['script'][:2] + ['pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"'])
+        self.assertEqual(self.unit.get('parallel'), 3)
 
     def test_uses_shared_pipeline_test_rules(self):
         self.assertEqual(self.job['rules'], self.config['test_deploy_config']['rules'])

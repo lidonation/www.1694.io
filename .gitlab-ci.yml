@@ -543,10 +543,12 @@ test_frontend: &frontend_job
 
 test_frontend_unit:
   <<: *frontend_job
+  # Keep all Vitest files required while avoiding six workers under a 4-CPU cap.
+  parallel: 3
   script:
     - npm install -g pnpm@12.21.0
     - pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
-    - pnpm --dir frontend test --maxWorkers=6
+    - pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"
 
 # Opt in via Run pipeline on the protected release branch. The job builds its
 # own frontend and does not need any published images.

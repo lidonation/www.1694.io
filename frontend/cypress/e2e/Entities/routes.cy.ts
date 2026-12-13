@@ -243,13 +243,20 @@ describe('entity ownership band (#511)', () => {
         );
         cy.get('nav[aria-label="Entity sections"] a').should('have.length', 2);
         cy.get('main form').should('not.exist');
-        cy.then(() => {
-          failed = false;
-          phase = 'not-manager';
-          answer = { state: 'managed_by_another', claimPending: false };
-        });
         cy.contains('button', 'Try again').focus().should('have.focus');
-        cy.contains('button', 'Try again').click();
+        cy.document().then((doc) => {
+          // Switch the response on the explicit click, even if React replaces the button.
+          const recover = (event: Event) => {
+            const button = (event.target as Element | null)?.closest('button');
+            if (button?.textContent?.trim() !== 'Try again') return;
+            failed = false;
+            phase = 'not-manager';
+            answer = { state: 'managed_by_another', claimPending: false };
+            doc.removeEventListener('click', recover, true);
+          };
+          doc.addEventListener('click', recover, true);
+        });
+        cy.contains('button', 'Try again', { timeout: 10000 }).click();
         cy.wait('@me-not-manager');
         cy.get('main').should('contain.text', 'You do not manage this profile');
         cy.contains('h2', 'You do not manage this profile').should(
