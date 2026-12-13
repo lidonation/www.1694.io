@@ -192,8 +192,10 @@ export function GovernanceActionDetail({
 function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
   const t = useTranslations('governanceActionDetail');
   const tallyText = useTranslations('governanceReference.tally');
+  const voterText = useTranslations('governanceActionVoters');
   const locale = useLocale();
   const { votes } = record;
+  const infoAction = record.type === 'info';
   const bodies = votes.votingBodies.filter(
     (body) => body !== 'drep' || votes.bootstrapPhase !== true,
   );
@@ -216,15 +218,14 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
         {t('votes')}
       </h2>
       {empty && <p className="type-body text-text-secondary">{t('noVotes')}</p>}
-      {votes.tallyState === 'unavailable' ? (
-        <p className="type-caption text-text-secondary">
-          {tallyText('unavailable')}
-        </p>
-      ) : (
-        <GovernanceTallyRows
-          tally={votes}
-          infoAction={record.type === 'info'}
-        />
+      {votes.tallyState === 'unavailable' &&
+        (!infoAction || cast.length === 0) && (
+          <p className="type-caption text-text-secondary">
+            {infoAction ? voterText('unavailable') : tallyText('unavailable')}
+          </p>
+        )}
+      {!infoAction && votes.tallyState !== 'unavailable' && (
+        <GovernanceTallyRows tally={votes} />
       )}
       {cast.length > 0 && (
         <div className="gap-space-2 flex min-w-0 flex-col">
@@ -250,7 +251,7 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
       {bodies.length > 0 && (
         <p className="type-body-small text-text-secondary">
           {t('whoVotes', { bodies: names })}
-          {record.type !== 'info' && votes.bootstrapPhase === false && (
+          {!infoAction && votes.bootstrapPhase === false && (
             <> {t('nonVoters')}</>
           )}
         </p>
