@@ -5400,6 +5400,7 @@
       "locked": "In einem anderen Tab geöffnet",
       "lockedBody": "Schließen Sie den anderen Tab oder beenden Sie dort die Signierung.",
       "empty": "Keine Transaktionen zum Signieren.",
+      "resumeBatch": "Stapel {number} fortsetzen ({count, plural, one {# Transaktion} other {# Transaktionen}})",
       "reopened": "Ihre Transaktionen sind noch da",
       "reopenedBody": "Setzen Sie die Signierung fort.",
       "expired": "Diese Transaktionen sind abgelaufen",

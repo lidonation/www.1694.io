@@ -5400,6 +5400,7 @@
       "locked": "Đang mở trong thẻ khác",
       "lockedBody": "Hoàn tất ký ở thẻ khác hoặc đóng thẻ đó trước khi tiếp tục.",
       "empty": "Không có giao dịch nào cần ký.",
+      "resumeBatch": "Tiếp tục lô {number} ({count} giao dịch)",
       "reopened": "Các giao dịch vẫn được lưu",
       "reopenedBody": "Tiếp tục ký từ chỗ bạn đã dừng.",
       "expired": "Các giao dịch này đã hết hạn",

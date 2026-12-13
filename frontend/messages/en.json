@@ -5400,6 +5400,7 @@
       "locked": "Open in another tab",
       "lockedBody": "Finish signing in the other tab or close it before continuing here.",
       "empty": "There are no transactions to sign.",
+      "resumeBatch": "Resume batch {number} ({count, plural, one {# transaction} other {# transactions}})",
       "reopened": "Your transactions are still here",
       "reopenedBody": "Continue signing where you left off.",
       "expired": "These transactions expired",

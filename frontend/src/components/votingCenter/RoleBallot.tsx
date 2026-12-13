@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
+import { z } from 'zod';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -38,6 +39,14 @@ import { votingCenterKey } from './useVotingCenter';
 import './ballot.css';
 
 const base = '/voting-center/role-votes';
+const recoverableBatches = z.object({
+  batches: z.array(
+    z.object({
+      batchId: z.uuid(),
+      transactionCount: z.number().int().positive(),
+    }),
+  ),
+});
 type Item = {
   action: string;
   type: string;
@@ -91,7 +100,11 @@ export function RoleBallot({
   const votes = ballot.entries.filter((entry) => entry.inBallot);
   const input = roleBallotInput(session.credential, ballot.entries);
   const storageKey = `1694:role-batch:${session.role}:${session.credential}`;
-  const [batchId, setBatchId] = useState<string>();
+  const [selection, setSelection] = useState<{
+    id: string;
+    reopened: boolean;
+  }>();
+  const batchId = selection?.id;
   const lock = useSigningLock(
     batchId ? `1694:role-sign:${batchId}` : undefined,
   );
@@ -132,6 +145,7 @@ export function RoleBallot({
   });
   const saved = useQuery({
     queryKey: [...queryKey, 'saved-batch'],
+    enabled: role === 'drep',
     queryFn: () => {
       try {
         return localStorage.getItem(storageKey);
@@ -139,6 +153,15 @@ export function RoleBallot({
         return null;
       }
     },
+  });
+  const recovery = useQuery({
+    queryKey: [...queryKey, 'recoverable-batches'],
+    enabled: role !== 'drep' && !batchId,
+    queryFn: async ({ signal }) => {
+      const { data } = await axios.get(`${base}/batches`, { signal });
+      return recoverableBatches.parse(data).batches;
+    },
+    retry: false,
   });
   const batch = useQuery({
     queryKey: [...queryKey, 'batch', batchId],
@@ -196,6 +219,9 @@ export function RoleBallot({
         throw new Error('send_unconfirmed');
     },
   };
+  function reopen(id: string) {
+    if (!inFlight.current) setSelection({ id, reopened: true });
+  }
   async function prepare() {
     if (
       inFlight.current ||
@@ -234,14 +260,16 @@ export function RoleBallot({
           group.votes.map((vote) => vote.action),
         ),
       });
-      try {
-        localStorage.setItem(storageKey, data.batchId);
-      } catch {
-        /* The open tab still retains the batch. */
+      if (role === 'drep') {
+        try {
+          localStorage.setItem(storageKey, data.batchId);
+        } catch {
+          /* The open tab still retains the batch. */
+        }
+        void saved.refetch();
       }
-      setBatchId(data.batchId);
+      setSelection({ id: data.batchId, reopened: false });
       setOpen(false);
-      void saved.refetch();
     } catch (error) {
       const changed = [
         'vote_survey_changed',
@@ -265,7 +293,7 @@ export function RoleBallot({
           batch: {
             id: batchId,
             transactions: batch.data.transactions,
-            reopened: saved.data === batchId,
+            reopened: selection.reopened,
           },
         };
     }
@@ -275,7 +303,7 @@ export function RoleBallot({
           <Button
             variant="text"
             onClick={() => {
-              setBatchId(undefined);
+              setSelection(undefined);
               setProblem(undefined);
             }}
           >
@@ -506,16 +534,45 @@ export function RoleBallot({
           {!rows?.length && queue.isSuccess && !actionRef && (
             <p>{t('empty.title')}</p>
           )}
-          {saved.data && (
+          {role === 'drep' && saved.data && (
             <div>
               <Button
                 variant="secondary"
-                onClick={() => setBatchId(saved.data!)}
+                disabled={busy}
+                onClick={() => {
+                  if (saved.data) reopen(saved.data);
+                }}
               >
                 {s('reopened')}
               </Button>
             </div>
           )}
+          {role !== 'drep' && recovery.isPending && (
+            <p role="status">{s('loading')}</p>
+          )}
+          {role !== 'drep' && recovery.isError && (
+            <Alert kind="warning" title={s('failed')}>
+              <Button variant="text" onClick={() => void recovery.refetch()}>
+                {s('retry')}
+              </Button>
+            </Alert>
+          )}
+          {role !== 'drep' &&
+            recovery.isSuccess &&
+            recovery.data.map((item, index) => (
+              <div key={item.batchId}>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => reopen(item.batchId)}
+                >
+                  {s('resumeBatch', {
+                    number: index + 1,
+                    count: item.transactionCount,
+                  })}
+                </Button>
+              </div>
+            ))}
           <ul className="grid min-w-0 gap-3">
             {(!actionRef || eligibility.data === true) &&
               rows?.map((row) => {
