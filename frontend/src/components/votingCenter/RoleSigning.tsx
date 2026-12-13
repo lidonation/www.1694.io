@@ -27,6 +27,37 @@ const refusalMessages = {
   role_vote_expired: 'expired',
 } as const;
 
+/** The connected wallet's partial signature for the fee inputs; the voting key never signs here. */
+function PaymentStep({
+  disabled,
+  onSign,
+  onConnect,
+}: {
+  disabled: boolean;
+  onSign?: () => void;
+  onConnect?: () => void;
+}) {
+  const payment = useTranslations('votingCenter.rolePayment');
+  return (
+    <div className="space-y-2">
+      <p>{payment('awaitingWallet')}</p>
+      {onSign && (
+        <Button variant="secondary" disabled={disabled} onClick={onSign}>
+          {payment('sign')}
+        </Button>
+      )}
+      {!onSign && (
+        <>
+          <p>{payment('walletRequired')}</p>
+          <Button variant="secondary" onClick={onConnect}>
+            {payment('connect')}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
 // Re-checked at action time: the rendered expiry state can be up to a tick stale.
 function isExpired(tx: SigningTransaction) {
   const expiresAt = Date.parse(tx.expiresAt);
@@ -166,6 +197,7 @@ function SigningBatchView({
 }) {
   const t = useTranslations('votingCenter');
   const s = useTranslations('votingCenter.roleSigning');
+  const payment = useTranslations('votingCenter.rolePayment');
   const ada = useAdaFormatter();
   const now = useNow({ updateInterval: 1000 }).getTime();
   const [verified, setVerified] = useState<ReadonlySet<string>>(new Set());
@@ -175,8 +207,15 @@ function SigningBatchView({
   const [error, setError] = useState<{ target: string; message: string }>();
   const inFlight = useRef(false);
   const transactions = batch.transactions;
+  const signPayment = actions.signPayment;
+  const stateLabel = (state: SigningTransaction['state']) =>
+    state === 'awaiting_wallet'
+      ? payment('awaitingWallet')
+      : s(`state.${state}`);
   const states = transactions.map((tx) =>
-    tx.state === 'awaiting_signature' && verified.has(tx.txHash)
+    tx.state === 'awaiting_signature' &&
+    !tx.walletRequired &&
+    verified.has(tx.txHash)
       ? 'ready'
       : tx.state,
   );
@@ -304,8 +343,26 @@ function SigningBatchView({
                   }
                 />
               </>
+            ) : state === 'awaiting_wallet' && !expired && !sent ? (
+              <PaymentStep
+                disabled={Boolean(busy)}
+                onConnect={actions.connectPaymentWallet}
+                onSign={
+                  signPayment &&
+                  (() =>
+                    void perform(tx.txHash, async () => {
+                      const witness = await signPayment(tx);
+                      if (transactions.some(isExpired))
+                        throw new Error('role_vote_expired');
+                      await actions.verify(batch.id, tx.txHash, {
+                        method: 'payment-wallet',
+                        witness,
+                      });
+                    }))
+                }
+              />
             ) : (
-              <p>{s(`state.${state}`)}</p>
+              <p>{stateLabel(state)}</p>
             )}
             {error?.target === tx.txHash && (
               <Alert kind="danger" title={s('refused')}>

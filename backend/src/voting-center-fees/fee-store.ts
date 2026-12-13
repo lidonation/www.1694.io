@@ -22,6 +22,7 @@ export interface FeeRow {
   platform_key: string | null;
   offline_signer: string | null;
   offline_witness: string | null;
+  wallet_witness?: string | null;
   role_batch_id?: string | null;
   role_batch_size?: number | null;
 }
@@ -32,7 +33,7 @@ type KeptDraft = FeeDraft & {
   offlineSigner?: string;
 };
 
-const COLUMNS = `mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key, offline_signer, offline_witness, role_batch_id, role_batch_size`;
+const COLUMNS = `mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key, offline_signer, offline_witness, wallet_witness, role_batch_id, role_batch_size`;
 
 @Injectable()
 export class FeeStore {
@@ -230,6 +231,20 @@ export class FeeStore {
     return count === 1;
   }
 
+  async keepWalletWitness(
+    identity: GovernanceIdentity,
+    hash: string,
+    witness: string,
+  ) {
+    await this.db.query(
+      `UPDATE voting_center_fee_transaction SET wallet_witness = $4
+        WHERE tx_hash = $1 AND role = $2 AND credential = $3 AND state = 'draft'
+          AND role_batch_id IS NOT NULL AND offline_signer IS NOT NULL
+          AND cardinality(wallet_signers) > 0 AND wallet_witness IS NULL`,
+      [hash, identity.role, identity.credential, witness],
+    );
+  }
+
   resumableRoleBatches(
     identity: GovernanceIdentity,
     slot: number,
@@ -279,7 +294,7 @@ export class FeeStore {
         [hash, identity.role, identity.credential],
       );
       if (!row) return feeError('fee_transaction_not_found', 404);
-      if (row.offline_signer && row.mode === 'sponsored') {
+      if (row.offline_signer) {
         if (!roleBatch || row.role_batch_id !== roleBatch.id)
           return feeError('role_vote_batch_required', 409);
         const members: HeldRow[] = await manager.query(
@@ -295,6 +310,12 @@ export class FeeStore {
           return feeError('role_vote_plan_changed', 409);
         if (members.some((member) => !member.offline_witness))
           return feeError('role_signature_required', 409);
+        if (
+          members.some(
+            (member) => member.wallet_signers.length && !member.wallet_witness,
+          )
+        )
+          return feeError('invalid_wallet_witness', 409);
         if (
           members.some(
             (member) =>

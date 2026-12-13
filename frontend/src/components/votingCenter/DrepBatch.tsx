@@ -11,6 +11,7 @@ import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { collectBallotWitnesses } from '@/lib/cardano/ballotSigning';
+import { browserWallets } from '@/lib/cardano/browserWallets';
 import {
   checkVotingFees,
   donationLovelace,
@@ -106,12 +107,7 @@ export function DrepBatch({
   >();
   const [removed, setRemoved] = useState<BallotEntry[]>([]);
   const locked = useRef(false);
-  const wallets = open
-    ? Object.entries(window.cardano ?? {}).filter(
-        ([, extension]) =>
-          typeof extension.enable === 'function' && !!extension.name,
-      )
-    : [];
+  const wallets = open ? browserWallets() : [];
   const selectedWallet =
     walletId || (wallets.length === 1 ? wallets[0][0] : '');
   const scope = (actionRef: string) => ({

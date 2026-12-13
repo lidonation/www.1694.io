@@ -14,7 +14,15 @@ import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
-import { errorCode } from '@/lib/cardano/votingCenterFees';
+import {
+  walletFeeChoice,
+  errorCode,
+  type FeeFallback,
+  type FeeSelection,
+} from '@/lib/cardano/votingCenterFees';
+import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
+import { browserWallets } from '@/lib/cardano/browserWallets';
+import type { CardanoApiWallet, CardanoBrowserWallet } from '@/models/wallet';
 import { lovelaceAsAda } from '@/lib/votingCenter';
 import axios from '@/services/axiosInstance';
 import { choice } from '@/services/requests/votingCenter';
@@ -54,6 +62,17 @@ type Item = {
   expiryEpoch: number;
 };
 type Batch = { batchId: string; transactions: SigningTransaction[] };
+
+type Sponsorship = { used: number; limit: number; available: boolean };
+
+/** Why the sponsored choice is closed before any plan is tried, if it is. */
+function sponsorshipFallback(
+  sponsorship?: Sponsorship,
+): FeeFallback | undefined {
+  if (!sponsorship || sponsorship.available) return undefined;
+  if (sponsorship.used >= sponsorship.limit) return 'sponsorship_limit_reached';
+  return 'sponsorship_unavailable';
+}
 
 function useSigningLock(key: string | undefined) {
   const [lock, setLock] = useState<{ key: string; acquired: boolean }>();
@@ -95,6 +114,16 @@ export function RoleBallot({
   const r = useTranslations('votingCenter.roleAccess');
   const s = useTranslations('votingCenter.roleSigning');
   const ada = useAdaFormatter();
+  const feeText = useTranslations('votingCenter.rolePayment');
+  const [feeSelection, setFeeSelection] = useState<FeeSelection>({
+    mode: 'sponsored',
+  });
+  const [feeFallback, setFeeFallback] = useState<FeeFallback>();
+  const [wallet, setWallet] = useState<CardanoApiWallet>();
+  const [wallets, setWallets] = useState<CardanoBrowserWallet[]>();
+  const [walletError, setWalletError] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [walletVersion, setWalletVersion] = useState(0);
   const role = session.role as BallotRole;
   const ballot = useBallot(session.credential, role);
   const votes = ballot.entries.filter((entry) => entry.inBallot);
@@ -114,6 +143,46 @@ export function RoleBallot({
   const [open, setOpen] = useState(false);
   const dock = useRef<HTMLDivElement>(null);
   const queryKey = votingCenterKey(session.credential, session.role);
+  const sponsorship = useQuery({
+    queryKey: [...queryKey, 'sponsorship'],
+    queryFn: async () =>
+      (await axios.get<Sponsorship>(`${base}/sponsorship`)).data,
+  });
+  const fallback = feeFallback ?? sponsorshipFallback(sponsorship.data);
+  const mode = fallback && wallet ? 'self-pay' : feeSelection.mode;
+  const connectPaymentWallet = () => {
+    setWalletError(false);
+    setWallets(browserWallets().map(([, extension]) => extension));
+  };
+  async function connect(extension: CardanoBrowserWallet) {
+    setConnecting(true);
+    setWalletError(false);
+    try {
+      setWallet(await extension.enable());
+      setWalletVersion((version) => version + 1);
+      setWallets(undefined);
+    } catch {
+      setWalletError(true);
+    } finally {
+      setConnecting(false);
+    }
+  }
+  const walletPicker = wallets && (
+    <div className="space-y-2">
+      {wallets.length === 0 && <p role="status">{t('vote.noWallet')}</p>}
+      {wallets.map((extension, index) => (
+        <Button
+          key={`${extension.name}-${index}`}
+          variant="secondary"
+          disabled={connecting}
+          onClick={() => void connect(extension)}
+        >
+          {extension.name}
+        </Button>
+      ))}
+      {walletError && <p role="alert">{feeText('connectionFailed')}</p>}
+    </div>
+  );
   const queue = useQuery({
     queryKey: [...queryKey, 'queue'],
     queryFn: async () =>
@@ -132,9 +201,14 @@ export function RoleBallot({
     retry: false,
   });
   const plan = useQuery({
-    queryKey: [...queryKey, 'plan', input],
-    queryFn: ({ signal }) => planRoleBallot(input, signal),
+    queryKey: [...queryKey, 'plan', input, feeSelection, mode, walletVersion],
+    queryFn: async ({ signal }) => {
+      const fee = await walletFeeChoice(wallet, { ...feeSelection, mode });
+      const result = await planRoleBallot({ ...input, fee }, signal);
+      return { ...result, fee };
+    },
     enabled:
+      !(mode === 'self-pay' && !wallet) &&
       !ballot.isError &&
       !ballot.isPending &&
       !ballot.saving &&
@@ -143,6 +217,15 @@ export function RoleBallot({
     retry: false,
     staleTime: 10_000,
   });
+  useEffect(() => {
+    const code = errorCode(plan.error);
+    if (
+      mode === 'sponsored' &&
+      (code === 'sponsorship_limit_reached' ||
+        code === 'sponsorship_unavailable')
+    )
+      setFeeFallback(code);
+  }, [plan.error, mode]);
   const saved = useQuery({
     queryKey: [...queryKey, 'saved-batch'],
     enabled: role === 'drep',
@@ -194,6 +277,10 @@ export function RoleBallot({
     };
   }, [votes.length, batchId]);
   const actions: SigningActions = {
+    connectPaymentWallet,
+    signPayment: wallet
+      ? (tx) => wallet.signTx(tx.file.envelope.cborHex, true)
+      : undefined,
     async verify(_, txHash, proof) {
       try {
         await axios.post(`${base}/${txHash}/signature`, {
@@ -249,6 +336,7 @@ export function RoleBallot({
       }
       const { data } = await axios.post<Batch>(`${base}/build`, {
         ...input,
+        fee: plan.data.fee,
         votes: input.votes.map((vote) => ({
           ...vote,
           survey:
@@ -271,6 +359,13 @@ export function RoleBallot({
       setSelection({ id: data.batchId, reopened: false });
       setOpen(false);
     } catch (error) {
+      const code = errorCode(error);
+      if (
+        mode === 'sponsored' &&
+        (code === 'sponsorship_limit_reached' ||
+          code === 'sponsorship_unavailable')
+      )
+        setFeeFallback(code);
       const changed = [
         'vote_survey_changed',
         'role_vote_plan_changed',
@@ -310,6 +405,7 @@ export function RoleBallot({
             {r('back')}
           </Button>
         </div>
+        {walletPicker}
         <RoleSigning actions={actions} load={load} />
       </>
     );
@@ -323,6 +419,8 @@ export function RoleBallot({
   );
   const changing = busy || ballot.saving;
   const canSign =
+    !connecting &&
+    !(mode === 'self-pay' && !wallet) &&
     !changing &&
     !ballot.saveError &&
     !ballot.isError &&
@@ -392,6 +490,26 @@ export function RoleBallot({
     if (!votes.length) return <p>{t('ballot.empty')}</p>;
     return (
       <>
+        <VotingFeeChoice
+          value={{ ...feeSelection, mode }}
+          fallback={fallback}
+          disabled={busy || connecting}
+          onChange={setFeeSelection}
+          walletRequirement={
+            !wallet
+              ? {
+                  reason: feeText('walletRequired'),
+                  connect: (
+                    <Button variant="secondary" onClick={connectPaymentWallet}>
+                      {feeText('connect')}
+                    </Button>
+                  ),
+                }
+              : undefined
+          }
+        />
+        {walletPicker}
+
         {groups?.map((group, i) => (
           <BallotTransaction
             key={group.votes[0].action}
@@ -447,7 +565,27 @@ export function RoleBallot({
             </p>
           </>
         )}
-        <p className="type-caption text-text-secondary">{t('ballot.fee')}</p>
+        {mode === 'sponsored' && (
+          <p className="type-caption text-text-secondary">{t('ballot.fee')}</p>
+        )}
+        {mode === 'self-pay' && plan.data?.payerAddress && (
+          <p className="wrap-anywhere">
+            {feeText('estimate', {
+              amount: ada(
+                lovelaceAsAda(
+                  (groups ?? [])
+                    .reduce(
+                      (sum, group) => sum + BigInt(group.feeLovelace),
+                      BigInt(0),
+                    )
+                    .toString(),
+                ),
+                'list',
+              ),
+              address: plan.data.payerAddress,
+            })}
+          </p>
+        )}
         {problem && <p role="alert">{t(`batch.problem.${problem}`)}</p>}
         {problem === 'changed' ? (
           <Button

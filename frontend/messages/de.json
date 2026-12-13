@@ -5391,6 +5391,15 @@
       "noChoice": "Keine Auswahl",
       "review": "Stimmzettel prüfen"
     },
+    "rolePayment": {
+      "connect": "Wallet verbinden",
+      "walletRequired": "Ohne verbundenes Browser-Wallet nicht verfügbar. Der Stimmschlüssel signiert die Stimme, nicht die Gebühr.",
+      "connectionFailed": "Wallet-Verbindung fehlgeschlagen. Versuche es erneut.",
+      "sponsoredCount": "Gesponserte Transaktion {next} von {limit} für diese Stimmberechtigung.",
+      "estimate": "Etwa {amount} aus deinem verbundenen Wallet ({address}). Es signiert die Gebührenzahlung in diesem Browser.",
+      "awaitingWallet": "Stimmsignatur geprüft. Warten auf das Zahlungs-Wallet.",
+      "sign": "Zahlung mit deinem Wallet signieren"
+    },
     "roleSigning": {
       "title": "Stimmen signieren",
       "loading": "Transaktionen werden geladen…",

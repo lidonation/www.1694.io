@@ -94,6 +94,12 @@ const store = {
       return Promise.resolve(true);
     },
   ),
+  keepWalletWitness: vi.fn(
+    (_identity: GovernanceIdentity, hash: string, witness: string) => {
+      rows.get(hash).wallet_witness = witness;
+      return Promise.resolve();
+    },
+  ),
   resumableRoleBatches: vi.fn(),
   roleBatch: vi.fn((identity: GovernanceIdentity, id: string) =>
     Promise.resolve(
@@ -119,7 +125,7 @@ const store = {
         return Promise.reject(
           new HttpException({ code: 'fee_transaction_expired' }, 409),
         );
-      if (row.mode === 'sponsored' && row.offline_signer) {
+      if (row.offline_signer) {
         if (!batch || row.role_batch_id !== batch.id)
           return Promise.reject(
             new HttpException({ code: 'role_vote_batch_required' }, 409),
@@ -432,6 +438,49 @@ describe('planning and building', () => {
     expect(rows.size).toBe(0);
   });
 
+  it('refuses at review a self-pay split the wallet cannot fund from separate inputs', async () => {
+    chain.getEpochParameters.mockResolvedValue({
+      ...parameters,
+      max_tx_size: 700,
+    });
+    const wallet = C.PrivateKey.from_normal_bytes(Buffer.alloc(32, 66));
+    const walletAddress = C.EnterpriseAddress.new(
+      0,
+      C.Credential.from_keyhash(wallet.to_public().hash()),
+    ).to_address();
+    const walletUtxo = C.TransactionUnspentOutput.new(
+      C.TransactionInput.new(C.TransactionHash.from_hex('dd'.repeat(32)), 2),
+      C.TransactionOutput.new(
+        walletAddress,
+        C.Value.new(C.BigNum.from_str('9000000')),
+      ),
+    );
+    for (let n = 3; n <= 5; n++)
+      actions.set(ref(n), { type: 'info_action', expiration: 501 });
+    await expect(
+      service.plan(request, {
+        ...plan(
+          pool,
+          [3, 4, 5].map((n) => ({
+            action: ref(n),
+            choice: 'yes' as const,
+            rationale: anchor,
+          })),
+        ),
+        fee: {
+          mode: 'self-pay',
+          wallet: {
+            changeAddress: walletAddress.to_bech32(),
+            utxos: [walletUtxo.to_hex()],
+          },
+        },
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'wallet_funding_insufficient' },
+    });
+    expect(rows.size).toBe(0);
+  });
+
   it('refuses to build for an action whose epoch has already ended at the tip', async () => {
     closes.set(500, iso(TIME));
     const votes = [{ action: ref(1), choice: 'yes' as const, rationale: null }];
@@ -692,7 +741,9 @@ describe('signing and sending', () => {
       C.Vkey.new(poolKey.to_public()),
       poolKey.sign(Buffer.from(kept.txHash, 'hex')),
     ).to_hex();
-    await expect(fees.send(pool, kept.txHash)).rejects.toMatchObject({
+    await expect(
+      service.sendBatch(request, rows.get(kept.txHash).role_batch_id),
+    ).rejects.toMatchObject({
       response: { code: 'fee_transaction_expired' },
     });
     await expect(service.read(request, kept.txHash)).resolves.toMatchObject({
@@ -701,81 +752,115 @@ describe('signing and sending', () => {
     expect(chain.submitTransaction).not.toHaveBeenCalled();
   });
 
-  it('waits for the wallet when the voter pays, then sends its witnesses with the role signature', async () => {
-    const wallet = C.PrivateKey.from_normal_bytes(Buffer.alloc(32, 65));
-    const walletAddress = C.EnterpriseAddress.new(
-      0,
-      C.Credential.from_keyhash(wallet.to_public().hash()),
-    ).to_address();
-    const walletUtxo = C.TransactionUnspentOutput.new(
-      C.TransactionInput.new(C.TransactionHash.from_hex('dd'.repeat(32)), 1),
-      C.TransactionOutput.new(
-        walletAddress,
-        C.Value.new(C.BigNum.from_str('9000000')),
-      ),
-    );
-    chain.getAddressUtxos.mockImplementation((address: string) =>
-      Promise.resolve(
-        address === walletAddress.to_bech32()
-          ? [
-              {
-                address,
-                tx_hash: 'dd'.repeat(32),
-                output_index: 1,
-                amount: [{ unit: 'lovelace', quantity: '9000000' }],
-              },
-            ]
-          : [],
-      ),
-    );
-    const votes = [{ action: ref(2), choice: 'yes' as const, rationale: null }];
-    const selfPay = {
-      ...plan(pool, votes),
-      fee: {
-        mode: 'self-pay' as const,
-        wallet: {
-          changeAddress: walletAddress.to_bech32(),
-          utxos: [walletUtxo.to_hex()],
+  it.each([
+    [pool, poolKey],
+    [committee, hotKey],
+  ] as const)(
+    'waits for the payment wallet for %o before sending both witnesses',
+    async (identity, roleKey) => {
+      sessions.require.mockResolvedValue(identity);
+      const wallet = C.PrivateKey.from_normal_bytes(Buffer.alloc(32, 65));
+      const walletAddress = C.EnterpriseAddress.new(
+        0,
+        C.Credential.from_keyhash(wallet.to_public().hash()),
+      ).to_address();
+      const walletUtxo = C.TransactionUnspentOutput.new(
+        C.TransactionInput.new(C.TransactionHash.from_hex('dd'.repeat(32)), 1),
+        C.TransactionOutput.new(
+          walletAddress,
+          C.Value.new(C.BigNum.from_str('9000000')),
+        ),
+      );
+      chain.getAddressUtxos.mockImplementation((address: string) =>
+        Promise.resolve(
+          address === walletAddress.to_bech32()
+            ? [
+                {
+                  address,
+                  tx_hash: 'dd'.repeat(32),
+                  output_index: 1,
+                  amount: [{ unit: 'lovelace', quantity: '9000000' }],
+                },
+              ]
+            : [],
+        ),
+      );
+      const votes = [
+        { action: ref(2), choice: 'yes' as const, rationale: null },
+      ];
+      const selfPay = {
+        ...plan(identity, votes),
+        fee: {
+          mode: 'self-pay' as const,
+          wallet: {
+            changeAddress: walletAddress.to_bech32(),
+            utxos: [walletUtxo.to_hex()],
+          },
         },
-      },
-    };
-    const { groups } = await service.plan(request, selfPay);
-    const {
-      transactions: [kept],
-    } = await service.build(request, {
-      ...selfPay,
-      groups: groups.map((g) => g.votes.map(({ action }) => action)),
-    });
-    expect(rows.get(kept.txHash)?.wallet_signers).toEqual([
-      wallet.to_public().hash().to_hex(),
-    ]);
-    await expect(
-      service.sign(request, kept.txHash, {
-        credential: pool.credential,
-        ...signerOutput(poolKey, kept.txHash),
-      }),
-    ).resolves.toMatchObject({ state: 'awaiting_wallet' });
-    expect(chain.submitTransaction).not.toHaveBeenCalled();
-    await expect(fees.send(pool, kept.txHash)).rejects.toMatchObject({
-      response: { code: 'invalid_wallet_witness' },
-    });
-    const walletWitnesses = C.TransactionWitnessSet.new();
-    const vkeys = C.Vkeywitnesses.new();
-    vkeys.add(
-      C.Vkeywitness.new(
-        C.Vkey.new(wallet.to_public()),
-        wallet.sign(Buffer.from(kept.txHash, 'hex')),
-      ),
-    );
-    walletWitnesses.set_vkeys(vkeys);
-    await expect(
-      fees.send(pool, kept.txHash, walletWitnesses.to_hex()),
-    ).resolves.toMatchObject({ state: 'submitted' });
-    const sent = C.FixedTransaction.from_hex(
-      chain.submitTransaction.mock.calls[0][0] as string,
-    );
-    expect(sent.witness_set().vkeys()?.len()).toBe(2);
-  });
+      };
+      const { groups } = await service.plan(request, selfPay);
+      const {
+        batchId,
+        transactions: [kept],
+      } = await service.build(request, {
+        ...selfPay,
+        groups: groups.map((g) => g.votes.map(({ action }) => action)),
+      });
+      const body = C.FixedTransaction.from_hex(
+        kept.file.envelope.cborHex,
+      ).body();
+      expect(body.inputs().len()).toBe(1);
+      expect(body.inputs().get(0).to_hex()).toBe(walletUtxo.input().to_hex());
+      expect(body.outputs().get(0).address().to_hex()).toBe(
+        walletAddress.to_hex(),
+      );
+      expect(body.required_signers()?.contains(wallet.to_public().hash())).toBe(
+        true,
+      );
+      expect(rows.get(kept.txHash)?.wallet_signers).toEqual([
+        wallet.to_public().hash().to_hex(),
+      ]);
+      await expect(
+        service.sign(request, kept.txHash, {
+          credential: identity.credential,
+          ...signerOutput(roleKey, kept.txHash),
+        }),
+      ).resolves.toMatchObject({ state: 'awaiting_wallet' });
+      expect(chain.submitTransaction).not.toHaveBeenCalled();
+      await expect(service.sendBatch(request, batchId)).rejects.toMatchObject({
+        response: { code: 'invalid_wallet_witness' },
+      });
+      const walletWitnesses = C.TransactionWitnessSet.new();
+      const vkeys = C.Vkeywitnesses.new();
+      vkeys.add(
+        C.Vkeywitness.new(
+          C.Vkey.new(wallet.to_public()),
+          wallet.sign(Buffer.from(kept.txHash, 'hex')),
+        ),
+      );
+      walletWitnesses.set_vkeys(vkeys);
+      await expect(
+        service.sign(request, kept.txHash, {
+          credential: identity.credential,
+          method: 'payment-wallet',
+          witness: walletWitnesses.to_hex(),
+        }),
+      ).resolves.toMatchObject({ state: 'ready' });
+      expect(chain.submitTransaction).not.toHaveBeenCalled();
+      await expect(
+        fees.send(identity, kept.txHash, walletWitnesses.to_hex()),
+      ).rejects.toMatchObject({
+        response: { code: 'role_vote_batch_required' },
+      });
+      await expect(service.sendBatch(request, batchId)).resolves.toMatchObject({
+        transactions: [{ state: 'submitted' }],
+      });
+      const sent = C.FixedTransaction.from_hex(
+        chain.submitTransaction.mock.calls[0][0] as string,
+      );
+      expect(sent.witness_set().vkeys()?.len()).toBe(2);
+    },
+  );
 
   it('never sends a kept vote without its offline signature', async () => {
     const kept = await keptVote();

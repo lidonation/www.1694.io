@@ -15,15 +15,18 @@ export function VotingFeeChoice({
   onChange,
   fallback,
   disabled,
+  walletRequirement,
 }: {
   value: FeeSelection;
   onChange: (choice: FeeSelection) => void;
   fallback?: FeeFallback;
   disabled?: boolean;
+  walletRequirement?: { reason: string; connect: React.ReactNode };
 }) {
   const t = useTranslations('votingFees');
   const title = useId();
   const errorId = useId();
+  const walletReason = useId();
   const [interacted, setInteracted] = useState(false);
   const donation = value.donationAda;
   let invalid = false;
@@ -47,7 +50,10 @@ export function VotingFeeChoice({
         value={value.mode}
         disabled={disabled}
         onValueChange={(mode) => {
-          if (mode === 'sponsored' || mode === 'self-pay')
+          if (
+            mode === 'sponsored' ||
+            (mode === 'self-pay' && !walletRequirement)
+          )
             onChange({ ...value, mode });
         }}
       >
@@ -62,16 +68,27 @@ export function VotingFeeChoice({
           {t('sponsored')}
         </label>
         <label className="flex items-center gap-2">
-          <Radio className={`${control} rounded-full`} value="self-pay">
+          <Radio
+            className={`${control} rounded-full`}
+            value="self-pay"
+            disabled={Boolean(walletRequirement)}
+            aria-describedby={walletRequirement ? walletReason : undefined}
+          >
             <RadioIndicator className="size-2 rounded-full bg-current" />
           </Radio>
           {t('selfPay')}
         </label>
       </RadioGroup>
+      {walletRequirement && (
+        <div className="space-y-2">
+          <p id={walletReason}>{walletRequirement.reason}</p>
+          {walletRequirement.connect}
+        </div>
+      )}
       <label className="flex items-center gap-2">
         <Checkbox
           className={`${control} rounded`}
-          disabled={disabled}
+          disabled={disabled || Boolean(walletRequirement)}
           checked={donation !== undefined}
           onCheckedChange={(checked) => {
             setInteracted(false);

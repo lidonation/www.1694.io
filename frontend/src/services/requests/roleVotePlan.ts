@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import axios from '@/services/axiosInstance';
 import { choice, surveyRef } from './votingCenter';
+import type { FeeChoice } from '@/lib/cardano/votingCenterFees';
 import type { BallotEntry } from './votingCenterBallot';
 
 const vote = z
@@ -16,6 +17,7 @@ const vote = z
     (value) => (value.surveyStatus === 'included') === (value.survey !== null),
   );
 const plan = z.object({
+  payerAddress: z.string().optional(),
   groups: z
     .array(
       z
@@ -52,7 +54,7 @@ export const roleBallotInput = (
     })),
 });
 export async function planRoleBallot(
-  input: ReturnType<typeof roleBallotInput>,
+  input: Omit<ReturnType<typeof roleBallotInput>, 'fee'> & { fee: FeeChoice },
   signal?: AbortSignal,
 ) {
   const { data } = await axios.post('/voting-center/role-votes/plan', input, {

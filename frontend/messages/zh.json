@@ -5391,6 +5391,15 @@
       "noChoice": "未选择",
       "review": "查看选票"
     },
+    "rolePayment": {
+      "connect": "连接钱包",
+      "walletRequired": "未连接浏览器钱包时不可用。投票密钥签署选票，不负责支付费用。",
+      "connectionFailed": "钱包连接失败。请重试。",
+      "sponsoredCount": "此投票凭证的第 {next} 笔赞助交易，共 {limit} 笔。",
+      "estimate": "约 {amount} 由已连接的钱包 {address} 支付。该钱包将在此浏览器中签署付款。",
+      "awaitingWallet": "投票签名已验证，正在等待付款钱包。",
+      "sign": "使用钱包签署付款"
+    },
     "roleSigning": {
       "title": "签署投票",
       "loading": "正在加载交易…",
