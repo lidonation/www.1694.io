@@ -173,8 +173,9 @@ export async function signInForGovernance(
       const stake = await readGovernanceIdentity(wallet, 'delegator');
       if (stake.credential !== account.stakeAddress)
         throw new Error('account_changed');
-      account.signal.throwIfAborted();
     }
+    // The DRep-only flow has no stake address, but cancellation still applies.
+    account?.signal.throwIfAborted();
   };
   await assertCurrent();
   const challenge = await requestChallenge({ role, credential });
