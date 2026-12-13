@@ -112,6 +112,7 @@ test('loads the five largest of each eligible body by power and every committee 
     votes: {
       votingBodies: ['drep', 'spo', 'committee'],
       bootstrapPhase: false,
+      tallyState: 'open',
     },
   });
   const urls = fetchMock.mock.calls.map(([url]) => url);
@@ -137,12 +138,31 @@ test('loads the five largest of each eligible body by power and every committee 
   });
 });
 
+test.each(['unknown', 'unavailable'] as const)(
+  'does not request voter rows when the tally is %s',
+  async (tallyState) => {
+    const fetcher = stub(() => new Response('{}', { status: 503 }));
+    expect(
+      await loadWhoVoted({
+        id,
+        votes: { votingBodies: [], bootstrapPhase: null, tallyState },
+      }),
+    ).toEqual(
+      tallyState === 'unavailable'
+        ? { kind: 'unavailable' }
+        : { kind: 'ok', bodies: [] },
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+  },
+);
+
 test('an unknown committee has no count, and any failed read fails the card', async () => {
   stub(() => new Response(JSON.stringify(page([], null))));
   const record = {
     id,
     votes: {
       votingBodies: ['drep' as const, 'committee' as const],
+      tallyState: 'open' as const,
       bootstrapPhase: false,
     },
   };

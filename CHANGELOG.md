@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Fixed
+
+- Show a tally unavailable message and a retryable Who voted card when an action’s votes cannot be read.
+
 ## [v2.3.2](https://github.com/lidonation/www.1694.io/releases/tag/v2.3.2) 2026-12-12
 
 ## [v2.3.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.3.1) 2026-12-12

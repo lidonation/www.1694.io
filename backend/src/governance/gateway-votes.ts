@@ -185,11 +185,22 @@ export class GatewayVotes {
     registerTallySource(chain, this);
   }
 
-  /** Tallies keyed by the given IDs; an action the ledger lacks, or whose tally cannot be read, is left out. */
+  // Opt-in callers get null for a failed read; an absent action still has no entry.
   async tallies(
     ids: string[],
-    { includeCommitteeNonVoters = false } = {},
-  ): Promise<Map<string, TallyEnvelope>> {
+    options?: {
+      includeCommitteeNonVoters?: boolean;
+      includeUnavailable?: false;
+    },
+  ): Promise<Map<string, TallyEnvelope>>;
+  async tallies(
+    ids: string[],
+    options: { includeCommitteeNonVoters?: boolean; includeUnavailable: true },
+  ): Promise<Map<string, TallyEnvelope | null>>;
+  async tallies(
+    ids: string[],
+    { includeCommitteeNonVoters = false, includeUnavailable = false } = {},
+  ): Promise<Map<string, TallyEnvelope | null>> {
     const wanted = [...new Set(ids)].flatMap((id) => {
       try {
         return [{ id, ref: resolveActionId(id) }];
@@ -198,22 +209,26 @@ export class GatewayVotes {
       }
     });
     if (!wanted.length) return new Map();
+    const failed = (id: string) =>
+      includeUnavailable ? ([id, null] as const) : null;
     let byRef: Map<string, GatewayAction>;
     try {
       byRef = await this.actions.byIds(wanted.map(({ ref }) => ref));
     } catch {
-      return new Map();
+      return new Map(
+        includeUnavailable ? wanted.map(({ id }) => [id, null]) : [],
+      );
     }
     const results = await mapBounded(wanted, async ({ id, ref }) => {
+      const action = byRef.get(ref);
+      if (!action) return null;
       try {
-        const action = byRef.get(ref);
-        if (!action) return null;
         return [
           id,
           await this.tallyOf(action, includeCommitteeNonVoters),
         ] as const;
       } catch {
-        return null;
+        return failed(id);
       }
     });
     return new Map(results.filter((r) => r !== null));
