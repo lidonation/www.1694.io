@@ -66,6 +66,7 @@ analytics:
   treasuryDRepTurnoutEnabled: true
   # Opt in only after validating the gateway projection on Preview.
   previewDelegationStakeEnabled: false
+  delegationCountEnabled: false
 
 redis:
   enabled: true

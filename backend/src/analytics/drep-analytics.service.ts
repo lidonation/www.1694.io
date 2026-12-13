@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { isoDate } from 'src/governance-actions/governance-action-freshness';
+import { GatewayDelegationCounts } from './gateway-delegation-counts';
 import { GatewayActions } from '../governance/gateway-actions';
 import { GatewayVotes } from '../governance/gateway-votes';
 import { readGatewayDRepTurnout } from './gateway-drep-turnout';
@@ -20,11 +21,9 @@ import type {
 } from './drep-analytics.types';
 
 const SUMMARY_SOURCE = 'Cardano gateway / drep-distribution';
-const ADDRESSES_SOURCE = 'DRep delegator reconciliation';
 
 export const DREP_REASONS = {
   gap: 'gateway_epoch_gap',
-  delegatingAddresses: 'no_gateway_source',
 } as const;
 
 function unavailable<T>(source: string, reason: string): AnalyticsSeries<T> {
@@ -77,11 +76,8 @@ export class DRepAnalyticsService {
     private readonly treasury: GatewayTreasury,
     private readonly actions: GatewayActions,
     private readonly votes: GatewayVotes,
+    private readonly counts: GatewayDelegationCounts,
   ) {}
-
-  delegatingAddresses(): DRepAnalytics['delegatingAddresses'] {
-    return unavailable(ADDRESSES_SOURCE, DREP_REASONS.delegatingAddresses);
-  }
 
   async getDReps(from: unknown, to: unknown): Promise<DRepAnalytics> {
     const chainEpoch = await this.treasury.tip();
@@ -90,12 +86,13 @@ export class DRepAnalyticsService {
         'The current chain epoch is unavailable.',
       );
     const period = analyticsPeriod(from, to, chainEpoch);
-    const [epochs, turnout] = await Promise.all([
+    const [epochs, turnout, delegatingAddresses] = await Promise.all([
       this.distribution.read(
         Math.max(period.from, ACTIONS_ON_RECORD_FROM),
         period.to,
       ),
       readGatewayDRepTurnout(this.actions, this.votes, period),
+      this.counts.read(period, chainEpoch),
     ]);
     if (!epochs.length && period.to >= ACTIONS_ON_RECORD_FROM) {
       this.logger.warn('No DRep distribution epoch could be read');
@@ -118,9 +115,7 @@ export class DRepAnalyticsService {
       concentration: series(SUMMARY_SOURCE, (e) => e.concentration),
       registeredDReps: series(SUMMARY_SOURCE, (e) => ({ count: e.registered })),
       activeDReps: series(SUMMARY_SOURCE, (e) => ({ count: e.active })),
-      // The gateway exposes per-DRep delegators only, not a network-wide
-      // distinct delegating-address count per epoch.
-      delegatingAddresses: this.delegatingAddresses(),
+      delegatingAddresses,
       turnout,
     };
   }

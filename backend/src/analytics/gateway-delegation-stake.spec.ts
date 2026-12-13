@@ -18,7 +18,11 @@ const envelope = (data: unknown, freshness = 'current') => ({
   epoch: 1509,
 });
 
-function setup(network = 'preview', enabled = 'true') {
+function setup(
+  network = 'preview',
+  enabled = 'true',
+  shared: string | undefined = undefined,
+) {
   const readGatewayGovernance = vi.fn();
   const storage = new Map<string, unknown>();
   const set = vi.fn((key: string, value: unknown) => {
@@ -29,6 +33,7 @@ function setup(network = 'preview', enabled = 'true') {
     new ConfigService({
       CARDANO_NETWORK: network,
       PREVIEW_DELEGATION_STAKE_ENABLED: enabled,
+      DELEGATION_STAKE_ENABLED: shared,
     }),
     { readGatewayGovernance } as unknown as BlockfrostService,
     {
@@ -52,6 +57,30 @@ describe('Preview gateway delegation stake', () => {
   ])('is off for %s with switch %s', async (network, flag) => {
     const { reader, readGatewayGovernance } = setup(network, flag);
     expect(await reader.read({ from: 1499, to: 1500 }, 1509)).toBeNull();
+    expect(readGatewayGovernance).not.toHaveBeenCalled();
+  });
+
+  it.each(['preview', 'mainnet'])(
+    'supports independently enabled %s',
+    async (network) => {
+      const { reader, readGatewayGovernance } = setup(network, 'false', 'true');
+      readGatewayGovernance.mockResolvedValue(envelope([row(1499)]));
+      expect(await reader.read({ from: 1499, to: 1499 }, 1509)).toMatchObject({
+        status: 'complete',
+        points: [expect.objectContaining({ epoch: 1499 })],
+      });
+    },
+  );
+
+  it('lets an explicit disable override the legacy Preview switch', async () => {
+    const { reader, readGatewayGovernance } = setup('preview', 'true', 'false');
+    expect(await reader.read({ from: 1499, to: 1499 }, 1509)).toBeNull();
+    expect(readGatewayGovernance).not.toHaveBeenCalled();
+  });
+
+  it('does not enable unknown networks', async () => {
+    const { reader, readGatewayGovernance } = setup('preprod', 'true', 'true');
+    expect(await reader.read({ from: 1499, to: 1499 }, 1509)).toBeNull();
     expect(readGatewayGovernance).not.toHaveBeenCalled();
   });
 
