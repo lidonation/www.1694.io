@@ -28,17 +28,15 @@ const delegators = {
   latestEpoch: 100,
   updatedAt: null,
 };
-const setup = (
-  getDReps = vi.fn().mockResolvedValue({ delegatingAddresses: delegators }),
-) => {
+const setup = (delegatingAddresses = vi.fn().mockReturnValue(delegators)) => {
   const readGatewayGovernance = vi.fn(() => tip(100));
   const read = vi.fn().mockResolvedValue(null);
   const service = new DelegationAnalyticsService(
     { readGatewayGovernance } as unknown as BlockfrostService,
-    { getDReps } as unknown as DRepAnalyticsService,
+    { delegatingAddresses } as unknown as DRepAnalyticsService,
     { read } as unknown as GatewayDelegationStake,
   );
-  return { service, getDReps, readGatewayGovernance, read };
+  return { service, delegatingAddresses, readGatewayGovernance, read };
 };
 
 beforeEach(() => {
@@ -53,7 +51,7 @@ afterEach(() => {
 
 describe('delegation analytics without synced tables', () => {
   it('reports non-reproducible series unavailable with a reason and never approximates', async () => {
-    const { service, getDReps } = setup();
+    const { service, delegatingAddresses } = setup();
     const result = await service.getDelegation(99, 100);
     for (const part of ['stakedAda', 'changes', 'sizes'] as const) {
       expect(result[part]).toEqual({
@@ -71,7 +69,7 @@ describe('delegation analytics without synced tables', () => {
     expect(result.sizeBands).toBe(DELEGATION_SIZE_BANDS);
     expect(result.delegators).toBe(delegators);
     expect(result.period).toEqual({ from: 99, to: 100 });
-    expect(getDReps).toHaveBeenCalledWith(99, 100);
+    expect(delegatingAddresses).toHaveBeenCalledWith();
   });
 
   it('returns the gateway stake series without replacing any other chart', async () => {
@@ -90,7 +88,11 @@ describe('delegation analytics without synced tables', () => {
     const warn = vi
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => {});
-    const { service } = setup(vi.fn().mockRejectedValue(new Error('detail')));
+    const { service } = setup(
+      vi.fn(() => {
+        throw new Error('detail');
+      }),
+    );
     const result = await service.getDelegation(99, 100);
     expect(result.delegators.status).toBe('unavailable');
     expect(result.delegators.points).toEqual([]);
@@ -122,7 +124,7 @@ describe('delegation analytics without synced tables', () => {
       {
         readGatewayGovernance: () => Promise.reject(new Error('down')),
       } as unknown as BlockfrostService,
-      { getDReps: vi.fn() } as unknown as DRepAnalyticsService,
+      { delegatingAddresses: vi.fn() } as unknown as DRepAnalyticsService,
       { read: vi.fn() } as unknown as GatewayDelegationStake,
     );
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});

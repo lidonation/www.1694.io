@@ -72,7 +72,7 @@ export class DelegationAnalyticsService {
         'The current chain epoch is unavailable.',
       );
     const period = analyticsPeriod(from, to, chainEpoch);
-    // Started early to overlap the delegator read; a rejection must not go unobserved.
+    // Keep the stake and address sources independent.
     const stakedAda = this.stake
       .read(period, chainEpoch)
       .catch((error: unknown): null => {
@@ -83,8 +83,7 @@ export class DelegationAnalyticsService {
       });
     let delegators: DelegationAnalytics['delegators'] | null = null;
     try {
-      delegators = (await this.dreps.getDReps(period.from, period.to))
-        .delegatingAddresses;
+      delegators = this.dreps.delegatingAddresses();
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'unknown error';
       this.logger.warn(

@@ -226,6 +226,9 @@ read. A disabled route also backs off in-process for 60 seconds.
   requests a minute per process while the page is viewed.
 - `delegatingAddresses` is `unavailable` (`no_gateway_source`): the gateway has
   per-DRep delegator lists only, no per-epoch network-wide distinct count.
-- `turnout` is `unavailable` (`not_migrated`): it needs per-action votes and
-  closing-epoch per-DRep stake, which this slice does not read. Voting-bodies
-  analytics computes its own turnout from gateway tallies and does not use it.
+- `turnout` reads the DRep amounts from the same gateway proposal tallies used
+  by Voting Bodies, on both networks. Only a closed tally at the action’s
+  exact closing epoch qualifies. Yes, no and explicit abstain count as cast
+  stake; inactive stake and automatic options do not count. The six-epoch
+  arithmetic mean includes actions just before the requested period, and
+  missing closing tallies create gaps rather than zeroes.
