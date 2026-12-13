@@ -468,6 +468,18 @@ table.dreps-table .drep_always_no_confidence > td {
   gap: 8px;
   margin-inline-start: auto;
 }
+@media (width < 375px) {
+  .header-bar {
+    height: auto;
+    min-height: 71px;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-block: 4px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+}
 /* The wallet menu's role picker slides up in place of the menu. */
 @media (prefers-reduced-motion: no-preference) {
   .wallet-role-picker {

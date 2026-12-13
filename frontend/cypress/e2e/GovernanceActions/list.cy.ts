@@ -14,7 +14,7 @@ function visit(url = path, theme = 'light') {
 }
 function visibleResults() {
   return cy.get(
-    '[data-on-chain-list] table:visible tbody tr, [data-on-chain-list] section>ul:visible>li',
+    '[data-on-chain-list] [data-content-reveal] table:visible tbody > tr, [data-on-chain-list] [data-content-reveal] > ul:visible > li',
   );
 }
 function choose(label: string, option: string) {
@@ -66,7 +66,7 @@ describe('On chain action list (#417)', () => {
           cy.get('[data-on-chain-list] table').should('be.visible');
         else cy.get('[data-on-chain-list] table').should('not.be.visible');
         if (width === 768)
-          cy.get('[data-on-chain-list] ul:visible')
+          cy.get('[data-on-chain-list] [data-content-reveal] > ul:visible')
             .should('have.css', 'grid-template-columns')
             .and('not.match', /^\d+(?:\.\d+)?px$/);
         visibleResults().should('have.length', 10);
@@ -126,9 +126,9 @@ describe('On chain action list (#417)', () => {
   it('search/filter/page survive opening an action, Back and reload; clear preserves sort', () => {
     cy.viewport(1280, 1000);
     visit();
-    cy.get(`input[type="search"][placeholder="${search}"]:visible`).type(
-      'Amaru',
-    );
+    cy.get(`input[type="search"][placeholder="${search}"]:visible`)
+      .should('not.be.disabled')
+      .type('Amaru', { delay: 0 });
     cy.location('search').should('contain', 'q=Amaru');
     choose('Status', 'Enacted');
     cy.location('search').should('contain', 'status=enacted');

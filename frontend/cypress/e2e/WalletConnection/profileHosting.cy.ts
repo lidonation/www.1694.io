@@ -1,5 +1,6 @@
 import 'cypress-axe';
 import { blake2bHex } from 'blakejs';
+import { bech32 } from 'bech32';
 import {
   fixtureDRep,
   fixtureStake,
@@ -7,12 +8,34 @@ import {
   stubDRepSession,
 } from '../../support/accountFixtures';
 import { PROFILE_LIMITS } from '../../../src/tests/fixtures/profileLimits';
+const paymentAddress = bech32.encode(
+  'addr_test',
+  bech32.toWords(Uint8Array.from([0x60, ...Array(28).fill(3)])),
+);
 const capture = Cypress.expose('weblateCapture') === true;
 const api = () => Cypress.expose('backendUrl');
 const hosting = '/en/dreps/workflow/profile/update/hosting';
 function setup(theme = 'light') {
   cy.intercept('GET', `${api()}/**`, []);
   stubDRepSession();
+  cy.intercept('GET', `${api()}/misc/stake-addr/*/payment`, [paymentAddress]);
+  cy.intercept('GET', `${api()}/misc/address/*/utxos`, [
+    {
+      tx_hash: 'a'.repeat(64),
+      output_index: 0,
+      address: paymentAddress,
+      amount: [{ unit: 'lovelace', quantity: '10000000' }],
+    },
+  ]);
+  cy.intercept('GET', `${api()}/dreps/epochs/latest/parameters`, {
+    min_fee_a: 44,
+    min_fee_b: 155381,
+    key_deposit: '2000000',
+    pool_deposit: '500000000',
+    coins_per_utxo_size: '4310',
+    max_val_size: 5000,
+    max_tx_size: 16384,
+  });
   cy.intercept('GET', `${api()}/dreps/metadata/limits`, PROFILE_LIMITS);
   cy.intercept('GET', `${api()}/dreps/*/is-registered`, { registered: true });
   cy.intercept('GET', `${api()}/dreps/*/voter`, {
@@ -33,7 +56,7 @@ function setup(theme = 'light') {
       setThemePreference(win, theme);
     },
   });
-  cy.get('#profileName')
+  cy.get('#profileName', { timeout: 10000 })
     .should('have.value', 'Ada')
     .clear()
     .type('Ada updated');
@@ -42,7 +65,9 @@ function setup(theme = 'light') {
 }
 function openHosting() {
   cy.visit(hosting);
-  cy.contains('h1', 'Where to host the metadata').should('be.visible');
+  cy.contains('h1', 'Where to host the metadata', { timeout: 10000 }).should(
+    'be.visible',
+  );
   cy.get('[aria-label="Profile progress"] li')
     .eq(1)
     .should('have.attr', 'aria-current', 'step');
@@ -136,7 +161,7 @@ describe('Profile hosting with isolated API', () => {
           });
       });
     }
-  it('IPFS uploads the exact file once, and Continue shows signing details without sending', () => {
+  it('IPFS uploads once and exports the exact metadata anchor for offline signing without sending', () => {
     setup();
     openHosting();
     let uploaded = '';
@@ -154,13 +179,45 @@ describe('Profile hosting with isolated API', () => {
       .then(($hash) =>
         expect($hash.text()).to.equal(blake2bHex(uploaded, undefined, 32)),
       );
-    cy.contains('button', 'Upload metadata').should('be.disabled');
+    // A successful upload removes the upload action instead of disabling it.
+    cy.contains('button', 'Upload metadata').should('not.exist');
     cy.then(() => expect(count).to.equal(1));
     cy.contains('button', 'Continue to signing').click();
-    cy.get('[role=dialog]')
-      .should('contain.text', 'bafyMetadata')
-      .and('contain.text', fixtureDRep)
-      .and('contain.text', 'No transaction has been sent');
+    cy.contains('[role=dialog]', 'How do you want to sign?', {
+      timeout: 15000,
+    }).should('be.visible');
+    let transactionFile: Blob;
+    let broadcasts = 0;
+    cy.intercept('POST', `${api()}/**`, (req) => {
+      broadcasts++;
+      req.reply({ statusCode: 500, body: {} });
+    });
+    cy.window().then((win) => {
+      const make = win.URL.createObjectURL.bind(win.URL);
+      cy.stub(win.URL, 'createObjectURL').callsFake((blob: Blob) => {
+        transactionFile = blob;
+        return make(blob);
+      });
+      cy.stub(win.HTMLAnchorElement.prototype, 'click');
+    });
+    cy.contains('button', 'Sign offline').click();
+    cy.contains('[role=dialog]', 'Upload the signed transaction').should(
+      'be.visible',
+    );
+    cy.then(async () => {
+      const transaction = JSON.parse(await transactionFile.text());
+      expect(transaction.type).to.equal('Unwitnessed Tx ConwayEra');
+      expect(transaction.cborHex).to.contain(
+        Cypress.Buffer.from('https://ipfs.io/ipfs/bafyMetadata').toString(
+          'hex',
+        ),
+      );
+      expect(transaction.cborHex).to.contain('01'.repeat(28));
+      expect(transaction.cborHex).to.contain(
+        blake2bHex(uploaded, undefined, 32),
+      );
+      expect(broadcasts).to.equal(0);
+    });
     cy.press(Cypress.Keyboard.Keys.ESC);
     cy.get('[role=dialog]').should('not.exist');
     cy.contains('button', 'Continue to signing').should('be.focused');

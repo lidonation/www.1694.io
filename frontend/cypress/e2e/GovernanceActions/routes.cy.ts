@@ -7,7 +7,8 @@ const hash = 'ab'.repeat(32);
 const { record, unknownId, unavailableId } = fixture;
 const listQuery =
   '?q=Ada+%26+friends&type=info&status=ratified&sort=oldest&page=3';
-const voteQuery = '?body=pools&vote=yes&q=Alice&sort=newest&page=2';
+// Generated pool voters provide enough matching results for a real second page.
+const voteQuery = '?body=pools&vote=yes&q=Fixture&sort=newest&page=2';
 function setup() {
   cy.intercept('**/auth/session', { statusCode: 401, body: {} });
   cy.intercept('**/epochs/latest/parameters', { epoch: 594 });
@@ -78,7 +79,7 @@ describe('governance action route frames (#416)', () => {
           ['bad', 404],
           [unknownId, 404],
           [unavailableId, 503],
-          [`${hash}%23256`, 404],
+          [`${hash}%2365536`, 404],
         ] as const)
           for (const method of ['GET', 'HEAD']) {
             cy.request({

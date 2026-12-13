@@ -19,7 +19,7 @@ const cases = [
   {
     name: 'loading',
     path: `/en/dreps/${id}`,
-    ready: '[data-profile-loading]',
+    ready: '[data-route-skeleton="profile"]',
     voter: { statusCode: 404, delay: 120000 },
     status: 'Loading',
   },
@@ -127,15 +127,50 @@ for (const theme of ['light', 'dark']) {
           if ('voter' in page) {
             cy.request('POST', `${api}/__profile-fixture`, {
               id,
-              status: page.name === 'loading' ? 200 : page.voter.statusCode,
+              status: page.name === 'loading' ? 503 : page.voter.statusCode,
             });
+            cy.intercept('GET', `${api}/dreps/${id}/governance-participation`, {
+              participation: null,
+              total_actions: null,
+              non_participation: null,
+              rate: null,
+              reason: 'unknown_drep',
+              window: { kind: 'since_registration', registration_epoch: null },
+            });
+            cy.intercept('GET', `${api}/dreps/${id}/rationale-rate`, {
+              snapshotEpoch: 594,
+              verified: 0,
+              votes: 0,
+            });
+            cy.intercept(
+              'GET',
+              `${api}/analytics/dreps/${id}/voting-power?*`,
+              (request) => {
+                const query = new URL(request.url).searchParams;
+                request.reply({
+                  source: 'dbsync',
+                  unit: 'lovelace',
+                  from: Number(query.get('from')),
+                  to: Number(query.get('to')),
+                  epochs: [],
+                });
+              },
+            );
             cy.intercept('GET', `${api}/dreps/*/voter`, {
               ...page.voter,
               body: {},
             });
           }
           cy.viewport(1280, 900);
-          cy.visit(page.path, {
+          if (page.name === 'loading') {
+            cy.fixture('drepresexample.json').then((sample) => {
+              cy.intercept('GET', `${api}/dreps?*`, {
+                ...sample,
+                data: [{ ...sample.data[0], view: id, drep_hash_id: id }],
+              });
+            });
+          }
+          cy.visit(page.name === 'loading' ? '/en/dreps/list' : page.path, {
             failOnStatusCode: false,
             onBeforeLoad(win) {
               win.localStorage.setItem(
@@ -144,6 +179,12 @@ for (const theme of ['light', 'dark']) {
               );
             },
           });
+          if (page.name === 'loading') {
+            // Client navigation can recover from SSR failure; a document visit instead renders a 503.
+            cy.get(`main a[href="${page.path}/timeline"]:visible`)
+              .first()
+              .click();
+          }
           cy.get('html').should('have.attr', 'data-theme', theme);
           cy.get(page.ready, { timeout: 25000 }).should('be.visible');
           cy.document().then((doc) => doc.fonts.ready);

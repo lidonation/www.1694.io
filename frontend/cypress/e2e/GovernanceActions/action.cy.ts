@@ -1,3 +1,4 @@
+import { stubSignedOutProposalReads } from '../../support/proposalStubs';
 import 'cypress-axe';
 import './pageStates.cases';
 import fixture from '../../fixtures/governance-action-route.json';
@@ -98,6 +99,11 @@ describe('governance action detail (#419)', () => {
 
 describe('governance action preference activation (#424)', () => {
   beforeEach(() => {
+    stubSignedOutProposalReads();
+    cy.intercept('GET', '**/actions-proposals/20/poll/tally', {
+      statusCode: 404,
+      body: {},
+    });
     cy.intercept('GET', '**/actions-proposals/20/polls', {
       statusCode: 404,
       body: {},
