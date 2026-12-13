@@ -164,6 +164,16 @@ describe('governance action route frames (#416)', () => {
             expect(doc.documentElement.scrollWidth).to.be.at.most(width),
           );
           cy.injectAxe();
+          cy.get('main').should(($main) => {
+            for (const reveal of $main[0].querySelectorAll(
+              '[data-content-reveal]',
+            )) {
+              expect(
+                reveal.ownerDocument.defaultView!.getComputedStyle(reveal)
+                  .opacity,
+              ).to.equal('1');
+            }
+          });
           cy.checkA11y('main');
           cy.assertHeadingHierarchy();
           if (suffix === `/${record.id}/votes`) {

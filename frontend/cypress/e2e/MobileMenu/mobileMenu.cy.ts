@@ -30,9 +30,12 @@ describe('mobile menu #258', () => {
     cy.intercept('GET', '**/funding-groups', {
       fixture: 'funding-groups.json',
     });
-    cy.intercept('GET', '**/actions-proposals', {
-      fixture: 'cycle-proposal-list.json',
-    });
+    cy.intercept(
+      { method: 'GET', pathname: '/actions-proposals' },
+      {
+        fixture: 'cycle-proposal-list.json',
+      },
+    );
     cy.intercept('GET', '**/actions-proposals/freshness?*', {
       stale: false,
     });

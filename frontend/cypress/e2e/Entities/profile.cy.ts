@@ -21,6 +21,14 @@ const box = (name: string) =>
     .get(`[data-entity-section="${name}"]`)
     .then(($section) => $section[0].getBoundingClientRect());
 
+const waitForReveal = () =>
+  cy.get('main').should(($main) => {
+    for (const reveal of $main[0].querySelectorAll('[data-content-reveal]'))
+      expect(
+        reveal.ownerDocument.defaultView!.getComputedStyle(reveal).opacity,
+      ).to.equal('1');
+  });
+
 describe('entity profile (#504)', () => {
   for (const width of [375, 1280]) {
     it(`${width} px: one h1, h2 sections in document order, no overflow`, () => {
@@ -85,7 +93,14 @@ describe('entity profile (#504)', () => {
   it('keeps identity, wallets and dispute together without covering the action list', () => {
     cy.viewport(1280, 540);
     cy.visit(profile);
+    cy.document().then((doc) => doc.fonts.ready);
+    waitForReveal();
     const rail = '[data-entity-section="identity"]';
+    // The server renders stacked order; wait for the desktop rail to assemble
+    // before calculating a scroll offset from its initial position.
+    cy.get('[data-reading-rail] [data-entity-section="linked-wallets"]').should(
+      'be.visible',
+    );
     cy.get(rail).then(([identity]) => {
       const win = identity.ownerDocument.defaultView!;
       cy.scrollTo(0, win.scrollY + identity.getBoundingClientRect().top + 200);
@@ -384,6 +399,7 @@ describe('more than one manager (#620)', () => {
         2,
       );
       sectionLinks().should('have.length', 2);
+      waitForReveal();
       cy.checkA11y('main', wcagAaScan);
       fitsAt(width);
     });

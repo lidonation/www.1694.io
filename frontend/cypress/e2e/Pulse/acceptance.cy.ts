@@ -32,47 +32,72 @@ beforeEach(() => {
 describe('Pulse build acceptance prerequisites (#553; not native/live approval)', () => {
   for (const theme of ['light', 'dark']) {
     for (const state of ['default', 'filtered', 'empty', 'failure']) {
-      it(`${state}: whole-page axe in ${theme}`, () => {
-        if (state === 'failure') {
-          control({ fail: 'older' });
-          cy.intercept('GET', '**/misc/activity?*', {
-            statusCode: 503,
-            body: {},
-          });
-        }
-        let query = '';
-        if (state === 'empty') query = '?type=info_action&action=emptyaction';
-        else if (state === 'filtered') query = '?type=info_action';
-        open(query, theme);
-        cy.get('html').should('have.attr', 'data-theme', theme);
-        if (state === 'empty')
-          cy.contains('No activity matches these filters').should('be.visible');
-        else if (state === 'failure')
-          cy.contains('Could not load activity').should('be.visible');
-        else cy.get('[data-entry-id]').should('have.length.greaterThan', 0);
-        cy.get('[data-pulse-figures] .pulse-figure-card').should(
-          'have.length',
-          3,
-        );
-        cy.contains(
-          '[data-pulse-figures] h2',
-          `Epoch ${PULSE_FIXTURE_EPOCH} so far`,
-        ).should('exist');
-        cy.document().then((doc) => doc.fonts.ready);
-        cy.injectAxe();
-        cy.checkA11y(undefined, wcagAaScan);
-      });
+      it(
+        `${state}: whole-page axe in ${theme}`,
+        { defaultCommandTimeout: 10000 },
+        () => {
+          if (state === 'failure') {
+            control({ fail: 'older' });
+            cy.intercept('GET', '**/misc/activity?*', {
+              statusCode: 503,
+              body: {},
+            });
+          }
+          let query = '';
+          if (state === 'empty') query = '?type=info_action&action=emptyaction';
+          else if (state === 'filtered') query = '?type=info_action';
+          open(query, theme);
+          cy.get('html').should('have.attr', 'data-theme', theme);
+          if (state === 'empty')
+            cy.contains('No activity matches these filters').should(
+              'be.visible',
+            );
+          else if (state === 'failure')
+            cy.contains('Could not load activity').should('be.visible');
+          else cy.get('[data-entry-id]').should('have.length.greaterThan', 0);
+          cy.get('[data-pulse-figures] .pulse-figure-card').should(
+            'have.length',
+            3,
+          );
+          cy.contains(
+            '[data-pulse-figures] h2',
+            `Epoch ${PULSE_FIXTURE_EPOCH} so far`,
+          ).should('exist');
+          cy.document().then((doc) => doc.fonts.ready);
+          cy.injectAxe();
+          // Scan the painted resting state, not the finite live-number pulse or
+          // feed reveal. Await real animation completion rather than a timed sleep.
+          cy.document().then({ timeout: 10000 }, (doc) =>
+            Promise.all(
+              doc
+                .getAnimations()
+                .filter(
+                  (animation) =>
+                    animation.effect?.getComputedTiming().iterations !==
+                    Infinity,
+                )
+                .map((animation) => animation.finished.catch(() => undefined)),
+            ),
+          );
+          cy.checkA11y(undefined, wcagAaScan);
+        },
+      );
     }
   }
 
   it('restores released entries on the twenty-page return and retains named feeds and whole-epoch positions', () => {
     open();
+    // Exercise explicit paging without the automatic sentinel competing for the page.
+    cy.contains('button', 'Pause updates').click();
+    cy.contains('button', 'Resume updates').should('be.visible');
     const load = () => {
       cy.get('[data-pulse-cursor]')
         .its('length')
         .then((count) => {
           if (count >= TWENTY_PAGES_DOWN) return;
-          cy.get('.pulse-edge').last().scrollIntoView();
+          cy.contains('button', 'Load older events').click({
+            scrollBehavior: 'center',
+          });
           cy.get('[data-pulse-cursor]', { timeout: 15000 }).should(
             'have.length.greaterThan',
             count,
