@@ -4,6 +4,7 @@ import { bech32 } from 'bech32';
 import type { DataSource } from 'typeorm';
 import { describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import type { Metrics } from '../common/types';
 import { MiscellaneousController } from '../miscellaneous/miscellaneous.controller';
 import { MiscellaneousService } from '../miscellaneous/miscellaneous.service';
@@ -487,16 +488,18 @@ describe('live stake page ordering contract', () => {
       if (value === undefined) delete item.live_stake;
       else item.live_stake = { lovelace: value, as_of: time, epoch: 1200 };
     });
+    const read = vi.fn().mockResolvedValue({
+      ...envelope,
+      data,
+      pagination: { page: 1, limit: 24, total: data.length, total_pages: 1 },
+    });
     const gateway = {
       gatewayDrepDirectorySnapshotNetwork: 'preview',
-      readGatewayGovernance: vi.fn().mockResolvedValue({
-        ...envelope,
-        data,
-        pagination: { page: 1, limit: 24, total: data.length, total_pages: 1 },
-      }),
+      readGatewayGovernance: read,
     } as unknown as BlockfrostService;
     return {
       gateway,
+      read,
       data,
       query: { page: 1, limit: 24, sort: 'live_stake' as const, order },
     };
@@ -522,6 +525,52 @@ describe('live stake page ordering contract', () => {
       });
     },
   );
+
+  it('serves the last validated exact page on a timeout, without refreshing its timestamp', async () => {
+    const { gateway, read, data, query } = pageFor(['123'], 'asc');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    try {
+      await getPinnedDRepPage(gateway, query);
+      read.mockRejectedValue(
+        new GatewayGovernanceUnavailable(
+          'drep-directory',
+          503,
+          'budget_exhausted',
+        ),
+      );
+      await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        rows: data,
+        freshness: {
+          updatedAt: new Date(time).toISOString(),
+          gatewayStale: true,
+        },
+      });
+      await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        rows: data,
+      });
+      expect(read).toHaveBeenCalledTimes(2);
+      await expect(
+        getPinnedDRepPage(gateway, { ...query, order: 'desc' }),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      clock.mockReturnValue(1_000_000 + 15 * 60_000);
+      await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('does not hide a non-transient gateway rejection with a saved page', async () => {
+    const { gateway, read, query } = pageFor(['123'], 'asc');
+    await getPinnedDRepPage(gateway, query);
+    read.mockRejectedValue(
+      new GatewayGovernanceUnavailable('drep-directory', 403),
+    );
+    await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
 
   it.each([
     ['asc', ['2', '1']],
