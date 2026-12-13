@@ -133,6 +133,23 @@ describe('MBOs & Groups group page (#531)', () => {
       cy.contains('main h2', 'Funding process').closest('section');
 
     it('Intersect: choose a cycle, then View budget records opens the list with that exact group and cycle', () => {
+      const backend = Cypress.expose('backendUrl') as string;
+      const query = {
+        group: 'intersect',
+        cycle: '2025-cardano-budget',
+      };
+      cy.intercept(
+        { method: 'GET', url: `${backend}/actions-proposals?*`, query },
+        { fixture: 'cycle-proposal-list.json' },
+      );
+      cy.intercept(
+        {
+          method: 'GET',
+          url: `${backend}/actions-proposals/freshness?*`,
+          query,
+        },
+        { body: { stale: false } },
+      );
       cy.visit(`${groupsPath}/intersect`);
       fundingProcess()
         .find('[role="combobox"]')

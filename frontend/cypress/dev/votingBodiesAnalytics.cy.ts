@@ -104,6 +104,8 @@ function checkAxe() {
         }
       ).axe.run(win.document.querySelector('[data-analytics]')!, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] },
+        // Keep every rule and violation; avoid constructing unused pass selectors.
+        resultTypes: ['violations'],
       });
       expect(
         result.violations

@@ -150,7 +150,7 @@ test("shards cover every active spec exactly once and stay balanced", () => {
   );
   const { active } = loadInventory(frontendRoot);
   const timings = loadTimings(frontendRoot);
-  for (const total of [1, 2, 3, 4]) {
+  for (const total of [1, 2, 3, 4, 6]) {
     const shards = Array.from({ length: total }, (_, i) =>
       shardSpecs(active, timings, i + 1, total),
     );

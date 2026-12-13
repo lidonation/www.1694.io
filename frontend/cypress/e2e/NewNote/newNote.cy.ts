@@ -63,6 +63,7 @@ for (const width of [320, 375, 768, 1280, 1536])
               visibility: 'everyone',
               links: [],
               attachments: [],
+              profile: drep,
               idempotencyKey: req.body.idempotencyKey,
             });
             expect(req.body.idempotencyKey).to.be.a('string');

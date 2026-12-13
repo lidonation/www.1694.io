@@ -11,11 +11,16 @@ function files(directory: string): string[] {
   });
 }
 
-test('components never pin a formatting locale or call legacy money/date helpers', () => {
-  const violations: string[] = [];
-  for (const file of [...files('src/components'), ...files('src/app')].filter(
-    (file) => /\.tsx?$/.test(file),
-  )) {
+// Give each source file its own test budget: parsing the entire growing tree in
+// one test can exceed Vitest's default timeout on a busy CI runner.
+const sourceFiles = [...files('src/components'), ...files('src/app')].filter(
+  (file) => /\.tsx?$/.test(file),
+);
+
+test.each(sourceFiles)(
+  '%s never pins a formatting locale or calls legacy money/date helpers',
+  (file) => {
+    const violations: string[] = [];
     const text = fs.readFileSync(file, 'utf8');
     const source = ts.createSourceFile(
       file,
@@ -51,6 +56,6 @@ test('components never pin a formatting locale or call legacy money/date helpers
       ts.forEachChild(node, visit);
     }
     visit(source);
-  }
-  expect(violations).toEqual([]);
-});
+    expect(violations).toEqual([]);
+  },
+);

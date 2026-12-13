@@ -147,11 +147,15 @@ describe('Edit note recovery', () => {
     cy.contains('button', 'Save changes').click();
     cy.contains('changed or was deleted').should('be.visible');
     cy.get('#note-title').should('have.value', 'My unsent changes');
-    cy.contains('a', 'View the current version').should(
-      'have.attr',
-      'href',
-      `/en/dreps/${drep}/notes/7`,
-    );
+    cy.contains('a', 'View the current version')
+      .should('have.attr', 'href', `/en/dreps/${drep}/notes/7`)
+      .click();
+    cy.get('[role=alertdialog]').should('be.visible');
+    cy.contains('button', 'Keep editing').should('be.focused');
+    cy.contains('button', 'Leave without saving').click();
+    cy.location('pathname').should('eq', `/en/dreps/${drep}/notes/7`);
+    cy.get('[role=alertdialog]').should('not.exist');
+    cy.get('[data-note-detail] h1').should('have.text', stored.title);
   });
   it('uses Note published for the first publication of an only-me note', () => {
     cy.intercept('POST', `${Cypress.expose('backendUrl')}/notes/7/update`, {

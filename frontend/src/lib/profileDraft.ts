@@ -66,6 +66,14 @@ function database() {
     upgrade(db) {
       db.createObjectStore(STORE);
     },
+    blocking(_currentVersion, _blockedVersion, event) {
+      // Let another tab upgrade or clear storage instead of holding it open.
+      (event.target as IDBDatabase).close();
+      connection = undefined;
+    },
+    terminated() {
+      connection = undefined;
+    },
   }).catch((error) => {
     connection = undefined;
     throw error;

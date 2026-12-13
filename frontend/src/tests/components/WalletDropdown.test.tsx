@@ -693,13 +693,32 @@ test('the role picker slides up in the menu with all four roles and their state'
   expect(state.openModal).not.toHaveBeenCalled();
 });
 
-test('a signed-out visitor choosing Cardanizen signs in first, then continues to that role', async () => {
+test.each(['Cardanizen', 'DRep'])(
+  'a signed-out visitor choosing %s proves a role without a site login',
+  async (role) => {
+    renderUi(<WalletDropdown />);
+    await open();
+    fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: new RegExp(`^${role}`) }),
+    );
+    expect(state.openModal).toHaveBeenCalledWith('login', { roleFirst: true });
+    expect(getRoleMenuState().afterSignIn).toBeNull();
+  },
+);
+
+test('a role-only visitor can prove another wallet role without a site login', async () => {
+  state.session.mockResolvedValue({
+    role: 'delegator',
+    credential: 'stake_fixture',
+  });
   renderUi(<WalletDropdown />);
   await open();
+  await screen.findByText(messages.walletMenu.roleOnly);
   fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
-  fireEvent.click(await screen.findByRole('menuitem', { name: /Cardanizen/ }));
-  expect(state.openModal).toHaveBeenCalledWith('login');
-  expect(getRoleMenuState().afterSignIn).toBe('delegator');
+  fireEvent.click(await screen.findByRole('menuitem', { name: /^DRep/ }));
+  expect(state.openModal).toHaveBeenCalledWith('login', { roleFirst: true });
+  expect(getRoleMenuState().afterSignIn).toBeNull();
 });
 
 test('a signed-out committee member signs in to the role without a wallet', async () => {

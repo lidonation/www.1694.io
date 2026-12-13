@@ -124,8 +124,8 @@ export function WalletDropdown() {
         },
       );
     if (isWalletRole(role) && !isAuthenticated) {
-      continueAfterSignIn(role);
-      return openModal(ModalType.LOGIN);
+      // Governance roles can be proved without creating a site session.
+      return openModal(ModalType.LOGIN, { roleFirst: true });
     }
     startRoleSignIn(role);
   }

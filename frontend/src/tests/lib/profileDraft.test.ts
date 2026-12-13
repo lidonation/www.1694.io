@@ -282,3 +282,18 @@ test('publication cannot retire a different revision saved in the same milliseco
   );
   expect((await loadProfileDraft(mine))?.values).toEqual(newer!.values);
 });
+
+test('database deletion releases the cached connection and a later draft reopens it', async () => {
+  const mine = scope('stakeA', freshDrep());
+  await saveProfileDraft(mine, { values, baseHash: null });
+  await new Promise<void>((resolve, reject) => {
+    const request = indexedDB.deleteDatabase('profile-drafts');
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+    request.onblocked = () =>
+      reject(new Error('The draft connection blocks database cleanup'));
+  });
+  expect(await loadProfileDraft(mine)).toBeNull();
+  await saveProfileDraft(mine, { values, baseHash: 'reopened' });
+  expect((await loadProfileDraft(mine))?.baseHash).toBe('reopened');
+});
