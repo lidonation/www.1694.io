@@ -227,6 +227,8 @@ app-preview:
         --set-string claimMail.mode="$claim_mail_mode" \
         --set analytics.previewDelegationStakeEnabled="${PREVIEW_DELEGATION_STAKE_ENABLED:-false}" \
         --set backend.govtoolBudgetArchiveEnabled=true \
+        --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
+        --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
@@ -296,6 +298,8 @@ production:
         --set image.repository=$CI_APPLICATION_REPOSITORY/www.1694.io \
         --set image.tag=$CI_APPLICATION_TAG \
         --set-string claimMail.mode=live \
+        --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
+        --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=2 \
         --set queue.replicaCount=2 \

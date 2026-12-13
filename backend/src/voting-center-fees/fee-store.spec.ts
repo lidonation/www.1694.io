@@ -1,3 +1,4 @@
+import { PlatformInputLocks } from './platform-input-locks';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
@@ -25,6 +26,7 @@ const roleVotes = new RoleVoteSigning1796426200000();
 const store = new FeeStore(
   db,
   new VotingCenterNotices(db, new ConfigService()),
+  new PlatformInputLocks(),
 );
 const identity = { role: 'delegator' as const, credential: 'fixture' };
 const held = (txHash: string, feeInput: string) => ({

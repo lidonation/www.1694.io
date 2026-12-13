@@ -10,15 +10,10 @@ import {
   Req,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { DataSource } from 'typeorm';
 import { actionRef } from '../action-surveys/action-surveys.contract';
-import {
-  activeActions,
-  assignments,
-} from '../action-surveys/action-survey.store';
+import { assignments } from '../action-surveys/action-survey.store';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import { GovernanceSessionService } from '../auth/governance-session.service';
-import { GatewayActions } from '../governance/gateway-actions';
 import { ZodValidationPipe } from '../common/validation';
 import { VotingCenterFeesService } from '../voting-center-fees/voting-center-fees.service';
 import { feeError } from '../voting-center-fees/fees.contract';
@@ -30,19 +25,14 @@ export class DrepVoteController {
   constructor(
     private readonly sessions: GovernanceSessionService,
     private readonly surveys: ActionSurveysService,
-    private readonly db: DataSource,
     private readonly fees: VotingCenterFeesService,
-    private readonly gateway: GatewayActions,
   ) {}
 
   private async surveyFor(action: string) {
     const epoch = await this.surveys.currentEpoch();
-    return this.db.transaction('REPEATABLE READ', async (db) => {
-      const [found] = await activeActions(db, this.gateway, epoch, action);
-      if (!found) throw new NotFoundException('Action is not open for voting');
-      const [picked] = await assignments(db, [found]);
-      return picked.drep;
-    });
+    const [found] = await this.surveys.open(epoch, action);
+    if (!found) throw new NotFoundException('Action is not open for voting');
+    return assignments([found])[0].drep;
   }
 
   @Get(':action/vote')

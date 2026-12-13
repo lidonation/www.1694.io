@@ -1,10 +1,7 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import type { Request } from 'express';
 import { expect, test, vi } from 'vitest';
-import {
-  activeActions,
-  assignments,
-} from '../action-surveys/action-survey.store';
+import { assignments } from '../action-surveys/action-survey.store';
 import {
   feeError,
   type VotingIntent,
@@ -18,7 +15,6 @@ import {
 } from './drep-batch.contract';
 
 vi.mock('../action-surveys/action-survey.store', () => ({
-  activeActions: vi.fn(),
   assignments: vi.fn(),
 }));
 const ref = (n: number) => `${n.toString(16).padStart(64, '0')}#0`;
@@ -39,27 +35,25 @@ const plan: BatchPlanRequest = {
 };
 
 function setup(remaining: number | undefined = 10, perGroup = 2) {
-  vi.mocked(activeActions)
-    .mockReset()
-    .mockResolvedValue([1, 2, 3].map((n) => ({ ref: ref(n) })) as never);
+  const open = vi
+    .fn()
+    .mockResolvedValue([1, 2, 3].map((n) => ({ ref: ref(n) })));
   vi.mocked(assignments)
     .mockReset()
-    .mockImplementation((_, actions) =>
-      Promise.resolve(
-        actions.map(({ ref: action }) => ({
-          drep:
-            action === ref(2)
-              ? null
-              : {
-                  ...survey,
-                  question: 1,
-                  options: { yes: 2, no: 1, abstain: 0 },
-                },
-          stakeholder: null,
-          spo: null,
-          committee: null,
-        })),
-      ),
+    .mockImplementation((actions) =>
+      actions.map(({ ref: action }) => ({
+        drep:
+          action === ref(2)
+            ? null
+            : {
+                ...survey,
+                question: 1,
+                options: { yes: 2, no: 1, abstain: 0 },
+              },
+        stakeholder: null,
+        spo: null,
+        committee: null,
+      })),
     );
   const require = vi.fn().mockResolvedValue({ role: 'drep', credential });
   const measure = vi.fn((intent: VotingIntent) => {
@@ -76,17 +70,12 @@ function setup(remaining: number | undefined = 10, perGroup = 2) {
   });
   const save = vi.fn().mockResolvedValue({ txHash: 'draft' });
   const prepareBuild = vi.fn().mockResolvedValue({ measure, save, remaining });
-  const gateway = {} as never;
   const controller = new DrepBatchController(
     { require } as never,
-    { currentEpoch: () => Promise.resolve(10) } as never,
-    {
-      transaction: (_: string, run: (db: unknown) => unknown) => run({}),
-    } as never,
+    { currentEpoch: () => Promise.resolve(10), open } as never,
     { prepareBuild } as never,
-    gateway,
   );
-  return { controller, gateway, require, measure, save, prepareBuild };
+  return { controller, open, require, measure, save, prepareBuild };
 }
 
 test.each([7, 1, 0])(
@@ -159,9 +148,9 @@ test.each([7, 1, 0])(
 );
 
 test('plans ordered groups with the reviewed survey snapshot and the batch size margin', async () => {
-  const { controller, gateway, prepareBuild } = setup();
+  const { controller, open, prepareBuild } = setup();
   const { groups } = await controller.plan(plan, req);
-  expect(activeActions).toHaveBeenCalledWith({}, gateway, 10);
+  expect(open).toHaveBeenCalledWith(10);
   expect(prepareBuild).toHaveBeenCalledWith(req, 'drep', plan.fee, true);
   expect(
     groups.map((group) => group.votes.map(({ action }) => action)),
@@ -185,7 +174,7 @@ test('refuses a plan that needs more sponsored transactions than remain', async 
 });
 
 test('builds one reviewed group and refuses a changed survey, closed action or other DRep', async () => {
-  const { controller, require, save } = setup();
+  const { controller, open, require, save } = setup();
   const build: BatchBuildRequest = {
     ...plan,
     votes: [
@@ -206,7 +195,7 @@ test('builds one reviewed group and refuses a changed survey, closed action or o
       req,
     ),
   ).rejects.toMatchObject({ status: 409 });
-  vi.mocked(activeActions).mockResolvedValueOnce([]);
+  open.mockResolvedValueOnce([]);
   await expect(controller.build(build, req)).rejects.toMatchObject({
     status: 404,
   });

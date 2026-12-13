@@ -1,7 +1,7 @@
 import { bech32 } from 'bech32';
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DataSource } from 'typeorm';
+import { ActionSurveysService } from '../../action-surveys/action-surveys.service';
 import type { GovernanceRole } from '../../auth/governance-session.contract';
 import { committeeHotKey } from '../../auth/role-credential';
 import { canonicalActionId } from '../../governance/action-id';
@@ -21,7 +21,7 @@ export const unavailable = () =>
 export class SentimentReadService {
   constructor(
     private readonly chain: BlockfrostService,
-    private readonly db: DataSource,
+    private readonly surveys: ActionSurveysService,
     private readonly config: ConfigService,
   ) {}
 
@@ -36,7 +36,10 @@ export class SentimentReadService {
     const { role, credential } = session;
     const poolId = role === 'spo' ? credential : null;
     try {
-      const assignments = await sentimentAssignments(this.db.manager, action);
+      const assignments = await sentimentAssignments(
+        this.surveys.source(),
+        action,
+      );
       const answer = await this.chain.readGatewayGovernance<unknown>(path, {
         assignments: assignments.encoded,
         assignments_hash: assignments.hash,

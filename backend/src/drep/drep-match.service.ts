@@ -1,5 +1,4 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
-import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { canonicalActionId } from '../governance/action-id';
@@ -7,11 +6,9 @@ import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import type { DrepMatches } from '../governance/drep-match.contract';
 import { matchScore } from '../governance/drep-match';
 import { isVotingOption } from '../governance/drep-stake.util';
-import { mapBounded } from '../governance/gateway-actions';
-import {
-  readIndexedSignals,
-  verifySignalSnapshot,
-} from '../voting-center/delegator-signals';
+import { ActionSurveysService } from '../action-surveys/action-surveys.service';
+import { GatewayActions, mapBounded } from '../governance/gateway-actions';
+import { readSignals } from '../voting-center/delegator-signals';
 
 /** The gateway caps a `votes/latest` request at 25 action IDs. */
 const MAX_VOTE_BATCH = 25;
@@ -26,17 +23,18 @@ const votes = z.array(
 @Injectable()
 export class DrepMatchService {
   constructor(
-    private readonly db: DataSource,
     private readonly gateway: BlockfrostService,
+    private readonly surveys: ActionSurveysService,
+    private readonly actions: GatewayActions,
   ) {}
 
   async read(credential: string): Promise<DrepMatches | undefined> {
     try {
-      const { cursor, answers } = await this.db.transaction(
-        'REPEATABLE READ',
-        (db) => readIndexedSignals(db, credential),
+      const { snapshot, answers } = await readSignals(
+        this.surveys.source(),
+        this.actions,
+        credential,
       );
-      await verifySignalSnapshot(this.gateway, cursor, answers);
       if (!answers.length) return undefined;
       const signal = AbortSignal.timeout(8_000);
       const batches: (typeof answers)[] = [];
@@ -54,7 +52,7 @@ export class DrepMatchService {
       const point = reads[0].page;
       const counts = new Map<string, { matched: number; shared: number }>();
       for (const { actions, page } of reads) {
-        if (BigInt(page.slot) < BigInt(cursor.slot))
+        if (BigInt(page.slot) < BigInt(snapshot.slot))
           throw new Error('DRep votes are behind the signal snapshot');
         if (
           point.block_height !== page.block_height ||
