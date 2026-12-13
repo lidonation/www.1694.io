@@ -323,3 +323,33 @@ test('connecting a browser wallet chooses a role before creating or signing any 
   expect(mocks.connect).not.toHaveBeenCalled();
   expect(mocks.post).not.toHaveBeenCalled();
 });
+
+test('a rejected governance extension still offers explicit account-only sign-in', async () => {
+  const stake = `e1${'34'.repeat(28)}`;
+  const signData = vi.fn();
+  window.cardano.eternl.enable = vi
+    .fn()
+    .mockRejectedValueOnce({ code: -1 })
+    .mockResolvedValueOnce({
+      getNetworkId: async () => 1,
+      getRewardAddresses: async () => [stake],
+      signData,
+    });
+  mocks.connect.mockResolvedValue({ success: true });
+  mount({ roleFirst: true });
+  fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+  const accountOnly = await screen.findByRole('button', {
+    name: messages.walletSignIn.accountOnly,
+  });
+  expect(accountOnly).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'DRep' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Cardanizen' })).toBeDisabled();
+  expect(mocks.connect).not.toHaveBeenCalled();
+  expect(signData).not.toHaveBeenCalled();
+  fireEvent.click(accountOnly);
+  await waitFor(() => expect(mocks.connect).toHaveBeenCalledTimes(1));
+  expect(mocks.connect).toHaveBeenCalledWith(
+    AuthMethod.HOT_WALLET,
+    expect.objectContaining({ walletName: 'eternl' }),
+  );
+});

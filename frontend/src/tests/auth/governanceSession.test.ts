@@ -100,3 +100,36 @@ test('a changed DRep key is rejected before the role challenge', async () => {
   expect(mocks.post).not.toHaveBeenCalled();
   expect(mocks.signData).not.toHaveBeenCalled();
 });
+
+for (const cancelledRead of [2, 3, 4, 5]) {
+  test(`cancelling a stake-less DRep at identity read ${cancelledRead} stops the next side effect`, async () => {
+    const controller = new AbortController();
+    let reads = 0;
+    const drepWallet = {
+      ...wallet,
+      cip95: {
+        ...wallet.cip95,
+        getPubDRepKey: async () => {
+          if (++reads === cancelledRead) controller.abort();
+          return '37'.repeat(32);
+        },
+      },
+    };
+    mocks.post.mockImplementation(async (url: string, body: object) => ({
+      data: url.endsWith('/challenge')
+        ? { ...body, challengeId: 'id', dataHex: 'aabb', networkId: 0 }
+        : { ...body, expiresAt: '2099-01-01' },
+    }));
+    await expect(
+      signInForGovernance(drepWallet, 'drep', {
+        signal: controller.signal,
+      }),
+    ).rejects.toThrow();
+    const expectedPosts = [];
+    if (cancelledRead > 2) expectedPosts.push('/auth/governance/challenge');
+    if (cancelledRead === 5) expectedPosts.push('/auth/governance/login');
+    expect(mocks.post.mock.calls.map(([url]) => url)).toEqual(expectedPosts);
+    expect(mocks.signData).toHaveBeenCalledTimes(cancelledRead >= 4 ? 1 : 0);
+    expect(mocks.delete).toHaveBeenCalledTimes(cancelledRead === 5 ? 1 : 0);
+  });
+}
