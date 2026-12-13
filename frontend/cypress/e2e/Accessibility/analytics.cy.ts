@@ -10,13 +10,18 @@ function openWithMetrics(path = analytics) {
     ...outlook,
     epoch: 671,
     chainEpoch: 671,
-    updatedAt: new Date().toISOString(),
+    updatedAt: new Date(Date.now() - 60_000).toISOString(),
   });
   cy.visit(path);
   period().should('not.be.disabled');
 }
 
 describe('Analytics frame', () => {
+  beforeEach(() => {
+    cy.intercept('GET', '**/analytics/treasury*', {
+      fixture: 'treasury-analytics.json',
+    });
+  });
   it('ships built analytics routes, with a localized breadcrumb, exact title and noindex', () => {
     cy.request(analytics).then(({ status, body }) => {
       expect(status).to.equal(200);
@@ -96,6 +101,19 @@ describe('Analytics frame', () => {
     cy.viewport(375, 900);
     openWithMetrics();
     cy.contains('main button', 'Section: Treasury').focus();
+    cy.get('main').then(($main) => {
+      if (
+        $main
+          .find('button')
+          .toArray()
+          .some((button) => button.textContent?.trim() === 'Check again')
+      ) {
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        cy.focused().should('have.attr', 'aria-label').and('not.be.empty');
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        cy.contains('main button', 'Check again').should('be.focused');
+      }
+    });
     cy.press(Cypress.Keyboard.Keys.TAB);
     period().should('be.focused').click();
     cy.contains('button', 'Last 73 epochs').should(
@@ -147,7 +165,8 @@ describe('Analytics frame', () => {
       'true',
     );
     cy.go('back');
-    cy.contains('main button', 'Charts').should(
+    cy.location('search', { timeout: 10000 }).should('eq', '?from=642&to=671');
+    cy.contains('main button', 'Charts', { timeout: 10000 }).should(
       'have.attr',
       'aria-pressed',
       'true',

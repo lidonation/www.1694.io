@@ -28,7 +28,7 @@ function visit(query = '', theme = 'light') {
 }
 function rows() {
   return cy.get(
-    '[data-on-chain-list] table:visible tbody tr, [data-on-chain-list] section>ul:visible>li',
+    '[data-on-chain-list] [data-content-reveal] table:visible tbody > tr, [data-on-chain-list] [data-content-reveal] > ul:visible > li',
   );
 }
 function bodyState(query: string, text: string, indexable = false) {
@@ -201,6 +201,17 @@ describe('On chain states (#418)', () => {
             expect(doc.documentElement.scrollWidth).to.be.at.most(width),
           );
           cy.injectAxe();
+          // Axe snapshots colors once: audit the settled reveal, not the
+          // deliberately translucent 180ms entrance transition.
+          cy.get('[data-on-chain-list]').should(($list) => {
+            for (const reveal of $list[0].querySelectorAll(
+              '[data-content-reveal]',
+            ))
+              expect(
+                reveal.ownerDocument.defaultView!.getComputedStyle(reveal)
+                  .opacity,
+              ).to.equal('1');
+          });
           cy.checkA11y('[data-on-chain-list]');
           cy.screenshot(`states-${index}-${width}-${theme}`, {
             capture: 'fullPage',
