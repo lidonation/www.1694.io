@@ -1,5 +1,9 @@
 import type { CardanoBrowserWallet } from '@/models/wallet';
-import { fixtureStake, stubAccountReads } from '../../support/accountFixtures';
+import {
+  fixtureDRep,
+  fixtureStake,
+  stubAccountReads,
+} from '../../support/accountFixtures';
 
 const reward = `e0${'02'.repeat(28)}`;
 const publicDrepKey = '37'.repeat(32);
@@ -9,6 +13,7 @@ function connect(cip95: boolean) {
     .stub()
     .resolves({ key: 'a4', signature: '84' });
   stubAccountReads();
+  cy.intercept('GET', '**/voters/*/delegation', { drep_raw: fixtureDRep });
   cy.intercept('GET', '**/auth/oauth/providers*', []);
   cy.intercept('GET', '**/dreps/*/is-registered', { registered: true });
   cy.intercept('GET', '**/dreps/verify-ownership*', { result: false });
@@ -23,6 +28,7 @@ function connect(cip95: boolean) {
       expiresAt: '2099-01-01',
     },
   }).as('login');
+  cy.intercept('GET', '**/voting-center/ballot?*', { entries: [] });
   cy.intercept('GET', '**/auth/governance/session', { statusCode: 401 });
   cy.intercept('POST', '**/auth/governance/challenge', (request) => {
     request.reply({
@@ -73,15 +79,13 @@ function connect(cip95: boolean) {
       };
     },
   });
-  cy.contains('button', /^Sign in$/).click();
+  cy.get('[data-wallet-trigger]').click();
+  cy.contains('[role="menuitem"]', 'Connect wallet').click();
   cy.contains('[role="tab"]', 'CardanoSigner').should('be.visible');
   cy.contains('button', 'Eternl').click();
-  cy.wait('@login');
-  cy.get('[role="dialog"]').should('not.exist');
-  cy.contains('[role="status"]', 'You are signed in')
-    .parent()
-    .find('button')
-    .click();
+  cy.contains('button', 'Sign in to your account only').should('be.visible');
+  cy.get('@login.all').should('have.length', 0);
+  cy.then(() => expect(signData).not.to.have.been.called);
   return signData;
 }
 
@@ -90,10 +94,19 @@ it('signs separately as delegator and DRep in the same wallet', () => {
   cy.intercept('GET', '**/voting-center/queue', {
     fixture: 'voting-center-queue.json',
   }).as('queue');
-  cy.contains('button', 'Sign in as a delegator').click();
+  cy.get('[role=dialog]')
+    .contains('button', /^Cardanizen$/)
+    .click();
+  cy.contains('button', 'Sign with your wallet').click();
   cy.wait('@verifyRole').its('request.body.role').should('equal', 'delegator');
-  cy.contains('[role="status"]', 'Signed in as a delegator');
-  cy.contains('button', 'Sign in as a DRep').click();
+  cy.get('[role=dialog]').should('not.exist');
+  cy.get('[data-wallet-trigger]').click();
+  cy.contains('[role=menuitem]', 'Connect wallet').click();
+  cy.contains('button', 'Eternl').click();
+  cy.get('[role=dialog]')
+    .contains('button', /^DRep$/)
+    .click();
+  cy.contains('button', 'Sign with your wallet').click();
   cy.wait('@verifyRole').its('request.body.role').should('equal', 'drep');
   cy.wait('@queue');
   cy.contains('h1', 'Voting Center');
@@ -103,15 +116,19 @@ it('signs separately as delegator and DRep in the same wallet', () => {
     expect(sign.secondCall.args[0]).to.match(/^[0-9a-f]{56}$/);
     expect(sign.callCount).to.equal(2);
   });
+  cy.get('@login.all').should('have.length', 0);
 });
 
 it('shows no role sign-in button for a wallet without CIP-95', () => {
   const sign = connect(false);
-  cy.contains(
-    '[role="alert"]',
-    'This wallet does not support governance message signing',
-  );
-  cy.contains('button', 'Sign in as a DRep').should('not.exist');
-  cy.contains('button', 'Sign in as a delegator').should('not.exist');
+  cy.get('[role=dialog]')
+    .contains('button', /^DRep$/)
+    .should('be.disabled');
+  cy.get('[role=dialog]')
+    .contains('button', /^Cardanizen$/)
+    .should('be.disabled');
+  cy.contains('button', 'Sign with your wallet').should('not.exist');
+  cy.get('@verifyRole.all').should('have.length', 0);
+  cy.get('@login.all').should('have.length', 0);
   cy.then(() => expect(sign).not.to.have.been.called);
 });

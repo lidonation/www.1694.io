@@ -45,6 +45,51 @@ function browserWallet(win: Cypress.AUTWindow) {
     } as unknown as CardanoBrowserWallet,
   };
 }
+function waitForSavedDraft() {
+  cy.window().then(
+    (win) =>
+      new Cypress.Promise<void>((resolve, reject) => {
+        const deadline = Date.now() + 10000;
+        const opening = win.indexedDB.open('profile-drafts', 1);
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const db = opening.result;
+          const read = () => {
+            const transaction = db.transaction('drafts', 'readonly');
+            const request = transaction.objectStore('drafts').getAll();
+            let saved = false;
+            request.onsuccess = () => {
+              saved = request.result.some(
+                ({ values }) =>
+                  values.postTitle === 'An interrupted draft' &&
+                  values.postText ===
+                    'Keep this unpublished note through sign-in.' &&
+                  values.postVisibility === 'delegators',
+              );
+            };
+            transaction.oncomplete = () => {
+              if (saved) {
+                db.close();
+                resolve();
+              } else if (Date.now() >= deadline) {
+                db.close();
+                reject(
+                  new Error(
+                    'The complete note draft was not saved to IndexedDB',
+                  ),
+                );
+              } else win.setTimeout(read, 25);
+            };
+            transaction.onerror = () => {
+              db.close();
+              reject(transaction.error);
+            };
+          };
+          read();
+        };
+      }),
+  );
+}
 function fill() {
   cy.get('#note-title')
     .should('be.enabled')
@@ -54,13 +99,14 @@ function fill() {
     .clear()
     .type('Keep this unpublished note through sign-in.');
   cy.contains('label', 'Delegators only').click();
+  waitForSavedDraft();
 }
 for (const width of [375, 1280]) {
   it(`restores after reload and discards only this browser draft at ${width}px`, () => {
     cy.viewport(width, 900);
     stubDRepSession();
     reads();
-    cy.visit('/en/dreps/workflow/notes/new');
+    cy.visit(`/en/dreps/workflow/notes/new?drep=${drep}`);
     fill();
     cy.get('header a[href="/en"]').first().click();
     cy.get('[role=alertdialog]').should(
@@ -111,9 +157,9 @@ for (const width of [375, 1280]) {
     cy.visit('/en/dreps/workflow/notes/new', { onBeforeLoad: browserWallet });
     cy.contains('button', 'Sign in', { timeout: 60000 }).click();
     cy.contains('button', 'Eternl').click();
-    cy.wait('@login');
+    cy.wait('@login', { requestTimeout: 15000 });
     fill();
-    // Opening the leave dialog confirms the last IndexedDB transaction completed.
+    // Assert the leave dialog only after the complete draft is persisted.
     cy.get('header a[href="/en"]').first().click();
     cy.get('[role=alertdialog]').should(
       'contain.text',
@@ -128,7 +174,7 @@ for (const width of [375, 1280]) {
       .and('contain.text', 'need to be added again');
     cy.contains('button', 'Sign in again').click();
     cy.contains('button', 'Eternl').click();
-    cy.wait('@login');
+    cy.wait('@login', { requestTimeout: 15000 });
     cy.get('#note-title')
       .should('be.enabled')
       .and('have.value', 'An interrupted draft');

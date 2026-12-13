@@ -128,6 +128,21 @@ describe('device theme before first paint', () => {
       participation: 4,
       non_participation: 1,
     });
+    cy.intercept('GET', '**/dreps/*/rationale-rate', {
+      snapshotEpoch: 1509,
+      verified: 0,
+      votes: 0,
+    });
+    cy.intercept('GET', '**/analytics/dreps/*/voting-power?*', (request) => {
+      const params = new URL(request.url).searchParams;
+      request.reply({
+        source: 'dbsync',
+        unit: 'lovelace',
+        from: Number(params.get('from')),
+        to: Number(params.get('to')),
+        epochs: [],
+      });
+    });
     cy.visit(`/en/dreps/${drepId}`, {
       onBeforeLoad(win) {
         win.localStorage.setItem(
@@ -136,25 +151,17 @@ describe('device theme before first paint', () => {
         );
       },
     });
-    cy.contains('a', 'Profile').should(
+    cy.contains('a[aria-current="page"]', 'Profile').should(
       'have.css',
       'color',
-      'rgb(143, 176, 255)',
+      'rgb(238, 241, 248)',
     );
     cy.contains('Readable profile text').should('be.visible');
-    cy.intercept('GET', '**/actions-proposals?*', {
-      data: [
-        {
-          govToolProposalId: 1,
-          proposalName: 'Representative proposal',
-          proposalBenefit: 'Readable proposal text',
-          adaAmount: '1000',
-          updatedAt: '2026-11-21T00:00:00Z',
-        },
-      ],
-      currentPage: 1,
-      totalPages: 1,
-      totalItems: 1,
+    cy.intercept('GET', '**/funding-groups', {
+      fixture: 'funding-groups.json',
+    });
+    cy.intercept('GET', '**/actions-proposals*', {
+      fixture: 'cycle-proposal-list.json',
     });
     cy.intercept('GET', '**/actions-proposals/freshness*', {
       isEmpty: false,
@@ -163,7 +170,7 @@ describe('device theme before first paint', () => {
       ageDays: 0,
     });
     cy.visit('/en/cardano-governance-proposals');
-    cy.contains('Representative proposal').should(
+    cy.contains('h3', 'for Midgard - Optimistic Rollups').should(
       'have.css',
       'color',
       'rgb(238, 241, 248)',

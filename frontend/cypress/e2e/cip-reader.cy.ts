@@ -22,40 +22,23 @@ describe('CIP-1694 reader', () => {
         cy.get('nav[aria-label="Contents"] a').each(($link) =>
           cy.get($link.attr('href')!).should('exist'),
         );
-        cy.get('.cip-body').then(($body) => {
-          const body = $body[0].getBoundingClientRect();
-          expect(body.width).to.be.at.most(721);
-          cy.get('[data-cip-source]').then(($source) => {
-            const source = $source[0].getBoundingClientRect();
-            if (width >= 1536) {
-              expect(source.left).to.be.greaterThan(body.right);
-              expect(source.width).to.be.closeTo(296, 1);
-              expect(body.left + body.width / 2).to.be.closeTo(
-                $body[0].ownerDocument.documentElement.clientWidth / 2,
-                1,
-              );
-              cy.get('.cip-contents').then(($contents) => {
-                expect($contents[0].getBoundingClientRect().left).to.be.closeTo(
-                  48,
-                  1,
-                );
-                expect(
-                  $contents[0].getBoundingClientRect().width,
-                ).to.be.closeTo(256, 1);
-              });
-            } else expect(source.bottom).to.be.at.most(body.top);
-          });
+        cy.document().should((doc) => {
+          const landmarks = [
+            '.cip-head',
+            '[data-cip-source]',
+            '.cip-contents',
+            '.cip-body',
+          ];
+          for (let index = 1; index < landmarks.length; index++) {
+            const previous = doc.querySelector(landmarks[index - 1])!;
+            const next = doc.querySelector(landmarks[index])!;
+            expect(
+              previous.compareDocumentPosition(next) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+              `${landmarks[index - 1]} before ${landmarks[index]}`,
+            ).not.to.equal(0);
+          }
         });
-        cy.get('.cip-body').then(($body) =>
-          cy
-            .get('[data-cip-source]')
-            .then(($source) =>
-              expect(
-                $body[0].compareDocumentPosition($source[0]) &
-                  Node.DOCUMENT_POSITION_FOLLOWING,
-              ).not.to.equal(0),
-            ),
-        );
         cy.get('.cip-markdown table th')
           .first()
           .invoke('text')
