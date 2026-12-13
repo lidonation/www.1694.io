@@ -1,3 +1,5 @@
+import { bech32 } from 'bech32';
+import { blake2b } from 'blakejs';
 import {
   fixtureDRep as drep,
   stubDRepSession,
@@ -81,6 +83,14 @@ for (const width of [375, 1280]) {
   it(`401, same-wallet sign-in and sharing recovery at ${width}px`, () => {
     cy.viewport(width, 900);
     reads();
+    // Session-scoped claims, not the legacy voter-scoped endpoint, grant access.
+    const walletDRep = bech32.encode(
+      'drep',
+      bech32.toWords(blake2b(new Uint8Array(32).fill(0x11), undefined, 28)),
+    );
+    cy.intercept('GET', '**/dreps/my-claimed-profiles', [
+      { claimedDRepBech32: walletDRep },
+    ]);
     cy.intercept('GET', '**/auth/session', { statusCode: 401, body: {} });
     cy.intercept('GET', '**/dreps/*/profile-data', { isDrep: true });
     cy.intercept('GET', '**/dreps/*/is-registered', { registered: true });

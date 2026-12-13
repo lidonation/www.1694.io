@@ -1,5 +1,6 @@
 import 'cypress-axe';
 import {
+  fixtureDRep,
   setThemePreference,
   stubDRepSession,
 } from '../../support/accountFixtures';
@@ -8,12 +9,19 @@ const api = () => Cypress.expose('backendUrl');
 function setup(theme = 'light') {
   cy.intercept('GET', `${api()}/**`, []);
   stubDRepSession();
-  cy.intercept('GET', `${api()}/notes/7/single`, {
+  cy.intercept('GET', `${api()}/notes/7/single*`, {
     id: 7,
     title: 'Saved title',
     content: 'Saved content here',
     tag: [],
     visibility: 'myself',
+    version: 1,
+    author: { drepId: 7, voterId: fixtureDRep },
+    publishedAt: null,
+    editedAt: null,
+    links: [],
+    uploads: [],
+    comments: [],
     createdAt: '2026-11-20T12:00:00Z',
   });
   return (win: Cypress.AUTWindow) => {
@@ -28,6 +36,23 @@ function home() {
 }
 
 describe('Unsaved note changes (isolated API, no wallet extension)', () => {
+  beforeEach(() => {
+    cy.intercept('GET', '/__draft-reset', {
+      headers: { 'Content-Type': 'text/html' },
+      body: '<!doctype html><title>Reset note test storage</title>',
+    });
+    cy.visit('/__draft-reset');
+    cy.window().then(
+      (win) =>
+        new Cypress.Promise<void>((resolve, reject) => {
+          const request = win.indexedDB.deleteDatabase('profile-drafts');
+          request.onsuccess = () => resolve();
+          request.onerror = () => reject(request.error);
+          request.onblocked = () =>
+            reject(new Error('Note draft storage reset blocked'));
+        }),
+    );
+  });
   for (const update of [false, true])
     for (const theme of ['light', 'dark']) {
       it(`${update ? 'edit' : 'new'} keeps text and restores focus in ${theme}`, () => {
@@ -49,8 +74,13 @@ describe('Unsaved note changes (isolated API, no wallet extension)', () => {
         home().click();
         dialog()
           .should('be.visible')
-          .and('contain.text', 'Leave without saving?');
-        cy.contains('button', 'Keep editing').should('be.focused');
+          .and(
+            'contain.text',
+            update ? 'Leave without saving?' : 'Leave without publishing?',
+          );
+        cy.contains('button', update ? 'Keep editing' : 'Keep writing').should(
+          'be.focused',
+        );
         cy.injectAxe();
         cy.checkA11y('[role="alertdialog"]');
         if (!update && theme === 'light')
@@ -61,7 +91,7 @@ describe('Unsaved note changes (isolated API, no wallet extension)', () => {
             $dialog[0].ownerDocument.documentElement.scrollWidth,
           ).to.be.at.most(1280);
         });
-        cy.contains('button', 'Keep editing').click();
+        cy.contains('button', update ? 'Keep editing' : 'Keep writing').click();
         cy.get('[data-testid="post-title-input"]')
           .should('have.value', 'Unsaved note title')
           .and('be.focused');
@@ -69,7 +99,10 @@ describe('Unsaved note changes (isolated API, no wallet extension)', () => {
           cy.get('[data-testid="header-wallet-button"]').click();
           cy.contains('[role="menuitem"]', 'My voter page').click();
           dialog().should('be.visible');
-          cy.contains('button', 'Keep editing').click();
+          cy.contains(
+            'button',
+            update ? 'Keep editing' : 'Keep writing',
+          ).click();
           cy.get('[data-testid="post-title-input"]').should('be.focused');
         }
         home().click();
@@ -93,7 +126,7 @@ describe('Unsaved note changes (isolated API, no wallet extension)', () => {
     cy.go('forward');
     dialog().should('be.visible');
     cy.location('pathname').should('include', '/notes/new');
-    cy.contains('button', 'Keep editing').click();
+    cy.contains('button', 'Keep writing').click();
     cy.get('[data-testid="post-title-input"]').should(
       'have.value',
       'History draft',
@@ -119,11 +152,11 @@ describe('Unsaved note changes (isolated API, no wallet extension)', () => {
     cy.go('back');
     dialog().should('be.visible');
     cy.location('pathname').should('include', '/notes/new');
-    cy.contains('button', 'Keep editing').click();
-    cy.contains('button', 'Cancel').click();
+    cy.contains('button', 'Keep writing').click();
+    cy.contains('main a', /^Cancel$/).click();
     dialog().should('be.visible');
     cy.contains('button', 'Leave without saving').click();
-    cy.location('pathname').should('eq', '/en');
+    cy.location('pathname').should('eq', `/en/dreps/${fixtureDRep}/notes`);
     dialog().should('not.exist');
   });
   it('fits the dialog at a narrow width with safe action first', () => {
@@ -138,7 +171,7 @@ describe('Unsaved note changes (isolated API, no wallet extension)', () => {
       .and(($d) =>
         expect($d[0].getBoundingClientRect().width).to.be.at.most(343),
       );
-    cy.contains('button', 'Keep editing').should('be.focused').click();
+    cy.contains('button', 'Keep writing').should('be.focused').click();
     cy.get('[data-testid="post-title-input"]').should(
       'have.value',
       'Mobile draft',

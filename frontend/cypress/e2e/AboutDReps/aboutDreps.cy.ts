@@ -228,7 +228,8 @@ describe('About DReps reading page', () => {
       const rail = $article[0]
         .parentElement!.querySelector('nav')!
         .getBoundingClientRect();
-      expect(rail.left).to.equal(48);
+      const available = $article[0].ownerDocument.documentElement.clientWidth;
+      expect(rail.left).to.be.closeTo((available - 1440) / 2, 1);
       expect(rail.width).to.equal(256);
       expect(rail.top).to.be.at.least(0);
       expect(rail.bottom).to.be.at.most(900);
