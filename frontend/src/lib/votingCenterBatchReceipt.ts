@@ -38,7 +38,7 @@ const key = (network: string, credential: string) =>
   `1694.votingCenter.batch.v1:${network}:${credential}`;
 const retention = 24 * 60 * 60_000;
 
-export function readBatchReceipt(
+function readSavedBatchReceipt(
   network: string,
   credential: string,
   now = Date.now(),
@@ -49,24 +49,58 @@ export function readBatchReceipt(
       JSON.parse(localStorage.getItem(id) ?? 'null'),
     );
     if (!parsed.success) return null;
-    const { savedAt, progress } = parsed.data;
+    const { savedAt } = parsed.data;
     if (savedAt > now || now - savedAt >= retention) {
       localStorage.removeItem(id);
       return null;
     }
-    return {
-      ...progress,
-      groups: progress.groups.map((group) =>
-        group.outcome === 'ready' ||
-        group.outcome === 'signed' ||
-        group.outcome === 'held'
-          ? { ...group, outcome: 'notSent' as const }
-          : group,
-      ),
-    };
+    return parsed.data;
   } catch {
     return null;
   }
+}
+
+const restoredProgress = ({ progress }: z.infer<typeof receipt>) => ({
+  ...progress,
+  groups: progress.groups.map((group) =>
+    group.outcome === 'ready' ||
+    group.outcome === 'signed' ||
+    group.outcome === 'held'
+      ? { ...group, outcome: 'notSent' as const }
+      : group,
+  ),
+});
+
+export function readBatchReceipt(
+  network: string,
+  credential: string,
+  now = Date.now(),
+) {
+  const saved = readSavedBatchReceipt(network, credential, now);
+  return saved && restoredProgress(saved);
+}
+
+export async function recoverBatchReceipt(
+  network: string,
+  credential: string,
+  read: (hash: string) => Promise<FeeState>,
+) {
+  const saved = readSavedBatchReceipt(network, credential);
+  if (!saved) return null;
+  const progress = await refreshBatchReceipt(restoredProgress(saved), read);
+  const current = readSavedBatchReceipt(network, credential);
+  // A signing task or another tab may have replaced this receipt during the lookup.
+  if (JSON.stringify(current) !== JSON.stringify(saved))
+    return current && restoredProgress(current);
+  try {
+    localStorage.setItem(
+      key(network, credential),
+      JSON.stringify({ savedAt: saved.savedAt, progress }),
+    );
+  } catch {
+    // Keep the refreshed result in this tab when storage becomes unavailable.
+  }
+  return progress;
 }
 
 export function writeBatchReceipt(

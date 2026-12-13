@@ -6,8 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { CONFIGURED_NETWORK } from '@/constants';
 import { checkVotingFees } from '@/lib/cardano/votingCenterFees';
 import {
-  readBatchReceipt,
-  refreshBatchReceipt,
+  recoverBatchReceipt,
   type BatchProgress,
 } from '@/lib/votingCenterBatchReceipt';
 import { transactionExplorerUrl } from '@/lib/external/urls';
@@ -37,10 +36,8 @@ export function useBatchProgress(credential: string) {
       live?.groups ?? null,
     ],
     enabled: recover,
-    queryFn: async () => {
-      const receipt = readBatchReceipt(CONFIGURED_NETWORK, credential);
-      return receipt && refreshBatchReceipt(receipt, checkVotingFees);
-    },
+    queryFn: () =>
+      recoverBatchReceipt(CONFIGURED_NETWORK, credential, checkVotingFees),
     refetchInterval: (query) =>
       query.state.data?.groups.some(
         ({ outcome }) => outcome === 'pending' || outcome === 'timedOut',

@@ -175,6 +175,50 @@ test('historical key figures never silently fall back to current metrics', () =>
   expect(within(section).queryByText('812 / 1,204')).not.toBeInTheDocument();
   expect(within(section).getAllByText('—')).toHaveLength(4);
 });
+test('turnout distinguishes the selected period from an empty six-epoch window', () => {
+  const response = fixture();
+  for (const point of response.turnout.points) point.closedEpoch = 665;
+  response.turnout.rollingAverage[0] = {
+    epoch: 671,
+    percentage: null,
+    actionCount: 0,
+    windowEpochs: 6,
+    denominator: 'unavailable',
+  };
+  const { container } = page(response);
+  const chart = within(container.querySelector<HTMLElement>('#drep-turnout')!);
+  expect(
+    chart.getByText(/Average DRep turnout for the selected period: 20%/),
+  ).toBeInTheDocument();
+  expect(
+    chart.getByText(/No governance actions closed in the last 6 epochs/),
+  ).toBeInTheDocument();
+  const figures = screen.getByRole('region', { name: 'Key figures' });
+  expect(
+    within(figures).getByText(
+      'No governance actions closed in the last 6 epochs.',
+    ),
+  ).toBeInTheDocument();
+});
+test('missing action turnout is not averaged as zero or silently excluded', () => {
+  const response = fixture();
+  response.turnout.status = 'partial';
+  response.turnout.points[0].percentage = null;
+  response.turnout.rollingAverage[0].percentage = null;
+  const { container } = page(response);
+  const chart = within(container.querySelector<HTMLElement>('#drep-turnout')!);
+  expect(
+    chart.getByText(
+      /Average DRep turnout for the selected period is unavailable/,
+    ),
+  ).toBeInTheDocument();
+  expect(
+    chart.getByText(/The last 6 epochs’ average is unavailable/),
+  ).toBeInTheDocument();
+  expect(
+    chart.queryByText(/No governance actions closed in the last 6 epochs/),
+  ).not.toBeInTheDocument();
+});
 test('turnout table lists linked actions at their closing epoch, including a real zero', () => {
   window.history.replaceState(
     null,
