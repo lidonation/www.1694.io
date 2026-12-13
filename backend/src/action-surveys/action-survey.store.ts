@@ -128,11 +128,15 @@ export const platformCandidate = (survey: GatewaySurvey): Candidate => ({
 });
 
 /** The oldest usable platform survey of one kind, and whether any of that kind landed. */
-function platformSurvey(owned: GatewaySurvey[], extension: boolean) {
+function platformSurvey(
+  owned: GatewaySurvey[],
+  extension: boolean,
+  expiry: number,
+) {
   const kind = owned
     .filter((s) => extensionOnly(s.eligible_roles) === extension)
     .sort((a, b) => a.slot - b.slot || a.tx_hash.localeCompare(b.tx_hash));
-  const found = kind.find((s) => s.valid && s.cancellation === null);
+  const found = kind.find((s) => usable(s, expiry));
   return {
     published: kind.length > 0,
     candidate: found ? platformCandidate(found) : null,
@@ -197,8 +201,8 @@ export async function activeActions(
       const mine = own.filter(
         (s) => s.content_anchor?.hash === hash && s.end_epoch === expiry,
       );
-      const main = platformSurvey(mine, false);
-      const extension = platformSurvey(mine, true);
+      const main = platformSurvey(mine, false, expiry);
+      const extension = platformSurvey(mine, true, expiry);
       return {
         id: a.id,
         ref: refs[i],

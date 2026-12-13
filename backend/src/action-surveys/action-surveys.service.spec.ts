@@ -47,3 +47,52 @@ test('the cached tip serves its slot without another chain lookup', async () => 
   await expect(service.currentSlot()).resolves.toBe(10);
   expect(getLatestBlock).toHaveBeenCalledTimes(1);
 });
+
+test('a batch reads surveys only for the open actions it names', async () => {
+  const action = (c: string) => ({
+    tx_hash: c.repeat(64),
+    cert_index: 0,
+    id: `gov_${c}`,
+    expiration: 20,
+    submitted_at: null,
+    ratified_epoch: null,
+    enacted_epoch: null,
+    dropped_epoch: null,
+    expired_epoch: null,
+  });
+  const linked = vi.fn((refs: readonly string[]) =>
+    Promise.resolve(new Map(refs.map((r) => [r, []]))),
+  );
+  const service = new ActionSurveysService(
+    {} as BlockfrostService,
+    {
+      openActions: () => Promise.resolve([action('a'), action('b')]),
+    } as unknown as GatewayActions,
+    {
+      linked,
+      details: () => Promise.resolve(new Map()),
+    } as unknown as GatewaySurveys,
+    { get: () => undefined } as unknown as ConfigService,
+    {} as CardanoSignerService,
+  );
+  const picked = await service.openAmong(
+    5,
+    new Set([`${'b'.repeat(64)}#0`, `${'c'.repeat(64)}#0`]),
+  );
+  expect(picked.map((a) => a.ref)).toEqual([`${'b'.repeat(64)}#0`]);
+  expect(linked).toHaveBeenCalledWith([`${'b'.repeat(64)}#0`]);
+});
+
+test('the platform key is read from config once', () => {
+  const get = vi.fn(() => undefined);
+  const service = new ActionSurveysService(
+    {} as BlockfrostService,
+    gateway,
+    {} as GatewaySurveys,
+    { get } as unknown as ConfigService,
+    {} as CardanoSignerService,
+  );
+  expect(service.source().owner).toBeNull();
+  expect(service.source().owner).toBeNull();
+  expect(get).toHaveBeenCalledTimes(1);
+});

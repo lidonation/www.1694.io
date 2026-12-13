@@ -29,7 +29,7 @@ The browser adds Drafting: per spec 20 decision 11 a saved choice stays on the d
 
 ## Chain data
 
-The queue and review read `proposals`, `proposal_votes`, `drep_delegators`, `treasury_epochs` and `cip179_*` the way #576 does. Since the chain writers were removed these tables no longer update, and [remove-chain-sync](remove-chain-sync.md) R5 moves both readers to the gateway before R6 drops the tables.
+The queue and review read `proposals`, `proposal_votes`, `drep_delegators` and `treasury_epochs` the way #576 does. Since the chain writers were removed these tables no longer update, and [remove-chain-sync](remove-chain-sync.md) R5 moves both readers to the gateway before R6 drops the tables. Surveys and delegator answers already come from the gateway's `surveys` routes ([gateway-action-surveys](gateway-action-surveys.md)); the `cip179_*` tables are dropped.
 
 ## Tests
 

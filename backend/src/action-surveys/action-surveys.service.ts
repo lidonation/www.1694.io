@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import {
+  actionRef,
   GatewayActions,
   type GatewayAction,
 } from '../governance/gateway-actions';
@@ -26,6 +27,8 @@ const TIP_TTL_MS = 30_000;
 @Injectable()
 export class ActionSurveysService {
   private tip?: { value: Promise<z.infer<typeof chainTip>>; until: number };
+  /** Platform payment key hash, read from config once; undefined until then. */
+  private owner?: string | null;
   constructor(
     private readonly chain: BlockfrostService,
     private readonly gateway: GatewayActions,
@@ -63,16 +66,25 @@ export class ActionSurveysService {
   }
 
   source(): SurveySource {
-    return {
-      surveys: this.surveys,
-      owner:
-        platformWallet(this.config, this.network)?.keyHash.to_hex() ?? null,
-    };
+    if (this.owner === undefined)
+      this.owner =
+        platformWallet(this.config, this.network)?.keyHash.to_hex() ?? null;
+    return { surveys: this.surveys, owner: this.owner };
   }
 
   /** Open actions (or the one `ref`) with the surveys the chain attaches to each. */
   open(epoch: number, ref?: string) {
     return activeActions(this.source(), this.gateway, epoch, ref);
+  }
+
+  /** The open actions among `refs`, reading surveys for those actions only. */
+  async openAmong(epoch: number, refs: ReadonlySet<string>) {
+    const listedActions = (await this.gateway.openActions()).filter((a) =>
+      refs.has(actionRef(a)),
+    );
+    return activeActions(this.source(), this.gateway, epoch, undefined, {
+      listedActions,
+    });
   }
 
   async read(ref: string) {

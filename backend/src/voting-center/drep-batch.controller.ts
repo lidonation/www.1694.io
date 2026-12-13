@@ -100,9 +100,7 @@ export class DrepBatchController {
     })[] = input.votes;
     const wanted = new Set(requested.map(({ action }) => action));
     const deadlines = new Map<string, number>();
-    const actions = (await this.surveys.open(epoch)).filter(({ ref }) =>
-      wanted.has(ref),
-    );
+    const actions = await this.surveys.openAmong(epoch, wanted);
     for (const action of actions) deadlines.set(action.ref, action.expiry);
     const picked = assignments(actions);
     const surveys = new Map<string, SurveyAssignment | null>(

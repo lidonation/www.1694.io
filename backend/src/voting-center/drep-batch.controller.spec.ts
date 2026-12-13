@@ -72,7 +72,7 @@ function setup(remaining: number | undefined = 10, perGroup = 2) {
   const prepareBuild = vi.fn().mockResolvedValue({ measure, save, remaining });
   const controller = new DrepBatchController(
     { require } as never,
-    { currentEpoch: () => Promise.resolve(10), open } as never,
+    { currentEpoch: () => Promise.resolve(10), openAmong: open } as never,
     { prepareBuild } as never,
   );
   return { controller, open, require, measure, save, prepareBuild };
@@ -150,7 +150,7 @@ test.each([7, 1, 0])(
 test('plans ordered groups with the reviewed survey snapshot and the batch size margin', async () => {
   const { controller, open, prepareBuild } = setup();
   const { groups } = await controller.plan(plan, req);
-  expect(open).toHaveBeenCalledWith(10);
+  expect(open).toHaveBeenCalledWith(10, new Set([ref(1), ref(2), ref(3)]));
   expect(prepareBuild).toHaveBeenCalledWith(req, 'drep', plan.fee, true);
   expect(
     groups.map((group) => group.votes.map(({ action }) => action)),

@@ -106,21 +106,29 @@ export class SurveyPublisher {
     try {
       const signed = await this.build();
       if (!signed) return;
-      try {
-        const known: unknown = await this.chain.getTransaction(signed.hash);
-        if (submitted.safeParse(known).data?.hash === signed.hash) return;
-        throw new Error('Unexpected transaction lookup result');
-      } catch (error) {
-        if (!(error instanceof HttpException && error.getStatus() === 404))
-          throw error;
+      if (!(await this.known(signed.hash))) {
+        if ((await this.chain.submitTransaction(signed.cbor)) !== signed.hash)
+          throw new Error('Unexpected transaction submission result');
+        this.logger.log(`Submitted survey definitions ${signed.hash}`);
       }
-      if ((await this.chain.submitTransaction(signed.cbor)) !== signed.hash)
-        throw new Error('Unexpected transaction submission result');
-      this.logger.log(`Submitted survey definitions ${signed.hash}`);
+      // A batch that did not reach the chain reuses its uploads on the next build.
+      for (const ref of signed.refs) this.cids.delete(ref);
     } catch (error) {
       this.logger.warn(
         `Survey publication deferred: ${error instanceof Error ? `${error.name}: ${error.message}` : 'unknown error'}`,
       );
+    }
+  }
+
+  private async known(hash: string) {
+    try {
+      const known: unknown = await this.chain.getTransaction(hash);
+      if (submitted.safeParse(known).data?.hash === hash) return true;
+      throw new Error('Unexpected transaction lookup result');
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === 404)
+        return false;
+      throw error;
     }
   }
 
@@ -186,8 +194,7 @@ export class SurveyPublisher {
       // Held before fee sponsorship can take lock 575 again; released only by expiry.
       this.locks.hold(signed.inputs, signed.ttl);
       this.guard.submitted(signed.ttl);
-      for (const { action } of due) this.cids.delete(action.ref);
-      return signed;
+      return { ...signed, refs: due.map(({ action }) => action.ref) };
     });
   }
 }

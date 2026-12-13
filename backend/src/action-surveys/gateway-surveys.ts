@@ -8,6 +8,10 @@ import { canonicalActionId } from '../governance/action-id';
 import { mapBounded } from '../governance/gateway-actions';
 
 const PAGE = 100;
+/** Matches the Voting Center's tip cache: one owner listing serves every read for this long. */
+const OWNED_TTL_MS = 30_000;
+/** Hash-checked content documents are immutable; keep this many bytes of them. */
+const CONTENT_CACHE_BYTES = 8 * 1024 * 1024;
 const hash = (digits: number) =>
   z.string().regex(new RegExp(`^[0-9a-f]{${digits}}$`));
 const count = z.number().int().nonnegative();
@@ -86,13 +90,45 @@ export const surveyKey = (txHash: string, index: number) =>
  */
 @Injectable()
 export class GatewaySurveys {
+  private ownedRead?: {
+    owner: string;
+    value: Promise<SurveyRead<GatewaySurvey>>;
+    until: number;
+  };
+  private readonly documents = new Map<
+    string,
+    { value: unknown; size: number }
+  >();
+  private documentBytes = 0;
+
   constructor(
     private readonly chain: BlockfrostService,
     private readonly fetcher: MetadataFetcher,
   ) {}
 
+  /**
+   * Every survey the platform key owns. The listing only grows, and every
+   * Voting Center read needs it, so concurrent and recent callers share one walk.
+   */
   owned(owner: string) {
-    return this.walk('surveys', { owner }, gatewaySurvey);
+    const cached = this.ownedRead;
+    if (cached?.owner === owner && Date.now() < cached.until)
+      return cached.value;
+    const entry = {
+      owner,
+      value: this.walk('surveys', { owner }, gatewaySurvey),
+      until: Infinity,
+    };
+    this.ownedRead = entry;
+    entry.value.then(
+      () => {
+        entry.until = Date.now() + OWNED_TTL_MS;
+      },
+      () => {
+        if (this.ownedRead === entry) this.ownedRead = undefined;
+      },
+    );
+    return entry.value;
   }
 
   /** Surveys that each action (`<tx hash>#<index>`) links, valid or not. */
@@ -154,8 +190,13 @@ export class GatewaySurveys {
     );
   }
 
-  /** The survey's content document, or null when unreachable or not the anchored bytes. */
+  /**
+   * The survey's content document, or null when unreachable or not the
+   * anchored bytes. A checked document is kept by its hash; a miss is retried.
+   */
   async contentDocument(anchor: ContentAnchor): Promise<unknown> {
+    const kept = this.documents.get(anchor.hash);
+    if (kept) return kept.value;
     let bytes: Buffer;
     try {
       bytes = await this.fetcher.fetch(anchor.url);
@@ -163,11 +204,25 @@ export class GatewaySurveys {
       return null;
     }
     if (blake2bHex(bytes, undefined, 32) !== anchor.hash) return null;
+    let value: unknown;
     try {
-      return JSON.parse(bytes.toString('utf8')) as unknown;
+      value = JSON.parse(bytes.toString('utf8')) as unknown;
     } catch {
       return null;
     }
+    this.keep(anchor.hash, value, bytes.length);
+    return value;
+  }
+
+  private keep(hash: string, value: unknown, size: number) {
+    if (size > CONTENT_CACHE_BYTES || this.documents.has(hash)) return;
+    for (const [oldest, { size: freed }] of this.documents) {
+      if (this.documentBytes + size <= CONTENT_CACHE_BYTES) break;
+      this.documents.delete(oldest);
+      this.documentBytes -= freed;
+    }
+    this.documents.set(hash, { value, size });
+    this.documentBytes += size;
   }
 
   private async walk<T>(
