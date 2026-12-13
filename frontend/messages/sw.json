@@ -5400,6 +5400,7 @@
       "locked": "Imefunguliwa kwenye kichupo kingine",
       "lockedBody": "Maliza kusaini kwenye kichupo kingine au ukifunge kabla ya kuendelea hapa.",
       "empty": "Hakuna miamala ya kusaini.",
+      "resumeBatch": "Endelea na kundi la {number} (miamala {count})",
       "reopened": "Miamala yako bado ipo",
       "reopenedBody": "Endelea kusaini kutoka ulipoishia.",
       "expired": "Miamala hii imepitwa na wakati",

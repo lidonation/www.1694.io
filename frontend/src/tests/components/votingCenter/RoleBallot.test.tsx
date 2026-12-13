@@ -8,6 +8,8 @@ import en from '../../../../messages/en.json';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), post: vi.fn() }));
 vi.mock('@/services/axiosInstance', () => ({ default: api }));
+const batchId = 'c0d95cd4-493b-4cdf-ac35-8acafcf2713d';
+const batchList = '/voting-center/role-votes/batches';
 const action = `${'a'.repeat(64)}#0`;
 const survey = { txHash: 'b'.repeat(64), index: 0, source: 'platform' };
 const session = {
@@ -30,7 +32,7 @@ const group = () => ({
   voteBytes: [600],
   feeLovelace: '200000',
 });
-function show(actionRef?: string) {
+function show(actionRef?: string, role: 'spo' | 'committee' = 'spo') {
   return render(
     <QueryClientProvider
       client={
@@ -38,7 +40,7 @@ function show(actionRef?: string) {
       }
     >
       <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-        <RoleBallot session={session} actionRef={actionRef} />
+        <RoleBallot session={{ ...session, role }} actionRef={actionRef} />
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -57,6 +59,7 @@ beforeEach(() => {
     },
   ];
   api.get.mockImplementation(async (url: string) => {
+    if (url === batchList) return { data: { batches: [] } };
     if (url === '/voting-center/ballot') return { data: { entries } };
     if (url.endsWith('/eligibility')) return { data: { eligible: true } };
     return {
@@ -227,4 +230,102 @@ test('names closed actions outside the hidden desktop ballot when the last vote 
     ),
   );
   expect(container.querySelector('.ballot-dock')).toBeNull();
+});
+
+test.each(['spo', 'committee'] as const)(
+  'resumes saved %s signing progress without browser storage or submission',
+  async (role) => {
+    entries = [];
+    api.get.mockImplementation(async (url: string) => {
+      if (url === batchList)
+        return { data: { batches: [{ batchId, transactionCount: 1 }] } };
+      if (url === `${batchList}/${batchId}`)
+        return {
+          data: {
+            batchId,
+            transactions: [
+              {
+                txHash: 'a'.repeat(64),
+                expiresAt: new Date(Date.now() + 3600000).toISOString(),
+                mode: 'sponsored',
+                feeLovelace: '200000',
+                votes: [{ action, choice: 'yes' }],
+                state: 'ready',
+                file: {
+                  name: 'vote.json',
+                  envelope: { type: 'Tx', description: '', cborHex: '00' },
+                },
+                commands: { sign: 'sign', txid: 'txid', witness: 'witness' },
+              },
+            ],
+          },
+        };
+      return { data: { entries: [], actions: [] } };
+    });
+    show(undefined, role);
+    expect(localStorage.length).toBe(0);
+    expect(api.get).not.toHaveBeenCalledWith(`${batchList}/${batchId}`);
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Resume batch 1 (1 transaction)',
+      }),
+    );
+    expect(
+      await screen.findByText('Continue signing where you left off.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 of 1 transaction signed')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: en.votingCenter.roleSigning.send }),
+    ).toBeEnabled();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+  },
+);
+
+test('does not open a stale browser-stored batch omitted by the server', async () => {
+  localStorage.setItem(`1694:role-batch:spo:${session.credential}`, batchId);
+  show();
+  await screen.findByText('Transaction 1 of 1');
+  expect(
+    screen.queryByRole('button', {
+      name: /Resume batch|Your transactions are still here/,
+    }),
+  ).not.toBeInTheDocument();
+  expect(api.get).not.toHaveBeenCalledWith(`${batchList}/${batchId}`);
+});
+
+test('does not switch to saved signing progress while preparing a new batch', async () => {
+  const get = api.get.getMockImplementation();
+  api.get.mockImplementation(async (url: string, options?: unknown) => {
+    if (url === batchList)
+      return { data: { batches: [{ batchId, transactionCount: 1 }] } };
+    return get?.(url, options);
+  });
+  let rejectBuild: (error: Error) => void = () => {};
+  api.post.mockImplementation(async (url: string) => {
+    if (url.endsWith('/build'))
+      return new Promise((_, reject) => {
+        rejectBuild = reject;
+      });
+    return { data: { groups: [group()] } };
+  });
+  show();
+  const resume = await screen.findByRole('button', {
+    name: 'Resume batch 1 (1 transaction)',
+  });
+  expect(resume).toBeEnabled();
+  const sign = await screen.findByRole('button', { name: 'Sign your votes' });
+  await vi.waitFor(() => expect(sign).toBeEnabled());
+  fireEvent.click(sign);
+  await vi.waitFor(() =>
+    expect(api.post).toHaveBeenCalledWith(
+      '/voting-center/role-votes/build',
+      expect.anything(),
+    ),
+  );
+  expect(resume).toBeDisabled();
+  fireEvent.click(resume);
+  expect(api.get).not.toHaveBeenCalledWith(`${batchList}/${batchId}`);
+  rejectBuild(new Error('offline'));
+  await vi.waitFor(() => expect(resume).toBeEnabled());
 });

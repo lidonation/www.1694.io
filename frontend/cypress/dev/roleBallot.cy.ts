@@ -47,6 +47,9 @@ for (const width of [375, 768, 1280, 1536]) {
         pool: null,
       });
       cy.intercept('GET', '**/gov-actions/**', { statusCode: 503, body: {} });
+      cy.intercept('GET', '**/voting-center/role-votes/batches', {
+        batches: [],
+      });
       cy.intercept('GET', '**/voting-center/role-votes/queue', {
         actions: [{ action, title, type: 'info', expiryEpoch: 614 }],
       });
@@ -157,3 +160,52 @@ for (const width of [375, 768, 1280, 1536]) {
     });
   }
 }
+
+it('reopens server-held signing progress in a fresh browser without submitting', () => {
+  const batchId = 'c0d95cd4-493b-4cdf-ac35-8acafcf2713d';
+  const base = '**/voting-center/role-votes';
+  cy.intercept('GET', '**/auth/session', { statusCode: 401 });
+  cy.intercept('POST', '**/auth/logout', {});
+  cy.intercept('GET', '**/auth/governance/session', {
+    role: 'spo',
+    credential,
+    expiresAt: '2027-01-01',
+  });
+  cy.intercept('GET', '**/auth/governance/roles', []);
+  cy.intercept('GET', '**/voting-center/notifications', {
+    items: [],
+    unread: 0,
+  });
+  cy.intercept('GET', `${base}/queue`, { actions: [] });
+  cy.intercept('GET', '**/voting-center/ballot?*', { entries: [] });
+  cy.intercept('GET', `${base}/batches`, {
+    batches: [{ batchId, transactionCount: 1 }],
+  });
+  cy.intercept('GET', `${base}/batches/${batchId}`, {
+    batchId,
+    transactions: [
+      {
+        txHash: 'a'.repeat(64),
+        expiresAt: new Date(Date.now() + 3600000).toISOString(),
+        feeLovelace: '200000',
+        votes: [{ action, choice: 'yes' }],
+        state: 'ready',
+        file: {
+          name: 'vote.json',
+          envelope: { type: 'Tx', description: '', cborHex: '00' },
+        },
+        commands: { sign: 'sign', txid: 'txid', witness: 'witness' },
+      },
+    ],
+  }).as('readResumedBatch');
+  cy.intercept('POST', `${base}/**`, () => {
+    throw new Error('Reopening a batch must not issue any voting POST');
+  });
+  cy.visit('/en/voting-center', {
+    onBeforeLoad: (win) => win.localStorage.clear(),
+  });
+  cy.contains('button', 'Resume batch 1 (1 transaction)').click();
+  cy.wait('@readResumedBatch');
+  cy.contains('Continue signing where you left off.').should('be.visible');
+  cy.contains('1 of 1 transaction signed').should('be.visible');
+});
