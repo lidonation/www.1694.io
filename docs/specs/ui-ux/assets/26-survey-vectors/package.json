@@ -1,0 +1,9 @@
+{
+  "name": "1694-cip179-survey-vectors",
+  "private": true,
+  "description": "tlock-js for the sealed CIP-179 test vectors of spec 26 (decrypt check only)",
+  "type": "commonjs",
+  "dependencies": {
+    "tlock-js": "0.9.0"
+  }
+}

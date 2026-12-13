@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CIP-179 custom method: roadmap ordering (test vector)",
+  "description": "Answer value is a metadatum map {\"order\": [i0, i1, i2]}: a permutation of the option indices 0..2 (Plutus, Ledger, Tooling), most preferred first; optional \"note\" text <= 64 bytes.",
+  "type": "object",
+  "properties": {
+    "order": {
+      "type": "array",
+      "items": {
+        "enum": [
+          0,
+          1,
+          2
+        ]
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "order"
+  ],
+  "additionalProperties": false
+}
