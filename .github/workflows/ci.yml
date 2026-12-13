@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [dev, main]
+    branches: [dev]
   pull_request:
 
 # Least privilege by default. Individual jobs may widen this if they ever need to.

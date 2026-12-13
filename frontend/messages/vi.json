@@ -411,6 +411,10 @@
     "openVotingCenter": "Mở Trung tâm bỏ phiếu"
   },
   "walletSignIn": {
+    "roleChoiceDescription": "Chọn một vai trò khả dụng để đăng nhập. Kết nối ví không đồng nghĩa với đăng nhập.",
+    "roleCheckFailed": "Không thể kiểm tra một số vai trò",
+    "offlineRolesHint": "Để đăng nhập với tư cách nhà vận hành nhóm cổ phần hoặc thành viên ủy ban, hãy chọn riêng vai trò trong menu ví.",
+    "accountOnly": "Chỉ đăng nhập vào tài khoản",
     "title": "Đăng nhập vào 1694.io",
     "browserTab": "Ví trình duyệt",
     "fileTab": "CardanoSigner",

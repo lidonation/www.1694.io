@@ -101,6 +101,20 @@ test('loads the role-scoped ballot after remount and shows server transaction by
   show();
   expect(await screen.findByText('Transaction 1 of 1')).toBeInTheDocument();
 });
+test.each(['sponsorship_limit_reached', 'sponsorship_unavailable'] as const)(
+  'shows the fee fallback when planning returns %s',
+  async (code) => {
+    api.post.mockRejectedValueOnce({ response: { data: { code } } });
+    show();
+    const ballot = screen.getByRole('complementary');
+    expect(
+      await within(ballot).findByText(en.votingFees[code]),
+    ).toBeInTheDocument();
+    expect(
+      within(ballot).getByRole('button', { name: 'Connect a wallet' }),
+    ).toBeEnabled();
+  },
+);
 test('removal preserves a newer choice saved in another tab', async () => {
   show();
   await screen.findByText('Transaction 1 of 1');

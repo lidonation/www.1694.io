@@ -57,6 +57,7 @@ function setup(events = true) {
   cy.get('[data-wallet-trigger]').filter(':visible').click();
   cy.contains('[role="menuitem"]', 'Connect wallet').click();
   cy.contains('button', 'Eternl').click();
+  cy.contains('button', 'Sign in to your account only').click();
   cy.wait('@verify', { timeout: 30000 });
   cy.get('[role="dialog"]').should('not.exist');
   cy.contains('You are signed in').should('be.visible');

@@ -411,6 +411,10 @@
     "openVotingCenter": "Abstimmungszentrum öffnen"
   },
   "walletSignIn": {
+    "roleChoiceDescription": "Wähle eine verfügbare Rolle zur Anmeldung. Deine Wallet ist verbunden, aber du bist noch nicht angemeldet.",
+    "roleCheckFailed": "Einige Rollen konnten nicht geprüft werden",
+    "offlineRolesHint": "Für die Anmeldung als Stake-Pool-Betreiber oder Ausschussmitglied wähle die Rolle separat im Wallet-Menü.",
+    "accountOnly": "Nur am Konto anmelden",
     "title": "Bei 1694.io anmelden",
     "browserTab": "Browser-Wallet",
     "fileTab": "CardanoSigner",

@@ -411,6 +411,10 @@
     "openVotingCenter": "投票センターを開く"
   },
   "walletSignIn": {
+    "roleChoiceDescription": "利用可能なロールを選んでサインインしてください。ウォレットを接続しただけではサインインされません。",
+    "roleCheckFailed": "一部のロールを確認できませんでした",
+    "offlineRolesHint": "ステークプール運営者または委員会メンバーとしてサインインするには、ウォレットメニューでロールを選んでください。",
+    "accountOnly": "アカウントにのみサインイン",
     "title": "1694.io にサインイン",
     "browserTab": "ブラウザーウォレット",
     "fileTab": "CardanoSigner",

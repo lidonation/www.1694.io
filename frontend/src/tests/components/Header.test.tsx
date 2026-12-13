@@ -273,7 +273,7 @@ describe('shared header', () => {
     fireEvent.click(
       await screen.findByRole('menuitem', { name: 'Connect wallet' }),
     );
-    expect(state.openModal).toHaveBeenCalledWith('LOGIN');
+    expect(state.openModal).toHaveBeenCalledWith('LOGIN', { roleFirst: true });
     expect(screen.getByText('Mobile menu')).toBeInTheDocument();
   });
 });

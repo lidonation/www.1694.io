@@ -220,15 +220,16 @@ export function RoleBallot({
     retry: false,
     staleTime: 10_000,
   });
-  useEffect(() => {
-    const code = errorCode(plan.error);
-    if (
-      mode === 'sponsored' &&
-      (code === 'sponsorship_limit_reached' ||
-        code === 'sponsorship_unavailable')
-    )
-      setFeeFallback(code);
-  }, [plan.error, mode]);
+  // Keep the rejection visible when connecting a wallet changes the plan key.
+  const planError = errorCode(plan.error);
+  if (
+    mode === 'sponsored' &&
+    planError !== feeFallback &&
+    (planError === 'sponsorship_limit_reached' ||
+      planError === 'sponsorship_unavailable')
+  ) {
+    setFeeFallback(planError);
+  }
   const saved = useQuery({
     queryKey: [...queryKey, 'saved-batch'],
     enabled: role === 'drep',

@@ -411,6 +411,10 @@
     "openVotingCenter": "Fungua Kituo cha Kupigia Kura"
   },
   "walletSignIn": {
+    "roleChoiceDescription": "Chagua jukumu linalopatikana ili uingie. Kuunganisha pochi yako hakujakuingiza.",
+    "roleCheckFailed": "Baadhi ya majukumu hayakuweza kukaguliwa",
+    "offlineRolesHint": "Ili kuingia kama mwendeshaji wa bwawa la hisa au mwanachama wa kamati, chagua jukumu hilo kando katika menyu ya pochi.",
+    "accountOnly": "Ingia kwenye akaunti pekee",
     "title": "Ingia kwenye 1694.io",
     "browserTab": "Pochi ya kivinjari",
     "fileTab": "CardanoSigner",

@@ -175,9 +175,8 @@ test('signed out shows one connect action and network, never wallet choices or o
   fireEvent.click(
     within(menu).getByRole('menuitem', { name: 'Connect wallet' }),
   );
-  expect(state.openModal).toHaveBeenCalledWith('login');
-  // The first sign-in continues to the role picker.
-  expect(getRoleMenuState().afterSignIn).toBe('roles');
+  expect(state.openModal).toHaveBeenCalledWith('login', { roleFirst: true });
+  expect(getRoleMenuState().afterSignIn).toBeNull();
   expect(state.ownership).toHaveBeenCalledWith('');
 });
 test('connecting trigger is busy, disabled and cannot start a second login', async () => {

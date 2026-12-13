@@ -67,3 +67,36 @@ test('signs the challenge with the key behind the proven credential', async () =
     expect.objectContaining({ challengeId: 'id', signatureKey: 'a4' }),
   );
 });
+
+test('a DRep can sign just the selected role without starting a stake account session', async () => {
+  const { credential } = await readGovernanceIdentity(wallet, 'drep');
+  mocks.getRewardAddresses.mockResolvedValue([]);
+  mocks.post.mockImplementation(async (url: string, body: object) => ({
+    data: url.endsWith('/challenge')
+      ? { ...body, challengeId: 'id', dataHex: 'aabb', networkId: 0 }
+      : { ...body, expiresAt: '2099-01-01' },
+  }));
+  await expect(
+    signInForGovernance(wallet, 'drep', {
+      expectedCredential: credential,
+      signal: new AbortController().signal,
+    }),
+  ).resolves.toMatchObject({ role: 'drep', credential });
+  expect(mocks.getRewardAddresses).not.toHaveBeenCalled();
+  expect(mocks.post.mock.calls.map(([url]) => url)).toEqual([
+    '/auth/governance/challenge',
+    '/auth/governance/login',
+  ]);
+  expect(mocks.signData).toHaveBeenCalledTimes(1);
+});
+
+test('a changed DRep key is rejected before the role challenge', async () => {
+  await expect(
+    signInForGovernance(wallet, 'drep', {
+      expectedCredential: 'stale',
+      signal: new AbortController().signal,
+    }),
+  ).rejects.toThrow('account_changed');
+  expect(mocks.post).not.toHaveBeenCalled();
+  expect(mocks.signData).not.toHaveBeenCalled();
+});

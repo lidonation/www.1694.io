@@ -74,6 +74,7 @@ function signIn(theme = 'light', owner = true) {
   cy.get('[data-wallet-trigger]').click();
   cy.contains('[role=menuitem]', 'Connect wallet').click();
   cy.contains('button', 'Eternl').click();
+  cy.contains('button', 'Sign in to your account only').click();
   cy.wait('@login');
   cy.get('[role=dialog]').should('not.exist');
   cy.get('[data-wallet-trigger]').should(

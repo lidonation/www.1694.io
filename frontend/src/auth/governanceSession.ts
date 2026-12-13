@@ -3,9 +3,9 @@ import {
   addressHexToBech32,
   drepKeyHash,
   drepKeyHashToBech32,
+  ed25519KeyHash,
   networkIdFromRewardAddress,
 } from '@/lib/cardano/address';
-import { getPubDRepID } from '@/lib/getDrepId';
 import type { CardanoApiWallet } from '@/models/wallet';
 import axiosInstance from '@/services/axiosInstance';
 
@@ -50,9 +50,11 @@ async function readRoleKey(
     throw new Error('wrong_network');
   if (!walletSupportsGovernance(wallet)) throw new Error('cip95_required');
   if (role === 'drep') {
-    const { dRepID, dRepIDBech32 } = await getPubDRepID(wallet);
-    if (!dRepID || !dRepIDBech32) throw new Error('wallet_credential_missing');
-    return { credential: dRepIDBech32, signingAddress: dRepID };
+    const key = await wallet.cip95?.getPubDRepKey?.().catch(() => undefined);
+    if (!key || !/^[0-9a-f]{64}$/i.test(key))
+      throw new Error('wallet_credential_missing');
+    const hash = ed25519KeyHash(key);
+    return { credential: drepKeyHashToBech32(hash), signingAddress: hash };
   }
   const [rewardAddress] = await wallet.getRewardAddresses();
   if (!rewardAddress) throw new Error('wallet_credential_missing');
@@ -153,15 +155,21 @@ export async function requestOfflineGovernanceChallenge(
 export async function signInForGovernance(
   wallet: CardanoApiWallet,
   role: WalletGovernanceRole,
-  account?: { stakeAddress: string; signal: AbortSignal },
+  account?: {
+    stakeAddress?: string;
+    signal: AbortSignal;
+    expectedCredential?: string;
+  },
   rememberMe = false,
 ): Promise<GovernanceSession> {
   const { credential, signingAddress } = await readRoleKey(wallet, role);
+  if (account?.expectedCredential && credential !== account.expectedCredential)
+    throw new Error('account_changed');
   const assertCurrent = async () => {
     account?.signal.throwIfAborted();
     if ((await readGovernanceIdentity(wallet, role)).credential !== credential)
       throw new Error('account_changed');
-    if (account) {
+    if (account?.stakeAddress) {
       const stake = await readGovernanceIdentity(wallet, 'delegator');
       if (stake.credential !== account.stakeAddress)
         throw new Error('account_changed');

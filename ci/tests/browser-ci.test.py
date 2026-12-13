@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Offline guard for the browser job's selection and failure contract."""
-import ast
 import json
 from pathlib import Path
 import re
@@ -47,35 +46,9 @@ class BrowserCI(unittest.TestCase):
         self.assertIn('frontend/.pnpm-store', cache['paths'])
         self.assertIn('frontend/cache/Cypress', cache['paths'])
 
-    def test_exact_event_matrix(self):
-        # Supported rules deliberately use only equality, &&, || and parentheses.
-        def selected(source, target='', branch=''):
-            values = {'CI_PIPELINE_SOURCE': source, 'CI_MERGE_REQUEST_TARGET_BRANCH_NAME': target, 'CI_COMMIT_BRANCH': branch}
-            for rule in self.job['rules']:
-                expr = rule['if']
-                expr = re.sub(r'\$([A-Z_]+)', lambda m: repr(values[m[1]]), expr)
-                def evaluate(node):
-                    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-                        return node.value
-                    if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], ast.Eq):
-                        return evaluate(node.left) == evaluate(node.comparators[0])
-                    if isinstance(node, ast.BoolOp):
-                        results = [evaluate(value) for value in node.values]
-                        if isinstance(node.op, ast.And):
-                            return all(results)
-                        if isinstance(node.op, ast.Or):
-                            return any(results)
-                    raise AssertionError('Unsupported browser CI rule')
-                tree = ast.parse(expr.replace('&&', ' and ').replace('||', ' or '), mode='eval')
-                if evaluate(tree.body):
-                    return rule.get('when', 'on_success') == 'on_success' and not rule.get('allow_failure', False)
-            return False
-        for source in ('merge_request_event', 'push', 'web', 'schedule', 'pipeline'):
-            for branch in ('release/2.0.0', 'dev', 'main', 'feat/example'):
-                with self.subTest(source=source, branch=branch):
-                    expected = source in ('merge_request_event', 'push') and branch in ('release/2.0.0', 'dev')
-                    self.assertEqual(selected(source, branch, branch), expected)
-        self.assertFalse(selected('merge_request_event', 'main', 'dev'))
+    def test_uses_shared_pipeline_test_rules(self):
+        config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
+        self.assertEqual(self.job['rules'], config['test_deploy_config']['rules'])
 
     def test_urls_evidence_and_guard_wiring(self):
         variables = self.job['variables']

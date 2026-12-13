@@ -313,9 +313,10 @@ Cypress runs in one browser; cloud parallelization is not required.
 ## Running-site screenshots in Weblate
 
 [#463](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/463)
-provides a manual `weblate_screenshots` job on the protected `release/2.0.0`
-branch, after `build_frontend`. It is never offered on merge request pipelines.
-Run it after a screen-changing build. It uses fixture data, not a real wallet or
+provides a manual `weblate_screenshots` job. Use **Run pipeline** for the
+protected `release/2.0.0` branch, then play the job. The job builds its own
+frontend and is not offered on pushes or merge requests. Use it after a screen
+change. It uses fixture data, not a real wallet or
 production API. It does not deploy the site or approve translations.
 
 The job captures English at 375 and 1280 px through the existing profile,

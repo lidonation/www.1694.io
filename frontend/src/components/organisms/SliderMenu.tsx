@@ -218,7 +218,7 @@ export function SliderMenu() {
                   pendingLabel={t('connecting')}
                   onClick={() => {
                     setOpen(false);
-                    openModal(ModalType.LOGIN);
+                    openModal(ModalType.LOGIN, { roleFirst: true });
                   }}
                 >
                   {t('connectWallet')}
