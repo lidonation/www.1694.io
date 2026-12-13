@@ -1,6 +1,5 @@
 'use client';
 
-import '@/components/timeline/activity-colors.css';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { pulseGroupDay } from '@/lib/pulseGroupDay';

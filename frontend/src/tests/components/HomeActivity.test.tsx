@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import postcss from 'postcss';
 import { fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -248,31 +245,18 @@ test('unknown metrics provenance keeps public entries but never claims the curre
   expect(screen.queryByText('Current epoch')).toBeNull();
 });
 
-test('homepage event rails share the Pulse color tokens without changing entry markup', () => {
+test('homepage uses the shared timeline rail types without changing entry IDs', () => {
   const { container } = show();
-  const css = postcss.parse(
-    readFileSync(
-      resolve('src/components/timeline/activity-colors.css'),
-      'utf8',
-    ),
-  );
-  for (const [kind, token] of [
-    ['vote', '--action-primary'],
-    ['note', '--status-info'],
-    ['delegation', '--status-success'],
+  for (const [kind, type] of [
+    ['vote', 'voting_activity'],
+    ['note', 'note'],
+    ['delegation', 'delegation'],
   ]) {
-    const entry = container.querySelector(`[data-entry-id^="${kind}:"]`)!;
-    expect(entry.tagName).toBe('LI');
-    let matched = false;
-    css.walkRules((rule) => {
-      if (!rule.selectors.some((selector) => entry.matches(selector))) return;
-      rule.walkDecls('--pulse-rail', (decl) => {
-        expect(decl.value).toBe(`var(${token})`);
-        expect(rule.selector).toContain(`[data-pulse-kind='${kind}']`);
-        matched = true;
-      });
-    });
-    expect(matched, `${kind} has the shared Pulse rail token`).toBe(true);
-    expect(entry.querySelector('[data-timeline-rail]')).not.toBeNull();
+    const entry = container.querySelector(`[data-entry-id^="${kind}:"]`);
+    expect(entry?.tagName).toBe('LI');
+    expect(entry?.querySelector('[data-timeline-rail]')).toHaveAttribute(
+      'data-timeline-rail',
+      type,
+    );
   }
 });

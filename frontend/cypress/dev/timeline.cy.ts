@@ -17,6 +17,45 @@ function loadOlder() {
 }
 
 describe('Production Timeline route', () => {
+  for (const theme of ['light', 'dark']) {
+    it(`uses shared activity rail and marker colors in ${theme} mode`, () => {
+      cy.visit(`${profile()}?cursor=588`, {
+        onBeforeLoad(win) {
+          win.localStorage.setItem(
+            '1694.preferences',
+            JSON.stringify({ v: 1, theme, timeOfDay: 'utc' }),
+          );
+        },
+      });
+      for (const [id, border, marker = border] of [
+        ['vote', '--action-primary'],
+        ['note', '--status-info'],
+        ['bundle', '--accent-text'],
+        ['change', '--status-success'],
+        ['profile', '--border-control', '--text-secondary'],
+      ]) {
+        feed()
+          .find(`[data-entry-id="${id}-588"] [data-timeline-rail]`)
+          .should(($rail) => {
+            const rail = $rail[0];
+            const doc = rail.ownerDocument;
+            const style = (element: Element, pseudo?: string) =>
+              doc.defaultView!.getComputedStyle(element, pseudo);
+            const probe = doc.createElement('span');
+            probe.style.color = `var(${border})`;
+            probe.style.backgroundColor = `var(${marker})`;
+            rail.append(probe);
+            const expectedBorder = style(probe).color;
+            const expectedMarker = style(probe).backgroundColor;
+            probe.remove();
+            expect(style(rail).borderInlineStartColor).to.eq(expectedBorder);
+            expect(style(rail, '::before').backgroundColor).to.eq(
+              expectedMarker,
+            );
+          });
+      }
+    });
+  }
   it('opens server seed at a shared heading and loads both ways without growing history or moving focused entry', () => {
     cy.viewport(1280, 900);
     cy.visit('/en');
