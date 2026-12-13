@@ -18,7 +18,7 @@ workflow:
     # Explicitly requested runs must finish even on a non-default branch.
     - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "schedule"'
       when: always
-    # Keep branch-only integration jobs; suppress only redundant feature pushes.
+    # Keep canonical and legacy release refs; suppress redundant feature pushes.
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != "release/2.0.0"'
       when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -46,10 +46,10 @@ variables:
   CYPRESS_CACHE_FOLDER: "$CI_PROJECT_DIR/frontend/cache/Cypress"
 
 stages:
+  - test
   - build
   - preview
   - production
-  - test
 
 before_script:
   - |
@@ -63,10 +63,11 @@ cache:
   paths:
     - ./node_modules
 
-services:
-  - name: docker:29.9.2-dind@sha256:9e79b879b177fbd72c34376a3dd3d91747da5db49e1f560f76aea59561471977
-    alias: docker
-    command: ["--tls=false"]
+.image-build:
+  services: &image_build_services
+    - name: docker:29.9.2-dind@sha256:9e79b879b177fbd72c34376a3dd3d91747da5db49e1f560f76aea59561471977
+      alias: docker
+      command: ["--tls=false"]
 
 .auto-deploy:
   image: "${CI_TEMPLATE_REGISTRY_HOST}/gitlab-org/cluster-integration/auto-deploy-image:${AUTO_DEPLOY_IMAGE_VERSION}"
@@ -90,6 +91,7 @@ services:
 
 build_frontend:
   stage: build
+  services: *image_build_services
   image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   # The global ./node_modules cache does not exist here and only failed to extract.
@@ -104,39 +106,24 @@ build_frontend:
       IMAGE="$CI_APPLICATION_REPOSITORY/1694.io-frontend"
       echo "Building frontend image $IMAGE:$CI_APPLICATION_TAG"
 
-      # Each job gets a fresh dind daemon, so layers (notably pnpm install)
-      # are reused through the release branch's registry cache. Requires the
-      # docker-container buildx driver.
+      # Each build uses a fresh dind daemon. Reuse the existing read-only
+      # registry cache; deploys pull the unique tag for this pipeline.
       docker buildx create --use --driver docker-container --driver-opt network=host \
         --buildkitd-flags "--allow-insecure-entitlement network.host"
-      TAGS="-t $IMAGE:$CI_APPLICATION_TAG"
-      # Only release/2.0.0 writes the layer cache (exporting it costs ~3 min);
-      # every other build just reads it.
-      CACHE_TO=""
-      if [ "${CI_COMMIT_BRANCH:-}" = "release/2.0.0" ]; then
-        CACHE_TO="--cache-to=type=registry,ref=$IMAGE:buildcache-release-2-0-0,mode=max,ignore-error=true"
-      fi
-      # Feature pipelines publish only their pipeline-specific tag.
-      if [ "${PUBLISH_LATEST:-false}" = "true" ]; then
-        TAGS="$TAGS -t $IMAGE:latest"
-      fi
       # Keep --allow joined: the runner docker wrapper only knows separated
       # values for the options it lists, and would treat network.host as a context.
-      docker buildx build --network host --allow=network.host -f frontend/Dockerfile $TAGS \
-        --cache-from "type=registry,ref=$IMAGE:buildcache-release-2-0-0" $CACHE_TO \
+      docker buildx build --network host --allow=network.host -f frontend/Dockerfile -t "$IMAGE:$CI_APPLICATION_TAG" \
+        --cache-from "type=registry,ref=$IMAGE:buildcache-release-2-0-0" \
         --push .
   rules: &image_build_rules
-    # Shared tags are published only by non-interruptible canonical branch jobs.
-    - if: '$DEPLOY_WEBSITE == "true" && ($CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "release/2.0.0")'
+    - if: &deploy_on_canonical_push '$CI_PIPELINE_SOURCE == "push" && $DEPLOY_WEBSITE == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
       interruptible: false
-      variables:
-        PUBLISH_LATEST: "true"
-    - if: '$DEPLOY_WEBSITE == "true"'
 
 # Runtime files are environment-scoped and belong only to deploy jobs.
 # Compile the same credential-free images for preview and production.
 build_backend:
   stage: build
+  services: *image_build_services
   image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   script:
@@ -149,15 +136,11 @@ build_backend:
       docker build --network host -f backend/Dockerfile \
         -t "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG" .
       docker push "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG"
-      # Feature pipelines publish only their pipeline-specific tag.
-      if [ "${PUBLISH_LATEST:-false}" = "true" ]; then
-        docker tag "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG" "$CI_APPLICATION_REPOSITORY/1694.io-backend:latest"
-        docker push "$CI_APPLICATION_REPOSITORY/1694.io-backend:latest"
-      fi
   rules: *image_build_rules
 
 build_queue_backend:
   stage: build
+  services: *image_build_services
   image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   script:
@@ -170,11 +153,6 @@ build_queue_backend:
       docker build --network host -f queue-backend/Dockerfile \
         -t "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG" .
       docker push "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG"
-      # Feature pipelines publish only their pipeline-specific tag.
-      if [ "${PUBLISH_LATEST:-false}" = "true" ]; then
-        docker tag "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG" "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:latest"
-        docker push "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:latest"
-      fi
   rules: *image_build_rules
 
 
@@ -183,6 +161,7 @@ app-preview:
   interruptible: false  # Changes the live cluster, including Helm hooks/migrations.
   image: "${CI_TEMPLATE_REGISTRY_HOST}/gitlab-org/cluster-integration/auto-deploy-image:${AUTO_DEPLOY_IMAGE_VERSION}"
   stage: preview
+  resource_group: preview  # dev and main deploy into the same environment.
   script:
     - !reference [.check_ipfs_settings, script]
     - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND" "$ENV_FILE_QUEUE"
@@ -254,8 +233,7 @@ app-preview:
   environment:
     name: preview
   rules:
-    - if: $DEPLOY_WEBSITE == 'true'
-      when: manual
+    - if: *deploy_on_canonical_push
 
 
 
@@ -321,11 +299,11 @@ production:
   needs:
     - job: app-preview
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main" && ($DEPLOY_WEBSITE == "true")'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $DEPLOY_WEBSITE == "true"'
       when: manual
 
 # Tests for the deploy checks and the chart (lidonation#791). Runs in seconds
-# with no cluster access, on every branch and merge request pipeline.
+# with no cluster access. All GitLab checks share the same non-main test policy.
 test_deploy_config:
   tags: [lido-ci]   # portable: cluster runner or a Mac docker runner, whichever is free
   stage: test
@@ -350,9 +328,9 @@ test_deploy_config:
     - sh ci/tests/select-kube-context.test.sh
     - sh ci/tests/entrypoint-placeholder.test.sh
     - sh ci/tests/frontend-runtime-env.test.sh
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH
+  rules: &test_rules
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main"'
 
 # Tags, changelogs and versions each main release, then back-merges into dev
 # (docs/specs/semver-release.md). One-time setup (maintainer): a project access
@@ -394,14 +372,12 @@ release:
 mirror_to_github:
   interruptible: false  # Force-pushes external GitHub refs.
   tags: [lido-ci]   # portable: cluster runner or a Mac docker runner, whichever is free
-  stage: test
+  stage: build
   image:
     name: alpine/git:2.49.1
     entrypoint: [""]
   variables:
     GIT_DEPTH: "0"
-  # No docker here: drop the global docker:dind service, which the unprivileged
-  # Mac docker runners cannot start.
   services: []
   rules:
     - if: '($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev") && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
@@ -460,11 +436,9 @@ ui-chrome-tests:
       - frontend/cypress/videos/**/*.mp4
       - frontend/cypress/screenshots/**/*.png
     expire_in: 1 week
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release/2.0.0" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
-    - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "release/2.0.0" || $CI_COMMIT_BRANCH == "dev")'
+  rules: *test_rules
 
-# Portable, cluster-free chart contracts; deployment jobs remain manual.
+# Portable, cluster-free chart contracts that run before any image build.
 test_shared_gateway:
   stage: test
   needs: []
@@ -494,9 +468,7 @@ test_shared_gateway:
     - python3 ci/tests/migration-gate.test.py
     - python3 ci/tests/acme-enrollment.test.py
     - python3 ci/tests/release.test.py
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  rules: *test_rules
 
 # Quota regression checks use disposable CI services, never the deployed database/Redis.
 test_cardano_quota:
@@ -536,9 +508,7 @@ test_cardano_quota:
     - pnpm --dir queue-backend build
     - pnpm --dir queue-backend exec ts-node test/quota.integration.ts
     - pnpm --dir queue-backend exec ts-node test/quota-bullmq.integration.ts
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  rules: *test_rules
 
 # Frontend checks are independent of image builds and deployment services.
 # Static checks and unit tests run as two parallel jobs on the same toolchain.
@@ -569,9 +539,7 @@ test_frontend: &frontend_job
     - pnpm --dir frontend format
     - pnpm --dir frontend lint
     - pnpm --dir frontend typecheck
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release/2.0.0" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
-    - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "release/2.0.0" || $CI_COMMIT_BRANCH == "dev")'
+  rules: *test_rules
 
 test_frontend_unit:
   <<: *frontend_job
@@ -580,17 +548,18 @@ test_frontend_unit:
     - pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
     - pnpm --dir frontend test --maxWorkers=6
 
-# Human-triggered after a release build, never from an MR or an unprotected ref.
+# Opt in via Run pipeline on the protected release branch. The job builds its
+# own frontend and does not need any published images.
 weblate_screenshots:
   interruptible: false
-  stage: test
+  stage: build
   image:
     name: cypress/included:cypress-16.3.0-node-26.13.1-chrome-157.0.8103.50-1-ff-160.0-edge-157.0.4341.46-1
     entrypoint: [""]
   services: []
   before_script: []
   dependencies: []
-  needs: [build_frontend]
+  needs: []
   resource_group: weblate-interface-screenshots
   # A first upload can wait out Weblate's per-user hourly API limit.
   timeout: 2h
@@ -614,6 +583,6 @@ weblate_screenshots:
       - frontend/weblate-captures/
     expire_in: 1 week
   rules:
-    - if: '$CI_COMMIT_BRANCH == "release/2.0.0" && $CI_COMMIT_REF_PROTECTED == "true" && $DEPLOY_WEBSITE == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == "release/2.0.0" && $CI_COMMIT_REF_PROTECTED == "true" && $DEPLOY_WEBSITE == "true"'
       when: manual
       allow_failure: true

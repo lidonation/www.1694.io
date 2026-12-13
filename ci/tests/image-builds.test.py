@@ -119,12 +119,17 @@ class ImageBuilds(unittest.TestCase):
         self.assertEqual(config['app-preview']['environment']['name'], 'preview')
         self.assertEqual(config['production']['environment']['name'], 'production')
         for job in ('app-preview', 'production'):
-            self.assertEqual(config[job]['rules'][0]['when'], 'manual')
             self.assertIn('ci/check-cardano-settings.sh', str(config[job]['script']))
             self.assertIn('.check_ipfs_settings', str(config[job]['script']))
 
 
 class GithubPnpmCache(unittest.TestCase):
+    def test_main_mirror_push_does_not_run_tests(self):
+        # BaseLoader keeps the GitHub Actions key 'on' as a string.
+        triggers = yaml.load((ROOT / '.github/workflows/ci.yml').read_text(), Loader=yaml.BaseLoader)['on']
+        self.assertEqual(triggers['push']['branches'], ['dev'])
+        self.assertIn('pull_request', triggers)
+
     def test_cache_uses_store_path_and_package_lockfile(self):
         job = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())['jobs']['test']
         self.assertGreater(job['timeout-minutes'], 0)

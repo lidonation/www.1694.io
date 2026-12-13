@@ -249,9 +249,8 @@ TODO
 - Create a [well named](#branch-naming) branch from the branch the work belongs to, add changes, then make a merge request back to that same branch: all new `release/2.0.0` work branches from `release/2.0.0` and merges back into it; fixes for the currently live site branch from `dev` and target `dev`.
 - If the changes are not ready for review then feel free to create a draft PR, and link this to the ticket/issue.
 - Developers should review each other's merge requests.
-- Frontend formatting, lint, application/Cypress type checks and Vitest tests run in `test_frontend` for merge requests targeting `release/2.0.0` or `dev` and pushes to those branches, once the job definition is present there. See [frontend checks](frontend/README.md#running-tests). Lint warnings are non-blocking; errors fail. Backend and queue checks remain in `test_cardano_quota`.
-- For the same target branches and events, `ui-chrome-tests` builds the frontend and runs the non-quarantined production Chrome suite. See [browser test commands and quarantine](frontend/README.md#production-browser-tests-ci-job-ui-chrome-tests). Both job definitions are delivered to `release/2.0.0` first; `dev` needs separate branch-compatible ports. The project's "Pipelines must succeed" setting remains off: read failed jobs before merging; they do not enforce a merge block.
-- Once tests pass and peer review is done the branch can be merged into its target branch by author. `dev` is the Preview site and `main` is mainnet, the production site: a fix merged into `dev` is deployed to Preview (manually for now) and reaches production only when `dev` is promoted to `main`.
+- Feature branch pushes and merge request pipelines only run checks: frontend formatting, lint, type checks, Vitest, production Chrome, backend and queue tests, and chart checks. An open merge request normally replaces the source branch push pipeline. See [frontend checks](frontend/README.md#running-tests). Review failed jobs before merging.
+- Pushes to `dev` run checks before building and deploying to Preview. Pushes to `main` skip checks, build and deploy to Preview, and then offer a manual production deployment. Deployments use the images from that pipeline. Release back-merges from `main` to `dev` do not repeat CI.
 - The ticket status can then be moved ticket to `in QA` making sure that the MR/branch has been added to the ticket/issue as a comment.
 
 ### QA Workflow
@@ -264,7 +263,7 @@ TODO
 
 - Choose ticket from `in QA`.
 - Check that the ticket's changes are merged into `dev` (a fix to the currently live site).
-- Deploy `dev` to the Preview site (manually for now).
+- Confirm that the `dev` pipeline automatically deployed the change to Preview.
 - The QA tests the Preview site against the ticket.
 - If QA agrees that the code is good, end-to-end and performance tests are run against the Preview site.
 - If tests pass, QA moves the ticket to `staging` status: it is ready for PO check.
