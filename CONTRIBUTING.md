@@ -249,7 +249,7 @@ TODO
 - Create a [well named](#branch-naming) branch from the branch the work belongs to, add changes, then make a merge request back to that same branch: all new `release/2.0.0` work branches from `release/2.0.0` and merges back into it; fixes for the currently live site branch from `dev` and target `dev`.
 - If the changes are not ready for review then feel free to create a draft PR, and link this to the ticket/issue.
 - Developers should review each other's merge requests.
-- Feature branch pushes and merge request pipelines only run checks: frontend formatting, lint, type checks, Vitest, production Chrome, backend and queue tests, and chart checks. An open merge request normally replaces the source branch push pipeline. See [frontend checks](frontend/README.md#running-tests). Review failed jobs before merging.
+- Feature branch pushes and merge request pipelines only run checks: frontend formatting, lint, and type checks (`test_frontend`), Vitest (`test_frontend_unit`), production Chrome, backend and queue tests, and chart checks. An open merge request normally replaces the source branch push pipeline. See [frontend checks](frontend/README.md#running-tests). Review failed jobs before merging.
 - Pushes to `dev` run checks before building and deploying to Preview. Pushes to `main` skip checks, build and deploy to Preview, and then offer a manual production deployment. Deployments use the images from that pipeline. Release back-merges from `main` to `dev` do not repeat CI.
 - The ticket status can then be moved ticket to `in QA` making sure that the MR/branch has been added to the ticket/issue as a comment.
 
