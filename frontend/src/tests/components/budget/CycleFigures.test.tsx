@@ -21,11 +21,14 @@ test('omits empty series, writes exact numbers and units, and switches the same 
   const disclosure = screen.getByRole('button', {
     name: 'Show the cycle figures',
   });
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Cycle figures' }),
+  ).toBeVisible();
   expect(disclosure).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(disclosure);
   expect(disclosure).toHaveAttribute('aria-expanded', 'true');
   const card = screen
-    .getByRole('heading', { name: 'Where proposals dropped out' })
+    .getByRole('heading', { level: 3, name: 'Where proposals dropped out' })
     .closest('article')!;
   expect(within(card).getByText(/Submitted: 194/)).toBeVisible();
   const table = within(card).getByRole('table', { hidden: true });
