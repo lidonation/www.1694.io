@@ -36,11 +36,11 @@ an authenticated SPO's own pool. It is off unless
 `ACTION_SENTIMENT_READ_ENABLED=true`. Do not enable it until the maintained
 gateway can serve and continuously refresh the stored data below.
 
-The app reads the pinned survey and all platform definition references for the
-action from its own tables. It sends those candidates in canonical SQL sort
-order (`source`, transaction hash, index) along with a SHA-256 digest of the
-UTF-8 JSON bytes. A definition reference alone does not mean the transaction
-was confirmed. The gateway must resolve the action's verified CIP-179 links,
+The app reads the platform surveys for the action from the gateway: the
+surveys the platform key owns whose content hash is the action's presentation
+document ([gateway-action-surveys](../specs/gateway-action-surveys.md) R4).
+Pins no longer exist. It sends those candidates sorted by transaction hash and
+index, along with a SHA-256 digest of the UTF-8 JSON bytes. The gateway must resolve the action's verified CIP-179 links,
 verify each app candidate against the same indexed view, and validate survey
 compatibility, expiry, cancellations and choice mapping. Do not equate an
 unavailable source with a verified absence. The app does not read the retired

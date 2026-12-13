@@ -35,10 +35,13 @@ Mainnet.
 | Surveys owned by the platform key | `surveys?owner=<56 hex>` |
 | Questions of one survey | `surveys/{tx_hash}/{index}` |
 | A credential's counted Stakeholder answers | `surveys/responses?credential_kind=&credential_hash=&role=3&counted=true` |
+| One survey's counted Stakeholder answers (DRep queue) | `surveys/{tx_hash}/{index}/responses?role=3&counted=true` |
 
 Lists are walked by `next_cursor` (`limit` 100) and a repeated cursor is an
 error. Any gateway failure is `GatewayGovernanceUnavailable`, reaching API
-clients as `503`; it never reads as "no survey".
+clients as `503`; it never reads as "no survey". The owner listing is shared by
+concurrent callers and kept for 30 seconds, like the chain tip; a hash-checked
+content document is kept by its hash, 8 MB in total.
 
 ### R3. Linked surveys
 

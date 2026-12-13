@@ -376,3 +376,49 @@ it.skipIf(!databaseUrl).each([
     );
   },
 );
+
+it.skipIf(!databaseUrl)(
+  'keeps the inputs of an in-flight survey batch out of sponsorship until its TTL',
+  async () => {
+    const locks = new PlatformInputLocks();
+    const guarded = new FeeStore(
+      db,
+      new VotingCenterNotices(db, new ConfigService()),
+      locks,
+    );
+    const voter = { role: 'delegator' as const, credential: 'survey-lock' };
+    const unavailable = { response: { code: 'sponsorship_unavailable' } };
+    locks.hold(['survey-input'], 100);
+    expect(await guarded.reserved(['survey-input', 'free-input'], 50)).toEqual(
+      new Set(['survey-input']),
+    );
+    expect(await guarded.reserved(['survey-input'], 101)).toEqual(new Set());
+    await expect(
+      guarded.replaceHeld(
+        { role: 'spo', credential: 'survey-pool' },
+        [held('survey-held', 'survey-input')],
+        50,
+        'platform',
+      ),
+    ).rejects.toMatchObject(unavailable);
+    await guarded.save(
+      voter,
+      {
+        txHash: 'survey-draft',
+        unsignedTx: 'fixture',
+        mode: 'sponsored',
+        feeLovelace: '190000',
+        walletSigners: [],
+        feeInputs: ['survey-input'],
+      },
+      1,
+      200,
+    );
+    await expect(
+      guarded.beginSubmission(voter, 'survey-draft', 50),
+    ).rejects.toMatchObject(unavailable);
+    expect(await guarded.beginSubmission(voter, 'survey-draft', 101)).toBe(
+      'started',
+    );
+  },
+);

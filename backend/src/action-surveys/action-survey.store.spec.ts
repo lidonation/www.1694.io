@@ -189,6 +189,13 @@ describe('action surveys from the gateway', () => {
     expect(actions[0]).toMatchObject({ published: true, platform: null });
   });
 
+  test('an owned survey that delegator signals would not count is not the platform survey', async () => {
+    for (const over of [{ spec_version: 4 }, { submission_mode: 1 }]) {
+      const { actions } = await read(source({ own: [owned(over)] }));
+      expect(actions[0]).toMatchObject({ published: true, platform: null });
+    }
+  });
+
   test('an SPO/CC-only owned survey is the role extension', async () => {
     const { actions, picked } = await read(
       source({

@@ -131,6 +131,53 @@ describe('GatewaySurveys', () => {
     ).resolves.toBeNull();
   });
 
+  test('concurrent and recent owner reads share one walk; a failure is not kept', async () => {
+    vi.useFakeTimers();
+    try {
+      let fail = true;
+      const { surveys, readGatewayGovernance } = reader(() => {
+        if (fail) throw new GatewayGovernanceUnavailable('surveys', 503);
+        return envelope([survey()]);
+      });
+      const owner = 'c'.repeat(56);
+      await expect(surveys.owned(owner)).rejects.toBeInstanceOf(
+        GatewayGovernanceUnavailable,
+      );
+      fail = false;
+      const [first, second] = await Promise.all([
+        surveys.owned(owner),
+        surveys.owned(owner),
+      ]);
+      expect(second).toBe(first);
+      expect(readGatewayGovernance).toHaveBeenCalledTimes(2);
+      await surveys.owned(owner);
+      expect(readGatewayGovernance).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(30_001);
+      await surveys.owned(owner);
+      expect(readGatewayGovernance).toHaveBeenCalledTimes(3);
+      await surveys.owned('d'.repeat(56));
+      expect(readGatewayGovernance).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('a checked content document is fetched once; a miss is fetched again', async () => {
+    const document = Buffer.from(JSON.stringify({ governanceActionId: 'x' }));
+    const hash = blake2bHex(document, undefined, 32);
+    const fetch = vi.fn(() => Promise.resolve(document));
+    const { surveys } = reader(() => null, fetch);
+    await surveys.contentDocument({ url: 'ipfs://x', hash });
+    await expect(
+      surveys.contentDocument({ url: 'ipfs://y', hash }),
+    ).resolves.toEqual({ governanceActionId: 'x' });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const other = { url: 'ipfs://z', hash: '0'.repeat(64) };
+    await surveys.contentDocument(other);
+    await surveys.contentDocument(other);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
   test('reads a credential’s counted Stakeholder answers', async () => {
     const { surveys, readGatewayGovernance } = reader(() =>
       envelope([

@@ -1,6 +1,12 @@
-import { expect, test } from 'vitest';
+import { HttpException } from '@nestjs/common';
+import { expect, test, vi } from 'vitest';
 import type { Action } from './action-survey.store';
-import { BatchGuard, batchTtl, dueDefinitions } from './survey-publisher';
+import {
+  BatchGuard,
+  batchTtl,
+  dueDefinitions,
+  SurveyPublisher,
+} from './survey-publisher';
 
 test('a definition batch cannot stay valid into the next epoch', () => {
   const tip = { slot: 10_000, time: 1_800_000_000 };
@@ -67,4 +73,39 @@ test('a landed definition the gateway does not count is stuck, never republished
 test('an older DRep/Stakeholder-only definition is extended for SPO and CC', () => {
   const old = action({ published: true, platform: candidate([0, 3]) });
   expect(dueDefinitions([old]).due).toEqual([{ action: old, extension: true }]);
+});
+
+test('presentation uploads are kept until their batch reaches the chain', async () => {
+  const submitTransaction = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('provider down'))
+    .mockResolvedValue('h'.repeat(64));
+  const publisher = new SurveyPublisher(
+    ...([
+      null,
+      { get: () => 'true' },
+      null,
+      {
+        getTransaction: () =>
+          Promise.reject(new HttpException('Not found', 404)),
+        submitTransaction,
+      },
+      null,
+      null,
+      null,
+      null,
+    ] as unknown as ConstructorParameters<typeof SurveyPublisher>),
+  );
+  const internals = publisher as unknown as {
+    cids: Map<string, string>;
+    build: () => Promise<unknown>;
+  };
+  internals.cids.set('a#0', 'cid');
+  internals.build = () =>
+    Promise.resolve({ hash: 'h'.repeat(64), cbor: '00', refs: ['a#0'] });
+  await publisher.publish();
+  expect(internals.cids.get('a#0')).toBe('cid');
+  await publisher.publish();
+  expect(internals.cids.has('a#0')).toBe(false);
+  expect(submitTransaction).toHaveBeenCalledTimes(2);
 });
