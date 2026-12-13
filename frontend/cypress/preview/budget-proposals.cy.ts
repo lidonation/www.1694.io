@@ -43,6 +43,18 @@ function visitGroup(slug: string, theme = 'light') {
 const mainText = () =>
   cy.get('main').then(($main) => $main[0].textContent ?? '');
 
+const returnedCard = (cycle: string) => {
+  cy.visit(`${list}?group=intersect&cycle=${cycle}`);
+  cy.location('search').should((search) => {
+    const scope = new URLSearchParams(search);
+    expect(scope.get('group')).to.equal('intersect');
+    expect(scope.get('cycle')).to.equal(cycle);
+  });
+  return cy
+    .contains('main [data-cycle-summary-grid] h3', 'Returned to treasury')
+    .closest('article');
+};
+
 describe('budget proposals on a deployed build (#390)', () => {
   it('C1, SEO: the bare list gains its group and cycle without a history entry, with a normalized canonical', () => {
     cy.visit('/en');
@@ -165,20 +177,30 @@ describe('budget proposals on a deployed build (#390)', () => {
     }
   });
 
-  it('C6: returned to treasury is a number, 0 included, never a stub or a bare dash', () => {
-    visitGroup('intersect');
-    cy.contains('main h3', 'Returned to treasury')
-      .parents('article')
-      .first()
-      .then(($card) => {
-        const text = $card[0].textContent ?? '';
-        observe('returnedToTreasury', text);
-        // Criterion 6: always a number, 0 included, never a stub or a dash.
-        expect(text).to.match(/₳\s?[\d,.]+/);
-        expect(text.replace('Returned to treasury', '').trim()).not.to.match(
-          /^[—–-]$/,
+  it('C6: Intersect 2025 shows the measured return and what was scanned', () => {
+    returnedCard('2025-cardano-budget')
+      .should(($card) => {
+        expect($card.text()).to.match(/₳\s*23,063,600\b/);
+        expect($card.text()).to.contain('2025 withdrawal-related transactions');
+        expect($card.find('[data-figure-state="not-imported"]')).to.have.length(
+          0,
         );
-      });
+      })
+      .then(($card) => observe('returnedToTreasury2025', $card.text()));
+  });
+
+  it('C6: Intersect 2026 explains why the shared donations are not a cycle amount', () => {
+    returnedCard('cardano-budget-2026')
+      .should(($card) => {
+        expect($card.find('[data-figure-state="not-imported"]')).to.have.length(
+          1,
+        );
+        expect($card.text()).to.contain(
+          'could not be attributed to this cycle',
+        );
+        expect($card.text()).not.to.match(/₳\s*\d/);
+      })
+      .then(($card) => observe('returnedToTreasury2026', $card.text()));
   });
 
   it('C15: a closed cycle without a stored snapshot shows no poll share or bar, and no stale warning', () => {
