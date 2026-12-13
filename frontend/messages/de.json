@@ -247,7 +247,9 @@
     "editLoading": "Profil wird geladen…",
     "editLoadError": "Dieses Profil konnte nicht geladen werden. Versuche es erneut.",
     "retry": "Erneut versuchen",
-    "chooseEditProfile": "Wähle im Kontomenü ein Profil zum Bearbeiten aus."
+    "chooseEditProfile": "Wähle im Kontomenü ein Profil zum Bearbeiten aus.",
+    "roleOnly": "Sie sind zum Abstimmen angemeldet. Melden Sie sich mit Ihrem Stake-Konto an, um die Kontofunktionen der Website zu nutzen.",
+    "signInSite": "Mit Stake-Konto anmelden"
   },
   "notificationMenu": {
     "title": "Benachrichtigungen",
@@ -3318,6 +3320,8 @@
       "withdrawalsSentence": "Im Zeitraum wurden {count} Auszahlungen über {amount} in Kraft gesetzt. Die laufende Summe seit Beginn der Governance beträgt {running}.",
       "requestedSentence": "Von den beantragten {requested} wurden {enacted} in Kraft gesetzt und {expired} liefen ohne Inkraftsetzung ab.",
       "limitSentence": "{withdrawn} des Limits von {limit} wurden abgehoben; {passed} der {epochs} Epochen des Limits sind vergangen.",
+      "keyDonationsObserved": "Erfasste Spenden (unvollständig)",
+      "donationsObservedSentence": "Es werden nur indexierte Spendentransaktionen angezeigt. Der Verlauf kann unvollständig sein; nicht zurückgegebene Einlagen sind nicht enthalten.",
       "donationsSentence": "Im Zeitraum wurden {amount} gespendet. Nicht zurückgegebene Einlagen sind enthalten und in den Transaktionszeilen gekennzeichnet.",
       "reservesSentence": "Die Reserven hielten am Ende von Epoche {epoch} {amount}.",
       "depositsSentence": "{amount} wurden am Ende von Epoche {epoch} als Einlagen gehalten. Einlagen werden an ihre Eigentümer zurückgegeben; sie sind kein Treasury-Geld.",
@@ -5106,6 +5110,20 @@
         "checking": "Es wird geprüft, ob die Aktionen noch offen sind…",
         "signing": "Warten auf deine Wallet…",
         "sending": "Signierte Transaktionen werden gesendet und auf Bestätigung geprüft…"
+      },
+      "back": "Zurück zur Einrichtung",
+      "done": "Fertig",
+      "chooseWallet": "Wallet auswählen",
+      "tracker": {
+        "title": "Stapeltransaktionen",
+        "witnesses": "Wallet-Signaturnachweise: {count, number} von {total, number}",
+        "confirmed": "Auf der Blockchain: {count, number} von {total, number}",
+        "votes": "{count, plural, one {# Stimme} other {# Stimmen}}",
+        "id": "Transaktions-ID",
+        "block": "Block-Hash",
+        "blockHeight": "Block Nr. {height, number}",
+        "explorer": "Blockchain-Explorer",
+        "open": "Transaktion im Explorer ansehen"
       }
     },
     "summary": "{live, plural, one {# laufende Aktion} other {# laufende Aktionen}} · {closing, number} enden in dieser Epoche · {open, number} noch nicht abgestimmt · {changed, number} seit deiner Abstimmung geändert",
@@ -5526,6 +5544,30 @@
       "notCounted": "Nicht gezählt: {walletsWithoutDrep, number} Wallets ohne DRep-Delegation und {votingBodyAnswers, number} Antworten der Abstimmungsgremien.",
       "noSurvey": "Für diese Aktion ist noch keine Umfrage bereit.",
       "differs": "Deine Stimme weicht vom Netzwerk ab"
+    },
+    "read": {
+      "view": "Leseansicht",
+      "edit": "Abstimmen und signieren",
+      "caption": "Offene Aktionen, über die Ihr Stake-Pool abstimmen kann",
+      "closes": "Endet",
+      "signals": "Delegierende Ihres Pools",
+      "network": "Stimmungsbild im Netzwerk",
+      "committeeCaption": "Offene Aktionen, über die Ihre Ausschussrolle abstimmen kann",
+      "committeeSummary": "{eligible, number} von {total, number} offenen Aktionen sind für Ausschussmitglieder · {queued, number} auf Ihrem Stimmzettel · bei {voted, number} abgestimmt",
+      "committeeExcluded": "{count, plural, one {# weitere offene Aktion wird nicht angezeigt, weil Ausschussmitglieder darüber nicht abstimmen können.} other {# weitere offene Aktionen werden nicht angezeigt, weil Ausschussmitglieder darüber nicht abstimmen können.}}",
+      "security": "Sicherheitsparameter",
+      "unavailable": "Nicht verfügbar",
+      "delegators": "{count, plural, one {# delegierende Person} other {# delegierende Personen}}",
+      "stake": "{stake} beim Pool gestakt",
+      "eligible": "Aktionen, über die Sie abstimmen können ({count, number})",
+      "inBallot": "Auf Ihrem Stimmzettel ({count, number})",
+      "voted": "Abgestimmt ({count, number})",
+      "latest": "Endet am spätesten",
+      "summary": "{eligible, number} von {total, number} offenen Aktionen sind für Stake-Pools · {queued, number} auf Ihrem Stimmzettel · bei {voted, number} abgestimmt",
+      "audience": "Die Rückmeldungen stammen von Delegierenden des Pools, die auch an einen DRep delegieren.",
+      "empty": "Keine Aktionen entsprechen diesem Filter.",
+      "excluded": "{count, plural, one {# weitere offene Aktion wird nicht angezeigt, weil Stake-Pools darüber nicht abstimmen können.} other {# weitere offene Aktionen werden nicht angezeigt, weil Stake-Pools darüber nicht abstimmen können.}}",
+      "allLive": "Alle offenen Aktionen ansehen"
     }
   },
   "entityTies": {

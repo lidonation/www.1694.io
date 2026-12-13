@@ -10,6 +10,11 @@ it('renders stored notes and responses as safe source, with h4-h6 headings and n
   const unsafe = `<script>window.__notesXss = true</script>\n\n<img src="${outside}" onerror="window.__notesXss = true">\n\n<iframe src="${outside}"></iframe>\n\n[unsafe](javascript:alert(1))`;
   const noteSource = `# Published decision\n\n## Record\n\n### Evidence\n\n[Reference](${reference})\n\n![outside](${outside})\n\n${unsafe}`;
   const responseSource = `# A response\n\n## Detail\n\n### More\n\n**Agreed.**\n\n![restricted](${legacy})\n\n${unsafe}`;
+  cy.intercept('GET', '**/dreps/*/voter', {
+    view: drep,
+    drep_id: 7,
+    drep_name: 'Ada Lovelace',
+  });
   cy.intercept('GET', outside, { statusCode: 404 }).as('outsideImage');
   cy.intercept('GET', legacy, { statusCode: 404 }).as('restrictedImage');
   cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });

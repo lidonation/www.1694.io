@@ -247,7 +247,9 @@
     "editLoading": "Inapakia wasifu huu…",
     "editLoadError": "Hatukuweza kupakia wasifu huu. Jaribu tena.",
     "retry": "Jaribu tena",
-    "chooseEditProfile": "Chagua wasifu wa kuhariri kwenye menyu ya akaunti yako."
+    "chooseEditProfile": "Chagua wasifu wa kuhariri kwenye menyu ya akaunti yako.",
+    "roleOnly": "Umeingia kwa ajili ya kupiga kura. Ingia kwa akaunti yako ya staking ili kutumia vipengele vya akaunti ya tovuti.",
+    "signInSite": "Ingia kwa akaunti ya staking"
   },
   "notificationMenu": {
     "title": "Arifa",
@@ -3318,6 +3320,8 @@
       "withdrawalsSentence": "Katika kipindi, uondoaji {count} ulitekelezwa kwa {amount}. Jumla inayoendelea tangu utawala uanze ni {running}.",
       "requestedSentence": "Kati ya {requested} zilizoombwa, {enacted} zilitekelezwa na {expired} ziliisha muda bila kutekelezwa.",
       "limitSentence": "{withdrawn} kati ya kikomo cha {limit} zimeondolewa; epoch {passed} kati ya epoch {epochs} za kikomo zimepita.",
+      "keyDonationsObserved": "Michango iliyorekodiwa (sehemu)",
+      "donationsObservedSentence": "Miamala ya michango iliyowekwa kwenye faharasa pekee ndiyo inayoonyeshwa. Historia huenda haijakamilika, na amana ambazo hazikurejeshwa hazijajumuishwa.",
       "donationsSentence": "{amount} zilichangwa katika kipindi. Amana zisizorudishwa zimejumuishwa na kuainishwa katika safu za miamala.",
       "reservesSentence": "Akiba ilikuwa na {amount} mwishoni mwa epoch {epoch}.",
       "depositsSentence": "{amount} zilishikiliwa kama amana mwishoni mwa epoch {epoch}. Amana hurudishwa kwa wamiliki wake; si pesa za hazina.",
@@ -5106,6 +5110,20 @@
         "checking": "Inakagua kama hatua bado ziko wazi…",
         "signing": "Inasubiri pochi yako…",
         "sending": "Inatuma miamala iliyosainiwa na kukagua uthibitisho…"
+      },
+      "back": "Rudi kwenye usanidi",
+      "done": "Imekamilika",
+      "chooseWallet": "Chagua pochi",
+      "tracker": {
+        "title": "Miamala ya kundi",
+        "witnesses": "Uthibitisho wa saini za pochi: {count, number} kati ya {total, number}",
+        "confirmed": "Kwenye mnyororo: {count, number} kati ya {total, number}",
+        "votes": "{count, plural, one {Kura #} other {Kura #}}",
+        "id": "Kitambulisho cha muamala",
+        "block": "Hashi ya bloku",
+        "blockHeight": "Bloku nambari {height, number}",
+        "explorer": "Kivinjari cha bloku",
+        "open": "Tazama muamala kwenye kivinjari"
       }
     },
     "summary": "{live, plural, one {Hatua # inayoendelea} other {Hatua # zinazoendelea}} · {closing, number} zinafungwa katika epoki hii · {open, number} bado hujapiga kura · {changed, number} zimebadilika tangu ulipopiga kura",
@@ -5526,6 +5544,30 @@
       "notCounted": "Hazijahesabiwa: pochi {walletsWithoutDrep, number} bila ukabidhi kwa DRep na majibu {votingBodyAnswers, number} ya vyombo vya kupiga kura.",
       "noSurvey": "Hakuna utafiti ulio tayari kwa hatua hii bado.",
       "differs": "Kura yako inatofautiana na maoni ya mtandao"
+    },
+    "read": {
+      "view": "Mwonekano wa kusoma",
+      "edit": "Piga kura na utie saini",
+      "caption": "Hatua zilizo wazi ambazo kikundi chako cha staking kinaweza kupigia kura",
+      "closes": "Inafungwa",
+      "signals": "Waliokabidhi kwa kikundi chako",
+      "network": "Maoni ya mtandao",
+      "committeeCaption": "Hatua zilizo wazi ambazo jukumu lako la kamati linaweza kupigia kura",
+      "committeeSummary": "Hatua {eligible, number} kati ya {total, number} zilizo wazi ni za wajumbe wa kamati · {queued, number} katika kura zako · {voted, number} zimepigiwa kura",
+      "committeeExcluded": "{count, plural, one {Hatua nyingine # iliyo wazi haijaorodheshwa kwa sababu wajumbe wa kamati hawawezi kuipigia kura.} other {Hatua nyingine # zilizo wazi hazijaorodheshwa kwa sababu wajumbe wa kamati hawawezi kuzipigia kura.}}",
+      "security": "Kigezo cha usalama",
+      "unavailable": "Haipatikani",
+      "delegators": "{count, plural, one {Mkabidhi #} other {Wakabidhi #}}",
+      "stake": "{stake} zimewekwa kwenye staking katika kikundi",
+      "eligible": "Hatua unazoweza kupigia kura ({count, number})",
+      "inBallot": "Katika kura zako ({count, number})",
+      "voted": "Zimepigiwa kura ({count, number})",
+      "latest": "Zinazofungwa mwisho",
+      "summary": "Hatua {eligible, number} kati ya {total, number} zilizo wazi ni za vikundi vya staking · {queued, number} katika kura zako · {voted, number} zimepigiwa kura",
+      "audience": "Maoni yanahesabiwa kutoka kwa waliokabidhi kwa kikundi ambao pia wamekabidhi kwa DRep.",
+      "empty": "Hakuna hatua zinazolingana na kichujio hiki.",
+      "excluded": "{count, plural, one {Hatua nyingine # iliyo wazi haijaorodheshwa kwa sababu vikundi vya staking haviwezi kuipigia kura.} other {Hatua nyingine # zilizo wazi hazijaorodheshwa kwa sababu vikundi vya staking haviwezi kuzipigia kura.}}",
+      "allLive": "Tazama hatua zote zilizo wazi"
     }
   },
   "entityTies": {

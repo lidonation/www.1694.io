@@ -1,10 +1,40 @@
 const root = '[data-global-notes]';
+const notesApi = () =>
+  Cypress.expose('globalNotesApi')
+    ? `${Cypress.expose('globalNotesApi')}/api`
+    : Cypress.expose('backendUrl');
 describe('Global Notes URL lifecycle', () => {
-  beforeEach(() =>
-    cy.request(`${Cypress.expose('globalNotesApi')}/__fixture?mode=public`),
-  );
+  beforeEach(() => {
+    const api = notesApi();
+    cy.intercept('GET', `${api}/notes/all*`, (req) => req.continue());
+    cy.intercept('GET', `${api}/notes/*/single*`, (req) => req.continue());
+    cy.intercept('GET', `${api}/notes/drep/7*`, (req) => req.continue());
+    cy.intercept('GET', `${api}/dreps/*/voter`, {
+      view: 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w',
+      drep_id: 7,
+      drep_name: 'Ada Lovelace',
+      type: 'drep',
+      active: true,
+    });
+    cy.intercept('GET', `${api}/dreps/*/metadata`, {});
+    cy.intercept('GET', `${api}/dreps/*/governance-participation`, {
+      statusCode: 503,
+      body: {},
+    });
+    cy.intercept('GET', `${api}/comments/*/note*`, {
+      comments: [],
+      total: 0,
+      nextOffset: null,
+    });
+    cy.intercept('GET', `${api}/reactions/*/note`, []);
+    cy.request(
+      `${Cypress.expose('globalNotesApi') || Cypress.expose('backendUrl')}/__global-notes-fixture?mode=public`,
+    );
+  });
   it('loads ten older cards once, replaces history, focuses and announces, then restores after detail and Back', () => {
-    cy.intercept('GET', '**/api/notes/all?page=2').as('pageRead');
+    cy.intercept('GET', `${notesApi()}/notes/all?page=2`, (req) => {
+      req.continue();
+    }).as('pageRead');
     cy.visit('/en/dreps/notes?network=preview');
     cy.get(`${root} article`).should('have.length', 10);
     cy.window().then((win) => {

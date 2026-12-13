@@ -247,7 +247,9 @@
     "editLoading": "Đang tải hồ sơ này…",
     "editLoadError": "Không thể tải hồ sơ này. Hãy thử lại.",
     "retry": "Thử lại",
-    "chooseEditProfile": "Chọn hồ sơ cần chỉnh sửa trong menu tài khoản của bạn."
+    "chooseEditProfile": "Chọn hồ sơ cần chỉnh sửa trong menu tài khoản của bạn.",
+    "roleOnly": "Bạn đã đăng nhập để bỏ phiếu. Đăng nhập bằng tài khoản cổ phần để sử dụng các tính năng tài khoản trên trang web.",
+    "signInSite": "Đăng nhập bằng tài khoản cổ phần"
   },
   "notificationMenu": {
     "title": "Thông báo",
@@ -3318,6 +3320,8 @@
       "withdrawalsSentence": "Trong giai đoạn này, {count} khoản rút được ban hành với tổng {amount}. Tổng lũy kế từ khi quản trị bắt đầu là {running}.",
       "requestedSentence": "Trong {requested} được yêu cầu, {enacted} đã ban hành và {expired} hết hạn mà không được ban hành.",
       "limitSentence": "Đã rút {withdrawn} trên giới hạn {limit}; {passed} trong {epochs} epoch của giới hạn đã trôi qua.",
+      "keyDonationsObserved": "Khoản quyên góp đã ghi nhận (chưa đầy đủ)",
+      "donationsObservedSentence": "Chỉ hiển thị các giao dịch quyên góp đã được lập chỉ mục. Lịch sử có thể chưa đầy đủ và không bao gồm các khoản đặt cọc không được hoàn trả.",
       "donationsSentence": "Có {amount} được quyên góp trong giai đoạn này. Tiền đặt cọc không được hoàn trả được tính vào và ghi rõ trong các dòng giao dịch.",
       "reservesSentence": "Dự trữ giữ {amount} vào cuối epoch {epoch}.",
       "depositsSentence": "{amount} đang được giữ làm tiền đặt cọc vào cuối epoch {epoch}. Tiền đặt cọc được trả lại cho chủ sở hữu; đó không phải tiền ngân quỹ.",
@@ -5106,6 +5110,20 @@
         "checking": "Đang kiểm tra các hành động còn mở để bỏ phiếu hay không…",
         "signing": "Đang chờ ví của bạn…",
         "sending": "Đang gửi giao dịch đã ký và kiểm tra xác nhận…"
+      },
+      "back": "Quay lại thiết lập",
+      "done": "Hoàn tất",
+      "chooseWallet": "Chọn ví",
+      "tracker": {
+        "title": "Các giao dịch trong lô",
+        "witnesses": "Chứng thực chữ ký ví: {count, number} trên {total, number}",
+        "confirmed": "Trên chuỗi: {count, number} trên {total, number}",
+        "votes": "{count, plural, other {# phiếu}}",
+        "id": "Mã giao dịch",
+        "block": "Mã băm khối",
+        "blockHeight": "Khối số {height, number}",
+        "explorer": "Trình khám phá khối",
+        "open": "Xem giao dịch trên trình khám phá"
       }
     },
     "summary": "{live, number} hành động đang diễn ra · {closing, number} kết thúc trong kỷ nguyên này · {open, number} chưa bỏ phiếu · {changed, number} đã thay đổi kể từ khi bạn bỏ phiếu",
@@ -5526,6 +5544,30 @@
       "notCounted": "Không được tính: {walletsWithoutDrep, number} ví chưa ủy quyền cho DRep và {votingBodyAnswers, number} câu trả lời của các cơ quan bỏ phiếu.",
       "noSurvey": "Chưa có khảo sát cho hành động này.",
       "differs": "Phiếu bầu của bạn khác với ý kiến toàn mạng"
+    },
+    "read": {
+      "view": "Chế độ đọc",
+      "edit": "Bỏ phiếu và ký",
+      "caption": "Các hành động đang mở mà nhóm cổ phần của bạn có thể bỏ phiếu",
+      "closes": "Kết thúc",
+      "signals": "Người ủy quyền cho nhóm của bạn",
+      "network": "Ý kiến của mạng lưới",
+      "committeeCaption": "Các hành động đang mở mà vai trò ủy ban của bạn có thể bỏ phiếu",
+      "committeeSummary": "{eligible, number} trên {total, number} hành động đang mở dành cho thành viên ủy ban · {queued, number} trong phiếu bầu · đã bỏ phiếu cho {voted, number}",
+      "committeeExcluded": "{count, plural, other {# hành động đang mở khác không được liệt kê vì thành viên ủy ban không thể bỏ phiếu cho các hành động đó.}}",
+      "security": "Tham số bảo mật",
+      "unavailable": "Không khả dụng",
+      "delegators": "{count, plural, other {# người ủy quyền}}",
+      "stake": "{stake} được đặt cổ phần trong nhóm",
+      "eligible": "Các hành động bạn có thể bỏ phiếu ({count, number})",
+      "inBallot": "Trong phiếu bầu của bạn ({count, number})",
+      "voted": "Đã bỏ phiếu ({count, number})",
+      "latest": "Kết thúc muộn nhất",
+      "summary": "{eligible, number} trên {total, number} hành động đang mở dành cho nhóm cổ phần · {queued, number} trong phiếu bầu · đã bỏ phiếu cho {voted, number}",
+      "audience": "Ý kiến được tính từ những người ủy quyền cho nhóm đồng thời ủy quyền cho một DRep.",
+      "empty": "Không có hành động nào khớp với bộ lọc này.",
+      "excluded": "{count, plural, other {# hành động đang mở khác không được liệt kê vì các nhóm cổ phần không thể bỏ phiếu cho các hành động đó.}}",
+      "allLive": "Xem tất cả hành động đang mở"
     }
   },
   "entityTies": {

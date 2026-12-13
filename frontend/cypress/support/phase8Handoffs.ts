@@ -27,7 +27,8 @@ export function checkHandoffs(document: Document, network: Network) {
       network === 'preview' &&
       document.location.pathname === '/en/learn/cip-1694' &&
       host === 'gov.tools' &&
-      url.pathname.startsWith('/governance_actions/') &&
+      (url.pathname.startsWith('/governance_actions/') ||
+        url.pathname.startsWith('/outcomes/governance_actions/')) &&
       anchor.closest(
         '[aria-labelledby="ongoing-workstreams"] [aria-label^="Sources for "]',
       ) &&

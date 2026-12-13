@@ -1,3 +1,5 @@
+import { timelineFiguresFixture } from '../../../src/tests/fixtures/timeline';
+
 describe('DRep nav opens the list, list links back to overview (issue 232)', () => {
   it('routes the desktop DReps nav entry to the list page', () => {
     cy.viewport(1280, 900);
@@ -91,6 +93,19 @@ for (const width of [375, 1280, 1536]) {
       metadata: {
         json_metadata: { body: { givenName: 'Acceptance profile' } },
       },
+    });
+    cy.intercept('GET', '**/dreps/*/activity?*', {
+      items: [],
+      nextCursor: null,
+      prevCursor: null,
+      relocated: false,
+      count: 0,
+      updatedGroups: [],
+      headCursor: null,
+    });
+    cy.intercept('GET', '**/dreps/*/activity/figures', (request) => {
+      const canonicalDrepId = new URL(request.url).pathname.split('/')[2];
+      request.reply({ ...timelineFiguresFixture, canonicalDrepId });
     });
     cy.intercept('GET', '**/dreps/*/governance-participation', {
       participation: 0,

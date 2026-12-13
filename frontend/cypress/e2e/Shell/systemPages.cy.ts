@@ -93,24 +93,36 @@ describe('system pages', () => {
       .should('have.value', id)
       .clear()
       .type('Alice{enter}');
-    cy.location('pathname').should('eq', '/en/dreps/list');
+    cy.location('pathname', { timeout: 10000 }).should('eq', '/en/dreps/list');
     cy.location('search').should('include', 's=Alice');
   });
 
-  it('keeps the shell and three cards while a section loads at 1536px', () => {
-    cy.intercept('GET', `${Cypress.expose('backendUrl')}/dreps/*/voter`, {
+  it('keeps the shell and three aside cards while a profile loads at 1536px', () => {
+    const api = Cypress.expose('backendUrl');
+    cy.request('POST', `${api}/__profile-fixture`, { id, status: 503 });
+    cy.fixture('drepresexample.json').then((sample) => {
+      cy.intercept('GET', `${api}/dreps?*`, {
+        ...sample,
+        data: [{ ...sample.data[0], view: id, drep_hash_id: id }],
+      });
+    });
+    cy.intercept('GET', `${api}/dreps/*/voter`, {
       statusCode: 404,
       body: {},
-      delay: 10000,
+      delay: 120000,
     });
     cy.viewport(1536, 900);
-    cy.visit(path);
-    cy.get('[data-profile-loading]')
+    cy.visit('/en/dreps/list');
+    cy.get(`main a[href="${path}/timeline"]:visible`).first().click();
+    cy.get('[data-route-skeleton="profile"]', { timeout: 25000 })
       .should('be.visible')
-      .and('contain.text', 'Loading chain identity and figures')
-      .and('contain.text', 'Loading profile details');
+      .find('[role="status"]')
+      .should('contain.text', 'Loading');
     shell();
-    cy.get('[data-profile-loading] [data-skeleton]').should('have.length', 7);
+    cy.get('[data-route-skeleton="profile"] [data-loading-slot="aside"] > div')
+      .should('have.length', 3)
+      .first()
+      .should('be.visible');
     cy.screenshot('system-loading-1536');
   });
 

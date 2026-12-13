@@ -27,6 +27,21 @@ describe('mobile menu #258', () => {
   beforeEach(() => {
     cy.intercept('GET', 'https://raw.githubusercontent.com/**', '# CIP-1694');
     cy.intercept('GET', 'https://api.github.com/**', []);
+    cy.intercept('GET', '**/funding-groups', {
+      fixture: 'funding-groups.json',
+    });
+    cy.intercept(
+      { method: 'GET', pathname: '/actions-proposals' },
+      {
+        fixture: 'cycle-proposal-list.json',
+      },
+    );
+    cy.intercept('GET', '**/actions-proposals/freshness?*', {
+      stale: false,
+    });
+    cy.intercept('GET', '**/analytics/treasury*', {
+      fixture: 'treasury-analytics.json',
+    });
   });
 
   for (const width of [375, 768]) {
@@ -42,7 +57,7 @@ describe('mobile menu #258', () => {
           cy.get(menu).contains('button', 'Proposals').click();
         }
         cy.get(`${menu} nav a[href="/en${path}"]`).scrollIntoView().click();
-        cy.location('pathname').should('eq', `/en${path}`);
+        cy.location('pathname', { timeout: 10000 }).should('eq', `/en${path}`);
         cy.get(menu).should('not.exist');
       }
     });

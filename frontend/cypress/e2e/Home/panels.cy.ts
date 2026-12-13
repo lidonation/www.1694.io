@@ -11,7 +11,7 @@ const actionId = (i: number) =>
 const backend = () => Cypress.expose('backendUrl') as string;
 const longName =
   'Cardano Governance Research Collective of East Africa and the Swahili-speaking community '.repeat(
-    3,
+    5,
   );
 function page(): ActivityPage {
   const kinds = [
@@ -132,35 +132,43 @@ for (const width of [375, 768, 1280, 1536]) {
         if (width === 768 || width === 1280)
           expect(Math.abs(a.top - b.top)).to.be.lessThan(2);
         else expect(b.top).to.be.greaterThan(a.bottom);
-        const name = doc.querySelectorAll<HTMLElement>(
-          '.home-activity-profile',
-        )[4];
+        const name = doc.querySelector<HTMLElement>(
+          '[data-home-activity] [data-entry-id="vote:4"] a[href*="/dreps/"] > .line-clamp-2',
+        )!;
         expect(name.clientHeight).to.be.at.most(
           parseFloat(getComputedStyle(name).lineHeight) * 2 + 1,
         );
         expect(name.scrollHeight).to.be.greaterThan(name.clientHeight);
       });
 
-      cy.assertHeadingHierarchy();
+      // Timeline entry titles are the h4s beneath their epoch's h3.
+      cy.assertHeadingHierarchy(true);
+      cy.get('main h4, main h5, main h6').should(($headings) => {
+        expect($headings).to.have.length(7);
+        for (const heading of $headings) {
+          expect(heading.tagName).to.equal('H4');
+          expect(heading.closest('[data-home-activity] [data-entry-id]')).not.to
+            .be.null;
+        }
+      });
     });
   }
 }
-it('opens the DRep from the row hit area, without hijacking its separate GovTool link', () => {
+it('keeps the DRep and governance action links distinct in each Timeline entry', () => {
   feed();
   visit();
-  cy.get('.home-activity-row')
-    .first()
-    .find('a:not(.home-activity-profile)')
-    .should('have.attr', 'target', '_blank')
-    .should('have.attr', 'href')
-    .and('include', `/governance_actions/${actionId(0)}`);
-  cy.intercept('GET', `${backend()}/dreps/**`, {
-    drep_id: 1,
-    drep_voter_id: 'drep1test0',
-    drep_name: 'DRep 0',
+  cy.get('[data-home-activity] [data-entry-id="vote:0"]').within(() => {
+    cy.contains('Governance action 0').should('be.visible');
+    cy.get('a[href*="cardano-governance-actions"]').should(
+      'have.attr',
+      'href',
+      `/en/cardano-governance-actions/${actionId(0)}`,
+    );
+    cy.get('a[href="/en/dreps/drep1test0/timeline"]')
+      .should('be.visible')
+      .click();
   });
-  cy.get('.home-activity-row').first().click(10, 10);
-  cy.location('pathname').should('eq', '/en/dreps/drep1test0');
+  cy.location('pathname').should('eq', '/en/dreps/drep1test0/timeline');
 });
 it('links to Pulse and keeps keyboard order across the 1536px columns', () => {
   feed();
@@ -170,7 +178,13 @@ it('links to Pulse and keeps keyboard order across the 1536px columns', () => {
   cy.contains('[data-home-band] a', 'Claim your profile').focus();
   cy.focused().should('contain.text', 'Claim your profile');
   cy.press(Cypress.Keyboard.Keys.TAB);
-  cy.focused().should('have.class', 'home-activity-profile');
+  cy.focused().should(($focused) => {
+    expect(
+      $focused[0].closest('[data-entry-id]')?.getAttribute('data-entry-id'),
+    ).to.equal('vote:0');
+  });
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  cy.focused().should('have.attr', 'href', '/en/dreps/drep1test0/timeline');
   cy.get('[data-home-activity] a').last().focus();
   cy.press(Cypress.Keyboard.Keys.TAB);
   cy.focused().should('have.attr', 'href', '/en/dreps');
@@ -183,19 +197,25 @@ it('links to Pulse and keeps keyboard order across the 1536px columns', () => {
   cy.get('[data-home-activity] a').last().click();
   cy.location('pathname').should('eq', '/en/cardano-governance-pulse');
 });
-it('keeps Learn and Take part usable while activity is loading', () => {
-  cy.intercept('GET', `${backend()}/misc/activity?*`, {
-    delay: 1500,
-    body: page(),
+it('keeps Learn and Take part usable while the activity request is pending', () => {
+  let release!: () => void;
+  let requested = false;
+  const pending = new Cypress.Promise<void>((resolve) => {
+    release = resolve;
+  });
+  cy.intercept('GET', `${backend()}/misc/activity?*`, (request) => {
+    requested = true;
+    return pending.then(() => request.reply(page()));
   }).as('activity');
   cy.visit('/en');
-  cy.contains('Loading recent activity').should('be.visible');
-  cy.get('[data-activity-skeleton]').should('have.length', 7);
+  cy.get('[data-home-activity]').should(() => expect(requested).to.equal(true));
+  cy.get('[data-home-activity] [data-entry-id]').should('not.exist');
   cy.get('[data-home-learn]').should('contain.text', 'About DReps');
   cy.get('[data-home-take-part] a[href="/en/voting-center"]').should(
     'contain.text',
     'Open the Voting Center',
   );
+  cy.then(() => release());
   cy.wait('@activity');
   cy.get('[data-home-activity] [data-entry-id]').should('have.length', 7);
 });
@@ -208,8 +228,12 @@ it('recovers activity in place after an error and represents an empty feed', () 
   cy.contains('We could not load recent activity', { timeout: 20000 }).should(
     'be.visible',
   );
+  cy.get('[data-home-activity]')
+    .contains('button', 'Try again', { timeout: 20000 })
+    .should('be.enabled');
   feed({ items: [], count: 0 });
-  cy.contains('button', 'Try again').click();
+  cy.get('[data-home-activity]').contains('button', 'Try again').click();
+  cy.wait('@activity');
   cy.contains('No recent activity').should('be.visible');
   cy.get('[data-home-learn]').should('contain.text', 'CIP-1694');
   cy.get('[data-home-activity] a').should('contain.text', 'See all activity');

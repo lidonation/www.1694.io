@@ -1,3 +1,6 @@
+import { createEntityEditFixture } from "../frontend/scripts/entity-edit-fixture.mjs";
+import { createGlobalNotesFixture } from "../frontend/scripts/global-notes-fixture.mjs";
+import { createNoteDeleteFixture } from "../frontend/scripts/note-delete-fixture.mjs";
 import { createMboDirectoryFixture } from "../frontend/scripts/mbo-directory-fixture.mjs";
 import { createEntitiesBrowserFixture } from "../frontend/scripts/entities-browser-fixture.mjs";
 import { createPulseBrowserFixture } from "../frontend/scripts/pulse-browser-fixture.mjs";
@@ -107,16 +110,24 @@ export async function startArchiveFixture(origin) {
   const actionVotes = JSON.parse(
     await readFile(new URL("../frontend/cypress/fixtures/governance-action-votes.json", import.meta.url), "utf8"),
   );
+  let actionPageState = { status: 200, stale: false, delay: 0 };
+  let actionListState = { status: 200, empty: false, stale: false, delay: 0 };
   const profileStatuses = new Map();
   let publicSeo = false;
   // Off by default: the other proposal specs stub the list in the browser.
   let proposalFrame = false;
   const pulse = createPulseBrowserFixture();
   const entities = createEntitiesBrowserFixture();
+  const entityEdit = createEntityEditFixture();
   const mboDirectory = createMboDirectoryFixture();
+  const globalNotes = createGlobalNotesFixture();
+  const noteDelete = createNoteDeleteFixture("drep1qyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqsz69txu6");
   const server = createServer(async (request, response) => {
+    if (globalNotes(request, response)) return;
+    if (noteDelete(request, response)) return;
     const path = new URL(request.url, url);
     if (await mboDirectory(request, response, path)) return;
+    if (await entityEdit(request, response, path)) return;
     if (await entities(request, response, path)) return;
     if (
       path.pathname === "/__pulse" ||
@@ -124,6 +135,53 @@ export async function startArchiveFixture(origin) {
       path.pathname.startsWith("/misc/activity/")
     ) {
       await pulse.handle(request, response);
+      return;
+    }
+    if (request.method === "POST" && path.pathname === "/__action-page-fixture") {
+      let raw = "";
+      for await (const chunk of request) {
+        raw += chunk;
+        if (raw.length > 4096) {
+          response.writeHead(413).end();
+          return;
+        }
+      }
+      try {
+        const next = { status: 200, stale: false, delay: 0, ...JSON.parse(raw) };
+        if (
+          ![200, 404, 500, 503].includes(next.status) ||
+          (next.stale !== null && typeof next.stale !== "boolean") ||
+          !Number.isInteger(next.delay) || next.delay < 0 || next.delay > 10000
+        ) throw new Error("Invalid action page fixture");
+        actionPageState = next;
+        response.writeHead(204).end();
+      } catch {
+        response.writeHead(400).end();
+      }
+      return;
+    }
+    if (request.method === "POST" && path.pathname === "/__action-list-fixture") {
+      let raw = "";
+      for await (const chunk of request) {
+        raw += chunk;
+        if (raw.length > 4096) {
+          response.writeHead(413).end();
+          return;
+        }
+      }
+      try {
+        const input = JSON.parse(raw);
+        const next = { status: 200, empty: false, stale: false, delay: 0, ...input };
+        if (
+          ![200, 503].includes(next.status) ||
+          typeof next.empty !== "boolean" || typeof next.stale !== "boolean" ||
+          !Number.isInteger(next.delay) || next.delay < 0 || next.delay > 10000
+        ) throw new Error("Invalid action list fixture");
+        actionListState = next;
+        response.writeHead(204).end();
+      } catch {
+        response.writeHead(400).end();
+      }
       return;
     }
     const decision = request.method === "GET" && decisionFixtureResponse(path.pathname);
@@ -204,11 +262,17 @@ export async function startArchiveFixture(origin) {
       return;
     }
     if (request.method === "GET" && path.pathname === "/governance-actions") {
+      const snapshot = { ...actionListState };
+      if (snapshot.delay) await new Promise((resolve) => setTimeout(resolve, snapshot.delay));
+      if (snapshot.status !== 200) {
+        response.writeHead(snapshot.status, { "Content-Type": "application/json" }).end("{}");
+        return;
+      }
       const page = Number(path.searchParams.get("page") || 1);
       const query = (path.searchParams.get("q") || "").toLowerCase();
       const type = path.searchParams.get("type");
       const status = path.searchParams.get("status");
-      const rows = actionList.data.filter((row) =>
+      const rows = (snapshot.empty ? [] : actionList.data).filter((row) =>
         (!query || [row.title, row.id, row.txHash].some((value) => value?.toLowerCase().includes(query))) &&
         (!type || row.type === type) && (!status || row.status === status),
       );
@@ -218,6 +282,8 @@ export async function startArchiveFixture(origin) {
         ...actionList, data: rows.slice((page - 1) * 10, page * 10),
         totalItems: rows.length, totalPages: Math.ceil(rows.length / 10),
         currentPage: page, itemsPerPage: 10,
+        stale: snapshot.stale, epoch: snapshot.stale ? 668 : 670,
+        updatedAt: "2026-11-20T00:00:00Z",
       }));
       return;
     }
@@ -278,6 +344,17 @@ export async function startArchiveFixture(origin) {
     }
     if (request.method === "GET" && path.pathname.startsWith("/governance-actions/")) {
       const id = path.pathname.slice("/governance-actions/".length);
+      if (id === actionFixture.record.id) {
+        const snapshot = { ...actionPageState };
+        if (snapshot.delay) await new Promise((resolve) => setTimeout(resolve, snapshot.delay));
+        response.writeHead(snapshot.status, { "Content-Type": "application/json" });
+        response.end(JSON.stringify(snapshot.status === 200 ? {
+          ...actionFixture.record,
+          stale: snapshot.stale,
+          epoch: snapshot.stale === false ? 670 : 668,
+        } : {}));
+        return;
+      }
       const cardRecord = cardRecords.get(id);
       if (cardRecord) {
         response.writeHead(200, { "Content-Type": "application/json" });
@@ -391,6 +468,10 @@ export async function startArchiveFixture(origin) {
                 active: true,
                 retired: false,
                 metadata: null,
+                // Synthetic note author shared by the locale browser fixture.
+                ...(id === "drep1qyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqsz69txu6"
+                  ? { drep_id: 7, drep_name: "Ada Lovelace" }
+                  : {}),
               },
         ),
       );

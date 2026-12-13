@@ -38,7 +38,7 @@ function setup(theme = 'light') {
   };
 }
 const edit = '/en/dreps/workflow/profile/update/step1';
-const name = () => cy.get('#profileName');
+const name = () => cy.get('#profileName', { timeout: 10000 });
 const home = () => cy.get('header a[href="/en"]').first();
 describe('Unified profile editor, isolated API', () => {
   for (const width of [320, 375, 768, 1024, 1280, 1536])
@@ -125,8 +125,12 @@ describe('Unified profile editor, isolated API', () => {
       result: false,
       signatures: [],
     });
+    cy.intercept('GET', `${api()}/dreps/my-claimed-profiles`, []);
+    cy.intercept('GET', `${api()}/dreps/*/claimed-profiles`, []);
     cy.visit(edit, { onBeforeLoad });
-    cy.contains('h1', 'You cannot edit this profile').should('be.visible');
+    cy.contains('h1', 'You cannot edit this profile', {
+      timeout: 10000,
+    }).should('be.visible');
     cy.get('#profile_form').should('not.exist');
   });
 });

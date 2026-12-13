@@ -12,6 +12,7 @@ import type { QueueAction } from '@/services/requests/votingCenter';
 import { useBallot } from './useBallot';
 import { BallotTransaction } from './BallotTransaction';
 import { DrepBatch } from './DrepBatch';
+import { BatchTransactions, useBatchProgress } from './BatchTransactions';
 import { useStickyAside } from '@/hooks/useStickyAside';
 import './ballot.css';
 
@@ -33,6 +34,7 @@ export function Ballot({
     enabled: false,
   });
   const ballot = useBallot(credential);
+  const progress = useBatchProgress(credential);
   const column = useStickyAside(queue);
   const votes = ballot.entries.filter((entry) => entry.inBallot);
   const input = votes.map(({ action, choice, rationale, includeSurvey }) => ({
@@ -178,15 +180,15 @@ export function Ballot({
       </>
     );
   };
-  const content = (
+  const content = (hideBallot = false) => (
     <div className="flex min-w-0 flex-col gap-4 wrap-anywhere">
-      {renderBody()}
       <DrepBatch
         credential={credential}
         actions={actions}
         ballotEntries={votes}
         disabled={!canSign}
       />
+      {!hideBallot && renderBody()}
       {renderNotices()}
       {ballot.saveError && (
         <p role="alert">
@@ -203,13 +205,23 @@ export function Ballot({
       {queue && (
         <aside
           ref={column}
-          aria-label={t('ballot.title')}
-          className="ballot-column border-border-subtle bg-surface-raised rounded-large flex-col gap-4 border p-5"
+          aria-label={
+            progress && !votes.length
+              ? t('batch.tracker.title')
+              : t('ballot.title')
+          }
+          className={`ballot-column border-border-subtle bg-surface-raised rounded-large flex-col gap-4 border p-5 ${progress ? 'ballot-tracker-visible' : ''}`}
         >
-          <h2 className="type-title-md">{t('ballot.title')}</h2>
-          {content}
+          {progress && <BatchTransactions progress={progress} />}
+          <div className="ballot-desktop-content flex flex-col gap-4">
+            {(!progress || votes.length > 0) && (
+              <h2 className="type-title-md">{t('ballot.title')}</h2>
+            )}
+            {content(!!progress && !votes.length)}
+          </div>
         </aside>
       )}
+      {!queue && progress && <BatchTransactions progress={progress} />}
       {!votes.length && (
         <div className="ballot-empty-notices">{renderNotices()}</div>
       )}
@@ -251,7 +263,7 @@ export function Ballot({
                 </Button>
               }
             >
-              {content}
+              {content()}
             </Modal>
           </div>
         </>

@@ -55,10 +55,13 @@ export class GatewayDelegationStake {
     period: EpochPeriod,
     chainEpoch: number,
   ): Promise<DelegationAnalytics['stakedAda'] | null> {
-    if (
-      this.config.get('CARDANO_NETWORK') !== 'preview' ||
-      this.config.get('PREVIEW_DELEGATION_STAKE_ENABLED') !== 'true'
-    )
+    const network = this.config.get<string>('CARDANO_NETWORK');
+    const enabled =
+      this.config.get<string>('DELEGATION_STAKE_ENABLED') ??
+      (network === 'preview'
+        ? this.config.get<string>('PREVIEW_DELEGATION_STAKE_ENABLED')
+        : undefined);
+    if (!['preview', 'mainnet'].includes(network ?? '') || enabled !== 'true')
       return null;
 
     const windows: number[] = [];

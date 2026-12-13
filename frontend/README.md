@@ -79,7 +79,15 @@ CYPRESS_INSTALL_BINARY=0 pnpm --dir frontend install --frozen-lockfile
 pnpm --dir frontend format
 pnpm --dir frontend lint
 pnpm --dir frontend typecheck
-pnpm --dir frontend test --maxWorkers=6
+pnpm --dir frontend test --maxWorkers=2
+```
+
+GitLab's required `test_frontend_unit` job runs three disjoint Vitest shards,
+with two workers per shard to stay within the runner CPU cap. It runs the
+same suite as the local command, without skipping any files:
+
+```sh
+pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"
 ```
 
 `test_frontend` runs these checks automatically on merge requests targeting

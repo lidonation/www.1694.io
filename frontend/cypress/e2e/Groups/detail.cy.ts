@@ -214,8 +214,15 @@ describe('MBOs & Groups group page (#531)', () => {
         )
         .invoke('text')
         .should('not.match', /\d/);
-      fundingProcess().contains('a', 'Explore Amaru').click();
-      cy.location('pathname').should('eq', `${groupsPath}/amaru`);
+      fundingProcess()
+        .contains('a', 'Explore Amaru')
+        .should('have.attr', 'href', `${groupsPath}/amaru`)
+        .click();
+      cy.location('pathname', { timeout: 10000 }).should(
+        'eq',
+        `${groupsPath}/amaru`,
+      );
+      cy.get('main h1').should('have.text', 'Amaru');
     });
   });
 

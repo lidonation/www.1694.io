@@ -10,7 +10,7 @@ printf 'CARDANO_API_URL=https://public.example/api/v0\nCARDANO_API_PROJECT_ID=ga
 printf 'CARDANO_API_URL=https://wrong.example/api/v0\nCARDANO_API_PROJECT_ID=wrong-key\n' > "$tmp/chart/queue_env"
 # Old file variables must not override the switch or leak it to the queue.
 for env_file in backend frontend global queue; do
-  printf 'TREASURY_DREP_TURNOUT_ENABLED=legacy\nPREVIEW_DELEGATION_STAKE_ENABLED=legacy\n' >> "$tmp/chart/${env_file}_env"
+  printf 'TREASURY_DREP_TURNOUT_ENABLED=legacy\nPREVIEW_DELEGATION_STAKE_ENABLED=legacy\nDELEGATION_STAKE_ENABLED=legacy\n' >> "$tmp/chart/${env_file}_env"
 done
 render() {
   helm template www-1694 "$tmp/chart" \
@@ -105,3 +105,28 @@ if render --set cardanoApi=null > "$tmp/out" 2>&1; then
 fi
 grep -F 'cardanoApi.network must be preview or mainnet' "$tmp/out" > /dev/null
 echo 'chart-cardano-api: preview/mainnet routing, key references, frontend isolation and turnout settings passed'
+
+# The shared switch works independently on both networks and overrides legacy Preview.
+for network in preview mainnet; do
+  for flag in true false; do
+    render --set cardanoApi.network="$network" --set analytics.previewDelegationStakeEnabled=true --set analytics.delegationStakeEnabled="$flag" > "$tmp/out"
+    document "$tmp/out" configmap.analytics.yaml | grep -Fx "  DELEGATION_STAKE_ENABLED: \"$flag\"" >/dev/null
+    test "$(grep -c '  DELEGATION_STAKE_ENABLED:' "$tmp/out")" -eq 1
+  done
+done
+render > "$tmp/out"
+! grep -q '^  DELEGATION_STAKE_ENABLED:' "$tmp/out"
+if render --set-string analytics.delegationStakeEnabled=true > "$tmp/out" 2>&1; then
+  echo 'Accepted non-boolean delegation stake setting' >&2; exit 1
+fi
+for network in preview mainnet; do
+  for flag in true false; do
+    render --set cardanoApi.network="$network" --set analytics.delegationCountEnabled="$flag" > "$tmp/out"
+    document "$tmp/out" configmap.analytics.yaml | grep -Fx "  DELEGATION_COUNT_ENABLED: \"$flag\"" >/dev/null
+    test "$(grep -c '  DELEGATION_COUNT_ENABLED:' "$tmp/out")" -eq 1
+  done
+done
+
+if render --set-string analytics.delegationCountEnabled=true > "$tmp/out" 2>&1; then
+  echo 'Accepted non-boolean delegation count setting' >&2; exit 1
+fi

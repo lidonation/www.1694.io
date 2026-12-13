@@ -8,7 +8,7 @@ import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { analyticsPeriod } from './analytics-period';
 import { GatewayDelegationStake } from './gateway-delegation-stake';
-import { DRepAnalyticsService } from './drep-analytics.service';
+import { GatewayDelegationCounts } from './gateway-delegation-counts';
 import {
   DELEGATION_SIZE_BANDS,
   type DelegationAnalytics,
@@ -56,7 +56,7 @@ export class DelegationAnalyticsService {
   private readonly logger = new Logger(DelegationAnalyticsService.name);
   constructor(
     private readonly chain: BlockfrostService,
-    private readonly dreps: DRepAnalyticsService,
+    private readonly counts: GatewayDelegationCounts,
     @Inject(GatewayDelegationStake)
     private readonly stake: GatewayDelegationStake,
   ) {}
@@ -83,8 +83,7 @@ export class DelegationAnalyticsService {
       });
     let delegators: DelegationAnalytics['delegators'] | null = null;
     try {
-      delegators = (await this.dreps.getDReps(period.from, period.to))
-        .delegatingAddresses;
+      delegators = await this.counts.read(period, chainEpoch);
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'unknown error';
       this.logger.warn(
@@ -98,7 +97,7 @@ export class DelegationAnalyticsService {
       stakedAda: (await stakedAda) ?? unavailable('stakedAda'),
       changes: unavailable('changes'),
       delegators: delegators ?? {
-        source: 'DRep delegator reconciliation',
+        source: 'Cardano gateway / delegation-count',
         status: 'unavailable',
         onRecordFromEpoch: null,
         latestEpoch: null,

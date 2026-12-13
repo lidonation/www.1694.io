@@ -34,21 +34,27 @@ function assertPreviewLinks() {
   });
 }
 
-function assertVoteDestinations() {
+function assertVoteDestinations(view: '1694' | 'govtool' | 'adastat') {
+  const externalHost =
+    view === 'govtool' ? govTool : view === 'adastat' ? adaStat : null;
   cy.get<HTMLAnchorElement>(
     `${record} #action-${action} [data-reference-links] a`,
-  )
-    .should('have.length', 2)
-    .should(($links) => {
-      expect(
-        Array.from($links, (link) => new URL(link.href).hostname),
-      ).to.deep.equal([govTool, adaStat]);
-      for (const link of $links) {
-        expect(link.target).to.equal('_blank');
-        expect(link.relList.contains('noopener')).to.equal(true);
-        expect(link.relList.contains('noreferrer')).to.equal(true);
-      }
-    });
+  ).should(($links) => {
+    const [internal, external] = Array.from($links);
+    expect($links).to.have.length(externalHost ? 2 : 1);
+    expect(new URL(internal.href).origin).to.equal(
+      internal.ownerDocument.location.origin,
+    );
+    expect(new URL(internal.href).pathname).to.equal(
+      `/en/cardano-governance-actions/${action}`,
+    );
+    if (externalHost) {
+      expect(new URL(external.href).hostname).to.equal(externalHost);
+      expect(external.target).to.equal('_blank');
+      expect(external.relList.contains('noopener')).to.equal(true);
+      expect(external.relList.contains('noreferrer')).to.equal(true);
+    }
+  });
 }
 
 it('reports a rendered link on the opposite network in either direction', () => {
@@ -69,7 +75,14 @@ it('reports a rendered link on the opposite network in either direction', () => 
 });
 
 it('follows a public Timeline reference to the linked vote on page two and its GovTool destination', () => {
-  cy.visit(timeline);
+  cy.visit(timeline, {
+    onBeforeLoad(win) {
+      win.localStorage.setItem(
+        '1694.preferences',
+        JSON.stringify({ v: 1, governanceActionView: 'govtool' }),
+      );
+    },
+  });
   cy.get(feed)
     .contains('a', /^Rationale and tally$/)
     .first()
@@ -84,7 +97,7 @@ it('follows a public Timeline reference to the linked vote on page two and its G
   cy.get(`${record} #action-${action}`)
     .should('be.focused')
     .and('contain.text', 'Show less');
-  assertVoteDestinations();
+  assertVoteDestinations('govtool');
   cy.get(`${record} #action-${action} a[href^="https://${govTool}/"]`)
     .should('have.attr', 'aria-label')
     .and('match', /GovTool.*new tab/i);
@@ -101,7 +114,7 @@ it('keeps Preview handoffs on Preview across rendered pages and all saved action
     .contains('a', /^Rationale and tally$/)
     .should('exist');
   assertPreviewLinks();
-  for (const governanceActionView of ['1694', 'govtool', 'adastat']) {
+  for (const governanceActionView of ['1694', 'govtool', 'adastat'] as const) {
     cy.visit(`${votes}?action=${action}`, {
       onBeforeLoad(win) {
         win.localStorage.setItem(
@@ -110,7 +123,7 @@ it('keeps Preview handoffs on Preview across rendered pages and all saved action
         );
       },
     });
-    assertVoteDestinations();
+    assertVoteDestinations(governanceActionView);
     assertPreviewLinks();
   }
 });

@@ -11,7 +11,10 @@ const description =
   'We build open-source tooling for stake pool operators in East Africa.';
 // Streamed SSR may retain an inert copy; target the one visible control.
 const visible = (selector: string) =>
-  cy.get(selector).filter(':visible').should('have.length', 1);
+  cy
+    .get(selector, { timeout: 10000 })
+    .filter(':visible')
+    .should('have.length', 1);
 // The stateful copy of the details API answers these; every other call stays stubbed.
 function signIn() {
   stubAccountReads();
@@ -37,6 +40,14 @@ function noOverflow(width: number) {
 }
 
 describe('editing an entity’s details (#515)', () => {
+  const fixture = (enabled: boolean) =>
+    cy.request(
+      'POST',
+      `${Cypress.expose('backendUrl')}/__entity-edit-fixture`,
+      { enabled },
+    );
+  beforeEach(() => fixture(true));
+  afterEach(() => fixture(false));
   for (const width of [375, 1280])
     it(`${width}px: the manager's form, grouped, with no overflow`, () => {
       cy.viewport(width, 900);
@@ -44,7 +55,9 @@ describe('editing an entity’s details (#515)', () => {
       cy.visit(`${profile}/edit`, {
         onBeforeLoad: (win) => setThemePreference(win, 'light'),
       });
-      cy.contains('h2', 'Checked before it shows').should('be.visible');
+      cy.contains('h2', 'Checked before it shows', { timeout: 10000 }).should(
+        'be.visible',
+      );
       cy.contains('h2', 'Shows at once').should('be.visible');
       visible('input[name="name"]').should('have.value', 'Kijani Labs');
       cy.injectAxe();

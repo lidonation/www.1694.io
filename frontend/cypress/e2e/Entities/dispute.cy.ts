@@ -21,6 +21,27 @@ function noOverflow(width: number) {
   );
 }
 
+function publicProfileText() {
+  return cy
+    .get('[data-entity-state="found"]:visible')
+    .should('have.length', 1)
+    .then(([$profile]) => {
+      const clone = $profile.cloneNode(true) as HTMLElement;
+      // Responsive placement of these sections can change during hydration.
+      const sections = [...clone.querySelectorAll('[data-entity-section]')]
+        .map((section) => {
+          const block = [
+            section.getAttribute('data-entity-section'),
+            section.textContent,
+          ];
+          section.remove();
+          return block;
+        })
+        .sort(([a], [b]) => (a ?? '').localeCompare(b ?? ''));
+      return { sections, other: clone.textContent };
+    });
+}
+
 describe('raising an entity dispute (#513)', () => {
   for (const width of [375, 1280])
     for (const theme of ['light', 'dark']) {
@@ -35,14 +56,7 @@ describe('raising an entity dispute (#513)', () => {
           },
         });
         cy.get('html').should('have.attr', 'data-theme', theme);
-        let before: string;
-        cy.get('[data-entity-state="found"]')
-          .filter(':visible')
-          .should('have.length', 1)
-          .invoke('text')
-          .then((text) => {
-            before = text;
-          });
+        publicProfileText().as('before');
         cy.get('[data-entity-section="dispute"]')
           .contains('a', 'Raise a dispute')
           .click();
@@ -73,6 +87,7 @@ describe('raising an entity dispute (#513)', () => {
             subject: 'wrong_detail',
             text: 'Compare the public source.',
             email: 'person@example.org',
+            locale: 'en',
           });
           request.reply({ statusCode: 201, body: { reference }, delay: 500 });
         }).as('send');
@@ -93,11 +108,11 @@ describe('raising an entity dispute (#513)', () => {
           capture: 'viewport',
         });
         cy.contains('a', 'Back to the profile').click();
-        cy.get('[data-entity-state="found"]')
-          .filter(':visible')
-          .should('have.length', 1)
-          .invoke('text')
-          .then((after) => expect(after).to.equal(before));
+        cy.get('@before').then((before) => {
+          publicProfileText().then((after) =>
+            expect(after).to.deep.equal(before),
+          );
+        });
       });
     }
   it('failed and rate-limited sends keep inputs; the retry is explicit', () => {

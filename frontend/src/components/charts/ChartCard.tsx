@@ -300,9 +300,9 @@ export function ChartCard(props: ChartCardProps) {
       }
     >
       {props.embedded ? (
-        <h4 id={`${id}-title`} className="type-label">
+        <p id={`${id}-title`} className="type-label">
           {title}
-        </h4>
+        </p>
       ) : (
         <>
           <div className="flex min-h-11 items-center justify-between gap-4">
@@ -345,7 +345,7 @@ export function ChartCard(props: ChartCardProps) {
         </>
       )}
       {props.plotLabel ? (
-        <h4 className="type-label mt-3">{props.plotLabel}</h4>
+        <p className="type-label mt-3">{props.plotLabel}</p>
       ) : null}
       {props.beforeChart}
       <div

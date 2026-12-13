@@ -42,6 +42,11 @@ export interface DRepAnalytics {
   registeredDReps: AnalyticsSeries<CountPoint>;
   delegatingAddresses: AnalyticsSeries<CountPoint>;
   turnout: AnalyticsSeries<ActionTurnoutPoint> & {
-    rollingAverage: EpochPoint<DRepTurnout>[];
+    rollingAverage: EpochPoint<
+      Pick<
+        DRepTurnout,
+        'percentage' | 'actionCount' | 'windowEpochs' | 'denominator'
+      >
+    >[];
   };
 }

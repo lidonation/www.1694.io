@@ -1,6 +1,10 @@
 /** @vitest-environment node */
 import { expect, test, vi } from 'vitest';
 import type { MeshTxBuilder } from '@meshsdk/transaction';
+import { Serialization, TxCBOR } from '@meshsdk/core-cst';
+import { prepareRegistration } from '@/lib/cardano/drepRegistration';
+import fixture from './cslFixtures.json';
+import { utxoFromCbor } from '@/lib/cardano/transaction';
 import {
   applyGovernanceTxParts,
   drepRegistrationCertificate,
@@ -36,11 +40,6 @@ test.each([
 ])(
   'serializes the exact deposit in a wallet-funded transaction: %j',
   async (anchor) => {
-    const { Serialization, TxCBOR } = await import('@meshsdk/core-cst');
-    const { prepareRegistration } =
-      await import('@/lib/cardano/drepRegistration');
-    const { default: fixture } = await import('./cslFixtures.json');
-    const { utxoFromCbor } = await import('@/lib/cardano/transaction');
     const protocol = fixture.protocol as import('@/models/wallet').Protocol;
     const input = utxoFromCbor(fixture.utxos.walletCborHex[0]);
     const balance = BigInt(input.output.amount[0].quantity);

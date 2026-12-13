@@ -6,6 +6,7 @@ import { externalConfig } from '@/lib/external/config';
 import { mboGroupsSchema } from '@/lib/mboGroups';
 import { resetPreferences, setPreference } from '@/lib/preferences/store';
 import axios from '@/services/axiosInstance';
+import { chartSample } from '@/tests/fixtures/cycleFigures';
 import {
   closed,
   lump,
@@ -15,6 +16,7 @@ import {
 } from '@/tests/fixtures/cycleSummary';
 import { mandate } from '@/tests/fixtures/mandate';
 import fixture from '../../../cypress/fixtures/mbo-groups.json';
+import { headingViolations } from '../../../cypress/support/headingHierarchy';
 import { detail, detailSelecting } from './mboDetailFixtures';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
@@ -99,6 +101,47 @@ function renderGroup(
 const section = () => screen.getByRole('region', { name: 'Cycle figures' });
 const aside = () =>
   screen.getByRole('complementary', { name: 'Where this comes from' });
+
+test.each(['', '?cycle=2025-cardano-budget'])(
+  'keeps the Intersect cycle outline within h3 (%j)',
+  async (search) => {
+    nav.search = search;
+    const data = {
+      ...closed,
+      cycle: '2025-cardano-budget',
+      series: { steps: chartSample.summary.series.steps },
+    };
+    get.mockImplementation(async (path) => ({
+      data: path.endsWith('/summary') ? data : metadata(data.group, data.cycle),
+    }));
+    const { container } = renderGroup(data.group, data.cycle);
+    const charts = await within(section()).findByRole('button', {
+      name: 'Show the cycle figures',
+    });
+    expect(headingViolations(container)).toEqual([]);
+
+    fireEvent.click(charts);
+    expect(headingViolations(container)).toEqual([]);
+    const summary = within(section()).getByRole('region', {
+      name: 'Cycle summary',
+    });
+    expect(
+      within(summary)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual([
+      'Reached the chain',
+      'Governance outcome',
+      'Awarded and distributed',
+      'Returned to treasury',
+    ]);
+    expect(
+      within(section()).getByRole('article', {
+        name: 'Where proposals dropped out',
+      }),
+    ).toBeVisible();
+  },
+);
 
 for (const theme of ['light', 'dark']) {
   test(`selected cycle compares sourced figures in words and restores focus when hidden (${theme})`, async () => {

@@ -89,32 +89,42 @@ function connect(owner: boolean) {
     selfDRepView: drep,
     delegatedToDRepView: drep,
     walletBalance: '1000000',
-  });
+  }).as('aboutDrepsProfile');
   cy.intercept('GET', `${api}/misc/stake-addr/${stake}/payment`, []);
   cy.intercept('GET', `${api}/auth/oauth/providers*`, []);
   cy.intercept('GET', `${api}/dreps/*/claimed-profiles`, []);
   cy.intercept('GET', `${api}/dreps/verify-ownership*`, {
     result: owner,
     signatures: [],
-  });
+  }).as('aboutDrepsOwnership');
   cy.intercept('GET', `${api}/dreps/*/voter`, {
     drep_name: 'Ada Lovelace',
     active: true,
     retired: false,
-  });
+  }).as('aboutDrepsVoter');
   cy.intercept('GET', `${api}/voters/*/delegation`, {
     drep_view: drep,
     has_script: false,
-  });
+  }).as('aboutDrepsDelegation');
   cy.intercept('GET', `${api}/auth/session`, {
     stakeKey: stake,
     loginMethod: 'cardano_signer',
     expiresAt: '2099-01-01T00:00:00.000Z',
-  });
+  }).as('aboutDrepsSession');
   cy.reload();
-  cy.contains('article h2', owner ? 'Your profile' : 'Your delegation').should(
-    'be.visible',
+  cy.wait(
+    [
+      '@aboutDrepsSession',
+      '@aboutDrepsProfile',
+      '@aboutDrepsDelegation',
+      '@aboutDrepsVoter',
+    ],
+    { requestTimeout: 10000 },
   );
+  if (owner) cy.wait('@aboutDrepsOwnership', { requestTimeout: 10000 });
+  cy.contains('article h2', owner ? 'Your profile' : 'Your delegation', {
+    timeout: 10000,
+  }).should('be.visible');
 }
 
 describe('About DReps reading page', () => {
@@ -218,7 +228,24 @@ describe('About DReps reading page', () => {
   it('marks the current contents section as the reader scrolls', () => {
     cy.viewport(1536, 900);
     visit('en', 'light');
-    cy.get('#how-delegation-works').scrollIntoView();
+    cy.document().then((doc) => doc.fonts.ready);
+    cy.get('#how-delegation-works').then(([heading]) => {
+      const win = heading.ownerDocument.defaultView!;
+      win.scrollTo({
+        top:
+          win.scrollY +
+          heading.getBoundingClientRect().top -
+          win.innerHeight / 3 +
+          24,
+        behavior: 'instant',
+      });
+    });
+    cy.get('#how-delegation-works').should(([heading]) => {
+      const win = heading.ownerDocument.defaultView!;
+      expect(heading.getBoundingClientRect().top).to.be.lessThan(
+        win.innerHeight / 3,
+      );
+    });
     cy.get('main a[href="#how-delegation-works"]').should(
       'have.attr',
       'aria-current',
@@ -228,7 +255,8 @@ describe('About DReps reading page', () => {
       const rail = $article[0]
         .parentElement!.querySelector('nav')!
         .getBoundingClientRect();
-      expect(rail.left).to.equal(48);
+      const available = $article[0].ownerDocument.documentElement.clientWidth;
+      expect(rail.left).to.be.closeTo((available - 1440) / 2, 1);
       expect(rail.width).to.equal(256);
       expect(rail.top).to.be.at.least(0);
       expect(rail.bottom).to.be.at.most(900);

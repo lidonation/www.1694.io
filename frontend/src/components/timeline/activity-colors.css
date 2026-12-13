@@ -1,30 +1,26 @@
-.pulse-entry[data-pulse-kind='vote'],
-[data-home-activity] [data-entry-id^='vote:'] {
-  --pulse-rail: var(--action-primary);
+[data-timeline-rail='voting_activity'] {
+  --activity-rail: var(--action-primary);
 }
-.pulse-entry[data-pulse-kind='note'],
-[data-home-activity] [data-entry-id^='note:'] {
-  --pulse-rail: var(--status-info);
+[data-timeline-rail='note'] {
+  --activity-rail: var(--status-info);
 }
-.pulse-entry[data-pulse-kind='delegation'],
-[data-home-activity] [data-entry-id^='delegation:'] {
-  --pulse-rail: var(--status-success);
+[data-timeline-rail='delegation'],
+[data-timeline-rail='undelegation'],
+[data-timeline-rail='stake_change'] {
+  --activity-rail: var(--status-success);
 }
-.pulse-entry[data-pulse-kind='delegation_group'],
-[data-home-activity] [data-entry-id^='delegation_group:'] {
-  --pulse-rail: var(--accent-text);
+[data-timeline-rail='bundled_delegations'],
+[data-pulse-group-rail] {
+  --activity-rail: var(--accent-text);
 }
-.pulse-entry :is([data-timeline-rail], [data-pulse-group-rail]),
-[data-home-activity] [data-timeline-rail] {
-  border-inline-start-color: var(--pulse-rail, var(--border-control));
+:is([data-timeline-rail], [data-pulse-group-rail]) {
+  border-inline-start-color: var(--activity-rail, var(--border-control));
 }
-.pulse-entry [data-timeline-rail]::before,
-[data-home-activity] [data-timeline-rail]::before {
-  background-color: var(--pulse-rail, var(--text-secondary));
+[data-timeline-rail]::before {
+  background-color: var(--activity-rail, var(--text-secondary));
 }
 @media (forced-colors: active) {
-  .pulse-entry [data-timeline-rail]::before,
-  [data-home-activity] [data-timeline-rail]::before {
+  [data-timeline-rail]::before {
     border: 1px solid CanvasText;
   }
 }

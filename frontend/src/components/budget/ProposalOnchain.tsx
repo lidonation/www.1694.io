@@ -9,7 +9,7 @@ import { ExplorerLink, GovernanceLinks } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
 import { canonicalActionId } from '@/lib/external/urls';
 import { httpsDestination } from '@/lib/userMarkdown';
-import { referenceType, referenceStatus } from '@/lib/governanceReference';
+import { referenceType, referenceStatusLabel } from '@/lib/governanceReference';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { ProposalRecord } from '@/lib/proposalDetail';
 import { BUILDER_DAO_GROUP } from '@/lib/fundingGroups';
@@ -399,9 +399,7 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
                 {labels(`type.${referenceType(action.governanceType)}`)}
               </Badge>
               <Badge kind="neutral" outlined>
-                {labels(
-                  `status.${referenceStatus(action.status === 'voting' ? 'voting_open' : action.status)}`,
-                )}
+                {labels(referenceStatusLabel(action.status))}
               </Badge>
             </div>
             <dl className="space-y-space-3">

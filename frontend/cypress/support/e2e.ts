@@ -102,6 +102,13 @@ beforeEach(() => {
 // Home is present in shell journeys too; specs override this empty feed as needed.
 beforeEach(() => {
   const backend = Cypress.expose('backendUrl') as string;
+  cy.intercept('GET', `${backend}/misc/activity/figures`, {
+    epoch: outlook.chainEpoch ?? outlook.epoch,
+    votes: { total: 0, yes: 0, no: 0, abstain: 0 },
+    delegations: { count: 0, dreps: 0, lovelace: '0' },
+    notes: { count: 0, dreps: 0 },
+    sourceUpdatedAt: null,
+  });
   cy.intercept('GET', `${backend}/misc/activity?*`, {
     items: [],
     nextCursor: null,

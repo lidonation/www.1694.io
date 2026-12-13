@@ -731,6 +731,7 @@ test('role sign-out names its all-role scope before clearing the sessions', asyn
   ]);
   renderUi(<WalletDropdown />);
   await open();
+  await screen.findByText(messages.walletMenu.roleOnly);
   fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
   fireEvent.click(
     await screen.findByRole('menuitem', {
@@ -738,4 +739,22 @@ test('role sign-out names its all-role scope before clearing the sessions', asyn
     }),
   );
   await vi.waitFor(() => expect(state.endRole).toHaveBeenCalledOnce());
+});
+
+test('a verified voting role gets a signed-in menu without granting site account access', async () => {
+  state.session.mockResolvedValue({ role: 'drep', credential: 'drep1voter' });
+  renderUi(<WalletDropdown />);
+  await open();
+  expect(await screen.findByText(messages.walletMenu.roleOnly)).toBeVisible();
+  expect(
+    screen.getByRole('menuitem', { name: messages.walletMenu.votingCenter }),
+  ).toBeVisible();
+  expect(
+    screen.queryByTestId('header-connect-wallet-button'),
+  ).not.toBeInTheDocument();
+  fireEvent.click(
+    screen.getByRole('menuitem', { name: messages.walletMenu.signInSite }),
+  );
+  expect(state.openModal).toHaveBeenCalledExactlyOnceWith('login');
+  expect(getRoleMenuState().afterSignIn).toBe('main');
 });

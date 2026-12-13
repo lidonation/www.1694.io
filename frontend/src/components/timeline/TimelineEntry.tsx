@@ -1,5 +1,7 @@
 'use client';
 
+import './activity-colors.css';
+
 import {
   useEffect,
   useId,
@@ -573,8 +575,8 @@ export function TimelineEntry({
         ) : null}
       </div>
       <div
-        data-timeline-rail=""
-        className="border-border-control before:bg-text-secondary relative min-w-0 border-s-2 ps-5 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5 before:rounded-full"
+        data-timeline-rail={type ?? ''}
+        className="relative min-w-0 border-s-2 ps-5 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5 before:rounded-full"
       >
         <div
           className={cx(

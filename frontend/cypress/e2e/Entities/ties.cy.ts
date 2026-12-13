@@ -59,7 +59,7 @@ function reviewer() {
     ties: 1,
     total: 1,
   });
-  cy.intercept('GET', `${api}/entity-review/ties`, [item]);
+  cy.intercept('GET', `${api}/entity-review/ties`, [item]).as('tieRows');
   cy.intercept('GET', `${api}/entity-review/ties/${id}`, item);
 }
 describe('action tie requests (#619)', () => {
@@ -81,6 +81,7 @@ describe('action tie requests (#619)', () => {
         cy.visit('/en/review/ties', {
           onBeforeLoad: (win) => setThemePreference(win, theme),
         });
+        cy.wait('@tieRows', { requestTimeout: 15000 });
         cy.contains('main h1', 'Ties').should('be.visible');
         cy.get(`main a[href$="/ties/${id}"]`)
           .filter(':visible')
@@ -156,7 +157,9 @@ describe('action tie requests (#619)', () => {
           claimWaitingSince: null,
           secondManager: null,
         });
-        cy.intercept('GET', `${api}/entities/kijani-labs/wallet-links`, []);
+        cy.intercept('GET', `${api}/entities/kijani-labs/wallet-links`, []).as(
+          'walletLinks',
+        );
         cy.intercept(
           'GET',
           `${api}/entities/kijani-labs/wallet-links/actions`,
@@ -185,6 +188,8 @@ describe('action tie requests (#619)', () => {
         cy.visit('/en/cardano-treasury-funded-entities/kijani-labs/wallets', {
           onBeforeLoad: (win) => setThemePreference(win, theme),
         });
+        // Wait for the private data, not merely the server-rendered heading.
+        cy.wait('@walletLinks', { requestTimeout: 15000 });
         cy.contains('button', 'Link a wallet').click();
         cy.contains('button', 'An action that is not listed').click();
         cy.contains('[role="dialog"] h2', 'Ask us to tie an action').should(

@@ -195,12 +195,14 @@ it('adds the platform witness only after validating the browser witness and rese
   chain.getTransaction.mockResolvedValue({
     hash: draft.txHash,
     block: 'cd'.repeat(32),
+    block_height: 12345,
     block_time: 1_700_000_000,
     fees: '190000',
   });
   await expect(service.status(scope, draft.txHash)).resolves.toEqual({
     txHash: draft.txHash,
     state: 'confirmed',
+    block: { hash: 'cd'.repeat(32), height: 12345 },
   });
   expect(store.confirm).toHaveBeenCalledWith(draft.txHash, {
     at: new Date(1_700_000_000_000),

@@ -1,0 +1,24 @@
+{
+  "specVersion": 5,
+  "kind": "cardano-survey-presentation",
+  "title": "Dijkstra budget allocation",
+  "description": "Allocate 100 priority points across the proposed Dijkstra work streams.",
+  "questions": [
+    {
+      "prompt": "Allocate 100 points across these work streams.",
+      "options": [
+        "Ledger simplification",
+        "Governance UX",
+        "Committee tooling",
+        "Developer experience"
+      ]
+    },
+    {
+      "prompt": "Have you read the background brief?",
+      "options": [
+        "Yes",
+        "No"
+      ]
+    }
+  ]
+}

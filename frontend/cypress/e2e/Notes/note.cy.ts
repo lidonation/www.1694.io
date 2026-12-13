@@ -1,7 +1,43 @@
 import 'cypress-axe';
+const voterId = 'drep1jnmmkfwpta0yuwjchw0gu6csh75vy62088egy9n67d0zc7sn83m';
+const author = { drepId: 7, voterId };
 const path = (note: number) =>
   `/en/dreps/drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w/notes/${note}`;
 describe('Note detail', () => {
+  beforeEach(() => {
+    cy.intercept('GET', '**/dreps/*/voter', {
+      view: voterId,
+      drep_id: 7,
+      drep_name: 'Ada Lovelace',
+    });
+    for (const id of [3, 6, 999]) {
+      cy.intercept('GET', `**/notes/${id}/single`, {
+        statusCode: 404,
+        body: {},
+      });
+    }
+    cy.intercept('GET', '**/notes/2/single', {
+      status: 'for_delegators',
+      author,
+      title: 'RESTRICTED_TITLE_SENTINEL',
+      content: 'RESTRICTED_BODY_SENTINEL',
+    });
+    cy.intercept('GET', '**/notes/4/single', { statusCode: 503, body: {} });
+    cy.intercept('GET', '**/notes/5/single', {
+      id: 5,
+      author,
+      title:
+        'A long title that takes several lines on a phone and stays entirely readable without clipping any of the author’s words',
+      content: `## First heading\n\nOriginal text.\n\n${'x'.repeat(200)}\n\n#### Second heading\n\n- one\n  - two`,
+      createdAt: '2026-11-20T00:00:00.000Z',
+      editedAt: '2026-11-21T00:00:00.000Z',
+      visibility: 'everyone',
+      tag: ['Governance'],
+      links: [{ text: 'Source document', url: 'https://example.org/report' }],
+    });
+    cy.intercept('GET', '**/comments/5/note?*', { comments: [] });
+    cy.intercept('GET', '**/reactions/5/note', []);
+  });
   for (const width of [1280, 768, 375]) {
     it(`keeps reading order, breadcrumbs, mobile title and long text in bounds at ${width}px`, () => {
       cy.viewport(width, 900);

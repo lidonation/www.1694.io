@@ -41,6 +41,11 @@ function signedIn(role: 'drep' | 'delegator' | null) {
     'review',
   );
   cy.intercept('GET', `${backend()}/governance-actions/*`, { statusCode: 503 });
+  cy.intercept('GET', `${backend()}/voting-center/actions/*/sentiment`, {
+    action: review.action,
+    network: null,
+    pool: null,
+  });
 }
 
 it('refuses a delegator session at a DRep-only address and sends it to the Voting Center', () => {
@@ -112,8 +117,25 @@ it('keeps Your vote in view from 1024 px and offers Go to your vote below that',
   cy.focused().should('have.text', 'Your vote');
 });
 
+function stubConstitution() {
+  cy.intercept('GET', `${backend()}/constitution`, {
+    network: 'preview',
+    ledgerStatus: 'unmatched',
+    inForceVersionId: null,
+    ledgerConstitution: {
+      anchor: {
+        url: 'https://example.test/constitution',
+        hash: 'b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52',
+      },
+      guardrailsScriptHash: null,
+    },
+    versions: [],
+  }).as('constitution');
+}
+
 it('reopens a mobile rationale and retries IPFS publishing without a vote', () => {
   signedIn('drep');
+  stubConstitution();
   cy.viewport(375, 640);
   const previewCid = `bafy${'a'.repeat(55)}`;
   const path = `/en/voting-center/actions/${id}`;
@@ -137,7 +159,7 @@ it('reopens a mobile rationale and retries IPFS publishing without a vote', () =
   cy.contains('Draft saved on this device.');
   cy.reload();
   cy.get('textarea[name=rationale]').should('have.value', text);
-  cy.contains('button[type=submit]', /^Review$/).click();
+  cy.contains('button[type=submit]', 'Review').click();
   cy.focused().should('have.text', 'Review rationale');
   cy.contains('A rationale is public and cannot be withdrawn');
   cy.get('@publish.all').should('have.length', 0);
@@ -154,19 +176,7 @@ it('reopens a mobile rationale and retries IPFS publishing without a vote', () =
 
 it('keeps checklist marks on this device and reviews the opted-in text on mobile', () => {
   signedIn('drep');
-  cy.intercept('GET', `${backend()}/constitution`, {
-    network: 'preview',
-    ledgerStatus: 'unmatched',
-    inForceVersionId: null,
-    ledgerConstitution: {
-      anchor: {
-        url: 'https://example.test/constitution',
-        hash: 'b368bdad83c727bbfe86425575233fb914eb76d05d89497f7790cf007fd95f52',
-      },
-      guardrailsScriptHash: null,
-    },
-    versions: [],
-  }).as('constitution');
+  stubConstitution();
   cy.viewport(375, 640);
   cy.visit(`/en/voting-center/actions/${id}/rationale`);
   cy.wait('@constitution');
@@ -206,7 +216,7 @@ it('keeps checklist marks on this device and reviews the opted-in text on mobile
     .focus();
   cy.press(Cypress.Keyboard.Keys.SPACE);
   cy.focused().should('have.attr', 'aria-checked', 'true');
-  cy.contains('button[type=submit]', /^Review rationale$/).click();
+  cy.contains('button[type=submit]', 'Review rationale').click();
   cy.focused().should('have.text', 'Review rationale');
   cy.contains('Constitutionality checklist: my own reading');
   cy.contains('li', 'My comment: Checked locally.');

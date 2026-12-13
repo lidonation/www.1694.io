@@ -59,6 +59,25 @@ test('renders five ordered h2 sections, steps as words and on-chain header facts
   ).toBeInTheDocument();
   expect(screen.queryByText('Amount in USD')).not.toBeInTheDocument();
 });
+test.each([
+  ['voting', 'Voting open'],
+  ['voting_open', 'Voting open'],
+  ['expired', 'Expired'],
+])(
+  'governance outcome status %s reads as %s with no epoch placeholder',
+  (status, words) => {
+    const input = onchainEnvelope();
+    page({
+      ...input,
+      record: { ...input.record, action: { ...input.record.action!, status } },
+    });
+    const outcome = screen
+      .getByRole('heading', { name: 'Governance outcome' })
+      .closest('section')!;
+    expect(within(outcome).getByText(words)).toBeVisible();
+    expect(outcome.textContent).not.toMatch(/\{epoch\}|until epoch|status\./);
+  },
+);
 test('a not-imported action keeps its identity without a link in the proposal header', () => {
   const input = onchainEnvelope();
   const id = input.record.action!.id;

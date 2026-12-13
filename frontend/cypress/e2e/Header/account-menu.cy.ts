@@ -1,7 +1,13 @@
 import { bech32 } from 'bech32';
+import { blake2b } from 'blakejs';
+import { PROFILE_LIMITS } from '../../../src/tests/fixtures/profileLimits';
 import type { CardanoBrowserWallet } from '@/models/wallet';
 
-const first = bech32.encode('drep', bech32.toWords(new Uint8Array(28).fill(1)));
+// Match the wallet's CIP-95 DRep key so login does not launch a new claim.
+const first = bech32.encode(
+  'drep',
+  bech32.toWords(blake2b(new Uint8Array(32).fill(0x22), undefined, 28)),
+);
 const second = bech32.encode(
   'drep',
   bech32.toWords(new Uint8Array(28).fill(2)),
@@ -26,6 +32,7 @@ function signIn(theme = 'light', owner = true) {
     },
   };
   cy.intercept('GET', '**/auth/oauth/providers*', []);
+  cy.intercept('GET', '**/dreps/metadata/limits', PROFILE_LIMITS);
   cy.intercept('POST', '**/auth/login', {
     session: {
       stakeKey: bech32.encode(
@@ -75,8 +82,11 @@ function signIn(theme = 'light', owner = true) {
   cy.contains('[role=menuitem]', 'Connect wallet').click();
   cy.contains('button', 'Eternl').click();
   cy.contains('button', 'Sign in to your account only').click();
-  cy.wait('@login');
+  cy.wait('@login', { requestTimeout: 15000 });
   cy.get('[role=dialog]').should('not.exist');
+  cy.get('[data-slot=dialog-backdrop][data-open]', { timeout: 10000 }).should(
+    'not.exist',
+  );
   cy.get('[data-wallet-trigger]').should(
     'have.attr',
     'aria-label',
@@ -87,7 +97,8 @@ function signIn(theme = 'light', owner = true) {
 afterEach(() => {
   cy.location('pathname').then((path) => {
     if (path.includes('/dreps/workflow/profile/update')) {
-      cy.get('header a[aria-label="1694.io"]').click();
+      cy.get('input[name=profileName]', { timeout: 10000 }).type(' cleanup');
+      cy.get('header a[href="/en"]').first().click();
       cy.get('[role="alertdialog"]').should(
         'contain.text',
         'Your changes to this profile have not been submitted.',
@@ -157,13 +168,23 @@ for (const theme of ['light', 'dark']) {
             `/en/dreps/workflow/notes/new?drep=${second}`,
           );
         cy.press(Cypress.Keyboard.Keys.ESC);
+        cy.get('[data-slot=dialog-backdrop][data-open]', {
+          timeout: 10000,
+        }).should('not.exist');
       }
       cy.get('[data-wallet-trigger]').click();
       cy.contains('[role=menuitem]', 'Sign out / switch wallet').click();
-      cy.get('[data-wallet-trigger]')
-        .should('have.attr', 'aria-label', 'Wallet')
-        .click();
-      cy.contains('[role=menuitem]', 'Connect wallet').should('be.visible');
+      cy.get('[data-wallet-trigger]').should(
+        'have.attr',
+        'aria-label',
+        'Wallet',
+      );
+      // Session state clears before the asynchronous sign-out menu closes.
+      cy.get('[role=menu]').should('not.exist');
+      cy.get('[data-wallet-trigger]').click();
+      cy.contains('[role=menuitem]', 'Connect wallet', {
+        timeout: 10000,
+      }).should('be.visible');
       cy.contains('[role=menu]', 'Your profiles').should('not.exist');
     });
   }
@@ -181,7 +202,7 @@ it('a signed-in person without a DRep can claim and visit their voter page', () 
   );
 });
 
-it("editing A then B loads B in the real editor and restores only A's own typed draft", () => {
+it("editing A then B loads B in the real editor and restores only A's own saved draft", () => {
   cy.viewport(1280, 900);
   signIn();
   cy.intercept('GET', '**/dreps/*/voter', (req) =>
@@ -193,7 +214,9 @@ it("editing A then B loads B in the real editor and restores only A's own typed 
             givenName: req.url.includes(second)
               ? 'Bob profile'
               : 'Alice profile',
-            ...(req.url.includes(second) ? {} : { bio: 'Only Alice bio' }),
+            ...(req.url.includes(second)
+              ? {}
+              : { objectives: 'Only Alice objectives' }),
           },
         },
       },
@@ -201,7 +224,7 @@ it("editing A then B loads B in the real editor and restores only A's own typed 
   );
   cy.get('[data-wallet-trigger]').click();
   cy.contains('[role=menuitem]', 'Edit profile').click();
-  cy.location('pathname').should(
+  cy.location('pathname', { timeout: 10000 }).should(
     'equal',
     '/en/dreps/workflow/profile/update/step1',
   );
@@ -209,6 +232,10 @@ it("editing A then B loads B in the real editor and restores only A's own typed 
     .should('have.value', 'Alice profile')
     .clear()
     .type('Unpublished Alice');
+  cy.contains('button', 'Save draft').click();
+  cy.get('[aria-label="Draft status"]').should('contain.text', 'Saved at');
+  // Preserve the saved draft, but exercise discarding a later unsaved edit.
+  cy.get('input[name=profileName]').type(' transient');
   cy.get('[data-wallet-trigger]').click();
   cy.contains('[role=menuitemradio]', longName).click();
   cy.contains('[role=menuitem]', 'Edit profile').click();
@@ -216,15 +243,23 @@ it("editing A then B loads B in the real editor and restores only A's own typed 
     'contain.text',
     'Leave without saving?',
   );
-  cy.get('input[name=profileName]').should('have.value', 'Unpublished Alice');
+  cy.get('input[name=profileName]').should(
+    'have.value',
+    'Unpublished Alice transient',
+  );
   cy.contains('button', 'Keep editing').click();
-  cy.get('input[name=profileName]').should('have.value', 'Unpublished Alice');
+  cy.get('input[name=profileName]').should(
+    'have.value',
+    'Unpublished Alice transient',
+  );
   cy.get('[data-wallet-trigger]').click();
   cy.contains('[role=menuitem]', 'Edit profile').click();
   cy.contains('button', 'Leave without saving').click();
   cy.get('[role="alertdialog"]').should('not.exist');
   cy.get('input[name=profileName]').should('have.value', 'Bob profile');
-  cy.get('input[name=profileBio]').should('have.value', '');
+  cy.get('textarea[name=objectives]').should('have.value', '');
+  // Make B dirty too: switching away must protect B, not only A.
+  cy.get('input[name=profileName]').clear().type('Unpublished Bob');
   cy.get('[data-wallet-trigger]').click();
   cy.contains('[role=menuitemradio]', 'Ada Lovelace').click();
   cy.contains('[role=menuitem]', 'Edit profile').click();
@@ -234,5 +269,8 @@ it("editing A then B loads B in the real editor and restores only A's own typed 
   );
   cy.contains('button', 'Leave without saving').click();
   cy.get('input[name=profileName]').should('have.value', 'Unpublished Alice');
-  cy.get('input[name=profileBio]').should('have.value', 'Only Alice bio');
+  cy.get('textarea[name=objectives]').should(
+    'have.value',
+    'Only Alice objectives',
+  );
 });

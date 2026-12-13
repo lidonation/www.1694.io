@@ -15,7 +15,7 @@ function setup(
   expect(new URL(api).hostname, 'isolated local fixture only').to.equal(
     '127.0.0.1',
   );
-  cy.request('POST', `${api}/__reset?failures=${failures}`);
+  cy.request('POST', `${api}/__note-delete-reset?failures=${failures}`);
   for (const route of [
     '/notes/7/single*',
     '/comments/7/note*',
@@ -58,7 +58,8 @@ function setup(
       setThemePreference(win, theme);
     },
   });
-  cy.get('button[aria-label^="Delete"]')
+  // The server-rendered public list precedes restored session/claim checks.
+  cy.get('button[aria-label^="Delete"]', { timeout: 30000 })
     .filter('[aria-label$=": Treasury"]')
     .should('be.visible');
 }
@@ -69,7 +70,7 @@ function open() {
   cy.get('[role=dialog]').should('be.visible');
 }
 function state(deletes: number, deleted: boolean) {
-  cy.request(`${Cypress.expose('backendUrl')}/__state`)
+  cy.request(`${Cypress.expose('backendUrl')}/__note-delete-state`)
     .its('body')
     .should('deep.equal', { deletes, deleted });
 }

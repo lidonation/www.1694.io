@@ -7,3 +7,7 @@ data:
   {{- $analytics := .Values.analytics | default dict }}
   TREASURY_DREP_TURNOUT_ENABLED: {{ dig "treasuryDRepTurnoutEnabled" false $analytics | quote }}
   PREVIEW_DELEGATION_STAKE_ENABLED: {{ dig "previewDelegationStakeEnabled" false $analytics | quote }}
+  {{- if hasKey $analytics "delegationStakeEnabled" }}
+  DELEGATION_STAKE_ENABLED: {{ $analytics.delegationStakeEnabled | quote }}
+  {{- end }}
+  DELEGATION_COUNT_ENABLED: {{ dig "delegationCountEnabled" false $analytics | quote }}

@@ -140,12 +140,12 @@ describe('full governance action states (#421)', () => {
 
   for (const width of [375, 1280])
     for (const theme of ['light', 'dark']) {
-      const visitAction = () =>
+      const visitAction = (governanceActionView = '1694') =>
         cy.visit(actionPath, {
           onBeforeLoad(win) {
             win.localStorage.setItem(
               '1694.preferences',
-              JSON.stringify({ v: 1, theme }),
+              JSON.stringify({ v: 1, theme, governanceActionView }),
             );
           },
         });
@@ -256,7 +256,7 @@ describe('full governance action states (#421)', () => {
       });
       it(`${width}px ${theme}: Preview handoffs and copied ID are explicit and accessible`, () => {
         cy.viewport(width, 900);
-        visitAction();
+        visitAction('govtool');
         cy.get('[data-governance-action-detail]', { timeout: 15000 }).should(
           'have.attr',
           'data-action-interactive',

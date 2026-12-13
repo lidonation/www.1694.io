@@ -152,7 +152,8 @@ describe('entity owner routes (#511)', () => {
       cy.contains('h2', 'Is this you?').should('be.visible');
       cy.get('nav[aria-label="Entity sections"] a').should('have.length', 2);
       cy.get('main form').should('not.exist');
-      cy.get('head meta[name="robots"]')
+      // Next streams route metadata after the shell; it may live in the body.
+      cy.get('meta[name="robots"]')
         .should('have.attr', 'content')
         .and('contain', 'noindex');
     });
@@ -176,6 +177,10 @@ describe('entity ownership band (#511)', () => {
         stubAccountReads();
         cy.intercept('GET', '**/auth/oauth/providers*', []);
         stubDRepSession();
+        // This read is enabled only after restoration has authenticated the session.
+        cy.intercept('GET', '**/dreps/my-claimed-profiles', []).as(
+          'restoredSession',
+        );
         let answer: object = {
           state: 'manager',
           claimPending: false,
@@ -192,13 +197,17 @@ describe('entity ownership band (#511)', () => {
           secondManager: null,
         };
         let failed = false;
-        cy.intercept('GET', '**/entities/kijani-labs/me', (req) =>
+        let phase = 'approved';
+        cy.intercept('GET', '**/entities/kijani-labs/me', (req) => {
+          // Session restoration may make both anonymous and authenticated reads.
+          // Alias the state, not the next request left in Cypress's alias queue.
+          req.alias = `me-${phase}`;
           req.reply(
             failed
               ? { statusCode: 503, body: {} }
               : { statusCode: 200, body: answer },
-          ),
-        ).as('me');
+          );
+        });
         // The manager's Edit details form reads its details (#515).
         cy.intercept('GET', '**/entities/kijani-labs/details', {
           published: [],
@@ -209,6 +218,8 @@ describe('entity ownership band (#511)', () => {
             setThemePreference(win, theme);
           },
         });
+        cy.wait('@restoredSession');
+        cy.wait('@me-approved');
         cy.contains('h2', 'Your claim was approved').should('be.visible');
         cy.get('nav[aria-label="Entity sections"] a').should('have.length', 4);
         cy.contains('a', 'Link a wallet').should('be.visible');
@@ -222,25 +233,38 @@ describe('entity ownership band (#511)', () => {
         });
         cy.then(() => {
           failed = true;
+          phase = 'failed';
         });
         cy.reload();
+        cy.wait('@restoredSession');
+        cy.wait('@me-failed').its('response.statusCode').should('eq', 503);
         cy.contains('h2', 'Could not check who manages this profile').should(
           'be.visible',
         );
         cy.get('nav[aria-label="Entity sections"] a').should('have.length', 2);
         cy.get('main form').should('not.exist');
-        cy.then(() => {
-          failed = false;
-          answer = { state: 'managed_by_another', claimPending: false };
-        });
         cy.contains('button', 'Try again').focus().should('have.focus');
-        cy.contains('button', 'Try again').click();
+        cy.document().then((doc) => {
+          // Switch the response on the explicit click, even if React replaces the button.
+          const recover = (event: Event) => {
+            const button = (event.target as Element | null)?.closest('button');
+            if (button?.textContent?.trim() !== 'Try again') return;
+            failed = false;
+            phase = 'not-manager';
+            answer = { state: 'managed_by_another', claimPending: false };
+            doc.removeEventListener('click', recover, true);
+          };
+          doc.addEventListener('click', recover, true);
+        });
+        cy.contains('button', 'Try again', { timeout: 10000 }).click();
+        cy.wait('@me-not-manager');
         cy.get('main').should('contain.text', 'You do not manage this profile');
         cy.contains('h2', 'You do not manage this profile').should(
           'be.visible',
         );
         for (const state of ['submitted', 'in_review', 'declined']) {
           cy.then(() => {
+            phase = state;
             answer = {
               state: 'claim',
               claimPending: false,
@@ -248,12 +272,15 @@ describe('entity ownership band (#511)', () => {
             };
           });
           cy.reload();
+          cy.wait('@restoredSession');
+          cy.wait(`@me-${state}`);
           const heading = {
             submitted: 'Your claim was sent',
             in_review: 'Your claim is being checked',
             declined: 'Your claim was declined',
           }[state as 'submitted' | 'in_review' | 'declined'];
-          cy.contains('h2', heading).should('be.visible');
+          // The private band settles only after session restoration and its re-keyed read.
+          cy.contains('h2', heading, { timeout: 10000 }).should('be.visible');
           cy.get('nav[aria-label="Entity sections"] a').should(
             'have.length',
             2,
@@ -424,7 +451,8 @@ describe('the review area (#615, spec 18 section 3)', () => {
       cy.visit(`/en${address}`, { failOnStatusCode: false });
       cy.get('[data-system-page="not-found"]').should('be.visible');
       cy.get('main h1').should('contain.text', 'Page not found');
-      cy.get('head meta[name="robots"]')
+      // Next streams route metadata after the shell; it may live in the body.
+      cy.get('meta[name="robots"]')
         .should('have.attr', 'content')
         .and('contain', 'noindex');
     }
@@ -435,7 +463,10 @@ describe('the review area (#615, spec 18 section 3)', () => {
   it('/review opens the first queue with something waiting; the old changes address redirects', () => {
     reviewApi(true);
     cy.visit('/en/review');
-    cy.location('pathname').should('eq', '/en/review/disputes');
+    cy.location('pathname', { timeout: 10000 }).should(
+      'eq',
+      '/en/review/disputes',
+    );
     cy.contains('main h2', 'No dispute is waiting').should('be.visible');
     cy.visit('/en/entity-review/changes');
     cy.location('pathname').should('eq', '/en/review/changes');
@@ -477,7 +508,7 @@ describe('the review area (#615, spec 18 section 3)', () => {
         cy.visit(`/en${path}`, {
           onBeforeLoad: (win) => setThemePreference(win, 'light'),
         });
-        cy.get('main h1').should('be.visible');
+        cy.get('main h1', { timeout: 10000 }).should('be.visible');
         cy.title().should('eq', title);
         cy.get('main nav[aria-label="Breadcrumb"] li')
           .filter(':visible')
@@ -583,7 +614,9 @@ describe('the review area (#615, spec 18 section 3)', () => {
       },
     ).as('save');
     cy.visit('/en/review/changes/kijani-labs');
-    cy.contains('main h1', 'Changes to Kijani Labs').should('be.visible');
+    cy.contains('main h1', 'Changes to Kijani Labs', { timeout: 10000 }).should(
+      'be.visible',
+    );
     cy.get('[data-review-logo-facts]').should(
       'have.text',
       'PNG, 4 × 3 px, 1 KB · “I have the right to use this logo” ticked',

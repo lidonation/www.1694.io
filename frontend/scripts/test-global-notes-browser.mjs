@@ -104,7 +104,7 @@ const api = createServer((req, res) => {
   res.setHeader('Content-Type', 'application/json');
   if (req.method === 'OPTIONS') return res.end();
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/__fixture') {
+  if (url.pathname === '/__global-notes-fixture') {
     mode = url.searchParams.get('mode') || 'public';
     return res.end('{}');
   }

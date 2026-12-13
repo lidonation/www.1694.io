@@ -34,6 +34,8 @@ import {
   planRoleBallot,
   roleBallotInput,
 } from '@/services/requests/roleVotePlan';
+import { PoolReadQueue } from './PoolReadQueue';
+import { ToggleFilterChip } from '@/components/ui/FilterChip';
 import { RoleSigning } from './RoleSigning';
 import { useStickyAside } from '@/hooks/useStickyAside';
 import { BallotTransaction } from './BallotTransaction';
@@ -126,6 +128,8 @@ export function RoleBallot({
   const [connecting, setConnecting] = useState(false);
   const [walletVersion, setWalletVersion] = useState(0);
   const role = session.role as BallotRole;
+  const [readView, setReadView] = useState(true);
+  const canRead = (role === 'spo' || role === 'committee') && !actionRef;
   const ballot = useBallot(session.credential, role);
   const votes = ballot.entries.filter((entry) => entry.inBallot);
   const input = roleBallotInput(session.credential, ballot.entries);
@@ -190,6 +194,7 @@ export function RoleBallot({
     queryKey: [...queryKey, 'queue'],
     queryFn: async () =>
       (await axios.get<{ actions: Item[] }>(`${base}/queue`)).data.actions,
+    enabled: !canRead || !readView,
     retry: false,
   });
   const eligibility = useQuery({
@@ -640,6 +645,32 @@ export function RoleBallot({
       {saveError}
     </div>
   );
+  const viewControls = canRead && (
+    <div className="flex flex-wrap gap-2">
+      {[true, false].map((read) => (
+        <ToggleFilterChip
+          key={String(read)}
+          label={t(read ? 'read.view' : 'read.edit')}
+          pressed={readView === read}
+          onPressedChange={() => setReadView(read)}
+        />
+      ))}
+    </div>
+  );
+  if (canRead && readView) {
+    return (
+      <section className="base_container py-space-6 grid gap-4">
+        <VotingCenterCrumbs />
+        <h1 className="type-title-xl">{t('title')}</h1>
+        {viewControls}
+        <PoolReadQueue
+          credential={session.credential}
+          entries={ballot.entries}
+          role={role}
+        />
+      </section>
+    );
+  }
   return (
     <section
       className="base_container ballot-page py-space-6 grid gap-4"
@@ -647,6 +678,7 @@ export function RoleBallot({
     >
       <VotingCenterCrumbs />
       <h1 className="type-title-xl">{t('title')}</h1>
+      {viewControls}
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_432px]">
         <div className="grid min-w-0 content-start gap-4">
           {actionRef && eligibility.data === false && (
@@ -745,7 +777,9 @@ export function RoleBallot({
                       )}
                     </div>
                     <SelectButton
-                      label={r('voteFor', { action: row.title ?? row.action })}
+                      label={r('voteFor', {
+                        action: row.title ?? row.action,
+                      })}
                       value={entry?.choice ?? 'none'}
                       disabled={changing || ballot.isPending || ballot.isError}
                       options={[

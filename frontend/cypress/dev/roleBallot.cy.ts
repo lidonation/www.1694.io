@@ -50,6 +50,31 @@ for (const width of [375, 768, 1280, 1536]) {
       cy.intercept('GET', '**/voting-center/role-votes/batches', {
         batches: [],
       });
+      cy.intercept('GET', '**/voting-center/role-votes/queue/read', {
+        totalLive: 2,
+        pool: {
+          name: 'Kijani Pool',
+          ticker: 'KIJA',
+          delegators: 1204,
+          stakeLovelace: '31700000000000',
+        },
+        actions: [
+          {
+            action,
+            title,
+            type: 'info_action',
+            expiryEpoch: 614,
+            closesAt: null,
+            vote: null,
+            signals: {
+              count: 133,
+              counts: { yes: 91, no: 42, abstain: 0 },
+              measuredAmong: 892,
+              tooClose: false,
+            },
+          },
+        ],
+      });
       cy.intercept('GET', '**/voting-center/role-votes/queue', {
         actions: [{ action, title, type: 'info', expiryEpoch: 614 }],
       });
@@ -101,6 +126,13 @@ for (const width of [375, 768, 1280, 1536]) {
           );
         },
       });
+      cy.contains('Kijani Pool [KIJA]').should('be.visible');
+      cy.get('table').contains('133 of 892 signalled').should('be.visible');
+      cy.contains('See all live actions')
+        .should('have.attr', 'href')
+        .and('include', 'status=voting');
+      cy.screenshot(`pool-read-${width}-${theme}`);
+      cy.contains('button', 'Vote and sign').click();
       cy.wait('@plan');
       cy.get('html').should('have.attr', 'data-theme', theme);
       cy.contains('h1', 'Voting Center').should('be.visible');
@@ -122,7 +154,9 @@ for (const width of [375, 768, 1280, 1536]) {
         );
       });
 
-      cy.get('[role=checkbox]:visible').click();
+      cy.get(width >= 1280 ? '.ballot-column' : '[role=dialog]')
+        .find('[data-ballot-transaction] [role=checkbox]:visible')
+        .click();
       cy.wait('@save');
       cy.wait('@plan');
       cy.contains(
@@ -204,6 +238,7 @@ it('reopens server-held signing progress in a fresh browser without submitting',
   cy.visit('/en/voting-center', {
     onBeforeLoad: (win) => win.localStorage.clear(),
   });
+  cy.contains('button', 'Vote and sign').click();
   cy.contains('button', 'Resume batch 1 (1 transaction)').click();
   cy.wait('@readResumedBatch');
   cy.contains('Continue signing where you left off.').should('be.visible');

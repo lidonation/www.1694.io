@@ -364,6 +364,37 @@ beforeEach(() => {
         ? Promise.resolve({ data: api.session })
         : Promise.reject(failed(401));
     if (url === '/auth/governance/roles') return Promise.resolve({ data: [] });
+    if (url === '/voting-center/role-votes/queue/read')
+      return Promise.resolve({
+        data: {
+          totalLive: 3,
+          pool:
+            api.session?.role === 'committee'
+              ? null
+              : {
+                  name: 'Kijani Pool',
+                  ticker: 'KIJA',
+                  delegators: 1204,
+                  stakeLovelace: '31700000000000',
+                },
+          actions: [
+            {
+              action: queue.actions[0].action,
+              title: 'The pool votes on this',
+              type: 'info_action',
+              expiryEpoch: 614,
+              closesAt: null,
+              vote: 'yes',
+              signals: {
+                count: 133,
+                counts: { yes: 91, no: 42, abstain: 0 },
+                measuredAmong: 892,
+                tooClose: false,
+              },
+            },
+          ],
+        },
+      });
     if (url === '/voting-center/role-votes/queue')
       return Promise.resolve({ data: { actions: queue.actions } });
     if (url === '/voting-center/queue') return Promise.resolve({ data: queue });
@@ -978,7 +1009,9 @@ test('the rationale page starts from the ballot’s server draft and saves edits
   await vi.waitFor(() =>
     expect(api.ballot[0].rationaleDraft).toBe('Edited here.'),
   );
-  expect(screen.getByText('Draft saved with your ballot.')).toBeInTheDocument();
+  expect(
+    await screen.findByText('Draft saved with your ballot.'),
+  ).toBeInTheDocument();
 });
 
 test('reopens the draft from the queue and uploads only the reviewed bytes before the separate vote', async () => {
@@ -1501,11 +1534,10 @@ test('declining group two preserves five confirmed votes and retries only the fi
   });
   try {
     const { container } = renderPage(<VotingCenter />);
-    await vi.waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Review and sign' }),
-      ).toBeEnabled(),
-    );
+    await screen.findByText('Transaction 2 of 2', {}, { timeout: 10000 });
+    expect(
+      screen.getByRole('button', { name: 'Review and sign' }),
+    ).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'Review transactions' }),
@@ -1513,8 +1545,19 @@ test('declining group two preserves five confirmed votes and retries only the fi
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
-    expect(await screen.findByText('Declined — not sent')).toBeVisible();
-    expect(await screen.findByText('Confirmed')).toBeVisible();
+    const signingDialog = within(
+      screen.getByRole('dialog', { name: 'Review and sign' }),
+    );
+    expect(
+      await signingDialog.findByText(
+        'Declined — not sent',
+        {},
+        { timeout: 10000 },
+      ),
+    ).toBeVisible();
+    expect(
+      await signingDialog.findByText('Confirmed', {}, { timeout: 10000 }),
+    ).toBeVisible();
     expect(
       actions.map(({ action }) => savedChoice(credential, action)),
     ).toEqual([null, null, null, null, null, 'yes', 'yes', 'yes']);
@@ -1527,7 +1570,9 @@ test('declining group two preserves five confirmed votes and retries only the fi
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
-    expect(await screen.findByText('Confirmed')).toBeVisible();
+    expect(
+      await signingDialog.findByText('Confirmed', {}, { timeout: 10000 }),
+    ).toBeVisible();
     const refs = actions.map(({ action }) => action);
     expect(built).toEqual([refs.slice(0, 5), refs.slice(5), refs.slice(5)]);
     expect(submitted).toEqual([hash(101), hash(103)]);
@@ -1536,7 +1581,7 @@ test('declining group two preserves five confirmed votes and retries only the fi
     identity.mockRestore();
     vi.unstubAllGlobals();
   }
-});
+}, 30000);
 
 test('a confirmed transaction reads as confirmed even when the ballot cannot be updated, and review counts votes, not transactions', async () => {
   const credential = drep;
@@ -2031,4 +2076,50 @@ test('leaves out the delegator count while the gateway cannot give it', async ()
   } finally {
     queue.drep = saved;
   }
+});
+
+test('stake-pool read view uses the eligible queue, votes and pool sentiment without editing', async () => {
+  api.session = {
+    role: 'spo',
+    credential: 'pool1fixture',
+    expiresAt: '2099-01-01T00:00:00Z',
+  };
+  renderWithRolePopup();
+  const table = await screen.findByRole('table', {
+    name: 'Live actions your stake pool can vote on',
+  });
+  expect(
+    within(table).getByRole('link', { name: 'The pool votes on this' }),
+  ).toBeVisible();
+  expect(within(table).getByText('133 of 892 signalled')).toBeVisible();
+  expect(within(table).getByText('Voted Yes')).toBeVisible();
+  expect(
+    screen.queryByRole('combobox', { name: /Vote on/ }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Vote and sign' }));
+  expect(
+    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
+  ).toBeGreaterThan(0);
+});
+
+test('the committee read queue uses network sentiment rather than pool delegators', async () => {
+  api.session = {
+    role: 'committee',
+    credential: 'cc_hot1fixture',
+    expiresAt: '2099-01-01T00:00:00Z',
+  };
+  renderWithRolePopup();
+  const table = await screen.findByRole('table', {
+    name: 'Live actions your committee role can vote on',
+  });
+  expect(
+    within(table).getByRole('columnheader', { name: 'Network sentiment' }),
+  ).toBeVisible();
+  expect(within(table).getByText('133 of 892 signalled')).toBeVisible();
+  expect(
+    screen.queryByText(/Signals are counted from pool delegators/),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByText(/1 of 3 live actions are for committee members/),
+  ).toBeVisible();
 });

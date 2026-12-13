@@ -14,7 +14,7 @@ function visit(url = path, theme = 'light') {
 }
 function visibleResults() {
   return cy.get(
-    '[data-on-chain-list] table:visible tbody tr, [data-on-chain-list] section>ul:visible>li',
+    '[data-on-chain-list] [data-content-reveal] table:visible tbody > tr, [data-on-chain-list] [data-content-reveal] > ul:visible > li',
   );
 }
 function choose(label: string, option: string) {
@@ -39,6 +39,49 @@ describe('On chain action list (#417)', () => {
     cy.intercept('**/auth/session', { statusCode: 401, body: {} });
     cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
     cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
+  });
+  it('search/filter/page survive opening an action, Back and reload; clear preserves sort', () => {
+    cy.viewport(1280, 1000);
+    visit();
+    cy.get(`input[type="search"][placeholder="${search}"]:visible`)
+      .should('be.enabled')
+      .focus();
+    cy.focused().should('have.attr', 'type', 'search');
+    cy.window().then((win) => {
+      win.focus();
+      return Cypress.automation('remote:debugger:protocol', {
+        command: 'Input.insertText',
+        params: { text: 'Amaru' },
+      });
+    });
+    cy.location('search', { timeout: 10000 }).should('contain', 'q=Amaru');
+    cy.get('[data-on-chain-list] input[type=search]:visible').should(
+      'have.value',
+      'Amaru',
+    );
+    choose('Status', 'Enacted');
+    cy.location('search').should('contain', 'status=enacted');
+    cy.contains('a', 'Next').click();
+    cy.location('search').should('contain', 'page=2');
+    visibleResults().first().find('a').first().click();
+    cy.location('pathname').should('match', /\/gov_action1/);
+    cy.go('back');
+    cy.location('search')
+      .should('contain', 'q=Amaru')
+      .and('contain', 'status=enacted')
+      .and('contain', 'page=2');
+    cy.get('[data-on-chain-list] input[type="search"]:visible').should(
+      'have.value',
+      'Amaru',
+    );
+    cy.reload();
+    visibleResults().should('have.length', 10);
+    choose('Sort by', 'Oldest first');
+    cy.location('search')
+      .should('contain', 'sort=oldest')
+      .and('not.contain', 'page=');
+    cy.contains('button', 'Clear filters').click();
+    cy.location('search').should('equal', '?sort=oldest');
   });
   it('server-renders useful names, statuses, internal links and a real next-page anchor', () => {
     cy.request(path).then(({ body, headers }) => {
@@ -66,7 +109,7 @@ describe('On chain action list (#417)', () => {
           cy.get('[data-on-chain-list] table').should('be.visible');
         else cy.get('[data-on-chain-list] table').should('not.be.visible');
         if (width === 768)
-          cy.get('[data-on-chain-list] ul:visible')
+          cy.get('[data-on-chain-list] [data-content-reveal] > ul:visible')
             .should('have.css', 'grid-template-columns')
             .and('not.match', /^\d+(?:\.\d+)?px$/);
         visibleResults().should('have.length', 10);
@@ -123,37 +166,6 @@ describe('On chain action list (#417)', () => {
             cy.location('pathname').should('equal', href);
           });
       });
-  it('search/filter/page survive opening an action, Back and reload; clear preserves sort', () => {
-    cy.viewport(1280, 1000);
-    visit();
-    cy.get(`input[type="search"][placeholder="${search}"]:visible`).type(
-      'Amaru',
-    );
-    cy.location('search').should('contain', 'q=Amaru');
-    choose('Status', 'Enacted');
-    cy.location('search').should('contain', 'status=enacted');
-    cy.contains('a', 'Next').click();
-    cy.location('search').should('contain', 'page=2');
-    visibleResults().first().find('a').first().click();
-    cy.location('pathname').should('match', /\/gov_action1/);
-    cy.go('back');
-    cy.location('search')
-      .should('contain', 'q=Amaru')
-      .and('contain', 'status=enacted')
-      .and('contain', 'page=2');
-    cy.get('[data-on-chain-list] input[type="search"]:visible').should(
-      'have.value',
-      'Amaru',
-    );
-    cy.reload();
-    visibleResults().should('have.length', 10);
-    choose('Sort by', 'Oldest first');
-    cy.location('search')
-      .should('contain', 'sort=oldest')
-      .and('not.contain', 'page=');
-    cy.contains('button', 'Clear filters').click();
-    cy.location('search').should('equal', '?sort=oldest');
-  });
   it('a direct filtered URL matches the hydrated controls and noindex canonical', () => {
     const query = '?q=Amaru&type=info&status=enacted&sort=oldest&page=2';
     cy.request(path + query).then(({ body, headers }) => {

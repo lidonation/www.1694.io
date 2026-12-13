@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayDelegationStake } from './gateway-delegation-stake';
-import type { DRepAnalyticsService } from './drep-analytics.service';
+import type { GatewayDelegationCounts } from './gateway-delegation-counts';
 import {
   DELEGATION_UNAVAILABLE,
   DelegationAnalyticsService,
@@ -28,17 +28,15 @@ const delegators = {
   latestEpoch: 100,
   updatedAt: null,
 };
-const setup = (
-  getDReps = vi.fn().mockResolvedValue({ delegatingAddresses: delegators }),
-) => {
+const setup = (readCounts = vi.fn().mockResolvedValue(delegators)) => {
   const readGatewayGovernance = vi.fn(() => tip(100));
   const read = vi.fn().mockResolvedValue(null);
   const service = new DelegationAnalyticsService(
     { readGatewayGovernance } as unknown as BlockfrostService,
-    { getDReps } as unknown as DRepAnalyticsService,
+    { read: readCounts } as unknown as GatewayDelegationCounts,
     { read } as unknown as GatewayDelegationStake,
   );
-  return { service, getDReps, readGatewayGovernance, read };
+  return { service, readCounts, readGatewayGovernance, read };
 };
 
 beforeEach(() => {
@@ -53,7 +51,7 @@ afterEach(() => {
 
 describe('delegation analytics without synced tables', () => {
   it('reports non-reproducible series unavailable with a reason and never approximates', async () => {
-    const { service, getDReps } = setup();
+    const { service, readCounts } = setup();
     const result = await service.getDelegation(99, 100);
     for (const part of ['stakedAda', 'changes', 'sizes'] as const) {
       expect(result[part]).toEqual({
@@ -71,7 +69,7 @@ describe('delegation analytics without synced tables', () => {
     expect(result.sizeBands).toBe(DELEGATION_SIZE_BANDS);
     expect(result.delegators).toBe(delegators);
     expect(result.period).toEqual({ from: 99, to: 100 });
-    expect(getDReps).toHaveBeenCalledWith(99, 100);
+    expect(readCounts).toHaveBeenCalledWith({ from: 99, to: 100 }, 100);
   });
 
   it('returns the gateway stake series without replacing any other chart', async () => {
@@ -122,7 +120,7 @@ describe('delegation analytics without synced tables', () => {
       {
         readGatewayGovernance: () => Promise.reject(new Error('down')),
       } as unknown as BlockfrostService,
-      { getDReps: vi.fn() } as unknown as DRepAnalyticsService,
+      { read: vi.fn() } as unknown as GatewayDelegationCounts,
       { read: vi.fn() } as unknown as GatewayDelegationStake,
     );
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});

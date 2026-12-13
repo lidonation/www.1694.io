@@ -3,13 +3,15 @@ import outlook from '../../fixtures/governance-outlook.json';
 const backend = () => Cypress.expose('backendUrl') as string;
 const metrics = (extra = {}) => ({
   ...outlook,
-  updatedAt: new Date().toISOString(),
+  updatedAt: new Date(Date.now() - 60_000).toISOString(),
   ...extra,
 });
 function stub(extra = {}) {
-  cy.intercept('GET', `${backend()}/misc/metrics`, metrics(extra)).as(
-    'outlook',
-  );
+  cy.intercept(
+    'GET',
+    `${backend()}/misc/metrics?scope=home`,
+    metrics(extra),
+  ).as('outlook');
 }
 function motion(value: string) {
   cy.wrap(
@@ -26,7 +28,7 @@ describe('Home opening and Governance Outlook', () => {
     stub();
     cy.visit('/de');
     cy.get('input[name=s]').type('ada{enter}');
-    cy.location('pathname').should('eq', '/de/dreps/list');
+    cy.location('pathname', { timeout: 10000 }).should('eq', '/de/dreps/list');
     cy.location('search').should('eq', '?s=ada');
     cy.get('[data-test-id=drep-search-input]').should('have.value', 'ada');
   });
@@ -125,7 +127,7 @@ describe('Home opening and Governance Outlook', () => {
     // A stale snapshot offers a refetch without remounting the panel.
     cy.intercept(
       'GET',
-      `${backend()}/misc/metrics`,
+      `${backend()}/misc/metrics?scope=home`,
       metrics({ epoch: 592 }),
     ).as('stale');
     cy.visit('/en');
@@ -160,16 +162,19 @@ describe('Home opening and Governance Outlook', () => {
     );
   });
   it('retries an error while the search remains usable', () => {
-    cy.intercept('GET', `${backend()}/misc/metrics`, { statusCode: 500 }).as(
-      'failed',
-    );
+    cy.intercept('GET', `${backend()}/misc/metrics?scope=home`, {
+      statusCode: 500,
+    }).as('failed');
     cy.visit('/en');
     cy.contains('We could not load the governance outlook', {
       timeout: 15000,
     }).should('be.visible');
     cy.get('input[name=s]').should('be.enabled');
+    cy.contains('.home-opening button', 'Try again', { timeout: 15000 }).should(
+      'be.enabled',
+    );
     stub();
-    cy.contains('button', 'Try again').click();
+    cy.contains('.home-opening button', 'Try again').click();
     cy.wait('@outlook');
     cy.contains('812 / 1,204').should('be.visible');
   });

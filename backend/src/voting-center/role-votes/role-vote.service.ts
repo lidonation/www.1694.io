@@ -1,5 +1,9 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { z } from 'zod';
+import { BlockfrostService } from '../../blockfrost/blockfrost.service';
+import { SentimentReadService } from '../action-sentiment-read/sentiment-read.service';
+import { actionFacts } from '../drep-queue.store';
 import type { Request } from 'express';
 import { isOpen } from '../../action-surveys/action-survey.store';
 import { ActionSurveysService } from '../../action-surveys/action-surveys.service';
@@ -143,6 +147,8 @@ export class RoleVoteService {
     private readonly surveys: ActionSurveysService,
     private readonly gateway: GatewayActions,
     private readonly fees: VotingCenterFeesService,
+    private readonly sentiment: SentimentReadService,
+    private readonly chain: BlockfrostService,
   ) {}
 
   private async voter(request: Request, credential?: string) {
@@ -171,26 +177,90 @@ export class RoleVoteService {
     return bodyMayVote(role, action.governance_type, security);
   }
 
-  async queue(request: Request) {
-    const { role } = await this.voter(request);
+  async queue(request: Request, readView = false) {
+    const { role, identity } = await this.voter(request);
     const [actions, epoch] = await Promise.all([
       this.gateway.openActions(),
       this.surveys.currentEpoch(),
     ]);
     const open = actions.filter((action) => isOpen(action, epoch));
-    const eligible = await mapBounded(
-      open,
-      async (action) => (await this.mayVote(role, action)) === true,
+    const eligible = await mapBounded(open, (action) =>
+      this.mayVote(role, action),
     );
+    if (readView && eligible.includes(null))
+      return feeError('chain_unavailable', 503);
+    const rows = open
+      .filter((_, i) => eligible[i])
+      .map((action) => ({
+        action: `${action.tx_hash}#${action.cert_index}`,
+        type: action.governance_type,
+        expiryEpoch: action.expiration,
+      }))
+      .sort((a, b) => (a.expiryEpoch ?? 0) - (b.expiryEpoch ?? 0));
+    if (!readView || (role !== 'spo' && role !== 'committee'))
+      return { actions: rows };
+    const [facts, pool, metadata, details] = await Promise.all([
+      actionFacts(
+        this.gateway,
+        rows.map(({ action }) => action),
+        epoch,
+      ).catch(() => null),
+      role === 'spo'
+        ? this.chain.getPool(identity.credential).catch(() => null)
+        : null,
+      role === 'spo'
+        ? this.chain.getPoolMetadata(identity.credential).catch(() => null)
+        : null,
+      mapBounded(rows, async ({ action }) => {
+        const knownVote = this.sentiment.vote(
+          action,
+          role,
+          identity.credential,
+        );
+        const [vote, sentiment] = await Promise.all([
+          knownVote.catch(() => undefined),
+          this.sentiment.read(action, identity, knownVote).catch(() => null),
+        ]);
+        const panel = role === 'spo' ? sentiment?.pool : sentiment?.network;
+        return {
+          vote,
+          signals: panel
+            ? {
+                count: panel.signals,
+                counts: panel.counts,
+                measuredAmong: panel.measuredAmong,
+                tooClose: panel.flags.closeLeadPoints !== null,
+              }
+            : null,
+        };
+      }),
+    ]);
+    const statistics = z
+      .object({
+        live_delegators: z.number().int().nonnegative().optional(),
+        live_stake: z.string().regex(/^\d+$/).optional(),
+      })
+      .safeParse(pool);
+    const labels = z
+      .object({ name: z.string().nullish(), ticker: z.string().nullish() })
+      .safeParse(metadata);
     return {
-      actions: open
-        .filter((_, i) => eligible[i])
-        .map((action) => ({
-          action: `${action.tx_hash}#${action.cert_index}`,
-          type: action.governance_type,
-          expiryEpoch: action.expiration,
-        }))
-        .sort((a, b) => (a.expiryEpoch ?? 0) - (b.expiryEpoch ?? 0)),
+      totalLive: open.length,
+      pool:
+        role === 'spo'
+          ? {
+              name: labels.data?.name ?? null,
+              ticker: labels.data?.ticker ?? null,
+              delegators: statistics.data?.live_delegators ?? null,
+              stakeLovelace: statistics.data?.live_stake ?? null,
+            }
+          : null,
+      actions: rows.map((row, i) => ({
+        ...row,
+        title: facts?.get(row.action)?.title ?? null,
+        closesAt: facts?.get(row.action)?.closesAt ?? null,
+        ...details[i],
+      })),
     };
   }
 

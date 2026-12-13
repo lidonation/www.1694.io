@@ -4,12 +4,22 @@ import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
+import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { SelectButton } from '@/components/ui/SelectButton';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@ui-sdk/react/select';
+import { cx, outlinedControl } from '@/components/ui/classes';
 import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
 import { useAdaFormatter } from '@/components/formatting/Values';
-import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { CONFIGURED_NETWORK, CONFIGURED_NETWORK_ID } from '@/constants';
 import { collectBallotWitnesses } from '@/lib/cardano/ballotSigning';
 import { browserWallets } from '@/lib/cardano/browserWallets';
 import {
@@ -19,6 +29,7 @@ import {
   errorCode,
   MAX_WALLET_UTXOS,
   submitSignedVotingFees,
+  type FeeState,
   type FeeSelection,
   type FeeFallback,
 } from '@/lib/cardano/votingCenterFees';
@@ -43,17 +54,13 @@ import { ballotKey } from './useBallot';
 import { BallotTransaction } from './BallotTransaction';
 import { votingCenterKey } from './useVotingCenter';
 
-type Outcome =
-  | 'ready'
-  | 'signed'
-  | 'pending'
-  | 'confirmed'
-  | 'declined'
-  | 'rejected'
-  | 'failed'
-  | 'timedOut'
-  | 'held'
-  | 'notSent';
+import { batchProgressKey } from './BatchTransactions';
+import {
+  writeBatchReceipt,
+  type BatchOutcome as Outcome,
+  type BatchProgress,
+} from '@/lib/votingCenterBatchReceipt';
+
 type Phase = 'building' | 'checking' | 'signing' | 'sending';
 type Review = Awaited<ReturnType<typeof buildDrepBallot>> & {
   wallet: CardanoApiWallet;
@@ -130,10 +137,27 @@ export function DrepBatch({
       queryKey: votingCenterKey(credential, 'queue'),
     });
   };
-  const setOutcome = (index: number, outcome: Outcome) =>
+  const progressKey = batchProgressKey(credential);
+  const setOutcome = (
+    index: number,
+    outcome: Outcome,
+    block?: FeeState['block'],
+  ) => {
     setOutcomes((previous) =>
       previous.map((state, i) => (i === index ? outcome : state)),
     );
+    const progress = client.setQueryData<BatchProgress>(
+      progressKey,
+      (previous) =>
+        previous && {
+          ...previous,
+          groups: previous.groups.map((group, i) =>
+            i === index ? { ...group, outcome, block } : group,
+          ),
+        },
+    );
+    if (progress) writeBatchReceipt(CONFIGURED_NETWORK, credential, progress);
+  };
   const matching = async (wallet: CardanoApiWallet) => {
     try {
       return (
@@ -273,13 +297,14 @@ export function DrepBatch({
       await build(wallet, fresh.entries);
     });
 
-  async function monitor(group: BallotBuildGroup) {
+  async function monitor(group: BallotBuildGroup, index: number) {
     const deadline = Date.now() + VOTE_RECEIPT_EXPIRY_MS;
     const { txHash } = group.draft;
     while (Date.now() < deadline) {
       const status = await checkVotingFees(txHash).catch(() => undefined);
       if (status?.txHash === txHash) {
         if (status.state === 'confirmed') {
+          setOutcome(index, 'confirmed', status.block);
           await Promise.allSettled(
             group.votes.map((vote) =>
               removeBallotVote(credential, vote.action, {
@@ -333,6 +358,14 @@ export function DrepBatch({
         await build(review.wallet, fresh.entries);
         return;
       }
+      client.setQueryData<BatchProgress>(progressKey, {
+        witnesses: 0,
+        groups: review.groups.map(({ draft, votes }) => ({
+          hash: draft.txHash,
+          count: votes.length,
+          outcome: 'ready',
+        })),
+      });
       setPhase('signing');
       // Let the browser render and announce the wallet instructions before opening it.
       await new Promise<void>((resolve) =>
@@ -341,12 +374,15 @@ export function DrepBatch({
       const witnesses = await collectBallotWitnesses(
         review.wallet,
         review.groups.map(({ draft }) => draft.unsignedTx),
+        (count) =>
+          client.setQueryData<BatchProgress>(
+            progressKey,
+            (progress) => progress && { ...progress, witnesses: count },
+          ),
       );
       setPhase('sending');
-      setOutcomes(
-        witnesses.map((result) =>
-          'witness' in result ? 'signed' : result.outcome,
-        ),
+      witnesses.forEach((result, index) =>
+        setOutcome(index, 'witness' in result ? 'signed' : result.outcome),
       );
       const tasks: Promise<Outcome>[] = [];
       for (const [index, group] of review.groups.entries()) {
@@ -371,6 +407,8 @@ export function DrepBatch({
                 signedAt: Date.now(),
                 ballot: { ...vote, inBallot: true },
               });
+            // The request may reach the server even if this tab closes before the response.
+            setOutcome(index, 'pending');
             const submission = await submitSignedVotingFees(
               group.draft,
               result.witness,
@@ -389,9 +427,8 @@ export function DrepBatch({
               setOutcome(index, outcome);
               return outcome;
             }
-            setOutcome(index, 'pending');
-            const outcome = await monitor(group);
-            setOutcome(index, outcome);
+            const outcome = await monitor(group, index);
+            if (outcome !== 'confirmed') setOutcome(index, outcome);
             return outcome;
           })(),
         );
@@ -418,29 +455,80 @@ export function DrepBatch({
       })
       .catch(() => setProblem('unsupported'));
   };
+  const ready = !!review && outcomes.every((outcome) => outcome === 'ready');
+  const confirmed =
+    !!review &&
+    outcomes.length > 0 &&
+    outcomes.every((outcome) => outcome === 'confirmed');
   return (
     <Modal
       open={open}
       onOpenChange={(next) => {
         if (locked.current && phase !== 'sending') return;
         setOpen(next);
+        if (!next && confirmed) setReview(undefined);
         if (next && !locked.current) void probeLock();
       }}
       dismissible={!phase || phase === 'sending'}
       hideCloseButton={!!phase && phase !== 'sending'}
-      size="rationale"
+      size="preferences"
       focusTitle
       title={t('ballot.signReview')}
+      actions={
+        <div className="flex flex-wrap gap-2">
+          {!review && (
+            <Button
+              onClick={() => void prepare()}
+              disabled={!editable || !selectedWallet}
+            >
+              {t('batch.review')}
+            </Button>
+          )}
+          {review && confirmed && (
+            <Button
+              onClick={() => {
+                setOpen(false);
+                setReview(undefined);
+              }}
+            >
+              {t('batch.done')}
+            </Button>
+          )}
+          {review && !confirmed && (
+            <>
+              {ready && (
+                <Button disabled={!editable} onClick={() => void sign()}>
+                  {t('batch.signAll')}
+                </Button>
+              )}
+              <Button
+                disabled={!editable}
+                variant="secondary"
+                onClick={() => {
+                  setReview(undefined);
+                  setProblem(undefined);
+                  if (fallback)
+                    setSelection((value) => ({ ...value, mode: 'self-pay' }));
+                }}
+              >
+                {t(ready ? 'batch.back' : 'batch.reviewUnsent')}
+              </Button>
+            </>
+          )}
+        </div>
+      }
       trigger={
-        ballotEntries.length || review ? (
+        ballotEntries.length ? (
           <Button variant="primary" disabled={disabled && !review}>
             {t('ballot.signReview')}
           </Button>
         ) : undefined
       }
     >
-      <div className="flex min-w-0 flex-col gap-4 pb-6 wrap-anywhere">
-        <p role="status">{phase ? t(`batch.phase.${phase}`) : ''}</p>
+      <div className="flex min-w-0 flex-col gap-4 wrap-anywhere">
+        <p role="status" className={phase ? 'type-label' : 'sr-only'}>
+          {phase ? t(`batch.phase.${phase}`) : ''}
+        </p>
         {removed.map((entry) => (
           <p key={entry.action}>
             {t('ballot.left', {
@@ -463,44 +551,78 @@ export function DrepBatch({
         )}
         {!review && (
           <>
-            <p>{t('batch.selected', { count: ballotEntries.length })}</p>
+            <p className="type-caption text-text-secondary">
+              {t('batch.selected', { count: ballotEntries.length })}
+            </p>
             {wallets.length > 0 ? (
-              <SelectButton
-                label={t('batch.wallet')}
-                showLabel
-                value={selectedWallet}
-                disabled={!editable}
-                options={wallets.map(([value, wallet]) => ({
+              <Select
+                items={wallets.map(([value, wallet]) => ({
                   value,
                   label: wallet.name,
                 }))}
-                onValueChange={setWalletId}
-              />
+                value={selectedWallet || null}
+                placeholder={t('batch.chooseWallet')}
+                disabled={!editable}
+                onValueChange={(value) => {
+                  if (typeof value === 'string') setWalletId(value);
+                }}
+              >
+                <SelectLabel className="type-label mb-2 block">
+                  {t('batch.wallet')}
+                </SelectLabel>
+                <SelectTrigger
+                  className={cx(
+                    'type-label rounded-pill flex min-h-11 w-full items-center justify-between gap-2 px-4 text-start',
+                    outlinedControl,
+                  )}
+                >
+                  <span className="min-w-0 wrap-anywhere">
+                    <SelectValue />
+                  </span>
+                  <Icon name="chevron-down" size={16} />
+                </SelectTrigger>
+                <SelectContent
+                  align="start"
+                  sideOffset={4}
+                  className="rounded-medium border-border-control bg-surface-raised text-text-primary max-w-[calc(100vw-2rem)] min-w-55 border p-2"
+                >
+                  {wallets.map(([id, wallet]) => (
+                    <SelectItem
+                      key={id}
+                      value={id}
+                      className="type-body-small rounded-small data-highlighted:bg-state-hover flex min-h-11 cursor-pointer items-center justify-between gap-4 px-3"
+                    >
+                      {wallet.name}
+                      <SelectItemIndicator>
+                        <Icon name="check" size={16} />
+                      </SelectItemIndicator>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             ) : (
               <p>{t('batch.noWallet')}</p>
             )}
-            <VotingFeeChoice
-              value={selection}
-              onChange={setSelection}
-              fallback={fallback}
-              disabled={!editable}
-            />
-            <Button
-              onClick={() => void prepare()}
-              disabled={!editable || !selectedWallet}
-            >
-              {t('batch.review')}
-            </Button>
+            <div className="rounded-medium bg-surface-sunken px-4 py-3 [&_label:has([role=radio],[role=checkbox])]:min-h-11">
+              <VotingFeeChoice
+                value={selection}
+                onChange={setSelection}
+                fallback={fallback}
+                disabled={!editable}
+              />
+            </div>
           </>
         )}
         {review && (
           <>
-            <p>
-              {t(bulk ? 'batch.onePrompt' : 'batch.separatePrompts', {
-                count: prompts,
-              })}
-            </p>
-            {sponsored > 0 && (
+            {ready && (
+              <p className="text-text-secondary">
+                {t(bulk ? 'batch.onePrompt' : 'batch.separatePrompts', {
+                  count: prompts,
+                })}
+              </p>
+            )}
+            {ready && sponsored > 0 && (
               <p>
                 {t('batch.sponsoredUsage', {
                   used: sponsored,
@@ -510,90 +632,76 @@ export function DrepBatch({
             )}
             {fallback && <p role="alert">{t('batch.problem.selfPay')}</p>}
             {review.groups.map((group, index) => (
-              <section
+              <BallotTransaction
                 key={group.draft.txHash}
-                data-batch-group={index + 1}
-                className="border-border-subtle rounded-medium flex flex-col gap-2 border p-3"
-              >
-                <h3 className="type-title-sm">
-                  {t('batch.transaction', { index: index + 1 })}
-                </h3>
-                <p>{t(`batch.paymentLabel.${group.draft.mode}`)}</p>
-                {group.waitsFor !== undefined && (
-                  <p>
-                    {t('batch.waitsFor', {
-                      index: index + 1,
-                      parent: group.waitsFor + 1,
-                    })}
-                  </p>
-                )}
-                <p role="status">{t(`batch.outcome.${outcomes[index]}`)}</p>
-                <BallotTransaction
-                  group={group}
-                  index={index}
-                  total={review.groups.length}
-                  titles={titles}
-                  renderControls={(action) => {
-                    const vote = group.votes.find(
-                      (item) => item.action === action,
-                    );
-                    return (
-                      vote && (
-                        <div className="type-caption text-text-secondary">
-                          <div>
-                            {vote.survey
-                              ? t('batch.surveyAnswer', {
-                                  choice: t(`choice.${vote.choice}`),
-                                  source: t(
-                                    `batch.source.${vote.survey.source}`,
-                                  ),
-                                })
-                              : t('batch.noSurvey')}
-                          </div>
-                          <div>
-                            {vote.rationale
-                              ? t('batch.anchor', { url: vote.rationale.url })
-                              : t('batch.noAnchor')}
-                          </div>
-                        </div>
-                      )
-                    );
-                  }}
-                />
-                <p>
-                  {t('batch.size', {
-                    size: group.size,
-                    limit: group.maxTxSize,
-                  })}{' '}
-                  ·{' '}
-                  {t('batch.fee', {
-                    fee: ada(
-                      lovelaceAsAda(group.draft.feeLovelace),
-                      'headline',
-                    ),
-                  })}
-                </p>
-              </section>
-            ))}
-            <div className="flex flex-wrap gap-2">
-              {outcomes.every((outcome) => outcome === 'ready') && (
-                <Button disabled={!editable} onClick={() => void sign()}>
-                  {t('batch.signAll')}
-                </Button>
-              )}
-              <Button
-                disabled={!editable}
-                variant="secondary"
-                onClick={() => {
-                  setReview(undefined);
-                  setProblem(undefined);
-                  if (fallback)
-                    setSelection((value) => ({ ...value, mode: 'self-pay' }));
+                group={group}
+                index={index}
+                total={prompts}
+                titles={titles}
+                review={{
+                  confirmed: outcomes[index] === 'confirmed',
+                  details: (
+                    <>
+                      <div className="type-caption text-text-secondary flex flex-wrap gap-x-3 gap-y-1">
+                        <span>
+                          {t(`batch.paymentLabel.${group.draft.mode}`)}
+                        </span>
+                        <span>
+                          {t('batch.fee', {
+                            fee: ada(
+                              lovelaceAsAda(group.draft.feeLovelace),
+                              'headline',
+                            ),
+                          })}
+                        </span>
+                      </div>
+                      {group.waitsFor !== undefined &&
+                        outcomes[index] !== 'confirmed' && (
+                          <p className="type-caption text-text-secondary">
+                            {t('batch.waitsFor', {
+                              index: index + 1,
+                              parent: group.waitsFor + 1,
+                            })}
+                          </p>
+                        )}
+                      <p
+                        role="status"
+                        className={
+                          outcomes[index] === 'confirmed'
+                            ? 'type-label text-status-success flex items-center gap-1.5'
+                            : 'type-label'
+                        }
+                      >
+                        {outcomes[index] === 'confirmed' && (
+                          <Icon name="check" size={16} />
+                        )}
+                        {t(`batch.outcome.${outcomes[index]}`)}
+                      </p>
+                    </>
+                  ),
                 }}
-              >
-                {t('batch.reviewUnsent')}
-              </Button>
-            </div>
+                renderControls={(_, index) => {
+                  const vote = group.votes[index];
+                  return (
+                    <div className="type-caption text-text-secondary">
+                      <div>
+                        {vote.survey
+                          ? t('batch.surveyAnswer', {
+                              choice: t(`choice.${vote.choice}`),
+                              source: t(`batch.source.${vote.survey.source}`),
+                            })
+                          : t('batch.noSurvey')}
+                      </div>
+                      {vote.rationale && (
+                        <div>
+                          {t('batch.anchor', { url: vote.rationale.url })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }}
+              />
+            ))}
           </>
         )}
       </div>

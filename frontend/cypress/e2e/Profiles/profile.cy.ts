@@ -1,4 +1,6 @@
 import 'cypress-axe';
+import { bech32 } from 'bech32';
+import { timelineFiguresFixture } from '../../../src/tests/fixtures/timeline';
 import {
   fixtureStake,
   setThemePreference,
@@ -14,6 +16,28 @@ const api = () => Cypress.expose('backendUrl') as string;
 // Every client read is stubbed here, so the journey also runs in the CI
 // browser job, whose fixture API serves only bare voter records.
 function records() {
+  cy.intercept('GET', `${api()}/dreps/*/rationale-rate`, {
+    snapshotEpoch: 600,
+    verified: 0,
+    votes: 0,
+  });
+  cy.intercept('GET', `${api()}/analytics/dreps/*/voting-power*`, {
+    statusCode: 503,
+    body: {},
+  });
+  cy.intercept('GET', `${api()}/dreps/*/activity?*`, {
+    items: [],
+    nextCursor: null,
+    prevCursor: null,
+    relocated: false,
+    count: 0,
+    updatedGroups: [],
+    headCursor: null,
+  });
+  cy.intercept('GET', `${api()}/dreps/*/activity/figures`, (request) => {
+    const canonicalDrepId = new URL(request.url).pathname.split('/')[2];
+    request.reply({ ...timelineFiguresFixture, canonicalDrepId });
+  });
   cy.intercept('GET', `${api()}/dreps/*/metadata`, {
     body: { givenName: 'Ada Lovelace' },
   });
@@ -52,16 +76,23 @@ function records() {
   });
   cy.intercept('GET', `${api()}/dreps/*/delegators?*`, (request) => {
     const query = new URL(request.url).searchParams;
-    const page = Number(query.get('page'));
+    const next = query.get('after') === 'fixture-next';
     request.reply({
       currentEpoch: 600,
       data: [
-        { stakeAddress: fixtureStake, votingPower: '12', delegationEpoch: 571 },
+        {
+          stakeAddress: next
+            ? bech32.encode(
+                'stake_test',
+                bech32.toWords(Uint8Array.from([0xe0, ...Array(28).fill(3)])),
+              )
+            : fixtureStake,
+          votingPower: '12000000',
+          delegationEpoch: 571,
+        },
       ],
-      currentPage: page,
-      itemsPerPage: 24,
-      totalPages: 42,
-      totalItems: 1001,
+      stakeEpoch: 599,
+      nextCursor: next ? null : 'fixture-next',
     });
   }).as('delegators');
   cy.intercept('GET', `${api()}/voters/${fixtureStake}`, {
@@ -91,7 +122,19 @@ for (const width of [375, 768, 1280, 1536]) {
     records();
     cy.viewport(width, 1000);
     cy.visit(directory);
-    cy.get(`main a[href="${profile}"]`).filter(':visible').first().click();
+    cy.get(`main a[href="${profile}/timeline"]`)
+      .filter(':visible')
+      .first()
+      .click();
+    cy.location('pathname').should('eq', `${profile}/timeline`);
+    if (width < 768) {
+      cy.contains('button', 'Section: Timeline').click();
+      cy.contains('[role="menuitemradio"]', /^Profile$/).click();
+    } else {
+      cy.get('nav[data-profile-nav]')
+        .contains('a', /^Profile$/)
+        .click();
+    }
     cy.get('[data-profile-frame]').should(($frame) => {
       const frame = $frame[0];
       const bounds = (selector: string) => {
@@ -140,7 +183,19 @@ for (const width of [375, 1280, 1536]) {
       cy.visit(directory, {
         onBeforeLoad: (win) => setThemePreference(win, theme),
       });
-      cy.get(`main a[href="${profile}"]`).filter(':visible').first().click();
+      cy.get(`main a[href="${profile}/timeline"]`)
+        .filter(':visible')
+        .first()
+        .click();
+      cy.location('pathname').should('eq', `${profile}/timeline`);
+      if (width < 768) {
+        cy.contains('button', 'Section: Timeline').click();
+        cy.contains('[role="menuitemradio"]', /^Profile$/).click();
+      } else {
+        cy.get('nav[data-profile-nav]')
+          .contains('a', /^Profile$/)
+          .click();
+      }
       cy.location('pathname').should('eq', profile);
       cy.get('[data-profile-frame]').should('be.visible');
       cy.get('html').should('have.attr', 'data-theme', theme);
@@ -153,7 +208,7 @@ for (const width of [375, 1280, 1536]) {
       }
       cy.location('pathname').should('eq', `${profile}/delegators`);
       cy.wait('@delegators');
-      cy.contains('1,001 delegation records').should('be.visible');
+      cy.contains('1 delegator shown').should('be.visible');
       if (width === 1536) {
         cy.get('table tbody tr')
           .first()
@@ -168,12 +223,19 @@ for (const width of [375, 1280, 1536]) {
           .contains(/^29 epochs$/)
           .should('be.visible');
       }
-      cy.get('nav[aria-label="Pagination"]').contains('button', 'Next').click();
-      cy.wait('@delegators').its('request.url').should('include', 'page=2');
-      cy.location('search').should('contain', 'page=2');
-      cy.get('section[aria-label="Delegators"] [role="status"]').should(
-        'be.focused',
-      );
+      cy.contains(
+        'section[aria-label="Delegators"] button',
+        'Load more',
+      ).click();
+      cy.wait('@delegators')
+        .its('request.url')
+        .should('include', 'after=fixture-next');
+      cy.contains('2 delegators shown').should('be.visible');
+      cy.contains(
+        'section[aria-label="Delegators"] button',
+        'Load more',
+      ).should('not.exist');
+      cy.location('search').should('not.contain', 'page=');
       cy.get(`main a[href="/en/voters/${fixtureStake}"]`)
         .filter(':visible')
         .click();
@@ -193,16 +255,14 @@ for (const width of [375, 1280, 1536]) {
       );
       cy.go('back');
       cy.location('pathname').should('eq', `${profile}/delegators`);
-      cy.location('search').should('contain', 'page=2');
-      cy.contains('1,001 delegation records').should('be.visible');
-      cy.go('back');
-      cy.location('search').should('not.contain', 'page=2');
+      cy.contains('2 delegators shown').should('be.visible');
+      cy.location('search').should('not.contain', 'page=');
       cy.go('back');
       cy.location('pathname').should('eq', profile);
       cy.get('[data-profile-back]').click();
       cy.location('pathname').should('eq', '/en/dreps/list');
       cy.location('search').should('contain', 's=ada');
-      cy.get(`main a[href="${profile}"]`)
+      cy.get(`main a[href="${profile}/timeline"]`)
         .filter(':visible')
         .first()
         .should('be.focused');

@@ -1,0 +1,8 @@
+{
+  "@context": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0100/cip-0100.common.jsonld",
+  "hashAlgorithm": "blake2b-256",
+  "body": {
+    "comment": "Audits first: they gate everything else."
+  },
+  "authors": []
+}

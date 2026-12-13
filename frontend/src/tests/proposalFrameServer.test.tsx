@@ -1,6 +1,7 @@
 /** @vitest-environment node */
 import { afterEach, expect, test, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
+import Page from '@/app/[locale]/cardano-governance-proposals/page';
 import { NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import catalogue from '../../../backend/src/funding-groups/data/catalogue.json';
@@ -57,8 +58,6 @@ test.each([
     const seed = await getProposalFrame(query);
     expect(seed.result?.data.length).toBeGreaterThan(0);
     expect(seed.groups?.length).toBe(4);
-    const { default: Page } =
-      await import('@/app/[locale]/cardano-governance-proposals/page');
     const html = renderToString(
       <QueryClientProvider client={new QueryClient()}>
         <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>

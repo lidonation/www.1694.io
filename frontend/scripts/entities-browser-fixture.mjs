@@ -1,3 +1,5 @@
+import { entityProfileData } from './entity-profile-data.mjs';
+
 const kinds = [
   'organisation',
   'company',
@@ -17,10 +19,30 @@ const figures = [
   { kind: 'not attributable', reason: 'shared-between-entities' },
 ];
 export function createEntitiesBrowserFixture() {
+  const { profile: entityProfile, managed, record } = entityProfileData();
   let count = 512;
   let stale = false;
   let failed = false;
   return async (request, response, url) => {
+    if (request.method === 'GET') {
+      const json = (status, body) => {
+        response.writeHead(status, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify(body));
+        return true;
+      };
+      if (url.pathname === `/entities/${entityProfile.slug}/record`)
+        return json(200, record);
+      if (url.pathname === `/entities/${entityProfile.slug}`)
+        return json(200, entityProfile);
+      if (url.pathname === `/entities/${managed.slug}`)
+        return json(200, managed);
+      if (url.pathname === '/entities/old-kijani')
+        return json(200, { slug: entityProfile.slug, redirected: true });
+      if (url.pathname === '/entities/broken')
+        return json(503, { error: 'fixture unavailable' });
+      if (/^\/entities\/[^/]+$/.test(url.pathname))
+        return json(404, { message: 'Not found' });
+    }
     if (!['/entities', '/__entities'].includes(url.pathname)) return false;
     response.setHeader('Access-Control-Allow-Origin', '*');
     if (url.pathname === '/__entities') {

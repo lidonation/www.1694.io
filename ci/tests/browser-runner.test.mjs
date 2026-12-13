@@ -864,3 +864,73 @@ test("Groups directory fixture is opt-in and resets without changing other specs
     assert.equal((await fetch(server.origin + "/cip1694/history?page=1")).status, 200);
   } finally { await server.close(); }
 });
+
+test("action list fixture controls SSR empty, stale, outage and delayed pagination states", async () => {
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  const configure = (body) => fetch(`${fixture.origin}/__action-list-fixture`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const list = (query = "") => fetch(`${fixture.origin}/governance-actions${query}`);
+  try {
+    assert.equal((await configure({ empty: true })).status, 204);
+    const empty = await (await list()).json();
+    assert.deepEqual(empty.data, []);
+    assert.equal(empty.totalItems, 0);
+    assert.equal(empty.totalPages, 0);
+    await configure({ stale: true });
+    const stale = await (await list()).json();
+    assert.equal(stale.stale, true);
+    assert.equal(stale.epoch, 668);
+    assert.equal(stale.data.length, 10);
+    await configure({ status: 503 });
+    assert.equal((await list()).status, 503);
+    // Unrelated archive endpoints remain available during an action-list outage.
+    assert.equal((await fetch(`${fixture.origin}/cip1694/history`)).status, 200);
+    await configure({ delay: 100 });
+    const started = Date.now();
+    const second = await (await list("?page=2")).json();
+    assert.ok(Date.now() - started >= 90);
+    assert.equal(second.currentPage, 2);
+    assert.equal(second.data.length, 10);
+    assert.notEqual(second.data[0].id, stale.data[0].id);
+    assert.equal(second.stale, false);
+    assert.equal(second.epoch, 670);
+    await configure({});
+    assert.equal((await (await list("?q=unmatched")).json()).totalItems, 0);
+    assert.equal((await configure({ status: 999 })).status, 400);
+    assert.equal((await configure({ delay: -1 })).status, 400);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("entity edit fixture isolates drafts and publishes only approved changes", async () => {
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  const request = (path, method = "GET", body) => fetch(fixture.origin + path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const control = "/__entity-edit-fixture";
+  const entity = "/entities/kijani-labs";
+  try {
+    assert.equal((await request(entity + "/details")).status, 404);
+    assert.equal((await request(control, "POST", { enabled: true })).status, 204);
+    assert.equal((await (await request(entity + "/me")).json()).state, "manager");
+    assert.equal((await request(entity + "/details", "PATCH", { name: "Kijani Labs Ltd", description: "Updated immediately" })).status, 200);
+    const queue = await (await request("/entity-review/details")).json();
+    assert.equal(queue.totalChanges, 1);
+    assert.deepEqual(await (await request("/entity-review/queues")).json(), { claims: 0, disputes: 0, changes: 1, plutus: 0, ties: 0, total: 1 });
+    const pending = await (await request(entity)).json();
+    assert.equal(pending.identity.name.value, "Kijani Labs");
+    assert.equal(pending.identity.description.value, "Updated immediately");
+    const changes = [{ id: queue.data[0].changes[0].id, decision: "approve" }];
+    assert.equal((await request("/entity-review/details/entities/ent_kijani/decisions", "POST", { changes })).status, 200);
+    assert.equal((await (await request(entity)).json()).identity.name.value, "Kijani Labs Ltd");
+    assert.equal((await request(control, "POST", { enabled: false })).status, 204);
+    assert.equal((await request(entity + "/details")).status, 404);
+    assert.equal((await (await request(entity)).json()).identity.name.value, "Kijani Labs");
+  } finally {
+    await fixture.close();
+  }
+});

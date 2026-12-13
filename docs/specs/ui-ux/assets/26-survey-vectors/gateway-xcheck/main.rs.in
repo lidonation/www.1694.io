@@ -1,0 +1,116 @@
+//! Runs the koios-gateway's own CIP-179 decoder (payload.rs) and decision
+//! function (decide.rs) — compiled in place from the infrastructure checkout,
+//! read-only — over the facts gateway_xcheck.py extracts from vectors.json.
+#![allow(dead_code, unused_imports)]
+use std::collections::{BTreeSet, HashMap};
+
+mod koios_first {
+    pub fn encode_hex(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| format!("{b:02x}")).collect()
+    }
+    pub fn hex_bytes(v: &str) -> Option<Vec<u8>> {
+        if v.len() % 2 != 0 {
+            return None;
+        }
+        (0..v.len() / 2).map(|i| u8::from_str_radix(&v[2 * i..2 * i + 2], 16).ok()).collect()
+    }
+}
+
+mod dbsync {
+    #[path = "{{KOIOS_GATEWAY_SRC}}/dbsync/governance_cbor.rs"]
+    pub mod governance_cbor;
+    pub mod governance_credentials {
+        #[derive(Clone, Debug, Eq, Hash, PartialEq)]
+        pub(crate) struct Credential {
+            pub hash: [u8; 28],
+            pub script: bool,
+        }
+    }
+    pub mod native {
+        pub mod surveys {
+            #[path = "{{KOIOS_GATEWAY_SRC}}/dbsync/native/surveys/payload.rs"]
+            pub mod payload;
+            #[path = "{{KOIOS_GATEWAY_SRC}}/dbsync/native/surveys/decide.rs"]
+            pub mod decide;
+        }
+    }
+}
+
+use dbsync::governance_cbor::{decode, label_metadatum};
+use dbsync::native::surveys::decide::{decide, definition_problem, newest_counted, ResponseFacts, SurveyState};
+use dbsync::native::surveys::payload::{decode_payload, Definition, Payload, Submission};
+use koios_first::{encode_hex, hex_bytes};
+use serde_json::{json, Value};
+
+fn payload(hex: &str) -> Payload {
+    let cbor = decode(&hex_bytes(hex).unwrap()).expect("cbor");
+    decode_payload(label_metadatum(&cbor, 17)).expect("payload")
+}
+
+fn main() {
+    let input: Value = serde_json::from_reader(std::io::stdin()).unwrap();
+    let mut defs: HashMap<(String, i32), (Definition, Option<&'static str>)> = HashMap::new();
+    for d in input["definitions"].as_array().unwrap() {
+        let Payload::Definitions(items) = payload(d["metadata"].as_str().unwrap()) else { panic!("not definitions") };
+        for (i, item) in items.into_iter().enumerate() {
+            let def = item.expect("definition decodes");
+            let problem = definition_problem(&def, d["epoch"].as_i64().unwrap() as i32);
+            defs.insert((d["txId"].as_str().unwrap().to_string(), i as i32), (def, problem));
+        }
+    }
+    let cancelled: BTreeSet<String> =
+        input["cancelled"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+    let empty = BTreeSet::new();
+    let mut linked: HashMap<String, BTreeSet<String>> = HashMap::new();
+    for (k, v) in input["linked"].as_object().unwrap() {
+        linked.insert(k.clone(), v.as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect());
+    }
+    let mut out = vec![];
+    let mut for_dedup = vec![];
+    for (n, r) in input["responses"].as_array().unwrap().iter().enumerate() {
+        let Payload::Responses(items) = payload(r["metadata"].as_str().unwrap()) else { panic!("not responses") };
+        let idx = r["index"].as_u64().unwrap() as usize;
+        let resp = items[idx].clone().expect("response decodes");
+        let tx = r["txId"].as_str().unwrap();
+        let sref = encode_hex(&resp.survey.tx_hash);
+        let key = format!("{sref}#{}", resp.survey.index);
+        let votes: Vec<String> =
+            r["voteActions"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        let facts = ResponseFacts {
+            self_reference: sref == tx,
+            epoch: r["epoch"].as_i64().unwrap() as i32,
+            role: Some(resp.role),
+            answers: resp.answers.as_deref(),
+            sealed: resp.sealed.is_some(),
+            signer_proof: r["signerProof"].as_bool().unwrap().then_some("required_signers"),
+            vote_actions: &votes,
+            role_held: r["roleHeld"].as_bool().unwrap(),
+            role_held_end_epoch: Some(r["roleHeldEnd"].as_bool().unwrap()),
+        };
+        let state = defs.get(&(sref.clone(), resp.survey.index)).map(|(d, problem)| SurveyState {
+            valid: problem.is_none(),
+            cancelled: cancelled.contains(&key),
+            end_epoch: d.end_epoch,
+            eligible_roles: &d.eligible_roles,
+            sealed: matches!(d.submission, Submission::Sealed { .. }),
+            questions: &d.questions,
+            is_final: true,
+            linked_actions: linked.get(&key).unwrap_or(&empty),
+        });
+        let decision = decide(&facts, state.as_ref());
+        let pos = r["position"].as_array().unwrap();
+        for_dedup.push((
+            n,
+            decision.counted,
+            (key.clone(), resp.role, encode_hex(&resp.credential.hash), resp.credential.script),
+            (pos[0].as_i64().unwrap(), pos[1].as_i64().unwrap() as i32, pos[2].as_i64().unwrap() as i32),
+        ));
+        out.push(json!({"where": r["where"], "counted": decision.counted, "reason": decision.reason,
+                        "proof": decision.proof, "answers": resp.answers.as_ref().map(|a| a.iter().map(|x| x.json()).collect::<Vec<_>>())}));
+    }
+    let winners = newest_counted(for_dedup);
+    for (n, o) in out.iter_mut().enumerate() {
+        o["wins"] = json!(winners.contains(&n));
+    }
+    println!("{}", serde_json::to_string(&out).unwrap());
+}

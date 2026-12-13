@@ -725,6 +725,21 @@ describe('native gateway governance reads', () => {
     ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
   });
 
+  it('accepts indexed treasury donations only with an explicit continuation', async () => {
+    const { service, http } = setup();
+    const page = { ...tip, history: 'unverified', data: [], next_cursor: null };
+    http.get.mockReturnValueOnce(of({ data: page }));
+    http.get.mockReturnValueOnce(
+      of({ data: { ...page, next_cursor: undefined } }),
+    );
+    await expect(
+      service.readGatewayGovernance('treasury/donations'),
+    ).resolves.toBe(page);
+    await expect(
+      service.readGatewayGovernance('treasury/donations'),
+    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+  });
+
   it("accepts the search contract's unverified history on search only", async () => {
     const { service, http } = setup();
     const cursor = { ...tip, history: 'unverified', next_cursor: null };

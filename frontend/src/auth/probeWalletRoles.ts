@@ -18,9 +18,23 @@ export type BrowserRoleProbe = {
 };
 
 export async function probeWalletRoles(walletId: string, signal: AbortSignal) {
-  const api = await window.cardano[walletId].enable({
-    extensions: [{ cip: 95 }],
-  });
+  signal.throwIfAborted();
+  const extension = window.cardano[walletId];
+  let api: CardanoApiWallet;
+  try {
+    api = await extension.enable({ extensions: [{ cip: 95 }] });
+  } catch (error) {
+    signal.throwIfAborted();
+    if (
+      typeof error === 'object' &&
+      error &&
+      'code' in error &&
+      error.code === -3
+    )
+      throw error;
+    // Match account sign-in: a rejected extension need not prevent CIP-30 use.
+    api = await extension.enable();
+  }
   signal.throwIfAborted();
   const network = await api.getNetworkId();
   signal.throwIfAborted();

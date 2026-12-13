@@ -13,6 +13,7 @@ import {
 } from '../action-sentiment';
 import { sentimentAssignments } from './assignments';
 import { gatewayVote, sentimentCapture } from './contract';
+import type { Choice } from '../drep-queue.contract';
 
 export const unavailable = () =>
   new ServiceUnavailableException('Action sentiment unavailable');
@@ -28,6 +29,7 @@ export class SentimentReadService {
   async read(
     action: string,
     session: { role: GovernanceRole; credential: string },
+    knownVote?: Promise<Choice | null>,
   ) {
     if (this.config.get('ACTION_SENTIMENT_READ_ENABLED') !== 'true')
       throw unavailable();
@@ -63,7 +65,9 @@ export class SentimentReadService {
       )
         throw unavailable();
       const vote =
-        role === 'delegator' ? null : await this.vote(action, role, credential);
+        role === 'delegator'
+          ? null
+          : await (knownVote ?? this.vote(action, role, credential));
       return {
         action,
         network: projectNetworkSentiment(
@@ -80,7 +84,7 @@ export class SentimentReadService {
     }
   }
 
-  private async vote(
+  async vote(
     action: string,
     role: Exclude<GovernanceRole, 'delegator'>,
     credential: string,
