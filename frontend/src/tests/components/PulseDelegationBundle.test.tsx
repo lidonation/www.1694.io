@@ -52,6 +52,67 @@ const ui = (item = group, drep?: string) => (
   </NextIntlClientProvider>
 );
 afterEach(() => vi.unstubAllGlobals());
+const automaticOptions = [
+  ['drep_always_abstain', 'Always Abstain'],
+  ['drep_always_no_confidence', 'Always No Confidence'],
+] as const;
+
+test.each(automaticOptions)(
+  'shows the on-chain name and automatic option badge for %s',
+  (id, name) => {
+    render(ui(member('special', id)));
+    expect(
+      screen.getByRole('link', { name: new RegExp(name) }),
+    ).toHaveAttribute('href', `/dreps/${id}/timeline`);
+    expect(screen.getByText(name)).toBeVisible();
+    expect(screen.getByText('Automatic option')).toBeVisible();
+    expect(screen.queryByText('No name provided')).not.toBeInTheDocument();
+    expect(screen.queryByText(`(${id})`)).not.toBeInTheDocument();
+  },
+);
+
+test('expanded bundles distinguish automatic options from unnamed DReps', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [
+          ...automaticOptions.map(([id]) => member(id, id)),
+          member('unnamed', 'unnamed-drep'),
+        ],
+        nextCursor: null,
+      }),
+    }),
+  );
+  render(ui());
+  fireEvent.click(screen.getByRole('button', { name: /Show all 14 small/ }));
+  for (const [id, name] of automaticOptions) {
+    expect(await screen.findByRole('link', { name })).toHaveAttribute(
+      'href',
+      `/dreps/${id}/timeline`,
+    );
+    expect(screen.queryByText(id)).not.toBeInTheDocument();
+  }
+  expect(screen.getAllByText('Automatic option')).toHaveLength(2);
+  expect(screen.getByRole('link', { name: 'No name provided' })).toBeVisible();
+  expect(screen.getByText('unnamed-drep')).toBeVisible();
+});
+
+test.each(['vote', 'note', 'delegation', 'delegation_group'] as const)(
+  'exposes the %s rail and its event kind',
+  (kind) => {
+    const { container } = render(ui({ ...group, kind }));
+    const rail =
+      kind === 'delegation_group'
+        ? 'data-pulse-group-rail'
+        : 'data-timeline-rail';
+    expect(
+      container.querySelector(`[data-pulse-kind="${kind}"] [${rail}]`),
+    ).toBeInTheDocument();
+  },
+);
+
 test('Pulse summary has UTC origin, exact shared floor, signed total and plural DRep count without fetching', async () => {
   const fetch = vi.fn();
   vi.stubGlobal('fetch', fetch);

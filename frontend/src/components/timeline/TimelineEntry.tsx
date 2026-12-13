@@ -29,6 +29,8 @@ import {
 import { GovernanceReferenceCompact } from '@/components/governance/GovernanceReferenceCompact';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
+import { Badge } from '@/components/ui/Badge';
+import { AutomatedVotingOptionDelegationId } from '@/models/enums';
 import { cx, focusRing, outlinedControl } from '@/components/ui/classes';
 import { accountDestinations } from '@/components/layout/header.types';
 import { timelineVoteReference } from '@/lib/governanceReference';
@@ -58,6 +60,16 @@ export interface TimelineDRep {
   id: string;
   name: string | null;
 }
+function useAutomaticDrepName() {
+  const t = useTranslations('directory.list');
+  return (id?: string) => {
+    if (id === AutomatedVotingOptionDelegationId.abstain) return t('abstain');
+    if (id === AutomatedVotingOptionDelegationId.no_confidence)
+      return t('noConfidence');
+    return null;
+  };
+}
+
 export interface TimelineEntryProps {
   entry: TimelineApiEntry;
   drepId: string;
@@ -200,6 +212,8 @@ export function TimelineDelegationBundle({
 }) {
   const t = useTranslations('timeline');
   const pulse = useTranslations('pulse');
+  const profile = useTranslations('profileStates');
+  const automaticDrepName = useAutomaticDrepName();
   const [visible, setVisible] = useState(0);
   const group = usePulseGroup(siteWide?.day, siteWide?.drep, visible > 0);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -325,20 +339,29 @@ export function TimelineDelegationBundle({
         className="border-border-subtle divide-border-subtle flex flex-col divide-y border-s ps-4"
       >
         {siteWide
-          ? group.items.map((member) => (
-              <li
-                key={member.id}
-                className="flex min-w-0 flex-col gap-2 py-3 wrap-anywhere"
-              >
-                <Link href={drepLinkPath(member.drep.id)}>
-                  {member.drep.name || pulse('noDrepName')}
-                </Link>
-                {!member.drep.name ? (
-                  <p className="type-caption font-mono">{member.drep.id}</p>
-                ) : null}
-                <DelegationBody entry={homeTimelineEntry(member)} compact />
-              </li>
-            ))
+          ? group.items.map((member) => {
+              const automaticName = automaticDrepName(member.drep.id);
+              const name = automaticName || member.drep.name?.trim();
+              return (
+                <li
+                  key={member.id}
+                  className="flex min-w-0 flex-col gap-2 py-3 wrap-anywhere"
+                >
+                  <Link href={drepLinkPath(member.drep.id)}>
+                    {name || pulse('noDrepName')}
+                  </Link>
+                  {automaticName ? (
+                    <span className="self-start">
+                      <Badge kind="info">{profile('automatic')}</Badge>
+                    </span>
+                  ) : null}
+                  {!name ? (
+                    <p className="type-caption font-mono">{member.drep.id}</p>
+                  ) : null}
+                  <DelegationBody entry={homeTimelineEntry(member)} compact />
+                </li>
+              );
+            })
           : members.slice(0, visible).map((member) => (
               <li key={member.id} className="py-3">
                 <p className="type-caption text-text-secondary">
@@ -400,7 +423,10 @@ export function TimelineEntry({
   const Root = articleProps ? 'article' : 'li';
   const t = useTranslations('timeline');
   const labels = useTranslations('homePanels');
-  const drepName = drep?.name?.trim() || labels('noName');
+  const profile = useTranslations('profileStates');
+  const automaticName = useAutomaticDrepName()(drep?.id);
+  const name = automaticName || drep?.name?.trim();
+  const drepName = name || labels('noName');
   const type = entry.type;
   const vote = type === 'voting_activity';
   const note = type === 'note';
@@ -546,7 +572,10 @@ export function TimelineEntry({
           </span>
         ) : null}
       </div>
-      <div className="border-border-control before:bg-text-secondary relative min-w-0 border-s-2 ps-5 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5 before:rounded-full">
+      <div
+        data-timeline-rail=""
+        className="border-border-control before:bg-text-secondary relative min-w-0 border-s-2 ps-5 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5 before:rounded-full"
+      >
         <div
           className={cx(
             'min-w-0',
@@ -566,7 +595,7 @@ export function TimelineEntry({
             ) : null}
           </p>
           {drep ? (
-            <p className="mb-2">
+            <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               <LocaleLink
                 href={drepLinkPath(drep.id)}
                 aria-label={t('viewDrep', { name: drepName, id: drep.id })}
@@ -578,12 +607,12 @@ export function TimelineEntry({
                 <span
                   className={cx(
                     'line-clamp-2 wrap-anywhere',
-                    !drep.name?.trim() && 'text-text-secondary',
+                    !name && 'text-text-secondary',
                   )}
                 >
                   {drepName}
                 </span>
-                {!drep.name?.trim() ? (
+                {!name ? (
                   <>
                     {' '}
                     <span className="text-text-secondary max-w-full truncate font-mono">
@@ -592,6 +621,9 @@ export function TimelineEntry({
                   </>
                 ) : null}
               </LocaleLink>
+              {automaticName ? (
+                <Badge kind="info">{profile('automatic')}</Badge>
+              ) : null}
             </p>
           ) : null}
           {body()}
