@@ -35,6 +35,7 @@ import {
   startRoleSignIn,
   takeAfterSignIn,
   useRoleMenu,
+  type BrowserRoleProof,
 } from './roleMenu';
 
 const delegationErrors = [
@@ -70,7 +71,7 @@ function remembered(expiresAt?: string) {
  * popup, opened from the wallet menu's role picker.
  */
 export function RoleSignInHost() {
-  const { signingIn } = useRoleMenu();
+  const { signingIn, browserProof } = useRoleMenu();
   const { isAuthenticated, activeProvider, accountInfo } = useAuth();
   // A sign-in started from the wallet menu continues to the role picker, or
   // straight to the role that asked for it.
@@ -85,11 +86,21 @@ export function RoleSignInHost() {
     ? `${activeProvider}:${accountInfo?.stakeKeyBech32}:${accountInfo?.dRepInfo?.dRepIdBech32}`
     : 'signed-out';
   return (
-    <RoleSignInModal key={`${signingIn}:${accountKey}`} role={signingIn} />
+    <RoleSignInModal
+      key={`${signingIn}:${accountKey}:${browserProof?.credential ?? ''}`}
+      role={signingIn}
+      browserProof={browserProof}
+    />
   );
 }
 
-function RoleSignInModal({ role }: { role: GovernanceRole }) {
+function RoleSignInModal({
+  role,
+  browserProof,
+}: {
+  role: GovernanceRole;
+  browserProof?: BrowserRoleProof;
+}) {
   const t = useTranslations('roleSignIn');
   const errorText = useTranslations('governanceSignIn');
   const signing = useTranslations('votingCenter.roleSigning');
@@ -107,11 +118,12 @@ function RoleSignInModal({ role }: { role: GovernanceRole }) {
     ? accountInfo?.stakeKeyBech32
     : undefined;
   const drepId = stakeAddress ? accountInfo?.dRepInfo?.dRepIdBech32 : undefined;
-  const offline = activeProvider === AuthMethod.CARDANO_SIGNER;
+  const offline = !browserProof && activeProvider === AuthMethod.CARDANO_SIGNER;
+  const canSignWalletRole = Boolean(stakeAddress || browserProof);
   const walletRole = role === 'delegator' || role === 'drep' ? role : null;
 
-  const [keepSignedIn, setKeepSignedIn] = useState(() =>
-    remembered(serverSession?.expiresAt),
+  const [keepSignedIn, setKeepSignedIn] = useState(
+    () => browserProof?.rememberMe ?? remembered(serverSession?.expiresAt),
   );
   const [credential, setCredential] = useState('');
   const [signature, setSignature] = useState('');
@@ -161,7 +173,7 @@ function RoleSignInModal({ role }: { role: GovernanceRole }) {
 
   const signWithWallet = () =>
     run(async (signal) => {
-      if (!walletRole || !stakeAddress) throw new Error('account_changed');
+      if (!walletRole || !canSignWalletRole) throw new Error('account_changed');
       if (offline) {
         const accountCredential = walletRole === 'drep' ? drepId : stakeAddress;
         if (!accountCredential) throw new Error('wallet_credential_missing');
@@ -174,13 +186,17 @@ function RoleSignInModal({ role }: { role: GovernanceRole }) {
         setWalletChallenge(next);
         return;
       }
-      if (!walletApi) throw new Error('account_changed');
-      if (!walletSupportsGovernance(walletApi))
-        throw new Error('cip95_required');
+      const api = browserProof?.api ?? walletApi;
+      if (!api) throw new Error('account_changed');
+      if (!walletSupportsGovernance(api)) throw new Error('cip95_required');
       const session = await signInForGovernance(
-        walletApi,
+        api,
         walletRole,
-        { stakeAddress, signal },
+        {
+          stakeAddress: stakeAddress ?? browserProof?.stakeAddress,
+          signal,
+          expectedCredential: browserProof?.credential,
+        },
         keepSignedIn,
       );
       signal.throwIfAborted();
@@ -204,7 +220,7 @@ function RoleSignInModal({ role }: { role: GovernanceRole }) {
   );
 
   function body() {
-    if (walletRole && !stakeAddress)
+    if (walletRole && !canSignWalletRole)
       return <p role="alert">{errorText('accountIntro')}</p>;
     if (walletRole && walletChallenge)
       return (
@@ -321,7 +337,7 @@ function RoleSignInModal({ role }: { role: GovernanceRole }) {
         {t('back')}
       </Button>
     );
-    if (walletRole && !stakeAddress)
+    if (walletRole && !canSignWalletRole)
       return (
         <Button variant="secondary" onClick={close}>
           {t('cancel')}

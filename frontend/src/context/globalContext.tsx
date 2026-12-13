@@ -245,6 +245,7 @@ export type ModalProps = {
   [ModalType.DELEGATION]: DelegationConfirmationProps;
   [ModalType.DELEGATION_RESULT]: DelegationResultProps;
   [ModalType.LOGIN]: {
+    roleFirst?: boolean;
     hideCloseButton?: boolean;
   };
   [ModalType.USERNAME]: {
@@ -264,6 +265,7 @@ interface ModalContextState {
   delegationConfirmation: DelegationConfirmationProps | null;
   delegationResult: DelegationResultProps | null;
   loginModal: {
+    roleFirst?: boolean;
     isOpen: boolean;
     hideCloseButton: boolean;
   };
@@ -1108,6 +1110,7 @@ const AccountGlobalProvider: React.FC<
               ...prev,
               loginModal: {
                 isOpen: true,
+                roleFirst: (props as ModalProps[ModalType.LOGIN])?.roleFirst,
                 hideCloseButton:
                   (props as ModalProps[ModalType.LOGIN])?.hideCloseButton ||
                   false,
@@ -1340,6 +1343,7 @@ const AccountGlobalProvider: React.FC<
         (signInRequested || modalState.loginModal.isOpen) && (
           <UserLoginModal
             finalFocus={returnFocus}
+            roleFirst={!signInRequested && modalState.loginModal.roleFirst}
             hideCloseButton={modalState.loginModal.hideCloseButton}
             onClose={(signedIn) => {
               if (!signedIn) {

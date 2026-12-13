@@ -186,9 +186,7 @@ export function WalletDropdown() {
       }}
       onAction={(value) => {
         if (value === 'connect') {
-          // The first sign-in continues to the role picker.
-          continueAfterSignIn('roles');
-          return openModal(ModalType.LOGIN);
+          return openModal(ModalType.LOGIN, { roleFirst: true });
         }
         if (value === 'claim')
           return requestSignIn({ kind: 'claim', drepId: dRepIdBech32 || '' });

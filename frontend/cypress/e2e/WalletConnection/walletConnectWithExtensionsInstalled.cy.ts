@@ -128,6 +128,7 @@ describe('Browser wallet outcomes through the real Mesh adapter', () => {
     };
     visitWithWallet(Cypress.sinon.stub().resolves(api));
     cy.contains('button', 'Eternl').click();
+    cy.contains('button', 'Sign in to your account only').click();
     cy.contains('h2', 'Sign a message to sign in').should('be.visible');
     cy.contains('Signature · no fee').should('be.visible');
     cy.contains('stake_test1').should('be.visible');
@@ -163,6 +164,7 @@ describe('Signature verification and signed-in notice', () => {
     }).as('verify');
     visitWithWallet(Cypress.sinon.stub().resolves(api));
     cy.contains('button', 'Eternl').click();
+    cy.contains('button', 'Sign in to your account only').click();
     cy.wait('@verify');
     cy.contains('The signature could not be checked').should('be.visible');
     cy.contains('button', 'Try again').should('be.visible');
@@ -179,6 +181,7 @@ describe('Signature verification and signed-in notice', () => {
     visitWithWallet(Cypress.sinon.stub().resolves(api));
     cy.location('pathname').then((original) => {
       cy.contains('button', 'Eternl').click();
+      cy.contains('button', 'Sign in to your account only').click();
       cy.wait('@verify');
       cy.get('[role="dialog"]').should('not.exist');
       cy.contains('You are signed in').should('be.visible');
@@ -208,5 +211,47 @@ describe('Cancelling a pending wallet prompt', () => {
     cy.get('header button[aria-label="Wallet"]').filter(':visible').click();
     cy.contains('[role="menuitem"]', 'Connect wallet').click();
     cy.contains('button', 'Eternl').should('be.visible');
+  });
+});
+
+describe('Role-first browser wallet connection', () => {
+  it('probes on Preview without signing and offers only the registered DRep role', () => {
+    const stakeSignature = Cypress.sinon.stub();
+    const roleSignature = Cypress.sinon.stub();
+    cy.intercept('POST', '**/auth/browser-wallet/challenge').as(
+      'stakeChallenge',
+    );
+    cy.intercept('POST', '**/auth/governance/challenge').as('roleChallenge');
+    cy.intercept('GET', '**/dreps/*/is-registered', { registered: true });
+    visitWithWallet(
+      Cypress.sinon.stub().resolves({
+        getNetworkId: async () => 0,
+        getRewardAddresses: async () => [`e0${'00'.repeat(28)}`],
+        signData: stakeSignature,
+        cip95: {
+          getPubDRepKey: async () => '37'.repeat(32),
+          signData: roleSignature,
+        },
+      }),
+    );
+    cy.contains('button', 'Eternl').click();
+    cy.contains('h2', 'Choose your voting role').should('be.focused');
+    cy.contains('button', 'Cardanizen').should('be.disabled');
+    cy.contains('button', 'Stake pool operator').should('be.disabled');
+    cy.contains('button', 'Committee member').should('be.disabled');
+    cy.contains('button', /^DRep$/)
+      .should('be.enabled')
+      .click();
+    cy.get('[data-testid="role-sign-in"]').should(
+      'have.attr',
+      'data-role',
+      'drep',
+    );
+    cy.get('@stakeChallenge.all').should('have.length', 0);
+    cy.get('@roleChallenge.all').should('have.length', 0);
+    cy.then(() => {
+      expect(stakeSignature).not.to.have.been.called;
+      expect(roleSignature).not.to.have.been.called;
+    });
   });
 });

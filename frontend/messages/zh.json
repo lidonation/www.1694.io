@@ -411,6 +411,10 @@
     "openVotingCenter": "打开投票中心"
   },
   "walletSignIn": {
+    "roleChoiceDescription": "请选择可用的角色登录。连接钱包并不意味着已登录。",
+    "roleCheckFailed": "无法检查部分角色",
+    "offlineRolesHint": "要以权益池运营者或委员会成员身份登录，请在钱包菜单中单独选择该角色。",
+    "accountOnly": "仅登录账户",
     "title": "登录 1694.io",
     "browserTab": "浏览器钱包",
     "fileTab": "CardanoSigner",
