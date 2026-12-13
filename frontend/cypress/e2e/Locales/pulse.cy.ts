@@ -179,7 +179,10 @@ for (const [locale, messages] of Object.entries(catalogs).filter(
       );
       cy.get(
         '[data-entry-id="delegation_group:2026-07-07"] button[aria-expanded]',
-      ).focus();
+      )
+        .filter(':visible')
+        .should('have.length', 1)
+        .focus();
       cy.then(async () => {
         for (const type of ['keyDown', 'keyUp'])
           await Cypress.automation('remote:debugger:protocol', {

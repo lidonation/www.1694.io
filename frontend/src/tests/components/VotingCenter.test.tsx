@@ -978,7 +978,9 @@ test('the rationale page starts from the ballot’s server draft and saves edits
   await vi.waitFor(() =>
     expect(api.ballot[0].rationaleDraft).toBe('Edited here.'),
   );
-  expect(screen.getByText('Draft saved with your ballot.')).toBeInTheDocument();
+  expect(
+    await screen.findByText('Draft saved with your ballot.'),
+  ).toBeInTheDocument();
 });
 
 test('reopens the draft from the queue and uploads only the reviewed bytes before the separate vote', async () => {
