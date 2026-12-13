@@ -15,13 +15,14 @@ class WeblateJob(unittest.TestCase):
         job = data['weblate_screenshots']
         self.assertIs(job['interruptible'], False)
         self.assertIn('    - python3 ci/tests/weblate-screenshots.test.py', (ROOT / '.gitlab-ci.yml').read_text())
-        self.assertEqual(job['needs'], ['build_frontend'])
+        self.assertEqual(job['needs'], [])
         self.assertEqual(job['resource_group'], 'weblate-interface-screenshots')
         # Covers capture plus one full Weblate rate-limit window on a first upload.
         self.assertEqual(job['timeout'], '2h')
         self.assertEqual(len(job['rules']), 1)
         rule = job['rules'][0]
         self.assertEqual(rule['when'], 'manual')
+        self.assertIn('$CI_PIPELINE_SOURCE == "web"', rule['if'])
         self.assertIn('$CI_COMMIT_BRANCH == "release/2.0.0"', rule['if'])
         self.assertIn('$CI_COMMIT_REF_PROTECTED == "true"', rule['if'])
         script = job['script']

@@ -44,11 +44,8 @@ class FrontendChecks(unittest.TestCase):
         self.assertEqual(self.unit.get('script'),
                          self.job['script'][:2] + ['pnpm --dir frontend test --maxWorkers=6'])
 
-    def test_rules_cover_only_targeted_merge_requests_and_pushes(self):
-        self.assertEqual(self.job.get('rules'), [
-            {'if': '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release/2.0.0" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'},
-            {'if': '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "release/2.0.0" || $CI_COMMIT_BRANCH == "dev")'},
-        ])
+    def test_uses_shared_pipeline_test_rules(self):
+        self.assertEqual(self.job['rules'], self.config['test_deploy_config']['rules'])
 
     def test_node_and_package_manager_match_manifest(self):
         node = re.fullmatch(r'>=(\d+\.\d+\.\d+) <\d+', self.manifest['engines']['node']).group(1)
