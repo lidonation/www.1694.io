@@ -84,6 +84,13 @@ export function useTreasuryContent(
   const t = useTreasuryTranslations();
   const money = useTreasuryMoney();
   const figures = data ? treasuryFigures(data) : null;
+  const observedSeries =
+    data?.donations.status === 'partial'
+      ? data.donations.data?.series
+      : undefined;
+  const observed = observedSeries?.length
+    ? lovelaceTotal(observedSeries.map(({ amount }) => amount))
+    : null;
   const definitions = DEFINITIONS.map(([term, description]) => ({
     term: t(term),
     description: t(description),
@@ -104,7 +111,10 @@ export function useTreasuryContent(
             ? undefined
             : t('count', { count: figures.count }),
       },
-      { label: t('keyDonated'), value: money(figures?.donated ?? null) },
+      {
+        label: t(observed !== null ? 'keyDonationsObserved' : 'keyDonated'),
+        value: money(observed ?? figures?.donated ?? null),
+      },
     ],
     definitions,
     charts: CARD_IDS.map((id) => ({
@@ -213,7 +223,9 @@ export function TreasuryCard({
       plotLabel={embedded ? undefined : plotLabels[id]}
       sourceCaption={sourceLine(part, t)}
     >
-      {notice ? <PartNotice part={part} t={t} /> : null}
+      {notice && !(id === 'donations' && part.status === 'partial') ? (
+        <PartNotice part={part} t={t} />
+      ) : null}
       {ownTable ? null : children}
     </ChartCard>
   );
@@ -372,7 +384,9 @@ export function TreasuryCard({
       'bars',
       rows(data.donations.data?.series ?? [], ['amount']),
       [series('amount', t('donationSeries'))],
-      t('donationsSentence', { amount: money(figures.donated) }),
+      data.donations.status === 'partial'
+        ? t('donationsObservedSentence')
+        : t('donationsSentence', { amount: money(figures.donated) }),
       view === 'table' && data.donations.data ? (
         <DonationNaming rows={data.donations.data.rows} />
       ) : null,

@@ -35,11 +35,11 @@ export class GatewayGovernanceUnavailable extends Error {
 
 /** The live list reads we consume must not turn a missing continuation into EOF. */
 const liveList =
-  /^(?:activity\/events|votes|proposals|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|dreps\/[^/]+\/delegators|search)$/;
+  /^(?:activity\/events|votes|proposals|drep-distribution\/\d+\/dreps|stake\/[^/]+\/delegations|dreps\/[^/]+\/delegators|search|treasury\/donations)$/;
 
 /** Routes whose contract has no history completeness attestation. */
 const unverifiedHistory =
-  /^(?:drep-voting-record(?:\/[A-Za-z0-9_-]+)?|drep-vote-anchor(?:\/[A-Za-z0-9_-]+)?|search|activity\/events|activity\/epochs\/\d+|proposals\/[0-9a-f]{64}\/\d+\/voters)$/;
+  /^(?:drep-voting-record(?:\/[A-Za-z0-9_-]+)?|drep-vote-anchor(?:\/[A-Za-z0-9_-]+)?|search|treasury\/donations|activity\/events|activity\/epochs\/\d+|proposals\/[0-9a-f]{64}\/\d+\/voters)$/;
 
 export function gatewayEnvelope<T>(
   route: string,

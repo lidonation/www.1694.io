@@ -3320,6 +3320,8 @@
       "withdrawalsSentence": "Im Zeitraum wurden {count} Auszahlungen über {amount} in Kraft gesetzt. Die laufende Summe seit Beginn der Governance beträgt {running}.",
       "requestedSentence": "Von den beantragten {requested} wurden {enacted} in Kraft gesetzt und {expired} liefen ohne Inkraftsetzung ab.",
       "limitSentence": "{withdrawn} des Limits von {limit} wurden abgehoben; {passed} der {epochs} Epochen des Limits sind vergangen.",
+      "keyDonationsObserved": "Erfasste Spenden (unvollständig)",
+      "donationsObservedSentence": "Es werden nur indexierte Spendentransaktionen angezeigt. Der Verlauf kann unvollständig sein; nicht zurückgegebene Einlagen sind nicht enthalten.",
       "donationsSentence": "Im Zeitraum wurden {amount} gespendet. Nicht zurückgegebene Einlagen sind enthalten und in den Transaktionszeilen gekennzeichnet.",
       "reservesSentence": "Die Reserven hielten am Ende von Epoche {epoch} {amount}.",
       "depositsSentence": "{amount} wurden am Ende von Epoche {epoch} als Einlagen gehalten. Einlagen werden an ihre Eigentümer zurückgegeben; sie sind kein Treasury-Geld.",

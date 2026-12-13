@@ -3320,6 +3320,8 @@
       "withdrawalsSentence": "期内有 {count} 笔提款生效，总额 {amount}。自治理开始以来累计为 {running}。",
       "requestedSentence": "在申请的 {requested} 中，{enacted} 已生效，{expired} 到期未生效。",
       "limitSentence": "已提取 {withdrawn}，上限为 {limit}；上限期限 {epochs} 个纪元中已过 {passed} 个。",
+      "keyDonationsObserved": "已记录的捐赠（不完整）",
+      "donationsObservedSentence": "仅显示已建立索引的捐赠交易。历史记录可能不完整，且不包含未退还的押金。",
       "donationsSentence": "期内捐赠了 {amount}。未退还押金已包含在内，并在交易行中标明。",
       "reservesSentence": "纪元 {epoch} 末储备持有 {amount}。",
       "depositsSentence": "押金中持有 {amount}（纪元 {epoch} 末）。押金会退还给所有者，不属于国库资金。",

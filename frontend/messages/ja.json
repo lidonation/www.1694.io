@@ -3320,6 +3320,8 @@
       "withdrawalsSentence": "期間中に{count}件、総額{amount}の引き出しが施行されました。ガバナンス開始以来の累計は{running}です。",
       "requestedSentence": "要求額{requested}のうち{enacted}が施行され、{expired}は施行されずに期限切れとなりました。",
       "limitSentence": "上限{limit}のうち{withdrawn}を引き出し済みです。上限の全{epochs}エポック中、{passed}エポックが経過しました。",
+      "keyDonationsObserved": "記録された寄付（一部）",
+      "donationsObservedSentence": "インデックスに登録された寄付取引のみを表示しています。履歴は不完全な場合があり、返還されなかったデポジットは含まれません。",
       "donationsSentence": "期間中に{amount}が寄付されました。返還されないデポジットも含み、取引の行で区別しています。",
       "reservesSentence": "エポック{epoch}終了時の準備金は{amount}でした。",
       "depositsSentence": "デポジットとして{amount}が保持されました(エポック{epoch}の終了時)。デポジットは所有者に返還されるもので、トレジャリーの資金ではありません。",
