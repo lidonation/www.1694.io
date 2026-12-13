@@ -8,7 +8,8 @@ import type {
   GatewayAction,
   GatewayActions,
 } from '../governance/gateway-actions';
-import { AnalyticsService, MOVEMENTS_UNAVAILABLE } from './analytics.service';
+import { AnalyticsService } from './analytics.service';
+import { GatewayTreasuryDonations } from './gateway-treasury-donations';
 import { GatewayTreasuryFlow } from './gateway-treasury-flow';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
@@ -85,7 +86,9 @@ describe('Treasury analytics from the Cardano gateway', () => {
   };
   const db = { query: vi.fn() };
   const chain = { readGatewayGovernance: vi.fn() };
+  const donationChain = { readGatewayGovernance: vi.fn() };
   const cache = { get: vi.fn(), set: vi.fn() };
+  const donationCache = { get: vi.fn(), set: vi.fn() };
   let service: AnalyticsService;
   const flowEnvelope = (data: unknown[]) => ({
     data,
@@ -99,8 +102,17 @@ describe('Treasury analytics from the Cardano gateway', () => {
     vi.clearAllMocks();
     cache.get.mockResolvedValue(null);
     cache.set.mockResolvedValue(undefined);
+    donationCache.get.mockResolvedValue(null);
+    donationCache.set.mockResolvedValue(undefined);
     chain.readGatewayGovernance.mockRejectedValue(
       new GatewayGovernanceUnavailable('treasury/flow', 503, 'route_disabled'),
+    );
+    donationChain.readGatewayGovernance.mockRejectedValue(
+      new GatewayGovernanceUnavailable(
+        'treasury/donations',
+        503,
+        'route_disabled',
+      ),
     );
     service = new AnalyticsService(
       db as unknown as DataSource,
@@ -108,6 +120,10 @@ describe('Treasury analytics from the Cardano gateway', () => {
       treasury as unknown as GatewayTreasury,
       actions as unknown as GatewayActions,
       new GatewayTreasuryFlow(chain as unknown as BlockfrostService, cache),
+      new GatewayTreasuryDonations(
+        donationChain as unknown as BlockfrostService,
+        donationCache,
+      ),
     );
     config.set('CARDANO_NETWORK', 'mainnet');
     treasury.tip.mockResolvedValue(615);
@@ -159,6 +175,123 @@ describe('Treasury analytics from the Cardano gateway', () => {
     vi.restoreAllMocks();
   });
   const read = (from = 612, to = 614) => service.treasury({ from, to });
+
+  it('returns both confirmed Preview donations without claiming full period coverage', async () => {
+    config.set('CARDANO_NETWORK', 'preview');
+    treasury.tip.mockResolvedValue(1510);
+    const first =
+      'b0fcf1c459e8324fcbb63bf7d074740a8bc92b5c277551279f88a540e0f917f2';
+    const second =
+      'e1a64327f8df870e2a2091497c1fd37c7e6986a251a963fcd0f0a6623d6492c9';
+    donationChain.readGatewayGovernance.mockImplementation(
+      (route: string, params: Record<string, string | number>) => {
+        if (route !== 'treasury/donations')
+          return Promise.reject(new Error('disabled'));
+        return Promise.resolve({
+          ...flowEnvelope([
+            {
+              tx_hash: params.after ? second : first,
+              epoch: params.after ? 1509 : 1510,
+              at: params.after
+                ? '2026-12-12T10:21:32Z'
+                : '2026-12-13T10:21:28Z',
+              amount: '1000000000',
+            },
+          ]),
+          epoch: 1510,
+          history: 'unverified',
+          next_cursor: params.after ? null : 'next',
+        });
+      },
+    );
+    const { donations } = await read(1508, 1510);
+    expect(donations.status).toBe('partial');
+    expect(donations.data?.series).toEqual([
+      { epoch: 1509, amount: '1000000000' },
+      { epoch: 1510, amount: '1000000000' },
+    ]);
+    expect(
+      donations.data?.rows.map((r) => [
+        r.transaction,
+        r.kind,
+        r.payingAddresses,
+        r.wallets,
+      ]),
+    ).toEqual([
+      [first, 'donation', null, []],
+      [second, 'donation', null, []],
+    ]);
+  });
+
+  it('keeps an empty unverified Preview feed unavailable, never zero', async () => {
+    config.set('CARDANO_NETWORK', 'preview');
+    donationChain.readGatewayGovernance.mockResolvedValue({
+      ...flowEnvelope([]),
+      history: 'unverified',
+      next_cursor: null,
+    });
+    expect((await read()).donations).toMatchObject({
+      status: 'unavailable',
+      data: null,
+    });
+  });
+
+  it('serves Mainnet donations in the requested period with exact epoch subtotals', async () => {
+    donationChain.readGatewayGovernance.mockResolvedValue({
+      ...flowEnvelope([
+        {
+          tx_hash: hash('a'),
+          epoch: 614,
+          at: '2026-12-02T10:06:00Z',
+          amount: '9007199254740993',
+        },
+        {
+          tx_hash: hash('b'),
+          epoch: 614,
+          at: '2026-12-02T10:05:00Z',
+          amount: '17',
+        },
+        {
+          tx_hash: hash('c'),
+          epoch: 611,
+          at: '2026-12-02T10:04:00Z',
+          amount: '10',
+        },
+      ]),
+      history: 'unverified',
+      next_cursor: null,
+    });
+    const result = await read();
+    expect(result.network).toBe('mainnet');
+    expect(result.donations).toMatchObject({
+      status: 'partial',
+      data: {
+        series: [{ epoch: 614, amount: '9007199254741010' }],
+        rows: [{ transaction: hash('a') }, { transaction: hash('b') }],
+      },
+    });
+  });
+
+  it('leaves other analytics intact if a donation continuation repeats a transaction', async () => {
+    donationChain.readGatewayGovernance.mockResolvedValue({
+      ...flowEnvelope([
+        {
+          tx_hash: hash('a'),
+          epoch: 614,
+          at: '2026-12-02T10:06:00Z',
+          amount: '10',
+        },
+      ]),
+      history: 'unverified',
+      next_cursor: 'same',
+    });
+    const result = await read();
+    expect(result.donations).toMatchObject({
+      status: 'unavailable',
+      data: null,
+    });
+    expect(result.pots.status).toBe('complete');
+  });
 
   it('serves exact gateway pots and withdrawals, with groups from Postgres', async () => {
     const r = await read();
@@ -217,7 +350,7 @@ describe('Treasury analytics from the Cardano gateway', () => {
     expect(r.donations).toMatchObject({
       status: 'unavailable',
       data: null,
-      reasons: [MOVEMENTS_UNAVAILABLE],
+      reasons: ['source_unavailable'],
     });
     expect(r.out).toMatchObject({
       status: 'unavailable',

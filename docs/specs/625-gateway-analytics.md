@@ -183,8 +183,28 @@ amount is not proof of an actual payout.
 
 The gateway route must be enabled only after verifying completeness and query
 cost on that network. If it is disabled, pots and governance withdrawals still
-load. The separate Donations card still needs transaction and payer evidence
-and remains unavailable; the Money in and out series has only epoch totals.
+load. The Money in and out series contains only epoch totals and is independent
+from the Donations card.
+
+### Recorded donations
+
+The Donations card on Preview and Mainnet reads the native, network-scoped
+`/api/v2/governance/treasury/donations` transaction list. It reads at most four
+50-row pages per refresh, with a six-second gateway deadline, single-flight
+coalescing, and a 60-second network-scoped cache including failed reads. The
+app filters these most recent records by the selected epoch range. A gateway
+continuation failure, stale response, or duplicate transaction cannot produce a
+subtotal. Rows are indexed transaction evidence, not proof of complete history:
+the subtotal is labeled partial, missing epochs are not filled with zero, and an
+empty result is unavailable. The route does not supply deposits not returned;
+paying addresses and donor naming are not inferred from transaction totals.
+
+Before enabling the route on either network, verify writer coverage and the
+partial index and query plans for first and continuation pages with the db-sync
+owner. On Preview, check the two known 1,000 tADA donations in epochs 1509 and
+1510 against the gateway result and the app; do not reuse that evidence for
+Mainnet. Independently validate a known Mainnet donation against its chain and
+the app before opening the switch to Mainnet traffic.
 
 Request cost: for a cached period this route adds no pots requests beyond the
 governance-actions slice. A new arbitrary range costs one `treasury` call per

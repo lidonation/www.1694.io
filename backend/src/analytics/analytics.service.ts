@@ -16,6 +16,7 @@ import {
 } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import { clampedPeriod } from './analytics-period';
+import { GatewayTreasuryDonations } from './gateway-treasury-donations';
 import { GatewayTreasuryFlow } from './gateway-treasury-flow';
 import { MAINNET_NET_CHANGE_LIMIT } from './net-change-limit';
 import { TREASURY_GROUPS_SQL } from './analytics.sql';
@@ -49,8 +50,6 @@ type GroupRow = {
 const POTS_SOURCE = 'Cardano gateway / treasury';
 const WITHDRAWAL_SOURCE = 'Cardano gateway / proposals';
 const GROUP_SOURCE = 'curated funding groups / Cardano gateway proposals';
-// The flow endpoint has totals, not the transaction evidence for this card.
-export const MOVEMENTS_UNAVAILABLE = 'treasury_movements_not_served_by_gateway';
 const amountCount = (): AmountCount => ({ amount: '0', count: 0 });
 function add(target: AmountCount, amount: string) {
   target.amount = (BigInt(target.amount) + BigInt(amount)).toString();
@@ -138,6 +137,8 @@ export class AnalyticsService {
     @Inject(GatewayActions) private readonly actions: GatewayActions,
     @Inject(GatewayTreasuryFlow)
     private readonly treasuryFlow: GatewayTreasuryFlow,
+    @Inject(GatewayTreasuryDonations)
+    private readonly treasuryDonations: GatewayTreasuryDonations,
   ) {}
 
   async treasury(query: TreasuryQuery): Promise<TreasuryAnalytics> {
@@ -152,24 +153,26 @@ export class AnalyticsService {
     const clamped = clampedPeriod(query, chainEpoch);
     const { from, to } = clamped;
     const period = { ...clamped, horizonSource: 'chain' as const };
-    const [potRows, withdrawalResult, groupResult, flow] = await Promise.all([
-      this.treasuryReader.pots(from, to),
-      this.actions.listActions({ type: 'treasury_withdrawals' }).then(
-        (value) => ({ ok: true as const, value }),
-        (error: unknown) => {
-          this.sourceFailed(WITHDRAWAL_SOURCE, error);
-          return { ok: false as const };
-        },
-      ),
-      this.db.query<GroupRow[]>(TREASURY_GROUPS_SQL).then(
-        (value) => ({ ok: true as const, value }),
-        (error: unknown) => {
-          this.sourceFailed(GROUP_SOURCE, error);
-          return { ok: false as const };
-        },
-      ),
-      this.treasuryFlow.read(from, to, chainEpoch),
-    ]);
+    const [potRows, withdrawalResult, groupResult, flow, donations] =
+      await Promise.all([
+        this.treasuryReader.pots(from, to),
+        this.actions.listActions({ type: 'treasury_withdrawals' }).then(
+          (value) => ({ ok: true as const, value }),
+          (error: unknown) => {
+            this.sourceFailed(WITHDRAWAL_SOURCE, error);
+            return { ok: false as const };
+          },
+        ),
+        this.db.query<GroupRow[]>(TREASURY_GROUPS_SQL).then(
+          (value) => ({ ok: true as const, value }),
+          (error: unknown) => {
+            this.sourceFailed(GROUP_SOURCE, error);
+            return { ok: false as const };
+          },
+        ),
+        this.treasuryFlow.read(from, to, chainEpoch),
+        this.treasuryDonations.read(from, to),
+      ]);
 
     const latestPot = potRows.at(-1);
     const potSource: AnalyticsSource = {
@@ -238,7 +241,8 @@ export class AnalyticsService {
     if (
       pots.data === null &&
       withdrawals.data === null &&
-      flow.out.data === null
+      flow.out.data === null &&
+      donations.data === null
     )
       throw new ServiceUnavailableException(
         'Treasury analytics sources are unavailable',
@@ -280,7 +284,7 @@ export class AnalyticsService {
       period,
       pots,
       income: flow.income,
-      donations: failed(POTS_SOURCE, MOVEMENTS_UNAVAILABLE),
+      donations,
       out: flow.out,
       withdrawals,
       netChangeLimit,

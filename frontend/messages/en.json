@@ -404,6 +404,8 @@
       "withdrawalsSentence": "{count} withdrawals were enacted in the period, for {amount}. The running total since governance began is {running}.",
       "requestedSentence": "Of {requested} requested, {enacted} was enacted and {expired} expired without being enacted.",
       "limitSentence": "{withdrawn} of the {limit} limit has been withdrawn; {passed} of the limit’s {epochs} epochs have passed.",
+      "keyDonationsObserved": "Recorded donations (partial)",
+      "donationsObservedSentence": "Only indexed donation transactions are shown. The history may be incomplete, and unreturned deposits are not included.",
       "donationsSentence": "{amount} was donated in the period. Deposits not returned are included and identified in the transaction rows.",
       "reservesSentence": "The reserves held {amount} at the end of epoch {epoch}.",
       "depositsSentence": "{amount} was held in deposits at the end of epoch {epoch}. Deposits are returned to their owners; they are not treasury money.",

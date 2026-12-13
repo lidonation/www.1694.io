@@ -91,6 +91,23 @@ test('one source down retains nine cards and source-specific unavailable figures
   fireEvent.click(screen.getAllByRole('button', { name: 'Try again' })[0]);
   expect(retry).toHaveBeenCalled();
 });
+test('indexed donations show a partial subtotal without claiming deposit coverage', () => {
+  const data = treasuryFixture();
+  data.donations = {
+    ...data.donations,
+    status: 'partial',
+    reasons: ['donation_history_unverified'],
+  };
+  page(data);
+  expect(
+    screen.getByText('Recorded donations (partial)').parentElement,
+  ).toHaveTextContent('₳ 4');
+  const card = screen.getByRole('region', {
+    name: 'Donations to the treasury',
+  });
+  expect(card).toHaveTextContent('unreturned deposits are not included');
+  expect(card).not.toHaveTextContent('was donated in the period');
+});
 test('tables expose grouped wallets, names, unreturned deposits and the naming entry', async () => {
   const { container } = page(treasuryFixture(), 'from=670&to=671&view=table');
   expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(0);

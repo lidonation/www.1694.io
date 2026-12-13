@@ -3318,6 +3318,8 @@
       "withdrawalsSentence": "Trong giai đoạn này, {count} khoản rút được ban hành với tổng {amount}. Tổng lũy kế từ khi quản trị bắt đầu là {running}.",
       "requestedSentence": "Trong {requested} được yêu cầu, {enacted} đã ban hành và {expired} hết hạn mà không được ban hành.",
       "limitSentence": "Đã rút {withdrawn} trên giới hạn {limit}; {passed} trong {epochs} epoch của giới hạn đã trôi qua.",
+      "keyDonationsObserved": "Khoản quyên góp đã ghi nhận (chưa đầy đủ)",
+      "donationsObservedSentence": "Chỉ hiển thị các giao dịch quyên góp đã được lập chỉ mục. Lịch sử có thể chưa đầy đủ và không bao gồm các khoản đặt cọc không được hoàn trả.",
       "donationsSentence": "Có {amount} được quyên góp trong giai đoạn này. Tiền đặt cọc không được hoàn trả được tính vào và ghi rõ trong các dòng giao dịch.",
       "reservesSentence": "Dự trữ giữ {amount} vào cuối epoch {epoch}.",
       "depositsSentence": "{amount} đang được giữ làm tiền đặt cọc vào cuối epoch {epoch}. Tiền đặt cọc được trả lại cho chủ sở hữu; đó không phải tiền ngân quỹ.",

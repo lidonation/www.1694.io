@@ -3318,6 +3318,8 @@
       "withdrawalsSentence": "Katika kipindi, uondoaji {count} ulitekelezwa kwa {amount}. Jumla inayoendelea tangu utawala uanze ni {running}.",
       "requestedSentence": "Kati ya {requested} zilizoombwa, {enacted} zilitekelezwa na {expired} ziliisha muda bila kutekelezwa.",
       "limitSentence": "{withdrawn} kati ya kikomo cha {limit} zimeondolewa; epoch {passed} kati ya epoch {epochs} za kikomo zimepita.",
+      "keyDonationsObserved": "Michango iliyorekodiwa (sehemu)",
+      "donationsObservedSentence": "Miamala ya michango iliyowekwa kwenye faharasa pekee ndiyo inayoonyeshwa. Historia huenda haijakamilika, na amana ambazo hazikurejeshwa hazijajumuishwa.",
       "donationsSentence": "{amount} zilichangwa katika kipindi. Amana zisizorudishwa zimejumuishwa na kuainishwa katika safu za miamala.",
       "reservesSentence": "Akiba ilikuwa na {amount} mwishoni mwa epoch {epoch}.",
       "depositsSentence": "{amount} zilishikiliwa kama amana mwishoni mwa epoch {epoch}. Amana hurudishwa kwa wamiliki wake; si pesa za hazina.",
