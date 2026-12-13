@@ -58,7 +58,6 @@ describe('bare page route contract', () => {
     '/review/plutus/7d2b6c1e-5a3f-4e8b-9c0d-1f2e3a4b5c6d',
     '/review/ties',
     '/review/ties/12345678-1234-4234-8234-123456789012',
-    '/review/action-surveys',
     '/review/entities',
     '/review/entities/kijani-labs',
     '/dreps/workflow/profile/update/step1',

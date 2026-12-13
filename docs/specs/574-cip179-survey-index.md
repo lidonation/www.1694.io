@@ -1,5 +1,7 @@
 # CIP-179 survey index (UI Build 15.1, #574)
 
+> Superseded in part by [gateway-action-surveys](gateway-action-surveys.md): surveys are read from the gateway and the app keeps no poll state (no index, batches, definitions or pins).
+
 The queue job `cip179-index` reads every [CIP-179](https://cips.cardano.org/cip/CIP-0179)
 survey, response and cancellation from db-sync into 1694.io's tables. It decides,
 for each response, whether it counts and why not. The Voting Center (#576, #577,

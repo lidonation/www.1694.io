@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { ConfigService } from '@nestjs/config';
-import type { DataSource } from 'typeorm';
+import type { ActionSurveysService } from '../../action-surveys/action-surveys.service';
+import { presentationHash } from '../../action-surveys/action-survey.store';
 import { describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../../blockfrost/blockfrost.service';
 import { canonicalActionId } from '../../governance/action-id';
@@ -9,9 +10,14 @@ import { SentimentReadService } from './sentiment-read.service';
 const action = `${'a'.repeat(64)}#2`;
 const poolId = 'pool1selected';
 const refs = [
-  { txHash: 'b'.repeat(64), index: 0, source: 'pinned' },
+  { txHash: 'b'.repeat(64), index: 0, source: 'platform' },
   { txHash: 'c'.repeat(64), index: 1, source: 'platform' },
 ];
+const owned = (tx: string, index: number, hash = presentationHash(action)) => ({
+  tx_hash: tx.repeat(64),
+  survey_index: index,
+  content_anchor: { url: 'ipfs://p', hash },
+});
 const encoded = JSON.stringify(refs);
 const assignmentsHash = createHash('sha256').update(encoded).digest('hex');
 const totals = {
@@ -47,26 +53,29 @@ const ownedVote = {
   counted: true,
 };
 function setup(enabled = true) {
-  const query = vi.fn().mockResolvedValue(refs);
+  const owned_ = vi.fn().mockResolvedValue({
+    rows: [owned('c', 1), owned('d', 0, '0'.repeat(64)), owned('b', 0)],
+  });
+  const surveys = {
+    source: () => ({ surveys: { owned: owned_ }, owner: 'f'.repeat(56) }),
+  } as unknown as ActionSurveysService;
   const readGatewayGovernance = vi
     .fn()
     .mockResolvedValueOnce({ data, epoch: 5 })
     .mockResolvedValueOnce({ data: [ownedVote], next_cursor: null });
   const service = new SentimentReadService(
     { readGatewayGovernance } as unknown as BlockfrostService,
-    { manager: { query } } as unknown as DataSource,
+    surveys,
     { get: () => (enabled ? 'true' : undefined) } as unknown as ConfigService,
   );
-  return { service, query, readGatewayGovernance };
+  return { service, owned: owned_, readGatewayGovernance };
 }
 
 describe('action sentiment read', () => {
-  it('uses the pinned and platform candidates, serves pool sentiment and compares only the selected vote', async () => {
-    const { service, query, readGatewayGovernance } = setup();
+  it('uses the on-chain platform candidates, serves pool sentiment and compares only the selected vote', async () => {
+    const { service, owned, readGatewayGovernance } = setup();
     const result = await service.read(action, spo);
-    expect(query).toHaveBeenCalledWith(expect.not.stringContaining('cip179_'), [
-      canonicalActionId(action),
-    ]);
+    expect(owned).toHaveBeenCalledWith('f'.repeat(56));
     expect(readGatewayGovernance).toHaveBeenNthCalledWith(
       1,
       `proposals/${'a'.repeat(64)}/2/sentiment`,
@@ -174,11 +183,11 @@ describe('action sentiment read', () => {
   });
 
   it('is off by default and does not query any dependency', async () => {
-    const { service, query, readGatewayGovernance } = setup(false);
+    const { service, owned, readGatewayGovernance } = setup(false);
     await expect(service.read(action, spo)).rejects.toMatchObject({
       status: 503,
     });
-    expect(query).not.toHaveBeenCalled();
+    expect(owned).not.toHaveBeenCalled();
     expect(readGatewayGovernance).not.toHaveBeenCalled();
   });
 });

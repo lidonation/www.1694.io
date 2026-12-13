@@ -1,3 +1,4 @@
+import { PlatformInputLocks } from '../../voting-center-fees/platform-input-locks';
 import { ActionSurveysService } from '../../action-surveys/action-surveys.service';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { blake2bHex } from 'blakejs';
@@ -14,13 +15,9 @@ import { z } from 'zod';
 import { type EntityManager } from 'typeorm';
 import { CardanoSignerService } from '../../auth/cardano-signer.service';
 import { BlockfrostService } from '../../blockfrost/blockfrost.service';
-import { GatewayActions } from '../../governance/gateway-actions';
+import { actionRef, GatewayActions } from '../../governance/gateway-actions';
 import { bodyMayVote } from '../../governance/governance-tally';
-import {
-  activeActions,
-  assignments,
-  isOpen,
-} from '../../action-surveys/action-survey.store';
+import { isOpen } from '../../action-surveys/action-survey.store';
 import { IpfsService } from '../../ipfs/ipfs.service';
 import {
   platformWallet,
@@ -82,6 +79,7 @@ export class TeamVoteService {
     private readonly ipfs: IpfsService,
     private readonly config: ConfigService,
     private readonly network: CardanoSignerService,
+    private readonly locks: PlatformInputLocks,
   ) {}
 
   async context(
@@ -135,20 +133,10 @@ export class TeamVoteService {
     return action;
   }
 
-  private async action(
-    manager: EntityManager,
-    role: 'drep' | 'committee',
-    ref: string,
-    epoch: number,
-  ) {
+  private async action(role: 'drep' | 'committee', ref: string, epoch: number) {
     const action = await this.openAction(role, ref, epoch);
-    const resolved = await activeActions(manager, this.gateway, epoch, ref, {
-      strictAnchors: true,
-      listedActions: [action],
-    });
-    const [picked] = await assignments(manager, resolved);
-    const survey = picked[role];
-    return { action, survey };
+    const picked = await this.surveys.roleAssignments(epoch, [action]);
+    return { action, survey: picked.get(actionRef(action))?.[role] ?? null };
   }
 
   private async rationale(comment: string) {
@@ -199,12 +187,7 @@ export class TeamVoteService {
     return this.store.start(context, input.revision, async (draft, manager) => {
       const authority = await context.authorize(manager);
       const tip = tipSchema.parse(await this.chain.getLatestBlock());
-      const selected = await this.action(
-        manager,
-        context.team.role,
-        action,
-        tip.epoch,
-      );
+      const selected = await this.action(context.team.role, action, tip.epoch);
       const bounds = await this.gateway.epochBounds([
         selected.action.expiration,
       ]);
@@ -233,10 +216,13 @@ export class TeamVoteService {
         wallet.address,
       );
       const reserved = await manager.query<{ fee_inputs: string[] }[]>(
-        `SELECT fee_inputs FROM voting_center_fee_transaction WHERE ${RESERVING_FEE_INPUTS} AND expires_slot>$1 UNION ALL SELECT fee_inputs FROM voting_center_survey_batch WHERE expires_slot>=$1`,
+        `SELECT fee_inputs FROM voting_center_fee_transaction WHERE ${RESERVING_FEE_INPUTS} AND expires_slot>$1`,
         [tip.slot],
       );
-      const held = new Set(reserved.flatMap((r) => r.fee_inputs));
+      const held = new Set([
+        ...reserved.flatMap((r) => r.fee_inputs),
+        ...this.locks.busy(tip.slot),
+      ]);
       const built = buildNativeTeamVote({
         role: context.team.role,
         action,

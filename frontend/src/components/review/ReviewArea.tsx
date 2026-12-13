@@ -36,7 +36,6 @@ import { PlutusItemPage, PlutusList } from './PlutusQueue';
 import { ReviewEntityMerge } from './ReviewEntityMerge';
 import { ReviewEntitiesList, ReviewEntityPage } from './ReviewEntities';
 import { TiesList, TieItemPage } from './TiesQueue';
-import { ActionSurveyPin } from './ActionSurveyPin';
 import { useReviewCounts, useReviewSession } from './useReview';
 
 /** Every /review address: the API decides who may see it (spec 18 decisions 2 and 16). */
@@ -114,7 +113,6 @@ function QueuePage({
   else if (section === 'plutus') content = <PlutusList />;
   else if (section === 'ties') content = <TiesList />;
   else if (section === 'entities') content = <ReviewEntitiesList />;
-  else if (section === 'action-surveys') content = <ActionSurveyPin />;
   else content = <Unbuilt section={section} />;
   return (
     <>
@@ -184,10 +182,7 @@ function QueueColumn({
         <ul className="flex flex-col gap-1">{reviewQueues.map(link)}</ul>
         <hr className="border-border-subtle my-2" />
         <h2 className="type-label text-text-secondary px-3">Look up</h2>
-        <ul className="flex flex-col gap-1">
-          {link('entities')}
-          {link('action-surveys')}
-        </ul>
+        <ul className="flex flex-col gap-1">{link('entities')}</ul>
       </nav>
       <div className="lg:hidden">
         <SelectButton

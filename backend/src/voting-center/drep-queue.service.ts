@@ -1,13 +1,9 @@
 import { bech32 } from 'bech32';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource, type EntityManager } from 'typeorm';
-import {
-  activeActions,
-  assignments,
-  isOpen,
-} from '../action-surveys/action-survey.store';
+import { assignments, isOpen } from '../action-surveys/action-survey.store';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import type { SurveyAssignment } from '../action-surveys/action-surveys.contract';
+import { GatewaySurveys } from '../action-surveys/gateway-surveys';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayActions } from '../governance/gateway-actions';
@@ -58,11 +54,11 @@ function choiceOf(survey: SurveyAssignment, option: number): Choice | null {
 @Injectable()
 export class DrepQueueService {
   constructor(
-    private readonly db: DataSource,
     private readonly surveys: ActionSurveysService,
     private readonly signer: CardanoSignerService,
     private readonly gateway: GatewayActions,
     private readonly chain: BlockfrostService,
+    private readonly gatewaySurveys: GatewaySurveys,
   ) {}
 
   /** CIP-19 reward address: header 0xe0 (key) or 0xf0 (script) with the network id, then the hash. */
@@ -81,14 +77,13 @@ export class DrepQueueService {
 
   /** Each action's survey answers from the DRep's current delegators, keyed by stake address. */
   private async delegatorAnswers(
-    db: EntityManager,
     aliases: string[],
     surveys: SurveyAssignment[],
   ) {
     const unique = [
       ...new Map(surveys.map((s) => [`${s.txHash}#${s.index}`, s])).values(),
     ];
-    const rows = await stakeholderAnswers(db, unique);
+    const rows = await stakeholderAnswers(this.gatewaySurveys, unique);
     const addressed = rows.map((row) => ({
       ...row,
       address: this.stakeAddress(row.credential_kind, row.credential_hash),
@@ -138,15 +133,10 @@ export class DrepQueueService {
     };
   }
 
-  private async read(
-    db: EntityManager,
-    credential: string,
-    epoch: number,
-    ref?: string,
-  ) {
+  private async read(credential: string, epoch: number, ref?: string) {
     const aliases = drepIdAliases(credential);
-    const actions = await activeActions(db, this.gateway, epoch, ref);
-    const picked = (await assignments(db, actions)).map((a) => a.stakeholder);
+    const actions = await this.surveys.open(epoch, ref);
+    const picked = assignments(actions).map((a) => a.stakeholder);
     const [facts, votes, answers] = await Promise.all([
       actionFacts(
         this.gateway,
@@ -160,7 +150,6 @@ export class DrepQueueService {
         actions.map((action) => action.ref),
       ),
       this.delegatorAnswers(
-        db,
         aliases,
         picked.filter((survey): survey is SurveyAssignment => !!survey),
       ),
@@ -205,20 +194,18 @@ export class DrepQueueService {
 
   async queue(credential: string): Promise<DrepQueue> {
     const epoch = await this.surveys.currentEpoch();
-    return this.db.transaction('REPEATABLE READ', async (db) => {
-      const { rows } = await this.read(db, credential, epoch);
-      const summary = await drepSummary(this.chain, credential);
-      return {
-        drep: {
-          id: credential,
-          name: summary.name,
-          delegators: null,
-          stakeLovelace: summary.stake,
-        },
-        epoch,
-        actions: rows.map(({ row }) => row),
-      };
-    });
+    const { rows } = await this.read(credential, epoch);
+    const summary = await drepSummary(this.chain, credential);
+    return {
+      drep: {
+        id: credential,
+        name: summary.name,
+        delegators: null,
+        stakeLovelace: summary.stake,
+      },
+      epoch,
+      actions: rows.map(({ row }) => row),
+    };
   }
 
   /** Write guard: the action is still open, without the review's survey, vote and treasury reads. */
@@ -233,36 +220,35 @@ export class DrepQueueService {
 
   async review(credential: string, ref: string): Promise<ActionReview> {
     const epoch = await this.surveys.currentEpoch();
-    return this.db.transaction('REPEATABLE READ', async (db) => {
-      const {
-        rows: [found],
-      } = await this.read(db, credential, epoch, ref);
-      if (!found) throw new NotFoundException('Action is not open for voting');
-      const { row, survey, withdrawal } = found;
-      const definition =
-        survey && (await surveyTitle(db, survey.txHash, survey.index));
-      const treasury =
-        withdrawal === null ? null : await latestTreasury(this.chain, epoch);
-      return {
-        ...row,
-        survey: survey
-          ? {
-              txHash: survey.txHash,
-              index: survey.index,
-              source: survey.source,
-              title: definition?.title ?? null,
-              endEpoch: definition?.end_epoch ?? row.expiryEpoch,
-            }
-          : null,
-        treasury:
-          withdrawal === null
-            ? null
-            : {
-                withdrawalLovelace: withdrawal,
-                treasuryLovelace: treasury?.treasury ?? null,
-                treasuryEpoch: treasury?.epoch ?? null,
-              },
-      };
-    });
+    const {
+      rows: [found],
+    } = await this.read(credential, epoch, ref);
+    if (!found) throw new NotFoundException('Action is not open for voting');
+    const { row, survey, withdrawal } = found;
+    const definition =
+      survey &&
+      (await surveyTitle(this.gatewaySurveys, survey.txHash, survey.index));
+    const treasury =
+      withdrawal === null ? null : await latestTreasury(this.chain, epoch);
+    return {
+      ...row,
+      survey: survey
+        ? {
+            txHash: survey.txHash,
+            index: survey.index,
+            source: survey.source,
+            title: definition?.title ?? null,
+            endEpoch: definition?.end_epoch ?? row.expiryEpoch,
+          }
+        : null,
+      treasury:
+        withdrawal === null
+          ? null
+          : {
+              withdrawalLovelace: withdrawal,
+              treasuryLovelace: treasury?.treasury ?? null,
+              treasuryEpoch: treasury?.epoch ?? null,
+            },
+    };
   }
 }

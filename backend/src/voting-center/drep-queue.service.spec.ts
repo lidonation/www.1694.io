@@ -20,11 +20,11 @@ test('the open-action guard reads only the action and the cached epoch', async (
     throw new Error('not part of the open check');
   };
   const service = new DrepQueueService(
-    { transaction: fail, query: fail } as never,
-    { currentEpoch: () => Promise.resolve(9) } as never,
+    { currentEpoch: () => Promise.resolve(9), open: fail } as never,
     {} as never,
     { findWithPoint, anchor: fail, openActions: fail } as never,
     { readGatewayGovernance: fail, getLatestBlock: fail } as never,
+    { answers: fail, details: fail } as never,
   );
   await expect(service.assertOpen(ref)).resolves.toBeUndefined();
   await expect(service.assertOpen(ref)).rejects.toMatchObject({ status: 404 });

@@ -1,14 +1,12 @@
-import type { DataSource } from 'typeorm';
+import type { ConfigService } from '@nestjs/config';
 import { expect, test, vi } from 'vitest';
+import type { CardanoSignerService } from '../auth/cardano-signer.service';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GatewayActions } from '../governance/gateway-actions';
 import { ActionSurveysService } from './action-surveys.service';
+import type { GatewaySurveys } from './gateway-surveys';
 
 const ref = `${'a'.repeat(64)}#0`;
-const db = {
-  transaction: (_level: string, run: (m: unknown) => unknown) =>
-    run({ query: () => Promise.resolve([]) }),
-} as unknown as DataSource;
 const gateway = {
   openActions: () => Promise.resolve([]),
   findWithPoint: () => Promise.resolve(null),
@@ -20,9 +18,11 @@ test('public reads share one chain-tip lookup instead of one per request', async
     .mockRejectedValueOnce(new Error('provider down'))
     .mockResolvedValue({ slot: 10, epoch: 5 });
   const service = new ActionSurveysService(
-    db,
     { getLatestBlock } as unknown as BlockfrostService,
     gateway,
+    {} as GatewaySurveys,
+    { get: () => undefined } as unknown as ConfigService,
+    {} as CardanoSignerService,
   );
   await expect(service.read(ref)).rejects.toThrow('provider down');
   await Promise.all(
@@ -37,9 +37,11 @@ test('public reads share one chain-tip lookup instead of one per request', async
 test('the cached tip serves its slot without another chain lookup', async () => {
   const getLatestBlock = vi.fn().mockResolvedValue({ slot: 10, epoch: 5 });
   const service = new ActionSurveysService(
-    db,
     { getLatestBlock } as unknown as BlockfrostService,
     gateway,
+    {} as GatewaySurveys,
+    { get: () => undefined } as unknown as ConfigService,
+    {} as CardanoSignerService,
   );
   await expect(service.currentEpoch()).resolves.toBe(5);
   await expect(service.currentSlot()).resolves.toBe(10);

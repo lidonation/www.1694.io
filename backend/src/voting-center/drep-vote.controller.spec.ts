@@ -7,13 +7,9 @@ import type {
 } from '../voting-center-fees/fees.contract';
 import { DrepVoteController } from './drep-vote.controller';
 import { voteDraftRequest, type VoteDraftRequest } from './drep-vote.contract';
-import {
-  activeActions,
-  assignments,
-} from '../action-surveys/action-survey.store';
+import { assignments } from '../action-surveys/action-survey.store';
 
 vi.mock('../action-surveys/action-survey.store', () => ({
-  activeActions: vi.fn(),
   assignments: vi.fn(),
 }));
 const action = `${'a'.repeat(64)}#3`;
@@ -31,12 +27,10 @@ const input: VoteDraftRequest = {
 };
 
 function setup() {
-  vi.mocked(activeActions)
-    .mockReset()
-    .mockResolvedValue([{ ref: action }] as never);
+  const open = vi.fn().mockResolvedValue([{ ref: action }]);
   vi.mocked(assignments)
     .mockReset()
-    .mockResolvedValue([
+    .mockReturnValue([
       {
         drep: {
           ...survey,
@@ -61,17 +55,12 @@ function setup() {
       ) => Promise<unknown>
     >()
     .mockResolvedValue({ txHash: 'draft' });
-  const gateway = {} as never;
   const controller = new DrepVoteController(
     { require } as never,
-    { currentEpoch: () => Promise.resolve(10) } as never,
-    {
-      transaction: (_: string, run: (db: unknown) => unknown) => run({}),
-    } as never,
+    { currentEpoch: () => Promise.resolve(10), open } as never,
     { sponsorship, build } as never,
-    gateway,
   );
-  return { controller, require, build };
+  return { controller, open, require, build };
 }
 
 test('reviews the DRep assignment and builds only the reviewed survey', async () => {
@@ -97,7 +86,7 @@ test('reviews the DRep assignment and builds only the reviewed survey', async ()
 });
 
 test('refuses a stale survey, closed action or changed DRep before building', async () => {
-  const { controller, require, build } = setup();
+  const { controller, open, require, build } = setup();
   await expect(
     controller.build(
       action,
@@ -105,7 +94,7 @@ test('refuses a stale survey, closed action or changed DRep before building', as
       req,
     ),
   ).rejects.toMatchObject({ status: 409 });
-  vi.mocked(activeActions).mockResolvedValueOnce([]);
+  open.mockResolvedValueOnce([]);
   await expect(controller.build(action, input, req)).rejects.toMatchObject({
     status: 404,
   });
