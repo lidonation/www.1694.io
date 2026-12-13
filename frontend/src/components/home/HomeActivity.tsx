@@ -1,5 +1,7 @@
 'use client';
 
+import '@/components/timeline/activity-colors.css';
+
 import { TimelineSkeleton } from '@/components/ui/ShapedLoader';
 import { useRef } from 'react';
 import { useTimelineHeadingClearance } from '@/hooks/useTimelineHeadingClearance';

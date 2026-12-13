@@ -24,6 +24,29 @@ for (const width of [320, 375, 768, 1280, 1536])
       visit(theme);
       cy.get(section).contains('Current epoch').should('exist');
       cy.get(`${section} [data-entry-id]`).should('have.length', 7);
+      for (const [kind, token] of [
+        ['vote', '--action-primary'],
+        ['note', '--status-info'],
+        ['delegation', '--status-success'],
+      ]) {
+        cy.get(`${section} [data-entry-id^="${kind}:"] [data-timeline-rail]`)
+          .first()
+          .then(($rail) => {
+            const rail = $rail[0];
+            const probe = rail.ownerDocument.createElement('span');
+            probe.style.color = `var(${token})`;
+            rail.append(probe);
+            const expected = getComputedStyle(probe).color;
+            expect(getComputedStyle(rail).borderInlineStartColor).to.eq(
+              expected,
+            );
+            expect(getComputedStyle(rail, '::before').backgroundColor).to.eq(
+              expected,
+            );
+            probe.remove();
+          });
+      }
+
       cy.document().then((doc) =>
         expect(doc.documentElement.scrollWidth).to.be.at.most(width + 1),
       );
