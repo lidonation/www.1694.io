@@ -47,6 +47,8 @@ interface AuthContextType {
   logout: () => Promise<void>;
   sessionChange: WalletSessionChange | null;
   dismissSessionChange: () => void;
+  /** The site sign-in the server holds; its expiry says whether it was remembered. */
+  serverSession: SessionInfo | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -73,6 +75,7 @@ const AuthContext = createContext<AuthContextType>({
   logout: async () => {},
   sessionChange: null,
   dismissSessionChange: () => {},
+  serverSession: null,
 });
 
 interface AuthProviderProps {
@@ -336,6 +339,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     walletBeingConnected,
     sessionChange,
     dismissSessionChange: () => setSessionChange(null),
+    serverSession,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -340,3 +340,53 @@ test('Cardano Signer does not guess when more than one DRep is linked', async ()
   expect(result.accountInfo?.dRepInfo?.isDRep).not.toBe(true);
   expect(registration).not.toHaveBeenCalled();
 });
+
+// "Keep me signed in" holds a two-week cookie: a wallet that cannot answer the
+// silent reconnect on this page load must not end it.
+test.each([
+  ['a locked or slow wallet', { success: false, outcome: { kind: 'failed' } }],
+  [
+    'a declined silent connect',
+    { success: false, outcome: { kind: 'declined' } },
+  ],
+])(
+  '%s keeps the remembered server session for the next load',
+  async (_case, failure) => {
+    const { service, disconnect } = fixture();
+    service.registerProvider(AuthMethod.HOT_WALLET, {
+      connect: async () => failure,
+      reconnect: async () => failure,
+      disconnect,
+      getAccountInfo: async () => null,
+      isConnected: () => false,
+    } as any);
+    expect((await service.reconnect()).success).toBe(false);
+    expect(sessionApi.logoutSession).not.toHaveBeenCalled();
+    expect(disconnect).not.toHaveBeenCalled();
+    expect(service.getActiveProviderName()).toBeNull();
+  },
+);
+
+test('a session read that fails on the network is not a sign-out', async () => {
+  const { service } = fixture();
+  sessionApi.getAuthSession.mockRejectedValueOnce(new Error('Network Error'));
+  expect((await service.reconnect()).success).toBe(false);
+  expect(sessionApi.logoutSession).not.toHaveBeenCalled();
+});
+
+test('a wallet on the wrong network still ends the sign-in', async () => {
+  const { service, disconnect } = fixture();
+  const wrong = {
+    success: false,
+    outcome: { kind: 'wrong_network', walletNetwork: 1, expectedNetwork: 0 },
+  };
+  service.registerProvider(AuthMethod.HOT_WALLET, {
+    connect: async () => wrong,
+    reconnect: async () => wrong,
+    disconnect,
+    getAccountInfo: async () => null,
+    isConnected: () => false,
+  } as any);
+  expect((await service.reconnect()).success).toBe(false);
+  await vi.waitFor(() => expect(sessionApi.logoutSession).toHaveBeenCalled());
+});

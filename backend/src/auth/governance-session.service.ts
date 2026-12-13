@@ -8,7 +8,10 @@ import { gatewayDrepNames } from '../drep/gateway-drep-names';
 import { CardanoSignerService } from './cardano-signer.service';
 import { committeeInForce, seatsHeldBy } from '../governance/committee-gateway';
 import { committeeHotKey, poolKey } from './role-credential';
-import { singleCookie } from './session-cookie';
+import {
+  REMEMBERED_SESSION_LIFETIME_SECONDS,
+  singleCookie,
+} from './session-cookie';
 import {
   GOVERNANCE_COOKIE,
   governanceClaimsSchema,
@@ -22,7 +25,12 @@ import {
 } from './governance-session.contract';
 
 const audience = '1694-voting-center';
-const lifetime = 60 * 60;
+/** A verified role lasts an hour, or two weeks when the person asked to stay signed in. */
+const ROLE_SESSION_SECONDS = 60 * 60;
+export const governanceSessionLifetime = (rememberMe?: boolean) =>
+  rememberMe === true
+    ? REMEMBERED_SESSION_LIFETIME_SECONDS
+    : ROLE_SESSION_SECONDS;
 const refuse = (code: string, status = 403): never => {
   throw new HttpException({ code, message: code }, status);
 };
@@ -277,6 +285,7 @@ export class GovernanceSessionService {
       await this.signer.verifyGovernanceChallenge(input);
     const { delegatedTo, poolId } = await this.eligible({ role, credential });
     const iat = Math.floor(Date.now() / 1000);
+    const lifetime = governanceSessionLifetime(input.rememberMe);
     const token = await this.jwt.signAsync(
       { role, credential, networkId, iat },
       { audience, expiresIn: lifetime },

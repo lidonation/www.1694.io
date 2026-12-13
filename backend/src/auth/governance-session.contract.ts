@@ -19,6 +19,8 @@ export const governanceLoginSchema = governanceIdentitySchema.extend({
   challengeId: z.uuid(),
   signature: coseHex,
   signatureKey: coseHex,
+  /** "Keep me signed in": the verified role lasts as long as a remembered site sign-in. */
+  rememberMe: z.boolean().optional(),
 });
 export const governanceClaimsSchema = z.object({
   role: governanceRoleSchema,
