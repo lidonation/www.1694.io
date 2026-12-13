@@ -68,6 +68,17 @@ export function referenceStatus(
   return STATUSES.find((known) => known === status) ?? 'unknown';
 }
 
+/**
+ * The governanceReference message key for an API status when no closing epoch
+ * is known: an open action reads "Voting open", never "until epoch {epoch}".
+ */
+export function referenceStatusLabel(status: string | null | undefined) {
+  const known = referenceStatus(status === 'voting' ? 'voting_open' : status);
+  return known === 'voting_open'
+    ? ('status.votingOpen' as const)
+    : (`status.${known}` as const);
+}
+
 export function absentVoteKey(status: ReferenceStatus) {
   if (status === 'voting_open') return 'notVotedYet';
   if (status === 'unknown') return 'noVoteRecorded';

@@ -5,6 +5,7 @@ import {
   rationaleFileUrl,
   rationaleText,
   referenceStatus,
+  referenceStatusLabel,
   referenceType,
   referenceVote,
   shortenActionId,
@@ -72,6 +73,20 @@ test('an unrecognised status is unknown, never blank', () => {
   expect(referenceStatus('active')).toBe('unknown');
   expect(referenceStatus(null)).toBe('unknown');
 });
+
+test.each([
+  ['voting', 'status.votingOpen'],
+  ['voting_open', 'status.votingOpen'],
+  ['expired', 'status.expired'],
+  ['enacted', 'status.enacted'],
+  ['active', 'status.unknown'],
+  [null, 'status.unknown'],
+])(
+  'API status %s without a closing epoch reads as %s, never the epoch message',
+  (raw, key) => {
+    expect(referenceStatusLabel(raw)).toBe(key);
+  },
+);
 
 test('IDs are shortened for display only when long', () => {
   expect(shortenActionId('short')).toBe('short');
