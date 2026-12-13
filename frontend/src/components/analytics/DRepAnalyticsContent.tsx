@@ -74,10 +74,21 @@ export function useDRepAnalyticsContent(
     response?.concentration.status !== 'unavailable'
       ? at(response?.concentration.points, last)?.top10
       : undefined;
-  const turnout =
-    response?.turnout.status !== 'unavailable'
-      ? at(response?.turnout.rollingAverage, last)?.percentage
+  const turnoutSeries = response?.turnout;
+  const latestTurnout =
+    turnoutSeries?.status !== 'unavailable'
+      ? at(turnoutSeries?.rollingAverage, last)
       : undefined;
+  const turnout = latestTurnout?.percentage;
+  const noRecentActions = latestTurnout?.actionCount === 0;
+  const turnoutPoints = turnoutSeries?.points ?? [];
+  const periodTurnout =
+    turnoutSeries?.status === 'complete' &&
+    turnoutPoints.length > 0 &&
+    turnoutPoints.every((point) => point.percentage !== null)
+      ? turnoutPoints.reduce((sum, point) => sum + (point.percentage ?? 0), 0) /
+        turnoutPoints.length
+      : null;
   const percent = (value: number | null | undefined) =>
     typeof value === 'number'
       ? format.number(value / 100, {
@@ -331,7 +342,7 @@ export function useDRepAnalyticsContent(
         kind: 'marks',
         unit: 'percent',
         domain: [0, 100],
-        rows: (response?.turnout.points ?? []).map((point) => ({
+        rows: turnoutPoints.map((point) => ({
           id: point.actionId,
           label: point.actionId,
           epoch: point.closedEpoch,
@@ -377,11 +388,25 @@ export function useDRepAnalyticsContent(
           },
         ],
         sentence: ({ rows }) =>
-          t('turnoutSentence', {
-            count: rows.length,
-            epoch: last,
-            value: percent(turnout),
-          }),
+          [
+            t('turnoutActionCount', { count: rows.length }),
+            periodTurnout === null
+              ? t('turnoutPeriodUnavailable')
+              : t('turnoutPeriodAverage', {
+                  value: format.number(periodTurnout / 100, {
+                    style: 'percent',
+                    maximumFractionDigits: 1,
+                  }),
+                }),
+            noRecentActions
+              ? t('turnoutRecentEmpty')
+              : turnout == null
+                ? t('turnoutRecentUnavailable')
+                : t('turnoutRecentAverage', {
+                    epoch: last,
+                    value: percent(turnout),
+                  }),
+          ].join(' '),
       }),
       id: 'drep-turnout',
     },
@@ -420,7 +445,9 @@ export function useDRepAnalyticsContent(
       {
         label: directory('turnout'),
         value: percent(turnout),
-        detail: directory('turnoutNote', { epochs: 6 }),
+        detail: noRecentActions
+          ? t('turnoutRecentEmpty')
+          : directory('turnoutNote', { epochs: 6 }),
       },
     ],
     charts: cards,
