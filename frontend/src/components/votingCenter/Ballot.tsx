@@ -12,6 +12,7 @@ import type { QueueAction } from '@/services/requests/votingCenter';
 import { useBallot } from './useBallot';
 import { BallotTransaction } from './BallotTransaction';
 import { DrepBatch } from './DrepBatch';
+import { useStickyAside } from '@/hooks/useStickyAside';
 import './ballot.css';
 
 export function Ballot({
@@ -32,6 +33,7 @@ export function Ballot({
     enabled: false,
   });
   const ballot = useBallot(credential);
+  const column = useStickyAside(queue);
   const votes = ballot.entries.filter((entry) => entry.inBallot);
   const input = votes.map(({ action, choice, rationale, includeSurvey }) => ({
     action,
@@ -200,6 +202,7 @@ export function Ballot({
     <div className={queue ? 'ballot-layout-queue' : 'ballot-layout-detail'}>
       {queue && (
         <aside
+          ref={column}
           aria-label={t('ballot.title')}
           className="ballot-column border-border-subtle bg-surface-raised rounded-large flex-col gap-4 border p-5"
         >

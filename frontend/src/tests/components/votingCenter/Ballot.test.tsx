@@ -386,3 +386,10 @@ test.each([
       );
   },
 );
+test('the queue ballot column holds a sticky offset so a tall ballot still reaches its end', async () => {
+  wrap(<Ballot credential="one" queue />);
+  const column = await screen.findByRole('complementary', {
+    name: en.votingCenter.ballot.title,
+  });
+  expect(column.style.getPropertyValue('--sticky-aside-top')).toMatch(/px$/);
+});

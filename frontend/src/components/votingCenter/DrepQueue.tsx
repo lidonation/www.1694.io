@@ -222,27 +222,31 @@ export function DrepQueue({
       );
     return (
       <>
-        <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
-          <SelectButton
-            label={t('statusLabel')}
-            labelAboveOnMobile
-            value={filter}
-            onValueChange={(value) => setFilter(value as StatusFilter)}
-            options={statusFilters.map((value) => ({
-              value,
-              label: t(`filters.${value}`, { count: counts[value] }),
-            }))}
-          />
-          <SelectButton
-            label={t('orderLabel')}
-            labelAboveOnMobile
-            value={order}
-            onValueChange={(value) => setOrder(value as QueueOrder)}
-            options={queueOrders.map((value) => ({
-              value,
-              label: t(`orders.${value}`),
-            }))}
-          />
+        <div className="grid grid-cols-2 items-end gap-3">
+          <div className="min-w-0">
+            <SelectButton
+              label={t('statusLabel')}
+              labelAboveOnMobile
+              value={filter}
+              onValueChange={(value) => setFilter(value as StatusFilter)}
+              options={statusFilters.map((value) => ({
+                value,
+                label: t(`filters.${value}`, { count: counts[value] }),
+              }))}
+            />
+          </div>
+          <div className="min-w-0">
+            <SelectButton
+              label={t('orderLabel')}
+              labelAboveOnMobile
+              value={order}
+              onValueChange={(value) => setOrder(value as QueueOrder)}
+              options={queueOrders.map((value) => ({
+                value,
+                label: t(`orders.${value}`),
+              }))}
+            />
+          </div>
         </div>
         <p className="type-body-small text-text-secondary" role="status">
           {t('summary', {

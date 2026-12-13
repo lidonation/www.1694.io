@@ -35,6 +35,7 @@ import {
   roleBallotInput,
 } from '@/services/requests/roleVotePlan';
 import { RoleSigning } from './RoleSigning';
+import { useStickyAside } from '@/hooks/useStickyAside';
 import { BallotTransaction } from './BallotTransaction';
 import { VotingCenterCrumbs } from './DrepQueue';
 import { useBallot } from './useBallot';
@@ -134,6 +135,8 @@ export function RoleBallot({
     reopened: boolean;
   }>();
   const batchId = selection?.id;
+  // Re-attaches when the signing view hands the page back to the ballot column.
+  const column = useStickyAside(!actionRef && !batchId);
   const lock = useSigningLock(
     batchId ? `1694:role-sign:${batchId}` : undefined,
   );
@@ -793,6 +796,7 @@ export function RoleBallot({
         >
           {!actionRef && (
             <aside
+              ref={column}
               aria-label={t('ballot.title')}
               className="ballot-column border-border-subtle bg-surface-raised rounded-large flex-col gap-4 border p-5"
             >

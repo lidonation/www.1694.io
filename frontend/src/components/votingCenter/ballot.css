@@ -5,6 +5,7 @@
   .ballot-layout-queue {
     width: 432px;
     min-width: 0;
+    align-self: stretch;
   }
   .ballot-layout-queue .ballot-column {
     display: flex;
@@ -24,6 +25,9 @@
 .ballot-choice [data-slot='label'] {
   border: 1px solid var(--border-control);
   padding: 8px;
+}
+.ballot-choice [data-slot='label']:not(:has([data-disabled])):hover {
+  background: var(--surface-sunken);
 }
 .ballot-choice [data-slot='label']:has([data-checked]) {
   background: var(--surface-sunken);
