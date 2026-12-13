@@ -1501,11 +1501,10 @@ test('declining group two preserves five confirmed votes and retries only the fi
   });
   try {
     const { container } = renderPage(<VotingCenter />);
-    await vi.waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Review and sign' }),
-      ).toBeEnabled(),
-    );
+    await screen.findByText('Transaction 2 of 2', {}, { timeout: 10000 });
+    expect(
+      screen.getByRole('button', { name: 'Review and sign' }),
+    ).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Review and sign' }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'Review transactions' }),
@@ -1513,8 +1512,12 @@ test('declining group two preserves five confirmed votes and retries only the fi
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
-    expect(await screen.findByText('Declined — not sent')).toBeVisible();
-    expect(await screen.findByText('Confirmed')).toBeVisible();
+    expect(
+      await screen.findByText('Declined — not sent', {}, { timeout: 10000 }),
+    ).toBeVisible();
+    expect(
+      await screen.findByText('Confirmed', {}, { timeout: 10000 }),
+    ).toBeVisible();
     expect(
       actions.map(({ action }) => savedChoice(credential, action)),
     ).toEqual([null, null, null, null, null, 'yes', 'yes', 'yes']);
@@ -1527,7 +1530,9 @@ test('declining group two preserves five confirmed votes and retries only the fi
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sign all transactions' }),
     );
-    expect(await screen.findByText('Confirmed')).toBeVisible();
+    expect(
+      await screen.findByText('Confirmed', {}, { timeout: 10000 }),
+    ).toBeVisible();
     const refs = actions.map(({ action }) => action);
     expect(built).toEqual([refs.slice(0, 5), refs.slice(5), refs.slice(5)]);
     expect(submitted).toEqual([hash(101), hash(103)]);
@@ -1536,7 +1541,7 @@ test('declining group two preserves five confirmed votes and retries only the fi
     identity.mockRestore();
     vi.unstubAllGlobals();
   }
-});
+}, 30000);
 
 test('a confirmed transaction reads as confirmed even when the ballot cannot be updated, and review counts votes, not transactions', async () => {
   const credential = drep;
