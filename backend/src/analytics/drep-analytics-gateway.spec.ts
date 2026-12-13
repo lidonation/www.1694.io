@@ -1,3 +1,5 @@
+import type { GatewayActions } from '../governance/gateway-actions';
+import type { GatewayVotes } from '../governance/gateway-votes';
 import 'reflect-metadata';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -149,10 +151,16 @@ describe('DRep analytics from the gateway without a database', () => {
 
   it('reports gaps rather than zeroes and marks unsourced series unavailable', async () => {
     const { distribution } = gateway(new Set([511]));
+    const actions = {
+      listActions: vi.fn().mockRejectedValue(new Error('down')),
+    } as unknown as GatewayActions;
+    const votes = { tally: vi.fn() } as unknown as GatewayVotes;
     const treasury = { tip: () => Promise.resolve(515) };
     const service = new DRepAnalyticsService(
       distribution,
       treasury as unknown as GatewayTreasury,
+      actions,
+      votes,
     );
     const r = await service.getDReps('510', '512');
     expect(r.activeDReps).toMatchObject({
@@ -175,21 +183,35 @@ describe('DRep analytics from the gateway without a database', () => {
     });
     expect(r.turnout).toMatchObject({
       status: 'unavailable',
-      reason: 'not_migrated',
+      reason: 'proposal_list_unavailable',
     });
   });
 
   it('returns 503 when no epoch or no tip is available', async () => {
     const { distribution } = gateway(new Set([510, 511]));
-    const ok = new DRepAnalyticsService(distribution, {
-      tip: () => Promise.resolve(515),
-    } as unknown as GatewayTreasury);
+    const actions = {
+      listActions: vi.fn().mockResolvedValue({ actions: [], epoch: 515 }),
+    } as unknown as GatewayActions;
+    const votes = { tally: vi.fn() } as unknown as GatewayVotes;
+    const ok = new DRepAnalyticsService(
+      distribution,
+      {
+        tip: () => Promise.resolve(515),
+      } as unknown as GatewayTreasury,
+      actions,
+      votes,
+    );
     await expect(ok.getDReps('510', '511')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
-    const noTip = new DRepAnalyticsService(distribution, {
-      tip: () => Promise.resolve(null),
-    } as unknown as GatewayTreasury);
+    const noTip = new DRepAnalyticsService(
+      distribution,
+      {
+        tip: () => Promise.resolve(null),
+      } as unknown as GatewayTreasury,
+      actions,
+      votes,
+    );
     await expect(noTip.getDReps('510', '511')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
