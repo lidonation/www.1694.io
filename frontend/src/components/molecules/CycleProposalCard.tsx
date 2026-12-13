@@ -1,5 +1,6 @@
 'use client';
 import { useId, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import { headerDestinations } from '@/components/layout/header.types';
 import { Link as ChainIcon, Unlink } from 'lucide-react';
 import {
@@ -30,6 +31,7 @@ import {
 import { FigureStub } from '@/components/budget/FigureStub';
 import type { StubEntity } from '@/components/budget/figures.types';
 import { isPollMechanism } from '@/lib/proposalScope';
+import { referenceStatusLabel, referenceType } from '@/lib/governanceReference';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
 
@@ -113,21 +115,23 @@ function OnChainLine({
   context: ProposalCardContext;
 }) {
   const t = useProposalCardTranslations();
+  const labels = useTranslations('governanceReference');
   const { governance } = useExternalLinks();
   const action = proposal.action;
   let content: ReactNode;
   if (action) {
+    // The API sends ledger names ("TreasuryWithdrawals") and lifecycle keys.
+    const type = labels(`type.${referenceType(action.type)}`);
+    // The list has no closing epoch, so an open action reads "Voting open".
+    const status = labels(referenceStatusLabel(action.status));
     // Existing budget snapshots report mainnet actions unless tagged otherwise.
     const handoff =
       (action.network ?? 'mainnet') === CONFIGURED_NETWORK
         ? governance(action.id, { single: true })[0]
         : undefined;
     const label = handoff?.external
-      ? t('actionExternal', {
-          type: action.type,
-          destination: handoff.destination,
-        })
-      : t('actionInternal', { type: action.type, status: action.status });
+      ? t('actionExternal', { type, destination: handoff.destination })
+      : t('actionInternal', { type, status });
     content = (
       <>
         <span className="gap-space-2 flex min-w-0 flex-wrap items-center">

@@ -69,6 +69,15 @@ describe('#370 cycle list API integration', () => {
       cy.contains('is closed and its record is final.').should('be.visible');
       cy.get('[data-slot=proposal-cards] article').should('have.length', 2);
       cy.contains('Milestone payments').should('be.visible');
+      // #564: the API's ledger names are shown as words, never raw.
+      cy.get('[data-testid=onchain-line]')
+        .first()
+        .should('contain.text', 'Treasury withdrawal · ')
+        .and('not.contain.text', 'enacted');
+      cy.get('[data-slot=proposal-cards]').should(
+        'not.contain.text',
+        'TreasuryWithdrawals',
+      );
       cy.location('search')
         .should('include', 'group=intersect')
         .and('include', 'cycle=2025-cardano-budget');

@@ -192,6 +192,26 @@ test('open voting links to the action in the Voting Center before the reference 
   expect(screen.getAllByRole('link')[0]).toBe(link);
 });
 
+test.each([
+  [612, 'Voting open until epoch 612'],
+  [null, 'Voting open'],
+])(
+  'open mandate status names its closing epoch when known (%s)',
+  (expirationEpoch, words) => {
+    renderUi(
+      <MandateActionCard
+        mandate={{
+          ...mandate,
+          action: { ...mandate.action, status: 'voting', expirationEpoch },
+        }}
+        compact
+      />,
+    );
+    expect(screen.getByText(words)).toBeVisible();
+    expect(document.body.textContent).not.toContain('{epoch}');
+  },
+);
+
 test.each(['1694', 'govtool', 'adastat'] as const)(
   'unindexed mandate retains ID and warning without offering an action link (%s)',
   (view) => {

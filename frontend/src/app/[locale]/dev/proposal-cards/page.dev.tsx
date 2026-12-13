@@ -47,8 +47,8 @@ const base: CycleProposal = {
   action: {
     network: CONFIGURED_NETWORK,
     id: 'a'.repeat(64) + '#0',
-    type: 'Treasury withdrawal',
-    status: 'Enacted',
+    type: 'TreasuryWithdrawals',
+    status: 'enacted',
     shortId: 'aaaaaaaa…#0',
     drepYesShare: 71.4,
   },

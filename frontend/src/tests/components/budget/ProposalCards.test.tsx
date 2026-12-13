@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
@@ -11,8 +12,11 @@ import type {
   CardPoll,
 } from '@/services/requests/getActionsProposals';
 import { renderUi, expectNoAxeViolations } from '../ui/helpers';
-import { proposalCards as cardMessages } from '../../../../messages/en.json';
+import en from '../../../../messages/en.json';
+import de from '../../../../messages/de.json';
 import { updatePreferences, resetPreferences } from '@/lib/preferences/store';
+
+const cardMessages = en.proposalCards;
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
@@ -63,8 +67,9 @@ export const row: CycleProposal = {
     id: `${'a'.repeat(64)}#0`,
     shortId: 'aaaa…#0',
     network: CONFIGURED_NETWORK,
-    type: 'Treasury withdrawal',
-    status: 'Enacted',
+    // The list API returns ledger names and lifecycle keys, not words.
+    type: 'TreasuryWithdrawals',
+    status: 'enacted',
     drepYesShare: 71.4,
   },
   recipientAddress: null,
@@ -134,6 +139,57 @@ test.each(['1694', 'govtool', 'adastat'] as const)(
     expect(line.queryByRole('link')).not.toBeInTheDocument();
     expect(line.getByText(/aaaa…#0/)).toBeVisible();
     expect(screen.getByRole('link', { name: /View proposal/ })).toBeVisible();
+  },
+);
+test.each([
+  ['en', en],
+  ['de', de],
+] as const)(
+  'action type and status read as words, never raw API values (%s)',
+  (locale, messages) => {
+    externalConfig.internalPageAvailable = true;
+    updatePreferences({ governanceActionView: '1694' });
+    render(
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        <CycleProposalCard proposal={row} context={context} poll={poll} />
+      </NextIntlClientProvider>,
+    );
+    const line = screen.getByTestId('onchain-line');
+    const { type, status } = messages.governanceReference;
+    expect(line).toHaveTextContent(
+      messages.proposalCards.actionInternal
+        .replace('{type}', type.treasury_withdrawals)
+        .replace('{status}', status.enacted),
+    );
+    expect(line.textContent).not.toMatch(/TreasuryWithdrawals|enacted/);
+  },
+);
+test.each([
+  ['voting', 'On chain · Treasury withdrawal · Voting open'],
+  ['voting_open', 'On chain · Treasury withdrawal · Voting open'],
+  ['expired', 'On chain · Treasury withdrawal · Expired'],
+  ['ratified', 'On chain · Treasury withdrawal · Ratified'],
+  ['dropped', 'On chain · Treasury withdrawal · Dropped'],
+  ['somethingNew', 'On chain · Treasury withdrawal · Status unknown'],
+])('API status %s reads as words', (status, words) => {
+  externalConfig.internalPageAvailable = true;
+  updatePreferences({ governanceActionView: '1694' });
+  card({ ...row, action: { ...row.action!, status } });
+  expect(screen.getByTestId('onchain-line')).toHaveTextContent(words);
+});
+test.each([
+  ['InfoAction', 'Info action'],
+  ['ParameterChange', 'Parameter change'],
+  ['SomethingNew', 'Type unknown'],
+])(
+  'API type %s reads as words, also on an external hand-off',
+  (type, words) => {
+    externalConfig.internalPageAvailable = true;
+    updatePreferences({ governanceActionView: 'govtool' });
+    card({ ...row, action: { ...row.action!, type } });
+    const link = within(screen.getByTestId('onchain-line')).getByRole('link');
+    expect(link).toHaveTextContent(`On chain · ${words} · `);
+    expect(link.textContent).not.toContain(type);
   },
 );
 test.each(['1694', 'govtool', 'adastat'] as const)(
