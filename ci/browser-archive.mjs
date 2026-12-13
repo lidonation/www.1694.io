@@ -1,3 +1,6 @@
+import { createEntityEditFixture } from "../frontend/scripts/entity-edit-fixture.mjs";
+import { createGlobalNotesFixture } from "../frontend/scripts/global-notes-fixture.mjs";
+import { createNoteDeleteFixture } from "../frontend/scripts/note-delete-fixture.mjs";
 import { createMboDirectoryFixture } from "../frontend/scripts/mbo-directory-fixture.mjs";
 import { createEntitiesBrowserFixture } from "../frontend/scripts/entities-browser-fixture.mjs";
 import { createPulseBrowserFixture } from "../frontend/scripts/pulse-browser-fixture.mjs";
@@ -115,10 +118,16 @@ export async function startArchiveFixture(origin) {
   let proposalFrame = false;
   const pulse = createPulseBrowserFixture();
   const entities = createEntitiesBrowserFixture();
+  const entityEdit = createEntityEditFixture();
   const mboDirectory = createMboDirectoryFixture();
+  const globalNotes = createGlobalNotesFixture();
+  const noteDelete = createNoteDeleteFixture("drep1qyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqsz69txu6");
   const server = createServer(async (request, response) => {
+    if (globalNotes(request, response)) return;
+    if (noteDelete(request, response)) return;
     const path = new URL(request.url, url);
     if (await mboDirectory(request, response, path)) return;
+    if (await entityEdit(request, response, path)) return;
     if (await entities(request, response, path)) return;
     if (
       path.pathname === "/__pulse" ||

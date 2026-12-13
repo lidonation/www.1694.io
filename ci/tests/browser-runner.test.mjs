@@ -903,3 +903,34 @@ test("action list fixture controls SSR empty, stale, outage and delayed paginati
     await fixture.close();
   }
 });
+
+test("entity edit fixture isolates drafts and publishes only approved changes", async () => {
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  const request = (path, method = "GET", body) => fetch(fixture.origin + path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const control = "/__entity-edit-fixture";
+  const entity = "/entities/kijani-labs";
+  try {
+    assert.equal((await request(entity + "/details")).status, 404);
+    assert.equal((await request(control, "POST", { enabled: true })).status, 204);
+    assert.equal((await (await request(entity + "/me")).json()).state, "manager");
+    assert.equal((await request(entity + "/details", "PATCH", { name: "Kijani Labs Ltd", description: "Updated immediately" })).status, 200);
+    const queue = await (await request("/entity-review/details")).json();
+    assert.equal(queue.totalChanges, 1);
+    assert.deepEqual(await (await request("/entity-review/queues")).json(), { claims: 0, disputes: 0, changes: 1, plutus: 0, ties: 0, total: 1 });
+    const pending = await (await request(entity)).json();
+    assert.equal(pending.identity.name.value, "Kijani Labs");
+    assert.equal(pending.identity.description.value, "Updated immediately");
+    const changes = [{ id: queue.data[0].changes[0].id, decision: "approve" }];
+    assert.equal((await request("/entity-review/details/entities/ent_kijani/decisions", "POST", { changes })).status, 200);
+    assert.equal((await (await request(entity)).json()).identity.name.value, "Kijani Labs Ltd");
+    assert.equal((await request(control, "POST", { enabled: false })).status, 204);
+    assert.equal((await request(entity + "/details")).status, 404);
+    assert.equal((await (await request(entity)).json()).identity.name.value, "Kijani Labs");
+  } finally {
+    await fixture.close();
+  }
+});

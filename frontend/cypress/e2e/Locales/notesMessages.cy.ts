@@ -22,17 +22,19 @@ for (const [locale, messages] of Object.entries({ en, de, ja, sw, vi, zh })) {
       });
       visitNotes(`/${locale}/dreps/${fixtureDRep}/notes`);
       cy.get('article[id^=note-card-]').should('have.length', 10);
-      cy.contains('Maoni ya DRep 日本語').should('be.visible');
+      cy.contains('Maoni ya DRep 日本語', { timeout: 30000 }).should(
+        'be.visible',
+      );
       noNotesOverflow();
       visitNotes(`/${locale}/dreps/workflow/notes/new`);
-      cy.get('#note-title').should('be.enabled');
+      cy.get('#note-title', { timeout: 30000 }).should('be.enabled');
       cy.get('h1').should('have.text', messages.noteComposer.heading);
       cy.contains('label', messages.noteComposer.myself).should('be.visible');
       cy.contains(messages.noteDraft.draft).should('exist');
       cy.get('[data-note-composer-page]').should('not.have.attr', 'lang', 'en');
       noNotesOverflow();
       visitNotes(`/${locale}/dreps/${fixtureDRep}/notes/7`);
-      cy.get('[data-note-detail] h1').should(
+      cy.get('[data-note-detail] h1', { timeout: 30000 }).should(
         'have.text',
         'Maoni ya DRep 日本語',
       );

@@ -37,6 +37,14 @@ function noOverflow(width: number) {
 }
 
 describe('editing an entity’s details (#515)', () => {
+  const fixture = (enabled: boolean) =>
+    cy.request(
+      'POST',
+      `${Cypress.expose('backendUrl')}/__entity-edit-fixture`,
+      { enabled },
+    );
+  beforeEach(() => fixture(true));
+  afterEach(() => fixture(false));
   for (const width of [375, 1280])
     it(`${width}px: the manager's form, grouped, with no overflow`, () => {
       cy.viewport(width, 900);

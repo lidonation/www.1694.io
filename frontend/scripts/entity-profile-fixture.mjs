@@ -1,12 +1,7 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { entityProfileData } from './entity-profile-data.mjs';
 import { startArchiveFixture } from '../../ci/browser-archive.mjs';
-
-const read = (name) =>
-  JSON.parse(
-    readFileSync(new URL(`../cypress/fixtures/${name}`, import.meta.url)),
-  );
 
 /**
  * The entity API the profile reads (#504), on a loopback port: kijani-labs is
@@ -20,18 +15,7 @@ export async function startEntityProfileFixture({
   directoryPassthrough = false,
 } = {}) {
   const archive = await startArchiveFixture(`http://127.0.0.1:${archivePort}`);
-  const profile = read('entity-profile.json');
-  const action = read('governance-action-route.json').record;
-  const record = read('entity-record.json');
-  profile.governanceActions.data[0] = {
-    ...profile.governanceActions.data[0],
-    id: action.id,
-    title: action.title,
-    type: 'info',
-    status: 'voting',
-  };
-  // A claimed copy with two links in force, for the manager states of #620.
-  const managed = managedEntityProfile(profile);
+  const { profile, managed, record } = entityProfileData();
   const json = (response, status, body) =>
     response
       .writeHead(status, { 'Content-Type': 'application/json' })
@@ -82,32 +66,4 @@ export async function startEntityProfileFixture({
   };
 }
 
-/** kijani-labs claimed, with two wallet links in force (spec 18 section 7). */
-export function managedEntityProfile(
-  profile = read('entity-profile.json'),
-  status = 'claimed_wallet_linked',
-) {
-  const wallet = (n) => ({
-    stakeAddress: `stake_test1uq${String(n).repeat(50)}`,
-    action: {
-      id: `gov_action1${'q'.repeat(50)}${n}`,
-      title: `Work plan ${n}`,
-    },
-    method: 'signed_message',
-    provedAt: '2026-11-20',
-    sharedWithActions: 0,
-  });
-  return {
-    ...profile,
-    slug: 'kijani-managed',
-    identity: {
-      ...profile.identity,
-      status: {
-        value: status,
-        source: 'public_record',
-        recordedOn: status === 'unclaimed' ? '2026-12-05' : '2026-11-14',
-      },
-    },
-    linkedWallets: [wallet(1), wallet(2)],
-  };
-}
+export { managedEntityProfile } from './entity-profile-data.mjs';

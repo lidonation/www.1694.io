@@ -164,3 +164,23 @@ test('retry refreshes both ownership and claimed profiles', async () => {
   expect(mocks.ownership.refetch).toHaveBeenCalledOnce();
   expect(mocks.claims.refetch).toHaveBeenCalledOnce();
 });
+
+test('hides cached session-owned controls while an explicit claim recheck is pending', () => {
+  Object.assign(mocks.auth.accountInfo, { stakeKeyBech32: 'stake_current' });
+  Object.assign(mocks.claims, {
+    claimedProfiles: [{ claimedDRepBech32: 'target' }],
+  });
+  const { result, rerender } = renderHook(() => useProfileOwnership('target'));
+  expect(result.current.state).toBe('owner-claimed');
+  mocks.claims.isClaimedProfilesFetching = true;
+  rerender();
+  expect(result.current.state).toBe('checking');
+  expect(result.current.isOwner).toBe(false);
+  Object.assign(mocks.claims, {
+    isClaimedProfilesFetching: false,
+    claimedProfiles: [],
+  });
+  mocks.ownership.ownership = { result: false };
+  rerender();
+  expect(result.current.state).toBe('not-owner');
+});

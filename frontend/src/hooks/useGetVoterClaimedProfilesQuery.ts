@@ -21,6 +21,12 @@ export const useGetVoterClaimedProfilesQuery = (
     },
     enabled: !!drepId || !!stakeKey,
     refetchOnWindowFocus: false,
+    // Owner-only cards add observers as they mount. A mount-triggered refetch
+    // changes ownership to checking, unmounts those cards, and starts a loop.
+    // Re-entering an unobserved profile must still revalidate cached claims.
+    // TanStack adds the subscribing observer before evaluating this callback.
+    // Explicit invalidation/refetch also continues to recheck fail-closed.
+    refetchOnMount: (query) => query.getObserversCount() <= 1,
   });
 
   return {
