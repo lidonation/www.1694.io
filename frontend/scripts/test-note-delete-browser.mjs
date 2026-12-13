@@ -61,13 +61,13 @@ const api = createServer((req, res) => {
   res.setHeader('Content-Type', 'application/json');
   if (req.method === 'OPTIONS') return res.end();
   const { pathname, searchParams } = new URL(req.url, 'http://localhost');
-  if (pathname.endsWith('/__reset')) {
+  if (pathname.endsWith('/__note-delete-reset')) {
     deleted = false;
     deletes = 0;
     failures = Number(searchParams.get('failures') || 0);
     return res.end('{}');
   }
-  if (pathname.endsWith('/__state'))
+  if (pathname.endsWith('/__note-delete-state'))
     return res.end(JSON.stringify({ deleted, deletes }));
   if (pathname.endsWith('/voter'))
     return res.end(
