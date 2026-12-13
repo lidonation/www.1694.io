@@ -191,3 +191,14 @@ describe('action sentiment read', () => {
     expect(readGatewayGovernance).not.toHaveBeenCalled();
   });
 });
+
+it.each(['no', null] as const)(
+  'reuses an already requested vote (%s) instead of fetching it twice',
+  async (vote) => {
+    const { service, readGatewayGovernance } = setup();
+    const result = await service.read(action, spo, Promise.resolve(vote));
+    expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
+    if (vote === null) expect(result.pool?.flags).not.toHaveProperty('differs');
+    else expect(result.pool?.flags).toHaveProperty('differs.vote', vote);
+  },
+);

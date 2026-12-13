@@ -33,7 +33,7 @@ const group = () => ({
   feeLovelace: '200000',
 });
 function show(actionRef?: string, role: 'spo' | 'committee' = 'spo') {
-  return render(
+  const page = render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -44,6 +44,9 @@ function show(actionRef?: string, role: 'spo' | 'committee' = 'spo') {
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
+  if (!actionRef)
+    fireEvent.click(screen.getByRole('button', { name: 'Vote and sign' }));
+  return page;
 }
 beforeEach(() => {
   vi.clearAllMocks();

@@ -247,7 +247,9 @@
     "editLoading": "正在加载此个人资料…",
     "editLoadError": "无法加载此个人资料。请重试。",
     "retry": "重试",
-    "chooseEditProfile": "请从账户菜单中选择要编辑的个人资料。"
+    "chooseEditProfile": "请从账户菜单中选择要编辑的个人资料。",
+    "roleOnly": "你已登录投票功能。请使用权益账户登录，以使用网站账户功能。",
+    "signInSite": "使用权益账户登录"
   },
   "notificationMenu": {
     "title": "通知",
@@ -5106,6 +5108,20 @@
         "checking": "正在检查治理行动是否仍可投票…",
         "signing": "正在等待你的钱包…",
         "sending": "正在发送已签署的交易并检查确认状态…"
+      },
+      "back": "返回设置",
+      "done": "完成",
+      "chooseWallet": "选择钱包",
+      "tracker": {
+        "title": "批量交易",
+        "witnesses": "钱包签名见证：{count, number} / {total, number}",
+        "confirmed": "已上链：{count, number} / {total, number}",
+        "votes": "{count, plural, other {# 票}}",
+        "id": "交易标识符",
+        "block": "区块哈希",
+        "blockHeight": "区块编号 {height, number}",
+        "explorer": "区块浏览器",
+        "open": "在浏览器中查看交易"
       }
     },
     "summary": "{live, number} 个进行中的提案 · {closing, number} 个在本纪元截止 · {open, number} 个尚未投票 · {changed, number} 个在你投票后有变化",
@@ -5526,6 +5542,30 @@
       "notCounted": "未计入：{walletsWithoutDrep, number} 个未委托给 DRep 的钱包及 {votingBodyAnswers, number} 条投票机构的回答。",
       "noSurvey": "此行动尚无可用调查。",
       "differs": "你的投票与全网意见不同"
+    },
+    "read": {
+      "view": "阅读视图",
+      "edit": "投票并签名",
+      "caption": "你的权益池可以投票的开放行动",
+      "closes": "截止时间",
+      "signals": "你的池的委托人",
+      "network": "网络意见",
+      "committeeCaption": "你的委员会角色可以投票的开放行动",
+      "committeeSummary": "{total, number} 项开放行动中有 {eligible, number} 项供委员会成员投票 · 选票中有 {queued, number} 项 · 已投票 {voted, number} 项",
+      "committeeExcluded": "{count, plural, other {另有 # 项开放行动未列出，因为委员会成员无法对其投票。}}",
+      "security": "安全参数",
+      "unavailable": "不可用",
+      "delegators": "{count, plural, other {# 位委托人}}",
+      "stake": "在池中质押的金额：{stake}",
+      "eligible": "你可以投票的行动（{count, number}）",
+      "inBallot": "在你的选票中（{count, number}）",
+      "voted": "已投票（{count, number}）",
+      "latest": "最晚截止",
+      "summary": "{total, number} 项开放行动中有 {eligible, number} 项供权益池投票 · 选票中有 {queued, number} 项 · 已投票 {voted, number} 项",
+      "audience": "统计的意见来自同时委托给 DRep 的池委托人。",
+      "empty": "没有符合此筛选条件的行动。",
+      "excluded": "{count, plural, other {另有 # 项开放行动未列出，因为权益池无法对其投票。}}",
+      "allLive": "查看所有开放行动"
     }
   },
   "entityTies": {
