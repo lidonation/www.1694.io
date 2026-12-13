@@ -204,7 +204,8 @@ app-preview:
         --namespace="$KUBE_NAMESPACE" \
         --set image.tag=$CI_APPLICATION_TAG \
         --set-string claimMail.mode="$claim_mail_mode" \
-        --set analytics.previewDelegationStakeEnabled="${PREVIEW_DELEGATION_STAKE_ENABLED:-false}" \
+        --set analytics.delegationCountEnabled="${DELEGATION_COUNT_ENABLED:-false}" \
+        --set analytics.delegationStakeEnabled="${DELEGATION_STAKE_ENABLED:-${PREVIEW_DELEGATION_STAKE_ENABLED:-false}}" \
         --set backend.govtoolBudgetArchiveEnabled=true \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
@@ -276,6 +277,8 @@ production:
         --set image.repository=$CI_APPLICATION_REPOSITORY/www.1694.io \
         --set image.tag=$CI_APPLICATION_TAG \
         --set-string claimMail.mode=live \
+        --set analytics.delegationCountEnabled="${DELEGATION_COUNT_ENABLED:-false}" \
+        --set analytics.delegationStakeEnabled="${DELEGATION_STAKE_ENABLED:-false}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.replicaCount=1 \

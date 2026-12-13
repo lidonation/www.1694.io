@@ -1,3 +1,4 @@
+import type { GatewayDelegationCounts } from './gateway-delegation-counts';
 import type { GatewayActions } from '../governance/gateway-actions';
 import type { GatewayVotes } from '../governance/gateway-votes';
 import 'reflect-metadata';
@@ -11,6 +12,14 @@ import {
   GatewayDRepDistribution,
 } from './gateway-drep-distribution';
 import type { GatewayTreasury } from './gateway-treasury';
+
+const readDelegatorCounts = vi.fn().mockResolvedValue({
+  status: 'complete',
+  points: [{ epoch: 510, count: 7 }],
+});
+const counts = {
+  read: readDelegatorCounts,
+} as unknown as GatewayDelegationCounts;
 
 const updated_at = '2026-12-03T10:00:00Z';
 const envelope = (data: unknown) => ({
@@ -161,6 +170,7 @@ describe('DRep analytics from the gateway without a database', () => {
       treasury as unknown as GatewayTreasury,
       actions,
       votes,
+      counts,
     );
     const r = await service.getDReps('510', '512');
     expect(r.activeDReps).toMatchObject({
@@ -177,14 +187,45 @@ describe('DRep analytics from the gateway without a database', () => {
       ],
     });
     expect(r.delegatingAddresses).toMatchObject({
-      status: 'unavailable',
-      reason: 'no_gateway_source',
-      points: [],
+      status: 'complete',
+      points: [{ epoch: 510, count: 7 }],
     });
+    expect(readDelegatorCounts).toHaveBeenCalledWith(
+      { from: 510, to: 512 },
+      515,
+    );
     expect(r.turnout).toMatchObject({
       status: 'unavailable',
       reason: 'proposal_list_unavailable',
     });
+  });
+
+  it('starts delegator counts without waiting for distribution', async () => {
+    const { distribution } = gateway();
+    const epochs = await distribution.read(510, 510);
+    let release!: () => void;
+    const waiting = new Promise<typeof epochs>((resolve) => {
+      release = () => resolve(epochs);
+    });
+    vi.spyOn(distribution, 'read').mockReturnValue(waiting);
+    const readCounts = vi
+      .fn()
+      .mockResolvedValue({ status: 'complete', points: [] });
+    const service = new DRepAnalyticsService(
+      distribution,
+      { tip: () => Promise.resolve(515) } as unknown as GatewayTreasury,
+      {
+        listActions: vi.fn().mockResolvedValue({ actions: [], epoch: 515 }),
+      } as unknown as GatewayActions,
+      { tally: vi.fn() } as unknown as GatewayVotes,
+      { read: readCounts } as unknown as GatewayDelegationCounts,
+    );
+    const response = service.getDReps(510, 510);
+    await Promise.resolve();
+    const started = readCounts.mock.calls.length;
+    release();
+    await response;
+    expect(started).toBe(1);
   });
 
   it('returns 503 when no epoch or no tip is available', async () => {
@@ -200,6 +241,7 @@ describe('DRep analytics from the gateway without a database', () => {
       } as unknown as GatewayTreasury,
       actions,
       votes,
+      counts,
     );
     await expect(ok.getDReps('510', '511')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
@@ -211,6 +253,7 @@ describe('DRep analytics from the gateway without a database', () => {
       } as unknown as GatewayTreasury,
       actions,
       votes,
+      counts,
     );
     await expect(noTip.getDReps('510', '511')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
