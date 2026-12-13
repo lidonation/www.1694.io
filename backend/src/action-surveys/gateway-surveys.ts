@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { blake2bHex } from 'blakejs';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
@@ -6,8 +10,10 @@ import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { canonicalActionId } from '../governance/action-id';
 import { mapBounded } from '../governance/gateway-actions';
+import { gatewayFailureReason } from '../governance/gateway-failure';
 
 const PAGE = 100;
+
 /** Matches the Voting Center's tip cache: one owner listing serves every read for this long. */
 const OWNED_TTL_MS = 30_000;
 /** Hash-checked content documents are immutable; keep this many bytes of them. */
@@ -86,10 +92,11 @@ export const surveyKey = (txHash: string, index: number) =>
 
 /**
  * CIP-179 surveys as the gateway reads them from the chain now. Nothing is
- * stored: a failed read throws GatewayGovernanceUnavailable, never "no survey".
+ * stored: a failed read is a 503 carrying the gateway error, never "no survey".
  */
 @Injectable()
 export class GatewaySurveys {
+  private readonly logger = new Logger(GatewaySurveys.name);
   private ownedRead?: {
     owner: string;
     value: Promise<SurveyRead<GatewaySurvey>>;
@@ -154,9 +161,11 @@ export class GatewaySurveys {
           error.status === 404
         )
           return null;
-        if (error instanceof z.ZodError)
-          throw new GatewayGovernanceUnavailable(route, 200);
-        throw error;
+        throw this.unavailable(
+          error instanceof z.ZodError
+            ? new GatewayGovernanceUnavailable(route, 200)
+            : error,
+        );
       }
     });
     return new Map(
@@ -230,30 +239,50 @@ export class GatewaySurveys {
     query: Record<string, string | number>,
     row: z.ZodType<T>,
   ): Promise<SurveyRead<T>> {
-    const rows: T[] = [];
-    const seen = new Set<string>();
-    let after: string | null = null;
-    let slot = Infinity;
-    let epoch = Infinity;
-    let current = true;
-    do {
-      const page = await this.chain.readGatewayGovernance<unknown>(route, {
-        ...query,
-        limit: PAGE,
-        ...(after ? { after } : {}),
-      });
-      const parsed = z.array(row).safeParse(page.data);
-      if (!parsed.success) throw new GatewayGovernanceUnavailable(route, 200);
-      rows.push(...parsed.data);
-      slot = Math.min(slot, page.slot);
-      epoch = Math.min(epoch, page.epoch);
-      current &&= page.freshness === 'current';
-      after = page.next_cursor ?? null;
-      if (after !== null) {
-        if (seen.has(after)) throw new GatewayGovernanceUnavailable(route, 200);
-        seen.add(after);
-      }
-    } while (after !== null);
-    return { rows, slot, epoch, current };
+    try {
+      const rows: T[] = [];
+      const seen = new Set<string>();
+      let after: string | null = null;
+      let slot = Infinity;
+      let epoch = Infinity;
+      let current = true;
+      do {
+        const page = await this.chain.readGatewayGovernance<unknown>(route, {
+          ...query,
+          limit: PAGE,
+          ...(after ? { after } : {}),
+        });
+        const parsed = z.array(row).safeParse(page.data);
+        if (!parsed.success) throw new GatewayGovernanceUnavailable(route, 200);
+        rows.push(...parsed.data);
+        slot = Math.min(slot, page.slot);
+        epoch = Math.min(epoch, page.epoch);
+        current &&= page.freshness === 'current';
+        after = page.next_cursor ?? null;
+        if (after !== null) {
+          if (seen.has(after))
+            throw new GatewayGovernanceUnavailable(route, 200);
+          seen.add(after);
+        }
+      } while (after !== null);
+      return { rows, slot, epoch, current };
+    } catch (error) {
+      throw this.unavailable(error);
+    }
+  }
+
+  /**
+   * A gateway failure reaches clients as 503 and operators as a credential-free
+   * reason. A provider deferral is already a 503 with its retry time, and any
+   * other error is a bug, so both pass through unchanged.
+   */
+  private unavailable(error: unknown): unknown {
+    if (!(error instanceof GatewayGovernanceUnavailable)) return error;
+    this.logger.warn(
+      `CIP-179 survey read failed (${gatewayFailureReason(error)})`,
+    );
+    return new ServiceUnavailableException('CIP-179 surveys are unavailable', {
+      cause: error,
+    });
   }
 }

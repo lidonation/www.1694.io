@@ -1,7 +1,9 @@
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { blake2bHex } from 'blakejs';
 import { describe, expect, test, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
+import { ProviderDeferred } from '../blockfrost/request-budget';
 import type { MetadataFetcher } from '../drep/metadata-fetcher';
 import { GatewaySurveys } from './gateway-surveys';
 
@@ -54,7 +56,75 @@ function reader(
   };
 }
 
+const unavailable = {
+  status: 503,
+  message: 'CIP-179 surveys are unavailable',
+};
+
 describe('GatewaySurveys', () => {
+  test('every read reaches clients as 503 when the gateway cannot answer', async () => {
+    const cause = new GatewayGovernanceUnavailable(
+      'surveys',
+      503,
+      'budget_exhausted',
+    );
+    const { surveys } = reader(() => {
+      throw cause;
+    });
+    const reads = [
+      surveys.owned('c'.repeat(56)),
+      surveys.linked([`${tx('a')}#0`]),
+      surveys.details([{ txHash: tx('b'), index: 0 }]),
+      surveys.responses(0, 'e'.repeat(56), 3),
+      surveys.answers(tx('b'), 0, 3),
+    ];
+    for (const read of reads) {
+      const error: unknown = await read.catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ServiceUnavailableException);
+      expect(error).toMatchObject({ ...unavailable, cause });
+    }
+  });
+
+  test('operators see the gateway reason of a failed read, never the route', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
+    const { surveys } = reader(() => {
+      throw new GatewayGovernanceUnavailable(
+        'surveys/responses',
+        503,
+        'budget_exhausted',
+      );
+    });
+    await surveys.responses(0, 'e'.repeat(56), 3).catch(() => undefined);
+    expect(warn).toHaveBeenCalledWith(
+      'CIP-179 survey read failed (status 503: budget_exhausted)',
+    );
+    warn.mockRestore();
+  });
+
+  test('a provider deferral keeps its own 503 and retry time', async () => {
+    const deferred = new ProviderDeferred('gateway', 'budget', 123);
+    const { surveys } = reader(() => {
+      throw deferred;
+    });
+    await expect(surveys.answers(tx('b'), 0, 3)).rejects.toBe(deferred);
+    await expect(surveys.details([{ txHash: tx('b'), index: 0 }])).rejects.toBe(
+      deferred,
+    );
+  });
+
+  test('a programming error escapes as itself, not as unavailability', async () => {
+    const bug = new TypeError('boom');
+    const { surveys } = reader(() => {
+      throw bug;
+    });
+    await expect(surveys.owned('c'.repeat(56))).rejects.toBe(bug);
+    await expect(surveys.details([{ txHash: tx('b'), index: 0 }])).rejects.toBe(
+      bug,
+    );
+  });
+
   test('walks every page of an owner listing', async () => {
     const { surveys, readGatewayGovernance } = reader((_route, query) =>
       query.after
@@ -72,8 +142,8 @@ describe('GatewaySurveys', () => {
 
   test('a repeated cursor is a gateway failure, never a short list', async () => {
     const { surveys } = reader(() => envelope([survey()], 'same'));
-    await expect(surveys.owned('c'.repeat(56))).rejects.toBeInstanceOf(
-      GatewayGovernanceUnavailable,
+    await expect(surveys.owned('c'.repeat(56))).rejects.toMatchObject(
+      unavailable,
     );
   });
 
@@ -105,7 +175,7 @@ describe('GatewaySurveys', () => {
     }).surveys;
     await expect(
       failing.details([{ txHash: tx('b'), index: 0 }]),
-    ).rejects.toBeInstanceOf(GatewayGovernanceUnavailable);
+    ).rejects.toMatchObject(unavailable);
   });
 
   test('content labels are used only when the document hash matches', async () => {
@@ -140,9 +210,7 @@ describe('GatewaySurveys', () => {
         return envelope([survey()]);
       });
       const owner = 'c'.repeat(56);
-      await expect(surveys.owned(owner)).rejects.toBeInstanceOf(
-        GatewayGovernanceUnavailable,
-      );
+      await expect(surveys.owned(owner)).rejects.toMatchObject(unavailable);
       fail = false;
       const [first, second] = await Promise.all([
         surveys.owned(owner),

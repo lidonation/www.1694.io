@@ -5,6 +5,7 @@ import { DataSource } from 'typeorm';
 import { z } from 'zod';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { gatewayFailureReason } from '../governance/gateway-failure';
 import { IpfsService } from '../ipfs/ipfs.service';
 import { inputRef } from '../voting-center-fees/fee-transaction';
 import { RESERVING_FEE_INPUTS } from '../voting-center-fees/fees.contract';
@@ -114,8 +115,9 @@ export class SurveyPublisher {
       // A batch that did not reach the chain reuses its uploads on the next build.
       for (const ref of signed.refs) this.cids.delete(ref);
     } catch (error) {
+      const cause = error instanceof Error ? error.cause : undefined;
       this.logger.warn(
-        `Survey publication deferred: ${error instanceof Error ? `${error.name}: ${error.message}` : 'unknown error'}`,
+        `Survey publication deferred: ${error instanceof Error ? `${error.name}: ${error.message}` : 'unknown error'}${cause ? ` (${gatewayFailureReason(cause)})` : ''}`,
       );
     }
   }
