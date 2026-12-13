@@ -210,6 +210,7 @@ export class GovernanceService {
     ]);
     return {
       updatedAt: pinned?.updatedAt ?? null,
+      ...(pinned?.gatewayStale ? { gatewayStale: true } : {}),
       // Only the native route attests to the voting-power epoch across pages.
       epoch: pinned?.epoch ?? null,
       chainEpoch,
