@@ -1,3 +1,4 @@
+import { getRoleMenuState, endRoleSignIn } from '@/components/roles/roleMenu';
 import {
   act,
   fireEvent,
@@ -9,6 +10,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { createAgent } from '@ui-sdk/react/agent';
 import { beforeEach, expect, test, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import { addressHexToBech32 } from '@/lib/cardano/address';
 import { AuthMethod } from '../../../types/auth';
 import type {
   AuthResult,
@@ -17,7 +19,14 @@ import type {
 } from '../../../types/auth';
 import { SignedInNotice } from '@/components/organisms/SignedInNotice';
 import { UserLoginModal } from '@/components/organisms/UserLoginModal';
-const mocks = vi.hoisted(() => ({ connect: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  connect: vi.fn(),
+  get: vi.fn(),
+  post: vi.fn(),
+}));
+vi.mock('@/services/axiosInstance', () => ({
+  default: { get: mocks.get, post: mocks.post },
+}));
 vi.mock('@/services/requests/cardanoSignerChallenge', () => ({
   cardanoSignerChallenge: vi.fn(),
 }));
@@ -38,6 +47,7 @@ function mount(props = {}) {
 }
 beforeEach(() => {
   vi.resetAllMocks();
+  endRoleSignIn();
   window.cardano = {
     eternl: {
       name: 'Eternl',
@@ -264,4 +274,52 @@ test('the same remembered sign-in choice is available on the signer tab with no 
   expect(
     screen.getByRole('checkbox', { name: messages.walletSignIn.keepSignedIn }),
   ).toBeChecked();
+});
+
+test('connecting a browser wallet chooses a role before creating or signing any challenge', async () => {
+  const stake = 'e1' + '34'.repeat(28);
+  const signData = vi.fn();
+  const roleSignData = vi.fn();
+  window.cardano.eternl.enable = vi.fn().mockResolvedValue({
+    getNetworkId: async () => 1,
+    getRewardAddresses: async () => [stake],
+    cip95: {
+      getPubDRepKey: async () => '37'.repeat(32),
+      signData: roleSignData,
+    },
+    signData,
+  });
+  mocks.get.mockImplementation(async (path: string) => {
+    if (path === `/voters/${addressHexToBech32(stake)}/delegation`)
+      return { data: null };
+    if (path.endsWith('/is-registered')) return { data: { registered: true } };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+  mount({ roleFirst: true });
+  fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Choose your voting role' }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'DRep' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Cardanizen' })).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: 'Stake pool operator' }),
+  ).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: 'Committee member' }),
+  ).toBeDisabled();
+  expect(mocks.connect).not.toHaveBeenCalled();
+  expect(mocks.post).not.toHaveBeenCalled();
+  expect(signData).not.toHaveBeenCalled();
+  expect(roleSignData).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'DRep' }));
+  expect(getRoleMenuState()).toMatchObject({
+    signingIn: 'drep',
+    browserProof: {
+      credential: expect.stringMatching(/^drep1/),
+      stakeAddress: addressHexToBech32(stake),
+    },
+  });
+  expect(mocks.connect).not.toHaveBeenCalled();
+  expect(mocks.post).not.toHaveBeenCalled();
 });

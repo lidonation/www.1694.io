@@ -1,12 +1,20 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import type { CardanoApiWallet } from '@/models/wallet';
 import type { GovernanceRole } from '@/auth/governanceSession';
 
 export const PICKER_ROLES = ['delegator', 'drep', 'spo', 'committee'] as const;
 /** Roles proved with the signed-in wallet's own keys; they need a site sign-in first. */
 export const isWalletRole = (role: GovernanceRole) =>
   role === 'delegator' || role === 'drep';
+
+export type BrowserRoleProof = {
+  api: CardanoApiWallet;
+  credential: string;
+  stakeAddress?: string;
+  rememberMe: boolean;
+};
 
 export type WalletMenuView = 'main' | 'roles';
 type RoleMenuState = {
@@ -15,6 +23,7 @@ type RoleMenuState = {
   view: WalletMenuView;
   /** The role the global role sign-in popup is proving, if open. */
   signingIn: GovernanceRole | null;
+  browserProof?: BrowserRoleProof;
   /** What follows a site sign-in started from the wallet menu. */
   afterSignIn: WalletMenuView | GovernanceRole | null;
 };
@@ -56,11 +65,14 @@ export function setWalletMenuOpen(open: boolean) {
 export function setWalletMenuView(view: WalletMenuView) {
   set({ view });
 }
-export function startRoleSignIn(role: GovernanceRole) {
-  set({ menuOpen: false, view: 'main', signingIn: role });
+export function startRoleSignIn(
+  role: GovernanceRole,
+  browserProof?: BrowserRoleProof,
+) {
+  set({ menuOpen: false, view: 'main', signingIn: role, browserProof });
 }
 export function endRoleSignIn() {
-  set({ signingIn: null });
+  set({ signingIn: null, browserProof: undefined });
 }
 export function continueAfterSignIn(next: RoleMenuState['afterSignIn']) {
   set({ afterSignIn: next });

@@ -839,6 +839,10 @@
     "openVotingCenter": "Open the Voting Center"
   },
   "walletSignIn": {
+    "roleChoiceDescription": "Choose an available role to sign in with. Connecting your wallet has not signed you in.",
+    "roleCheckFailed": "Some roles could not be checked",
+    "offlineRolesHint": "For stake pool or committee sign-in, choose the role separately from the wallet menu.",
+    "accountOnly": "Sign in to your account only",
     "title": "Sign in to 1694.io",
     "browserTab": "Browser wallet",
     "fileTab": "CardanoSigner",

@@ -6,6 +6,11 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import { useWallet } from '@/context/globalContext';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import {
+  probeWalletRoles,
+  type BrowserRoleProbe,
+} from '@/auth/probeWalletRoles';
+import { PICKER_ROLES, startRoleSignIn } from '@/components/roles/roleMenu';
+import {
   AuthMethod,
   type WalletAuthOutcome,
   type WalletAuthProgress,
@@ -33,12 +38,14 @@ export interface UserLoginModalProps {
     walletId?: string;
   };
   hideCloseButton?: boolean;
+  roleFirst?: boolean;
   onClose?: (signedIn?: boolean) => void;
   onSignedIn?: (address: string) => void;
 }
 
 type SignInState =
   | 'choose'
+  | 'roles'
   | WalletAuthProgress['step']
   | 'declined'
   | 'failed'
@@ -48,15 +55,18 @@ export function UserLoginModal({
   finalFocus,
   initialNetworkChange,
   hideCloseButton,
+  roleFirst = false,
   onClose,
   onSignedIn,
 }: UserLoginModalProps) {
   const t = useTranslations('walletSignIn');
+  const roleText = useTranslations('votingCenter.roleAccess');
   const { connectWallet } = useWallet();
   const [state, setState] = useState<SignInState>(
     initialNetworkChange ? 'wrong_network' : 'choose',
   );
   const [wallets, setWallets] = useState<GovernanceWallet[]>([]);
+  const [probe, setProbe] = useState<BrowserRoleProbe>();
   const [selected, setSelected] = useState<GovernanceWallet>();
   const [outcome, setOutcome] = useState<WalletAuthOutcome>(
     initialNetworkChange
@@ -67,6 +77,7 @@ export function UserLoginModal({
   const [tab, setTab] = useState('browser');
   const [keepSignedIn, setKeepSignedIn] = useState(false);
   const attempt = useRef<AbortController | null>(null);
+  const retryAccountOnly = useRef(false);
   const busy = ['connecting', 'signing', 'verifying'].includes(state);
   const network = CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'preview';
   const networkName = t(CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'testnet');
@@ -100,15 +111,33 @@ export function UserLoginModal({
     attempt.current?.abort();
     onClose?.();
   };
-  const start = async (wallet: GovernanceWallet) => {
-    if (attempt.current && !attempt.current.signal.aborted && busy) return;
+  const start = async (wallet: GovernanceWallet, accountOnly = false) => {
+    if (attempt.current) return;
     const controller = new AbortController();
     attempt.current = controller;
+    retryAccountOnly.current = accountOnly;
+    setProbe(undefined);
     setSelected(wallet);
     setOutcome(undefined);
     setState('connecting');
     setAddress('');
     try {
+      if (roleFirst && !accountOnly) {
+        const result = await probeWalletRoles(wallet.id, controller.signal);
+        if (controller.signal.aborted) return;
+        if (!result.roles) {
+          setOutcome({
+            kind: 'wrong_network',
+            walletNetwork: result.network,
+            expectedNetwork: CONFIGURED_NETWORK_ID,
+          });
+          setState('wrong_network');
+        } else {
+          setProbe(result.roles);
+          setState('roles');
+        }
+        return;
+      }
       const result = await connectWallet(AuthMethod.HOT_WALLET, {
         walletName: wallet.id,
         rememberMe: keepSignedIn,
@@ -133,15 +162,26 @@ export function UserLoginModal({
         };
         setState(recovery[result.outcome?.kind ?? 'failed'] ?? 'failed');
       }
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
-        setOutcome({ kind: 'failed' });
-        setState('failed');
+        const declined =
+          roleFirst &&
+          !accountOnly &&
+          (error as { code?: number } | null)?.code === -3;
+        setOutcome(
+          declined
+            ? { kind: 'declined', step: 'connecting' }
+            : { kind: 'failed' },
+        );
+        setState(declined ? 'declined' : 'failed');
       }
+    } finally {
+      if (attempt.current === controller) attempt.current = null;
     }
   };
   const titles: Record<SignInState, string> = {
     choose: t('title'),
+    roles: roleText('choose'),
     connecting: t('connectTitle', { wallet: walletName }),
     signing: t('signTitle'),
     verifying: t('verifyingTitle'),
@@ -160,7 +200,13 @@ export function UserLoginModal({
   if (outcome?.kind === 'wrong_network')
     walletNetworkName = t(outcome.walletNetwork === 1 ? 'mainnet' : 'testnet');
   const retry = (
-    <Button onClick={() => (selected ? start(selected) : setState('choose'))}>
+    <Button
+      onClick={() =>
+        selected
+          ? start(selected, retryAccountOnly.current)
+          : setState('choose')
+      }
+    >
       {t('retry')}
     </Button>
   );
@@ -195,6 +241,18 @@ export function UserLoginModal({
         </>
       );
     if (state === 'choose') return undefined;
+    if (state === 'roles')
+      return (
+        <Button
+          variant="text"
+          onClick={() => {
+            setProbe(undefined);
+            setState('choose');
+          }}
+        >
+          {t('chooseAnother')}
+        </Button>
+      );
     return (
       <>
         {retry}
@@ -225,6 +283,52 @@ export function UserLoginModal({
     </label>
   );
   function renderBody() {
+    if (state === 'roles' && probe && selected)
+      return (
+        <>
+          <p>{t('roleChoiceDescription')}</p>
+          {probe.failed && (
+            <Alert kind="warning" title={t('roleCheckFailed')}>
+              <Button variant="text" onClick={() => void start(selected)}>
+                {t('retry')}
+              </Button>
+            </Alert>
+          )}
+          {PICKER_ROLES.map((role) => {
+            const credential =
+              role === 'drep' || role === 'delegator' ? probe[role] : undefined;
+            return (
+              <Button
+                key={role}
+                variant="secondary"
+                disabled={!credential}
+                onClick={() => {
+                  if (!credential) return;
+                  onClose?.();
+                  startRoleSignIn(role, {
+                    api: probe.api,
+                    credential,
+                    stakeAddress: probe.stakeAddress,
+                    rememberMe: keepSignedIn,
+                  });
+                }}
+              >
+                {roleText(role)}
+              </Button>
+            );
+          })}
+          <p className="type-caption text-text-secondary">
+            {t('offlineRolesHint')}
+          </p>
+          <Button
+            variant="text"
+            disabled={!probe.stakeAddress}
+            onClick={() => void start(selected, true)}
+          >
+            {t('accountOnly')}
+          </Button>
+        </>
+      );
     if (state === 'choose')
       return (
         <Tabs
