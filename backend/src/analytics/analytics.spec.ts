@@ -8,12 +8,10 @@ import type {
   GatewayAction,
   GatewayActions,
 } from '../governance/gateway-actions';
-import {
-  AnalyticsService,
-  INCOME_UNAVAILABLE,
-  MOVEMENTS_UNAVAILABLE,
-  PAYOUTS_UNAVAILABLE,
-} from './analytics.service';
+import { AnalyticsService, MOVEMENTS_UNAVAILABLE } from './analytics.service';
+import { GatewayTreasuryFlow } from './gateway-treasury-flow';
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { TREASURY_GROUPS_SQL } from './analytics.sql';
 import type { GatewayPot, GatewayTreasury } from './gateway-treasury';
 
@@ -43,6 +41,17 @@ function action(
     ...lifecycle,
   };
 }
+const flowRow = (epoch: number) => ({
+  epoch,
+  from_fees: '2',
+  from_reserves: '40',
+  donations: '10',
+  pot_transfers: '-3',
+  paid: '9007199254740993',
+  unpaid: '17',
+  legacy_treasury_rewards: '19',
+  complete: true,
+});
 const pot = (epoch: number): GatewayPot => ({
   epoch,
   treasury: (9007199254740993n + BigInt(epoch)).toString(),
@@ -75,15 +84,31 @@ describe('Treasury analytics from the Cardano gateway', () => {
     }),
   };
   const db = { query: vi.fn() };
-  const service = new AnalyticsService(
-    db as unknown as DataSource,
-    config,
-    treasury as unknown as GatewayTreasury,
-    actions as unknown as GatewayActions,
-  );
+  const chain = { readGatewayGovernance: vi.fn() };
+  const cache = { get: vi.fn(), set: vi.fn() };
+  let service: AnalyticsService;
+  const flowEnvelope = (data: unknown[]) => ({
+    data,
+    epoch: 615,
+    updated_at: '2026-12-02T10:06:00Z',
+    freshness: 'current',
+  });
   const a = action('a', 612, { enacted_epoch: 613, ratified_epoch: 612 });
   beforeEach(() => {
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    vi.clearAllMocks();
+    cache.get.mockResolvedValue(null);
+    cache.set.mockResolvedValue(undefined);
+    chain.readGatewayGovernance.mockRejectedValue(
+      new GatewayGovernanceUnavailable('treasury/flow', 503, 'route_disabled'),
+    );
+    service = new AnalyticsService(
+      db as unknown as DataSource,
+      config,
+      treasury as unknown as GatewayTreasury,
+      actions as unknown as GatewayActions,
+      new GatewayTreasuryFlow(chain as unknown as BlockfrostService, cache),
+    );
     config.set('CARDANO_NETWORK', 'mainnet');
     treasury.tip.mockResolvedValue(615);
     treasury.pots.mockImplementation((from: number, to: number) =>
@@ -162,7 +187,12 @@ describe('Treasury analytics from the Cardano gateway', () => {
         count: 1,
         runningTotal: '9007199254741010',
       },
-      { epoch: 614, amount: '20', count: 1, runningTotal: '9007199254741030' },
+      {
+        epoch: 614,
+        amount: '20',
+        count: 1,
+        runningTotal: '9007199254741030',
+      },
     ]);
     expect(w.inVoting).toEqual({ amount: '30', count: 1 });
     expect(w.expired).toEqual({ amount: '40', count: 1 });
@@ -182,7 +212,7 @@ describe('Treasury analytics from the Cardano gateway', () => {
     expect(r.income).toMatchObject({
       status: 'unavailable',
       data: null,
-      reasons: [INCOME_UNAVAILABLE],
+      reasons: ['source_unavailable'],
     });
     expect(r.donations).toMatchObject({
       status: 'unavailable',
@@ -192,8 +222,155 @@ describe('Treasury analytics from the Cardano gateway', () => {
     expect(r.out).toMatchObject({
       status: 'unavailable',
       data: null,
-      reasons: [PAYOUTS_UNAVAILABLE],
+      reasons: ['source_unavailable'],
     });
+  });
+
+  it('serves exact closing-epoch cash flows from the gateway', async () => {
+    chain.readGatewayGovernance.mockResolvedValue(flowEnvelope([flowRow(613)]));
+    const r = await read(613, 613);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+      'treasury/flow',
+      { from: 610, to: 619 },
+    );
+    expect(r.income).toMatchObject({
+      status: 'complete',
+      source: {
+        name: 'Cardano gateway / treasury flow',
+        latestEpoch: 613,
+        readAt: '2026-12-02T10:06:00.000Z',
+      },
+      data: [
+        {
+          epoch: 613,
+          fromFees: '2',
+          fromReserves: '40',
+          donations: '10',
+          potTransfers: '-3',
+          complete: true,
+        },
+      ],
+    });
+    expect(r.out).toMatchObject({
+      status: 'complete',
+      data: [
+        {
+          epoch: 613,
+          paid: '9007199254740993',
+          unpaid: '17',
+          legacyTreasuryRewards: '19',
+          enacted: null,
+        },
+      ],
+    });
+  });
+
+  it('keeps closed payouts when income is unreconciled and the current epoch is still open', async () => {
+    chain.readGatewayGovernance.mockResolvedValue(
+      flowEnvelope([
+        {
+          ...flowRow(614),
+          from_fees: null,
+          from_reserves: null,
+          complete: false,
+        },
+      ]),
+    );
+    const r = await read(612, 615);
+    expect(r.income).toMatchObject({
+      status: 'partial',
+      reasons: [
+        'current_epoch_not_closed',
+        'history_gap',
+        'income_unreconciled',
+      ],
+      data: [
+        { epoch: 614, fromFees: null, fromReserves: null, donations: '10' },
+      ],
+    });
+    expect(r.out).toMatchObject({
+      status: 'partial',
+      reasons: ['current_epoch_not_closed', 'history_gap'],
+      data: [{ epoch: 614, paid: '9007199254740993' }],
+    });
+  });
+
+  it('does not request or zero an open-only epoch', async () => {
+    const r = await read(615, 615);
+    expect(chain.readGatewayGovernance).not.toHaveBeenCalled();
+    expect(r.out).toMatchObject({
+      status: 'unavailable',
+      data: null,
+      reasons: ['current_epoch_not_closed'],
+    });
+  });
+
+  it('does not fan out historical requests when the route is disabled', async () => {
+    await read(507, 614);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops historical fan-out after a transport failure and keeps other cards', async () => {
+    chain.readGatewayGovernance.mockRejectedValue(
+      new GatewayGovernanceUnavailable('treasury/flow', null),
+    );
+    const r = await read(0, 614);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(1);
+    expect(r.out).toMatchObject({ status: 'unavailable', data: null });
+    expect(r.pots.status).toBe('complete');
+    expect(r.withdrawals.status).toBe('complete');
+  });
+
+  it('retains verified points but stops after a failed historical batch', async () => {
+    chain.readGatewayGovernance
+      .mockResolvedValueOnce(flowEnvelope([flowRow(614)]))
+      .mockRejectedValue(
+        new GatewayGovernanceUnavailable('treasury/flow', 503),
+      );
+    const r = await read(0, 614);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(3);
+    expect(r.out).toMatchObject({
+      status: 'partial',
+      reasons: ['history_gap'],
+      data: [{ epoch: 614, paid: '9007199254740993' }],
+    });
+  });
+
+  it('continues past a valid empty window and reuses cached failures', async () => {
+    chain.readGatewayGovernance
+      .mockResolvedValueOnce(flowEnvelope([]))
+      .mockResolvedValueOnce(flowEnvelope([flowRow(609)]));
+    expect((await read(609, 614)).out.data).toHaveLength(1);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(2);
+
+    chain.readGatewayGovernance.mockReset();
+    chain.readGatewayGovernance.mockRejectedValue(
+      new GatewayGovernanceUnavailable('treasury/flow', null),
+    );
+    await read(0, 614);
+    const failedWindow = cache.set.mock.calls.at(-1)?.[1];
+    cache.get.mockResolvedValue(failedWindow);
+    chain.readGatewayGovernance.mockClear();
+    expect((await read(0, 614)).out.data).toBeNull();
+    expect(chain.readGatewayGovernance).not.toHaveBeenCalled();
+  });
+
+  it('does not treat duplicate or open-epoch rows as a complete record', async () => {
+    chain.readGatewayGovernance.mockResolvedValueOnce(
+      flowEnvelope([flowRow(614), flowRow(614)]),
+    );
+    expect((await read(614, 614)).out.data).toBeNull();
+    chain.readGatewayGovernance.mockResolvedValueOnce(
+      flowEnvelope([flowRow(615)]),
+    );
+    expect((await read(614, 614)).out.data).toBeNull();
+  });
+
+  it('still returns verified flows if pots and proposals are unavailable', async () => {
+    treasury.pots.mockResolvedValueOnce([]);
+    actions.listActions.mockRejectedValueOnce(new Error('gateway unavailable'));
+    chain.readGatewayGovernance.mockResolvedValue(flowEnvelope([flowRow(614)]));
+    expect((await read(614, 614)).out.status).toBe('complete');
   });
 
   it('classifies an action as in voting through its final eligible epoch', async () => {

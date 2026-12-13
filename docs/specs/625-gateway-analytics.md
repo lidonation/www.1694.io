@@ -167,29 +167,36 @@ with chain sync, so those rows are frozen.
   requested, in-voting or expired totals and is not used.
 - **Groups** (`funding_groups`, `funding_cycle_actions`) are app-owned and stay
   in Postgres.
-- 503 when the tip is unavailable or when both the pots and the treasury
-  withdrawal list are.
+- 503 when the tip is unavailable or when pots, the treasury withdrawal
+  list and cash-flow payouts are all unavailable.
 
-### Unavailable from this slice
+### Money in and out
 
-These parts return `status: unavailable`, `data: null` and a fixed reason. The
-existing chart lists them as unavailable sources.
+`/analytics/treasury` reads the exact cash-flow series from gateway
+`/api/v2/governance/treasury/flow` in cached, aligned 10-epoch windows. The
+series records closing epoch E: transactions in E and ledger effects at the
+E+1 boundary. An open epoch, a missing closing boundary or an unavailable
+source is never filled with zero. Payouts remain usable when the reward
+income split is unreconciled; totals are withheld for incomplete periods.
+The lifecycle series remains independent: an enacted proposal's requested
+amount is not proof of an actual payout.
 
-| Part        | Reason                                     | Why                                                                                                                                                         |
-| ----------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `income`    | `income_breakdown_not_served_by_gateway`   | The split of treasury growth into fees and reserves shares was derived by the removed sync. Pots alone cannot separate them from donations and withdrawals. |
-| `donations` | `treasury_movements_not_served_by_gateway` | No gateway route lists donation transactions, unreturned deposits or pot transfers. Donor names stay in Postgres but have nothing to attach to.             |
-| `out`       | `withdrawal_payouts_not_served_by_gateway` | Paid, unpaid and legacy treasury reward payouts per epoch have no native route. Enacted withdrawals are still served under `withdrawals`.                   |
-
-The Koios treasury client (`KOIOS_TREASURY_URL`) returns only the balance for
-an epoch, which the pots already include, so it does not cover any of these.
-Restoring them needs new gateway routes over db-sync's `tx.treasury_donation`,
-`reward_rest` and `instant_reward`.
+The gateway route must be enabled only after verifying completeness and query
+cost on that network. If it is disabled, pots and governance withdrawals still
+load. The separate Donations card still needs transaction and payer evidence
+and remains unavailable; the Money in and out series has only epoch totals.
 
 Request cost: for a cached period this route adds no pots requests beyond the
 governance-actions slice. A new arbitrary range costs one `treasury` call per
 missing epoch. A withdrawal action not yet in the cache costs one paginated
-recipient read, once.
+recipient read, once. Flow reads add one request per uncached aligned
+10-epoch window, at most nine for the default 73-epoch period. Successful
+windows and failed reads share a 60-second network-scoped cache; requests
+for the same window coalesce in-process. The newest window is read first,
+then at most two historical windows at a time. A failed window stops further
+fan-out while retaining any verified points already read. A valid empty
+window is a history gap, not a transport failure, so older windows are still
+read. A disabled route also backs off in-process for 60 seconds.
 
 ## DRep analytics slice
 
