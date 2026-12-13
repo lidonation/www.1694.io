@@ -47,7 +47,6 @@ test('all eight URL controls round-trip into the API state', () => {
 test('without a search, sort, order, match and campaign fall back to the gateway order', () => {
   for (const [sort, s] of [
     ['votes', undefined],
-    ['live_stake', ''],
     ['match', '  '],
   ])
     expect(
@@ -62,12 +61,17 @@ test('without a search, sort, order, match and campaign fall back to the gateway
       onChainStatus: 'active',
     });
 });
-test('the sort menu offers only the gateway order until a search is entered', () => {
+test('a blank search can browse stored stake but not the other search-only sorts', () => {
   for (const allowMatch of [false, true])
     for (const query of ['', '   '])
       expect(directorySortChoices(query, allowMatch)).toEqual([
         'voting_power-desc',
+        'live_stake-desc',
+        'live_stake-asc',
       ]);
+  expect(
+    parseDirectoryState({ sort: 'live_stake', order: 'asc' }),
+  ).toMatchObject({ sort: 'live_stake', order: 'asc' });
   expect(directorySortChoices('ada', false)).toEqual(directorySortOptions);
   expect(directorySortChoices('ada', true)).toEqual([
     ...directorySortOptions,

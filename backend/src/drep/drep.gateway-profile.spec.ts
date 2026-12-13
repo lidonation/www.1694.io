@@ -1,6 +1,7 @@
 import { bech32 } from 'bech32';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DrepService } from './drep.service';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
 
 const hash = 'a'.repeat(56);
 const id = bech32.encode(
@@ -284,6 +285,7 @@ describe('DRep registration state from the gateway', () => {
     const { service } = setup();
     await expect(service.isDrepRegistered(id)).resolves.toEqual({
       registered: false,
+      retired: true,
       deposit: null,
       view: id,
     });
@@ -309,5 +311,86 @@ describe('DRep registration state from the gateway', () => {
     await expect(down.service.isDrepRegistered(id)).rejects.toMatchObject({
       status: 503,
     });
+  });
+});
+
+describe('observed live stake on public profiles', () => {
+  const asOf = '2026-12-12T02:25:00Z';
+  beforeEach(() => {
+    resetProfileMetricsCache();
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+  });
+  afterEach(() => {
+    resetProfileMetricsCache();
+    vi.unstubAllEnvs();
+  });
+
+  function withStake(epoch = 5, previousEpoch = 4) {
+    const { service, gateway } = setup();
+    const readLive = vi.fn().mockResolvedValue({
+      dreps: {
+        [id]: {
+          lovelace: '0',
+          as_of: asOf,
+          epoch,
+          previous_epoch: {
+            lovelace: '2500000',
+            as_of: asOf,
+            epoch: previousEpoch,
+          },
+        },
+      },
+      network_total: null,
+    });
+    Object.assign(gateway, {
+      readGatewayLiveStake: readLive,
+      readGatewayGovernance: vi.fn(async (route: string) => {
+        if (route === 'tip') return { epoch: 5, data: { network: 'preview' } };
+        return { data: [{ epoch: 4, amount: '1000000' }] };
+      }),
+    });
+    return { service, readLive };
+  }
+
+  it('joins a legacy alias and retains zero with its previous-epoch observation', async () => {
+    const { service } = withStake();
+    await expect(
+      service.getSingleDrepViaVoterID(legacyId),
+    ).resolves.toMatchObject({
+      live_stake: '0.000000',
+      live_stake_as_of: asOf,
+      profile_metrics: {
+        current_epoch: 5,
+        previous_epoch: {
+          epoch: 4,
+          voting_power: 1,
+          live_stake: 2.5,
+          live_stake_as_of: asOf,
+        },
+      },
+    });
+  });
+
+  it.each([
+    [4, 3],
+    [5, 3],
+  ])('does not compare mismatched epochs %s/%s', async (epoch, previous) => {
+    const { service } = withStake(epoch, previous);
+    const profile = await service.getSingleDrepViaVoterID(id);
+    expect(profile.live_stake).toBe('0.000000');
+    expect(profile).not.toHaveProperty(
+      'profile_metrics.previous_epoch.live_stake',
+    );
+  });
+
+  it('keeps the profile available without inventing stake when the projection fails', async () => {
+    const { service, readLive } = withStake();
+    readLive.mockRejectedValue(new Error('offline'));
+    const profile = await service.getSingleDrepViaVoterID(id);
+    expect(profile.live_stake).toBeNull();
+    expect(profile).not.toHaveProperty('live_stake_as_of');
+    expect(profile).not.toHaveProperty(
+      'profile_metrics.previous_epoch.live_stake',
+    );
   });
 });

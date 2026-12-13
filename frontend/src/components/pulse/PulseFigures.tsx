@@ -79,21 +79,26 @@ export function PulseFigures({
             {count(figures?.delegations.count)}
           </p>
           <div className="type-body-small text-text-secondary hidden flex-col gap-1 lg:flex">
-            <p>
-              {figures
-                ? t('figuresToDreps', { count: figures.delegations.dreps })
-                : missing}
-            </p>
-            <p className="flex flex-wrap gap-x-1">
-              <span>{t('figuresNewlyDelegated')}</span>{' '}
-              {figures ? (
-                <AdaAmount
-                  value={lovelaceAdaValue(figures.delegations.lovelace)}
-                />
-              ) : (
-                missing
-              )}
-            </p>
+            {/* DReps and stake stay hidden until the gateway serves them. */}
+            {figures?.delegations.dreps !== null && (
+              <p>
+                {figures
+                  ? t('figuresToDreps', { count: figures.delegations.dreps })
+                  : missing}
+              </p>
+            )}
+            {figures?.delegations.lovelace !== null && (
+              <p className="flex flex-wrap gap-x-1">
+                <span>{t('figuresNewlyDelegated')}</span>{' '}
+                {figures ? (
+                  <AdaAmount
+                    value={lovelaceAdaValue(figures.delegations.lovelace)}
+                  />
+                ) : (
+                  missing
+                )}
+              </p>
+            )}
           </div>
         </section>
         <section className="pulse-figure-card border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-1 border p-2 lg:p-4">

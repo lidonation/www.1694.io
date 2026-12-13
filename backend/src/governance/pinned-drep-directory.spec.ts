@@ -4,10 +4,12 @@ import { bech32 } from 'bech32';
 import type { DataSource } from 'typeorm';
 import { describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import type { Metrics } from '../common/types';
 import { MiscellaneousController } from '../miscellaneous/miscellaneous.controller';
 import { MiscellaneousService } from '../miscellaneous/miscellaneous.service';
 import { GovernanceService } from './governance.service';
+import { getPinnedDRepPage } from './pinned-drep-directory';
 
 const raw = 'a'.repeat(56);
 const keyHex = `22${raw}`;
@@ -29,6 +31,7 @@ const envelope = {
   epoch: 1200,
   voting_power_epoch: 1199,
   updated_at: time,
+  freshness: 'current',
 };
 const row = {
   drep_id: keyId,
@@ -98,6 +101,7 @@ function setup(
   opts: {
     enabled?: boolean;
     figuresUnavailable?: boolean;
+    figuresFreshness?: string;
     wrongNetwork?: boolean;
     badPage?: boolean;
     gate?: Promise<void>;
@@ -128,6 +132,8 @@ function setup(
     if (route.endsWith('/figures')) {
       if (opts.figuresUnavailable) throw new Error('unavailable');
       if (opts.wrongNetwork) return { ...figures, network: 'mainnet' };
+      if ('figuresFreshness' in opts)
+        return { ...figures, freshness: opts.figuresFreshness };
       return figures;
     }
     if (!params.page) throw new Error('Directory read without a page');
@@ -135,10 +141,18 @@ function setup(
     const limit = Number(params.limit);
     // The gateway reads the page as an unsigned 32-bit number.
     if (page > 0xffff_ffff) throw new Error('Request failed with status 400');
+    const selected = params.credential === 'script' ? script : row;
+    const pageRow =
+      params.sort === 'live_stake'
+        ? {
+            ...selected,
+            live_stake: { lovelace: '1250000', as_of: time, epoch: 1200 },
+          }
+        : selected;
     return {
       ...envelope,
       network: opts.wrongNetwork ? 'mainnet' : 'preview',
-      data: page <= 6 ? [params.credential === 'script' ? script : row] : [],
+      data: page <= 6 ? [pageRow] : [],
       pagination: {
         page: opts.badPage ? page + 1 : page,
         limit,
@@ -314,6 +328,19 @@ describe('pinned gateway directory', () => {
     expect(list.data.map((item) => item.view)).toEqual([scriptId]);
   });
 
+  it('sorts a numbered browse page by the same observed stake it displays', async () => {
+    const { service, read } = setup();
+    const page = await service.getAllDReps('', 1, 1, 'live_stake', 'asc');
+    expect(page.data).toMatchObject([
+      { view: keyId, live_stake: 1.25, live_stake_as_of: time },
+    ]);
+    expect(read).toHaveBeenCalledWith(
+      'drep-directory',
+      { page: 1, limit: 1, sort: 'live_stake', order: 'asc' },
+      expect.any(AbortSignal),
+    );
+  });
+
   it('serves a first directory page with one page read and one figures read', async () => {
     const { service, controller, existingMetrics, read, query } = setup();
     const [list, metrics] = await Promise.all([
@@ -403,6 +430,30 @@ describe('pinned gateway directory', () => {
     }
   });
 
+  it.each([
+    ['stale', true],
+    ['current', false],
+  ])(
+    'reports a %s gateway capture as gatewayStale %s',
+    async (freshness, gatewayStale) => {
+      const { controller } = setup({ figuresFreshness: freshness });
+      expect(await controller.getMetrics('directory')).toMatchObject({
+        totalActiveDReps: 1,
+        gatewayStale,
+      });
+    },
+  );
+
+  it.each([undefined, 'unknown'])(
+    'answers 503 for DRep figures with freshness %s',
+    async (freshness) => {
+      const { controller } = setup({ figuresFreshness: freshness });
+      await expect(controller.getMetrics('directory')).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    },
+  );
+
   it('answers 503 for DRep figures without a pinned network, never indexed metrics', async () => {
     const { controller, read } = setup({ enabled: false });
     await expect(controller.getMetrics('directory')).rejects.toBeInstanceOf(
@@ -410,4 +461,140 @@ describe('pinned gateway directory', () => {
     );
     expect(read).not.toHaveBeenCalled();
   });
+});
+
+describe('live stake page ordering contract', () => {
+  const pageFor = (
+    values: Array<string | undefined>,
+    order: 'asc' | 'desc',
+  ) => {
+    const data = values.map((value, index) => {
+      const hex = `22${index.toString(16).padStart(56, '0')}`;
+      return {
+        ...row,
+        drep_id: credential(hex),
+        hex,
+        ...(value === undefined
+          ? {}
+          : {
+              live_stake: { lovelace: value, as_of: time, epoch: 1200 },
+            }),
+      };
+    });
+    // Equal amounts and absent values use the canonical ID, not input position.
+    data.sort((a, b) => (a.drep_id < b.drep_id ? -1 : 1));
+    data.forEach((item, index) => {
+      const value = values[index];
+      if (value === undefined) delete item.live_stake;
+      else item.live_stake = { lovelace: value, as_of: time, epoch: 1200 };
+    });
+    const read = vi.fn().mockResolvedValue({
+      ...envelope,
+      data,
+      pagination: { page: 1, limit: 24, total: data.length, total_pages: 1 },
+    });
+    const gateway = {
+      gatewayDrepDirectorySnapshotNetwork: 'preview',
+      readGatewayGovernance: read,
+    } as unknown as BlockfrostService;
+    return {
+      gateway,
+      read,
+      data,
+      query: { page: 1, limit: 24, sort: 'live_stake' as const, order },
+    };
+  };
+
+  it.each([
+    [
+      'asc',
+      ['0', '9007199254740992', '9007199254740993', undefined, undefined],
+    ],
+    [
+      'desc',
+      ['9007199254740993', '9007199254740992', '0', undefined, undefined],
+    ],
+    ['asc', ['0', '0', undefined]],
+    ['desc', ['0', '0', undefined]],
+  ] as const)(
+    'accepts exact %s amounts, zero, ties and unknowns last',
+    async (order, values) => {
+      const { gateway, data, query } = pageFor([...values], order);
+      await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        rows: data,
+      });
+    },
+  );
+
+  it('serves the last validated exact page on a timeout, without refreshing its timestamp', async () => {
+    const { gateway, read, data, query } = pageFor(['123'], 'asc');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    try {
+      await getPinnedDRepPage(gateway, query);
+      read.mockRejectedValue(
+        new GatewayGovernanceUnavailable(
+          'drep-directory',
+          503,
+          'budget_exhausted',
+        ),
+      );
+      await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        rows: data,
+        freshness: {
+          updatedAt: new Date(time).toISOString(),
+          gatewayStale: true,
+        },
+      });
+      await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        rows: data,
+      });
+      expect(read).toHaveBeenCalledTimes(2);
+      await expect(
+        getPinnedDRepPage(gateway, { ...query, order: 'desc' }),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      clock.mockReturnValue(1_000_000 + 15 * 60_000);
+      await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('does not hide a non-transient gateway rejection with a saved page', async () => {
+    const { gateway, read, query } = pageFor(['123'], 'asc');
+    await getPinnedDRepPage(gateway, query);
+    read.mockRejectedValue(
+      new GatewayGovernanceUnavailable('drep-directory', 403),
+    );
+    await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
+
+  it.each([
+    ['asc', ['2', '1']],
+    ['desc', ['1', '2']],
+    ['asc', [undefined, '0']],
+    ['desc', [undefined, '0']],
+  ] as const)(
+    'rejects wrong %s amount or null ordering',
+    async (order, values) => {
+      const { gateway, query } = pageFor([...values], order);
+      await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    },
+  );
+
+  it.each(['asc', 'desc'] as const)(
+    'rejects reversed ID ties in %s order',
+    async (order) => {
+      const { gateway, data, query } = pageFor(['0', '0'], order);
+      data.reverse();
+      await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    },
+  );
 });

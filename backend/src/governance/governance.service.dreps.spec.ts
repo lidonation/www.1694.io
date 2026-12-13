@@ -4,11 +4,10 @@ import {
 } from '@nestjs/common';
 import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
-import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
+import { getDataSourceToken } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { GovernanceService } from './governance.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import {
   drepCredential,
   pinnedDirectoryGateway,
@@ -125,7 +124,6 @@ describe('GovernanceService DRep list', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GovernanceService,
-        { provide: getRepositoryToken(DrepTimelineEvent), useValue: {} },
         {
           provide: getDataSourceToken('default'),
           useValue: {
@@ -219,10 +217,7 @@ describe('GovernanceService DRep list', () => {
       'drep_always_no_confidence',
       B_ID,
     ]);
-    for (const [sort, order] of [
-      ['live_stake', 'desc'],
-      ['voting_power', 'asc'],
-    ])
+    for (const [sort, order] of [['voting_power', 'asc']])
       await expect(
         service.getAllDReps('', 1, 24, sort, order),
       ).rejects.toBeInstanceOf(BadRequestException);

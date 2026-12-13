@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { bech32 } from 'bech32';
+import { committeeHotKey, type RoleKey } from 'src/auth/role-credential';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { inBatches } from 'src/common/in-batches';
 import {
@@ -138,11 +139,13 @@ const NETWORK_MS = 10 * 60_000;
 /** A failed read is retried after this, so an outage costs one timeout per window, not per request. */
 export const FAILED_READ_MS = 15_000;
 type Entry<T> = { until: number; value: Promise<T> };
+/** `current` is false only for an open epoch read at a stale tip. */
+type CommitteeRead = { committee: GatewayCommittee; current: boolean } | null;
 const caches = new WeakMap<
   BlockfrostService,
   {
     network?: Entry<string | null>;
-    epochs: Map<number, Entry<GatewayCommittee | null>>;
+    epochs: Map<number, Entry<CommitteeRead>>;
   }
 >();
 function cacheFor(chain: BlockfrostService) {
@@ -189,18 +192,22 @@ function gatewayNetwork(chain: BlockfrostService): Promise<string | null> {
 function committeeAt(
   chain: BlockfrostService,
   epoch: number,
-): Promise<GatewayCommittee | null> {
+): Promise<CommitteeRead> {
   const { epochs } = cacheFor(chain);
   const hit = epochs.get(epoch);
   if (hit && Date.now() < hit.until) return hit.value;
-  const entry: Entry<GatewayCommittee | null> = {
+  const entry: Entry<CommitteeRead> = {
     until: Infinity,
     value: chain
       .readGatewayGovernance<GatewayCommittee>('committee', { epoch })
       .then((answer) => {
-        entry.until =
-          epoch < answer.epoch ? Infinity : Date.now() + OPEN_EPOCH_MS;
-        return answer.data;
+        const closed = epoch < answer.epoch;
+        entry.until = closed ? Infinity : Date.now() + OPEN_EPOCH_MS;
+        // A tip past the epoch has seen all of it, however far behind the chain it is.
+        return {
+          committee: answer.data,
+          current: closed || answer.freshness === 'current',
+        };
       })
       .catch((error: unknown) => {
         entry.until = Date.now() + FAILED_READ_MS;
@@ -220,12 +227,28 @@ function committeeAt(
   return entry.value;
 }
 
-/** The committee in force at `epoch`, or null when the gateway cannot answer. */
-export function committeeInForce(
+/**
+ * The committee in force at `epoch`, or null when the gateway cannot answer.
+ * It decides who may sign in and act for a seat, so an open epoch read at a
+ * stale tip is unavailable: a resignation or hot-key rotation may be missing.
+ */
+export async function committeeInForce(
   chain: BlockfrostService,
   epoch: number,
 ): Promise<GatewayCommittee | null> {
-  return committeeAt(chain, epoch);
+  const read = await committeeAt(chain, epoch);
+  return read?.current ? read.committee : null;
+}
+
+/** The seats a key-based hot credential is authorised for, whatever their status; script hot keys never sign in. */
+export function seatsHeldBy(
+  committee: GatewayCommittee,
+  hot: RoleKey,
+): GatewayCommittee['members'] {
+  return committee.members.filter((member) => {
+    const key = member.hot_id ? committeeHotKey(member.hot_id) : null;
+    return key !== null && !key.script && key.hash === hot.hash;
+  });
 }
 
 /**
@@ -263,7 +286,7 @@ export async function loadGatewayCommittees(
   const wanted = [...new Set([...evaluationEpochs, ...voteEpochs])];
   const committees = new Map<number, GatewayCommittee | null>();
   await inBatches(wanted, 6, async (e) => {
-    committees.set(e, await committeeAt(chain, e));
+    committees.set(e, (await committeeAt(chain, e))?.committee ?? null);
   });
   for (const epoch of evaluationEpochs) {
     const committee = committees.get(epoch);

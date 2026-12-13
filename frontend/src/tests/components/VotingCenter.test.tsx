@@ -1724,3 +1724,78 @@ test('confirming an older single vote does not remove a newer rationale on the s
   );
   expect(api.ballot[0]).toMatchObject({ inBallot: true, rationale: newAnchor });
 });
+
+test('a verified committee role sees the member roster below its ballot, but not on the rationale page', async () => {
+  api.session = { role: 'committee', credential: 'cc_hot1fixture' };
+  const ref = `${hash(1)}#0`;
+  const id = canonicalGovernanceActionId(ref)!;
+  const route = `/voting-center/actions/${encodeURIComponent(ref)}/committee-review`;
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation((url: string) =>
+    url === route
+      ? Promise.resolve({
+          data: {
+            epoch: 612,
+            threshold: { kind: 'not-required' },
+            counts: { yes: 0, no: 0, abstain: 0 },
+            members: [
+              {
+                credential: 'cc_cold1fixture',
+                own: true,
+                name: null,
+                vote: null,
+              },
+            ],
+          },
+        })
+      : get(url),
+  );
+  const action = renderPage(<VotingCenterAction id={id} />);
+  expect(
+    await screen.findByRole('table', { name: 'Committee members’ votes' }),
+  ).toHaveTextContent('cc_cold1fixture');
+  expect(
+    screen.queryByRole('link', { name: 'Edit rationale' }),
+  ).not.toBeInTheDocument();
+  expect(api.get.mock.calls.some(([url]) => url.endsWith('/review'))).toBe(
+    false,
+  );
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Voting Center' }),
+  ).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  action.unmount();
+  const reads = api.get.mock.calls.filter(([url]) => url === route).length;
+  renderPage(<VotingCenterAction id={id} rationale />);
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Voting Center' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('table', { name: 'Committee members’ votes' }),
+  ).not.toBeInTheDocument();
+  expect(api.get.mock.calls.filter(([url]) => url === route)).toHaveLength(
+    reads,
+  );
+});
+
+test('leaves out the delegator count while the gateway cannot give it', async () => {
+  api.session = { role: 'drep', credential: drep };
+  const saved = queue.drep;
+  queue.drep = { ...saved, delegators: null as unknown as number };
+  try {
+    renderPage(<VotingCenter />);
+    const table = await screen.findByRole('table', {
+      name: 'Live actions you can vote on',
+    });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(
+      within(rows[0]).getByText('96 delegators signalled'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Kijani Governance · .+ delegated to you$/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/412/)).toBeNull();
+  } finally {
+    queue.drep = saved;
+  }
+});

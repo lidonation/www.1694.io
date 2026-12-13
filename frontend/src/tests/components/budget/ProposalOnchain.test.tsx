@@ -59,6 +59,27 @@ test('renders five ordered h2 sections, steps as words and on-chain header facts
   ).toBeInTheDocument();
   expect(screen.queryByText('Amount in USD')).not.toBeInTheDocument();
 });
+test('a not-imported action keeps its identity without a link in the proposal header', () => {
+  const input = onchainEnvelope();
+  const id = input.record.action!.id;
+  const { container } = page({
+    ...input,
+    record: {
+      ...input.record,
+      action: {
+        availability: 'not imported',
+        id,
+        reason: 'Missing on Preview',
+      },
+    },
+  });
+  expect(
+    within(container.querySelector('header')!).queryByRole('link', {
+      name: /View the action/,
+    }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText(id)).toBeVisible();
+});
 test('identity retains complete values and named shared copy controls', async () => {
   const agent = createAgent();
   const input = onchainEnvelope();

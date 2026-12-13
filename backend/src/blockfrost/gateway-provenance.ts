@@ -27,7 +27,8 @@ export function hasGatewayProvenance(
       Number.isFinite(Date.parse(e.updated_at)) &&
       (e.history === 'verified' ||
         ((!native || unverifiedHistory) && e.history === 'unverified')) &&
-      (e.freshness === 'current' || (!native && e.freshness === 'stale'))
+      // A stale tip is labelled, never refused: pages show what the gateway has.
+      (e.freshness === 'current' || e.freshness === 'stale')
     );
   return (
     !native &&

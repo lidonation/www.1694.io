@@ -100,3 +100,22 @@ test('groups large whole-epoch counts with the locale formatter', () => {
   for (const text of ['12,345', '12,000', '2,048', '1,001', 'to 1,500 DReps'])
     expect(screen.getByText(text)).toBeInTheDocument();
 });
+
+test('shows the delegation count alone while the gateway serves no DReps or stake', () => {
+  renderUi(
+    <main>
+      <PulseFigures
+        figures={{
+          ...figures,
+          delegations: { count: 20, dreps: null, lovelace: null },
+        }}
+        error={false}
+        stale={false}
+      />
+    </main>,
+  );
+  const section = screen.getByRole('region', { name: 'Epoch 594 so far' });
+  expect(within(section).getByText('20')).toBeVisible();
+  expect(within(section).queryByText(/Newly delegated/i)).toBeNull();
+  expect(within(section).queryByText(/to \d+ DReps?/i)).toBeNull();
+});

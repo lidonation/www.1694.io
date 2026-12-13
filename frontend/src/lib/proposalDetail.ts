@@ -121,7 +121,18 @@ export const proposalRecordSchema = z.preprocess((value) => {
   const parsed = proposalOnchainSchema.safeParse(value);
   return { ...value, onchain: parsed.success ? parsed.data : undefined };
 }, recordSchema);
+const proposalArchiveSchema = z.object({
+  network: z.literal('mainnet'),
+  readOnly: z.literal(true),
+  counts: z
+    .object({
+      yes: z.number().int().nonnegative(),
+      no: z.number().int().nonnegative(),
+    })
+    .nullable(),
+});
 export const proposalDetailEnvelope = z.object({
+  archive: proposalArchiveSchema.optional(),
   data: proposalDocumentSchema.nullish(),
   record: proposalRecordSchema.nullish(),
 });
@@ -131,6 +142,7 @@ export type ProposalDetail = {
   document: ProposalDocument | null;
   record: ProposalRecord | null;
   sourceFailed: boolean;
+  archive?: z.infer<typeof proposalArchiveSchema>;
 };
 export type ProposalDetailResult =
   | { status: 'found'; value: ProposalDetail }
@@ -158,7 +170,12 @@ export function detailFromEnvelope(input: unknown): ProposalDetail | null {
     !document?.attributes.bd_proposal_detail?.data?.attributes.proposal_name
   )
     return null;
-  return { document, record, sourceFailed: false };
+  return {
+    document,
+    record,
+    sourceFailed: false,
+    ...(parsed.data.archive ? { archive: parsed.data.archive } : {}),
+  };
 }
 export function proposalTitle(detail: ProposalDetail) {
   return (
@@ -196,6 +213,11 @@ export function proposalSourceId(
   const id = document.id === undefined ? routeId : String(document.id);
   return /^[1-9]\d{0,14}$/.test(id) ? id : undefined;
 }
+// The app route can receive the on-chain separator still URL-escaped.
+export function normalizeProposalRouteId(id: string) {
+  return id.replace(/^([a-f0-9]{64})%23(\d+)$/i, '$1#$2');
+}
+
 export function canonicalProposalId(id: string) {
   return /^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, '') : id;
 }

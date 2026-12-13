@@ -33,9 +33,10 @@ const page = (
   next_cursor,
 });
 const numbered = (data: ReturnType<typeof hit>[], total: number) => {
+  const answer: Partial<ReturnType<typeof page>> = page(data, total, null);
+  delete answer.next_cursor;
   return {
-    ...page(data, total, null),
-    next_cursor: undefined,
+    ...answer,
     pagination: {
       page: 5,
       limit: 10,

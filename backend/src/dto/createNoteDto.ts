@@ -45,6 +45,7 @@ const editable = {
 export const createNoteSchema = z.object({
   ...editable,
   idempotencyKey: z.string().min(8).max(128),
+  profile: z.string().min(1).max(120).optional(),
 });
 export const updateNoteSchema = z
   .object(editable)

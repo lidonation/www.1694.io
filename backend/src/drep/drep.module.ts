@@ -1,3 +1,5 @@
+import { ActionSurveysModule } from '../action-surveys/action-surveys.module';
+import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { AuthModule } from '../auth/auth.module';
 import { DrepMatchService } from './drep-match.service';
 import { MetadataRateGuard } from './metadata-rate.guard';
@@ -15,6 +17,8 @@ import { ClaimModule } from './claim.module';
 
 @Module({
   imports: [
+    ActionSurveysModule,
+    GatewayActionsModule,
     ClaimModule,
     AuthModule,
     GovernanceModule,

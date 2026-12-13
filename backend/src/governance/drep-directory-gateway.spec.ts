@@ -162,7 +162,6 @@ describe('gateway-backed DRep directory', () => {
   });
 
   it.each([
-    { name: 'live stake', args: ['', 1, 24, 'live_stake', 'asc'] },
     { name: 'delegators', args: ['', 1, 24, 'delegators', 'desc'] },
     { name: 'name', args: ['', 1, 24, 'name', 'asc'] },
     { name: 'ascending power', args: ['', 1, 24, 'voting_power', 'asc'] },
@@ -192,6 +191,9 @@ describe('gateway-backed DRep directory', () => {
       await expect(service.getAllDReps(...args)).rejects.toBeInstanceOf(
         BadRequestException,
       );
+      await expect(service.getAllDReps(...args)).rejects.toMatchObject({
+        message: expect.stringContaining('live stake'),
+      });
       expect(directoryReads()).toEqual([]);
       expect(find).not.toHaveBeenCalled();
       expect(query).not.toHaveBeenCalled();

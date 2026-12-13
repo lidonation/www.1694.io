@@ -1,23 +1,23 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
-import { EntityReviewModule } from '../entity-review/entity-review.module';
+import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { IpfsModule } from '../ipfs/ipfs.module';
 import { ActionSurveysController } from './action-surveys.controller';
 import { ActionSurveysService } from './action-surveys.service';
+import { GatewaySurveys } from './gateway-surveys';
 import { SurveyPublisher } from './survey-publisher';
 
 @Module({
-  imports: [
-    AuthModule,
-    BlockfrostModule,
-    EntityReviewModule,
-    GatewayActionsModule,
-    IpfsModule,
-  ],
+  imports: [AuthModule, BlockfrostModule, GatewayActionsModule, IpfsModule],
   controllers: [ActionSurveysController],
-  providers: [ActionSurveysService, SurveyPublisher],
-  exports: [ActionSurveysService],
+  providers: [
+    ActionSurveysService,
+    GatewaySurveys,
+    MetadataFetcher,
+    SurveyPublisher,
+  ],
+  exports: [ActionSurveysService, GatewaySurveys],
 })
 export class ActionSurveysModule {}

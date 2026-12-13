@@ -1,10 +1,11 @@
 'use client';
 import { drepLinkPath } from '@/lib/profileTabs';
-import { externalUrl } from '@/lib/external/urls';
+import { useLocale, useTranslations } from 'next-intl';
 import React from 'react';
 import DrepInfoCard from '../atoms/DrepInfoCard';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 import { useWallet } from '@/context/globalContext';
+import { useAuth } from '@/context/authContext';
 import { ModalType, useModals } from '@/context/globalContext';
 
 const DrepInfoCardRow = () => {
@@ -12,6 +13,9 @@ const DrepInfoCardRow = () => {
     wallet: { stakeKey, isConnected },
   } = useWallet();
   const { openModal } = useModals();
+  const { requestSignIn } = useAuth();
+  const t = useTranslations('drepRegistration');
+  const locale = useLocale();
   const currentDelegation = useGetAdaHolderCurrentDelegationQuery(stakeKey);
 
   return (
@@ -20,11 +24,9 @@ const DrepInfoCardRow = () => {
         img={'/img/regImg.png'}
         title={'Registration'}
         action={{
-          label: isConnected ? 'Register on GovTool ↗' : 'Connect Wallet',
-          href: isConnected ? externalUrl('registerDrep') : '',
-          target: isConnected ? '_blank' : undefined,
+          label: t('title'),
+          href: `/${locale}/dreps/register`,
         }}
-        clicked={isConnected ? undefined : () => openModal(ModalType.LOGIN)}
         description={
           'Like stake pools, DRep registers their intention on chain via DRep Certificates.'
         }
@@ -35,9 +37,9 @@ const DrepInfoCardRow = () => {
         title={'Delegation'}
         action={{
           label: isConnected ? 'Create your campaign' : 'Connect Wallet',
-          href: isConnected ? '/dreps/workflow/profile/new' : '',
+          href: '',
         }}
-        clicked={isConnected ? undefined : () => openModal(ModalType.LOGIN)}
+        clicked={() => requestSignIn({ kind: 'claim', drepId: '' })}
         description={
           'Just like staking a pool, Ada holders can delegate their stake to a DRep with Transaction.'
         }

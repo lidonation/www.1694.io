@@ -49,8 +49,10 @@ export interface DrepQueue {
   drep: {
     id: string;
     name: string | null;
-    delegators: number;
-    stakeLovelace: string;
+    /** Unknown until the gateway serves a delegator count per DRep. */
+    delegators: number | null;
+    /** Voting power from the DRep's on-chain record; null when it cannot be read. */
+    stakeLovelace: string | null;
   };
   epoch: number;
   /** Live actions, closing soonest first. */

@@ -4,7 +4,7 @@ vi.mock('@/components/proposals/ProposalComments', () => ({
   ),
 }));
 vi.mock('@/components/proposals/ProposalResponse', () => ({
-  ProposalResponse: () => null,
+  ProposalResponse: () => <div data-testid="response-slot" />,
 }));
 import { expect, test, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
@@ -13,6 +13,7 @@ import { expectNoAxeViolations, renderUi } from './ui/helpers';
 import { ProposalDetailClient } from '@/components/proposals/ProposalDetailClient';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
 import { envelope } from '@/dev/fixtures/proposalDetail';
+import axiosInstance from '@/services/axiosInstance';
 import { getProposalDetail } from '@/services/requests/getProposalDetail';
 vi.mock('@/services/requests/getProposalDetail', () => ({
   getProposalDetail: vi.fn(),
@@ -24,7 +25,7 @@ vi.mock('@/services/requests/getActionProposalPoll', () => ({
   getActionProposalPoll: () => Promise.resolve({ data: null }),
 }));
 vi.mock('@/services/axiosInstance', () => ({
-  default: { get: () => Promise.resolve({ data: { stale: false } }) },
+  default: { get: vi.fn(() => Promise.resolve({ data: { stale: false } })) },
 }));
 test('failed retry retains an identifiable last-good proposal and invalid Catalyst data never renders NaN', async () => {
   vi.mocked(getProposalDetail).mockResolvedValue({ status: 'failed' });
@@ -48,5 +49,60 @@ test('failed retry retains an identifiable last-good proposal and invalid Cataly
   ).toBeInTheDocument();
   expect(document.body.textContent).not.toContain('NaN');
   expect(screen.getByTestId('comments-slot')).toBeInTheDocument();
+  await expectNoAxeViolations(container);
+});
+
+test('renders mainnet archive provenance, final counts and threaded comments with no write controls', async () => {
+  vi.mocked(axiosInstance.get).mockResolvedValueOnce({
+    data: {
+      archive: { network: 'mainnet', readOnly: true },
+      data: [
+        {
+          id: 1,
+          attributes: {
+            comment_text: 'Historical comment',
+            createdAt: '2025-04-04T00:00:00Z',
+          },
+        },
+        {
+          id: 2,
+          attributes: {
+            comment_text: 'Historical reply',
+            comment_parent_id: 1,
+            createdAt: '2025-04-05T00:00:00Z',
+          },
+        },
+      ],
+    },
+  });
+  const value = detailFromEnvelope({
+    ...envelope,
+    data: {
+      id: 12,
+      attributes: {
+        bd_proposal_detail: {
+          data: { attributes: { proposal_name: 'Archived proposal' } },
+        },
+      },
+    },
+    record: null,
+    archive: { network: 'mainnet', readOnly: true, counts: { yes: 0, no: 4 } },
+  })!;
+  const { container } = renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <ProposalDetailClient id="12" seed={{ status: 'found', value }} />
+    </QueryClientProvider>,
+  );
+  expect(
+    screen.getByText(/2025 Cardano mainnet archive, not Preview/),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Yes: 0 votes. No: 4 votes.')).toBeInTheDocument();
+  expect(await screen.findByText('Historical comment')).toBeInTheDocument();
+  expect(screen.getByText('Historical reply')).toBeInTheDocument();
+  expect(screen.queryByTestId('comments-slot')).not.toBeInTheDocument();
+  expect(screen.queryByTestId('response-slot')).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: /reply|publish|sign in/i }),
+  ).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
 });

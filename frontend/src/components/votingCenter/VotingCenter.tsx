@@ -1,12 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { GovernanceSignIn } from '@/app/[locale]/voting-center/signIn';
-import {
-  endGovernanceSession,
-  sessionMatchesAccount,
-} from '@/auth/governanceSession';
+import { endGovernanceSession } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/authContext';
@@ -19,44 +15,11 @@ import {
 } from '@/components/ui/LoadingPlaceholder';
 import { governanceActionRef } from '@/lib/governanceActionId';
 import { ActionReview } from './ActionReview';
+import { CommitteeActionReview } from './CommitteeActionReview';
 import { DrepQueue } from './DrepQueue';
 import { DelegatorTabs } from './DelegatorTabs';
 import { NotADrep } from './NotADrep';
-import {
-  useGovernanceSession,
-  useSetGovernanceSession,
-} from './useVotingCenter';
-
-/**
- * The governance session, ended as soon as a different site account is signed in,
- * so one account's verified role never carries over to the next.
- */
-function useAccountBoundSession() {
-  const session = useGovernanceSession();
-  const setSession = useSetGovernanceSession();
-  const { isAuthenticated, accountInfo } = useAuth();
-  const stakeAddress = isAuthenticated
-    ? accountInfo?.stakeKeyBech32
-    : undefined;
-  const drepId = accountInfo?.dRepInfo?.dRepIdBech32;
-  const stale =
-    Boolean(
-      stakeAddress &&
-      session.data &&
-      (session.data.role === 'drep' || session.data.role === 'delegator'),
-    ) && !sessionMatchesAccount(session.data!, { stakeAddress, drepId });
-  const { refetch } = session;
-  useEffect(() => {
-    if (!stale) return;
-    void endGovernanceSession().then(
-      () => setSession(null),
-      () => refetch(),
-    );
-    // setSession is recreated each render; the stale flag drives this effect.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stale, refetch]);
-  return { session, setSession, stale };
-}
+import { useAccountBoundSession } from './useVotingCenter';
 
 function Settling() {
   const t = useTranslations('votingCenter');
@@ -160,7 +123,7 @@ export function VotingCenter() {
   );
 }
 
-/** A DRep-only address: the API refuses any other session too. */
+/** Role sessions get their ballot; a committee member also sees the read-only member roster. The rationale editor remains DRep-only. */
 export function VotingCenterAction({
   id,
   rationale = false,
@@ -170,6 +133,7 @@ export function VotingCenterAction({
 }) {
   const { session, setSession, stale } = useAccountBoundSession();
   const offline = useAuth().activeProvider === AuthMethod.CARDANO_SIGNER;
+  const roleLabel = useTranslations('votingCenter.roleAccess');
   const actionRef = governanceActionRef(id);
   if (session.isPending || stale) return <Settling />;
   if (session.isError)
@@ -194,17 +158,33 @@ export function VotingCenterAction({
           session={session.data}
           actionRef={actionRef}
         />
+        {!rationale && (
+          <CommitteeActionReview
+            id={id}
+            actionRef={actionRef}
+            credential={session.data.credential}
+            role={session.data.role}
+          />
+        )}
       </>
     );
   if (session.data?.role !== 'drep' || !actionRef)
     return <NotADrep signedIn={Boolean(session.data)} />;
   return (
-    <ActionReview
-      key={`${session.data.credential}:${actionRef}`}
-      rationale={rationale}
-      id={id}
-      actionRef={actionRef}
-      session={session.data}
-    />
+    <>
+      <p className="base_container type-label py-space-3 wrap-anywhere">
+        {roleLabel('active', {
+          role: roleLabel(session.data.role),
+          credential: session.data.credential,
+        })}
+      </p>
+      <ActionReview
+        key={`${session.data.credential}:${actionRef}`}
+        rationale={rationale}
+        id={id}
+        actionRef={actionRef}
+        session={session.data}
+      />
+    </>
   );
 }

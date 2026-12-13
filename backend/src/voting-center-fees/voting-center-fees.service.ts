@@ -251,6 +251,10 @@ export class VotingCenterFeesService {
     return this.store.find(identity, txHash);
   }
 
+  resumableRoleBatches(identity: GovernanceIdentity, slot: number) {
+    return this.store.resumableRoleBatches(identity, slot);
+  }
+
   roleBatch(identity: GovernanceIdentity, batchId: string) {
     return this.store.roleBatch(identity, batchId);
   }

@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Ticket | [#235](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/235) |
-| Status | #362 coverage row added 26 November 2026 (design-only; current evidence in spec 15 §13). **Decisions D1–D8 answered by Darlington on 15 November 2026** and applied below (section 9). The follow-up items they raised were settled the same day (section 9.1) |
-| Code baseline | Documentation update against fetched release `d717a1c4690730d15b3b76eb5f62a04a1c045844` (26 November 2026). Historical audit: `dev` at `ad5c1f47` (15 November 2026), frontend unchanged from `0b8d7313` apart from a health-check route at that inspection |
+| Status | #362 coverage row added 26 November 2026 (design-only; current evidence in spec 15 §13). **Decisions D1–D8 answered by Darlington on 15 November 2026** and applied below (section 9). The follow-up items they raised were settled the same day (section 9.1). GovTool handoff table superseded by spec 25 on 11 December 2026 ([#658](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/658)) |
+| Code baseline | Documentation update against fetched release `d717a1c4690730d15b3b76eb5f62a04a1c045844` (26 November 2026). Historical audit: `dev` at `ad5c1f47` (15 November 2026), frontend unchanged from `0b8d7313` apart from a health-check route at that inspection. Spec 25 supersession note: `release/2.0.0` at `357be4f7` (11 December 2026) |
 | Design source | Penpot file [1694.io 2.0](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&project-id=c3a5d485-2367-8175-8008-649c955fd040&file-id=567e025f-9099-812e-8008-f346ae1e37b3) (`567e025f-9099-812e-8008-f346ae1e37b3`), pages `00 Read me`, `01 Sitemap`, `02 Journeys (low-fi)` |
 | Legacy reference | Penpot file `1694.io` (`2fdc6c89-2a55-808b-8008-64ac1da47b7d`), revision 8, read-only reference |
 | Scope guide | [Statement of work](https://docs.google.com/document/d/15EbJvUP-yqMH27n3WHYrmeN0IBqz_g-Wtpddtqv-YCw/edit), last modified 4 November 2026. This brief does not amend it |
@@ -13,7 +13,7 @@ This is a design-only document. It proposes; it does not change application code
 
 ## 1. What 1694.io is for
 
-1694.io is the public record of Cardano's delegated representatives: who they are, what they have said, how they have voted and who delegates to them. It sits beside GovTool. GovTool is where governance transactions and proposal discussion happen; 1694.io is where people research and follow the representatives.
+1694.io is the public record of Cardano's delegated representatives: who they are, what they have said, how they have voted and who delegates to them. It sits beside GovTool. 1694.io is where people research and follow representatives, register as DReps, and vote in the Voting Center. Proposal discussion still opens GovTool.
 
 The overhaul covers the service that exists today: DRep identity and discovery, activity, notes, wallet ownership and the handoffs to GovTool. A grants directory, project and team profiles and new social workflows are roadmap work and appear in this brief only in the roadmap lane (section 8).
 
@@ -160,12 +160,14 @@ Low-fidelity flows are drawn in the Penpot file, page `02 Journeys (low-fi)`.
 
 ### What stays on 1694.io and what opens GovTool
 
+[Spec 25](25-ballot-registration-and-voter-roles.md#9-words-about-govtool) supersedes the original registration and voting handoffs. The audit rows above record the old site, not the design to build. GovTool remains a proposal discussion destination, the publisher for GovTool-origin budget polls, and an external action viewer.
+
 | Action | Today | Proposed |
 | --- | --- | --- |
-| Register as a DRep | Opens GovTool | Opens GovTool, unchanged |
+| Register as a DRep | Opened GovTool at the audit baseline | On 1694.io, including metadata update and retirement |
 | View a governance action | Opens GovTool or AdaStat | Opens GovTool or AdaStat, unchanged; labelled as external with the network named |
 | Proposal discussion | Opens GovTool | Opens GovTool, unchanged |
-| Vote on a governance action | Not offered here | Opens GovTool |
+| Vote on a governance action | Not offered here at the audit baseline | On 1694.io for eligible DReps, stake pools and committee members; open the Voting Center from the public action card |
 | Delegate to a DRep | Local wallet transaction | Stays local (D3), with a confirmation step that names the DRep and the network |
 | Update DRep metadata | Local, four steps ending in a transaction | Stays local; it is the existing owner function |
 | Claim a profile, publish notes, react, comment | Local | Stays local |

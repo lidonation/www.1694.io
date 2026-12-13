@@ -20,6 +20,7 @@ interface DRepBandProps {
   onRetry: () => void;
   onEdit?: () => void;
   editHref?: string;
+  settingsHref?: string;
   notesAvailable?: boolean;
 }
 
@@ -49,12 +50,12 @@ export function OwnershipBand(props: DRepBandProps | PresentedBandProps) {
 function DRepOwnershipBand({
   state,
   address,
-  drepId,
   onSignIn,
   onRetry,
   onEdit,
   editHref = PATHS.editDrepProfile,
   notesAvailable = true,
+  settingsHref,
 }: DRepBandProps) {
   const t = useTranslations('ownership');
   const owner = state === 'owner-unclaimed' || state === 'owner-claimed';
@@ -96,8 +97,13 @@ function DRepOwnershipBand({
           )}
           {state === 'owner-unclaimed' && (
             <div>
-              <Button href={PATHS.claimDrepProfile(drepId)}>
-                {t('claim')}
+              <Button onClick={onSignIn}>{t('claim')}</Button>
+            </div>
+          )}
+          {owner && settingsHref && (
+            <div>
+              <Button variant="secondary" href={settingsHref}>
+                {t('settings')}
               </Button>
             </div>
           )}

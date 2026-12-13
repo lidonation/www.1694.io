@@ -68,7 +68,7 @@ const proposalPageStatus = z.enum([
   'unknown',
 ]);
 const proposalPage = z.object({
-  next_cursor: z.undefined(),
+  next_cursor: z.never().optional(),
   pagination: gatewayPagination,
   data: z
     .array(

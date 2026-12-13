@@ -8,16 +8,11 @@ import {
   Req,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { DataSource } from 'typeorm';
-import {
-  activeActions,
-  assignments,
-} from '../action-surveys/action-survey.store';
+import { assignments } from '../action-surveys/action-survey.store';
 import type { SurveyAssignment } from '../action-surveys/action-surveys.contract';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
-import { GatewayActions } from '../governance/gateway-actions';
 import {
   inputRef,
   transactionInputRefs,
@@ -87,9 +82,7 @@ export class DrepBatchController {
   constructor(
     private readonly sessions: GovernanceSessionService,
     private readonly surveys: ActionSurveysService,
-    private readonly db: DataSource,
     private readonly fees: VotingCenterFeesService,
-    private readonly gateway: GatewayActions,
   ) {}
 
   private async resolve(
@@ -107,16 +100,11 @@ export class DrepBatchController {
     })[] = input.votes;
     const wanted = new Set(requested.map(({ action }) => action));
     const deadlines = new Map<string, number>();
-    const surveys = await this.db.transaction(
-      'REPEATABLE READ',
-      async (db): Promise<Map<string, SurveyAssignment | null>> => {
-        const actions = (await activeActions(db, this.gateway, epoch)).filter(
-          ({ ref }) => wanted.has(ref),
-        );
-        for (const action of actions) deadlines.set(action.ref, action.expiry);
-        const picked = await assignments(db, actions);
-        return new Map(actions.map(({ ref }, i) => [ref, picked[i].drep]));
-      },
+    const actions = await this.surveys.openAmong(epoch, wanted);
+    for (const action of actions) deadlines.set(action.ref, action.expiry);
+    const picked = assignments(actions);
+    const surveys = new Map<string, SurveyAssignment | null>(
+      actions.map(({ ref }, i) => [ref, picked[i].drep]),
     );
     const votes = [...requested]
       .sort(

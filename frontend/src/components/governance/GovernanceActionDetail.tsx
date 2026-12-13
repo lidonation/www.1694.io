@@ -14,7 +14,7 @@ import {
   type ActionFrameLabels,
 } from './GovernanceActionFrame';
 import { ActionId } from './ActionId';
-import { GovToolCta } from './GovToolCta';
+import { VotingCenterCta } from './VotingCenterCta';
 import { GovernanceTallyRows } from './GovernanceTallyRows';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
@@ -156,9 +156,7 @@ export function GovernanceActionDetail({
         data-action-columns
       >
         <div className="gap-space-6 flex min-w-0 flex-col" data-action-main>
-          {record.status === 'voting' && (
-            <GovToolCta actionId={{ id: record.id }} network={network} />
-          )}
+          {record.status === 'voting' && <VotingCenterCta record={record} />}
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />
           {whoVoted}
@@ -193,6 +191,7 @@ export function GovernanceActionDetail({
 
 function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
   const t = useTranslations('governanceActionDetail');
+  const tallyText = useTranslations('governanceReference.tally');
   const locale = useLocale();
   const { votes } = record;
   const bodies = votes.votingBodies.filter(
@@ -217,7 +216,16 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
         {t('votes')}
       </h2>
       {empty && <p className="type-body text-text-secondary">{t('noVotes')}</p>}
-      <GovernanceTallyRows tally={votes} infoAction={record.type === 'info'} />
+      {votes.tallyState === 'unavailable' ? (
+        <p className="type-caption text-text-secondary">
+          {tallyText('unavailable')}
+        </p>
+      ) : (
+        <GovernanceTallyRows
+          tally={votes}
+          infoAction={record.type === 'info'}
+        />
+      )}
       {cast.length > 0 && (
         <div className="gap-space-2 flex min-w-0 flex-col">
           <h3 className="type-caption-strong">{t('cast')}</h3>

@@ -24,12 +24,21 @@ test.each(states)(
         drepId="drep_target"
         onSignIn={vi.fn()}
         onRetry={vi.fn()}
+        settingsHref="/dreps/drep_target/settings"
       />,
     );
+    const settings = screen.queryByRole('link', { name: 'Profile settings' });
+    if (state === 'owner-claimed' || state === 'owner-unclaimed')
+      expect(settings).toHaveAttribute(
+        'href',
+        '/en/dreps/drep_target/settings',
+      );
+    else expect(settings).not.toBeInTheDocument();
     const actions = screen.queryAllByRole('link', { name: ownerActions });
-    expect(actions).toHaveLength(
-      state === 'owner-unclaimed' ? 1 : state === 'owner-claimed' ? 2 : 0,
-    );
+    expect(actions).toHaveLength(state === 'owner-claimed' ? 2 : 0);
+    expect(
+      Boolean(screen.queryByRole('button', { name: 'Claim profile' })),
+    ).toBe(state === 'owner-unclaimed');
     if (state === 'not-owner') {
       expect(screen.getByText(/addr_signed_in/)).toHaveTextContent(
         /switch.*account/i,

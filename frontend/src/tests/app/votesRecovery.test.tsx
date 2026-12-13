@@ -65,7 +65,7 @@ test('filtered empty preserves totals and clear resets selection and focuses Vot
     screen.getByRole('heading', { name: 'No actions match these filters' }),
   ).toBeInTheDocument();
   expect(
-    screen.getByText('41 votes on 46 governance actions'),
+    screen.getByText('41 votes on 46 closed governance actions'),
   ).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
   expect(nav.push).toHaveBeenCalledWith('/de/dreps/id/votes?page=1', {
@@ -152,7 +152,7 @@ test('rationale loading stays local while the list and invariant summary remain 
   expect(screen.getAllByText('Loading the rationale')).toHaveLength(2);
   expect(screen.getAllByRole('article')).toHaveLength(5);
   expect(
-    screen.getByText('41 votes on 46 governance actions'),
+    screen.getByText('41 votes on 46 closed governance actions'),
   ).toBeInTheDocument();
   expect(screen.getByRole('combobox', { name: 'Vote' })).not.toBeDisabled();
 });
@@ -190,7 +190,7 @@ test('local tally retry uses canonical proposal detail, retains all cards and ne
     screen.getAllByRole('button', { name: 'Try tally again' }),
   ).toHaveLength(5);
   expect(
-    screen.getByText('41 votes on 46 governance actions'),
+    screen.getByText('41 votes on 46 closed governance actions'),
   ).toBeInTheDocument();
 });
 

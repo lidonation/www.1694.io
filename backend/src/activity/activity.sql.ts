@@ -1,11 +1,8 @@
-import { DataSource } from 'typeorm';
 import {
-  timelineEventsQuery,
   timelineNotesSql,
   timelineVoteReferenceSql,
   TIMELINE_NOTE_PREVIEW_SQL,
 } from '../governance/timeline.queries';
-import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import { epochAtSql } from '../common/epoch-calendar';
 import { HOME_DELEGATION_MIN_ADA } from './activity.types';
 
@@ -22,30 +19,14 @@ const SMALL_LOVELACE = HOME_DELEGATION_MIN_ADA * 1_000_000;
 const since = `('epoch'::timestamptz + ($4::bigint / 1000000) * interval '1 second' + ($4::bigint % 1000000) * interval '1 microsecond')`;
 const utcDay = (value: string) =>
   `(date_trunc('day', ${value} AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')`;
-const amount = (alias: string) =>
-  `(CASE WHEN ${alias}.metadata->>'total_stake' ~ '^[0-9]+$' THEN (${alias}.metadata->>'total_stake')::numeric ELSE NULL END)`;
+const amount = (alias: string) => `${alias}.amount_lovelace`;
+/** An amount the gateway does not serve yet passes the minimum rather than hiding the delegation. */
 const minimum = (alias: string) =>
-  `($2::numeric IS NULL OR ${amount(alias)} >= $2::numeric)`;
+  `($2::numeric IS NULL OR ${amount(alias)} IS NULL OR ${amount(alias)} >= $2::numeric)`;
 const small = (alias: string) => `${amount(alias)} < ${SMALL_LOVELACE}`;
 /** Epoch of a timestamp from the configured anchor ($1); one expression for feed, counts and members. */
 const epochAt = (column: string) => epochAtSql(column, '$1');
-const delegationEpoch = (alias: string) =>
-  `COALESCE(${alias}.epoch,${epochAt(`${alias}.timestamp`)})`;
-/**
- * Joins the DRep row `d` behind an activity row `r`: by stored ID first, then,
- * for a gateway vote, by the credential hash in `hashes` (voter ID → hash), as
- * the gateway may spell the ID differently from the app's DRep table.
- */
-export const activityDrepJoinSql = (row: string, hashes: string) =>
-  `LEFT JOIN LATERAL (SELECT x.metadata FROM (
-    SELECT d.metadata,0 AS rank FROM dreps d WHERE d.drep_id=${row}.drep_id
-    UNION ALL SELECT d.metadata,1 FROM dreps d WHERE ${row}.kind='vote' AND length(d.hex)>=56
-      AND right(lower(d.hex),56)=(${hashes}->>${row}.drep_id)
-  ) x ORDER BY x.rank,x.metadata IS NULL LIMIT 1) d ON true`;
-/** A DRep's display name from its joined `d` row, as every activity item shows it. */
-const drepNameSql = `COALESCE(NULLIF(d.metadata->'json_metadata'->'body'->'givenName'->>'@value',''),
-      CASE WHEN jsonb_typeof(d.metadata->'json_metadata'->'body'->'givenName')='string' THEN NULLIF(d.metadata->'json_metadata'->'body'->>'givenName','') END)`;
-
+const delegationEpoch = (alias: string) => `${alias}.epoch`;
 // Source predicates match the partial rollout indexes and the feed exactly.
 const kindEnabled = (kind: string) =>
   `($9::text[] IS NULL OR '${kind}' = ANY($9::text[]))`;
@@ -53,16 +34,16 @@ const kindEnabled = (kind: string) =>
 const feedVotes = `jsonb_to_recordset($13::jsonb) AS v(id text,voter text,proposal_id text,vote text,
   epoch integer,block_time timestamptz,anchor_url text,anchor_hash text,governance_type text,title text,expiration_epoch integer,
   ratified_epoch integer,enacted_epoch integer,dropped_epoch integer,expired_epoch integer)`;
+/** Vote delegations read from the gateway's activity events ($14), already filtered by DRep and windowed. */
+const feedDelegations = `jsonb_to_recordset($14::jsonb) AS e(id text,drep_id text,stake_address text,
+  timestamp timestamptz,epoch integer,amount_lovelace numeric)`;
 const votePredicate = `v.block_time IS NOT NULL AND ${kindEnabled('va')}`;
 const notePredicate = `n.visibility = 'everyone' AND n."deletedAt" IS NULL AND ${kindEnabled('n')} AND $10::text IS NULL AND $12::text IS NULL
   AND ($11::text IS NULL OR n."drepId"=ANY(ARRAY(SELECT s."drepId" FROM signature s WHERE COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))=$11)))
   AND ($11::text IS NULL OR $11=(SELECT COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) FROM signature s WHERE s."drepId"=n."drepId" AND COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) IS NOT NULL ORDER BY s.id LIMIT 1))`;
 const noteIdentity = `COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))`;
 const delegationPredicate = (alias: string) =>
-  `${alias}.event_type = 'delegation' AND ${alias}.drep_id IS NOT NULL AND ${minimum(alias)} AND ${kindEnabled('d')} AND $10::text IS NULL AND $12::text IS NULL AND ($11::text IS NULL OR ${alias}.drep_id=$11)`;
-
-const eventsTable = (source: DataSource) =>
-  source.getMetadata(DrepTimelineEvent).tableName;
+  `${alias}.drep_id IS NOT NULL AND ${minimum(alias)} AND ${kindEnabled('d')} AND $10::text IS NULL AND $12::text IS NULL`;
 
 function noteTable(
   drepFiltered: boolean,
@@ -76,8 +57,7 @@ function noteTable(
       ORDER BY n."createdAt" ${order},n.id::text COLLATE "C" ${order} ${limit === undefined ? '' : `LIMIT ${limit}`}) n) n`;
 }
 
-function bounds(source: DataSource, position: boolean, drepFiltered: boolean) {
-  const events = eventsTable(source);
+function bounds(position: boolean, drepFiltered: boolean) {
   const streams = (grouped: boolean) => [
     {
       table: feedVotes,
@@ -90,7 +70,7 @@ function bounds(source: DataSource, position: boolean, drepFiltered: boolean) {
       where: `${notePredicate} AND (SELECT ${noteIdentity} FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL ORDER BY s.id LIMIT 1) IS NOT NULL`,
     },
     {
-      table: `${events} e`,
+      table: feedDelegations,
       column: 'e.timestamp',
       where: `${delegationPredicate('e')}${grouped ? ` AND NOT COALESCE(${small('e')},false)` : ''}`,
     },
@@ -109,7 +89,7 @@ function bounds(source: DataSource, position: boolean, drepFiltered: boolean) {
     if (!grouped) return rows;
     // Walk distinct UTC days of grouped delegations through the index, one probe per day.
     const next = (from: string | null) =>
-      `(SELECT e.timestamp FROM ${events} e WHERE ${delegationPredicate('e')} AND ${small('e')}${
+      `(SELECT e.timestamp FROM ${feedDelegations} WHERE ${delegationPredicate('e')} AND ${small('e')}${
         from === null
           ? ''
           : older
@@ -132,7 +112,6 @@ function bounds(source: DataSource, position: boolean, drepFiltered: boolean) {
  * grouping) to answer the page exactly, never the full history.
  */
 export function activitySourceSql(
-  source: DataSource,
   head = false,
   window?: ActivityWindow & { grouped: boolean; position: boolean },
   drepFiltered = false,
@@ -142,7 +121,7 @@ export function activitySourceSql(
   let range = (_name: string, column: string) => `${column} IS NOT NULL`;
   if (!head && window) {
     // Each source gets its own window, so a sparse source cannot widen a dense one.
-    const { side } = bounds(source, window.position, drepFiltered);
+    const { side } = bounds(window.position, drepFiltered);
     const lows = side(window.older, true, window.grouped);
     const highs =
       window.newer === null ? null : side(window.newer, false, window.grouped);
@@ -166,26 +145,11 @@ export function activitySourceSql(
       `${column} >= (SELECT ${name}_low FROM activity_window) AND ${column} < COALESCE((SELECT ${name}_high FROM activity_window),'infinity')`;
   }
   const delegationWindow = window?.grouped
-    ? `((NOT COALESCE(${small('event')},false) AND ${range('events', 'event.timestamp')}) OR (${small('event')} AND ${range('days', 'event.timestamp')}))`
-    : range('events', 'event.timestamp');
-  const delegations = timelineEventsQuery(source)
-    .select('event.id', 'id')
-    .addSelect('event.timestamp', 'timestamp')
-    .addSelect('event.epoch', 'epoch')
-    .addSelect('event.drepId', 'drep_id')
-    .addSelect('event.stakeAddress', 'stake_address')
-    .addSelect('event.metadata', 'metadata')
-    .where("event.eventType = 'delegation'")
-    .andWhere('event.drepId IS NOT NULL')
-    .andWhere(
-      `${kindEnabled('d')} AND $10::text IS NULL AND $12::text IS NULL AND ($11::text IS NULL OR event.drepId=$11)`,
-    )
-    .andWhere(
-      head
-        ? `event.timestamp >= CASE WHEN $3::boolean THEN ${delegationSince} ELSE ${since} END`
-        : delegationWindow,
-    )
-    .getQuery();
+    ? `((NOT COALESCE(${small('e')},false) AND ${range('events', 'e.timestamp')}) OR (${small('e')} AND ${range('days', 'e.timestamp')}))`
+    : range('events', 'e.timestamp');
+  const delegations = `SELECT e.* FROM ${feedDelegations}
+    WHERE e.drep_id IS NOT NULL AND ${kindEnabled('d')} AND $10::text IS NULL AND $12::text IS NULL
+      AND ${head ? `e.timestamp >= CASE WHEN $3::boolean THEN ${delegationSince} ELSE ${since} END` : delegationWindow}`;
   const noteRange = `${notePredicate}${head ? ` AND n."createdAt" >= ${since}` : ` AND ${range('notes', 'n."createdAt"')}`}`;
   const voteRange = `${votePredicate} AND ${head ? `v.block_time >= ${since}` : range('votes', 'v.block_time')}`;
   return `WITH ${windowSql}votes AS (SELECT v.* FROM ${feedVotes} WHERE ${voteRange}),
@@ -211,11 +175,11 @@ export function activitySourceSql(
     UNION ALL
     SELECT (extract(epoch FROM e.timestamp) * 1000000)::bigint,
       'delegation', e.id::text, e.timestamp, ${delegationEpoch('e')}, e.drep_id,
-      jsonb_build_object('stakeAddress',COALESCE(e.stake_address,e.metadata->>'stake_address')),
+      jsonb_build_object('stakeAddress',e.stake_address),
       ${amount('e')}
     FROM delegations e
   ), filtered AS (
-    SELECT * FROM raw_events WHERE kind <> 'delegation' OR $2::numeric IS NULL OR amount >= $2::numeric
+    SELECT * FROM raw_events WHERE kind <> 'delegation' OR $2::numeric IS NULL OR amount IS NULL OR amount >= $2::numeric
   ), groups AS (
     SELECT min(time) AS time, 'delegation_group'::text COLLATE "C" AS kind,
       to_char(timestamp AT TIME ZONE 'UTC','YYYY-MM-DD') COLLATE "C" AS id,
@@ -234,11 +198,7 @@ export function activitySourceSql(
 }
 
 /** The newest underlying event of the whole filtered feed, read through the indexes. */
-export function activityLatestSql(
-  source: DataSource,
-  drepFiltered = false,
-): string {
-  const events = eventsTable(source);
+export function activityLatestSql(drepFiltered = false): string {
   return `SELECT * FROM (
     (SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time, 'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id
       FROM ${feedVotes} WHERE ${votePredicate} ORDER BY v.block_time DESC, v.id::text COLLATE "C" DESC LIMIT 1)
@@ -248,56 +208,42 @@ export function activityLatestSql(
       ORDER BY n."createdAt" DESC, n.id::text COLLATE "C" DESC LIMIT 1)
     UNION ALL
     (SELECT (extract(epoch FROM e.timestamp) * 1000000)::bigint, 'delegation', e.id::text
-      FROM ${events} e WHERE ${delegationPredicate('e')} ORDER BY e.timestamp DESC, e.id::text COLLATE "C" DESC LIMIT 1)
+      FROM ${feedDelegations} WHERE ${delegationPredicate('e')} ORDER BY e.timestamp DESC, e.id::text COLLATE "C" DESC LIMIT 1)
   ) latest ORDER BY time DESC, kind DESC, id DESC LIMIT 1`;
 }
 
 export const activityRowSql = `jsonb_build_object('time',r.time::text,'kind',r.kind,'id',r.id,
   'timestamp',to_char(r.timestamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
-  'epoch',r.epoch,'drep',CASE WHEN r.drep_id IS NULL THEN NULL ELSE jsonb_build_object('id',r.drep_id,'name',
-    ${drepNameSql}) END)
+  'epoch',r.epoch,'drep',CASE WHEN r.drep_id IS NULL THEN NULL ELSE jsonb_build_object('id',r.drep_id,'name',NULL::text) END)
   || r.payload || CASE WHEN r.kind IN ('delegation','delegation_group') THEN jsonb_build_object('amountAda',CASE WHEN r.amount IS NULL THEN NULL ELSE (r.amount/1000000)::numeric(30,6)::text END) ELSE '{}'::jsonb END`;
 
-/** Parameters 1..12 match the feed; 13 is the epoch-number array. Votes are counted by the caller. */
-export function activityEpochCountSql(source: DataSource): string {
-  const events = eventsTable(source);
+/**
+ * Parameters 1..12 match the feed; 13 is the epoch-number array. Notes only:
+ * votes and delegations are counted by the gateway, by the caller.
+ */
+export function activityEpochCountSql(): string {
   const epoch = 'requested.epoch';
   const epochStart = `('epoch'::timestamptz + ((($1::numeric[])[1] + ${epoch}::numeric * ($1::numeric[])[2])/1000) * interval '1 second')`;
   const epochEnd = `(${epochStart} + (($1::numeric[])[2]/1000) * interval '1 second')`;
-  const count = `WITH parameter_types AS (SELECT $4::bigint,$5::text,$6::text,$7::integer,$8::integer), members AS MATERIALIZED (
-    SELECT e.* FROM ${events} e WHERE ${delegationPredicate('e')}
-      AND (e.epoch=${epoch} OR (e.epoch IS NULL AND e.timestamp>=${epochStart} AND e.timestamp<${epochEnd}))
-  ), days AS (SELECT DISTINCT ${utcDay('timestamp')} AS day FROM members WHERE ${small('members')}),
-  groups AS (SELECT day, (SELECT ${delegationEpoch('e')} FROM ${events} e
-    WHERE ${delegationPredicate('e')} AND ${small('e')} AND e.timestamp>=day AND e.timestamp<day+interval '24 hours'
-    ORDER BY e.timestamp,e.id::text COLLATE "C" LIMIT 1) AS epoch FROM days)
-  SELECT (
-    (SELECT count(*) FROM note n WHERE ${notePredicate} AND n."createdAt">=${epochStart} AND n."createdAt"<${epochEnd}
-      AND EXISTS (SELECT 1 FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL)) +
-    (SELECT count(*) FROM members WHERE NOT ($3::boolean AND COALESCE(${small('members')},false))) +
-    (SELECT count(*) FROM groups WHERE $3::boolean AND epoch=${epoch})
-  )::text AS count`;
-  return `/* activity epoch summaries */ SELECT requested.epoch, totals.count FROM unnest($13::integer[]) requested(epoch)
-    CROSS JOIN LATERAL (${count}) totals`;
+  return `/* activity epoch summaries */ WITH parameter_types AS (SELECT $2::numeric,$3::boolean,$4::bigint,$5::text,$6::text,$7::integer,$8::integer)
+    SELECT requested.epoch, (SELECT count(*) FROM note n WHERE ${notePredicate} AND n."createdAt">=${epochStart} AND n."createdAt"<${epochEnd}
+      AND EXISTS (SELECT 1 FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL))::text AS count
+    FROM unnest($13::integer[]) requested(epoch)`;
 }
 
-/** A UTC day is always bounded; parameters 1..12 match the feed, 13 is the day. */
-export function activityGroupMembersSql(source: DataSource): string {
-  const events = eventsTable(source);
-  return `WITH parameter_types AS (SELECT $3::boolean,$5::text,$8::integer) SELECT e.id::text AS id, (extract(epoch FROM e.timestamp)*1000000)::bigint::text AS time,
+/** A UTC day is always bounded; parameters 1..12 match the feed, 13 is the day, 14 its delegations. */
+export function activityGroupMembersSql(): string {
+  return `WITH parameter_types AS (SELECT $1::numeric[],$3::boolean,$5::text,$8::integer,$11::text) SELECT e.id::text AS id, (extract(epoch FROM e.timestamp)*1000000)::bigint::text AS time,
     'delegation' AS kind, to_char(e.timestamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS timestamp,
     ${delegationEpoch('e')} AS epoch,
-    jsonb_build_object('id',e.drep_id,'name',${drepNameSql}) AS drep,
-    COALESCE(e.stake_address,e.metadata->>'stake_address') AS "stakeAddress",
+    jsonb_build_object('id',e.drep_id,'name',NULL::text) AS drep,
+    e.stake_address AS "stakeAddress",
     (${amount('e')}/1000000)::numeric(30,6)::text AS "amountAda"
-    FROM ${events} e LEFT JOIN dreps d ON d.drep_id=e.drep_id
+    FROM ${feedDelegations}
     WHERE ${delegationPredicate('e')} AND ${small('e')}
       AND e.timestamp >= $13::date::timestamp AT TIME ZONE 'UTC' AND e.timestamp < ($13::date + 1)::timestamp AT TIME ZONE 'UTC'
       AND ($4::bigint IS NULL OR (e.timestamp,e.id::text COLLATE "C") < (${since},$6::text COLLATE "C"))
     ORDER BY e.timestamp DESC,e.id::text COLLATE "C" DESC LIMIT ($7+1)`;
 }
 
-export {
-  amount as activityDelegationAmountSql,
-  noteIdentity as activityNoteIdentitySql,
-};
+export { noteIdentity as activityNoteIdentitySql };

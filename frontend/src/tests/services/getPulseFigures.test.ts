@@ -58,3 +58,18 @@ test('does not expose malformed data as a zero-activity success', async () => {
     'Invalid figures',
   );
 });
+
+test('accepts delegation figures whose DReps and stake the gateway does not serve yet', () => {
+  expect(
+    isPulseFigures({
+      ...figures,
+      delegations: { count: 20, dreps: null, lovelace: null },
+    }),
+  ).toBe(true);
+  expect(
+    isPulseFigures({
+      ...figures,
+      delegations: { count: null, dreps: null, lovelace: null },
+    }),
+  ).toBe(false);
+});

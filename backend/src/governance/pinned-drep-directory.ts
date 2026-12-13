@@ -1,3 +1,4 @@
+import { liveStakeAmount } from './gateway-live-stake';
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
@@ -5,6 +6,7 @@ import {
   DREP_DIRECTORY_PAGE_SIZE,
   type BlockfrostService,
 } from '../blockfrost/blockfrost.service';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { MAX_ADA_SUPPLY_LOVELACE } from '../common/ada-supply';
 import type { Metrics } from '../common/types';
 import { isVotingOption, sumLovelaceAsAda } from './drep-stake.util';
@@ -100,13 +102,16 @@ const pinnedRow = z.preprocess(
     active: z.boolean(),
     voted_actions: count,
     delegating_addresses: count,
+    live_stake: liveStakeAmount.optional(),
   }),
 );
 const numberedPage = capture.extend({
+  freshness: z.enum(['current', 'stale']).optional(),
   data: z.array(pinnedRow).max(DREP_DIRECTORY_PAGE_SIZE),
   pagination: gatewayPagination,
 });
 const figures = capture.extend({
+  freshness: z.enum(['current', 'stale']),
   data: z.object({
     registered_dreps: count,
     active_dreps: count,
@@ -145,6 +150,7 @@ type DirectoryFigures = Pick<
   | 'epoch'
   | 'chainEpoch'
   | 'updatedAt'
+  | 'gatewayStale'
 >;
 type Cached<T> = {
   value?: T;
@@ -254,6 +260,7 @@ function presentFigures(value: z.infer<typeof figures>): DirectoryFigures {
     epoch: value.voting_power_epoch,
     chainEpoch: value.epoch,
     updatedAt: new Date(value.updated_at).toISOString(),
+    gatewayStale: value.freshness === 'stale',
   };
 }
 
@@ -287,22 +294,88 @@ export type PinnedPageQuery = {
   limit: number;
   status?: 'active' | 'inactive';
   credential?: 'script';
+  sort?: 'live_stake';
+  order?: 'asc' | 'desc';
 };
 
-const pageRetryAt = new WeakMap<BlockfrostService, number>();
+function directoryPairOrdered(
+  prior: PinnedDRepRow,
+  row: PinnedDRepRow,
+  query: PinnedPageQuery,
+): boolean {
+  const byLiveStake = query.sort === 'live_stake';
+  const a = byLiveStake ? prior.live_stake?.lovelace : prior.amount;
+  const b = byLiveStake ? row.live_stake?.lovelace : row.amount;
+  if (a === undefined && b !== undefined) return false;
+  if (a !== undefined && b === undefined) return true;
+  if (a === undefined || b === undefined || BigInt(a) === BigInt(b))
+    return prior.drep_id <= row.drep_id;
+  if (byLiveStake && query.order === 'asc') return BigInt(a) < BigInt(b);
+  return BigInt(a) > BigInt(b);
+}
 
-/**
- * One numbered gateway page. After a failure every page read answers 503 for a
- * minute without calling the gateway, so an outage costs one call per window.
- */
+type DirectoryPage = {
+  rows: PinnedDRepRow[];
+  pagination: {
+    page: number;
+    perPage: number;
+    total: number;
+    totalPages: number;
+  };
+  freshness: {
+    epoch: number;
+    chainEpoch: number;
+    updatedAt: string;
+    gatewayStale: boolean;
+  };
+};
+const maxSavedPages = 32;
+const savedPageMs = 15 * 60_000;
+const savedPages = new WeakMap<
+  BlockfrostService,
+  Map<string, { value: DirectoryPage; expiresAt: number }>
+>();
+const pageBackoff = new WeakMap<
+  BlockfrostService,
+  { until: number; canFallback: boolean }
+>();
+
+/** A transient failure can only fall back to the same validated numbered page. */
 export async function getPinnedDRepPage(
   gateway: BlockfrostService,
   query: PinnedPageQuery,
 ) {
   const network = gateway.gatewayDrepDirectorySnapshotNetwork;
   if (!network) return null;
-  if (Date.now() < (pageRetryAt.get(gateway) ?? 0))
+  const key = JSON.stringify([
+    network,
+    query.page,
+    query.limit,
+    query.status,
+    query.credential,
+    query.sort,
+    query.order,
+  ]);
+  let pages = savedPages.get(gateway);
+  if (!pages) {
+    pages = new Map();
+    savedPages.set(gateway, pages);
+  }
+  const getLastGood = () => {
+    const saved = pages.get(key);
+    if (saved && Date.now() < saved.expiresAt)
+      return {
+        ...saved.value,
+        freshness: { ...saved.value.freshness, gatewayStale: true },
+      };
+    pages.delete(key);
     throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
+  };
+  const backoff = pageBackoff.get(gateway);
+  if (backoff && Date.now() < backoff.until) {
+    if (backoff.canFallback) return getLastGood();
+    throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
+  }
   try {
     const value = numberedPage.parse(
       await gateway.readGatewayGovernance(
@@ -321,30 +394,42 @@ export async function getPinnedDRepPage(
     validateRows(value.data);
     for (const [index, row] of value.data.entries()) {
       const prior = value.data[index - 1];
+      const ordered = !prior || directoryPairOrdered(prior, row, query);
       if (
         (query.status && row.active !== (query.status === 'active')) ||
         (query.credential === 'script' && !row.has_script) ||
-        (prior &&
-          (BigInt(prior.amount) < BigInt(row.amount) ||
-            (BigInt(prior.amount) === BigInt(row.amount) &&
-              prior.drep_id > row.drep_id)))
+        !ordered
       )
         throw new Error('Unexpected filter or order in gateway directory page');
     }
-    return {
+    const result: DirectoryPage = {
       rows: value.data,
       pagination: { page, perPage: limit, total, totalPages: total_pages },
       freshness: {
         epoch: value.voting_power_epoch,
         chainEpoch: value.epoch,
         updatedAt: new Date(value.updated_at).toISOString(),
+        gatewayStale: value.freshness === 'stale',
       },
     };
+    pages.delete(key);
+    pages.set(key, { value: result, expiresAt: Date.now() + savedPageMs });
+    if (pages.size > maxSavedPages) {
+      const oldest = pages.keys().next();
+      if (!oldest.done) pages.delete(oldest.value);
+    }
+    return result;
   } catch (error) {
-    pageRetryAt.set(gateway, Date.now() + retryMs);
     logger.warn(
       `Pinned DRep page unavailable (${gatewayFailureReason(error)})`,
     );
+    const canFallback =
+      (error instanceof GatewayGovernanceUnavailable &&
+        (error.status === null || error.status >= 500)) ||
+      (error instanceof Error && error.name === 'TimeoutError');
+    pageBackoff.set(gateway, { until: Date.now() + retryMs, canFallback });
+    if (canFallback) return getLastGood();
+    pages.delete(key);
     throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
   }
 }

@@ -371,7 +371,7 @@ try {
       '?s=lovelace&on_chain=inactive&include_retired=true&page=2',
       'noindex, follow',
     ],
-    // Without a search a sort is not a variant: the list keeps one order.
+    // Vote sorting is only a variant when a search is present.
     ['?sort=votes&order=asc', '', 'index, follow'],
     [
       '?s=lovelace&sort=votes&order=asc',

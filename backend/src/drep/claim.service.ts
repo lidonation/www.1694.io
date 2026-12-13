@@ -9,6 +9,7 @@ import { randomBytes, randomUUID } from 'crypto';
 import { DataSource, EntityManager } from 'typeorm';
 import {
   claimSiteProfile,
+  drepAliases,
   SiteClaimRejectedError,
   type SiteClaimResult,
 } from 'src/common/site-claim';
@@ -36,6 +37,14 @@ export class ClaimService {
     const nonce = randomBytes(32).toString('hex');
     const rows: { expires_at: Date }[] = await this.dataSource.transaction(
       async (manager) => {
+        const [otherOwner] = await manager.query<{ exists: boolean }[]>(
+          `SELECT EXISTS (SELECT 1 FROM signature s JOIN drep d ON d.id=s."drepId"
+            WHERE d."deletedAt" IS NULL AND s.drep_bech32=ANY($1::text[])
+            AND s."stakeKey" IS DISTINCT FROM $2) AS exists`,
+          [drepAliases(canonical), stakeKey],
+        );
+        if (otherOwner.exists)
+          throw new ConflictException('This DRep profile is already claimed');
         // Bounded, non-blocking sweep: concurrent issuers skip rows another transaction is deleting.
         await manager.query(
           `DELETE FROM claim_challenge WHERE id IN (

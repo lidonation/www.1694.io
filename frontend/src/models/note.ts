@@ -8,6 +8,7 @@ export interface noteInput {
 }
 export interface CreateNoteInput extends noteInput {
   idempotencyKey: string;
+  profile?: string;
 }
 export interface UpdateNoteInput extends noteInput {
   version: number;

@@ -187,6 +187,13 @@ describe.skipIf(!testDatabaseUrl)(
         await admin.destroy();
       }
     });
+    it('accepts a verified claim stored on a different signature from the login', async () => {
+      await db.query(`INSERT INTO signature(id,"drepId","voterId",drep_bech32,"stakeKey")
+        VALUES(4,1,'voter1','drep1','stake1');
+        UPDATE signature SET "drepId"=NULL,"voterId"=NULL,drep_bech32=NULL WHERE id=1`);
+      await remove(1, 2).expect(404).expect(unavailable);
+      await remove(1, 1).expect(204);
+    });
     it('only profile owner deletes, including recursive children, bytes and notifications; unrelated data and receipts remain', async () => {
       await http().get('/attachments/one').expect(404);
       await http().get('/attachments/one').set('Cookie', cookie(1)).expect(200);

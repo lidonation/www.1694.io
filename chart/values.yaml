@@ -64,6 +64,8 @@ analytics:
   # Shared app release setting (Preview and production). The network's
   # internal gateway still has to serve a verified turnout source.
   treasuryDRepTurnoutEnabled: true
+  # Opt in only after validating the gateway projection on Preview.
+  previewDelegationStakeEnabled: false
 
 redis:
   enabled: true
@@ -81,6 +83,7 @@ networkPolicy:
   monitoringNamespace: cattle-monitoring-system
 
 backend:
+  govtoolBudgetArchiveEnabled: false
   # Existing Secret with a payment-key entry; only mounted by the backend app.
   votingCenterWalletSecret: ""
   votingCenterSurveyPublishEnabled: false
@@ -190,3 +193,16 @@ preserveExistingAppEnv: false
 probeGuard:
   enabled: true
   pathRegex: '(?i)^/(.*/)?(\.env[^/]*|\.(git|svn|hg|bzr)(/.*)?|\.(aws|ssh|docker|kube|npmrc|DS_Store|htaccess|htpasswd|vscode|idea)(/.*)?|[^/]*\.(php[0-9]?|phtml)|(wp-admin|wp-includes|wp-content|wp-json|wordpress|phpmyadmin|cgi-bin)(/.*)?|[^/]*\.(sql|bak|old|swp)|(id_rsa|id_dsa|id_ecdsa|id_ed25519|credentials|gcp-sa|service[-_]account|secrets?)\.(json|ya?ml|txt|pem|key)|[^/]*\.js\.map)$'
+
+# CloudNativePG >= 1.31 features. Both change the Cluster spec and so roll the
+# instances once. Mirrors the 2lovelaces infrastructure charts
+# (wiki/runbooks/cnpg-otel-logs.md in 2lovelaces/infrastructure).
+# -- "inPlace": resize instance Pods without a restart when only resources
+# change. "" leaves the operator default (recreate).
+cnpgResourcesUpdateStrategy: "inPlace"
+cnpgOtel:
+  # -- push instance-manager, PostgreSQL and PgBouncer logs to the cluster OTLP
+  # collector over gRPC (otel-collector in `tracing` -> Loki). The records
+  # carry statement text and error details; keep the endpoint in-cluster.
+  enabled: true
+  endpoint: "http://otel-collector.tracing.svc.cluster.local:4317"

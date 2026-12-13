@@ -38,6 +38,7 @@ export function OfflineSigning({
   busy = false,
   keyFile,
   intro,
+  expiry,
 }: {
   challenge: Pick<
     SigningChallenge,
@@ -48,6 +49,7 @@ export function OfflineSigning({
   busy?: boolean;
   keyFile?: 'stake.skey' | 'drep.skey';
   intro?: string;
+  expiry?: string;
 }) {
   const t = useTranslations('signedMessage');
   const input = useRef<HTMLInputElement>(null);
@@ -128,7 +130,9 @@ export function OfflineSigning({
           ) : null}
         </Step>
       </ol>
-      <p className="type-caption text-text-secondary">{t('expiry')}</p>
+      <p className="type-caption text-text-secondary">
+        {expiry ?? t('expiry')}
+      </p>
       {footnote}
     </div>
   );

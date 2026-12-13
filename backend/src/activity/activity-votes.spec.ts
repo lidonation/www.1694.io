@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { bech32 } from 'bech32';
-import type { ActivityVote } from '../governance/gateway-activity';
+import {
+  ACTIVITY_DELEGATIONS_PAGE,
+  ACTIVITY_EVENTS_PAGE,
+  type ActivityDelegation,
+  type ActivityVote,
+} from '../governance/gateway-activity';
 import { fakeActivity } from '../../test/gateway-actions.fake';
 import {
+  readDelegationWindow,
   readVoteWindow,
   voterHashes,
   VOTE_WINDOW_PAGES,
@@ -133,6 +139,36 @@ describe('DRep votes in the activity feed', () => {
     });
     expect(votes).toHaveLength(100 * VOTE_WINDOW_PAGES);
     expect(activity.calls).toHaveLength(VOTE_WINDOW_PAGES);
+  });
+
+  it('reads delegations in smaller pages that reach as far as vote pages', async () => {
+    const reach = ACTIVITY_EVENTS_PAGE * VOTE_WINDOW_PAGES;
+    const delegations = Array.from(
+      { length: reach + 50 },
+      (_, i): ActivityDelegation => ({
+        id: `${A}:${i}`,
+        time: (10 + i) * 1e6,
+        drep_id: cip129,
+        stake_address: `stake_test1u${i}`,
+        timestamp: new Date((10 + i) * 1000).toISOString(),
+        epoch: 1500,
+        amount_lovelace: null,
+      }),
+    );
+    const activity = fakeActivity(undefined, () =>
+      Promise.resolve(delegations),
+    );
+    const read = await readDelegationWindow(
+      activity,
+      { category: 'delegation' },
+      { head: true, since: 10e6, older: 2, newer: null },
+      { minimumLovelace: null, grouped: false, smallLovelace: 0n },
+    );
+    expect(read).toHaveLength(reach);
+    expect(activity.calls).toHaveLength(reach / ACTIVITY_DELEGATIONS_PAGE);
+    expect(
+      activity.calls.every((call) => call.limit === ACTIVITY_DELEGATIONS_PAGE),
+    ).toBe(true);
   });
 
   it('keeps replaced votes: each vote cast is its own event', async () => {

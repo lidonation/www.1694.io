@@ -22,7 +22,6 @@ import { useMyDonations } from '@/hooks/useMyDonations';
 import { useWallet } from '@/context/globalContext';
 import { longDateValue } from '@/lib/valueFormatters';
 import { showDonorName } from '@/lib/donorNameCache';
-import { PATHS } from '@/constants/paths';
 import { entityDirectoryPath } from '@/lib/entityRoutes';
 import { CONFIGURED_NETWORK_ID } from '@/constants/urls';
 import {
@@ -458,7 +457,15 @@ export function NameDonationDialog({
         <ul className="grid gap-3">
           {drep ? (
             <li className="grid gap-1 ps-4">
-              <Link href={PATHS.claimDrepProfile(drep)}>{t('claimDrep')}</Link>
+              <Button
+                variant="text"
+                onClick={() => {
+                  close();
+                  requestSignIn({ kind: 'claim', drepId: drep });
+                }}
+              >
+                {t('claimDrep')}
+              </Button>
               <span className="type-caption text-text-secondary">
                 {t('claimDrepHint')}
               </span>

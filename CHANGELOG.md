@@ -5,12 +5,49 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-As a minor extension, we also keep a semantic version for the `UNRELEASED`
-changes.
+## [UNRELEASED]
 
-## [UNRELEASED] — 2.0.0
+### Fixed
+
+- Show a tally unavailable message and a retryable Who voted card when an action’s votes cannot be read.
+
+## [v2.3.2](https://github.com/lidonation/www.1694.io/releases/tag/v2.3.2) 2026-12-12
+
+## [v2.3.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.3.1) 2026-12-12
+
+## [v2.3.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.3.0) 2026-12-12
 
 ### Added
+
+- Add DRep profile settings with metadata editing and wallet-signed retirement.
+
+## [v2.2.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.2.1) 2026-12-12
+
+### Fixed
+
+- Allow Preview Delegation Analytics to show verified epoch-opening staked ADA from the gateway once the Preview pilot is enabled. Other delegation figures remain unavailable where the gateway has no equivalent.
+- Keep Voting bodies analytics usable when gateway tallies are unavailable: show the known closed-action count and any available committee history without treating missing votes as zero.
+- Clarify that the DRep Votes tab summary counts votes on closed actions only.
+
+## [v2.2.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.2.0) 2026-12-12
+
+### Fixed
+
+- Keep the observed network live-stake figure inside the directory's mobile figures toggle, and clarify the supported browse sorts (infrastructure #109).
+
+## [v2.1.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.1.0) 2026-12-12
+
+### Changed
+
+- Pages that read Cardano chain data load while the gateway's db-sync is catching up, instead of failing. The gateway now labels a tip more than 15 minutes old as stale rather than refusing it, and the home and analytics source line turns into a warning bar when the figures are stale. Committee sign-in, committee team actions and note-key publication still wait for a current tip.
+
+## [v2.0.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.0.1) 2026-12-12
+
+## [v2.0.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.0.0) 2026-12-12
+
+### Added
+
+- Register a wallet-backed DRep on 1694.io with the live refundable deposit, optional IPFS profile, and wallet-paid network fee (#655).
 
 - The delegator's Voting Center session names their DRep and the stake pool the wallet is staked with, and the Live tab says who sees the signal: "Your signal is shown to your DRep, … and your pool, …", or the DRep only when there is no pool (#652). The pool line for the DRep-only note option is ready for the signal screen. Who may signal is unchanged.
 

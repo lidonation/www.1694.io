@@ -10,7 +10,7 @@ printf 'CARDANO_API_URL=https://public.example/api/v0\nCARDANO_API_PROJECT_ID=ga
 printf 'CARDANO_API_URL=https://wrong.example/api/v0\nCARDANO_API_PROJECT_ID=wrong-key\n' > "$tmp/chart/queue_env"
 # Old file variables must not override the switch or leak it to the queue.
 for env_file in backend frontend global queue; do
-  printf 'TREASURY_DREP_TURNOUT_ENABLED=legacy\n' >> "$tmp/chart/${env_file}_env"
+  printf 'TREASURY_DREP_TURNOUT_ENABLED=legacy\nPREVIEW_DELEGATION_STAKE_ENABLED=legacy\n' >> "$tmp/chart/${env_file}_env"
 done
 render() {
   helm template www-1694 "$tmp/chart" \
@@ -73,6 +73,13 @@ for network in preview mainnet; do
   assert_turnout "$tmp/off" false > "$tmp/off-checksums"
   # Both fixed-image pod templates must change when the switch is flipped.
   paste "$tmp/on-checksums" "$tmp/off-checksums" | awk '$2==$4{exit 1} END{if (NR!=2) exit 1}'
+done
+render > "$tmp/off"
+render --set analytics.previewDelegationStakeEnabled=true > "$tmp/on"
+for state in off on; do
+  case "$state" in off) flag=false ;; on) flag=true ;; esac
+  document "$tmp/$state" configmap.analytics.yaml | grep -Fx "  PREVIEW_DELEGATION_STAKE_ENABLED: \"$flag\"" > /dev/null
+  test "$(grep -c PREVIEW_DELEGATION_STAKE_ENABLED "$tmp/$state")" -eq 1
 done
 if render --set-string analytics.treasuryDRepTurnoutEnabled=true > "$tmp/out" 2>&1; then
   echo 'Accepted non-boolean Treasury turnout setting' >&2; exit 1

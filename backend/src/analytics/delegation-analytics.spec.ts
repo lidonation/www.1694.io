@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { GatewayDelegationStake } from './gateway-delegation-stake';
 import type { DRepAnalyticsService } from './drep-analytics.service';
 import {
   DELEGATION_UNAVAILABLE,
@@ -31,11 +32,13 @@ const setup = (
   getDReps = vi.fn().mockResolvedValue({ delegatingAddresses: delegators }),
 ) => {
   const readGatewayGovernance = vi.fn(() => tip(100));
+  const read = vi.fn().mockResolvedValue(null);
   const service = new DelegationAnalyticsService(
     { readGatewayGovernance } as unknown as BlockfrostService,
     { getDReps } as unknown as DRepAnalyticsService,
+    { read } as unknown as GatewayDelegationStake,
   );
-  return { service, getDReps, readGatewayGovernance };
+  return { service, getDReps, readGatewayGovernance, read };
 };
 
 beforeEach(() => {
@@ -71,6 +74,18 @@ describe('delegation analytics without synced tables', () => {
     expect(getDReps).toHaveBeenCalledWith(99, 100);
   });
 
+  it('returns the gateway stake series without replacing any other chart', async () => {
+    const { service, read } = setup();
+    const stakedAda = { status: 'partial', points: [{ epoch: 99 }] };
+    read.mockResolvedValue(stakedAda);
+    const result = await service.getDelegation(99, 100);
+    expect(read).toHaveBeenCalledWith({ from: 99, to: 100 }, 100);
+    expect(result.stakedAda).toBe(stakedAda);
+    expect(result.delegators).toBe(delegators);
+    expect(result.sizes.status).toBe('unavailable');
+    expect(result.changes.status).toBe('unavailable');
+  });
+
   it('keeps the response when the delegator counts fail, without leaking the cause', async () => {
     const warn = vi
       .spyOn(Logger.prototype, 'warn')
@@ -79,6 +94,22 @@ describe('delegation analytics without synced tables', () => {
     const result = await service.getDelegation(99, 100);
     expect(result.delegators.status).toBe('unavailable');
     expect(result.delegators.points).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain('detail');
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it('keeps the response when the stake reader rejects, without leaking the cause', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
+    const { service, read } = setup();
+    read.mockRejectedValue(new Error('detail'));
+    const result = await service.getDelegation(99, 100);
+    expect(result.stakedAda).toMatchObject({
+      status: 'unavailable',
+      reason: DELEGATION_UNAVAILABLE.stakedAda.reason,
+    });
+    expect(result.delegators).toBe(delegators);
     expect(JSON.stringify(result)).not.toContain('detail');
     expect(warn).toHaveBeenCalled();
   });
@@ -92,6 +123,7 @@ describe('delegation analytics without synced tables', () => {
         readGatewayGovernance: () => Promise.reject(new Error('down')),
       } as unknown as BlockfrostService,
       { getDReps: vi.fn() } as unknown as DRepAnalyticsService,
+      { read: vi.fn() } as unknown as GatewayDelegationStake,
     );
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     await expect(down.getDelegation(99, 100)).rejects.toThrow(

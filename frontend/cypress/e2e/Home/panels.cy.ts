@@ -90,7 +90,7 @@ function visit(theme = 'light') {
   cy.wait('@activity')
     .its('request.query')
     .should('include', { limit: '7', minDelegationAda: '500' });
-  cy.get('[data-home-activity] li').should('have.length', 7);
+  cy.get('[data-home-activity] [data-entry-id]').should('have.length', 7);
   cy.get('html').should('have.attr', 'data-theme', theme);
 }
 for (const width of [375, 768, 1280, 1536]) {
@@ -108,7 +108,7 @@ for (const width of [375, 768, 1280, 1536]) {
         const band = rect('[data-home-band]');
         const activity = rect('[data-home-activity]');
         const learn = rect('[data-home-learn]');
-        const gov = rect('[data-home-govtool]');
+        const gov = rect('[data-home-take-part]');
         expect(band.bottom).to.be.lessThan(activity.top);
         expect(
           Math.abs(band.width - rect('.home-lower-columns').width),
@@ -148,16 +148,12 @@ for (const width of [375, 768, 1280, 1536]) {
 it('opens the DRep from the row hit area, without hijacking its separate GovTool link', () => {
   feed();
   visit();
-  cy.get('[data-home-govtool] a')
-    .invoke('attr', 'href')
-    .then((base) => {
-      const action = new URL(`governance_actions/${actionId(0)}`, base).href;
-      cy.get('.home-activity-row')
-        .first()
-        .find('a:not(.home-activity-profile)')
-        .should('have.attr', 'target', '_blank')
-        .and('have.attr', 'href', action);
-    });
+  cy.get('.home-activity-row')
+    .first()
+    .find('a:not(.home-activity-profile)')
+    .should('have.attr', 'target', '_blank')
+    .should('have.attr', 'href')
+    .and('include', `/governance_actions/${actionId(0)}`);
   cy.intercept('GET', `${backend()}/dreps/**`, {
     drep_id: 1,
     drep_voter_id: 'drep1test0',
@@ -170,7 +166,8 @@ it('links to Pulse and keeps keyboard order across the 1536px columns', () => {
   feed();
   cy.viewport(1536, 1000);
   visit();
-  cy.get('[data-home-band] a').first().focus();
+  cy.get('[data-home-band] a[href$="/dreps/register"]').should('be.visible');
+  cy.contains('[data-home-band] a', 'Claim your profile').focus();
   cy.focused().should('contain.text', 'Claim your profile');
   cy.press(Cypress.Keyboard.Keys.TAB);
   cy.focused().should('have.class', 'home-activity-profile');
@@ -180,11 +177,13 @@ it('links to Pulse and keeps keyboard order across the 1536px columns', () => {
   cy.press(Cypress.Keyboard.Keys.TAB);
   cy.focused().should('have.attr', 'href', '/en/learn/cip-1694');
   cy.press(Cypress.Keyboard.Keys.TAB);
-  cy.focused().should('contain.text', 'Open GovTool ↗');
+  cy.focused().should('have.attr', 'href', '/en/dreps/register');
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  cy.focused().should('have.attr', 'href', '/en/voting-center');
   cy.get('[data-home-activity] a').last().click();
   cy.location('pathname').should('eq', '/en/cardano-governance-pulse');
 });
-it('keeps Learn and GovTool usable while activity is loading', () => {
+it('keeps Learn and Take part usable while activity is loading', () => {
   cy.intercept('GET', `${backend()}/misc/activity?*`, {
     delay: 1500,
     body: page(),
@@ -193,9 +192,12 @@ it('keeps Learn and GovTool usable while activity is loading', () => {
   cy.contains('Loading recent activity').should('be.visible');
   cy.get('[data-activity-skeleton]').should('have.length', 7);
   cy.get('[data-home-learn]').should('contain.text', 'About DReps');
-  cy.get('[data-home-govtool] a').should('contain.text', 'Open GovTool ↗');
+  cy.get('[data-home-take-part] a[href="/en/voting-center"]').should(
+    'contain.text',
+    'Open the Voting Center',
+  );
   cy.wait('@activity');
-  cy.get('[data-home-activity] li').should('have.length', 7);
+  cy.get('[data-home-activity] [data-entry-id]').should('have.length', 7);
 });
 it('recovers activity in place after an error and represents an empty feed', () => {
   cy.intercept('GET', `${backend()}/misc/activity?*`, {

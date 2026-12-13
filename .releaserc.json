@@ -1,0 +1,24 @@
+{
+  "branches": ["main"],
+  "tagFormat": "v${version}",
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
+    [
+      "@semantic-release/exec",
+      {
+        "verifyReleaseCmd": "python3 ci/release.py verify",
+        "prepareCmd": "python3 ci/release.py prepare ${nextRelease.version}",
+        "successCmd": "python3 ci/release.py backmerge ${nextRelease.version}"
+      }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": ["CHANGELOG.md", "backend/package.json", "frontend/package.json", "queue-backend/package.json"],
+        "message": "chore(release): ${nextRelease.version}"
+      }
+    ],
+    ["@semantic-release/gitlab", {}]
+  ]
+}

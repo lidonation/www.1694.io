@@ -53,6 +53,9 @@ const fixture = () => ({
   totalRegisteredDReps: 1204,
   totalActiveDReps: 812,
   totalLiveStake: 0,
+  totalLiveStakeAsOf: undefined as string | undefined,
+  totalLiveStakeAlwaysAbstainSnapshot: undefined as
+    { lovelace: string; epoch: number } | undefined,
   totalVotingPower: 99,
   totalRegisteredStakeAddresses: 1312044,
   totalProposals: 63,
@@ -100,13 +103,20 @@ beforeEach(() => {
   state.error = false;
 });
 
-test('renders the five figures with their values and shares as text', () => {
+test('renders the figures with their values and shares as text', () => {
   const { container } = renderUi(<DirectoryFigures />);
   expect(
     [...container.querySelectorAll('[data-figure]')].map(
       (node) => (node as HTMLElement).dataset.figure,
     ),
-  ).toEqual(['active', 'voting', 'concentration', 'addresses', 'turnout']);
+  ).toEqual([
+    'active',
+    'voting',
+    'concentration',
+    'addresses',
+    'turnout',
+    'live-stake',
+  ]);
   for (const label of labels) expect(screen.getByText(label)).toBeVisible();
 
   const active = within(figure(container, 'active'));
@@ -153,7 +163,7 @@ test('the fourth figure is never called registered stake addresses', () => {
   expect(container.textContent).not.toMatch(/registered stake addresses/i);
 });
 
-test('on a phone the last three figures and the voting power rows stay folded until asked for', () => {
+test('on a phone the secondary figures and the voting power rows stay folded until asked for', () => {
   const { container } = renderUi(<DirectoryFigures />);
   const folded = () =>
     [...container.querySelectorAll<HTMLElement>('[data-phone-fold]')].map(
@@ -168,6 +178,7 @@ test('on a phone the last three figures and the voting power rows stay folded un
     ['concentration', 'closed', true],
     ['addresses', 'closed', true],
     ['turnout', 'closed', true],
+    ['live-stake', 'closed', true],
   ]);
   expect(figure(container, 'active')).not.toHaveAttribute('data-phone-fold');
   expect(figure(container, 'voting')).not.toHaveAttribute('data-phone-fold');
@@ -179,7 +190,7 @@ test('on a phone the last three figures and the voting power rows stay folded un
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(toggle).toHaveAccessibleName('Show fewer figures');
   expect(folded().map(([, fold, hidden]) => [fold, hidden])).toEqual(
-    Array(4).fill(['open', false]),
+    Array(5).fill(['open', false]),
   );
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -327,4 +338,18 @@ test('is accessible with data and agents can open the folded figures by name', a
     screen.getByRole('button', { name: 'Show fewer figures' }),
   ).toHaveAttribute('aria-expanded', 'true');
   await expectNoAxeViolations(container);
+});
+
+test('marks a stored zero and the snapshot component with the observation time', () => {
+  const asOf = '2026-12-12T02:25:00Z';
+  state.metrics = {
+    ...fixture(),
+    totalLiveStakeAsOf: asOf,
+    totalLiveStakeAlwaysAbstainSnapshot: { lovelace: '0', epoch: 593 },
+  };
+  const { container } = renderUi(<DirectoryFigures />);
+  const live = figure(container, 'live-stake');
+  expect(within(live).getByText(/Includes.*epoch 593 snapshot/)).toBeVisible();
+  expect(within(live).getByText('₳ 0')).toBeVisible();
+  expect(live.querySelector('time')).toHaveAttribute('datetime', asOf);
 });

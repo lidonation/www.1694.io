@@ -48,4 +48,4 @@ export function profileTabFromPath(pathname: string | null): ProfileTab {
 }
 
 // Routes that sit beside /dreps/[drepid] and are not DRep IDs.
-export const drepSiblingRoutes = ['list', 'notes', 'workflow'];
+export const drepSiblingRoutes = ['list', 'notes', 'register', 'workflow'];

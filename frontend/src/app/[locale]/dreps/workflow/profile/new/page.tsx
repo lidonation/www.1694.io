@@ -1,19 +1,17 @@
 'use client';
 import { PATHS } from '@/constants/paths';
-import NewProfile from '@/components/organisms/NewProfile';
 import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
-import { ModalType, useModals, useWallet } from '@/context/globalContext';
+import { useAuth } from '@/context/authContext';
 import type { ProfileOwnership } from '@/hooks/profileOwnership.types';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { OwnershipBand } from '@/components/ownership/OwnershipBand';
 import { Button } from '@/components/ui/Button';
-import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { isVotingOptionView } from '@/lib/drepDisplay';
 import { profileLookupId } from '@/lib/profileRoute';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 function EntryMessage({
   kind,
@@ -101,46 +99,18 @@ function OwnedClaimEntry({
   drepId: string;
   ownership: ProfileOwnership;
 }) {
-  const {
-    user: { dRepClaimInfo },
-    setUserInfo,
-  } = useWallet();
-  const { openModal } = useModals();
+  const { requestSignIn } = useAuth();
   const router = useRouter();
-  const resolveClaim = useEffectEvent(() => {
-    setUserInfo({
-      dRepClaimInfo: {
-        dRepIDToClaimBech32: drepId,
-        isCurrentOwnerOfDRepToClaim: ownership.isOwner,
-      },
-      ...(ownership.isOwner && {
-        dRepClaimProgress: {
-          [ProfileWorkflowStepKey.PROFILE]:
-            ownership.state === 'owner-claimed' ? 'update' : 'active',
-        },
-      }),
-    });
+  useEffect(() => {
     if (ownership.state === 'owner-claimed')
       router.replace(PATHS.editDrepProfileFor(drepId));
-  });
-  useEffect(() => {
-    resolveClaim();
-  }, [ownership.state, drepId]);
-
-  if (ownership.state === 'owner-unclaimed') {
-    if (
-      dRepClaimInfo.dRepIDToClaimBech32 !== drepId ||
-      !dRepClaimInfo.isCurrentOwnerOfDRepToClaim
-    )
-      return <EntryMessage kind="loading" drepId={drepId} />;
-    return <NewProfile />;
-  }
+  }, [ownership.state, drepId, router]);
   return (
     <OwnershipBand
       {...ownership}
       drepId={drepId}
       editHref={PATHS.editDrepProfileFor(drepId)}
-      onSignIn={() => openModal(ModalType.LOGIN)}
+      onSignIn={() => requestSignIn({ kind: 'claim', drepId })}
       onRetry={ownership.retry}
     />
   );

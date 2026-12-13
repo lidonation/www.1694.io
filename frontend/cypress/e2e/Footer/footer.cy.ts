@@ -15,13 +15,13 @@ function luminance(rgb: string) {
 }
 
 describe('shared footer', () => {
-  it('caps wide desktop content at 1440px with four 360px tracks', () => {
+  it('caps wide desktop content at 1440px with five 288px tracks', () => {
     cy.viewport(1600, 900);
     cy.visit('/en/dreps/list');
     cy.get('.footer-grid').should(($grid) => {
       expect($grid[0].getBoundingClientRect().width).to.equal(1440);
       expect(getComputedStyle($grid[0]).gridTemplateColumns).to.equal(
-        '360px 360px 360px 360px',
+        '288px 288px 288px 288px 288px',
       );
     });
   });
@@ -49,7 +49,8 @@ describe('shared footer', () => {
             const tracks = styles.gridTemplateColumns
               .split(' ')
               .map(parseFloat);
-            expect(tracks).to.have.length(width >= 768 ? 4 : 2);
+            // Brand, Explore across two tracks, and two link groups (56de9bb7).
+            expect(tracks).to.have.length(width >= 768 ? 5 : 2);
             expect(Math.max(...tracks) - Math.min(...tracks)).to.be.lessThan(1);
             const brand = grid
               .querySelector('.footer-brand')!
@@ -62,7 +63,7 @@ describe('shared footer', () => {
               const available = grid.ownerDocument.documentElement.clientWidth;
               const contentWidth = Math.min(1440, available - 96);
               expect(grid.getBoundingClientRect().width).to.equal(contentWidth);
-              expect(tracks[0]).to.equal(contentWidth / 4);
+              expect(tracks[0]).to.be.closeTo(contentWidth / 5, 0.5);
             }
           });
           cy.get('.footer-independence').should(($line) => {

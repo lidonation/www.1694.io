@@ -27,3 +27,16 @@ export interface SentimentPanelData {
   };
   trend: { epoch: number; counts: ChoiceValues<number> }[];
 }
+
+export interface SentimentEpochCounts {
+  epoch: number;
+  counts: ChoiceValues<number>;
+}
+
+/** A summary at one verified live or completed epoch cut, not per-wallet rows. */
+export interface SentimentTotals extends SentimentEpochCounts {
+  delegators: number;
+  delegatedLovelace: string;
+  stakeLovelace: ChoiceValues<string>;
+  otherRespondents: number;
+}

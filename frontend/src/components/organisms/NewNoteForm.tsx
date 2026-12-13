@@ -1,10 +1,11 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { accountDestinations } from '@/components/layout/header.types';
 import { useAuth } from '@/context/authContext';
+import { useAccountMenu } from '@/context/accountMenuContext';
 import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
+import { profileLookupId } from '@/lib/profileRoute';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
 
@@ -21,9 +22,11 @@ function NoteEditorAccess() {
     logout,
   } = useAuth();
   const { wallet } = useWallet();
+  const { profileId, profiles } = useAccountMenu();
   const requested = useSearchParams().get('drep');
   const targetId =
     requested ||
+    profileId ||
     accountInfo?.dRepInfo?.dRepIdBech32 ||
     wallet.dRepIdBech32 ||
     '';
@@ -63,7 +66,10 @@ function NoteEditorAccess() {
         headingLevel={2}
         title={t('heading')}
         actions={[
-          { children: t('claim'), href: accountDestinations.claim(targetId) },
+          {
+            children: t('claim'),
+            onClick: () => requestSignIn({ kind: 'claim', drepId: targetId }),
+          },
           {
             children: t('switch'),
             variant: 'secondary',
@@ -80,10 +86,23 @@ function NoteEditorAccess() {
             })}
       </StatePanel>
     );
+  const canonical = profileLookupId(targetId);
+  const siteProfileId = canonical
+    ? Number(
+        profiles.find(
+          (profile) => profileLookupId(profile.claimedDRepBech32) === canonical,
+        )?.claimedDRepId,
+      )
+    : NaN;
   return (
     <NoteComposer
       key={`${targetId}:${accountInfo?.stakeKeyBech32 || ''}`}
       targetId={targetId}
+      siteProfileId={
+        Number.isInteger(siteProfileId) && siteProfileId > 0
+          ? siteProfileId
+          : undefined
+      }
     />
   );
 }

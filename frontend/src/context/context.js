@@ -4,6 +4,7 @@ import { GlobalNotificationsProvider } from './globalNotificationContext';
 import { GlobalProvider } from './globalContext';
 import { AuthProvider } from './authContext';
 import { AccountMenuProvider } from './accountMenuContext';
+import { DRepClaimAfterLogin } from '@/components/ownership/DRepClaimAfterLogin';
 import { useEffect, useRef } from 'react';
 import { initializeAuthentication } from '../auth/initAuth';
 import { clearLegacyDrepTabKeys } from '../lib/localStorage';
@@ -29,7 +30,10 @@ export function AppContextProvider({ children }) {
         <AuthProvider>
           <AuthInitializer>
             <GlobalProvider>
-              <AccountMenuProvider>{children}</AccountMenuProvider>
+              <AccountMenuProvider>
+                {children}
+                <DRepClaimAfterLogin />
+              </AccountMenuProvider>
             </GlobalProvider>
           </AuthInitializer>
         </AuthProvider>

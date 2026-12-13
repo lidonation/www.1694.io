@@ -3,6 +3,7 @@ import { blake2bHex } from 'blakejs';
 import {
   CHOICES,
   DREP,
+  COMMITTEE_MEMBER,
   STAKEHOLDER,
   type SurveyAssignment,
   type SurveyVoterRole,
@@ -94,8 +95,8 @@ export function cip179ResponseMetadata(
 ): C.GeneralTransactionMetadata {
   if (signals.length === 0) throw new RangeError('No responses to encode');
   const seen = new Set<string>();
-  if ('scriptHash' in voter && role !== DREP)
-    throw new TypeError('Script responses require the DRep role');
+  if ('scriptHash' in voter && role !== DREP && role !== COMMITTEE_MEMBER)
+    throw new TypeError('Script responses require the DRep or committee role');
   const credential =
     'scriptHash' in voter
       ? list(uint(1), hexBytes(voter.scriptHash.to_hex(), 28))

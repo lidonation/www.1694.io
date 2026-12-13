@@ -141,11 +141,15 @@ export const activityFiguresSchema = z
     delegations: z
       .object({
         count: z.number().int().nonnegative(),
-        dreps: z.number().int().nonnegative(),
-        lovelace: z.string().regex(/^(0|[1-9]\d*)$/),
+        /** Unknown until the gateway serves per-DRep delegation figures. */
+        dreps: z.number().int().nonnegative().nullable(),
+        lovelace: z
+          .string()
+          .regex(/^(0|[1-9]\d*)$/)
+          .nullable(),
       })
       .refine(
-        (value) => value.dreps <= value.count,
+        (value) => value.dreps === null || value.dreps <= value.count,
         'DReps cannot exceed delegations',
       ),
     notes: z
@@ -166,6 +170,11 @@ export const activityFiguresSchema = z
       yes: figures.votes.yes ?? null,
       no: figures.votes.no ?? null,
       abstain: figures.votes.abstain ?? null,
+    },
+    delegations: {
+      count: figures.delegations.count,
+      dreps: figures.delegations.dreps ?? null,
+      lovelace: figures.delegations.lovelace ?? null,
     },
   }));
 

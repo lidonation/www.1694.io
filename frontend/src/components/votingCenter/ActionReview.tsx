@@ -34,6 +34,7 @@ import { ConstitutionChecklist } from './ConstitutionChecklist';
 import { RationaleDraftPage } from './RationaleDraftPage';
 import { DrepVoteDialog } from './DrepVoteDialog';
 import { Ballot } from './Ballot';
+import { ActionSentiment } from './ActionSentiment';
 import { BallotChoiceControls } from './BallotChoiceControls';
 import { useBallot } from './useBallot';
 import { DrepReply } from './DrepReply';
@@ -212,7 +213,14 @@ export function ActionReview({
         </div>
       </header>
       <div className="grid min-w-0 gap-12 lg:grid-cols-[minmax(0,45rem)_minmax(0,27rem)] lg:justify-between">
-        <TheAction id={id} data={data} detail={detail.data} type={type} />
+        <div className="grid min-w-0 content-start gap-6">
+          <TheAction id={id} data={data} detail={detail.data} type={type} />
+          <ActionSentiment
+            action={actionRef}
+            role="drep"
+            credential={session.credential}
+          />
+        </div>
         <section
           aria-labelledby="your-vote-heading"
           data-vote-card=""

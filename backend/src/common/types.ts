@@ -303,8 +303,12 @@ export type DRepTurnout = {
 
 export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
   totalRegisteredDReps: number;
-  /** No gateway route serves network live stake; voting power is the snapshot figure. */
   totalLiveStake: number | null;
+  totalLiveStakeAsOf?: string;
+  totalLiveStakeAlwaysAbstainSnapshot?: {
+    lovelace: string;
+    epoch: number;
+  } | null;
   totalActiveDReps: number;
   totalProposals: number; // Renamed from totalGovernanceActions
   totalVotingPower: number;
@@ -316,6 +320,8 @@ export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
   liveProposals: number | null;
   treasury: GovernanceTreasury;
   chainEpoch: number | null;
+  /** The gateway answered from a db-sync tip more than 15 minutes old. */
+  gatewayStale?: boolean;
 };
 
 /** The response remains additive for legacy callers. */

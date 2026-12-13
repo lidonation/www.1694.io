@@ -1,4 +1,9 @@
 import { GuardedUploads1796151000000 } from '../migrations/1796151000000-GuardedUploads';
+import { AddSiteEventHistory1795991400000 } from '../migrations/1795991400000-AddSiteEventHistory';
+import { ClaimChallenge1795710000000 } from '../migrations/1795710000000-ClaimChallenge';
+import { ClaimService } from '../drep/claim.service';
+import { claimSigner } from '../../test/fixtures/claim-proof';
+import { DRep as ChainDRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DataSource } from 'typeorm';
@@ -67,7 +72,7 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
         extra: { options: `-c search_path=${schema}`, max: 6 },
       }).initialize();
       await db.query(`CREATE TABLE drep (id serial PRIMARY KEY,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
-      CREATE TABLE signature (id int PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);
+      CREATE TABLE signature (id serial PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);
       CREATE TABLE note (id serial PRIMARY KEY,title text UNIQUE NOT NULL,content text,tag text,visibility text,"drepId" int,"authorId" int,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
       CREATE TABLE comment (id serial PRIMARY KEY,"parentId" int,"parentEntity" text,voter text,content text,"deletedAt" timestamp);
       CREATE TABLE attachment (id int PRIMARY KEY,name text UNIQUE NOT NULL,url bytea NOT NULL,parententity text,parentid int,"noteId" int,"commentId" int,"drepId" int,"attachmentType" text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
@@ -77,6 +82,8 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
       await runner.connect();
       await new SessionBoundNoteWrites1796150000000().up(runner);
       await new GuardedUploads1796151000000().up(runner);
+      await new AddSiteEventHistory1795991400000().up(runner);
+      await new ClaimChallenge1795710000000().up(runner);
       await runner.release();
       expect(
         (
@@ -116,10 +123,12 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
       await app.init();
     });
     beforeEach(async () => {
-      await db.query(`TRUNCATE note_publish_request,note,signature,drep,notification,attachment RESTART IDENTITY;
+      await db.query(`TRUNCATE note_publish_request,note,signature,drep,notification,attachment,drep_site_event,claim_challenge RESTART IDENTITY;
       INSERT INTO drep (id) VALUES (1),(2);
       INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey","lastSignedIn") VALUES
       (1,1,'voter1','drep1','stake1',now()),(2,2,'voter2','drep2','stake2',now()),(3,NULL,NULL,NULL,'stake3',now());
+      SELECT setval(pg_get_serial_sequence('drep','id'),2);
+      SELECT setval(pg_get_serial_sequence('signature','id'),3);
       INSERT INTO attachment (id,name,parententity,parentid,"attachmentType",uploader,"intendedDrepId",legacy) VALUES
       (1,'one','drep',1,'png','stake1',1,false),(2,'two','drep',2,'png','stake2',2,false);`);
     });
@@ -130,6 +139,37 @@ describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
         await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
         await admin.destroy();
       }
+    });
+    it('uses the explicit, proved profile even when a login record is linked to a different DRep', async () => {
+      const signer = claimSigner(7);
+      const claims = new ClaimService(db);
+      const challenge = await claims.issue('stake1', signer.drep);
+      const claim = await claims.claim('stake1', {
+        drep_bech32: signer.drep,
+        claimProof: await signer.signedMessage(
+          challenge.message,
+          challenge.challengeId,
+        ),
+      });
+      const profile = ChainDRep.from_bech32(signer.drep).to_bech32(true);
+      await post('/notes/new', payload({ profile }), 2).expect(403);
+      const input = payload({ profile });
+      const created = await post('/notes/new', input).expect(201);
+      const id = bodyOf(created).noteAdded;
+      expect(
+        bodyOf(await post('/notes/new', input).expect(201)).noteAdded,
+      ).toBe(id);
+      await post(
+        `/notes/${id}/update`,
+        { version: 1, title: 'Edited' },
+        2,
+      ).expect(403);
+      await post(`/notes/${id}/update`, { version: 1, title: 'Edited' }).expect(
+        201,
+      );
+      expect(await rows('SELECT "drepId","authorId",title FROM note')).toEqual([
+        { drepId: claim.profileId, authorId: 1, title: 'Edited' },
+      ]);
     });
     it('derives identity, rejects unclaimed and foreign-owner writes without moving notes', async () => {
       const created = await post(

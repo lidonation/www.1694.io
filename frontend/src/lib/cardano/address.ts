@@ -158,3 +158,17 @@ export const drepKeyHashToBech32 = (keyHashHex: string): string =>
     'drep',
     bech32.toWords(Buffer.from(toKeyHashHex(keyHashHex), 'hex')),
   );
+
+/** Key hash from a CIP-105 or CIP-129 DRep ID; script credentials are rejected. */
+export function drepKeyHash(id: string): string | undefined {
+  try {
+    const { prefix, words } = bech32.decode(id);
+    if (prefix !== 'drep') return undefined;
+    const bytes = Buffer.from(bech32.fromWords(words));
+    const hash =
+      bytes.length === 29 && bytes[0] === 0x22 ? bytes.subarray(1) : bytes;
+    return hash.length === 28 ? hash.toString('hex') : undefined;
+  } catch {
+    return undefined;
+  }
+}

@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceReferenceCompact } from '@/components/governance/GovernanceReferenceCompact';
 import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
-import { GovToolCta } from '@/components/governance/GovToolCta';
+import { VotingCenterCard } from '@/components/governance/VotingCenterCta';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { AddVoteRationale } from '@/components/dreps/votes/AddVoteRationale';
 import { ImpactVoteCard } from '@/components/voters/ImpactVoteCard';
 import { openPreferences } from '@/components/preferences/dialogState';
@@ -140,7 +141,25 @@ export function CaptureScenarios({ scenario }: { scenario: string }) {
           drepId={drepId}
           linkContext="Timeline governance vote"
         />
-        <GovToolCta actionId={base.link} />
+        <VotingCenterCard
+          actionId={canonicalGovernanceActionId(txHash)!}
+          actionType="info"
+          bodies={['drep', 'spo', 'committee']}
+          role="drep"
+        />
+        <VotingCenterCard
+          actionId={canonicalGovernanceActionId(txHash)!}
+          actionType="info"
+          bodies={['drep', 'spo', 'committee']}
+          role="drep"
+          vote="no"
+        />
+        <VotingCenterCard
+          actionId={canonicalGovernanceActionId(txHash)!}
+          actionType="treasury-withdrawal"
+          bodies={['drep', 'committee']}
+          role="spo"
+        />
         <ImpactVoteCard
           action={{
             governance_type: 'info_action',

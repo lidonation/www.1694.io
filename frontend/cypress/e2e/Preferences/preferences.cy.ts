@@ -116,6 +116,83 @@ it('mobile entry nests and returns focus; radio arrows and Tab stay inside Prefe
   cy.get('.mobile-menu-dialog [data-preferences-entry]').should('be.focused');
 });
 
+it('keeps keyboard-focused settings and actions fully visible at 360×204', () => {
+  cy.viewport(360, 204);
+  cy.visit('/en', {
+    onBeforeLoad(win) {
+      win.localStorage.removeItem('1694.preferences');
+    },
+  });
+  openWallet();
+  cy.get('[role=dialog]').should(($dialog) => {
+    expect($dialog[0].scrollWidth).to.equal($dialog[0].clientWidth);
+  });
+
+  function expectVisibleFocus(name: string) {
+    cy.focused().should(($focused) => {
+      const control = $focused[0];
+      const rect = control.getBoundingClientRect();
+      const win = control.ownerDocument.defaultView!;
+      const labelId = control.getAttribute('aria-labelledby');
+      const label = labelId && control.ownerDocument.getElementById(labelId);
+      expect(
+        label ? label.textContent?.trim() : control.textContent?.trim(),
+      ).to.equal(name);
+      const dialog = control.closest('[role=dialog]')!;
+      expect(dialog).not.to.be.null;
+      expect(rect.top).to.be.at.least(0);
+      expect(rect.bottom).to.be.at.most(win.innerHeight);
+      for (
+        let ancestor = control.parentElement;
+        ancestor && dialog.contains(ancestor);
+        ancestor = ancestor.parentElement
+      ) {
+        if (win.getComputedStyle(ancestor).overflowY === 'visible') continue;
+        const top = ancestor.getBoundingClientRect().top + ancestor.clientTop;
+        expect(rect.top, 'above scrollport').to.be.at.least(top - 1);
+        expect(rect.bottom, 'below scrollport').to.be.at.most(
+          top + ancestor.clientHeight + 1,
+        );
+      }
+    });
+  }
+
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  expectVisibleFocus('Close');
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  expectVisibleFocus('Cardanoscan');
+  cy.press(Cypress.Keyboard.Keys.RIGHT);
+  expectVisibleFocus('Cexplorer');
+  cy.focused().should('have.attr', 'aria-checked', 'true');
+  for (const name of [
+    '1694.io',
+    'Open GovTool (opens in a new tab)',
+    'System',
+    'Language',
+    'Full',
+    'Date',
+    'UTC',
+    'Done',
+    'Reset to defaults',
+  ]) {
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    expectVisibleFocus(name);
+  }
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.contains('[role=radio][aria-checked=true]', 'Cardanoscan').should('exist');
+  cy.contains('[role=dialog] button', 'Done').focus();
+  expectVisibleFocus('Done');
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.get('[role=dialog]').should('not.exist');
+  cy.get('[data-preferences-entry]').should('be.focused');
+
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.get('[role=dialog]').should('contain', 'Preferences');
+  cy.press(Cypress.Keyboard.Keys.ESC);
+  cy.get('[role=dialog]').should('not.exist');
+  cy.get('[data-preferences-entry]').should('be.focused');
+});
+
 it('language navigation reopens Preferences on the same page, preserves URL and synchronizes the header', () => {
   cy.viewport(1280, 900);
   cy.visit('/en?search=ada#votes');
@@ -163,20 +240,26 @@ it('storage refusal explains duration and Retry saves all selected values', () =
   );
 });
 
-it('shows the fallback and persists every governance action view before the internal page is available', () => {
+// The 1694.io action page is live since #424, so each view describes its own links.
+it('describes and persists every governance action view', () => {
+  const descriptions = {
+    '1694.io': 'Action links open the action’s page on 1694.io.',
+    GovTool:
+      'Action links show the 1694.io page first, then GovTool. Where there is room for one link, it opens GovTool.',
+    AdaStat:
+      'Action links show the 1694.io page first, then AdaStat. Where there is room for one link, it opens AdaStat.',
+  };
   cy.viewport(1280, 900);
   cy.visit('/en');
   openWallet();
-  cy.contains(
-    '[role=dialog]',
-    'Your choice is saved. Until the 1694.io action page is available, action links use GovTool and AdaStat.',
-  ).should('be.visible');
+  cy.contains('[role=dialog]', descriptions['1694.io']).should('be.visible');
   cy.contains('[role=radio][aria-checked=true]', /^1694\.io$/).should('exist');
-  for (const value of ['GovTool', 'AdaStat', '1694.io']) {
+  for (const value of ['GovTool', 'AdaStat', '1694.io'] as const) {
     choose('Governance action view', value);
     cy.reload();
     openWallet();
     cy.contains('[role=radio][aria-checked=true]', value).should('exist');
+    cy.contains('[role=dialog]', descriptions[value]).should('be.visible');
   }
 });
 

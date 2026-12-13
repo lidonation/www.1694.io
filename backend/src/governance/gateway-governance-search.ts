@@ -1,3 +1,4 @@
+import { liveStakeAmount } from './gateway-live-stake';
 import {
   BadRequestException,
   ServiceUnavailableException,
@@ -19,6 +20,7 @@ const metadata = {
 const drep = z.object({
   ...metadata,
   type: z.literal('drep'),
+  live_stake: liveStakeAmount.optional(),
   id: z.string().regex(/^drep1[023456789acdefghjklmnpqrstuvwxyz]{53}$/),
   credential: z.enum(['key', 'script']),
   status: z.enum(['active', 'inactive', 'retired']),
@@ -55,7 +57,7 @@ const searchEnvelope = z.object({
 });
 const pageSchema = searchEnvelope.extend({ next_cursor: token.nullable() });
 const numberedPageSchema = searchEnvelope.extend({
-  next_cursor: z.undefined(),
+  next_cursor: z.never().optional(),
   snapshot: token,
   pagination: z.object({
     page: unsigned.min(1),

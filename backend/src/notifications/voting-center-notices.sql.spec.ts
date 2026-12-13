@@ -1,3 +1,4 @@
+import { PlatformInputLocks } from '../voting-center-fees/platform-input-locks';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
@@ -22,7 +23,7 @@ const db = new DataSource({
   extra: { options: `-c search_path=${schema}` },
 });
 const notices = new VotingCenterNotices(db, new ConfigService());
-const fees = new FeeStore(db, notices);
+const fees = new FeeStore(db, notices, new PlatformInputLocks());
 const at = new Date('2026-12-07T12:31:00Z');
 const user = {
   role: 'delegator',

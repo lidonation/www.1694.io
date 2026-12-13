@@ -37,6 +37,7 @@ export function Modal({
   defaultOpen,
   onOpenChange,
   title,
+  titleAccessory,
   trigger,
   children,
   actions,
@@ -46,10 +47,13 @@ export function Modal({
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!focusTitle || open === false) return;
-    if ((size === 'rationale' || size === 'ballot') && bodyRef.current)
-      bodyRef.current.scrollTop = 0;
     const heading = titleRef.current;
-    const dialog = heading?.closest('[role="dialog"]');
+    const dialog = heading?.closest<HTMLElement>('[role="dialog"]');
+    if (size === 'rationale' || size === 'ballot') {
+      if (bodyRef.current) bodyRef.current.scrollTop = 0;
+      // Short viewports scroll the dialog rather than its body.
+      if (dialog) dialog.scrollTop = 0;
+    }
     if (
       heading &&
       dialog &&
@@ -73,6 +77,8 @@ export function Modal({
         initialFocus={focusTitle ? () => titleRef.current : undefined}
         className={cx(
           'border-border-subtle bg-surface-raised text-text-primary fixed grid grid-rows-[auto_minmax(0,1fr)_auto] border',
+          // On short viewports, the header and actions must not squeeze the body scrollport.
+          '[@media(max-height:30rem)]:block [@media(max-height:30rem)]:scroll-py-2 [@media(max-height:30rem)]:overflow-y-auto [@media(max-height:30rem)]:overscroll-contain',
           size === 'ballot'
             ? 'h-fit max-h-[85dvh]'
             : 'rounded-large inset-0 m-auto h-fit max-h-[calc(100dvh-24px)]',
@@ -84,18 +90,36 @@ export function Modal({
         )}
       >
         <div className="flex items-start justify-between gap-4 ps-6 pe-3 pt-3">
-          <DialogTitle
-            ref={titleRef}
-            tabIndex={focusTitle ? -1 : undefined}
-            className={cx(
-              size === 'rationale'
-                ? 'type-title-lg outline-none'
-                : 'type-title-sm',
-              'pt-3',
-            )}
-          >
-            {title}
-          </DialogTitle>
+          {titleAccessory ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <DialogTitle
+                ref={titleRef}
+                tabIndex={focusTitle ? -1 : undefined}
+                className={cx(
+                  size === 'rationale'
+                    ? 'type-title-lg outline-none'
+                    : 'type-title-sm',
+                  'pt-3',
+                )}
+              >
+                {title}
+              </DialogTitle>
+              <div className="pt-3">{titleAccessory}</div>
+            </div>
+          ) : (
+            <DialogTitle
+              ref={titleRef}
+              tabIndex={focusTitle ? -1 : undefined}
+              className={cx(
+                size === 'rationale'
+                  ? 'type-title-lg outline-none'
+                  : 'type-title-sm',
+                'pt-3',
+              )}
+            >
+              {title}
+            </DialogTitle>
+          )}
           {!hideCloseButton && (
             <DialogClose render={<IconButton icon="x" label={t('close')} />} />
           )}
@@ -104,7 +128,7 @@ export function Modal({
           ref={bodyRef}
           tabIndex={size === 'rationale' ? 0 : undefined}
           className={cx(
-            'type-body-small min-w-0 overflow-y-auto overscroll-contain px-6 pt-3',
+            'type-body-small min-w-0 overflow-y-auto overscroll-contain px-6 pt-3 [@media(max-height:30rem)]:overflow-visible',
             size === 'rationale' &&
               'ui-focus:outline-2 ui-focus:outline-offset-[-2px] ui-focus:outline-focus-ring',
           )}

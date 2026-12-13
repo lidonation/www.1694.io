@@ -7,7 +7,12 @@ workflow:
   auto_cancel:
     on_new_commit: none
   rules:
-    # Protect canonical refs, including merge requests originating from main.
+    # Release back-merges carry already-tested main commits; do not rebuild them.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "main" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev" && $CI_COMMIT_MESSAGE =~ /^chore\(release\): merge v[^ ]+ back into dev/'
+      when: never
+    # Protect canonical refs, including other merge requests originating from main.
     - if: '$CI_COMMIT_TAG || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == $CI_DEFAULT_BRANCH'
       when: always
     # Explicitly requested runs must finish even on a non-default branch.
@@ -59,7 +64,7 @@ cache:
     - ./node_modules
 
 services:
-  - name: docker:27.5.1-dind
+  - name: docker:29.9.2-dind@sha256:9e79b879b177fbd72c34376a3dd3d91747da5db49e1f560f76aea59561471977
     alias: docker
     command: ["--tls=false"]
 
@@ -85,7 +90,7 @@ services:
 
 build_frontend:
   stage: build
-  image: docker:27.5.1-cli
+  image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   # The global ./node_modules cache does not exist here and only failed to extract.
   cache: []
@@ -132,7 +137,7 @@ build_frontend:
 # Compile the same credential-free images for preview and production.
 build_backend:
   stage: build
-  image: docker:27.5.1-cli
+  image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   script:
     - |
@@ -153,7 +158,7 @@ build_backend:
 
 build_queue_backend:
   stage: build
-  image: docker:27.5.1-cli
+  image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
   retry: 1
   script:
     - |
@@ -220,6 +225,10 @@ app-preview:
         --namespace="$KUBE_NAMESPACE" \
         --set image.tag=$CI_APPLICATION_TAG \
         --set-string claimMail.mode="$claim_mail_mode" \
+        --set analytics.previewDelegationStakeEnabled="${PREVIEW_DELEGATION_STAKE_ENABLED:-false}" \
+        --set backend.govtoolBudgetArchiveEnabled=true \
+        --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
+        --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
@@ -289,6 +298,8 @@ production:
         --set image.repository=$CI_APPLICATION_REPOSITORY/www.1694.io \
         --set image.tag=$CI_APPLICATION_TAG \
         --set-string claimMail.mode=live \
+        --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
+        --set backend.votingCenterSurveyPublishEnabled="${VOTING_CENTER_SURVEY_PUBLISH_ENABLED:-false}" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=2 \
         --set queue.replicaCount=2 \
@@ -332,6 +343,7 @@ test_deploy_config:
     - sh ci/tests/chart-cardano-api.test.sh
     - sh ci/tests/chart-claim-mail.test.sh
     - sh ci/tests/chart-voting-center-wallet.test.sh
+    - sh ci/tests/chart-govtool-archive.test.sh
     - sh ci/tests/check-cardano-settings.test.sh
     - sh ci/tests/backup-exclusions.test.sh
     - sh ci/tests/ci-config-ipfs.test.sh
@@ -341,6 +353,31 @@ test_deploy_config:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
+
+# Tags, changelogs and versions each main release, then back-merges into dev
+# (docs/specs/semver-release.md). One-time setup (maintainer): a project access
+# token with Maintainer role and api + write_repository scopes, saved as the
+# masked, protected CI/CD variable GITLAB_TOKEN.
+release:
+  stage: build
+  interruptible: false
+  needs: []
+  dependencies: []
+  image: node:26.13.1-bookworm
+  services: []
+  cache: {}
+  variables:
+    GIT_DEPTH: "0"
+  before_script: []
+  script:
+    - test -n "${GITLAB_TOKEN:-}" || { echo "GITLAB_TOKEN is not set (see the release job comment)"; exit 1; }
+    - npm install -g pnpm@12.21.0
+    - pnpm --dir ci/release install --frozen-lockfile
+    - ci/release/node_modules/.bin/semantic-release
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /^chore\(release\): /'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
 
 # Maps the canonical branches to the public GitHub copy so the open-source
 # listing (e.g. cardano.org) always points at fresh code. GitHub is a
@@ -456,6 +493,7 @@ test_shared_gateway:
     - python3 ci/tests/chart-availability.test.py
     - python3 ci/tests/migration-gate.test.py
     - python3 ci/tests/acme-enrollment.test.py
+    - python3 ci/tests/release.test.py
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

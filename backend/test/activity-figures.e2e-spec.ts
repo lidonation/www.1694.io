@@ -17,6 +17,7 @@ import { DataSource } from 'typeorm';
 import request from 'supertest';
 import {
   fakeActivity,
+  seededDelegations,
   seededDrepVotes,
   seededGateway,
 } from './gateway-actions.fake';
@@ -30,7 +31,6 @@ import {
 } from '../src/activity/activity.schemas';
 import { encodeActivityCursor } from '../src/activity/activity.cursor';
 import type { BlockfrostService } from '../src/blockfrost/blockfrost.service';
-import { DrepTimelineEvent } from '../src/entities/governance/drep-timeline-event.entity';
 import { ACTIVITY_CACHE_MS } from '../src/activity/activity.types';
 import { MAINNET_CALENDAR } from '../src/common/epoch-calendar';
 import { createValidationTestApp } from './helpers/validation-test-app';
@@ -50,7 +50,8 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     sourceUpdatedAt: '2026-11-25T12:00:00.000Z',
     // Every vote cast in the epoch, as the gateway counts them: drep1's replaced vote included.
     votes: { total: 13, yes: null, no: null, abstain: null },
-    delegations: { count: 20, dreps: 2, lovelace: '9007206254741012' },
+    // The gateway counts delegations; their DReps and stake are not served yet.
+    delegations: { count: 20, dreps: null, lovelace: null },
     notes: { count: 4, dreps: 4 },
   };
   beforeAll(async () => {
@@ -61,7 +62,6 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     db = await new DataSource({
       type: 'postgres',
       url: process.env.ACTIVITY_TEST_DATABASE_URL,
-      entities: [DrepTimelineEvent],
       extra: { max: 1 },
     }).initialize();
     await db.query(`
@@ -110,7 +110,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
       {
         getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
       } as unknown as BlockfrostService,
-      fakeActivity(seededDrepVotes(db, anchor)),
+      fakeActivity(seededDrepVotes(db, anchor), seededDelegations(db, anchor)),
       seededGateway(db),
     );
     app = await createValidationTestApp(ActivityController, [
@@ -125,7 +125,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     await db?.destroy();
   });
 
-  it('counts every vote cast, every small delegation, exact lovelace and only public notes', async () => {
+  it('counts every vote cast, every delegation and only public notes', async () => {
     const response = await http()
       .get('/misc/activity/figures')
       .expect(200)
@@ -199,16 +199,12 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
     ).toBeGreaterThan(0);
     expect(await service.getFigures()).toEqual(expected);
   });
-  it('counts delegation entries with missing or malformed amounts without inventing stake', async () => {
+  it('counts every delegation entry from the gateway without inventing stake', async () => {
     await db.query(
       `INSERT INTO drep_timeline_event VALUES (23,'delegation','2026-11-25T11:00:00Z',650,'drep1','stake1','{}'),(24,'delegation','2026-11-25T11:00:00Z',650,'drep1','stake2','{"total_stake":"bad"}')`,
     );
     expect(await service.getFigures()).toMatchObject({
-      delegations: {
-        count: 22,
-        dreps: 2,
-        lovelace: expected.delegations.lovelace,
-      },
+      delegations: { count: 22, dreps: null, lovelace: null },
     });
   });
   it('coalesces reads, protects cached data, and expires with the first page', async () => {
@@ -253,7 +249,7 @@ describe('Pulse epoch figures over PostgreSQL and HTTP', () => {
       epoch: 651,
       sourceUpdatedAt: null,
       votes: { total: 0, yes: null, no: null, abstain: null },
-      delegations: { count: 0, dreps: 0, lovelace: '0' },
+      delegations: { count: 0, dreps: null, lovelace: null },
       notes: { count: 0, dreps: 0 },
     });
     const cursor = encodeActivityCursor(

@@ -27,6 +27,29 @@ test('validates detail data anonymously in one uncached read', async () => {
     redirect: 'error',
   });
 });
+test('accepts a usable action record when its tally is unavailable', async () => {
+  stub({
+    ...fixture.record,
+    votes: {
+      tallyState: 'unavailable',
+      tallies: [],
+      votingBodies: [],
+      cast: [],
+      evaluationEpoch: null,
+      bootstrapPhase: null,
+      securityRelevant: null,
+    },
+  });
+  expect(await getGovernanceActionDetail(fixture.record.id)).toMatchObject({
+    kind: 'ok',
+    data: {
+      id: fixture.record.id,
+      title: fixture.record.title,
+      votes: { tallyState: 'unavailable' },
+    },
+  });
+});
+
 test('distinguishes not-found, offline and malformed records', async () => {
   stub({}, 404);
   expect(await getGovernanceActionDetail(fixture.record.id)).toEqual({

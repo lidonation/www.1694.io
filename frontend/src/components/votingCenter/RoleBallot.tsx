@@ -1,38 +1,60 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
+import { z } from 'zod';
 import type { GovernanceSession } from '@/auth/governanceSession';
-import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { Link } from '@/components/ui/Link';
+import { Modal } from '@/components/ui/Modal';
+import { SelectButton } from '@/components/ui/SelectButton';
 import { useAdaFormatter } from '@/components/formatting/Values';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
   walletFeeChoice,
   errorCode,
-  type FeeChoice,
   type FeeFallback,
   type FeeSelection,
 } from '@/lib/cardano/votingCenterFees';
+import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
 import { browserWallets } from '@/lib/cardano/browserWallets';
 import type { CardanoApiWallet, CardanoBrowserWallet } from '@/models/wallet';
-import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
-import { Link } from '@/components/ui/Link';
-import { SelectButton } from '@/components/ui/SelectButton';
-import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { lovelaceAsAda } from '@/lib/votingCenter';
 import axios from '@/services/axiosInstance';
-import { choice, type Choice } from '@/services/requests/votingCenter';
+import { choice } from '@/services/requests/votingCenter';
+import {
+  readBallot,
+  type BallotRole,
+} from '@/services/requests/votingCenterBallot';
+import {
+  planRoleBallot,
+  roleBallotInput,
+} from '@/services/requests/roleVotePlan';
 import { RoleSigning } from './RoleSigning';
+import { BallotTransaction } from './BallotTransaction';
+import { VotingCenterCrumbs } from './DrepQueue';
+import { useBallot } from './useBallot';
 import type {
   SigningActions,
   SigningLoad,
   SigningTransaction,
 } from './roleSigning.types';
 import { votingCenterKey } from './useVotingCenter';
+import './ballot.css';
 
 const base = '/voting-center/role-votes';
+const recoverableBatches = z.object({
+  batches: z.array(
+    z.object({
+      batchId: z.uuid(),
+      transactionCount: z.number().int().positive(),
+    }),
+  ),
+});
 type Item = {
   action: string;
   type: string;
@@ -40,17 +62,6 @@ type Item = {
   expiryEpoch: number;
 };
 type Batch = { batchId: string; transactions: SigningTransaction[] };
-type Plan = {
-  payerAddress?: string;
-  fee: FeeChoice;
-  groups: {
-    votes: {
-      action: string;
-      survey?: { txHash: string; index: number; source: string } | null;
-    }[];
-    feeLovelace: string;
-  }[];
-};
 
 type Sponsorship = { used: number; limit: number; available: boolean };
 
@@ -102,9 +113,9 @@ export function RoleBallot({
   const t = useTranslations('votingCenter');
   const r = useTranslations('votingCenter.roleAccess');
   const s = useTranslations('votingCenter.roleSigning');
-  const feeText = useTranslations('votingCenter.rolePayment');
   const ada = useAdaFormatter();
-  const [selection, setSelection] = useState<FeeSelection>({
+  const feeText = useTranslations('votingCenter.rolePayment');
+  const [feeSelection, setFeeSelection] = useState<FeeSelection>({
     mode: 'sponsored',
   });
   const [feeFallback, setFeeFallback] = useState<FeeFallback>();
@@ -112,15 +123,25 @@ export function RoleBallot({
   const [wallets, setWallets] = useState<CardanoBrowserWallet[]>();
   const [walletError, setWalletError] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  const [walletVersion, setWalletVersion] = useState(0);
+  const role = session.role as BallotRole;
+  const ballot = useBallot(session.credential, role);
+  const votes = ballot.entries.filter((entry) => entry.inBallot);
+  const input = roleBallotInput(session.credential, ballot.entries);
   const storageKey = `1694:role-batch:${session.role}:${session.credential}`;
-  const [picked, setPicked] = useState<Record<string, Choice>>({});
-  const [plan, setPlan] = useState<Plan>();
-  const [batchId, setBatchId] = useState<string>();
+  const [selection, setSelection] = useState<{
+    id: string;
+    reopened: boolean;
+  }>();
+  const batchId = selection?.id;
   const lock = useSigningLock(
     batchId ? `1694:role-sign:${batchId}` : undefined,
   );
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
+  const [problem, setProblem] = useState<'failed' | 'changed'>();
+  const [open, setOpen] = useState(false);
+  const dock = useRef<HTMLDivElement>(null);
   const queryKey = votingCenterKey(session.credential, session.role);
   const sponsorship = useQuery({
     queryKey: [...queryKey, 'sponsorship'],
@@ -128,7 +149,7 @@ export function RoleBallot({
       (await axios.get<Sponsorship>(`${base}/sponsorship`)).data,
   });
   const fallback = feeFallback ?? sponsorshipFallback(sponsorship.data);
-  const mode = fallback && wallet ? 'self-pay' : selection.mode;
+  const mode = fallback && wallet ? 'self-pay' : feeSelection.mode;
   const connectPaymentWallet = () => {
     setWalletError(false);
     setWallets(browserWallets().map(([, extension]) => extension));
@@ -138,6 +159,7 @@ export function RoleBallot({
     setWalletError(false);
     try {
       setWallet(await extension.enable());
+      setWalletVersion((version) => version + 1);
       setWallets(undefined);
     } catch {
       setWalletError(true);
@@ -165,6 +187,7 @@ export function RoleBallot({
     queryKey: [...queryKey, 'queue'],
     queryFn: async () =>
       (await axios.get<{ actions: Item[] }>(`${base}/queue`)).data.actions,
+    retry: false,
   });
   const eligibility = useQuery({
     queryKey: [...queryKey, 'eligible', actionRef],
@@ -175,9 +198,37 @@ export function RoleBallot({
           `${base}/actions/${encodeURIComponent(actionRef!)}/eligibility`,
         )
       ).data.eligible,
+    retry: false,
   });
+  const plan = useQuery({
+    queryKey: [...queryKey, 'plan', input, feeSelection, mode, walletVersion],
+    queryFn: async ({ signal }) => {
+      const fee = await walletFeeChoice(wallet, { ...feeSelection, mode });
+      const result = await planRoleBallot({ ...input, fee }, signal);
+      return { ...result, fee };
+    },
+    enabled:
+      !(mode === 'self-pay' && !wallet) &&
+      !ballot.isError &&
+      !ballot.isPending &&
+      !ballot.saving &&
+      votes.length > 0 &&
+      !batchId,
+    retry: false,
+    staleTime: 10_000,
+  });
+  useEffect(() => {
+    const code = errorCode(plan.error);
+    if (
+      mode === 'sponsored' &&
+      (code === 'sponsorship_limit_reached' ||
+        code === 'sponsorship_unavailable')
+    )
+      setFeeFallback(code);
+  }, [plan.error, mode]);
   const saved = useQuery({
     queryKey: [...queryKey, 'saved-batch'],
+    enabled: role === 'drep',
     queryFn: () => {
       try {
         return localStorage.getItem(storageKey);
@@ -185,6 +236,15 @@ export function RoleBallot({
         return null;
       }
     },
+  });
+  const recovery = useQuery({
+    queryKey: [...queryKey, 'recoverable-batches'],
+    enabled: role !== 'drep' && !batchId,
+    queryFn: async ({ signal }) => {
+      const { data } = await axios.get(`${base}/batches`, { signal });
+      return recoverableBatches.parse(data).batches;
+    },
+    retry: false,
   });
   const batch = useQuery({
     queryKey: [...queryKey, 'batch', batchId],
@@ -197,15 +257,25 @@ export function RoleBallot({
       )
         ? 10_000
         : false,
+    retry: false,
   });
-  const input = {
-    credential: session.credential,
-    votes: Object.entries(picked).map(([action, value]) => ({
-      action,
-      choice: value,
-      rationale: null,
-    })),
-  };
+  useEffect(() => {
+    const element = dock.current;
+    if (!element || !votes.length || batchId) return;
+    const page = element.closest<HTMLElement>('[data-ballot-page]');
+    const measure = () =>
+      page?.style.setProperty(
+        '--ballot-dock-height',
+        `${element.getBoundingClientRect().height}px`,
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      page?.style.removeProperty('--ballot-dock-height');
+    };
+  }, [votes.length, batchId]);
   const actions: SigningActions = {
     connectPaymentWallet,
     signPayment: wallet
@@ -236,53 +306,74 @@ export function RoleBallot({
         throw new Error('send_unconfirmed');
     },
   };
+  function reopen(id: string) {
+    if (!inFlight.current) setSelection({ id, reopened: true });
+  }
   async function prepare() {
-    if (busy) return;
+    if (
+      inFlight.current ||
+      !plan.data ||
+      plan.isFetching ||
+      plan.isError ||
+      ballot.saving ||
+      ballot.saveError ||
+      ballot.isError ||
+      problem === 'changed'
+    )
+      return;
+    inFlight.current = true;
     setBusy(true);
-    setFailed(false);
+    setProblem(undefined);
     try {
-      if (!plan) {
-        const fee = await walletFeeChoice(wallet, { ...selection, mode });
-        const { data } = await axios.post<Omit<Plan, 'fee'>>(`${base}/plan`, {
-          ...input,
-          fee,
-        });
-        setPlan({ ...data, fee });
-      } else {
-        const { data } = await axios.post<Batch>(`${base}/build`, {
-          ...input,
-          fee: plan.fee,
-          votes: input.votes.map((vote) => ({
-            ...vote,
-            survey:
-              plan.groups
-                .flatMap(({ votes }) => votes)
-                .find(({ action }) => action === vote.action)?.survey ?? null,
-          })),
-          groups: plan.groups.map(({ votes }) =>
-            votes.map(({ action }) => action),
-          ),
-        });
+      const current = await readBallot(session.credential, undefined, role);
+      if (
+        JSON.stringify(roleBallotInput(session.credential, current.entries)) !==
+        JSON.stringify(input)
+      ) {
+        await ballot.refetch();
+        setProblem('changed');
+        return;
+      }
+      const { data } = await axios.post<Batch>(`${base}/build`, {
+        ...input,
+        fee: plan.data.fee,
+        votes: input.votes.map((vote) => ({
+          ...vote,
+          survey:
+            plan.data.groups
+              .flatMap((group) => group.votes)
+              .find((item) => item.action === vote.action)?.survey ?? null,
+        })),
+        groups: plan.data.groups.map((group) =>
+          group.votes.map((vote) => vote.action),
+        ),
+      });
+      if (role === 'drep') {
         try {
           localStorage.setItem(storageKey, data.batchId);
         } catch {
-          /* the current tab can still open the batch */
+          /* The open tab still retains the batch. */
         }
-        setBatchId(data.batchId);
         void saved.refetch();
       }
+      setSelection({ id: data.batchId, reopened: false });
+      setOpen(false);
     } catch (error) {
       const code = errorCode(error);
       if (
         mode === 'sponsored' &&
         (code === 'sponsorship_limit_reached' ||
           code === 'sponsorship_unavailable')
-      ) {
+      )
         setFeeFallback(code);
-        setPlan(undefined);
-      } else setFailed(true);
+      const changed = [
+        'vote_survey_changed',
+        'role_vote_plan_changed',
+      ].includes(String(errorCode(error)));
+      setProblem(changed ? 'changed' : 'failed');
     } finally {
       setBusy(false);
+      inFlight.current = false;
     }
   }
   if (batchId) {
@@ -297,7 +388,7 @@ export function RoleBallot({
           batch: {
             id: batchId,
             transactions: batch.data.transactions,
-            reopened: saved.data === batchId,
+            reopened: selection.reopened,
           },
         };
     }
@@ -307,14 +398,14 @@ export function RoleBallot({
           <Button
             variant="text"
             onClick={() => {
-              setBatchId(undefined);
-              setPlan(undefined);
+              setSelection(undefined);
+              setProblem(undefined);
             }}
           >
             {r('back')}
           </Button>
         </div>
-        {walletPicker && <div className="base_container">{walletPicker}</div>}
+        {walletPicker}
         <RoleSigning actions={actions} load={load} />
       </>
     );
@@ -322,150 +413,440 @@ export function RoleBallot({
   const rows = actionRef
     ? queue.data?.filter((item) => item.action === actionRef)
     : queue.data;
-  return (
-    <section className="base_container py-space-6 grid gap-4">
-      <h1 className="type-title-xl">{t('title')}</h1>
-      {actionRef && eligibility.data === false && (
-        <Alert kind="info" title={r('ineligible')}>
-          {r('ineligibleBody')}
-        </Alert>
-      )}
-      {(queue.isPending || (actionRef && eligibility.isPending)) && (
-        <p role="status">{t('loading')}</p>
-      )}
-      {(queue.isError || eligibility.isError || failed) && (
-        <Alert kind="danger" title={t('failed.title')}>
-          {t('failed.body')}
-        </Alert>
-      )}
-      {!rows?.length && queue.isSuccess && !actionRef && (
-        <p>{t('empty.title')}</p>
-      )}
-      {!actionRef && saved.data && (
-        <div>
-          <Button variant="secondary" onClick={() => setBatchId(saved.data!)}>
-            {s('reopened')}
-          </Button>
-        </div>
-      )}
-      <ul className="grid gap-3">
-        {(!actionRef || eligibility.data === true) &&
-          rows?.map((row) => {
-            const id = canonicalGovernanceActionId(row.action);
-            return (
-              <li
-                key={row.action}
-                className="border-border-subtle rounded-medium flex flex-wrap items-center justify-between gap-3 border p-3"
-              >
-                <div className="min-w-0 wrap-anywhere">
-                  {id && !actionRef ? (
-                    <Link href={`/voting-center/actions/${id}`}>
-                      {row.title ?? row.action}
-                    </Link>
-                  ) : (
-                    (row.title ?? row.action)
-                  )}
-                </div>
-                <SelectButton
-                  label={r('voteFor', { action: row.title ?? row.action })}
-                  value={picked[row.action] ?? 'none'}
-                  disabled={busy || Boolean(plan)}
-                  options={[
-                    { value: 'none', label: r('noChoice') },
-                    ...choice.options.map((value) => ({
-                      value,
-                      label: t(`choice.${value}`),
-                    })),
-                  ]}
-                  onValueChange={(value) => {
-                    setPicked((previous) => {
-                      const next = { ...previous };
-                      const option = choice.safeParse(value);
-                      if (option.success) next[row.action] = option.data;
-                      else delete next[row.action];
-                      return next;
-                    });
-                  }}
-                />
-              </li>
-            );
-          })}
-      </ul>
-      {Object.keys(picked).length > 0 && (
+  const groups = plan.data?.groups;
+  const titles = new Map(
+    queue.data?.map((item) => [item.action, item.title ?? item.action]),
+  );
+  const changing = busy || ballot.saving;
+  const canSign =
+    !connecting &&
+    !(mode === 'self-pay' && !wallet) &&
+    !changing &&
+    !ballot.saveError &&
+    !ballot.isError &&
+    !plan.isFetching &&
+    !plan.isError &&
+    Boolean(groups) &&
+    votes.length > 0;
+  const controls = (action: string) => {
+    const entry = votes.find((item) => item.action === action);
+    if (!entry) return null;
+    const reviewed = groups
+      ?.flatMap((group) => group.votes)
+      .find((item) => item.action === action);
+    const missingSurvey =
+      reviewed?.surveyStatus === 'opted_out'
+        ? 'roleBallot.surveyOptedOut'
+        : 'roleBallot.surveyUnavailable';
+    return (
+      <>
+        <Checkbox
+          label={t('batch.includeSurvey')}
+          checked={entry.includeSurvey}
+          disabled={changing}
+          onCheckedChange={(includeSurvey) =>
+            ballot.save({ action, value: { ...entry, includeSurvey } })
+          }
+        />
+        {reviewed && !plan.isFetching && (
+          <p className="type-caption text-text-secondary">
+            {reviewed.survey ? (
+              <>
+                {t('batch.surveyAnswer', {
+                  choice: t(`choice.${entry.choice}`),
+                  source: t(`batch.source.${reviewed.survey.source}`),
+                })}
+                <br />
+                {t('review.surveyId', {
+                  id: `${reviewed.survey.txHash}#${reviewed.survey.index}`,
+                })}
+              </>
+            ) : (
+              t(missingSurvey)
+            )}
+          </p>
+        )}
+        <Button
+          variant="text"
+          disabled={changing}
+          onClick={() => ballot.remove({ action, value: entry })}
+        >
+          {t('ballot.remove')}
+        </Button>
+      </>
+    );
+  };
+  const renderBody = () => {
+    if (ballot.isPending) return <p role="status">{t('ballot.loading')}</p>;
+    if (ballot.isError)
+      return (
         <>
-          <VotingFeeChoice
-            value={{ ...selection, mode }}
-            fallback={fallback}
-            disabled={busy || Boolean(plan)}
-            onChange={setSelection}
-            walletRequirement={
-              !wallet
-                ? {
-                    reason: feeText('walletRequired'),
-                    connect: (
-                      <Button
-                        variant="secondary"
-                        onClick={connectPaymentWallet}
-                      >
-                        {feeText('connect')}
-                      </Button>
-                    ),
-                  }
-                : undefined
-            }
+          <p role="alert">{t('ballot.loadFailed')}</p>
+          <Button variant="secondary" onClick={() => void ballot.refetch()}>
+            {t('failed.retry')}
+          </Button>
+        </>
+      );
+    if (!votes.length) return <p>{t('ballot.empty')}</p>;
+    return (
+      <>
+        <VotingFeeChoice
+          value={{ ...feeSelection, mode }}
+          fallback={fallback}
+          disabled={busy || connecting}
+          onChange={setFeeSelection}
+          walletRequirement={
+            !wallet
+              ? {
+                  reason: feeText('walletRequired'),
+                  connect: (
+                    <Button variant="secondary" onClick={connectPaymentWallet}>
+                      {feeText('connect')}
+                    </Button>
+                  ),
+                }
+              : undefined
+          }
+        />
+        {walletPicker}
+
+        {groups?.map((group, i) => (
+          <BallotTransaction
+            key={group.votes[0].action}
+            group={group}
+            index={i}
+            total={groups.length}
+            estimated={plan.isFetching}
+            titles={titles}
+            renderControls={controls}
           />
-          {walletPicker}
-          {sponsorship.data?.available && (
+        ))}
+        {!groups &&
+          votes.map((entry) => (
+            <div key={entry.action} className="grid gap-2">
+              <p>
+                {titles.get(entry.action) ?? entry.action} ·{' '}
+                {t(`choice.${entry.choice}`)}
+              </p>
+              {controls(entry.action)}
+            </div>
+          ))}
+        {plan.isFetching && <p role="status">{t('ballot.planning')}</p>}
+        {plan.isError && (
+          <>
+            <p role="alert">{t('ballot.planFailed')}</p>
+            <Button variant="secondary" onClick={() => void plan.refetch()}>
+              {t('failed.retry')}
+            </Button>
+          </>
+        )}
+        {groups && (
+          <>
             <p>
-              {feeText('sponsoredCount', {
-                next: sponsorship.data.used + 1,
-                limit: sponsorship.data.limit,
+              {t('ballot.summary', {
+                votes: votes.length,
+                transactions: groups.length,
               })}
             </p>
-          )}
-        </>
-      )}
-      {plan && (
-        <div className="grid gap-2">
-          {plan.groups.map((group, i) => (
-            <p key={group.votes[0].action}>
-              {t('ballot.transaction', {
-                index: i + 1,
-                total: plan.groups.length,
-              })}{' '}
-              · {group.votes.length}
-              {plan.fee.mode === 'self-pay' && plan.payerAddress && (
-                <span className="block wrap-anywhere">
-                  {feeText('estimate', {
-                    amount: ada(lovelaceAsAda(group.feeLovelace), 'list'),
-                    address: plan.payerAddress,
-                  })}
-                </span>
-              )}
+            <p>
+              {t('batch.fee', {
+                fee: ada(
+                  lovelaceAsAda(
+                    groups
+                      .reduce(
+                        (sum, group) => sum + BigInt(group.feeLovelace),
+                        BigInt(0),
+                      )
+                      .toString(),
+                  ),
+                  'list',
+                ),
+              })}
             </p>
-          ))}
-        </div>
-      )}
-      {Object.keys(picked).length > 0 && (
-        <div className="flex flex-wrap gap-2">
+          </>
+        )}
+        {mode === 'sponsored' && (
+          <p className="type-caption text-text-secondary">{t('ballot.fee')}</p>
+        )}
+        {mode === 'self-pay' && plan.data?.payerAddress && (
+          <p className="wrap-anywhere">
+            {feeText('estimate', {
+              amount: ada(
+                lovelaceAsAda(
+                  (groups ?? [])
+                    .reduce(
+                      (sum, group) => sum + BigInt(group.feeLovelace),
+                      BigInt(0),
+                    )
+                    .toString(),
+                ),
+                'list',
+              ),
+              address: plan.data.payerAddress,
+            })}
+          </p>
+        )}
+        {problem && <p role="alert">{t(`batch.problem.${problem}`)}</p>}
+        {problem === 'changed' ? (
+          <Button
+            disabled={changing || plan.isFetching}
+            onClick={() => {
+              void plan.refetch().then((result) => {
+                if (result.isSuccess) setProblem(undefined);
+              });
+            }}
+          >
+            {r('review')}
+          </Button>
+        ) : (
           <Button
             pending={busy}
-            disabled={connecting || (!wallet && Boolean(fallback))}
+            disabled={!canSign}
             onClick={() => void prepare()}
           >
-            {plan ? s('title') : r('review')}
+            {s('title')}
           </Button>
-          {plan && (
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => setPlan(undefined)}
+        )}
+      </>
+    );
+  };
+  const renderNotices = () =>
+    ballot.entries
+      .filter((entry) => entry.removedReason)
+      .map((entry) => (
+        <p role="status" key={entry.action}>
+          {t('ballot.left', {
+            action: titles.get(entry.action) ?? entry.action,
+            reason: t(`ballot.reason.${entry.removedReason!}`),
+          })}
+        </p>
+      ));
+  const saveError = ballot.saveError && (
+    <p role="alert">
+      {t('ballot.saveFailed')}{' '}
+      <Button variant="text" disabled={changing} onClick={ballot.retrySave}>
+        {t('failed.retry')}
+      </Button>
+    </p>
+  );
+  const content = (
+    <div className="grid min-w-0 gap-4 wrap-anywhere">
+      {renderBody()}
+      {renderNotices()}
+      {saveError}
+    </div>
+  );
+  return (
+    <section
+      className="base_container ballot-page py-space-6 grid gap-4"
+      data-ballot-page
+    >
+      <VotingCenterCrumbs />
+      <h1 className="type-title-xl">{t('title')}</h1>
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_432px]">
+        <div className="grid min-w-0 content-start gap-4">
+          {actionRef && eligibility.data === false && (
+            <Alert kind="info" title={r('ineligible')}>
+              {r('ineligibleBody')}
+            </Alert>
+          )}
+          {(queue.isPending || (actionRef && eligibility.isPending)) && (
+            <p role="status">{t('loading')}</p>
+          )}
+          {(queue.isError || eligibility.isError) && (
+            <>
+              <Alert kind="danger" title={t('failed.title')}>
+                {t('failed.body')}
+              </Alert>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  void queue.refetch();
+                  if (actionRef) void eligibility.refetch();
+                }}
+              >
+                {t('failed.retry')}
+              </Button>
+            </>
+          )}
+          {!rows?.length && queue.isSuccess && !actionRef && (
+            <p>{t('empty.title')}</p>
+          )}
+          {role === 'drep' && saved.data && (
+            <div>
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => {
+                  if (saved.data) reopen(saved.data);
+                }}
+              >
+                {s('reopened')}
+              </Button>
+            </div>
+          )}
+          {role !== 'drep' && recovery.isPending && (
+            <p role="status">{s('loading')}</p>
+          )}
+          {role !== 'drep' && recovery.isError && (
+            <Alert kind="warning" title={s('failed')}>
+              <Button variant="text" onClick={() => void recovery.refetch()}>
+                {s('retry')}
+              </Button>
+            </Alert>
+          )}
+          {role !== 'drep' &&
+            recovery.isSuccess &&
+            recovery.data.map((item, index) => (
+              <div key={item.batchId}>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => reopen(item.batchId)}
+                >
+                  {s('resumeBatch', {
+                    number: index + 1,
+                    count: item.transactionCount,
+                  })}
+                </Button>
+              </div>
+            ))}
+          <ul className="grid min-w-0 gap-3">
+            {(!actionRef || eligibility.data === true) &&
+              rows?.map((row) => {
+                const id = canonicalGovernanceActionId(row.action);
+                const entry = ballot.entries.find(
+                  (item) => item.action === row.action,
+                );
+                return (
+                  <li
+                    key={row.action}
+                    className="border-border-subtle rounded-medium flex min-w-0 flex-wrap items-center justify-between gap-3 border p-4"
+                  >
+                    <div className="min-w-0 flex-1 wrap-anywhere">
+                      {id && !actionRef ? (
+                        <Link href={`/voting-center/actions/${id}`}>
+                          {row.title ?? row.action}
+                        </Link>
+                      ) : (
+                        (row.title ?? row.action)
+                      )}
+                      <p className="type-caption text-text-secondary">
+                        {t('roleBallot.closesEpoch', {
+                          epoch: row.expiryEpoch,
+                        })}
+                      </p>
+                      {entry?.inBallot && (
+                        <p className="type-caption">{t('ballot.inBallot')}</p>
+                      )}
+                    </div>
+                    <SelectButton
+                      label={r('voteFor', { action: row.title ?? row.action })}
+                      value={entry?.choice ?? 'none'}
+                      disabled={changing || ballot.isPending || ballot.isError}
+                      options={[
+                        { value: 'none', label: r('noChoice') },
+                        ...choice.options.map((value) => ({
+                          value,
+                          label: t(`choice.${value}`),
+                        })),
+                      ]}
+                      onValueChange={(value) => {
+                        const option = choice.safeParse(value);
+                        if (option.success)
+                          ballot.save({
+                            action: row.action,
+                            value: {
+                              choice: option.data,
+                              rationale: entry?.rationale ?? null,
+                              includeSurvey: entry?.includeSurvey ?? true,
+                              inBallot: true,
+                            },
+                          });
+                        else if (entry)
+                          ballot.remove({ action: row.action, value: entry });
+                      }}
+                    />
+                    {entry && !entry.inBallot && (
+                      <Button
+                        variant="secondary"
+                        disabled={changing || ballot.isError}
+                        onClick={() =>
+                          ballot.save({
+                            action: row.action,
+                            value: { ...entry, inBallot: true },
+                          })
+                        }
+                      >
+                        {t('ballot.add')}
+                      </Button>
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+        <div
+          className={
+            !actionRef ? 'ballot-layout-queue' : 'ballot-layout-detail'
+          }
+        >
+          {!actionRef && (
+            <aside
+              aria-label={t('ballot.title')}
+              className="ballot-column border-border-subtle bg-surface-raised rounded-large flex-col gap-4 border p-5"
             >
-              {r('back')}
-            </Button>
+              <h2 className="type-title-md">{t('ballot.title')}</h2>
+              {content}
+            </aside>
+          )}
+          {(votes.length > 0 || open) && (
+            <div
+              className="ballot-dock border-border-subtle bg-surface-raised fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t p-4"
+              ref={dock}
+            >
+              <span className="type-body-strong">
+                {t('ballot.summary', {
+                  votes: votes.length,
+                  transactions: groups?.length ?? 0,
+                })}
+              </span>
+              <Modal
+                size="ballot"
+                focusTitle
+                title={t('ballot.title')}
+                open={open}
+                onOpenChange={setOpen}
+                trigger={
+                  <Button variant="secondary" aria-expanded={open}>
+                    {t('ballot.review')}
+                  </Button>
+                }
+              >
+                {content}
+              </Modal>
+            </div>
+          )}
+          {!votes.length && !open && (
+            <div className="ballot-empty-notices">
+              {renderNotices()}
+              {saveError}
+              {ballot.isPending && <p role="status">{t('ballot.loading')}</p>}
+              {ballot.isError ? (
+                <>
+                  <p role="alert">{t('ballot.loadFailed')}</p>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void ballot.refetch()}
+                  >
+                    {t('failed.retry')}
+                  </Button>
+                </>
+              ) : null}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

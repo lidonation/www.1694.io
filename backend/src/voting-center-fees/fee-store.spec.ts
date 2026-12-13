@@ -1,3 +1,4 @@
+import { PlatformInputLocks } from './platform-input-locks';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
@@ -27,6 +28,7 @@ const roleVotes = new RoleVoteSigning1796426200000();
 const store = new FeeStore(
   db,
   new VotingCenterNotices(db, new ConfigService()),
+  new PlatformInputLocks(),
 );
 const identity = { role: 'delegator' as const, credential: 'fixture' };
 const held = (txHash: string, feeInput: string) => ({
@@ -337,5 +339,123 @@ it.skipIf(!databaseUrl)(
       await store.beginSubmission(pool, hashes[0], 11, { id, hashes }),
     ).toBe('started');
     expect(await store.quota(pool)).toBe(0);
+  },
+);
+
+it.skipIf(!databaseUrl)(
+  'discovers only complete, unexpired sponsored batches within the exact voting identity',
+  async () => {
+    const pool = { role: 'spo' as const, credential: 'recovery-fixture' };
+    const committee = { ...pool, role: 'committee' as const };
+    const id = await store.replaceHeld(
+      pool,
+      [
+        held('recovery-1', 'recovery-input-1'),
+        held('recovery-2', 'recovery-input-2'),
+      ],
+      10,
+      'platform',
+    );
+    const committeeId = await store.replaceHeld(
+      committee,
+      [held('recovery-3', 'recovery-input-3')],
+      10,
+      'platform',
+    );
+    expect(await store.resumableRoleBatches(pool, 11)).toEqual([
+      { batchId: id, transactionCount: 2 },
+    ]);
+    expect(await store.resumableRoleBatches(committee, 11)).toEqual([
+      { batchId: committeeId, transactionCount: 1 },
+    ]);
+    expect(
+      await store.resumableRoleBatches({ ...pool, credential: 'other' }, 11),
+    ).toEqual([]);
+    expect(await store.resumableRoleBatches(pool, 5000)).toEqual([]);
+    await db.query(
+      'DELETE FROM voting_center_fee_transaction WHERE tx_hash = $1',
+      ['recovery-2'],
+    );
+    expect(await store.resumableRoleBatches(pool, 11)).toEqual([]);
+  },
+);
+
+it.skipIf(!databaseUrl).each([
+  { state: 'pending', discoverable: true },
+  { state: 'submitted', discoverable: true },
+  { state: 'confirmed', discoverable: false },
+  { state: 'rejected', discoverable: false },
+] as const)(
+  'reports a partially confirmed batch with a $state member only if it can still progress',
+  async ({ state, discoverable }) => {
+    const voter = {
+      role: 'committee' as const,
+      credential: `recovery-${state}`,
+    };
+    const first = `recovery-confirmed-${state}`;
+    const second = `recovery-other-${state}`;
+    const batchId = await store.replaceHeld(
+      voter,
+      [held(first, first), held(second, second)],
+      10,
+      'platform',
+    );
+    await db.query(
+      'UPDATE voting_center_fee_transaction SET state = $2 WHERE tx_hash = $1',
+      [first, 'confirmed'],
+    );
+    await db.query(
+      'UPDATE voting_center_fee_transaction SET state = $2 WHERE tx_hash = $1',
+      [second, state],
+    );
+    expect(await store.resumableRoleBatches(voter, 5000)).toEqual(
+      discoverable ? [{ batchId, transactionCount: 2 }] : [],
+    );
+  },
+);
+
+it.skipIf(!databaseUrl)(
+  'keeps the inputs of an in-flight survey batch out of sponsorship until its TTL',
+  async () => {
+    const locks = new PlatformInputLocks();
+    const guarded = new FeeStore(
+      db,
+      new VotingCenterNotices(db, new ConfigService()),
+      locks,
+    );
+    const voter = { role: 'delegator' as const, credential: 'survey-lock' };
+    const unavailable = { response: { code: 'sponsorship_unavailable' } };
+    locks.hold(['survey-input'], 100);
+    expect(await guarded.reserved(['survey-input', 'free-input'], 50)).toEqual(
+      new Set(['survey-input']),
+    );
+    expect(await guarded.reserved(['survey-input'], 101)).toEqual(new Set());
+    await expect(
+      guarded.replaceHeld(
+        { role: 'spo', credential: 'survey-pool' },
+        [held('survey-held', 'survey-input')],
+        50,
+        'platform',
+      ),
+    ).rejects.toMatchObject(unavailable);
+    await guarded.save(
+      voter,
+      {
+        txHash: 'survey-draft',
+        unsignedTx: 'fixture',
+        mode: 'sponsored',
+        feeLovelace: '190000',
+        walletSigners: [],
+        feeInputs: ['survey-input'],
+      },
+      1,
+      200,
+    );
+    await expect(
+      guarded.beginSubmission(voter, 'survey-draft', 50),
+    ).rejects.toMatchObject(unavailable);
+    expect(await guarded.beginSubmission(voter, 'survey-draft', 101)).toBe(
+      'started',
+    );
   },
 );

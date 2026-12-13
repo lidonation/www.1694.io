@@ -137,9 +137,9 @@ describe('About DReps reading page', () => {
                 'not.exist',
               );
             });
-          cy.contains('article a', messages.learn.aboutDreps.register)
-            .should('have.attr', 'href', 'https://gov.tools')
-            .and('have.attr', 'target', '_blank');
+          cy.contains('article a', messages.drepRegistration.title)
+            .should('have.attr', 'href', `/${locale}/dreps/register`)
+            .and('not.have.attr', 'target');
           assertReadingLayout(width);
           cy.contains('main nav', messages.learn.aboutDreps.contents).within(
             () => {

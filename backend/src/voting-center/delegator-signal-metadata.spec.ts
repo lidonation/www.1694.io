@@ -1,6 +1,7 @@
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { expect, test } from 'vitest';
 import {
+  cip179ResponseMetadata,
   publicSignalNote,
   publicSignalNoteAnchor,
   stakeholderResponseMetadata,
@@ -130,4 +131,20 @@ test('uses the same stake key in the response and transaction required signers',
     stakeKeyHash.to_hex(),
   ]);
   expect(tx.auxiliary_data()?.metadata()?.to_hex()).toBe(`a111820181${one}`);
+});
+
+test('admits committee script responses but not pool or stakeholder script roles', () => {
+  const voter = { scriptHash: C.ScriptHash.from_hex('ab'.repeat(28)) };
+  const metadata = cip179ResponseMetadata(2, voter, [signal]);
+  const response = metadata
+    .get(label)
+    .as_list()
+    .get(1)
+    .as_list()
+    .get(0)
+    .as_map();
+  expect(response.get_i32(2).as_int().as_i32()).toBe(2);
+  expect(response.get_i32(3).as_list().get(0).as_int().as_i32()).toBe(1);
+  for (const role of [1, 3] as const)
+    expect(() => cip179ResponseMetadata(role, voter, [signal])).toThrow();
 });

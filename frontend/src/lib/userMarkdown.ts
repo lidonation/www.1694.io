@@ -99,6 +99,7 @@ function restrictMarkdown(
     switch (node.type) {
       case 'text':
       case 'break':
+      case 'inlineCode':
         return node;
       case 'link':
         if (!httpsDestination(node.url)) return literal(node);
@@ -136,6 +137,10 @@ function restrictMarkdown(
       }
       case 'list':
         return { ...node, children: node.children.map(listItem) };
+      case 'blockquote':
+        return { ...node, children: node.children.map(block) };
+      case 'code':
+        return node;
       case 'table':
         return {
           ...node,
@@ -173,7 +178,7 @@ export function userMarkdownPlainText(
   uploads?: readonly UploadReceipt[],
 ): string {
   function inlineText(node: Inline): string {
-    if (node.type === 'text') return node.value;
+    if (node.type === 'text' || node.type === 'inlineCode') return node.value;
     if (node.type === 'image') return node.alt || '';
     if (node.type === 'break') return ' ';
     if ('children' in node) return node.children.map(inlineText).join('');
@@ -181,6 +186,9 @@ export function userMarkdownPlainText(
   }
 
   function blockText(node: Block): string {
+    if (node.type === 'code') return node.value;
+    if (node.type === 'blockquote')
+      return node.children.map(blockText).join(' ');
     if (node.type === 'paragraph' || node.type === 'heading') {
       return node.children.map(inlineText).join('');
     }

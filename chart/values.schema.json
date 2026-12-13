@@ -18,7 +18,8 @@
     "analytics": {
       "type": "object",
       "properties": {
-        "treasuryDRepTurnoutEnabled": { "type": "boolean" }
+        "treasuryDRepTurnoutEnabled": { "type": "boolean" },
+        "previewDelegationStakeEnabled": { "type": "boolean" }
       }
     },
     "claimMail": {
@@ -222,6 +223,7 @@
     "backend": {
       "type": "object",
       "properties": {
+        "govtoolBudgetArchiveEnabled": { "type": "boolean" },
         "votingCenterSurveyPublishEnabled": { "type": "boolean" },
         "votingCenterWalletSecret": {
           "type": "string",

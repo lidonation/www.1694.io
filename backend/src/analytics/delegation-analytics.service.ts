@@ -1,4 +1,5 @@
 import {
+  Inject,
   Injectable,
   Logger,
   ServiceUnavailableException,
@@ -6,6 +7,7 @@ import {
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { cachedChainEpoch } from '../governance/profile-metrics';
 import { analyticsPeriod } from './analytics-period';
+import { GatewayDelegationStake } from './gateway-delegation-stake';
 import { DRepAnalyticsService } from './drep-analytics.service';
 import {
   DELEGATION_SIZE_BANDS,
@@ -55,9 +57,11 @@ export class DelegationAnalyticsService {
   constructor(
     private readonly chain: BlockfrostService,
     private readonly dreps: DRepAnalyticsService,
+    @Inject(GatewayDelegationStake)
+    private readonly stake: GatewayDelegationStake,
   ) {}
 
-  /** Reads no synced delegation tables; only the delegator count series remains. */
+  /** Reads gateway-backed series without querying synced delegation tables. */
   async getDelegation(
     from?: number,
     to?: number,
@@ -68,6 +72,15 @@ export class DelegationAnalyticsService {
         'The current chain epoch is unavailable.',
       );
     const period = analyticsPeriod(from, to, chainEpoch);
+    // Started early to overlap the delegator read; a rejection must not go unobserved.
+    const stakedAda = this.stake
+      .read(period, chainEpoch)
+      .catch((error: unknown): null => {
+        this.logger.warn(
+          `Delegation analytics source unavailable: staked ADA (${error instanceof Error ? error.message : 'unknown error'})`,
+        );
+        return null;
+      });
     let delegators: DelegationAnalytics['delegators'] | null = null;
     try {
       delegators = (await this.dreps.getDReps(period.from, period.to))
@@ -82,7 +95,7 @@ export class DelegationAnalyticsService {
       period,
       chainEpoch,
       sizeBands: DELEGATION_SIZE_BANDS,
-      stakedAda: unavailable('stakedAda'),
+      stakedAda: (await stakedAda) ?? unavailable('stakedAda'),
       changes: unavailable('changes'),
       delegators: delegators ?? {
         source: 'DRep delegator reconciliation',

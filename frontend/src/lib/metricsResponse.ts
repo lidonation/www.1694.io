@@ -8,6 +8,11 @@ export const metricsResponse = z.object({
   totalRegisteredDReps: count,
   totalActiveDReps: count,
   totalLiveStake: amount.nullable(),
+  totalLiveStakeAsOf: z.iso.datetime({ offset: true }).optional(),
+  totalLiveStakeAlwaysAbstainSnapshot: z
+    .object({ lovelace: z.string().regex(/^\d+$/), epoch: count })
+    .nullable()
+    .optional(),
   totalVotingPower: amount,
   totalRegisteredStakeAddresses: count,
   totalProposals: count.optional(),
@@ -30,6 +35,7 @@ export const metricsResponse = z.object({
   epoch: epoch.optional(),
   chainEpoch: epoch.optional(),
   updatedAt: z.string().nullable().optional(),
+  gatewayStale: z.boolean().optional(),
   votingPowerConcentration: z
     .object({
       top10: amount,

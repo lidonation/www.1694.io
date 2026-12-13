@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
 import { DataSource } from 'typeorm';
 import { VotingCenterNotices } from '../notifications/voting-center-notices';
+import { PlatformInputLocks } from './platform-input-locks';
 import {
   feeError,
   RESERVING_FEE_INPUTS,
@@ -39,6 +40,7 @@ export class FeeStore {
   constructor(
     private readonly db: DataSource,
     private readonly notices: VotingCenterNotices,
+    private readonly locks: PlatformInputLocks,
   ) {}
 
   async quota(identity: GovernanceIdentity): Promise<number> {
@@ -63,11 +65,19 @@ export class FeeStore {
       SELECT fee_inputs FROM voting_center_fee_transaction
       WHERE ${RESERVING_FEE_INPUTS} AND expires_slot > $1 AND fee_inputs && $2::text[]
         AND NOT (state = 'draft' AND role IS NOT DISTINCT FROM $3::text AND credential IS NOT DISTINCT FROM $4::text)
-      UNION ALL SELECT fee_inputs FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[]
     `,
       [slot, inputs, replacing?.role ?? null, replacing?.credential ?? null],
     );
-    return new Set(rows.flatMap((row) => row.fee_inputs));
+    const busy = this.locks.busy(slot);
+    return new Set([
+      ...rows.flatMap((row) => row.fee_inputs),
+      ...inputs.filter((input) => busy.has(input)),
+    ]);
+  }
+
+  private heldBySurveys(inputs: readonly string[], slot: number) {
+    const busy = this.locks.busy(slot);
+    return inputs.some((input) => busy.has(input));
   }
 
   private dropExpiredDrafts(slot: number) {
@@ -151,12 +161,12 @@ export class FeeStore {
         const conflicts: unknown[] = await manager.query(
           `
           SELECT 1 FROM voting_center_fee_transaction
-          WHERE ${RESERVING_FEE_INPUTS} AND expires_slot > $1 AND fee_inputs && $2::text[]
-          UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
+          WHERE ${RESERVING_FEE_INPUTS} AND expires_slot > $1 AND fee_inputs && $2::text[] LIMIT 1
         `,
           [slot, inputs],
         );
-        if (conflicts.length) return feeError('sponsorship_unavailable', 409);
+        if (conflicts.length || this.heldBySurveys(inputs, slot))
+          return feeError('sponsorship_unavailable', 409);
       }
       const batchId = randomUUID();
       for (const draft of drafts) {
@@ -235,6 +245,26 @@ export class FeeStore {
     );
   }
 
+  resumableRoleBatches(
+    identity: GovernanceIdentity,
+    slot: number,
+  ): Promise<{ batchId: string; transactionCount: number }[]> {
+    return this.db.query(
+      `SELECT role_batch_id AS "batchId", count(*)::int AS "transactionCount"
+         FROM voting_center_fee_transaction
+        WHERE role = $1 AND credential = $2 AND role_batch_id IS NOT NULL
+        GROUP BY role_batch_id
+       HAVING count(*) = min(role_batch_size)
+          AND bool_and(role_batch_size IS NOT NULL AND mode = 'sponsored' AND offline_signer IS NOT NULL)
+          AND min(role_batch_size) = max(role_batch_size)
+          AND bool_and(state <> 'rejected' AND (state <> 'draft' OR expires_slot > $3))
+          AND bool_or(state IN ('draft', 'pending', 'submitted'))
+        ORDER BY max(expires_slot) DESC, role_batch_id
+        LIMIT 20`,
+      [identity.role, identity.credential, slot],
+    );
+  }
+
   async roleBatch(
     identity: GovernanceIdentity,
     batchId: string,
@@ -310,12 +340,12 @@ export class FeeStore {
         const conflicts: unknown[] = await manager.query(
           `
           SELECT 1 FROM voting_center_fee_transaction
-          WHERE ${RESERVING_FEE_INPUTS} AND tx_hash <> $3 AND expires_slot > $1 AND fee_inputs && $2::text[]
-          UNION ALL SELECT 1 FROM voting_center_survey_batch WHERE expires_slot >= $1 AND fee_inputs && $2::text[] LIMIT 1
+          WHERE ${RESERVING_FEE_INPUTS} AND tx_hash <> $3 AND expires_slot > $1 AND fee_inputs && $2::text[] LIMIT 1
         `,
           [slot, row.fee_inputs, hash],
         );
-        if (conflicts.length) return feeError('sponsorship_unavailable', 409);
+        if (conflicts.length || this.heldBySurveys(row.fee_inputs, slot))
+          return feeError('sponsorship_unavailable', 409);
       }
       await manager.query(
         `UPDATE voting_center_fee_transaction SET state = 'pending' WHERE tx_hash = $1`,

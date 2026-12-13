@@ -334,6 +334,7 @@ describe.skipIf(!databaseUrl)(
         'claim-test',
         claim.id,
         expect.any(String),
+        'en',
       );
       const time: unknown = expect.any(String);
       const waiting = {

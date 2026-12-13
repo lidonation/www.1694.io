@@ -1,10 +1,18 @@
+import {
+  loadLiveStake,
+  networkLiveStake,
+} from '../governance/gateway-live-stake';
 import { getStandaloneDRepFigures } from 'src/governance/pinned-drep-directory';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { KoiosService } from 'src/koios/koios.service';
-import { BlockfrostBlockRes, Metrics, GovernanceTreasury } from 'src/common/types';
+import {
+  BlockfrostBlockRes,
+  Metrics,
+  GovernanceTreasury,
+} from 'src/common/types';
 
 import { BlockfrostUTXO, DbSyncUTXO, StandardizedUTXO } from './misc.types';
 import { catchError, firstValueFrom } from 'rxjs';
@@ -229,9 +237,11 @@ export class MiscellaneousService {
   }
 
   async getDirectoryMetrics() {
-    const pinned = await getStandaloneDRepFigures(this.blockfrostService);
-    // The gateway has no network live-stake read; voting power is the snapshot.
-    return { ...pinned, totalLiveStake: null };
+    const [pinned, live] = await Promise.all([
+      getStandaloneDRepFigures(this.blockfrostService),
+      loadLiveStake(this.blockfrostService),
+    ]);
+    return { ...pinned, ...networkLiveStake(live) };
   }
 
   getHomeMetrics(): Promise<Metrics> {
@@ -259,9 +269,10 @@ export class MiscellaneousService {
   }
 
   private async loadMetrics(): Promise<Metrics> {
-    const [figures, chainEpoch] = await Promise.all([
+    const [figures, chainEpoch, live] = await Promise.all([
       getStandaloneDRepFigures(this.blockfrostService),
       this.getMetricsChainEpoch(),
+      loadLiveStake(this.blockfrostService),
     ]);
     const [proposals, open, treasury] = await Promise.all([
       this.gatewayActions.browseProposals({
@@ -276,7 +287,7 @@ export class MiscellaneousService {
     ]);
     return {
       ...figures,
-      totalLiveStake: null,
+      ...networkLiveStake(live),
       totalProposals: proposals.total,
       liveProposals: open === null ? null : open.length,
       treasury,

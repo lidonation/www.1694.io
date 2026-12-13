@@ -10,7 +10,6 @@ import type { ProfileOwnershipState } from '@/hooks/profileOwnership.types';
 
 const m = vi.hoisted(() => ({
   id: '',
-  preparedTarget: '',
   state: 'owner-unclaimed' as ProfileOwnershipState,
   record: null as null | { view: string; retired: boolean; has_script: string },
   loading: false,
@@ -18,8 +17,7 @@ const m = vi.hoisted(() => ({
   error: null as null | { response: { status: number } },
   retry: vi.fn(),
   refetch: vi.fn(),
-  setUserInfo: vi.fn(),
-  openModal: vi.fn(),
+  requestSignIn: vi.fn(),
   replace: vi.fn(),
   push: vi.fn(),
   lookup: vi.fn(),
@@ -48,18 +46,8 @@ vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
     };
   },
 }));
-vi.mock('@/context/globalContext', () => ({
-  ModalType: { LOGIN: 'login', ACTION: 'action' },
-  useWallet: () => ({
-    user: {
-      dRepClaimInfo: {
-        dRepIDToClaimBech32: m.preparedTarget,
-        isCurrentOwnerOfDRepToClaim: true,
-      },
-    },
-    setUserInfo: m.setUserInfo,
-  }),
-  useModals: () => ({ openModal: m.openModal, closeModal: vi.fn() }),
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({ requestSignIn: m.requestSignIn }),
 }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
@@ -79,7 +67,6 @@ const script = bech32.encode(
 beforeEach(() => {
   vi.clearAllMocks();
   m.id = key;
-  m.preparedTarget = key;
   m.state = 'owner-unclaimed';
   m.record = { view: key, retired: false, has_script: 'false' };
   m.loading = false;
@@ -98,8 +85,7 @@ test.each([
   expect(screen.queryByRole('form')).not.toBeInTheDocument();
   expect(m.lookup).not.toHaveBeenCalled();
   expect(m.ownership).not.toHaveBeenCalled();
-  expect(m.setUserInfo).not.toHaveBeenCalled();
-  expect(m.openModal).not.toHaveBeenCalled();
+  expect(m.requestSignIn).not.toHaveBeenCalled();
 });
 
 test('recognizes a CIP-129 script header even with a drep prefix', async () => {
@@ -140,7 +126,7 @@ test.each([
   renderUi(<Page />);
   expect(screen.queryByRole('form')).not.toBeInTheDocument();
   expect(m.replace).not.toHaveBeenCalled();
-  expect(m.setUserInfo).not.toHaveBeenCalled();
+  expect(m.requestSignIn).not.toHaveBeenCalled();
   if (state !== 'loading' && state !== 'fetching') {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(m.refetch).toHaveBeenCalledOnce();
@@ -169,7 +155,7 @@ test.each(['retired', 'not-found'] as const)(
   },
 );
 
-test('a claimed registered owner prepares the exact target before opening Edit', async () => {
+test('a claimed registered owner goes to Edit for the exact target', async () => {
   m.state = 'owner-claimed';
   renderUi(<Page />);
   await waitFor(() =>
@@ -177,40 +163,23 @@ test('a claimed registered owner prepares the exact target before opening Edit',
       `/dreps/workflow/profile/update/step1?drep=${key}`,
     ),
   );
-  expect(m.setUserInfo).toHaveBeenCalledWith(
-    expect.objectContaining({
-      dRepClaimInfo: {
-        dRepIDToClaimBech32: key,
-        isCurrentOwnerOfDRepToClaim: true,
-      },
-    }),
-  );
   expect(screen.queryByRole('form')).not.toBeInTheDocument();
 });
 
-test('registration changing while this URL stays open revokes the legacy form', () => {
+test('the legacy route opens sign-in for the exact DRep instead of a claim form', () => {
   const view = renderUi(<Page />);
-  expect(screen.getByRole('form')).toBeInTheDocument();
+  const claim = screen.getByRole('button', { name: 'Claim profile' });
+  expect(m.requestSignIn).not.toHaveBeenCalled();
+  fireEvent.click(claim);
+  expect(m.requestSignIn).toHaveBeenCalledWith({ kind: 'claim', drepId: key });
+  expect(screen.queryByRole('form')).not.toBeInTheDocument();
   m.loading = true;
   view.rerender(
     <NextIntlClientProvider locale="en" messages={messages}>
       <Page />
     </NextIntlClientProvider>,
   );
-  expect(screen.queryByRole('form')).not.toBeInTheDocument();
-});
-
-test('does not mount the legacy editor against a previous context target', () => {
-  m.preparedTarget = 'previous-target';
-  const view = renderUi(<Page />);
-  expect(screen.queryByRole('form')).not.toBeInTheDocument();
-  m.preparedTarget = key;
-  view.rerender(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      <Page />
-    </NextIntlClientProvider>,
-  );
-  expect(screen.getByRole('form')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Claim profile' })).toBeNull();
 });
 
 test('the unavailable entry exposes named retry and back controls to an agent', () => {
@@ -238,16 +207,20 @@ test('a previously claimed retired DRep goes to Edit, not a new-claim registrati
   expect(screen.queryByRole('form')).not.toBeInTheDocument();
 });
 
-test('a background refresh of an admitted target keeps the form mounted', () => {
+test('a background refresh of an admitted target keeps the claim action available', () => {
   const view = renderUi(<Page />);
-  expect(screen.getByRole('form')).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Claim profile' }),
+  ).toBeInTheDocument();
   m.fetching = true;
   view.rerender(
     <NextIntlClientProvider locale="en" messages={messages}>
       <Page />
     </NextIntlClientProvider>,
   );
-  expect(screen.getByRole('form')).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Claim profile' }),
+  ).toBeInTheDocument();
   m.fetching = false;
   m.record!.retired = true;
   view.rerender(

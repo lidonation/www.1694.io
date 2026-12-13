@@ -4,9 +4,9 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { latestDrepNameSql } from '../voting-center/drep-queue.store';
+import { gatewayDrepNames } from '../drep/gateway-drep-names';
 import { CardanoSignerService } from './cardano-signer.service';
-import { committeeInForce } from '../governance/committee-gateway';
+import { committeeInForce, seatsHeldBy } from '../governance/committee-gateway';
 import { committeeHotKey, poolKey } from './role-credential';
 import { singleCookie } from './session-cookie';
 import {
@@ -132,10 +132,7 @@ export class GovernanceSessionService {
     if (!committee || !Array.isArray(committee.members))
       return refuse('chain_unavailable', 503);
     if (committee.no_confidence) return refuse('committee_no_confidence');
-    const seats = committee.members.filter((member) => {
-      const key = member.hot_id ? committeeHotKey(member.hot_id) : null;
-      return key && !key.script && key.hash === hot.hash;
-    });
+    const seats = seatsHeldBy(committee, hot);
     if (
       seats.some(
         (seat) =>
@@ -243,17 +240,9 @@ export class GovernanceSessionService {
     }
   }
 
+  /** The DRep's name from its on-chain metadata; gatewayDrepNames never throws. */
   private async drepName(drepId: string): Promise<string | null> {
-    try {
-      const [row]: { name: string | null }[] = await this.db.query(
-        `SELECT ${latestDrepNameSql('$1')} AS name`,
-        [[drepId, DRep.from_bech32(drepId).to_bech32(false)]],
-      );
-      return row?.name ?? null;
-    } catch (error) {
-      this.logger.warn(`DRep name unavailable: ${String(error)}`);
-      return null;
-    }
+    return (await gatewayDrepNames(this.chain, [drepId])).get(drepId) ?? null;
   }
 
   private async pool(id: string): Promise<SessionPool> {

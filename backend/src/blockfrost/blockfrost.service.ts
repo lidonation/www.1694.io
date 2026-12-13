@@ -215,6 +215,37 @@ export class BlockfrostService {
     );
   }
 
+  async readGatewayLiveStake(signal?: AbortSignal): Promise<unknown> {
+    const route = 'drep-live-stake';
+    const network = this.configService.get<string>('CARDANO_NETWORK');
+    if (network !== 'mainnet' && network !== 'preview')
+      throw new GatewayGovernanceUnavailable(route, null);
+    signal?.throwIfAborted();
+    await this.budget.acquire(this.budget.scope(), false);
+    signal?.throwIfAborted();
+    const response = await lastValueFrom(
+      this.httpService.get<unknown>(
+        new URL(`/api/v2/governance/${route}`, this.primaryConfig.url).href,
+        {
+          headers: { project_id: this.primaryConfig.projectId },
+          timeout: 1500,
+          signal,
+          maxRedirects: 0,
+          maxContentLength: 4 * 1024 * 1024,
+        },
+      ),
+    );
+    const data = response.data;
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('network' in data) ||
+      data.network !== network
+    )
+      throw new GatewayGovernanceUnavailable(route, 200);
+    return data;
+  }
+
   async getGatewayDrepVotingData(
     route: 'drep-voting-record' | 'drep-vote-anchor',
     query: string,
@@ -385,6 +416,15 @@ export class BlockfrostService {
     });
   }
 
+  async getNativeScript(scriptHash: string): Promise<unknown> {
+    if (!/^[0-9a-f]{56}$/.test(scriptHash))
+      throw new HttpException('Invalid script hash', 400);
+    return this.request<unknown>({
+      method: 'GET',
+      endpoint: `/scripts/${scriptHash}/json`,
+    });
+  }
+
   async getAddressesRelatedToStakeAddress(stakeAddress: string) {
     return this.request({
       method: 'GET',
@@ -452,6 +492,14 @@ export class BlockfrostService {
       method: 'GET',
       compatibility: 'item',
       endpoint: `/pools/${poolId}/metadata`,
+    });
+  }
+
+  async getDRepUpdates(drepId: string, page: number, count: number) {
+    return this.request<unknown>({
+      method: 'GET',
+      compatibility: 'list',
+      endpoint: `/governance/dreps/${encodeURIComponent(drepId)}/updates?page=${page}&count=${count}&order=desc`,
     });
   }
 

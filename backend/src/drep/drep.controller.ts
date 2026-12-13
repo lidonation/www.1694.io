@@ -147,6 +147,12 @@ export class DrepController {
     return this.drepService.verifyOwnership(voterId, drepId);
   }
 
+  @Get('registration/parameters')
+  @Header('Cache-Control', 'no-store')
+  getRegistrationParameters() {
+    return this.drepService.getRegistrationParameters();
+  }
+
   @Get('epochs/latest/parameters')
   getEpochParams() {
     return this.drepService.getEpochParams();
@@ -159,6 +165,15 @@ export class DrepController {
     { assetUrl }: { assetUrl: string },
   ) {
     return this.miscService.getMedia(res, assetUrl);
+  }
+
+  @Get(':voterId/retirement')
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  getRetirementDetails(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
+    return this.drepService.getRetirementDetails(voterId);
   }
 
   @Get(':voterId/voter')

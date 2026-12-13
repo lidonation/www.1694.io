@@ -92,9 +92,11 @@ const SHARING_REACH: Record<NoteSharing, number> = {
 
 export function NoteComposer({
   targetId,
+  siteProfileId,
   edit,
 }: {
   targetId: string;
+  siteProfileId?: number;
   edit?: EditableNote;
 }) {
   const wide = useWideLayout();
@@ -317,7 +319,10 @@ export function NoteComposer({
         edit
           ? postUpdateDRepNote(edit.id, pending.current.note as UpdateNoteInput)
           : mutation.mutateAsync({
-              note: pending.current.note as CreateNoteInput,
+              note: {
+                ...(pending.current.note as CreateNoteInput),
+                profile: targetId,
+              },
             }),
         NOTE_PUBLISH_TIMEOUT,
       );
@@ -416,7 +421,9 @@ export function NoteComposer({
         );
       const body = new FormData();
       body.append('attachment', file);
-      body.append('parentEntity', 'note');
+      body.append('parentEntity', edit || !siteProfileId ? 'note' : 'drep');
+      if (edit || siteProfileId)
+        body.append('parentId', String(edit ? edit.id : siteProfileId));
       const { data } = await axiosInstance.post<UploadReceipt>(
         '/attachments/add',
         body,

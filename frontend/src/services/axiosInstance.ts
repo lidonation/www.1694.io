@@ -16,6 +16,7 @@ function requiresSession(url = '', method = 'get') {
   return (
     path === '/auth/session' ||
     path === '/dreps/my-claimed-profiles' ||
+    /^\/dreps\/[^/]+\/retirement$/.test(path) ||
     /^\/notifications\//.test(path) ||
     (method !== 'get' &&
       (path === '/attachments/ipfs/add' ||

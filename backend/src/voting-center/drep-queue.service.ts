@@ -1,13 +1,11 @@
 import { bech32 } from 'bech32';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource, type EntityManager } from 'typeorm';
-import {
-  activeActions,
-  assignments,
-} from '../action-surveys/action-survey.store';
+import { assignments, isOpen } from '../action-surveys/action-survey.store';
 import { ActionSurveysService } from '../action-surveys/action-surveys.service';
 import type { SurveyAssignment } from '../action-surveys/action-surveys.contract';
+import { GatewaySurveys } from '../action-surveys/gateway-surveys';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayActions } from '../governance/gateway-actions';
 import { drepIdAliases } from '../governance/timeline-aliases';
 import {
@@ -20,15 +18,17 @@ import {
 import { chainStatus, tally } from './sentiment';
 import {
   actionFacts,
+  stakeholderAnswers,
+  surveyTitle,
+  type AnswerRow,
+} from './drep-queue.store';
+import {
   delegatedOf,
   drepSummary,
   drepVotes,
   latestTreasury,
-  stakeholderAnswers,
-  surveyTitle,
-  type AnswerRow,
   type VoteRow,
-} from './drep-queue.store';
+} from './drep-queue.chain';
 
 /** A chain position: slot, transaction index, then response index. */
 type Position = [bigint, number, number];
@@ -40,9 +40,11 @@ function before(a: Position, b: Position) {
 
 /** Where the vote sits on chain; null when either part is unknown. */
 function votePosition(vote: VoteRow | undefined): Position | null {
-  if (!vote || vote.slot === null || vote.tx_index === null) return null;
-  // -1 puts every answer in the vote's own transaction after the vote.
-  return [BigInt(vote.slot), vote.tx_index, -1];
+  if (!vote || vote.slot === null) return null;
+  // -1 puts every answer in the vote's own transaction after the vote. The
+  // gateway does not give the vote's transaction index, so an unknown one
+  // places the vote after every other answer in its block.
+  return [BigInt(vote.slot), vote.tx_index ?? Number.MAX_SAFE_INTEGER, -1];
 }
 
 function choiceOf(survey: SurveyAssignment, option: number): Choice | null {
@@ -52,10 +54,11 @@ function choiceOf(survey: SurveyAssignment, option: number): Choice | null {
 @Injectable()
 export class DrepQueueService {
   constructor(
-    private readonly db: DataSource,
     private readonly surveys: ActionSurveysService,
     private readonly signer: CardanoSignerService,
     private readonly gateway: GatewayActions,
+    private readonly chain: BlockfrostService,
+    private readonly gatewaySurveys: GatewaySurveys,
   ) {}
 
   /** CIP-19 reward address: header 0xe0 (key) or 0xf0 (script) with the network id, then the hash. */
@@ -74,19 +77,18 @@ export class DrepQueueService {
 
   /** Each action's survey answers from the DRep's current delegators, keyed by stake address. */
   private async delegatorAnswers(
-    db: EntityManager,
     aliases: string[],
     surveys: SurveyAssignment[],
   ) {
     const unique = [
       ...new Map(surveys.map((s) => [`${s.txHash}#${s.index}`, s])).values(),
     ];
-    const rows = await stakeholderAnswers(db, unique);
+    const rows = await stakeholderAnswers(this.gatewaySurveys, unique);
     const addressed = rows.map((row) => ({
       ...row,
       address: this.stakeAddress(row.credential_kind, row.credential_hash),
     }));
-    const delegated = await delegatedOf(db, aliases, [
+    const delegated = await delegatedOf(this.chain, aliases, [
       ...new Set(addressed.map((row) => row.address)),
     ]);
     const bySurvey = new Map<string, (AnswerRow & { address: string })[]>();
@@ -131,16 +133,10 @@ export class DrepQueueService {
     };
   }
 
-  private async read(
-    db: EntityManager,
-    credential: string,
-    epoch: number,
-    ref?: string,
-  ) {
+  private async read(credential: string, epoch: number, ref?: string) {
     const aliases = drepIdAliases(credential);
-    const actions = await activeActions(db, this.gateway, epoch, ref);
-    const picked = (await assignments(db, actions)).map((a) => a.stakeholder);
-    const ids = actions.map((action) => action.id);
+    const actions = await this.surveys.open(epoch, ref);
+    const picked = assignments(actions).map((a) => a.stakeholder);
     const [facts, votes, answers] = await Promise.all([
       actionFacts(
         this.gateway,
@@ -148,16 +144,19 @@ export class DrepQueueService {
         epoch,
         { withdrawals: ref !== undefined },
       ),
-      drepVotes(db, aliases, ids),
+      drepVotes(
+        this.chain,
+        credential,
+        actions.map((action) => action.ref),
+      ),
       this.delegatorAnswers(
-        db,
         aliases,
         picked.filter((survey): survey is SurveyAssignment => !!survey),
       ),
     ]);
     const rows = actions.map((action, i) => {
       const survey = picked[i] ?? null;
-      const vote = votes.get(action.id);
+      const vote = votes.get(action.ref);
       const fact = facts.get(action.ref);
       const { now, status } = this.signals(
         survey,
@@ -190,64 +189,66 @@ export class DrepQueueService {
         (a.row.submittedAt ?? '').localeCompare(b.row.submittedAt ?? '') ||
         a.row.action.localeCompare(b.row.action),
     );
-    return { aliases, rows };
+    return { rows };
   }
 
   async queue(credential: string): Promise<DrepQueue> {
     const epoch = await this.surveys.currentEpoch();
-    return this.db.transaction('REPEATABLE READ', async (db) => {
-      const { aliases, rows } = await this.read(db, credential, epoch);
-      const summary = await drepSummary(db, aliases);
-      return {
-        drep: {
-          id: credential,
-          name: summary?.name ?? null,
-          delegators: summary?.delegators ?? 0,
-          stakeLovelace: summary?.stake ?? '0',
-        },
-        epoch,
-        actions: rows.map(({ row }) => row),
-      };
-    });
+    const { rows } = await this.read(credential, epoch);
+    const summary = await drepSummary(this.chain, credential);
+    return {
+      drep: {
+        id: credential,
+        name: summary.name,
+        delegators: null,
+        stakeLovelace: summary.stake,
+      },
+      epoch,
+      actions: rows.map(({ row }) => row),
+    };
+  }
+
+  /** Write guard: the action is still open, without the review's survey, vote and treasury reads. */
+  async assertOpen(ref: string): Promise<void> {
+    const [epoch, found] = await Promise.all([
+      this.surveys.currentEpoch(),
+      this.gateway.findWithPoint(ref),
+    ]);
+    if (!found || !isOpen(found.action, epoch))
+      throw new NotFoundException('Action is not open for voting');
   }
 
   async review(credential: string, ref: string): Promise<ActionReview> {
     const epoch = await this.surveys.currentEpoch();
-    return this.db.transaction('REPEATABLE READ', async (db) => {
-      const {
-        rows: [found],
-      } = await this.read(db, credential, epoch, ref);
-      if (!found) throw new NotFoundException('Action is not open for voting');
-      const { row, survey, withdrawal } = found;
-      const definition =
-        survey && (await surveyTitle(db, survey.txHash, survey.index));
-      const treasury =
+    const {
+      rows: [found],
+    } = await this.read(credential, epoch, ref);
+    if (!found) throw new NotFoundException('Action is not open for voting');
+    const { row, survey, withdrawal } = found;
+    const definition =
+      survey &&
+      (await surveyTitle(this.gatewaySurveys, survey.txHash, survey.index));
+    const treasury =
+      withdrawal === null ? null : await latestTreasury(this.chain, epoch);
+    return {
+      ...row,
+      survey: survey
+        ? {
+            txHash: survey.txHash,
+            index: survey.index,
+            source: survey.source,
+            title: definition?.title ?? null,
+            endEpoch: definition?.end_epoch ?? row.expiryEpoch,
+          }
+        : null,
+      treasury:
         withdrawal === null
           ? null
-          : await latestTreasury(
-              db,
-              this.signer.configuredNetworkId() === 1 ? 'mainnet' : 'preview',
-            );
-      return {
-        ...row,
-        survey: survey
-          ? {
-              txHash: survey.txHash,
-              index: survey.index,
-              source: survey.source,
-              title: definition?.title ?? null,
-              endEpoch: definition?.end_epoch ?? row.expiryEpoch,
-            }
-          : null,
-        treasury:
-          withdrawal === null
-            ? null
-            : {
-                withdrawalLovelace: withdrawal,
-                treasuryLovelace: treasury?.treasury ?? null,
-                treasuryEpoch: treasury?.epoch ?? null,
-              },
-      };
-    });
+          : {
+              withdrawalLovelace: withdrawal,
+              treasuryLovelace: treasury?.treasury ?? null,
+              treasuryEpoch: treasury?.epoch ?? null,
+            },
+    };
   }
 }

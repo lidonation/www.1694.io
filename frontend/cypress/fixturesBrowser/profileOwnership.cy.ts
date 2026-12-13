@@ -18,7 +18,7 @@ function owner(claimed = true) {
   });
   cy.intercept(
     'GET',
-    '**/dreps/*/claimed-profiles',
+    '**/dreps/my-claimed-profiles',
     claimed ? [{ claimedDRepBech32: id }] : [],
   );
   cy.intercept('GET', '**/dreps/verify-ownership*', {
@@ -115,14 +115,12 @@ describe('Profile ownership (#307)', () => {
         cy.contains('You have an unpublished draft').should('not.exist');
       });
 
-  it('an unclaimed owner has only Claim, with the selected DRep in its destination', () => {
+  it('an unclaimed owner opens sign-in without leaving the profile', () => {
     owner(false);
     cy.visit(path);
-    cy.contains('a', 'Claim profile').should(
-      'have.attr',
-      'href',
-      `/en/dreps/workflow/profile/new?drep=${id}`,
-    );
     cy.contains('a', 'Edit profile').should('not.exist');
+    cy.contains('button', 'Claim profile').click();
+    cy.get('[role="dialog"]').should('contain', 'Sign in to 1694.io');
+    cy.location('pathname').should('eq', path);
   });
 });

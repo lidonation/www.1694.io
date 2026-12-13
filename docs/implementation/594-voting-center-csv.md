@@ -8,8 +8,8 @@ content. Visible notes can emit a bare IPFS anchor; hidden notes omit it.
 
 ## Remaining integration
 
-- **Your answers:** the record currently reads `cip179_*` tables through
-  `delegator-signals.ts`. The queue writer was retired in `fd8a5d05`. The record
+- **Your answers:** the record reads the gateway's `surveys/responses` route
+  through `delegator-signals.ts` ([gateway-action-surveys](../specs/gateway-action-surveys.md) R6). The queue writer was retired in `fd8a5d05`. The record
   view also collapses answers to one per action, so it cannot produce this file.
   The replacement needs a maintained viewer-scoped response history, including
   replaced answers, matched survey assignments and delegation at response time.

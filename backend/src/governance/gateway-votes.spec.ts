@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bech32 } from 'bech32';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -658,6 +660,50 @@ describe('action tallies from the Cardano gateway', () => {
     const f = setup([action(0)]);
     vi.spyOn(f.gateway, 'byIds').mockRejectedValue(new Error('503'));
     expect(await f.service.tallies([action(0).id])).toEqual(new Map());
+  });
+
+  it('reports a budget-exhausted tally only to callers opting in, without logging twice', async () => {
+    const [a, b] = [action(0), action(1)];
+    const route = `proposals/${TX}/0/tally`;
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
+    try {
+      const f = setup([a, b], [], {
+        tallies: (row) => {
+          if (row === a)
+            throw new GatewayGovernanceUnavailable(
+              route,
+              503,
+              'budget_exhausted',
+            );
+          return tally(row);
+        },
+      });
+      const result = await f.service.tallies([a.id, b.id, `${TX}#9`], {
+        includeUnavailable: true,
+      });
+      expect(result.get(a.id)).toBeNull();
+      expect(result.get(b.id)).toMatchObject({ tallyState: 'final' });
+      expect(result.has(`${TX}#9`)).toBe(false);
+      expect(await f.service.tallies([a.id])).toEqual(new Map());
+      expect(
+        warn.mock.calls.filter(([message]) =>
+          String(message).startsWith('Gateway tally unavailable'),
+        ),
+      ).toEqual([['Gateway tally unavailable (status 503: budget_exhausted)']]);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('marks valid IDs unavailable when the action batch fails for an opt-in caller', async () => {
+    const a = action(0);
+    const f = setup([a]);
+    vi.spyOn(f.gateway, 'byIds').mockRejectedValue(new Error('503'));
+    expect(
+      await f.service.tallies([a.id, 'nonsense'], { includeUnavailable: true }),
+    ).toEqual(new Map([[a.id, null]]));
   });
 
   it('leaves unknown actions out and loads known ones in one batch', async () => {

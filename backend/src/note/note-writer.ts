@@ -10,6 +10,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { lockNoteClaim } from './note-claim';
 import type { DataSource } from 'typeorm';
 import type { Signature } from '../entities/signatures.entity';
 import type { createNoteDto, UpdateNoteDto } from '../dto/createNoteDto';
@@ -64,12 +65,12 @@ export async function writeNote(
         throw new ForbiddenException(
           'Sign in with the owner of a claimed DRep profile.',
         );
-      const [claim] = await manager.query<
-        { drepId: number; drep_bech32: string }[]
-      >(
-        `SELECT s."drepId",s.drep_bech32 FROM signature s WHERE s.id=$1 AND s."stakeKey"=$2
-        AND NULLIF(s.drep_bech32,'') IS NOT NULL AND NULLIF(s."voterId",'') IS NOT NULL FOR UPDATE`,
-        [session.id, session.stakeKey],
+      const claim = await lockNoteClaim(
+        manager,
+        session,
+        noteId === undefined
+          ? { profile: (input as createNoteDto).profile }
+          : { noteId },
       );
       if (!claim?.drepId)
         throw new ForbiddenException(

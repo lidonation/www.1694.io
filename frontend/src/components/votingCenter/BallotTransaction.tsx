@@ -69,10 +69,12 @@ export function BallotTransaction({
         {group.votes.map((vote) => (
           <li key={vote.action} className="flex min-w-0 flex-col gap-2">
             <div className="flex min-w-0 justify-between gap-3">
-              <span className="wrap-anywhere">
+              <span className="min-w-0 flex-1 wrap-anywhere">
                 {titles.get(vote.action) ?? vote.action}
               </span>
-              <strong>{t(`choice.${vote.choice}`)}</strong>
+              <strong className="shrink-0 self-start whitespace-nowrap">
+                {t(`choice.${vote.choice}`)}
+              </strong>
             </div>
             {renderControls?.(vote.action)}
           </li>

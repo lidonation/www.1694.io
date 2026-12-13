@@ -28,8 +28,13 @@ export class BallotController {
   ) {}
 
   private async identity(request: Request) {
-    const identity = await this.sessions.require(request, 'drep');
-    if (request.query?.credential !== identity.credential)
+    const identity = await this.sessions.require(request);
+    const role = request.query?.role ?? 'drep';
+    if (
+      !['drep', 'spo', 'committee'].includes(identity.role) ||
+      role !== identity.role ||
+      request.query?.credential !== identity.credential
+    )
       throw new ForbiddenException('Governance identity changed');
     return identity;
   }

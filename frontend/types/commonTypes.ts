@@ -60,7 +60,7 @@ export type Notification = {
 /** The freshness fields an analytics frame or source line reads from metrics. */
 export type MetricsFreshness = Pick<
   Metrics,
-  'epoch' | 'chainEpoch' | 'updatedAt'
+  'epoch' | 'chainEpoch' | 'updatedAt' | 'gatewayStale'
 >;
 export type Metrics = {
   votingPowerConcentration?: {
@@ -93,8 +93,15 @@ export type Metrics = {
   epoch?: number | null;
   updatedAt?: string | null;
   chainEpoch?: number | null;
+  /** The gateway answered from a db-sync tip more than 15 minutes old. */
+  gatewayStale?: boolean;
   totalRegisteredDReps: number;
   totalLiveStake: number | null;
+  totalLiveStakeAsOf?: string;
+  totalLiveStakeAlwaysAbstainSnapshot?: {
+    lovelace: string;
+    epoch: number;
+  } | null;
   totalActiveDReps: number;
   totalVotingPower: number;
   /** Addresses delegating to DReps (distinct index rows, possibly automatic options). */

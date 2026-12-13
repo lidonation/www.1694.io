@@ -67,7 +67,8 @@ export function WalletDropdown() {
     canClaimProfile,
   } = useAccountMenu();
   const isOwner = ownership.state === 'owner-claimed';
-  const reviewWaiting = useReviewMenu(useAuth().isAuthenticated);
+  const { isAuthenticated, requestSignIn } = useAuth();
+  const reviewWaiting = useReviewMenu(isAuthenticated);
   let label = t('wallet');
   if (isConnected) label = t('walletConnected');
   if (isConnecting) label = t('connecting');
@@ -116,6 +117,8 @@ export function WalletDropdown() {
       }}
       onAction={(value) => {
         if (value === 'connect') return openModal(ModalType.LOGIN);
+        if (value === 'claim')
+          return requestSignIn({ kind: 'claim', drepId: dRepIdBech32 || '' });
         if (value === 'signout') return signOut();
         const role =
           Array.isArray(roles.data) &&
@@ -268,13 +271,14 @@ export function WalletDropdown() {
                 donationText('title'),
                 routes.myDonations,
               )}
-            {!isOwner &&
-              canClaimProfile &&
-              destination(
-                'claim',
-                t('claimProfile'),
-                routes.claim(dRepIdBech32),
-              )}
+            {!isOwner && canClaimProfile && (
+              <MenuItem
+                value="claim"
+                className={`${rowClass} data-highlighted:bg-state-hover`}
+              >
+                {t('claimProfile')}
+              </MenuItem>
+            )}
             <MenuSeparator className="border-border-subtle my-2 border-t" />
             <PreferencesEntry />
             {roleError && (

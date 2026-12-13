@@ -72,6 +72,13 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
+  const onchainProposal = JSON.parse(
+    await readFile(
+      new URL("../frontend/cypress/fixtures/cycle-proposal-list.json", import.meta.url),
+      "utf8",
+    ),
+  ).data[0];
+  const onchainProposalPath = `/actions-proposals/records/${encodeURIComponent(onchainProposal.id)}`;
   // Every shard serves the #420 record cases, so cards.cy.ts passes in CI as well as alone.
   const actionCards = JSON.parse(
     await readFile(
@@ -173,6 +180,22 @@ export async function startArchiveFixture(origin) {
     ) {
       response.writeHead(503, { "Content-Type": "application/json" });
       response.end(JSON.stringify({ error: "fixture unavailable" }));
+      return;
+    }
+    if (request.method === "GET" && path.pathname === onchainProposalPath) {
+      response.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      response.end(JSON.stringify({
+        data: null,
+        record: {
+          ...proposalDetailFixture.record,
+          id: onchainProposal.id,
+          title: onchainProposal.title,
+          action: onchainProposal.action,
+          requested: onchainProposal.requested,
+          group: { slug: onchainProposal.group, name: "Intersect" },
+          cycle: { slug: onchainProposal.cycle, label: "2025 Cardano Budget", state: "closed" },
+        },
+      }));
       return;
     }
     if (request.method === "GET" && path.pathname === "/actions-proposals/20") {

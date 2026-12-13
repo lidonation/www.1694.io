@@ -23,6 +23,12 @@ export type GovernanceCertificate =
   | { kind: 'stakeRegistration'; rewardAddress: string }
   | { kind: 'voteDelegation'; rewardAddress: string; drep: DRep }
   | { kind: 'drepDeregistration'; drepId: string; deposit: string }
+  | {
+      kind: 'drepRegistration';
+      drepId: string;
+      deposit: string;
+      anchor?: Anchor;
+    }
   | { kind: 'drepUpdate'; drepId: string; anchor?: Anchor };
 
 export type GovernanceVote = {
@@ -103,6 +109,22 @@ export const drepDeregistrationCertificate = (
   };
 };
 
+export const drepRegistrationCertificate = (
+  drepKeyHashHex: string,
+  deposit: string,
+  anchor?: Anchor,
+): Extract<GovernanceCertificate, { kind: 'drepRegistration' }> => {
+  if (!/^\d+$/.test(deposit)) {
+    throw new Error('DRep deposit must be a whole number of lovelace');
+  }
+  return {
+    kind: 'drepRegistration',
+    drepId: drepKeyHashToBech32(toKeyHashHex(drepKeyHashHex)),
+    deposit,
+    ...(anchor && { anchor }),
+  };
+};
+
 export const drepUpdateCertificate = (
   drepKeyHashHex: string,
   anchor?: Anchor,
@@ -177,6 +199,13 @@ export const applyGovernanceTxParts = (
         break;
       case 'drepDeregistration':
         builder.drepDeregistrationCertificate(part.drepId, part.deposit);
+        break;
+      case 'drepRegistration':
+        builder.drepRegistrationCertificate(
+          part.drepId,
+          part.anchor,
+          part.deposit,
+        );
         break;
       case 'drepUpdate':
         builder.drepUpdateCertificate(part.drepId, part.anchor);

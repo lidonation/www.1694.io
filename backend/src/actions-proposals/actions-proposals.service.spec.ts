@@ -182,6 +182,17 @@ describe('#370 group/cycle lists', () => {
     });
     expect(result.data).toHaveLength(12);
   });
+  test('preserves explicit action network in the cycle card response', async () => {
+    const { service, cycle } = cycleFixture();
+    const row = cycle.proposalList.rows[0];
+    if (!row.action) throw new Error('Expected an on-chain fixture');
+    row.action = { ...row.action, network: 'preview' };
+    const result = await service.findAll({ search: row.title });
+    expect(result.data.find(({ id }) => id === row.id)?.action).toMatchObject({
+      id: row.action.id,
+      network: 'preview',
+    });
+  });
   test('#378 supplies registry-defined mechanism/cycle and whole-cycle award report presence', async () => {
     const { service, group, cycle } = cycleFixture();
     const first = await service.findAll({});

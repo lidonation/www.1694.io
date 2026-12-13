@@ -6,6 +6,7 @@ import {
   within,
 } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { expectNoAxeViolations, renderUi } from './helpers';
@@ -50,7 +51,33 @@ async function open() {
   return { trigger, dialog: screen.getByRole('dialog') };
 }
 
+function RationaleSteps() {
+  const [title, setTitle] = useState('Write rationale');
+  return (
+    <Modal open size="rationale" focusTitle title={title}>
+      <Button onClick={() => setTitle('Review rationale')}>Review</Button>
+    </Modal>
+  );
+}
+
 describe('Modal', () => {
+  test('resets both possible scrollports before focusing a new rationale step', async () => {
+    renderUi(<RationaleSteps />);
+    await settle();
+    const dialog = screen.getByRole('dialog');
+    const body = dialog.children[1];
+    // jsdom has no layout; exercise the state of both responsive scrollports.
+    dialog.scrollTop = 320;
+    body.scrollTop = 160;
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    await settle();
+    expect(
+      screen.getByRole('heading', { name: 'Review rationale' }),
+    ).toHaveFocus();
+    expect(body.scrollTop).toBe(0);
+    expect(dialog.scrollTop).toBe(0);
+  });
+
   test('is labelled by its only heading, an h2, and adds no h1', async () => {
     renderModal();
     const { dialog } = await open();

@@ -7,7 +7,12 @@ import {
   GatewayGovernanceUnavailable,
 } from '../blockfrost/gateway-governance';
 import { canonicalActionId } from './action-id';
-import { activityVoteParameters, GatewayActivity } from './gateway-activity';
+import {
+  ACTIVITY_DELEGATIONS_PAGE,
+  activityDelegationParameters,
+  activityVoteParameters,
+  GatewayActivity,
+} from './gateway-activity';
 
 const TX = 'ab'.repeat(32);
 const ACTION = 'cd'.repeat(32);
@@ -188,6 +193,7 @@ describe('GatewayActivity.epochVotes', () => {
     expect(await service.epochVotes(1500, { category: 'vote' })).toEqual({
       epoch: 1500,
       votes: 42,
+      delegations: 3,
       closed: false,
       updatedAt: '2026-12-10T06:00:00Z',
     });
@@ -226,6 +232,7 @@ describe('GatewayActivity.epochVotes', () => {
     expect(await service.epochVotes(1501, { category: 'vote' })).toEqual({
       epoch: 1501,
       votes: 0,
+      delegations: 0,
       closed: false,
       updatedAt: null,
     });
@@ -268,7 +275,7 @@ describe('gateway envelope history', () => {
     history,
     freshness,
   });
-  it('accepts unverified history on the indexed-view routes only, including a DRep voting record by credential, and never a stale tip', () => {
+  it('accepts unverified history on the indexed-view routes only, including a DRep voting record by credential, and a stale tip but not an unknown one', () => {
     for (const route of ['activity/events', 'activity/epochs/1500'])
       expect(
         gatewayEnvelope(route, answer('unverified'), 'preview').data,
@@ -290,12 +297,118 @@ describe('gateway envelope history', () => {
         'preview',
       ),
     ).toThrow(GatewayGovernanceUnavailable);
-    expect(() =>
+    expect(
       gatewayEnvelope(
         'activity/events',
         answer('unverified', 'stale'),
         'preview',
+      ).data,
+    ).toEqual({});
+    expect(() =>
+      gatewayEnvelope(
+        'activity/events',
+        answer('unverified', 'unknown'),
+        'preview',
       ),
     ).toThrow(GatewayGovernanceUnavailable);
+  });
+});
+
+describe('gateway delegation events', () => {
+  const delegation = {
+    kind: 'delegation',
+    tx_hash: TX,
+    tx_index: 0,
+    index: 1,
+    slot: 98,
+    epoch: 1500,
+    at: '2026-12-10T05:58:00.123456Z',
+    drep_id: 'drep1abc',
+    cursor: 'preview.d1',
+    stake_address: 'stake_test1uabc',
+  };
+
+  it('reads one page of delegations with the feed DRep filter', async () => {
+    const { service, read } = setup(
+      vi.fn().mockResolvedValue(envelope(page([delegation]), 'preview.d2')),
+    );
+    const parameters = activityDelegationParameters({ drep: cip105 });
+    expect(parameters).toEqual({ category: 'delegation', drep: cip105 });
+    const answer = await service.delegations(parameters, {
+      order: 'desc',
+      limit: 5,
+      at: 100,
+    });
+    expect(read).toHaveBeenCalledWith('activity/events', {
+      category: 'delegation',
+      drep: cip105,
+      order: 'desc',
+      limit: 5,
+      at: 100,
+    });
+    expect(answer).toEqual({
+      delegations: [
+        {
+          id: `${TX}:1`,
+          time: Date.parse('2026-12-10T05:58:00.123Z') * 1000 + 456,
+          drep_id: 'drep1abc',
+          stake_address: 'stake_test1uabc',
+          timestamp: '2026-12-10T05:58:00.123Z',
+          epoch: 1500,
+          amount_lovelace: null,
+        },
+      ],
+      next: 'preview.d2',
+    });
+  });
+
+  it('reads delegations at most fifty to a page', async () => {
+    const { service, read } = setup(
+      vi.fn().mockResolvedValue(envelope(page([delegation]))),
+    );
+    await service.delegations(
+      { category: 'delegation' },
+      { order: 'asc', limit: 100, after: 'preview.d1' },
+    );
+    expect(read).toHaveBeenCalledWith('activity/events', {
+      category: 'delegation',
+      order: 'asc',
+      limit: ACTIVITY_DELEGATIONS_PAGE,
+      after: 'preview.d1',
+    });
+    expect(ACTIVITY_DELEGATIONS_PAGE).toBe(50);
+  });
+
+  it('matches no delegation under an action or type filter', () => {
+    expect(activityDelegationParameters({ action: 'x' })).toBeNull();
+    expect(activityDelegationParameters({ type: 'info_action' })).toBeNull();
+    expect(activityDelegationParameters({})).toEqual({
+      category: 'delegation',
+    });
+  });
+
+  it('counts an epoch of delegations', async () => {
+    const { service } = setup(
+      vi.fn().mockResolvedValue(
+        envelope({
+          epoch: 1500,
+          closed: true,
+          counts: { votes: 0, delegations: 12, registrations: 1 },
+        }),
+      ),
+    );
+    await expect(
+      service.epochVotes(1500, { category: 'delegation' }),
+    ).resolves.toMatchObject({ delegations: 12, votes: 0 });
+  });
+
+  it('is unavailable when the delegation page cannot be read', async () => {
+    const { service } = setup(vi.fn().mockRejectedValue(new Error('down')));
+    await expect(
+      service.delegations(
+        { category: 'delegation' },
+        { order: 'desc', limit: 1 },
+      ),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 });

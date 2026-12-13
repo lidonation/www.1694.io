@@ -24,7 +24,7 @@ export interface GovernanceTally {
   votingBodies: VotingBody[];
   securityRelevant: boolean | null;
   bootstrapPhase: boolean | null;
-  tallyState: 'open' | 'final' | 'unknown';
+  tallyState: 'open' | 'final' | 'unknown' | 'unavailable';
   evaluationEpoch: number | null;
   tallies: BodyTally[];
 }

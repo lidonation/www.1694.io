@@ -7,7 +7,11 @@ const keys = Array.from({ length: 4 }, (_, i) =>
 );
 const keyHashes = keys.map((key) => key.to_public().hash().to_hex());
 
-function fixture(required: number[] = [], scriptExpiry?: number) {
+function fixture(
+  required: number[] = [],
+  scriptExpiry?: number,
+  role: 'drep' | 'committee' = 'drep',
+) {
   const scripts = C.NativeScripts.new();
   for (const key of keys.slice(0, 3)) {
     scripts.add(
@@ -31,7 +35,13 @@ function fixture(required: number[] = [], scriptExpiry?: number) {
   }
   const votes = C.VotingProcedures.new();
   votes.insert(
-    C.Voter.new_drep_credential(C.Credential.from_scripthash(script.hash())),
+    role === 'committee'
+      ? C.Voter.new_constitutional_committee_hot_credential(
+          C.Credential.from_scripthash(script.hash()),
+        )
+      : C.Voter.new_drep_credential(
+          C.Credential.from_scripthash(script.hash()),
+        ),
     C.GovernanceActionId.new(C.TransactionHash.from_hex('ab'.repeat(32)), 0),
     C.VotingProcedure.new(C.VoteKind.Yes),
   );
@@ -64,6 +74,7 @@ function fixture(required: number[] = [], scriptExpiry?: number) {
     fundingKeyHashes: string[] = [],
   ) =>
     collectNativeVoteWitnesses({
+      voterRole: role,
       unsignedTx: tx.to_hex(),
       scriptHash: script.hash().to_hex(),
       tipSlot,
@@ -73,69 +84,92 @@ function fixture(required: number[] = [], scriptExpiry?: number) {
   return { collect, tx, witness, script };
 }
 
-describe('native team vote witness collection', () => {
-  it('combines two distinct signers for an unnamed 2-of-3 script and preserves the exact body', () => {
-    const { collect, tx, witness, script } = fixture();
-    expect(collect([witness(0), witness(0)])).toEqual({
-      state: 'collecting',
-      signedKeys: [keyHashes[0]],
-      missingKeys: [keyHashes[1], keyHashes[2]].sort(),
+describe.each(['drep', 'committee'] as const)(
+  'native %s team vote witness collection',
+  (role) => {
+    it('combines two distinct signers for an unnamed 2-of-3 script and preserves the exact body', () => {
+      const { collect, tx, witness, script } = fixture([], undefined, role);
+      expect(collect([witness(0), witness(0)])).toEqual({
+        state: 'collecting',
+        signedKeys: [keyHashes[0]],
+        missingKeys: [keyHashes[1], keyHashes[2]].sort(),
+      });
+      const result = collect([witness(0), witness(2)]);
+      expect(result.state).toBe('complete');
+      if (result.state !== 'complete')
+        throw new Error('Expected assembled vote');
+      const signed = C.FixedTransaction.from_hex(result.signedTx);
+      expect(signed.raw_body()).toEqual(tx.raw_body());
+      expect(signed.transaction_hash().to_hex()).toBe(
+        tx.transaction_hash().to_hex(),
+      );
+      expect(signed.witness_set().vkeys()?.len()).toBe(2);
+      expect(
+        signed.witness_set().native_scripts()?.get(0).hash().to_hex(),
+      ).toBe(script.hash().to_hex());
     });
-    const result = collect([witness(0), witness(2)]);
-    expect(result.state).toBe('complete');
-    if (result.state !== 'complete') throw new Error('Expected assembled vote');
-    const signed = C.FixedTransaction.from_hex(result.signedTx);
-    expect(signed.raw_body()).toEqual(tx.raw_body());
-    expect(signed.transaction_hash().to_hex()).toBe(
-      tx.transaction_hash().to_hex(),
-    );
-    expect(signed.witness_set().vkeys()?.len()).toBe(2);
-    expect(signed.witness_set().native_scripts()?.get(0).hash().to_hex()).toBe(
-      script.hash().to_hex(),
-    );
-  });
 
-  it('refuses a substitute for a named signer, even if the script accepts the substitute', () => {
-    const { collect, witness } = fixture([0, 1]);
-    expect(() => collect([witness(0), witness(2)])).toThrow(
-      'unexpected_witness_key',
-    );
-    expect(collect([witness(0), witness(1)]).state).toBe('complete');
-    expect(() => fixture([0]).collect([])).toThrow('native_script_unsatisfied');
-  });
-
-  it('requires an independent funding witness before assembly', () => {
-    const { collect, witness } = fixture();
-    const funding = [keyHashes[3]];
-    expect(collect([witness(0), witness(1)], 90, funding).state).toBe(
-      'collecting',
-    );
-    expect(
-      collect([witness(0), witness(1), witness(3)], 90, funding).state,
-    ).toBe('complete');
-  });
-
-  it('rejects signatures made over another body and unrelated wallet keys', () => {
-    const { collect, witness } = fixture();
-    expect(() =>
-      collect([witness(0, C.TransactionHash.from_hex('01'.repeat(32)))]),
-    ).toThrow('invalid_witness_signature');
-    expect(() => collect([witness(3)])).toThrow('unexpected_witness_key');
-  });
-
-  it('expires at the exclusive TTL, even after a valid first signature', () => {
-    const { collect, witness } = fixture();
-    expect(collect([witness(0)], 99).state).toBe('collecting');
-    expect(collect([witness(0), witness(1)], 100)).toEqual({
-      state: 'expired',
+    it('refuses a substitute for a named signer, even if the script accepts the substitute', () => {
+      const { collect, witness } = fixture([0, 1], undefined, role);
+      expect(() => collect([witness(0), witness(2)])).toThrow(
+        'unexpected_witness_key',
+      );
+      expect(collect([witness(0), witness(1)]).state).toBe('complete');
+      expect(() => fixture([0], undefined, role).collect([])).toThrow(
+        'native_script_unsatisfied',
+      );
     });
-  });
 
-  it('validates script timelocks against the body interval, not just against the current slot', () => {
-    expect(() => fixture([], 99).collect([])).toThrow(
-      'native_script_unsatisfied',
-    );
-    const { collect, witness } = fixture([], 100);
-    expect(collect([witness(0), witness(1)]).state).toBe('complete');
-  });
+    it('requires an independent funding witness before assembly', () => {
+      const { collect, witness } = fixture([], undefined, role);
+      const funding = [keyHashes[3]];
+      expect(collect([witness(0), witness(1)], 90, funding).state).toBe(
+        'collecting',
+      );
+      expect(
+        collect([witness(0), witness(1), witness(3)], 90, funding).state,
+      ).toBe('complete');
+    });
+
+    it('rejects signatures made over another body and unrelated wallet keys', () => {
+      const { collect, witness } = fixture([], undefined, role);
+      expect(() =>
+        collect([witness(0, C.TransactionHash.from_hex('01'.repeat(32)))]),
+      ).toThrow('invalid_witness_signature');
+      expect(() => collect([witness(3)])).toThrow('unexpected_witness_key');
+    });
+
+    it('expires at the exclusive TTL, even after a valid first signature', () => {
+      const { collect, witness } = fixture([], undefined, role);
+      expect(collect([witness(0)], 99).state).toBe('collecting');
+      expect(collect([witness(0), witness(1)], 100)).toEqual({
+        state: 'expired',
+      });
+    });
+
+    it('validates script timelocks against the body interval, not just against the current slot', () => {
+      expect(() => fixture([], 99, role).collect([])).toThrow(
+        'native_script_unsatisfied',
+      );
+      const { collect, witness } = fixture([], 100, role);
+      expect(collect([witness(0), witness(1)]).state).toBe('complete');
+    });
+  },
+);
+
+it('refuses another voter role even with the same script hash', () => {
+  const { tx, script } = fixture([], undefined, 'committee');
+  const input = {
+    unsignedTx: tx.to_hex(),
+    scriptHash: script.hash().to_hex(),
+    tipSlot: 90,
+    witnessCbors: [],
+    fundingKeyHashes: [],
+  };
+  expect(() => collectNativeVoteWitnesses(input)).toThrow(
+    'invalid_native_vote',
+  );
+  expect(() =>
+    collectNativeVoteWitnesses({ ...input, voterRole: 'committee' }),
+  ).not.toThrow();
 });

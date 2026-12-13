@@ -93,8 +93,9 @@ describe('responsive mandate cards', { testIsolation: false }, () => {
           `[data-mandate-theme="${theme}"] [data-mandate-case="voting"] [data-form="compact"] a`,
         )
           .first()
-          .should('contain', 'Vote on GovTool')
-          .and('have.attr', 'target', '_blank');
+          .should('contain', 'Open in the Voting Center')
+          .should('have.attr', 'href')
+          .and('include', '/voting-center/actions/');
         cy.get(
           `[data-mandate-theme="${theme}"] [data-mandate-case="info"] [data-form="full"]`,
         ).scrollIntoView();
