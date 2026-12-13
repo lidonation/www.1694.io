@@ -251,7 +251,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -264,7 +264,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 51,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -277,7 +277,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -290,7 +290,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 51,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -303,7 +303,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -316,7 +316,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 51,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -329,7 +329,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -342,7 +342,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -355,7 +355,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -368,7 +368,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 51,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -381,7 +381,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 52,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -394,7 +394,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 53,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -407,7 +407,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 54,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -420,7 +420,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 55,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -433,7 +433,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -446,7 +446,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 51,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -459,7 +459,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -472,7 +472,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 51,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -485,7 +485,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 52,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -498,7 +498,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 53,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -511,7 +511,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 54,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -524,7 +524,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 55,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "seats",
         "reasons": []
       },
@@ -537,7 +537,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       },
@@ -550,7 +550,7 @@
         "no": 23.3,
         "abstain": 22.9,
         "turnout": 50,
-        "threshold": 0.67,
+        "threshold": 67,
         "denominator": "epoch_snapshot",
         "reasons": []
       }
@@ -567,7 +567,7 @@
         "epoch": 599,
         "seated": 2,
         "minimumSize": 2,
-        "threshold": 0.6666666666666666,
+        "threshold": 66.66666666666666,
         "members": [
           {
             "coldCredential": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
@@ -585,7 +585,7 @@
         "epoch": 670,
         "seated": 2,
         "minimumSize": 2,
-        "threshold": 0.6666666666666666,
+        "threshold": 66.66666666666666,
         "members": [
           {
             "coldCredential": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
@@ -603,7 +603,7 @@
         "epoch": 671,
         "seated": 2,
         "minimumSize": 2,
-        "threshold": 0.6666666666666666,
+        "threshold": 66.66666666666666,
         "members": [
           {
             "coldCredential": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",

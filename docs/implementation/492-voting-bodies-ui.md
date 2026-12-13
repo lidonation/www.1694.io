@@ -28,4 +28,8 @@ DEV_BROWSER_PRODUCTION=1 DEV_BROWSER_WIDTH=1800 NEXT_PUBLIC_NETWORK_ID=1 NEXT_PU
 
 The browser suite is also included in the active E2E inventory through `cypress/e2e/Analytics/votingBodies.cy.ts`. It checks four widths in both themes, chart/table reflow, no page overflow, keyboard readings, committee steps, source isolation/retry and serious/critical axe findings. Unit coverage includes API validation, empty types, pool eligibility, full clipboard values, sorted terms, stale cutoffs and shared plot geometry. No chain transactions or live services are needed for fixture checks.
 
+The gateway-backed endpoint serves both action and committee thresholds as percentages (0–100), the same unit as vote shares and turnout. A response with some committee inputs missing still renders the other cards, without substituting zero for missing evidence.
+
+For live Preview acceptance, check whether `COMMITTEE_SNAPSHOT_NETWORK=preview` is set in the backend environment. The committee reader requires that setting, validates the gateway network, and leaves unanswered epochs unavailable. If it is unset, enable it only for Preview through the normal environment configuration and redeploy; this also applies to the shared committee tally reader, so verify committee votes as well as seats and terms. Leave the separate mainnet sign-off gate unchanged.
+
 Translation and linguistic review remain #483. Live-chain verification and native VoiceOver/NVDA acceptance remain #484. Fixture checks are not a production accessibility or numerical-acceptance claim. No new environment variable, migration, secret or deployment job is required. Existing `app-preview`, `production` and `weblate_screenshots` remain human-controlled; no remote CI or deployment is triggered manually here.

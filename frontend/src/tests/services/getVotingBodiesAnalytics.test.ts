@@ -28,3 +28,10 @@ test('rejects invalid percentages and duplicate rows', async () => {
   data.turnout.points.push(data.turnout.points[0]);
   await expect(getVotingBodiesAnalytics(null)).rejects.toThrow();
 });
+
+test('accepts gateway percentage thresholds for votes and committee seats', async () => {
+  get.mockResolvedValue({ data: fixture });
+  const data = await getVotingBodiesAnalytics(null);
+  expect(data.turnout.points[0].threshold).toBe(67);
+  expect(data.committee.points[0].threshold).toBe((2 / 3) * 100);
+});

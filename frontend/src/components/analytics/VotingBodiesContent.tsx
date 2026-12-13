@@ -75,9 +75,10 @@ export function useVotingBodiesContent(
         });
   const thresholdSentence = (threshold: number | null) => {
     if (threshold === null) return t('missing');
-    const value =
-      threshold === 2 / 3 ? t('twoOfThree') : percent(threshold * 100);
-    return t('threshold', { value });
+    // Percent arithmetic on the wire can differ in the last bit (200 / 3 vs 2 / 3 * 100).
+    return Math.abs(threshold - 200 / 3) < 1e-9
+      ? t('thresholdTwoOfThree')
+      : t('threshold', { value: percent(threshold) });
   };
   const title = (type: (typeof votingActionTypes)[number]) =>
     reference(`type.${type}`);
@@ -113,7 +114,11 @@ export function useVotingBodiesContent(
       : t('turnoutValue', { value: percent(p.turnout) });
   return {
     figures: [
-      { label: t('closed'), value: count(response?.closedActions) },
+      {
+        label: t('closed'),
+        value: count(response?.closedActions),
+        detail: t('closedCaption'),
+      },
       ...bodies.map((body) => ({
         label: t('bodyTurnout', { body: t(body) }),
         value: percent(
@@ -425,9 +430,7 @@ export function useVotingBodiesContent(
                           domain={[0, 100]}
                           referenceValue={mean ?? undefined}
                           rollingAverage={mean === null ? [] : undefined}
-                          referenceLabel={t('average', {
-                            value: percent(mean),
-                          })}
+                          referenceLabel={t('averageOfPeriod')}
                           series={[
                             {
                               key: 'turnout',
