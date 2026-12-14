@@ -40,8 +40,10 @@ describe('Global Notes URL lifecycle', () => {
     cy.window().then((win) => {
       const length = win.history.length;
       cy.contains(`${root} a`, 'Show older notes')
+        .should('be.visible')
         .should('not.have.attr', 'aria-disabled', 'true')
-        .focus();
+        .focus()
+        .should('have.focus');
       cy.press(Cypress.Keyboard.Keys.ENTER);
       cy.wait('@pageRead').then(({ response }) => {
         expect(response?.statusCode).to.eq(200);
