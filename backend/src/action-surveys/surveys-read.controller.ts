@@ -7,10 +7,12 @@ import {
   surveyListQuery,
   surveyPageQuery,
   surveyResponsesQuery,
+  surveyTallyQuery,
   surveyTx,
   type SurveyListQuery,
   type SurveyPageQuery,
   type SurveyResponsesQuery,
+  type SurveyTallyQuery,
 } from './surveys-read.contract';
 import { SurveysReadService } from './surveys-read.service';
 
@@ -57,8 +59,11 @@ export class SurveysReadController {
 
   @Get(':tx/:index/tally')
   @Header('Cache-Control', 'no-store')
-  tally(@Param(surveyRef) { tx, index }: Reference) {
-    return this.read.tally(tx, index);
+  tally(
+    @Param(surveyRef) { tx, index }: Reference,
+    @Query(new ZodValidationPipe(surveyTallyQuery)) { count }: SurveyTallyQuery,
+  ) {
+    return this.read.tally(tx, index, count);
   }
 
   @Get(':tx/:index/cancellations')
