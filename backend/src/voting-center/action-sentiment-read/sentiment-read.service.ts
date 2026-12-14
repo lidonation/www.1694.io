@@ -2,7 +2,7 @@ import { bech32 } from 'bech32';
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ActionSurveysService } from '../../action-surveys/action-surveys.service';
-import type { GovernanceRole } from '../../auth/governance-session.contract';
+import type { VotingCenterRole } from '../../auth/governance-session.contract';
 import { committeeHotKey } from '../../auth/role-credential';
 import { canonicalActionId } from '../../governance/action-id';
 import { drepIdAliases } from '../../governance/timeline-aliases';
@@ -87,7 +87,7 @@ export class SentimentReadService {
 
   async read(
     action: string,
-    session: { role: GovernanceRole; credential: string },
+    session: { role: VotingCenterRole; credential: string },
     knownVote?: Promise<Choice | null>,
   ) {
     if (this.config.get('ACTION_SENTIMENT_READ_ENABLED') !== 'true')
@@ -145,7 +145,7 @@ export class SentimentReadService {
 
   async vote(
     action: string,
-    role: Exclude<GovernanceRole, 'delegator'>,
+    role: Exclude<VotingCenterRole, 'delegator'>,
     credential: string,
   ) {
     const proposal = canonicalActionId(action);
@@ -174,7 +174,7 @@ export class SentimentReadService {
 }
 
 function gatewayVoter(
-  role: Exclude<GovernanceRole, 'delegator'>,
+  role: Exclude<VotingCenterRole, 'delegator'>,
   value: string,
 ) {
   if (role === 'committee') {

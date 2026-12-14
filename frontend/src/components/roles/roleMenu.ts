@@ -4,10 +4,19 @@ import { useSyncExternalStore } from 'react';
 import type { CardanoApiWallet } from '@/models/wallet';
 import type { GovernanceRole } from '@/auth/governanceSession';
 
-export const PICKER_ROLES = ['delegator', 'drep', 'spo', 'committee'] as const;
+export const PICKER_ROLES = [
+  'delegator',
+  'drep',
+  'spo',
+  'committee',
+  'stakeholder',
+  'keyholder',
+] as const;
+export const isSurveyRole = (role: GovernanceRole) =>
+  role === 'stakeholder' || role === 'keyholder';
 /** Roles proved with the signed-in wallet's own keys; they need a site sign-in first. */
 export const isWalletRole = (role: GovernanceRole) =>
-  role === 'delegator' || role === 'drep';
+  role === 'delegator' || role === 'drep' || isSurveyRole(role);
 
 export type BrowserRoleProof = {
   api: CardanoApiWallet;

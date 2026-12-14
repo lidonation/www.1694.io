@@ -15,7 +15,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { actionRef } from '../action-surveys/action-surveys.contract';
-import type { GovernanceRole } from '../auth/governance-session.contract';
+import type { VotingCenterRole } from '../auth/governance-session.contract';
 import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
 import {
@@ -39,7 +39,7 @@ export class DrepReplyController {
 
   private async require(
     request: Request,
-    role: GovernanceRole,
+    role: VotingCenterRole,
     expected: string,
   ) {
     const session = await this.sessions.require(request, role);

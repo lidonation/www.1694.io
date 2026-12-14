@@ -7,13 +7,18 @@ import {
 } from '@/lib/cardano/address';
 import type { CardanoApiWallet } from '@/models/wallet';
 import axiosInstance from '@/services/axiosInstance';
-import { walletSupportsGovernance } from './governanceSession';
+import {
+  readGovernanceIdentity,
+  walletSupportsGovernance,
+} from './governanceSession';
 
 export type BrowserRoleProbe = {
   api: CardanoApiWallet;
   stakeAddress?: string;
   delegator?: string;
   drep?: string;
+  stakeholder?: string;
+  keyholder?: string;
   failed: boolean;
 };
 
@@ -51,11 +56,26 @@ export async function probeWalletRoles(walletId: string, signal: AbortSignal) {
   };
   const checks = await Promise.allSettled([
     (async () => {
+      if (
+        typeof api.getChangeAddress !== 'function' ||
+        typeof api.signData !== 'function'
+      )
+        return;
+      try {
+        roles.keyholder = (
+          await readGovernanceIdentity(api, 'keyholder')
+        ).credential;
+      } catch {
+        // A wallet without a supported payment address can still prove other roles.
+      }
+    })(),
+    (async () => {
       const [address] = await api.getRewardAddresses();
       if (!address || !/^e[01][0-9a-f]{56}$/i.test(address)) return;
       const stakeAddress = addressHexToBech32(address);
       if (networkIdFromRewardAddress(stakeAddress) !== network) return;
       roles.stakeAddress = stakeAddress;
+      if (typeof api.signData === 'function') roles.stakeholder = stakeAddress;
       if (!supportsRoles) return;
       const { data } = await axiosInstance.get<{ drep_raw: string } | null>(
         `/voters/${stakeAddress}/delegation`,

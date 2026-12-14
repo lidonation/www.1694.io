@@ -9,7 +9,6 @@ import {
   requestRoleChallenge,
   signInForGovernance,
   verifyGovernanceProof,
-  walletSupportsGovernance,
   type GovernanceRole,
   type GovernanceSession,
   type OfflineGovernanceChallenge,
@@ -31,6 +30,8 @@ import { usePathname, useRouter } from '@/navigation';
 import { AuthMethod } from '../../../types/auth';
 import {
   endRoleSignIn,
+  isSurveyRole,
+  isWalletRole,
   openWalletMenu,
   startRoleSignIn,
   takeAfterSignIn,
@@ -119,8 +120,11 @@ function RoleSignInModal({
     : undefined;
   const drepId = stakeAddress ? accountInfo?.dRepInfo?.dRepIdBech32 : undefined;
   const offline = !browserProof && activeProvider === AuthMethod.CARDANO_SIGNER;
-  const canSignWalletRole = Boolean(stakeAddress || browserProof);
-  const walletRole = role === 'delegator' || role === 'drep' ? role : null;
+  const canSignWalletRole =
+    role === 'keyholder'
+      ? Boolean(browserProof || (isAuthenticated && walletApi))
+      : Boolean(stakeAddress || browserProof);
+  const walletRole = isWalletRole(role) ? role : null;
 
   const [keepSignedIn, setKeepSignedIn] = useState(
     () => browserProof?.rememberMe ?? remembered(serverSession?.expiresAt),
@@ -152,7 +156,10 @@ function RoleSignInModal({
   const done = (session: GovernanceSession) => {
     setSession(session);
     endRoleSignIn();
-    if (!pathname.startsWith(routes.votingCenter))
+    if (
+      !isSurveyRole(session.role) &&
+      !pathname.startsWith(routes.votingCenter)
+    )
       router.push(routes.votingCenter);
   };
   const run = async (perform: (signal: AbortSignal) => Promise<void>) => {
@@ -174,7 +181,7 @@ function RoleSignInModal({
   const signWithWallet = () =>
     run(async (signal) => {
       if (!walletRole || !canSignWalletRole) throw new Error('account_changed');
-      if (offline) {
+      if (offline && walletRole !== 'keyholder') {
         const accountCredential = walletRole === 'drep' ? drepId : stakeAddress;
         if (!accountCredential) throw new Error('wallet_credential_missing');
         const next = await requestOfflineGovernanceChallenge(
@@ -188,7 +195,6 @@ function RoleSignInModal({
       }
       const api = browserProof?.api ?? walletApi;
       if (!api) throw new Error('account_changed');
-      if (!walletSupportsGovernance(api)) throw new Error('cip95_required');
       const session = await signInForGovernance(
         api,
         walletRole,
@@ -412,16 +418,24 @@ function RoleSignInModal({
         {error && (
           <Alert
             kind="danger"
-            title={known ? errorText(known) : signing('refused')}
+            title={
+              role === 'stakeholder' && known === 'not_delegated'
+                ? errorText('stakeholder_not_delegated')
+                : known
+                  ? errorText(known)
+                  : signing('refused')
+            }
           >
             {known ? null : signing('signatureRefused')}
           </Alert>
         )}
-        {error && delegationErrors.includes(error) && (
-          <Link href="/dreps" onClick={close}>
-            {errorText('findDrep')}
-          </Link>
-        )}
+        {role !== 'stakeholder' &&
+          error &&
+          delegationErrors.includes(error) && (
+            <Link href="/dreps" onClick={close}>
+              {errorText('findDrep')}
+            </Link>
+          )}
       </div>
     </Modal>
   );

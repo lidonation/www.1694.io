@@ -23,6 +23,7 @@
     "waiting": "正在等待你的钱包或服务器…",
     "findDrep": "查找 DRep",
     "not_delegated": "以委托人身份登录前，请先将你的权益委托给已注册的 DRep。",
+    "stakeholder_not_delegated": "请先注册权益密钥并委托给权益池或 DRep，再以权益持有者身份登录。",
     "always_abstain": "你委托给了“始终弃权”。请选择一位已注册的 DRep 以委托人身份参与。",
     "always_no_confidence": "你委托给了“始终不信任”。请选择一位已注册的 DRep 以委托人身份参与。",
     "drep_retired": "此 DRep 已退出。请选择一位已注册的 DRep 进行委托，或使用已注册的 DRep 密钥登录。",
@@ -5415,6 +5416,8 @@
       "committee": "委员会成员",
       "drep": "DRep 角色",
       "delegator": "Cardano 公民",
+      "stakeholder": "权益持有者",
+      "keyholder": "密钥持有者",
       "back": "返回角色或选票",
       "ineligible": "此角色无法对该行动投票",
       "ineligibleBody": "账本决定哪些投票机构可以对各行动投票。只有此角色可投票且仍开放的行动才能加入选票。",
@@ -5433,7 +5436,9 @@
         "delegator": "与你的 DRep 和权益池分享观点",
         "drep": "使用 DRep 密钥投票",
         "spo": "使用权益池冷密钥投票",
-        "committee": "使用委员会热密钥投票"
+        "committee": "使用委员会热密钥投票",
+        "stakeholder": "使用已委托的权益密钥回答问卷",
+        "keyholder": "使用支付密钥参与问卷"
       },
       "status": {
         "active": "使用中",
@@ -5736,13 +5741,17 @@
       "delegator": "以 Cardano 公民身份登录",
       "drep": "以 DRep 身份登录",
       "spo": "以权益池运营者身份登录",
-      "committee": "以委员会成员身份登录"
+      "committee": "以委员会成员身份登录",
+      "stakeholder": "以权益持有者身份登录",
+      "keyholder": "以密钥持有者身份登录"
     },
     "intro": {
       "delegator": "用钱包的质押密钥签署一条消息，证明你已委托给某个 DRep。无需交易，也无需手续费。",
       "drep": "用钱包的 DRep 密钥签署一条消息。无需交易，也无需手续费。",
       "spo": "输入你的权益池 ID，然后在 Cardano Signer 中用权益池冷密钥签署请求。无需交易，也无需手续费。",
-      "committee": "输入你的委员会热凭证，然后在 Cardano Signer 中用热密钥签署请求。无需交易，也无需手续费。"
+      "committee": "输入你的委员会热凭证，然后在 Cardano Signer 中用热密钥签署请求。无需交易，也无需手续费。",
+      "stakeholder": "使用已委托的权益密钥签署消息，即可回答问卷。无需交易，也不会产生费用。",
+      "keyholder": "使用支付密钥签署消息，即可参与问卷。无需交易，也不会产生费用。"
     },
     "credential": {
       "spo": "权益池 ID",

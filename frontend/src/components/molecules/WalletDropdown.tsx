@@ -30,6 +30,7 @@ import {
 import { RolePicker } from '@/components/roles/RolePicker';
 import {
   continueAfterSignIn,
+  isSurveyRole,
   isWalletRole,
   setWalletMenuOpen,
   setWalletMenuView,
@@ -111,12 +112,15 @@ export function WalletDropdown() {
   /** A verified role becomes the active one; any other role is signed in from the global popup. */
   function chooseRole(role: GovernanceRole) {
     setRoleError(false);
-    if (activeRole?.role === role) return router.push(routes.votingCenter);
+    if (activeRole?.role === role) {
+      if (!isSurveyRole(role)) router.push(routes.votingCenter);
+      return;
+    }
     if (verifiedRoles.some((item) => item.role === role))
       return switchGovernanceRole(role).then(
         (session) => {
           setGovernanceSession(session);
-          router.push(routes.votingCenter);
+          if (!isSurveyRole(role)) router.push(routes.votingCenter);
         },
         (error: unknown) => {
           setRoleError(true);
