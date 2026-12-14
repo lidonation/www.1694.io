@@ -55,6 +55,9 @@ describe('governance action detail (#419)', () => {
           'true',
         );
         cy.get('main h1').should('have.text', fixture.record.title);
+        cy.get('[data-public-sentiment]')
+          .should('contain', 'No survey is ready for this action yet.')
+          .and('not.contain', 'Sentiment unavailable');
         cy.get('[data-step="voting"]').should(
           'have.attr',
           'aria-current',

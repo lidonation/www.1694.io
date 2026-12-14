@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { ActionOrigin } from '@/components/governance/GovernanceActionFunding';
@@ -7,6 +8,7 @@ import { ProposalPage } from '@/components/proposals/ProposalPage';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { EntityTile } from '@/components/entities/EntityTile';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
+import { governanceActionRef } from '@/lib/governanceActionId';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
 import type { EntityAttribution } from '@/lib/entityAttribution';
 import action from '../../../../cypress/fixtures/governance-action-route.json';
@@ -191,18 +193,29 @@ test('a failing themed logo falls back to initials for both themes', () => {
 test('the full action page takes attribution only from its identity record', () => {
   const r = record();
   r.identity.entity = entity;
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+  });
+  const actionRef = governanceActionRef(r.id);
+  client.setQueryData(['public-network-sentiment', actionRef], {
+    action: actionRef,
+    network: null,
+    pool: null,
+  });
   renderUi(
-    <GovernanceActionDetail
-      record={r}
-      labels={{
-        home: 'Home',
-        proposals: 'Proposals',
-        onChain: 'On chain',
-        action: 'Action',
-        votes: 'Votes',
-      }}
-      copyUrl="https://www.1694.io/en/test"
-    />,
+    <QueryClientProvider client={client}>
+      <GovernanceActionDetail
+        record={r}
+        labels={{
+          home: 'Home',
+          proposals: 'Proposals',
+          onChain: 'On chain',
+          action: 'Action',
+          votes: 'Votes',
+        }}
+        copyUrl="https://www.1694.io/en/test"
+      />
+    </QueryClientProvider>,
   );
   const origin = screen.getByRole('region', { name: 'Where it came from' });
   const link = within(origin).getByRole('link', {

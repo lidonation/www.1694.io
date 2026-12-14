@@ -15,6 +15,7 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands';
+import { stubPublicActionSentiment } from './governanceActionStubs';
 import outlook from '../fixtures/governance-outlook.json';
 
 // Alternatively you can use CommonJS syntax:
@@ -97,6 +98,10 @@ beforeEach(() => {
     ...outlook,
     updatedAt: new Date().toISOString(),
   });
+});
+
+beforeEach(() => {
+  stubPublicActionSentiment(Cypress.expose('backendUrl') as string);
 });
 
 // Home is present in shell journeys too; specs override this empty feed as needed.
