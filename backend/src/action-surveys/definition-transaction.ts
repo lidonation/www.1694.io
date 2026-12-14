@@ -5,14 +5,7 @@ import {
   PLATFORM_SURVEY_ROLES,
   type SurveyVoterRole,
 } from './action-surveys.contract';
-import {
-  anchor,
-  bytes,
-  CIP179_LABEL,
-  int,
-  list,
-  text,
-} from './cip179-metadata';
+import { definitionPayload, encodeCip179Metadata } from './cip179-metadata';
 import {
   inputRef,
   transactionConfig,
@@ -45,26 +38,29 @@ export function definitionMetadata(
     roles?: readonly SurveyVoterRole[];
   }[],
 ) {
-  const payload = definitions.map(
-    ({ endEpoch, uri, document, roles = PLATFORM_SURVEY_ROLES }) => {
-      const fields = C.MetadataMap.new();
-      [
-        int(5),
-        list(int(0), bytes(owner)),
-        text(''),
-        text(''),
-        list(...roles.map(int)),
-        int(endEpoch),
-        list(int(0)),
-        list(list(int(1), text(''), int(CHOICES.length), int(1))),
-        anchor(uri, blake2bHex(document, undefined, 32)),
-      ].forEach((value, i) => fields.insert_i32(i, value));
-      return C.TransactionMetadatum.new_map(fields);
-    },
+  return encodeCip179Metadata(
+    definitionPayload(
+      definitions.map(
+        ({ endEpoch, uri, document, roles = PLATFORM_SURVEY_ROLES }) => ({
+          owner: [0, owner],
+          title: '',
+          description: '',
+          roles,
+          endEpoch,
+          mode: [0],
+          questions: [
+            {
+              type: 1,
+              prompt: '',
+              optionsOrCount: CHOICES.length,
+              required: true,
+            },
+          ],
+          anchor: { uri, hash: blake2bHex(document, undefined, 32) },
+        }),
+      ),
+    ),
   );
-  const metadata = C.GeneralTransactionMetadata.new();
-  metadata.insert(CIP179_LABEL, list(int(0), list(...payload)));
-  return metadata;
 }
 
 export function signDefinitions(
