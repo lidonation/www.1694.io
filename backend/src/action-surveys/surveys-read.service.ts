@@ -32,6 +32,8 @@ const maxPresentationFetches = 8;
 const maxWeightedTallies = 2;
 /** A linked-only list reads every matching survey; this bounds that walk. */
 const maxLinkedPages = 10;
+/** How long list close estimates share one read of the current epoch. */
+const epochCacheMs = 60_000;
 const unavailablePresentation = {
   status: 'unavailable',
   document: null,
@@ -45,6 +47,11 @@ const knownName = z.array(z.object({ name: z.string().nullable() }));
 @Injectable()
 export class SurveysReadService {
   private weightedTallies = 0;
+  /** The current epoch for list close estimates, shared for a minute. */
+  private epochNow?: {
+    until: number;
+    value: Promise<z.infer<typeof epochWindow>>;
+  };
   private readonly failedPresentations = new Map<
     string,
     { until: number; result: SurveyPresentation }
@@ -101,6 +108,27 @@ export class SurveysReadService {
     };
   }
 
+  private currentEpoch() {
+    if (this.epochNow && Date.now() < this.epochNow.until)
+      return this.epochNow.value;
+    const entry = {
+      until: Infinity,
+      value: this.chain
+        .getEpoch('latest')
+        .then((epoch) => epochWindow.parse(epoch)),
+    };
+    this.epochNow = entry;
+    entry.value.then(
+      () => {
+        entry.until = Date.now() + epochCacheMs;
+      },
+      () => {
+        if (this.epochNow === entry) this.epochNow = undefined;
+      },
+    );
+    return entry.value;
+  }
+
   /** Every matching survey with a valid action link, as one page. */
   private async linkedPage({ after, ...query }: GatewayListQuery) {
     if (after)
@@ -125,7 +153,7 @@ export class SurveysReadService {
    */
   private async closeClock(): Promise<(end: number | null) => number | null> {
     try {
-      const now = epochWindow.parse(await this.chain.getEpoch('latest'));
+      const now = await this.currentEpoch();
       const duration = now.end_time - now.start_time;
       if (duration <= 0) return () => null;
       return (end) =>

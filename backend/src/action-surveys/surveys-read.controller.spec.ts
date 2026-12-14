@@ -570,10 +570,20 @@ test('estimates every row close from one epoch read, and lists without it when t
     ),
   ).toEqual([4000, 0, null]);
   expect(getEpoch).toHaveBeenCalledExactlyOnceWith('latest');
+  // A second list within the minute reuses the epoch read.
+  await api().get('/surveys').expect(200);
+  expect(getEpoch).toHaveBeenCalledOnce();
+  vi.useFakeTimers({ now: Date.now() + 61_000, toFake: ['Date'] });
   getEpoch.mockRejectedValue(new Error('down'));
   expect((await api().get('/surveys').expect(200)).body).toMatchObject({
     data: [{ closes_at: null }, { closes_at: null }, { closes_at: null }],
   });
+  // A failed read is not kept: the next list asks again.
+  getEpoch.mockResolvedValue({ epoch: 5, start_time: 1000, end_time: 2000 });
+  expect((await api().get('/surveys').expect(200)).body).toMatchObject({
+    data: [{ closes_at: 4000 }, { closes_at: 0 }, { closes_at: null }],
+  });
+  expect(getEpoch).toHaveBeenCalledTimes(3);
 });
 
 test('the Voting Center source reads only the platform key and never another owner', async () => {
