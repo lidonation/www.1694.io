@@ -11,6 +11,7 @@ import {
   METADATA_FETCH_TIMEOUT_MS,
   METADATA_MAX_REDIRECTS,
 } from 'src/common/metadata-limits';
+import { ipfsGatewayRoot } from 'src/common/ipfs-gateway';
 const blocked = new BlockList();
 for (const [address, prefix] of [
   ['0.0.0.0', 8],
@@ -109,7 +110,7 @@ export class MetadataFetcher {
           throw denied();
         // Concatenation (not URL resolution) keeps all paths under this gateway.
         url = new URL(
-          `${gateway.href.replace(/\/$/, '')}/${url.hostname}${url.pathname}${url.search}`,
+          `${ipfsGatewayRoot(gateway)}/${url.hostname}${url.pathname}${url.search}`,
         );
       }
     } catch {

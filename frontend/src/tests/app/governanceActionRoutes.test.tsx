@@ -273,12 +273,13 @@ test('record and votes frames derive titles and body-default canonicals from the
     'Who voted',
   );
 });
-test('a tally outage keeps the action visible and offers a retry without requesting voter rows', async () => {
+test('a treasury action tally outage keeps the action visible and offers a retry without requesting voter rows', async () => {
   vi.mocked(getGovernanceActionVotes).mockClear();
   vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
     kind: 'ok',
     data: governanceActionDetailRecord.parse({
       ...fixture.record,
+      type: 'treasury-withdrawal',
       votes: {
         votingBodies: [],
         tallies: [],

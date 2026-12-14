@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
+import { VoteSplitBar } from '@/components/votes/VoteSplitBar';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
@@ -15,6 +16,9 @@ import {
 } from './GovernanceActionFrame';
 import { ActionId } from './ActionId';
 import { VotingCenterCta } from './VotingCenterCta';
+import { ActionSentiment } from '@/components/votingCenter/ActionSentiment';
+import { useAccountBoundSession } from '@/components/votingCenter/useVotingCenter';
+import { governanceActionRef } from '@/lib/governanceActionId';
 import { GovernanceTallyRows } from './GovernanceTallyRows';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
@@ -159,6 +163,7 @@ export function GovernanceActionDetail({
           {record.status === 'voting' && <VotingCenterCta record={record} />}
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />
+          <PublicSentiment id={record.id} />
           {whoVoted}
           {record.type === 'treasury-withdrawal' && (
             <ActionTreasury
@@ -189,6 +194,84 @@ export function GovernanceActionDetail({
   );
 }
 
+function PublicSentiment({ id }: { id: string }) {
+  const action = governanceActionRef(id);
+  const { session, stale } = useAccountBoundSession();
+  const voter = stale || session.isError ? null : session.data;
+  if (!action) return null;
+  return (
+    <div
+      data-public-sentiment
+      className="rounded-large border-border-subtle bg-surface-raised p-space-6 min-w-0 border"
+    >
+      {voter && voter.role !== 'delegator' ? (
+        <ActionSentiment
+          action={action}
+          networkOnly
+          role={voter.role}
+          credential={voter.credential}
+        />
+      ) : (
+        <ActionSentiment action={action} networkOnly />
+      )}
+    </div>
+  );
+}
+
+function InfoBallotBreakdown({
+  row,
+  votingOpen,
+}: {
+  row: GovernanceActionDetailRecord['votes']['cast'][number];
+  votingOpen: boolean;
+}) {
+  const t = useTranslations('votesTab');
+  const vote = useTranslations('governanceReference.vote');
+  const format = useFormatter();
+  const segments = [
+    { key: 'yes', count: row.yes, label: t('yes'), tone: 'bg-status-success' },
+    { key: 'no', count: row.no, label: t('no'), tone: 'bg-status-danger' },
+    {
+      key: 'abstain',
+      count: row.abstain,
+      label: t('abstain'),
+      tone: 'bg-text-secondary',
+    },
+    {
+      key: 'didNotVote',
+      count: row.didNotVote,
+      label: vote(votingOpen ? 'notVotedYet' : 'notVoted'),
+      tone: 'bg-status-info',
+    },
+  ];
+
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <VoteSplitBar
+        data-ballot-bar=""
+        className="overflow-hidden rounded-full"
+        segments={segments}
+      />
+      <p className="m-0 flex flex-wrap gap-x-3 gap-y-1">
+        {segments.map(
+          ({ key, count, label, tone }) =>
+            count !== null && (
+              <span key={key} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={`size-2 shrink-0 rounded-full ${tone}`}
+                />
+                <span>
+                  {label}: {format.number(count)}
+                </span>
+              </span>
+            ),
+        )}
+      </p>
+    </div>
+  );
+}
+
 function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
   const t = useTranslations('governanceActionDetail');
   const tallyText = useTranslations('governanceReference.tally');
@@ -209,6 +292,9 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
   const empty =
     cast.length > 0 &&
     cast.every((row) => row.yes + row.no + row.abstain === 0);
+  // The tally rows carry each body's cast counts, so the separate list is
+  // only for Info actions and outages, where no tally is drawn.
+  const tallyShown = !infoAction && votes.tallyState !== 'unavailable';
   return (
     <section
       aria-labelledby="action-votes-title"
@@ -224,10 +310,8 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
             {infoAction ? voterText('unavailable') : tallyText('unavailable')}
           </p>
         )}
-      {!infoAction && votes.tallyState !== 'unavailable' && (
-        <GovernanceTallyRows tally={votes} />
-      )}
-      {cast.length > 0 && (
+      {tallyShown && <GovernanceTallyRows tally={votes} />}
+      {!tallyShown && cast.length > 0 && (
         <div className="gap-space-2 flex min-w-0 flex-col">
           <h3 className="type-caption-strong">{t('cast')}</h3>
           <dl className="gap-space-3 grid min-w-0">
@@ -238,9 +322,18 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
               >
                 <dt className="type-caption-strong">{t(`body.${row.body}`)}</dt>
                 <dd className="type-caption text-text-secondary m-0">
-                  {t('counts', row)}
-                  {row.body === 'committee' && row.didNotVote !== null && (
-                    <> · {t('didNotVote', { count: row.didNotVote })}</>
+                  {infoAction ? (
+                    <InfoBallotBreakdown
+                      row={row}
+                      votingOpen={record.status === 'voting'}
+                    />
+                  ) : (
+                    <>
+                      {t('counts', row)}
+                      {row.body === 'committee' && row.didNotVote !== null && (
+                        <> · {t('didNotVote', { count: row.didNotVote })}</>
+                      )}
+                    </>
                   )}
                 </dd>
               </div>

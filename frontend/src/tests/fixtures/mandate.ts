@@ -11,11 +11,13 @@ export const mandateBody = (body: BodyTally['body']): BodyTally => ({
   abstainStakeLovelace: '0',
   yesPercentage: 65.4,
   noPercentage: 34.6,
+  explicitNoPercentage: null,
   threshold: 67,
   membersSeated: body === 'committee' ? 7 : null,
   seatedYes: body === 'committee' ? 6 : null,
   seatedNo: body === 'committee' ? 1 : null,
   seatedAbstain: body === 'committee' ? 0 : null,
+  seatedNotVoted: null,
   availability: [],
 });
 export const mandate: Extract<MandateAction, { availability: 'imported' }> = {

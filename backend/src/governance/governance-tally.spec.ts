@@ -330,6 +330,45 @@ describe('shared governance tally contract', () => {
         .tallies[0].yesPercentage,
     ).toBe(80);
   });
+  it('explicit No is only the stake of cast No ballots, never nonvoters or automatic no-confidence', () => {
+    const ctx = {
+      ...context,
+      drepDistribution: [
+        { voter: 'y', stakeLovelace: '50', active: true },
+        { voter: 'n', stakeLovelace: '10', active: true },
+        { voter: 'inactive', stakeLovelace: '9999', active: false },
+        { voter: 'nonvoter', stakeLovelace: '20', active: true },
+        {
+          voter: 'drep_always_no_confidence',
+          stakeLovelace: '20',
+          active: true,
+        },
+      ],
+    };
+    const votes = [
+      vote('y', 'drep', 'yes'),
+      vote('n', 'drep', 'no'),
+      vote('inactive', 'drep', 'no'),
+    ];
+    expect(
+      calculateTally(action('treasury_withdrawals'), votes, ctx).tallies[0],
+    ).toMatchObject({
+      yesPercentage: 50,
+      noPercentage: 50,
+      explicitNoPercentage: 10,
+    });
+    expect(
+      calculateTally(action('no_confidence'), votes, ctx).tallies[0],
+    ).toMatchObject({
+      yesPercentage: 70,
+      noPercentage: 30,
+      explicitNoPercentage: 10,
+    });
+    expect(
+      calculateTally(action('treasury_withdrawals'), votes, context).tallies[0]
+        .explicitNoPercentage,
+    ).toBeNull();
+  });
   it('pool defaults differ for hard forks and bootstrap, and ineligible pool votes do not add rows', () => {
     const ctx = {
       ...context,
@@ -435,12 +474,18 @@ describe('shared governance tally contract', () => {
         },
       ).tallies[1];
       const [yes, no, abstain] = counts;
+      const missing = choices.filter((choice) => choice === 'missing').length;
       expect(tally).toMatchObject({
         membersSeated: yes + no + abstain,
         seatedYes: yes,
         seatedNo: no,
         seatedAbstain: abstain,
+        seatedNotVoted: missing,
       });
+      expect(tally.explicitNoPercentage).toBeCloseTo(
+        yes + no === 0 ? 0 : (100 * (no - missing)) / (yes + no),
+        5,
+      );
       // The public percentage helper truncates to six decimal places.
       expect(tally.yesPercentage).toBeCloseTo(
         yes + no === 0 ? 0 : (100 * yes) / (yes + no),

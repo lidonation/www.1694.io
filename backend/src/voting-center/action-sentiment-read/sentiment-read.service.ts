@@ -12,7 +12,11 @@ import {
   projectPoolSentiment,
 } from '../action-sentiment';
 import { sentimentAssignments } from './assignments';
-import { gatewayVote, sentimentCapture } from './contract';
+import {
+  gatewayVote,
+  publicSentimentCapture,
+  sentimentCapture,
+} from './contract';
 import type { Choice } from '../drep-queue.contract';
 
 export const unavailable = () =>
@@ -25,6 +29,61 @@ export class SentimentReadService {
     private readonly surveys: ActionSurveysService,
     private readonly config: ConfigService,
   ) {}
+
+  async readNetwork(action: string) {
+    if (this.config.get('ACTION_SENTIMENT_READ_ENABLED') !== 'true')
+      throw unavailable();
+    const [hash, index] = action.split('#');
+    try {
+      const assignments = await sentimentAssignments(
+        this.surveys.source(),
+        action,
+      );
+      const answer = await this.chain.readGatewayGovernance<unknown>(
+        `proposals/${hash}/${index}/sentiment`,
+        {
+          assignments: assignments.encoded,
+          assignments_hash: assignments.hash,
+        },
+      );
+      const capture = publicSentimentCapture.parse(answer.data);
+      if (
+        capture.action !== action ||
+        capture.assignmentsHash !== assignments.hash ||
+        capture.poolId !== null
+      )
+        throw unavailable();
+      if (capture.state === 'no_survey') return { action, network: null };
+      if (
+        capture.pool !== null ||
+        capture.poolHistory.length !== 0 ||
+        capture.network.epoch > answer.epoch
+      )
+        throw unavailable();
+      if (capture.state === 'partial') {
+        return {
+          action,
+          network: {
+            state: 'partial' as const,
+            epoch: capture.network.epoch,
+            counts: capture.network.counts,
+            stakeLovelace: capture.network.stakeLovelace,
+            trend: capture.networkHistory,
+          },
+        };
+      }
+      return {
+        action,
+        network: projectNetworkSentiment(
+          capture.network,
+          capture.networkHistory,
+          null,
+        ),
+      };
+    } catch {
+      throw unavailable();
+    }
+  }
 
   async read(
     action: string,

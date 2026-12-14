@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import type { GovernanceIdentity } from '../auth/governance-session.contract';
+import { ipfsGatewayRoot } from '../common/ipfs-gateway';
 import { SPONSORED_LIMIT } from '../voting-center-fees/fees.contract';
 import { noticeRecipient } from './voting-center-notice.contract';
 import type {
@@ -39,7 +40,7 @@ function rationaleLink(anchor?: string, gateway?: string) {
       !base.search &&
       !base.hash
     )
-      return `${base.href.replace(/\/$/, '')}/${cid}`;
+      return `${ipfsGatewayRoot(base)}/${cid}`;
   } catch {
     return undefined;
   }

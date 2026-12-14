@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Fixed
+
+- The constitution page shows the text of every version again: `ipfs://` anchors (constitution texts, DRep metadata, vote rationales, surveys and rationale links in notices) are read under the gateway's `/ipfs` path when `IPFS_GATEWAY_URL` is a bare host, and unreachable IPFS constitution texts are scheduled for the next retry run.
+
 ## [v2.5.5](https://github.com/lidonation/www.1694.io/releases/tag/v2.5.5) 2026-12-14
 
 ## [v2.5.4](https://github.com/lidonation/www.1694.io/releases/tag/v2.5.4) 2026-12-14

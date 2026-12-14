@@ -27,8 +27,13 @@ describe('governance action detail (#419)', () => {
       ).to.contain(path);
       expect(doc.querySelector('[data-action-main]')?.textContent)
         .to.contain('Votes cast')
-        .and.contain('1 did not vote')
+        .and.contain('Not voted yet: 1')
         .and.contain('4 epochs left');
+      expect(
+        doc.querySelector(
+          '[data-ballot-bar] [data-ballot-segment="didNotVote"]',
+        ),
+      ).not.to.equal(null);
       expect(
         doc.querySelector(
           '[data-voting-center-cta], [data-voting-center-notice]',

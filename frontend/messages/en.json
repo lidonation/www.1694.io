@@ -1899,8 +1899,12 @@
         "committee": "Constitutional Committee"
       },
       "percentages": "{yes} Yes · {no} No",
+      "percentagesExplicit": "{yes} Yes · {no} No ({explicit} voted No)",
       "members": "{yes, number} of {seated, plural, one {# member} other {# members}} Yes · {no, number} No",
+      "membersExplicit": "{yes, number} of {seated, plural, one {# member} other {# members}} Yes · {no, number} No ({explicit, number} voted No)",
       "abstained": "{count, number} abstained",
+      "votes": "Votes cast: {yes, number} Yes · {no, number} No · {abstain, number} Abstain",
+      "didNotVote": "{count, number} did not vote",
       "threshold": "threshold {value}",
       "thresholdUnavailable": "threshold unavailable",
       "infoThreshold": "no threshold for info actions",
@@ -5566,6 +5570,7 @@
       "allLive": "See all live actions"
     },
     "actionSentiment": {
+      "partial": "Partial sentiment",
       "network": "Network sentiment",
       "pool": "Your pool’s delegators",
       "networkBase": "Measured among {count, number} wallets that may signal.",

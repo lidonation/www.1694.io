@@ -1464,8 +1464,12 @@
         "committee": "Ủy ban Hiến pháp"
       },
       "percentages": "{yes} Thuận · {no} Chống",
+      "percentagesExplicit": "{yes} Thuận · {no} Chống ({explicit} bỏ phiếu Chống)",
       "members": "{yes, number} trên {seated, number} thành viên Thuận · {no, number} Chống",
+      "membersExplicit": "{yes, number} trên {seated, number} thành viên Thuận · {no, number} Chống ({explicit, number} bỏ phiếu Chống)",
       "abstained": "{count, number} trắng",
+      "votes": "Phiếu đã bỏ: {yes, number} Thuận · {no, number} Chống · {abstain, number} Phiếu trắng",
+      "didNotVote": "{count, number} không bỏ phiếu",
       "threshold": "ngưỡng {value}",
       "thresholdUnavailable": "không có dữ liệu ngưỡng",
       "infoThreshold": "không có ngưỡng cho hành động thông tin",
@@ -5540,6 +5544,7 @@
       "closesEpoch": "Đóng vào cuối epoch {epoch, number}"
     },
     "actionSentiment": {
+      "partial": "Ý kiến chưa đầy đủ",
       "network": "Ý kiến toàn mạng",
       "pool": "Người ủy quyền cho pool của bạn",
       "networkBase": "Được đo trên {count, number} ví đủ điều kiện gửi tín hiệu.",

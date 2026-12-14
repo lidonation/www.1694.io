@@ -7,6 +7,7 @@ import {
   OTHER_DREP,
 } from '../../../src/tests/fixtures/impact';
 import { VOTES_DREP } from '../../../src/tests/fixtures/votes';
+import type { VoterData } from '../../../types/api';
 import { setThemePreference } from '../../support/accountFixtures';
 const path = `/en/voters/${IMPACT_ADDRESS}/impact`;
 let state = 'ready';
@@ -64,26 +65,34 @@ function fixture() {
 beforeEach(() => {
   state = 'ready';
   calls = [];
-  cy.intercept('GET', '**/api/auth/session', { statusCode: 401, body: {} });
-  cy.intercept('GET', `**/api/voters/${IMPACT_ADDRESS}`, {
-    body: {
-      address: IMPACT_ADDRESS,
-      stake_address: IMPACT_ADDRESS,
-      total_stake: 2960000,
-      isDelegated: true,
-      history_available: true,
-      current_delegation: {
-        kind: 'drep',
-        drep_id: VOTES_DREP,
-        source: 'blockfrost',
-      },
-      delegationHistory: [],
+  const backend = Cypress.expose('backendUrl') as string;
+  cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });
+  const voter: VoterData = {
+    address: IMPACT_ADDRESS,
+    stake_address: IMPACT_ADDRESS,
+    drep_id: VOTES_DREP,
+    total_stake: 2960000,
+    isDelegated: true,
+    history_available: true,
+    current_delegation: {
+      kind: 'drep',
+      drep_id: VOTES_DREP,
+      source: 'blockfrost',
     },
-  });
-  cy.intercept('GET', '**/api/epochs/latest/parameters', { epoch: 600 });
+    delegationHistory: [
+      {
+        drep_id: VOTES_DREP,
+        drep_name: 'Ada Lovelace',
+        has_script: false,
+        is_current: true,
+      },
+    ],
+  };
+  cy.intercept('GET', `${backend}/voters/${IMPACT_ADDRESS}`, { body: voter });
+  cy.intercept('GET', `${backend}/epochs/latest/parameters`, { epoch: 600 });
   cy.intercept(
     'GET',
-    `**/api/voters/${IMPACT_ADDRESS}/governance-actions*`,
+    `${backend}/voters/${IMPACT_ADDRESS}/governance-actions*`,
     (req) => {
       calls.push(req.url);
       const params = new URL(req.url).searchParams;

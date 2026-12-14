@@ -71,6 +71,239 @@ function setup(enabled = true) {
   return { service, owned: owned_, readGatewayGovernance };
 }
 
+describe('public network sentiment read', () => {
+  it('returns only network aggregates, without a pool request or selected vote', async () => {
+    const { service, readGatewayGovernance } = setup();
+    const vote = vi.spyOn(service, 'vote');
+    readGatewayGovernance.mockReset().mockResolvedValue({
+      data: {
+        ...data,
+        poolId: null,
+        pool: null,
+        privateNote: 'must not escape',
+        network: { ...data.network, privateNote: 'must not escape' },
+      },
+      epoch: 5,
+    });
+    const result = await service.readNetwork(action);
+    expect(Object.keys(result)).toEqual(['action', 'network']);
+    expect(result.network).toMatchObject({
+      measuredAmong: 12,
+      notCounted: { walletsWithoutDrep: 2, votingBodyAnswers: 3 },
+      signalledLovelace: '9007199254740996',
+    });
+    expect(
+      result.network && 'flags' in result.network
+        ? result.network.flags
+        : undefined,
+    ).not.toHaveProperty('differs');
+    expect(JSON.stringify(result)).not.toContain('private');
+    expect(readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+      `proposals/${'a'.repeat(64)}/2/sentiment`,
+      { assignments: encoded, assignments_hash: assignmentsHash },
+    );
+    expect(vote).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { counts: totals.counts, stakeLovelace: null },
+    { counts: null, stakeLovelace: totals.stakeLovelace },
+    { counts: null, stakeLovelace: null },
+    { counts: totals.counts, stakeLovelace: totals.stakeLovelace },
+  ])(
+    'returns only verified partial aggregate fields %#',
+    async (aggregates) => {
+      const { service, readGatewayGovernance } = setup();
+      const vote = vi.spyOn(service, 'vote');
+      const history = [{ epoch: 4, counts: { yes: 0, no: 1, abstain: 0 } }];
+      readGatewayGovernance.mockReset().mockResolvedValue({
+        data: {
+          ...data,
+          state: 'partial',
+          poolId: null,
+          pool: null,
+          network: { epoch: 5, ...aggregates, privateNote: 'must not escape' },
+          networkHistory: history,
+          privateNote: 'must not escape',
+          vote: 'yes',
+        },
+        epoch: 5,
+      });
+      await expect(service.readNetwork(action)).resolves.toEqual({
+        action,
+        network: { state: 'partial', epoch: 5, ...aggregates, trend: history },
+      });
+      expect(vote).not.toHaveBeenCalled();
+      expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('preserves verified zero aggregates and does not invent history', async () => {
+    const { service, readGatewayGovernance } = setup();
+    const counts = { yes: 0, no: 0, abstain: 0 };
+    readGatewayGovernance.mockReset().mockResolvedValue({
+      data: {
+        ...data,
+        state: 'partial',
+        poolId: null,
+        pool: null,
+        network: { epoch: 5, counts, stakeLovelace: null },
+      },
+      epoch: 5,
+    });
+    await expect(service.readNetwork(action)).resolves.toEqual({
+      action,
+      network: {
+        state: 'partial',
+        epoch: 5,
+        counts,
+        stakeLovelace: null,
+        trend: [],
+      },
+    });
+  });
+
+  it.each([
+    { action: `${'d'.repeat(64)}#2` },
+    { assignmentsHash: 'd'.repeat(64) },
+    { poolId },
+    { pool },
+    { poolHistory: [{ epoch: 4, counts: totals.counts }] },
+    { network: { epoch: 6, counts: totals.counts, stakeLovelace: null } },
+    {
+      network: {
+        epoch: 5,
+        counts: { yes: -1, no: 0, abstain: 0 },
+        stakeLovelace: null,
+      },
+    },
+    { network: { epoch: 5, counts: { yes: 1, no: 0 }, stakeLovelace: null } },
+    {
+      network: {
+        epoch: 5,
+        counts: null,
+        stakeLovelace: { yes: '1.0', no: '0', abstain: '0' },
+      },
+    },
+    { network: { epoch: 5, stakeLovelace: null } },
+    { network: { ...totals, counts: { yes: 13, no: 0, abstain: 0 } } },
+    { network: { ...totals, delegatedLovelace: '1' } },
+    { network: { ...totals, counts: { yes: 0, no: 2, abstain: 0 } } },
+    {
+      network: { epoch: 5, counts: null, stakeLovelace: null },
+      networkHistory: [],
+    },
+    { networkHistory: [{ epoch: 5, counts: totals.counts }] },
+    {
+      networkHistory: [
+        { epoch: 4, counts: totals.counts },
+        { epoch: 4, counts: totals.counts },
+      ],
+    },
+    {
+      networkHistory: [
+        { epoch: 4, counts: totals.counts },
+        { epoch: 3, counts: totals.counts },
+      ],
+    },
+    { networkHistory: [{ epoch: 4, counts: null }] },
+    {
+      networkHistory: Array.from({ length: 65 }, (_, epoch) => ({
+        epoch,
+        counts: totals.counts,
+      })),
+    },
+  ])(
+    'rejects malformed or contradictory partial captures %#',
+    async (override) => {
+      const { service, readGatewayGovernance } = setup();
+      readGatewayGovernance.mockReset().mockResolvedValue({
+        data: {
+          ...data,
+          state: 'partial',
+          poolId: null,
+          pool: null,
+          network: { epoch: 5, counts: totals.counts, stakeLovelace: null },
+          ...override,
+        },
+        epoch: 5,
+      });
+      await expect(service.readNetwork(action)).rejects.toMatchObject({
+        status: 503,
+      });
+    },
+  );
+
+  it('does not accept partial captures in the protected sentiment read', async () => {
+    const { service, readGatewayGovernance } = setup();
+    readGatewayGovernance.mockReset().mockResolvedValue({
+      data: { ...data, state: 'partial' },
+      epoch: 5,
+    });
+    await expect(service.read(action, spo)).rejects.toMatchObject({
+      status: 503,
+    });
+    expect(readGatewayGovernance).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns null only for verified absence, not for upstream failure', async () => {
+    const { service, readGatewayGovernance } = setup();
+    readGatewayGovernance
+      .mockReset()
+      .mockResolvedValueOnce({
+        data: { action, assignmentsHash, poolId: null, state: 'no_survey' },
+      })
+      .mockRejectedValueOnce(new Error('outage'));
+    await expect(service.readNetwork(action)).resolves.toEqual({
+      action,
+      network: null,
+    });
+    await expect(service.readNetwork(action)).rejects.toMatchObject({
+      status: 503,
+    });
+  });
+
+  it.each([
+    { action: `${'d'.repeat(64)}#2` },
+    { assignmentsHash: 'd'.repeat(64) },
+    { poolId },
+    { pool },
+    { poolHistory: [{ epoch: 4, counts: totals.counts }] },
+    { network: { ...data.network, epoch: 6 } },
+    { network: { ...data.network, counts: { yes: 0, no: 2, abstain: 0 } } },
+    { state: 'no_survey', network: null, pool },
+    { state: 'no_survey' },
+    {
+      state: 'no_survey',
+      network: null,
+      poolHistory: [{ epoch: 4, counts: totals.counts }],
+    },
+    { network: { ...data.network, counts: { yes: 13, no: 0, abstain: 0 } } },
+    { networkHistory: [{ epoch: 5, counts: totals.counts }] },
+  ])(
+    'refuses mismatched, private or inconsistent captures %#',
+    async (override) => {
+      const { service, readGatewayGovernance } = setup();
+      readGatewayGovernance.mockReset().mockResolvedValue({
+        data: { ...data, poolId: null, pool: null, ...override },
+        epoch: 5,
+      });
+      await expect(service.readNetwork(action)).rejects.toMatchObject({
+        status: 503,
+      });
+    },
+  );
+
+  it('keeps the existing feature gate and queries nothing while disabled', async () => {
+    const { service, owned, readGatewayGovernance } = setup(false);
+    await expect(service.readNetwork(action)).rejects.toMatchObject({
+      status: 503,
+    });
+    expect(owned).not.toHaveBeenCalled();
+    expect(readGatewayGovernance).not.toHaveBeenCalled();
+  });
+});
+
 describe('action sentiment read', () => {
   it('uses the on-chain platform candidates, serves pool sentiment and compares only the selected vote', async () => {
     const { service, owned, readGatewayGovernance } = setup();

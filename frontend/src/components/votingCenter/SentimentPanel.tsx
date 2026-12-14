@@ -225,7 +225,7 @@ const fill = {
   no: 'fill-rose-500',
   abstain: 'fill-slate-400',
 };
-function Trend({ points }: { points: Data['trend'] }) {
+export function Trend({ points }: { points: Data['trend'] }) {
   const t = useTranslations('votingCenter.sentiment.trend');
   const label = useTranslations('votingCenter.choice');
   const format = useFormatter();
