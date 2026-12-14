@@ -1,4 +1,11 @@
 import 'cypress-axe';
+import { blake2b } from 'blakejs';
+import { bech32 } from 'bech32';
+
+const walletDRep = bech32.encode(
+  'drep',
+  bech32.toWords(blake2b(new Uint8Array(32).fill(0x11), undefined, 28)),
+);
 import type { CardanoBrowserWallet } from '@/models/wallet';
 
 for (const width of [375, 1280]) {
@@ -8,7 +15,9 @@ for (const width of [375, 1280]) {
     cy.intercept('GET', '**/auth/session', { statusCode: 401, body: {} });
     cy.intercept('GET', '**/auth/oauth/providers*', []);
     cy.intercept('GET', '**/voters/*/delegation', {});
-    cy.intercept('GET', '**/dreps/*/claimed-profiles', []);
+    cy.intercept('GET', '**/dreps/my-claimed-profiles', [
+      { claimedDRepBech32: walletDRep },
+    ]);
     cy.intercept('GET', '**/dreps/*/is-registered', { registered: true });
     cy.intercept('GET', '**/dreps/*/profile-data', {});
     cy.intercept('GET', '**/dreps/verify-ownership*', { result: true });
@@ -52,7 +61,9 @@ for (const width of [375, 1280]) {
       },
     });
     cy.wait('@firstEpoch', { timeout: 60000 });
-    cy.contains('button', 'Sign in first', { timeout: 60000 }).click();
+    cy.get('[data-note-composer-page]')
+      .contains('button', /^Sign in$/, { timeout: 60000 })
+      .click();
     cy.get('[role=dialog]').should('be.visible');
     cy.contains('button', 'Eternl').click();
     cy.wait('@login', { requestTimeout: 30000 });
@@ -61,8 +72,8 @@ for (const width of [375, 1280]) {
     cy.get('textarea[name="postText"]').type(
       'Keep this unpublished note through sign-in.',
     );
-    cy.get('input[value="delegators"]').check();
-    cy.get('[data-testid="post-submit-button"]').click();
+    cy.contains('label', 'Delegators only').find('[role=radio]').click();
+    cy.contains('button', 'Publish note').click();
     cy.wait('@expired');
     cy.contains('h2', 'Your session has ended').should('be.visible');
     cy.get('[role=dialog]').should(($dialog) => {
@@ -94,7 +105,9 @@ for (const width of [375, 1280]) {
       'have.value',
       'Keep this unpublished note through sign-in.',
     );
-    cy.get('input[value="delegators"]').should('be.checked');
+    cy.contains('label', 'Delegators only')
+      .find('[role=radio]')
+      .should('have.attr', 'aria-checked', 'true');
     cy.get('@expired.all').should('have.length', 1);
   });
 }

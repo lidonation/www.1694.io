@@ -154,64 +154,79 @@ try {
   );
   archiveFixture = await startArchiveFixture(env.CYPRESS_BACKEND_URL);
   await command(["build"]);
-  server = launch([
-    "start",
-    "--hostname",
-    url.hostname,
-    "--port",
-    url.port || "80",
-  ]);
-  let startupError;
-  server.on("error", (error) => {
-    startupError = error;
-  });
-  const deadline = Date.now() + 60000;
-  while (true) {
-    signals.signal.throwIfAborted();
-    if (
-      startupError ||
-      server.exitCode !== null ||
-      server.signalCode !== null
-    ) {
-      throw startupError || new Error("Frontend exited before readiness");
-    }
-    if (Date.now() >= deadline)
-      throw new Error("Frontend readiness timed out after 60s");
-    try {
-      const response = await fetch(new URL("/en", url), {
-        signal: AbortSignal.timeout(2000),
-      });
-      await response.body?.cancel();
-      if (response.ok) break;
-    } catch {
-      /* retry until deadline, not forever */
-    }
-    await delay(250, undefined, { signal: signals.signal });
-  }
-  // GitLab `parallel: N` sets CI_NODE_INDEX/CI_NODE_TOTAL; each job then
-  // runs its balanced share of the active specs.
+  // Keep the inventory and sharding identical across server modes. The response
+  // component fixture is intentionally excluded from production by *.dev.tsx.
   const total = Number(env.CI_NODE_TOTAL || 1);
-  const shard = [];
-  if (env.CYPRESS_SPEC) shard.push("--spec", `cypress/e2e/${env.CYPRESS_SPEC}`);
-  else if (total > 1) {
-    const index = Number(env.CI_NODE_INDEX);
-    const specs = shardSpecs(
-      inventory.active,
-      loadTimings(frontend),
-      index,
-      total,
-    );
-    console.log(`Browser shard ${index}/${total}: ${specs.join(", ")}`);
-    shard.push("--spec", specs.map((spec) => `cypress/e2e/${spec}`).join(","));
+  const selected = env.CYPRESS_SPEC
+    ? [env.CYPRESS_SPEC]
+    : total > 1
+      ? shardSpecs(
+          inventory.active,
+          loadTimings(frontend),
+          Number(env.CI_NODE_INDEX),
+          total,
+        )
+      : inventory.active;
+  const development = selected.filter(
+    (spec) => spec === "Notes/responses.cy.ts",
+  );
+  const production = selected.filter((spec) => !development.includes(spec));
+  console.log(
+    `Browser shard ${env.CI_NODE_INDEX || 1}/${total}: ${selected.join(", ")}`,
+  );
+  for (const [mode, specs, readyPath] of [
+    ["start", production, "/en"],
+    ["dev", development, "/en/dev/note-responses"],
+  ]) {
+    if (!specs.length) continue;
+    server = launch([
+      mode,
+      ...(mode === "dev" ? ["--webpack"] : []),
+      "--hostname",
+      url.hostname,
+      "--port",
+      url.port || "80",
+    ]);
+    let startupError;
+    server.on("error", (error) => {
+      startupError = error;
+    });
+    const deadline = Date.now() + 60000;
+    while (true) {
+      signals.signal.throwIfAborted();
+      if (
+        startupError ||
+        server.exitCode !== null ||
+        server.signalCode !== null
+      )
+        throw startupError || new Error("Frontend exited before readiness");
+      if (Date.now() >= deadline)
+        throw new Error("Frontend readiness timed out after 60s");
+      try {
+        const response = await fetch(new URL(readyPath, url), {
+          signal: AbortSignal.timeout(2000),
+        });
+        await response.body?.cancel();
+        if (response.ok) break;
+      } catch {
+        /* retry until deadline, not forever */
+      }
+      await delay(250, undefined, { signal: signals.signal });
+    }
+    await command([
+      "exec",
+      "cypress",
+      "run",
+      "--browser",
+      env.CYPRESS_BROWSER || "chrome",
+      "--config",
+      "retries=0",
+      "--spec",
+      specs.map((spec) => `cypress/e2e/${spec}`).join(","),
+    ]);
+    await stop(server);
+    server = undefined;
   }
-  await command([
-    "exec",
-    "cypress",
-    "run",
-    "--browser",
-    env.CYPRESS_BROWSER || "chrome",
-    ...shard,
-  ]);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
