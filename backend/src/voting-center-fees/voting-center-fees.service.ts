@@ -235,11 +235,17 @@ export class VotingCenterFeesService {
         sizeMargin: batch ? BATCH_TX_SIZE_MARGIN : undefined,
         exclude: options?.excluded,
       });
+    const checkFunding = async (
+      draft: ReturnType<typeof measure>,
+      change?: C.TransactionUnspentOutput,
+    ) => {
+      if (walletInputs) await this.verifyFunding(draft, walletInputs, change);
+    };
     const save = async (
       draft: ReturnType<typeof measure>,
       change?: C.TransactionUnspentOutput,
     ): Promise<FeeDraft> => {
-      if (walletInputs) await this.verifyFunding(draft, walletInputs, change);
+      await checkFunding(draft, change);
       await this.store.save(
         identity,
         draft,
@@ -251,7 +257,10 @@ export class VotingCenterFeesService {
       return { txHash, unsignedTx, feeLovelace, mode };
     };
     /** Keeps a whole pool or committee plan in place of the voter's earlier one, or nothing. */
-    const keepHeld = async (drafts: ReturnType<typeof measure>[]) => {
+    const keepHeld = async (
+      drafts: ReturnType<typeof measure>[],
+      replace = true,
+    ) => {
       const held = drafts.map(({ offlineSigner, ...draft }) =>
         offlineSigner
           ? { ...draft, offlineSigner }
@@ -264,9 +273,20 @@ export class VotingCenterFeesService {
         held,
         slot,
         sponsored ? platform?.keyHash.to_hex() : undefined,
+        replace,
       );
     };
-    return { measure, save, keepHeld, remaining, tip, walletAddress };
+    return {
+      identity,
+      protocol,
+      checkFunding,
+      measure,
+      save,
+      keepHeld,
+      remaining,
+      tip,
+      walletAddress,
+    };
   }
 
   /** The chain tip as slot and block time, for a transaction's time left. */
