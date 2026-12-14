@@ -152,6 +152,33 @@ test('null record is not zero and genuine zero has no divided bar', () => {
   ).toBeInTheDocument();
   expect(container.querySelector('[data-record-bar]')).toBeNull();
 });
+test('voting record bar splits closed-action votes in proportion', () => {
+  const { container } = show(
+    <VotingRecord
+      data={{
+        ...votesPage(),
+        totals: {
+          yes: 3,
+          no: 1,
+          abstain: 0,
+          didNotVote: 2,
+          votes: 4,
+          actions: 6,
+        },
+      }}
+    />,
+  );
+  const bar = container.querySelector('[data-record-bar]');
+  expect(bar).toHaveAttribute('aria-hidden', 'true');
+  const segments = [...bar!.querySelectorAll('[data-ballot-segment]')];
+  expect(segments.map((s) => s.getAttribute('data-ballot-segment'))).toEqual([
+    'yes',
+    'no',
+    'didNotVote',
+  ]);
+  expect(segments[0]).toHaveStyle({ flexGrow: '3' });
+  expect(segments[2]).toHaveClass('bg-border-control', 'rounded-full');
+});
 test('a vote on an open action is visible but excluded from the closed-action summary', () => {
   nav.params = '';
   const page = {

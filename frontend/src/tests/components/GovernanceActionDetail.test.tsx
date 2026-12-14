@@ -133,31 +133,72 @@ for (const status of [
     if (status === 'dropped')
       expect(screen.getByText(/Another action of the same kind/)).toBeVisible();
   });
-test('Info actions show actual ballots without a ratification tally', () => {
+test('Info actions show actual ballots and known non-voters without a ratification tally', () => {
   const r = record();
+  r.status = 'voting';
   r.votes.cast = [
     { body: 'drep', yes: 1, no: 0, abstain: 0, didNotVote: null },
     { body: 'spo', yes: 0, no: 0, abstain: 0, didNotVote: null },
-    { body: 'committee', yes: 0, no: 0, abstain: 0, didNotVote: 3 },
+    { body: 'committee', yes: 0, no: 1, abstain: 0, didNotVote: 3 },
   ];
   r.votes.tallies.forEach((row) => {
     row.yesPercentage = 0;
     row.noPercentage = 100;
     if (row.body === 'committee') {
-      row.membersSeated = 3;
+      row.membersSeated = 4;
       row.seatedYes = 0;
-      row.seatedNo = 3;
+      row.seatedNo = 4;
     }
   });
   show(r);
   const votes = within(screen.getByRole('region', { name: 'Votes' }));
   expect(votes.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
-  expect(votes.getByText('1 Yes · 0 No · 0 Abstain')).toBeVisible();
-  expect(
-    votes.getByText(/^0 Yes · 0 No · 0 Abstain · 3 did not vote$/),
-  ).toBeVisible();
+  const [drep, spo, committee] = votes.getAllByRole('definition');
+  expect(drep).toHaveTextContent('Yes: 1');
+  expect(drep).not.toHaveTextContent(/not voted|did not vote/i);
+  expect(drep.querySelector('[data-ballot-segment="yes"]')).toBeInTheDocument();
+  expect(drep.querySelector('[data-ballot-segment="no"]')).toBeNull();
+  expect(spo.querySelector('[data-ballot-bar]')).toBeNull();
+  expect(committee).toHaveTextContent('Not voted yet: 3');
+  const no = committee.querySelector('[data-ballot-segment="no"]');
+  const pending = committee.querySelector('[data-ballot-segment="didNotVote"]');
+  expect(no).toHaveClass('bg-status-danger');
+  expect(no).toHaveStyle({ flexGrow: '1' });
+  expect(pending).toHaveClass('bg-status-info');
+  expect(pending).toHaveStyle({ flexGrow: '3' });
   expect(votes.queryByRole('group', { name: 'Tally so far' })).toBeNull();
   expect(votes.queryByText(/100\.0% No|3 members Yes|counts as No/)).toBeNull();
+});
+
+test('closed Info actions label non-voters without implying voting is still open', () => {
+  const r = record();
+  r.status = 'expired';
+  r.votes.cast = [
+    { body: 'committee', yes: 0, no: 0, abstain: 0, didNotVote: 3 },
+  ];
+  show(r);
+  const votes = within(screen.getByRole('region', { name: 'Votes' }));
+  const committee = votes.getByRole('definition');
+  expect(committee).toHaveTextContent('Did not vote: 3');
+  expect(committee).not.toHaveTextContent('Not voted yet');
+  const segments = committee.querySelectorAll('[data-ballot-segment]');
+  expect(segments).toHaveLength(1);
+  expect(segments[0]).toHaveAttribute('data-ballot-segment', 'didNotVote');
+});
+
+test('Info action abstentions use the shared neutral abstain tone', () => {
+  const r = record();
+  r.votes.cast = [
+    { body: 'drep', yes: 2, no: 0, abstain: 1, didNotVote: null },
+  ];
+  show(r);
+  const votes = within(screen.getByRole('region', { name: 'Votes' }));
+  const drep = votes.getByRole('definition');
+  expect(drep).toHaveTextContent('Abstain: 1');
+  const abstain = drep.querySelector('[data-ballot-segment="abstain"]');
+  expect(abstain).toHaveClass('bg-text-secondary');
+  expect(abstain).not.toHaveClass('bg-status-warning');
+  expect(abstain).toHaveStyle({ flexGrow: '1' });
 });
 
 test('Info actions distinguish unavailable vote counts from no votes cast', () => {

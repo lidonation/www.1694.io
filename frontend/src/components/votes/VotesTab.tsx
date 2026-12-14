@@ -24,6 +24,7 @@ import {
 } from '@/lib/drepVotes';
 import { locateDRepGovAction } from '@/services/requests/getDRepGovActionsVotes';
 import { VoteRationaleEntry, VotesOwnerBand } from './OwnerVoteRationale';
+import { VoteSplitBar } from './VoteSplitBar';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceTallyRecovery } from '@/components/governance/GovernanceTallyRecovery';
 import { SelectButton } from '@/components/ui/SelectButton';
@@ -643,13 +644,13 @@ export function VotingRecord({ data }: { data?: DRepGovActionsVotes }) {
   const totals = data?.totals;
   const values = totals
     ? ([
-        { key: 'yes', count: totals.yes, color: 'bg-status-success' },
-        { key: 'no', count: totals.no, color: 'bg-status-danger' },
-        { key: 'abstain', count: totals.abstain, color: 'bg-text-secondary' },
+        { key: 'yes', count: totals.yes, tone: 'bg-status-success' },
+        { key: 'no', count: totals.no, tone: 'bg-status-danger' },
+        { key: 'abstain', count: totals.abstain, tone: 'bg-text-secondary' },
         {
           key: 'didNotVote',
           count: totals.didNotVote,
-          color: 'bg-border-control',
+          tone: 'bg-border-control',
         },
       ] as const)
     : [];
@@ -669,21 +670,12 @@ export function VotingRecord({ data }: { data?: DRepGovActionsVotes }) {
             {t('sentence', { votes: totals.votes, actions: totals.actions })}
           </p>
           {totals.actions > 0 && (
-            <div
-              className="flex h-2 w-full gap-0.5"
-              aria-hidden="true"
+            <VoteSplitBar
               data-record-bar=""
-            >
-              {values
-                .filter((v) => v.count > 0)
-                .map((v) => (
-                  <span
-                    key={v.key}
-                    className={`h-full min-w-0 rounded-full ${v.color}`}
-                    style={{ flexGrow: v.count, flexBasis: 0 }}
-                  />
-                ))}
-            </div>
+              className="gap-0.5"
+              segmentClassName="rounded-full"
+              segments={values}
+            />
           )}
           {totals.actions === 0 && (
             <p className="type-body-small text-text-secondary">

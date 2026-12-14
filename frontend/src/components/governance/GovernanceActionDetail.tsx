@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
+import { VoteSplitBar } from '@/components/votes/VoteSplitBar';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
@@ -189,6 +190,60 @@ export function GovernanceActionDetail({
   );
 }
 
+function InfoBallotBreakdown({
+  row,
+  votingOpen,
+}: {
+  row: GovernanceActionDetailRecord['votes']['cast'][number];
+  votingOpen: boolean;
+}) {
+  const t = useTranslations('votesTab');
+  const vote = useTranslations('governanceReference.vote');
+  const format = useFormatter();
+  const segments = [
+    { key: 'yes', count: row.yes, label: t('yes'), tone: 'bg-status-success' },
+    { key: 'no', count: row.no, label: t('no'), tone: 'bg-status-danger' },
+    {
+      key: 'abstain',
+      count: row.abstain,
+      label: t('abstain'),
+      tone: 'bg-text-secondary',
+    },
+    {
+      key: 'didNotVote',
+      count: row.didNotVote,
+      label: vote(votingOpen ? 'notVotedYet' : 'notVoted'),
+      tone: 'bg-status-info',
+    },
+  ];
+
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <VoteSplitBar
+        data-ballot-bar=""
+        className="overflow-hidden rounded-full"
+        segments={segments}
+      />
+      <p className="m-0 flex flex-wrap gap-x-3 gap-y-1">
+        {segments.map(
+          ({ key, count, label, tone }) =>
+            count !== null && (
+              <span key={key} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={`size-2 shrink-0 rounded-full ${tone}`}
+                />
+                <span>
+                  {label}: {format.number(count)}
+                </span>
+              </span>
+            ),
+        )}
+      </p>
+    </div>
+  );
+}
+
 function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
   const t = useTranslations('governanceActionDetail');
   const tallyText = useTranslations('governanceReference.tally');
@@ -239,9 +294,18 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
               >
                 <dt className="type-caption-strong">{t(`body.${row.body}`)}</dt>
                 <dd className="type-caption text-text-secondary m-0">
-                  {t('counts', row)}
-                  {row.body === 'committee' && row.didNotVote !== null && (
-                    <> · {t('didNotVote', { count: row.didNotVote })}</>
+                  {infoAction ? (
+                    <InfoBallotBreakdown
+                      row={row}
+                      votingOpen={record.status === 'voting'}
+                    />
+                  ) : (
+                    <>
+                      {t('counts', row)}
+                      {row.body === 'committee' && row.didNotVote !== null && (
+                        <> · {t('didNotVote', { count: row.didNotVote })}</>
+                      )}
+                    </>
                   )}
                 </dd>
               </div>
