@@ -1464,8 +1464,12 @@
         "committee": "Kamati ya Katiba"
       },
       "percentages": "{yes} Ndiyo · {no} Hapana",
+      "percentagesExplicit": "{yes} Ndiyo · {no} Hapana ({explicit} walipiga kura ya Hapana)",
       "members": "Wanachama {yes, number} kati ya {seated, number} Ndiyo · {no, number} Hapana",
+      "membersExplicit": "Wanachama {yes, number} kati ya {seated, number} Ndiyo · {no, number} Hapana ({explicit, number} walipiga kura ya Hapana)",
       "abstained": "{count, number} wamejizuia",
+      "votes": "Kura zilizopigwa: {yes, number} Ndiyo · {no, number} Hapana · {abstain, number} Kutoegemea upande",
+      "didNotVote": "{count, number} hawakupiga kura",
       "threshold": "kiwango {value}",
       "thresholdUnavailable": "kiwango hakipatikani",
       "infoThreshold": "hakuna kiwango kwa hatua za taarifa",

@@ -209,6 +209,9 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
   const empty =
     cast.length > 0 &&
     cast.every((row) => row.yes + row.no + row.abstain === 0);
+  // The tally rows carry each body's cast counts, so the separate list is
+  // only for Info actions and outages, where no tally is drawn.
+  const tallyShown = !infoAction && votes.tallyState !== 'unavailable';
   return (
     <section
       aria-labelledby="action-votes-title"
@@ -224,10 +227,8 @@ function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
             {infoAction ? voterText('unavailable') : tallyText('unavailable')}
           </p>
         )}
-      {!infoAction && votes.tallyState !== 'unavailable' && (
-        <GovernanceTallyRows tally={votes} />
-      )}
-      {cast.length > 0 && (
+      {tallyShown && <GovernanceTallyRows tally={votes} />}
+      {!tallyShown && cast.length > 0 && (
         <div className="gap-space-2 flex min-w-0 flex-col">
           <h3 className="type-caption-strong">{t('cast')}</h3>
           <dl className="gap-space-3 grid min-w-0">

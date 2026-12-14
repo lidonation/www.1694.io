@@ -10,6 +10,8 @@ export interface BodyTally {
   abstainStakeLovelace: string | null;
   yesPercentage: number | null;
   noPercentage: number | null;
+  /** The part of noPercentage held by No ballots actually cast; the rest is stake or seats that did not vote, or default/automatic No. */
+  explicitNoPercentage: number | null;
   threshold: number | null;
   membersSeated: number | null;
   /** Committee only: partition of membersSeated, not votes cast. */
@@ -18,6 +20,8 @@ export interface BodyTally {
   seatedNo: number | null;
   /** Left out of the yesPercentage/noPercentage denominator. */
   seatedAbstain: number | null;
+  /** Committee only: seated members with no vote, counted in seatedNo. */
+  seatedNotVoted: number | null;
   availability: string[];
 }
 export interface GovernanceTally {

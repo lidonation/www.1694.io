@@ -58,16 +58,32 @@ export function GovernanceTallyRows({
         bar: false,
         unavailable: true,
       };
-    let figures = t('percentages', {
-      yes: percentage(row.yesPercentage!),
-      no: percentage(row.noPercentage!),
-    });
+    const yes = percentage(row.yesPercentage!);
+    const no = percentage(row.noPercentage!);
+    const explicit = explicitNoShare(row);
+    let figures =
+      explicit === null
+        ? t('percentages', { yes, no })
+        : t('percentagesExplicit', {
+            yes,
+            no,
+            explicit: percentage(explicit),
+          });
     if (committee) {
-      figures = t('members', {
-        yes: row.seatedYes!,
-        seated: row.membersSeated!,
-        no: row.seatedNo!,
-      });
+      const notVoted = row.seatedNotVoted;
+      figures =
+        notVoted !== null && notVoted !== undefined && notVoted > 0
+          ? t('membersExplicit', {
+              yes: row.seatedYes!,
+              seated: row.membersSeated!,
+              no: row.seatedNo!,
+              explicit: Math.max(row.seatedNo! - notVoted, 0),
+            })
+          : t('members', {
+              yes: row.seatedYes!,
+              seated: row.membersSeated!,
+              no: row.seatedNo!,
+            });
       if (row.seatedAbstain! > 0)
         figures += ` · ${t('abstained', { count: row.seatedAbstain! })}`;
     }
@@ -78,6 +94,30 @@ export function GovernanceTallyRows({
       bar,
       unavailable: false,
     };
+  }
+
+  // Ballots actually cast. Committee rows use seated members when the
+  // partition is known, so the counts add up to the seats.
+  function castCounts(row: BodyTally) {
+    const notVoted = row.seatedNotVoted;
+    if (
+      row.body === 'committee' &&
+      notVoted !== null &&
+      notVoted !== undefined &&
+      row.seatedYes !== null &&
+      row.seatedNo !== null &&
+      row.seatedAbstain !== null
+    ) {
+      const counts = t('votes', {
+        yes: row.seatedYes,
+        no: Math.max(row.seatedNo - notVoted, 0),
+        abstain: row.seatedAbstain,
+      });
+      return notVoted > 0
+        ? `${counts} · ${t('didNotVote', { count: notVoted })}`
+        : counts;
+    }
+    return t('votes', { yes: row.yes, no: row.no, abstain: row.abstain });
   }
 
   // One result per body drives both the rows and the retry offer, so a
@@ -129,6 +169,14 @@ export function GovernanceTallyRows({
                 {!compact && result.bar && row ? (
                   <TallyBar row={row} infoAction={infoAction} muted={muted} />
                 ) : null}
+                {!compact && row ? (
+                  <p
+                    data-tally-counts=""
+                    className="type-caption text-text-secondary wrap-anywhere"
+                  >
+                    {castCounts(row)}
+                  </p>
+                ) : null}
               </div>
             </li>
           );
@@ -143,6 +191,19 @@ export function GovernanceTallyRows({
   );
 }
 
+/**
+ * The part of the No share held by cast No ballots, or null when there is no
+ * split worth showing: an older payload without it, or a remainder that
+ * would round away at one decimal. Text and bar both read this one answer.
+ */
+function explicitNoShare(row: BodyTally): number | null {
+  const no = row.noPercentage;
+  const explicit = row.explicitNoPercentage;
+  if (no === null || explicit === null || explicit === undefined) return null;
+  const cast = Math.min(Math.max(explicit, 0), no);
+  return no - cast < 0.05 ? null : cast;
+}
+
 function TallyBar({
   row,
   infoAction,
@@ -154,38 +215,53 @@ function TallyBar({
 }) {
   const yes = row.yesPercentage!;
   const no = row.noPercentage!;
-  const both = yes > 0 && no > 0;
-  // The 2px gap belongs inside the track; clamp only geometry, never the figures.
-  const yesWidth = both
-    ? `clamp(4px, calc((100% - 2px) * ${yes / 100}), calc(100% - 6px))`
-    : '100%';
+  // Solid red is No ballots actually cast; the paler rest of the No share is
+  // stake or seats that did not vote, or default and automatic No. A muted
+  // bar and a row without a split keep one No segment.
+  const explicit = muted ? no : (explicitNoShare(row) ?? no);
+  const segments = [
+    {
+      key: 'yes',
+      value: yes,
+      className: muted ? 'bg-border-subtle' : 'bg-status-success',
+    },
+    {
+      key: 'no',
+      value: explicit,
+      className: muted ? 'border-border-subtle border' : 'bg-status-danger',
+    },
+    {
+      key: 'no-counted',
+      value: no - explicit,
+      className: 'bg-status-danger/40',
+    },
+  ].filter((segment) => segment.value > 0);
+  // The 2px gaps belong inside the track; clamp only geometry, never the figures.
+  const gaps = (segments.length - 1) * 2;
+  // Let larger segments shrink when a tiny final share needs its 4px minimum.
   return (
     <div
       data-tally-bar=""
       aria-hidden="true"
       className="relative flex h-2 w-full min-w-0 gap-0.5"
     >
-      {yes > 0 ? (
-        <span
-          data-tally-segment="yes"
-          className={
-            muted
-              ? 'bg-border-subtle h-full shrink-0 rounded-full'
-              : 'bg-status-success h-full shrink-0 rounded-full'
-          }
-          style={{ width: yesWidth }}
-        />
-      ) : null}
-      {no > 0 ? (
-        <span
-          data-tally-segment="no"
-          className={
-            muted
-              ? 'border-border-subtle h-full min-w-0 flex-1 rounded-full border'
-              : 'bg-status-danger h-full min-w-0 flex-1 rounded-full'
-          }
-        />
-      ) : null}
+      {segments.map((segment, index) => {
+        const last = index === segments.length - 1;
+        return (
+          <span
+            key={segment.key}
+            data-tally-segment={segment.key}
+            className={`${segment.className} h-full min-w-[4px] rounded-full ${last ? 'flex-1' : ''}`}
+            style={
+              last
+                ? undefined
+                : {
+                    width: `calc((100% - ${gaps}px) * ${segment.value / 100})`,
+                  }
+            }
+          />
+        );
+      })}
       {!infoAction && row.threshold !== null && row.threshold !== undefined ? (
         <span
           data-tally-threshold=""

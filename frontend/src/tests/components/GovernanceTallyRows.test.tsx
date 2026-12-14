@@ -21,11 +21,13 @@ const row = (fields: Partial<BodyTally> = {}): BodyTally => ({
   abstainStakeLovelace: null,
   yesPercentage: 58.4,
   noPercentage: 41.6,
+  explicitNoPercentage: null,
   threshold: 67,
   membersSeated: null,
   seatedYes: null,
   seatedNo: null,
   seatedAbstain: null,
+  seatedNotVoted: null,
   availability: [],
   ...fields,
 });
@@ -58,8 +60,8 @@ test('renders exactly the listed bodies in order, using API figures, with one la
       .getAllByRole('listitem')
       .map((n) => n.textContent),
   ).toEqual([
-    'Stake pools58.4% Yes · 41.6% No · threshold 51%',
-    'DReps58.4% Yes · 41.6% No · threshold 67%',
+    'Stake pools58.4% Yes · 41.6% No · threshold 51%Votes cast: 999 Yes · 999 No · 999 Abstain',
+    'DReps58.4% Yes · 41.6% No · threshold 67%Votes cast: 999 Yes · 999 No · 999 Abstain',
   ]);
   expect(screen.queryByText('Constitutional Committee')).toBeNull();
   expect(within(group).queryByRole('heading')).toBeNull();
@@ -134,6 +136,113 @@ test.each([
     screen.getByText('Tally unavailable · threshold 67%'),
   ).toBeInTheDocument();
   expect(container.querySelector('[data-tally-bar]')).toBeNull();
+});
+
+const segments = (container: HTMLElement) =>
+  [...container.querySelectorAll<HTMLElement>('[data-tally-segment]')].map(
+    (segment) => segment.dataset.tallySegment,
+  );
+
+test('shows each body’s cast counts and splits cast No from counted-as-No in text and bar', () => {
+  const { container } = renderUi(
+    <GovernanceTallyRows
+      tally={tally({
+        tallies: [
+          row({
+            yes: 2,
+            no: 1,
+            abstain: 1,
+            yesPercentage: 0.3,
+            noPercentage: 99.7,
+            explicitNoPercentage: 0.1,
+          }),
+        ],
+      })}
+    />,
+  );
+  expect(screen.getByRole('listitem')).toHaveTextContent(
+    'DReps0.3% Yes · 99.7% No (0.1% voted No) · threshold 67%Votes cast: 2 Yes · 1 No · 1 Abstain',
+  );
+  expect(segments(container)).toEqual(['yes', 'no', 'no-counted']);
+  expect(container.querySelector('[data-tally-segment="no"]')).toHaveClass(
+    'bg-status-danger',
+  );
+  expect(
+    container.querySelector('[data-tally-segment="no-counted"]'),
+  ).toHaveClass('bg-status-danger/40', 'flex-1');
+});
+
+test.each([
+  [
+    'every No was cast',
+    41.6,
+    '58.4% Yes · 41.6% No · threshold 67%',
+    ['yes', 'no'],
+  ],
+  [
+    'an older payload',
+    undefined,
+    '58.4% Yes · 41.6% No · threshold 67%',
+    ['yes', 'no'],
+  ],
+  [
+    'no No ballot was cast',
+    0,
+    '58.4% Yes · 41.6% No (0.0% voted No) · threshold 67%',
+    ['yes', 'no-counted'],
+  ],
+] as const)('%s', (_, explicitNoPercentage, sentence, drawn) => {
+  const { container } = renderUi(
+    <GovernanceTallyRows
+      tally={tally({ tallies: [row({ explicitNoPercentage })] })}
+    />,
+  );
+  expect(screen.getByText(sentence)).toBeInTheDocument();
+  expect(segments(container)).toEqual(drawn);
+});
+
+test('committee names seated members who voted No and those who did not vote', () => {
+  const { container } = renderUi(
+    <GovernanceTallyRows
+      tally={tally({
+        votingBodies: ['committee'],
+        tallies: [
+          row({
+            body: 'committee',
+            membersSeated: 4,
+            seatedYes: 1,
+            seatedNo: 3,
+            seatedAbstain: 0,
+            seatedNotVoted: 2,
+            yesPercentage: 25,
+            noPercentage: 75,
+            explicitNoPercentage: 25,
+          }),
+        ],
+      })}
+    />,
+  );
+  expect(
+    screen.getByText('1 of 4 members Yes · 3 No (1 voted No) · threshold 67%'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText('Votes cast: 1 Yes · 1 No · 0 Abstain · 2 did not vote'),
+  ).toBeInTheDocument();
+  expect(segments(container)).toEqual(['yes', 'no', 'no-counted']);
+});
+
+test('a muted bar keeps one outlined No segment and compact rows show no counts', () => {
+  const split = tally({
+    tallies: [row({ explicitNoPercentage: 10 })],
+  });
+  const muted = renderUi(<GovernanceTallyRows tally={split} muted />);
+  expect(segments(muted.container)).toEqual(['yes', 'no']);
+  expect(
+    muted.container.querySelector('[data-tally-segment="no"]'),
+  ).toHaveClass('border');
+  muted.unmount();
+  const compact = renderUi(<GovernanceTallyRows tally={split} compact />);
+  expect(compact.container.querySelector('[data-tally-counts]')).toBeNull();
 });
 
 test('no abstention fragment for zero, and a zero yes segment is absent', () => {

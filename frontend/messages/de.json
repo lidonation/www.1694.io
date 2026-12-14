@@ -1464,8 +1464,12 @@
         "committee": "Verfassungsausschuss"
       },
       "percentages": "{yes} Ja · {no} Nein",
+      "percentagesExplicit": "{yes} Ja · {no} Nein ({explicit} mit Nein abgestimmt)",
       "members": "{yes, number} von {seated, plural, one {# Mitglied} other {# Mitgliedern}} Ja · {no, number} Nein",
+      "membersExplicit": "{yes, number} von {seated, plural, one {# Mitglied} other {# Mitgliedern}} Ja · {no, number} Nein ({explicit, number} mit Nein abgestimmt)",
       "abstained": "{count, number} enthalten",
+      "votes": "Abgegebene Stimmen: {yes, number} Ja · {no, number} Nein · {abstain, number} Enthaltung",
+      "didNotVote": "{count, number} nicht abgestimmt",
       "threshold": "Schwelle {value}",
       "thresholdUnavailable": "Schwelle nicht verfügbar",
       "infoThreshold": "keine Schwelle für Info-Aktionen",

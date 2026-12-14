@@ -213,11 +213,13 @@ export function CaptureScenarios({ scenario }: { scenario: string }) {
       abstainStakeLovelace: null,
       yesPercentage: null,
       noPercentage: null,
+      explicitNoPercentage: null,
       threshold: null,
       membersSeated: null,
       seatedYes: null,
       seatedNo: null,
       seatedAbstain: null,
+      seatedNotVoted: null,
       availability: [],
     };
     const tally: GovernanceTallyRowsProps['tally'] = {

@@ -185,7 +185,8 @@ function stakeRatio(
   );
   const seen = new Set<string>();
   let yes = 0n,
-    no = 0n;
+    no = 0n,
+    explicitNo = 0n;
   for (const member of members) {
     const key = keyFor(body, member.voter);
     if (seen.has(key)) return null; // A duplicate distribution is not complete evidence.
@@ -208,11 +209,16 @@ function stakeRatio(
         choice = action.governance_type === 'no_confidence' ? 'yes' : 'no';
     }
     if (choice === 'yes') yes += stake;
-    else if (choice !== 'abstain') no += stake;
+    else if (choice !== 'abstain') {
+      no += stake;
+      // Only a cast ballot is explicit; automatic and default No are not.
+      if (choice === 'no' && choices.get(key) === 'no') explicitNo += stake;
+    }
   }
   return {
     yesPercentage: sharePercentage(yes, yes + no),
     noPercentage: sharePercentage(no, yes + no),
+    explicitNoPercentage: sharePercentage(explicitNo, yes + no),
   };
 }
 
@@ -252,6 +258,7 @@ function aggregateRatio(
   return {
     yesPercentage: sharePercentage(yes, yes + no),
     noPercentage: sharePercentage(no, yes + no),
+    explicitNoPercentage: sharePercentage(noStake, yes + no),
   };
 }
 
@@ -387,11 +394,16 @@ export function calculateTally(
     };
     const availability: string[] = [];
     let threshold = thresholdFor(body, action, context, update);
-    let ratio: { yesPercentage: number; noPercentage: number } | null = null;
+    let ratio: {
+      yesPercentage: number;
+      noPercentage: number;
+      explicitNoPercentage: number;
+    } | null = null;
     let membersSeated: number | null = null;
     let seatedYes: number | null = null;
     let seatedNo: number | null = null;
     let seatedAbstain: number | null = null;
+    let seatedNotVoted: number | null = null;
     if (context.epoch === null)
       availability.push('evaluation_epoch_unavailable');
     if (body === 'drep' && bootstrapPhase !== false) {
@@ -414,10 +426,8 @@ export function calculateTally(
             (m) => choices.get(m.voter) === 'abstain',
           ).length;
           seatedNo = membersSeated - seatedYes - seatedAbstain;
-          if (includeCommitteeNonVoters)
-            committeeDidNotVote = eligible.filter(
-              (m) => !choices.has(m.voter),
-            ).length;
+          seatedNotVoted = eligible.filter((m) => !choices.has(m.voter)).length;
+          if (includeCommitteeNonVoters) committeeDidNotVote = seatedNotVoted;
           const denominator = seatedYes + seatedNo;
           ratio = {
             yesPercentage: sharePercentage(
@@ -426,6 +436,10 @@ export function calculateTally(
             ),
             noPercentage: sharePercentage(
               BigInt(seatedNo),
+              BigInt(denominator),
+            ),
+            explicitNoPercentage: sharePercentage(
+              BigInt(seatedNo - seatedNotVoted),
               BigInt(denominator),
             ),
           };
@@ -462,11 +476,13 @@ export function calculateTally(
       abstainStakeLovelace: stake('abstain'),
       yesPercentage: ratio?.yesPercentage ?? null,
       noPercentage: ratio?.noPercentage ?? null,
+      explicitNoPercentage: ratio?.explicitNoPercentage ?? null,
       threshold,
       membersSeated,
       seatedYes,
       seatedNo,
       seatedAbstain,
+      seatedNotVoted,
       availability,
     };
   });
