@@ -2,12 +2,15 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
+import { MetadataRateGuard } from '../drep/metadata-rate.guard';
 import { GatewayActionsModule } from '../governance/gateway-actions.module';
 import { IpfsModule } from '../ipfs/ipfs.module';
 import { VotingCenterFeesModule } from '../voting-center-fees/voting-center-fees.module';
 import { ActionSurveysController } from './action-surveys.controller';
 import { ActionSurveysService } from './action-surveys.service';
 import { GatewaySurveys } from './gateway-surveys';
+import { SurveyAnchorsController } from './survey-anchors.controller';
+import { SurveyAnchorsService } from './survey-anchors.service';
 import { SurveyBuildController } from './survey-build.controller';
 import { SurveyBuildService } from './survey-build.service';
 import { SurveyPublisher } from './survey-publisher';
@@ -26,11 +29,14 @@ import { SurveysReadService } from './surveys-read.service';
     ActionSurveysController,
     SurveysReadController,
     SurveyBuildController,
+    SurveyAnchorsController,
   ],
   providers: [
     ActionSurveysService,
     GatewaySurveys,
     MetadataFetcher,
+    MetadataRateGuard,
+    SurveyAnchorsService,
     SurveyBuildService,
     SurveyPublisher,
     SurveysReadService,
