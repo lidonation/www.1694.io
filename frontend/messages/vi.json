@@ -5552,7 +5552,9 @@
     },
     "read": {
       "view": "Chế độ đọc",
-      "edit": "Bỏ phiếu và ký",
+      "edit": "Bỏ phiếu",
+      "stale": "Dữ liệu hành động có thể đã cũ.",
+      "sessionFailed": "Bạn có thể xem các hành động nhưng chúng tôi không thể xác minh vai trò bỏ phiếu của bạn.",
       "caption": "Các hành động đang mở mà nhóm cổ phần của bạn có thể bỏ phiếu",
       "closes": "Kết thúc",
       "signals": "Người ủy quyền cho nhóm của bạn",

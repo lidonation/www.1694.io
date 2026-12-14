@@ -45,7 +45,7 @@ function show(actionRef?: string, role: 'spo' | 'committee' = 'spo') {
     </QueryClientProvider>,
   );
   if (!actionRef)
-    fireEvent.click(screen.getByRole('button', { name: 'Vote and sign' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
   return page;
 }
 beforeEach(() => {
