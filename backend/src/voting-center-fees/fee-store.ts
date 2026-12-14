@@ -149,17 +149,20 @@ export class FeeStore {
     drafts: readonly (KeptDraft & { offlineSigner: string; ttl: number })[],
     slot: number,
     platformKey?: string,
+    /** False keeps the earlier plan: a survey draft is held beside the votes, not in their place. */
+    replace = true,
   ) {
     await this.dropExpiredDrafts(slot);
     return this.db.transaction(async (manager) => {
       await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);
-      await manager.query(
-        `
+      if (replace)
+        await manager.query(
+          `
         DELETE FROM voting_center_fee_transaction
         WHERE role = $1 AND credential = $2 AND state = 'draft' AND offline_signer IS NOT NULL
       `,
-        [identity.role, identity.credential],
-      );
+          [identity.role, identity.credential],
+        );
       const inputs = drafts.flatMap((draft) =>
         draft.mode === 'sponsored' ? draft.feeInputs : [],
       );

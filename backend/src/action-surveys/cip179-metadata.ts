@@ -24,7 +24,7 @@ type Grid = readonly [
 ];
 type OptionsOrCount = readonly string[] | number;
 
-type Question = { prompt: string; required?: boolean } & (
+export type Cip179Question = { prompt: string; required?: boolean } & (
   | { type: 0; method: ContentAnchor }
   | { type: 1; optionsOrCount: OptionsOrCount }
   | { type: 2 | 3; optionsOrCount: OptionsOrCount; min: number; max: number }
@@ -52,7 +52,7 @@ export interface Cip179Definition {
         round: Cip179Integer,
         paddingSize: Cip179Integer,
       ];
-  questions: readonly Question[];
+  questions: readonly Cip179Question[];
   anchor?: ContentAnchor;
 }
 
@@ -114,7 +114,7 @@ function surveyRef([txHash, index]: SurveyRef): Cip179Metadatum {
   return [hashBytes(txHash, 32), index];
 }
 
-function encodeQuestion(question: Question): Cip179Metadatum {
+function encodeQuestion(question: Cip179Question): Cip179Metadatum {
   const fields: Cip179Metadatum[] = [question.type, chunkText(question.prompt)];
   switch (question.type) {
     case 0:
@@ -233,6 +233,11 @@ function metadatum(value: Cip179Metadatum): C.TransactionMetadatum {
     return C.TransactionMetadatum.new_map(map);
   }
   throw new TypeError('Invalid CIP-179 metadatum');
+}
+
+/** The canonical CBOR of one label 17 value, as a sealed plaintext carries it. */
+export function encodeCip179Value(value: Cip179Metadatum): Uint8Array {
+  return metadatum(value).to_bytes();
 }
 
 /** Serialize wire values without rewriting explicit fields or chunk boundaries. */

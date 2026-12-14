@@ -57,8 +57,12 @@ export interface FeeDraft {
  */
 export const RESERVING_FEE_INPUTS = `mode = 'sponsored' AND (state IN ('pending', 'submitted', 'confirmed') OR (state = 'draft' AND offline_signer IS NOT NULL))`;
 
-export function feeError(code: string, status = 400): never {
-  throw new HttpException({ code, message: code }, status);
+export function feeError(
+  code: string,
+  status = 400,
+  details?: Record<string, number | boolean>,
+): never {
+  throw new HttpException({ ...details, code, message: code }, status);
 }
 
 export function feeErrorCode(error: unknown): string | undefined {

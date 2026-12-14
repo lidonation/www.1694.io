@@ -275,6 +275,27 @@ it.skipIf(!databaseUrl)(
 );
 
 it.skipIf(!databaseUrl)(
+  'holds a survey draft beside the plan when asked not to replace it',
+  async () => {
+    const pool = { role: 'spo' as const, credential: 'pool1beside' };
+    const planOf = async () =>
+      (await store.held(pool, 11)).map((row) => row.tx_hash).sort();
+    await store.replaceHeld(pool, [held('vote-a', 'beside-input-1')], 10);
+    const id = await store.replaceHeld(
+      pool,
+      [{ ...held('survey-a', 'beside-input-2'), mode: 'self-pay' }],
+      10,
+      undefined,
+      false,
+    );
+    expect(await planOf()).toEqual(['survey-a', 'vote-a']);
+    expect(await store.roleBatch(pool, id)).toHaveLength(1);
+    await store.replaceHeld(pool, [held('vote-b', 'beside-input-3')], 10);
+    expect(await planOf()).toEqual(['vote-b']);
+  },
+);
+
+it.skipIf(!databaseUrl)(
   'requires the complete signed batch at reservation time',
   async () => {
     const pool = { role: 'spo' as const, credential: 'pool1batch' };
