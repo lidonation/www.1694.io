@@ -5552,7 +5552,9 @@
     },
     "read": {
       "view": "Leseansicht",
-      "edit": "Abstimmen und signieren",
+      "edit": "Stimmen abgeben",
+      "stale": "Die Aktionsdaten sind möglicherweise veraltet.",
+      "sessionFailed": "Du kannst die Aktionen ansehen, aber wir konnten deine Abstimmungsrolle nicht bestätigen.",
       "caption": "Offene Aktionen, über die Ihr Stake-Pool abstimmen kann",
       "closes": "Endet",
       "signals": "Delegierende Ihres Pools",

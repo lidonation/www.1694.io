@@ -55,7 +55,10 @@ function SessionFailed({
 }
 
 /** `/[locale]/voting-center`: one address for both roles (spec 21, decision 1). */
-export function VotingCenter() {
+export function VotingCenter({
+  onCast,
+  onRead,
+}: { onCast?: () => void; onRead?: () => void } = {}) {
   const { session, setSession, stale } = useAccountBoundSession();
   const offline = useAuth().activeProvider === AuthMethod.CARDANO_SIGNER;
   const t = useTranslations('votingCenter');
@@ -69,13 +72,14 @@ export function VotingCenter() {
     session.data &&
     (session.data.role === 'spo' ||
       session.data.role === 'committee' ||
-      (session.data.role === 'drep' && offline))
+      (session.data.role === 'drep' && offline && !onCast))
   )
     return (
       <>
         {access}
         <RoleBallot
           key={`${session.data.role}:${session.data.credential}`}
+          onRead={onRead}
           session={session.data}
         />
         <div className="base_container">
@@ -98,6 +102,8 @@ export function VotingCenter() {
       <>
         {access}
         <DrepQueue
+          onCast={onCast}
+          onRead={onRead}
           session={session.data}
           onSignOut={() =>
             // A failed sign-out re-reads the session, so the page shows what the server still holds.

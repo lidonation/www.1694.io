@@ -5552,7 +5552,9 @@
     },
     "read": {
       "view": "Mwonekano wa kusoma",
-      "edit": "Piga kura na utie saini",
+      "edit": "Piga kura",
+      "stale": "Taarifa za hatua huenda zimepitwa na wakati.",
+      "sessionFailed": "Unaweza kutazama hatua, lakini hatukuweza kuthibitisha jukumu lako la kupiga kura.",
       "caption": "Hatua zilizo wazi ambazo kikundi chako cha staking kinaweza kupigia kura",
       "closes": "Inafungwa",
       "signals": "Waliokabidhi kwa kikundi chako",

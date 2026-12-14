@@ -35,7 +35,6 @@ import {
   roleBallotInput,
 } from '@/services/requests/roleVotePlan';
 import { PoolReadQueue } from './PoolReadQueue';
-import { ToggleFilterChip } from '@/components/ui/FilterChip';
 import { RoleSigning } from './RoleSigning';
 import { useStickyAside } from '@/hooks/useStickyAside';
 import { BallotTransaction } from './BallotTransaction';
@@ -109,7 +108,9 @@ function useSigningLock(key: string | undefined) {
 export function RoleBallot({
   session,
   actionRef,
+  onRead,
 }: {
+  onRead?: () => void;
   session: GovernanceSession;
   actionRef?: string;
 }) {
@@ -216,6 +217,7 @@ export function RoleBallot({
       return { ...result, fee };
     },
     enabled:
+      (!canRead || !readView) &&
       !(mode === 'self-pay' && !wallet) &&
       !ballot.isError &&
       !ballot.isPending &&
@@ -248,7 +250,7 @@ export function RoleBallot({
   });
   const recovery = useQuery({
     queryKey: [...queryKey, 'recoverable-batches'],
-    enabled: role !== 'drep' && !batchId,
+    enabled: role !== 'drep' && !batchId && (!canRead || !readView),
     queryFn: async ({ signal }) => {
       const { data } = await axios.get(`${base}/batches`, { signal });
       return recoverableBatches.parse(data).batches;
@@ -647,14 +649,17 @@ export function RoleBallot({
   );
   const viewControls = canRead && (
     <div className="flex flex-wrap gap-2">
-      {[true, false].map((read) => (
-        <ToggleFilterChip
-          key={String(read)}
-          label={t(read ? 'read.view' : 'read.edit')}
-          pressed={readView === read}
-          onPressedChange={() => setReadView(read)}
-        />
-      ))}
+      {readView ? (
+        <Button onClick={() => setReadView(false)}>{t('read.edit')}</Button>
+      ) : (
+        <Button
+          variant="secondary"
+          disabled={changing}
+          onClick={() => setReadView(true)}
+        >
+          {t('read.view')}
+        </Button>
+      )}
     </div>
   );
   if (canRead && readView) {
@@ -679,6 +684,17 @@ export function RoleBallot({
       <VotingCenterCrumbs />
       <h1 className="type-title-xl">{t('title')}</h1>
       {viewControls}
+      {onRead && (
+        <div>
+          <Button
+            variant="secondary"
+            disabled={changing || connecting}
+            onClick={onRead}
+          >
+            {t('read.view')}
+          </Button>
+        </div>
+      )}
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_432px]">
         <div className="grid min-w-0 content-start gap-4">
           {actionRef && eligibility.data === false && (

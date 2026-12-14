@@ -101,7 +101,8 @@ it('signs separately as delegator and DRep in the same wallet', () => {
   cy.wait('@verifyRole').its('request.body.role').should('equal', 'delegator');
   cy.get('[role=dialog]').should('not.exist');
   cy.get('[data-wallet-trigger]').click();
-  cy.contains('[role=menuitem]', 'Connect wallet').click();
+  cy.get('[data-testid=wallet-menu-roles]').click();
+  cy.get('[role=menuitem][data-role=drep]').click();
   cy.contains('button', 'Eternl').click();
   cy.get('[role=dialog]')
     .contains('button', /^DRep$/)

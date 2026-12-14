@@ -26,6 +26,7 @@ import {
   VotingCenterAction,
 } from '@/components/votingCenter/VotingCenter';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { VotingCenterEntry } from '@/components/votingCenter/VotingCenterEntry';
 import { RoleSignInHost } from '@/components/roles/RoleSignInModal';
 import {
   getRoleMenuState,
@@ -111,6 +112,22 @@ vi.mock('@/hooks/usePreferences', () => ({
   }),
 }));
 vi.mock('@/services/requests/governanceActions', () => ({
+  getGovernanceActions: async () => ({
+    kind: 'ok',
+    data: {
+      totalItems: 1,
+      totalPages: 1,
+      data: [
+        {
+          id: 'public-action',
+          title: 'Public action',
+          type: 'info',
+          expirationEpoch: 620,
+          expirationDate: null,
+        },
+      ],
+    },
+  }),
   getGovernanceActionDetail: () =>
     Promise.resolve({
       kind: 'ok',
@@ -433,6 +450,42 @@ function renderPage(ui: ReactElement) {
     </QueryClientProvider>,
   );
 }
+
+test('a visitor can read public actions before selecting a voting role', async () => {
+  renderPage(<VotingCenterEntry />);
+  expect(
+    await screen.findByRole('link', { name: 'Public action' }),
+  ).toHaveAttribute(
+    'href',
+    expect.stringContaining('/cardano-governance-actions/public-action'),
+  );
+  expect(
+    screen.queryByRole('button', { name: 'Choose your voting role' }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Cast votes' })).toBeEnabled();
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+test('a DRep enters the voting queue explicitly and can return to read view', async () => {
+  api.session = { role: 'drep', credential: drep };
+  renderPage(<VotingCenterEntry />);
+  const table = await screen.findByRole('table', {
+    name: 'Live actions you can vote on',
+  });
+  expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
+  expect(within(table).getByText('96 of 412 signalled')).toBeVisible();
+  expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+  expect(
+    await screen.findByRole('table', { name: 'Live actions you can vote on' }),
+  ).toBeVisible();
+  expect((await screen.findAllByRole('radio')).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
+  expect(
+    await screen.findByRole('button', { name: 'Cast votes' }),
+  ).toBeVisible();
+  expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+});
 
 test('a DRep session sees the queue closing soonest first with each status', async () => {
   api.session = { role: 'drep', credential: drep };
@@ -2096,7 +2149,7 @@ test('stake-pool read view uses the eligible queue, votes and pool sentiment wit
   expect(
     screen.queryByRole('combobox', { name: /Vote on/ }),
   ).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Vote and sign' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
   expect(
     (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
   ).toBeGreaterThan(0);

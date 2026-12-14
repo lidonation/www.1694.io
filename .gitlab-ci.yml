@@ -416,8 +416,8 @@ ui-chrome-tests:
   timeout: 20m
   allow_failure: false
   # Each job builds once and runs a runtime-balanced share of the specs
-  # (frontend/cypress/spec-timings.json), roughly halving the job's wall time.
-  parallel: 3
+  # (frontend/cypress/spec-timings.json). Six shards leave headroom on slow nodes.
+  parallel: 6
   variables:
     CYPRESS_BASE_URL: "http://127.0.0.1:3000"
     CYPRESS_BACKEND_URL: "http://127.0.0.1:8000"

@@ -5541,7 +5541,9 @@
     },
     "read": {
       "view": "Read view",
-      "edit": "Vote and sign",
+      "edit": "Cast votes",
+      "stale": "Action data may be out of date.",
+      "sessionFailed": "You can browse actions, but we couldn’t verify your voting role.",
       "caption": "Live actions your stake pool can vote on",
       "closes": "Closes",
       "signals": "Your pool’s delegators",

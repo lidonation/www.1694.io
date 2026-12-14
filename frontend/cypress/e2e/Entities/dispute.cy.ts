@@ -57,7 +57,13 @@ describe('raising an entity dispute (#513)', () => {
         });
         cy.get('html').should('have.attr', 'data-theme', theme);
         publicProfileText().as('before');
-        cy.get('[data-entity-section="dispute"]')
+        // Desktop hydration moves sources into the rail; click the final link.
+        cy.get('[data-entity-section="dispute"]:visible')
+          .should(($section) => {
+            expect(Boolean($section[0].closest('[data-reading-rail]'))).to.eq(
+              width >= 1024,
+            );
+          })
           .contains('a', 'Raise a dispute')
           .click();
         cy.location('pathname', { timeout: 10_000 }).should(

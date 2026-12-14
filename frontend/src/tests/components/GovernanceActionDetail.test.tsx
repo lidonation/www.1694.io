@@ -133,17 +133,52 @@ for (const status of [
     if (status === 'dropped')
       expect(screen.getByText(/Another action of the same kind/)).toBeVisible();
   });
-test('reuses tallies, includes cast committee nonvoters, info omits counts-as-No, bootstrap stays not counted', () => {
+test('Info actions show actual ballots without a ratification tally', () => {
   const r = record();
+  r.votes.cast = [
+    { body: 'drep', yes: 1, no: 0, abstain: 0, didNotVote: null },
+    { body: 'spo', yes: 0, no: 0, abstain: 0, didNotVote: null },
+    { body: 'committee', yes: 0, no: 0, abstain: 0, didNotVote: 3 },
+  ];
+  r.votes.tallies.forEach((row) => {
+    row.yesPercentage = 0;
+    row.noPercentage = 100;
+    if (row.body === 'committee') {
+      row.membersSeated = 3;
+      row.seatedYes = 0;
+      row.seatedNo = 3;
+    }
+  });
+  show(r);
+  const votes = within(screen.getByRole('region', { name: 'Votes' }));
+  expect(votes.getByRole('heading', { name: 'Votes cast' })).toBeVisible();
+  expect(votes.getByText('1 Yes · 0 No · 0 Abstain')).toBeVisible();
+  expect(
+    votes.getByText(/^0 Yes · 0 No · 0 Abstain · 3 did not vote$/),
+  ).toBeVisible();
+  expect(votes.queryByRole('group', { name: 'Tally so far' })).toBeNull();
+  expect(votes.queryByText(/100\.0% No|3 members Yes|counts as No/)).toBeNull();
+});
+
+test('Info actions distinguish unavailable vote counts from no votes cast', () => {
+  const r = record();
+  r.votes.cast = [];
+  r.votes.tallyState = 'unavailable';
+  show(r);
+  const votes = within(screen.getByRole('region', { name: 'Votes' }));
+  expect(votes.getByText('We could not load the votes')).toBeVisible();
+  expect(votes.queryByText('No votes have been cast yet.')).toBeNull();
+  expect(votes.queryByText('Tally unavailable')).toBeNull();
+});
+
+test('ratifiable actions keep the tally and the bootstrap not-counted state', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
   r.votes.bootstrapPhase = true;
   show(r);
-  expect(screen.getByText(/Not counted/)).toBeVisible();
-  expect(screen.getByText(/6 Yes · 0 No · 0 Abstain/)).toHaveTextContent(
-    '1 did not vote',
-  );
-  expect(
-    screen.queryByText('Stake that did not vote counts as No.'),
-  ).not.toBeInTheDocument();
+  const votes = within(screen.getByRole('region', { name: 'Votes' }));
+  expect(votes.getByRole('group', { name: 'Tally so far' })).toBeVisible();
+  expect(votes.getByText(/Not counted/)).toBeVisible();
 });
 test('empty votes, missing data, security-relevant eligibility, and no mandate', () => {
   const r = record();
