@@ -3,7 +3,7 @@
 import './activity-colors.css';
 
 import {
-  useEffect,
+  useLayoutEffect,
   useId,
   useRef,
   useState,
@@ -223,9 +223,9 @@ export function TimelineDelegationBundle({
   const more = useRef<HTMLButtonElement>(null);
   const retry = useRef<HTMLButtonElement>(null);
   const moreHadFocus = useRef(false);
-  // A finished page removes "Show more" (last page) or swaps it for Try again;
-  // keep keyboard focus in the bundle instead of dropping it to the page.
-  useEffect(() => {
+  // Settle each page before another click can update the focus flag; a deferred
+  // effect from the previous page could otherwise consume the next click.
+  useLayoutEffect(() => {
     if (!moreHadFocus.current || group.loading) return;
     moreHadFocus.current = false;
     if (more.current) return;

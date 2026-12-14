@@ -1,9 +1,7 @@
 import { PlatformInputLocks } from '../../voting-center-fees/platform-input-locks';
 import { ActionSurveysService } from '../../action-surveys/action-surveys.service';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
-import { blake2bHex } from 'blakejs';
 import {
-  BadGatewayException,
   ConflictException,
   ForbiddenException,
   HttpException,
@@ -19,6 +17,7 @@ import { actionRef, GatewayActions } from '../../governance/gateway-actions';
 import { bodyMayVote } from '../../governance/governance-tally';
 import { isOpen } from '../../action-surveys/action-survey.store';
 import { IpfsService } from '../../ipfs/ipfs.service';
+import { uploadCip100Rationale } from '../../ipfs/cip100-rationale';
 import {
   platformWallet,
   providerInputs,
@@ -43,7 +42,6 @@ import type { TeamVoteBuild, TeamSubmissionState } from './team-vote.contract';
 import { validApprovals, type TeamRole } from './team-draft';
 
 const EXPIRY_GRACE_SLOTS = 120;
-const MAX_RATIONALE_BYTES = 64 * 1024;
 
 const scope =
   'network=$1 AND role=$2 AND credential=$3 AND action=$4 AND tx_id=$5';
@@ -139,31 +137,6 @@ export class TeamVoteService {
     return { action, survey: picked.get(actionRef(action))?.[role] ?? null };
   }
 
-  private async rationale(comment: string) {
-    if (!comment.trim()) return null;
-    const document = JSON.stringify({
-      '@context': {
-        CIP100:
-          'https://github.com/cardano-foundation/CIPs/blob/master/CIP-0100/README.md#',
-        body: {
-          '@id': 'CIP100:body',
-          '@context': { comment: 'CIP100:comment' },
-        },
-      },
-      hashAlgorithm: 'blake2b-256',
-      body: { comment },
-    });
-    const bytes = Buffer.from(document, 'utf8');
-    if (bytes.length > MAX_RATIONALE_BYTES)
-      throw new ConflictException('Rationale is too large');
-    const { ipfs_hash: cid } = z
-      .object({ ipfs_hash: z.string() })
-      .parse(await this.ipfs.uploadAttachmentToIPFS(bytes));
-    if (!/^(?:b[a-z2-7]{20,110}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/.test(cid))
-      throw new BadGatewayException('Invalid IPFS address');
-    return { url: `ipfs://${cid}`, hash: blake2bHex(bytes, undefined, 32) };
-  }
-
   private async quota(
     manager: EntityManager,
     context: TeamSigningContext,
@@ -197,7 +170,7 @@ export class TeamVoteService {
       if (deadlineSlot === null)
         throw new ConflictException('Action has closed');
       const wallet = this.wallet();
-      const rationale = await this.rationale(draft.rationale);
+      const rationale = await uploadCip100Rationale(this.ipfs, draft.rationale);
       const protocol: unknown = await this.chain.getEpochParameters();
       await manager.query('SELECT pg_advisory_xact_lock(1694,575)');
       // Expired or discarded team drafts release their reservation, never a pending send.

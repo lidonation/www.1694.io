@@ -35,6 +35,12 @@ type KeptDraft = FeeDraft & {
 
 const COLUMNS = `mode, unsigned_tx, expires_slot, wallet_signers, fee_inputs, state, platform_key, offline_signer, offline_witness, wallet_witness, role_batch_id, role_batch_size`;
 
+// Stakeholder sponsorship shares the Voting Center's stake-credential quota.
+const quotaRoles = (role: GovernanceIdentity['role']) =>
+  role === 'delegator' || role === 'stakeholder'
+    ? ['delegator', 'stakeholder']
+    : [role];
+
 @Injectable()
 export class FeeStore {
   constructor(
@@ -47,9 +53,9 @@ export class FeeStore {
     const [row]: [{ count: number }] = await this.db.query(
       `
       SELECT count(*)::int AS count FROM voting_center_fee_transaction
-      WHERE role = $1 AND credential = $2 AND mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed')
+      WHERE role = ANY($1::text[]) AND credential = $2 AND mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed')
     `,
-      [identity.role, identity.credential],
+      [quotaRoles(identity.role), identity.credential],
     );
     return row.count;
   }
@@ -143,17 +149,20 @@ export class FeeStore {
     drafts: readonly (KeptDraft & { offlineSigner: string; ttl: number })[],
     slot: number,
     platformKey?: string,
+    /** False keeps the earlier plan: a survey draft is held beside the votes, not in their place. */
+    replace = true,
   ) {
     await this.dropExpiredDrafts(slot);
     return this.db.transaction(async (manager) => {
       await manager.query(`SELECT pg_advisory_xact_lock(1694, 575)`);
-      await manager.query(
-        `
+      if (replace)
+        await manager.query(
+          `
         DELETE FROM voting_center_fee_transaction
         WHERE role = $1 AND credential = $2 AND state = 'draft' AND offline_signer IS NOT NULL
       `,
-        [identity.role, identity.credential],
-      );
+          [identity.role, identity.credential],
+        );
       const inputs = drafts.flatMap((draft) =>
         draft.mode === 'sponsored' ? draft.feeInputs : [],
       );
@@ -331,9 +340,9 @@ export class FeeStore {
         const [quota]: [{ count: number }] = await manager.query(
           `
           SELECT count(*)::int AS count FROM voting_center_fee_transaction
-          WHERE role = $1 AND credential = $2 AND mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed')
+          WHERE role = ANY($1::text[]) AND credential = $2 AND mode = 'sponsored' AND state IN ('pending', 'submitted', 'confirmed')
         `,
-          [identity.role, identity.credential],
+          [quotaRoles(identity.role), identity.credential],
         );
         if (quota.count >= SPONSORED_LIMIT)
           return feeError('sponsorship_limit_reached', 409);
@@ -396,8 +405,8 @@ export class FeeStore {
       if (confirmed?.mode !== 'sponsored') return;
       const [{ count }] = await manager.query<{ count: number }[]>(
         `SELECT count(*)::int AS count FROM voting_center_fee_transaction
-          WHERE role = $1 AND credential = $2 AND mode = 'sponsored' AND state = 'confirmed'`,
-        [confirmed.role, confirmed.credential],
+          WHERE role = ANY($1::text[]) AND credential = $2 AND mode = 'sponsored' AND state = 'confirmed'`,
+        [quotaRoles(confirmed.role), confirmed.credential],
       );
       await this.notices.accept(
         { kind: 'SponsoredTxConfirmed', wallet: confirmed, count, ...chain },

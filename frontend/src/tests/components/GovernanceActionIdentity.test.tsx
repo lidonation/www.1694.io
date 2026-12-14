@@ -1,9 +1,11 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import { governanceActionRef } from '@/lib/governanceActionId';
 import { updatePreferences, resetPreferences } from '@/lib/preferences/store';
 vi.mock('@/components/votingCenter/useVotingCenter', () => ({
   useAccountBoundSession: () => ({ session: { data: null } }),
@@ -31,12 +33,23 @@ const labels = {
 const record = () =>
   governanceActionDetailRecord.parse(structuredClone(fixture.record));
 function show(r = record()) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+  });
+  const actionRef = governanceActionRef(r.id);
+  client.setQueryData(['public-network-sentiment', actionRef], {
+    action: actionRef,
+    network: null,
+    pool: null,
+  });
   return renderUi(
-    <GovernanceActionDetail
-      record={r}
-      labels={labels}
-      copyUrl="https://www.1694.io/en/test"
-    />,
+    <QueryClientProvider client={client}>
+      <GovernanceActionDetail
+        record={r}
+        labels={labels}
+        copyUrl="https://www.1694.io/en/test"
+      />
+    </QueryClientProvider>,
   );
 }
 test('Identity renders and copies every complete value, with lifecycle deposit caveat', async () => {

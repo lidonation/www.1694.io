@@ -4,8 +4,13 @@ import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { CardanoSignerService } from '../auth/cardano-signer.service';
-import type { GovernanceIdentity } from '../auth/governance-session.contract';
+import {
+  votingCenterRoleSchema,
+  type GovernanceIdentity,
+  type VotingCenterRole,
+} from '../auth/governance-session.contract';
 import { GovernanceSessionService } from '../auth/governance-session.service';
+import { paymentKeyHash } from '../auth/payment-credential';
 import { committeeHotKey, poolKey } from '../auth/role-credential';
 import {
   ADDRESS_UTXO_PAGE_SIZE,
@@ -67,7 +72,7 @@ export class VotingCenterFeesService {
     return (await this.tip()).slot;
   }
 
-  async sponsorship(request: Request, role: VotingIntent['role']) {
+  async sponsorship(request: Request, role: VotingCenterRole) {
     const identity = await this.sessions.require(request, role);
     const used = await this.store.quota(identity);
     return {
@@ -86,7 +91,7 @@ export class VotingCenterFeesService {
   ): Promise<FeeDraft> {
     const { measure, save } = await this.prepareBuild(
       request,
-      intent.role,
+      votingCenterRoleSchema.parse(intent.role),
       rawChoice,
     );
     return save(measure(intent));
@@ -99,12 +104,38 @@ export class VotingCenterFeesService {
    */
   async prepareBuild(
     request: Request,
-    role: VotingIntent['role'],
+    role: VotingCenterRole,
     rawChoice: unknown,
     batch = false,
     replacesHeld = false,
   ) {
     const identity = await this.sessions.require(request, role);
+    return this.prepareForIdentity(identity, rawChoice, batch, replacesHeld);
+  }
+
+  async prepareSurveyBuild(
+    request: Request,
+    rawChoice: unknown,
+    batch = false,
+    replacesHeld = false,
+  ) {
+    const identity = await this.sessions.requireSurvey(request);
+    return this.prepareForIdentity(
+      identity,
+      rawChoice,
+      batch,
+      replacesHeld,
+      true,
+    );
+  }
+
+  private async prepareForIdentity(
+    identity: GovernanceIdentity,
+    rawChoice: unknown,
+    batch: boolean,
+    replacesHeld: boolean,
+    survey = false,
+  ) {
     const choice = feeChoiceSchema.safeParse(rawChoice);
     if (!choice.success) return feeError('invalid_fee_choice');
     const { mode, wallet } = choice.data;
@@ -115,6 +146,8 @@ export class VotingCenterFeesService {
     if (donation !== undefined && donation < MIN_DONATION)
       return feeError('donation_below_minimum');
     const sponsored = mode === 'sponsored';
+    if (survey && sponsored)
+      await this.sessions.requireSurveySponsorship(identity);
     const remaining = sponsored
       ? Math.max(0, SPONSORED_LIMIT - (await this.store.quota(identity)))
       : undefined;
@@ -202,11 +235,17 @@ export class VotingCenterFeesService {
         sizeMargin: batch ? BATCH_TX_SIZE_MARGIN : undefined,
         exclude: options?.excluded,
       });
+    const checkFunding = async (
+      draft: ReturnType<typeof measure>,
+      change?: C.TransactionUnspentOutput,
+    ) => {
+      if (walletInputs) await this.verifyFunding(draft, walletInputs, change);
+    };
     const save = async (
       draft: ReturnType<typeof measure>,
       change?: C.TransactionUnspentOutput,
     ): Promise<FeeDraft> => {
-      if (walletInputs) await this.verifyFunding(draft, walletInputs, change);
+      await checkFunding(draft, change);
       await this.store.save(
         identity,
         draft,
@@ -218,7 +257,10 @@ export class VotingCenterFeesService {
       return { txHash, unsignedTx, feeLovelace, mode };
     };
     /** Keeps a whole pool or committee plan in place of the voter's earlier one, or nothing. */
-    const keepHeld = async (drafts: ReturnType<typeof measure>[]) => {
+    const keepHeld = async (
+      drafts: ReturnType<typeof measure>[],
+      replace = true,
+    ) => {
       const held = drafts.map(({ offlineSigner, ...draft }) =>
         offlineSigner
           ? { ...draft, offlineSigner }
@@ -231,9 +273,20 @@ export class VotingCenterFeesService {
         held,
         slot,
         sponsored ? platform?.keyHash.to_hex() : undefined,
+        replace,
       );
     };
-    return { measure, save, keepHeld, remaining, tip, walletAddress };
+    return {
+      identity,
+      protocol,
+      checkFunding,
+      measure,
+      save,
+      keepHeld,
+      remaining,
+      tip,
+      walletAddress,
+    };
   }
 
   /** The chain tip as slot and block time, for a transaction's time left. */
@@ -500,7 +553,9 @@ export function governanceSigner(
   try {
     if (identity.role === 'drep')
       return C.DRep.from_bech32(identity.credential).to_key_hash();
-    if (identity.role === 'delegator')
+    if (identity.role === 'keyholder')
+      return paymentKeyHash(C.Address.from_bech32(identity.credential));
+    if (identity.role === 'delegator' || identity.role === 'stakeholder')
       return C.RewardAddress.from_address(
         C.Address.from_bech32(identity.credential),
       )

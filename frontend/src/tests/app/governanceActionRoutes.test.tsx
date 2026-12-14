@@ -2,7 +2,9 @@ import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import en from '../../../messages/en.json';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { locales, type Locale } from '@/constants/locales';
@@ -29,8 +31,8 @@ vi.mock('@/components/votingCenter/useVotingCenter', () => ({
 vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceAction: vi.fn(),
   getGovernanceActionDetail: vi.fn(),
-  getGovernanceActions: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
-  getGovernanceActionVotes: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
+  getGovernanceActions: vi.fn(async () => ({ kind: 'unavailable' })),
+  getGovernanceActionVotes: vi.fn(async () => ({ kind: 'unavailable' })),
 }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async (
@@ -61,7 +63,23 @@ vi.mock('next/navigation', async (original) => ({
     throw new Error(`REDIRECT ${url}`);
   },
 }));
-afterEach(() => vi.clearAllMocks());
+afterEach(() => vi.resetAllMocks());
+
+function renderActionPage(
+  view: ReactNode,
+  messages: Awaited<ReturnType<typeof getLocaleMessages>>,
+) {
+  const client = new QueryClient();
+  client.setQueryDefaults(['public-network-sentiment'], { enabled: false });
+  return render(
+    <QueryClientProvider client={client}>
+      <NextIntlClientProvider locale="en" messages={messages}>
+        {view}
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+}
+
 const id = canonicalGovernanceActionId('ab'.repeat(32))!;
 const record = {
   id,
@@ -234,11 +252,7 @@ test('record and votes frames derive titles and body-default canonicals from the
   const messages = await getLocaleMessages('en');
   const actionView = await action.default({ params });
   const { unmount } = await act(async () =>
-    render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        {actionView}
-      </NextIntlClientProvider>,
-    ),
+    renderActionPage(actionView, messages),
   );
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     record.title,
@@ -249,15 +263,17 @@ test('record and votes frames derive titles and body-default canonicals from the
       name: 'We could not load the votes',
     }),
   ).toBeInTheDocument();
-  // Who voted sits under Votes in the main column.
+  // The main column shows the tally, network sentiment, then the voter list.
   const main = document.querySelector('[data-action-main]')!;
-  expect(
-    [...main.querySelectorAll('h2')].map((heading) => heading.textContent),
-  ).toEqual(expect.arrayContaining(['Votes', 'Who voted']));
   const headings = [...main.querySelectorAll('h2')].map(
     (heading) => heading.textContent,
   );
-  expect(headings.indexOf('Who voted')).toBe(headings.indexOf('Votes') + 1);
+  const votesHeading = headings.indexOf('Votes');
+  expect(headings.slice(votesHeading, votesHeading + 3)).toEqual([
+    'Votes',
+    en.votingCenter.actionSentiment.network,
+    'Who voted',
+  ]);
   expect(
     vi
       .mocked(getGovernanceActionVotes)
@@ -274,7 +290,6 @@ test('record and votes frames derive titles and body-default canonicals from the
   );
 });
 test('a treasury action tally outage keeps the action visible and offers a retry without requesting voter rows', async () => {
-  vi.mocked(getGovernanceActionVotes).mockClear();
   vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
     kind: 'ok',
     data: governanceActionDetailRecord.parse({
@@ -295,11 +310,7 @@ test('a treasury action tally outage keeps the action visible and offers a retry
   const view = await action.default({ params });
   const messages = await getLocaleMessages('en');
   await act(async () => {
-    render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        {view}
-      </NextIntlClientProvider>,
-    );
+    renderActionPage(view, messages);
   });
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     fixture.record.title,
@@ -325,11 +336,7 @@ test('a pending votes read does not hold back the action page; the card streams 
   const messages = await getLocaleMessages('en');
   const actionView = await action.default({ params });
   await act(async () => {
-    render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        {actionView}
-      </NextIntlClientProvider>,
-    );
+    renderActionPage(actionView, messages);
   });
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   expect(
@@ -339,9 +346,6 @@ test('a pending votes read does not hold back the action page; the card streams 
   expect(
     await screen.findByRole('heading', { level: 2, name: 'Who voted' }),
   ).toBeInTheDocument();
-  vi.mocked(getGovernanceActionVotes).mockResolvedValue({
-    kind: 'unavailable',
-  });
 });
 test('client route misses are not a successful empty action shell', async () => {
   vi.mocked(getGovernanceAction).mockResolvedValue({ kind: 'not-found' });

@@ -215,6 +215,8 @@ describe('more than one manager (#620)', () => {
         cy.visit(managedPath, {
           onBeforeLoad: (win) => setThemePreference(win, theme),
         });
+        // A claimed profile reads /me only after the browser restores the session.
+        cy.wait('@me');
         cy.contains('h2', 'You do not manage this profile').should(
           'be.visible',
         );
@@ -239,6 +241,7 @@ describe('more than one manager (#620)', () => {
           });
         });
         cy.reload();
+        cy.wait('@me');
         cy.get('[data-entity-manager-alert="asked"]')
           .should('be.visible')
           .and(
@@ -269,6 +272,7 @@ describe('more than one manager (#620)', () => {
           };
         });
         cy.reload();
+        cy.wait('@me');
         cy.get('[data-entity-manager-alert="removed"]')
           .should('be.visible')
           .and(
@@ -296,6 +300,7 @@ describe('more than one manager (#620)', () => {
         },
       ).as('leave');
       cy.visit(`${managedPath}/edit`);
+      cy.wait('@me');
       cy.contains('h2', 'Who manages this profile').should('be.visible');
       cy.get('[data-entity-managers] li')
         .should('have.length', 2)
@@ -368,6 +373,7 @@ describe('more than one manager (#620)', () => {
         },
       ).as('leave');
       cy.visit(`${managedPath}/edit`);
+      cy.wait('@me');
       cy.get('[data-entity-managers]').should(
         'contain.text',
         'You are the only manager. If you stop, the profile is not claimed.',

@@ -4,9 +4,15 @@ import english from '../../../messages/en.json';
 const locales = ['en', 'de', 'ja', 'sw', 'zh', 'vi'];
 const query =
   '?search=Amaru%20%26%20friends&page=2&categories=a,b&committees=c&sort=budget&order=asc&categories=again';
-const placeholders = [['cardano-mbos-groups', 'mbos']] as const;
+const directories = [['cardano-mbos-groups', 'mbos']] as const;
 
 describe('proposal route migration (#374)', () => {
+  beforeEach(() => {
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__mbo-directory`, {
+      enabled: true,
+      mode: 'error',
+    });
+  });
   it('serves one-hop permanent GET/HEAD redirects and direct canonical destinations in every locale and bare', () => {
     for (const prefix of ['', ...locales.map((locale) => `/${locale}`)]) {
       for (const suffix of ['', '/20']) {
@@ -62,8 +68,8 @@ describe('proposal route migration (#374)', () => {
     }
   });
 
-  it('serves remaining noindex placeholders in six locales and preserves real 404s', () => {
-    for (const [path] of placeholders) {
+  it('keeps unavailable directories noindex in six locales and preserves real 404s', () => {
+    for (const [path] of directories) {
       for (const prefix of ['', ...locales.map((locale) => `/${locale}`)]) {
         cy.request({ url: `${prefix}/${path}`, followRedirect: false }).then(
           ({ status, body }) => {
@@ -85,10 +91,10 @@ describe('proposal route migration (#374)', () => {
     }
   });
 
-  for (const [path, key] of placeholders) {
+  for (const [path, key] of directories) {
     for (const width of [375, 1280]) {
       for (const theme of ['light', 'dark']) {
-        it(`${path}: one honest heading and usable home action at ${width}px in ${theme}`, () => {
+        it(`${path}: honest unavailable directory and usable home action at ${width}px in ${theme}`, () => {
           cy.viewport(width, 900);
           cy.visit(`/en/${path}`, {
             onBeforeLoad(win) {
@@ -99,14 +105,28 @@ describe('proposal route migration (#374)', () => {
             },
           });
           cy.document().then((doc) => doc.fonts.ready);
-          cy.title().should('equal', `${english.shell[key]} | 1694.io`);
+          cy.title().should('equal', `${english.shell[key]} · 1694.io`);
           cy.get('main h1')
             .should('have.length', 1)
             .and('have.text', english.shell[key]);
-          cy.get('main h2,main h3,main h4,main h5,main h6').should('not.exist');
-          cy.get('main').should('contain.text', english.comingLater[key]);
+          cy.get('main h2,main h3,main h4,main h5,main h6').then(
+            ($headings) => {
+              expect(
+                [...$headings].map((heading) => heading.textContent),
+              ).to.deep.equal([
+                english.mboRoutes.filters,
+                english.mboDirectory.results,
+                english.mboRoutes.failed,
+              ]);
+            },
+          );
+          cy.get('main').should('contain.text', english.mboDirectory.lead);
+          cy.get('main').should('contain.text', english.mboRoutes.failedBody);
+          cy.contains('main button', english.mboRoutes.retry).should(
+            'be.enabled',
+          );
           cy.get('main a')
-            .contains(english.comingLater.home)
+            .contains(english.shell.home)
             .should('have.attr', 'href', '/en')
             .focus()
             .should('have.focus');

@@ -19,7 +19,7 @@ import {
 import { actionTypeKeys } from './actionPresentation';
 
 type ActionType = GovernanceActionDetailRecord['type'];
-type VoterRole = Exclude<GovernanceSession['role'], 'delegator'>;
+type VoterRole = 'drep' | 'spo' | 'committee';
 type CardProps = {
   actionId: string;
   actionType: ActionType;
@@ -95,7 +95,9 @@ export function VotingCenterCta({
   );
   if (
     !voter ||
-    voter.role === 'delegator' ||
+    (voter.role !== 'drep' &&
+      voter.role !== 'spo' &&
+      voter.role !== 'committee') ||
     !actionId ||
     record.votes.tallyState !== 'open'
   )

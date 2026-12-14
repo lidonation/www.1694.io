@@ -235,13 +235,18 @@ export function buildFeeTransaction(options: BuildOptions) {
     }
     // CSL serializes the whole transaction with one mock witness per distinct key.
     const size = builder.full_size();
-    if (size + (options.sizeMargin ?? 0) > maxTxSize)
-      return feeError('voting_transaction_too_large', 422);
+    // The figures let a caller show how far over the limit a body is.
+    const tooLarge = () =>
+      feeError('voting_transaction_too_large', 422, {
+        size,
+        max: maxTxSize - (options.sizeMargin ?? 0),
+      });
+    if (size + (options.sizeMargin ?? 0) > maxTxSize) return tooLarge();
     let tx: C.FixedTransaction;
     try {
       tx = C.FixedTransaction.from_hex(builder.build_tx().to_hex());
     } catch {
-      return feeError('voting_transaction_too_large', 422);
+      return tooLarge();
     }
     const voters = tx.body().voting_procedures()?.get_voters();
     if (

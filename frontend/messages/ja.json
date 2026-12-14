@@ -23,6 +23,7 @@
     "waiting": "ウォレットまたはサーバーを待っています…",
     "findDrep": "DRepを探す",
     "not_delegated": "委任者としてサインインする前に、ステークを登録済みのDRepに委任してください。",
+    "stakeholder_not_delegated": "ステークホルダーとしてサインインするには、ステーク鍵を登録し、ステークプールまたはDRepに委任してください。",
     "always_abstain": "常に棄権に委任しています。委任者として参加するには、登録済みのDRepを選んでください。",
     "always_no_confidence": "常に不信任に委任しています。委任者として参加するには、登録済みのDRepを選んでください。",
     "drep_retired": "このDRepは引退しています。委任先として登録済みのDRepを選ぶか、登録済みのDRepキーでサインインしてください。",
@@ -207,6 +208,7 @@
     "noNameProvided": "名前がありません",
     "clearSearch": "検索をクリア",
     "labelledValue": "{label}：<value></value>",
+    "currentPage": "{page, number} ページ",
     "pagePosition": "{pageCount} ページ中 {page} ページ",
     "externalLinkName": "{label}、{destination}で新しいタブで開きます",
     "viewExternalAction": "{destination}で表示",
@@ -248,7 +250,7 @@
     "editLoadError": "プロフィールを読み込めませんでした。もう一度お試しください。",
     "retry": "再試行",
     "chooseEditProfile": "アカウントメニューから編集するプロフィールを選んでください。",
-    "roleOnly": "投票用にサインインしています。サイトのアカウント機能を使うには、ステークアカウントでサインインしてください。",
+    "roleOnly": "ロールでサインインしています。サイトのアカウント機能を使うには、ステークアカウントでサインインしてください。",
     "signInSite": "ステークアカウントでサインイン"
   },
   "notificationMenu": {
@@ -5415,32 +5417,36 @@
       "committee": "委員会メンバー",
       "drep": "DRep ロール",
       "delegator": "Cardano 市民",
+      "stakeholder": "ステークホルダー",
+      "keyholder": "鍵保有者",
       "back": "ロールまたは投票用紙に戻る",
       "ineligible": "このロールはこのアクションに投票できません",
       "ineligibleBody": "投票できる組織は台帳が決定します。このロールで投票できる受付中のアクションのみ追加できます。",
       "voteFor": "{action} に投票",
       "noChoice": "未選択",
       "review": "投票用紙を確認",
-      "menu": "投票ロール",
+      "menu": "投票とアンケートのロール",
       "votingAs": "{role}として投票",
       "noneYet": "ロールを選んで投票や意見の共有を始めましょう",
       "pickerBack": "戻る",
-      "choose": "投票ロールを選択",
-      "chooseBody": "投票に使う各ロールでサインインしてください：Cardano 市民、DRep、ステークプール運営者、委員会メンバー。ロールはいつでもウォレットメニューから追加できます。",
+      "choose": "ロールを選択",
+      "chooseBody": "投票やアンケート回答に使用するロールごとにサインインしてください。",
       "change": "投票ロールを変更",
       "noDrepKey": "このウォレットには DRep キーがありません",
       "hint": {
         "delegator": "DRep とプールに意見を共有",
         "drep": "DRep キーで投票",
         "spo": "プールのコールドキーで投票",
-        "committee": "委員会のホットキーで投票"
+        "committee": "委員会のホットキーで投票",
+        "stakeholder": "委任済みのステーク鍵でアンケートに回答",
+        "keyholder": "支払い鍵でアンケートに参加"
       },
       "status": {
         "active": "有効",
         "verified": "サインイン済み",
         "available": "サインイン"
       },
-      "signOutRoles": "すべての投票ロールからサインアウト"
+      "signOutRoles": "すべてのロールからサインアウト"
     },
     "rolePayment": {
       "connect": "ウォレットを接続",
@@ -5736,13 +5742,17 @@
       "delegator": "Cardano 市民としてサインイン",
       "drep": "DRep としてサインイン",
       "spo": "ステークプール運営者としてサインイン",
-      "committee": "委員会メンバーとしてサインイン"
+      "committee": "委員会メンバーとしてサインイン",
+      "stakeholder": "ステークホルダーとしてサインイン",
+      "keyholder": "鍵保有者としてサインイン"
     },
     "intro": {
       "delegator": "ウォレットのステークキーでメッセージに署名し、DRep に委任していることを示します。取引も手数料も不要です。",
       "drep": "ウォレットの DRep キーでメッセージに署名します。取引も手数料も不要です。",
       "spo": "プール ID を入力し、Cardano Signer でプールのコールドキーを使ってリクエストに署名します。取引も手数料も不要です。",
-      "committee": "委員会のホット認証情報を入力し、Cardano Signer でホットキーを使ってリクエストに署名します。取引も手数料も不要です。"
+      "committee": "委員会のホット認証情報を入力し、Cardano Signer でホットキーを使ってリクエストに署名します。取引も手数料も不要です。",
+      "stakeholder": "アンケートに回答するには、委任済みのステーク鍵でメッセージに署名してください。取引や手数料は発生しません。",
+      "keyholder": "アンケートに参加するには、支払い鍵でメッセージに署名してください。取引や手数料は発生しません。"
     },
     "credential": {
       "spo": "プール ID",

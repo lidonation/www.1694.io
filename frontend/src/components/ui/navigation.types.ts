@@ -69,15 +69,18 @@ export type PaginationProps = {
   label?: string;
   page?: number;
   defaultPage?: number;
+  /** In sequential mode, this is the last reachable page, not the total. */
   pageCount: number;
-  pageSize: number;
   onPageChange?: (page: number) => void;
   // With it, pages are links that work before JavaScript loads.
   getHref?: (page: number) => string;
   disabled?: boolean;
   /** Hide numbered pages and shorten the summary below 768px. */
   compactOnMobile?: boolean;
-};
+} & (
+  | { sequential?: false; pageSize: number; busy?: never }
+  | { sequential: true; pageSize?: never; busy?: boolean }
+);
 
 export type SortDirection = 'ascending' | 'descending';
 

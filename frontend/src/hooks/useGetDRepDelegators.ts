@@ -24,15 +24,13 @@ export const useGetDRepDelegatorsQuery = (
     enabled: !!voterId,
     refetchOnWindowFocus: false,
   });
-  const first = query.data?.pages[0];
   const isNextPageError = query.isFetchNextPageError;
   return {
-    rows: query.data?.pages.flatMap((page) => page.data) ?? [],
-    stakeEpoch: first?.stakeEpoch ?? null,
-    currentEpoch: first?.currentEpoch ?? null,
+    pages: query.data?.pages ?? [],
     hasNextPage: query.hasNextPage,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
+    isPaused: query.isPaused,
     isFetchingNextPage: query.isFetchingNextPage,
     isError: query.isError,
     isNextPageError,

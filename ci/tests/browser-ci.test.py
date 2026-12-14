@@ -29,6 +29,23 @@ class BrowserCI(unittest.TestCase):
         for field in ('services', 'before_script', 'needs', 'dependencies'):
             self.assertEqual(self.job[field], [], field)
 
+    def test_browser_and_unit_only_resource_requests(self):
+        expected = {
+            'KUBERNETES_CPU_REQUEST': '3',
+            'KUBERNETES_MEMORY_REQUEST': '4Gi',
+        }
+        for name in ('ui-chrome-tests', 'test_frontend_unit'):
+            with self.subTest(job=name):
+                variables = self.ci[name]['variables']
+                self.assertEqual({key: value for key, value in variables.items()
+                                  if key.startswith('KUBERNETES_')}, expected)
+        for name, config in self.ci.items():
+            if name in ('ui-chrome-tests', 'test_frontend_unit') or not isinstance(config, dict):
+                continue
+            scoped = config if name == 'variables' else config.get('variables', {})
+            for key in expected:
+                self.assertNotIn(key, scoped, name)
+
     def test_runtime_pins_and_cache(self):
         package = json.loads((ROOT / 'frontend/package.json').read_text())
         node = re.search(r'>=([^ ]+)', package['engines']['node'])[1]
@@ -40,11 +57,19 @@ class BrowserCI(unittest.TestCase):
         pnpm = package['packageManager'].split('@')[1].split('+')[0]
         self.assertIn(f'npm install -g pnpm@{pnpm}', script)
         self.assertIn('pnpm install --frozen-lockfile', script)
+        self.assertIn('pnpm exec cypress install', script)
         self.assertIn('node ci/run-browser-tests.mjs', script)
         cache = self.job['cache']
-        self.assertIn('frontend/pnpm-lock.yaml', cache['key']['files'])
-        self.assertIn('frontend/.pnpm-store', cache['paths'])
-        self.assertIn('frontend/cache/Cypress', cache['paths'])
+        self.assertEqual(cache['key'], {
+            'prefix': 'browser-node26-cypress16-pnpm-only-v2',
+            'files': ['frontend/pnpm-lock.yaml'],
+        })
+        self.assertNotIn('fallback_keys', cache)
+        self.assertNotIn('CACHE_FALLBACK_KEY', self.job['variables'])
+        self.assertNotIn('CACHE_FALLBACK_KEY', self.ci['variables'])
+        self.assertEqual(cache['paths'], ['frontend/.pnpm-store'])
+        self.assertEqual(self.job['variables']['CYPRESS_CACHE_FOLDER'], '/root/.cache/Cypress')
+        self.assertEqual(self.ci['variables']['CYPRESS_CACHE_FOLDER'], '$CI_PROJECT_DIR/frontend/cache/Cypress')
 
     def test_uses_shared_pipeline_test_rules(self):
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)

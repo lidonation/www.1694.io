@@ -114,6 +114,7 @@ services:
       - ./backend/src/common/drep-timeline.contract.ts:/backend/src/common/drep-timeline.contract.ts:ro
       - ./backend/src/attachment/upload-contract.ts:/backend/src/attachment/upload-contract.ts:ro
       - ./backend/src/interactions/source-ceiling.ts:/backend/src/interactions/source-ceiling.ts:ro
+      - ./backend/src/action-surveys/cip179-answers.contract.ts:/backend/src/action-surveys/cip179-answers.contract.ts:ro
       - /app/.next
     depends_on:
       - backend

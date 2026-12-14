@@ -23,6 +23,7 @@
     "waiting": "Warte auf deine Wallet oder den Server…",
     "findDrep": "Eine DRep finden",
     "not_delegated": "Delegiere deinen Stake an eine registrierte DRep, bevor du dich als Delegierende*r anmeldest.",
+    "stakeholder_not_delegated": "Registriere deinen Stake-Schlüssel und delegiere an einen Stakepool oder DRep, bevor du dich als Stake-Berechtigte anmeldest.",
     "always_abstain": "Du delegierst an Immer enthalten. Wähle eine registrierte DRep, um als Delegierende*r teilzunehmen.",
     "always_no_confidence": "Du delegierst an Immer kein Vertrauen. Wähle eine registrierte DRep, um als Delegierende*r teilzunehmen.",
     "drep_retired": "Diese DRep hat sich zurückgezogen. Wähle eine registrierte DRep zum Delegieren oder melde dich mit einem registrierten DRep-Schlüssel an.",
@@ -207,6 +208,7 @@
     "noNameProvided": "Kein Name angegeben",
     "clearSearch": "Suche leeren",
     "labelledValue": "{label}: <value></value>",
+    "currentPage": "Seite {page, number}",
     "pagePosition": "Seite {page} von {pageCount}",
     "externalLinkName": "{label} auf {destination}, öffnet in einem neuen Tab",
     "viewExternalAction": "Auf {destination} ansehen",
@@ -248,7 +250,7 @@
     "editLoadError": "Dieses Profil konnte nicht geladen werden. Versuche es erneut.",
     "retry": "Erneut versuchen",
     "chooseEditProfile": "Wähle im Kontomenü ein Profil zum Bearbeiten aus.",
-    "roleOnly": "Sie sind zum Abstimmen angemeldet. Melden Sie sich mit Ihrem Stake-Konto an, um die Kontofunktionen der Website zu nutzen.",
+    "roleOnly": "Sie sind mit einer Rolle angemeldet. Melden Sie sich mit Ihrem Stake-Konto an, um die Kontofunktionen der Website zu nutzen.",
     "signInSite": "Mit Stake-Konto anmelden"
   },
   "notificationMenu": {
@@ -5415,32 +5417,36 @@
       "committee": "Ausschussmitglied",
       "drep": "DRep-Rolle",
       "delegator": "Cardano-Bürger",
+      "stakeholder": "Stake-Berechtigte",
+      "keyholder": "Schlüsselinhaber",
       "back": "Zurück zu Rollen oder Stimmzettel",
       "ineligible": "Diese Rolle darf über diese Maßnahme nicht abstimmen",
       "ineligibleBody": "Das Ledger bestimmt, welche Gremien über eine Maßnahme abstimmen dürfen. Nur offene Maßnahmen für diese Rolle können zum Stimmzettel hinzugefügt werden.",
       "voteFor": "Abstimmen über {action}",
       "noChoice": "Keine Auswahl",
       "review": "Stimmzettel prüfen",
-      "menu": "Abstimmungsrollen",
+      "menu": "Rollen für Abstimmungen und Umfragen",
       "votingAs": "Abstimmen als {role}",
       "noneYet": "Wählen Sie eine Rolle, um abzustimmen oder Ihre Meinung zu teilen",
       "pickerBack": "Zurück",
-      "choose": "Abstimmungsrolle wählen",
-      "chooseBody": "Melden Sie sich mit jeder Rolle an, mit der Sie abstimmen: Cardano-Bürger, DRep, Stake-Pool-Betreiber oder Ausschussmitglied. Weitere Rollen können Sie jederzeit über das Wallet-Menü hinzufügen.",
+      "choose": "Wählen Sie Ihre Rolle",
+      "chooseBody": "Melden Sie sich für jede Rolle, mit der Sie abstimmen oder an Umfragen teilnehmen, separat an.",
       "change": "Abstimmungsrolle wechseln",
       "noDrepKey": "Diese Wallet hat keinen DRep-Schlüssel",
       "hint": {
         "delegator": "Teilen Sie Ihre Meinung mit Ihrer DRep und Ihrem Pool",
         "drep": "Mit Ihrem DRep-Schlüssel abstimmen",
         "spo": "Mit dem Cold Key Ihres Pools abstimmen",
-        "committee": "Mit Ihrem Hot Key des Ausschusses abstimmen"
+        "committee": "Mit Ihrem Hot Key des Ausschusses abstimmen",
+        "stakeholder": "Mit deinem delegierten Stake-Schlüssel an Umfragen teilnehmen",
+        "keyholder": "Mit deinem Zahlungsschlüssel an Umfragen teilnehmen"
       },
       "status": {
         "active": "Aktiv",
         "verified": "Angemeldet",
         "available": "Anmelden"
       },
-      "signOutRoles": "Von allen Abstimmungsrollen abmelden"
+      "signOutRoles": "Von allen Rollen abmelden"
     },
     "rolePayment": {
       "connect": "Wallet verbinden",
@@ -5736,13 +5742,17 @@
       "delegator": "Als Cardano-Bürger anmelden",
       "drep": "Als DRep anmelden",
       "spo": "Als Stake-Pool-Betreiber anmelden",
-      "committee": "Als Ausschussmitglied anmelden"
+      "committee": "Als Ausschussmitglied anmelden",
+      "stakeholder": "Als Stake-Berechtigte anmelden",
+      "keyholder": "Als Schlüsselinhaber anmelden"
     },
     "intro": {
       "delegator": "Signieren Sie eine Nachricht mit dem Stake-Schlüssel Ihrer Wallet, um zu zeigen, dass Sie an eine DRep delegieren. Keine Transaktion, keine Gebühr.",
       "drep": "Signieren Sie eine Nachricht mit dem DRep-Schlüssel Ihrer Wallet. Keine Transaktion, keine Gebühr.",
       "spo": "Geben Sie Ihre Pool-ID ein und signieren Sie die Anfrage dann mit dem Cold Key Ihres Pools in Cardano Signer. Keine Transaktion, keine Gebühr.",
-      "committee": "Geben Sie Ihre Hot-Kennung des Ausschusses ein und signieren Sie die Anfrage dann mit Ihrem Hot Key in Cardano Signer. Keine Transaktion, keine Gebühr."
+      "committee": "Geben Sie Ihre Hot-Kennung des Ausschusses ein und signieren Sie die Anfrage dann mit Ihrem Hot Key in Cardano Signer. Keine Transaktion, keine Gebühr.",
+      "stakeholder": "Signiere eine Nachricht mit deinem delegierten Stake-Schlüssel, um an Umfragen teilzunehmen. Es gibt keine Transaktion und keine Gebühr.",
+      "keyholder": "Signiere eine Nachricht mit deinem Zahlungsschlüssel, um an Umfragen teilzunehmen. Es gibt keine Transaktion und keine Gebühr."
     },
     "credential": {
       "spo": "Pool-ID",

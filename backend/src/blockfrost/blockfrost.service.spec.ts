@@ -682,6 +682,24 @@ describe('native gateway governance reads', () => {
     expect(budget.failure).not.toHaveBeenCalled();
   });
 
+  it('encodes repeated survey owners as separate query values', async () => {
+    const { service, http } = setup();
+    const owner = ['a'.repeat(56), 'b'.repeat(56)];
+    const data = { ...tip, data: [], next_cursor: null };
+    http.get.mockReturnValue(of({ data }));
+    await expect(
+      service.readGatewayGovernance('surveys', {
+        owner,
+        limit: 100,
+        after: undefined,
+      }),
+    ).resolves.toBe(data);
+    expect(http.get).toHaveBeenCalledWith(
+      `${new URL(gateway).origin}/api/v2/governance/surveys?owner=${owner[0]}&owner=${owner[1]}&limit=100`,
+      expect.any(Object),
+    );
+  });
+
   it('accepts a cursorless envelope only on supported numbered routes', async () => {
     const { service, http } = setup();
     const reply = {

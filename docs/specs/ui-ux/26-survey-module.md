@@ -228,6 +228,10 @@ A switch above the results, **Count: One per credential · By stake · By square
 | Stakeholder | What the stake credential adds to DRep voting power at the epoch (D20) |
 | Keyholder | Not weighted: a payment key's balance is not a governance measure, said in the banner |
 
+**Tally API.** `GET /surveys/:tx/:index/tally?count=stake|sqrt` adds `weighted` to each role and a `weighting` object to supported questions when weighted results are available. The existing per-role count, per-question abstain count and `figures` are unchanged. The object contains `measure` (`stake` or `sqrt`), `source` (the role’s measure), `epoch`, and `live`; use them for the banner. With no `count` parameter the response is unchanged. Before reveal or for invalid/cancelled surveys, the endpoint adds no figures. Custom questions never have a `weighting` object.
+
+Shares (`shares[].share`), means (`mean`) and rating averages (`averages[].average`) are exact fractions with string `numerator` and `denominator`. A zero denominator returns `null`. Multi-select divides by the weight of all respondents who answered the question, including an explicit empty selection. The median (`median`) is an integer string or `null`; an exact half uses the lower value. An absent credential in a completed snapshot contributes zero weight; an unavailable snapshot makes the weighted request return 503, not zero. The normal counts request is unaffected.
+
 ### 10.5 Export
 
 **Download CSV** on Results and Responses. One row per response, including excluded and replaced ones: survey reference, role, credential kind and hash, transaction, slot, position, counted or excluded, exclusion reason (the gateway's name and the words), latest or replaced, phase, and one column per question with the answer as recorded (option indices and labels). Sealed answers before the round: the ciphertext's hash only. A second file, **Tally CSV**, has the per role, per question figures of section 10.2, plus weighted shares when a weighted view is on, with the measure and epoch in the header row.

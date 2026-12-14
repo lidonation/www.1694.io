@@ -77,6 +77,72 @@ beforeEach(() => {
   );
 });
 
+it.each([
+  { active: true, pool_id: poolId, drep_id: null },
+  { active: true, pool_id: null, drep_id: 'drep_always_abstain' },
+  { active: true, pool_id: null, drep_id: 'drep_always_no_confidence' },
+  { active: true, pool_id: null, drep_id: drepId },
+])(
+  'accepts a CIP-179 stakeholder without changing Voting Center access (%j)',
+  async (account) => {
+    const stakeholder = { ...delegator, role: 'stakeholder' } as const;
+    chain.getStakeAddressInfo.mockResolvedValue(account);
+    const { token } = await service.login(proof(stakeholder));
+    await expect(service.requireSurvey(request(token))).resolves.toMatchObject(
+      stakeholder,
+    );
+    await expect(service.require(request(token))).rejects.toMatchObject({
+      response: { code: 'wrong_governance_role' },
+    });
+    expect(chain.getDRepInfo).not.toHaveBeenCalled();
+    chain.getStakeAddressInfo.mockResolvedValue({ ...account, active: false });
+    await expect(service.requireSurvey(request(token))).rejects.toMatchObject({
+      response: { code: 'not_delegated' },
+    });
+  },
+);
+
+it('refuses a registered stakeholder without a delegation', async () => {
+  chain.getStakeAddressInfo.mockResolvedValue({
+    active: true,
+    drep_id: null,
+    pool_id: null,
+  });
+  await expect(
+    service.login(proof({ ...delegator, role: 'stakeholder' })),
+  ).rejects.toMatchObject({
+    response: { code: 'not_delegated' },
+  });
+});
+
+it('shares sponsorship only with stakeholders who qualify as Voting Center delegators', async () => {
+  const stakeholder = { ...delegator, role: 'stakeholder' } as const;
+  chain.getStakeAddressInfo.mockResolvedValue({
+    active: true,
+    pool_id: null,
+    drep_id: drepId,
+  });
+  const { token } = await service.login(proof(stakeholder));
+  const session = await service.requireSurvey(request(token));
+  await expect(
+    service.requireSurveySponsorship(session),
+  ).resolves.toBeUndefined();
+  chain.getStakeAddressInfo.mockResolvedValue({
+    active: true,
+    pool_id: poolId,
+    drep_id: null,
+  });
+  await expect(service.requireSurveySponsorship(session)).rejects.toMatchObject(
+    { response: { code: 'not_delegated' } },
+  );
+  await expect(
+    service.requireSurveySponsorship({
+      role: 'keyholder',
+      credential: 'fixture',
+    }),
+  ).rejects.toMatchObject({ response: { code: 'sponsorship_unavailable' } });
+});
+
 it('keeps DRep and delegator proofs independent and refuses the other role', async () => {
   const drepLogin = await service.login(proof(drep));
   expect(chain.getStakeAddressInfo).not.toHaveBeenCalled();

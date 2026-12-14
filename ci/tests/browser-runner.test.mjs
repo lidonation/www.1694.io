@@ -13,13 +13,15 @@ import {
   chmod,
   rm,
   mkdir,
+  lstat,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { createServer } from "node:net";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { test } from "node:test";
+import { prepareResponseFixture } from "../browser-response-fixture.mjs";
 import { fileURLToPath } from "node:url";
 import {
   specInventory,
@@ -58,11 +60,19 @@ if (args[0] === 'build') {
   if (!snapshot.markdown.includes('## Abstract') || !snapshot.title || snapshot.commit.length !== 40) process.exit(10);
   fs.writeFileSync(process.env.CACHE_LOG, cache);
 }
-if (args[0] === 'start') {
+if (args[0] === 'exec' && args[1] === 'next' && args[2] === 'build') {
+  if (process.env.NEXT_PUBLIC_BASE_URL_API !== 'https://response-fixture.invalid' || process.env.CYPRESS_BACKEND_URL !== process.env.NEXT_PUBLIC_BASE_URL_API) process.exit(13);
+  fs.writeFileSync(process.env.FIXTURE_LOG, args[3]);
+  const route = require('node:path').join(args[3], 'src/app/[locale]/dev/note-responses/page.tsx');
+  if (!fs.existsSync(route) || fs.existsSync(route.replace('note-responses', 'ownership'))) process.exit(11);
+  process.exit(process.env.FAIL_FIXTURE_BUILD ? 12 : 0);
+}
+if (args[0] === 'start' || (args[1] === 'next' && args[2] === 'start')) {
   if (process.env.FAIL_START) process.exit(9);
   require('node:http').createServer((req,res) => res.end('ready')).listen(${port}, '127.0.0.1');
 } else if (args[0] === 'build' && process.env.FAIL_BUILD) process.exit(8);
 else if (args[0] === 'exec') {
+  if (args.at(-1) === 'cypress/e2e/Notes/responses.cy.ts' && process.env.CYPRESS_BACKEND_URL !== 'https://response-fixture.invalid') process.exit(14);
   fetch('${url}/en').then(response => {
     if (!response.ok) process.exit(7);
     process.exit(Number(process.env.CYPRESS_EXIT || 0));
@@ -77,6 +87,7 @@ else if (args[0] === 'exec') {
         PATH: `${dir}:${process.env.PATH}`,
         CALL_LOG: join(dir, "calls"),
         CACHE_LOG: join(dir, "cache"),
+        FIXTURE_LOG: join(dir, "fixture"),
         CYPRESS_BASE_URL: url,
         CYPRESS_BACKEND_URL: backend,
         NEXT_PUBLIC_BASE_URL_API: backend,
@@ -106,6 +117,14 @@ else if (args[0] === 'exec') {
         readFile(join(sourceCache, "last-good.json")),
         "source cache must be removed",
       );
+    const fixtureRoot = await readFile(join(dir, "fixture"), "utf8").catch(
+      () => "",
+    );
+    if (fixtureRoot)
+      await assert.rejects(
+        readFile(join(fixtureRoot, "package.json")),
+        "fixture copy must be removed",
+      );
     return { code, calls, output };
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -115,9 +134,36 @@ else if (args[0] === 'exec') {
 test("build, await production server, run Chrome and stop the server", async () => {
   const result = await exercise();
   assert.equal(result.code, 0, result.output);
+  const calls = result.calls.trim().split("\n");
+  assert.equal(calls[0], "build");
+  assert.match(calls[1], /^start --hostname 127.0.0.1 --port \d+$/);
+  assert.match(calls[2], /^exec cypress run --browser chrome --spec /);
+  assert.ok(calls[2].includes("cypress/e2e/DevPages/devComponents.cy.ts"));
+  assert.ok(!calls[2].includes("cypress/e2e/Notes/responses.cy.ts"));
   assert.match(
-    result.calls,
-    /^build\nstart --hostname 127.0.0.1 --port \d+\nexec cypress run --browser chrome\n$/,
+    calls[3],
+    /^exec next build \/.*response-browser-\S+ --webpack$/,
+  );
+  assert.match(
+    calls[4],
+    /^exec next start \/.*response-browser-\S+ --hostname 127.0.0.1 --port \d+$/,
+  );
+  assert.equal(
+    calls[5],
+    "exec cypress run --browser chrome --spec cypress/e2e/Notes/responses.cy.ts",
+  );
+  assert.equal(calls.length, 6);
+  const executed = calls
+    .filter((call) => call.startsWith("exec cypress "))
+    .flatMap((call) => call.split(" --spec ")[1].split(","));
+  const frontendRoot = fileURLToPath(
+    new URL("../../frontend/", import.meta.url),
+  );
+  assert.deepEqual(
+    executed.sort(),
+    loadInventory(frontendRoot)
+      .active.map((spec) => `cypress/e2e/${spec}`)
+      .sort(),
   );
   assert.match(result.output, /Browser build \+ suite: [\d.]+s/);
 });
@@ -128,12 +174,28 @@ test("a parallel CI job runs only its shard of the specs", async () => {
   const frontendRoot = fileURLToPath(
     new URL("../../frontend/", import.meta.url),
   );
-  const expected = shardSpecs(
+  const selected = shardSpecs(
     loadInventory(frontendRoot).active,
     loadTimings(frontendRoot),
     2,
     3,
-  )
+  );
+  const executed = result.calls
+    .trim()
+    .split("\n")
+    .filter((call) => call.startsWith("exec cypress "))
+    .flatMap((call) => call.split(" --spec ")[1].split(","));
+  assert.deepEqual(
+    executed.sort(),
+    selected.map((spec) => `cypress/e2e/${spec}`).sort(),
+  );
+  assert.ok(
+    result.calls.includes(
+      "exec cypress run --browser chrome --spec cypress/e2e/Notes/responses.cy.ts\n",
+    ),
+  );
+  const expected = selected
+    .filter((spec) => spec !== "Notes/responses.cy.ts")
     .map((spec) => `cypress/e2e/${spec}`)
     .join(",");
   assert.ok(
@@ -190,7 +252,7 @@ test("every active spec has a timing used for shard balancing", () => {
 test("an assertion failure remains a job failure and cleans up", async () => {
   const result = await exercise({ CYPRESS_EXIT: "1" });
   assert.equal(result.code, 1);
-  assert.match(result.output, /cypress run --browser chrome failed/);
+  assert.match(result.output, /cypress run --browser chrome .*failed/);
 });
 
 test("build failure never starts a server or browser", async () => {
@@ -668,7 +730,9 @@ test("governance action fixture distinguishes known records, missing IDs and ser
       [data.unknownId, 404],
       [data.unavailableId, 503],
     ]) {
-      const response = await fetch(`${fixture.origin}/governance-actions/${id}`);
+      const response = await fetch(
+        `${fixture.origin}/governance-actions/${id}`,
+      );
       assert.equal(response.status, status);
       await response.body?.cancel();
     }
@@ -688,7 +752,9 @@ test("serves the proposals list frame only while a spec enables it, and a retrya
     assert.equal((await fetch(`${fixture.origin}/funding-groups`)).status, 404);
     assert.equal((await toggle("yes")).status, 400);
     assert.equal((await toggle(true)).status, 204);
-    const groups = await (await fetch(`${fixture.origin}/funding-groups`)).json();
+    const groups = await (
+      await fetch(`${fixture.origin}/funding-groups`)
+    ).json();
     assert.deepEqual(
       groups.map((group) => group.slug),
       ["intersect", "amaru", "cardano-builder-dao", "alphagrowth"],
@@ -702,7 +768,8 @@ test("serves the proposals list frame only while a spec enables it, and a retrya
     assert.deepEqual(list.corrections, { group: "pragma", cycle: "nope" });
     assert.deepEqual(list.droppedFilters, ["unknown-filter"]);
     assert.equal(
-      (await fetch(`${fixture.origin}/funding-groups/intersect/cycles/nope`)).status,
+      (await fetch(`${fixture.origin}/funding-groups/intersect/cycles/nope`))
+        .status,
       404,
     );
     // A malformed escape is a missing record, not a crash of the shard's fixture.
@@ -711,12 +778,22 @@ test("serves the proposals list frame only while a spec enables it, and a retrya
       404,
     );
     assert.equal(
-      (await fetch(`${fixture.origin}/funding-groups/intersect/cycles/${list.cycle}/summary`)).status,
+      (
+        await fetch(
+          `${fixture.origin}/funding-groups/intersect/cycles/${list.cycle}/summary`,
+        )
+      ).status,
       404,
     );
     assert.equal((await toggle(false)).status, 204);
-    assert.equal((await fetch(`${fixture.origin}/actions-proposals`)).status, 404);
-    assert.equal((await fetch(`${fixture.origin}/actions-proposals/503`)).status, 503);
+    assert.equal(
+      (await fetch(`${fixture.origin}/actions-proposals`)).status,
+      404,
+    );
+    assert.equal(
+      (await fetch(`${fixture.origin}/actions-proposals/503`)).status,
+      503,
+    );
     assert.equal(
       (await fetch(`${fixture.origin}/actions-proposals/records/503`)).status,
       503,
@@ -751,11 +828,13 @@ test("every shard serves the #385 mechanism and result-state fixture routes", as
       assert.equal(result.proposalId, id);
     }
     assert.equal(
-      (await fetch(`${fixture.origin}/actions-proposals/204/poll/tally`)).status,
+      (await fetch(`${fixture.origin}/actions-proposals/204/poll/tally`))
+        .status,
       503,
     );
     assert.equal(
-      (await fetch(`${fixture.origin}/actions-proposals/205/poll/tally`)).status,
+      (await fetch(`${fixture.origin}/actions-proposals/205/poll/tally`))
+        .status,
       404,
     );
     const historic = await (
@@ -814,7 +893,10 @@ test("shared Pulse control rejects malformed and oversized bodies without stoppi
   try {
     assert.equal((await post("{not json")).status, 400);
     assert.equal((await post("[]")).status, 400);
-    assert.equal((await post(JSON.stringify({ pad: "x".repeat(5000) }))).status, 413);
+    assert.equal(
+      (await post(JSON.stringify({ pad: "x".repeat(5000) }))).status,
+      413,
+    );
     assert.equal((await post(JSON.stringify({ reset: true }))).status, 200);
     assert.equal((await fetch(server.origin + "/misc/activity")).status, 200);
   } finally {
@@ -824,53 +906,114 @@ test("shared Pulse control rejects malformed and oversized bodies without stoppi
 
 test("Groups directory fixture is opt-in and resets without changing other specs", async () => {
   const server = await startArchiveFixture("http://127.0.0.1:0");
-  const control = (body) => fetch(server.origin + "/__mbo-directory", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body,
-  });
+  const control = (body) =>
+    fetch(server.origin + "/__mbo-directory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
   try {
     assert.equal((await fetch(server.origin + "/funding-groups")).status, 404);
     assert.equal((await control("{bad")).status, 400);
-    assert.equal((await control(JSON.stringify({ enabled: true }))).status, 204);
+    assert.equal(
+      (await control(JSON.stringify({ enabled: true }))).status,
+      204,
+    );
     const response = await fetch(server.origin + "/funding-groups");
     const directory = await response.json();
     assert.equal(directory.total, directory.entries.length);
     assert.equal(directory.count, 6);
     const pragma = directory.entries.find((group) => group.slug === "pragma");
     assert.equal(pragma.fundingSummary.state, "not-applicable");
-    assert.equal(JSON.stringify(pragma.fundingSummary).includes('"value"'), false);
+    assert.equal(
+      JSON.stringify(pragma.fundingSummary).includes('"value"'),
+      false,
+    );
     // The group page's own record (#531) follows the same opt-in switch.
-    const amaru = await (await fetch(server.origin + "/funding-groups/amaru")).json();
+    const amaru = await (
+      await fetch(server.origin + "/funding-groups/amaru")
+    ).json();
     assert.equal(amaru.identity.variant, "standalone");
-    assert.deepEqual(amaru.relationships.map((relation) => relation.groupSlug), ["pragma"]);
+    assert.deepEqual(
+      amaru.relationships.map((relation) => relation.groupSlug),
+      ["pragma"],
+    );
     assert.deepEqual(amaru.ownWork.records, []);
-    assert.equal((await fetch(server.origin + "/funding-groups/txpipe")).status, 404);
-    assert.equal((await control(JSON.stringify({ enabled: true, mode: "made-up" }))).status, 400);
-    assert.equal((await control(JSON.stringify({ enabled: true, mode: "error" }))).status, 204);
+    assert.equal(
+      (await fetch(server.origin + "/funding-groups/txpipe")).status,
+      404,
+    );
+    assert.equal(
+      (await control(JSON.stringify({ enabled: true, mode: "made-up" })))
+        .status,
+      400,
+    );
+    assert.equal(
+      (await control(JSON.stringify({ enabled: true, mode: "error" }))).status,
+      204,
+    );
     assert.equal((await fetch(server.origin + "/funding-groups")).status, 503);
-    assert.equal((await control(JSON.stringify({ enabled: true, mode: "partial" }))).status, 204);
-    const partial = await (await fetch(server.origin + "/funding-groups")).json();
-    const failed = partial.entries.filter((group) => group.fundingSummary.retryable);
-    assert.deepEqual(failed.map((group) => group.slug), ["intersect"]);
+    assert.equal(
+      (await control(JSON.stringify({ enabled: true, mode: "partial" })))
+        .status,
+      204,
+    );
+    const partial = await (
+      await fetch(server.origin + "/funding-groups")
+    ).json();
+    const failed = partial.entries.filter(
+      (group) => group.fundingSummary.retryable,
+    );
+    assert.deepEqual(
+      failed.map((group) => group.slug),
+      ["intersect"],
+    );
     assert.equal(failed[0].fundingSummary.state, "unavailable");
     assert.equal(failed[0].fundingSummary.historical, null);
-    assert.equal((await control(JSON.stringify({ enabled: false }))).status, 204);
+    assert.equal(
+      (await control(JSON.stringify({ enabled: false }))).status,
+      204,
+    );
     assert.equal((await fetch(server.origin + "/funding-groups")).status, 404);
-    assert.equal((await fetch(server.origin + "/funding-groups/amaru")).status, 404);
+    assert.equal(
+      (await fetch(server.origin + "/funding-groups/amaru")).status,
+      404,
+    );
     // Re-enabling without a mode starts from the normal catalogue again.
-    assert.equal((await control(JSON.stringify({ enabled: true }))).status, 204);
-    const normal = await (await fetch(server.origin + "/funding-groups")).json();
-    assert.equal(normal.entries.some((group) => group.fundingSummary.retryable), false);
-    assert.equal((await control(JSON.stringify({ enabled: false }))).status, 204);
-    assert.equal((await fetch(server.origin + "/cip1694/history?page=1")).status, 200);
-  } finally { await server.close(); }
+    assert.equal(
+      (await control(JSON.stringify({ enabled: true }))).status,
+      204,
+    );
+    const normal = await (
+      await fetch(server.origin + "/funding-groups")
+    ).json();
+    assert.equal(
+      normal.entries.some((group) => group.fundingSummary.retryable),
+      false,
+    );
+    assert.equal(
+      (await control(JSON.stringify({ enabled: false }))).status,
+      204,
+    );
+    assert.equal(
+      (await fetch(server.origin + "/cip1694/history?page=1")).status,
+      200,
+    );
+  } finally {
+    await server.close();
+  }
 });
 
 test("action list fixture controls SSR empty, stale, outage and delayed pagination states", async () => {
   const fixture = await startArchiveFixture("http://127.0.0.1:0");
-  const configure = (body) => fetch(`${fixture.origin}/__action-list-fixture`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-  });
-  const list = (query = "") => fetch(`${fixture.origin}/governance-actions${query}`);
+  const configure = (body) =>
+    fetch(`${fixture.origin}/__action-list-fixture`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const list = (query = "") =>
+    fetch(`${fixture.origin}/governance-actions${query}`);
   try {
     assert.equal((await configure({ empty: true })).status, 204);
     const empty = await (await list()).json();
@@ -885,7 +1028,10 @@ test("action list fixture controls SSR empty, stale, outage and delayed paginati
     await configure({ status: 503 });
     assert.equal((await list()).status, 503);
     // Unrelated archive endpoints remain available during an action-list outage.
-    assert.equal((await fetch(`${fixture.origin}/cip1694/history`)).status, 200);
+    assert.equal(
+      (await fetch(`${fixture.origin}/cip1694/history`)).status,
+      200,
+    );
     await configure({ delay: 100 });
     const started = Date.now();
     const second = await (await list("?page=2")).json();
@@ -906,31 +1052,168 @@ test("action list fixture controls SSR empty, stale, outage and delayed paginati
 
 test("entity edit fixture isolates drafts and publishes only approved changes", async () => {
   const fixture = await startArchiveFixture("http://127.0.0.1:0");
-  const request = (path, method = "GET", body) => fetch(fixture.origin + path, {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const request = (path, method = "GET", body) =>
+    fetch(fixture.origin + path, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
   const control = "/__entity-edit-fixture";
   const entity = "/entities/kijani-labs";
   try {
     assert.equal((await request(entity + "/details")).status, 404);
-    assert.equal((await request(control, "POST", { enabled: true })).status, 204);
-    assert.equal((await (await request(entity + "/me")).json()).state, "manager");
-    assert.equal((await request(entity + "/details", "PATCH", { name: "Kijani Labs Ltd", description: "Updated immediately" })).status, 200);
+    assert.equal(
+      (await request(control, "POST", { enabled: true })).status,
+      204,
+    );
+    assert.equal(
+      (await (await request(entity + "/me")).json()).state,
+      "manager",
+    );
+    assert.equal(
+      (
+        await request(entity + "/details", "PATCH", {
+          name: "Kijani Labs Ltd",
+          description: "Updated immediately",
+        })
+      ).status,
+      200,
+    );
     const queue = await (await request("/entity-review/details")).json();
     assert.equal(queue.totalChanges, 1);
-    assert.deepEqual(await (await request("/entity-review/queues")).json(), { claims: 0, disputes: 0, changes: 1, plutus: 0, ties: 0, total: 1 });
+    assert.deepEqual(await (await request("/entity-review/queues")).json(), {
+      claims: 0,
+      disputes: 0,
+      changes: 1,
+      plutus: 0,
+      ties: 0,
+      total: 1,
+    });
     const pending = await (await request(entity)).json();
     assert.equal(pending.identity.name.value, "Kijani Labs");
     assert.equal(pending.identity.description.value, "Updated immediately");
     const changes = [{ id: queue.data[0].changes[0].id, decision: "approve" }];
-    assert.equal((await request("/entity-review/details/entities/ent_kijani/decisions", "POST", { changes })).status, 200);
-    assert.equal((await (await request(entity)).json()).identity.name.value, "Kijani Labs Ltd");
-    assert.equal((await request(control, "POST", { enabled: false })).status, 204);
+    assert.equal(
+      (
+        await request(
+          "/entity-review/details/entities/ent_kijani/decisions",
+          "POST",
+          { changes },
+        )
+      ).status,
+      200,
+    );
+    assert.equal(
+      (await (await request(entity)).json()).identity.name.value,
+      "Kijani Labs Ltd",
+    );
+    assert.equal(
+      (await request(control, "POST", { enabled: false })).status,
+      204,
+    );
     assert.equal((await request(entity + "/details")).status, 404);
-    assert.equal((await (await request(entity)).json()).identity.name.value, "Kijani Labs");
+    assert.equal(
+      (await (await request(entity)).json()).identity.name.value,
+      "Kijani Labs",
+    );
   } finally {
     await fixture.close();
+  }
+});
+
+test("the response fixture runs from an isolated production copy", async () => {
+  const result = await exercise({ CYPRESS_SPEC: "Notes/responses.cy.ts" });
+  assert.equal(result.code, 0, result.output);
+  assert.match(
+    result.calls,
+    /^build\nexec next build \/.*response-browser-\S+ --webpack\nexec next start \/.*response-browser-\S+ --hostname 127.0.0.1 --port \d+\nexec cypress run --browser chrome --spec cypress\/e2e\/Notes\/responses.cy.ts\n$/,
+  );
+});
+
+test("a response-fixture assertion failure fails the job", async () => {
+  const result = await exercise({
+    CYPRESS_SPEC: "Notes/responses.cy.ts",
+    CYPRESS_EXIT: "1",
+  });
+  assert.equal(result.code, 1);
+  assert.match(result.output, /cypress run --browser chrome .*failed/);
+});
+
+test("a fixture build failure never runs its server or browser and cleans the copy", async () => {
+  const result = await exercise({
+    CYPRESS_SPEC: "Notes/responses.cy.ts",
+    FAIL_FIXTURE_BUILD: "1",
+  });
+  assert.equal(result.code, 1);
+  assert.match(
+    result.calls,
+    /^build\nexec next build \/.*response-browser-\S+ --webpack\n$/,
+  );
+});
+
+test("only the disposable response route is promoted, with dependencies shared and build output excluded", async () => {
+  const source = await mkdtemp(join(tmpdir(), "fixture-source-"));
+  const original = join(source, "frontend");
+  await mkdir(original);
+  await mkdir(join(source, "backend"));
+  await writeFile(join(source, "backend/contract.ts"), "shared contract");
+  let copy;
+  try {
+    for (const route of ["note-responses", "ownership"]) {
+      const directory = join(original, "src/app/[locale]/dev", route);
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, "page.dev.tsx"), route);
+    }
+    await writeFile(
+      join(original, "next.config.js"),
+      "production extensions unchanged",
+    );
+    await mkdir(join(original, "node_modules"));
+    await mkdir(join(original, ".next"));
+    await writeFile(join(original, ".next/stale"), "must not copy");
+    copy = await prepareResponseFixture(original);
+    assert.equal(
+      await readFile(
+        join(copy, "src/app/[locale]/dev/note-responses/page.tsx"),
+        "utf8",
+      ),
+      "note-responses",
+    );
+    assert.equal(
+      await readFile(
+        join(original, "src/app/[locale]/dev/note-responses/page.dev.tsx"),
+        "utf8",
+      ),
+      "note-responses",
+    );
+    await assert.rejects(
+      readFile(join(original, "src/app/[locale]/dev/note-responses/page.tsx")),
+    );
+    await assert.rejects(
+      readFile(join(copy, "src/app/[locale]/dev/ownership/page.tsx")),
+    );
+    assert.equal(
+      await readFile(
+        join(copy, "src/app/[locale]/dev/ownership/page.dev.tsx"),
+        "utf8",
+      ),
+      "ownership",
+    );
+    assert.equal(
+      await readFile(join(copy, "next.config.js"), "utf8"),
+      "production extensions unchanged",
+    );
+    assert.equal(
+      (await lstat(join(copy, "node_modules"))).isSymbolicLink(),
+      true,
+    );
+    assert.equal(
+      await readFile(join(dirname(copy), "backend/contract.ts"), "utf8"),
+      "shared contract",
+    );
+    await assert.rejects(lstat(join(copy, ".next")));
+  } finally {
+    if (copy) await rm(dirname(copy), { recursive: true, force: true });
+    await rm(source, { recursive: true, force: true });
   }
 });

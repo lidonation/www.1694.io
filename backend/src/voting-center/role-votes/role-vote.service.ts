@@ -158,7 +158,7 @@ export class RoleVoteService {
       return feeError('wrong_governance_role', 403);
     if (credential !== undefined && credential !== session.credential)
       return feeError('invalid_governance_signer', 403);
-    const identity: GovernanceIdentity = {
+    const identity = {
       role,
       credential: session.credential,
     };

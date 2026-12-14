@@ -25,13 +25,19 @@ it('keeps Your record visible when no DRep reaches five shared actions', () => {
     ],
   });
   cy.intercept(
-    'GET',
-    { pathname: '**/voting-center/record/replies' },
+    {
+      method: 'GET',
+      pathname: '/voting-center/record/replies',
+      query: { page: '1' },
+    },
     { replies: [], hasMore: false },
-  );
+  ).as('replies');
   cy.intercept(
-    'GET',
-    { pathname: '**/dreps', query: { sort: 'match', order: 'desc' } },
+    {
+      method: 'GET',
+      pathname: '/dreps',
+      query: { sort: 'match', order: 'desc' },
+    },
     {
       data: [
         {
@@ -43,7 +49,7 @@ it('keeps Your record visible when no DRep reaches five shared actions', () => {
   ).as('matches');
   cy.viewport(375, 800);
   cy.visit('/en/voting-center/record');
-  cy.wait('@matches');
+  cy.wait(['@matches', '@replies']);
   cy.contains('h1', 'Your record').should('be.visible');
   cy.contains('Too few shared actions.').should('be.visible');
   cy.contains('button', 'Redelegate').should('not.exist');

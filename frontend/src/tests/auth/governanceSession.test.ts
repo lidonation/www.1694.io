@@ -133,3 +133,33 @@ for (const cancelledRead of [2, 3, 4, 5]) {
     expect(mocks.delete).toHaveBeenCalledTimes(cancelledRead === 5 ? 1 : 0);
   });
 }
+
+test.each([
+  ['keyholder', `60${'11'.repeat(28)}`],
+  ['stakeholder', reward],
+] as const)(
+  'signs as %s in a CIP-30-only wallet',
+  async (role, signingAddress) => {
+    mocks.post.mockImplementation(async (url: string, body: object) => ({
+      data: url.endsWith('/challenge')
+        ? { ...body, challengeId: 'id', dataHex: 'aabb', networkId: 0 }
+        : { ...body, expiresAt: '2099-01-01' },
+    }));
+    const api = {
+      ...wallet,
+      cip95: undefined,
+      getChangeAddress: async () => signingAddress,
+      signData: mocks.signData,
+    };
+    await expect(signInForGovernance(api, role)).resolves.toMatchObject({
+      role,
+      credential: addressHexToBech32(signingAddress),
+    });
+    expect(mocks.signData).toHaveBeenCalledExactlyOnceWith(
+      signingAddress,
+      'aabb',
+    );
+    if (role === 'keyholder')
+      expect(mocks.getRewardAddresses).not.toHaveBeenCalled();
+  },
+);

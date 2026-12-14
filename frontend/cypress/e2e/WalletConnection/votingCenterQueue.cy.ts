@@ -36,6 +36,17 @@ function signedIn(role: 'drep' | 'delegator' | null) {
       : { statusCode: 401, body: { code: 'governance_sign_in_required' } },
   );
   cy.intercept('GET', `${backend()}/voting-center/queue`, queue).as('queue');
+  cy.intercept('GET', `${backend()}/governance-actions?*`, {
+    data: [],
+    totalItems: 0,
+    currentPage: 1,
+    itemsPerPage: 10,
+    totalPages: 0,
+    updatedAt: null,
+    epoch: null,
+    chainEpoch: null,
+    stale: false,
+  });
   cy.intercept('GET', `${backend()}/voting-center/ballot?*`, { entries: [] });
   cy.intercept('GET', `${backend()}/voting-center/actions/*/review`, review).as(
     'review',
@@ -78,6 +89,12 @@ it('shows a DRep session the queue closing soonest first and opens an action', (
     .eq(2)
     .should('contain', 'Changed')
     .and('contain', 'You voted No. Your delegators now lean Yes.');
+  cy.contains('table a', queue.actions[0].title).should(
+    'have.attr',
+    'href',
+    `/en/cardano-governance-actions/${id}`,
+  );
+  cy.contains('button', 'Cast votes').click();
   cy.contains('table a', queue.actions[0].title).click();
   cy.location('pathname').should('equal', `/en/voting-center/actions/${id}`);
   cy.contains('h1', queue.actions[0].title);

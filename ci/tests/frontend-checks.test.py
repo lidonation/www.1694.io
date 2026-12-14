@@ -38,9 +38,14 @@ class FrontendChecks(unittest.TestCase):
 
     def test_unit_job_shares_the_static_job_toolchain_and_triggers(self):
         for key in ('stage', 'image', 'services', 'before_script', 'needs',
-                    'dependencies', 'allow_failure', 'timeout', 'variables',
+                    'dependencies', 'allow_failure', 'timeout',
                     'cache', 'rules'):
             self.assertEqual(self.unit.get(key), self.job.get(key), key)
+        self.assertEqual(self.unit.get('variables'), {
+            **self.job['variables'],
+            'KUBERNETES_CPU_REQUEST': '3',
+            'KUBERNETES_MEMORY_REQUEST': '4Gi',
+        })
         self.assertEqual(self.unit.get('script'),
                          self.job['script'][:2] + ['pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"'])
         self.assertEqual(self.unit.get('parallel'), 3)
