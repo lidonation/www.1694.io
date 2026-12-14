@@ -76,5 +76,11 @@ export function useAccountBoundSession() {
     // setSession is recreated each render; the stale flag drives this effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stale, refetch]);
-  return { session, setSession, stale };
+  const data = session.data;
+  const votingSession = !data
+    ? data
+    : data.role === 'keyholder' || data.role === 'stakeholder'
+      ? null
+      : { ...data, role: data.role };
+  return { session: { ...session, data: votingSession }, setSession, stale };
 }

@@ -657,7 +657,7 @@ test('shows a failed role switch and keeps the menu open for retry', async () =>
   expect(state.switchRole).toHaveBeenCalledExactlyOnceWith('spo');
 });
 
-test('the role picker slides up in the menu with all four roles and their state', async () => {
+test('the role picker slides up in the menu with voting and survey roles and their state', async () => {
   state.connected = true;
   state.roles.mockResolvedValue([{ role: 'spo', credential: 'pool1fixture' }]);
   state.session.mockResolvedValue({
@@ -682,6 +682,8 @@ test('the role picker slides up in the menu with all four roles and their state'
     ['drep', 'available'],
     ['spo', 'active'],
     ['committee', 'available'],
+    ['stakeholder', 'available'],
+    ['keyholder', 'available'],
   ]);
   expect(within(picker).getByText('Cardanizen')).toBeVisible();
   await expectNoAxeViolations(screen.getByRole('menu'));

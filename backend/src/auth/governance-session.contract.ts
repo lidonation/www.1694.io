@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
-export const governanceRoleSchema = z.enum([
+export const votingCenterRoleSchema = z.enum([
   'drep',
   'delegator',
   'spo',
   'committee',
 ]);
+export const governanceRoleSchema = z.enum([
+  ...votingCenterRoleSchema.options,
+  'stakeholder',
+  'keyholder',
+]);
+export type VotingCenterRole = z.infer<typeof votingCenterRoleSchema>;
 const credential = z.string().min(1).max(128);
 export const governanceIdentitySchema = z.object({
   role: governanceRoleSchema,

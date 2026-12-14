@@ -27,7 +27,8 @@ import type {
   GovernanceSignIn,
 } from './governance-session.contract';
 import { canonicalClaimDrep } from 'src/drep/claim-proof';
-import { verifyGovtoolProof } from './govtool-proof';
+import { verifyCoseSign1, verifyGovtoolProof } from './govtool-proof';
+import { paymentKeyHash } from './payment-credential';
 import { loginDomain } from './login-domain';
 import { committeeHotKey, poolKey } from './role-credential';
 
@@ -231,6 +232,18 @@ export class CardanoSignerService {
       if (!key || key.script) return fail('invalid_credential', 400);
       return { role: input.role, credential: input.credential };
     }
+    if (input.role === 'keyholder') {
+      let address: Address;
+      try {
+        address = Address.from_bech32(input.credential);
+      } catch {
+        return fail('invalid_address', 400);
+      }
+      if (!paymentKeyHash(address)) return fail('invalid_address', 400);
+      if (address.network_id() !== this.networkId())
+        return fail('wrong_network', 400);
+      return { role: input.role, credential: address.to_bech32() };
+    }
     const { address, canonical } = this.address(input.credential, true);
     if (address.network_id() !== this.networkId())
       return fail('wrong_network', 400);
@@ -246,7 +259,10 @@ export class CardanoSignerService {
     const expiresAt = new Date(Date.now() + TEN_MINUTES * 1000).toISOString();
     const dataHex = Buffer.from(
       JSON.stringify({
-        purpose: 'Sign in to the 1694.io Voting Center',
+        purpose:
+          identity.role === 'keyholder' || identity.role === 'stakeholder'
+            ? 'Sign in to 1694.io Surveys'
+            : 'Sign in to the 1694.io Voting Center',
         domain: this.domain(),
         ...identity,
         networkId,
@@ -327,6 +343,15 @@ export class CardanoSignerService {
           )
         )
           return fail('invalid_signature');
+      } else if (identity.role === 'keyholder') {
+        const address = Address.from_bech32(identity.credential);
+        await verifyCoseSign1({
+          key: input.signatureKey,
+          signature: input.signature,
+          message: Buffer.from(challenge.dataHex, 'hex').toString('utf8'),
+          keyHash: paymentKeyHash(address)?.to_hex(),
+          addresses: [Buffer.from(address.to_bytes())],
+        });
       } else {
         await verifyGovtoolProof({
           identifier: identity.credential,

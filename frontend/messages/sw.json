@@ -23,6 +23,7 @@
     "waiting": "Inasubiri pochi yako au seva…",
     "findDrep": "Tafuta DRep",
     "not_delegated": "Kabidhi stake yako kwa DRep aliyesajiliwa kabla ya kuingia kama mkabidhi.",
+    "stakeholder_not_delegated": "Sajili ufunguo wako wa hisa na ukabidhi kwa bwawa la hisa au DRep kabla ya kuingia kama mwenye hisa.",
     "always_abstain": "Unakabidhi kwa Kutoegemea Daima. Chagua DRep aliyesajiliwa ili ushiriki kama mkabidhi.",
     "always_no_confidence": "Unakabidhi kwa Kutokuwa na Imani Daima. Chagua DRep aliyesajiliwa ili ushiriki kama mkabidhi.",
     "drep_retired": "DRep huyu amestaafu. Chagua DRep aliyesajiliwa wa kumkabidhi, au ingia kwa ufunguo wa DRep aliyesajiliwa.",
@@ -5415,6 +5416,8 @@
       "committee": "Mjumbe wa kamati",
       "drep": "Jukumu la DRep",
       "delegator": "Mwanacardano",
+      "stakeholder": "Mwenye hisa",
+      "keyholder": "Mmiliki wa ufunguo",
       "back": "Rudi kwenye majukumu au karatasi ya kura",
       "ineligible": "Jukumu hili haliwezi kupigia hatua hii kura",
       "ineligibleBody": "Leja huamua ni makundi gani yanayoweza kupigia kila hatua kura. Hatua zilizo wazi na zinazoruhusu jukumu hili pekee ndizo zinaweza kuongezwa.",
@@ -5433,7 +5436,9 @@
         "delegator": "Shiriki maoni yako na DRep wako na bwawa lako",
         "drep": "Piga kura kwa ufunguo wako wa DRep",
         "spo": "Piga kura kwa ufunguo baridi wa bwawa lako",
-        "committee": "Piga kura kwa ufunguo moto wa kamati"
+        "committee": "Piga kura kwa ufunguo moto wa kamati",
+        "stakeholder": "Jibu tafiti kwa ufunguo wako wa hisa uliokabidhiwa",
+        "keyholder": "Shiriki katika tafiti kwa ufunguo wako wa malipo"
       },
       "status": {
         "active": "Linatumika",
@@ -5736,13 +5741,17 @@
       "delegator": "Ingia kama Mwanacardano",
       "drep": "Ingia kama DRep",
       "spo": "Ingia kama mwendeshaji wa bwawa la hisa",
-      "committee": "Ingia kama mjumbe wa kamati"
+      "committee": "Ingia kama mjumbe wa kamati",
+      "stakeholder": "Ingia kama mwenye hisa",
+      "keyholder": "Ingia kama mmiliki wa ufunguo"
     },
     "intro": {
       "delegator": "Saini ujumbe kwa ufunguo wa hisa wa pochi yako kuonyesha kwamba umekabidhi kwa DRep. Hakuna muamala wala ada.",
       "drep": "Saini ujumbe kwa ufunguo wa DRep wa pochi yako. Hakuna muamala wala ada.",
       "spo": "Weka kitambulisho cha bwawa lako, kisha saini ombi kwa ufunguo baridi wa bwawa katika Cardano Signer. Hakuna muamala wala ada.",
-      "committee": "Weka kitambulisho moto cha kamati, kisha saini ombi kwa ufunguo wako moto katika Cardano Signer. Hakuna muamala wala ada."
+      "committee": "Weka kitambulisho moto cha kamati, kisha saini ombi kwa ufunguo wako moto katika Cardano Signer. Hakuna muamala wala ada.",
+      "stakeholder": "Saini ujumbe kwa ufunguo wako wa hisa uliokabidhiwa ili kujibu tafiti. Hakuna muamala wala ada.",
+      "keyholder": "Saini ujumbe kwa ufunguo wako wa malipo ili kushiriki katika tafiti. Hakuna muamala wala ada."
     },
     "credential": {
       "spo": "Kitambulisho cha bwawa",

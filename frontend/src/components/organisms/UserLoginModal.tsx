@@ -296,7 +296,7 @@ export function UserLoginModal({
           )}
           {PICKER_ROLES.map((role) => {
             const credential =
-              role === 'drep' || role === 'delegator' ? probe[role] : undefined;
+              role === 'spo' || role === 'committee' ? undefined : probe[role];
             return (
               <Button
                 key={role}

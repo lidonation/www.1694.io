@@ -23,6 +23,7 @@
     "waiting": "Đang chờ ví hoặc máy chủ…",
     "findDrep": "Tìm DRep",
     "not_delegated": "Hãy ủy quyền stake cho một DRep đã đăng ký trước khi đăng nhập với tư cách người ủy quyền.",
+    "stakeholder_not_delegated": "Hãy đăng ký khóa cổ phần và ủy quyền cho một nhóm cổ phần hoặc DRep trước khi đăng nhập với tư cách người nắm giữ cổ phần.",
     "always_abstain": "Bạn đang ủy quyền cho Luôn bỏ phiếu trắng. Hãy chọn một DRep đã đăng ký để tham gia với tư cách người ủy quyền.",
     "always_no_confidence": "Bạn đang ủy quyền cho Luôn bất tín nhiệm. Hãy chọn một DRep đã đăng ký để tham gia với tư cách người ủy quyền.",
     "drep_retired": "DRep này đã nghỉ. Hãy chọn một DRep đã đăng ký để ủy quyền, hoặc đăng nhập bằng khóa DRep đã đăng ký.",
@@ -5415,6 +5416,8 @@
       "committee": "Thành viên ủy ban",
       "drep": "Vai trò DRep",
       "delegator": "Công dân Cardano",
+      "stakeholder": "Người nắm giữ cổ phần",
+      "keyholder": "Người giữ khóa",
       "back": "Quay lại vai trò hoặc lá phiếu",
       "ineligible": "Vai trò này không thể bỏ phiếu cho hành động này",
       "ineligibleBody": "Sổ cái xác định cơ quan nào được biểu quyết về từng hành động. Chỉ các hành động đang mở cho vai trò này mới có thể được thêm vào lá phiếu.",
@@ -5433,7 +5436,9 @@
         "delegator": "Chia sẻ ý kiến với DRep và nhóm của bạn",
         "drep": "Bỏ phiếu bằng khóa DRep",
         "spo": "Bỏ phiếu bằng khóa lạnh của nhóm",
-        "committee": "Bỏ phiếu bằng khóa nóng của ủy ban"
+        "committee": "Bỏ phiếu bằng khóa nóng của ủy ban",
+        "stakeholder": "Trả lời khảo sát bằng khóa cổ phần đã ủy quyền",
+        "keyholder": "Tham gia khảo sát bằng khóa thanh toán"
       },
       "status": {
         "active": "Đang dùng",
@@ -5736,13 +5741,17 @@
       "delegator": "Đăng nhập với tư cách Công dân Cardano",
       "drep": "Đăng nhập với tư cách DRep",
       "spo": "Đăng nhập với tư cách nhà vận hành nhóm cổ phần",
-      "committee": "Đăng nhập với tư cách thành viên ủy ban"
+      "committee": "Đăng nhập với tư cách thành viên ủy ban",
+      "stakeholder": "Đăng nhập với tư cách người nắm giữ cổ phần",
+      "keyholder": "Đăng nhập với tư cách người giữ khóa"
     },
     "intro": {
       "delegator": "Ký một tin nhắn bằng khóa stake của ví để cho thấy bạn ủy quyền cho một DRep. Không có giao dịch và không mất phí.",
       "drep": "Ký một tin nhắn bằng khóa DRep của ví. Không có giao dịch và không mất phí.",
       "spo": "Nhập ID nhóm, sau đó ký yêu cầu bằng khóa lạnh của nhóm trong Cardano Signer. Không có giao dịch và không mất phí.",
-      "committee": "Nhập thông tin xác thực nóng của ủy ban, sau đó ký yêu cầu bằng khóa nóng trong Cardano Signer. Không có giao dịch và không mất phí."
+      "committee": "Nhập thông tin xác thực nóng của ủy ban, sau đó ký yêu cầu bằng khóa nóng trong Cardano Signer. Không có giao dịch và không mất phí.",
+      "stakeholder": "Ký thông điệp bằng khóa cổ phần đã ủy quyền để trả lời khảo sát. Không có giao dịch hay phí.",
+      "keyholder": "Ký thông điệp bằng khóa thanh toán để tham gia khảo sát. Không có giao dịch hay phí."
     },
     "credential": {
       "spo": "ID nhóm",

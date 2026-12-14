@@ -6,6 +6,7 @@ import { Queue } from 'bullmq';
 import * as cbor from 'cbor';
 import {
   Address,
+  BaseAddress,
   Credential,
   DRep,
   EnterpriseAddress,
@@ -497,5 +498,71 @@ it.each(['spo', 'committee'] as const)(
     await expect(
       signer.verifyGovernanceChallenge(proof(key)),
     ).rejects.toMatchObject({ response: { code: 'challenge_expired' } });
+  },
+);
+
+const payment = Credential.from_keyhash(key.to_public().hash());
+const other = Credential.from_keyhash(otherKey.to_public().hash());
+const enterprise = EnterpriseAddress.new(0, payment).to_address();
+const base = BaseAddress.new(0, payment, other).to_address();
+it.each([enterprise, base])(
+  'binds a Keyholder session to the CIP-30 payment key and address',
+  async (paymentAddress) => {
+    const signer = service();
+    const identity = {
+      role: 'keyholder',
+      credential: paymentAddress.to_bech32(),
+    } as const;
+    const challenge = await signer.createGovernanceChallenge(identity);
+    expect(Buffer.from(challenge.dataHex, 'hex').toString()).toContain(
+      '1694.io Surveys',
+    );
+    await expect(
+      signer.verifyGovernanceChallenge({
+        ...identity,
+        challengeId: challenge.challengeId,
+        ...(await signed(challenge.dataHex, otherKey, paymentAddress)),
+      }),
+    ).rejects.toMatchObject({ response: { code: 'invalid_signature' } });
+    await expect(
+      signer.verifyGovernanceChallenge({
+        ...identity,
+        challengeId: challenge.challengeId,
+        ...(await signed(challenge.dataHex, key, addressFor())),
+      }),
+    ).rejects.toMatchObject({ response: { code: 'invalid_signature' } });
+    const proof = {
+      ...identity,
+      challengeId: challenge.challengeId,
+      ...(await signed(challenge.dataHex, key, paymentAddress)),
+    };
+    await expect(
+      signer.verifyGovernanceChallenge(proof),
+    ).resolves.toMatchObject(identity);
+    await expect(signer.verifyGovernanceChallenge(proof)).rejects.toMatchObject(
+      { response: { code: 'challenge_expired' } },
+    );
+  },
+);
+
+it.each([
+  [addressFor(), 'invalid_address'],
+  [EnterpriseAddress.new(1, payment).to_address(), 'wrong_network'],
+  [
+    EnterpriseAddress.new(
+      0,
+      Credential.from_scripthash(ScriptHash.from_hex('ab'.repeat(28))),
+    ).to_address(),
+    'invalid_address',
+  ],
+] as const)(
+  'rejects invalid Keyholder addresses before issuing a challenge',
+  async (paymentAddress, code) => {
+    await expect(
+      service().createGovernanceChallenge({
+        role: 'keyholder',
+        credential: paymentAddress.to_bech32(),
+      }),
+    ).rejects.toMatchObject({ response: { code } });
   },
 );

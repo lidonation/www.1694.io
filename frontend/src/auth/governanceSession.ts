@@ -9,7 +9,8 @@ import {
 import type { CardanoApiWallet } from '@/models/wallet';
 import axiosInstance from '@/services/axiosInstance';
 
-export type WalletGovernanceRole = 'drep' | 'delegator';
+export type WalletGovernanceRole =
+  'drep' | 'delegator' | 'stakeholder' | 'keyholder';
 export type OfflineRole = 'spo' | 'committee';
 export type GovernanceRole = WalletGovernanceRole | OfflineRole;
 export type GovernanceIdentity = { role: GovernanceRole; credential: string };
@@ -48,7 +49,18 @@ async function readRoleKey(
 ) {
   if ((await wallet.getNetworkId()) !== CONFIGURED_NETWORK_ID)
     throw new Error('wrong_network');
-  if (!walletSupportsGovernance(wallet)) throw new Error('cip95_required');
+  if (role === 'keyholder') {
+    const signingAddress = await wallet.getChangeAddress();
+    const header = Number.parseInt(signingAddress.slice(0, 2), 16);
+    if (
+      ![0, 2, 6].includes(header >> 4) ||
+      (header & 15) !== CONFIGURED_NETWORK_ID
+    )
+      throw new Error('wallet_credential_missing');
+    return { credential: addressHexToBech32(signingAddress), signingAddress };
+  }
+  if (role !== 'stakeholder' && !walletSupportsGovernance(wallet))
+    throw new Error('cip95_required');
   if (role === 'drep') {
     const key = await wallet.cip95?.getPubDRepKey?.().catch(() => undefined);
     if (!key || !/^[0-9a-f]{64}$/i.test(key))
@@ -57,7 +69,11 @@ async function readRoleKey(
     return { credential: drepKeyHashToBech32(hash), signingAddress: hash };
   }
   const [rewardAddress] = await wallet.getRewardAddresses();
-  if (!rewardAddress) throw new Error('wallet_credential_missing');
+  if (
+    !rewardAddress ||
+    (role === 'stakeholder' && !/^e[01][0-9a-f]{56}$/i.test(rewardAddress))
+  )
+    throw new Error('wallet_credential_missing');
   return {
     credential: addressHexToBech32(rewardAddress),
     signingAddress: rewardAddress,
@@ -134,7 +150,7 @@ export function sessionMatchesAccount(
 }
 
 export async function requestOfflineGovernanceChallenge(
-  role: WalletGovernanceRole,
+  role: Exclude<WalletGovernanceRole, 'keyholder'>,
   accountCredential: string,
 ): Promise<OfflineGovernanceChallenge> {
   let credential = accountCredential;
@@ -170,7 +186,7 @@ export async function signInForGovernance(
     if ((await readGovernanceIdentity(wallet, role)).credential !== credential)
       throw new Error('account_changed');
     if (account?.stakeAddress) {
-      const stake = await readGovernanceIdentity(wallet, 'delegator');
+      const stake = await readGovernanceIdentity(wallet, 'stakeholder');
       if (stake.credential !== account.stakeAddress)
         throw new Error('account_changed');
     }
@@ -180,10 +196,10 @@ export async function signInForGovernance(
   await assertCurrent();
   const challenge = await requestChallenge({ role, credential });
   await assertCurrent();
-  const { key, signature } = await wallet.cip95!.signData(
-    signingAddress,
-    challenge.dataHex,
-  );
+  const { key, signature } =
+    role === 'keyholder' || role === 'stakeholder'
+      ? await wallet.signData(signingAddress, challenge.dataHex)
+      : await wallet.cip95!.signData(signingAddress, challenge.dataHex);
   await assertCurrent();
   const session = await verifyGovernanceProof(
     challenge,
