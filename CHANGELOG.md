@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Public CIP-179 survey reads for filtered lists, definitions, responses, tallies, cancellations, unreadable payloads, and hash-checked presentation documents.
+
 ## [v2.6.1](https://github.com/lidonation/www.1694.io/releases/tag/v2.6.1) 2026-12-14
 
 ## [v2.6.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.6.0) 2026-12-14
