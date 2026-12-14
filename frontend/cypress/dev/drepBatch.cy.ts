@@ -133,6 +133,7 @@ describe('DRep batch voting', () => {
         });
       },
     });
+    cy.contains('button', 'Cast votes').click();
     cy.contains('button', 'Review and sign', { timeout: 15000 })
       .should('be.enabled')
       .click();
@@ -238,8 +239,10 @@ it('keeps a recovered confirmation after reload while the provider is unavailabl
       );
     },
   });
+  cy.contains('button', 'Cast votes').click();
   cy.get('aside').contains('Block #110,020').should('be.visible');
   cy.reload();
+  cy.contains('button', 'Cast votes').click();
   cy.get('aside').contains('Block #110,020').should('be.visible');
   cy.then(() => expect(lookups).to.equal(1));
 });

@@ -132,7 +132,7 @@ for (const width of [375, 768, 1280, 1536]) {
         .should('have.attr', 'href')
         .and('include', 'status=voting');
       cy.screenshot(`pool-read-${width}-${theme}`);
-      cy.contains('button', 'Vote and sign').click();
+      cy.contains('button', 'Cast votes').click();
       cy.wait('@plan');
       cy.get('html').should('have.attr', 'data-theme', theme);
       cy.contains('h1', 'Voting Center').should('be.visible');
@@ -238,7 +238,7 @@ it('reopens server-held signing progress in a fresh browser without submitting',
   cy.visit('/en/voting-center', {
     onBeforeLoad: (win) => win.localStorage.clear(),
   });
-  cy.contains('button', 'Vote and sign').click();
+  cy.contains('button', 'Cast votes').click();
   cy.contains('button', 'Resume batch 1 (1 transaction)').click();
   cy.wait('@readResumedBatch');
   cy.contains('Continue signing where you left off.').should('be.visible');

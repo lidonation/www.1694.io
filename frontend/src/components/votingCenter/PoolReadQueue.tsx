@@ -203,7 +203,7 @@ export function PoolReadQueue({
                   <tr key={row.action}>
                     <th scope="row" className="wrap-anywhere">
                       {id ? (
-                        <Link href={`/voting-center/actions/${id}`}>
+                        <Link href={`/cardano-governance-actions/${id}`}>
                           {title}
                         </Link>
                       ) : (

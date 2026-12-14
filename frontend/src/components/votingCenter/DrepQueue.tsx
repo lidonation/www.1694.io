@@ -69,7 +69,11 @@ export function VotingCenterCrumbs({ current }: { current?: string }) {
 export function DrepQueue({
   session,
   onSignOut,
+  onCast,
+  onRead,
 }: {
+  onRead?: () => void;
+  onCast?: () => void;
   session: GovernanceSession;
   onSignOut: () => void;
 }) {
@@ -266,7 +270,71 @@ export function DrepQueue({
             changed: counts.changed,
           })}
         </p>
-        {shown.length ? (
+        {shown.length && onCast ? (
+          <div className="pool-read-table min-w-0">
+            <table className="type-body-small w-full text-start">
+              <caption className="sr-only">{t('caption')}</caption>
+              <thead className="type-caption text-text-secondary">
+                <tr>
+                  <th scope="col">{t('columns.action')}</th>
+                  <th scope="col">{t('read.closes')}</th>
+                  <th scope="col">{t('rationale.signals')}</th>
+                  <th scope="col">{t('columns.status')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((row) => {
+                  const id = canonicalGovernanceActionId(row.action);
+                  const title = row.title ?? t('review.untitled');
+                  return (
+                    <tr key={row.action}>
+                      <th scope="row" className="wrap-anywhere">
+                        {id ? (
+                          <Link href={`/cardano-governance-actions/${id}`}>
+                            {title}
+                          </Link>
+                        ) : (
+                          title
+                        )}
+                        <span className="type-caption text-text-secondary mt-1 block font-normal">
+                          {typeLabel(row)}
+                        </span>
+                      </th>
+                      <td>
+                        {row.closesAt && (
+                          <strong>
+                            {t('closesIn', { when: closesIn(row.closesAt) })}
+                          </strong>
+                        )}
+                        <span className="type-caption text-text-secondary block">
+                          {t('epoch', { epoch: row.expiryEpoch })}
+                        </span>
+                      </td>
+                      <td>
+                        <span
+                          className="pool-read-field-label"
+                          aria-hidden="true"
+                        >
+                          {t('rationale.signals')}
+                        </span>
+                        {renderSignals(row)}
+                      </td>
+                      <td>
+                        <span
+                          className="pool-read-field-label"
+                          aria-hidden="true"
+                        >
+                          {t('columns.status')}
+                        </span>
+                        <QueueStatusBadge status={row.queueStatus} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : shown.length ? (
           <Table<(typeof rows)[number]>
             caption={t('caption')}
             tableFrom="md"
@@ -297,19 +365,35 @@ export function DrepQueue({
     >
       <VotingCenterCrumbs />
       <header className="flex flex-col gap-2">
-        <h1 className="type-title-xl">{t('title')}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="type-title-xl">{t('title')}</h1>
+          {onCast && <Button onClick={onCast}>{t('read.edit')}</Button>}
+          {onRead && (
+            <Button
+              variant="secondary"
+              disabled={ballot.saving}
+              onClick={onRead}
+            >
+              {t('read.view')}
+            </Button>
+          )}
+        </div>
         {drep ? (
           <p className="type-body text-text-secondary">{drepLead(drep)}</p>
         ) : null}
       </header>
-      <div className="grid min-w-0 items-start gap-8 min-[1280px]:grid-cols-[minmax(0,1fr)_432px]">
+      {onCast ? (
         <div className="flex min-w-0 flex-col gap-5">{renderBody()}</div>
-        <Ballot
-          credential={session.credential}
-          actions={query.data?.actions ?? []}
-          queue
-        />
-      </div>
+      ) : (
+        <div className="grid min-w-0 items-start gap-8 min-[1280px]:grid-cols-[minmax(0,1fr)_432px]">
+          <div className="flex min-w-0 flex-col gap-5">{renderBody()}</div>
+          <Ballot
+            credential={session.credential}
+            actions={query.data?.actions ?? []}
+            queue
+          />
+        </div>
+      )}
       <div>
         <Button variant="text" onClick={onSignOut}>
           {t('signOut')}
