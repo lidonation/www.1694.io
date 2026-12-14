@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { openWalletMenu } from '@/components/roles/roleMenu';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Link } from '@/components/ui/Link';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -25,7 +26,10 @@ export function NotADrep({ signedIn }: { signedIn: boolean }) {
             signedIn ? 'refused.delegatorTitle' : 'refused.signedOutTitle',
           )}
           actions={[
-            { href: '/voting-center', children: t('refused.signIn') },
+            {
+              onClick: () => openWalletMenu('roles'),
+              children: t('refused.signIn'),
+            },
             {
               href: '/dreps/register',
               children: registration('title'),

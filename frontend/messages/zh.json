@@ -5544,6 +5544,7 @@
       "closesEpoch": "在纪元 {epoch, number} 结束时截止"
     },
     "actionSentiment": {
+      "partial": "部分意见数据",
       "network": "全网意见",
       "pool": "你的池的委托者",
       "networkBase": "统计范围：{count, number} 个可发送信号的钱包。",

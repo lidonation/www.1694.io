@@ -1,7 +1,10 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
+import { useAdaFormatter } from '@/components/formatting/Values';
+import { lovelaceAsAda } from '@/lib/votingCenter';
+import { Trend } from './SentimentPanel';
 import { z } from 'zod';
 import type { GovernanceRole } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
@@ -32,37 +35,145 @@ const response = z.object({
     .nullable(),
 });
 
+const partial = z
+  .strictObject({
+    state: z.literal('partial'),
+    epoch: count,
+    counts: sentimentPanelData.shape.counts.nullable(),
+    stakeLovelace: sentimentPanelData.shape.stakeLovelace.nullable(),
+    trend: sentimentPanelData.shape.trend.max(64),
+  })
+  .refine((p) => Boolean(p.counts || p.stakeLovelace || p.trend.length));
+const publicResponse = z.object({
+  action: z.string(),
+  network: z.union([partial, response.shape.network]),
+});
+function PartialNetwork({ data }: { data: z.infer<typeof partial> }) {
+  const t = useTranslations('votingCenter');
+  const format = useFormatter();
+  const ada = useAdaFormatter();
+  return (
+    <section className="grid min-w-0 gap-3 wrap-anywhere">
+      <h2 className="type-title-md">{t('actionSentiment.network')}</h2>
+      <p className="type-body-strong">
+        {t('actionSentiment.partial')} · {t('epoch', { epoch: data.epoch })}
+      </p>
+      {data.counts || data.stakeLovelace ? (
+        <table className="type-body-small w-full table-fixed text-start">
+          <caption className="sr-only">{t('actionSentiment.partial')}</caption>
+          <thead>
+            <tr>
+              {(['choice', 'headcount', 'stake'] as const).map((key) => (
+                <th className="text-start" scope="col" key={key}>
+                  {t(`sentiment.columns.${key}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {(['yes', 'no', 'abstain'] as const).map((key) => (
+              <tr className="border-border-subtle border-t" key={key}>
+                <th scope="row" className="py-2 text-start">
+                  {t(`choice.${key}`)}
+                </th>
+                <td>
+                  {data.counts
+                    ? format.number(data.counts[key])
+                    : t('read.unavailable')}
+                </td>
+                <td>
+                  {data.stakeLovelace
+                    ? ada(lovelaceAsAda(data.stakeLovelace[key]), 'headline')
+                    : t('read.unavailable')}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p>
+          {t('sentiment.columns.headcount')} / {t('sentiment.columns.stake')}:{' '}
+          {t('read.unavailable')}
+        </p>
+      )}
+      {data.trend.length ? (
+        <Trend points={data.trend} />
+      ) : (
+        <p>
+          {t('sentiment.trend.heading')}: {t('read.unavailable')}
+        </p>
+      )}
+    </section>
+  );
+}
+async function readPublic(action: string, signal: AbortSignal) {
+  const { data } = await axios.get(
+    `/voting-center/actions/${encodeURIComponent(action)}/network-sentiment`,
+    { signal, withCredentials: false },
+  );
+  const parsed = publicResponse.parse(data);
+  if (
+    parsed.action !== action ||
+    (parsed.network &&
+      'flags' in parsed.network &&
+      parsed.network.flags.differs)
+  )
+    throw new Error('Unexpected public sentiment');
+  return { ...parsed, pool: null };
+}
+
+type Audience =
+  | { role: GovernanceRole; credential: string; networkOnly?: boolean }
+  | { role?: never; credential?: never; networkOnly: true };
+
 export function ActionSentiment({
   action,
   role,
   credential,
-}: {
-  action: string;
-  role: GovernanceRole;
-  credential: string;
-}) {
+  networkOnly,
+}: { action: string } & Audience) {
   const t = useTranslations('votingCenter');
   const query = useQuery({
-    queryKey: votingCenterKey(credential, role, 'sentiment', action),
+    queryKey: role
+      ? votingCenterKey(
+          credential,
+          role,
+          networkOnly ? 'network-sentiment' : 'sentiment',
+          action,
+        )
+      : ['public-network-sentiment', action],
     queryFn: async ({ signal }) => {
-      const { data } = await axios.get(
-        `/voting-center/actions/${encodeURIComponent(action)}/sentiment`,
-        { signal },
-      );
-      const parsed = response.parse(data);
+      if (!role) return readPublic(action, signal);
+      const result = await axios
+        .get(`/voting-center/actions/${encodeURIComponent(action)}/sentiment`, {
+          signal,
+          withCredentials: true,
+        })
+        .catch((error: unknown) => {
+          if (networkOnly && !signal.aborted) return null;
+          throw error;
+        });
+      if (!result) return readPublic(action, signal);
+      const parsed = response.parse(result.data);
       if (parsed.action !== action)
         throw new Error('Sentiment action mismatch');
       return parsed;
     },
     retry: false,
   });
-  if (query.isPending) return <p role="status">{t('loading')}</p>;
+  if (query.isPending)
+    return (
+      <section aria-busy="true">
+        <h2 className="type-title-md">{t('actionSentiment.network')}</h2>
+        <progress aria-label={t('actionSentiment.network')} />
+      </section>
+    );
   if (query.isError)
     return (
       <section className="grid gap-3">
         <h2 className="type-title-md">{t('actionSentiment.network')}</h2>
         <Alert kind="warning" title={t('sentiment.unavailable.title')}>
-          {t('sentiment.unavailable.body')}
+          {!networkOnly && t('sentiment.unavailable.body')}
         </Alert>
         <div>
           <Button variant="secondary" onClick={() => void query.refetch()}>
@@ -74,7 +185,7 @@ export function ActionSentiment({
   const { network, pool } = query.data;
   return (
     <div className="grid min-w-0 gap-6" data-action-sentiment>
-      {role === 'spo' && pool && (
+      {!networkOnly && role === 'spo' && pool && (
         <section className="grid min-w-0 gap-3">
           <SentimentPanel
             data={pool}
@@ -94,7 +205,9 @@ export function ActionSentiment({
         </section>
       )}
       <section className="grid min-w-0 gap-3">
-        {network ? (
+        {network && 'state' in network ? (
+          <PartialNetwork data={network} />
+        ) : network && 'measuredAmong' in network ? (
           <>
             <SentimentPanel
               data={network}

@@ -5544,6 +5544,7 @@
       "closesEpoch": "Endet am Ende von Epoche {epoch, number}"
     },
     "actionSentiment": {
+      "partial": "Unvollständiges Stimmungsbild",
       "network": "Netzwerkstimmung",
       "pool": "Delegierende deines Pools",
       "networkBase": "Gemessen unter {count, number} Wallets, die signalisieren dürfen.",

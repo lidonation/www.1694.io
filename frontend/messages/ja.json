@@ -5544,6 +5544,7 @@
       "closesEpoch": "エポック {epoch, number} の終了時に締め切り"
     },
     "actionSentiment": {
+      "partial": "意向データは一部のみ",
       "network": "ネットワークの意向",
       "pool": "プールの委任者",
       "networkBase": "シグナルを送れる {count, number} ウォレットを対象に集計。",

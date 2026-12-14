@@ -261,14 +261,19 @@ for (const theme of ['light', 'dark'])
   test(`axe ${theme} and side slots follow main in DOM`, async () => {
     document.documentElement.dataset.theme = theme;
     const { container } = renderUi(
-      <GovernanceActionDetail
-        record={record()}
-        labels={labels}
-        copyUrl="https://www.1694.io"
-        identity={<section>Identity slot</section>}
-        source={<section>Source slot</section>}
-      />,
+      <QueryClientProvider client={new QueryClient()}>
+        <GovernanceActionDetail
+          record={record()}
+          labels={labels}
+          copyUrl="https://www.1694.io"
+          identity={<section>Identity slot</section>}
+          source={<section>Source slot</section>}
+        />
+      </QueryClientProvider>,
     );
+    expect(
+      container.querySelector('[data-action-main] > [data-public-sentiment]'),
+    ).toHaveTextContent('Network sentiment');
     expect(container.querySelector('[data-action-columns]')).toHaveClass(
       'lg:grid-cols-[minmax(0,1fr)_360px]',
       '2xl:grid-cols-[minmax(0,1fr)_400px]',

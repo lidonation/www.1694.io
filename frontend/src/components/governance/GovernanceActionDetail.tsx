@@ -16,6 +16,9 @@ import {
 } from './GovernanceActionFrame';
 import { ActionId } from './ActionId';
 import { VotingCenterCta } from './VotingCenterCta';
+import { ActionSentiment } from '@/components/votingCenter/ActionSentiment';
+import { useAccountBoundSession } from '@/components/votingCenter/useVotingCenter';
+import { governanceActionRef } from '@/lib/governanceActionId';
 import { GovernanceTallyRows } from './GovernanceTallyRows';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
@@ -160,6 +163,7 @@ export function GovernanceActionDetail({
           {record.status === 'voting' && <VotingCenterCta record={record} />}
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />
+          <PublicSentiment id={record.id} />
           {whoVoted}
           {record.type === 'treasury-withdrawal' && (
             <ActionTreasury
@@ -186,6 +190,30 @@ export function GovernanceActionDetail({
           {source}
         </div>
       </div>
+    </div>
+  );
+}
+
+function PublicSentiment({ id }: { id: string }) {
+  const action = governanceActionRef(id);
+  const { session, stale } = useAccountBoundSession();
+  const voter = stale || session.isError ? null : session.data;
+  if (!action) return null;
+  return (
+    <div
+      data-public-sentiment
+      className="rounded-large border-border-subtle bg-surface-raised p-space-6 min-w-0 border"
+    >
+      {voter && voter.role !== 'delegator' ? (
+        <ActionSentiment
+          action={action}
+          networkOnly
+          role={voter.role}
+          credential={voter.credential}
+        />
+      ) : (
+        <ActionSentiment action={action} networkOnly />
+      )}
     </div>
   );
 }

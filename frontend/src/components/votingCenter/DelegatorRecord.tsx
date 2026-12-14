@@ -3,10 +3,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import {
-  endGovernanceSession,
-  getGovernanceSession,
-} from '@/auth/governanceSession';
+import { endGovernanceSession } from '@/auth/governanceSession';
+import { openWalletMenu } from '@/components/roles/roleMenu';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
@@ -33,7 +31,7 @@ import { getRecordReplies } from '@/services/requests/votingCenterReplies';
 import { DrepMatchPanel } from './DrepMatchPanel';
 import { DelegatorTabs } from './DelegatorTabs';
 import { VotingCenterCrumbs } from './DrepQueue';
-import { useSetGovernanceSession, votingCenterKey } from './useVotingCenter';
+import { useAccountBoundSession, votingCenterKey } from './useVotingCenter';
 
 type Period = RecordData['periods'][number];
 const drepName = (period: Period) => period.name ?? period.drep;
@@ -241,18 +239,20 @@ export function RecordContents({ data }: { data: RecordData }) {
   );
 }
 
+function RecordSignIn() {
+  const t = useTranslations('votingCenter.record');
+  return (
+    <div className="grid justify-items-start gap-3">
+      <p>{t('signIn')}</p>
+      <Button onClick={() => openWalletMenu('roles')}>{t('signInLink')}</Button>
+    </div>
+  );
+}
+
 function RecordState({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations('votingCenter.record');
   const status = responseStatus(error);
-  if (status === 401)
-    return (
-      <p>
-        {t('signIn')}{' '}
-        <Link className="underline" href="/voting-center">
-          {t('signInLink')}
-        </Link>
-      </p>
-    );
+  if (status === 401) return <RecordSignIn />;
   if (status === 403)
     return (
       <p>
@@ -274,15 +274,9 @@ function RecordState({ error, retry }: { error: unknown; retry: () => void }) {
 export function DelegatorRecord() {
   const t = useTranslations('votingCenter.record');
   const center = useTranslations('governanceSignIn');
-  const setSession = useSetGovernanceSession();
+  const { session, setSession, stale } = useAccountBoundSession();
   const [openedAt] = useState(() => Date.now());
   const [leaving, setLeaving] = useState(false);
-  const session = useQuery({
-    queryKey: ['voting-center', 'record-session'],
-    queryFn: getGovernanceSession,
-    gcTime: 0,
-    retry: false,
-  });
   const identity = session.data?.role === 'delegator' ? session.data : null;
   const record = useQuery({
     queryKey: votingCenterKey(
@@ -291,7 +285,7 @@ export function DelegatorRecord() {
       identity?.delegatedTo,
     ),
     queryFn: ({ signal }) => getDelegatorRecord(identity!.credential, signal),
-    enabled: !!identity && !session.isFetching && !leaving,
+    enabled: !!identity && !session.isFetching && !stale && !leaving,
     gcTime: 0,
     refetchOnWindowFocus: false,
     retry: false,
@@ -300,8 +294,8 @@ export function DelegatorRecord() {
     <div className="base_container py-space-6 grid gap-5">
       <VotingCenterCrumbs current={t('title')} />
       <h1 className="type-title-xl">{t('title')}</h1>
-      {session.data?.role !== 'drep' && <DelegatorTabs record />}
-      {session.isFetching || leaving ? (
+      {(!session.data || identity) && <DelegatorTabs record />}
+      {session.isPending || session.isFetching || stale || leaving ? (
         <LoadingPlaceholder label={t('loading')}>
           <Skeleton className="h-40" />
         </LoadingPlaceholder>
@@ -310,13 +304,15 @@ export function DelegatorRecord() {
           error={session.error}
           retry={() => void session.refetch()}
         />
-      ) : session.data?.role === 'drep' ? (
+      ) : session.data && !identity ? (
         <p>
           {t('wrongRole')}{' '}
           <Link className="underline" href="/voting-center">
             {t('live')}
           </Link>
         </p>
+      ) : !session.data ? (
+        <RecordSignIn />
       ) : record.isError ? (
         <RecordState error={record.error} retry={() => void record.refetch()} />
       ) : record.data && identity ? (
@@ -370,7 +366,7 @@ export function DelegatorRecord() {
           <Skeleton className="h-40" />
         </LoadingPlaceholder>
       )}
-      {identity && !session.isFetching && !leaving && (
+      {identity && !session.isFetching && !stale && !leaving && (
         <Replies
           key={`${identity.credential}:${identity.delegatedTo ?? ''}`}
           credential={identity.credential}

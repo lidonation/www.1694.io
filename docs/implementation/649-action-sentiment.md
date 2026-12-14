@@ -65,3 +65,48 @@ nor fall back to another revision. Refresh is an independent index-time
 operation, not part of this app read. After an available capture, the app
 queries one newest vote from the existing credential-filtered `votes` route;
 no counted vote means F3 is omitted. Gateway failures surface as 503.
+
+
+## Public network-only read and partial cuts
+
+`GET /voting-center/actions/{tx_hash}%23{index}/network-sentiment` returns
+`{ action, network }`, without pool data or selected-vote comparisons. The
+existing feature gate, no-store policy and gateway provenance checks apply.
+Verified `no_survey` returns `network: null`; failures remain 503. Complete
+`available` cuts retain their existing panel projection.
+
+A gateway may explicitly publish `state: partial` with the same `action`,
+`assignmentsHash` and `poolId: null` provenance envelope, `pool: null`,
+`poolHistory: []`, and:
+
+```json
+{
+  "network": {
+    "epoch": 5,
+    "counts": { "yes": 7, "no": 2, "abstain": 0 },
+    "stakeLovelace": null
+  },
+  "networkHistory": [{ "epoch": 4, "counts": { "yes": 2, "no": 1, "abstain": 0 } }]
+}
+```
+
+The public response is exactly
+`{ action, network: { state: 'partial', epoch, counts, stakeLovelace, trend } }`.
+Both aggregate triples are required but independently nullable: null is
+unknown, never zero. Counts are nonnegative integers; stake values are canonical
+nonnegative integer lovelace strings. Both can be null when only historical
+cuts are verified. Empty partial captures and `no_survey` responses with
+aggregate data fail with 503. No missing current values, denominators, confidence,
+comparison flags or current trend points are inferred. `trend` contains only
+the supplied verified `networkHistory` points (at most 64), strictly ascending
+and strictly before the current epoch; it can be empty. Every history point
+requires a complete count triple. Optional `delegators` and
+`delegatedLovelace` denominators, when supplied, are validated and bound their
+corresponding aggregate, but are never returned in a partial response.
+Malformed triples, positive stake for a verified zero count, contradictory
+denominators, mismatched provenance, future
+cuts and pool data fail closed. Unknown fields are stripped; no votes, notes,
+wallet rows or private fields are returned. The gateway must publish only
+verified aggregates for the same assignment revision and valid indexed cut;
+partial is not a fallback for an outage, expired/rolled-back cut or unverified
+history. The authenticated sentiment route retains its full-cut-only contract.

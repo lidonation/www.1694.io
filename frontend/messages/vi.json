@@ -5544,6 +5544,7 @@
       "closesEpoch": "Đóng vào cuối epoch {epoch, number}"
     },
     "actionSentiment": {
+      "partial": "Ý kiến chưa đầy đủ",
       "network": "Ý kiến toàn mạng",
       "pool": "Người ủy quyền cho pool của bạn",
       "networkBase": "Được đo trên {count, number} ví đủ điều kiện gửi tín hiệu.",

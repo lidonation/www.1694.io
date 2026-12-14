@@ -5544,6 +5544,7 @@
       "closesEpoch": "Inafungwa mwishoni mwa epoch {epoch, number}"
     },
     "actionSentiment": {
+      "partial": "Maoni ya sehemu tu",
       "network": "Maoni ya mtandao",
       "pool": "Wakabidhi wa pool yako",
       "networkBase": "Yamepimwa kati ya pochi {count, number} zinazoweza kutoa ishara.",
