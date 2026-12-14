@@ -9,8 +9,18 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .route-cloud {
+    --cloud-cool: var(--data-1);
+    --cloud-warm: var(--data-2);
     background:
-      radial-gradient(ellipse 66% 80% at 12% 0%, var(--data-1), transparent),
-      radial-gradient(ellipse 60% 48% at 94% 52%, var(--data-2), transparent);
+      radial-gradient(
+        ellipse 58% 64% at 5% 16%,
+        var(--cloud-cool),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 54% 46% at 96% 54%,
+        var(--cloud-warm),
+        transparent
+      );
   }
 }
