@@ -225,7 +225,7 @@
     "votesDescription": "Only on-chain votes are counted."
   },
   "walletMenu": {
-    "roleOnly": "You’re signed in for voting. Sign in with your stake account to use site account features.",
+    "roleOnly": "You’re signed in with a role. Sign in with your stake account to use site account features.",
     "signInSite": "Sign in with stake account",
     "wallet": "Wallet",
     "walletConnected": "Wallet, connected",
@@ -5425,12 +5425,12 @@
       "voteFor": "Vote on {action}",
       "noChoice": "No choice",
       "review": "Review ballot",
-      "menu": "Voting roles",
+      "menu": "Voting and survey roles",
       "votingAs": "Voting as {role}",
       "noneYet": "Choose a role to vote or share your view",
       "pickerBack": "Back",
-      "choose": "Choose your voting role",
-      "chooseBody": "Sign in to each role you vote with: Cardanizen, DRep, stake pool operator or committee member. You can add more roles from the wallet menu at any time.",
+      "choose": "Choose your role",
+      "chooseBody": "Sign in separately for each role you use to vote or answer surveys.",
       "change": "Change voting role",
       "noDrepKey": "This wallet has no DRep key",
       "hint": {
@@ -5446,7 +5446,7 @@
         "verified": "Signed in",
         "available": "Sign in"
       },
-      "signOutRoles": "Sign out of all voting roles"
+      "signOutRoles": "Sign out of all roles"
     },
     "rolePayment": {
       "connect": "Connect a wallet",

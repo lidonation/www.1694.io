@@ -460,7 +460,7 @@ test('a visitor can read public actions before selecting a voting role', async (
     expect.stringContaining('/cardano-governance-actions/public-action'),
   );
   expect(
-    screen.queryByRole('button', { name: 'Choose your voting role' }),
+    screen.queryByRole('button', { name: 'Choose your role' }),
   ).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Cast votes' })).toBeEnabled();
   expect(api.post).not.toHaveBeenCalled();
@@ -529,7 +529,7 @@ test('a DRep session sees the queue closing soonest first with each status', asy
 test('a signed-out visitor is sent to the wallet menu role picker, not an on-page form', async () => {
   renderPage(<VotingCenter />);
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Choose your voting role' }),
+    await screen.findByRole('button', { name: 'Choose your role' }),
   );
   expect(getRoleMenuState()).toMatchObject({ menuOpen: true, view: 'roles' });
   expect(screen.queryByLabelText('Role credential')).not.toBeInTheDocument();
@@ -603,7 +603,7 @@ test('a verified role from another account is ended when a different account sig
   api.delete.mockResolvedValue({});
   renderPage(<VotingCenter />);
   expect(
-    await screen.findByRole('button', { name: 'Choose your voting role' }),
+    await screen.findByRole('button', { name: 'Choose your role' }),
   ).toBeInTheDocument();
   expect(api.delete).toHaveBeenCalledOnce();
   expect(
@@ -624,7 +624,7 @@ test('a signed-in wallet verifies its role in the global popup without a second 
   };
   stubRoleProof();
   renderWithRolePopup();
-  await screen.findByRole('button', { name: 'Choose your voting role' });
+  await screen.findByRole('button', { name: 'Choose your role' });
   act(() => startRoleSignIn('delegator'));
   const dialog = await screen.findByRole('dialog', {
     name: 'Sign in as a Cardanizen',
@@ -1035,7 +1035,7 @@ test('signing out shows the sign-in; a failed sign-out keeps what the server sti
     screen.getByRole('button', { name: 'Sign out / switch wallet' }),
   );
   expect(
-    await screen.findByRole('button', { name: 'Choose your voting role' }),
+    await screen.findByRole('button', { name: 'Choose your role' }),
   ).toBeInTheDocument();
 });
 

@@ -516,7 +516,7 @@ test.each([
     else
       expect(rows.map((item) => item.textContent)).toEqual([
         'Connect wallet',
-        expect.stringContaining('Voting roles'),
+        expect.stringContaining('Voting and survey roles'),
         'Preferences',
       ]);
     row.focus();
@@ -657,6 +657,20 @@ test('shows a failed role switch and keeps the menu open for retry', async () =>
   expect(state.switchRole).toHaveBeenCalledExactlyOnceWith('spo');
 });
 
+test.each(['keyholder', 'stakeholder'])(
+  'does not describe %s as voting',
+  async (role) => {
+    state.connected = true;
+    state.session.mockResolvedValue({ role, credential: 'fixture' });
+    renderUi(<WalletDropdown />);
+    const row = within(await open()).getByTestId('wallet-menu-roles');
+    await vi.waitFor(() =>
+      expect(row).toHaveTextContent(new RegExp(role, 'i')),
+    );
+    expect(row).not.toHaveTextContent('Voting as');
+  },
+);
+
 test('the role picker slides up in the menu with voting and survey roles and their state', async () => {
   state.connected = true;
   state.roles.mockResolvedValue([{ role: 'spo', credential: 'pool1fixture' }]);
@@ -756,7 +770,7 @@ test('role sign-out names its all-role scope before clearing the sessions', asyn
   fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
   fireEvent.click(
     await screen.findByRole('menuitem', {
-      name: 'Sign out of all voting roles',
+      name: 'Sign out of all roles',
     }),
   );
   await vi.waitFor(() => expect(state.endRole).toHaveBeenCalledOnce());

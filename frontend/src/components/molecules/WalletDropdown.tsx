@@ -91,10 +91,14 @@ export function WalletDropdown() {
   const isOwner = ownership.state === 'owner-claimed';
   const { isAuthenticated, requestSignIn } = useAuth();
   const reviewWaiting = useReviewMenu(isAuthenticated);
+  function roleLabel(role: GovernanceRole) {
+    const name = roleText(role);
+    return isSurveyRole(role) ? name : roleText('votingAs', { role: name });
+  }
+
   let label = t('wallet');
   if (isConnected) label = t('walletConnected');
-  else if (activeRole)
-    label = roleText('votingAs', { role: roleText(activeRole.role) });
+  else if (activeRole) label = roleLabel(activeRole.role);
   if (isConnecting) label = t('connecting');
 
   async function signOut() {
@@ -148,9 +152,7 @@ export function WalletDropdown() {
       <span className="flex min-w-0 flex-col">
         <span>{roleText('menu')}</span>
         <span className="type-caption text-text-secondary wrap-anywhere">
-          {activeRole
-            ? roleText('votingAs', { role: roleText(activeRole.role) })
-            : roleText('noneYet')}
+          {activeRole ? roleLabel(activeRole.role) : roleText('noneYet')}
         </span>
       </span>
       <Icon name="chevron-right" size={16} />
@@ -308,7 +310,7 @@ export function WalletDropdown() {
               {!isConnected && activeRole && (
                 <>
                   <p className="type-body-strong">
-                    {roleText('votingAs', { role: roleText(activeRole.role) })}
+                    {roleLabel(activeRole.role)}
                   </p>
                   <p className="type-caption text-text-secondary mb-2">
                     {t('roleOnly')}

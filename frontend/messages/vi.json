@@ -250,7 +250,7 @@
     "editLoadError": "Không thể tải hồ sơ này. Hãy thử lại.",
     "retry": "Thử lại",
     "chooseEditProfile": "Chọn hồ sơ cần chỉnh sửa trong menu tài khoản của bạn.",
-    "roleOnly": "Bạn đã đăng nhập để bỏ phiếu. Đăng nhập bằng tài khoản cổ phần để sử dụng các tính năng tài khoản trên trang web.",
+    "roleOnly": "Bạn đã đăng nhập bằng một vai trò. Đăng nhập bằng tài khoản cổ phần để sử dụng các tính năng tài khoản trên trang web.",
     "signInSite": "Đăng nhập bằng tài khoản cổ phần"
   },
   "notificationMenu": {
@@ -5425,12 +5425,12 @@
       "voteFor": "Bỏ phiếu về {action}",
       "noChoice": "Chưa chọn",
       "review": "Xem lại lá phiếu",
-      "menu": "Vai trò biểu quyết",
+      "menu": "Vai trò biểu quyết và khảo sát",
       "votingAs": "Đang bỏ phiếu với tư cách {role}",
       "noneYet": "Chọn một vai trò để bỏ phiếu hoặc chia sẻ ý kiến",
       "pickerBack": "Quay lại",
-      "choose": "Chọn vai trò biểu quyết",
-      "chooseBody": "Đăng nhập vào từng vai trò bạn dùng để bỏ phiếu: Công dân Cardano, DRep, nhà vận hành nhóm cổ phần hoặc thành viên ủy ban. Bạn có thể thêm vai trò từ menu ví bất cứ lúc nào.",
+      "choose": "Chọn vai trò của bạn",
+      "chooseBody": "Đăng nhập riêng cho từng vai trò bạn dùng để biểu quyết hoặc trả lời khảo sát.",
       "change": "Đổi vai trò biểu quyết",
       "noDrepKey": "Ví này không có khóa DRep",
       "hint": {
@@ -5446,7 +5446,7 @@
         "verified": "Đã đăng nhập",
         "available": "Đăng nhập"
       },
-      "signOutRoles": "Đăng xuất khỏi tất cả vai trò biểu quyết"
+      "signOutRoles": "Đăng xuất khỏi mọi vai trò"
     },
     "rolePayment": {
       "connect": "Kết nối ví",

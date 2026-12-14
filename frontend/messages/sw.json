@@ -250,7 +250,7 @@
     "editLoadError": "Hatukuweza kupakia wasifu huu. Jaribu tena.",
     "retry": "Jaribu tena",
     "chooseEditProfile": "Chagua wasifu wa kuhariri kwenye menyu ya akaunti yako.",
-    "roleOnly": "Umeingia kwa ajili ya kupiga kura. Ingia kwa akaunti yako ya staking ili kutumia vipengele vya akaunti ya tovuti.",
+    "roleOnly": "Umeingia kwa jukumu. Ingia kwa akaunti yako ya staking ili kutumia vipengele vya akaunti ya tovuti.",
     "signInSite": "Ingia kwa akaunti ya staking"
   },
   "notificationMenu": {
@@ -5425,12 +5425,12 @@
       "voteFor": "Piga kura kuhusu {action}",
       "noChoice": "Hakuna chaguo",
       "review": "Kagua karatasi ya kura",
-      "menu": "Majukumu ya kupiga kura",
+      "menu": "Majukumu ya kupiga kura na kujibu tafiti",
       "votingAs": "Unapiga kura kama {role}",
       "noneYet": "Chagua jukumu ili kupiga kura au kutoa maoni yako",
       "pickerBack": "Rudi",
-      "choose": "Chagua jukumu lako la kupiga kura",
-      "chooseBody": "Ingia kwa kila jukumu unalopigia kura: Mwanacardano, DRep, mwendeshaji wa bwawa la hisa au mjumbe wa kamati. Unaweza kuongeza majukumu zaidi kwenye menyu ya pochi wakati wowote.",
+      "choose": "Chagua jukumu lako",
+      "chooseBody": "Ingia kando kwa kila jukumu unalotumia kupiga kura au kujibu tafiti.",
       "change": "Badilisha jukumu la kupiga kura",
       "noDrepKey": "Pochi hii haina ufunguo wa DRep",
       "hint": {
@@ -5446,7 +5446,7 @@
         "verified": "Umeingia",
         "available": "Ingia"
       },
-      "signOutRoles": "Toka kwenye majukumu yote ya kupiga kura"
+      "signOutRoles": "Ondoka kwenye majukumu yote"
     },
     "rolePayment": {
       "connect": "Unganisha pochi",
