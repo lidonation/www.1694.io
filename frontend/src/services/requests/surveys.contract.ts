@@ -1,0 +1,39 @@
+import { z } from 'zod';
+
+const count = z.number().int().nonnegative();
+/** One row of `GET /surveys`, as the read API classifies it (#663, #670). */
+export const surveyListRow = z.object({
+  tx_hash: z.string().regex(/^[0-9a-f]{64}$/),
+  survey_index: count,
+  spec_version: z.number().int().nullable(),
+  title: z.string().nullable().optional(),
+  source: z.enum(['cip179', 'voting-center', 'govtool']),
+  status: z
+    .enum(['open', 'closed', 'cancelled', 'sealed', 'invalid', 'unsupported'])
+    .optional(),
+  valid: z.boolean(),
+  invalid_reason: z.string().nullable().optional(),
+  final: z.boolean().optional(),
+  eligible_roles: z.array(z.number().int()).nullable(),
+  end_epoch: count.nullable(),
+  closes_at: count.nullable().optional(),
+  question_count: count.optional(),
+  question_types: z.array(count).optional(),
+  answers_received: count.optional(),
+  answers_counted: count.optional(),
+  submission_mode: z.number().int().nullable(),
+  drand_chain_hash: z.string().nullable().optional(),
+  drand_round: count.nullable().optional(),
+  reveal_status: z.string().nullable().optional(),
+  linked_actions: z
+    .array(z.object({ tx_hash: z.string(), index: count, valid: z.boolean() }))
+    .default([]),
+});
+export const surveyListPage = z.object({
+  data: z.array(surveyListRow),
+  next_cursor: z.string().nullable(),
+});
+export type SurveyListRow = z.infer<typeof surveyListRow>;
+export type SurveyListPage = z.infer<typeof surveyListPage>;
+export type SurveyListRead =
+  { kind: 'ok'; data: SurveyListPage } | { kind: 'unavailable' };

@@ -5767,5 +5767,121 @@
     "command": "Führen Sie diesen Befehl aus und fügen Sie dann die ausgegebene Signatur und den öffentlichen Schlüssel ein.",
     "back": "Zurück",
     "cancel": "Abbrechen"
+  },
+  "surveyList": {
+    "title": "Umfragen",
+    "lead": "Umfragen und Abstimmungen, die nach CIP-179 auf Cardano erfasst wurden, aus jedem beliebigen Tool. Jede Person kann sie lesen; wer antworten darf, legt jede Umfrage selbst fest.",
+    "search": "Nach Titel suchen",
+    "filters": {
+      "status": "Status der Umfrage",
+      "any": "beliebig",
+      "role": "Wer antworten darf",
+      "anyRole": "beliebige Rolle",
+      "source": "Quelle",
+      "anySource": "beliebiges Tool",
+      "linked": "Mit einer Aktion verknüpft",
+      "mine": "Von mir erstellt",
+      "order": "Reihenfolge"
+    },
+    "statusOption": {
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "sealed": "Versiegelt, Öffnung ausstehend",
+      "cancelled": "Abgebrochen",
+      "invalid": "Ungültig"
+    },
+    "roleOption": {
+      "drep": "DReps",
+      "pool": "Stake-Pools",
+      "committee": "Ausschussmitglieder",
+      "stakeholder": "Stakeholder",
+      "keyholder": "Schlüsselinhaber"
+    },
+    "roleWord": {
+      "drep": "DReps",
+      "pool": "Stake-Pools",
+      "committee": "Ausschussmitglieder",
+      "stakeholder": "Stakeholder",
+      "keyholder": "Schlüsselinhaber"
+    },
+    "noRoles": "Keine Rolle angegeben",
+    "sourceBadge": {
+      "cip179": "CIP-179",
+      "voting-center": "1694.io-Abstimmungszentrum",
+      "govtool": "GovTool · außerhalb der Chain"
+    },
+    "order": {
+      "closing": "endet am frühesten",
+      "newest": "neueste zuerst",
+      "answers": "meiste Antworten"
+    },
+    "count": "{count, plural, one {# Umfrage} other {# Umfragen}} · Reihenfolge: {order}",
+    "countMore": "{count, plural, one {# Umfrage} other {# Umfragen}} bisher · Reihenfolge: {order}",
+    "results": "Umfragen",
+    "columns": {
+      "survey": "Umfrage",
+      "questions": "Fragen",
+      "status": "Status der Umfrage",
+      "answers": "Antworten",
+      "linked": "Verknüpft"
+    },
+    "untitled": "Umfrage ohne Titel",
+    "questions": "{count, plural, one {# Frage} other {# Fragen}}: {types}",
+    "questionCount": "{count, plural, one {# Frage} other {# Fragen}}",
+    "type": {
+      "custom": "benutzerdefiniert",
+      "singleChoice": "Einfachauswahl",
+      "multiSelect": "Mehrfachauswahl",
+      "ranking": "Rangfolge",
+      "numericRange": "Zahlenbereich",
+      "points": "Punkte",
+      "rating": "Bewertung"
+    },
+    "statusBadge": {
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "sealed": "Versiegelt, Öffnung ausstehend",
+      "cancelled": "Abgebrochen",
+      "invalid": "Ungültig",
+      "unsupported": "Nicht unterstützte Version {version}"
+    },
+    "closes": "Endet am Ende von Epoche {epoch}",
+    "closesWhen": "Endet am Ende von Epoche {epoch}, <when></when>",
+    "noEnd": "Keine Abschlussepoche erfasst",
+    "closedFinal": "Am Ende von Epoche {epoch} geschlossen · Endergebnisse",
+    "closedChecking": "Am Ende von Epoche {epoch} geschlossen · Ergebnisse werden geprüft",
+    "closedSealed": "Am Ende von Epoche {epoch} geschlossen · Antworten werden nach der Drand-Runde geöffnet",
+    "cancelledLine": "Von ihrem Eigentümer abgebrochen",
+    "invalidReason": {
+      "invalid_roles": "Sie nennt eine Rolle, die CIP-179 nicht definiert",
+      "invalid_question": "Die Vorgaben einer Frage können nicht erfüllt werden",
+      "end_epoch_not_future": "Sie endet in einer Epoche, die bei ihrer Erfassung bereits begonnen hatte",
+      "owner_not_proven": "Die Transaktion wurde nicht von dem darin genannten Eigentümer signiert",
+      "malformed": "Sie kann nicht als CIP-179 gelesen werden",
+      "unsupported_version": "Sie verwendet eine CIP-179-Version, die 1694.io nicht liest",
+      "unknown": "Sie verstößt gegen eine CIP-179-Regel"
+    },
+    "unsupportedLine": "1694.io liest CIP-179 Version 5, daher wird sie nicht gezählt",
+    "answersCounted": "{count, plural, one {# Antwort gezählt} other {# Antworten gezählt}}",
+    "answersSealed": "{count, plural, one {# versiegelte Antwort eingegangen} other {# versiegelte Antworten eingegangen}}",
+    "answersCancelled": "{count, plural, one {# Antwort eingegangen, keine gezählt} other {# Antworten eingegangen, keine gezählt}}",
+    "notCounted": "Nicht gezählt",
+    "public": "Öffentlich",
+    "sealed": "Versiegelt",
+    "sealedUntil": "Versiegelt bis {date}",
+    "sealedOpened": "Versiegelt, jetzt geöffnet",
+    "linkedCount": "{count, plural, =0 {Nicht verknüpft} one {# Aktion} other {# Aktionen}}",
+    "loading": "Umfragen werden geladen…",
+    "nothingMatches": "Keine Umfrage passt zu diesen Filtern",
+    "noMatchHelp": "Versuche eine kürzere Suche oder setze einen Filter zurück.",
+    "clear": "Filter zurücksetzen",
+    "empty": "Noch keine Umfragen",
+    "emptyHelp": "In diesem Netzwerk wurde noch keine CIP-179-Umfrage erfasst.",
+    "unavailable": "Umfragen können derzeit nicht gelesen werden",
+    "failureHelp": "Mit den Umfragen selbst ist alles in Ordnung; die Abfrage der Chain hat nicht geantwortet.",
+    "retry": "Erneut versuchen",
+    "more": "Mehr anzeigen",
+    "loadingMore": "Weitere Umfragen werden geladen…",
+    "moreFailed": "Weitere Umfragen konnten nicht geladen werden"
   }
 }
