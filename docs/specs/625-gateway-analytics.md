@@ -41,7 +41,7 @@ on-record window). These are worst-case costs for this slice, not measured
 system totals. Failed treasury epochs back off for 60 seconds per process (at most 4,096
 failed-epoch entries are retained); gaps remain absent rather than becoming
 zero-valued pots. After the backoff, misses can recur, and the
-application-wide `RequestBudget` still applies. Multiple processes and the
+gateway's provider limits still apply. Multiple processes and the
 other gateway consumers share the 20,000/day ceiling: measure the real
 network budget before approving the full migration.
 

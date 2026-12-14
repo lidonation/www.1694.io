@@ -40,7 +40,7 @@ async function main() {
     const gateway = new BlockfrostService(
       config,
       new HttpService(),
-      new RequestBudget(config, db),
+      new RequestBudget(config),
     );
     await seedFundingCatalogue(db, data, () =>
       readDrepPollPowers((route, query) =>

@@ -38,12 +38,11 @@ awk '
       file=files[i]
       daily=value[file, "CARDANO_DAILY_LIMIT"]
       batch=value[file, "CARDANO_BATCH_DAILY_LIMIT"]
-      hour=value[file, "CARDANO_QUOTA_RESET_UTC_HOUR"]
-      if (!whole(file, "CARDANO_DAILY_LIMIT") || !whole(file, "CARDANO_BATCH_DAILY_LIMIT") || !whole(file, "CARDANO_QUOTA_RESET_UTC_HOUR") || daily+0>80000 || batch+0>daily+0 || hour+0>23)
-        error(file " must contain exactly one unquoted CARDANO_DAILY_LIMIT (0-80000), CARDANO_BATCH_DAILY_LIMIT (0 up to the daily limit) and CARDANO_QUOTA_RESET_UTC_HOUR (0-23). Unset limits default to 0 and defer every chain request; see docs/blockfrost-quota-rollout.md.")
+      if (!whole(file, "CARDANO_DAILY_LIMIT") || !whole(file, "CARDANO_BATCH_DAILY_LIMIT") || daily+0>80000 || batch+0>daily+0)
+        error(file " must contain exactly one unquoted CARDANO_DAILY_LIMIT (0-80000) and CARDANO_BATCH_DAILY_LIMIT (0 up to the daily limit). These are on/off switches, not counted quotas: 0 defers every chain request (or every background request); see docs/blockfrost-quota-rollout.md.")
     }
-    if (!failed && (value["ENV_FILE_BACKEND", "CARDANO_DAILY_LIMIT"]+0!=value["ENV_FILE_QUEUE", "CARDANO_DAILY_LIMIT"]+0 || value["ENV_FILE_BACKEND", "CARDANO_BATCH_DAILY_LIMIT"]+0!=value["ENV_FILE_QUEUE", "CARDANO_BATCH_DAILY_LIMIT"]+0 || value["ENV_FILE_BACKEND", "CARDANO_QUOTA_RESET_UTC_HOUR"]+0!=value["ENV_FILE_QUEUE", "CARDANO_QUOTA_RESET_UTC_HOUR"]+0))
-      error("ENV_FILE_BACKEND and ENV_FILE_QUEUE must set identical CARDANO_DAILY_LIMIT, CARDANO_BATCH_DAILY_LIMIT and CARDANO_QUOTA_RESET_UTC_HOUR; both applications share one request budget.")
+    if (!failed && (value["ENV_FILE_BACKEND", "CARDANO_DAILY_LIMIT"]+0!=value["ENV_FILE_QUEUE", "CARDANO_DAILY_LIMIT"]+0 || value["ENV_FILE_BACKEND", "CARDANO_BATCH_DAILY_LIMIT"]+0!=value["ENV_FILE_QUEUE", "CARDANO_BATCH_DAILY_LIMIT"]+0))
+      error("ENV_FILE_BACKEND and ENV_FILE_QUEUE must set identical CARDANO_DAILY_LIMIT and CARDANO_BATCH_DAILY_LIMIT so the chain-request kill switches agree.")
     exit failed
   }
 ' "$1" "$2" >&2
