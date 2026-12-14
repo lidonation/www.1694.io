@@ -11,7 +11,11 @@ import { type SurveyListRead, surveyListPage } from './surveys.contract';
  */
 export async function getSurveys(
   state: SurveyListState,
-  { after, signal }: { after?: string; signal?: AbortSignal } = {},
+  {
+    after,
+    signal,
+    timeoutMs = 10_000,
+  }: { after?: string; signal?: AbortSignal; timeoutMs?: number } = {},
 ): Promise<SurveyListRead> {
   try {
     const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
@@ -26,8 +30,8 @@ export async function getSurveys(
       redirect: 'error',
       headers: { Accept: 'application/json' },
       signal: signal
-        ? AbortSignal.any([signal, AbortSignal.timeout(10_000)])
-        : AbortSignal.timeout(10_000),
+        ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])
+        : AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) return { kind: 'unavailable' };
     const parsed = surveyListPage.safeParse(await response.json());

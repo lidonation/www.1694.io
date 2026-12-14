@@ -212,7 +212,9 @@ export function SurveyList({ state: observed, initial }: Props) {
     );
   };
   const status = (row: SurveyListRow) => {
-    const kind = row.status ?? (row.valid ? 'open' : 'invalid');
+    const kind = row.status ?? (row.valid ? undefined : 'invalid');
+    // A status the read did not give is not guessed.
+    if (!kind) return <span className="text-text-secondary">—</span>;
     const epoch = row.end_epoch;
     let line: ReactNode = null;
     if (kind === 'open')

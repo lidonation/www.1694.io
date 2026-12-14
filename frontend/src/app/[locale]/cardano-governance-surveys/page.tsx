@@ -21,7 +21,8 @@ type Props = {
 const readFirstPage = cache(async (query: string) => {
   const state = parseSurveyListParams(new URLSearchParams(query));
   if (state.mine) return undefined;
-  const read = await getSurveys(state);
+  // As the action list: a slow chain reader leaves the read to the browser.
+  const read = await getSurveys(state, { timeoutMs: 5_000 });
   return read.kind === 'ok' ? read.data : undefined;
 });
 

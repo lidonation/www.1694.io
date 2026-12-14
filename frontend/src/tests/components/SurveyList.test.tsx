@@ -350,3 +350,15 @@ for (const theme of ['light', 'dark'])
     await expectNoAxeViolations(container);
     delete document.documentElement.dataset.theme;
   });
+
+test('an unknown source or status degrades its row, never the list', async () => {
+  fetchMock.mockImplementation(() =>
+    json(page([{ ...row, source: 'future-tool', status: 'paused' } as never])),
+  );
+  view({});
+  const table = await screen.findByRole('table');
+  const [first] = within(table).getAllByRole('row').slice(1);
+  expect(first).toHaveTextContent('CIP-179');
+  expect(first).toHaveTextContent(row.title!);
+  expect(first).not.toHaveTextContent('Open');
+});

@@ -7,10 +7,12 @@ export const surveyListRow = z.object({
   survey_index: count,
   spec_version: z.number().int().nullable(),
   title: z.string().nullable().optional(),
-  source: z.enum(['cip179', 'voting-center', 'govtool']),
+  // A source or status this build does not know degrades one row, never the list.
+  source: z.enum(['cip179', 'voting-center', 'govtool']).catch('cip179'),
   status: z
     .enum(['open', 'closed', 'cancelled', 'sealed', 'invalid', 'unsupported'])
-    .optional(),
+    .optional()
+    .catch(undefined),
   valid: z.boolean(),
   invalid_reason: z.string().nullable().optional(),
   final: z.boolean().optional(),
