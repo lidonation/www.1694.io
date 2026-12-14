@@ -208,6 +208,7 @@
     "noNameProvided": "Hakuna jina lililotolewa",
     "clearSearch": "Futa utafutaji",
     "labelledValue": "{label}: <value></value>",
+    "currentPage": "Ukurasa {page, number}",
     "pagePosition": "Ukurasa {page} kati ya {pageCount}",
     "externalLinkName": "{label} kwenye {destination}, hufunguka kwenye kichupo kipya",
     "viewExternalAction": "Tazama kwenye {destination}",

@@ -33,6 +33,8 @@ export function Pagination({
   onPageChange,
   getHref,
   disabled,
+  sequential = false,
+  busy,
   compactOnMobile = false,
 }: PaginationProps) {
   const t = useTranslations('ui');
@@ -40,6 +42,7 @@ export function Pagination({
     <UiPagination
       className="flex flex-wrap items-center gap-x-6 gap-y-3"
       aria-label={label ?? t('pagination')}
+      aria-busy={busy || undefined}
       page={page}
       defaultPage={page === undefined ? defaultPage : undefined}
       pageCount={pageCount}
@@ -60,19 +63,25 @@ export function Pagination({
                 {t('previous')}
               </PaginationPrevious>
             </PaginationItem>
-            {items.map((item) => (
-              <PaginationItem
-                key={item}
-                className={compactOnMobile ? 'hidden md:block' : undefined}
-              >
-                {typeof item === 'number' ? (
-                  <PaginationLink page={item} className={target} />
-                ) : (
-                  <PaginationEllipsis className="type-label text-text-primary inline-flex h-10 w-11 items-center justify-center" />
-                )}
+            {!sequential &&
+              items.map((item) => (
+                <PaginationItem
+                  key={item}
+                  className={compactOnMobile ? 'hidden md:block' : undefined}
+                >
+                  {typeof item === 'number' ? (
+                    <PaginationLink page={item} className={target} />
+                  ) : (
+                    <PaginationEllipsis className="type-label text-text-primary inline-flex h-10 w-11 items-center justify-center" />
+                  )}
+                </PaginationItem>
+              ))}
+            {sequential && (
+              <PaginationItem className="type-body-small text-text-secondary">
+                <span role="status">{t('currentPage', { page: current })}</span>
               </PaginationItem>
-            ))}
-            {compactOnMobile && (
+            )}
+            {!sequential && compactOnMobile && (
               <PaginationItem className="type-body-small text-text-secondary md:hidden">
                 {t('pagePosition', { page: current, pageCount: count })}
               </PaginationItem>
@@ -81,14 +90,16 @@ export function Pagination({
               <PaginationNext className={target}>{t('next')}</PaginationNext>
             </PaginationItem>
           </PaginationList>
-          <p
-            className={cx(
-              'type-body-small text-text-secondary',
-              compactOnMobile && 'hidden md:block',
-            )}
-          >
-            {t('pageSummary', { page: current, pageCount: count, pageSize })}
-          </p>
+          {!sequential && (
+            <p
+              className={cx(
+                'type-body-small text-text-secondary',
+                compactOnMobile && 'hidden md:block',
+              )}
+            >
+              {t('pageSummary', { page: current, pageCount: count, pageSize })}
+            </p>
+          )}
         </>
       )}
     </UiPagination>

@@ -41,20 +41,22 @@ function setup(order: 'asc' | 'desc' = 'desc') {
   return { client, view };
 }
 
-test('reads newest first, then appends the next gateway page by cursor', async () => {
+test('reads newest first and preserves gateway page boundaries when fetching by cursor', async () => {
   request
     .mockReset()
     .mockResolvedValueOnce(page(['stake1a', 'stake1b'], 'c2'))
     .mockResolvedValueOnce(page(['stake1c'], null));
   const { view, client } = setup();
-  await waitFor(() => expect(view.result.current.rows).toHaveLength(2));
+  await waitFor(() =>
+    expect(view.result.current.pages[0]?.data).toHaveLength(2),
+  );
   expect(request).toHaveBeenCalledWith('canonical-drep1test', {
     order: 'desc',
     after: undefined,
   });
   expect(view.result.current.hasNextPage).toBe(true);
-  expect(view.result.current.stakeEpoch).toBe(593);
-  expect(view.result.current.currentEpoch).toBe(594);
+  expect(view.result.current.pages[0]?.stakeEpoch).toBe(593);
+  expect(view.result.current.pages[0]?.currentEpoch).toBe(594);
   await act(async () => {
     await view.result.current.fetchNextPage();
   });
@@ -63,11 +65,11 @@ test('reads newest first, then appends the next gateway page by cursor', async (
     after: 'c2',
   });
   await waitFor(() =>
-    expect(view.result.current.rows.map((r) => r.stakeAddress)).toEqual([
-      'stake1a',
-      'stake1b',
-      'stake1c',
-    ]),
+    expect(
+      view.result.current.pages.map(({ data }) =>
+        data.map((r) => r.stakeAddress),
+      ),
+    ).toEqual([['stake1a', 'stake1b'], ['stake1c']]),
   );
   expect(view.result.current.hasNextPage).toBe(false);
   view.unmount();
@@ -77,7 +79,9 @@ test('reads newest first, then appends the next gateway page by cursor', async (
 test('each order is its own list starting from the first page', async () => {
   request.mockReset().mockResolvedValue(page(['stake1a'], null));
   const { view, client } = setup();
-  await waitFor(() => expect(view.result.current.rows).toHaveLength(1));
+  await waitFor(() =>
+    expect(view.result.current.pages[0]?.data).toHaveLength(1),
+  );
   view.rerender({ value: 'asc' });
   await waitFor(() =>
     expect(request).toHaveBeenLastCalledWith('canonical-drep1test', {
@@ -97,11 +101,13 @@ test('surfaces a failed read and retries it', async () => {
     .mockResolvedValue(page(['stake1a'], null));
   const { view, client } = setup();
   await waitFor(() => expect(view.result.current.isError).toBe(true));
-  expect(view.result.current.rows).toEqual([]);
+  expect(view.result.current.pages).toEqual([]);
   await act(async () => {
     await view.result.current.refetch();
   });
-  await waitFor(() => expect(view.result.current.rows).toHaveLength(1));
+  await waitFor(() =>
+    expect(view.result.current.pages[0]?.data).toHaveLength(1),
+  );
   view.unmount();
   client.clear();
 });
@@ -120,19 +126,21 @@ test('a rejected cursor is reported as stale and restart reads from the start', 
     .mockRejectedValueOnce(stale)
     .mockResolvedValueOnce(page(['stake1z'], null));
   const { view, client } = setup();
-  await waitFor(() => expect(view.result.current.rows).toHaveLength(1));
+  await waitFor(() =>
+    expect(view.result.current.pages[0]?.data).toHaveLength(1),
+  );
   await act(async () => {
     await view.result.current.fetchNextPage();
   });
   await waitFor(() => expect(view.result.current.isStaleCursor).toBe(true));
-  expect(view.result.current.rows).toHaveLength(1);
+  expect(view.result.current.pages).toHaveLength(1);
   await act(async () => {
     await view.result.current.restart();
   });
   await waitFor(() =>
-    expect(view.result.current.rows.map((r) => r.stakeAddress)).toEqual([
-      'stake1z',
-    ]),
+    expect(
+      view.result.current.pages[0]?.data.map((r) => r.stakeAddress),
+    ).toEqual(['stake1z']),
   );
   expect(request).toHaveBeenLastCalledWith('canonical-drep1test', {
     order: 'desc',

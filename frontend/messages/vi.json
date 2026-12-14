@@ -208,6 +208,7 @@
     "noNameProvided": "Chưa có tên",
     "clearSearch": "Xóa tìm kiếm",
     "labelledValue": "{label}: <value></value>",
+    "currentPage": "Trang {page, number}",
     "pagePosition": "Trang {page} trên {pageCount}",
     "externalLinkName": "{label} trên {destination}, mở trong thẻ mới",
     "viewExternalAction": "Xem trên {destination}",

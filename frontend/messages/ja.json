@@ -208,6 +208,7 @@
     "noNameProvided": "名前がありません",
     "clearSearch": "検索をクリア",
     "labelledValue": "{label}：<value></value>",
+    "currentPage": "{page, number} ページ",
     "pagePosition": "{pageCount} ページ中 {page} ページ",
     "externalLinkName": "{label}、{destination}で新しいタブで開きます",
     "viewExternalAction": "{destination}で表示",
