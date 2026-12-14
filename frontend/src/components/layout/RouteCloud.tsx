@@ -66,13 +66,20 @@ export function RouteCloud() {
         { duration: first ? 480 : 240, easing: 'ease-out' },
       );
     });
+    // A cached page can resume a queued frame on Back or Forward.
+    const hide = () => {
+      cancelAnimationFrame(frame);
+      previous.current = section;
+      restored.current = null;
+      stop();
+    };
     motion.addEventListener('change', stop);
-    window.addEventListener('pagehide', stop);
+    window.addEventListener('pagehide', hide);
     return () => {
       cancelAnimationFrame(frame);
       stop();
       motion.removeEventListener('change', stop);
-      window.removeEventListener('pagehide', stop);
+      window.removeEventListener('pagehide', hide);
     };
   }, [pathname]);
 
