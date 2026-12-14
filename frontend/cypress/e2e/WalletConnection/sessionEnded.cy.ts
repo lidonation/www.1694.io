@@ -109,5 +109,7 @@ for (const width of [375, 1280]) {
       .find('[role=radio]')
       .should('have.attr', 'aria-checked', 'true');
     cy.get('@expired.all').should('have.length', 1);
+    cy.contains('button', 'Discard this draft').click();
+    cy.get('[data-testid="post-title-input"]').should('have.value', '');
   });
 }

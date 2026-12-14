@@ -13,13 +13,15 @@ import {
   chmod,
   rm,
   mkdir,
+  lstat,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { createServer } from "node:net";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { test } from "node:test";
+import { prepareResponseFixture } from "../browser-response-fixture.mjs";
 import { fileURLToPath } from "node:url";
 import {
   specInventory,
@@ -58,7 +60,13 @@ if (args[0] === 'build') {
   if (!snapshot.markdown.includes('## Abstract') || !snapshot.title || snapshot.commit.length !== 40) process.exit(10);
   fs.writeFileSync(process.env.CACHE_LOG, cache);
 }
-if (args[0] === 'start' || args[0] === 'dev') {
+if (args[0] === 'exec' && args[1] === 'next' && args[2] === 'build') {
+  fs.writeFileSync(process.env.FIXTURE_LOG, args[3]);
+  const route = require('node:path').join(args[3], 'src/app/[locale]/dev/note-responses/page.tsx');
+  if (!fs.existsSync(route) || fs.existsSync(route.replace('note-responses', 'ownership'))) process.exit(11);
+  process.exit(process.env.FAIL_FIXTURE_BUILD ? 12 : 0);
+}
+if (args[0] === 'start' || (args[1] === 'next' && args[2] === 'start')) {
   if (process.env.FAIL_START) process.exit(9);
   require('node:http').createServer((req,res) => res.end('ready')).listen(${port}, '127.0.0.1');
 } else if (args[0] === 'build' && process.env.FAIL_BUILD) process.exit(8);
@@ -77,6 +85,7 @@ else if (args[0] === 'exec') {
         PATH: `${dir}:${process.env.PATH}`,
         CALL_LOG: join(dir, "calls"),
         CACHE_LOG: join(dir, "cache"),
+        FIXTURE_LOG: join(dir, "fixture"),
         CYPRESS_BASE_URL: url,
         CYPRESS_BACKEND_URL: backend,
         NEXT_PUBLIC_BASE_URL_API: backend,
@@ -106,6 +115,14 @@ else if (args[0] === 'exec') {
         readFile(join(sourceCache, "last-good.json")),
         "source cache must be removed",
       );
+    const fixtureRoot = await readFile(join(dir, "fixture"), "utf8").catch(
+      () => "",
+    );
+    if (fixtureRoot)
+      await assert.rejects(
+        readFile(join(fixtureRoot, "package.json")),
+        "fixture copy must be removed",
+      );
     return { code, calls, output };
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -124,12 +141,19 @@ test("build, await production server, run Chrome and stop the server", async () 
   );
   assert.ok(calls[2].includes("cypress/e2e/DevPages/devComponents.cy.ts"));
   assert.ok(!calls[2].includes("cypress/e2e/Notes/responses.cy.ts"));
-  assert.match(calls[3], /^dev --hostname 127.0.0.1 --port \d+$/);
-  assert.equal(
+  assert.match(
+    calls[3],
+    /^exec next build \/.*response-browser-\S+ --webpack$/,
+  );
+  assert.match(
     calls[4],
+    /^exec next start \/.*response-browser-\S+ --hostname 127.0.0.1 --port \d+$/,
+  );
+  assert.equal(
+    calls[5],
     "exec cypress run --browser chrome --config retries=0 --spec cypress/e2e/Notes/responses.cy.ts",
   );
-  assert.equal(calls.length, 5);
+  assert.equal(calls.length, 6);
   const executed = calls
     .filter((call) => call.startsWith("exec cypress "))
     .flatMap((call) => call.split(" --spec ")[1].split(","));
@@ -1098,20 +1122,95 @@ test("entity edit fixture isolates drafts and publishes only approved changes", 
   }
 });
 
-test("the response fixture runs on development without exposing it in production", async () => {
+test("the response fixture runs from an isolated production copy", async () => {
   const result = await exercise({ CYPRESS_SPEC: "Notes/responses.cy.ts" });
   assert.equal(result.code, 0, result.output);
   assert.match(
     result.calls,
-    /^build\ndev --hostname 127.0.0.1 --port \d+\nexec cypress run --browser chrome --config retries=0 --spec cypress\/e2e\/Notes\/responses.cy.ts\n$/,
+    /^build\nexec next build \/.*response-browser-\S+ --webpack\nexec next start \/.*response-browser-\S+ --hostname 127.0.0.1 --port \d+\nexec cypress run --browser chrome --config retries=0 --spec cypress\/e2e\/Notes\/responses.cy.ts\n$/,
   );
 });
 
-test("a development-fixture assertion failure fails the job", async () => {
+test("a response-fixture assertion failure fails the job", async () => {
   const result = await exercise({
     CYPRESS_SPEC: "Notes/responses.cy.ts",
     CYPRESS_EXIT: "1",
   });
   assert.equal(result.code, 1);
   assert.match(result.output, /cypress run --browser chrome .*failed/);
+});
+
+test("a fixture build failure never runs its server or browser and cleans the copy", async () => {
+  const result = await exercise({
+    CYPRESS_SPEC: "Notes/responses.cy.ts",
+    FAIL_FIXTURE_BUILD: "1",
+  });
+  assert.equal(result.code, 1);
+  assert.match(
+    result.calls,
+    /^build\nexec next build \/.*response-browser-\S+ --webpack\n$/,
+  );
+});
+
+test("only the disposable response route is promoted, with dependencies shared and build output excluded", async () => {
+  const source = await mkdtemp(join(tmpdir(), "fixture-source-"));
+  const original = join(source, "frontend");
+  await mkdir(original);
+  await mkdir(join(source, "backend"));
+  await writeFile(join(source, "backend/contract.ts"), "shared contract");
+  let copy;
+  try {
+    for (const route of ["note-responses", "ownership"]) {
+      const directory = join(original, "src/app/[locale]/dev", route);
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, "page.dev.tsx"), route);
+    }
+    await writeFile(
+      join(original, "next.config.js"),
+      "production extensions unchanged",
+    );
+    await mkdir(join(original, "node_modules"));
+    await mkdir(join(original, ".next"));
+    await writeFile(join(original, ".next/stale"), "must not copy");
+    copy = await prepareResponseFixture(original);
+    assert.equal(
+      await readFile(
+        join(copy, "src/app/[locale]/dev/note-responses/page.tsx"),
+        "utf8",
+      ),
+      "note-responses",
+    );
+    assert.equal(
+      await readFile(
+        join(original, "src/app/[locale]/dev/note-responses/page.dev.tsx"),
+        "utf8",
+      ),
+      "note-responses",
+    );
+    await assert.rejects(
+      readFile(join(original, "src/app/[locale]/dev/note-responses/page.tsx")),
+    );
+    await assert.rejects(
+      readFile(join(copy, "src/app/[locale]/dev/ownership/page.tsx")),
+    );
+    assert.equal(
+      await readFile(
+        join(copy, "src/app/[locale]/dev/ownership/page.dev.tsx"),
+        "utf8",
+      ),
+      "ownership",
+    );
+    assert.equal(
+      await readFile(join(copy, "next.config.js"), "utf8"),
+      "production extensions unchanged",
+    );
+    assert.equal(
+      (await lstat(join(copy, "node_modules"))).isSymbolicLink(),
+      true,
+    );
+    await assert.rejects(lstat(join(copy, ".next")));
+  } finally {
+    if (copy) await rm(dirname(copy), { recursive: true, force: true });
+    await rm(source, { recursive: true, force: true });
+  }
 });

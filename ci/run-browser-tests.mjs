@@ -4,8 +4,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { cipSourceSnapshot, startArchiveFixture } from "./browser-archive.mjs";
+import { prepareResponseFixture } from "./browser-response-fixture.mjs";
 import {
   loadInventory,
   loadTimings,
@@ -32,6 +33,7 @@ env.NEXT_PUBLIC_BASE_URL_API ||= env.CYPRESS_BACKEND_URL;
 
 let archiveFixture;
 let sourceCache;
+let responseFixture;
 let server;
 let current;
 const signals = new AbortController();
@@ -167,20 +169,34 @@ try {
           total,
         )
       : inventory.active;
-  const development = selected.filter(
-    (spec) => spec === "Notes/responses.cy.ts",
-  );
-  const production = selected.filter((spec) => !development.includes(spec));
+  const fixtures = selected.filter((spec) => spec === "Notes/responses.cy.ts");
+  const production = selected.filter((spec) => !fixtures.includes(spec));
   console.log(
     `Browser shard ${env.CI_NODE_INDEX || 1}/${total}: ${selected.join(", ")}`,
   );
   for (const [mode, specs, readyPath] of [
     ["start", production, "/en"],
-    ["dev", development, "/en/dev/note-responses"],
+    ["fixture", fixtures, "/en/dev/note-responses"],
   ]) {
     if (!specs.length) continue;
+    let serverRoot = frontend;
+    if (mode === "fixture") {
+      console.log(
+        JSON.stringify({
+          evidence: "isolated-response-fixture-build",
+          buildSha,
+          sourceDirty,
+          productionRouteExcluded: true,
+        }),
+      );
+      responseFixture = await prepareResponseFixture(frontend);
+      serverRoot = responseFixture;
+      await command(["exec", "next", "build", serverRoot, "--webpack"]);
+    }
     server = launch([
-      mode,
+      ...(mode === "fixture"
+        ? ["exec", "next", "start", serverRoot]
+        : ["start"]),
       "--hostname",
       url.hostname,
       "--port",
@@ -190,7 +206,7 @@ try {
     server.on("error", (error) => {
       startupError = error;
     });
-    const readinessMs = mode === "dev" ? 120000 : 60000;
+    const readinessMs = 60000;
     const deadline = Date.now() + readinessMs;
     while (true) {
       signals.signal.throwIfAborted();
@@ -237,6 +253,8 @@ try {
   await stop(server);
   if (archiveFixture) await archiveFixture.close();
   if (sourceCache) await rm(sourceCache, { recursive: true, force: true });
+  if (responseFixture)
+    await rm(dirname(responseFixture), { recursive: true, force: true });
   console.log(
     `Browser build + suite: ${((Date.now() - started) / 1000).toFixed(1)}s`,
   );
