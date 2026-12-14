@@ -28,6 +28,17 @@ function connect(cip95: boolean) {
       expiresAt: '2099-01-01',
     },
   }).as('login');
+  cy.intercept('GET', '**/governance-actions?*', {
+    data: [],
+    totalItems: 0,
+    currentPage: 1,
+    itemsPerPage: 10,
+    totalPages: 0,
+    updatedAt: null,
+    epoch: null,
+    chainEpoch: null,
+    stale: false,
+  });
   cy.intercept('GET', '**/voting-center/ballot?*', { entries: [] });
   cy.intercept('GET', '**/auth/governance/session', { statusCode: 401 });
   cy.intercept('POST', '**/auth/governance/challenge', (request) => {
