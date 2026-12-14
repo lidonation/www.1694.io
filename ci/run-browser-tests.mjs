@@ -181,7 +181,6 @@ try {
     if (!specs.length) continue;
     server = launch([
       mode,
-      ...(mode === "dev" ? ["--webpack"] : []),
       "--hostname",
       url.hostname,
       "--port",
@@ -191,7 +190,8 @@ try {
     server.on("error", (error) => {
       startupError = error;
     });
-    const deadline = Date.now() + 60000;
+    const readinessMs = mode === "dev" ? 120000 : 60000;
+    const deadline = Date.now() + readinessMs;
     while (true) {
       signals.signal.throwIfAborted();
       if (
@@ -201,7 +201,9 @@ try {
       )
         throw startupError || new Error("Frontend exited before readiness");
       if (Date.now() >= deadline)
-        throw new Error("Frontend readiness timed out after 60s");
+        throw new Error(
+          `Frontend readiness timed out after ${readinessMs / 1000}s`,
+        );
       try {
         const response = await fetch(new URL(readyPath, url), {
           signal: AbortSignal.timeout(2000),

@@ -124,7 +124,7 @@ test("build, await production server, run Chrome and stop the server", async () 
   );
   assert.ok(calls[2].includes("cypress/e2e/DevPages/devComponents.cy.ts"));
   assert.ok(!calls[2].includes("cypress/e2e/Notes/responses.cy.ts"));
-  assert.match(calls[3], /^dev --webpack --hostname 127.0.0.1 --port \d+$/);
+  assert.match(calls[3], /^dev --hostname 127.0.0.1 --port \d+$/);
   assert.equal(
     calls[4],
     "exec cypress run --browser chrome --config retries=0 --spec cypress/e2e/Notes/responses.cy.ts",
@@ -1103,7 +1103,7 @@ test("the response fixture runs on development without exposing it in production
   assert.equal(result.code, 0, result.output);
   assert.match(
     result.calls,
-    /^build\ndev --webpack --hostname 127.0.0.1 --port \d+\nexec cypress run --browser chrome --config retries=0 --spec cypress\/e2e\/Notes\/responses.cy.ts\n$/,
+    /^build\ndev --hostname 127.0.0.1 --port \d+\nexec cypress run --browser chrome --config retries=0 --spec cypress\/e2e\/Notes\/responses.cy.ts\n$/,
   );
 });
 
