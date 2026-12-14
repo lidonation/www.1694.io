@@ -137,10 +137,7 @@ test("build, await production server, run Chrome and stop the server", async () 
   const calls = result.calls.trim().split("\n");
   assert.equal(calls[0], "build");
   assert.match(calls[1], /^start --hostname 127.0.0.1 --port \d+$/);
-  assert.match(
-    calls[2],
-    /^exec cypress run --browser chrome --config retries=0 --spec /,
-  );
+  assert.match(calls[2], /^exec cypress run --browser chrome --spec /);
   assert.ok(calls[2].includes("cypress/e2e/DevPages/devComponents.cy.ts"));
   assert.ok(!calls[2].includes("cypress/e2e/Notes/responses.cy.ts"));
   assert.match(
@@ -153,7 +150,7 @@ test("build, await production server, run Chrome and stop the server", async () 
   );
   assert.equal(
     calls[5],
-    "exec cypress run --browser chrome --config retries=0 --spec cypress/e2e/Notes/responses.cy.ts",
+    "exec cypress run --browser chrome --spec cypress/e2e/Notes/responses.cy.ts",
   );
   assert.equal(calls.length, 6);
   const executed = calls
@@ -194,7 +191,7 @@ test("a parallel CI job runs only its shard of the specs", async () => {
   );
   assert.ok(
     result.calls.includes(
-      "exec cypress run --browser chrome --config retries=0 --spec cypress/e2e/Notes/responses.cy.ts\n",
+      "exec cypress run --browser chrome --spec cypress/e2e/Notes/responses.cy.ts\n",
     ),
   );
   const expected = selected
@@ -203,7 +200,7 @@ test("a parallel CI job runs only its shard of the specs", async () => {
     .join(",");
   assert.ok(
     result.calls.includes(
-      `exec cypress run --browser chrome --config retries=0 --spec ${expected}\n`,
+      `exec cypress run --browser chrome --spec ${expected}\n`,
     ),
     result.calls,
   );
@@ -612,7 +609,7 @@ test("focused SEO selection uses the same production runner", async () => {
   assert.equal(result.code, 0, result.output);
   assert.match(
     result.calls,
-    /exec cypress run --browser chrome --config retries=0 --spec cypress\/e2e\/SEO\/publicResponses.cy.ts\n/,
+    /exec cypress run --browser chrome --spec cypress\/e2e\/SEO\/publicResponses.cy.ts\n/,
   );
   assert.match(result.output, /"buildSha":"[0-9a-f]{40}"/);
   assert.match(result.output, /"deploymentSha":null/);
@@ -1129,7 +1126,7 @@ test("the response fixture runs from an isolated production copy", async () => {
   assert.equal(result.code, 0, result.output);
   assert.match(
     result.calls,
-    /^build\nexec next build \/.*response-browser-\S+ --webpack\nexec next start \/.*response-browser-\S+ --hostname 127.0.0.1 --port \d+\nexec cypress run --browser chrome --config retries=0 --spec cypress\/e2e\/Notes\/responses.cy.ts\n$/,
+    /^build\nexec next build \/.*response-browser-\S+ --webpack\nexec next start \/.*response-browser-\S+ --hostname 127.0.0.1 --port \d+\nexec cypress run --browser chrome --spec cypress\/e2e\/Notes\/responses.cy.ts\n$/,
   );
 });
 

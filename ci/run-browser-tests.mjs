@@ -254,8 +254,6 @@ try {
         "run",
         "--browser",
         env.CYPRESS_BROWSER || "chrome",
-        "--config",
-        "retries=0",
         "--spec",
         specs.map((spec) => `cypress/e2e/${spec}`).join(","),
       ],
