@@ -155,6 +155,7 @@ try {
     JSON.stringify(cipSourceSnapshot(source)),
   );
   archiveFixture = await startArchiveFixture(env.CYPRESS_BACKEND_URL);
+  env.CYPRESS_NOTES_LOCALE_PUBLIC_SEED = "1";
   await command(["build"]);
   // Keep the inventory and sharding identical across server modes. The response
   // component fixture is intentionally excluded from production by *.dev.tsx.

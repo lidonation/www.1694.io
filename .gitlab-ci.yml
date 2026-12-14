@@ -419,16 +419,18 @@ ui-chrome-tests:
   # (frontend/cypress/spec-timings.json). Six shards leave headroom on slow nodes.
   parallel: 6
   variables:
+    KUBERNETES_CPU_REQUEST: "3"
+    KUBERNETES_MEMORY_REQUEST: "4Gi"
+    CYPRESS_CACHE_FOLDER: "/root/.cache/Cypress"
     CYPRESS_BASE_URL: "http://127.0.0.1:3000"
     CYPRESS_BACKEND_URL: "http://127.0.0.1:8000"
     NEXT_PUBLIC_BASE_URL_API: "http://127.0.0.1:8000"
   cache:
     key:
-      prefix: browser-node26-cypress16
+      prefix: browser-node26-cypress16-pnpm-only-v2
       files: [frontend/pnpm-lock.yaml]
     paths:
       - frontend/.pnpm-store
-      - frontend/cache/Cypress
   script:
     - npm install -g pnpm@12.21.0
     - cd frontend && pnpm install --frozen-lockfile --store-dir .pnpm-store && pnpm exec cypress install && cd ..
@@ -546,6 +548,12 @@ test_frontend: &frontend_job
 
 test_frontend_unit:
   <<: *frontend_job
+  variables:
+    # YAML job inheritance is shallow; retain the shared frontend variables.
+    GIT_DEPTH: "0"
+    CYPRESS_INSTALL_BINARY: "0"
+    KUBERNETES_CPU_REQUEST: '3'
+    KUBERNETES_MEMORY_REQUEST: '4Gi'
   # Keep all Vitest files required while avoiding six workers under a 4-CPU cap.
   parallel: 3
   script:

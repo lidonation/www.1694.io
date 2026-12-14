@@ -4,6 +4,7 @@ import ja from '../../../messages/ja.json';
 import sw from '../../../messages/sw.json';
 import vi from '../../../messages/vi.json';
 import zh from '../../../messages/zh.json';
+import { notesPage } from '../../../src/tests/fixtures/profileNotes';
 import {
   fixtureDRep,
   sampleNote,
@@ -11,11 +12,37 @@ import {
   visitNotes,
   noNotesOverflow,
 } from '../../support/notesFixture';
+beforeEach(() => {
+  if (!Cypress.expose('notesLocalePublicSeed')) return;
+  cy.request(
+    'POST',
+    `${Cypress.expose('backendUrl')}/__notes-locale-fixture?enabled=true`,
+  );
+});
+afterEach(() => {
+  if (!Cypress.expose('notesLocalePublicSeed')) return;
+  cy.request(
+    'POST',
+    `${Cypress.expose('backendUrl')}/__notes-locale-fixture?enabled=false`,
+  );
+});
 for (const [locale, messages] of Object.entries({ en, de, ja, sw, vi, zh })) {
   for (const width of [375, 1280]) {
     it(`${locale}: Notes, Write, reading, deletion and response hint at ${width}px`, () => {
       cy.viewport(width, 1000);
       notesReads();
+      if (Cypress.expose('notesLocalePublicSeed')) {
+        const ownerPage = notesPage(12, 10, '2', 12);
+        ownerPage.reader = 'owner';
+        ownerPage.notes[0].title = sampleNote.title;
+        ownerPage.notes[1].title = 'Owner-only locale note';
+        ownerPage.notes[1].sharing = 'myself';
+        cy.intercept(
+          'GET',
+          `${Cypress.expose('backendUrl')}/notes/drep/7*`,
+          ownerPage,
+        );
+      }
       cy.intercept('GET', '**/notes/7/single*', {
         ...sampleNote,
         visibility: 'everyone',
@@ -25,6 +52,12 @@ for (const [locale, messages] of Object.entries({ en, de, ja, sw, vi, zh })) {
       cy.contains('Maoni ya DRep 日本語', { timeout: 30000 }).should(
         'be.visible',
       );
+      if (Cypress.expose('notesLocalePublicSeed')) {
+        cy.contains('article[id^=note-card-]', 'Owner-only locale note', {
+          timeout: 30000,
+        }).should('be.visible');
+        cy.get('article[id^=note-card-]').should('have.length', 10);
+      }
       noNotesOverflow();
       visitNotes(`/${locale}/dreps/workflow/notes/new`);
       cy.get('#note-title', { timeout: 30000 }).should('be.enabled');
