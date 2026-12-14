@@ -29,6 +29,10 @@ const cyclesRead = (check: (paths: string[]) => void) =>
 describe('MBOs & Groups group page (#531)', () => {
   beforeEach(() => {
     groupsFixture(true);
+    const backend = Cypress.expose('backendUrl') as string;
+    cy.request('GET', `${backend}/funding-groups`).then(({ body }) => {
+      cy.intercept('GET', `${backend}/funding-groups`, { body });
+    });
     cycleFigures();
   });
   afterEach(() => groupsFixture(false));
