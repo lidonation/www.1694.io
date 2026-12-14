@@ -208,6 +208,7 @@
     "noNameProvided": "No name provided",
     "clearSearch": "Clear search",
     "labelledValue": "{label}: <value></value>",
+    "currentPage": "Page {page, number}",
     "pagePosition": "Page {page} of {pageCount}",
     "externalLinkName": "{label} on {destination}, opens in a new tab",
     "viewExternalAction": "View on {destination}",

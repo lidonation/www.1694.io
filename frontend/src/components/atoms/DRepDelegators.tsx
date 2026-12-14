@@ -2,6 +2,7 @@
 import { AdaAmount } from '@/components/formatting/Values';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useFormatter, useTranslations, useLocale } from 'next-intl';
+import { useRef, useState } from 'react';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { votingPowerShare } from '@/lib/votingPowerShare';
 import { useGetDRepDelegatorsQuery } from '@/hooks/useGetDRepDelegators';
@@ -16,12 +17,31 @@ import type { Delegator } from '../../../types/api';
 import DirectoryDRepId from '../molecules/DirectoryDRepId';
 import { Table, type TableColumn } from '../ui/Table';
 import { Button } from '../ui/Button';
+import { Pagination } from '../ui/Pagination';
 import { SelectButton } from '../ui/SelectButton';
 import { Link } from '../ui/Link';
 import { StatePanel } from '../ui/StatePanel';
 import { Skeleton } from '../ui/LoadingPlaceholder';
 
 export default function DRepDelegators({ voterId }: { voterId: string }) {
+  const params = useSearchParams();
+  const order = readDelegatorsOrder(new URLSearchParams(params.toString()));
+  return (
+    <DelegatorsList
+      key={`${voterId}:${order}`}
+      voterId={voterId}
+      order={order}
+    />
+  );
+}
+
+function DelegatorsList({
+  voterId,
+  order,
+}: {
+  voterId: string;
+  order: DelegatorOrder;
+}) {
   const t = useTranslations('delegators');
   const locale = useLocale();
   const { dRep } = useGetSingleDRepQuery(voterId);
@@ -30,10 +50,37 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const order = readDelegatorsOrder(new URLSearchParams(params.toString()));
   const delegators = useGetDRepDelegatorsQuery(voterId, order);
-  const { rows } = delegators;
-  const firstLoad = delegators.isLoading && rows.length === 0;
+  const { pages } = delegators;
+  const [selectedPage, setSelectedPage] = useState(1);
+  const navigationId = useRef(0);
+  const page = Math.min(selectedPage, Math.max(1, pages.length));
+  const visiblePage = pages[page - 1];
+  const rows = visiblePage?.data ?? [];
+  const firstLoad = delegators.isLoading && pages.length === 0;
+  const lastLoadedPage = page === pages.length;
+  const hasPagination = pages.length > 1 || delegators.hasNextPage;
+  const canFetchNext =
+    delegators.hasNextPage && !delegators.isFetching && !delegators.isPaused;
+  const reachablePageCount =
+    pages.length + Number(canFetchNext && !delegators.isNextPageError);
+
+  const changePage = async (nextPage: number) => {
+    if (nextPage <= pages.length) {
+      navigationId.current += 1;
+      setSelectedPage(nextPage);
+    } else if (canFetchNext) {
+      const id = ++navigationId.current;
+      const result = await delegators.fetchNextPage({ cancelRefetch: false });
+      if (
+        id === navigationId.current &&
+        !result.isError &&
+        result.data?.pages[nextPage - 1]
+      ) {
+        setSelectedPage(nextPage);
+      }
+    }
+  };
 
   const navigate = (next: DelegatorOrder) =>
     router.push(
@@ -43,7 +90,7 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
   const unavailable = t('unavailable');
   const duration = (row: Delegator) => {
     const epochs = delegationDuration(
-      delegators.currentEpoch,
+      visiblePage?.currentEpoch,
       row.delegationEpoch,
     );
     return epochs === null ? unavailable : t('epochs', { count: epochs });
@@ -123,12 +170,22 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
     countText = t('loading');
   else if (firstPageFailed) countText = t('countUnavailable');
 
-  const renderMore = () => {
+  const renderPagingError = () => {
+    if (!lastLoadedPage) return null;
     if (delegators.isStaleCursor)
       return (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="type-body-small">{t('staleCursor')}</p>
-          <Button variant="secondary" onClick={() => void delegators.restart()}>
+          <p role="status" className="type-body-small">
+            {t('staleCursor')}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              navigationId.current += 1;
+              setSelectedPage(1);
+              void delegators.restart();
+            }}
+          >
             {t('restart')}
           </Button>
         </div>
@@ -136,27 +193,19 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
     if (delegators.isNextPageError)
       return (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="type-body-small">{t('nextFailed')}</p>
+          <p role="status" className="type-body-small">
+            {t('nextFailed')}
+          </p>
           <Button
             variant="secondary"
-            onClick={() => void delegators.fetchNextPage()}
+            disabled={!canFetchNext}
+            onClick={() => void changePage(page + 1)}
           >
             {t('retry')}
           </Button>
         </div>
       );
-    if (!delegators.hasNextPage) return null;
-    return (
-      <div>
-        <Button
-          pending={delegators.isFetchingNextPage}
-          pendingLabel={t('loadingMore')}
-          onClick={() => void delegators.fetchNextPage()}
-        >
-          {t('loadMore')}
-        </Button>
-      </div>
-    );
+    return null;
   };
 
   const renderResults = () => {
@@ -188,17 +237,27 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
           ))}
         </div>
       );
-    if (!rows.length)
+    if (!rows.length && !hasPagination)
       return <StatePanel title={t('emptyTitle')}>{t('emptyBody')}</StatePanel>;
     return (
       <>
-        {delegators.stakeEpoch !== null && (
+        {visiblePage && isEpoch(visiblePage.stakeEpoch) && (
           <p className="type-caption text-text-secondary">
             {t('snapshotHelp', {
-              epoch: format.number(delegators.stakeEpoch),
+              epoch: format.number(visiblePage.stakeEpoch),
             })}
           </p>
         )}
+        {hasPagination && (
+          <Pagination
+            page={page}
+            pageCount={reachablePageCount}
+            sequential
+            busy={delegators.isFetchingNextPage}
+            onPageChange={(nextPage) => void changePage(nextPage)}
+          />
+        )}
+        {renderPagingError()}
         <Table
           caption={t('title')}
           columns={columns}
@@ -234,7 +293,6 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
             </div>
           )}
         />
-        {renderMore()}
       </>
     );
   };

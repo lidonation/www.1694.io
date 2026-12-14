@@ -15,6 +15,9 @@ const nav = vi.hoisted(() => ({
 }));
 const query = vi.hoisted(() => ({
   rows: [] as Delegator[],
+  pages: undefined as
+    | { data: Delegator[]; stakeEpoch?: number; currentEpoch?: number | null }[]
+    | undefined,
   stakeEpoch: 593 as number | null,
   currentEpoch: 594 as number | null,
   hasNextPage: false,
@@ -32,7 +35,16 @@ const hook = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/useGetDRepDelegators', () => ({
   useGetDRepDelegatorsQuery: (...args: unknown[]) => {
     hook(...args);
-    return query;
+    return {
+      ...query,
+      pages: (
+        query.pages ?? (query.rows.length ? [{ data: query.rows }] : [])
+      ).map((page) => ({
+        stakeEpoch: query.stakeEpoch,
+        currentEpoch: query.currentEpoch,
+        ...page,
+      })),
+    };
   },
 }));
 vi.mock('next/navigation', async (original) => ({
@@ -73,6 +85,7 @@ beforeEach(() => {
   hook.mockClear();
   Object.assign(query, {
     rows: rows(),
+    pages: undefined,
     stakeEpoch: 593,
     currentEpoch: 594,
     hasNextPage: true,
@@ -83,7 +96,7 @@ beforeEach(() => {
     isNextPageError: false,
     isStaleCursor: false,
   });
-  query.fetchNextPage.mockReset();
+  query.fetchNextPage.mockReset().mockResolvedValue({ isError: true });
   query.refetch.mockReset();
   query.restart.mockReset();
   writeText.mockReset().mockResolvedValue(undefined);
@@ -124,30 +137,99 @@ test('reads newest first by default and renders the loaded delegators with the s
   expect(
     screen.getByRole('columnheader', { name: /Delegating since/ }),
   ).toHaveAttribute('aria-sort', 'descending');
-  expect(screen.queryByRole('navigation')).toBeNull();
+  expect(screen.getByRole('navigation', { name: /Pagination/ })).toBeVisible();
   expect(
     screen.queryByRole('button', { name: 'Indexed voting power' }),
   ).toBeNull();
   await expectNoAxeViolations(v.container);
 });
 
-test('Load more fetches the next gateway page and disappears at the end', () => {
+test('Next replaces the visible rows, and Previous reuses the loaded page', async () => {
   const v = view();
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
-  expect(query.fetchNextPage).toHaveBeenCalledOnce();
-  query.hasNextPage = false;
+  const first = { data: query.rows.slice(0, 2) };
+  const second = { data: query.rows.slice(2) };
+  Object.assign(query, { pages: [first] });
   rerenderView(v);
-  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  const next = screen.getByRole('button', { name: 'Next' });
+  expect(screen.getByRole('button', { name: 'Previous' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  query.fetchNextPage.mockImplementation(async () => {
+    Object.assign(query, { pages: [first, second], hasNextPage: false });
+    return { data: { pages: [first, second] } };
+  });
+  await act(async () => fireEvent.click(next));
+  expect(query.fetchNextPage).toHaveBeenCalledOnce();
+  expect(screen.getByText('Page 2')).toBeVisible();
+  expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2);
+  expect(next).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+  expect(screen.getByText('Page 1')).toBeVisible();
+  expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(3);
+  fireEvent.click(next);
+  expect(screen.getByText('Page 2')).toBeVisible();
+  expect(query.fetchNextPage).toHaveBeenCalledOnce();
+  nav.params = 'order=asc&network=preview';
+  rerenderView(v);
+  expect(screen.getByText('Page 1')).toBeVisible();
 });
 
-test('a next page in flight keeps the loaded rows and marks the button busy', () => {
+test('snapshot and duration follow the displayed page across an epoch change', () => {
+  query.pages = [
+    { data: query.rows },
+    { data: query.rows, stakeEpoch: 594, currentEpoch: 595 },
+  ];
+  view();
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  expect(screen.getByText(/epoch 594 stake snapshot/)).toBeVisible();
+  expect(
+    within(screen.getByRole('table')).getByText('24 epochs'),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+  expect(screen.getByText(/epoch 593 stake snapshot/)).toBeVisible();
+  expect(
+    within(screen.getByRole('table')).getByText('23 epochs'),
+  ).toBeVisible();
+});
+
+test('a later response does not jump forward after returning to a cached page', async () => {
+  const first = { data: query.rows.slice(0, 1) };
+  const second = { data: query.rows.slice(1, 2) };
+  const third = { data: query.rows.slice(2) };
+  query.pages = [first, second];
+  const v = view();
+  const next = screen.getByRole('button', { name: 'Next' });
+  fireEvent.click(next);
+  expect(screen.getByText('Page 2')).toBeVisible();
+
+  const pending = Promise.withResolvers<{
+    data: { pages: typeof query.pages };
+  }>();
+  query.fetchNextPage.mockReturnValue(pending.promise);
+  fireEvent.click(next);
+  query.isFetching = true;
+  query.isFetchingNextPage = true;
+  rerenderView(v);
+  fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+  await act(async () => {
+    query.pages = [first, second, third];
+    pending.resolve({ data: { pages: query.pages } });
+  });
+  rerenderView(v);
+  expect(screen.getByText('Page 1')).toBeVisible();
+});
+
+test('a next page in flight keeps the loaded rows and marks pagination busy', () => {
   query.isFetching = true;
   query.isFetchingNextPage = true;
   view();
   expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
+  const pagination = screen.getByRole('navigation', { name: /Pagination/ });
+  expect(pagination).toHaveAttribute('aria-busy', 'true');
   expect(
-    screen.getByRole('button', { name: /Load more|Loading/ }),
-  ).toHaveAttribute('aria-busy', 'true');
+    within(pagination).getByRole('button', { name: 'Next' }),
+  ).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('the column header flips to oldest first and drops any other list state', () => {
@@ -248,7 +330,7 @@ test('loading and true empty are distinct; an unknown count is never announced a
   expect(
     screen.getByText('Nobody delegates to this DRep yet'),
   ).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(screen.queryByRole('navigation', { name: /Pagination/ })).toBeNull();
 });
 
 test('a future epoch never becomes a negative duration', () => {

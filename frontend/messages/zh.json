@@ -208,6 +208,7 @@
     "noNameProvided": "未提供名称",
     "clearSearch": "清除搜索",
     "labelledValue": "{label}：<value></value>",
+    "currentPage": "第 {page, number} 页",
     "pagePosition": "第 {page} 页，共 {pageCount} 页",
     "externalLinkName": "{label}，在{destination}的新标签页中打开",
     "viewExternalAction": "在{destination}查看",
