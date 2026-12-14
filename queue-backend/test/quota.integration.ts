@@ -39,116 +39,43 @@ async function main() {
     await runner.connect();
     await new CardanoRequestBudget1793611800000().up(runner);
     await runner.release();
-    const config = (limit: number, batch = limit) =>
-      new ConfigService({
-        CARDANO_QUOTA_RESET_UTC_HOUR: '0',
-        CARDANO_DAILY_LIMIT: String(limit),
-        CARDANO_BATCH_DAILY_LIMIT: String(batch),
-      });
-    const budget = new RequestBudget(config(7), db),
-      secondClient = new RequestBudget(config(7), db);
-    const admissions = await Promise.allSettled(
-      Array.from({ length: 30 }, (_, i) =>
-        (i % 2 ? budget : secondClient).acquire('race', true),
-      ),
-    );
-    assert.equal(
-      admissions.filter((r) => r.status === 'fulfilled').length,
-      7,
-      'atomic cap across two client instances',
-    );
-    assert.equal(
-      (
-        await db.query(
-          "SELECT used FROM cardano_request_budget WHERE scope='race'",
-        )
-      )[0].used,
-      7,
-    );
-    await assert.rejects(
-      budget.acquire('independent-route', true),
-      ProviderDeferred,
-    );
-    // A rolling cutover must not reset, spend or copy exhausted legacy rows.
+    // The application no longer counts gateway requests: a positive limit is
+    // only an on switch and nothing is written to the legacy ledger.
     const snapshot = () =>
       db.query('SELECT * FROM cardano_request_budget ORDER BY scope');
     const before = await snapshot();
-    const gateway = new RequestBudget(
+    const budget = new RequestBudget(
       new ConfigService({
-        CARDANO_API_URL:
-          'http://koios-gateway-preview-koios-gateway.koios-gateway.svc.cluster.local/api/v0',
-        CARDANO_NETWORK: 'preview',
-        CARDANO_QUOTA_ACCOUNTING: 'gateway-egress',
-        CARDANO_DAILY_LIMIT: '7',
-        CARDANO_BATCH_DAILY_LIMIT: '7',
-        CARDANO_QUOTA_RESET_UTC_HOUR: '0',
+        CARDANO_DAILY_LIMIT: '1',
+        CARDANO_BATCH_DAILY_LIMIT: '1',
       }),
-      db,
     );
-    await gateway.acquire('race', true);
+    await Promise.all(
+      Array.from({ length: 30 }, (_, i) => budget.acquire('race', i % 2 > 0)),
+    );
     assert(
-      (await gateway.failure('race', { response: { status: 402 } })) instanceof
+      (await budget.failure('race', { response: { status: 402 } })) instanceof
         ProviderDeferred,
     );
-    await gateway.acquire('race', false);
+    await budget.acquire('race', true);
     assert.deepEqual(await snapshot(), before);
-    await assert.rejects(secondClient.acquire('race', false), ProviderDeferred);
-
-    await db.query(
-      "DELETE FROM cardano_request_budget WHERE scope='@application'",
-    );
-    await new RequestBudget(config(10, 2), db).acquire('headroom', true);
-    await new RequestBudget(config(10, 2), db).acquire('headroom', true);
     await assert.rejects(
-      new RequestBudget(config(10, 2), db).acquire('headroom', true),
-      ProviderDeferred,
-    );
-    await new RequestBudget(config(10, 2), db).acquire('headroom', false);
-    assert.equal(
-      new Date(
-        (
-          await db.query(
-            "SELECT period_start FROM cardano_request_budget WHERE scope='headroom'",
-          )
-        )[0].period_start,
-      ).getUTCHours(),
-      0,
-      'reset hour is UTC regardless of database session timezone',
-    );
-    const exhausted = await budget.failure('race', {
-      response: { status: 402, headers: { 'retry-after': '172800' } },
-    });
-    assert(exhausted instanceof ProviderDeferred);
-    assert(exhausted.retryAt >= Date.now() + 172799000);
-    await db.query(
-      "UPDATE cardano_request_budget SET period_start='epoch' WHERE scope='race'",
-    );
-    await assert.rejects(
-      budget.acquire('race', true),
-      ProviderDeferred,
-      'cooldown survives a daily reset',
-    );
-    await assert.rejects(
-      new RequestBudget(config(0), db).acquire('unconfigured', true),
+      new RequestBudget(new ConfigService({})).acquire('unconfigured', false),
       ProviderDeferred,
     );
     assert.throws(
-      () =>
-        new RequestBudget(new ConfigService({ CARDANO_DAILY_LIMIT: '-1' }), db),
+      () => new RequestBudget(new ConfigService({ CARDANO_DAILY_LIMIT: '-1' })),
     );
     const scoped = new RequestBudget(
       new ConfigService({ CARDANO_QUOTA_PRIMARY_SCOPE: 'one' }),
-      db,
     );
     assert.equal(scoped.scope(), 'one');
 
     await db.query(
       'CREATE TABLE fixture(id text PRIMARY KEY, value integer NOT NULL)',
     );
-    await db.query(
-      "DELETE FROM cardano_request_budget WHERE scope='@application'",
-    );
-    const one = new RequestBudget(config(1), db);
+    // One gateway request is admitted per simulated day; the rest defer.
+    let allowance = 1;
     let requests = 0,
       writes = 0;
     const job: any = {
@@ -162,7 +89,9 @@ async function main() {
     };
     const fetch = (key: string) =>
       staged(`request:${key}`, async () => {
-        await one.acquire('multi-day', true);
+        if (allowance <= 0)
+          throw new ProviderDeferred('multi-day', 'quota', Date.now() + 1000);
+        allowance--;
         requests++;
         return key;
       });
@@ -192,9 +121,7 @@ async function main() {
         ProviderDeferred,
       );
       assert.equal(requests, day);
-      await db.query(
-        "UPDATE cardano_request_budget SET period_start='epoch',blocked_until='epoch' WHERE scope IN ('multi-day','@application')",
-      );
+      allowance = 1;
       await db.query('UPDATE cardano_sync_run SET next_run_at=NULL');
     }
     const result = await runBatch(db, job, undefined, work);
@@ -322,7 +249,7 @@ async function main() {
     await lock.rollbackTransaction();
     await lock.release();
     console.log(
-      'PASS: atomic admissions, shared cooldown, headroom, fail-closed config, multi-day mid-item resume, coalescing, epoch rollover, multi-day snapshot guard, writer exclusion',
+      'PASS: uncounted admissions, fail-closed config, multi-day mid-item resume, coalescing, epoch rollover, multi-day snapshot guard, writer exclusion',
     );
   } finally {
     await db.destroy();

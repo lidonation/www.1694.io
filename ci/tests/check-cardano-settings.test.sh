@@ -61,9 +61,6 @@ done
 for content in '' 'CARDANO_BATCH_DAILY_LIMIT=' 'CARDANO_BATCH_DAILY_LIMIT=-1' 'CARDANO_BATCH_DAILY_LIMIT=20001'; do
   rejects "batch limit '$content'" "$(backend "$credential" "$origins" "$daily" "$content" "$hour")" "$(queue "$daily" "$content" "$hour")"
 done
-for content in '' 'CARDANO_QUOTA_RESET_UTC_HOUR=' 'CARDANO_QUOTA_RESET_UTC_HOUR=24' 'CARDANO_QUOTA_RESET_UTC_HOUR=midnight'; do
-  rejects "reset hour '$content'" "$(backend "$credential" "$origins" "$daily" "$batch" "$content")" "$(queue "$daily" "$batch" "$content")"
-done
 
 for content in '' 'KOIOS_TREASURY_URL=' 'KOIOS_TREASURY_URL=http://koios.example/api/v1' 'KOIOS_TREASURY_URL=https://user:pass@koios.example' 'KOIOS_TREASURY_URL=https://koios.example/api/v1?x=1' 'KOIOS_TREASURY_URL="https://koios.example"' "$koios
 $koios"; do
@@ -74,12 +71,14 @@ rejects 'queue without quota settings' "$good_backend" 'OTHER=value'
 rejects 'backend without quota settings' "$(backend "$credential" "$origins" '' '' '')" "$good_queue"
 rejects 'queue daily limit differing from backend' "$good_backend" "$(queue 'CARDANO_DAILY_LIMIT=19999' "$batch" "$hour")"
 rejects 'queue batch limit differing from backend' "$good_backend" "$(queue "$daily" 'CARDANO_BATCH_DAILY_LIMIT=1' "$hour")"
-rejects 'queue reset hour differing from backend' "$good_backend" "$(queue "$daily" "$batch" 'CARDANO_QUOTA_RESET_UTC_HOUR=1')"
 
 run "# unrelated setting
 OTHER=value
 $good_backend" "OTHER=value
 $good_queue"
+[ ! -s "$tmp/out" ]
+# The retired reset hour is neither required nor validated.
+run "$(backend "$credential" "$origins" "$daily" "$batch" 'OTHER=value')" "$(queue "$daily" "$batch" 'CARDANO_QUOTA_RESET_UTC_HOUR=midnight')"
 [ ! -s "$tmp/out" ]
 closed=$(queue 'CARDANO_DAILY_LIMIT=0' 'CARDANO_BATCH_DAILY_LIMIT=0' "$hour")
 run "$(backend "$credential" 'AUTH_ALLOWED_ORIGINS=https://www.example' 'CARDANO_DAILY_LIMIT=0' 'CARDANO_BATCH_DAILY_LIMIT=0' "$hour")" "$closed"

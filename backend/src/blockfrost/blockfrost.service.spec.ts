@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
 import { HttpService } from '@nestjs/axios';
-import type { DataSource } from 'typeorm';
 import { HttpException, Logger } from '@nestjs/common';
 import { RequestBudget, ProviderDeferred } from './request-budget';
 import { ConfigService } from '@nestjs/config';
@@ -31,9 +30,7 @@ const settings = {
 function setup(overrides: Record<string, string> = {}) {
   const config = new ConfigService({ ...settings, ...overrides });
   const http = { get: vi.fn(), post: vi.fn() };
-  const classifier = new RequestBudget(config, {
-    query: vi.fn().mockResolvedValue([]),
-  } as any);
+  const classifier = new RequestBudget(config);
   const budget = {
     scope: vi.fn(() => 'shared'),
     acquire: vi.fn(async () => undefined),
@@ -54,21 +51,11 @@ describe('Cardano gateway routing', () => {
     const config = new ConfigService({
       ...settings,
       CARDANO_NETWORK: 'preview',
-      CARDANO_QUOTA_ACCOUNTING: 'gateway-egress',
       CARDANO_DAILY_LIMIT: '1',
       CARDANO_BATCH_DAILY_LIMIT: '1',
-      CARDANO_QUOTA_RESET_UTC_HOUR: '0',
     });
-    // A legacy ledger that cannot admit any more requests must be irrelevant.
-    const db = {
-      transaction: vi
-        .fn()
-        .mockRejectedValue(
-          new ProviderDeferred('shared', 'budget', Date.now() + 60000),
-        ),
-      query: vi.fn(),
-    };
-    const budget = new RequestBudget(config, db as unknown as DataSource);
+    // A limit of 1 is only a kill switch: requests are never counted.
+    const budget = new RequestBudget(config);
     const tip = {
       ...wire({}),
       epoch: 1504,
@@ -98,8 +85,6 @@ describe('Cardano gateway routing', () => {
     });
     await expect(service.readGatewayGovernance('tip')).resolves.toEqual(tip);
     expect(http.get).toHaveBeenCalledTimes(2);
-    expect(db.transaction).not.toHaveBeenCalled();
-    expect(db.query).not.toHaveBeenCalled();
   });
 
   it.each([

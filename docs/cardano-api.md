@@ -51,7 +51,8 @@ Chain data comes only from the Cardano gateway (`CARDANO_API_URL`,
 [remove chain sync](specs/remove-chain-sync.md), R3. Both services refuse to
 start without the gateway pair, and the backend also requires
 `CARDANO_NETWORK` (`preview` or `mainnet`) and an https `KOIOS_TREASURY_URL`.
-For the Preview API/queue quota mode and rollback, see [Cardano quota rollout](blockfrost-quota-rollout.md#current-routing-charge-the-provider-not-the-gateway-request).
+The gateway enforces provider limits; the app only has zero kill switches. See
+[Cardano request limits](blockfrost-quota-rollout.md#current-model-the-private-gateway-owns-provider-limits).
 
 The Helm chart sets `CARDANO_API_URL` and `CARDANO_NETWORK` from
 `cardanoApi.network`. Outside Helm, set them yourself. The clients trim
@@ -74,7 +75,7 @@ rate-limit and authentication failures defer immediately, while transient GET
 failures allow at most two short retries (250/500 ms) before cooldown.
 Transaction POSTs are dispatched once, with no retry; ambiguous transport/5xx
 outcomes require hash reconciliation before resubmission. See
-[quota rollout and verification](blockfrost-quota-rollout.md) for limits.
+[Cardano request limits](blockfrost-quota-rollout.md) for limits.
 
 IPFS is not on-chain data. The API's IPFS service and the queue both read from
 the cluster gateway (`IPFS_GATEWAY_URL`) and send it no Cardano gateway key.
