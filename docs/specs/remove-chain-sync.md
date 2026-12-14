@@ -319,9 +319,9 @@ triggers and indexes:
   `cardano_sync_completion`;
 - CIP-179: `cip179_*`, `note_key_announcements`.
 
-`cardano_request_budget` stays. It is the app's own rate ledger for gateway and
-Koios reads, not chain data, and every request-time read outside Preview
-charges it.
+`cardano_request_budget` stays. It was the app's own rate ledger for gateway
+reads, not chain data. Since application accounting was removed (December 2026)
+nothing reads or writes it; dropping it is a separate follow-up.
 
 The migration's `down` recreates the tables without their data. The release
 notes state that the drop is irreversible.

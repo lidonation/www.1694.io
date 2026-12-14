@@ -4,8 +4,6 @@
 {{- if not (has $network (list "preview" "mainnet")) -}}
 {{- fail "cardanoApi.network must be preview or mainnet. For a legacy --reuse-values release, run a full app deploy with the current values files first." -}}
 {{- end -}}
-- name: CARDANO_QUOTA_ACCOUNTING
-  value: {{ ternary "gateway-egress" "application" (has $network ($api.gatewayEgressNetworks | default list)) | quote }}
 - name: CARDANO_NETWORK
   value: {{ $network | quote }}
 - name: CARDANO_API_URL

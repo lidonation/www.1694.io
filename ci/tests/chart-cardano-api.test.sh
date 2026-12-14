@@ -56,8 +56,10 @@ for network in preview mainnet; do
       echo "$component must run on the chart's $network network" >&2; exit 1
     }
     grep -A1 'name: CARDANO_API_URL$' "$tmp/deployment" | grep -F "http://koios-gateway-$network-koios-gateway.koios-gateway.svc.cluster.local/api/v0" > /dev/null
-    mode=application; if [ "$network" = preview ]; then mode=gateway-egress; fi
-    grep -A1 'name: CARDANO_QUOTA_ACCOUNTING$' "$tmp/deployment" | grep -qF "value: \"$mode\""
+    # The gateway enforces provider limits; the app has no accounting mode.
+    if grep -F 'CARDANO_QUOTA_ACCOUNTING' "$tmp/deployment"; then
+      echo "$component must not select an application quota accounting mode" >&2; exit 1
+    fi
     grep -A5 'name: CARDANO_API_PROJECT_ID$' "$tmp/deployment" > "$tmp/keyref"
     grep -F 'valueFrom:' "$tmp/keyref" > /dev/null
     grep -F 'name: www-1694-backend-secrets' "$tmp/keyref" > /dev/null
@@ -93,11 +95,6 @@ for network in '' invalid 'https://cardanoapis.2lovelaces.com' 'mainnet/api/v0';
     echo "Accepted invalid gateway network: $network" >&2; exit 1
   fi
   grep -F 'cardanoApi.network must be preview or mainnet' "$tmp/out" > /dev/null
-done
-# Removing the opt-in is a rollback, not an unlimited fallback.
-render --set cardanoApi.gatewayEgressNetworks=null > "$tmp/off"
-for component in backend queue; do
-  document "$tmp/off" "deployment.$component.yaml" | grep -A1 'name: CARDANO_QUOTA_ACCOUNTING$' | grep -qF 'value: "application"'
 done
 # Legacy releases upgraded using --reuse-values should fail with actionable guidance.
 if render --set cardanoApi=null > "$tmp/out" 2>&1; then

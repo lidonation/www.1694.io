@@ -1,91 +1,59 @@
-# Cardano quota fix: rollout and verification
+# Cardano request limits: where they are enforced
 
-## Current routing: charge the provider, not the gateway request
+## Current model: the private gateway owns provider limits
 
-The chart selects `CARDANO_QUOTA_ACCOUNTING=gateway-egress` for the Preview
-API and queue. Only the exact private Service URL for `CARDANO_NETWORK` is
-accepted in that mode. Do not select it for a direct provider or a public
-proxy. Mainnet and installations without the setting retain `application`
-accounting, documented below.
+The backend and queue read chain data only through the network's private Koios
+gateway (`CARDANO_API_URL`, pinned by the chart to
+`http://koios-gateway-<network>-koios-gateway.koios-gateway.svc.cluster.local/api/v0`).
+The gateway enforces provider limits immediately before Koios/Blockfrost HTTP
+egress and is monitored on its Grafana dashboard. Only the gateway knows whether
+it answered from db-sync/cache or dispatched upstream, so the application does
+not count, cap or persist gateway requests.
 
-- A gateway dispatch no longer reserves a unit in the app database. Only the
-  gateway knows whether it answered from db-sync/cache, sent a Koios request,
-  or dispatched to Blockfrost. The shared 20,000/day credential allowance is
-  enforced immediately before Koios HTTP egress. Hosted Blockfrost limits are
-  separate. This does not change anonymous treasury reads or IPFS transport.
-- A provider refusal still defers the current operation/job, respecting
-  Retry-After; it does not open an app-wide circuit against unrelated reads.
-  Queue chunk limits, checkpoints, GET retry bounds, single-send submissions,
+- `RequestBudget` (`backend/src/blockfrost/request-budget.ts`, kept identical in
+  `queue-backend/`; parity is tested) only applies the explicit kill switches and
+  classifies gateway failures.
+- A provider refusal defers the current operation/job, respecting Retry-After;
+  it does not open an app-wide circuit against unrelated reads and is not
+  written to the database. 402 defers for at least 24 hours, 429 for at least
+  60 seconds, 401/403/418 for at least one hour, transient failures one minute.
+- Queue chunk limits, checkpoints, GET retry bounds, single-send submissions,
   history concurrency/hourly caps and gateway overload protection remain.
-  Positive app daily/batch limits are not provider allowances in this mode;
-  zero retains its meaning as a stop switch. Do not remove the legacy settings.
-- Before running `app-preview`, verify the meter and both gateway images and
-  check the UTC-day ledger. After rollout, check **both** app images and the
-  effective mode. With the legacy rows exhausted, verify activity, home metrics
-  and DRep results contain data. Compare meter outcomes and ledger deltas for a
-  local read and a known outbound call, accounting for concurrent traffic.
-- Roll back by removing Preview from `cardanoApi.gatewayEgressNetworks` and
-  rolling both app components. The old ledger is untouched: it may immediately
-  refuse requests, and does not include traffic while egress accounting was on.
-  Never reset it to force admission. No database migration or grant is needed.
 
-## Legacy application accounting: root cause and affected workers
+### Kill switches
 
-A 402 was not an HTTP retry loop. Governance caught the failed delegator fetch and
-continued to the next DRep; its transport tried fallback for each failure except 404.
-Stake, proposal, DRep-vote and timeline workers also swallowed provider failures. Some
-jobs reported success after truncated work. DRep detail failures could write null/default
-fields over good data. Both Nest applications had separate uncoordinated clients, and
-transaction POSTs used generic failover (and, in the queue, retries).
-
-Preview evidence collected 2026-11-02 around 06:00 UTC: the latest 20,000 queue log lines
-spanned about 30 minutes and contained 3,333 `402 / 402` primary/fallback failure pairs,
-plus a completed-sync message. Both preview pod specifications selected the internal
-Koios gateway. The cluster role denied both process inspection and Secret reads; **the
-running Nest configuration and upstream account relationship were not verified**. An
-exec shell's environment would not establish what the running ConfigService loaded.
-
-## Required decisions before deployment
-
-Do not enable this by merely accepting the proposed 10,000/day figure; it was **not
-approved**. Set these non-secret values identically for backend and queue in each
-application database's environment:
+Set these non-secret values identically in the backend and queue env files
+(`ci/check-cardano-settings.sh` enforces this before deploy):
 
 | Configuration | Meaning |
 | --- | --- |
-| `CARDANO_DAILY_LIMIT` | Total allowance for all this database's backend + queue requests; default 0 (closed), maximum 80,000. |
-| `CARDANO_BATCH_DAILY_LIMIT` | Background allowance, default 0; must be <= total. Leave interactive headroom. |
-| `CARDANO_QUOTA_RESET_UTC_HOUR` | Explicit verified UTC hour 0–23; required when total > 0. No internal-gateway reset is assumed. |
-| `CARDANO_QUOTA_PRIMARY_SCOPE` | Provider quota group, default `shared`. |
+| `CARDANO_DAILY_LIMIT` | `0` (the default) defers every chain request with reason `configuration`. Any positive value up to 80,000 enables requests; it is **not** counted. |
+| `CARDANO_BATCH_DAILY_LIMIT` | `0` (the default) defers background (batch) requests; must be <= `CARDANO_DAILY_LIMIT`. Positive values are not counted. |
+| `CARDANO_QUOTA_PRIMARY_SCOPE` | Label carried by deferrals (default `shared`). |
 
-All attempts are conservatively charged, including the internal gateway, direct probes,
-failed requests, retries and submissions. Cluster IPFS requests are not provider requests:
-they are not charged, and their failures never defer Cardano requests. Different configured scopes still share
-the application's total/batch allowance. Identical credentials cannot have independent
-scopes. A 402 blocks its scope for at least 24 hours (or longer Retry-After), independent
-of the configured calendar boundary. A 429 honors Retry-After with a 60-second minimum;
-401/403/418 block for at least one hour. Transient GET failures get at most two short
-backoffs before a shared one-minute cooldown; long Retry-After is deferred, not slept.
+`CARDANO_QUOTA_ACCOUNTING` and `CARDANO_QUOTA_RESET_UTC_HOUR` are no longer read
+and can be removed from the env files.
 
-This is **not an organization-wide counter**: production, preview and other applications
-with separate databases must receive disjoint allocations, with safety margin, whose
-sum fits the approximately 80,000/day shared ceiling. Account for already-used requests
-when enabling mid-period. After database restore/failover, reconcile against provider
-usage before re-enabling: restored counters must not be assumed current. Caps cannot be
-raised within an active period by another replica; the lower cap wins. Reset-hour
-mismatches fail closed. Do not edit counters to bypass a denied request.
+## History: application accounting (removed)
 
-An operator should establish, without posting any secrets: the effective Nest-selected
-primary/fallback routes, whether gateway requests consume the hosted account, whether
-project credentials/accounts overlap, the reset rule, existing usage and allocations.
-Startup logs report only `gateway` and `fallbackIndependent` booleans, reflecting the
-configuration actually selected by the Nest client. No credential hashes are logged.
+Until December 2026 the application could also count every gateway call in the
+`cardano_request_budget` table (`CARDANO_QUOTA_ACCOUNTING=application`), with a
+per-day total/batch cap and a shared cooldown row per scope. Preview switched to
+`gateway-egress` first. Mainnet still counted, and on 2026-12-14 it reached
+`CARDANO_DAILY_LIMIT=50000` and refused every chain read ("Cardano request
+deferred: budget") until midnight UTC, although the gateway itself had headroom.
+The switch was then removed and every environment behaves like the former
+`gateway-egress` mode. The `cardano_request_budget` table is left in place,
+unused; dropping it is a separate migration.
+
+The original problem the accounting addressed: a 402 was not an HTTP retry loop.
+Governance caught the failed delegator fetch and continued to the next DRep; its
+transport tried fallback for each failure except 404. Stake, proposal, DRep-vote
+and timeline workers also swallowed provider failures. Some jobs reported success
+after truncated work. DRep detail failures could write null/default fields over
+good data. Those failure-handling fixes remain; only the counting was removed.
 
 ## Mechanics and data safety
-
-Budget reservation commits **before** HTTP dispatch and is never refunded, even on a
-timeout. Missing storage/configuration fails closed. PostgreSQL row locks serialize
-admission across both applications and all replicas using that database.
 
 BullMQ retains the same job on intentional deferral; normal failed-attempt limits are
 not consumed. PostgreSQL stores unfinished runs, pinned target lists, successful GET
@@ -100,8 +68,8 @@ and commit together at intentional deferral. Chunks allow at most 50 new physica
 attempts, or yield after 30 seconds when checked at the next dispatch (at least one
 attempt may progress per chunk). These limits exclude cached replay and free external
 metadata gateways; network calls remain bounded by timeouts. Unexpected failures roll
-back the current chunk; earlier committed chunks remain. Paid attempts from a rolled-back
-chunk stay charged and may need repeating later. Completed runs purge response staging.
+back the current chunk; earlier committed chunks remain. Requests from a rolled-back
+chunk may need repeating later. Completed runs purge response staging.
 
 Delegator deletion requires a complete successful fetch within a same-day run. Across
 UTC days, reconciliation is **upsert-only**, with no synthetic undelegation events for
@@ -117,29 +85,6 @@ or fallback. A transport/5xx result returns `SUBMISSION_OUTCOME_UNKNOWN`; reconc
 deterministic transaction hash before a human/client retries it. No live transaction was
 submitted during verification.
 
-## Human rollout checklist
-
-- [ ] Verify account/reset relationship and approve disjoint allocations/headroom.
-- [ ] Configure the non-secret limits/reset in both backend and queue; keep shared scopes.
-- [ ] Review/merge the MR through normal protections; no merge or deployment was performed.
-- [ ] Run `app-preview` manually only when ready. Ensure the new backend migration
-      `1793611800000-CardanoRequestBudget` completes before new queue processing.
-- [ ] Ensure old queue/backend replicas that bypass accounting are drained/replaced before
-      trusting counts. Do not leave a mixed old/new worker fleet processing the same queue.
-- [ ] In isolated preview, use a deliberately tiny allocation to observe `deferred`,
-      `reason`, `nextRunAt`, an unfinished run and unchanged failed-attempt count. Verify
-      a later resume completes without duplicate logical rows or null overwrites.
-- [ ] Confirm a 402 stops the request stream rather than producing one failure per DRep;
-      confirm a simultaneous manual trigger does not repeatedly probe the exhausted scope.
-- [ ] Check frontend/API reads still have reserved capacity and source epoch is fresh.
-- [ ] Only after preview verification, explicitly authorize the manual `app-production`
-      job and perform the same smoke checks there. No production schedules need changing.
-
-Rollback must not restart old unmetered workers into an exhausted provider. Leave the
-additive tables in place; stop/drain processing with explicit operator authorization
-before reverting images. Dropping budget state discards accounting and is not a safe
-quota reset.
-
 ## Local verification commands
 
 ```sh
@@ -152,5 +97,4 @@ quota reset.
 
 Integration tests create/drop only a uniquely named schema and uniquely named BullMQ
 queue in those dedicated test services. No real provider HTTP requests or transactions
-are required. CI status is not inferred from local results. Type-aware ESLint is run for
-changed packages; legacy `any`/async style warnings remain, with no lint errors.
+are required.
