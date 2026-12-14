@@ -1,9 +1,11 @@
 import { type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 import { blake2bHex } from 'blakejs';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { GovernanceSessionService } from '../auth/governance-session.service';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { MetadataFetcher } from '../drep/metadata-fetcher';
@@ -60,6 +62,7 @@ const readGatewayGovernance =
 const getEpoch = vi.fn();
 const fetch = vi.fn();
 const query = vi.fn<(sql: string, params: unknown[]) => Promise<unknown>>();
+const roles = vi.fn<() => Promise<{ role: string; credential: string }[]>>();
 let app: INestApplication;
 const api = () => request(app.getHttpServer() as Parameters<typeof request>[0]);
 
@@ -82,6 +85,7 @@ beforeEach(async () => {
       },
       { provide: MetadataFetcher, useValue: { fetch } },
       { provide: DataSource, useValue: { query } },
+      { provide: GovernanceSessionService, useValue: { roles } },
     ],
   }).compile();
   app = module.createNestApplication({ logger: false });
@@ -552,4 +556,110 @@ test('rejects invalid input and malformed pages; returns 404 for a missing surve
     freshness: 'current',
   });
   await api().get('/surveys').expect(503);
+});
+
+test('estimates every row close from one epoch read, and lists without it when that read fails', async () => {
+  const later = { ...definition, survey_index: 1, end_epoch: 3 };
+  const unset = { ...definition, survey_index: 2, end_epoch: null };
+  readGatewayGovernance.mockResolvedValue(envelope([definition, later, unset]));
+  const res = await api().get('/surveys').expect(200);
+  // Epoch 5 runs 1000–2000: epoch 7 ends at 4000, epoch 3 ended at 1000.
+  expect(
+    (res.body as { data: { closes_at: unknown }[] }).data.map(
+      (row) => row.closes_at,
+    ),
+  ).toEqual([4000, 0, null]);
+  expect(getEpoch).toHaveBeenCalledExactlyOnceWith('latest');
+  getEpoch.mockRejectedValue(new Error('down'));
+  expect((await api().get('/surveys').expect(200)).body).toMatchObject({
+    data: [{ closes_at: null }, { closes_at: null }, { closes_at: null }],
+  });
+});
+
+test('the Voting Center source reads only the platform key and never another owner', async () => {
+  readGatewayGovernance.mockResolvedValue(envelope([definition]));
+  await api().get('/surveys?source=voting-center').expect(200);
+  expect(readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+    'surveys',
+    expect.objectContaining({ owner: [owner] }) as unknown,
+  );
+  readGatewayGovernance.mockClear();
+  expect(
+    (
+      await api()
+        .get(`/surveys?source=voting-center&owner=${other}`)
+        .expect(200)
+    ).body,
+  ).toMatchObject({ data: [], next_cursor: null });
+  expect(readGatewayGovernance).not.toHaveBeenCalled();
+  await api().get('/surveys?source=govtool').expect(400);
+});
+
+test('Created by me sends every verified role key, and reads nothing without one', async () => {
+  const drepKey = 'd'.repeat(56);
+  const stakeKey = 'e'.repeat(56);
+  const drep = C.DRep.new_key_hash(C.Ed25519KeyHash.from_hex(drepKey));
+  const stake = C.RewardAddress.new(
+    0,
+    C.Credential.from_keyhash(C.Ed25519KeyHash.from_hex(stakeKey)),
+  )
+    .to_address()
+    .to_bech32();
+  roles.mockResolvedValue([
+    { role: 'drep', credential: drep.to_bech32(false) },
+    { role: 'stakeholder', credential: stake },
+    { role: 'delegator', credential: stake },
+  ]);
+  readGatewayGovernance.mockResolvedValue(envelope([definition]));
+  // A forged owner in the query never widens the session's keys.
+  await api().get(`/surveys?mine=true&owner=${other}`).expect(200);
+  expect(readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+    'surveys',
+    expect.objectContaining({ owner: [drepKey, stakeKey] }) as unknown,
+  );
+  readGatewayGovernance.mockClear();
+  roles.mockResolvedValue([]);
+  expect(
+    (await api().get('/surveys?mine=true').expect(200)).body,
+  ).toMatchObject({ data: [], next_cursor: null });
+  expect(readGatewayGovernance).not.toHaveBeenCalled();
+  await api().get('/surveys?mine=false').expect(400);
+});
+
+test('linked to an action reads every page and keeps only validly linked surveys', async () => {
+  const link = (valid: boolean) => [{ tx_hash: tx, index: 0, valid }];
+  readGatewayGovernance
+    .mockResolvedValueOnce(
+      envelope(
+        [
+          { ...definition, linked_actions: link(true) },
+          { ...definition, survey_index: 1, linked_actions: link(false) },
+        ],
+        'p2',
+      ),
+    )
+    .mockResolvedValueOnce(
+      envelope([{ ...definition, survey_index: 2, linked_actions: [] }]),
+    );
+  const res = await api().get('/surveys?linked=true&status=open').expect(200);
+  expect(res.body).toMatchObject({
+    data: [{ survey_index: 0 }],
+    next_cursor: null,
+    freshness: 'current',
+  });
+  expect((res.body as { data: unknown[] }).data).toHaveLength(1);
+  expect(readGatewayGovernance).toHaveBeenLastCalledWith('surveys', {
+    status: 'open',
+    order: 'closing',
+    limit: 100,
+    after: 'p2',
+  });
+  await api().get('/surveys?linked=true&after=p2').expect(400);
+  readGatewayGovernance.mockReset();
+  let page = 0;
+  readGatewayGovernance.mockImplementation(() =>
+    envelope([definition], `p${++page}`),
+  );
+  await api().get('/surveys?linked=true').expect(503);
+  expect(readGatewayGovernance).toHaveBeenCalledTimes(10);
 });

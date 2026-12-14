@@ -1,4 +1,8 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { bech32 } from 'bech32';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
@@ -6,7 +10,11 @@ import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { gatewayDrepNames } from '../drep/gateway-drep-names';
 import { committeeReadNetwork } from '../governance/committee-epoch';
 import { ActionSurveysService } from './action-surveys.service';
-import { GatewaySurveys, type GatewaySurvey } from './gateway-surveys';
+import {
+  GatewaySurveys,
+  type GatewayListQuery,
+  type GatewaySurvey,
+} from './gateway-surveys';
 import {
   count,
   credentialHash,
@@ -22,6 +30,8 @@ const failedPresentationTtlMs = 5_000;
 const maxFailedPresentations = 256;
 const maxPresentationFetches = 8;
 const maxWeightedTallies = 2;
+/** A linked-only list reads every matching survey; this bounds that walk. */
+const maxLinkedPages = 10;
 const unavailablePresentation = {
   status: 'unavailable',
   document: null,
@@ -51,13 +61,80 @@ export class SurveysReadService {
     private readonly db: DataSource,
   ) {}
 
-  async list(query: SurveyListQuery) {
-    const page = await this.surveys.list(query);
-    const { owner } = this.actionSurveys.source();
+  /**
+   * One page of the list. `mine` is every key of the browser's verified roles;
+   * the source and linked filters, which the gateway lacks, are resolved here.
+   */
+  async list(
+    { source, linked, mine: _mine, ...query }: SurveyListQuery,
+    mine?: readonly string[],
+  ) {
+    const { owner: platform } = this.actionSurveys.source();
+    let owners: string[] | undefined = mine
+      ? [...mine]
+      : query.owner === undefined
+        ? undefined
+        : [query.owner].flat();
+    if (source === 'voting-center')
+      owners = (owners ?? [platform]).filter(
+        (owner): owner is string => owner !== null && owner === platform,
+      );
+    if (owners?.length === 0)
+      return {
+        data: [],
+        next_cursor: null,
+        slot: null,
+        epoch: null,
+        freshness: null,
+      };
+    const filters = { ...query, ...(owners && { owner: owners }) };
+    const [page, closesAt] = await Promise.all([
+      linked ? this.linkedPage(filters) : this.surveys.list(filters),
+      this.closeClock(),
+    ]);
     return {
       ...page,
-      data: page.data.map((survey) => this.classify(survey, owner)),
+      data: page.data.map((survey) => ({
+        ...this.classify(survey, platform),
+        closes_at: closesAt(survey.end_epoch),
+      })),
     };
+  }
+
+  /** Every matching survey with a valid action link, as one page. */
+  private async linkedPage({ after, ...query }: GatewayListQuery) {
+    if (after)
+      throw new BadRequestException('Survey cursor is invalid for this read');
+    const { rows, slot, epoch, current } = await this.surveys.listAll(
+      query,
+      maxLinkedPages,
+    );
+    return {
+      data: rows.filter((survey) => survey.linked_actions.some((l) => l.valid)),
+      next_cursor: null,
+      slot,
+      epoch,
+      freshness: current ? ('current' as const) : ('stale' as const),
+    };
+  }
+
+  /**
+   * Unix seconds at the end of an epoch, from one read of the current epoch
+   * and its length. A failed read leaves every row without an estimate
+   * instead of failing the list.
+   */
+  private async closeClock(): Promise<(end: number | null) => number | null> {
+    try {
+      const now = epochWindow.parse(await this.chain.getEpoch('latest'));
+      const duration = now.end_time - now.start_time;
+      if (duration <= 0) return () => null;
+      return (end) =>
+        end === null
+          ? null
+          : Math.max(0, now.start_time + (end + 1 - now.epoch) * duration);
+    } catch {
+      return () => null;
+    }
   }
 
   async detail(tx: string, index: number) {
