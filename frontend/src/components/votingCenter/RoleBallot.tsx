@@ -131,6 +131,7 @@ export function RoleBallot({
   const role = session.role as BallotRole;
   const [readView, setReadView] = useState(true);
   const canRead = (role === 'spo' || role === 'committee') && !actionRef;
+  const editing = !canRead || !readView;
   const ballot = useBallot(session.credential, role);
   const votes = ballot.entries.filter((entry) => entry.inBallot);
   const input = roleBallotInput(session.credential, ballot.entries);
@@ -140,8 +141,7 @@ export function RoleBallot({
     reopened: boolean;
   }>();
   const batchId = selection?.id;
-  // Re-attaches when the signing view hands the page back to the ballot column.
-  const column = useStickyAside(!actionRef && !batchId);
+  const column = useStickyAside(editing && !actionRef && !batchId);
   const lock = useSigningLock(
     batchId ? `1694:role-sign:${batchId}` : undefined,
   );
@@ -195,7 +195,7 @@ export function RoleBallot({
     queryKey: [...queryKey, 'queue'],
     queryFn: async () =>
       (await axios.get<{ actions: Item[] }>(`${base}/queue`)).data.actions,
-    enabled: !canRead || !readView,
+    enabled: editing,
     retry: false,
   });
   const eligibility = useQuery({
@@ -217,7 +217,7 @@ export function RoleBallot({
       return { ...result, fee };
     },
     enabled:
-      (!canRead || !readView) &&
+      editing &&
       !(mode === 'self-pay' && !wallet) &&
       !ballot.isError &&
       !ballot.isPending &&
@@ -250,7 +250,7 @@ export function RoleBallot({
   });
   const recovery = useQuery({
     queryKey: [...queryKey, 'recoverable-batches'],
-    enabled: role !== 'drep' && !batchId && (!canRead || !readView),
+    enabled: role !== 'drep' && !batchId && editing,
     queryFn: async ({ signal }) => {
       const { data } = await axios.get(`${base}/batches`, { signal });
       return recoverableBatches.parse(data).batches;
@@ -272,7 +272,7 @@ export function RoleBallot({
   });
   useEffect(() => {
     const element = dock.current;
-    if (!element || !votes.length || batchId) return;
+    if (!editing || !element || !votes.length || batchId) return;
     const page = element.closest<HTMLElement>('[data-ballot-page]');
     const measure = () =>
       page?.style.setProperty(
@@ -286,7 +286,7 @@ export function RoleBallot({
       observer.disconnect();
       page?.style.removeProperty('--ballot-dock-height');
     };
-  }, [votes.length, batchId]);
+  }, [editing, votes.length, batchId]);
   const actions: SigningActions = {
     connectPaymentWallet,
     signPayment: wallet
@@ -654,7 +654,7 @@ export function RoleBallot({
       ) : (
         <Button
           variant="secondary"
-          disabled={changing}
+          disabled={changing || connecting}
           onClick={() => setReadView(true)}
         >
           {t('read.view')}
@@ -662,7 +662,7 @@ export function RoleBallot({
       )}
     </div>
   );
-  if (canRead && readView) {
+  if (!editing) {
     return (
       <section className="base_container py-space-6 grid gap-4">
         <VotingCenterCrumbs />

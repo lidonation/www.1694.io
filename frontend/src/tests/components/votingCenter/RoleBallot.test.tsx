@@ -84,6 +84,21 @@ beforeEach(() => {
   });
   api.post.mockImplementation(async () => ({ data: { groups: [group()] } }));
 });
+test.each(['spo', 'committee'] as const)(
+  'restores the %s ballot layout after returning from read view',
+  async (role) => {
+    const { container } = show(undefined, role);
+    expect(await screen.findByText('Transaction 1 of 1')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
+    expect(container.querySelector('[data-ballot-page]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+    const page = container.querySelector<HTMLElement>('[data-ballot-page]');
+    const column = screen.getByRole('complementary');
+    expect(page?.style.getPropertyValue('--ballot-dock-height')).toBe('0px');
+    expect(column.style.getPropertyValue('--sticky-aside-top')).toBe('24px');
+  },
+);
+
 test('loads the role-scoped ballot after remount and shows server transaction bytes and survey destination', async () => {
   const page = show();
   expect(await screen.findByText('Transaction 1 of 1')).toBeInTheDocument();
