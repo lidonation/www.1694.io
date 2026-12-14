@@ -9,11 +9,9 @@ import {
   type SurveyVoterRole,
 } from '../action-surveys/action-surveys.contract';
 import {
-  anchor,
-  bytes,
-  CIP179_LABEL,
-  int,
-  list,
+  encodeCip179Metadata,
+  responsePayload,
+  type Cip179Response,
 } from '../action-surveys/cip179-metadata';
 
 export const PUBLIC_SIGNAL_NOTE_LIMIT = 5_000;
@@ -62,21 +60,7 @@ export function publicSignalNoteAnchor(
 function uint(value: number, max = 0x7fff_ffff) {
   if (!Number.isInteger(value) || value < 0 || value > max)
     throw new RangeError('Invalid CIP-179 response integer');
-  return int(value);
-}
-
-function hexBytes(hex: string, length: number) {
-  if (hex.length !== length * 2 || !/^[0-9a-f]+$/.test(hex))
-    throw new TypeError('Invalid CIP-179 response hash');
-  return bytes(hex);
-}
-
-function contentAnchor({ uri, hash }: NoteAnchor) {
-  if (!IPFS_ANCHOR_URI.test(uri))
-    throw new TypeError('Invalid public note URI');
-  if (!/^[0-9a-f]{64}$/.test(hash))
-    throw new TypeError('Invalid public note hash');
-  return anchor(uri, hash);
+  return value;
 }
 
 /** CIP-179 v5, label 17. The fee builder must also require this stake key. */
@@ -97,27 +81,31 @@ export function cip179ResponseMetadata(
   const seen = new Set<string>();
   if ('scriptHash' in voter && role !== DREP && role !== COMMITTEE_MEMBER)
     throw new TypeError('Script responses require the DRep or committee role');
-  const credential =
+  const credential: Cip179Response['credential'] =
     'scriptHash' in voter
-      ? list(uint(1), hexBytes(voter.scriptHash.to_hex(), 28))
-      : list(uint(0), hexBytes(voter.to_hex(), 28));
-  const responses = signals.map(({ txHash, index, question, option, note }) => {
-    const ref = `${txHash}#${index}`;
-    if (seen.has(ref)) throw new TypeError('Duplicate survey reference');
-    seen.add(ref);
-    const fields = C.MetadataMap.new();
-    fields.insert_i32(0, uint(5));
-    fields.insert_i32(1, list(hexBytes(txHash, 32), uint(index, 65535)));
-    fields.insert_i32(2, uint(role));
-    fields.insert_i32(3, credential);
-    fields.insert_i32(
-      4,
-      list(list(uint(1), uint(question), uint(option, CHOICES.length - 1))),
-    );
-    if (note) fields.insert_i32(5, contentAnchor(note));
-    return C.TransactionMetadatum.new_map(fields);
-  });
-  const metadata = C.GeneralTransactionMetadata.new();
-  metadata.insert(CIP179_LABEL, list(uint(1), list(...responses)));
-  return metadata;
+      ? [1, voter.scriptHash.to_hex()]
+      : [0, voter.to_hex()];
+  const responses = signals.map(
+    ({ txHash, index, question, option, note }): Cip179Response => {
+      const ref = `${txHash}#${index}`;
+      if (seen.has(ref)) throw new TypeError('Duplicate survey reference');
+      seen.add(ref);
+      if (note && !IPFS_ANCHOR_URI.test(note.uri))
+        throw new TypeError('Invalid public note URI');
+      return {
+        survey: [txHash, index],
+        role: uint(role),
+        credential,
+        answers: [
+          {
+            type: 1,
+            question: uint(question),
+            option: uint(option, CHOICES.length - 1),
+          },
+        ],
+        rationale: note,
+      };
+    },
+  );
+  return encodeCip179Metadata(responsePayload(responses));
 }
