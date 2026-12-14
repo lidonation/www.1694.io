@@ -151,6 +151,19 @@ describe('metadata URL policy', () => {
       'https://gateway.example/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3b42cbx7ae7xxt7fdq4z4fdbu/m',
     ]);
   });
+  it.each(['https://gateway.example', 'https://gateway.example/'])(
+    'reads ipfs URLs under /ipfs of a gateway root (%s)',
+    async (gateway) => {
+      await new MetadataFetcher(
+        new ConfigService({ IPFS_GATEWAY_URL: gateway }),
+      ).fetch(
+        'ipfs://bafkreifnwj6zpu3ixa4siz2lndqybyc5wnnt3jkwyutci4e2tmbnj3xrdm',
+      );
+      expect(targets).toEqual([
+        'https://gateway.example/ipfs/bafkreifnwj6zpu3ixa4siz2lndqybyc5wnnt3jkwyutci4e2tmbnj3xrdm',
+      ]);
+    },
+  );
   it.each([404, 500])('reports HTTP %s as unreachable', async (status) => {
     responses.push({ status });
     await expect(
