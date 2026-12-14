@@ -8,15 +8,18 @@ import { ActionSurveysController } from './action-surveys.controller';
 import { ActionSurveysService } from './action-surveys.service';
 import { GatewaySurveys } from './gateway-surveys';
 import { SurveyPublisher } from './survey-publisher';
+import { SurveysReadController } from './surveys-read.controller';
+import { SurveysReadService } from './surveys-read.service';
 
 @Module({
   imports: [AuthModule, BlockfrostModule, GatewayActionsModule, IpfsModule],
-  controllers: [ActionSurveysController],
+  controllers: [ActionSurveysController, SurveysReadController],
   providers: [
     ActionSurveysService,
     GatewaySurveys,
     MetadataFetcher,
     SurveyPublisher,
+    SurveysReadService,
   ],
   exports: [ActionSurveysService, GatewaySurveys],
 })

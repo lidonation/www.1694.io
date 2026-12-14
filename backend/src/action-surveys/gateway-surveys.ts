@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  NotFoundException,
   Injectable,
   Logger,
   ServiceUnavailableException,
@@ -12,7 +14,17 @@ import { canonicalActionId } from '../governance/action-id';
 import { mapBounded } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 
-const PAGE = 100;
+import {
+  SURVEY_PAGE_SIZE as PAGE,
+  SURVEY_VERSION,
+  count,
+  surveyCursor,
+  surveyStatus,
+  type SurveyListQuery,
+  type SurveyPageQuery,
+  type SurveyResponsesQuery,
+  type SurveyPresentation,
+} from './surveys-read.contract';
 
 /** Matches the Voting Center's tip cache: one owner listing serves every read for this long. */
 const OWNED_TTL_MS = 30_000;
@@ -20,7 +32,6 @@ const OWNED_TTL_MS = 30_000;
 const CONTENT_CACHE_BYTES = 8 * 1024 * 1024;
 const hash = (digits: number) =>
   z.string().regex(new RegExp(`^[0-9a-f]{${digits}}$`));
-const count = z.number().int().nonnegative();
 const anchorSchema = z.object({ url: z.string().min(1), hash: hash(64) });
 
 export const gatewaySurvey = z.object({
@@ -30,6 +41,29 @@ export const gatewaySurvey = z.object({
   spec_version: z.number().int().nullable(),
   owner: z.object({ kind: z.number().int(), hash: z.string() }).nullable(),
   title: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  owner_proven: z.boolean().optional(),
+  invalid_reason: z.string().nullable().optional(),
+  final: z.boolean().optional(),
+  epoch: count.optional(),
+  status: surveyStatus.optional(),
+  question_count: count.optional(),
+  question_types: z.array(count).optional(),
+  answers_received: count.optional(),
+  answers_counted: count.optional(),
+  drand_chain_hash: hash(64).nullable().optional(),
+  drand_round: count.nullable().optional(),
+  padding_size: count.nullable().optional(),
+  reveal_status: z
+    .enum([
+      'waiting',
+      'opening',
+      'opened',
+      'drand_unavailable',
+      'unsupported_chain',
+    ])
+    .nullable()
+    .optional(),
   eligible_roles: z.array(z.number().int()).nullable(),
   end_epoch: count.nullable(),
   submission_mode: z.number().int().nullable(),
@@ -47,14 +81,33 @@ const question = z.object({
   required: z.boolean(),
   options: z.array(z.string()).nullable(),
   option_count: count.nullable(),
+  prompt: z.string().nullable().optional(),
+  spec: z.record(z.string(), z.unknown()).optional(),
 });
+const payloadHex = z.string().regex(/^(?:[0-9a-f]{2})*$/);
+const definitionHex = payloadHex.min(2);
 const surveyDetail = gatewaySurvey.extend({
+  payload_cbor: definitionHex.optional(),
   questions: z
     .array(question)
     .nullable()
     .transform((questions) => questions ?? []),
 });
+const wireInteger = z.union([z.number().int(), z.string().regex(/^-?\d+$/)]);
 const response = z.object({
+  tx_hash: hash(64).optional(),
+  epoch: count.optional(),
+  spec_version: count.optional(),
+  role: count.nullable().optional(),
+  exclusion_reason: z.string().nullable().optional(),
+  is_latest: z.boolean().optional(),
+  phase: z.string().optional(),
+  sealed_answers: payloadHex.nullable().optional(),
+  rationale: anchorSchema.nullable().optional(),
+  proof: z.unknown().optional(),
+  vote_actions: z.array(z.string()).optional(),
+  role_held: z.boolean().nullable().optional(),
+  role_held_end_epoch: z.boolean().nullable().optional(),
   slot: count,
   tx_index: count,
   response_index: count,
@@ -64,6 +117,11 @@ const response = z.object({
         tag: z.number().int(),
         question: z.number().int(),
         option: z.number().int().optional(),
+        options: z.array(z.number().int()).optional(),
+        ranking: z.array(z.number().int()).optional(),
+        points: z.array(z.tuple([z.number().int(), wireInteger])).optional(),
+        ratings: z.array(z.tuple([z.number().int(), wireInteger])).optional(),
+        value: z.unknown().optional(),
       }),
     )
     .nullable(),
@@ -74,6 +132,52 @@ const response = z.object({
   /** Present on reads across surveys; a per-survey read omits it. */
   survey: z.object({ tx_hash: hash(64), index: count }).optional(),
 });
+
+const position = z.object({
+  tx_hash: hash(64),
+  slot: count,
+  tx_index: count,
+  epoch: count,
+});
+const cancellation = position.extend({
+  cancel_index: count,
+  spec_version: count,
+  survey: z.object({ tx_hash: hash(64), index: count }).nullable(),
+  owner_proven: z.boolean(),
+  valid: z.boolean(),
+  invalid_reason: z.string().nullable(),
+});
+const unreadable = position.extend({
+  payload_tag: z.number().int().nullable(),
+  status: z.literal('malformed'),
+  reason: z.string(),
+  cbor: payloadHex,
+});
+const tally = z.object({
+  phase: z.enum(['sealed', 'provisional', 'final']),
+  answers_received: count,
+  answers_counted: count,
+  replaced: count,
+  exclusion_counts: z.record(z.string(), count),
+  roles: z.array(
+    z.object({
+      role: count,
+      answered: count,
+      sealed_answers_received: count,
+      questions: z.array(
+        z.object({
+          question_index: count,
+          type_tag: count,
+          answered: count,
+          abstain: count,
+          figures: z.record(z.string(), z.unknown()),
+        }),
+      ),
+    }),
+  ),
+});
+
+type Query = Parameters<BlockfrostService['readGatewayGovernance']>[1];
 
 export type GatewaySurvey = z.infer<typeof gatewaySurvey>;
 export type SurveyDetail = z.infer<typeof surveyDetail>;
@@ -177,6 +281,115 @@ export class GatewaySurveys {
     );
   }
 
+  list({ action, ...query }: SurveyListQuery) {
+    return this.page(
+      'surveys',
+      { ...query, ...(action && { action: canonicalActionId(action) }) },
+      gatewaySurvey,
+    );
+  }
+
+  async detail(tx: string, index: number) {
+    const route = `surveys/${tx}/${index}`;
+    const item = await this.read(
+      route,
+      {},
+      z.record(z.string(), z.unknown()),
+      true,
+    );
+    const base = gatewaySurvey.safeParse(item.data);
+    if (
+      !base.success ||
+      base.data.tx_hash !== tx ||
+      base.data.survey_index !== index
+    )
+      throw this.unavailable(new GatewayGovernanceUnavailable(route, 200));
+    if (base.data.spec_version !== SURVEY_VERSION) {
+      const cbor = definitionHex.safeParse(item.data.payload_cbor);
+      if (!cbor.success)
+        throw this.unavailable(new GatewayGovernanceUnavailable(route, 200));
+      return {
+        ...item,
+        data: {
+          ...base.data,
+          raw_payload: { payload_cbor: cbor.data },
+          questions: [],
+        },
+      };
+    }
+    const parsed = surveyDetail.safeParse(item.data);
+    if (!parsed.success)
+      throw this.unavailable(new GatewayGovernanceUnavailable(route, 200));
+    return { ...item, data: parsed.data };
+  }
+
+  responsePage(tx: string, index: number, query: SurveyResponsesQuery) {
+    return this.page(`surveys/${tx}/${index}/responses`, query, response, true);
+  }
+
+  tally(tx: string, index: number) {
+    return this.read(`surveys/${tx}/${index}/tally`, {}, tally);
+  }
+
+  cancellations(tx: string, index: number, query: SurveyPageQuery) {
+    return this.page(
+      'surveys/cancellations',
+      { ...query, survey_tx_hash: tx, survey_index: index },
+      cancellation,
+    );
+  }
+
+  unreadable(query: SurveyPageQuery) {
+    return this.page('surveys/malformed', query, unreadable);
+  }
+
+  private async page<T>(
+    route: string,
+    query: NonNullable<Query>,
+    row: z.ZodType<T>,
+    itemNotFound = false,
+  ) {
+    const answer = await this.read(
+      route,
+      { ...query, limit: PAGE },
+      z.array(row).max(PAGE),
+      itemNotFound,
+    );
+    const next = surveyCursor.nullable().safeParse(answer.next_cursor);
+    if (!next.success || (next.data !== null && next.data === query.after))
+      throw this.unavailable(new GatewayGovernanceUnavailable(route, 200));
+    return { ...answer, next_cursor: next.data };
+  }
+
+  private async read<T>(
+    route: string,
+    query: NonNullable<Query>,
+    schema: z.ZodType<T>,
+    itemNotFound = false,
+  ) {
+    try {
+      const { data, slot, epoch, freshness, next_cursor } =
+        await this.chain.readGatewayGovernance<unknown>(route, query);
+      const parsed = schema.safeParse(data);
+      if (!parsed.success) throw new GatewayGovernanceUnavailable(route, 200);
+      return { data: parsed.data, slot, epoch, freshness, next_cursor };
+    } catch (error) {
+      if (
+        itemNotFound &&
+        error instanceof GatewayGovernanceUnavailable &&
+        error.status === 404
+      )
+        throw new NotFoundException('Survey not found');
+      if (
+        query.after &&
+        error instanceof GatewayGovernanceUnavailable &&
+        error.status === 400
+      )
+        throw new BadRequestException('Survey cursor is invalid for this read');
+      throw this.unavailable(error);
+    }
+  }
+
   responses(kind: 0 | 1, credential: string, role: number) {
     return this.walk(
       'surveys/responses',
@@ -204,23 +417,28 @@ export class GatewaySurveys {
    * anchored bytes. A checked document is kept by its hash; a miss is retried.
    */
   async contentDocument(anchor: ContentAnchor): Promise<unknown> {
+    return (await this.presentation(anchor)).document;
+  }
+
+  async presentation(anchor: ContentAnchor): Promise<SurveyPresentation> {
     const kept = this.documents.get(anchor.hash);
-    if (kept) return kept.value;
+    if (kept) return { status: 'verified', document: kept.value };
     let bytes: Buffer;
     try {
       bytes = await this.fetcher.fetch(anchor.url);
     } catch {
-      return null;
+      return { status: 'unavailable', document: null };
     }
-    if (blake2bHex(bytes, undefined, 32) !== anchor.hash) return null;
+    if (blake2bHex(bytes, undefined, 32) !== anchor.hash)
+      return { status: 'mismatch', document: null };
     let value: unknown;
     try {
       value = JSON.parse(bytes.toString('utf8')) as unknown;
     } catch {
-      return null;
+      return { status: 'unavailable', document: null };
     }
     this.keep(anchor.hash, value, bytes.length);
-    return value;
+    return { status: 'verified', document: value };
   }
 
   private keep(hash: string, value: unknown, size: number) {

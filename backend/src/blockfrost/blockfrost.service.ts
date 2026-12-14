@@ -162,15 +162,18 @@ export class BlockfrostService {
    */
   async readGatewayGovernance<T>(
     route: string,
-    query: Record<string, string | number> = {},
+    query: Record<string, string | number | readonly string[] | undefined> = {},
     signal?: AbortSignal,
   ): Promise<GatewayGovernanceEnvelope<T>> {
     if (!/^[a-z0-9-]+(?:\/[A-Za-z0-9_-]+)*$/.test(route))
       throw new GatewayGovernanceUnavailable(route, null);
     const endpoint = `/api/v2/governance/${route}`;
     const url = new URL(endpoint, this.primaryConfig.url);
-    for (const [key, value] of Object.entries(query))
-      url.searchParams.set(key, String(value));
+    for (const [key, value] of Object.entries(query)) {
+      if (typeof value === 'string' || typeof value === 'number')
+        url.searchParams.set(key, String(value));
+      else for (const item of value ?? []) url.searchParams.append(key, item);
+    }
     signal?.throwIfAborted();
     await this.budget.acquire(this.budget.scope(), false);
     signal?.throwIfAborted();

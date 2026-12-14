@@ -1,0 +1,381 @@
+import { type INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { blake2bHex } from 'blakejs';
+import request from 'supertest';
+import { DataSource } from 'typeorm';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
+import { MetadataFetcher } from '../drep/metadata-fetcher';
+import { ActionSurveysService } from './action-surveys.service';
+import { GatewaySurveys } from './gateway-surveys';
+import { SurveysReadController } from './surveys-read.controller';
+import { SurveysReadService } from './surveys-read.service';
+
+const tx = 'a'.repeat(64);
+const owner = 'b'.repeat(56);
+const other = 'c'.repeat(56);
+const url = `/surveys/${tx}/0`;
+const envelope = (data: unknown, next_cursor: string | null = null) => ({
+  data,
+  next_cursor,
+  epoch: 5,
+  slot: 500,
+  freshness: 'current',
+});
+const definition = {
+  tx_hash: tx,
+  survey_index: 0,
+  slot: 400,
+  epoch: 4,
+  spec_version: 5,
+  title: '<title>',
+  description: '**literal**',
+  owner: { kind: 0, hash: owner },
+  owner_proven: true,
+  end_epoch: 7,
+  eligible_roles: [0],
+  submission_mode: 0,
+  content_anchor: null,
+  linked_actions: [],
+  valid: true,
+  status: 'open',
+  cancellation: null,
+  final: false,
+  payload_cbor: 'deadbeef',
+  questions: [
+    {
+      question_index: 0,
+      type_tag: 1,
+      prompt: '<prompt>',
+      required: false,
+      options: ['A', 'B'],
+      option_count: 2,
+      spec: { tag: 1, optionCount: 2 },
+    },
+  ],
+};
+const readGatewayGovernance =
+  vi.fn<(route: string, query?: unknown) => Promise<unknown> | unknown>();
+const getEpoch = vi.fn();
+const fetch = vi.fn();
+const query = vi.fn<(sql: string, params: unknown[]) => Promise<unknown>>();
+let app: INestApplication;
+const api = () => request(app.getHttpServer<Parameters<typeof request>[0]>());
+
+beforeEach(async () => {
+  vi.resetAllMocks();
+  getEpoch.mockResolvedValue({ epoch: 5, start_time: 1000, end_time: 2000 });
+  query.mockResolvedValue([]);
+  const module = await Test.createTestingModule({
+    controllers: [SurveysReadController],
+    providers: [
+      GatewaySurveys,
+      SurveysReadService,
+      {
+        provide: ActionSurveysService,
+        useValue: { source: () => ({ owner }) },
+      },
+      {
+        provide: BlockfrostService,
+        useValue: { readGatewayGovernance, getEpoch },
+      },
+      { provide: MetadataFetcher, useValue: { fetch } },
+      { provide: DataSource, useValue: { query } },
+    ],
+  }).compile();
+  app = module.createNestApplication({ logger: false });
+  await app.init();
+});
+afterEach(async () => {
+  vi.useRealTimers();
+  await app?.close();
+});
+
+test('passes all list filters and repeated owners in one page', async () => {
+  readGatewayGovernance.mockResolvedValue(envelope([definition], 'next'));
+  const res = await api()
+    .get(
+      `/surveys?owner=${owner}&owner=${other}&status=open&role=0&q=Cardano&order=answers&valid=true&final=false&action=${tx}&after=prev`,
+    )
+    .expect(200)
+    .expect('Cache-Control', 'no-store');
+  expect(readGatewayGovernance).toHaveBeenCalledExactlyOnceWith('surveys', {
+    owner: [owner, other],
+    status: 'open',
+    role: '0',
+    q: 'Cardano',
+    order: 'answers',
+    valid: 'true',
+    final: 'false',
+    action: expect.stringMatching(/^gov_action1/) as unknown,
+    after: 'prev',
+    limit: 100,
+  });
+  expect(res.body).toMatchObject({
+    next_cursor: 'next',
+    data: [{ source: 'voting-center' }],
+  });
+});
+
+test('does not attribute unproven surveys to the platform or a named owner', async () => {
+  const row = { ...definition, owner_proven: false, valid: false };
+  readGatewayGovernance
+    .mockResolvedValueOnce(envelope([row]))
+    .mockResolvedValueOnce(envelope(row));
+  expect((await api().get('/surveys').expect(200)).body).toMatchObject({
+    data: [{ source: 'cip179' }],
+  });
+  expect((await api().get(url).expect(200)).body).toMatchObject({
+    data: { source: 'cip179', owner_name: null },
+  });
+  expect(query).not.toHaveBeenCalled();
+});
+
+test('retains the gateway reveal fields on sealed lists and details', async () => {
+  const fields = {
+    drand_chain_hash: tx,
+    drand_round: 123,
+    padding_size: 256,
+    reveal_status: 'waiting',
+  };
+  const row = {
+    ...definition,
+    ...fields,
+    submission_mode: 1,
+    status: 'sealed',
+  };
+  readGatewayGovernance
+    .mockResolvedValueOnce(envelope([row]))
+    .mockResolvedValueOnce(envelope(row));
+  expect((await api().get('/surveys').expect(200)).body).toMatchObject({
+    data: [fields],
+  });
+  expect((await api().get(url).expect(200)).body).toMatchObject({
+    data: fields,
+  });
+});
+
+test('rejects an empty raw definition for an unsupported version', async () => {
+  readGatewayGovernance.mockResolvedValue(
+    envelope({ ...definition, spec_version: 6, payload_cbor: '' }),
+  );
+  await api().get(url).expect(503);
+});
+
+test('returns detail fields, estimated epoch end and platform name as plain JSON', async () => {
+  readGatewayGovernance.mockResolvedValue(envelope(definition));
+  const res = await api()
+    .get(url)
+    .expect(200)
+    .expect('Cache-Control', 'no-store');
+  expect(res.body).toMatchObject({
+    data: {
+      ...definition,
+      source: 'voting-center',
+      owner_name: '1694.io Voting Center',
+      closes_at: 4000,
+    },
+  });
+  expect(getEpoch).toHaveBeenCalledExactlyOnceWith('latest');
+  expect(query).not.toHaveBeenCalled();
+});
+
+test('returns a known local owner name and a historical epoch end', async () => {
+  readGatewayGovernance.mockImplementation((route: string) => {
+    if (route.startsWith('dreps/'))
+      throw new GatewayGovernanceUnavailable(route, 404);
+    return envelope({
+      ...definition,
+      owner: { kind: 0, hash: other },
+      end_epoch: 4,
+    });
+  });
+  query.mockResolvedValue([{ name: 'Named stake pool' }]);
+  const res = await api().get(url).expect(200);
+  expect(res.body).toMatchObject({
+    data: { source: 'cip179', owner_name: 'Named stake pool', closes_at: 2000 },
+  });
+  expect(query.mock.calls[0][1][0]).toMatch(/^pool1/);
+  expect(getEpoch).toHaveBeenCalledExactlyOnceWith(4);
+});
+
+test('shows the raw unsupported payload and never asks for a future-version tally', async () => {
+  readGatewayGovernance.mockResolvedValue(
+    envelope({ ...definition, spec_version: 6, future_field: 'retained' }),
+  );
+  const res = await api().get(url).expect(200);
+  expect(res.body).toMatchObject({
+    data: {
+      status: 'unsupported',
+      questions: [],
+      raw_payload: { payload_cbor: 'deadbeef' },
+    },
+  });
+  expect(res.text).not.toContain('future_field');
+  const result = await api().get(`${url}/tally`).expect(200);
+  expect(result.body).toMatchObject({ status: 'unsupported', data: null });
+  expect(readGatewayGovernance.mock.calls.map(([route]) => route)).toEqual([
+    `surveys/${tx}/0`,
+    `surveys/${tx}/0`,
+  ]);
+});
+
+test('returns exactly one response page and preserves the decision and all seven answer shapes', async () => {
+  const row = {
+    slot: 400,
+    tx_index: 0,
+    response_index: 0,
+    tx_hash: tx,
+    role: 0,
+    counted: true,
+    credential: { kind: 0, hash: owner },
+    exclusion_reason: null,
+    is_latest: true,
+    phase: 'provisional',
+    proof: 'signer',
+    sealed_answers: null,
+    rationale: { url: 'https://example.test/why', hash: tx },
+    vote_actions: [],
+    answers: [
+      { tag: 0, question: 0, value: { arbitrary: 'text' } },
+      { tag: 1, question: 1, option: 2 },
+      { tag: 2, question: 2, options: [] },
+      { tag: 3, question: 3, ranking: [1, 0] },
+      { tag: 4, question: 4, value: '-9007199254740993' },
+      { tag: 5, question: 5, points: [[0, 10]] },
+      { tag: 6, question: 6, ratings: [[2, -1]] },
+    ],
+  };
+  readGatewayGovernance.mockResolvedValue(
+    envelope(
+      Array.from({ length: 100 }, () => row),
+      'new',
+    ),
+  );
+  const res = await api()
+    .get(`${url}/responses?after=old&counted=true&latest=true&role=0`)
+    .expect(200)
+    .expect('Cache-Control', 'no-store');
+  const body = res.body as { data: unknown[]; next_cursor: string };
+  expect(body.data).toHaveLength(100);
+  expect(body.data[0]).toEqual(row);
+  expect(body.next_cursor).toBe('new');
+  expect(readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+    `surveys/${tx}/0/responses`,
+    { after: 'old', counted: 'true', latest: 'true', role: '0', limit: 100 },
+  );
+});
+
+test('reads the gateway tally at its own snapshot and pages cancellations and unreadable payloads', async () => {
+  const position = { tx_hash: tx, tx_index: 0, slot: 400, epoch: 5 };
+  const tally = {
+    phase: 'sealed',
+    answers_received: 2,
+    answers_counted: 0,
+    replaced: 0,
+    exclusion_counts: { sealed_not_revealed: 2 },
+    roles: [
+      { role: 0, answered: 0, sealed_answers_received: 2, questions: [] },
+    ],
+  };
+  const cancelled = {
+    ...position,
+    cancel_index: 1,
+    spec_version: 5,
+    survey: { tx_hash: tx, index: 0 },
+    owner_proven: true,
+    valid: true,
+    invalid_reason: null,
+  };
+  const unreadable = {
+    ...position,
+    payload_tag: null,
+    status: 'malformed',
+    reason: 'malformed',
+    cbor: 'dead',
+  };
+  readGatewayGovernance.mockImplementation((route: string) => {
+    if (route.endsWith('/tally')) return { ...envelope(tally), slot: 501 };
+    if (route.endsWith('/cancellations')) return envelope([cancelled], 'next');
+    if (route.endsWith('/malformed')) return envelope([unreadable]);
+    return envelope(definition);
+  });
+  expect((await api().get(`${url}/tally`).expect(200)).body).toMatchObject({
+    data: tally,
+    slot: 501,
+  });
+  expect(
+    (await api().get(`${url}/cancellations`).expect(200)).body,
+  ).toMatchObject({ data: [cancelled], next_cursor: 'next' });
+  expect(
+    (await api().get('/surveys/unreadable').expect(200)).body,
+  ).toMatchObject({ data: [unreadable], next_cursor: null });
+  expect(readGatewayGovernance).toHaveBeenCalledWith('surveys/cancellations', {
+    survey_tx_hash: tx,
+    survey_index: 0,
+    limit: 100,
+  });
+});
+
+test('returns only verified presentation bytes; retries failures and caches successes', async () => {
+  const document = { title: '<literal>' };
+  const bytes = Buffer.from(JSON.stringify(document));
+  const anchor = {
+    url: 'https://example.test/document',
+    hash: blake2bHex(bytes, undefined, 32),
+  };
+  readGatewayGovernance.mockResolvedValue(
+    envelope({ ...definition, content_anchor: anchor }),
+  );
+  fetch
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(Buffer.from('different'))
+    .mockResolvedValueOnce(bytes);
+  vi.useFakeTimers({ toFake: ['Date'] });
+  for (const [status, value] of [
+    ['unavailable', null],
+    ['mismatch', null],
+    ['verified', document],
+  ]) {
+    for (let i = 0; i < 2; i++) {
+      const res = await api()
+        .get(`${url}/presentation`)
+        .expect(200)
+        .expect('Cache-Control', 'no-store');
+      expect(res.body).toEqual({ status, document: value });
+    }
+    vi.setSystemTime(Date.now() + 5001);
+  }
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+test('rejects invalid input and malformed pages; returns 404 for a missing survey and a safe 503 for downtime', async () => {
+  await api().get('/surveys?role=5').expect(400);
+  await api().get(`${url}/responses?limit=999`).expect(400);
+  await api().get(`/surveys/${tx}/65536`).expect(400);
+  expect(readGatewayGovernance).not.toHaveBeenCalled();
+  readGatewayGovernance.mockRejectedValueOnce(
+    new GatewayGovernanceUnavailable(`surveys/${tx}/0`, 404),
+  );
+  await api().get(url).expect(404);
+  readGatewayGovernance.mockRejectedValueOnce(
+    new GatewayGovernanceUnavailable('surveys', 503, 'private_test_marker'),
+  );
+  const res = await api().get('/surveys').expect(503);
+  expect(res.body).toMatchObject({
+    message: 'CIP-179 surveys are unavailable',
+  });
+  expect(res.text).not.toContain('private_test_marker');
+  readGatewayGovernance.mockResolvedValueOnce(
+    envelope(Array.from({ length: 101 }, () => definition)),
+  );
+  await api().get('/surveys').expect(503);
+  readGatewayGovernance.mockResolvedValueOnce({
+    data: [],
+    slot: 1,
+    epoch: 0,
+    freshness: 'current',
+  });
+  await api().get('/surveys').expect(503);
+});
