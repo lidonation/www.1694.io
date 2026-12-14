@@ -53,6 +53,12 @@ export const surveyResponsesQuery = surveyPageQuery.extend({
   latest: bool.optional(),
 });
 
+export const surveyTallyQuery = z.strictObject({
+  count: z.enum(['stake', 'sqrt']).optional(),
+});
+export type SurveyTallyQuery = z.infer<typeof surveyTallyQuery>;
+export type SurveyWeightMeasure = NonNullable<SurveyTallyQuery['count']>;
+
 export type SurveyListQuery = z.infer<typeof surveyListQuery>;
 export type SurveyPageQuery = z.infer<typeof surveyPageQuery>;
 export type SurveyResponsesQuery = z.infer<typeof surveyResponsesQuery>;

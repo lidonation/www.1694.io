@@ -14,11 +14,14 @@ import {
   type SurveyListQuery,
   type SurveyOrigin,
   type SurveyPresentation,
+  type SurveyWeightMeasure,
 } from './surveys-read.contract';
+import { weightSurveyTally } from './survey-weighted-tally';
 
 const failedPresentationTtlMs = 5_000;
 const maxFailedPresentations = 256;
 const maxPresentationFetches = 8;
+const maxWeightedTallies = 2;
 const unavailablePresentation = {
   status: 'unavailable',
   document: null,
@@ -31,6 +34,7 @@ const knownName = z.array(z.object({ name: z.string().nullable() }));
 
 @Injectable()
 export class SurveysReadService {
+  private weightedTallies = 0;
   private readonly failedPresentations = new Map<
     string,
     { until: number; result: SurveyPresentation }
@@ -71,7 +75,7 @@ export class SurveysReadService {
     return { ...item, data: { ...survey, closes_at, owner_name } };
   }
 
-  async tally(tx: string, index: number) {
+  async tally(tx: string, index: number, measure?: SurveyWeightMeasure) {
     const item = await this.surveys.detail(tx, index);
     if (item.data.spec_version !== SURVEY_VERSION)
       return {
@@ -81,7 +85,22 @@ export class SurveysReadService {
         epoch: item.epoch,
         freshness: item.freshness,
       };
-    return this.surveys.tally(tx, index);
+    const tally = await this.surveys.tally(tx, index);
+    if (!measure) return tally;
+    if (this.weightedTallies >= maxWeightedTallies)
+      throw new ServiceUnavailableException('Survey weighting is busy');
+    this.weightedTallies++;
+    try {
+      return await weightSurveyTally(
+        this.surveys,
+        this.chain.readGatewayGovernance.bind(this.chain),
+        item,
+        tally,
+        measure,
+      );
+    } finally {
+      this.weightedTallies--;
+    }
   }
 
   async presentation(tx: string, index: number) {

@@ -61,7 +61,7 @@ const getEpoch = vi.fn();
 const fetch = vi.fn();
 const query = vi.fn<(sql: string, params: unknown[]) => Promise<unknown>>();
 let app: INestApplication;
-const api = () => request(app.getHttpServer<Parameters<typeof request>[0]>());
+const api = () => request(app.getHttpServer() as Parameters<typeof request>[0]);
 
 beforeEach(async () => {
   vi.resetAllMocks();
@@ -316,6 +316,180 @@ test('reads the gateway tally at its own snapshot and pages cancellations and un
     survey_index: 0,
     limit: 100,
   });
+});
+
+test.each([
+  ['stake', 4, true, '9007199254740993'],
+  ['sqrt', 7, false, '94906265'],
+] as const)(
+  'adds %s weighting without replacing counts',
+  async (mode, epoch, live, weight) => {
+    const question = {
+      question_index: 0,
+      type_tag: 1,
+      answered: 2,
+      abstain: 0,
+      figures: { options: [1, 1] },
+    };
+    const tally = {
+      phase: live ? 'provisional' : 'final',
+      answers_received: 2,
+      answers_counted: 2,
+      replaced: 0,
+      exclusion_counts: {},
+      roles: [
+        {
+          role: 3,
+          answered: 2,
+          sealed_answers_received: 0,
+          questions: [question],
+        },
+        { role: 2, answered: 0, sealed_answers_received: 0, questions: [] },
+        { role: 4, answered: 0, sealed_answers_received: 0, questions: [] },
+      ],
+    };
+    const tip = (data: unknown, cursor: string | null = null) => ({
+      ...envelope(data, cursor),
+      epoch: live ? 5 : 8,
+    });
+    const row = {
+      slot: 400,
+      tx_index: 0,
+      response_index: 0,
+      role: 3,
+      counted: true,
+      is_latest: true,
+    };
+    readGatewayGovernance.mockImplementation((route, params) => {
+      if (route.endsWith('/tally')) return tip(tally);
+      if (route.endsWith('/responses')) {
+        if ((params as { after?: string }).after === 'next')
+          return tip([
+            {
+              ...row,
+              slot: 401,
+              credential: { kind: 1, hash: other },
+              answers: [{ tag: 1, question: 0, option: 1 }],
+            },
+          ]);
+        return tip(
+          [
+            {
+              ...row,
+              credential: { kind: 0, hash: owner },
+              answers: [{ tag: 1, question: 0, option: 0 }],
+            },
+          ],
+          'next',
+        );
+      }
+      if (route === `stake-snapshot/${live ? 'latest' : epoch}`)
+        return tip({
+          epoch,
+          credentials: [
+            {
+              credential: owner,
+              lovelace: '9007199254740993',
+              has_snapshot_row: true,
+            },
+            {
+              credential: `script:${other}`,
+              lovelace: '0',
+              has_snapshot_row: false,
+            },
+          ],
+        });
+      return tip({
+        ...definition,
+        eligible_roles: [2, 3, 4],
+        status: live ? 'open' : 'closed',
+        final: !live,
+      });
+    });
+    const result = await api()
+      .get(`${url}/tally?count=${mode}`)
+      .expect(200)
+      .expect('Cache-Control', 'no-store');
+    expect(result.body).toMatchObject({
+      data: {
+        answers_counted: 2,
+        roles: [
+          {
+            role: 3,
+            weighted: true,
+            questions: [
+              {
+                ...question,
+                weighting: {
+                  measure: mode,
+                  epoch,
+                  live,
+                  shares: [
+                    {
+                      option: 0,
+                      share: { numerator: weight, denominator: weight },
+                    },
+                    {
+                      option: 1,
+                      share: { numerator: '0', denominator: weight },
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+          { role: 2, weighted: false },
+          { role: 4, weighted: false },
+        ],
+      },
+    });
+    const snapshotRoute = `stake-snapshot/${live ? 'latest' : epoch}`;
+    expect(readGatewayGovernance).toHaveBeenCalledWith(snapshotRoute, {
+      credential: [owner, `script:${other}`],
+      limit: 100,
+    });
+    const healthy = readGatewayGovernance.getMockImplementation();
+    for (const mismatch of ['slot', 'option', 'duplicate']) {
+      readGatewayGovernance.mockImplementation((route, params) => {
+        if (!route.endsWith('/responses')) return healthy?.(route, params);
+        const answer = {
+          tag: 1,
+          question: 0,
+          option: mismatch === 'option' ? 2 : 0,
+        };
+        return {
+          ...tip(
+            [0, 1].map((kind) => ({
+              ...row,
+              credential: { kind, hash: kind ? other : owner },
+              answers:
+                mismatch === 'duplicate'
+                  ? kind
+                    ? []
+                    : [answer, answer]
+                  : [answer],
+            })),
+          ),
+          slot: mismatch === 'slot' ? 501 : 500,
+        };
+      });
+      await api().get(`${url}/tally?count=${mode}`).expect(503);
+    }
+    readGatewayGovernance.mockImplementation((route, params) => {
+      if (route === snapshotRoute)
+        throw new GatewayGovernanceUnavailable(route, 503);
+      return healthy?.(route, params);
+    });
+    await api().get(`${url}/tally?count=${mode}`).expect(503);
+    const countsOnly = await api().get(`${url}/tally`).expect(200);
+    expect(countsOnly.body).toEqual(tip(tally));
+  },
+);
+
+test('rejects invalid and repeated weighting modes before reading the gateway', async () => {
+  await api().get(`${url}/tally?count=linear`).expect(400);
+  await api().get(`${url}/tally?count=stake&count=sqrt`).expect(400);
+  expect(readGatewayGovernance).not.toHaveBeenCalled();
 });
 
 test('returns only verified presentation bytes; retries failures and caches successes', async () => {
