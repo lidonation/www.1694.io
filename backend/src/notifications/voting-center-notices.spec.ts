@@ -107,6 +107,11 @@ describe('Voting Center notice events', () => {
       `[Read their rationale](https://ipfs.example.test/ipfs/${cid})`,
     );
     expect(
+      renderNotices(event, 'https://ipfs.example.test')[0].message,
+    ).toContain(
+      `[Read their rationale](https://ipfs.example.test/ipfs/${cid})`,
+    );
+    expect(
       renderNotices(event, 'http://ipfs.example.test/ipfs')[0].message,
     ).toContain('[See your record]');
   });
