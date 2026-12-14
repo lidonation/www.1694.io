@@ -58,12 +58,17 @@ export function RouteCloud() {
       animation = node.animate(
         [
           {
-            opacity: first ? 0.24 : 0.16,
-            transform: `translateY(${first ? 8 : 4}px)`,
+            opacity: first ? 0.45 : 0.34,
+            transform: `translateY(${first ? -36 : -20}px)`,
+          },
+          {
+            offset: 0.32,
+            opacity: first ? 0.42 : 0.3,
+            transform: `translateY(${first ? -16 : -9}px)`,
           },
           { opacity: 0, transform: 'none' },
         ],
-        { duration: first ? 480 : 240, easing: 'ease-out' },
+        { duration: first ? 1200 : 650, easing: 'ease-in-out' },
       );
     });
     // A cached page can resume a queued frame on Back or Forward.

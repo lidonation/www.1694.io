@@ -43,14 +43,18 @@ test('first arrival and interruptible cross-section navigation only', () => {
   const visit = mount();
   vi.advanceTimersByTime(20);
   expect(animate).toHaveBeenLastCalledWith(
-    expect.any(Array),
-    expect.objectContaining({ duration: 480 }),
+    [
+      expect.objectContaining({ opacity: 0.45 }),
+      expect.objectContaining({ opacity: 0.42 }),
+      { opacity: 0, transform: 'none' },
+    ],
+    expect.objectContaining({ duration: 1200 }),
   );
   visit('/en/dreps/list');
   expect(cancel).toHaveBeenCalledOnce();
   expect(animate).toHaveBeenLastCalledWith(
-    expect.any(Array),
-    expect.objectContaining({ duration: 240 }),
+    expect.arrayContaining([expect.objectContaining({ opacity: 0.34 })]),
+    expect.objectContaining({ duration: 650 }),
   );
   visit('/en/dreps');
   visit('/en/voting-center');
@@ -74,7 +78,7 @@ test('restoring before the first frame stays static without delaying the next se
   visit('/en/analytics');
   expect(animate).toHaveBeenLastCalledWith(
     expect.any(Array),
-    expect.objectContaining({ duration: 240 }),
+    expect.objectContaining({ duration: 650 }),
   );
 });
 
