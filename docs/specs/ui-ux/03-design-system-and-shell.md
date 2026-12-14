@@ -603,6 +603,25 @@ Penpot page `12 Prototype`. Penpot can only link boards that are on the same pag
 - Not in the prototype: the 375 px screens and the mobile menu, the dark theme, in-page contents links, the notification and wallet dropdowns, search results.
 - The boards are plain copies, not component copies, and are rebuilt with the other pages.
 
+## Motion and continuity
+
+**GovTool cloud, proposed signature.** Echo the legacy `Background.tsx` at `3e4c04d3`: soft blue upper left and warm orange lower right. Use two local radial gradients with theme accents on one clipped, non-interactive layer behind the page heading. Keep header, text, controls and scroll position still. `motion-cloud`: on first document paint settle from 24% layer opacity and 8 px offset to transparent at rest in 480 ms ease-out. On committed navigation to a different public section use 16%, 4 px and 240 ms. Never gate content or imply loading progress. Cancel the previous effect rather than queueing. Skip on restored history, query, hash, pagination, tab or theme changes, polling, error, signing and payment surfaces. With reduced motion or unsupported animation render the clean background immediately. Check contrast at peak in both themes and verify no added image requests or layout shift.
+
+For new and changed UI tickets, name the change a reader needs to notice. Choose one treatment below or say **static**. These are design defaults, not a claim that the tokens have shipped. More specific feature rules take precedence, including §5.2, [activity charts](07-activity-and-governance.md) and [Pulse arrivals](12-governance-pulse.md).
+
+| Role | Trigger and treatment | End state |
+| --- | --- | --- |
+| `motion-feedback` | Hover or press: 120 ms ease-out on the control surface colour only. | Focus, disabled and selected semantics update immediately. No moving targets. |
+| `motion-panel` | Desktop popup: fade the surface in over 180 ms ease-out from its trigger edge, up to 4 px travel. Mobile menu: fade the backdrop only, same timing. | Links and focus ring visible immediately. Close immediately or fade inert decoration for 120 ms ease-in. Escape restores the opener on dismissal. |
+| `motion-reveal` | Accepted user query or chart/table switch: one 180 ms ease-out opacity change on the incoming region, never per row. Skip if it contains focus. | Keep controls and scroll anchor stable. Reserve space while pending. Ignore superseded results. Show errors and empty states without delay. |
+| `motion-mark` | One meaningful event: reveal the decorative part of a status icon once over 240 ms ease-out. | Persistent icon and localized text, never colour or animation alone. No replay on polling, hydration or Back. |
+
+**Graphics.** On a confirmed receipt, reveal the check inside a fixed outline only when the authoritative result first becomes confirmed. Signing, submission and pending are distinct text states, not progress toward guaranteed success. Cancellation and failure stop the effect and expose recovery immediately. A ballot selection check means selection only. In Learn, a reader choosing a stage can reveal its connector once using `motion-mark`; retain all stage labels and alternate outcomes. Do not animate ledger values, imply a predicted outcome or stage a page-wide entrance.
+
+**Implementation.** Use shared Tailwind tokens, CSS and UI SDK states per the [stack decisions](../07-release2-stack-decisions.md). Default to the complete static state. Enable movement and decorative fades only under `prefers-reduced-motion: no-preference`. Prefer opacity and transform; no `transition-all`, layout tween, flashing, new loops or motion dependency. Interrupt on the next action. Never wait for animation events to navigate, restore focus, submit, announce or release input. Hide decorative layers from assistive technology and pointer events. Announce a meaningful asynchronous result once, not each frame.
+
+**Ticket acceptance.** Under Details record trigger, previous and next states, role or static rationale, affected component, interruption, reduced alternative and source of truth. Under Recommend tests cover keyboard, touch, rapid reversal, slow/error responses and Back. Compare 320, 375, 768 and 1280 px in both themes with normal and reduced motion and a long translation. Attach a normal-speed capture and static end state; verify no extra layout shift, lost focus, hidden content, duplicate announcement or repeated action. Link the relevant board and implementation under Potential code references. Mark untested cases explicitly.
+
 ## 10. Penpot source
 
 | Page | Id |
