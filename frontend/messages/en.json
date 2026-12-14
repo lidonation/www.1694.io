@@ -5570,6 +5570,7 @@
       "allLive": "See all live actions"
     },
     "actionSentiment": {
+      "partial": "Partial sentiment",
       "network": "Network sentiment",
       "pool": "Your pool’s delegators",
       "networkBase": "Measured among {count, number} wallets that may signal.",

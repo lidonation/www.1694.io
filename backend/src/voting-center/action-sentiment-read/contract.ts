@@ -55,6 +55,76 @@ export const sentimentCapture = z.discriminatedUnion('state', [
   panelData,
 ]);
 
+function hasConsistentStake(
+  votes: z.infer<typeof counts> | null,
+  stakeLovelace: z.infer<typeof totals.shape.stakeLovelace> | null,
+) {
+  return (
+    votes === null ||
+    stakeLovelace === null ||
+    (['yes', 'no', 'abstain'] as const).every(
+      (choice) => votes[choice] !== 0 || stakeLovelace[choice] === '0',
+    )
+  );
+}
+
+const partialNetwork = z
+  .object({
+    epoch: uint,
+    counts: counts.nullable(),
+    stakeLovelace: totals.shape.stakeLovelace.nullable(),
+    delegators: uint.optional(),
+    delegatedLovelace: amount.optional(),
+  })
+  .refine((value) => hasConsistentStake(value.counts, value.stakeLovelace))
+  .refine(
+    (value) =>
+      (value.counts === null ||
+        value.delegators === undefined ||
+        Object.values(value.counts).reduce((sum, n) => sum + BigInt(n), 0n) <=
+          BigInt(value.delegators)) &&
+      (value.stakeLovelace === null ||
+        value.delegatedLovelace === undefined ||
+        Object.values(value.stakeLovelace).reduce(
+          (sum, n) => sum + BigInt(n),
+          0n,
+        ) <= BigInt(value.delegatedLovelace)),
+  );
+const partialCapture = identity
+  .extend({
+    state: z.literal('partial'),
+    network: partialNetwork,
+    networkHistory: history,
+    pool: z.null(),
+    poolHistory: z.array(z.never()).length(0),
+  })
+  .refine(
+    ({ network, networkHistory }) =>
+      Boolean(
+        network.counts || network.stakeLovelace || networkHistory.length,
+      ) &&
+      networkHistory.every(
+        (point, index) =>
+          point.epoch < network.epoch &&
+          (index === 0 || point.epoch > networkHistory[index - 1].epoch),
+      ),
+  );
+
+// Partial aggregates are accepted only by the public, network-only reader.
+export const publicSentimentCapture = z.discriminatedUnion('state', [
+  identity.extend({
+    state: z.literal('no_survey'),
+    pool: z.null().optional(),
+    poolHistory: z.array(z.never()).length(0).optional(),
+    network: z.null().optional(),
+    networkHistory: z.array(z.never()).length(0).optional(),
+  }),
+  panelData.refine(({ network }) =>
+    hasConsistentStake(network.counts, network.stakeLovelace),
+  ),
+  partialCapture,
+]);
+
 export const surveyReferenceList = z.array(surveyReference).max(64);
 export const gatewayVote = z
   .array(

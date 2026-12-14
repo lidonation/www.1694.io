@@ -46,6 +46,123 @@ beforeEach(() => {
     },
   });
 });
+function visitor() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <ActionSentiment action={action} networkOnly />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+}
+
+test('visitors request only public network data without credentials or pool details', async () => {
+  visitor();
+  expect(
+    await screen.findByText('Measured among 100 wallets that may signal.'),
+  ).toBeVisible();
+  expect(api.get).toHaveBeenCalledWith(
+    `/voting-center/actions/${encodeURIComponent(action)}/network-sentiment`,
+    expect.objectContaining({ withCredentials: false }),
+  );
+  expect(screen.queryByText(/private note|your pool/i)).not.toBeInTheDocument();
+});
+const snapshot = {
+  state: 'partial',
+  epoch: 614,
+  counts: null,
+  stakeLovelace: null,
+  trend: [],
+};
+test.each([{ counts: panel.counts }, { stakeLovelace: panel.stakeLovelace }])(
+  'partial numbers never turn missing measures into zeros: %o',
+  async (metric) => {
+    api.get.mockResolvedValueOnce({
+      data: { action, network: { ...snapshot, ...metric } },
+    });
+    visitor();
+    const table = await screen.findByRole('table', {
+      name: 'Partial sentiment',
+    });
+    expect(within(table).getAllByText('Unavailable')).toHaveLength(3);
+    expect(within(table).queryByText('0')).toBeNull();
+    expect(screen.getByText('Trend: Unavailable')).toBeVisible();
+  },
+);
+test('public action falls back to aggregate-only data when the role comparison fails', async () => {
+  api.get
+    .mockRejectedValueOnce(new Error('unavailable'))
+    .mockResolvedValueOnce({
+      data: { action, network: { ...snapshot, counts: panel.counts } },
+    });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <ActionSentiment
+          role="spo"
+          credential="pool"
+          action={action}
+          networkOnly
+        />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+  expect(
+    await screen.findByRole('table', { name: 'Partial sentiment' }),
+  ).toBeVisible();
+  expect(api.get).toHaveBeenLastCalledWith(
+    `/voting-center/actions/${encodeURIComponent(action)}/network-sentiment`,
+    expect.objectContaining({ withCredentials: false }),
+  );
+});
+test('history alone does not invent a current tally', async () => {
+  api.get.mockResolvedValueOnce({
+    data: {
+      action,
+      network: {
+        ...snapshot,
+        trend: [
+          { epoch: 612, counts: panel.counts },
+          { epoch: 613, counts: panel.counts },
+        ],
+      },
+    },
+  });
+  visitor();
+  expect(await screen.findByRole('heading', { name: 'Trend' })).toBeVisible();
+  expect(screen.getByText('Headcount / Stake: Unavailable')).toBeVisible();
+});
+test('empty partial data is not a verified survey', async () => {
+  api.get.mockResolvedValueOnce({ data: { action, network: snapshot } });
+  visitor();
+  expect(await screen.findByText('Sentiment unavailable')).toBeVisible();
+});
+
+test('public view distinguishes no survey from a failed read', async () => {
+  api.get.mockResolvedValueOnce({ data: { action, network: null } });
+  visitor();
+  expect(
+    await screen.findByText('No survey is ready for this action yet.'),
+  ).toBeVisible();
+});
+test('public view rejects a voter-specific comparison', async () => {
+  api.get.mockResolvedValueOnce({
+    data: {
+      action,
+      network: {
+        ...panel,
+        flags: { ...panel.flags, differs: { vote: 'no', headcount: 'yes' } },
+        notCounted: { walletsWithoutDrep: 0, votingBodyAnswers: 0 },
+      },
+    },
+  });
+  visitor();
+  expect(await screen.findByText('Sentiment unavailable')).toBeVisible();
+  expect(
+    screen.queryByText('You can still vote on this action.'),
+  ).not.toBeInTheDocument();
+});
+
 test('labels pool and network bases separately and explains excluded wallets and private notes', async () => {
   show('spo');
   expect(
