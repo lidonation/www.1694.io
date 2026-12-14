@@ -20,21 +20,29 @@ function forceState(selector: string, states: string[]) {
       Cypress.automation('remote:debugger:protocol', { command, params });
     await send('DOM.enable');
     await send('CSS.enable');
-    await send('DOM.getDocument', { depth: -1, pierce: true });
-    const { searchId, resultCount } = (await send('DOM.performSearch', {
-      query: '[data-contrast-sample="current"]',
-    })) as { searchId: string; resultCount: number };
-    expect(resultCount, selector).to.eq(1);
-    const { nodeIds } = (await send('DOM.getSearchResults', {
-      searchId,
-      fromIndex: 0,
-      toIndex: 1,
+    const { root } = (await send('DOM.getDocument', {
+      depth: -1,
+      pierce: true,
+    })) as { root: { nodeId: number } };
+    // Search only the live app: Cypress's snapshot frames can copy the marker.
+    const { nodeId: frameId } = (await send('DOM.querySelector', {
+      nodeId: root.nodeId,
+      selector: 'iframe.aut-iframe',
+    })) as { nodeId: number };
+    const { node: frame } = (await send('DOM.describeNode', {
+      nodeId: frameId,
+    })) as { node: { contentDocument?: { nodeId: number } } };
+    const documentId = frame.contentDocument?.nodeId ?? 0;
+    expect(documentId, 'live app document').to.be.greaterThan(0);
+    const { nodeIds } = (await send('DOM.querySelectorAll', {
+      nodeId: documentId,
+      selector: '[data-contrast-sample="current"]',
     })) as { nodeIds: number[] };
+    expect(nodeIds, selector).to.have.length(1);
     await send('CSS.forcePseudoState', {
       nodeId: nodeIds[0],
       forcedPseudoClasses: states,
     });
-    await send('DOM.discardSearchResults', { searchId });
   });
   cy.get(selector).first().invoke('removeAttr', 'data-contrast-sample');
   // Cypress's application iframe has no hover capability; preview uses the same CSS branch.

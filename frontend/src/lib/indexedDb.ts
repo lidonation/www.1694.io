@@ -1,31 +1,37 @@
 import { scopedStorageKey } from './accountDrafts';
 import { IDBPDatabase, openDB } from 'idb';
 
-let db: IDBPDatabase;
-let table = 'metadata'; // currently using indexedDB for storing metadata
-async function initDB() {
-  if (typeof window !== 'undefined') {
-    db = await openDB('metadata', 1, {
-      upgrade(db) {
-        db.createObjectStore('metadata', {
-          keyPath: 'id',
-          autoIncrement: true,
-        });
-      },
-    });
-  }
+let connection: Promise<IDBPDatabase> | undefined;
+const table = 'metadata';
+function initDB() {
+  connection ??= openDB('metadata', 1, {
+    upgrade(db) {
+      db.createObjectStore('metadata', {
+        keyPath: 'id',
+        autoIncrement: true,
+      });
+    },
+    blocking(_currentVersion, _blockedVersion, event) {
+      // Release this tab's connection when another tab upgrades or clears data.
+      (event.target as IDBDatabase).close();
+      connection = undefined;
+    },
+    terminated() {
+      connection = undefined;
+    },
+  }).catch((error) => {
+    connection = undefined;
+    throw error;
+  });
+  return connection;
 }
-
-initDB();
 
 async function setItemToIndexedDB(key: string | null, value: any) {
   const scoped = scopedStorageKey(key);
   if (!scoped) return null;
   key = scoped;
   try {
-    if (!db) {
-      await initDB();
-    }
+    const db = await initDB();
     const tx = db.transaction(table, 'readwrite');
     const store = tx.objectStore(table);
     await store.put({ id: key, value });
@@ -38,9 +44,7 @@ async function setItemToIndexedDB(key: string | null, value: any) {
 
 async function setFileToIndexedDB(key: string, file: File) {
   try {
-    if (!db) {
-      await initDB();
-    }
+    const db = await initDB();
 
     const fileContent = await file.text();
 
@@ -66,16 +70,12 @@ async function getItemFromIndexedDB(key: string | null) {
   const scoped = scopedStorageKey(key);
   if (!scoped) return null;
   key = scoped;
-  if (!db) {
-    await initDB();
-  }
+  const db = await initDB();
   return (await db.get(table, key))?.value;
 }
 
 async function getFileFromIndexedDB(key: string) {
-  if (!db) {
-    await initDB();
-  }
+  const db = await initDB();
 
   const tx = db.transaction(table, 'readonly');
   const store = tx.objectStore(table);
@@ -93,9 +93,7 @@ async function deleteItemFromIndexedDB(key: string | null) {
   const scoped = scopedStorageKey(key);
   if (!scoped) return null;
   key = scoped;
-  if (!db) {
-    await initDB();
-  }
+  const db = await initDB();
   const tx = db.transaction(table, 'readwrite');
   const store = tx.objectStore(table);
   await store.delete(key);
@@ -103,9 +101,7 @@ async function deleteItemFromIndexedDB(key: string | null) {
 }
 
 async function deleteKeysFromIndexedDB(matches: (key: IDBValidKey) => boolean) {
-  if (!db) {
-    await initDB();
-  }
+  const db = await initDB();
   const tx = db.transaction(table, 'readwrite');
   const store = tx.objectStore(table);
   const keys = (await store.getAllKeys()).filter(matches);
@@ -114,9 +110,7 @@ async function deleteKeysFromIndexedDB(matches: (key: IDBValidKey) => boolean) {
 }
 
 async function deleteFileFromIndexedDB(key: string): Promise<void> {
-  if (!db) {
-    await initDB();
-  }
+  const db = await initDB();
 
   try {
     const tx = db.transaction(table, 'readwrite');
@@ -131,9 +125,7 @@ async function deleteFileFromIndexedDB(key: string): Promise<void> {
 }
 
 async function clearIndexedDB() {
-  if (!db) {
-    await initDB();
-  }
+  const db = await initDB();
   const tx = db.transaction(table, 'readwrite');
   const store = tx.objectStore(table);
   await store.clear();

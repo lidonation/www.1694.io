@@ -207,13 +207,22 @@ describe('release 2 header', () => {
       },
     });
     cy.get('header button[aria-label="Theme: Dark"]').should('exist');
-    cy.get('[data-testid=header-notifications-button]').click();
+    cy.get('header [data-testid=header-notifications-button]')
+      .filter(':visible')
+      .should('have.length', 1)
+      .click();
     cy.contains('Connect your wallet to see notifications.').should(
       'be.visible',
     );
     cy.press(Cypress.Keyboard.Keys.ESC);
-    cy.get('[data-testid="header-wallet-button"]').click();
-    cy.get('[data-testid="header-connect-wallet-button"]').click();
+    cy.get('header [data-testid="header-wallet-button"]')
+      .filter(':visible')
+      .should('have.length', 1)
+      .click();
+    cy.get('[data-testid="header-connect-wallet-button"]')
+      .filter(':visible')
+      .should('have.length', 1)
+      .click();
     cy.get('[data-testid="login-modal"]').should('be.visible');
   });
 });

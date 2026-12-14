@@ -4,8 +4,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { cipSourceSnapshot, startArchiveFixture } from "./browser-archive.mjs";
+import { prepareResponseFixture } from "./browser-response-fixture.mjs";
 import {
   loadInventory,
   loadTimings,
@@ -32,6 +33,7 @@ env.NEXT_PUBLIC_BASE_URL_API ||= env.CYPRESS_BACKEND_URL;
 
 let archiveFixture;
 let sourceCache;
+let responseFixture;
 let server;
 let current;
 const signals = new AbortController();
@@ -39,10 +41,10 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => signals.abort(new Error(`Received ${signal}`)));
 }
 
-function launch(args) {
+function launch(args, childEnv = env) {
   const child = spawn("pnpm", args, {
     cwd: frontend,
-    env,
+    env: childEnv,
     stdio: "inherit",
     detached: true,
   });
@@ -68,8 +70,8 @@ async function stop(child) {
   }
 }
 
-async function command(args) {
-  current = launch(args);
+async function command(args, childEnv = env) {
+  current = launch(args, childEnv);
   try {
     const [code, signal] = await once(current, "exit", {
       signal: signals.signal,
@@ -154,64 +156,112 @@ try {
   );
   archiveFixture = await startArchiveFixture(env.CYPRESS_BACKEND_URL);
   await command(["build"]);
-  server = launch([
-    "start",
-    "--hostname",
-    url.hostname,
-    "--port",
-    url.port || "80",
-  ]);
-  let startupError;
-  server.on("error", (error) => {
-    startupError = error;
-  });
-  const deadline = Date.now() + 60000;
-  while (true) {
-    signals.signal.throwIfAborted();
-    if (
-      startupError ||
-      server.exitCode !== null ||
-      server.signalCode !== null
-    ) {
-      throw startupError || new Error("Frontend exited before readiness");
-    }
-    if (Date.now() >= deadline)
-      throw new Error("Frontend readiness timed out after 60s");
-    try {
-      const response = await fetch(new URL("/en", url), {
-        signal: AbortSignal.timeout(2000),
-      });
-      await response.body?.cancel();
-      if (response.ok) break;
-    } catch {
-      /* retry until deadline, not forever */
-    }
-    await delay(250, undefined, { signal: signals.signal });
-  }
-  // GitLab `parallel: N` sets CI_NODE_INDEX/CI_NODE_TOTAL; each job then
-  // runs its balanced share of the active specs.
+  // Keep the inventory and sharding identical across server modes. The response
+  // component fixture is intentionally excluded from production by *.dev.tsx.
   const total = Number(env.CI_NODE_TOTAL || 1);
-  const shard = [];
-  if (env.CYPRESS_SPEC) shard.push("--spec", `cypress/e2e/${env.CYPRESS_SPEC}`);
-  else if (total > 1) {
-    const index = Number(env.CI_NODE_INDEX);
-    const specs = shardSpecs(
-      inventory.active,
-      loadTimings(frontend),
-      index,
-      total,
+  const selected = env.CYPRESS_SPEC
+    ? [env.CYPRESS_SPEC]
+    : total > 1
+      ? shardSpecs(
+          inventory.active,
+          loadTimings(frontend),
+          Number(env.CI_NODE_INDEX),
+          total,
+        )
+      : inventory.active;
+  const fixtures = selected.filter((spec) => spec === "Notes/responses.cy.ts");
+  const production = selected.filter((spec) => !fixtures.includes(spec));
+  console.log(
+    `Browser shard ${env.CI_NODE_INDEX || 1}/${total}: ${selected.join(", ")}`,
+  );
+  for (const [mode, specs, readyPath] of [
+    ["start", production, "/en"],
+    ["fixture", fixtures, "/en/dev/note-responses"],
+  ]) {
+    if (!specs.length) continue;
+    let serverRoot = frontend;
+    // Image receipts are HTTPS-only. This origin is wholly mocked by the same
+    // strict Cypress support, never served by the loopback production fixture.
+    const browserEnv =
+      mode === "fixture"
+        ? {
+            ...env,
+            NEXT_PUBLIC_BASE_URL_API: "https://response-fixture.invalid",
+            CYPRESS_BACKEND_URL: "https://response-fixture.invalid",
+          }
+        : env;
+    if (mode === "fixture") {
+      console.log(
+        JSON.stringify({
+          evidence: "isolated-response-fixture-build",
+          buildSha,
+          sourceDirty,
+          productionRouteExcluded: true,
+        }),
+      );
+      responseFixture = await prepareResponseFixture(frontend);
+      serverRoot = responseFixture;
+      await command(
+        ["exec", "next", "build", serverRoot, "--webpack"],
+        browserEnv,
+      );
+    }
+    server = launch(
+      [
+        ...(mode === "fixture"
+          ? ["exec", "next", "start", serverRoot]
+          : ["start"]),
+        "--hostname",
+        url.hostname,
+        "--port",
+        url.port || "80",
+      ],
+      browserEnv,
     );
-    console.log(`Browser shard ${index}/${total}: ${specs.join(", ")}`);
-    shard.push("--spec", specs.map((spec) => `cypress/e2e/${spec}`).join(","));
+    let startupError;
+    server.on("error", (error) => {
+      startupError = error;
+    });
+    const readinessMs = 60000;
+    const deadline = Date.now() + readinessMs;
+    while (true) {
+      signals.signal.throwIfAborted();
+      if (
+        startupError ||
+        server.exitCode !== null ||
+        server.signalCode !== null
+      )
+        throw startupError || new Error("Frontend exited before readiness");
+      if (Date.now() >= deadline)
+        throw new Error(
+          `Frontend readiness timed out after ${readinessMs / 1000}s`,
+        );
+      try {
+        const response = await fetch(new URL(readyPath, url), {
+          signal: AbortSignal.timeout(2000),
+        });
+        await response.body?.cancel();
+        if (response.ok) break;
+      } catch {
+        /* retry until deadline, not forever */
+      }
+      await delay(250, undefined, { signal: signals.signal });
+    }
+    await command(
+      [
+        "exec",
+        "cypress",
+        "run",
+        "--browser",
+        env.CYPRESS_BROWSER || "chrome",
+        "--spec",
+        specs.map((spec) => `cypress/e2e/${spec}`).join(","),
+      ],
+      browserEnv,
+    );
+    await stop(server);
+    server = undefined;
   }
-  await command([
-    "exec",
-    "cypress",
-    "run",
-    "--browser",
-    env.CYPRESS_BROWSER || "chrome",
-    ...shard,
-  ]);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
@@ -220,6 +270,8 @@ try {
   await stop(server);
   if (archiveFixture) await archiveFixture.close();
   if (sourceCache) await rm(sourceCache, { recursive: true, force: true });
+  if (responseFixture)
+    await rm(dirname(responseFixture), { recursive: true, force: true });
   console.log(
     `Browser build + suite: ${((Date.now() - started) / 1000).toFixed(1)}s`,
   );
