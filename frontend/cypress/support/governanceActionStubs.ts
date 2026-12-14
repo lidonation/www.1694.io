@@ -1,0 +1,24 @@
+import { governanceActionRef } from '../../src/lib/governanceActionId';
+import route from '../fixtures/governance-action-route.json';
+import cards from '../fixtures/governance-action-cards.json';
+import list from '../fixtures/governance-action-list.json';
+
+// Public action details may be reached from list, entity and votes journeys.
+// Only these archive records have a deterministic no-survey answer.
+export function stubPublicActionSentiment(backend: string) {
+  for (const { id } of [
+    route.record,
+    ...cards.cases.map((c) => c.record),
+    list.data[1], // Who voted empty-state action.
+  ]) {
+    const action = governanceActionRef(id);
+    if (!action) throw new Error(`Invalid archive action fixture: ${id}`);
+    cy.intercept(
+      {
+        method: 'GET',
+        url: `${backend}/voting-center/actions/${encodeURIComponent(action)}/network-sentiment`,
+      },
+      { action, network: null },
+    );
+  }
+}

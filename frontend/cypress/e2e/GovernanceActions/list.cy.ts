@@ -46,14 +46,7 @@ describe('On chain action list (#417)', () => {
     cy.get(`input[type="search"][placeholder="${search}"]:visible`)
       .should('be.enabled')
       .focus();
-    cy.focused().should('have.attr', 'type', 'search');
-    cy.window().then((win) => {
-      win.focus();
-      return Cypress.automation('remote:debugger:protocol', {
-        command: 'Input.insertText',
-        params: { text: 'Amaru' },
-      });
-    });
+    cy.focused().should('have.attr', 'type', 'search').type('Amaru');
     cy.location('search', { timeout: 10000 }).should('contain', 'q=Amaru');
     cy.get('[data-on-chain-list] input[type=search]:visible').should(
       'have.value',
