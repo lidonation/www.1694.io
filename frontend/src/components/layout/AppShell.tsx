@@ -4,6 +4,7 @@ import { Header } from '@/components/atoms/Header';
 import Footer from '@/components/atoms/Footer';
 import { ActionPageNavigation } from '@/components/governance/ActionPageNavigation';
 import { Container } from './Container';
+import { RouteCloud } from './RouteCloud';
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -26,7 +27,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Header />
         </Suspense>
-        <main id="content" tabIndex={-1} className="min-w-0 flex-1">
+        <main
+          id="content"
+          tabIndex={-1}
+          className="relative isolate min-w-0 flex-1"
+        >
+          <Suspense fallback={null}>
+            <RouteCloud />
+          </Suspense>
           <Container>
             <ActionPageNavigation>{children}</ActionPageNavigation>
           </Container>
