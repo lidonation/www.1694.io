@@ -99,9 +99,24 @@ export function SurveyList({ state: observed, initial }: Props) {
   const locale = useLocale();
   const { state, write, isPending } = useSurveyListUrl(observed);
   const key = writeSurveyListParams(observed).toString();
+  const roles = useQuery({
+    queryKey: ['voting-center', 'menu-roles'],
+    queryFn: getVerifiedRoles,
+    retry: false,
+  });
+  const signedIn =
+    roles.isSuccess && Array.isArray(roles.data) && roles.data.length > 0;
+  // A role refresh with unchanged owners must preserve the loaded pages.
+  const owners =
+    observed.mine && signedIn
+      ? roles.data.map(({ credential }) => credential).sort()
+      : null;
   const list = useInfiniteQuery({
-    queryKey: ['surveys', 'list', key],
+    queryKey: ['surveys', 'list', key, owners],
+    enabled: !observed.mine || roles.isSuccess,
+    gcTime: observed.mine ? 0 : undefined,
     queryFn: async ({ pageParam, signal }) => {
+      if (observed.mine && !signedIn) return { data: [], next_cursor: null };
       const read = await getSurveys(observed, {
         after: pageParam ?? undefined,
         signal,
@@ -116,13 +131,6 @@ export function SurveyList({ state: observed, initial }: Props) {
     retry: false,
     refetchOnWindowFocus: false,
   });
-  // Created by me is offered only to a browser with a verified role.
-  const roles = useQuery({
-    queryKey: ['voting-center', 'menu-roles'],
-    queryFn: getVerifiedRoles,
-    retry: false,
-  });
-  const signedIn = Array.isArray(roles.data) && roles.data.length > 0;
 
   const [draft, setDraft] = useState(observed.q);
   const [searchSource, setSearchSource] = useState(observed.q);
@@ -153,8 +161,9 @@ export function SurveyList({ state: observed, initial }: Props) {
   };
 
   const rows = list.data?.pages.flatMap((page) => page.data) ?? [];
-  const loading = list.isPending || (isPending && !list.data);
-  const failed = list.isError && !list.isFetchNextPageError;
+  const rolesFailed = observed.mine && roles.isError;
+  const loading = !rolesFailed && (list.isPending || (isPending && !list.data));
+  const failed = rolesFailed || (list.isError && !list.isFetchNextPageError);
   const filtered = surveyFiltered(observed);
   const roleWord = (role: keyof typeof surveyRoleKeys) =>
     t(`roleWord.${surveyRoleKeys[role]}`);
@@ -175,9 +184,7 @@ export function SurveyList({ state: observed, initial }: Props) {
     >
       {row.title ? (
         // Survey text is shown as written: plain text, never translated.
-        <span lang="und" translate="no">
-          {row.title}
-        </span>
+        <span translate="no">{row.title}</span>
       ) : (
         t('untitled')
       )}
@@ -217,19 +224,16 @@ export function SurveyList({ state: observed, initial }: Props) {
     if (!kind) return <span className="text-text-secondary">—</span>;
     const epoch = row.end_epoch;
     let line: ReactNode = null;
-    if (kind === 'open')
-      line =
-        epoch === null
-          ? t('noEnd')
-          : row.closes_at
-            ? t.rich('closesWhen', {
-                epoch,
-                when: () => (
-                  <DateValue value={row.closes_at! * 1000} hideEpoch />
-                ),
-              })
-            : t('closes', { epoch });
-    else if (kind === 'closed')
+    if (kind === 'open') {
+      const closesAt = row.closes_at;
+      if (epoch === null) line = t('noEnd');
+      else if (closesAt)
+        line = t.rich('closesWhen', {
+          epoch,
+          when: () => <DateValue value={closesAt * 1000} hideEpoch />,
+        });
+      else line = t('closes', { epoch });
+    } else if (kind === 'closed')
       line =
         epoch === null
           ? null
@@ -269,12 +273,14 @@ export function SurveyList({ state: observed, initial }: Props) {
     else figure = t('answersCounted', { count: counted });
     const until = surveySealedUntil(row);
     let visibility = t('public');
-    if (sealed)
-      visibility = opened
-        ? t('sealedOpened')
-        : until
-          ? t('sealedUntil', { date: longDateValue(until, locale) ?? '' })
-          : t('sealed');
+    if (sealed) {
+      if (opened) visibility = t('sealedOpened');
+      else if (until)
+        visibility = t('sealedUntil', {
+          date: longDateValue(until, locale) ?? '',
+        });
+      else visibility = t('sealed');
+    }
     return (
       <div className="flex flex-col">
         <p className="type-body-small">{figure}</p>
@@ -337,7 +343,8 @@ export function SurveyList({ state: observed, initial }: Props) {
               {
                 children: t('retry'),
                 variant: 'secondary',
-                onClick: () => void list.refetch(),
+                onClick: () =>
+                  void (rolesFailed ? roles.refetch() : list.refetch()),
                 disabled: list.isFetching,
               },
             ]}
@@ -487,7 +494,7 @@ export function SurveyList({ state: observed, initial }: Props) {
             pressed={state.linked}
             onPressedChange={(linked) => change({ linked })}
           />
-          {(signedIn || state.mine) && (
+          {signedIn && (
             <ToggleFilterChip
               label={t('filters.mine')}
               pressed={state.mine}
@@ -530,7 +537,7 @@ export function SurveyList({ state: observed, initial }: Props) {
             {t('failureHelp')}
           </Alert>
         )}
-        {list.data && list.hasNextPage && (
+        {!failed && list.data && list.hasNextPage && (
           <div>
             <Button
               variant="secondary"

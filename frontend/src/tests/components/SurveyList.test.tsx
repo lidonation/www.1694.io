@@ -126,7 +126,8 @@ test('rows put roles and question types in words and survey text as plain text',
   expect(title.querySelector('b')).toBeNull();
   expect(title.querySelectorAll('a')).toHaveLength(0);
   expect(within(second!).getAllByRole('link')).toHaveLength(1);
-  expect(title.querySelector('[lang]')).toHaveAttribute('lang', 'und');
+  expect(title.querySelector('[lang]')).toBeNull();
+  expect(title.querySelector('[translate="no"]')).not.toBeNull();
   expect(second).toHaveTextContent(
     'DReps, stake pools, committee members, stakeholders, keyholders',
   );
@@ -320,6 +321,26 @@ test('Created by me shows only to a browser with a verified role', async () => {
     '/en/cardano-governance-surveys?mine=1',
     { scroll: false },
   );
+});
+
+test('a shared mine link hides the role control until verification and drops old results on sign-out', async () => {
+  const client = new QueryClient();
+  const rolesKey = ['voting-center', 'menu-roles'];
+  fetchMock.mockImplementation(() => json(page([row])));
+  renderUi(
+    <QueryClientProvider client={client}>
+      <SurveyList state={parseSurveyListParams({ mine: '1' })} />
+    </QueryClientProvider>,
+  );
+  await screen.findByText('No survey matches these filters');
+  expect(screen.queryByText('Created by me')).toBeNull();
+  expect(fetchMock).not.toHaveBeenCalled();
+  client.setQueryData(rolesKey, [{ role: 'drep', credential: 'drep1x' }]);
+  await screen.findByRole('table');
+  client.setQueryData(rolesKey, []);
+  await screen.findByText('No survey matches these filters');
+  expect(screen.queryByRole('table')).toBeNull();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 test('Show more reads the next page after the cursor and appends it', async () => {

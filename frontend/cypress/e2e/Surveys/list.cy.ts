@@ -79,7 +79,9 @@ function choose(label: string, option: string) {
 describe('Surveys list (#670)', () => {
   beforeEach(() => {
     cy.intercept('**/auth/session', { statusCode: 401, body: {} });
-    cy.intercept('GET', '**/auth/governance/roles', []);
+    cy.intercept('GET', '**/auth/governance/roles', [
+      { role: 'drep', credential: 'drep1x' },
+    ]);
   });
 
   // "Created by me" reads in the browser, so its rows can be stubbed here.
