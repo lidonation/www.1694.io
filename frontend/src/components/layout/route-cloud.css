@@ -1,0 +1,16 @@
+.route-cloud {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(22rem, 80%);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-cloud {
+    background:
+      radial-gradient(ellipse 66% 80% at 12% 0%, var(--data-1), transparent),
+      radial-gradient(ellipse 60% 48% at 94% 52%, var(--data-2), transparent);
+  }
+}
