@@ -1,5 +1,6 @@
 import { createEntityEditFixture } from "../frontend/scripts/entity-edit-fixture.mjs";
 import { createGlobalNotesFixture } from "../frontend/scripts/global-notes-fixture.mjs";
+import { createNotesLocaleFixture } from "../frontend/scripts/notes-locale-fixture.mjs";
 import { createNoteDeleteFixture } from "../frontend/scripts/note-delete-fixture.mjs";
 import { createMboDirectoryFixture } from "../frontend/scripts/mbo-directory-fixture.mjs";
 import { createEntitiesBrowserFixture } from "../frontend/scripts/entities-browser-fixture.mjs";
@@ -121,8 +122,10 @@ export async function startArchiveFixture(origin) {
   const entityEdit = createEntityEditFixture();
   const mboDirectory = createMboDirectoryFixture();
   const globalNotes = createGlobalNotesFixture();
+  const notesLocale = createNotesLocaleFixture();
   const noteDelete = createNoteDeleteFixture("drep1qyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqsz69txu6");
   const server = createServer(async (request, response) => {
+    if (notesLocale(request, response)) return;
     if (globalNotes(request, response)) return;
     if (noteDelete(request, response)) return;
     const path = new URL(request.url, url);
