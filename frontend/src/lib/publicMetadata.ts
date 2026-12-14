@@ -8,6 +8,7 @@ export type PublicMetadataPath =
   | '/learn/cardano-governance-constitution'
   | `/dreps/${string}`
   | '/cardano-governance-actions'
+  | '/cardano-governance-surveys'
   | '/cardano-governance-proposals'
   | `/cardano-governance-proposals/${string}`
   | `/cardano-treasury-funded-entities/${string}`;

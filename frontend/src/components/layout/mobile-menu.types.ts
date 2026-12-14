@@ -10,7 +10,7 @@ export const mobileDestinations = {
 export type MobileDestination = keyof typeof mobileDestinations;
 
 export const mobileGroups = {
-  proposals: ['offChain', 'onChain'],
+  proposals: ['offChain', 'onChain', 'surveys'],
   learn: ['aboutDreps', 'cip1694', 'constitution'],
 } as const;
 

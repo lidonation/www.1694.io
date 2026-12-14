@@ -1,5 +1,6 @@
 import { mboDirectoryPath, mboPath, isMboSlug } from './mboRoutes';
 import { locales } from '@/constants/locales';
+import { headerDestinations } from '@/components/layout/header.types';
 import { profileLookupId } from '@/lib/profileRoute';
 import { profileTabPath, profileTabsFor } from '@/lib/profileTabs';
 import {
@@ -61,6 +62,7 @@ export async function buildSitemap({
   }
   urls.add(`${origin}/en/learn/cip-1694`);
   urls.add(`${origin}/en/learn/cardano-governance-constitution`);
+  urls.add(`${origin}/en${headerDestinations.surveys}`);
   if (entityPages?.directory) urls.add(`${origin}/en${entityDirectoryPath}`);
   // One malformed inventory slug must not take the whole sitemap down.
   for (const slug of entityPages?.profileSlugs ?? [])
