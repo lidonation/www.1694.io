@@ -1464,8 +1464,12 @@
         "committee": "憲法委員会"
       },
       "percentages": "{yes} 賛成 · {no} 反対",
+      "percentagesExplicit": "{yes} 賛成 · {no} 反対（うち反対票 {explicit}）",
       "members": "委員{seated, number}人中{yes, number}人が賛成 · {no, number}人が反対",
+      "membersExplicit": "委員{seated, number}人中{yes, number}人が賛成 · {no, number}人が反対（うち反対票 {explicit, number}人）",
       "abstained": "{count, number}人が棄権",
+      "votes": "投じられた票：賛成 {yes, number} · 反対 {no, number} · 棄権 {abstain, number}",
+      "didNotVote": "未投票 {count, number}",
       "threshold": "しきい値 {value}",
       "thresholdUnavailable": "しきい値を取得できません",
       "infoThreshold": "情報アクションにしきい値はありません",

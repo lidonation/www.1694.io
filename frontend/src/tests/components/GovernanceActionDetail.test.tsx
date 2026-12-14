@@ -180,6 +180,22 @@ test('ratifiable actions keep the tally and the bootstrap not-counted state', ()
   expect(votes.getByRole('group', { name: 'Tally so far' })).toBeVisible();
   expect(votes.getByText(/Not counted/)).toBeVisible();
 });
+test('ratifiable actions put cast counts in the tally rows instead of a second list', () => {
+  const r = record();
+  r.type = 'treasury-withdrawal';
+  const committee = r.votes.tallies.find((row) => row.body === 'committee')!;
+  committee.seatedNotVoted = 1;
+  show(r);
+  const votes = within(screen.getByRole('region', { name: 'Votes' }));
+  const rows = within(
+    votes.getByRole('group', { name: 'Tally so far' }),
+  ).getAllByRole('listitem');
+  expect(rows[0]).toHaveTextContent('Votes cast: 198 Yes · 8 No · 1 Abstain');
+  expect(rows[2]).toHaveTextContent(
+    'Votes cast: 6 Yes · 0 No · 0 Abstain · 1 did not vote',
+  );
+  expect(votes.queryByRole('heading', { name: 'Votes cast' })).toBeNull();
+});
 test('empty votes, missing data, security-relevant eligibility, and no mandate', () => {
   const r = record();
   r.type = 'parameter-change';

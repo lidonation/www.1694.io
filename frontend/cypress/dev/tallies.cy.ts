@@ -19,7 +19,7 @@ for (const width of [375, 768, 1280]) {
       cy.visit('/en/dev/tallies');
       cy.get(`section[aria-label="${theme}"]`).within(() => {
         cy.get('[data-tally-case]')
-          .should('have.length', 14)
+          .should('have.length', 18)
           .each(($card) => {
             const card = $card[0];
             const style = getComputedStyle(card);
@@ -50,17 +50,20 @@ for (const width of [375, 768, 1280]) {
             const segments = [
               ...bar.querySelectorAll('[data-tally-segment]'),
             ].map((s) => s.getBoundingClientRect());
-            const gap = segments.length === 2 ? 2 : 0;
+            const gap = Math.max(segments.length - 1, 0) * 2;
             expect(
               Math.abs(
                 segments.reduce((n, s) => n + s.width, 0) + gap - track.width,
               ),
             ).to.be.lessThan(0.2);
             segments.forEach((s) => expect(s.width).to.be.at.least(3.99));
-            if (segments.length === 2)
-              expect(
-                Math.abs(segments[1].left - segments[0].right - 2),
-              ).to.be.lessThan(0.1);
+            segments
+              .slice(1)
+              .forEach((s, i) =>
+                expect(Math.abs(s.left - segments[i].right - 2)).to.be.lessThan(
+                  0.1,
+                ),
+              );
             if (card.dataset.tallyCase === 'committee') {
               const marker = bar
                 .querySelector('[data-tally-threshold]')!

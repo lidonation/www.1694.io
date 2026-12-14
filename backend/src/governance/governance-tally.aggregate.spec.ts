@@ -105,6 +105,24 @@ describe('tally from the gateway aggregate', () => {
     });
   });
 
+  it('explicit No is the cast No stake over the same denominator, never silent or automatic stake', () => {
+    expect(body('info_action', 'drep', context(aggregate()))).toMatchObject({
+      noPercentage: 40,
+      explicitNoPercentage: 10,
+    });
+    expect(body('no_confidence', 'drep', context(aggregate()))).toMatchObject({
+      noPercentage: 30,
+      explicitNoPercentage: 10,
+    });
+    expect(body('info_action', 'spo', context(aggregate()))).toMatchObject({
+      noPercentage: 44.444444,
+      explicitNoPercentage: 11.111111,
+    });
+    expect(body('info_action', 'spo', context(aggregate(null)))).toMatchObject({
+      explicitNoPercentage: null,
+    });
+  });
+
   it('counts every silent pool as no on a hard fork and as abstaining in bootstrap', () => {
     expect(
       body('hard_fork_initiation', 'spo', context(aggregate())),

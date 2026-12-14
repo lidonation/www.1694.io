@@ -1464,8 +1464,12 @@
         "committee": "宪法委员会"
       },
       "percentages": "{yes} 赞成 · {no} 反对",
+      "percentagesExplicit": "{yes} 赞成 · {no} 反对（其中投反对票 {explicit}）",
       "members": "{seated, number}名委员中{yes, number}名赞成 · {no, number}名反对",
+      "membersExplicit": "{seated, number}名委员中{yes, number}名赞成 · {no, number}名反对（其中{explicit, number}名投反对票）",
       "abstained": "{count, number}名弃权",
+      "votes": "已投票数：{yes, number} 赞成 · {no, number} 反对 · {abstain, number} 弃权",
+      "didNotVote": "{count, number} 未投票",
       "threshold": "门槛 {value}",
       "thresholdUnavailable": "门槛不可用",
       "infoThreshold": "信息行动没有门槛",
