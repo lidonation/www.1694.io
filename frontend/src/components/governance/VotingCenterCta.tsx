@@ -95,7 +95,9 @@ export function VotingCenterCta({
   );
   if (
     !voter ||
-    (voter.role !== 'drep' && voter.role !== 'spo' && voter.role !== 'committee') ||
+    (voter.role !== 'drep' &&
+      voter.role !== 'spo' &&
+      voter.role !== 'committee') ||
     !actionId ||
     record.votes.tallyState !== 'open'
   )

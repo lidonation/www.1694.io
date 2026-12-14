@@ -298,7 +298,7 @@ test('connecting a browser wallet chooses a role before creating or signing any 
   mount({ roleFirst: true });
   fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
   expect(
-    await screen.findByRole('heading', { name: 'Choose your voting role' }),
+    await screen.findByRole('heading', { name: 'Choose your role' }),
   ).toBeVisible();
   expect(screen.getByRole('button', { name: 'DRep' })).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Cardanizen' })).toBeDisabled();

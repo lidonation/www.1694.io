@@ -250,7 +250,7 @@
     "editLoadError": "Dieses Profil konnte nicht geladen werden. Versuche es erneut.",
     "retry": "Erneut versuchen",
     "chooseEditProfile": "Wähle im Kontomenü ein Profil zum Bearbeiten aus.",
-    "roleOnly": "Sie sind zum Abstimmen angemeldet. Melden Sie sich mit Ihrem Stake-Konto an, um die Kontofunktionen der Website zu nutzen.",
+    "roleOnly": "Sie sind mit einer Rolle angemeldet. Melden Sie sich mit Ihrem Stake-Konto an, um die Kontofunktionen der Website zu nutzen.",
     "signInSite": "Mit Stake-Konto anmelden"
   },
   "notificationMenu": {
@@ -5425,12 +5425,12 @@
       "voteFor": "Abstimmen über {action}",
       "noChoice": "Keine Auswahl",
       "review": "Stimmzettel prüfen",
-      "menu": "Abstimmungsrollen",
+      "menu": "Rollen für Abstimmungen und Umfragen",
       "votingAs": "Abstimmen als {role}",
       "noneYet": "Wählen Sie eine Rolle, um abzustimmen oder Ihre Meinung zu teilen",
       "pickerBack": "Zurück",
-      "choose": "Abstimmungsrolle wählen",
-      "chooseBody": "Melden Sie sich mit jeder Rolle an, mit der Sie abstimmen: Cardano-Bürger, DRep, Stake-Pool-Betreiber oder Ausschussmitglied. Weitere Rollen können Sie jederzeit über das Wallet-Menü hinzufügen.",
+      "choose": "Wählen Sie Ihre Rolle",
+      "chooseBody": "Melden Sie sich für jede Rolle, mit der Sie abstimmen oder an Umfragen teilnehmen, separat an.",
       "change": "Abstimmungsrolle wechseln",
       "noDrepKey": "Diese Wallet hat keinen DRep-Schlüssel",
       "hint": {
@@ -5446,7 +5446,7 @@
         "verified": "Angemeldet",
         "available": "Anmelden"
       },
-      "signOutRoles": "Von allen Abstimmungsrollen abmelden"
+      "signOutRoles": "Von allen Rollen abmelden"
     },
     "rolePayment": {
       "connect": "Wallet verbinden",
