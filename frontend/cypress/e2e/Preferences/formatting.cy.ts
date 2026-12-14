@@ -1,5 +1,7 @@
 import 'cypress-axe';
 import outlook from '../../fixtures/governance-outlook.json';
+import en from '../../../messages/en.json';
+import ja from '../../../messages/ja.json';
 
 for (const width of [375, 1280]) {
   for (const locale of ['en', 'ja']) {
@@ -72,8 +74,12 @@ for (const width of [375, 1280]) {
       cy.checkA11y('[data-home-activity]');
       cy.get('[data-wallet-trigger]').click();
       cy.get('[data-preferences-entry]').filter(':visible').first().click();
-      cy.contains('[role=dialog] [role=radio]', /^Full$/).click();
-      cy.contains('[role=dialog] button', 'Done').click();
+      const preferences = (locale === 'ja' ? ja : en).preferences;
+      cy.contains(
+        '[role=dialog] [role=radio]',
+        new RegExp(`^${Cypress._.escapeRegExp(preferences.choices.full)}$`),
+      ).click();
+      cy.contains('[role=dialog] button', preferences.done).click();
       cy.get('@amount').should('contain', exact);
       cy.get('[data-home-activity]').screenshot(
         `formatting-${locale}-${width}`,
