@@ -41,10 +41,10 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => signals.abort(new Error(`Received ${signal}`)));
 }
 
-function launch(args) {
+function launch(args, childEnv = env) {
   const child = spawn("pnpm", args, {
     cwd: frontend,
-    env,
+    env: childEnv,
     stdio: "inherit",
     detached: true,
   });
@@ -70,8 +70,8 @@ async function stop(child) {
   }
 }
 
-async function command(args) {
-  current = launch(args);
+async function command(args, childEnv = env) {
+  current = launch(args, childEnv);
   try {
     const [code, signal] = await once(current, "exit", {
       signal: signals.signal,
@@ -180,6 +180,16 @@ try {
   ]) {
     if (!specs.length) continue;
     let serverRoot = frontend;
+    // Image receipts are HTTPS-only. This origin is wholly mocked by the same
+    // strict Cypress support, never served by the loopback production fixture.
+    const browserEnv =
+      mode === "fixture"
+        ? {
+            ...env,
+            NEXT_PUBLIC_BASE_URL_API: "https://response-fixture.invalid",
+            CYPRESS_BACKEND_URL: "https://response-fixture.invalid",
+          }
+        : env;
     if (mode === "fixture") {
       console.log(
         JSON.stringify({
@@ -191,17 +201,23 @@ try {
       );
       responseFixture = await prepareResponseFixture(frontend);
       serverRoot = responseFixture;
-      await command(["exec", "next", "build", serverRoot, "--webpack"]);
+      await command(
+        ["exec", "next", "build", serverRoot, "--webpack"],
+        browserEnv,
+      );
     }
-    server = launch([
-      ...(mode === "fixture"
-        ? ["exec", "next", "start", serverRoot]
-        : ["start"]),
-      "--hostname",
-      url.hostname,
-      "--port",
-      url.port || "80",
-    ]);
+    server = launch(
+      [
+        ...(mode === "fixture"
+          ? ["exec", "next", "start", serverRoot]
+          : ["start"]),
+        "--hostname",
+        url.hostname,
+        "--port",
+        url.port || "80",
+      ],
+      browserEnv,
+    );
     let startupError;
     server.on("error", (error) => {
       startupError = error;
@@ -231,17 +247,20 @@ try {
       }
       await delay(250, undefined, { signal: signals.signal });
     }
-    await command([
-      "exec",
-      "cypress",
-      "run",
-      "--browser",
-      env.CYPRESS_BROWSER || "chrome",
-      "--config",
-      "retries=0",
-      "--spec",
-      specs.map((spec) => `cypress/e2e/${spec}`).join(","),
-    ]);
+    await command(
+      [
+        "exec",
+        "cypress",
+        "run",
+        "--browser",
+        env.CYPRESS_BROWSER || "chrome",
+        "--config",
+        "retries=0",
+        "--spec",
+        specs.map((spec) => `cypress/e2e/${spec}`).join(","),
+      ],
+      browserEnv,
+    );
     await stop(server);
     server = undefined;
   }

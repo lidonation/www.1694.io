@@ -61,6 +61,7 @@ if (args[0] === 'build') {
   fs.writeFileSync(process.env.CACHE_LOG, cache);
 }
 if (args[0] === 'exec' && args[1] === 'next' && args[2] === 'build') {
+  if (process.env.NEXT_PUBLIC_BASE_URL_API !== 'https://response-fixture.invalid' || process.env.CYPRESS_BACKEND_URL !== process.env.NEXT_PUBLIC_BASE_URL_API) process.exit(13);
   fs.writeFileSync(process.env.FIXTURE_LOG, args[3]);
   const route = require('node:path').join(args[3], 'src/app/[locale]/dev/note-responses/page.tsx');
   if (!fs.existsSync(route) || fs.existsSync(route.replace('note-responses', 'ownership'))) process.exit(11);
@@ -71,6 +72,7 @@ if (args[0] === 'start' || (args[1] === 'next' && args[2] === 'start')) {
   require('node:http').createServer((req,res) => res.end('ready')).listen(${port}, '127.0.0.1');
 } else if (args[0] === 'build' && process.env.FAIL_BUILD) process.exit(8);
 else if (args[0] === 'exec') {
+  if (args.at(-1) === 'cypress/e2e/Notes/responses.cy.ts' && process.env.CYPRESS_BACKEND_URL !== 'https://response-fixture.invalid') process.exit(14);
   fetch('${url}/en').then(response => {
     if (!response.ok) process.exit(7);
     process.exit(Number(process.env.CYPRESS_EXIT || 0));
@@ -1207,6 +1209,10 @@ test("only the disposable response route is promoted, with dependencies shared a
     assert.equal(
       (await lstat(join(copy, "node_modules"))).isSymbolicLink(),
       true,
+    );
+    assert.equal(
+      await readFile(join(dirname(copy), "backend/contract.ts"), "utf8"),
+      "shared contract",
     );
     await assert.rejects(lstat(join(copy, ".next")));
   } finally {
