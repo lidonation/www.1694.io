@@ -69,7 +69,14 @@ export const gatewaySurvey = z.object({
   submission_mode: z.number().int().nullable(),
   content_anchor: anchorSchema.nullable(),
   linked_actions: z
-    .array(z.object({ tx_hash: hash(64), index: count, valid: z.boolean() }))
+    .array(
+      z.object({
+        tx_hash: hash(64),
+        index: count,
+        valid: z.boolean(),
+        invalid_reason: z.string().nullish(),
+      }),
+    )
     .nullable()
     .transform((links) => links ?? []),
   valid: z.boolean(),

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
 import { RadioGroup } from '@/components/ui/RadioGroup';
+import { SingleChoiceQuestion } from './SingleChoiceQuestion';
 import {
   exactInteger,
   pointTotal,
@@ -224,7 +225,7 @@ export function SurveyAnswerControls({
         <OptionsPage
           count={BigInt(rule.count)}
           renderPage={(page) => (
-            <RadioGroup
+            <SingleChoiceQuestion
               label={label}
               value={choices[0]?.toString() ?? ''}
               options={page.map((index) => ({

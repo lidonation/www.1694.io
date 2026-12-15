@@ -16,7 +16,7 @@ test('unknown, repeated or out-of-range values fall back to the defaults', () =>
     parseSurveyListParams({
       status: 'pending',
       role: '5',
-      source: 'govtool',
+      source: 'unrecognized',
       linked: 'true',
       mine: ['1', '1'],
       order: 'oldest',

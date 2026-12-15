@@ -96,12 +96,17 @@ export async function getGovernanceActionVotes(
     : result;
 }
 
-export async function getGovernanceActionDetail(id: string) {
+export async function getGovernanceActionDetail(
+  id: string,
+  signal?: AbortSignal,
+) {
   const canonical = canonicalGovernanceActionId(id);
   if (!canonical) return { kind: 'not-found' } as const;
   const result = await read(
     `/governance-actions/${canonical}`,
     governanceActionDetailRecord,
+    undefined,
+    signal,
   );
   return result.kind === 'ok' && result.data.id !== canonical
     ? ({ kind: 'unavailable' } as const)

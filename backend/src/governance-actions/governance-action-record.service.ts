@@ -65,6 +65,7 @@ export class GovernanceActionRecordService {
       status: action.status,
       isMandate: funding.origin.mandates.length > 0,
       submissionEpoch: lifecycle.submission.epoch,
+      expirationEpoch: action.expiration_epoch,
       submissionDate: lifecycle.submission.date,
       lifecycle,
       votes: tally

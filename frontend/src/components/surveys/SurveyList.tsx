@@ -53,6 +53,8 @@ import {
   surveyValidLinks,
 } from './surveyRows';
 
+import { GovtoolSurveyList, useGovtoolSurveyList } from './GovtoolSurveyList';
+
 type Props = {
   state: SurveyListState;
   /** The first page read on the server; absent when only the browser can read it. */
@@ -97,6 +99,7 @@ function useSurveyListUrl(observed: SurveyListState) {
 export function SurveyList({ state: observed, initial }: Props) {
   const t = useTranslations('surveyList');
   const builder = useTranslations('surveyBuilder');
+  const links = useTranslations('surveyLinks');
   const locale = useLocale();
   const { state, write, isPending } = useSurveyListUrl(observed);
   const key = writeSurveyListParams(observed).toString();
@@ -114,7 +117,8 @@ export function SurveyList({ state: observed, initial }: Props) {
       : null;
   const list = useInfiniteQuery({
     queryKey: ['surveys', 'list', key, owners],
-    enabled: !observed.mine || roles.isSuccess,
+    enabled:
+      observed.source !== 'govtool' && (!observed.mine || roles.isSuccess),
     gcTime: observed.mine ? 0 : undefined,
     queryFn: async ({ pageParam, signal }) => {
       if (observed.mine && !signedIn) return { data: [], next_cursor: null };
@@ -132,6 +136,13 @@ export function SurveyList({ state: observed, initial }: Props) {
     retry: false,
     refetchOnWindowFocus: false,
   });
+
+  const govtool = useGovtoolSurveyList(observed);
+  const showGovtool =
+    observed.source !== 'voting-center' && !observed.linked && !observed.mine;
+  const govtoolHasRows = govtool.data?.pages.some(
+    ({ data }) => data.length > 0,
+  );
 
   const [draft, setDraft] = useState(observed.q);
   const [searchSource, setSearchSource] = useState(observed.q);
@@ -354,6 +365,10 @@ export function SurveyList({ state: observed, initial }: Props) {
           </StatePanel>
         </div>
       );
+    if (showGovtool && !rows.length) {
+      if (govtool.isPending) return <ActionListLoading label={t('loading')} />;
+      if (govtoolHasRows || govtool.isError) return null;
+    }
     if (!rows.length)
       return (
         <StatePanel
@@ -403,9 +418,14 @@ export function SurveyList({ state: observed, initial }: Props) {
         <p className="type-body text-text-secondary max-w-[80ch]">
           {t('lead')}
         </p>
-        <Button href="/cardano-governance-surveys/new">
-          {builder('create')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button href="/cardano-governance-surveys/link" variant="secondary">
+            {links('check')}
+          </Button>
+          <Button href="/cardano-governance-surveys/new">
+            {builder('create')}
+          </Button>
+        </div>
       </div>
       <div className="gap-space-3 flex min-w-0 flex-col">
         <form
@@ -490,7 +510,10 @@ export function SurveyList({ state: observed, initial }: Props) {
               { value: 'any', label: t('filters.anySource') },
               ...surveySources.map((value) => ({
                 value,
-                label: t(`sourceBadge.${value}`),
+                label:
+                  value === 'govtool'
+                    ? t('govtool.heading')
+                    : t(`sourceBadge.${value}`),
               })),
             ]}
             onValueChange={(value) =>
@@ -530,33 +553,49 @@ export function SurveyList({ state: observed, initial }: Props) {
           )}
         </div>
       </div>
-      <section
-        aria-label={t('results')}
-        className="gap-space-4 flex min-w-0 flex-col [overflow-anchor:none]"
-      >
-        {!loading && (
-          <p role="status" className="type-body-small text-text-secondary">
-            {statusText}
-          </p>
-        )}
-        <div>{renderResults()}</div>
-        {list.isFetchNextPageError && (
-          <Alert kind="danger" title={t('moreFailed')}>
-            {t('failureHelp')}
-          </Alert>
-        )}
-        {!failed && list.data && list.hasNextPage && (
-          <div>
-            <Button
-              variant="secondary"
-              onClick={() => void list.fetchNextPage()}
-              disabled={list.isFetchingNextPage}
-            >
-              {list.isFetchingNextPage ? t('loadingMore') : t('more')}
-            </Button>
-          </div>
-        )}
-      </section>
+      {showGovtool && (
+        <GovtoolSurveyList
+          selected={observed.source === 'govtool'}
+          list={govtool}
+        />
+      )}
+      {observed.source === 'govtool' && (observed.linked || observed.mine) && (
+        <StatePanel headingLevel={2} title={t('govtool.empty')}>
+          {t('noMatchHelp')}
+        </StatePanel>
+      )}
+      {observed.source !== 'govtool' && (
+        <section
+          aria-label={t('results')}
+          className="gap-space-4 flex min-w-0 flex-col [overflow-anchor:none]"
+        >
+          {!loading &&
+            (rows.length > 0 ||
+              !showGovtool ||
+              (govtool.isSuccess && !govtoolHasRows)) && (
+              <p role="status" className="type-body-small text-text-secondary">
+                {statusText}
+              </p>
+            )}
+          <div>{renderResults()}</div>
+          {list.isFetchNextPageError && (
+            <Alert kind="danger" title={t('moreFailed')}>
+              {t('failureHelp')}
+            </Alert>
+          )}
+          {!failed && list.data && list.hasNextPage && (
+            <div>
+              <Button
+                variant="secondary"
+                onClick={() => void list.fetchNextPage()}
+                disabled={list.isFetchingNextPage}
+              >
+                {list.isFetchingNextPage ? t('loadingMore') : t('more')}
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

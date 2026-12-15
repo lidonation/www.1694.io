@@ -13,11 +13,14 @@ import { Tabs } from '@/components/ui/Tabs';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { useCopyOutcome } from '@/hooks/useCopyOutcome';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { governanceKeyHash } from '@/lib/cardano/governanceKeyHash';
+import { SurveyCancellation } from './SurveyCancellation';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import {
   canInterpretSurvey,
   type SurveyPageRead,
 } from '@/services/requests/surveyDetail';
+import { SurveyLinkedActions } from './SurveyLinkedActions';
 import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
 import { SurveyAnswerForm } from './SurveyAnswerForm';
 import { SurveyAnswerReview } from './SurveyAnswerReview';
@@ -47,6 +50,8 @@ function AvailableSurvey({
   presentation,
 }: Extract<SurveyPageRead, { kind: 'ok' }>) {
   const t = useTranslations('surveyDetail');
+  const cancelText = useTranslations('surveyCancellation');
+  const linkText = useTranslations('surveyLinks');
   const format = useFormatter();
   const now = useNow();
   const relativeTime = format.relativeTime;
@@ -117,6 +122,11 @@ function AvailableSurvey({
   );
   const ending = survey.end_epoch ?? t('unknown');
   const cancel = survey.cancellation;
+  const ownerKey = survey.owner?.kind === 0 ? survey.owner.hash : undefined;
+  const ownsSurvey =
+    session.data && ownerKey && governanceKeyHash(session.data) === ownerKey;
+  const pastEnd = survey.end_epoch !== null && epoch > survey.end_epoch;
+  const canCancel = open && survey.end_epoch !== null && !pastEnd;
   // Preview starts at slot zero; on mainnet the slot duration changed at Shelley.
   const cancelDate =
     cancel &&
@@ -135,6 +145,24 @@ function AvailableSurvey({
           code: (chunks) => <code>{chunks}</code>,
         })
       : t('cancelled');
+  let cancellationAction: ReactNode;
+  if (interpretable && state !== 'cancelled' && (canCancel || pastEnd)) {
+    if (ownsSurvey && session.data && ownerKey) {
+      cancellationAction = (
+        <SurveyCancellation
+          key={`${ref}:${session.data.role}:${session.data.credential}`}
+          survey={survey}
+          ownerKey={ownerKey}
+          identity={session.data}
+          mayCancel={canCancel}
+        />
+      );
+    } else if (pastEnd || session.data) {
+      cancellationAction = (
+        <p className="mb-4">{cancelText(pastEnd ? 'closed' : 'notOwner')}</p>
+      );
+    }
+  }
   return (
     <>
       <h1 className="type-title-xl mt-space-8 wrap-anywhere">
@@ -206,6 +234,25 @@ function AvailableSurvey({
           <span aria-live="polite">{outcome && t(outcome)}</span>
         </Fact>
       </dl>
+      {cancellationAction}
+      <SurveyLinkedActions
+        links={survey.linked_actions}
+        canAnswer={
+          state === 'unknown' || state === 'unsupported'
+            ? null
+            : open && interpretable
+        }
+      />
+      {interpretable && survey.valid && (
+        <div className="mb-6">
+          <Button
+            href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
+            variant="text"
+          >
+            {linkText('viewKit')}
+          </Button>
+        </div>
+      )}
       {open && (
         <div className="mb-6">
           {survey.source === 'voting-center' ? (
@@ -360,7 +407,12 @@ function AvailableSurvey({
                     label: t('responses'),
                     content:
                       tab === 'responses' ? (
-                        <SurveyResponses survey={survey} revealDate={reveals} />
+                        <SurveyResponses
+                          key={`${ref}:${state === 'cancelled'}`}
+                          survey={survey}
+                          revealDate={reveals}
+                          cancelled={state === 'cancelled'}
+                        />
                       ) : null,
                   },
                 ]
