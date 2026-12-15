@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import type { GovernanceRole } from '@/auth/governanceSession';
 import { useWallet } from '@/context/globalContext';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import {
@@ -38,7 +39,7 @@ export interface UserLoginModalProps {
     walletId?: string;
   };
   hideCloseButton?: boolean;
-  roleFirst?: boolean;
+  roleFirst?: boolean | GovernanceRole;
   onClose?: (signedIn?: boolean) => void;
   onSignedIn?: (address: string) => void;
 }
@@ -60,6 +61,9 @@ export function UserLoginModal({
   onSignedIn,
 }: UserLoginModalProps) {
   const t = useTranslations('walletSignIn');
+  const roleTitles = useTranslations('roleSignIn.title');
+  const [accountOnlyFile, setAccountOnlyFile] = useState(false);
+  const selectedRole = typeof roleFirst === 'string' ? roleFirst : null;
   const roleText = useTranslations('votingCenter.roleAccess');
   const { connectWallet } = useWallet();
   const [state, setState] = useState<SignInState>(
@@ -334,7 +338,10 @@ export function UserLoginModal({
         <Tabs
           label={t('methodLabel')}
           value={tab}
-          onValueChange={setTab}
+          onValueChange={(next) => {
+            setAccountOnlyFile(false);
+            setTab(next);
+          }}
           tabs={[
             {
               value: 'browser',
@@ -378,7 +385,24 @@ export function UserLoginModal({
               value: 'cardano-signer',
               label: t('fileTab'),
               content:
-                tab === 'cardano-signer' ? (
+                tab === 'cardano-signer' && selectedRole && !accountOnlyFile ? (
+                  <div className="flex flex-col gap-4">
+                    <Button
+                      onClick={() => {
+                        close();
+                        startRoleSignIn(selectedRole);
+                      }}
+                    >
+                      {roleTitles(selectedRole)}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setAccountOnlyFile(true)}
+                    >
+                      {t('accountOnly')}
+                    </Button>
+                  </div>
+                ) : tab === 'cardano-signer' ? (
                   <div className="flex flex-col gap-4">
                     <CardanoSignerSignIn
                       rememberMe={keepSignedIn}

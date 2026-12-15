@@ -820,6 +820,7 @@
     "notNow": "後で"
   },
   "ownership": {
+    "proveDrepOffline": "オフラインのDRepキーで管理権限を証明",
     "settings": "プロフィール設定",
     "yourId": "あなたの DRep ID",
     "checking": "ウォレットがこの DRep ID を管理しているか確認中…",
@@ -1435,6 +1436,9 @@
     "epochHeading": "エポック"
   },
   "claimEntry": {
+    "signOffline": "オフラインで署名",
+    "confirmOffline": "{drep} の署名キーを使用してこのプロフィールを取得します。ステークウォレットによる委任は管理権限の証明にはなりません。",
+    "notRegisteredBody": "登録済みの鍵ベースのDRepプロフィールのみ取得できます。",
     "invalidTitle": "DRep プロフィールを選択",
     "invalidBody": "このアドレスには有効な DRep ID が含まれていません。DRep 一覧からプロフィールを選択してください。",
     "unsupportedTitle": "このプロフィールの所有権は申請できません",
@@ -4964,6 +4968,8 @@
     "offlineDownloadStep": "署名リクエストをダウンロード",
     "offlineDownload": "署名リクエストのファイルをダウンロード",
     "offlineSignStep": "ステークキーで署名（CIP-8）",
+    "offlinePaymentSignStep": "支払いキーで署名（CIP-8）",
+    "offlineDrepSignStep": "DRepキーで署名（CIP-8）",
     "offlineCommand": "cardano-signer用コマンド",
     "offlineUploadStep": "署名をアップロード",
     "offlineUpload": "署名ファイルを選択",
@@ -5730,7 +5736,9 @@
       "choose": "ロールを選択",
       "chooseBody": "投票やアンケート回答に使用するロールごとにサインインしてください。",
       "change": "投票ロールを変更",
-      "noDrepKey": "このウォレットには DRep キーがありません",
+      "noDrepKey": "このセッションではDRepキーが検出されませんでした。",
+      "findDrepToClaim": "DRepプロフィールを探してオフラインで管理権限を証明",
+      "drepNotVerified": "未確認",
       "hint": {
         "delegator": "DRep とプールに意見を共有",
         "drep": "DRep キーで投票",
@@ -6053,6 +6061,10 @@
       "keyholder": "アンケートに参加するには、支払い鍵でメッセージに署名してください。取引や手数料は発生しません。"
     },
     "credential": {
+      "delegator": "ステークアドレス",
+      "stakeholder": "ステークアドレス",
+      "drep": "DRep 識別子",
+      "keyholder": "支払いアドレス",
       "spo": "プール ID",
       "committee": "委員会のホット認証情報"
     },

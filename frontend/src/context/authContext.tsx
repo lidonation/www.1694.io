@@ -96,6 +96,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   const originPath = useRef('');
   const focusOrigin = useRef<() => HTMLElement | null>(() => null);
   const returnFocus = useCallback(() => focusOrigin.current(), []);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const requestSignIn = useCallback(
     (intent?: SignInIntent) => {
       if (!sessionEnded) focusOrigin.current = captureReturnFocus();
@@ -103,9 +104,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
       intentRef.current = intent ?? null;
       setPendingIntent(intent ?? null);
       setSessionEnded(false);
+      if (isAuthenticated && intent?.kind === 'claim' && intent.drepId) return;
       setSignInRequested(true);
     },
-    [sessionEnded],
+    [isAuthenticated, sessionEnded],
   );
   const cancelSignIn = useCallback(() => {
     intentRef.current = null;
@@ -119,7 +121,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   const [walletBeingConnected, setWalletBeingConnected] = useState<
     string | null
   >(null);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const takeIntent = useCallback(
     (kind: SignInIntent['kind']) => {
       const intent = intentRef.current;

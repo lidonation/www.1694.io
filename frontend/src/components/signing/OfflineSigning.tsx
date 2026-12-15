@@ -47,7 +47,7 @@ export function OfflineSigning({
   onProof: (proof: SignedProof) => void;
   footnote?: React.ReactNode;
   busy?: boolean;
-  keyFile?: 'stake.skey' | 'drep.skey';
+  keyFile?: 'stake.skey' | 'drep.skey' | 'payment.skey';
   intro?: string;
   expiry?: string;
 }) {
@@ -87,7 +87,16 @@ export function OfflineSigning({
             {t('offlineDownload')}
           </Button>
         </Step>
-        <Step number={2} title={t('offlineSignStep')}>
+        <Step
+          number={2}
+          title={t(
+            keyFile === 'payment.skey'
+              ? 'offlinePaymentSignStep'
+              : keyFile === 'drep.skey'
+                ? 'offlineDrepSignStep'
+                : 'offlineSignStep',
+          )}
+        >
           <pre
             translate="no"
             tabIndex={0}

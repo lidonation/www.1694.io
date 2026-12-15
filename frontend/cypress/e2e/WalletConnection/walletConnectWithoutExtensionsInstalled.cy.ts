@@ -1,3 +1,5 @@
+import { openWalletLogin } from '../../support/walletMenu';
+
 describe('Sign in without a governance wallet', () => {
   it('offers recovery and CardanoSigner sign-in in one modal', () => {
     cy.viewport(375, 900);
@@ -9,7 +11,7 @@ describe('Sign in without a governance wallet', () => {
     });
     cy.wait('@firstEpoch', { timeout: 30000 });
     cy.get('header button[aria-label="Wallet"]').click();
-    cy.contains('[role="menuitem"]', 'Connect wallet').click();
+    openWalletLogin();
     cy.get('[role="dialog"]')
       .should('have.length', 1)
       .within(() => {
@@ -23,6 +25,7 @@ describe('Sign in without a governance wallet', () => {
           'aria-selected',
           'true',
         );
+        cy.contains('button', 'Sign in to your account only').click();
         cy.contains('label', 'Stake address').should('be.visible');
         cy.contains('button', 'Get signing data').should('be.disabled');
       });

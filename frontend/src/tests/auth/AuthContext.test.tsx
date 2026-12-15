@@ -218,6 +218,8 @@ test('pending intent is consumed once after successful sign-in, survives decline
   act(() => {
     auth.requestSignIn({ kind: 'claim', drepId: 'drepTarget' });
   });
+  expect(auth.signInRequested).toBe(false);
+  expect(auth.pendingIntent).toEqual({ kind: 'claim', drepId: 'drepTarget' });
   act(() => auth.cancelSignIn());
   expect(auth.pendingIntent).toBeNull();
   act(() => auth.requestSignIn({ kind: 'write-note' }));

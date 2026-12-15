@@ -1,3 +1,4 @@
+import { openWalletLogin } from '../../support/walletMenu';
 import { stubAccountReads } from '../../support/accountFixtures';
 
 const stake =
@@ -71,8 +72,9 @@ for (const width of [375, 768, 1280]) {
           doc.documentElement.classList.toggle('dark', theme === 'dark');
         });
         cy.get('header button[aria-label="Wallet"]').filter(':visible').click();
-        cy.contains('[role="menuitem"]', 'Connect wallet').click();
+        openWalletLogin();
         cy.contains('[role="tab"]', 'CardanoSigner').click();
+        cy.contains('button', 'Sign in to your account only').click();
         cy.contains(
           'label',
           'Keep me signed in on this device for two weeks',
@@ -153,7 +155,7 @@ for (const width of [375, 768, 1280]) {
           .filter(':visible')
           .should('have.attr', 'aria-label', 'Wallet')
           .click();
-        cy.contains('[role=menuitem]', 'Connect wallet').should('be.visible');
+        cy.get('[data-testid=wallet-menu-roles]').should('be.visible');
         cy.reload();
         cy.get('header button[aria-label="Wallet"]')
           .filter(':visible')

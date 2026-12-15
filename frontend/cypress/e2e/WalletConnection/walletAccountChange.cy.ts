@@ -1,3 +1,4 @@
+import { openWalletLogin } from '../../support/walletMenu';
 import type { CardanoBrowserWallet } from '@/models/wallet';
 import { stubAccountReads } from '../../support/accountFixtures';
 
@@ -55,7 +56,7 @@ function setup(events = true) {
   });
   cy.wait('@firstEpoch', { timeout: 60000 });
   cy.get('[data-wallet-trigger]').filter(':visible').click();
-  cy.contains('[role="menuitem"]', 'Connect wallet').click();
+  openWalletLogin();
   cy.contains('button', 'Eternl').click();
   cy.contains('button', 'Sign in to your account only').click();
   cy.wait('@verify', { timeout: 30000 });

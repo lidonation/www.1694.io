@@ -4,13 +4,14 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
-import { sessionGeneration } from '@/auth/sessionState';
+import { sessionGeneration, type SignInIntent } from '@/auth/sessionState';
 import { useAuth } from '@/context/authContext';
 import { useModals } from '@/context/globalContext';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { profileLookupId } from '@/lib/profileRoute';
+import { getDRepRegStatus } from '@/services/requests/getDRepRegStatus';
 import { getSessionClaimedProfiles } from '@/services/requests/getSessionClaimedProfiles';
 import {
   getClaimChallenge,
@@ -23,30 +24,52 @@ import { Modal } from '@/components/ui/Modal';
 import { AuthMethod } from '../../../types/auth';
 
 export function DRepClaimAfterLogin() {
-  const { claimLogin, isAuthenticated, isAuthenticating, signInRequested } =
-    useAuth();
+  const {
+    claimLogin,
+    isAuthenticated,
+    isAuthenticating,
+    signInRequested,
+    pendingIntent,
+  } = useAuth();
   const { loginModal } = useModals();
-  if (!claimLogin || claimLogin !== sessionGeneration() || !isAuthenticated)
-    return null;
+  const generation = sessionGeneration();
+  if (!isAuthenticated) return null;
   return (
     <ClaimSession
-      key={claimLogin}
-      generation={claimLogin}
+      key={generation}
+      generation={generation}
+      autoClaim={claimLogin === generation}
+      intent={pendingIntent}
       ready={!isAuthenticating && !signInRequested && !loginModal.isOpen}
     />
   );
 }
 
+type Target = { drepId: string; walletMatches: boolean };
+
 type Step =
-  | { kind: 'checking' | 'done' | 'loading' | 'error' | 'conflict' | 'saving' }
-  | { kind: 'wallet' | 'offline'; challenge: ClaimChallenge; id: number };
+  | {
+      kind:
+        'checking' | 'done' | 'loading' | 'conflict' | 'saving' | 'ineligible';
+    }
+  | { kind: 'confirm' | 'error'; target: Target }
+  | {
+      kind: 'wallet' | 'offline';
+      challenge: ClaimChallenge;
+      id: number;
+      target: Target;
+    };
 
 function ClaimSession({
   generation,
   ready,
+  autoClaim,
+  intent,
 }: {
   generation: number;
   ready: boolean;
+  autoClaim: boolean;
+  intent: SignInIntent | null;
 }) {
   const { accountInfo, activeProvider, walletApi, takeIntent } = useAuth();
   const t = useTranslations('claimEntry');
@@ -61,14 +84,13 @@ function ClaimSession({
   const signingKey = accountInfo?.dRepInfo?.dRepId;
   const current = (id: number) =>
     generation === sessionGeneration() && attempt.current === id;
-  const fail = (error: unknown, id: number) => {
+  const fail = (error: unknown, id: number, target: Target) => {
     if (!current(id)) return;
-    setStep({
-      kind:
-        isAxiosError(error) && error.response?.status === 409
-          ? 'conflict'
-          : 'error',
-    });
+    setStep(
+      isAxiosError(error) && error.response?.status === 409
+        ? { kind: 'conflict' }
+        : { kind: 'error', target },
+    );
   };
 
   async function save(
@@ -76,6 +98,7 @@ function ClaimSession({
     key: string,
     signature: string,
     id: number,
+    target: Target,
   ) {
     if (!current(id) || saving.current) return;
     saving.current = true;
@@ -97,78 +120,98 @@ function ClaimSession({
       setStep({ kind: 'done' });
       addSuccessAlert(t('claimed'), true, 6000);
     } catch (error) {
-      fail(error, id);
+      fail(error, id, target);
     } finally {
       saving.current = false;
     }
   }
 
-  async function run() {
+  async function run(target: Target) {
     const id = ++attempt.current;
+    setStep({ kind: 'loading' });
     try {
       const claims = await getSessionClaimedProfiles();
       if (!current(id)) return;
       if (
         claims.some(
-          (profile) => profileLookupId(profile.claimedDRepBech32) === drep,
+          (profile) =>
+            profileLookupId(profile.claimedDRepBech32) === target.drepId,
         )
       ) {
         setStep({ kind: 'done' });
         return;
       }
-      setStep({ kind: 'loading' });
-      const challenge = await getClaimChallenge(drep!);
+      if (!target.walletMatches) {
+        const registration = await getDRepRegStatus(target.drepId);
+        if (!current(id)) return;
+        if (typeof registration?.registered !== 'boolean')
+          throw new Error('DRep status unavailable');
+        if (!registration.registered || registration.retired === true) {
+          setStep({ kind: 'ineligible' });
+          return;
+        }
+      }
+      const challenge = await getClaimChallenge(target.drepId);
       if (!current(id)) return;
-      if (challenge.drepId !== drep) throw new Error('Wrong DRep challenge');
+      if (challenge.drepId !== target.drepId)
+        throw new Error('Wrong DRep challenge');
       const cip95 = walletApi?.cip95;
       if (
+        target.walletMatches &&
         activeProvider === AuthMethod.HOT_WALLET &&
         signingKey &&
         cip95?.signData
       ) {
-        setStep({ kind: 'wallet', challenge, id });
+        setStep({ kind: 'wallet', challenge, id, target });
         try {
           const signed = await cip95.signData(
             signingKey,
             Buffer.from(challenge.message).toString('hex'),
           );
           if (signed?.key && signed?.signature) {
-            await save(challenge, signed.key, signed.signature, id);
+            await save(challenge, signed.key, signed.signature, id, target);
             return;
           }
         } catch {
           // Wallets may not support DRep signing even if they expose CIP-95.
         }
       }
-      if (current(id)) setStep({ kind: 'offline', challenge, id });
+      if (current(id)) setStep({ kind: 'offline', challenge, id, target });
     } catch (error) {
-      fail(error, id);
+      fail(error, id, target);
     }
   }
 
   const begin = useEffectEvent(() => {
-    if (started.current) return;
+    if (saving.current) return;
+    const claimIntent = takeIntent('claim');
+    if (!claimIntent && (!autoClaim || started.current)) return;
     started.current = true;
-    const intent = takeIntent('claim');
-    const eligible = accountInfo?.dRepInfo?.isDRep && drep?.startsWith('drep1');
+    const selected = claimIntent?.kind === 'claim' ? claimIntent.drepId : '';
+    const targetId = selected ? profileLookupId(selected) : drep;
+    const walletMatches = Boolean(
+      accountInfo?.dRepInfo?.isDRep && drep === targetId,
+    );
     if (
-      !eligible ||
-      (intent?.kind === 'claim' &&
-        intent.drepId &&
-        profileLookupId(intent.drepId) !== drep)
+      !targetId?.startsWith('drep1') ||
+      (!walletMatches && (!selected || !accountInfo?.stakeKeyBech32))
     ) {
-      if (intent?.kind === 'claim')
-        addErrorAlert(t('matchingWallet'), true, 6000);
+      if (claimIntent) addErrorAlert(t('matchingWallet'), true, 6000);
       return;
     }
-    void run();
+    const target = { drepId: targetId, walletMatches };
+    if (walletMatches) void run(target);
+    else {
+      attempt.current++;
+      setStep({ kind: 'confirm', target });
+    }
   });
   useEffect(() => {
     if (!ready) return;
     // Let the login dialog close before the signing dialog takes focus.
     const frame = requestAnimationFrame(() => begin());
     return () => cancelAnimationFrame(frame);
-  }, [ready]);
+  }, [autoClaim, intent, ready]);
   useEffect(
     () => () => {
       attempt.current++;
@@ -192,19 +235,18 @@ function ClaimSession({
         }
       }}
       actions={
-        step.kind === 'error' ? (
-          <Button
-            onClick={() => {
-              setStep({ kind: 'loading' });
-              void run();
-            }}
-          >
-            {t('retry')}
+        step.kind === 'error' || step.kind === 'confirm' ? (
+          <Button onClick={() => void run(step.target)}>
+            {t(step.kind === 'confirm' ? 'signOffline' : 'retry')}
           </Button>
         ) : undefined
       }
     >
-      {step.kind === 'offline' ? (
+      {step.kind === 'confirm' ? (
+        <p className="wrap-anywhere">
+          {t('confirmOffline', { drep: step.target.drepId })}
+        </p>
+      ) : step.kind === 'offline' ? (
         <OfflineSigning
           key={step.challenge.challengeId}
           intro={t('offlineIntro')}
@@ -222,13 +264,16 @@ function ClaimSession({
               proof.signatureKey,
               proof.signature,
               step.id,
+              step.target,
             )
           }
         />
-      ) : step.kind === 'error' || step.kind === 'conflict' ? (
-        <p role="alert">
-          {t(step.kind === 'conflict' ? 'alreadyClaimed' : 'verifyFailed')}
-        </p>
+      ) : step.kind === 'conflict' ? (
+        <p role="alert">{t('alreadyClaimed')}</p>
+      ) : step.kind === 'ineligible' ? (
+        <p role="alert">{t('notRegisteredBody')}</p>
+      ) : step.kind === 'error' ? (
+        <p role="alert">{t('verifyFailed')}</p>
       ) : (
         <p role="status">
           {t(step.kind === 'wallet' ? 'verifyWallet' : 'verifyProgress')}
