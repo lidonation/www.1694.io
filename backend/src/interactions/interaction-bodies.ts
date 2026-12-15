@@ -13,6 +13,16 @@ export function configureInteractionBodies(app: INestApplication) {
     volunteers,
     bodyParser.urlencoded({ limit: '2kb', extended: false, parameterLimit: 2 }),
   );
+  for (const [path, limit] of [
+    [/^\/footer\/community-feedback\/?$/i, '28kb'],
+    [/^\/footer\/community-feedback\/status\/?$/i, '1kb'],
+  ] as const) {
+    app.use(path, bodyParser.json({ limit }));
+    app.use(
+      path,
+      bodyParser.urlencoded({ limit, extended: false, parameterLimit: 4 }),
+    );
+  }
   for (const path of [
     /^\/entities\/[^/]+\/disputes\/?$/i,
     /^\/entity-review\/disputes\/[^/]+\/close\/?$/i,
