@@ -10,11 +10,12 @@ const api = createServer((request, response) => {
     return response
       .setHeader('content-type', 'application/json')
       .end(JSON.stringify({ status: 'mismatch', document: null }));
-  if (url === `${path}/0` || url === `${path}/1`) {
+  if (url === `${path}/0` || url === `${path}/1` || url === `${path}/3`) {
     const external = url.endsWith('/1');
+    const answerFixture = url.endsWith('/3');
     const data = {
       tx_hash: hash,
-      survey_index: external ? 1 : 0,
+      survey_index: Number(url.at(-1)),
       spec_version: 5,
       valid: true,
       source: 'cip179',
@@ -30,16 +31,28 @@ const api = createServer((request, response) => {
       content_anchor: external
         ? { url: 'https://survey.example/content', hash }
         : null,
-      questions: [
-        {
-          question_index: 0,
-          type_tag: 1,
-          required: true,
-          prompt: external ? '' : 'Should we continue?',
-          option_count: 2,
-          options: external ? null : ['Yes', 'No'],
-        },
-      ],
+      questions: answerFixture
+        ? [
+            {
+              question_index: 0,
+              type_tag: 3,
+              required: true,
+              prompt: 'Rank the options',
+              option_count: 2,
+              options: ['First', 'Second'],
+              spec: { minRanked: 1, maxRanked: 2 },
+            },
+          ]
+        : [
+            {
+              question_index: 0,
+              type_tag: 1,
+              required: true,
+              prompt: external ? '' : 'Should we continue?',
+              option_count: 2,
+              options: external ? null : ['Yes', 'No'],
+            },
+          ],
     };
     return response
       .setHeader('content-type', 'application/json')
@@ -47,7 +60,8 @@ const api = createServer((request, response) => {
   }
   response.writeHead(url === `${path}/2` ? 503 : 404).end();
 });
-api.listen(0, '127.0.0.1');
+// Match the API origin baked into the production fixture build.
+api.listen(8000, '127.0.0.1');
 await once(api, 'listening');
 try {
   const origin = `http://127.0.0.1:${api.address().port}`;

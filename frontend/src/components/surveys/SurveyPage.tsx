@@ -18,6 +18,9 @@ import {
   canInterpretSurvey,
   type SurveyPageRead,
 } from '@/services/requests/surveyDetail';
+import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
+import { SurveyAnswerForm } from './SurveyAnswerForm';
+import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 import { SurveyResults } from './SurveyResults';
 import { SurveyResponses } from './SurveyResponses';
 import { SurveyDefinition, SurveyQuestions } from './SurveyPanels';
@@ -43,6 +46,7 @@ function AvailableSurvey({
   presentation,
 }: Extract<SurveyPageRead, { kind: 'ok' }>) {
   const t = useTranslations('surveyDetail');
+  const a = useTranslations('surveyDetail.answerForm');
   const format = useFormatter();
   const now = useNow();
   const relativeTime = format.relativeTime;
@@ -53,13 +57,36 @@ function AvailableSurvey({
   const interpretable = canInterpretSurvey(survey);
   const [tab, setTab] = useState(interpretable ? 'questions' : 'definition');
   const questionHeading = useRef<HTMLHeadingElement>(null);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const [formKey, setFormKey] = useState<string>();
+  const [review, setReview] = useState<SurveyAnswerDraft>();
   const role = session.data?.role;
-  const surveyRole = role === 'delegator' ? 'stakeholder' : role;
-  const eligible =
-    surveyRole && survey.eligible_roles?.includes(roles.indexOf(surveyRole));
+  const surveyRole = roles.find((item) => item === role);
+  const scriptDRep = useScriptDRep(session.data);
   const requiredCustom = survey.questions.some(
     (question) => question.required && question.type_tag === 0,
   );
+  const eligible =
+    surveyRole &&
+    survey.eligible_roles?.includes(roles.indexOf(surveyRole)) &&
+    !(surveyRole === 'drep' && scriptDRep);
+  const identity = session.data;
+  const identityKey =
+    identity && JSON.stringify([identity.role, identity.credential]);
+  const answerable =
+    open &&
+    interpretable &&
+    survey.source === 'cip179' &&
+    !requiredCustom &&
+    (survey.submission_mode === 0 || survey.submission_mode === 1);
+  const editing = Boolean(
+    answerable && eligible && identity?.credential && formKey === identityKey,
+  );
+  // Leaving the editor unmounts its answers. Discard the matching review too.
+  if (formKey && !editing) {
+    setFormKey(undefined);
+    setReview(undefined);
+  }
   const external =
     presentation.status === 'verified' ? presentation.document : undefined;
   const title = survey.content_anchor
@@ -191,25 +218,21 @@ function AvailableSurvey({
             )
           ) : requiredCustom ? (
             <p>{t('requiredCustom')}</p>
-          ) : eligible ? (
-            <Button
-              onClick={() => {
+          ) : !answerable ? null : session.isPending || session.isError ? (
+            <p>{t(session.isPending ? 'checkingRole' : 'roleUnavailable')}</p>
+          ) : (
+            <SurveyAnswerAccess
+              tags={survey.eligible_roles}
+              session={identity}
+              scriptDRep={scriptDRep}
+              onAnswer={() => {
+                if (!identityKey) return;
+                setReview(undefined);
+                setFormKey(identityKey);
                 setTab('questions');
                 requestAnimationFrame(() => questionHeading.current?.focus());
               }}
-            >
-              {t('answer')}
-            </Button>
-          ) : (
-            <p>
-              {session.isPending
-                ? t('checkingRole')
-                : session.isError
-                  ? t('roleUnavailable')
-                  : role
-                    ? t('notEligible')
-                    : t('signIn')}
-            </p>
+            />
           )}
         </div>
       )}
@@ -258,6 +281,7 @@ function AvailableSurvey({
               ? [
                   {
                     value: 'questions',
+                    keepMounted: editing,
                     label: t('questions'),
                     content: (
                       <>
@@ -268,10 +292,53 @@ function AvailableSurvey({
                         >
                           {t('questions')}
                         </h2>
-                        <SurveyQuestions
-                          survey={survey}
-                          presentation={presentation}
-                        />
+                        {editing && identity ? (
+                          <>
+                            <div hidden={Boolean(review)}>
+                              <SurveyAnswerForm
+                                key={formKey}
+                                survey={survey}
+                                presentation={presentation}
+                                identity={identity}
+                                onReview={(draft) => {
+                                  setReview(draft);
+                                  requestAnimationFrame(() =>
+                                    reviewHeading.current?.focus(),
+                                  );
+                                }}
+                              />
+                            </div>
+                            {review && (
+                              <div className="grid justify-items-start gap-3">
+                                <h3
+                                  ref={reviewHeading}
+                                  tabIndex={-1}
+                                  className="type-title-sm"
+                                >
+                                  {a('draftReady')}
+                                </h3>
+                                <p>{a('nothingSent')}</p>
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  onClick={() => {
+                                    setReview(undefined);
+                                    requestAnimationFrame(() =>
+                                      questionHeading.current?.focus(),
+                                    );
+                                  }}
+                                >
+                                  {a('editAnswers')}
+                                </Button>
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <SurveyQuestions
+                            survey={survey}
+                            presentation={presentation}
+                          />
+                        )}
                       </>
                     ),
                   },

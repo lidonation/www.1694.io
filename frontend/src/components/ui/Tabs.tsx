@@ -57,7 +57,12 @@ export function Tabs({
         ))}
       </TabsList>
       {tabs.map((tab) => (
-        <TabsPanel key={tab.value} value={tab.value} className={focusRing}>
+        <TabsPanel
+          key={tab.value}
+          value={tab.value}
+          keepMounted={tab.keepMounted}
+          className={focusRing}
+        >
           {tab.content}
         </TabsPanel>
       ))}
