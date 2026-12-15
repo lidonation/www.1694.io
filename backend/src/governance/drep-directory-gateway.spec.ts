@@ -43,7 +43,16 @@ const bob: PinnedRowInput = {
 
 function setup({
   network = 'preview',
-  rows = [alice, bob],
+  rows = [
+    alice,
+    bob,
+    {
+      drep_id: drepCredential('c'.repeat(56)),
+      amount: '30000000',
+      registered: false,
+    },
+    { drep_id: 'drep_always_abstain', amount: '40000000' },
+  ],
 }: { network?: 'preview' | null; rows?: PinnedRowInput[] } = {}) {
   const localAlice = {
     drepId: aliceLegacy,
@@ -123,7 +132,29 @@ describe('gateway-backed DRep directory', () => {
 
   it('uses gateway membership and sorts and paginates by gateway voting power', async () => {
     const { service, directoryReads } = setup();
-    const first = await service.getAllDReps('', 1, 1, 'voting_power', 'desc');
+    const defaultPage = await service.getAllDReps(
+      '',
+      1,
+      1,
+      'voting_power',
+      'desc',
+    );
+    expect(defaultPage).toMatchObject({
+      data: [{ view: aliceId }],
+      pagination: { total: 1, page: 1, totalPages: 1 },
+    });
+    const withRetired = (page: number) =>
+      service.getAllDReps(
+        '',
+        page,
+        1,
+        'voting_power',
+        'desc',
+        undefined,
+        undefined,
+        true,
+      );
+    const first = await withRetired(1);
     expect(first).toMatchObject({
       data: [
         {
@@ -141,7 +172,7 @@ describe('gateway-backed DRep directory', () => {
       chainEpoch: 52,
       updatedAt: '2026-11-14T15:00:00.000Z',
     });
-    const second = await service.getAllDReps('', 2, 1, 'voting_power', 'desc');
+    const second = await withRetired(2);
     expect(second.data).toMatchObject([
       {
         view: aliceId,
@@ -156,8 +187,15 @@ describe('gateway-backed DRep directory', () => {
       },
     ]);
     expect(directoryReads().map(([route, params]) => [route, params])).toEqual([
-      ['drep-directory', { page: 1, limit: 1 }],
-      ['drep-directory', { page: 2, limit: 1 }],
+      ['drep-directory', { page: 1, limit: 1, registration: 'registered' }],
+      [
+        'drep-directory',
+        { page: 1, limit: 1, registration: 'registered_or_retired' },
+      ],
+      [
+        'drep-directory',
+        { page: 2, limit: 1, registration: 'registered_or_retired' },
+      ],
     ]);
   });
 

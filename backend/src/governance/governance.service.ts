@@ -115,6 +115,9 @@ export class GovernanceService {
               // Any page past the gateway's limit is past the end of the list.
               page: Math.min(page, MAX_NUMBERED_PAGE),
               limit: perPage,
+              registration: includeRetired
+                ? 'registered_or_retired'
+                : 'registered',
               ...(byLiveStake
                 ? {
                     sort: 'live_stake',

@@ -184,23 +184,13 @@ describe('GovernanceService DRep list', () => {
     ).toBe(false);
   });
 
-  it('keeps the two voting options apart even though both have an empty hex', async () => {
-    const { data } = await service.getAllDReps();
-    const noConfidence = data.find(
-      (d) => d.view === 'drep_always_no_confidence',
-    );
-    const abstain = data.find((d) => d.view === 'drep_always_abstain');
-    expect(noConfidence.voting_power).toBe(75);
-    expect(noConfidence.delegation_vote_count).toBe(1);
-    expect(abstain.voting_power).toBe(1000);
-    expect(abstain.delegation_vote_count).toBe(1);
-  });
-
-  it('marks the predefined voting options as voting_option', async () => {
-    const { data } = await service.getAllDReps();
-    const option = data.find((d) => d.view === 'drep_always_no_confidence');
-    expect(option.type).toBe('voting_option');
-    expect(data.find((d) => d.view === A_ID).type).toBe('drep');
+  it('excludes the predefined voting options from numbered DRep pages', async () => {
+    const { data, pagination } = await service.getAllDReps();
+    expect(data.map(({ view, type }) => ({ view, type }))).toEqual([
+      { view: A_ID, type: 'drep' },
+      { view: B_ID, type: 'drep' },
+    ]);
+    expect(pagination.total).toBe(2);
   });
 
   it('reads voting_power-desc from the web app as a numbered page, and refuses other sorts without a search', async () => {
@@ -211,19 +201,14 @@ describe('GovernanceService DRep list', () => {
       'voting_power',
       'desc',
     );
-    expect(byPower.data.map((d) => d.view)).toEqual([
-      'drep_always_abstain',
-      A_ID,
-      'drep_always_no_confidence',
-      B_ID,
-    ]);
+    expect(byPower.data.map((d) => d.view)).toEqual([A_ID, B_ID]);
     for (const [sort, order] of [['voting_power', 'asc']])
       await expect(
         service.getAllDReps('', 1, 24, sort, order),
       ).rejects.toBeInstanceOf(BadRequestException);
     expect(
       gateway.readGatewayGovernance.mock.calls.map(([, params]) => params),
-    ).toEqual([{ page: 1, limit: 24 }]);
+    ).toEqual([{ page: 1, limit: 24, registration: 'registered' }]);
   });
 });
 

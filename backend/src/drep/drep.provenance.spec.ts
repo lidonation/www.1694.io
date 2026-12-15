@@ -278,7 +278,11 @@ it('ignores list filter values it does not know instead of forwarding them to th
       ([route]) => route === 'drep-directory',
     );
     expect(pageReads).toEqual([
-      ['drep-directory', { page: 1, limit: 24 }, expect.anything()],
+      [
+        'drep-directory',
+        { page: 1, limit: 24, registration: 'registered' },
+        expect.anything(),
+      ],
     ]);
   } finally {
     await app.close();
