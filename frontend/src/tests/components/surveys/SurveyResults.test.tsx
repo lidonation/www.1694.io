@@ -246,8 +246,17 @@ test('displays weighted shares beside counts only with matching snapshot provena
       },
     });
   show();
+  const tallyLink = { name: /Download tally CSV/i };
+  expect(await screen.findByRole('link', tallyLink)).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/tally\.csv$/),
+  );
   fireEvent.click(await screen.findByRole('radio', { name: 'By stake' }));
   const all = await screen.findByRole('tabpanel', { name: 'All roles' });
+  expect(screen.getByRole('link', tallyLink)).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/tally\.csv\?count=stake$/),
+  );
   const drepPanel = within(all).getByRole('region', { name: 'DReps' });
   const stakeholderPanel = within(all).getByRole('region', {
     name: 'Stakeholders',

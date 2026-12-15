@@ -91,13 +91,15 @@ export function csvFilename(file: ExportFile, date: Date): string {
       return `1694io-drep-votes-${id}-${day}.csv`;
     }
     case 'survey':
+    case 'surveyResponses':
+    case 'surveyTally':
       if (
         !/^[0-9a-f]{64}$/.test(file.tx) ||
         !Number.isSafeInteger(file.index) ||
         file.index < 0
       )
         throw new TypeError('Invalid survey reference');
-      return `1694io-survey-${file.tx}-${file.index}-responses-${day}.csv`;
+      return `1694io-survey-${file.tx}-${file.index}-${file.kind === 'surveyTally' ? 'tally' : 'responses'}-${day}.csv`;
   }
 }
 
@@ -110,6 +112,10 @@ function csvCell(value: Cell): string {
   return /[,"\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
+export function csvLine(cells: readonly Cell[]): string {
+  return `${cells.map(csvCell).join(',')}\r\n`;
+}
+
 /** Serialize an already scoped, ordered snapshot without accumulating the file in memory. */
 export async function* recordCsv<K extends keyof CsvRows>(
   kind: K,
@@ -120,6 +126,6 @@ export async function* recordCsv<K extends keyof CsvRows>(
   for await (const row of rows) {
     const values: Readonly<Record<string, Cell>> =
       'note' in row ? { ...row, ...noteCells(row.note) } : { ...row };
-    yield `${header.map((name) => csvCell(values[name] ?? null)).join(',')}\r\n`;
+    yield csvLine(header.map((name) => values[name] ?? null));
   }
 }
