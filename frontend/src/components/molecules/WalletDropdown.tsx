@@ -133,7 +133,7 @@ export function WalletDropdown() {
       );
     if (isWalletRole(role) && !isAuthenticated) {
       // Governance roles can be proved without creating a site session.
-      return openModal(ModalType.LOGIN, { roleFirst: true });
+      return openModal(ModalType.LOGIN, { roleFirst: role });
     }
     startRoleSignIn(role);
   }
@@ -196,9 +196,6 @@ export function WalletDropdown() {
         if (value === 'site-signin') {
           continueAfterSignIn('main');
           return openModal(ModalType.LOGIN);
-        }
-        if (value === 'connect') {
-          return openModal(ModalType.LOGIN, { roleFirst: true });
         }
         if (value === 'claim')
           return requestSignIn({ kind: 'claim', drepId: dRepIdBech32 || '' });
@@ -341,13 +338,6 @@ export function WalletDropdown() {
             )}
             {!isConnected && !activeRole && (
               <>
-                <MenuItem
-                  value="connect"
-                  className={`${rowClass} bg-action-primary text-action-on-primary data-highlighted:bg-action-primary-hover justify-center`}
-                  data-testid="header-connect-wallet-button"
-                >
-                  {t('connect')}
-                </MenuItem>
                 {rolesRow}
                 <PreferencesEntry />
               </>

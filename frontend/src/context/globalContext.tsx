@@ -52,7 +52,10 @@ import { SignedInNotice } from '@/components/organisms/SignedInNotice';
 import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
 import { WalletSessionNotice } from '@/components/organisms/WalletSessionNotice';
 import { SessionEndedNotice } from '@/components/organisms/SessionEndedNotice';
-import { UserLoginModal } from '@/components/organisms/UserLoginModal';
+import {
+  UserLoginModal,
+  type UserLoginModalProps,
+} from '@/components/organisms/UserLoginModal';
 import { RoleSignInHost } from '@/components/roles/RoleSignInModal';
 import { continueAfterSignIn } from '@/components/roles/roleMenu';
 import {
@@ -245,7 +248,7 @@ export type ModalProps = {
   [ModalType.DELEGATION]: DelegationConfirmationProps;
   [ModalType.DELEGATION_RESULT]: DelegationResultProps;
   [ModalType.LOGIN]: {
-    roleFirst?: boolean;
+    roleFirst?: UserLoginModalProps['roleFirst'];
     hideCloseButton?: boolean;
   };
   [ModalType.USERNAME]: {
@@ -265,7 +268,7 @@ interface ModalContextState {
   delegationConfirmation: DelegationConfirmationProps | null;
   delegationResult: DelegationResultProps | null;
   loginModal: {
-    roleFirst?: boolean;
+    roleFirst?: UserLoginModalProps['roleFirst'];
     isOpen: boolean;
     hideCloseButton: boolean;
   };
@@ -1343,7 +1346,9 @@ const AccountGlobalProvider: React.FC<
         (signInRequested || modalState.loginModal.isOpen) && (
           <UserLoginModal
             finalFocus={returnFocus}
-            roleFirst={!signInRequested && modalState.loginModal.roleFirst}
+            roleFirst={
+              signInRequested ? false : modalState.loginModal.roleFirst
+            }
             hideCloseButton={modalState.loginModal.hideCloseButton}
             onClose={(signedIn) => {
               if (!signedIn) {

@@ -1255,6 +1255,7 @@
     "notNow": "Not now"
   },
   "ownership": {
+    "proveDrepOffline": "Prove control with an offline DRep key",
     "settings": "Profile settings",
     "yourId": "Your DRep ID",
     "checking": "Checking whether your wallet controls this DRep ID…",
@@ -1870,6 +1871,9 @@
     "epochHeading": "Epoch"
   },
   "claimEntry": {
+    "signOffline": "Sign offline",
+    "confirmOffline": "Use the signing key for {drep} to claim this profile. A stake wallet’s delegation does not prove control.",
+    "notRegisteredBody": "Only registered, key-based DRep profiles can be claimed.",
     "invalidTitle": "Choose a DRep profile",
     "invalidBody": "This address does not contain a valid DRep ID. Choose a profile from the DRep list.",
     "unsupportedTitle": "This profile cannot be claimed",
@@ -4733,6 +4737,8 @@
     "offlineDownloadStep": "Download the challenge",
     "offlineDownload": "Download challenge file",
     "offlineSignStep": "Sign it with the stake key (CIP-8)",
+    "offlinePaymentSignStep": "Sign it with the payment key (CIP-8)",
+    "offlineDrepSignStep": "Sign it with the DRep key (CIP-8)",
     "offlineCommand": "Command for cardano-signer",
     "offlineUploadStep": "Upload the signature",
     "offlineUpload": "Choose signature file",
@@ -5730,7 +5736,9 @@
       "choose": "Choose your role",
       "chooseBody": "Sign in separately for each role you use to vote or answer surveys.",
       "change": "Change voting role",
-      "noDrepKey": "This wallet has no DRep key",
+      "noDrepKey": "This session did not discover a DRep key.",
+      "findDrepToClaim": "Find your DRep profile to prove control offline",
+      "drepNotVerified": "Not verified",
       "hint": {
         "delegator": "Share your view with your DRep and pool",
         "drep": "Vote with your DRep key",
@@ -6053,6 +6061,10 @@
       "keyholder": "Sign a message with your payment key to take part in surveys. There is no transaction and no fee."
     },
     "credential": {
+      "delegator": "Stake address",
+      "stakeholder": "Stake address",
+      "drep": "DRep ID",
+      "keyholder": "Payment address",
       "spo": "Pool ID",
       "committee": "Committee hot credential"
     },

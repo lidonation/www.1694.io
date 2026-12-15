@@ -111,6 +111,7 @@ function OwnedClaimEntry({
       drepId={drepId}
       editHref={PATHS.editDrepProfileFor(drepId)}
       onSignIn={() => requestSignIn({ kind: 'claim', drepId })}
+      offerOfflineClaim
       onRetry={ownership.retry}
     />
   );

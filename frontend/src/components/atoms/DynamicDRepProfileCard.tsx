@@ -101,6 +101,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
         onSignIn={() =>
           requestSignIn({ kind: 'claim', drepId: drep?.view || voterId })
         }
+        offerOfflineClaim={canOwn && drep?.retired === false}
         onRetry={ownership.retry}
         onEdit={handleEditProfile}
         editHref={editHref}

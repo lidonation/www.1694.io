@@ -820,6 +820,7 @@
     "notNow": "Nicht jetzt"
   },
   "ownership": {
+    "proveDrepOffline": "Kontrolle mit einem Offline-DRep-Schlüssel nachweisen",
     "settings": "Profileinstellungen",
     "yourId": "Deine DRep-ID",
     "checking": "Es wird geprüft, ob deine Wallet diese DRep-ID kontrolliert…",
@@ -1435,6 +1436,9 @@
     "epochHeading": "Epoche"
   },
   "claimEntry": {
+    "signOffline": "Offline signieren",
+    "confirmOffline": "Verwende den Signaturschlüssel für {drep}, um dieses Profil zu beanspruchen. Eine Delegation der Stake-Wallet weist keine Kontrolle nach.",
+    "notRegisteredBody": "Nur registrierte, schlüsselbasierte DRep-Profile können beansprucht werden.",
     "invalidTitle": "Wähle ein DRep-Profil",
     "invalidBody": "Diese Adresse enthält keine gültige DRep-ID. Wähle ein Profil aus der DRep-Liste.",
     "unsupportedTitle": "Dieses Profil kann nicht beansprucht werden",
@@ -4964,6 +4968,8 @@
     "offlineDownloadStep": "Signaturanfrage herunterladen",
     "offlineDownload": "Datei herunterladen",
     "offlineSignStep": "Mit dem Stake-Schlüssel signieren (CIP-8)",
+    "offlinePaymentSignStep": "Mit dem Zahlungsschlüssel signieren (CIP-8)",
+    "offlineDrepSignStep": "Mit dem DRep-Schlüssel signieren (CIP-8)",
     "offlineCommand": "Befehl für cardano-signer",
     "offlineUploadStep": "Signatur hochladen",
     "offlineUpload": "Signaturdatei auswählen",
@@ -5730,7 +5736,9 @@
       "choose": "Wählen Sie Ihre Rolle",
       "chooseBody": "Melden Sie sich für jede Rolle, mit der Sie abstimmen oder an Umfragen teilnehmen, separat an.",
       "change": "Abstimmungsrolle wechseln",
-      "noDrepKey": "Diese Wallet hat keinen DRep-Schlüssel",
+      "noDrepKey": "Diese Sitzung hat keinen DRep-Schlüssel erkannt.",
+      "findDrepToClaim": "DRep-Profil suchen und Kontrolle offline nachweisen",
+      "drepNotVerified": "Nicht verifiziert",
       "hint": {
         "delegator": "Teilen Sie Ihre Meinung mit Ihrer DRep und Ihrem Pool",
         "drep": "Mit Ihrem DRep-Schlüssel abstimmen",
@@ -6053,6 +6061,10 @@
       "keyholder": "Signiere eine Nachricht mit deinem Zahlungsschlüssel, um an Umfragen teilzunehmen. Es gibt keine Transaktion und keine Gebühr."
     },
     "credential": {
+      "delegator": "Stake-Adresse",
+      "stakeholder": "Stake-Adresse",
+      "drep": "DRep-ID",
+      "keyholder": "Zahlungsadresse",
       "spo": "Pool-ID",
       "committee": "Hot-Kennung des Ausschusses"
     },

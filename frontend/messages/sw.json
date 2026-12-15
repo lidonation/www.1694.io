@@ -820,6 +820,7 @@
     "notNow": "Si sasa"
   },
   "ownership": {
+    "proveDrepOffline": "Thibitisha udhibiti kwa ufunguo wa DRep nje ya mtandao",
     "settings": "Mipangilio ya wasifu",
     "yourId": "Kitambulisho chako cha DRep",
     "checking": "Inakagua kama pochi yako inadhibiti kitambulisho hiki cha DRep…",
@@ -1435,6 +1436,9 @@
     "epochHeading": "Enzi"
   },
   "claimEntry": {
+    "signOffline": "Saini nje ya mtandao",
+    "confirmOffline": "Tumia ufunguo wa kusaini wa {drep} kudai wasifu huu. Kukabidhi kupitia pochi ya stake hakuthibitishi udhibiti.",
+    "notRegisteredBody": "Ni wasifu wa DRep uliosajiliwa na unaotumia ufunguo pekee unaoweza kudaiwa.",
     "invalidTitle": "Chagua wasifu wa DRep",
     "invalidBody": "Anwani hii haina kitambulisho halali cha DRep. Chagua wasifu kutoka kwenye orodha ya DRep.",
     "unsupportedTitle": "Wasifu huu hauwezi kudaiwa",
@@ -4964,6 +4968,8 @@
     "offlineDownloadStep": "Pakua ombi la kutia saini",
     "offlineDownload": "Pakua faili la ombi",
     "offlineSignStep": "Tia saini kwa ufunguo wa stake (CIP-8)",
+    "offlinePaymentSignStep": "Tia saini kwa ufunguo wa malipo (CIP-8)",
+    "offlineDrepSignStep": "Tia saini kwa ufunguo wa DRep (CIP-8)",
     "offlineCommand": "Amri ya cardano-signer",
     "offlineUploadStep": "Pakia saini",
     "offlineUpload": "Chagua faili la saini",
@@ -5730,7 +5736,9 @@
       "choose": "Chagua jukumu lako",
       "chooseBody": "Ingia kando kwa kila jukumu unalotumia kupiga kura au kujibu tafiti.",
       "change": "Badilisha jukumu la kupiga kura",
-      "noDrepKey": "Pochi hii haina ufunguo wa DRep",
+      "noDrepKey": "Kipindi hiki hakikugundua ufunguo wa DRep.",
+      "findDrepToClaim": "Tafuta wasifu wako wa DRep ili kuthibitisha udhibiti nje ya mtandao",
+      "drepNotVerified": "Haijathibitishwa",
       "hint": {
         "delegator": "Shiriki maoni yako na DRep wako na bwawa lako",
         "drep": "Piga kura kwa ufunguo wako wa DRep",
@@ -6053,6 +6061,10 @@
       "keyholder": "Saini ujumbe kwa ufunguo wako wa malipo ili kushiriki katika tafiti. Hakuna muamala wala ada."
     },
     "credential": {
+      "delegator": "Anwani ya stake",
+      "stakeholder": "Anwani ya stake",
+      "drep": "Kitambulisho cha DRep",
+      "keyholder": "Anwani ya malipo",
       "spo": "Kitambulisho cha bwawa",
       "committee": "Kitambulisho moto cha kamati"
     },

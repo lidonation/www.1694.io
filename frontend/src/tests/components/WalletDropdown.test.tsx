@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
   connected: false,
   mine: vi.fn(),
   connecting: false,
+  hasDrepKey: true,
   file: false,
   owner: false,
   loading: false,
@@ -66,7 +67,7 @@ vi.mock('@/context/globalContext', () => ({
       isConnected: state.connected,
       isConnecting: state.connecting,
       stakeKeyBech32: 'stake1u9abcdefghijk4f9a',
-      dRepIdBech32: 'drep1voter',
+      dRepIdBech32: state.hasDrepKey ? 'drep1voter' : undefined,
     },
     user: { dRepProfilesClaimed: [{ claimedDRepBech32: 'drep1profile' }] },
     activeWallet: state.file ? 'cardano_signer' : 'hot_wallet',
@@ -152,6 +153,7 @@ beforeEach(() => {
   Object.assign(state, {
     connected: false,
     connecting: false,
+    hasDrepKey: true,
     file: false,
     owner: false,
     loading: false,
@@ -166,18 +168,34 @@ beforeEach(() => {
   vi.stubGlobal('fetch', reviewApi);
 });
 afterEach(() => vi.unstubAllGlobals());
-test('signed out shows one connect action and network, never wallet choices or owner links', async () => {
+test('signed out starts at roles, without a redundant connect action', async () => {
   renderUi(<WalletDropdown />);
   const menu = await open();
   expect(within(menu).getByText('No wallet connected')).toBeVisible();
   expect(within(menu).getByText('Preview')).toBeVisible();
-  expect(within(menu).getAllByRole('menuitem')).toHaveLength(3);
-  fireEvent.click(
-    within(menu).getByRole('menuitem', { name: 'Connect wallet' }),
-  );
-  expect(state.openModal).toHaveBeenCalledWith('login', { roleFirst: true });
-  expect(getRoleMenuState().afterSignIn).toBeNull();
+  expect(within(menu).getAllByRole('menuitem')).toHaveLength(2);
+  expect(
+    within(menu).queryByRole('menuitem', { name: 'Connect wallet' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(within(menu).getByTestId('wallet-menu-roles'));
+  expect(await screen.findByTestId('wallet-role-picker')).toBeVisible();
+  expect(state.openModal).not.toHaveBeenCalled();
   expect(state.ownership).toHaveBeenCalledWith('');
+});
+
+test('a stake-only session can find the offline claim route without gaining a DRep role', async () => {
+  Object.assign(state, { connected: true, hasDrepKey: false });
+  renderUi(<WalletDropdown />);
+  const menu = await open();
+  fireEvent.click(within(menu).getByTestId('wallet-menu-roles'));
+  const drep = await screen.findByRole('menuitem', { name: /^DRep/ });
+  expect(drep).toHaveTextContent('This session did not discover a DRep key.');
+  expect(drep).toHaveTextContent('Not verified');
+  expect(drep).toHaveAttribute('aria-disabled', 'true');
+  expect(
+    screen.getByRole('menuitem', { name: /Find your DRep profile/ }),
+  ).toHaveAttribute('href', '/en/dreps/list');
+  expect(getRoleMenuState().signingIn).toBeNull();
 });
 test('connecting trigger is busy, disabled and cannot start a second login', async () => {
   state.connecting = true;
@@ -258,7 +276,7 @@ test('verified owner sees localized destinations, shortened address and the corr
   );
   await open();
   expect(
-    screen.getByRole('menuitem', { name: 'Connect wallet' }),
+    screen.getByRole('menuitem', { name: /^Voting and survey roles/ }),
   ).toBeVisible();
 });
 test('CardanoSigner sessions say Sign out, not switch wallet', async () => {
@@ -438,7 +456,7 @@ test.each([
     ],
   },
 ])(
-  'each wallet variant ends its session and returns to Connect wallet ($owner, $profiles.length)',
+  'each wallet variant ends its session and returns to the roles menu ($owner, $profiles.length)',
   async (variant) => {
     Object.assign(state, variant, { connected: true });
     const view = renderUi(<WalletDropdown />);
@@ -456,7 +474,7 @@ test.each([
     );
     await open();
     expect(
-      screen.getByRole('menuitem', { name: 'Connect wallet' }),
+      screen.getByRole('menuitem', { name: /^Voting and survey roles/ }),
     ).toBeVisible();
   },
 );
@@ -515,7 +533,6 @@ test.each([
     if (connected) expect(rows.indexOf(row)).toBe(rows.length - 2);
     else
       expect(rows.map((item) => item.textContent)).toEqual([
-        'Connect wallet',
         expect.stringContaining('Voting and survey roles'),
         'Preferences',
       ]);
@@ -718,7 +735,9 @@ test.each(['Cardanizen', 'DRep'])(
     fireEvent.click(
       await screen.findByRole('menuitem', { name: new RegExp(`^${role}`) }),
     );
-    expect(state.openModal).toHaveBeenCalledWith('login', { roleFirst: true });
+    expect(state.openModal).toHaveBeenCalledWith('login', {
+      roleFirst: role === 'Cardanizen' ? 'delegator' : 'drep',
+    });
     expect(getRoleMenuState().afterSignIn).toBeNull();
   },
 );
@@ -733,7 +752,7 @@ test('a role-only visitor can prove another wallet role without a site login', a
   await screen.findByText(messages.walletMenu.roleOnly);
   fireEvent.click(await screen.findByTestId('wallet-menu-roles'));
   fireEvent.click(await screen.findByRole('menuitem', { name: /^DRep/ }));
-  expect(state.openModal).toHaveBeenCalledWith('login', { roleFirst: true });
+  expect(state.openModal).toHaveBeenCalledWith('login', { roleFirst: 'drep' });
   expect(getRoleMenuState().afterSignIn).toBeNull();
 });
 
@@ -785,7 +804,7 @@ test('a verified voting role gets a signed-in menu without granting site account
     screen.getByRole('menuitem', { name: messages.walletMenu.votingCenter }),
   ).toBeVisible();
   expect(
-    screen.queryByTestId('header-connect-wallet-button'),
+    screen.queryByRole('menuitem', { name: 'Connect wallet' }),
   ).not.toBeInTheDocument();
   fireEvent.click(
     screen.getByRole('menuitem', { name: messages.walletMenu.signInSite }),

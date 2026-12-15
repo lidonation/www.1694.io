@@ -219,10 +219,11 @@ describe('release 2 header', () => {
       .filter(':visible')
       .should('have.length', 1)
       .click();
-    cy.get('[data-testid="header-connect-wallet-button"]')
+    cy.get('[data-testid="wallet-menu-roles"]')
       .filter(':visible')
       .should('have.length', 1)
       .click();
+    cy.get('[data-role=delegator]').click();
     cy.get('[data-testid="login-modal"]').should('be.visible');
   });
 });
