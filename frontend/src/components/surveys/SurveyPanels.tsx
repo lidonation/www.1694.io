@@ -184,7 +184,7 @@ function SurveyOptions({
 }
 
 export function surveyQuestionText(
-  survey: Survey,
+  survey: Pick<Survey, 'content_anchor'>,
   presentation: SurveyPresentation,
   question: SurveyQuestion,
 ) {

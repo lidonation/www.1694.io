@@ -28,7 +28,14 @@ export const surveyListRow = z.object({
   drand_round: count.nullable().optional(),
   reveal_status: z.string().nullable().optional(),
   linked_actions: z
-    .array(z.object({ tx_hash: z.string(), index: count, valid: z.boolean() }))
+    .array(
+      z.object({
+        tx_hash: z.string(),
+        index: count,
+        valid: z.boolean(),
+        invalid_reason: z.string().nullish(),
+      }),
+    )
     .default([]),
 });
 export const surveyListPage = z.object({
