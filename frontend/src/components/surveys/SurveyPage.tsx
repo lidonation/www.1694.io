@@ -116,6 +116,24 @@ function AvailableSurvey({
           code: (chunks) => <code>{chunks}</code>,
         })
       : t('cancelled');
+  let cancellationAction: ReactNode;
+  if (interpretable && state !== 'cancelled' && (canCancel || pastEnd)) {
+    if (ownsSurvey && session.data && ownerKey) {
+      cancellationAction = (
+        <SurveyCancellation
+          key={`${ref}:${session.data.role}:${session.data.credential}`}
+          survey={survey}
+          ownerKey={ownerKey}
+          identity={session.data}
+          mayCancel={canCancel}
+        />
+      );
+    } else if (pastEnd || session.data) {
+      cancellationAction = (
+        <p className="mb-4">{cancelText(pastEnd ? 'closed' : 'notOwner')}</p>
+      );
+    }
+  }
   return (
     <>
       <h1 className="type-title-xl mt-space-8 wrap-anywhere">
@@ -187,22 +205,7 @@ function AvailableSurvey({
           <span aria-live="polite">{outcome && t(outcome)}</span>
         </Fact>
       </dl>
-      {interpretable &&
-        state !== 'cancelled' &&
-        (canCancel || pastEnd) &&
-        (ownsSurvey && session.data && ownerKey ? (
-          <SurveyCancellation
-            key={`${ref}:${session.data.role}:${session.data.credential}`}
-            survey={survey}
-            ownerKey={ownerKey}
-            identity={session.data}
-            mayCancel={canCancel}
-          />
-        ) : pastEnd ? (
-          <p className="mb-4">{cancelText('closed')}</p>
-        ) : session.data && open ? (
-          <p className="mb-4">{cancelText('notOwner')}</p>
-        ) : null)}
+      {cancellationAction}
       {open && (
         <div className="mb-6">
           {survey.source === 'voting-center' ? (

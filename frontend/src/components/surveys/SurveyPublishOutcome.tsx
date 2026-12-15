@@ -143,18 +143,12 @@ function Progress({
 }) {
   const t = useTranslations('surveyBuilder');
   const terminal = state === 'rejected' || state === 'expired';
+  let title = submitted ?? t('submitted');
+  if (terminal) title = t(state);
+  else if (failed) title = t('statusFailed');
   return (
     <div className="space-y-3">
-      <Alert
-        kind={terminal || failed ? 'danger' : 'info'}
-        title={
-          terminal
-            ? t(state)
-            : failed
-              ? t('statusFailed')
-              : (submitted ?? t('submitted'))
-        }
-      >
+      <Alert kind={terminal || failed ? 'danger' : 'info'} title={title}>
         {null}
       </Alert>
       {terminal ? (
