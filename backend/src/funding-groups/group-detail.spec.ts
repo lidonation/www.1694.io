@@ -1,6 +1,59 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { DataSource } from 'typeorm';
 import catalogue from './data/catalogue-v2.json';
-import { publishedDetailCycle } from './group-detail.service';
+import {
+  GroupDetailService,
+  publishedDetailCycle,
+} from './group-detail.service';
+
+describe('group reports are independent of cycle publication', () => {
+  it.each(['cardano-builder-dao', 'alphagrowth'])(
+    'returns sourced reports for %s without publishing a cycle',
+    async (slug) => {
+      const group = catalogue.groups.find((entry) => entry.slug === slug);
+      if (!group) throw new Error(`Missing catalogue group: ${slug}`);
+      const query = vi
+        .fn()
+        .mockResolvedValueOnce([
+          {
+            slug,
+            position: group.position,
+            record: {
+              ...group,
+              reportedFigures: group.reportedFigures.flatMap((figure) => [
+                figure,
+                { ...figure, mark: 'derived' },
+              ]),
+            },
+          },
+        ])
+        .mockResolvedValue([]);
+      const detail = await new GroupDetailService({
+        query,
+      } as unknown as DataSource).read(slug, 'unpublished');
+
+      expect(detail).toHaveProperty('reportedFigures', group.reportedFigures);
+      if (slug === 'cardano-builder-dao') {
+        expect(detail).toHaveProperty(
+          'reportedFigures.0',
+          expect.objectContaining({
+            value: '11.1 M ADA across 34 proposals',
+            mark: 'reported',
+            url: expect.stringMatching(/^https:\/\/gov\.tools\//),
+            readAt: '2026-11-19',
+          }),
+        );
+      }
+      expect(detail.process).toMatchObject({
+        status: 'dates-unconfirmed',
+        cycles: [],
+        selectedCycle: null,
+        defaultCycle: null,
+      });
+      expect(detail.correction).toMatchObject({ corrected: true, cycle: null });
+    },
+  );
+});
 
 describe('group detail mandatory publication gate', () => {
   const cycle = catalogue.cycles[0];

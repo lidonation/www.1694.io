@@ -188,6 +188,16 @@ export const mboGroupDetailSchema = z
   .object({
     identity,
     fundingRoles: mboGroupSchema.shape.fundingRoles,
+    // Older detail responses omit group reports during a rolling release.
+    reportedFigures: z
+      .array(
+        fundingGroupSchema.shape.reportedFigures.unwrap().element.extend({
+          value: z.union([text, z.number().nonnegative()]),
+          mark: z.literal('reported'),
+          note: text,
+        }),
+      )
+      .default([]),
     correction: z.object({
       corrected: z.boolean(),
       requestedCycle: z.string().nullable(),

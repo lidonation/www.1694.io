@@ -4345,6 +4345,15 @@
     }
   },
   "mboDetail": {
+    "groupFigures": {
+      "title": "Nachweise zur Finanzierung der Gruppe",
+      "incomplete": "Die On-Chain-Abdeckung ist unvollständig. Hier werden keine vergleichbaren On-Chain-Zahlen angezeigt. Eine Freigabe an das Programm belegt nicht, welche Mittel die Empfänger erreicht haben.",
+      "budgetsAdministered": "Verwaltete Budgets",
+      "adaReturned": "An die Treasury zurückgeführte ADA",
+      "adaAdministered": "Verwaltete ADA",
+      "distribution": "Verteilung",
+      "projects": "Projekte"
+    },
     "loadingGroup": "Gruppe wird geladen…",
     "groupLoadFailed": "Diese Gruppe konnte nicht geladen werden",
     "groupLoadFailedBody": "Die veröffentlichten Gruppendetails konnten nicht abgerufen werden. Versuchen Sie es erneut.",

@@ -4345,6 +4345,15 @@
     }
   },
   "mboDetail": {
+    "groupFigures": {
+      "title": "Group funding evidence",
+      "incomplete": "On-chain coverage is incomplete. No comparable chain figures are shown here. A release to the programme does not establish what reached recipients.",
+      "budgetsAdministered": "Budgets administered",
+      "adaReturned": "ADA returned to the treasury",
+      "adaAdministered": "ADA administered",
+      "distribution": "Distribution",
+      "projects": "Projects"
+    },
     "loadingGroup": "Loading group…",
     "groupLoadFailed": "Could not load this group",
     "groupLoadFailedBody": "The published group details could not be retrieved. Try again.",

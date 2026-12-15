@@ -4345,6 +4345,15 @@
     }
   },
   "mboDetail": {
+    "groupFigures": {
+      "title": "Bằng chứng về tài trợ của nhóm",
+      "incomplete": "Dữ liệu trên chuỗi chưa đầy đủ. Không có số liệu trên chuỗi tương đương được hiển thị ở đây. Việc giải ngân cho chương trình không xác nhận số tiền thực sự đến tay người nhận.",
+      "budgetsAdministered": "Ngân sách đã quản lý",
+      "adaReturned": "ADA đã hoàn trả về kho bạc",
+      "adaAdministered": "ADA đã quản lý",
+      "distribution": "Phân phối",
+      "projects": "Dự án"
+    },
     "loadingGroup": "Đang tải nhóm…",
     "groupLoadFailed": "Không thể tải nhóm này",
     "groupLoadFailedBody": "Không thể truy xuất thông tin đã công bố về nhóm. Hãy thử lại.",

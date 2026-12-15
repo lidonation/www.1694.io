@@ -70,6 +70,9 @@ export function mboDetailFixture(slug, requestedCycle) {
     },
     fundingRoles: group.fundingRoles,
     relationships: group.relationships,
+    reportedFigures: group.reportedFigures.filter(
+      ({ mark }) => mark === 'reported',
+    ),
     correction: {
       corrected: requestedCycle !== undefined && requestedCycle !== selected,
       requestedCycle: requestedCycle ?? null,

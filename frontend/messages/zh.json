@@ -4345,6 +4345,15 @@
     }
   },
   "mboDetail": {
+    "groupFigures": {
+      "title": "团体资金证据",
+      "incomplete": "链上数据覆盖不完整。此处未显示可比较的链上数据。向计划拨款并不能证明接收方实际收到了多少资金。",
+      "budgetsAdministered": "管理的预算",
+      "adaReturned": "返还国库的 ADA",
+      "adaAdministered": "管理的 ADA",
+      "distribution": "分配",
+      "projects": "项目"
+    },
     "loadingGroup": "正在加载团体…",
     "groupLoadFailed": "无法加载此团体",
     "groupLoadFailedBody": "无法获取已发布的团体详情。请重试。",
