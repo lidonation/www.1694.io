@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { expect, test, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import japanese from '../../../messages/ja.json';
 import { SurveyResponses } from './SurveyResponses';
 import {
   getSurveyResponses,
@@ -51,6 +52,7 @@ test('renders the five statuses and reason totals, keeping unreadable rows outsi
         role: 0,
         credential: { kind: 0 as const, hash: secretCredential },
         credential_name: 'Example DRep',
+        reason: status === 'replaced' ? 'replaced' : null,
         reason_text: status === 'notCounted' ? reasons[0].text : null,
         answers: status === 'counted' ? [{ question: 0, text: 'Yes' }] : null,
         rationale: null,
@@ -74,7 +76,12 @@ test('renders the five statuses and reason totals, keeping unreadable rows outsi
     expect(within(table).getByText(status)).toBeInTheDocument();
   expect(within(table).getByText('Q1: Yes')).toBeInTheDocument();
   expect(
-    screen.getByText('Signer is not the answering credential: 1'),
+    within(table).getByText('A newer answer replaced this one'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      'The signer of the transaction is not the answering credential: 1',
+    ),
   ).toBeInTheDocument();
   expect(
     within(table).queryByText(/Unsupported version/),
@@ -95,4 +102,36 @@ test('renders the five statuses and reason totals, keeping unreadable rows outsi
     { after: '0:second' },
     expect.any(AbortSignal),
   );
+});
+
+test('uses the reason code, not English service text, on a Japanese page', async () => {
+  vi.mocked(getSurveyResponses).mockResolvedValueOnce({
+    next_cursor: null,
+    reasons,
+    unreadable: [
+      {
+        tx_hash: null,
+        slot: 900,
+        tx_index: 0,
+        response_index: 0,
+        reason: 'unsupported_version',
+        reason_text: 'Unsupported version',
+      },
+    ],
+    data: [],
+  });
+  render(
+    <NextIntlClientProvider locale="ja" messages={japanese} timeZone="UTC">
+      <QueryClientProvider client={new QueryClient()}>
+        <SurveyResponses survey={survey} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  expect(
+    await screen.findByText(/対応していないバージョン/),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/署名者が回答に使った認証情報/)).toBeInTheDocument();
+  expect(
+    screen.queryByText(/Unsupported version|Signer is not/),
+  ).not.toBeInTheDocument();
 });

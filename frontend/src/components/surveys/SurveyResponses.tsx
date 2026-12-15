@@ -87,6 +87,14 @@ export function SurveyResponses({
     retry: false,
   });
   const reasons = query.data?.reasons ?? [];
+  const reasonLabel = (
+    reason: string | null | undefined,
+    legacy?: string | null,
+  ) => {
+    if (!reason) return legacy;
+    const key = `exclusions.${reason}` as const;
+    return t.has(key) ? t(key) : t('exclusions.unknown');
+  };
   const roleName = (role: number | null) =>
     role !== null && roles[role]
       ? details(`roles.${roles[role]}`)
@@ -100,7 +108,10 @@ export function SurveyResponses({
       value: status,
       label: t(`statuses.${status}`),
     })),
-    reason: reasons.map(({ reason, text }) => ({ value: reason, label: text })),
+    reason: reasons.map(({ reason }) => ({
+      value: reason,
+      label: reasonLabel(reason) ?? t('exclusions.unknown'),
+    })),
   };
   const columns: TableColumn<ResponseRow>[] = [
     {
@@ -132,7 +143,7 @@ export function SurveyResponses({
     {
       key: 'status',
       header: t('status'),
-      cell: ({ status, reason_text }) =>
+      cell: ({ status, reason, reason_text }) =>
         cancelled ? (
           <Badge kind="warning">{t('surveyCancelled')}</Badge>
         ) : (
@@ -157,7 +168,9 @@ export function SurveyResponses({
                   })
                 : t(`statuses.${status}`)}
             </Badge>
-            {reason_text && <p>{reason_text}</p>}
+            {(reason || reason_text) && (
+              <p>{reasonLabel(reason, reason_text)}</p>
+            )}
           </div>
         ),
     },
@@ -244,10 +257,13 @@ export function SurveyResponses({
             <div>
               <h3 className="type-title-sm">{t('reasonCounts')}</h3>
               <ul className="flex flex-wrap gap-2">
-                {reasons.map(({ reason, text, count }) => (
+                {reasons.map(({ reason, count }) => (
                   <li key={reason}>
                     <Badge kind="neutral">
-                      {t('reasonCount', { reason: text, n: fmt.number(count) })}
+                      {t('reasonCount', {
+                        reason: reasonLabel(reason) ?? t('exclusions.unknown'),
+                        n: fmt.number(count),
+                      })}
                     </Badge>
                   </li>
                 ))}
@@ -271,7 +287,7 @@ export function SurveyResponses({
               <ul className="space-y-1">
                 {query.data.unreadable.map((row) => (
                   <li key={rowKey(row)} className="wrap-anywhere">
-                    {row.reason_text} ·{' '}
+                    {reasonLabel(row.reason, row.reason_text)} ·{' '}
                     {row.tx_hash ?? t('slot', { slot: fmt.number(row.slot) })}
                   </li>
                 ))}

@@ -160,11 +160,12 @@ export class SurveyRecordsController {
           })) ?? null,
       })),
       unreadable: page.unreadable.map(
-        ({ tx_hash, slot, tx_index, response_index, reason_text }) => ({
+        ({ tx_hash, slot, tx_index, response_index, reason, reason_text }) => ({
           tx_hash,
           slot,
           tx_index,
           response_index,
+          reason,
           reason_text,
         }),
       ),

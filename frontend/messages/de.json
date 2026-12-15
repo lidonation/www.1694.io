@@ -34,6 +34,35 @@
       "notCounted": "Nicht gewertet",
       "sealed": "Versiegelt",
       "excludedAtClose": "Bei Abschluss ausgeschlossen"
+    },
+    "exclusions": {
+      "replaced": "Eine neuere Antwort hat diese ersetzt",
+      "malformed": "Fehlerhaft aufgebaute Antwort",
+      "unsupported_version": "Nicht unterstützte Version",
+      "self_reference": "Die Antwort verweist auf ihre eigene Transaktion",
+      "survey_not_found": "Umfrage nicht gefunden",
+      "survey_invalid": "Die Umfrage ist ungültig",
+      "survey_cancelled": "Die Umfrage wurde abgebrochen",
+      "after_end_epoch": "Nach Ende der Umfrage gesendet",
+      "role_not_eligible": "Diese Rolle darf die Umfrage nicht beantworten",
+      "answer_shape_mismatch": "Die Antwort passt nicht zu den Fragen der Umfrage",
+      "duplicate_question": "Eine Frage wurde mehrfach beantwortet",
+      "unknown_question": "Die Antwort verweist auf eine unbekannte Frage",
+      "wrong_answer_tag": "Der Antworttyp passt nicht zum Fragetyp",
+      "invalid_option": "Die Antwort enthält eine ungültige Option",
+      "selection_count": "Die Zahl der gewählten oder gereihten Optionen liegt außerhalb des zulässigen Bereichs",
+      "numeric_out_of_range": "Die Zahl liegt außerhalb des zulässigen Bereichs",
+      "numeric_step": "Die Zahl entspricht keiner zulässigen Schrittweite",
+      "points_budget": "Die Punkteverteilung überschreitet das Budget",
+      "rating_out_of_scale": "Eine Bewertung liegt außerhalb der zulässigen Skala",
+      "rating_incomplete": "Nicht alle erforderlichen Optionen wurden bewertet",
+      "missing_required": "Eine Pflichtfrage wurde nicht beantwortet",
+      "no_proof": "Die Transaktion wurde nicht mit dem zur Antwort gehörenden Berechtigungsnachweis signiert",
+      "role_not_held": "Der Berechtigungsnachweis hatte diese Rolle zum Zeitpunkt der Antwort nicht",
+      "sealed_not_revealed": "Noch versiegelt; Signatur und Rolle wurden geprüft",
+      "sealed_unreadable": "Die versiegelte Antwort konnte nicht geöffnet werden",
+      "role_lost_at_end_epoch": "Der Berechtigungsnachweis hatte diese Rolle am Ende der Schlussepoche nicht mehr",
+      "unknown": "Das Gateway hat einen unbekannten Grund gemeldet"
     }
   },
   "surveyResults": {
@@ -69,7 +98,7 @@
       "drep": "DReps",
       "pool": "Stake-Pools",
       "committee": "Ausschussmitglieder",
-      "stakeholder": "Stake-Inhaber",
+      "stakeholder": "Stake-Berechtigte",
       "keyholder": "Schlüsselinhaber"
     },
     "sources": {
@@ -205,7 +234,7 @@
       "drep": "DRep",
       "spo": "Stake-Pool",
       "committee": "Ausschussmitglied",
-      "stakeholder": "Stake-Inhaber",
+      "stakeholder": "Stake-Berechtigte",
       "keyholder": "Schlüsselinhaber"
     },
     "yourRole": "Deine Rolle: {role}",
@@ -6341,14 +6370,14 @@
       "drep": "DReps",
       "pool": "Stake-Pools",
       "committee": "Ausschussmitglieder",
-      "stakeholder": "Stakeholder",
+      "stakeholder": "Stake-Berechtigte",
       "keyholder": "Schlüsselinhaber"
     },
     "roleWord": {
       "drep": "DReps",
       "pool": "Stake-Pools",
       "committee": "Ausschussmitglieder",
-      "stakeholder": "Stakeholder",
+      "stakeholder": "Stake-Berechtigte",
       "keyholder": "Schlüsselinhaber"
     },
     "noRoles": "Keine Rolle angegeben",

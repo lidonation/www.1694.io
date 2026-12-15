@@ -34,6 +34,35 @@
       "notCounted": "Không được tính",
       "sealed": "Đã niêm phong",
       "excludedAtClose": "Bị loại khi đóng"
+    },
+    "exclusions": {
+      "replaced": "Một câu trả lời mới hơn đã thay thế câu trả lời này",
+      "malformed": "Câu trả lời sai định dạng",
+      "unsupported_version": "Phiên bản không được hỗ trợ",
+      "self_reference": "Câu trả lời tham chiếu đến chính giao dịch chứa nó",
+      "survey_not_found": "Không tìm thấy khảo sát",
+      "survey_invalid": "Khảo sát không hợp lệ",
+      "survey_cancelled": "Khảo sát đã bị hủy",
+      "after_end_epoch": "Đã gửi sau khi khảo sát đóng",
+      "role_not_eligible": "Vai trò này không được phép trả lời khảo sát",
+      "answer_shape_mismatch": "Câu trả lời không khớp với các câu hỏi của khảo sát",
+      "duplicate_question": "Một câu hỏi được trả lời nhiều lần",
+      "unknown_question": "Câu trả lời tham chiếu đến một câu hỏi không xác định",
+      "wrong_answer_tag": "Kiểu câu trả lời không khớp với kiểu câu hỏi",
+      "invalid_option": "Câu trả lời chứa một lựa chọn không hợp lệ",
+      "selection_count": "Số lựa chọn được chọn hoặc xếp hạng nằm ngoài phạm vi cho phép",
+      "numeric_out_of_range": "Giá trị nằm ngoài phạm vi cho phép",
+      "numeric_step": "Giá trị không khớp với bước đã quy định",
+      "points_budget": "Số điểm phân bổ vượt quá ngân sách",
+      "rating_out_of_scale": "Một mức đánh giá nằm ngoài thang điểm cho phép",
+      "rating_incomplete": "Chưa đánh giá hết các lựa chọn bắt buộc",
+      "missing_required": "Một câu hỏi bắt buộc chưa được trả lời",
+      "no_proof": "Người ký giao dịch không phải là thông tin xác thực dùng để trả lời",
+      "role_not_held": "Thông tin xác thực không có vai trò này tại thời điểm trả lời",
+      "sealed_not_revealed": "Vẫn được niêm phong; đã kiểm tra người ký và vai trò",
+      "sealed_unreadable": "Không thể mở câu trả lời đã niêm phong",
+      "role_lost_at_end_epoch": "Thông tin xác thực không còn giữ vai trò này khi epoch đóng khảo sát kết thúc",
+      "unknown": "Cổng báo một lý do không nhận dạng được"
     }
   },
   "surveyResults": {
@@ -68,8 +97,8 @@
     "roles": {
       "drep": "DRep",
       "pool": "Nhóm cổ phần",
-      "committee": "Thành viên Ủy ban Hiến pháp",
-      "stakeholder": "Bên liên quan",
+      "committee": "Thành viên ủy ban",
+      "stakeholder": "Người nắm giữ cổ phần",
       "keyholder": "Người giữ khóa"
     },
     "sources": {
@@ -204,8 +233,8 @@
     "roles": {
       "drep": "DRep",
       "spo": "Nhóm cổ phần",
-      "committee": "Thành viên Ủy ban Hiến pháp",
-      "stakeholder": "Bên liên quan",
+      "committee": "Thành viên ủy ban",
+      "stakeholder": "Người nắm giữ cổ phần",
       "keyholder": "Người giữ khóa"
     },
     "yourRole": "Vai trò của bạn: {role}",
@@ -6425,7 +6454,7 @@
     "answersCancelled": "{count, plural, other {Đã nhận # câu trả lời, không câu nào được tính}}",
     "notCounted": "Không được tính",
     "public": "Công khai",
-    "sealed": "Niêm phong",
+    "sealed": "Đã niêm phong",
     "sealedUntil": "Niêm phong đến {date}",
     "sealedOpened": "Đã niêm phong, nay đã mở",
     "linkedCount": "{count, plural, =0 {Chưa liên kết} other {# hành động}}",
