@@ -22,7 +22,8 @@ describe('public sitemap inventory', () => {
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     expect(doc.querySelector('parsererror')).toBeNull();
     const urls = [...doc.querySelectorAll('loc')].map((n) => n.textContent);
-    expect(urls).toHaveLength(24);
+    expect(urls).toHaveLength(25);
+    expect(urls).toContain('https://www.1694.io/en/cardano-governance-surveys');
     expect(urls).toContain(`https://www.1694.io/en/dreps/${id}`);
     expect(urls).toContain('https://www.1694.io/de/dreps/list');
     expect(urls).toContain('https://www.1694.io/en/learn/cip-1694');
@@ -53,7 +54,7 @@ describe('public sitemap inventory', () => {
       ...options(),
       profile: async () => ({ status: 'not-found' }),
     });
-    expect(absent).toHaveLength(20);
+    expect(absent).toHaveLength(21);
     await expect(
       buildSitemap({
         ...options(),

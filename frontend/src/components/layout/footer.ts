@@ -8,6 +8,7 @@ export const footerExploreLinks = [
   { key: 'dreps', href: routes.dreps },
   { key: 'offChain', href: routes.offChain },
   { key: 'onChain', href: routes.onChain },
+  { key: 'surveys', href: routes.surveys },
   { key: 'analytics', href: routes.analytics },
   { key: 'pulse', href: routes.pulse },
   { key: 'aboutDreps', href: routes.aboutDreps },

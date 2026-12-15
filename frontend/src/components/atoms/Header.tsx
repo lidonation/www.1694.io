@@ -46,7 +46,8 @@ const Header = () => {
   const { theme, setTheme, isSaved, retry } = useTheme();
   const active = (path: string) =>
     pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
-  const proposalsActive = active(routes.offChain) || active(routes.onChain);
+  const proposalsActive =
+    active(routes.offChain) || active(routes.onChain) || active(routes.surveys);
   const learnActive = pathname === routes.aboutDreps || active('/learn');
 
   function navLink(key: 'home' | 'dreps' | 'analytics' | 'pulse') {
@@ -202,7 +203,11 @@ const Header = () => {
             <NavigationMenuList className="flex items-center gap-6">
               {navLink('home')}
               {navLink('dreps')}
-              {navMenu('proposals', proposalsActive, ['offChain', 'onChain'])}
+              {navMenu('proposals', proposalsActive, [
+                'offChain',
+                'onChain',
+                'surveys',
+              ])}
               {navLink('analytics')}
               {navLink('pulse')}
               {navMenu('learn', learnActive, [

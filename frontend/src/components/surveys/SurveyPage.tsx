@@ -1,0 +1,361 @@
+'use client';
+
+import { useRef, useState, type ReactNode } from 'react';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
+import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { Button } from '@/components/ui/Button';
+import { StatePanel } from '@/components/ui/StatePanel';
+import { Tabs } from '@/components/ui/Tabs';
+import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
+import { useCopyOutcome } from '@/hooks/useCopyOutcome';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import {
+  canInterpretSurvey,
+  type SurveyPageRead,
+} from '@/services/requests/surveyDetail';
+import { SurveyResults } from './SurveyResults';
+import { SurveyDefinition, SurveyQuestions } from './SurveyPanels';
+import {
+  definitionReasons,
+  quicknetDate,
+  roles,
+  surveyStatus,
+} from './surveyPresentation';
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="type-label text-text-secondary">{label}</dt>
+      <dd className="mt-1 wrap-anywhere">{children}</dd>
+    </div>
+  );
+}
+
+function AvailableSurvey({
+  survey,
+  epoch,
+  presentation,
+}: Extract<SurveyPageRead, { kind: 'ok' }>) {
+  const t = useTranslations('surveyDetail');
+  const format = useFormatter();
+  const now = useNow();
+  const relativeTime = format.relativeTime;
+  const session = useGovernanceSession();
+  const { copy, outcome } = useCopyOutcome();
+  const state = surveyStatus(survey, epoch);
+  const open = state === 'open' || state === 'sealed';
+  const interpretable = canInterpretSurvey(survey);
+  const [tab, setTab] = useState(interpretable ? 'questions' : 'definition');
+  const questionHeading = useRef<HTMLHeadingElement>(null);
+  const role = session.data?.role;
+  const surveyRole = role === 'delegator' ? 'stakeholder' : role;
+  const eligible =
+    surveyRole && survey.eligible_roles?.includes(roles.indexOf(surveyRole));
+  const requiredCustom = survey.questions.some(
+    (question) => question.required && question.type_tag === 0,
+  );
+  const external =
+    presentation.status === 'verified' ? presentation.document : undefined;
+  const title = survey.content_anchor
+    ? external?.title || survey.title
+    : survey.title;
+  const description = survey.content_anchor
+    ? external?.description || survey.description
+    : survey.description;
+  const date = (value: Date) =>
+    format.dateTime(value, { dateStyle: 'medium', timeZone: 'UTC' });
+  const close =
+    survey.closes_at === null ? null : new Date(survey.closes_at * 1000);
+  const closeDate = close && !Number.isNaN(close.valueOf()) ? close : null;
+  const reveals = quicknetDate(survey);
+  const link = survey.linked_actions.find((action) => action.valid);
+  const actionId =
+    link && canonicalGovernanceActionId(`${link.tx_hash}#${link.index}`);
+  const ref = `${survey.tx_hash}#${survey.survey_index}`;
+  const sealed = survey.submission_mode === 1;
+  const answerTiming = survey.drand_round
+    ? t(reveals ? 'sealedUntil' : 'sealedRound', {
+        date: reveals ? date(reveals) : '',
+        round: format.number(survey.drand_round),
+      })
+    : t('status.sealed');
+  const reason = definitionReasons.find(
+    (reason) => reason === survey.invalid_reason,
+  );
+  const ending = survey.end_epoch ?? t('unknown');
+  const cancel = survey.cancellation;
+  // Preview starts at slot zero; on mainnet the slot duration changed at Shelley.
+  const cancelDate =
+    cancel &&
+    new Date(
+      CONFIGURED_NETWORK === 'preview'
+        ? Date.parse('2022-10-25T00:00:00Z') + cancel.slot * 1000
+        : cancel.slot < 4492800
+          ? Date.parse('2017-09-23T21:44:51Z') + cancel.slot * 20000
+          : Date.parse('2020-07-29T21:44:51Z') + (cancel.slot - 4492800) * 1000,
+    );
+  const cancellation =
+    cancel && cancelDate && !Number.isNaN(cancelDate.valueOf())
+      ? t.rich('cancelledAt', {
+          date: date(cancelDate),
+          tx: cancel.tx_hash,
+          code: (chunks) => <code>{chunks}</code>,
+        })
+      : t('cancelled');
+  return (
+    <>
+      <h1 className="type-title-xl mt-space-8 wrap-anywhere">
+        {title || <em>{t('untitled')}</em>}
+      </h1>
+      {description && (
+        <p className="text-text-secondary mt-3 wrap-anywhere whitespace-pre-wrap">
+          {description}
+        </p>
+      )}
+      <div className="mt-4">
+        <Badge
+          kind={
+            open
+              ? 'success'
+              : state === 'invalid' || state === 'cancelled'
+                ? 'danger'
+                : 'neutral'
+          }
+        >
+          {t(`status.${state}`)}
+        </Badge>
+      </div>
+      <dl className="my-5 grid gap-4 sm:grid-cols-2">
+        <Fact label={t('who')}>
+          {survey.eligible_roles?.length
+            ? format.list(
+                survey.eligible_roles.map((tag) =>
+                  roles[tag] ? t(`roles.${roles[tag]}`) : t('unknown'),
+                ),
+                { type: 'conjunction' },
+              )
+            : t('unknown')}
+          {surveyRole && (
+            <p>{t('yourRole', { role: t(`roles.${surveyRole}`) })}</p>
+          )}
+        </Fact>
+        <Fact label={t('closes')}>
+          {survey.end_epoch === null
+            ? t('unknown')
+            : t('endEpoch', { epoch: ending })}
+          {closeDate && (
+            <>
+              {' '}
+              ·{' '}
+              <time dateTime={closeDate.toISOString()}>{date(closeDate)}</time>
+              {open && closeDate > now && (
+                <> · {relativeTime(closeDate, now)}</>
+              )}
+            </>
+          )}
+        </Fact>
+        <Fact label={t('answers')}>
+          {sealed
+            ? answerTiming
+            : survey.submission_mode === 0
+              ? t('public')
+              : t('unknown')}
+        </Fact>
+        <Fact label={t('owner')}>
+          {survey.owner_name && <p>{survey.owner_name}</p>}
+          <code>{survey.owner?.hash ?? t('unknown')}</code>
+        </Fact>
+        <Fact label={t('recorded')}>
+          <code>{ref}</code>{' '}
+          <Button variant="text" onClick={() => void copy(ref)}>
+            {t('copy')}
+          </Button>
+          <span aria-live="polite">{outcome && t(outcome)}</span>
+        </Fact>
+      </dl>
+      {open && (
+        <div className="mb-6">
+          {survey.source === 'voting-center' ? (
+            actionId ? (
+              <Button href={`/voting-center/actions/${actionId}`}>
+                {t('votingCenter')}
+              </Button>
+            ) : (
+              <p>{t('missingAction')}</p>
+            )
+          ) : requiredCustom ? (
+            <p>{t('requiredCustom')}</p>
+          ) : eligible ? (
+            <Button
+              onClick={() => {
+                setTab('questions');
+                requestAnimationFrame(() => questionHeading.current?.focus());
+              }}
+            >
+              {t('answer')}
+            </Button>
+          ) : (
+            <p>
+              {session.isPending
+                ? t('checkingRole')
+                : session.isError
+                  ? t('roleUnavailable')
+                  : role
+                    ? t('notEligible')
+                    : t('signIn')}
+            </p>
+          )}
+        </div>
+      )}
+      {state === 'unsupported' && (
+        <Alert kind="warning" title={t('status.unsupported')}>
+          {t('unsupported', { version: survey.spec_version ?? '' })}
+        </Alert>
+      )}
+      {state === 'invalid' && (
+        <Alert kind="danger" title={t('status.invalid')}>
+          {t('invalid', {
+            reason: t(reason ? `reason.${reason}` : 'reason.unknown'),
+          })}
+        </Alert>
+      )}
+      {state === 'cancelled' && (
+        <Alert kind="warning" title={t('status.cancelled')}>
+          {cancellation}
+        </Alert>
+      )}
+      {state === 'closed' && (
+        <p>
+          {t(survey.final ? 'closed' : 'checkingResults', { epoch: ending })}
+        </p>
+      )}
+      {state === 'unknown' && <p>{t('statusUnavailable')}</p>}
+      {interpretable &&
+        survey.content_anchor &&
+        presentation.status !== 'verified' && (
+          <Alert kind="warning" title={t('presentationTitle')}>
+            {t(
+              presentation.status === 'mismatch'
+                ? 'presentationMismatch'
+                : 'presentationUnavailable',
+              { uri: survey.content_anchor.url },
+            )}
+          </Alert>
+        )}
+      <div className="mt-space-6 min-w-0">
+        <Tabs
+          value={tab}
+          onValueChange={setTab}
+          label={t('tabs')}
+          tabs={[
+            ...(interpretable
+              ? [
+                  {
+                    value: 'questions',
+                    label: t('questions'),
+                    content: (
+                      <>
+                        <h2
+                          className="sr-only"
+                          tabIndex={-1}
+                          ref={questionHeading}
+                        >
+                          {t('questions')}
+                        </h2>
+                        <SurveyQuestions
+                          survey={survey}
+                          presentation={presentation}
+                        />
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+            {
+              value: 'results',
+              label: t('results'),
+              content:
+                tab === 'results' ? (
+                  <SurveyResults
+                    survey={{
+                      ...survey,
+                      questions: survey.questions.map((question) => {
+                        if (!survey.content_anchor) return question;
+                        const labels =
+                          external?.questions[question.question_index];
+                        return {
+                          ...question,
+                          prompt: labels?.prompt,
+                          options: labels?.options,
+                        };
+                      }),
+                    }}
+                    drandRoundDate={reveals ?? undefined}
+                  />
+                ) : null,
+            },
+            ...(interpretable
+              ? [
+                  {
+                    value: 'responses',
+                    label: t('responses'),
+                    disabled: true,
+                    content: null,
+                  },
+                ]
+              : []),
+            {
+              value: 'definition',
+              label: t('definition'),
+              content: (
+                <SurveyDefinition survey={survey} presentation={presentation} />
+              ),
+            },
+          ]}
+        />
+      </div>
+    </>
+  );
+}
+
+export function SurveyPage({ result }: { result: SurveyPageRead }) {
+  const t = useTranslations('surveyDetail');
+  const router = useRouter();
+  return (
+    <div className="pt-space-6 pb-space-9 mx-auto max-w-5xl min-w-0 px-4 md:px-8">
+      <BreadcrumbRow>
+        <Breadcrumbs
+          items={[{ label: t('home'), href: '/' }, { label: t('survey') }]}
+        />
+      </BreadcrumbRow>
+      {result.kind === 'ok' ? (
+        <AvailableSurvey
+          key={`${result.survey.tx_hash}/${result.survey.survey_index}`}
+          {...result}
+        />
+      ) : (
+        <div className="mt-space-8">
+          <StatePanel
+            headingLevel={1}
+            variant="page"
+            title={t(result.kind === 'not-found' ? 'notFound' : 'unavailable')}
+            actions={
+              result.kind === 'unavailable'
+                ? [{ children: t('retry'), onClick: () => router.refresh() }]
+                : []
+            }
+          >
+            {t(
+              result.kind === 'not-found' ? 'notFoundBody' : 'unavailableBody',
+            )}
+          </StatePanel>
+        </div>
+      )}
+    </div>
+  );
+}

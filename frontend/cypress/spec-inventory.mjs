@@ -27,7 +27,8 @@ export function specInventory(root, quarantine) {
 // Splits active specs into `total` shards of similar runtime (longest first,
 // each onto the lightest shard) and returns the 1-based `index` shard. Every
 // spec lands in exactly one shard, so the shards together run the full suite.
-export function shardSpecs(active, timings, index, total) {
+// Optional seconds of setup unique to a spec are separate from Cypress timings.
+export function shardSpecs(active, timings, index, total, overheads = {}) {
   if (!Number.isInteger(total) || total < 1)
     throw new Error(`Invalid shard total: ${total}`);
   if (!Number.isInteger(index) || index < 1 || index > total)
@@ -38,7 +39,8 @@ export function shardSpecs(active, timings, index, total) {
     .sort((a, b) => a - b);
   const fallback = known.length ? known[Math.floor(known.length / 2)] : 1;
   const weight = (spec) =>
-    typeof timings[spec] === 'number' ? timings[spec] : fallback;
+    (typeof timings[spec] === 'number' ? timings[spec] : fallback) +
+    (overheads[spec] ?? 0);
   const shards = Array.from({ length: total }, () => ({ load: 0, specs: [] }));
   const ordered = [...active].sort(
     (a, b) => weight(b) - weight(a) || a.localeCompare(b),

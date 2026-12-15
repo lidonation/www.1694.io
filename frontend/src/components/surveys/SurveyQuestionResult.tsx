@@ -1,0 +1,319 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { SelectButton } from '@/components/ui/SelectButton';
+import { Button } from '@/components/ui/Button';
+import { ChartDataTable } from '@/components/charts/ChartDataTable';
+import type { TallyQuestion } from '@/services/requests/getSurveyTally';
+import { SurveyResultChart, type ResultBar } from './SurveyResultChart';
+import {
+  fractionNumber,
+  optionIds,
+  resultFigures,
+  type ResultDefinition,
+} from './surveyResultFigures';
+
+export function SurveyQuestionResult({
+  question,
+  definition,
+  weighting,
+}: {
+  question: TallyQuestion;
+  definition: ResultDefinition;
+  weighting?: TallyQuestion['weighting'];
+}) {
+  const t = useTranslations('surveyResults');
+  const fmt = useFormatter();
+  const pairId = useId();
+  const [headToHead, setHeadToHead] = useState(false);
+  const [pairOption, setPairOption] = useState<string>();
+  const parsed = tryFigures(question);
+  if (!parsed) return <p>{t('figuresUnavailable')}</p>;
+
+  const num = (value: number | string | bigint | null | undefined) => {
+    if (value == null) return t('notAvailable');
+    if (typeof value !== 'string')
+      return fmt.number(value, { maximumFractionDigits: 2 });
+    return value.includes('.') ? value : fmt.number(BigInt(value));
+  };
+  const percent = (ratio: number) =>
+    fmt.number(ratio, { style: 'percent', maximumFractionDigits: 1 });
+  const label = (id: number) =>
+    definition.options?.[id] || t('option', { n: id + 1 });
+  const scale = definition.spec?.scale;
+  const ratingLabels =
+    scale &&
+    typeof scale === 'object' &&
+    'labels' in scale &&
+    Array.isArray(scale.labels)
+      ? scale.labels
+      : [];
+  const levelLabel = (level: number | string) => {
+    const label = ratingLabels[Number(level)];
+    return typeof label === 'string' ? label : num(level);
+  };
+  const shares = new Map(
+    weighting?.shares?.map(({ option, share }) => [option, share]),
+  );
+  const averages = new Map(
+    weighting?.averages?.map(({ option, average }) => [option, average]),
+  );
+  const weightedShare = (id: number) =>
+    shares.has(id)
+      ? t('weightedShare', { value: ratioText(fractionNumber(shares.get(id))) })
+      : '';
+  const ratioText = (value: number | null) =>
+    value === null ? t('notAvailable') : percent(value);
+  const choiceRows = (
+    counts: Record<string, number>,
+    ranked?: Record<string, number>,
+  ): ResultBar[] =>
+    optionIds(definition, ranked ?? counts).map((id) => {
+      const n = counts[id] ?? 0;
+      const ratio = question.answered ? n / question.answered : 0;
+      const value = t('countAndShare', {
+        count: num(n),
+        share: percent(ratio),
+      });
+      return {
+        key: String(id),
+        label: label(id),
+        ratio,
+        value: [
+          value,
+          ranked && t('rankedBy', { n: ranked[id] ?? 0 }),
+          weightedShare(id),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      };
+    });
+
+  let figures;
+  switch (parsed.tag) {
+    case 0:
+      break;
+    case 1:
+    case 2: {
+      const rows = choiceRows(parsed.option_counts);
+      if (
+        parsed.tag === 2 &&
+        (parsed.none_selected > 0 || definition.spec?.minSelections === 0)
+      ) {
+        const ratio = question.answered
+          ? parsed.none_selected / question.answered
+          : 0;
+        rows.push({
+          key: 'none',
+          label: t('none'),
+          ratio,
+          value: t('countAndShare', {
+            count: num(parsed.none_selected),
+            share: percent(ratio),
+          }),
+        });
+      }
+      figures = <SurveyResultChart rows={rows} caption={t('choices')} />;
+      break;
+    }
+    case 3: {
+      const ids = optionIds(definition, parsed.ranked_by);
+      const rows = choiceRows(parsed.first_preferences, parsed.ranked_by);
+      const active =
+        pairOption !== undefined && ids.includes(Number(pairOption))
+          ? Number(pairOption)
+          : ids[0];
+      // For large definitions, compare one option at a time instead of building a square matrix.
+      const compared = ids.length > 20 ? [active] : ids;
+      const pairs = headToHead
+        ? compared.flatMap((a) =>
+            ids
+              .filter((b) => a !== b)
+              .map((b) => ({
+                a,
+                b,
+                count: parsed.pairwise[a]?.[b] ?? parsed.ranked_by[a] ?? 0,
+              })),
+          )
+        : [];
+      figures = (
+        <>
+          <SurveyResultChart rows={rows} caption={t('firstPreferences')} />
+          {ids.length > 1 && (
+            <Button
+              variant="text"
+              aria-controls={pairId}
+              aria-expanded={headToHead}
+              onClick={() => setHeadToHead(!headToHead)}
+            >
+              {t(headToHead ? 'hidePairwise' : 'showPairwise')}
+            </Button>
+          )}
+          <div id={pairId} hidden={!headToHead}>
+            {headToHead && (
+              <>
+                {ids.length > 20 && (
+                  <SelectButton
+                    label={t('compareOption')}
+                    showLabel
+                    value={String(active)}
+                    onValueChange={setPairOption}
+                    options={ids.map((id) => ({
+                      value: String(id),
+                      label: label(id),
+                    }))}
+                  />
+                )}
+                <ChartDataTable
+                  caption={t('pairwise')}
+                  rows={pairs}
+                  rowKey={({ a, b }) => `${a}:${b}`}
+                  columns={[
+                    {
+                      key: 'comparison',
+                      header: t('pairwise'),
+                      cell: ({ a, b }) =>
+                        t('rankedAbove', { a: label(a), b: label(b) }),
+                    },
+                    {
+                      key: 'answers',
+                      header: t('value'),
+                      cell: ({ count }) =>
+                        t('outOf', { n: count, total: question.answered }),
+                    },
+                  ]}
+                  preview={{ rows: 12, showAllLabel: t('showAllPairs') }}
+                />
+              </>
+            )}
+          </div>
+        </>
+      );
+      break;
+    }
+    case 4: {
+      const max = parsed.histogram.reduce(
+        (max, bin) => Math.max(max, bin.count),
+        1,
+      );
+      const rows = parsed.histogram.map(({ lowest, highest, count }) => ({
+        key: String(lowest),
+        label:
+          String(lowest) === String(highest)
+            ? num(lowest)
+            : t('range', { low: num(lowest), high: num(highest) }),
+        value: num(count),
+        ratio: count / max,
+      }));
+      figures = (
+        <>
+          {parsed.count > 0 && (
+            <p>
+              {t('numericSummary', {
+                median: num(parsed.median),
+                low: num(parsed.lowest),
+                high: num(parsed.highest),
+                q1: num(parsed.q1),
+                q3: num(parsed.q3),
+              })}
+            </p>
+          )}
+          {weighting && (
+            <p>
+              {t('weightedNumbers', {
+                median: num(weighting.median),
+                mean: num(fractionNumber(weighting.mean)),
+              })}
+            </p>
+          )}
+          <SurveyResultChart rows={rows} caption={t('histogram')} />
+        </>
+      );
+      break;
+    }
+    case 5: {
+      const total = Object.values(parsed.points_total).reduce(
+        (sum, n) => sum + BigInt(n),
+        BigInt(0),
+      );
+      const rows = optionIds(definition, parsed.points_total).map((id) => {
+        const n = parsed.points_total[id] ?? 0;
+        const ratio =
+          fractionNumber(
+            total === BigInt(0)
+              ? null
+              : { numerator: String(n), denominator: String(total) },
+          ) ?? 0;
+        return {
+          key: String(id),
+          label: label(id),
+          ratio,
+          value: [
+            t('pointsSummary', {
+              points: num(n),
+              share: percent(ratio),
+              givers: parsed.givers[id] ?? 0,
+            }),
+            weightedShare(id),
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        };
+      });
+      figures = <SurveyResultChart rows={rows} caption={t('points')} />;
+      break;
+    }
+    case 6:
+      figures = optionIds(definition, parsed.options).map((id) => {
+        const item = parsed.options[id];
+        const rows = Object.entries(item?.distribution ?? {})
+          .sort(([a], [b]) => (BigInt(a) < BigInt(b) ? -1 : 1))
+          .map(([level, count]) => ({
+            key: level,
+            label: levelLabel(level),
+            value: num(count),
+            ratio: count / (item?.count || 1),
+          }));
+        return (
+          <div key={id} className="space-y-2">
+            <h5 className="type-label wrap-anywhere">{label(id)}</h5>
+            <p>
+              {t('rated', { n: item?.count ?? 0 })}
+              {item &&
+                ` · ${'mean' in item.summary ? t('average', { value: num(item.summary.mean) }) : t('medianRating', { value: levelLabel(item.summary.median_level) })}`}
+            </p>
+            {averages.has(id) && (
+              <p>
+                {t('weightedAverage', {
+                  value: num(fractionNumber(averages.get(id))),
+                })}
+              </p>
+            )}
+            <SurveyResultChart
+              rows={rows}
+              caption={t('distribution', { option: label(id) })}
+            />
+          </div>
+        );
+      });
+      break;
+  }
+  return (
+    <div className="space-y-3">
+      <p className="type-body-small text-text-secondary">
+        {t('answered', { n: question.answered })} ·{' '}
+        {t('abstained', { n: question.abstain })}
+      </p>
+      {figures}
+    </div>
+  );
+}
+
+function tryFigures(question: TallyQuestion) {
+  try {
+    return resultFigures(question);
+  } catch {
+    return null;
+  }
+}
