@@ -13,8 +13,21 @@ vi.mock('next/navigation', async (original) => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
-vi.mock('@/components/votingCenter/useVotingCenter', () => ({
-  useGovernanceSession: () => ({ data: { role: 'stakeholder' } }),
+vi.mock('@/components/votingCenter/useVotingCenter', async (original) => ({
+  ...(await original<
+    typeof import('@/components/votingCenter/useVotingCenter')
+  >()),
+  useGovernanceSession: () => ({
+    data: {
+      role: 'stakeholder',
+      credential: 'fixture-key',
+      expiresAt: '2027-01-01',
+    },
+  }),
+}));
+vi.mock('@/auth/governanceSession', async (original) => ({
+  ...(await original<typeof import('@/auth/governanceSession')>()),
+  getVerifiedRoles: vi.fn(async () => []),
 }));
 
 vi.mock('@/services/requests/getSurveyTally', async (original) => ({
@@ -272,4 +285,19 @@ test('loads the tally only on Results and uses verified presentation labels', as
     screen.getByRole('heading', { name: 'Verified prompt' }),
   ).toBeVisible();
   expect(read).toHaveBeenCalledTimes(1);
+});
+
+test('opens the form for an eligible session and preserves answers across review and tabs', () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  const radio = screen.getByRole('radio', { name: 'First' });
+  fireEvent.click(radio);
+  expect(radio).toBeChecked();
+  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
+  expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByText('Your answers are ready for review')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit answers' }));
+  expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
 });

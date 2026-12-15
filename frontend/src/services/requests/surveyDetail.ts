@@ -24,7 +24,6 @@ export const surveyDetail = z.object({
   question_types: z.array(count).optional(),
   answers_counted: count.optional(),
   padding_size: count.nullish(),
-  reveal_status: z.string().nullish(),
   spec_version: z.number().int().nullable(),
   valid: z.boolean(),
   status: z
