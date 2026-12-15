@@ -19,7 +19,7 @@ const minRefresh = 10_000;
 
 class Snapshot<T> {
   private last?: { value: T; at: number };
-  private nextReadAt = 0;
+  private lastStartedAt = -Infinity;
   private running = false;
   private failed = false;
 
@@ -30,11 +30,11 @@ class Snapshot<T> {
     const stale = this.last && (now - this.last.at >= this.ttl || this.failed);
     if (
       !this.running &&
-      now >= this.nextReadAt &&
+      now - this.lastStartedAt >= (refresh ? minRefresh : this.ttl) &&
       (refresh || !this.last || stale)
     ) {
       this.running = true;
-      this.nextReadAt = now + (refresh ? minRefresh : this.ttl);
+      this.lastStartedAt = now;
       void load()
         .then(
           (value) => {
@@ -150,6 +150,11 @@ export class FooterWalletService {
   }
 
   private async sponsorshipTotals(): Promise<SponsorshipTotals> {
+    const deadline = Date.now() + 5 * 60_000;
+    function checkDeadline() {
+      if (Date.now() >= deadline)
+        throw new Error('Sponsorship history timed out');
+    }
     const rows = await this.db.query<{ tx_hash: string }[]>(
       `SELECT DISTINCT tx_hash FROM voting_center_fee_transaction
        WHERE mode = 'sponsored' AND state = 'confirmed'`,
@@ -158,10 +163,8 @@ export class FooterWalletService {
     let transactions = 0n;
     let fees = 0n;
     let complete = true;
-    const deadline = Date.now() + 5 * 60_000;
     for (let i = 0; i < hashes.length; i += 4) {
-      if (Date.now() >= deadline)
-        throw new Error('Sponsorship history timed out');
+      checkDeadline();
       // A settled batch keeps failed refreshes from leaving requests running behind the cache guard.
       const batch = await Promise.allSettled(
         hashes.slice(i, i + 4).map((txHash) => this.confirmedFee(txHash)),
@@ -174,6 +177,7 @@ export class FooterWalletService {
         else fees += BigInt(result.value.fee);
       }
     }
+    checkDeadline();
     return {
       transactions: transactions.toString(),
       feesLovelace: complete ? fees.toString() : null,

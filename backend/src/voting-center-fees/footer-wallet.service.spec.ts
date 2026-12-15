@@ -38,14 +38,15 @@ function fixture(network: 'preview' | 'mainnet', verified = true) {
         { unit: 'token', quantity: '11' },
       ],
     }),
-    getTransaction: vi.fn().mockImplementation(async (id: string) => {
-      if (id === rolledBack) throw new HttpException('not found', 404);
-      return {
+    getTransaction: vi.fn().mockImplementation((id: string) => {
+      if (id === rolledBack)
+        return Promise.reject(new HttpException('not found', 404));
+      return Promise.resolve({
         hash: id,
         block,
         valid_contract: id !== invalid,
         fees: id === hash ? '12' : undefined,
-      };
+      });
     }),
   };
   const query = vi
@@ -89,6 +90,35 @@ test('publishes the full balance and verified address only for the active networ
     'sponsorship',
   ]);
   expect(chain.getAddressDetails).toHaveBeenCalledExactlyOnceWith(address);
+});
+
+test('manual refresh respects the short cooldown without forcing a history scan', async () => {
+  vi.useFakeTimers();
+  const { service, chain, query } = fixture('preview');
+  service.read('preview');
+  await settle();
+  service.read('preview', true);
+  expect(chain.getAddressDetails).toHaveBeenCalledTimes(1);
+  vi.advanceTimersByTime(10_000);
+  expect(service.read('preview', true).balance).toMatchObject({
+    checking: true,
+  });
+  await settle();
+  expect(chain.getAddressDetails).toHaveBeenCalledTimes(2);
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+test('rejects a final history batch that finishes past the deadline', async () => {
+  vi.useFakeTimers();
+  const { service, chain, query } = fixture('preview');
+  query.mockResolvedValue([{ tx_hash: hash }]);
+  chain.getTransaction.mockImplementationOnce(() => {
+    vi.setSystemTime(Date.now() + 301_000);
+    return Promise.resolve({ hash, block, valid_contract: true, fees: '1' });
+  });
+  service.read('preview');
+  await settle();
+  expect(service.read('preview').sponsorship).toEqual({ state: 'unavailable' });
 });
 
 test('distinguishes confirmed zero, stale last-good balance and unavailable', async () => {
@@ -139,12 +169,14 @@ test('counts distinct active-chain sponsorships but does not publish an incomple
 test('sums complete confirmed fees exactly; an empty history is a real zero', async () => {
   vi.useFakeTimers();
   const { service, chain, query } = fixture('preview');
-  chain.getTransaction.mockImplementation(async (id: string) => ({
-    hash: id,
-    block,
-    valid_contract: true,
-    fees: '9007199254740993',
-  }));
+  chain.getTransaction.mockImplementation((id: string) =>
+    Promise.resolve({
+      hash: id,
+      block,
+      valid_contract: true,
+      fees: '9007199254740993',
+    }),
+  );
   query.mockResolvedValue([{ tx_hash: hash }, { tx_hash: second }]);
   service.read('preview');
   await settle();
