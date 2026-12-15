@@ -71,8 +71,19 @@ export class SurveyBuildService {
 
   /** The builder's meter: the same build as `build`, without uploading or keeping it. */
   async size(request: Request, input: SurveyBuildRequest) {
-    const { measured } = await this.plan(request, input);
-    return { ...measured.size, fits: measured.draft !== undefined };
+    const { measured, document, owner, endEpoch, epoch } = await this.plan(
+      request,
+      input,
+    );
+    return {
+      ...measured.size,
+      fits: measured.draft !== undefined,
+      owner,
+      endEpoch,
+      ...(input.survey.linked && { submitActionInEpoch: epoch.epoch }),
+      externalBytes: measured.size.external ? document.length : 0,
+      feeLovelace: measured.draft?.feeLovelace ?? null,
+    };
   }
 
   async build(request: Request, input: SurveyBuildRequest) {

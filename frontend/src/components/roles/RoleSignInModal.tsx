@@ -158,7 +158,8 @@ function RoleSignInModal({
     endRoleSignIn();
     if (
       !isSurveyRole(session.role) &&
-      !pathname.startsWith(routes.votingCenter)
+      !pathname.startsWith(routes.votingCenter) &&
+      pathname !== '/cardano-governance-surveys/new'
     )
       router.push(routes.votingCenter);
   };

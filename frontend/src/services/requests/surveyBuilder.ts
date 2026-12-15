@@ -1,0 +1,58 @@
+import { z } from 'zod';
+import type { FeeChoice } from '@/lib/cardano/votingCenterFees';
+import type { SurveyDraft } from '@/lib/surveyBuilder';
+import axios from '@/services/axiosInstance';
+
+const size = z.object({
+  size: z.number().int().positive(),
+  max: z.number().int().positive(),
+  external: z.boolean(),
+});
+const epoch = z.number().int().nonnegative();
+const owner = z.string().regex(/^[0-9a-f]{56}$/);
+const lovelace = z.string().regex(/^\d+$/);
+const review = size.extend({
+  fits: z.boolean(),
+  owner,
+  endEpoch: epoch,
+  submitActionInEpoch: epoch.optional(),
+  feeLovelace: lovelace.nullable(),
+  externalBytes: epoch,
+});
+const build = z
+  .object({
+    size,
+    owner,
+    endEpoch: epoch,
+    submitActionInEpoch: epoch.optional(),
+    txHash: z.string().regex(/^[0-9a-f]{64}$/),
+    unsignedTx: z.string().regex(/^(?:[0-9a-f]{2})+$/i),
+    feeLovelace: lovelace,
+    mode: z.literal('self-pay'),
+  })
+  .and(
+    z.discriminatedUnion('signing', [
+      z.object({ signing: z.literal('wallet') }),
+      z.object({ signing: z.literal('offline'), batchId: z.uuid() }),
+    ]),
+  );
+export type SurveyMeasure = z.infer<typeof review>;
+export type SurveyBuild = z.infer<typeof build>;
+
+export async function measureSurvey(
+  survey: SurveyDraft,
+  payment: FeeChoice,
+  signal: AbortSignal,
+) {
+  const { data } = await axios.post(
+    '/surveys/size',
+    { survey, payment },
+    { signal },
+  );
+  return review.parse(data);
+}
+
+export async function buildSurvey(survey: SurveyDraft, payment: FeeChoice) {
+  const { data } = await axios.post('/surveys/build', { survey, payment });
+  return build.parse(data);
+}
