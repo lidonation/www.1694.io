@@ -60,5 +60,14 @@ describe('Public survey detail', () => {
     cy.contains('button', 'Review').focus();
     cy.press(Cypress.Keyboard.Keys.SPACE);
     cy.focused().should('have.text', 'Your answers are ready for review');
+    cy.get('[role="dialog"]').within(() => {
+      cy.contains('h3', '1. Rank the options').should('be.visible');
+      cy.contains('ol li', 'First').should('be.visible');
+      cy.contains('fixture-key').should('be.visible');
+    });
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get('[role="dialog"]').should('not.be.visible');
+    cy.focused().should('have.text', 'Review');
+    cy.get('button[aria-label="Remove First"]').should('be.visible');
   });
 });

@@ -20,6 +20,7 @@ import {
 } from '@/services/requests/surveyDetail';
 import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
 import { SurveyAnswerForm } from './SurveyAnswerForm';
+import { SurveyAnswerReview } from './SurveyAnswerReview';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 import { SurveyResults } from './SurveyResults';
 import { SurveyResponses } from './SurveyResponses';
@@ -46,7 +47,6 @@ function AvailableSurvey({
   presentation,
 }: Extract<SurveyPageRead, { kind: 'ok' }>) {
   const t = useTranslations('surveyDetail');
-  const a = useTranslations('surveyDetail.answerForm');
   const format = useFormatter();
   const now = useNow();
   const relativeTime = format.relativeTime;
@@ -57,7 +57,7 @@ function AvailableSurvey({
   const interpretable = canInterpretSurvey(survey);
   const [tab, setTab] = useState(interpretable ? 'questions' : 'definition');
   const questionHeading = useRef<HTMLHeadingElement>(null);
-  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const reviewTrigger = useRef<HTMLElement | null>(null);
   const [formKey, setFormKey] = useState<string>();
   const [review, setReview] = useState<SurveyAnswerDraft>();
   const role = session.data?.role;
@@ -294,44 +294,30 @@ function AvailableSurvey({
                         </h2>
                         {editing && identity ? (
                           <>
-                            <div hidden={Boolean(review)}>
-                              <SurveyAnswerForm
-                                key={formKey}
-                                survey={survey}
-                                presentation={presentation}
-                                identity={identity}
-                                onReview={(draft) => {
-                                  setReview(draft);
-                                  requestAnimationFrame(() =>
-                                    reviewHeading.current?.focus(),
-                                  );
-                                }}
-                              />
-                            </div>
-                            {review && (
-                              <div className="grid justify-items-start gap-3">
-                                <h3
-                                  ref={reviewHeading}
-                                  tabIndex={-1}
-                                  className="type-title-sm"
-                                >
-                                  {a('draftReady')}
-                                </h3>
-                                <p>{a('nothingSent')}</p>
-                                <Button
-                                  type="button"
-                                  variant="secondary"
-                                  onClick={() => {
-                                    setReview(undefined);
-                                    requestAnimationFrame(() =>
-                                      questionHeading.current?.focus(),
-                                    );
-                                  }}
-                                >
-                                  {a('editAnswers')}
-                                </Button>
-                              </div>
-                            )}
+                            <SurveyAnswerForm
+                              key={formKey}
+                              survey={survey}
+                              presentation={presentation}
+                              identity={identity}
+                              onReview={(draft) => {
+                                const focused = document.activeElement;
+                                reviewTrigger.current =
+                                  focused instanceof HTMLElement &&
+                                  focused !== document.body
+                                    ? focused
+                                    : null;
+                                setReview(draft);
+                              }}
+                            />
+                            <SurveyAnswerReview
+                              survey={survey}
+                              presentation={presentation}
+                              draft={review}
+                              finalFocus={() =>
+                                reviewTrigger.current ?? questionHeading.current
+                              }
+                              onEdit={() => setReview(undefined)}
+                            />
                           </>
                         ) : (
                           <SurveyQuestions
