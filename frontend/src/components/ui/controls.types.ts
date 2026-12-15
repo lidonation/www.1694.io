@@ -20,19 +20,20 @@ type ButtonCommon = NativeButtonProps & {
 type ButtonTarget =
   { href?: undefined; external?: never } | { href: string; external?: boolean };
 
-export type ButtonVariant = 'primary' | 'secondary' | 'text';
+export type ButtonVariant = 'primary' | 'secondary' | 'text' | 'destructive';
+type PendingButtonVariant = 'primary' | 'destructive';
 
 export type ButtonProps = ButtonCommon &
   ButtonTarget &
   (
     | {
-        variant?: 'primary';
+        variant?: PendingButtonVariant;
         // Waiting on something outside the page, such as the wallet.
         pending?: boolean;
         pendingLabel?: ReactNode;
       }
     | {
-        variant: Exclude<ButtonVariant, 'primary'>;
+        variant: Exclude<ButtonVariant, PendingButtonVariant>;
         pending?: never;
         pendingLabel?: never;
       }

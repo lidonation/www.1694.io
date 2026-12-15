@@ -1,5 +1,6 @@
 {
   "surveyResponses": {
+    "surveyCancelled": "Not counted: survey cancelled",
     "title": "Survey responses",
     "responsesCsv": "Download responses CSV",
     "tallyCsv": "Download tally CSV",
@@ -5992,6 +5993,36 @@
     "command": "Run this command, then paste the signature and public key it prints.",
     "back": "Back",
     "cancel": "Cancel"
+  },
+  "surveyCancellation": {
+    "cancel": "Cancel survey",
+    "keep": "Keep the survey",
+    "title": "Cancel this survey?",
+    "effect": "Once cancelled, none of its {count, plural, one {# answer is} other {# answers are}} counted, now or later, and it cannot be reopened. The survey and its answers stay on chain, marked cancelled.",
+    "effectUnknown": "Once cancelled, none of its answers are counted, now or later, and it cannot be reopened. The survey and its answers stay on chain, marked cancelled.",
+    "owner": "Owner key: <code>{key}</code>",
+    "payer": "You pay the network fee from your wallet. This transaction is not sponsored.",
+    "chooseWallet": "Choose the wallet that will pay the network fee.",
+    "noWallet": "No browser wallet found. Install or enable a wallet to continue.",
+    "connecting": "Connecting to your wallet…",
+    "walletFailed": "Could not connect the wallet on this network.",
+    "buildFailed": "Could not prepare the cancellation. Check your funding wallet and try again.",
+    "closed": "A survey can be cancelled only before it closes.",
+    "notOwner": "Only the owner’s key can cancel this survey.",
+    "alreadyCancelled": "The owner already cancelled this survey. Refreshing its status…",
+    "preparing": "Preparing…",
+    "signing": "Waiting for signature…",
+    "declined": "Signature declined. No cancellation was sent.",
+    "signFailed": "The cancellation could not be signed or submitted.",
+    "retry": "The network is unavailable. Try again.",
+    "rejected": "The network rejected the cancellation.",
+    "expired": "The cancellation expired before confirmation.",
+    "progress": "Cancellation progress",
+    "submitted": "Cancellation submitted. Waiting for confirmation.",
+    "offline": "The owner’s key must sign the cancellation before it can be sent.",
+    "confirmed": "Cancellation transaction confirmed",
+    "indexing": "The survey is not marked cancelled yet. Waiting for the gateway to record it.",
+    "checkAgain": "Check again"
   },
   "surveyBuilder": {
     "create": "Create a survey",

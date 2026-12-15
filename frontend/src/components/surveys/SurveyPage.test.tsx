@@ -1,26 +1,70 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getSurveyTally } from '@/services/requests/getSurveyTally';
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import {
+  checkVotingFees,
+  signVotingFees,
+} from '@/lib/cardano/votingCenterFees';
+import { getSurveyResponses } from '@/services/requests/getSurveyResponses';
+import { CONFIGURED_NETWORK_ID } from '@/constants/urls';
 import { NextIntlClientProvider } from 'next-intl';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { SurveyPage } from './SurveyPage';
 import { surveyDetail } from '@/services/requests/surveyDetail';
 import messages from '../../../messages/en.json';
 import { definitionReasons } from './surveyPresentation';
+import { rewardAddressFromKeyHash } from '@/lib/cardano/address';
+import { cancelSurvey } from '@/services/requests/surveyBuilder';
+
+const refresh = vi.hoisted(() => vi.fn());
+const session = vi.hoisted(() => ({
+  read: vi.fn<() => { data?: { role: string; credential?: string } }>(() => ({
+    data: { role: 'stakeholder' },
+  })),
+}));
+vi.mock('@/services/requests/surveyBuilder', () => ({ cancelSurvey: vi.fn() }));
+vi.mock('@/constants/urls', async (original) => ({
+  ...(await original<typeof import('@/constants/urls')>()),
+  CONFIGURED_NETWORK_ID: 1,
+}));
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ refresh }),
 }));
 
 vi.mock('@/components/votingCenter/useVotingCenter', () => ({
-  useGovernanceSession: () => ({ data: { role: 'stakeholder' } }),
+  useGovernanceSession: session.read,
 }));
 
 vi.mock('@/services/requests/getSurveyTally', async (original) => ({
   ...(await original<typeof import('@/services/requests/getSurveyTally')>()),
   getSurveyTally: vi.fn(),
 }));
+
+vi.mock('@/lib/cardano/votingCenterFees', async (original) => ({
+  ...(await original<typeof import('@/lib/cardano/votingCenterFees')>()),
+  checkVotingFees: vi.fn(),
+  signVotingFees: vi.fn(),
+}));
+vi.mock('@/services/requests/getSurveyResponses', async (original) => ({
+  ...(await original<
+    typeof import('@/services/requests/getSurveyResponses')
+  >()),
+  getSurveyResponses: vi.fn(),
+}));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  session.read.mockReset();
+});
 
 const hash = 'a'.repeat(64);
 const fixture = {
@@ -55,6 +99,7 @@ const fixture = {
 function show(
   overrides = {},
   presentation: 'unavailable' | 'mismatch' | 'verified' = 'unavailable',
+  epoch = 613,
 ) {
   const survey = surveyDetail.parse({ ...fixture, ...overrides });
   return render(
@@ -64,7 +109,7 @@ function show(
           result={{
             kind: 'ok',
             survey,
-            epoch: 613,
+            epoch,
             presentation:
               presentation === 'verified'
                 ? {
@@ -86,6 +131,169 @@ function show(
     </NextIntlClientProvider>,
   );
 }
+
+test.each([
+  ['owner', fixture.owner.hash, 614, true, undefined],
+  [
+    'closed',
+    fixture.owner.hash,
+    615,
+    false,
+    'A survey can be cancelled only before it closes.',
+  ],
+  [
+    'another key',
+    'c'.repeat(56),
+    613,
+    false,
+    'Only the owner’s key can cancel this survey.',
+  ],
+  ['signed out', undefined, 613, false, undefined],
+] as const)(
+  'shows cancellation availability for %s',
+  (_, key, epoch, allowed, reason) => {
+    session.read.mockReturnValueOnce({
+      data: key
+        ? {
+            role: 'stakeholder',
+            credential: rewardAddressFromKeyHash(1, key).bech32,
+          }
+        : undefined,
+    });
+    show({}, 'unavailable', epoch);
+    expect(
+      Boolean(screen.queryByRole('button', { name: 'Cancel survey' })),
+    ).toBe(allowed);
+    if (reason) expect(screen.getByText(reason)).toBeVisible();
+  },
+);
+
+test('names the count, key, and payer; keeping the survey makes no request', () => {
+  session.read.mockReturnValueOnce({
+    data: {
+      role: 'stakeholder',
+      credential: rewardAddressFromKeyHash(1, fixture.owner.hash).bech32,
+    },
+  });
+  show({ answers_received: 1234 });
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel survey' }));
+  expect(
+    screen.getByRole('dialog', { name: 'Cancel this survey?' }),
+  ).toBeVisible();
+  expect(
+    screen.getByText(/none of its 1,234 answers are counted/),
+  ).toBeVisible();
+  expect(screen.getByText(/not sponsored/)).toBeVisible();
+  expect(screen.getByText(/Owner key:/)).toHaveTextContent(fixture.owner.hash);
+  fireEvent.click(screen.getByRole('button', { name: 'Keep the survey' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(cancelSurvey).not.toHaveBeenCalled();
+});
+
+const cancelHash = 'd'.repeat(64);
+const walletDraft = {
+  signing: 'wallet',
+  txHash: cancelHash,
+  unsignedTx: 'aa',
+  feeLovelace: '190000',
+  mode: 'self-pay',
+} as const;
+
+async function confirmWithWallet() {
+  session.read.mockReturnValue({
+    data: {
+      role: 'stakeholder',
+      credential: rewardAddressFromKeyHash(1, fixture.owner.hash).bech32,
+    },
+  });
+  const wallet = {
+    getNetworkId: async () => CONFIGURED_NETWORK_ID,
+    getUtxos: async () => ['funding-cbor'],
+    getChangeAddress: async () => 'change-address',
+  };
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Test wallet', enable: async () => wallet },
+  });
+  show({ answers_received: 2 });
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel survey' }));
+  const dialog = within(screen.getByRole('dialog'));
+  fireEvent.click(dialog.getByRole('button', { name: 'Test wallet' }));
+  const confirm = dialog.getByRole('button', { name: 'Cancel survey' });
+  await waitFor(() => expect(confirm).toBeEnabled());
+  expect(cancelSurvey).not.toHaveBeenCalled();
+  fireEvent.click(confirm);
+  return wallet;
+}
+
+test('submits self-pay once and waits for the gateway after chain confirmation', async () => {
+  vi.mocked(cancelSurvey).mockResolvedValueOnce(walletDraft);
+  vi.mocked(signVotingFees).mockResolvedValueOnce({
+    status: 'pending',
+    hash: cancelHash,
+  });
+  vi.mocked(checkVotingFees).mockResolvedValueOnce({
+    txHash: cancelHash,
+    state: 'confirmed',
+  });
+  const wallet = await confirmWithWallet();
+  expect(
+    await screen.findByText('Cancellation transaction confirmed'),
+  ).toBeVisible();
+  expect(cancelSurvey).toHaveBeenCalledExactlyOnceWith(hash, 0, {
+    mode: 'self-pay',
+    wallet: { changeAddress: 'change-address', utxos: ['funding-cbor'] },
+  });
+  expect(signVotingFees).toHaveBeenCalledExactlyOnceWith(wallet, walletDraft);
+  expect(refresh).toHaveBeenCalled();
+  expect(
+    screen.queryByText('Cancelled', { exact: true }),
+  ).not.toBeInTheDocument();
+});
+
+test('handles a survey closing during review without requesting a signature', async () => {
+  vi.mocked(cancelSurvey).mockRejectedValueOnce({
+    response: { data: { code: 'survey_closed' } },
+  });
+  await confirmWithWallet();
+  expect(
+    await screen.findByText('A survey can be cancelled only before it closes.'),
+  ).toBeVisible();
+  expect(signVotingFees).not.toHaveBeenCalled();
+});
+
+test('gateway cancellation keeps the response visible without counting it', async () => {
+  vi.mocked(getSurveyResponses).mockResolvedValueOnce({
+    data: [
+      {
+        tx_hash: hash,
+        response_index: 0,
+        tx_index: 0,
+        slot: 1,
+        epoch: 613,
+        status: 'counted',
+        reason_text: null,
+        role: 3,
+        credential: fixture.owner,
+        rationale: null,
+        answers: null,
+      },
+    ],
+    unreadable: [],
+    next_cursor: null,
+    reasons: [],
+  });
+  show({ cancellation: { tx_hash: cancelHash, slot: 100 }, status: 'open' });
+  expect(screen.getByText(/Cancelled by its owner on/)).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Cancel survey' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('tab', { name: 'Responses' }));
+  expect(
+    await within(
+      await screen.findByRole('table', { name: 'Survey responses' }),
+    ).findByText('Not counted: survey cancelled'),
+  ).toBeVisible();
+});
 
 test('shows numbered read-only questions and does not interpret survey text as markup or links', () => {
   show();

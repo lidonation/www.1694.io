@@ -13,6 +13,8 @@ import { Tabs } from '@/components/ui/Tabs';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { useCopyOutcome } from '@/hooks/useCopyOutcome';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { governanceKeyHash } from '@/lib/cardano/governanceKeyHash';
+import { SurveyCancellation } from './SurveyCancellation';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import {
   canInterpretSurvey,
@@ -43,6 +45,7 @@ function AvailableSurvey({
   presentation,
 }: Extract<SurveyPageRead, { kind: 'ok' }>) {
   const t = useTranslations('surveyDetail');
+  const cancelText = useTranslations('surveyCancellation');
   const format = useFormatter();
   const now = useNow();
   const relativeTime = format.relativeTime;
@@ -90,6 +93,11 @@ function AvailableSurvey({
   );
   const ending = survey.end_epoch ?? t('unknown');
   const cancel = survey.cancellation;
+  const ownerKey = survey.owner?.kind === 0 ? survey.owner.hash : undefined;
+  const ownsSurvey =
+    session.data && ownerKey && governanceKeyHash(session.data) === ownerKey;
+  const pastEnd = survey.end_epoch !== null && epoch > survey.end_epoch;
+  const canCancel = open && survey.end_epoch !== null && !pastEnd;
   // Preview starts at slot zero; on mainnet the slot duration changed at Shelley.
   const cancelDate =
     cancel &&
@@ -179,6 +187,22 @@ function AvailableSurvey({
           <span aria-live="polite">{outcome && t(outcome)}</span>
         </Fact>
       </dl>
+      {interpretable &&
+        state !== 'cancelled' &&
+        (canCancel || pastEnd) &&
+        (ownsSurvey && session.data && ownerKey ? (
+          <SurveyCancellation
+            key={`${ref}:${session.data.role}:${session.data.credential}`}
+            survey={survey}
+            ownerKey={ownerKey}
+            identity={session.data}
+            mayCancel={canCancel}
+          />
+        ) : pastEnd ? (
+          <p className="mb-4">{cancelText('closed')}</p>
+        ) : session.data && open ? (
+          <p className="mb-4">{cancelText('notOwner')}</p>
+        ) : null)}
       {open && (
         <div className="mb-6">
           {survey.source === 'voting-center' ? (
@@ -307,7 +331,12 @@ function AvailableSurvey({
                     label: t('responses'),
                     content:
                       tab === 'responses' ? (
-                        <SurveyResponses survey={survey} revealDate={reveals} />
+                        <SurveyResponses
+                          key={`${ref}:${state === 'cancelled'}`}
+                          survey={survey}
+                          revealDate={reveals}
+                          cancelled={state === 'cancelled'}
+                        />
                       ) : null,
                   },
                 ]

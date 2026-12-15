@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
@@ -14,7 +14,12 @@ import type {
 import { checkVotingFees, errorCode } from '@/lib/cardano/votingCenterFees';
 import type { CardanoApiWallet } from '@/models/wallet';
 import axios from '@/services/axiosInstance';
-import type { SurveyBuild } from '@/services/requests/surveyBuilder';
+import type {
+  SurveyBuild,
+  SurveyTransaction,
+} from '@/services/requests/surveyBuilder';
+
+type OutcomeCopy = { confirmed: ReactNode; submitted: string; offline: string };
 
 const roleVotes = '/voting-center/role-votes';
 type Batch = { transactions: SigningTransaction[] };
@@ -127,7 +132,9 @@ function Progress({
   checking,
   refresh,
   reset,
+  submitted,
 }: {
+  submitted?: string;
   state?: string;
   failed?: boolean;
   checking: boolean;
@@ -140,7 +147,13 @@ function Progress({
     <div className="space-y-3">
       <Alert
         kind={terminal || failed ? 'danger' : 'info'}
-        title={t(terminal ? state : failed ? 'statusFailed' : 'submitted')}
+        title={
+          terminal
+            ? t(state)
+            : failed
+              ? t('statusFailed')
+              : (submitted ?? t('submitted'))
+        }
       >
         {null}
       </Alert>
@@ -169,8 +182,27 @@ export function SurveyWalletOutcome({
   build: SurveyBuild;
   reset: () => void;
 }) {
+  return (
+    <SurveyWalletProgress
+      build={build}
+      reset={reset}
+      copy={{ confirmed: <Published build={build} /> }}
+    />
+  );
+}
+
+export function SurveyWalletProgress({
+  build,
+  reset,
+  copy,
+}: {
+  build: SurveyTransaction;
+  reset: () => void;
+  copy: Pick<OutcomeCopy, 'confirmed'> &
+    Partial<Pick<OutcomeCopy, 'submitted'>>;
+}) {
   const status = useQuery({
-    queryKey: ['surveys', 'publish', build.txHash],
+    queryKey: ['surveys', 'transaction', build.txHash],
     queryFn: async () => {
       const answer = await checkVotingFees(build.txHash);
       if (answer.txHash !== build.txHash)
@@ -186,9 +218,10 @@ export function SurveyWalletOutcome({
         ? 10_000
         : false,
   });
-  if (status.data?.state === 'confirmed') return <Published build={build} />;
+  if (status.data?.state === 'confirmed') return copy.confirmed;
   return (
     <Progress
+      submitted={copy.submitted}
       state={status.data?.state}
       failed={status.isError}
       checking={status.isFetching}
@@ -198,18 +231,40 @@ export function SurveyWalletOutcome({
   );
 }
 
+type OfflineProps = {
+  credential: string;
+  wallet: CardanoApiWallet;
+  reset: () => void;
+};
+
 export function SurveyOfflineSigning({
+  build,
+  ...props
+}: OfflineProps & { build: Extract<SurveyBuild, { signing: 'offline' }> }) {
+  const t = useTranslations('surveyBuilder');
+  return (
+    <SurveyOfflineProgress
+      {...props}
+      build={build}
+      copy={{
+        confirmed: <Published build={build} />,
+        submitted: t('submitted'),
+        offline: t('offlineSurvey'),
+      }}
+    />
+  );
+}
+
+export function SurveyOfflineProgress({
   build,
   credential,
   wallet,
   reset,
-}: {
-  build: Extract<SurveyBuild, { signing: 'offline' }>;
-  credential: string;
-  wallet: CardanoApiWallet;
-  reset: () => void;
+  copy,
+}: OfflineProps & {
+  build: Extract<SurveyTransaction, { signing: 'offline' }>;
+  copy: OutcomeCopy;
 }) {
-  const t = useTranslations('surveyBuilder');
   const endpoint = `${roleVotes}/batches/${build.batchId}`;
   const batch = useQuery({
     queryKey: ['surveys', 'offline', build.batchId, credential],
@@ -247,13 +302,14 @@ export function SurveyOfflineSigning({
       }
     },
   };
-  if (batch.data?.state === 'confirmed') return <Published build={build} />;
+  if (batch.data?.state === 'confirmed') return copy.confirmed;
   if (
     batch.data &&
     ['expired', 'rejected', 'pending', 'submitted'].includes(batch.data.state)
   )
     return (
       <Progress
+        submitted={copy.submitted}
         state={batch.data.state}
         failed={batch.isError}
         checking={batch.isFetching}
@@ -276,7 +332,7 @@ export function SurveyOfflineSigning({
               : { state: 'loading' }
         }
       />
-      <p>{t('offlineSurvey')}</p>
+      <p>{copy.offline}</p>
     </>
   );
 }
