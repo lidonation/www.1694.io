@@ -2,7 +2,6 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { requireCurrentTip } from '../blockfrost/gateway-governance';
 import {
   CHAIN_CACHE,
   mapBounded,
@@ -117,10 +116,10 @@ export class GatewayDelegationStake {
     let observations: Observation[] = [];
     try {
       const to = Math.min(from + WINDOW - 1, 2_147_483_647);
-      const answer = requireCurrentTip(
-        ROUTE,
-        await this.chain.readGatewayGovernance<unknown>(ROUTE, { from, to }),
-      );
+      const answer = await this.chain.readGatewayGovernance<unknown>(ROUTE, {
+        from,
+        to,
+      });
       const seen = new Set<number>();
       observations = rows
         .parse(answer.data)

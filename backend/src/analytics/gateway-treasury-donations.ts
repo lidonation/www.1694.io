@@ -1,7 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { requireCurrentTip } from '../blockfrost/gateway-governance';
 import { CHAIN_CACHE, type ChainCache } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import type { TreasuryAnalytics, TreasuryDonation } from './analytics.types';
@@ -116,13 +115,10 @@ export class GatewayTreasuryDonations {
     let epoch = 0;
     let readAt = '';
     for (let i = 0; i < MAX_PAGES; i++) {
-      const answer = requireCurrentTip(
+      const answer = await this.chain.readGatewayGovernance<unknown>(
         ROUTE,
-        await this.chain.readGatewayGovernance<unknown>(
-          ROUTE,
-          after === null ? { limit: LIMIT } : { limit: LIMIT, after },
-          signal,
-        ),
+        after === null ? { limit: LIMIT } : { limit: LIMIT, after },
+        signal,
       );
       if (i === 0) {
         epoch = answer.epoch;

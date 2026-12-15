@@ -1,10 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import {
-  GatewayGovernanceUnavailable,
-  requireCurrentTip,
-} from '../blockfrost/gateway-governance';
+import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { CHAIN_CACHE, type ChainCache } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
 import type { TreasuryAnalytics } from './analytics.types';
@@ -26,7 +23,9 @@ const rowSchema = z.object({
   complete: z.boolean(),
 });
 type Observation = z.infer<typeof rowSchema> & { readAt: string };
-type Window = { points: Observation[]; failed?: true };
+type Window =
+  | { points: Observation[]; indexedEpoch: number; failed: false }
+  | { points: []; failed: true };
 type FlowParts = Pick<TreasuryAnalytics, 'income' | 'out'>;
 
 @Injectable()
@@ -45,19 +44,19 @@ export class GatewayTreasuryFlow {
     const closedTo = Math.min(to, chainEpoch - 1);
     const points: Observation[] = [];
     if (closedTo >= from && Date.now() >= this.disabledUntil) {
-      const windows: number[] = [];
-      for (
-        let start = Math.floor(closedTo / WINDOW) * WINDOW;
-        start + WINDOW > from;
-        start -= WINDOW
-      )
-        windows.push(start);
-      // Probe the newest window first. An older gateway should not get a
-      // request for every window before we find out the route is unavailable.
-      const newest = await this.readWindow(windows[0]);
+      // Probe once before fanning out: even an empty answer tells us the indexed tip.
+      const newestStart = Math.floor(closedTo / WINDOW) * WINDOW;
+      const newest = await this.readWindow(newestStart);
       points.push(...newest.points);
-      if (!newest.failed) {
-        for (let i = 1; i < windows.length; i += 2) {
+      if (newest.failed === false) {
+        const windows: number[] = [];
+        let end = Math.min(newestStart, newest.indexedEpoch) - 1;
+        while (end >= from) {
+          const start = Math.floor(end / WINDOW) * WINDOW;
+          windows.push(start);
+          end = start - 1;
+        }
+        for (let i = 0; i < windows.length; i += 2) {
           const batch = await Promise.all(
             windows.slice(i, i + 2).map((start) => this.readWindow(start)),
           );
@@ -133,16 +132,16 @@ export class GatewayTreasuryFlow {
   }
 
   private async loadWindow(from: number): Promise<Window> {
-    const key = `analytics:treasury-flow:v2:${from}`;
+    const key = `analytics:treasury-flow:v3:${from}`;
     const cached = await this.cache.get<Window>(key).catch((): null => null);
     if (cached) return cached;
     let window: Window;
     try {
       const to = Math.min(from + WINDOW - 1, 2_147_483_647);
-      const answer = requireCurrentTip(
-        ROUTE,
-        await this.chain.readGatewayGovernance<unknown>(ROUTE, { from, to }),
-      );
+      const answer = await this.chain.readGatewayGovernance<unknown>(ROUTE, {
+        from,
+        to,
+      });
       const readAt = new Date(answer.updated_at).toISOString();
       const seen = new Set<number>();
       const points = z
@@ -168,7 +167,7 @@ export class GatewayTreasuryFlow {
           seen.add(row.epoch);
           return { ...row, readAt };
         });
-      window = { points };
+      window = { points, indexedEpoch: answer.epoch, failed: false };
     } catch (error) {
       if (Date.now() >= this.nextWarningAt) {
         this.nextWarningAt = Date.now() + TTL * 1000;

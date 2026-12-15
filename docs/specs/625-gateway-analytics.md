@@ -193,9 +193,9 @@ The Donations card on Preview and Mainnet reads the native, network-scoped
 50-row pages per refresh, with a six-second gateway deadline, single-flight
 coalescing, and a 60-second network-scoped cache including failed reads. The
 app filters these most recent records by the selected epoch range. A gateway
-continuation failure, stale response, or duplicate transaction cannot produce a
-subtotal. Rows are indexed transaction evidence, not proof of complete history:
-the subtotal is labeled partial, missing epochs are not filled with zero, and an
+continuation failure or duplicate transaction cannot produce a subtotal. Rows
+are indexed transaction evidence, not proof of complete history: the subtotal
+is labeled partial, missing epochs are not filled with zero, and an
 empty result is unavailable. The route does not supply deposits not returned;
 paying addresses and donor naming are not inferred from transaction totals.
 
@@ -216,7 +216,17 @@ for the same window coalesce in-process. The newest window is read first,
 then at most two historical windows at a time. A failed window stops further
 fan-out while retaining any verified points already read. A valid empty
 window is a history gap, not a transport failure, so older windows are still
-read. A disabled route also backs off in-process for 60 seconds.
+read. If the newest answer reports an indexed tip behind the requested
+window, skip windows beyond that tip before reading older history. A disabled
+route also backs off in-process for 60 seconds.
+
+Treasury flow, recorded donations, delegation counts and delegation stake can
+use a stale gateway tip. Keep source epoch and timestamp visible and mark
+uncovered requested epochs as gaps. Staleness does not weaken history,
+network or row validation. Projection and flow points must precede their
+response's indexed tip; donations represent observed transactions only. This
+policy is for historical analytics, not decisions about current authority or
+key trust.
 
 ## DRep analytics slice
 
