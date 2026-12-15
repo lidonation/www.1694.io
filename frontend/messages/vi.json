@@ -3808,6 +3808,8 @@
       "turnoutActionCount": "{count, plural, =0 {Không có hành động quản trị nào đóng} one {Một hành động quản trị đã đóng} other {# hành động quản trị đã đóng}} trong giai đoạn này.",
       "turnoutPeriodAverage": "Tỷ lệ tham gia biểu quyết trung bình của DRep trong giai đoạn đã chọn: {value}.",
       "turnoutPeriodUnavailable": "Không có dữ liệu về tỷ lệ tham gia biểu quyết trung bình của DRep trong giai đoạn đã chọn.",
+      "addressDisabled": "Lịch sử địa chỉ chưa được bật trên mạng này.",
+      "turnoutPrevious": "Trung bình sáu epoch gần nhất có dữ liệu: epoch {epoch}. Không có hành động nào kết thúc trong kỳ hiện tại.",
       "turnoutRecentEmpty": "Không có hành động quản trị nào đóng trong 6 epoch gần nhất.",
       "turnoutRecentUnavailable": "Không có dữ liệu về mức trung bình của 6 epoch gần nhất.",
       "turnoutRecentAverage": "Tại epoch {epoch}, trung bình 6 epoch gần nhất là {value}.",
