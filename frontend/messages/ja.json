@@ -4345,6 +4345,15 @@
     }
   },
   "mboDetail": {
+    "groupFigures": {
+      "title": "グループの資金に関する根拠",
+      "incomplete": "オンチェーンデータの対象範囲は限定されています。ここでは比較できるオンチェーンの数値を表示していません。プログラムへの資金の拠出は、受取人への支払いを裏付けるものではありません。",
+      "budgetsAdministered": "管理した予算",
+      "adaReturned": "トレジャリーに返還したADA",
+      "adaAdministered": "管理したADA",
+      "distribution": "資金配分",
+      "projects": "プロジェクト"
+    },
     "loadingGroup": "グループを読み込み中…",
     "groupLoadFailed": "このグループを読み込めませんでした",
     "groupLoadFailedBody": "公開されているグループの詳細を取得できませんでした。もう一度お試しください。",

@@ -318,25 +318,49 @@ describe('MBOs & Groups journeys on a deployed build (#537)', () => {
       const key = `J4-${mode}`;
       const j4 = ['cardano-builder-dao', 'alphagrowth'];
       // What each group reports about itself, per the deployed API.
-      const reported: Record<string, string[]> = {};
+      type Figure = {
+        value: string | number;
+        mark: string;
+        url: string;
+        readAt: string;
+      };
+      const reported: Record<string, Figure[]> = {};
       const missing: Record<string, string[]> = {};
       cy.request(`${api()}/funding-groups`).then(({ body }) => {
         for (const e of body.entries as {
           slug: string;
-          reportedFigures: { value: string }[];
+          reportedFigures: Figure[];
         }[])
           if (j4.includes(e.slug))
-            reported[e.slug] = e.reportedFigures.map((f) => f.value);
+            reported[e.slug] = e.reportedFigures.filter(
+              ({ mark }) => mark === 'reported',
+            );
         expect(reported, 'J4 groups in the API').to.have.all.keys(j4);
       });
       size(mode);
       for (const slug of j4) {
         open(detail(slug));
+        const evidence = () =>
+          cy.contains('main h2', 'Group funding evidence').closest('section');
+        evidence().should('contain.text', 'On-chain coverage is incomplete');
+        evidence().then(($section) => {
+          const quotes = $section.find('q').toArray();
+          expect(quotes).to.have.length(reported[slug].length);
+          missing[slug] = [];
+          for (const [index, figure] of reported[slug].entries()) {
+            const quote = quotes[index];
+            const value = String(figure.value);
+            if (quote.textContent !== value) missing[slug].push(value);
+            const row = Cypress.$(quote).closest('li');
+            expect(row.text()).to.contain('Reported figure');
+            expect(row.find('a').attr('href')).to.equal(figure.url);
+            expect(row.find('time').attr('datetime')).to.equal(figure.readAt);
+          }
+        });
         cy.get('main').then(($main) => {
           const text = $main[0].innerText;
-          missing[slug] = reported[slug].filter((v) => !text.includes(v));
           observe(`J4-${slug}-claims`, {
-            reportedFigures: reported[slug],
+            reportedFigures: reported[slug].map(({ value }) => value),
             reportedFiguresMissing: missing[slug],
             coverageShown: /coverage is incomplete/i.test(text),
             payoutClaim: /paid to recipients|distributed to recipients/i.test(
@@ -355,12 +379,7 @@ describe('MBOs & Groups journeys on a deployed build (#537)', () => {
           );
           expect(text).to.match(/coverage is incomplete/i);
         });
-        const source = () =>
-          cy
-            .contains('main h3', 'How proposals are decided')
-            .parent()
-            .find('a[target=_blank]')
-            .first();
+        const source = () => evidence().find('a[target=_blank]').first();
         if (mode === 'keyboard') tabTo(source);
         else source().scrollIntoView().focus();
         source().then(($a) =>
@@ -369,7 +388,10 @@ describe('MBOs & Groups journeys on a deployed build (#537)', () => {
             detail(slug),
             `Source link "${$a.attr('aria-label')}"`,
             () => {
-              expect($a.attr('href')).to.match(/^https:\/\//);
+              expect($a.attr('href')).to.equal(
+                reported[slug][0]?.url ??
+                  'https://alphagrowth.io/cardano-prime/',
+              );
               expect($a.attr('rel') ?? '').to.contain('noopener');
             },
             `Opens ${$a.attr('href')} in a new tab; not followed.`,

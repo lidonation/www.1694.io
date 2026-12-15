@@ -36,6 +36,70 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+describe('group funding evidence (#624)', () => {
+  test('keeps the DAO reports exact and dated without implying a verified total', async () => {
+    const { container } = view('cardano-builder-dao');
+    const evidence = within(
+      screen.getByRole('region', { name: 'Group funding evidence' }),
+    );
+    const report = within(evidence.getAllByRole('listitem')[0]);
+    expect(
+      report.getByText('11.1 M ADA across 34 proposals', { selector: 'q' }),
+    ).toBeVisible();
+    expect(report.getByText('Reported figure')).toBeVisible();
+    expect(report.getByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^https:\/\/gov\.tools\//),
+    );
+    expect(
+      report.getByText('November 19, 2026', { selector: 'time' }),
+    ).toHaveAttribute('datetime', '2026-11-19');
+    expect(
+      report.getByText(
+        'Published by the group, not reconciled to chain figures.',
+      ),
+    ).toBeVisible();
+    expect(evidence.getByText('29 projects, 18 funded')).toBeVisible();
+    expect(evidence.getByText(/coverage is incomplete/i)).toBeVisible();
+    expect(evidence.getByText(/not a verified on-chain amount/i)).toBeVisible();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  test('keeps Intersect counters separate from its published cycle', () => {
+    const group = groups.find(({ slug }) => slug === 'intersect');
+    renderUi(<MboDetail detail={detail('intersect')} group={group} />);
+    const evidence = within(
+      screen.getByRole('region', { name: 'Group funding evidence' }),
+    );
+    expect(evidence.queryByText(/coverage is incomplete/i)).toBeNull();
+    const rows = evidence.getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    for (const [index, value] of ['55+', '21M+', '600M+'].entries()) {
+      const row = within(rows[index]);
+      expect(row.getByText(value, { selector: 'q' })).toBeVisible();
+      expect(row.getByText('Reported figure')).toBeVisible();
+      expect(row.getByRole('link')).toHaveAttribute(
+        'href',
+        'https://intersectmbo.org/budget-administration-services/',
+      );
+    }
+  });
+
+  test('links AlphaGrowth coverage to Cardano PRIME without inventing reports', () => {
+    view('alphagrowth');
+    const evidence = within(
+      screen.getByRole('region', { name: 'Group funding evidence' }),
+    );
+    expect(evidence.getByText(/coverage is incomplete/i)).toBeVisible();
+    expect(
+      evidence.getByRole('link', { name: /PRIME proposal page/i }),
+    ).toHaveAttribute('href', 'https://alphagrowth.io/cardano-prime/');
+    expect(evidence.queryByText('Reported figure')).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  });
+});
+
 describe('group page (#531)', () => {
   test('Intersect: full identity, focus on its heading, sources aside after the content', async () => {
     const { container } = view('intersect');

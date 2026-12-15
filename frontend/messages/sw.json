@@ -4345,6 +4345,15 @@
     }
   },
   "mboDetail": {
+    "groupFigures": {
+      "title": "Ushahidi wa ufadhili wa kikundi",
+      "incomplete": "Rekodi za kwenye mnyororo hazijakamilika. Hakuna takwimu linganifu za kwenye mnyororo zinazoonyeshwa hapa. Kutolewa kwa fedha kwa programu hakuthibitishi kiasi kilichowafikia wapokeaji.",
+      "budgetsAdministered": "Bajeti zilizosimamiwa",
+      "adaReturned": "ADA zilizorejeshwa kwenye hazina",
+      "adaAdministered": "ADA zilizosimamiwa",
+      "distribution": "Ugawaji",
+      "projects": "Miradi"
+    },
     "loadingGroup": "Inapakia kikundi…",
     "groupLoadFailed": "Haikuweza kupakia kikundi hiki",
     "groupLoadFailedBody": "Maelezo yaliyochapishwa kuhusu kikundi hayakuweza kupatikana. Jaribu tena.",

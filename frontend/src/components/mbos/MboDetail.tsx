@@ -17,6 +17,7 @@ import { MboCycleFigures, MboCycleSources } from './MboCycleFigures';
 import { mboDetailFrame, mboDetailGrid } from './MboDetailRecovery';
 import { MboFundingProcess } from './MboFundingProcess';
 import { MboOwnWork } from './MboOwnWork';
+import { MboReportedFigures } from './MboReportedFigures';
 import { MboSourceLine, hostOf } from './MboSourceLine';
 
 function Identity({
@@ -280,6 +281,10 @@ export function MboDetail({
           <Relationships detail={detail} groups={groups} />
           <MboFundingProcess detail={detail} groups={groups} />
           {figures && <MboCycleFigures {...figures} />}
+          <MboReportedFigures
+            detail={detail}
+            hasCycleFigures={Boolean(figures)}
+          />
           <MboOwnWork ownWork={detail.ownWork} />
           <Link href={mboDirectoryPath} arrow>
             {t('allGroups')}

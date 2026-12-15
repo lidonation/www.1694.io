@@ -64,6 +64,7 @@ export type GroupDetail = {
   identity: GroupIdentity;
   fundingRoles: FundingGroup['fundingRoles'];
   relationships: FundingGroup['relationships'];
+  reportedFigures: FundingGroup['reportedFigures'];
   correction: {
     corrected: boolean;
     requestedCycle: string | null;
