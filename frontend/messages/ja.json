@@ -5970,11 +5970,13 @@
       "rationaleSaveFailed": "理由を保存できませんでした。もう一度お試しください。"
     },
     "roleBallot": {
+      "voteWithoutSurvey": "投票は引き続き可能です。アンケートの回答は含まれません。",
       "surveyOptedOut": "選択によりアンケート回答は含まれません。",
       "surveyUnavailable": "この役割が回答できるアンケートはまだありません。投票は送信できます。",
       "closesEpoch": "エポック {epoch, number} の終了時に締め切り"
     },
     "actionSentiment": {
+      "noMatch": "このアクションに対応するアンケートはありません。",
       "partial": "意向データは一部のみ",
       "network": "ネットワークの意向",
       "pool": "プールの委任者",

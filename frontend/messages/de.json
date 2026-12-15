@@ -5970,11 +5970,13 @@
       "rationaleSaveFailed": "Deine Begründung wurde nicht gespeichert. Versuche es erneut."
     },
     "roleBallot": {
+      "voteWithoutSurvey": "Du kannst trotzdem abstimmen. Es wird keine Umfrageantwort beigefügt.",
       "surveyOptedOut": "Auf deinen Wunsch wird keine Umfrageantwort beigefügt.",
       "surveyUnavailable": "Es ist noch keine Umfrage für diese Rolle verfügbar. Deine Stimme kann trotzdem abgegeben werden.",
       "closesEpoch": "Endet am Ende von Epoche {epoch, number}"
     },
     "actionSentiment": {
+      "noMatch": "Zu dieser Aktion gibt es keine passende Umfrage.",
       "partial": "Unvollständiges Stimmungsbild",
       "network": "Netzwerkstimmung",
       "pool": "Delegierende deines Pools",
