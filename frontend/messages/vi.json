@@ -578,7 +578,29 @@
     "mbos": "MBO và Nhóm",
     "entities": "Các tổ chức Cardano",
     "sourceCode": "Mã nguồn",
-    "independence": "Hồ sơ công khai độc lập. Không liên kết với GovTool."
+    "independence": "Hồ sơ công khai độc lập. Không liên kết với GovTool.",
+    "contribution": {
+      "title": "Tham gia đóng góp",
+      "loading": "Đang tải…",
+      "unavailable": "Không có dữ liệu",
+      "stale": "Dữ liệu đã cũ · Kiểm tra lần cuối: {time}",
+      "checked": "Kiểm tra lần cuối: {time}",
+      "retry": "Thử lại: {card}",
+      "refresh": "Làm mới: {card}",
+      "refreshFailed": "Không thể làm mới. Vui lòng thử lại.",
+      "translations": {
+        "title": "Bản dịch AI",
+        "action": "Đăng ký kiểm tra bản dịch AI"
+      },
+      "sponsorship": {
+        "title": "Ví tài trợ",
+        "action": "Quyên góp cho 1694.io"
+      },
+      "feedback": {
+        "title": "Phản hồi từ cộng đồng",
+        "action": "Báo cáo vấn đề hoặc đề xuất tính năng"
+      }
+    }
   },
   "comingLater": {
     "badge": "Trang sẽ được xây dựng sau",

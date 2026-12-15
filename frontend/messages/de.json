@@ -578,7 +578,29 @@
     "mbos": "MBOs & Gruppen",
     "entities": "Cardano-Organisationen",
     "sourceCode": "Quellcode",
-    "independence": "Ein unabhängiges öffentliches Verzeichnis. Nicht mit GovTool verbunden."
+    "independence": "Ein unabhängiges öffentliches Verzeichnis. Nicht mit GovTool verbunden.",
+    "contribution": {
+      "title": "Mitmachen",
+      "loading": "Wird geladen…",
+      "unavailable": "Nicht verfügbar",
+      "stale": "Veraltet · Zuletzt geprüft: {time}",
+      "checked": "Zuletzt geprüft: {time}",
+      "retry": "Erneut versuchen: {card}",
+      "refresh": "Aktualisieren: {card}",
+      "refreshFailed": "Aktualisierung fehlgeschlagen. Bitte erneut versuchen.",
+      "translations": {
+        "title": "KI-Übersetzungen",
+        "action": "Für die Prüfung von KI-Übersetzungen anmelden"
+      },
+      "sponsorship": {
+        "title": "Wallet für gesponserte Transaktionen",
+        "action": "An 1694.io spenden"
+      },
+      "feedback": {
+        "title": "Feedback aus der Community",
+        "action": "Ein Problem melden oder eine Funktion vorschlagen"
+      }
+    }
   },
   "comingLater": {
     "badge": "Diese Seite folgt später",

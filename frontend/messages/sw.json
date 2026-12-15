@@ -578,7 +578,29 @@
     "mbos": "MBO na Vikundi",
     "entities": "Mashirika ya Cardano",
     "sourceCode": "Msimbo chanzo",
-    "independence": "Rekodi huru ya umma. Haihusiani na GovTool."
+    "independence": "Rekodi huru ya umma. Haihusiani na GovTool.",
+    "contribution": {
+      "title": "Shiriki",
+      "loading": "Inapakia…",
+      "unavailable": "Haipatikani",
+      "stale": "Data imepitwa na wakati · Ilikaguliwa {time}",
+      "checked": "Ilikaguliwa {time}",
+      "retry": "Jaribu tena: {card}",
+      "refresh": "Onyesha taarifa za karibuni: {card}",
+      "refreshFailed": "Imeshindikana kusasisha. Tafadhali jaribu tena.",
+      "translations": {
+        "title": "Tafsiri za AI",
+        "action": "Jisajili kukagua tafsiri za AI"
+      },
+      "sponsorship": {
+        "title": "Pochi ya ufadhili",
+        "action": "Changia 1694.io"
+      },
+      "feedback": {
+        "title": "Maoni ya jumuiya",
+        "action": "Ripoti tatizo au pendekeza kipengele"
+      }
+    }
   },
   "comingLater": {
     "badge": "Ukurasa utajengwa baadaye",

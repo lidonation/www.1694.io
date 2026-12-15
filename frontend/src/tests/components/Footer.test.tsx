@@ -1,6 +1,14 @@
-import { render, screen, within, cleanup } from '@testing-library/react';
+import {
+  render,
+  screen,
+  within,
+  cleanup,
+  fireEvent,
+  waitFor,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
+import type { FooterContributions } from '@/components/layout/footerContributions';
 import Footer from '@/components/atoms/Footer';
 import * as config from '@/components/layout/footer';
 import { expectNoAxeViolations } from './ui/helpers';
@@ -29,13 +37,209 @@ afterEach(() => {
   flags.notes = false;
 });
 const translations = { en, de, ja, sw, vi: viMessages, zh };
-function view(locale: keyof typeof translations = 'en') {
+function view(
+  locale: keyof typeof translations = 'en',
+  contributions?: FooterContributions,
+) {
   return render(
-    <NextIntlClientProvider locale={locale} messages={translations[locale]}>
-      <Footer />
+    <NextIntlClientProvider
+      locale={locale}
+      messages={translations[locale]}
+      timeZone="UTC"
+    >
+      <Footer contributions={contributions} />
     </NextIntlClientProvider>,
   );
 }
+
+const contributionCards = {
+  translations: {
+    headline: { label: 'Supported languages', state: 'available', value: '6' },
+    groups: [
+      {
+        label: 'Approved reviewers',
+        metrics: [
+          { label: 'German', state: 'unavailable' },
+          { label: 'Japanese', state: 'available', value: '0' },
+        ],
+      },
+    ],
+    dialog: <p>Signup fixture</p>,
+  },
+  sponsorship: {
+    headline: {
+      label: 'Current balance · Preview',
+      state: 'available',
+      value: '12.345678 ADA',
+    },
+    dialog: <p>Donation fixture</p>,
+  },
+  feedback: {
+    headline: { label: 'Submissions', state: 'available', value: '25' },
+    dialog: <p>Feedback fixture</p>,
+  },
+} satisfies FooterContributions;
+
+const actions = [
+  'Sign up to verify AI translations',
+  'Donate to 1694.io',
+  'Report an issue or request a feature',
+];
+
+test('adds no contribution UI until an action is wired, then adds only that card', () => {
+  const { unmount } = view();
+  expect(
+    screen.queryByRole('heading', { name: 'Get involved' }),
+  ).not.toBeInTheDocument();
+  unmount();
+  view('en', { feedback: contributionCards.feedback });
+  const row = within(screen.getByRole('region', { name: 'Get involved' }));
+  expect(row.getAllByRole('button')).toEqual([
+    row.getByRole('button', { name: actions[2] }),
+  ]);
+});
+
+test.each(['translations', 'sponsorship', 'feedback'] as const)(
+  'keeps remaining metrics and all actions available when %s fails',
+  (failed) => {
+    const headline = contributionCards[failed].headline;
+    view('en', {
+      ...contributionCards,
+      [failed]: {
+        ...contributionCards[failed],
+        headline: { label: headline.label, state: 'unavailable' },
+      },
+    });
+    const row = within(screen.getByRole('region', { name: 'Get involved' }));
+    expect(
+      row.getAllByRole('button').map((button) => button.textContent),
+    ).toEqual(actions);
+    expect(row.queryByText(headline.value)).not.toBeInTheDocument();
+    expect(row.getAllByText('Unavailable')).toHaveLength(2);
+    expect(row.getByText('0')).toBeVisible();
+    for (const [key, card] of Object.entries(contributionCards)) {
+      if (key !== failed)
+        expect(row.getByText(card.headline.value)).toBeVisible();
+    }
+  },
+);
+
+test('offers retry for an undated stale metric without hiding confirmed zero', () => {
+  view('en', {
+    feedback: {
+      ...contributionCards.feedback,
+      groups: [
+        {
+          label: 'Status',
+          metrics: [
+            {
+              label: 'Open',
+              state: 'stale',
+              observedAt: 'invalid',
+              value: '19',
+            },
+            { label: 'Closed', state: 'available', value: '0' },
+          ],
+        },
+      ],
+      onRefresh: vi.fn(),
+    },
+  });
+  expect(screen.queryByText('19')).not.toBeInTheDocument();
+  expect(screen.getByText('Unavailable')).toBeVisible();
+  expect(screen.getByText('0')).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Retry: Community feedback' }),
+  ).toBeEnabled();
+});
+
+test('contains refresh failures and permits a second attempt without disabling the action', async () => {
+  const refresh = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(undefined);
+  view('en', {
+    feedback: { ...contributionCards.feedback, onRefresh: refresh },
+  });
+  const button = screen.getByRole('button', {
+    name: 'Refresh: Community feedback',
+  });
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(
+    await screen.findByText('Refresh failed. Please try again.'),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: actions[2] })).toBeEnabled();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Retry: Community feedback' }),
+  );
+  await waitFor(() =>
+    expect(button).toHaveTextContent('Refresh: Community feedback'),
+  );
+  expect(refresh).toHaveBeenCalledTimes(2);
+});
+
+test('shows a stale balance with its check time and retries only the affected source', () => {
+  const refreshWallet = vi.fn();
+  const refreshFeedback = vi.fn();
+  view('en', {
+    sponsorship: {
+      ...contributionCards.sponsorship,
+      headline: {
+        label: 'Current balance · Preview',
+        state: 'stale',
+        value: '12.345678 ADA',
+        observedAt: '2026-12-15T09:00:00Z',
+      },
+      groups: [
+        {
+          label: 'All time',
+          metrics: [{ label: 'Fees covered', state: 'unavailable' }],
+        },
+      ],
+      onRefresh: refreshWallet,
+    },
+    feedback: { ...contributionCards.feedback, onRefresh: refreshFeedback },
+  });
+  expect(screen.getByText('12.345678 ADA')).toBeVisible();
+  expect(
+    screen.getByText(/Out of date · Last checked Dec 15, 2026/),
+  ).toBeVisible();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Retry: Sponsorship wallet' }),
+  );
+  expect(refreshWallet).toHaveBeenCalledOnce();
+  expect(refreshFeedback).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole('button', { name: 'Donate to 1694.io' }),
+  ).toBeEnabled();
+});
+
+test('opens and dismisses all three actions in reading order with focus returned', async () => {
+  view('en', contributionCards);
+  expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+  const footer = screen.getByRole('contentinfo');
+  const row = within(footer).getByRole('region', { name: 'Get involved' });
+  const triggers = within(row).getAllByRole('button');
+  expect(triggers.map((trigger) => trigger.textContent)).toEqual(actions);
+  for (const [index, trigger] of triggers.entries()) {
+    trigger.focus();
+    fireEvent.click(trigger);
+    expect(
+      await screen.findByRole('dialog', { name: actions[index] }),
+    ).toBeVisible();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
+  }
+  expect(row.nextElementSibling).toHaveTextContent(
+    'An independent public record. Not affiliated with GovTool.',
+  );
+  await expectNoAxeViolations(footer);
+});
 
 test('uses the stacked dark logo, site line and exact independent-record wording', () => {
   view();
