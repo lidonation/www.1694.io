@@ -85,6 +85,8 @@ backend:
   govtoolBudgetArchiveEnabled: false
   # Existing Secret with a payment-key entry; only mounted by the backend app.
   votingCenterWalletSecret: ""
+  # Set per deployment only after the owner confirms the fee-wallet receiving address.
+  votingCenterVerifiedDonationDestination: ""
   votingCenterSurveyPublishEnabled: false
   replicaCount: 1
   labels:

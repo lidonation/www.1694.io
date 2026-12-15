@@ -645,7 +645,20 @@
       },
       "sponsorship": {
         "title": "Pochi ya ufadhili",
-        "action": "Changia 1694.io"
+        "action": "Changia 1694.io",
+        "mainnet": "Mtandao mkuu wa Cardano",
+        "preview": "Mtandao wa majaribio wa Cardano Preview",
+        "currentBalance": "Salio la sasa · {network}",
+        "allTime": "Miamala iliyothibitishwa · Tangu mwanzo",
+        "sponsoredTransactions": "Miamala ya bure iliyofadhiliwa",
+        "feesCovered": "Ada zilizolipiwa",
+        "purpose": "Michango husaidia kulipia ada na matengenezo ya 1694.io, si Hazina ya Cardano.",
+        "receivingNetwork": "Mtandao wa kupokea: {network}",
+        "copyAddress": "Nakili anwani",
+        "checkingAddress": "Inakagua anwani ya kupokea…",
+        "unverifiedAddress": "Hakuna anwani ya kupokea iliyothibitishwa kwa mtandao huu.",
+        "copied": "Anwani imenakiliwa.",
+        "failed": "Haikuweza kunakili. Chagua anwani ili uinakili mwenyewe."
       },
       "feedback": {
         "title": "Maoni ya jumuiya",

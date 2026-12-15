@@ -645,7 +645,20 @@
       },
       "sponsorship": {
         "title": "Wallet für gesponserte Transaktionen",
-        "action": "An 1694.io spenden"
+        "action": "An 1694.io spenden",
+        "mainnet": "Cardano Mainnet",
+        "preview": "Cardano-Preview-Testnetz",
+        "currentBalance": "Aktueller Kontostand · {network}",
+        "allTime": "Bestätigte Transaktionen · Gesamtzeitraum",
+        "sponsoredTransactions": "Gesponserte kostenlose Transaktionen",
+        "feesCovered": "Übernommene Gebühren",
+        "purpose": "Spenden decken Gebühren und Wartungskosten von 1694.io. Sie gehen nicht an die Cardano-Treasury.",
+        "receivingNetwork": "Empfangsnetzwerk: {network}",
+        "copyAddress": "Adresse kopieren",
+        "checkingAddress": "Empfangsadresse wird geprüft …",
+        "unverifiedAddress": "Für dieses Netzwerk ist keine bestätigte Empfangsadresse verfügbar.",
+        "copied": "Adresse kopiert.",
+        "failed": "Kopieren fehlgeschlagen. Markiere die Adresse, um sie manuell zu kopieren."
       },
       "feedback": {
         "title": "Feedback aus der Community",
