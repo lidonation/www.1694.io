@@ -13,6 +13,9 @@ import {
   type GovernanceSession,
   type OfflineGovernanceChallenge,
 } from '@/auth/governanceSession';
+import { parseRawSignerJSON } from '@/auth/cardanoSigner';
+import { SignerCommand } from '@/components/signing/SignerCommand';
+import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
 import { OfflineSigning } from '@/components/signing/OfflineSigning';
 import {
   accountDestinations as routes,
@@ -108,6 +111,7 @@ function RoleSignInModal({
   const t = useTranslations('roleSignIn');
   const errorText = useTranslations('governanceSignIn');
   const signing = useTranslations('votingCenter.roleSigning');
+  const offlineText = useTranslations('signedMessage');
   const router = useRouter();
   const pathname = usePathname();
   const setSession = useSetGovernanceSession();
@@ -137,8 +141,6 @@ function RoleSignInModal({
     () => browserProof?.rememberMe ?? remembered(serverSession?.expiresAt),
   );
   const [credential, setCredential] = useState('');
-  const [signature, setSignature] = useState('');
-  const [publicKey, setPublicKey] = useState('');
   const [roleChallenge, setRoleChallenge] =
     useState<Awaited<ReturnType<typeof requestRoleChallenge>>>();
   const [walletChallenge, setWalletChallenge] =
@@ -314,47 +316,34 @@ function RoleSignInModal({
         </form>
       );
     return (
-      <form
-        id="role-proof-form"
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void run(async (signal) => {
-            const session = await verifyGovernanceProof(
-              roleChallenge,
-              { signature: signature.trim(), signatureKey: publicKey.trim() },
-              keepSignedIn,
-            );
-            if (signal.aborted) {
-              await endGovernanceSession();
-              return;
-            }
-            done(session);
-          });
-        }}
-      >
+      <div className="grid min-w-0 gap-4">
         <p>{t('command')}</p>
-        <code
-          className="bg-surface-sunken rounded-small block w-full p-3 font-mono text-sm wrap-anywhere"
-          tabIndex={0}
-        >{`cardano-signer sign --json --data-hex ${roleChallenge.dataHex} --secret-key ${role === 'spo' ? 'cold.skey' : 'cc-hot.skey'}`}</code>
-        <Field
-          label={signing('signature')}
-          required
-          pattern="[0-9a-fA-F]{128}"
-          value={signature}
-          disabled={pending}
-          onChange={(event) => setSignature(event.target.value)}
+        <SignerCommand
+          command={`cardano-signer sign --json --data-hex ${roleChallenge.dataHex} --secret-key ${role === 'spo' ? 'cold.skey' : 'cc-hot.skey'}`}
         />
-        <Field
-          label={signing('publicKey')}
-          required
-          pattern="[0-9a-fA-F]{64}"
-          value={publicKey}
-          disabled={pending}
-          onChange={(event) => setPublicKey(event.target.value)}
+        <SignerJSONInput
+          busy={pending}
+          submitLabel={signing('verify')}
+          onSubmit={(json) => {
+            const proof = parseRawSignerJSON(json);
+            void run(async (signal) => {
+              const session = await verifyGovernanceProof(
+                roleChallenge,
+                { signature: proof.signature, signatureKey: proof.publicKey },
+                keepSignedIn,
+              );
+              if (signal.aborted) {
+                await endGovernanceSession();
+                return;
+              }
+              done(session);
+            });
+          }}
         />
-      </form>
+        <p className="type-caption text-text-secondary">
+          {offlineText('offlineSaveJSON')}
+        </p>
+      </div>
     );
   }
 
@@ -402,13 +391,8 @@ function RoleSignInModal({
       <>
         {back(() => {
           setRoleChallenge(undefined);
-          setSignature('');
-          setPublicKey('');
           setError(undefined);
         })}
-        <Button type="submit" form="role-proof-form" disabled={pending}>
-          {signing('verify')}
-        </Button>
       </>
     );
   }

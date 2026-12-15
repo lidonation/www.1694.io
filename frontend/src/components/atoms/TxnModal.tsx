@@ -9,6 +9,11 @@ import {
   Box,
   CircularProgress,
 } from '@mui/material';
+import { useTranslations } from 'next-intl';
+import { parseSignerJSON } from '@/auth/cardanoSigner';
+import { SignerCommand } from '@/components/signing/SignerCommand';
+import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
+import { Button as SignerButton } from '@/components/ui/Button';
 import Button from './Button';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import CopySnippet from './CopySnippet';
@@ -29,6 +34,7 @@ interface CardanoTxModalProps {
   disableSigning?: boolean;
   disableDownload?: boolean;
   txHash?: string;
+  message?: string;
   txType?: TxnTypes;
   error?: string;
   currentNetwork?: number;
@@ -46,13 +52,18 @@ const CardanoTxModal = ({
   disableDownload = false,
   disableSigning = false,
   txHash = '',
+  message,
   error = '',
   txType,
   currentNetwork,
   isLoading = false,
   requiredSigningKey,
 }: CardanoTxModalProps) => {
-  const [step, setStep] = useState<'initial' | 'download'>('initial');
+  const t = useTranslations('signedMessage');
+  const [step, setStep] = useState<'initial' | 'download' | 'message'>(
+    'initial',
+  );
+  const isMessage = txType === 'loginViaMessageSigning' && Boolean(message);
   const ETA =
     txType === 'loginViaExpiredTxnSigning' ||
     txType === 'loginViaMessageSigning'
@@ -208,19 +219,76 @@ const CardanoTxModal = ({
               'Sign with Connected Wallet'
             )}
           </Button>
-          <Button
-            bgcolor="transparent"
-            variant="outlined"
-            handleClick={handleDownloadChoice}
-            disabled={isLoading || disableDownload}
-          >
-            <img src="/svgs/download.svg" alt="download" />
-            Download Unsigned Transaction
-          </Button>
+          {isMessage ? (
+            <SignerButton
+              variant="secondary"
+              disabled={isLoading || disableDownload}
+              onClick={() => setStep('message')}
+            >
+              {t('offlineTitle')}
+            </SignerButton>
+          ) : (
+            <Button
+              bgcolor="transparent"
+              variant="outlined"
+              handleClick={handleDownloadChoice}
+              disabled={isLoading || disableDownload}
+            >
+              <img src="/svgs/download.svg" alt="download" />
+              Download Unsigned Transaction
+            </Button>
+          )}
         </Box>
       </DialogContent>
     </>
   );
+
+  const renderMessageContent = (payload: string) => {
+    const dataHex = Buffer.from(payload, 'utf8').toString('hex');
+    const key = requiredSigningKey ?? 'stake';
+    const network = currentNetwork === 1 ? '' : ' --testnet';
+    return (
+      <>
+        <DialogTitle>{t('offlineTitle')}</DialogTitle>
+        <DialogContent className="space-y-4">
+          <SignerCommand
+            command={`cardano-signer sign --cip30 --json --data-hex ${dataHex} --secret-key ${key}.skey --address ${key}.addr${network}`}
+          />
+          <SignerJSONInput
+            busy={isLoading}
+            onSubmit={(json) => {
+              parseSignerJSON(json);
+              void Promise.resolve(
+                onSubmitSignedTx?.(
+                  new File([json], 'signature.json', {
+                    type: 'application/json',
+                  }),
+                ),
+              )
+                .then(handleClose)
+                .catch((failure) => addErrorAlert(String(failure)));
+            }}
+          />
+          <p>{t('offlineTransfer')}</p>
+          <SignerButton
+            variant="secondary"
+            onClick={() => {
+              const url = URL.createObjectURL(
+                new Blob([payload], { type: 'text/plain' }),
+              );
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = 'challenge.txt';
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}
+          >
+            {t('offlineDownload')}
+          </SignerButton>
+        </DialogContent>
+      </>
+    );
+  };
 
   const renderDownloadContent = () => (
     <>
@@ -300,7 +368,9 @@ const CardanoTxModal = ({
         ? renderPreppingContent()
         : step === 'initial'
           ? renderInitialContent()
-          : renderDownloadContent()}
+          : step === 'message' && message
+            ? renderMessageContent(message)
+            : renderDownloadContent()}
       <DialogActions>
         <Button handleClick={handleClose} disabled={isLoading || isPrepping}>
           Cancel

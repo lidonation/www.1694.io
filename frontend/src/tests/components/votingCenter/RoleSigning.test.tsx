@@ -27,7 +27,7 @@ function transaction(
       envelope: { type: 'Tx ConwayEra', description: '', cborHex: '00' },
     },
     commands: {
-      sign: `cardano-signer sign --data-hex ${txHash}`,
+      sign: `cardano-signer sign --data-hex ${txHash} --secret-key cold.skey --json`,
       txid: `cardano-cli conway transaction txid --tx-file vote-${n}.json`,
       witness: `cardano-cli conway transaction witness --tx-body-file vote-${n}.json`,
     },
@@ -62,14 +62,28 @@ function paste(index: number) {
     .getAllByRole('heading', { name: /^Transaction \d+ of/ })
     [index].closest('section')!;
   const card = within(section);
-  fireEvent.change(card.getByLabelText('Signature'), {
-    target: { value: signature },
-  });
-  fireEvent.change(card.getByLabelText('Public key'), {
-    target: { value: publicKey },
+  fireEvent.input(card.getByLabelText('Paste signature JSON'), {
+    target: { value: JSON.stringify({ signature, publicKey }) },
   });
   fireEvent.click(card.getByRole('button', { name: 'Check signature' }));
 }
+
+test.each(['different hash', 'extra arguments'])(
+  'withholds the copy command for %s',
+  (reason) => {
+    const tx = transaction(1);
+    tx.commands.sign =
+      reason === 'different hash'
+        ? transaction(2).commands.sign
+        : `${tx.commands.sign} --unexpected`;
+    show(loaded([tx]));
+    expect(screen.queryByText(tx.commands.sign)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Copy command' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(tx.txHash)).toBeVisible();
+  },
+);
 
 test('shows the signed intent and the tools to recompute the hash', () => {
   const tx = transaction(1);
@@ -125,7 +139,7 @@ test('shows the hash and commands as plain text inside the page landmark', () =>
   const tx = transaction(1);
   show(loaded([tx]));
   expect(screen.queryByRole('main')).not.toBeInTheDocument();
-  for (const value of [tx.txHash, tx.commands.txid, tx.commands.sign]) {
+  for (const value of [tx.txHash, tx.commands.txid]) {
     const code = screen.getByText(value);
     expect(code).not.toHaveAttribute('aria-label');
     expect(code).not.toHaveAttribute('tabindex');
@@ -235,7 +249,7 @@ test('uses kept signatures on reopen', () => {
     screen.getByText('Continue signing where you left off.'),
   ).toBeVisible();
   expect(screen.getByText('1 of 2 transactions signed')).toBeVisible();
-  expect(screen.getAllByLabelText('Signature')).toHaveLength(1);
+  expect(screen.getAllByLabelText('Paste signature JSON')).toHaveLength(1);
 });
 
 test.each([
@@ -278,7 +292,9 @@ test.each([
 ] as const)('shows %s with no signing controls', (state, message) => {
   show({ state });
   expect(screen.getByText(message)).toBeVisible();
-  expect(screen.queryByLabelText('Signature')).not.toBeInTheDocument();
+  expect(
+    screen.queryByLabelText('Paste signature JSON'),
+  ).not.toBeInTheDocument();
 });
 
 test('offers to retry a load failure', () => {

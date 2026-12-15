@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { useTranslations } from 'next-intl';
 import { authService } from '@/auth/authService';
 import { parseSignerJSON, signerCommand } from '@/auth/cardanoSigner';
+import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
+import { SignerCommand } from '@/components/signing/SignerCommand';
 import { Button } from '@/components/ui/Button';
 import { SignedMessageDialog } from '@/components/ui/SignedMessageDialog';
 import type { SignedMessageState } from '@/components/ui/signedMessage.types';
@@ -22,7 +24,6 @@ import {
 import { LinkedWallet } from './LinkedWallet';
 import { useEntityTranslations } from './useEntityTranslations';
 
-const MAX_FILE_BYTES = 65536;
 type IssuedChallenge = WalletLinkChallenge & {
   /** Local clock deadline: the server's window, started when it arrived. */
   deadline: number;
@@ -66,6 +67,7 @@ export function EntityWalletSigning({
   finalFocus?: ComponentProps<typeof SignedMessageDialog>['finalFocus'];
 }) {
   const t = useTranslations('entityWalletSigning');
+  const offlineText = useTranslations('signedMessage');
   const parts = useEntityTranslations();
   const [state, setState] = useState<SignedMessageState>('loading');
   const [challenge, setChallenge] = useState<IssuedChallenge>();
@@ -194,7 +196,7 @@ export function EntityWalletSigning({
     );
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = '1694-wallet-link-challenge.txt';
+    anchor.download = 'challenge.txt';
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -289,49 +291,24 @@ export function EntityWalletSigning({
         <p>{t('expected', { address: stakeAddress })}</p>
       )}
       {offline && (
-        <ol className="gap-space-3 flex list-decimal flex-col ps-5">
-          <li>
-            <Button
-              variant="secondary"
-              onClick={() => download(offline.message)}
-            >
-              {t('download')}
-            </Button>
-          </li>
-          <li>
-            {t('signOffline')}
-            <pre
-              className="font-mono wrap-anywhere whitespace-pre-wrap select-text"
-              translate="no"
-              dir="ltr"
-            >
-              {command}
-            </pre>
-            <Button variant="secondary" onClick={() => void copy(command)}>
-              {t('copyCommand')}
-            </Button>
-          </li>
-          <li>
-            <label className="gap-space-2 flex flex-col">
-              {t('upload')}
-              <input
-                type="file"
-                accept=".json,application/json"
-                className="min-h-11 w-full min-w-0"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  event.currentTarget.value = '';
-                  if (file)
-                    void submit('signed_message_offline', async () => {
-                      if (file.size > MAX_FILE_BYTES)
-                        throw new Error('Signature file is too large');
-                      return parseSignerJSON(await file.text());
-                    });
-                }}
-              />
-            </label>
-          </li>
-        </ol>
+        <div className="grid min-w-0 justify-items-start gap-3">
+          <SignerCommand command={command} />
+          <SignerJSONInput
+            key={offline.challengeId}
+            uploadLabel={t('upload')}
+            invalidFile={t('invalidFile')}
+            onSubmit={(json) => {
+              const proof = parseSignerJSON(json);
+              void submit('signed_message_offline', async () => proof);
+            }}
+          />
+          <p className="type-caption text-text-secondary">
+            {offlineText('offlineTransfer')}
+          </p>
+          <Button variant="secondary" onClick={() => download(offline.message)}>
+            {t('download')}
+          </Button>
+        </div>
       )}
       {offline && <p>{t('expiry', { minutes: offline.minutes })}</p>}
       <p aria-live="polite" className={notice ? undefined : 'sr-only'}>

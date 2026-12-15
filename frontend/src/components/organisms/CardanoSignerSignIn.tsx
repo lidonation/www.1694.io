@@ -13,6 +13,7 @@ import {
 import { cardanoSignerChallenge } from '@/services/requests/cardanoSignerChallenge';
 import { useWallet } from '@/context/globalContext';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { SignerJSONInput } from '../signing/SignerJSONInput';
 import { Field } from '../ui/Field';
 import { Button } from '../ui/Button';
 import { Alert } from '../ui/Alert';
@@ -38,11 +39,11 @@ export function CardanoSignerSignIn({
   rememberMe?: boolean;
 }) {
   const t = useTranslations('cardanoSigner');
+  const offlineText = useTranslations('signedMessage');
   const { connectWallet } = useWallet();
   const [address, setAddress] = useState('');
   const [challenge, setChallenge] = useState<CardanoSignerChallenge>();
   const [command, setCommand] = useState('');
-  const [json, setJSON] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -62,7 +63,6 @@ export function CardanoSignerSignIn({
     focusNextStep.current = true;
     setChallenge(undefined);
     setCommand('');
-    setJSON('');
     setError('');
     setFeedback('');
     setBusy(false);
@@ -116,14 +116,12 @@ export function CardanoSignerSignIn({
     lastFeedback.current = message;
     setFeedback(message);
   }
-  async function signIn() {
-    if (!challenge || busy || !json.trim()) return;
-    try {
-      parseSignerJSON(json);
-    } catch {
-      setError('invalid_json');
-      return;
-    }
+  function submitJSON(json: string) {
+    parseSignerJSON(json);
+    void signIn(json);
+  }
+  async function signIn(json: string) {
+    if (!challenge || busy) return;
     const controller = new AbortController();
     attempt.current = controller;
     setBusy(true);
@@ -226,25 +224,16 @@ export function CardanoSignerSignIn({
           <p role="status" aria-live="polite" className="type-body-small">
             {feedback}
           </p>
-          <UiField>
-            <FieldLabel>{t('response')}</FieldLabel>
-            <Textarea
-              className={textareaClass}
-              value={json}
-              onValueChange={(value) => {
-                setJSON(value);
-                setError('');
-              }}
-              disabled={busy}
-              rows={5}
-              maxLength={65536}
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </UiField>
-          <Button disabled={!json.trim()} pending={busy} onClick={signIn}>
-            {t('signIn')}
-          </Button>
+          <SignerJSONInput
+            busy={busy}
+            submitLabel={t('signIn')}
+            pasteLabel={t('response')}
+            invalidPaste={t('invalidJSON')}
+            onSubmit={submitJSON}
+          />
+          <p className="type-caption text-text-secondary">
+            {offlineText('offlineSaveJSON')}
+          </p>
           <Button variant="secondary" onClick={restart}>
             {t('restart')}
           </Button>
