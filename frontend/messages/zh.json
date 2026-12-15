@@ -578,7 +578,29 @@
     "mbos": "MBO 和团体",
     "entities": "Cardano 实体",
     "sourceCode": "源代码",
-    "independence": "独立的公共记录。与GovTool无关联。"
+    "independence": "独立的公共记录。与GovTool无关联。",
+    "contribution": {
+      "title": "参与贡献",
+      "loading": "正在加载…",
+      "unavailable": "暂不可用",
+      "stale": "数据已过时 · 上次检查：{time}",
+      "checked": "上次检查：{time}",
+      "retry": "重试：{card}",
+      "refresh": "刷新：{card}",
+      "refreshFailed": "刷新失败，请重试。",
+      "translations": {
+        "title": "AI 翻译",
+        "action": "报名审核 AI 翻译"
+      },
+      "sponsorship": {
+        "title": "赞助钱包",
+        "action": "向 1694.io 捐赠"
+      },
+      "feedback": {
+        "title": "社区反馈",
+        "action": "报告问题或建议新功能"
+      }
+    }
   },
   "comingLater": {
     "badge": "页面将在稍后构建",

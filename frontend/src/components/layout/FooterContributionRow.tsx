@@ -1,0 +1,186 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { cx, raisedPanel } from '@/components/ui/classes';
+import type {
+  FooterContribution,
+  FooterContributions,
+  FooterMetric,
+} from './footerContributions';
+
+const cardOrder = ['translations', 'sponsorship', 'feedback'] as const;
+type CardKey = (typeof cardOrder)[number];
+const wrappingButton =
+  '[&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:py-2 [&>button]:whitespace-normal';
+
+function isUnavailable(metric: FooterMetric) {
+  return (
+    metric.state === 'unavailable' ||
+    (metric.state === 'stale' &&
+      !Number.isFinite(Date.parse(metric.observedAt)))
+  );
+}
+
+function Metric({
+  metric,
+  headline = false,
+}: {
+  metric: FooterMetric;
+  headline?: boolean;
+}) {
+  const t = useTranslations('footer.contribution');
+  const format = useFormatter();
+  const timestamp =
+    'observedAt' in metric && metric.observedAt
+      ? Date.parse(metric.observedAt)
+      : NaN;
+  const checkedAt = Number.isFinite(timestamp);
+  const displayValue =
+    'value' in metric && !isUnavailable(metric)
+      ? metric.value
+      : t(metric.state === 'loading' ? 'loading' : 'unavailable');
+
+  return (
+    <div>
+      <dt>{metric.label}</dt>
+      <dd
+        aria-live="polite"
+        className={cx(
+          headline ? 'type-title-lg min-h-8' : 'font-semibold',
+          'text-text-primary',
+        )}
+      >
+        {displayValue}
+        {checkedAt && (
+          <span className="type-caption text-text-secondary block">
+            {t(metric.state === 'stale' ? 'stale' : 'checked', {
+              time: format.dateTime(timestamp, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              }),
+            })}
+          </span>
+        )}
+      </dd>
+    </div>
+  );
+}
+
+function ContributionCard({
+  kind,
+  card,
+}: {
+  kind: CardKey;
+  card: FooterContribution;
+}) {
+  const t = useTranslations('footer.contribution');
+  const title = t(`${kind}.title`);
+  const action = t(`${kind}.action`);
+  const [refreshState, setRefreshState] = useState<
+    'idle' | 'pending' | 'failed'
+  >('idle');
+  const unavailable =
+    refreshState === 'failed' ||
+    isUnavailable(card.headline) ||
+    card.groups?.some(({ metrics }) => metrics.some(isUnavailable));
+
+  async function refresh() {
+    if (!card.onRefresh || refreshState === 'pending') return;
+    setRefreshState('pending');
+    try {
+      await card.onRefresh();
+      setRefreshState('idle');
+    } catch {
+      setRefreshState('failed');
+    }
+  }
+
+  return (
+    <article
+      className={cx(
+        raisedPanel,
+        'flex flex-col gap-4 [overflow-wrap:anywhere]',
+      )}
+    >
+      <h3 className="type-title-sm text-text-primary">{title}</h3>
+      <div className="type-body-small space-y-3">
+        <dl>
+          <Metric metric={card.headline} headline />
+        </dl>
+        {card.description && <p>{card.description}</p>}
+        {card.groups?.map(({ label, metrics }) => (
+          <div key={label}>
+            <h4 className="type-label text-text-primary">{label}</h4>
+            <dl className="mt-1 space-y-1">
+              {metrics.map((metric) => (
+                <Metric key={metric.label} metric={metric} />
+              ))}
+            </dl>
+          </div>
+        ))}
+        {card.onRefresh && (
+          <div className={wrappingButton}>
+            <Button
+              variant="text"
+              type="button"
+              aria-disabled={refreshState === 'pending'}
+              onClick={refresh}
+            >
+              {refreshState === 'pending'
+                ? t('loading')
+                : t(unavailable ? 'retry' : 'refresh', { card: title })}
+            </Button>
+            <div aria-live="polite">
+              {refreshState === 'failed' && t('refreshFailed')}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className={cx('mt-auto', wrappingButton)}>
+        <Modal
+          title={action}
+          trigger={
+            <Button type="button" fullWidth>
+              {action}
+            </Button>
+          }
+        >
+          {card.dialog}
+        </Modal>
+      </div>
+    </article>
+  );
+}
+
+export function FooterContributionRow({
+  contributions,
+}: {
+  contributions: FooterContributions;
+}) {
+  const titleId = useId();
+  const t = useTranslations('footer.contribution');
+  const visible = cardOrder.flatMap((kind) => {
+    const card = contributions[kind];
+    return card ? [{ kind, card }] : [];
+  });
+  if (visible.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="border-border-subtle mt-6 space-y-3 border-t pt-6"
+    >
+      <h2 id={titleId} className="type-title-sm text-text-primary">
+        {t('title')}
+      </h2>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
+        {visible.map(({ kind, card }) => (
+          <ContributionCard key={kind} kind={kind} card={card} />
+        ))}
+      </div>
+    </section>
+  );
+}

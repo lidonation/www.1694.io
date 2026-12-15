@@ -578,7 +578,29 @@
     "mbos": "MBOs & Groups",
     "entities": "Cardano Entities",
     "sourceCode": "Source code",
-    "independence": "An independent public record. Not affiliated with GovTool."
+    "independence": "An independent public record. Not affiliated with GovTool.",
+    "contribution": {
+      "title": "Get involved",
+      "loading": "Loading…",
+      "unavailable": "Unavailable",
+      "stale": "Out of date · Last checked {time}",
+      "checked": "Last checked {time}",
+      "retry": "Retry: {card}",
+      "refresh": "Refresh: {card}",
+      "refreshFailed": "Refresh failed. Please try again.",
+      "translations": {
+        "title": "AI translations",
+        "action": "Sign up to verify AI translations"
+      },
+      "sponsorship": {
+        "title": "Sponsorship wallet",
+        "action": "Donate to 1694.io"
+      },
+      "feedback": {
+        "title": "Community feedback",
+        "action": "Report an issue or request a feature"
+      }
+    }
   },
   "analytics": {
     "intro": "How Cardano’s treasury, DReps and governance have changed from epoch to epoch, and where every number comes from.",
