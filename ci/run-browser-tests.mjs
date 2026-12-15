@@ -6,7 +6,10 @@ import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { cipSourceSnapshot, startArchiveFixture } from "./browser-archive.mjs";
-import { prepareResponseFixture } from "./browser-response-fixture.mjs";
+import {
+  prepareResponseFixture,
+  RESPONSE_FIXTURE_SHARD_OVERHEADS,
+} from "./browser-response-fixture.mjs";
 import {
   loadInventory,
   loadTimings,
@@ -168,6 +171,7 @@ try {
           loadTimings(frontend),
           Number(env.CI_NODE_INDEX),
           total,
+          RESPONSE_FIXTURE_SHARD_OVERHEADS,
         )
       : inventory.active;
   const fixtures = selected.filter((spec) => spec === "Notes/responses.cy.ts");

@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Surveys page (`/cardano-governance-surveys`), listed third in the Proposals menu, the phone menu and the footer: every CIP-179 survey with its source, roles, questions, status and close, answers and linked actions; filters by status, who may answer, source, linked to an action and Created by me, a title search and three orders, all kept in the URL.
 
+### Fixed
+
+- Wallet role-picker browser checks follow the shared heading copy for voting and survey roles while verifying exact text and focus.
+- Profile browser checks follow cursor-paginated delegators, including page boundaries and cached navigation.
+
 ## [v2.7.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.7.0) 2026-12-14
 
 ### Added

@@ -1,4 +1,5 @@
 import 'cypress-axe';
+import en from '../../../messages/en.json';
 import type { CardanoBrowserWallet } from '@/models/wallet';
 import {
   setThemePreference,
@@ -235,7 +236,9 @@ describe('Role-first browser wallet connection', () => {
       }),
     );
     cy.contains('button', 'Eternl').click();
-    cy.contains('h2', 'Choose your voting role').should('be.focused');
+    cy.contains('h2', en.votingCenter.roleAccess.choose)
+      .should('have.text', en.votingCenter.roleAccess.choose)
+      .and('be.focused');
     cy.contains('button', 'Cardanizen').should('be.disabled');
     cy.contains('button', 'Stake pool operator').should('be.disabled');
     cy.contains('button', 'Committee member').should('be.disabled');

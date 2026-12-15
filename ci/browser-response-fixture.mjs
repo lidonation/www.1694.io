@@ -2,6 +2,13 @@ import { cp, mkdtemp, rename, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 
+// Pipeline 42983 measured 137–155s for the extra fixture build and startup.
+// Use the measured upper end; keep it outside spec-timings.json so refreshing
+// Cypress runtimes cannot erase setup work that Cypress does not measure.
+export const RESPONSE_FIXTURE_SHARD_OVERHEADS = Object.freeze({
+  "Notes/responses.cy.ts": 155,
+});
+
 // A production fixture build avoids Next dev HMR during repeated Cypress visits.
 // Only the disposable copy gains a route; the real production tree stays intact.
 export async function prepareResponseFixture(frontend) {

@@ -223,18 +223,47 @@ for (const width of [375, 1280, 1536]) {
           .contains(/^29 epochs$/)
           .should('be.visible');
       }
-      cy.contains(
-        'section[aria-label="Delegators"] button',
-        'Load more',
-      ).click();
+      cy.contains('section[aria-label="Delegators"] button', 'Previous').should(
+        'have.attr',
+        'aria-disabled',
+        'true',
+      );
+      cy.contains('section[aria-label="Delegators"] button', 'Next').click();
       cy.wait('@delegators')
         .its('request.url')
         .should('include', 'after=fixture-next');
-      cy.contains('2 delegators shown').should('be.visible');
+      cy.contains('section[aria-label="Delegators"]', 'Page 2').should(
+        'be.visible',
+      );
+      cy.contains('1 delegator shown').should('be.visible');
+      cy.get(`main a[href="/en/voters/${fixtureStake}"]`).should('not.exist');
+      cy.get('section[aria-label="Delegators"] a[href^="/en/voters/"]')
+        .filter(':visible')
+        .should('have.length', 1);
+      cy.contains('section[aria-label="Delegators"] button', 'Next').should(
+        'have.attr',
+        'aria-disabled',
+        'true',
+      );
       cy.contains(
         'section[aria-label="Delegators"] button',
-        'Load more',
-      ).should('not.exist');
+        'Previous',
+      ).click();
+      cy.contains('section[aria-label="Delegators"]', 'Page 1').should(
+        'be.visible',
+      );
+      cy.get(`main a[href="/en/voters/${fixtureStake}"]`)
+        .filter(':visible')
+        .should('have.length', 1);
+      cy.contains('section[aria-label="Delegators"] button', 'Next').click();
+      cy.contains('section[aria-label="Delegators"]', 'Page 2').should(
+        'be.visible',
+      );
+      cy.get('@delegators.all').should('have.length', 2);
+      cy.contains(
+        'section[aria-label="Delegators"] button',
+        'Previous',
+      ).click();
       cy.location('search').should('not.contain', 'page=');
       cy.get(`main a[href="/en/voters/${fixtureStake}"]`)
         .filter(':visible')
@@ -255,7 +284,13 @@ for (const width of [375, 1280, 1536]) {
       );
       cy.go('back');
       cy.location('pathname').should('eq', `${profile}/delegators`);
-      cy.contains('2 delegators shown').should('be.visible');
+      cy.contains('1 delegator shown').should('be.visible');
+      cy.get(`main a[href="/en/voters/${fixtureStake}"]`)
+        .filter(':visible')
+        .should('be.visible');
+      cy.contains('section[aria-label="Delegators"]', 'Page 1').should(
+        'be.visible',
+      );
       cy.location('search').should('not.contain', 'page=');
       cy.go('back');
       cy.location('pathname').should('eq', profile);

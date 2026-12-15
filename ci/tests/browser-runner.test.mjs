@@ -21,7 +21,10 @@ import { createServer } from "node:net";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { test } from "node:test";
-import { prepareResponseFixture } from "../browser-response-fixture.mjs";
+import {
+  prepareResponseFixture,
+  RESPONSE_FIXTURE_SHARD_OVERHEADS,
+} from "../browser-response-fixture.mjs";
 import { fileURLToPath } from "node:url";
 import {
   specInventory,
@@ -169,7 +172,7 @@ test("build, await production server, run Chrome and stop the server", async () 
 });
 
 test("a parallel CI job runs only its shard of the specs", async () => {
-  const result = await exercise({ CI_NODE_INDEX: "2", CI_NODE_TOTAL: "3" });
+  const result = await exercise({ CI_NODE_INDEX: "1", CI_NODE_TOTAL: "6" });
   assert.equal(result.code, 0, result.output);
   const frontendRoot = fileURLToPath(
     new URL("../../frontend/", import.meta.url),
@@ -177,8 +180,9 @@ test("a parallel CI job runs only its shard of the specs", async () => {
   const selected = shardSpecs(
     loadInventory(frontendRoot).active,
     loadTimings(frontendRoot),
-    2,
-    3,
+    1,
+    6,
+    RESPONSE_FIXTURE_SHARD_OVERHEADS,
   );
   const executed = result.calls
     .trim()
@@ -232,6 +236,55 @@ test("shards cover every active spec exactly once and stay balanced", () => {
   );
   assert.throws(() => shardSpecs(active, timings, 0, 3), /Invalid shard index/);
   assert.throws(() => shardSpecs(active, timings, 4, 3), /Invalid shard index/);
+});
+
+test("fixture overhead moves production work off its shard without changing coverage", () => {
+  const frontendRoot = fileURLToPath(
+    new URL("../../frontend/", import.meta.url),
+  );
+  const { active } = loadInventory(frontendRoot);
+  const timings = loadTimings(frontendRoot);
+  const fixture = "Notes/responses.cy.ts";
+  const overheads = RESPONSE_FIXTURE_SHARD_OVERHEADS;
+  assert.equal(overheads[fixture], 155);
+  const split = (extra) =>
+    Array.from({ length: 6 }, (_, i) =>
+      shardSpecs(active, timings, i + 1, 6, extra),
+    );
+  const before = split();
+  const after = split(overheads);
+  const productionLoad = (shards) =>
+    shards
+      .find((specs) => specs.includes(fixture))
+      .reduce((sum, spec) => sum + (spec === fixture ? 0 : timings[spec]), 0);
+  assert.ok(productionLoad(after) < productionLoad(before) - 100);
+  assert.deepEqual(after.flat().sort(), [...active].sort());
+  assert.equal(new Set(after.flat()).size, active.length);
+  const loads = after.map((specs) =>
+    specs.reduce(
+      (sum, spec) => sum + timings[spec] + (overheads[spec] ?? 0),
+      0,
+    ),
+  );
+  assert.ok(Math.max(...loads) - Math.min(...loads) < 10, loads);
+});
+
+test("optional overhead preserves legacy ordering and the missing-timing fallback", () => {
+  const active = ["a.cy.ts", "b.cy.ts", "c.cy.ts", "new.cy.ts"];
+  const timings = { "a.cy.ts": 10, "b.cy.ts": 6, "c.cy.ts": 2 };
+  for (const extra of [undefined, {}, { "inactive.cy.ts": 1000 }]) {
+    assert.deepEqual(shardSpecs(active, timings, 1, 2, extra), [
+      "a.cy.ts",
+      "c.cy.ts",
+    ]);
+    assert.deepEqual(shardSpecs(active, timings, 2, 2, extra), [
+      "b.cy.ts",
+      "new.cy.ts",
+    ]);
+  }
+  assert.deepEqual(shardSpecs(active, timings, 1, 2, { "new.cy.ts": 20 }), [
+    "new.cy.ts",
+  ]);
 });
 
 test("every active spec has a timing used for shard balancing", () => {
