@@ -38,3 +38,12 @@ Project,项目,"A piece of work that receives funding, such as Amaru; not the gr
 Programme,计划,"A funding programme a group runs for others, such as Cardano PRIME; not a project, a group or a software program."
 Administrator,管理方,"The funding role of a group that administers money for others; not a recipient, a project or a site administrator."
 Cardano Entities,Cardano 实体,"Use for the public directory, its breadcrumb and the footer; the directory includes people as well as organisations."
+Survey,问卷,"A CIP-179 questionnaire, not its individual answers."
+respondent,答卷人,A participant who submitted an answer.
+abstain,跳过此题,"In a survey, skip one question in a submitted answer. Not a missing submission and not a governance vote."
+Sealed,已封存,An answer that remains encrypted until its designated Drand round.
+provisional,暂定,A tally that can still change; eligibility is checked again when the survey closes.
+Keyholder,密钥持有者,The survey role that uses a payment key as the answering credential.
+Stakeholder,权益持有者,The survey role that uses a registered and delegated stake key.
+Committee member,委员会成员,A member of the Constitutional Committee.
+Stake pool operator,权益池运营者,The operator of a stake pool.

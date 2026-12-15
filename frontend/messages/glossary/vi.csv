@@ -38,3 +38,12 @@ Project,Dự án,"A piece of work that receives funding, such as Amaru; not the 
 Programme,Chương trình,"A funding programme a group runs for others, such as Cardano PRIME; not a project, a group or a software program."
 Administrator,Bên quản lý,"The funding role of a group that administers money for others; not a recipient, a project or a site administrator."
 Cardano Entities,Các tổ chức Cardano,"Use for the public directory, its breadcrumb and the footer; the directory includes people as well as organisations."
+Survey,Khảo sát,"A CIP-179 questionnaire, not its individual answers."
+respondent,người trả lời,A participant who submitted an answer.
+abstain,bỏ qua câu hỏi,"In a survey, skip one question in a submitted answer. Not a missing submission and not a governance vote."
+Sealed,Đã niêm phong,An answer that remains encrypted until its designated Drand round.
+provisional,tạm thời,A tally that can still change; eligibility is checked again when the survey closes.
+Keyholder,Người giữ khóa,The survey role that uses a payment key as the answering credential.
+Stakeholder,Người nắm giữ cổ phần,The survey role that uses a registered and delegated stake key.
+Committee member,Thành viên ủy ban,A member of the Constitutional Committee.
+Stake pool operator,Nhà vận hành nhóm cổ phần,The operator of a stake pool.

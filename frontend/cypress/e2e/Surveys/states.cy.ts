@@ -3,6 +3,16 @@ import 'cypress-axe';
 const hash = 'a'.repeat(64);
 const path = `/en/cardano-governance-surveys/${hash}`;
 
+function interceptStakeholder() {
+  const session = {
+    role: 'stakeholder',
+    credential: 'fixture-key',
+    expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+  };
+  cy.intercept('**/auth/governance/session', session);
+  cy.intercept('GET', '**/auth/governance/roles', [session]);
+}
+
 describe('Public survey detail', () => {
   it('renders the survey and opens Definition from the keyboard', () => {
     cy.intercept('**/auth/governance/session', { statusCode: 401, body: {} });
@@ -34,12 +44,7 @@ describe('Public survey detail', () => {
   });
 
   it('ranks with keyboard buttons on mobile and keeps focus with the moved option', () => {
-    cy.intercept('**/auth/governance/session', {
-      role: 'stakeholder',
-      credential: 'fixture-key',
-      expiresAt: '2027-01-01',
-    });
-    cy.intercept('**/auth/governance/roles', []);
+    interceptStakeholder();
     cy.viewport(375, 812);
     cy.visit(`${path}/3`);
     function press(name: string) {
@@ -66,8 +71,93 @@ describe('Public survey detail', () => {
       cy.contains('fixture-key').should('be.visible');
     });
     cy.press(Cypress.Keyboard.Keys.ESC);
-    cy.get('[role="dialog"]').should('not.be.visible');
+    cy.get('[role="dialog"]').should('not.exist');
     cy.focused().should('have.text', 'Review');
     cy.get('button[aria-label="Remove First"]').should('be.visible');
   });
 });
+
+const localized = [
+  {
+    locale: 'ja',
+    list: 'アンケート',
+    detail: '質問',
+    answer: 'このアンケートに回答',
+    review: '確認する',
+    create: 'アンケートを作成',
+    bytes: '3バイト',
+  },
+  {
+    locale: 'sw',
+    list: 'Tafiti',
+    detail: 'Maswali',
+    answer: 'Jibu utafiti huu',
+    review: 'Kagua',
+    create: 'Unda utafiti',
+    bytes: 'Baiti 3',
+  },
+] as const;
+
+for (const copy of localized) {
+  it(`${copy.locale}: list, detail, answer and builder at 375px`, () => {
+    const base = `/${copy.locale}/cardano-governance-surveys`;
+    interceptStakeholder();
+    cy.intercept('GET', /\/surveys\?/, {
+      data: [
+        {
+          tx_hash: hash,
+          survey_index: 3,
+          spec_version: 5,
+          title: 'Preview fixture',
+          source: 'cip179',
+          status: 'open',
+          valid: true,
+          final: false,
+          eligible_roles: [3],
+          end_epoch: 614,
+          closes_at: null,
+          question_count: 1,
+          question_types: [3],
+          answers_received: 0,
+          answers_counted: 0,
+          submission_mode: 0,
+          linked_actions: [],
+        },
+      ],
+      next_cursor: null,
+    }).as('surveys');
+    cy.viewport(375, 812);
+    const fits = () =>
+      cy.document().should((doc) => {
+        expect(doc.documentElement.scrollWidth).to.be.at.most(375);
+      });
+    cy.visit(`${base}?mine=1`);
+    cy.wait('@surveys');
+    cy.get('html').should('have.attr', 'lang', copy.locale);
+    cy.get('h1').should('have.text', copy.list);
+    cy.contains('[data-survey-list] ul > li a', 'Preview fixture')
+      .should('be.visible')
+      .find('[translate="no"]')
+      .should('have.text', 'Preview fixture')
+      .and('not.have.attr', 'lang');
+    fits();
+
+    cy.visit(`${base}/${hash}/3`);
+    cy.get('h1')
+      .should('have.text', 'Preview fixture')
+      .and('not.have.attr', 'lang');
+    cy.contains('[role="tab"]', copy.detail).should('be.visible');
+    cy.contains('button', copy.answer).click();
+    cy.contains('h3', 'Rank the options')
+      .should('be.visible')
+      .and('not.have.attr', 'lang');
+    cy.contains('button', copy.review).should('be.visible');
+    fits();
+
+    cy.visit(`${base}/new`);
+    cy.get('h1').should('have.text', copy.create);
+    cy.get('input[name="title"]').type('界');
+    cy.contains(copy.bytes).should('be.visible');
+    fits();
+  });
+}
