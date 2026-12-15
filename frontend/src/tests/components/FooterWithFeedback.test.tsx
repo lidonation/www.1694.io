@@ -109,6 +109,50 @@ test('shows both breakdowns, keeps rejected input, and only links the confirmed 
   });
 });
 
+test('requests private follow-up separately from the public report and resends by capability', async () => {
+  const send = vi.fn();
+  const resend = vi.fn();
+  mockFetch((path, init) => {
+    if (path === '/metrics')
+      return Response.json({ ...metrics, followUpEnabled: true });
+    if (path === '/mail/resend') {
+      resend(JSON.parse(String(init?.body)));
+      return new Response(null, { status: 204 });
+    }
+    send(JSON.parse(String(init?.body)));
+    return Response.json(receipt);
+  });
+  const dialog = await openForm();
+  enterText(dialog);
+  fireEvent.change(
+    dialog.getByRole('textbox', { name: 'Email for updates (optional)' }),
+    { target: { value: 'private@example.test' } },
+  );
+  fireEvent.click(dialog.getByRole('button', { name: 'Submit feedback' }));
+  expect(
+    await dialog.findByRole('link', { name: 'View issue #42' }),
+  ).toBeVisible();
+  expect(send).toHaveBeenCalledExactlyOnceWith({
+    receiptId: expect.any(String),
+    kind: 'feature',
+    title: 'Improve keyboard navigation',
+    details: 'Please add a shortcut.',
+    followUp: { email: 'private@example.test', resendKey: expect.any(String) },
+  });
+  fireEvent.click(
+    dialog.getByRole('button', { name: 'Resend verification link' }),
+  );
+  expect(
+    await dialog.findByText(
+      'If a new link can be sent, it will arrive shortly.',
+    ),
+  ).toBeVisible();
+  expect(resend).toHaveBeenCalledExactlyOnceWith({
+    receiptId: send.mock.calls[0][0].receiptId,
+    resendKey: send.mock.calls[0][0].followUp.resendKey,
+  });
+});
+
 test('checks an ambiguous attempt by original receipt without sending a second creation request', async () => {
   const writes = vi.fn();
   const status = vi.fn();

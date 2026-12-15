@@ -14,8 +14,31 @@ export const feedbackInput = z.strictObject({
   kind: z.enum(['bug', 'feature']),
   title: text(120, /[\p{Cc}\p{Cf}\u2028\u2029]/u),
   details: text(4000, /[^\P{Cc}\t\n\r]|\p{Cf}/u),
+  followUp: z
+    .strictObject({
+      email: z.string().max(254).trim().pipe(z.email()),
+      resendKey: z.uuidv4(),
+    })
+    .optional(),
 });
 export const feedbackLookup = z.strictObject({ receiptId });
+export const feedbackResend = z.strictObject({
+  receiptId,
+  resendKey: z.uuidv4(),
+});
+export const feedbackMailToken = z.strictObject({
+  token: z.string().regex(/^[a-f0-9]{64}$/),
+});
+export const feedbackIssueEvent = z.object({
+  object_kind: z.literal('issue'),
+  project: z.object({ path_with_namespace: z.string().max(255) }),
+  object_attributes: z.object({
+    iid: z.int().positive().max(2147483647),
+    confidential: z.literal(false),
+    updated_at: z.string().max(40),
+    action: z.enum(['close', 'reopen']),
+  }),
+});
 export type FeedbackInput = z.infer<typeof feedbackInput>;
 export type FeedbackKind = FeedbackInput['kind'];
 export type FeedbackReceipt =

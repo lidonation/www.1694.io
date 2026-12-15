@@ -15,7 +15,11 @@ export function configureInteractionBodies(app: INestApplication) {
   );
   for (const [path, limit] of [
     [/^\/footer\/community-feedback\/?$/i, '28kb'],
-    [/^\/footer\/community-feedback\/status\/?$/i, '1kb'],
+    [
+      /^\/footer\/community-feedback\/(?:status|mail\/(?:confirm|resend|stop))\/?$/i,
+      '1kb',
+    ],
+    [/^\/footer\/community-feedback\/mail\/event\/?$/i, '256kb'],
   ] as const) {
     app.use(path, bodyParser.json({ limit }));
     app.use(

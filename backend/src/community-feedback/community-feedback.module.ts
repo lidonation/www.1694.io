@@ -3,28 +3,50 @@ import {
   Controller,
   Get,
   Header,
+  Headers,
   HttpCode,
   Module,
   Post,
   Req,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { ZodValidationPipe } from '../common/validation';
 import {
   feedbackInput,
   feedbackLookup,
+  feedbackMailToken,
+  feedbackResend,
   type FeedbackInput,
 } from './community-feedback.contract';
 import { CommunityFeedbackService } from './community-feedback.service';
+import { FeedbackContactService } from './feedback-contact.service';
+
+// Do not pass SQL parameter details or mail transport errors to the HTTP logger.
+async function privateOperation<T>(action: () => Promise<T>): Promise<T> {
+  try {
+    return await action();
+  } catch {
+    throw new ServiceUnavailableException(
+      'Feedback updates temporarily unavailable',
+    );
+  }
+}
 
 @Controller('footer/community-feedback')
 class CommunityFeedbackController {
-  constructor(private readonly service: CommunityFeedbackService) {}
+  constructor(
+    private readonly service: CommunityFeedbackService,
+    private readonly contacts: FeedbackContactService,
+  ) {}
 
   @Get('metrics')
   @Header('Cache-Control', 'no-store')
-  metrics() {
-    return this.service.metrics();
+  async metrics() {
+    const result = await this.service.metrics();
+    return result.state !== 'disabled' && this.contacts.enabled()
+      ? { ...result, followUpEnabled: true }
+      : result;
   }
 
   @Post()
@@ -47,10 +69,55 @@ class CommunityFeedbackController {
   ) {
     return this.service.lookup(receiptId, req);
   }
+
+  @Post('mail/resend')
+  @HttpCode(204)
+  @Header('Cache-Control', 'no-store')
+  resend(
+    @Body(new ZodValidationPipe(feedbackResend))
+    input: {
+      receiptId: string;
+      resendKey: string;
+    },
+  ) {
+    return privateOperation(() =>
+      this.contacts.resend(input.receiptId, input.resendKey),
+    );
+  }
+
+  @Post('mail/confirm')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  confirm(
+    @Body(new ZodValidationPipe(feedbackMailToken))
+    { token }: { token: string },
+  ) {
+    return privateOperation(() => this.contacts.confirm(token));
+  }
+
+  @Post('mail/stop')
+  @HttpCode(204)
+  @Header('Cache-Control', 'no-store')
+  stop(
+    @Body(new ZodValidationPipe(feedbackMailToken))
+    { token }: { token: string },
+  ) {
+    return privateOperation(() => this.contacts.stop(token));
+  }
+
+  @Post('mail/event')
+  @HttpCode(204)
+  @Header('Cache-Control', 'no-store')
+  event(
+    @Headers('x-gitlab-token') secret: string | undefined,
+    @Body() input: unknown,
+  ) {
+    return this.contacts.event(secret, input);
+  }
 }
 
 @Module({
   controllers: [CommunityFeedbackController],
-  providers: [CommunityFeedbackService],
+  providers: [CommunityFeedbackService, FeedbackContactService],
 })
 export class CommunityFeedbackModule {}

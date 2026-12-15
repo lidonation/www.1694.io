@@ -31,11 +31,15 @@ const counts = z
       value.bug + value.feature === value.total,
   );
 const metrics = z.union([
-  z.object({ state: z.enum(['disabled', 'unavailable']) }),
+  z.object({
+    state: z.enum(['disabled', 'unavailable']),
+    followUpEnabled: z.boolean().optional(),
+  }),
   z.object({
     state: z.enum(['available', 'stale']),
     counts,
     observedAt: z.iso.datetime(),
+    followUpEnabled: z.boolean().optional(),
   }),
 ]);
 const receipt = z
@@ -83,8 +87,17 @@ async function post(path: string, data: object) {
   return result.parse(await response.json());
 }
 
-function useFeedbackSubmission(onConfirmed: () => void) {
-  const [form, setForm] = useState({ kind: 'bug', title: '', details: '' });
+const blank = { kind: 'bug', title: '', details: '', email: '' };
+const emailSchema = z.email();
+type Resend = { receiptId: string; resendKey: string };
+
+function useFeedbackSubmission(
+  onConfirmed: () => void,
+  followUpEnabled: boolean,
+) {
+  const [form, setForm] = useState(blank);
+  const [resend, setResend] = useState<Resend | null>(null);
+  const resendKey = useRef<string>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [checks, setChecks] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -99,6 +112,7 @@ function useFeedbackSubmission(onConfirmed: () => void) {
     if (running.current || phase === 'checking' || phase === 'retry-same')
       return;
     id.current = null;
+    resendKey.current = null;
     setForm((value) => ({ ...value, ...patch }));
     setPhase('idle');
   }
@@ -107,7 +121,10 @@ function useFeedbackSubmission(onConfirmed: () => void) {
     switch (value.state) {
       case 'confirmed':
         setPhase(value);
-        setForm({ kind: 'bug', title: '', details: '' });
+        if (id.current && resendKey.current)
+          setResend({ receiptId: id.current, resendKey: resendKey.current });
+        setForm(blank);
+        resendKey.current = null;
         id.current = null;
         confirmed.current();
         break;
@@ -129,7 +146,12 @@ function useFeedbackSubmission(onConfirmed: () => void) {
     event.preventDefault();
     if (running.current || phase === 'checking' || typeof phase === 'object')
       return;
-    if (!form.title.trim() || !form.details.trim()) {
+    const email = followUpEnabled ? form.email.trim() : '';
+    if (
+      !form.title.trim() ||
+      !form.details.trim() ||
+      (email && !emailSchema.safeParse(email).success)
+    ) {
       setPhase('invalid');
       return;
     }
@@ -138,7 +160,17 @@ function useFeedbackSubmission(onConfirmed: () => void) {
     setChecks(0);
     try {
       id.current ??= crypto.randomUUID();
-      const value = await post('', { ...form, receiptId: id.current });
+      const { kind, title, details } = form;
+      if (email) resendKey.current ??= crypto.randomUUID();
+      const value = await post('', {
+        kind,
+        title,
+        details,
+        receiptId: id.current,
+        ...(email && resendKey.current
+          ? { followUp: { email, resendKey: resendKey.current } }
+          : {}),
+      });
       if (phase === 'retry-same' && value.state === 'limited')
         setPhase('checking');
       else accept(value, false);
@@ -182,21 +214,46 @@ function useFeedbackSubmission(onConfirmed: () => void) {
     phase,
     busy,
     checks,
+    resend,
     update,
     submit,
     check,
-    reset: () => setPhase('idle'),
+    reset: () => {
+      setResend(null);
+      setPhase('idle');
+    },
   };
 }
 
 function FeedbackForm({
   submission,
+  followUpEnabled,
 }: {
   submission: ReturnType<typeof useFeedbackSubmission>;
+  followUpEnabled: boolean;
 }) {
   const t = useTranslations('footer.contribution.feedback');
-  const { phase, form, busy, checks, update, submit, check, reset } =
+  const { phase, form, busy, checks, resend, update, submit, check, reset } =
     submission;
+  const [resendState, setResendState] = useState<
+    'idle' | 'pending' | 'requested' | 'failed'
+  >('idle');
+  async function requestResend() {
+    if (!resend || resendState === 'pending') return;
+    setResendState('pending');
+    try {
+      const response = await fetch(`${endpoint}/mail/resend`, {
+        ...fetchOptions,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(resend),
+        signal: AbortSignal.timeout(12_000),
+      });
+      setResendState(response.ok ? 'requested' : 'failed');
+    } catch {
+      setResendState('failed');
+    }
+  }
   const message = useRef<HTMLParagraphElement>(null);
   const error =
     phase === 'failed' ||
@@ -223,7 +280,34 @@ function FeedbackForm({
             {t('issueLink', { iid: phase.iid })}
           </a>
         </p>
-        <Button type="button" variant="text" onClick={reset}>
+        {resend && (
+          <div className="space-y-2">
+            <p>{t('verifyHint')}</p>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={resendState === 'pending'}
+              onClick={() => void requestResend()}
+            >
+              {t('resendEmail')}
+            </Button>
+            <p role="status">
+              {resendState === 'requested'
+                ? t('resendRequested')
+                : resendState === 'failed'
+                  ? t('mailFailed')
+                  : null}
+            </p>
+          </div>
+        )}
+        <Button
+          type="button"
+          variant="text"
+          onClick={() => {
+            setResendState('idle');
+            reset();
+          }}
+        >
           {t('reportAnother')}
         </Button>
       </div>
@@ -282,6 +366,26 @@ function FeedbackForm({
           </FieldError>
         )}
       </UiField>
+      {followUpEnabled && (
+        <Field
+          name="email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          label={t('email')}
+          description={t('emailPrivacy')}
+          readOnly={locked}
+          value={form.email}
+          error={
+            phase === 'invalid' &&
+            form.email.trim() &&
+            !emailSchema.safeParse(form.email.trim()).success
+              ? t('emailInvalid')
+              : undefined
+          }
+          onChange={(event) => update({ email: event.target.value })}
+        />
+      )}
       <div role="status">
         {phase === 'checking'
           ? t('checking')
@@ -326,10 +430,11 @@ export function FooterWithFeedback() {
     refetchInterval: 60_000,
     retry: false,
   });
+  const data = query.data;
+  const followUpEnabled = data?.followUpEnabled === true;
   const submission = useFeedbackSubmission(() => {
     void query.refetch();
-  });
-  const data = query.data;
+  }, followUpEnabled);
   function metric(
     key: keyof z.infer<typeof counts>,
     label: string,
@@ -370,7 +475,12 @@ export function FooterWithFeedback() {
                 onRefresh: async () => {
                   await query.refetch({ throwOnError: true });
                 },
-                dialog: <FeedbackForm submission={submission} />,
+                dialog: (
+                  <FeedbackForm
+                    submission={submission}
+                    followUpEnabled={followUpEnabled}
+                  />
+                ),
               },
             }
           : undefined
