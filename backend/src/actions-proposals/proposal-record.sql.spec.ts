@@ -12,6 +12,7 @@ import { of } from 'rxjs';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { CycleProposalLists1796202000000 } from '../migrations/1796202000000-CycleProposalLists';
 import { ProposalDetails1796210400000 } from '../migrations/1796210400000-ProposalDetails';
+import { ProposalNoteWording1797001005680 } from '../migrations/1797001005680-ProposalNoteWording';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { CycleMandateService } from '../funding-groups/cycle-mandate.service';
 import { ProposalRecordService } from './proposal-record.service';
@@ -104,6 +105,50 @@ describe.skipIf(!url)(
       if (admin?.isInitialized) {
         await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
         await admin.destroy();
+      }
+    });
+    it('repairs previously seeded notes without altering figures, provenance or row order', async () => {
+      const runner = db.createQueryRunner();
+      await runner.connect();
+      await runner.startTransaction();
+      try {
+        const select = `SELECT slug, record FROM funding_cycles WHERE group_slug='intersect' ORDER BY slug`;
+        const expected = (await runner.query(select)) as {
+          slug: string;
+          record: Record<string, unknown>;
+        }[];
+        const old =
+          'The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field.';
+        const corrected =
+          '1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them.';
+        expect(JSON.stringify(expected).split(corrected)).toHaveLength(184);
+        for (const { slug, record } of expected) {
+          await runner.query(
+            `UPDATE funding_cycles SET record=$2::jsonb WHERE group_slug='intersect' AND slug=$1`,
+            [slug, JSON.stringify(record).replaceAll(corrected, old)],
+          );
+        }
+        // A matching sentence in a different field is not this migration's to rewrite.
+        await runner.query(
+          `UPDATE funding_cycles SET record=record || jsonb_build_object('unrelated', $1::text) WHERE group_slug='intersect' AND slug=$2`,
+          [old, 'cardano-budget-2026'],
+        );
+        const target = expected.find(
+          ({ slug }) => slug === 'cardano-budget-2026',
+        );
+        if (!target) throw new Error('Missing seeded 2026 Intersect cycle');
+        target.record.unrelated = old;
+        const before: unknown = await runner.query(select);
+        const migration = new ProposalNoteWording1797001005680();
+        await migration.up(runner);
+        expect(await runner.query(select)).toEqual(expected);
+        await migration.up(runner);
+        expect(await runner.query(select)).toEqual(expected);
+        await migration.down(runner);
+        expect(await runner.query(select)).toEqual(before);
+      } finally {
+        await runner.rollbackTransaction();
+        await runner.release();
       }
     });
     it('every imported financial record validates without an invented stablecoin milestone count', () => {

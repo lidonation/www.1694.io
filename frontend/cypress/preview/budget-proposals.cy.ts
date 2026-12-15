@@ -249,6 +249,25 @@ describe('budget proposals on a deployed build (#390)', () => {
     );
   });
 
+  it('C27: an Intersect 2026 on-chain proposal shows the corrected contract note', () => {
+    const id =
+      'b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#1';
+    cy.visit(`${list}/${encodeURIComponent(id)}`);
+    cy.get('main [data-proposal-state="found"]', { timeout: 20_000 }).should(
+      'be.visible',
+    );
+    cy.contains('#awardedDistributed h2', 'Awarded and distributed').should(
+      'be.visible',
+    );
+    cy.contains(
+      '#awardedDistributed p',
+      '1694.io matched this governance action to the contract(s) using the project code and title; neither source explicitly links them.',
+    ).should('be.visible');
+    cy.get('main').should(($main) => {
+      expect($main.text()).not.to.match(/the research/i);
+    });
+  });
+
   it('#566, C11: Preview keeps Intersect 2026 records without links to missing actions', function () {
     if (new URL(Cypress.config('baseUrl')!).hostname !== 'preview.1694.io')
       this.skip();
