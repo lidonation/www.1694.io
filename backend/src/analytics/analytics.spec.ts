@@ -469,6 +469,44 @@ describe('Treasury analytics from the Cardano gateway', () => {
     });
   });
 
+  it('jumps past unindexed windows and keeps stale but verified closed flows', async () => {
+    const stale = (epochs: number[]) => ({
+      ...flowEnvelope(epochs.map(flowRow)),
+      epoch: 599,
+      freshness: 'stale',
+    });
+    chain.readGatewayGovernance
+      .mockResolvedValueOnce(stale([]))
+      .mockResolvedValueOnce(stale([597, 598]))
+      .mockResolvedValueOnce(stale([589]));
+    const result = await read(587, 615);
+    expect(chain.readGatewayGovernance.mock.calls).toEqual([
+      ['treasury/flow', { from: 610, to: 619 }],
+      ['treasury/flow', { from: 590, to: 599 }],
+      ['treasury/flow', { from: 580, to: 589 }],
+    ]);
+    expect(result.income).toMatchObject({
+      status: 'partial',
+      source: { latestEpoch: 598, readAt: '2026-12-02T10:06:00.000Z' },
+      reasons: ['current_epoch_not_closed', 'history_gap'],
+    });
+    expect(result.out.data?.map(({ epoch }) => epoch)).toEqual([589, 597, 598]);
+  });
+
+  it('does not fetch older windows for a period entirely beyond the indexed history', async () => {
+    chain.readGatewayGovernance.mockResolvedValue({
+      ...flowEnvelope([]),
+      epoch: 599,
+      freshness: 'stale',
+    });
+    const result = await read(599, 615);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledExactlyOnceWith(
+      'treasury/flow',
+      { from: 610, to: 619 },
+    );
+    expect(result.out).toMatchObject({ status: 'unavailable', data: null });
+  });
+
   it('continues past a valid empty window and reuses cached failures', async () => {
     chain.readGatewayGovernance
       .mockResolvedValueOnce(flowEnvelope([]))

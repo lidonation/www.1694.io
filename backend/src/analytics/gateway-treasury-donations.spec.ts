@@ -153,8 +153,30 @@ describe('GatewayTreasuryDonations read limits and isolation', () => {
     expect((await reader.read(612, 615)).status).toBe('partial');
   });
 
+  it('keeps observed donations from stale pages as a partial subtotal', async () => {
+    const { reader, chain } = setup();
+    chain.readGatewayGovernance
+      .mockResolvedValueOnce({
+        ...page([donation(1)], 'next'),
+        freshness: 'stale',
+      })
+      .mockResolvedValueOnce({
+        ...page([donation(2, 613)]),
+        freshness: 'stale',
+      });
+    expect(await reader.read(611, 617)).toMatchObject({
+      status: 'partial',
+      source: { latestEpoch: 615, readAt: '2026-12-02T10:07:00.000Z' },
+      data: {
+        series: [
+          { epoch: 613, amount: '1000000' },
+          { epoch: 614, amount: '1000000' },
+        ],
+      },
+    });
+  });
+
   it.each([
-    ['stale tip', { ...page(), freshness: 'stale' }],
     ['negative amount', page([{ ...donation(1), amount: '-1' }])],
     ['invalid transaction', page([{ ...donation(1), tx_hash: 'not-a-hash' }])],
     ['invalid date', page([{ ...donation(1), at: 'not-a-date' }])],

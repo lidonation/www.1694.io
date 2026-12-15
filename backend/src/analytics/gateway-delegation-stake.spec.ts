@@ -131,8 +131,22 @@ describe('Preview gateway delegation stake', () => {
     );
   });
 
+  it('shows settled stake from a stale tip without filling the unindexed epochs', async () => {
+    const { reader, readGatewayGovernance } = setup('mainnet', 'false', 'true');
+    readGatewayGovernance.mockResolvedValue({
+      ...envelope([row(1500)], 'stale'),
+      epoch: 1501,
+    });
+    expect(await reader.read({ from: 1500, to: 1502 }, 1503)).toMatchObject({
+      status: 'partial',
+      latestEpoch: 1500,
+      updatedAt: row(1500).observed_at,
+      reason: 'gateway_delegation_stake_gap',
+      points: [{ epoch: 1500, total: '9007199254741005' }],
+    });
+  });
+
   it.each([
-    envelope([row(1499)], 'stale'),
     envelope([row(1499), row(1499)]),
     envelope([{ ...row(1499), total: '0' }]),
     envelope([row(1500)]),
