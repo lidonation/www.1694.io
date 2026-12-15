@@ -225,7 +225,10 @@ test("shards cover every active spec exactly once and stay balanced", () => {
       specs.reduce((sum, spec) => sum + (timings[spec] ?? 0), 0),
     );
     const heaviest = Math.max(...active.map((spec) => timings[spec] ?? 0));
-    assert.ok(Math.max(...loads) - Math.min(...loads) <= heaviest, loads);
+    assert.ok(
+      Math.max(...loads) - Math.min(...loads) <= heaviest,
+      JSON.stringify(loads),
+    );
   }
   // A spec missing from the timings file still runs somewhere.
   assert.deepEqual(
@@ -266,7 +269,10 @@ test("fixture overhead moves production work off its shard without changing cove
       0,
     ),
   );
-  assert.ok(Math.max(...loads) - Math.min(...loads) < 10, loads);
+  assert.ok(
+    Math.max(...loads) - Math.min(...loads) < 10,
+    JSON.stringify(loads),
+  );
 });
 
 test("optional overhead preserves legacy ordering and the missing-timing fallback", () => {
