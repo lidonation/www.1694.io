@@ -353,6 +353,22 @@ test('reviews public answer labels, skipped questions, identity and rationale wi
   ).not.toBeInTheDocument();
 });
 
+test('does not promise secrecy for an already public beacon', () => {
+  show({
+    submission_mode: 1,
+    status: 'sealed',
+    drand_chain_hash:
+      '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971',
+    drand_round: 1,
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const review = within(screen.getByRole('dialog'));
+  expect(review.getByText(/cannot be verified/)).toBeVisible();
+  expect(review.queryByText(/locked until/)).not.toBeInTheDocument();
+});
+
 test('reviews the sealed reveal time and round without exposing a rationale field', () => {
   show({
     submission_mode: 1,

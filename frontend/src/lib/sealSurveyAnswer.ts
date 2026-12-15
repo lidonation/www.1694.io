@@ -38,9 +38,11 @@ export async function sealSurveyAnswer(
     { Buffer, defaultChainInfo, mainnetClient, roundTime, timelockEncrypt },
     { decodeArmor },
   ] = await Promise.all([import('tlock-js'), import('tlock-js/age/armor')]);
+  const reveal = roundTime(defaultChainInfo, drand_round);
   if (
     drand_chain_hash !== defaultChainInfo.hash ||
-    roundTime(defaultChainInfo, drand_round) <= Date.now()
+    !Number.isFinite(new Date(reveal).getTime()) ||
+    reveal <= Date.now()
   ) {
     throw new Error('invalid_sealed_survey');
   }
@@ -58,5 +60,7 @@ export async function sealSurveyAnswer(
   const padded = Buffer.alloc(padding_size);
   padded.set(encoded);
   const armor = await timelockEncrypt(drand_round, padded, pinnedClient);
+  // A beacon published while encrypting can already open this answer.
+  if (reveal <= Date.now()) throw new Error('invalid_sealed_survey');
   return Buffer.from(decodeArmor(armor), 'binary');
 }

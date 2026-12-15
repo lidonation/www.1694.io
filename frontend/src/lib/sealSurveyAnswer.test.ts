@@ -79,6 +79,16 @@ test('encrypts the canonical padded vector as raw age data that opens with its p
   expect(Buffer.from(opened).toString('hex')).toBe(vector.paddedPlaintextHex);
 });
 
+test('rejects ciphertext if its beacon becomes public during encryption', async () => {
+  const reveal = roundTime(defaultChainInfo, params.drand_round);
+  vi.spyOn(Date, 'now')
+    .mockReturnValueOnce(reveal - 1)
+    .mockReturnValue(reveal);
+  await expect(sealSurveyAnswer(params, answers)).rejects.toThrow(
+    'invalid_sealed_survey',
+  );
+});
+
 test('refuses wrong mode, wrong chain, past rounds, invalid padding and overflow', async () => {
   vi.spyOn(Date, 'now').mockReturnValue(
     roundTime(defaultChainInfo, params.drand_round) - 1,
@@ -87,6 +97,7 @@ test('refuses wrong mode, wrong chain, past rounds, invalid padding and overflow
     { submission_mode: 0 },
     { drand_chain_hash: '0'.repeat(64) },
     { drand_round: params.drand_round - 1 },
+    { drand_round: Number.MAX_SAFE_INTEGER },
     { padding_size: 63 },
     { padding_size: 65_600 },
   ]) {

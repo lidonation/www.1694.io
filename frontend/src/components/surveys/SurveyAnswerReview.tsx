@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal, type ModalProps } from '@/components/ui/Modal';
 import type {
@@ -28,14 +28,20 @@ export function SurveyAnswerReview({
   const role = roles.find((item) => item === draft?.identity.role);
   const sealed = survey.submission_mode === 1;
   const reveal = sealed ? quicknetDate(survey) : null;
+  const now = useNow({ updateInterval: draft && reveal ? 1000 : undefined });
   let disclosure = a('reviewPublic');
   if (sealed) {
     disclosure = a('reviewSealedUnavailable');
-    if (reveal && survey.drand_round) {
+    if (
+      reveal &&
+      reveal > now &&
+      survey.drand_round &&
+      Number.isSafeInteger(survey.drand_round)
+    ) {
       disclosure = a('reviewSealed', {
         date: format.dateTime(reveal, {
           dateStyle: 'medium',
-          timeStyle: 'short',
+          timeStyle: 'medium',
           timeZone: 'UTC',
         }),
         round: format.number(survey.drand_round),
