@@ -15,6 +15,8 @@ function requiresSession(url = '', method = 'get') {
   const path = '/' + url.replace(/^\//, '').split('?')[0];
   return (
     path === '/auth/session' ||
+    /^\/surveys\/[a-f0-9]{64}\/\d+\/link-kit$/.test(path) ||
+    (method === 'post' && path === '/surveys/anchor-check') ||
     path === '/dreps/my-claimed-profiles' ||
     /^\/dreps\/[^/]+\/retirement$/.test(path) ||
     /^\/notifications\//.test(path) ||

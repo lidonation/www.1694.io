@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
@@ -18,6 +18,7 @@ import type {
   SurveyBuild,
   SurveyTransaction,
 } from '@/services/requests/surveyBuilder';
+import { SurveyCopy, SurveyLinkKit } from './SurveyLinkKit';
 
 type OutcomeCopy = { confirmed: ReactNode; submitted: string; offline: string };
 
@@ -25,80 +26,6 @@ const roleVotes = '/voting-center/role-votes';
 type Batch = { transactions: SigningTransaction[] };
 const inProgress = (state?: string) =>
   state === 'pending' || state === 'submitted';
-
-function Copy({ text, label }: { text: string; label: string }) {
-  const t = useTranslations('surveyBuilder');
-  const [status, setStatus] = useState<'copied' | 'copyFailed'>();
-  return (
-    <div>
-      <Button
-        type="button"
-        variant="secondary"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setStatus('copied');
-          } catch {
-            setStatus('copyFailed');
-          }
-        }}
-      >
-        {label}
-      </Button>
-      <span role="status" className="ms-2">
-        {status && t(status)}
-      </span>
-    </div>
-  );
-}
-
-function LinkKit({ hash }: { hash: string }) {
-  const t = useTranslations('surveyBuilder');
-  const kit = useQuery({
-    queryKey: ['surveys', 'link-kit', hash],
-    queryFn: async ({ signal }) =>
-      (
-        await axios.get<{ '@context': object; body: { cip179: object } }>(
-          `/surveys/${hash}/0/link-kit`,
-          { signal },
-        )
-      ).data,
-    retry: false,
-  });
-  const context = kit.data?.['@context'];
-  const body = kit.data?.body?.cip179;
-  return (
-    <section className="space-y-3">
-      <h3 className="type-title-sm">{t('linkKit')}</h3>
-      {context && body ? (
-        <>
-          <pre className="wrap-anywhere whitespace-pre-wrap">
-            {JSON.stringify(body, null, 2)}
-          </pre>
-          <Copy label={t('copyBody')} text={JSON.stringify(body, null, 2)} />
-          <Copy
-            label={t('copyContext')}
-            text={JSON.stringify({ '@context': context }, null, 2)}
-          />
-          <p>{t('submitAnchor')}</p>
-        </>
-      ) : kit.isPending ? (
-        <p role="status">{t('checking')}</p>
-      ) : (
-        <>
-          <p>{t('kitUnavailable')}</p>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => void kit.refetch()}
-          >
-            {t('checkAgain')}
-          </Button>
-        </>
-      )}
-    </section>
-  );
-}
 
 function Published({ build }: { build: SurveyBuild }) {
   const t = useTranslations('surveyBuilder');
@@ -115,12 +42,12 @@ function Published({ build }: { build: SurveyBuild }) {
       >
         {t('viewSurvey')}
       </Button>
-      <Copy
+      <SurveyCopy
         text={new URL(href, window.location.origin).href}
         label={t('copyLink')}
       />
       {build.submitActionInEpoch !== undefined && (
-        <LinkKit hash={build.txHash} />
+        <SurveyLinkKit reference={{ tx: build.txHash, index: 0 }} nested />
       )}
     </div>
   );

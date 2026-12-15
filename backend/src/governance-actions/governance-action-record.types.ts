@@ -99,6 +99,7 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
   status: GovernanceActionStatus;
   isMandate: boolean;
   submissionEpoch: number | null;
+  expirationEpoch: number | null;
   submissionDate: string | null;
   lifecycle: {
     submission: EpochPoint;

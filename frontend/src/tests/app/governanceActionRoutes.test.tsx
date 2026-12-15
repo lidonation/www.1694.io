@@ -263,14 +263,15 @@ test('record and votes frames derive titles and body-default canonicals from the
       name: 'We could not load the votes',
     }),
   ).toBeInTheDocument();
-  // The main column shows the tally, network sentiment, then the voter list.
+  // The main column shows tally, surveys, network sentiment, then voters.
   const main = document.querySelector('[data-action-main]')!;
   const headings = [...main.querySelectorAll('h2')].map(
     (heading) => heading.textContent,
   );
   const votesHeading = headings.indexOf('Votes');
-  expect(headings.slice(votesHeading, votesHeading + 3)).toEqual([
+  expect(headings.slice(votesHeading, votesHeading + 4)).toEqual([
     'Votes',
+    en.surveyLinks.surveys,
     en.votingCenter.actionSentiment.network,
     'Who voted',
   ]);

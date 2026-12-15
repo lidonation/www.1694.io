@@ -687,6 +687,20 @@ test('Created by me sends every verified role key, and reads nothing without one
   await api().get('/surveys?mine=false').expect(400);
 });
 
+test('action-filtered surveys retain the gateway link failure reason', async () => {
+  const link = {
+    tx_hash: tx,
+    index: 0,
+    valid: false,
+    invalid_reason: 'end_epoch_mismatch',
+  };
+  readGatewayGovernance.mockResolvedValue(
+    envelope([{ ...definition, linked_actions: [link] }]),
+  );
+  const response = await api().get(`/surveys?action=${tx}`).expect(200);
+  expect(response.body).toMatchObject({ data: [{ linked_actions: [link] }] });
+});
+
 test('linked to an action reads every page and keeps only validly linked surveys', async () => {
   const link = (valid: boolean) => [{ tx_hash: tx, index: 0, valid }];
   readGatewayGovernance
