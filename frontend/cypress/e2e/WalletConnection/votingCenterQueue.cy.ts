@@ -47,6 +47,23 @@ function signedIn(role: 'drep' | 'delegator' | null) {
     chainEpoch: null,
     stale: false,
   });
+  cy.intercept('GET', `${backend()}/translation-volunteers/metrics`, {
+    state: 'unavailable',
+  });
+  cy.intercept('GET', `${backend()}/footer/platform-wallet/*`, {
+    statusCode: 503,
+  });
+  cy.intercept('GET', `${backend()}/footer/community-feedback/metrics`, {
+    state: 'unavailable',
+  });
+  cy.intercept('GET', `${backend()}/voting-center/role-votes/queue`, {
+    actions: queue.actions,
+  }).as('roleBallot');
+  cy.intercept('GET', `${backend()}/voting-center/role-votes/sponsorship`, {
+    used: 0,
+    limit: 1,
+    available: true,
+  });
   cy.intercept('GET', `${backend()}/voting-center/ballot?*`, { entries: [] });
   cy.intercept('GET', `${backend()}/voting-center/actions/*/review`, review).as(
     'review',
@@ -95,6 +112,12 @@ it('shows a DRep session the queue closing soonest first and opens an action', (
     `/en/cardano-governance-actions/${id}`,
   );
   cy.contains('button', 'Cast votes').click();
+  cy.wait('@roleBallot');
+  cy.get('[role=combobox]').should(
+    'have.length.at.least',
+    queue.actions.length,
+  );
+  cy.contains('button', 'Sign with your browser wallet').click();
   cy.contains('table a', queue.actions[0].title).click();
   cy.location('pathname').should('equal', `/en/voting-center/actions/${id}`);
   cy.contains('h1', queue.actions[0].title);

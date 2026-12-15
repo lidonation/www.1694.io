@@ -1,4 +1,5 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
+import { blake2bHex } from 'blakejs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import {
@@ -116,8 +117,13 @@ function setup(pages: Record<string, unknown[][]> = {}) {
     ),
   };
   const cache = memoryCache();
+  const fetchMetadata =
+    vi.fn<(url: string, timeoutMs?: number) => Promise<Buffer>>();
   return {
-    actions: new GatewayActions(chain as never, cache),
+    actions: new GatewayActions(chain as never, cache, {
+      fetch: fetchMetadata,
+    } as never),
+    fetchMetadata,
     chain,
     read,
     cache,
@@ -577,6 +583,69 @@ describe('GatewayActions', () => {
       document: null,
     });
     expect([...cache.store.keys()]).toHaveLength(2);
+  });
+
+  it.each([null, { message: 'IPFS unavailable for db-sync' }])(
+    'recovers hash-verified IPFS metadata when db-sync has no document (%j)',
+    async (error) => {
+      const { actions, anchors, fetchMetadata } = setup();
+      const document = { body: { title: 'The on-chain title' } };
+      const bytes = Buffer.from(JSON.stringify(document));
+      const hash = blake2bHex(bytes, undefined, 32);
+      const url =
+        'ipfs://bafkreifc5ct5fpeu4ygx6k4cqzbyzny7xfmuljywgn7jge3zkf2tidacym';
+      const action = row(1, { anchor_hash: hash, anchor_url: url });
+      if (error)
+        anchors.set(hash, [
+          { url, hash, anchor_type: 'gov_action', json_metadata: null, error },
+        ]);
+      fetchMetadata.mockResolvedValue(bytes);
+      const expected = { state: 'match', document };
+      await expect(
+        Promise.all([actions.anchor(action), actions.anchor(action)]),
+      ).resolves.toEqual([expected, expected]);
+      await expect(actions.anchor(action)).resolves.toEqual(expected);
+      expect(fetchMetadata).toHaveBeenCalledExactlyOnceWith(url, 1500);
+      await expect(actions.anchorOrThrow(action)).resolves.toEqual({
+        state: error ? 'unreachable' : null,
+        document: null,
+      });
+    },
+  );
+
+  it('never displays IPFS metadata that fails the on-chain hash check', async () => {
+    const { actions, anchors, fetchMetadata } = setup();
+    const action = row(1, {
+      anchor_url:
+        'ipfs://bafkreifc5ct5fpeu4ygx6k4cqzbyzny7xfmuljywgn7jge3zkf2tidacym',
+    });
+    fetchMetadata.mockResolvedValue(
+      Buffer.from('{"body":{"title":"Wrong title"}}'),
+    );
+    await expect(actions.anchor(action)).resolves.toEqual({
+      state: null,
+      document: null,
+    });
+    await expect(actions.anchor(action)).resolves.toEqual({
+      state: null,
+      document: null,
+    });
+    expect(fetchMetadata).toHaveBeenCalledTimes(1);
+    const other = row(2, { anchor_url: action.anchor_url });
+    anchors.set(other.anchor_hash, [
+      {
+        url: other.anchor_url,
+        hash: other.anchor_hash,
+        anchor_type: 'gov_action',
+        json_metadata: null,
+        error: { message: 'Hash mismatch' },
+      },
+    ]);
+    await expect(actions.anchor(other)).resolves.toEqual({
+      state: 'mismatch',
+      document: null,
+    });
+    expect(fetchMetadata).toHaveBeenCalledTimes(1);
   });
 
   it('reads withdrawals once, as exact lovelace with the script flag', async () => {

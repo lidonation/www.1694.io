@@ -56,14 +56,20 @@ const denied = () => new MetadataFetchError(Status.URL_NOT_ALLOWED);
 export class MetadataFetcher {
   constructor(private readonly config: ConfigService) {}
 
-  async fetch(input: string): Promise<Buffer> {
+  async fetch(
+    input: string,
+    timeoutMs = METADATA_FETCH_TIMEOUT_MS,
+  ): Promise<Buffer> {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     const deadline = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        controller.abort();
-        reject(new MetadataFetchError(Status.URL_NOT_FOUND));
-      }, METADATA_FETCH_TIMEOUT_MS);
+      timer = setTimeout(
+        () => {
+          controller.abort();
+          reject(new MetadataFetchError(Status.URL_NOT_FOUND));
+        },
+        Math.min(timeoutMs, METADATA_FETCH_TIMEOUT_MS),
+      );
     });
     try {
       return await Promise.race([

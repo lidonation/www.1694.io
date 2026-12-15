@@ -12,7 +12,7 @@ import { PATHS } from '@/constants/paths';
 import { Icon } from '@/components/ui/Icon';
 import { PICKER_ROLES } from './roleMenu';
 
-type RoleStatus = 'active' | 'verified' | 'available' | 'unavailable';
+type RoleStatus = 'active' | 'verified' | 'available';
 
 /**
  * The wallet menu's role picker: it slides up in place of the menu. Each role
@@ -42,8 +42,6 @@ export function RolePicker({
   function status(role: GovernanceRole): RoleStatus {
     if (active?.role === role) return 'active';
     if (verified.some((item) => item.role === role)) return 'verified';
-    // Profile proof is an alternative path, not a verified voting role.
-    if (role === 'drep' && signedIn && !hasDrepKey) return 'unavailable';
     return 'available';
   }
   return (
@@ -67,15 +65,14 @@ export function RolePicker({
             <MenuItem
               key={role}
               value={`role:${role}`}
-              disabled={state === 'unavailable'}
               data-role={role}
               data-status={state}
-              className={`${rowClass} data-highlighted:bg-state-hover items-start justify-between gap-3 data-disabled:cursor-not-allowed data-disabled:opacity-60`}
+              className={`${rowClass} data-highlighted:bg-state-hover items-start justify-between gap-3`}
             >
               <span className="flex min-w-0 flex-col">
                 <span className="type-body-strong">{t(role)}</span>
                 <span className="type-caption text-text-secondary">
-                  {t(state === 'unavailable' ? 'noDrepKey' : `hint.${role}`)}
+                  {t(`hint.${role}`)}
                 </span>
               </span>
               <span
@@ -85,15 +82,13 @@ export function RolePicker({
                     : 'border-border-subtle text-text-secondary border'
                 }`}
               >
-                {state === 'unavailable'
-                  ? t('drepNotVerified')
-                  : t(`status.${state}`)}
+                {t(`status.${state}`)}
               </span>
             </MenuItem>
           );
         })}
       </div>
-      {status('drep') === 'unavailable' && (
+      {signedIn && !hasDrepKey && status('drep') === 'available' && (
         <MenuItem
           value="drep-offline-claim"
           render={<Link href={PATHS.drepList} />}

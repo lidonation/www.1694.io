@@ -5,7 +5,9 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { blake2bHex } from 'blakejs';
 import { z } from 'zod';
+import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { rewardCredential } from '../entity-wallet-links/wallet-link-chain';
@@ -34,6 +36,9 @@ export const ACTION_LIST_TTL_SECONDS = 300;
 export const RETURN_FILTER_RETRY_MS = 10 * 60_000;
 /** An anchor db-sync has not fetched, or could not, is asked about again after this. */
 export const ANCHOR_RETRY_MS = 10 * 60_000;
+const IPFS_ANCHOR_DEADLINE_MS = 1_500;
+const IPFS_ANCHOR_TTL_SECONDS = 24 * 60 * 60;
+const MAX_ACTIVE_IPFS_ANCHORS = 12;
 const TIP_MS = 60_000;
 const PAGE = 100;
 const READ_CONCURRENCY = 8;
@@ -223,6 +228,10 @@ export class GatewayActions {
     string,
     { until: number; value: ActionAnchor }
   >();
+  private readonly ipfsAnchors = new Map<
+    string,
+    Promise<ActionAnchor | null>
+  >();
   private tip?: {
     until: number;
     value: Promise<Tip>;
@@ -231,6 +240,7 @@ export class GatewayActions {
   constructor(
     private readonly chain: BlockfrostService,
     @Inject(CHAIN_CACHE) private readonly cache: ChainCache,
+    private readonly metadata: MetadataFetcher,
   ) {}
 
   async browseProposals(
@@ -443,16 +453,70 @@ export class GatewayActions {
     }
   }
 
-  /** The anchor document db-sync fetched; a gateway failure leaves it unknown. */
+  /** Read-side only: IPFS may have the bytes even when db-sync has no document. */
   async anchor(action: GatewayAction): Promise<ActionAnchor> {
+    let value: ActionAnchor = { state: null, document: null };
     try {
-      return await this.readAnchor(action);
+      value = await this.readAnchor(action);
     } catch (error) {
       this.logger.warn(
         `Action anchor unavailable (${gatewayFailureReason(error)})`,
       );
-      return { state: null, document: null };
     }
+    if (
+      value.state === 'match' ||
+      value.state === 'mismatch' ||
+      !action.anchor_url?.startsWith('ipfs://') ||
+      !action.anchor_hash
+    )
+      return value;
+    const key = `ipfs:${anchorKey(action)}`;
+    const pending = this.ipfsAnchors.get(key);
+    if (pending !== undefined) return (await pending) ?? value;
+    const cached = await this.cached<{ value: ActionAnchor | null }>(key);
+    if (cached) return cached.value ?? value;
+    const started = this.ipfsAnchors.get(key);
+    if (started !== undefined) return (await started) ?? value;
+    if (this.ipfsAnchors.size >= MAX_ACTIVE_IPFS_ANCHORS) return value;
+    const read = this.readIpfsAnchor(
+      key,
+      action.anchor_url,
+      action.anchor_hash,
+    ).finally(() => this.ipfsAnchors.delete(key));
+    this.ipfsAnchors.set(key, read);
+    return (await read) ?? value;
+  }
+
+  private async readIpfsAnchor(
+    key: string,
+    url: string,
+    hash: string,
+  ): Promise<ActionAnchor | null> {
+    let value: ActionAnchor | null = null;
+    try {
+      const bytes = await this.metadata.fetch(url, IPFS_ANCHOR_DEADLINE_MS);
+      if (blake2bHex(bytes, undefined, 32) === hash) {
+        const document: unknown = JSON.parse(
+          new TextDecoder('utf-8', { fatal: true }).decode(bytes),
+        );
+        if (
+          document &&
+          typeof document === 'object' &&
+          !Array.isArray(document)
+        )
+          value = { state: 'match', document };
+      }
+    } catch {
+      // An unreachable IPFS gateway must not fail the whole list or detail page.
+    }
+    if (!value)
+      this.logger.debug('Could not recover a verified IPFS action anchor');
+    await this.store(
+      key,
+      { value },
+      value ? IPFS_ANCHOR_TTL_SECONDS : ANCHOR_RETRY_MS / 1000,
+    );
+    return value;
   }
 
   /**

@@ -58,9 +58,22 @@ function SessionFailed({
 export function VotingCenter({
   onCast,
   onRead,
-}: { onCast?: () => void; onRead?: () => void } = {}) {
+  readFallback,
+  offlineCasting,
+  castMode,
+}: {
+  onCast?: () => void;
+  onRead?: () => void;
+  readFallback?: React.ReactNode;
+  offlineCasting?: boolean;
+  castMode?: (usingOffline: boolean) => React.ReactNode;
+} = {}) {
   const { session, setSession, stale } = useAccountBoundSession();
-  const offline = useAuth().activeProvider === AuthMethod.CARDANO_SIGNER;
+  const { activeProvider, accountInfo, walletApi } = useAuth();
+  const roleOnlySigning =
+    offlineCasting ??
+    (activeProvider === AuthMethod.CARDANO_SIGNER ||
+      (onRead && (!walletApi || !accountInfo?.dRepInfo?.dRepIdBech32)));
   const t = useTranslations('votingCenter');
   if (session.isPending || stale) return <Settling />;
   if (session.isError)
@@ -72,7 +85,7 @@ export function VotingCenter({
     session.data &&
     (session.data.role === 'spo' ||
       session.data.role === 'committee' ||
-      (session.data.role === 'drep' && offline && !onCast))
+      (session.data.role === 'drep' && roleOnlySigning && !onCast))
   )
     return (
       <>
@@ -82,7 +95,8 @@ export function VotingCenter({
           onRead={onRead}
           session={session.data}
         />
-        <div className="base_container">
+        <div className="base_container flex flex-wrap gap-2">
+          {castMode?.(true)}
           <Button
             variant="text"
             onClick={() =>
@@ -104,6 +118,8 @@ export function VotingCenter({
         <DrepQueue
           onCast={onCast}
           onRead={onRead}
+          readFallback={readFallback}
+          castMode={castMode?.(false)}
           session={session.data}
           onSignOut={() =>
             // A failed sign-out re-reads the session, so the page shows what the server still holds.

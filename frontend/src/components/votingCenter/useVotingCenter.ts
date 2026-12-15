@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/authContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -60,12 +60,24 @@ export function useAccountBoundSession() {
     ? accountInfo?.stakeKeyBech32
     : undefined;
   const drepId = accountInfo?.dRepInfo?.dRepIdBech32;
-  const stale =
-    Boolean(
-      stakeAddress &&
-      session.data &&
-      (session.data.role === 'drep' || session.data.role === 'delegator'),
-    ) && !sessionMatchesAccount(session.data!, { stakeAddress, drepId });
+  const data = session.data;
+  const [binding, setBinding] = useState<{
+    stake?: string;
+    invalidated?: GovernanceSession;
+  }>({ stake: stakeAddress });
+  if (stakeAddress && binding.stake !== stakeAddress)
+    setBinding({
+      stake: stakeAddress,
+      invalidated: binding.stake && data?.role === 'drep' ? data : undefined,
+    });
+  // Without a discovered DRep key there is nothing to compare; still refuse a role after a site account switch.
+  const stale = Boolean(
+    data &&
+    stakeAddress &&
+    (data === binding.invalidated ||
+      ((data.role === 'delegator' || (data.role === 'drep' && drepId)) &&
+        !sessionMatchesAccount(data, { stakeAddress, drepId }))),
+  );
   const { refetch } = session;
   useEffect(() => {
     if (!stale) return;
@@ -76,7 +88,6 @@ export function useAccountBoundSession() {
     // setSession is recreated each render; the stale flag drives this effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stale, refetch]);
-  const data = session.data;
   const votingSession = !data
     ? data
     : data.role === 'keyholder' || data.role === 'stakeholder'
