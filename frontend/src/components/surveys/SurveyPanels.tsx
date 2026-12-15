@@ -187,7 +187,7 @@ export function SurveyQuestions({
   survey,
   presentation,
 }: {
-  survey: Survey;
+  survey: Pick<Survey, 'questions' | 'content_anchor'>;
   presentation: SurveyPresentation;
 }) {
   const t = useTranslations('surveyDetail');

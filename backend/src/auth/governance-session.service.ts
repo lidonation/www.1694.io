@@ -352,6 +352,14 @@ export class GovernanceSessionService {
     return { ...session, role: role.data };
   }
 
+  /** Settlement only: fee rows are scoped to this verified role and credential. */
+  async requireFeeSettlement(request: Request) {
+    const { session } = await this.sessionFromToken(
+      singleCookie(request, GOVERNANCE_COOKIE),
+    );
+    return session;
+  }
+
   /** CIP-179 uses Stakeholder instead of the Voting Center's Delegator. */
   async requireSurvey(request: Request) {
     const { session } = await this.sessionFromToken(
