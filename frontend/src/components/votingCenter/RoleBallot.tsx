@@ -34,6 +34,7 @@ import {
   planRoleBallot,
   roleBallotInput,
 } from '@/services/requests/roleVotePlan';
+import { usePoolSurveyMissing } from './ActionSentiment';
 import { PoolReadQueue } from './PoolReadQueue';
 import { RoleSigning } from './RoleSigning';
 import { useStickyAside } from '@/hooks/useStickyAside';
@@ -129,6 +130,10 @@ export function RoleBallot({
   const [connecting, setConnecting] = useState(false);
   const [walletVersion, setWalletVersion] = useState(0);
   const role = session.role as BallotRole;
+  const poolSurveyMissing = usePoolSurveyMissing(
+    session.credential,
+    role === 'spo' ? actionRef : undefined,
+  );
   const [readView, setReadView] = useState(true);
   const canRead = (role === 'spo' || role === 'committee') && !actionRef;
   const editing = !canRead || !readView;
@@ -425,6 +430,19 @@ export function RoleBallot({
     ? queue.data?.filter((item) => item.action === actionRef)
     : queue.data;
   const groups = plan.data?.groups;
+  const reviewedVotes = groups?.flatMap((group) => group.votes);
+  const actionEntry = votes.find((entry) => entry.action === actionRef);
+  const actionPlan = reviewedVotes?.find((vote) => vote.action === actionRef);
+  const showNoSurvey =
+    poolSurveyMissing &&
+    eligibility.isSuccess &&
+    eligibility.data &&
+    ballot.isSuccess &&
+    problem !== 'changed' &&
+    (!actionEntry ||
+      (plan.isSuccess &&
+        !plan.isFetching &&
+        actionPlan?.surveyStatus === 'unavailable'));
   const titles = new Map(
     queue.data?.map((item) => [item.action, item.title ?? item.action]),
   );
@@ -442,23 +460,31 @@ export function RoleBallot({
   const controls = (action: string) => {
     const entry = votes.find((item) => item.action === action);
     if (!entry) return null;
-    const reviewed = groups
-      ?.flatMap((group) => group.votes)
-      .find((item) => item.action === action);
+    const reviewed = reviewedVotes?.find((item) => item.action === action);
+    const noSurveyCopy =
+      action === actionRef && poolSurveyMissing
+        ? 'roleBallot.voteWithoutSurvey'
+        : 'roleBallot.surveyUnavailable';
     const missingSurvey =
       reviewed?.surveyStatus === 'opted_out'
         ? 'roleBallot.surveyOptedOut'
-        : 'roleBallot.surveyUnavailable';
+        : noSurveyCopy;
+    const unavailableForPool =
+      role === 'spo' &&
+      plan.isSuccess &&
+      reviewed?.surveyStatus === 'unavailable';
     return (
       <>
-        <Checkbox
-          label={t('batch.includeSurvey')}
-          checked={entry.includeSurvey}
-          disabled={changing}
-          onCheckedChange={(includeSurvey) =>
-            ballot.save({ action, value: { ...entry, includeSurvey } })
-          }
-        />
+        {!unavailableForPool && (
+          <Checkbox
+            label={t('batch.includeSurvey')}
+            checked={entry.includeSurvey}
+            disabled={changing}
+            onCheckedChange={(includeSurvey) =>
+              ballot.save({ action, value: { ...entry, includeSurvey } })
+            }
+          />
+        )}
         {reviewed && !plan.isFetching && (
           <p className="type-caption text-text-secondary">
             {reviewed.survey ? (
@@ -834,6 +860,11 @@ export function RoleBallot({
                       >
                         {t('ballot.add')}
                       </Button>
+                    )}
+                    {showNoSurvey && (
+                      <p className="type-body-small text-text-secondary basis-full">
+                        {t('roleBallot.voteWithoutSurvey')}
+                      </p>
                     )}
                   </li>
                 );

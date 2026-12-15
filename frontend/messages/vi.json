@@ -5970,11 +5970,13 @@
       "rationaleSaveFailed": "Chưa lưu được lý do của bạn. Hãy thử lại."
     },
     "roleBallot": {
+      "voteWithoutSurvey": "Bạn vẫn có thể bỏ phiếu. Phiếu sẽ không kèm câu trả lời khảo sát.",
       "surveyOptedOut": "Không kèm câu trả lời khảo sát theo lựa chọn của bạn.",
       "surveyUnavailable": "Chưa có khảo sát cho vai trò này. Bạn vẫn có thể gửi phiếu bầu.",
       "closesEpoch": "Đóng vào cuối epoch {epoch, number}"
     },
     "actionSentiment": {
+      "noMatch": "Không có khảo sát nào phù hợp với hành động này.",
       "partial": "Ý kiến chưa đầy đủ",
       "network": "Ý kiến toàn mạng",
       "pool": "Người ủy quyền cho pool của bạn",

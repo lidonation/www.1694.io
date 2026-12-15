@@ -5970,6 +5970,7 @@
       "rationaleSaveFailed": "Your rationale was not saved. Try again."
     },
     "roleBallot": {
+      "voteWithoutSurvey": "You can still vote. No survey answer will be included.",
       "surveyOptedOut": "Survey answer not included by your choice.",
       "surveyUnavailable": "No survey admitting this role is ready yet. Your vote can still be submitted.",
       "closesEpoch": "Closes at the end of epoch {epoch, number}"
@@ -6001,6 +6002,7 @@
       "allLive": "See all live actions"
     },
     "actionSentiment": {
+      "noMatch": "No survey matches this action.",
       "partial": "Partial sentiment",
       "network": "Network sentiment",
       "pool": "Your pool’s delegators",

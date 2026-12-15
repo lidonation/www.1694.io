@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -212,6 +212,57 @@ test('an empty network response has no confidence, flags or trend, and no fabric
   ).toBeInTheDocument();
   expect(screen.queryByText(/confidence/i)).not.toBeInTheDocument();
 });
+test('pool no-match appears only after a successful authenticated retry', async () => {
+  api.get.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({
+    data: { action, network: null, pool: null },
+  });
+  show('spo');
+  expect(screen.queryByText('No survey matches this action.')).toBeNull();
+  fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+  expect(
+    await screen.findByText('No survey matches this action.'),
+  ).toBeVisible();
+  expect(
+    screen.getByText('No survey is ready for this action yet.'),
+  ).toBeVisible();
+  expect(screen.queryByText(/Measured among/)).toBeNull();
+});
+
+test('a matching survey with zero responses is not no-match', async () => {
+  const empty = { ...panel, signals: 0, counts: { yes: 0, no: 0, abstain: 0 } };
+  api.get.mockResolvedValueOnce({
+    data: {
+      action,
+      pool: { ...empty, delegatorsWithoutDrep: 0, privateNoteCount: 0 },
+      network: {
+        ...empty,
+        notCounted: { walletsWithoutDrep: 0, votingBodyAnswers: 0 },
+      },
+    },
+  });
+  show('spo');
+  expect(
+    await screen.findByText(
+      'Measured among 100 delegators to your pool who may signal.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText('No survey matches this action.')).toBeNull();
+});
+
+test.each(['committee', 'drep'] as const)(
+  'no-match does not change %s copy',
+  async (role) => {
+    api.get.mockResolvedValueOnce({
+      data: { action, network: null, pool: null },
+    });
+    show(role);
+    expect(
+      await screen.findByText('No survey is ready for this action yet.'),
+    ).toBeVisible();
+    expect(screen.queryByText('No survey matches this action.')).toBeNull();
+  },
+);
+
 test('rejects a response for another action', async () => {
   api.get.mockResolvedValue({
     data: { action: `${'b'.repeat(64)}#0`, network: null, pool: null },

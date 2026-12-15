@@ -5970,11 +5970,13 @@
       "rationaleSaveFailed": "Sababu yako haikuhifadhiwa. Jaribu tena."
     },
     "roleBallot": {
+      "voteWithoutSurvey": "Bado unaweza kupiga kura. Hakuna jibu la utafiti litakalojumuishwa.",
       "surveyOptedOut": "Jibu la utafiti halijajumuishwa kwa chaguo lako.",
       "surveyUnavailable": "Hakuna utafiti unaokubali jukumu hili ulio tayari. Bado unaweza kuwasilisha kura yako.",
       "closesEpoch": "Inafungwa mwishoni mwa epoch {epoch, number}"
     },
     "actionSentiment": {
+      "noMatch": "Hakuna utafiti unaolingana na hatua hii.",
       "partial": "Maoni ya sehemu tu",
       "network": "Maoni ya mtandao",
       "pool": "Wakabidhi wa pool yako",

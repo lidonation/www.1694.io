@@ -5970,11 +5970,13 @@
       "rationaleSaveFailed": "你的理由未能保存。请重试。"
     },
     "roleBallot": {
+      "voteWithoutSurvey": "您仍可投票。投票将不包含调查答案。",
       "surveyOptedOut": "根据你的选择，不附加调查回答。",
       "surveyUnavailable": "尚无允许此角色回答的调查。你仍可提交投票。",
       "closesEpoch": "在纪元 {epoch, number} 结束时截止"
     },
     "actionSentiment": {
+      "noMatch": "没有与此行动匹配的调查。",
       "partial": "部分意见数据",
       "network": "全网意见",
       "pool": "你的池的委托者",
