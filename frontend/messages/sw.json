@@ -6268,7 +6268,7 @@
   },
   "surveyList": {
     "title": "Tafiti",
-    "lead": "Tafiti na kura za maoni zilizorekodiwa kwenye Cardano chini ya CIP-179, kutoka zana yoyote. Mtu yeyote anaweza kuzisoma; anayeruhusiwa kujibu huamuliwa na kila utafiti.",
+    "lead": "Tazama tafiti za CIP-179 zilizo kwenye mnyororo na kura za bajeti za GovTool zilizo nje ya mnyororo. Kila mtu anaweza kuzisoma; kila tafiti huweka masharti ya nani anayeweza kujibu.",
     "search": "Tafuta kwa kichwa",
     "filters": {
       "status": "Hali",
@@ -6307,6 +6307,17 @@
       "cip179": "CIP-179",
       "voting-center": "Kituo cha Upigaji Kura cha 1694.io",
       "govtool": "GovTool · nje ya mnyororo"
+    },
+    "govtool": {
+      "heading": "Kura za bajeti za GovTool",
+      "proposal": "Pendekezo la bajeti {id}",
+      "answer": "Jibu kwenye ukurasa wa pendekezo",
+      "view": "Tazama ukurasa wa pendekezo",
+      "more": "Pakia kura zaidi za bajeti za GovTool",
+      "unavailable": "Kura za bajeti za GovTool hazipatikani",
+      "failureHelp": "Rejesta ya kura za bajeti haikujibu. Jaribu tena kupakia kura za GovTool.",
+      "responses": "{count, plural, one {Jibu # lililosajiliwa} other {Majibu # yaliyosajiliwa}}",
+      "empty": "Hakuna kura za bajeti za GovTool zinazolingana na vichujio hivi"
     },
     "order": {
       "closing": "inayofungwa mapema zaidi",

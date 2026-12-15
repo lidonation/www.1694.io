@@ -9,6 +9,8 @@ import { VotingCenterFeesModule } from '../voting-center-fees/voting-center-fees
 import { ActionSurveysController } from './action-surveys.controller';
 import { ActionSurveysService } from './action-surveys.service';
 import { GatewaySurveys } from './gateway-surveys';
+import { GovtoolSurveyProvider } from './govtool-survey-provider';
+import { GovtoolSurveysController } from './govtool-surveys.controller';
 import { SurveyAnchorsController } from './survey-anchors.controller';
 import { SurveyAnchorsService } from './survey-anchors.service';
 import { SurveyBuildController } from './survey-build.controller';
@@ -28,6 +30,7 @@ import { SurveysReadService } from './surveys-read.service';
   ],
   controllers: [
     ActionSurveysController,
+    GovtoolSurveysController,
     SurveysReadController,
     SurveyRecordsController,
     SurveyBuildController,
@@ -36,6 +39,7 @@ import { SurveysReadService } from './surveys-read.service';
   providers: [
     ActionSurveysService,
     GatewaySurveys,
+    GovtoolSurveyProvider,
     MetadataFetcher,
     MetadataRateGuard,
     SurveyAnchorsService,

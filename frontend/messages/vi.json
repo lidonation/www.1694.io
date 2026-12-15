@@ -6268,7 +6268,7 @@
   },
   "surveyList": {
     "title": "Khảo sát",
-    "lead": "Các khảo sát và cuộc thăm dò được ghi nhận trên Cardano theo CIP-179, từ bất kỳ công cụ nào. Ai cũng có thể xem; người được phép trả lời do từng khảo sát quy định.",
+    "lead": "Khám phá khảo sát CIP-179 trên chuỗi và các cuộc thăm dò ngân sách ngoài chuỗi của GovTool. Ai cũng có thể đọc; mỗi khảo sát quy định ai được trả lời.",
     "search": "Tìm theo tiêu đề",
     "filters": {
       "status": "Trạng thái",
@@ -6307,6 +6307,17 @@
       "cip179": "CIP-179",
       "voting-center": "Trung tâm bỏ phiếu 1694.io",
       "govtool": "GovTool · ngoài chuỗi"
+    },
+    "govtool": {
+      "heading": "Thăm dò ngân sách GovTool",
+      "proposal": "Đề xuất ngân sách {id}",
+      "answer": "Trả lời trên trang đề xuất",
+      "view": "Xem trang đề xuất",
+      "more": "Tải thêm các cuộc thăm dò ngân sách GovTool",
+      "unavailable": "Không thể tải các cuộc thăm dò ngân sách GovTool",
+      "failureHelp": "Sổ đăng ký thăm dò ngân sách không phản hồi. Hãy thử tải lại các cuộc thăm dò GovTool.",
+      "responses": "{count} phản hồi đã đăng ký",
+      "empty": "Không có cuộc thăm dò ngân sách GovTool nào khớp với bộ lọc"
     },
     "order": {
       "closing": "sắp đóng nhất",

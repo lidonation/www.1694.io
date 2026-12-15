@@ -6268,7 +6268,7 @@
   },
   "surveyList": {
     "title": "Surveys",
-    "lead": "Surveys and polls recorded on Cardano under CIP-179, from any tool. Anyone can read them; who may answer is set by each survey.",
+    "lead": "Explore on-chain CIP-179 surveys and off-chain GovTool budget polls. Anyone can read them; each survey sets who may answer.",
     "search": "Search by title",
     "filters": {
       "status": "Status",
@@ -6307,6 +6307,17 @@
       "cip179": "CIP-179",
       "voting-center": "1694.io Voting Center",
       "govtool": "GovTool · off chain"
+    },
+    "govtool": {
+      "heading": "GovTool budget polls",
+      "proposal": "Budget proposal {id}",
+      "answer": "Answer on the proposal page",
+      "view": "View the proposal page",
+      "more": "Load more GovTool budget polls",
+      "unavailable": "GovTool budget polls are unavailable",
+      "failureHelp": "The budget poll registry did not answer. Try again to reload GovTool polls.",
+      "responses": "{count, plural, one {# registered response} other {# registered responses}}",
+      "empty": "No GovTool budget polls match these filters"
     },
     "order": {
       "closing": "closing soonest",

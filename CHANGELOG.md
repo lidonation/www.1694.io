@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Discover off-chain GovTool budget polls in Surveys and open their proposal page to answer.
+
 - Signed-in creators can build, review and publish CIP-179 surveys with public or sealed answers and optional governance-action linking.
 - Survey owners can cancel before the survey closes. Cancelled surveys and their responses remain visible, but no responses count.
 
