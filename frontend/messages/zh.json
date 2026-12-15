@@ -174,7 +174,13 @@
       "review": "检查回答",
       "draftReady": "您的回答已可检查",
       "nothingSent": "尚未发送任何内容。此处还不能签名和提交。",
-      "editAnswers": "编辑回答"
+      "editAnswers": "编辑回答",
+      "reviewPublic": "提交后，您的回答和凭证将永久记录在 Cardano 上，任何人都可以查看。在问卷结束前，您可以重新提交回答；最新的回答将被计入统计，之前的回答仍会显示并标记为已替换。",
+      "reviewSealed": "提交后，您的回答将被锁定，直到 {date} UTC（Drand 轮次 {round}）。此后，任何人都可以查看您的回答及凭证。",
+      "reviewSealedUnavailable": "无法验证此密封问卷的公开时间。",
+      "reviewSkipped": "已跳过",
+      "reviewNoOptions": "未选择任何选项",
+      "reviewOptionValue": "{option}: {value}"
     },
     "home": "首页",
     "survey": "调查",

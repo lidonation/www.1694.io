@@ -174,7 +174,13 @@
       "review": "Überprüfen",
       "draftReady": "Ihre Antworten sind zur Überprüfung bereit",
       "nothingSent": "Es wurde nichts gesendet. Signieren und Senden sind hier noch nicht verfügbar.",
-      "editAnswers": "Antworten bearbeiten"
+      "editAnswers": "Antworten bearbeiten",
+      "reviewPublic": "Wenn Sie absenden, werden Ihre Antworten und Ihr Berechtigungsnachweis dauerhaft auf Cardano gespeichert. Jeder kann sie lesen. Bis zum Ende der Umfrage können Sie erneut antworten; die neueste Antwort zählt, frühere bleiben als ersetzt sichtbar.",
+      "reviewSealed": "Wenn Sie absenden, bleiben Ihre Antworten bis zum {date} UTC (Drand-Runde {round}) gesperrt. Danach kann jeder sie zusammen mit Ihrem Berechtigungsnachweis lesen.",
+      "reviewSealedUnavailable": "Der Offenlegungszeitpunkt dieser versiegelten Umfrage kann nicht überprüft werden.",
+      "reviewSkipped": "Übersprungen",
+      "reviewNoOptions": "Keine Optionen ausgewählt",
+      "reviewOptionValue": "{option}: {value}"
     },
     "home": "Startseite",
     "survey": "Umfrage",
