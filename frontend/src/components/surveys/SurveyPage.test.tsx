@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getSurveyTally } from '@/services/requests/getSurveyTally';
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -248,6 +249,28 @@ test('submits self-pay once and waits for the gateway after chain confirmation',
   expect(
     screen.queryByText('Cancelled', { exact: true }),
   ).not.toBeInTheDocument();
+});
+
+test('does not request a signature after leaving during preparation', async () => {
+  const draft = Promise.withResolvers<typeof walletDraft>();
+  vi.mocked(cancelSurvey).mockReturnValueOnce(draft.promise);
+  await confirmWithWallet();
+  await waitFor(() => expect(cancelSurvey).toHaveBeenCalledOnce());
+  cleanup();
+  draft.resolve(walletDraft);
+  await draft.promise;
+  expect(signVotingFees).not.toHaveBeenCalled();
+});
+
+test('allows a new fee wallet after abandoning a failed attempt', async () => {
+  vi.mocked(cancelSurvey).mockRejectedValueOnce(new Error('funding'));
+  await confirmWithWallet();
+  await screen.findByText(/Could not prepare the cancellation/);
+  fireEvent.click(screen.getByRole('button', { name: 'Keep the survey' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel survey' }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByRole('button', { name: 'Test wallet' })).toBeVisible();
+  expect(dialog.getByRole('button', { name: 'Cancel survey' })).toBeDisabled();
 });
 
 test('handles a survey closing during review without requesting a signature', async () => {

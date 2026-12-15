@@ -87,6 +87,7 @@ export function SurveyCancellation({
   const [problem, setProblem] = useState<Problem>();
   const [outcome, setOutcome] = useState<SurveyTransaction>();
   const working = useRef(false);
+  const actionRef = useRef<HTMLDivElement>(null);
   const finalRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (outcome) finalRef.current?.focus();
@@ -95,6 +96,7 @@ export function SurveyCancellation({
   function changeOpen(next: boolean) {
     if (working.current) return;
     if (next) {
+      setWallet(undefined);
       setWallets(browserWallets());
       setProblem(undefined);
     }
@@ -130,11 +132,14 @@ export function SurveyCancellation({
     setProblem(undefined);
     try {
       const payment = await walletFeeChoice(wallet, { mode: 'self-pay' });
+      // The owner, survey or eligibility can change while preparation is pending.
+      if (!actionRef.current) return;
       const build = await cancelSurvey(
         survey.tx_hash,
         survey.survey_index,
         payment,
       );
+      if (!actionRef.current) return;
       if (build.signing === 'wallet') {
         setPhase('signing');
         const { status } = await signVotingFees(wallet, build);
@@ -211,7 +216,7 @@ export function SurveyCancellation({
   if (!mayCancel) return <p className="mb-4">{t('closed')}</p>;
 
   return (
-    <div className="mb-4">
+    <div ref={actionRef} className="mb-4">
       <Modal
         open={open}
         onOpenChange={changeOpen}
