@@ -619,7 +619,29 @@
       "refreshFailed": "Imeshindikana kusasisha. Tafadhali jaribu tena.",
       "translations": {
         "title": "Tafsiri za AI",
-        "action": "Jisajili kukagua tafsiri za AI"
+        "action": "Jisajili kukagua tafsiri za AI",
+        "supported": "Lugha zinazotumika",
+        "source": "Kiingereza ndiyo lugha chanzo.",
+        "approved": "Wakaguzi walioidhinishwa",
+        "privacy": "Tunashiriki jina lako la mtumiaji wa Weblate na lugha uliyochagua na timu ya tafsiri pekee. Kujisajili hakupi ruhusa ya kuidhinisha tafsiri.",
+        "register": "Fungua akaunti ya Weblate",
+        "reviewProcess": "Soma mwongozo wa ukaguzi",
+        "username": "Jina la mtumiaji wa Weblate",
+        "usernameHint": "Tumia jina lako halisi la mtumiaji wa Weblate, si anwani yako ya barua pepe.",
+        "language": "Lugha lengwa",
+        "submit": "Tuma ombi",
+        "sending": "Inatuma…",
+        "retrySignup": "Jaribu kutuma ombi tena",
+        "received": "Ombi limepokelewa. Timu ya tafsiri italipitia. Hujapewa ruhusa ya kuwa mkaguzi.",
+        "failed": "Hatukuweza kuthibitisha kupokea ombi. Taarifa ulizoingiza bado zipo; unaweza kujaribu tena.",
+        "limited": "Maombi mengi mno. Subiri dakika moja, kisha ujaribu tena.",
+        "languages": {
+          "de": "Kijerumani",
+          "ja": "Kijapani",
+          "sw": "Kiswahili",
+          "zh": "Kichina (kilichorahisishwa)",
+          "vi": "Kivietinamu"
+        }
       },
       "sponsorship": {
         "title": "Pochi ya ufadhili",

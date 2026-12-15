@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ActionPageNavigation>{children}</ActionPageNavigation>
           </Container>
         </main>
-        <Footer />
+        <Footer showTranslationVolunteers />
       </div>
     </>
   );

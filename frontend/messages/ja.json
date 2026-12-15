@@ -619,7 +619,29 @@
       "refreshFailed": "更新できませんでした。もう一度お試しください。",
       "translations": {
         "title": "AI翻訳",
-        "action": "AI翻訳の確認に参加する"
+        "action": "AI翻訳の確認に参加する",
+        "supported": "対応言語",
+        "source": "原文の言語は英語です。",
+        "approved": "承認権限のあるレビュアー",
+        "privacy": "Weblateのユーザー名と選択した言語は翻訳チームにのみ共有されます。申し込んでも承認権限は付与されません。",
+        "register": "Weblateアカウントを作成",
+        "reviewProcess": "レビューガイドを読む",
+        "username": "Weblateユーザー名",
+        "usernameHint": "メールアドレスではなく、Weblateのユーザー名を正確に入力してください。",
+        "language": "対象言語",
+        "submit": "申し込む",
+        "sending": "送信中…",
+        "retrySignup": "申し込みを再送する",
+        "received": "申し込みを受け付けました。翻訳チームが確認します。承認権限はまだ付与されていません。",
+        "failed": "受け付けを確認できませんでした。入力内容は残っていますので、再送できます。",
+        "limited": "リクエストが多すぎます。1分待ってからもう一度お試しください。",
+        "languages": {
+          "de": "ドイツ語",
+          "ja": "日本語",
+          "sw": "スワヒリ語",
+          "zh": "中国語（簡体字）",
+          "vi": "ベトナム語"
+        }
       },
       "sponsorship": {
         "title": "スポンサー用ウォレット",
