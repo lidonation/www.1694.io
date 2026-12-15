@@ -4,7 +4,10 @@ import { renderUi } from './ui/helpers';
 import { DRepAnalyticsView } from '@/components/analytics/DRepAnalytics';
 import { DirectoryFigures } from '@/components/directory/DirectoryFigures';
 import snapshot from '../../../cypress/fixtures/governance-outlook.json';
-import type { DRepAnalyticsResponse } from '@/components/analytics/drepAnalytics.types';
+import {
+  drepAnalyticsResponse,
+  type DRepAnalyticsResponse,
+} from '@/components/analytics/drepAnalytics.types';
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
@@ -200,6 +203,42 @@ test('turnout distinguishes the selected period from an empty six-epoch window',
     ),
   ).toBeInTheDocument();
 });
+test('labels the last measured six-epoch window, including zero', () => {
+  const response = fixture();
+  const point = response.turnout.rollingAverage[0];
+  response.turnout.rollingAverage = [
+    { ...point, epoch: 669, percentage: 40 },
+    { ...point, epoch: 670, percentage: 0 },
+    { ...point, percentage: null, actionCount: 0, denominator: 'unavailable' },
+  ];
+  page(response);
+  const figures = within(screen.getByRole('region', { name: 'Key figures' }));
+  expect(figures.getByText('0%')).toBeInTheDocument();
+  expect(
+    figures.getByText(/Last six-epoch average: epoch 670/),
+  ).toBeInTheDocument();
+});
+
+test('disabled address history explains why retry is not offered', () => {
+  const response = fixture();
+  const { container } = page(
+    drepAnalyticsResponse.parse({
+      ...response,
+      delegatingAddresses: {
+        ...response.delegatingAddresses,
+        status: 'unavailable',
+        reason: 'delegation_count_disabled',
+        points: [],
+      },
+    }),
+  );
+  const chart = within(
+    container.querySelector<HTMLElement>('#drep-addresses')!,
+  );
+  expect(chart.getByText(/Address history is not enabled/)).toBeInTheDocument();
+  expect(chart.queryByText('Try again')).not.toBeInTheDocument();
+});
+
 test('missing action turnout is not averaged as zero or silently excluded', () => {
   const response = fixture();
   response.turnout.status = 'partial';

@@ -17,9 +17,15 @@ import { DelegationAnalyticsService } from './delegation-analytics.service';
 import { DRepVotingPowerHistoryController } from './drep-voting-power-history.controller';
 import { DRepVotingPowerHistoryService } from './drep-voting-power-history.service';
 
+import { DRepPopulationController } from './drep-population.controller';
+
 @Module({
   imports: [BlockfrostModule, HttpModule, GatewayActionsModule],
-  controllers: [AnalyticsController, DRepVotingPowerHistoryController],
+  controllers: [
+    AnalyticsController,
+    DRepVotingPowerHistoryController,
+    DRepPopulationController,
+  ],
   providers: [
     AnalyticsService,
     GatewayTreasury,

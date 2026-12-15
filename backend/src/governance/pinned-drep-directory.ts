@@ -316,6 +316,7 @@ function directoryPairOrdered(
 }
 
 type DirectoryPage = {
+  snapshot: string;
   rows: PinnedDRepRow[];
   pagination: {
     page: number;
@@ -422,6 +423,7 @@ export async function getPinnedDRepPage(
         throw new Error('Unexpected filter or order in gateway directory page');
     }
     const result: DirectoryPage = {
+      snapshot: value.snapshot,
       rows: value.data,
       pagination: { page, perPage: limit, total, totalPages: total_pages },
       freshness: {

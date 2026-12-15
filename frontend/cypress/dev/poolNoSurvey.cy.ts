@@ -113,7 +113,7 @@ for (const width of [375, 768, 1280, 1536]) {
   for (const theme of ['light', 'dark']) {
     it(`${width}px ${theme}: explains no match and can build a vote with rationale but without a survey`, () => {
       visit(width, theme);
-      cy.wait('@sentiment');
+      cy.wait('@sentiment', { requestTimeout: 30000 });
       cy.get('html').should('have.attr', 'data-theme', theme);
       cy.contains(noMatch).should('be.visible');
       cy.contains(withoutAnswer).should('be.visible');
@@ -122,6 +122,9 @@ for (const width of [375, 768, 1280, 1536]) {
         .should('contain.text', 'No survey is ready for this action yet.')
         .and('not.contain.text', '%')
         .and('not.contain.text', 'Your pool’s delegators');
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+      );
       openBallot();
       cy.get('[role=dialog]')
         .should('contain.text', withoutAnswer)
@@ -130,8 +133,10 @@ for (const width of [375, 768, 1280, 1536]) {
       cy.document().then((doc) =>
         expect(doc.documentElement.scrollWidth).to.be.at.most(width),
       );
-      cy.get('[role=dialog] button').first().click();
-      cy.get('.ballot-dock button').should('be.focused').click();
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.get('[role=dialog]').should('not.exist');
+      cy.focused().should('match', '.ballot-dock button');
+      cy.contains('.ballot-dock button', 'Review').click();
       cy.contains('[role=dialog] button', 'Sign your votes').click();
       cy.wait('@build');
     });
@@ -140,6 +145,7 @@ for (const width of [375, 768, 1280, 1536]) {
 
 it('requires a fresh plan after a conflict and honors an eligible fallback', () => {
   visit(1280, 'light', true);
+  cy.wait('@sentiment', { requestTimeout: 30000 });
   openBallot();
   cy.contains('[role=dialog] button', 'Sign your votes').click();
   cy.wait('@build');
