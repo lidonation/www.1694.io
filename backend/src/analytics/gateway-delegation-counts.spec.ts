@@ -70,8 +70,7 @@ describe('shared gateway delegator history', () => {
     envelope([row(1500), row(1500)]),
     envelope([row(1499)]),
     envelope([row(1502)]),
-    { ...envelope([row(1500)]), freshness: 'stale' },
-  ])('does not publish invalid or stale observations', async (response) => {
+  ])('does not publish invalid observations', async (response) => {
     const { reader, readGatewayGovernance } = setup();
     readGatewayGovernance.mockResolvedValue(response);
     expect(await reader.read({ from: 1500, to: 1501 }, 1502)).toMatchObject({
@@ -79,6 +78,22 @@ describe('shared gateway delegator history', () => {
       points: [],
     });
   });
+  it('shows settled counts from a stale tip without filling the unindexed epochs', async () => {
+    const { reader, readGatewayGovernance } = setup('mainnet');
+    readGatewayGovernance.mockResolvedValue({
+      ...envelope([row(1500)]),
+      epoch: 1501,
+      freshness: 'stale',
+    });
+    expect(await reader.read({ from: 1500, to: 1502 }, 1503)).toMatchObject({
+      status: 'partial',
+      latestEpoch: 1500,
+      updatedAt: row(1500).observed_at,
+      reason: 'gateway_delegation_count_gap',
+      points: [{ epoch: 1500, count: 7 }],
+    });
+  });
+
   it('distinguishes open epochs from a closed historical gap', async () => {
     const { reader, readGatewayGovernance } = setup();
     readGatewayGovernance.mockResolvedValue(envelope([row(1500), row(1501)]));
