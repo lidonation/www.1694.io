@@ -5,13 +5,22 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { Logo } from '@/components/ui/Logo';
 import { Container } from '@/components/layout/Container';
+import { FooterContributionRow } from '@/components/layout/FooterContributionRow';
+import { TranslationFooterContributions } from '@/components/layout/TranslationFooterContributions';
+import type { FooterContributions } from '@/components/layout/footerContributions';
 import {
   footerExploreLinks,
   footerExternalUrls,
   NOTES_FOOTER_ENABLED,
 } from '@/components/layout/footer';
 
-const Footer = () => {
+const Footer = ({
+  contributions,
+  showTranslationVolunteers = false,
+}: {
+  contributions?: FooterContributions;
+  showTranslationVolunteers?: boolean;
+}) => {
   const t = useTranslations('footer');
   const externalGroups = [
     {
@@ -83,6 +92,11 @@ const Footer = () => {
             </nav>
           ))}
         </div>
+        {showTranslationVolunteers ? (
+          <TranslationFooterContributions contributions={contributions} />
+        ) : contributions ? (
+          <FooterContributionRow contributions={contributions} />
+        ) : null}
         <p className="footer-independence type-caption">{t('independence')}</p>
       </Container>
     </footer>

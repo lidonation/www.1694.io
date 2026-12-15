@@ -12,6 +12,7 @@ const position = z.object({
   response_index: natural,
   tx_index: natural,
   slot: natural,
+  reason: z.string().nullable().optional(),
   reason_text: z.string().nullable(),
 });
 export const responseStatuses = [

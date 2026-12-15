@@ -37,9 +37,8 @@ class FrontendChecks(unittest.TestCase):
             self.assertNotIn(key, self.job)
 
     def test_unit_job_shares_the_static_job_toolchain_and_triggers(self):
-        for key in ('stage', 'image', 'services', 'before_script', 'needs',
-                    'dependencies', 'allow_failure', 'timeout',
-                    'cache', 'rules'):
+        for key in ('stage', 'image', 'services', 'needs', 'dependencies',
+                    'allow_failure', 'timeout', 'cache', 'rules'):
             self.assertEqual(self.unit.get(key), self.job.get(key), key)
         self.assertEqual(self.unit.get('variables'), {
             **self.job['variables'],
@@ -49,6 +48,36 @@ class FrontendChecks(unittest.TestCase):
         self.assertEqual(self.unit.get('script'),
                          self.job['script'][:2] + ['pnpm --dir frontend test --maxWorkers=2 --shard="${CI_NODE_INDEX:?}/${CI_NODE_TOTAL:?}"'])
         self.assertEqual(self.unit.get('parallel'), 3)
+
+    def test_unit_checkout_fetches_dev_only_when_used_as_the_catalog_base(self):
+        setup, = self.unit['before_script']
+        cases = (
+            ({'CI_COMMIT_BEFORE_SHA': '0' * 40}, True),
+            ({}, True),
+            ({'CI_COMMIT_BEFORE_SHA': 'b' * 40}, False),
+            ({'CI_MERGE_REQUEST_DIFF_BASE_SHA': 'a' * 40}, False),
+            ({'CATALOG_BASE_REF': 'refs/heads/specific'}, False),
+            ({'CI_COMMIT_BRANCH': 'dev'}, False),
+            ({'CI_COMMIT_BRANCH': 'main'}, False),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            git = work / 'git'
+            git.write_text('#!/bin/sh\nprintf "%s\\n" "$*"\n')
+            git.chmod(0o700)
+            for variables, fetch in cases:
+                with self.subTest(variables=variables):
+                    result = subprocess.run(
+                        ['sh', '-eu', '-c', setup], check=True,
+                        cwd=work, text=True, capture_output=True,
+                        env={'PATH': f'{work}:/usr/bin:/bin',
+                             'CI_COMMIT_BRANCH': 'fix/translation',
+                             'CI_DEFAULT_BRANCH': 'main', **variables},
+                    )
+                    self.assertEqual(result.stdout.strip(), (
+                        'fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev'
+                        if fetch else ''
+                    ))
 
     def test_uses_shared_pipeline_test_rules(self):
         self.assertEqual(self.job['rules'], self.config['test_deploy_config']['rules'])

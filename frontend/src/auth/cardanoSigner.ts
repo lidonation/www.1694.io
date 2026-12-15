@@ -30,13 +30,31 @@ export function parseSignerJSON(json: string): {
   return { signature, key };
 }
 
+export function parseRawSignerJSON(json: string): {
+  signature: string;
+  publicKey: string;
+} {
+  const proof: unknown = JSON.parse(json);
+  if (!proof || typeof proof !== 'object' || Array.isArray(proof))
+    throw new Error('invalid_json');
+  const { signature, publicKey } = proof as Record<string, unknown>;
+  if (
+    typeof signature !== 'string' ||
+    !/^[0-9a-f]{128}$/i.test(signature) ||
+    typeof publicKey !== 'string' ||
+    !/^[0-9a-f]{64}$/i.test(publicKey)
+  )
+    throw new Error('invalid_json');
+  return { signature, publicKey };
+}
+
 export function signerCommand(challenge: CardanoSignerChallenge): string {
   if (
     !hex.test(challenge.dataHex) ||
     !/^stake(?:_test)?1[0-9a-z]+$/.test(challenge.stakeAddress)
   )
     throw new Error('invalid_address');
-  const network = challenge.networkId === 1 ? '' : ' --testnet-magic';
+  const network = challenge.networkId === 1 ? '' : ' --testnet';
   return `cardano-signer sign --json --cip30 --data-hex "${challenge.dataHex}" --address ${challenge.stakeAddress}${network} --secret-key stake.skey`;
 }
 

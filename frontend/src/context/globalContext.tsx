@@ -1435,6 +1435,7 @@ const AccountGlobalProvider: React.FC<
                 modalState.txnModal.txnModalState.currentWalletApi,
               )
             }
+            message={modalState.txnModal.txnModalState.pendingTx?.message}
             fileToDownload={modalState.txnModal.txnModalState.fileToDownload}
             currentNetwork={CONFIGURED_NETWORK_ID}
             error={modalState.txnModal.txnModalState.error}

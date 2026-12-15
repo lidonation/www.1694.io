@@ -583,6 +583,17 @@ test_frontend_unit:
     KUBERNETES_MEMORY_REQUEST: '4Gi'
   # Keep all Vitest files required while avoiding six workers under a 4-CPU cap.
   parallel: 3
+  before_script:
+    - |
+      # Full history does not guarantee a remote-tracking ref for dev.
+      if [ -z "${CATALOG_BASE_REF:-}${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ] &&
+         [ "${CI_COMMIT_BRANCH:-}" != dev ] &&
+         { [ -z "${CI_COMMIT_BRANCH:-}" ] || [ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ]; }; then
+        case "${CI_COMMIT_BEFORE_SHA:-}" in
+          *[!0]*) ;;
+          *) git fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev ;;
+        esac
+      fi
   script:
     - npm install -g pnpm@12.21.0
     - pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"

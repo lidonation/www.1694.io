@@ -786,13 +786,15 @@ test('a Cardano Signer account can verify a DRep key offline without a browser w
   expect(
     api.get.mock.calls.some(([url]) => url === '/voting-center/queue'),
   ).toBe(false);
-  const file = new File([], 'signature.json');
-  Object.defineProperty(file, 'text', {
-    value: async () => '{"COSE_Sign1_hex":"84","COSE_Key_hex":"a4"}',
-  });
-  fireEvent.change(dialog.querySelector('input[type=file]')!, {
-    target: { files: [file] },
-  });
+  fireEvent.input(
+    within(dialog).getByRole('textbox', { name: 'Paste signature JSON' }),
+    {
+      target: { value: '{"COSE_Sign1_hex":"84","COSE_Key_hex":"a4"}' },
+    },
+  );
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Verify signature' }),
+  );
   expect(
     (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
   ).toBeGreaterThan(0);
@@ -878,11 +880,13 @@ test('a stake pool operator signs in from the popup with the pool ID and cold ke
   expect(
     await within(dialog).findByText(/--secret-key cold.skey/),
   ).toBeVisible();
-  fireEvent.change(within(dialog).getByLabelText(/Signature/), {
-    target: { value: 'ab'.repeat(64) },
-  });
-  fireEvent.change(within(dialog).getByLabelText(/Public key/), {
-    target: { value: 'cd'.repeat(32) },
+  fireEvent.input(within(dialog).getByLabelText('Paste signature JSON'), {
+    target: {
+      value: JSON.stringify({
+        signature: 'ab'.repeat(64),
+        publicKey: 'cd'.repeat(32),
+      }),
+    },
   });
   fireEvent.click(
     within(dialog).getByRole('button', { name: 'Check signature' }),

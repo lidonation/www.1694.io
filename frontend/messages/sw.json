@@ -32,8 +32,37 @@
       "counted": "Imehesabiwa",
       "replaced": "Imebadilishwa",
       "notCounted": "Haijahesabiwa",
-      "sealed": "Imefungwa",
+      "sealed": "Imefungwa kwa usiri",
       "excludedAtClose": "Imeondolewa wakati wa kufunga"
+    },
+    "exclusions": {
+      "replaced": "Jibu jipya limechukua nafasi ya jibu hili",
+      "malformed": "Jibu lina muundo usio sahihi",
+      "unsupported_version": "Toleo halitumiki",
+      "self_reference": "Jibu linarejelea muamala wake lenyewe",
+      "survey_not_found": "Utafiti haukupatikana",
+      "survey_invalid": "Utafiti si halali",
+      "survey_cancelled": "Utafiti ulighairiwa",
+      "after_end_epoch": "Jibu lilitumwa baada ya utafiti kufungwa",
+      "role_not_eligible": "Jukumu hili haliruhusiwi kujibu utafiti huu",
+      "answer_shape_mismatch": "Jibu halilingani na maswali ya utafiti",
+      "duplicate_question": "Swali lilijibiwa zaidi ya mara moja",
+      "unknown_question": "Jibu linarejelea swali lisilojulikana",
+      "wrong_answer_tag": "Aina ya jibu hailingani na aina ya swali",
+      "invalid_option": "Jibu lina chaguo lisilo halali",
+      "selection_count": "Idadi ya chaguo zilizochaguliwa au kupangwa iko nje ya mipaka inayoruhusiwa",
+      "numeric_out_of_range": "Nambari iko nje ya mipaka inayoruhusiwa",
+      "numeric_step": "Nambari hailingani na hatua inayoruhusiwa",
+      "points_budget": "Alama zilizogawiwa zinazidi bajeti",
+      "rating_out_of_scale": "Ukadiriaji mmoja uko nje ya kipimo kinachoruhusiwa",
+      "rating_incomplete": "Si chaguo zote zinazohitajika zilizokadiriwa",
+      "missing_required": "Swali la lazima halikujibiwa",
+      "no_proof": "Mtia saini wa muamala si kitambulisho kilichotumika kujibu",
+      "role_not_held": "Kitambulisho hakikuwa na jukumu hili wakati wa kujibu",
+      "sealed_not_revealed": "Jibu bado limefungwa kwa usiri; mtia saini na jukumu wamehakikiwa",
+      "sealed_unreadable": "Jibu lililofungwa kwa usiri halikuweza kufunguliwa",
+      "role_lost_at_end_epoch": "Kitambulisho hakikuwa tena na jukumu hili mwishoni mwa epoch ya kufunga utafiti",
+      "unknown": "Lango limeripoti sababu isiyojulikana"
     }
   },
   "surveyResults": {
@@ -68,7 +97,7 @@
     "roles": {
       "drep": "DReps",
       "pool": "Vikundi vya staking",
-      "committee": "Wanachama wa kamati",
+      "committee": "Wajumbe wa kamati",
       "stakeholder": "Wenye hisa",
       "keyholder": "Wamiliki wa funguo"
     },
@@ -193,7 +222,7 @@
     "retry": "Jaribu tena",
     "status": {
       "open": "Uko wazi",
-      "sealed": "Umefungwa kwa usiri",
+      "sealed": "Imefungwa kwa usiri",
       "closed": "Umefungwa",
       "cancelled": "Umeghairiwa",
       "invalid": "Si halali",
@@ -204,7 +233,7 @@
     "roles": {
       "drep": "DRep",
       "spo": "Kikundi cha staking",
-      "committee": "Mwanachama wa kamati",
+      "committee": "Mjumbe wa kamati",
       "stakeholder": "Mwenye hisa",
       "keyholder": "Mmiliki wa ufunguo"
     },
@@ -302,7 +331,7 @@
     "accountIntro": "Ingia kwa kutumia pochi ya kivinjari au Cardano Signer ili kuendelea.",
     "signIn": "Ingia",
     "backToRoles": "Rudi kwenye majukumu",
-    "offlineIntro": "Tia saini ombi hili nje ya mtandao kwa ufunguo wa jukumu ulilochagua, kisha pakia saini. Hakuna muamala unaohitajika.",
+    "offlineIntro": "Tia saini ombi hili kwenye kifaa chako, kisha bandika JSON ya saini. Hakuna muamala unaohitajika.",
     "disconnect": "Ondoka kwenye Kituo cha Kupiga Kura",
     "drep": "Ingia kama DRep",
     "delegator": "Ingia kama mkabidhi",
@@ -578,7 +607,64 @@
     "mbos": "MBO na Vikundi",
     "entities": "Mashirika ya Cardano",
     "sourceCode": "Msimbo chanzo",
-    "independence": "Rekodi huru ya umma. Haihusiani na GovTool."
+    "independence": "Rekodi huru ya umma. Haihusiani na GovTool.",
+    "contribution": {
+      "title": "Shiriki",
+      "loading": "Inapakia…",
+      "unavailable": "Haipatikani",
+      "stale": "Data imepitwa na wakati · Ilikaguliwa {time}",
+      "checked": "Ilikaguliwa {time}",
+      "retry": "Jaribu tena: {card}",
+      "refresh": "Onyesha taarifa za karibuni: {card}",
+      "refreshFailed": "Imeshindikana kusasisha. Tafadhali jaribu tena.",
+      "translations": {
+        "title": "Tafsiri za AI",
+        "action": "Jisajili kukagua tafsiri za AI",
+        "supported": "Lugha zinazotumika",
+        "source": "Kiingereza ndiyo lugha chanzo.",
+        "approved": "Wakaguzi walioidhinishwa",
+        "privacy": "Tunashiriki jina lako la mtumiaji wa Weblate na lugha uliyochagua na timu ya tafsiri pekee. Kujisajili hakupi ruhusa ya kuidhinisha tafsiri.",
+        "register": "Fungua akaunti ya Weblate",
+        "reviewProcess": "Soma mwongozo wa ukaguzi",
+        "username": "Jina la mtumiaji wa Weblate",
+        "usernameHint": "Tumia jina lako halisi la mtumiaji wa Weblate, si anwani yako ya barua pepe.",
+        "language": "Lugha lengwa",
+        "submit": "Tuma ombi",
+        "sending": "Inatuma…",
+        "retrySignup": "Jaribu kutuma ombi tena",
+        "received": "Ombi limepokelewa. Timu ya tafsiri italipitia. Hujapewa ruhusa ya kuwa mkaguzi.",
+        "failed": "Hatukuweza kuthibitisha kupokea ombi. Taarifa ulizoingiza bado zipo; unaweza kujaribu tena.",
+        "limited": "Maombi mengi mno. Subiri dakika moja, kisha ujaribu tena.",
+        "languages": {
+          "de": "Kijerumani",
+          "ja": "Kijapani",
+          "sw": "Kiswahili",
+          "zh": "Kichina (kilichorahisishwa)",
+          "vi": "Kivietinamu"
+        }
+      },
+      "sponsorship": {
+        "title": "Pochi ya ufadhili",
+        "action": "Changia 1694.io",
+        "mainnet": "Mtandao mkuu wa Cardano",
+        "preview": "Mtandao wa majaribio wa Cardano Preview",
+        "currentBalance": "Salio la sasa · {network}",
+        "allTime": "Miamala iliyothibitishwa · Tangu mwanzo",
+        "sponsoredTransactions": "Miamala ya bure iliyofadhiliwa",
+        "feesCovered": "Ada zilizolipiwa",
+        "purpose": "Michango husaidia kulipia ada na matengenezo ya 1694.io, si Hazina ya Cardano.",
+        "receivingNetwork": "Mtandao wa kupokea: {network}",
+        "copyAddress": "Nakili anwani",
+        "checkingAddress": "Inakagua anwani ya kupokea…",
+        "unverifiedAddress": "Hakuna anwani ya kupokea iliyothibitishwa kwa mtandao huu.",
+        "copied": "Anwani imenakiliwa.",
+        "failed": "Haikuweza kunakili. Chagua anwani ili uinakili mwenyewe."
+      },
+      "feedback": {
+        "title": "Maoni ya jumuiya",
+        "action": "Ripoti tatizo au pendekeza kipengele"
+      }
+    }
   },
   "comingLater": {
     "badge": "Ukurasa utajengwa baadaye",
@@ -1450,7 +1536,7 @@
     "verifyTitle": "Dai wasifu wako wa DRep",
     "verifyWallet": "Idhinisha saini ya ufunguo wa DRep kwenye pochi yako ili kudai wasifu wako. Huu si muamala na hakuna ada.",
     "verifyProgress": "Inaandaa au kuthibitisha saini ya ufunguo wa DRep…",
-    "offlineIntro": "Tia saini ombi hilo kwa ufunguo wako wa DRep, kisha pakia saini. Usipakie ufunguo wako wa faragha.",
+    "offlineIntro": "Tia saini ombi hilo kwa ufunguo wako wa DRep, kisha bandika JSON ya saini. Usipakie ufunguo wako wa faragha.",
     "verifyFailed": "Wasifu wako haukuweza kudaiwa. Bado umeingia. Jaribu tena kuomba ombi jipya la kutia saini.",
     "claimed": "Umefanikiwa kudai wasifu wako wa DRep.",
     "alreadyClaimed": "Akaunti nyingine tayari inasimamia wasifu huu wa DRep. Hakuna kilichobadilika.",
@@ -4964,13 +5050,19 @@
     "cannotSign": "Pochi yangu haiwezi kutia saini kwa ufunguo wa stake",
     "getNew": "Pata ombi jipya la kutia saini",
     "offlineTitle": "Tia saini ombi bila mtandao",
-    "offlineIntro": "Baadhi ya pochi na vifaa haviwezi kutia saini ujumbe kwa ufunguo wa stake. Tumia zana zako kutia saini ombi hilohilo, kisha pakia saini. Hakuna muamala unaoombwa.",
+    "offlineIntro": "Tia saini ombi hili kwenye kifaa chako, kisha bandika JSON ya saini. Hakuna muamala unaohitajika.",
     "offlineDownloadStep": "Pakua ombi la kutia saini",
     "offlineDownload": "Pakua faili la ombi",
     "offlineSignStep": "Tia saini kwa ufunguo wa stake (CIP-8)",
     "offlinePaymentSignStep": "Tia saini kwa ufunguo wa malipo (CIP-8)",
     "offlineDrepSignStep": "Tia saini kwa ufunguo wa DRep (CIP-8)",
     "offlineCommand": "Amri ya cardano-signer",
+    "offlineProofStep": "Wasilisha saini",
+    "offlinePaste": "Bandika JSON ya saini",
+    "offlineSubmit": "Thibitisha saini",
+    "offlineInvalidJSON": "Bandika matokeo yote ya JSON kutoka cardano-signer. Usibandike ufunguo wako wa faragha.",
+    "offlineTransfer": "Unahamisha faili? Badilisha --data-hex pamoja na thamani yake iwe --data-file challenge.txt, kisha ongeza --out-file signature.json. Pakia JSON ya saini pekee.",
+    "offlineSaveJSON": "Ili kuhifadhi matokeo kwa ajili ya kupakia, ongeza --out-file signature.json. Pakia JSON ya saini pekee.",
     "offlineUploadStep": "Pakia saini",
     "offlineUpload": "Chagua faili la saini",
     "offlineInvalidFile": "Faili hili si saini ya cardano-signer. Chagua faili la JSON lililotolewa na zana hiyo."
@@ -6072,7 +6164,7 @@
     "sign": "Saini kwa pochi yako",
     "signOffline": "Pata ombi la kusaini",
     "challenge": "Pata ombi la kusaini",
-    "command": "Endesha amri hii, kisha bandika saini na ufunguo wa umma inaochapisha.",
+    "command": "Endesha amri hii, kisha bandika matokeo yote ya JSON.",
     "back": "Rudi",
     "cancel": "Ghairi"
   },
@@ -6166,7 +6258,7 @@
     "bindingUnknown": "Haijulikani ikiwa kura bado zinaweza kubeba jibu."
   },
   "surveyBuilder": {
-    "create": "Unda tafiti",
+    "create": "Unda utafiti",
     "backToSurveys": "Rudi kwenye Tafiti",
     "checking": "Inakagua…",
     "statusFailed": "Hali haikuweza kukaguliwa.",
@@ -6186,7 +6278,7 @@
     "sizeWallet": "Unganisha pochi inayolipa ada ili kukagua ukubwa wa muamala.",
     "sizeFailed": "Ukubwa wa muamala haukuweza kukaguliwa. Kagua pochi inayolipa ada na ujaribu tena.",
     "measuring": "Inakagua ukubwa wa muamala…",
-    "title": "Kichwa cha tafiti",
+    "title": "Kichwa cha utafiti",
     "description": "Maelezo",
     "pieces": "Baiti {bytes, number}, zimehifadhiwa katika {pieces, plural, one {kipande #} other {vipande #}}",
     "textLimit": "Tumia baiti 8,192 au chini ya hapo.",
@@ -6318,16 +6410,16 @@
     "roleOption": {
       "drep": "DReps",
       "pool": "Vikundi vya staking",
-      "committee": "Wanachama wa kamati",
-      "stakeholder": "Wadau",
-      "keyholder": "Wenye funguo"
+      "committee": "Wajumbe wa kamati",
+      "stakeholder": "Wenye hisa",
+      "keyholder": "Wamiliki wa funguo"
     },
     "roleWord": {
       "drep": "DReps",
       "pool": "vikundi vya staking",
-      "committee": "wanachama wa kamati",
-      "stakeholder": "wadau",
-      "keyholder": "wenye funguo"
+      "committee": "wajumbe wa kamati",
+      "stakeholder": "wenye hisa",
+      "keyholder": "wamiliki wa funguo"
     },
     "noRoles": "Hakuna jukumu lililotajwa",
     "sourceBadge": {
@@ -6403,7 +6495,7 @@
     "answersCancelled": "{count, plural, one {Jibu # limepokelewa, hakuna lililohesabiwa} other {Majibu # yamepokelewa, hakuna lililohesabiwa}}",
     "notCounted": "Haijahesabiwa",
     "public": "Ya umma",
-    "sealed": "Imefichwa",
+    "sealed": "Imefungwa kwa usiri",
     "sealedUntil": "Imefichwa hadi {date}",
     "sealedOpened": "Ilifichwa, sasa imefunguliwa",
     "linkedCount": "{count, plural, =0 {Haijaunganishwa} one {Hatua #} other {Hatua #}}",

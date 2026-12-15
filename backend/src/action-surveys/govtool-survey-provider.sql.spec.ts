@@ -46,6 +46,9 @@ describe.skipIf(!url)('GovTool survey provider against PostgreSQL', () => {
         },
       },
     ]);
+    // A freshly created fixture has no row statistics yet. Without them the
+    // lateral JSON expansion overestimates this one row and triggers LLVM JIT.
+    await db.query('ANALYZE funding_cycles');
     await db.query(`INSERT INTO budget_poll_registry VALUES
       ('10','9','r1',true,true), ('11','10','r1',false,true),
       ('12','11','r1',false,true), ('13','12','r1',true,false),

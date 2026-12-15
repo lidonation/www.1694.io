@@ -384,6 +384,13 @@ export class BlockfrostService {
     });
   }
 
+  async getAddressDetails(address: string): Promise<unknown> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/addresses/${encodeURIComponent(address)}`,
+    });
+  }
+
   async getAddressUtxos(address: string, page = 1): Promise<BlockfrostUTXO[]> {
     return await this.request<BlockfrostUTXO[]>({
       method: 'GET',

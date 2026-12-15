@@ -76,6 +76,10 @@ spec:
                   name: {{ . | quote }}
                   key: payment-key
             {{- end }}
+            {{- with .Values.backend.votingCenterVerifiedDonationDestination }}
+            - name: VOTING_CENTER_VERIFIED_DONATION_DESTINATION
+              value: {{ . | quote }}
+            {{- end }}
             - name: REDIS_HOST
               value: www-1694-redis-cluster
             - name: REDIS_PORT

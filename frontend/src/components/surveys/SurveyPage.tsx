@@ -244,7 +244,7 @@ function AvailableSurvey({
         }
       />
       {interpretable && survey.valid && (
-        <div className="mb-6">
+        <div className="mb-6 [&_a]:h-auto [&_a]:min-h-10 [&_a]:max-w-full [&_a]:py-2 [&_a]:whitespace-normal">
           <Button
             href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
             variant="text"
