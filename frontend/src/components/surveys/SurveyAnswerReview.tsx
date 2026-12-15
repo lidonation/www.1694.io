@@ -28,6 +28,20 @@ export function SurveyAnswerReview({
   const role = roles.find((item) => item === draft?.identity.role);
   const sealed = survey.submission_mode === 1;
   const reveal = sealed ? quicknetDate(survey) : null;
+  let disclosure = a('reviewPublic');
+  if (sealed) {
+    disclosure = a('reviewSealedUnavailable');
+    if (reveal && survey.drand_round) {
+      disclosure = a('reviewSealed', {
+        date: format.dateTime(reveal, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+          timeZone: 'UTC',
+        }),
+        round: format.number(survey.drand_round),
+      });
+    }
+  }
   const answers = new Map(draft?.answers.map((answer) => [answer[1], answer]));
   return (
     <Modal
@@ -52,20 +66,7 @@ export function SurveyAnswerReview({
             <p>{role ? t(`roles.${role}`) : t('unknown')}</p>
             <p>{draft.identity.credential}</p>
           </div>
-          <p>
-            {sealed
-              ? reveal && survey.drand_round
-                ? a('reviewSealed', {
-                    date: format.dateTime(reveal, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                      timeZone: 'UTC',
-                    }),
-                    round: format.number(survey.drand_round),
-                  })
-                : a('reviewSealedUnavailable')
-              : a('reviewPublic')}
-          </p>
+          <p>{disclosure}</p>
           <ol className="grid list-none gap-3">
             {survey.questions.map((question) => {
               const index = question.question_index;
@@ -110,6 +111,24 @@ export function SurveyAnswerReview({
                 }
               }
               const List = item?.[0] === 3 ? 'ol' : 'ul';
+              let answer = <p>{a('reviewSkipped')}</p>;
+              if (item && values.length === 0)
+                answer = <p>{a('reviewNoOptions')}</p>;
+              if (values.length === 1 && List !== 'ol')
+                answer = <p>{values[0].text}</p>;
+              if (values.length > 1 || List === 'ol') {
+                answer = (
+                  <List
+                    className={
+                      List === 'ol' ? 'list-decimal ps-5' : 'list-disc ps-5'
+                    }
+                  >
+                    {values.map(({ key, text }) => (
+                      <li key={key}>{text}</li>
+                    ))}
+                  </List>
+                );
+              }
               return (
                 <li
                   key={index}
@@ -120,23 +139,7 @@ export function SurveyAnswerReview({
                       ? `${index + 1}. ${prompt}`
                       : t('questionNumber', { number: index + 1 })}
                   </h3>
-                  {!item ? (
-                    <p>{a('reviewSkipped')}</p>
-                  ) : values.length === 0 ? (
-                    <p>{a('reviewNoOptions')}</p>
-                  ) : values.length === 1 && List !== 'ol' ? (
-                    <p>{values[0].text}</p>
-                  ) : (
-                    <List
-                      className={
-                        List === 'ol' ? 'list-decimal ps-5' : 'list-disc ps-5'
-                      }
-                    >
-                      {values.map(({ key, text }) => (
-                        <li key={key}>{text}</li>
-                      ))}
-                    </List>
-                  )}
+                  {answer}
                 </li>
               );
             })}

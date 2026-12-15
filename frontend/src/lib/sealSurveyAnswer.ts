@@ -19,10 +19,12 @@ export async function sealSurveyAnswer(
     survey;
   if (
     submission_mode !== 1 ||
-    drand_round == null ||
+    drand_round === undefined ||
+    drand_round === null ||
     !Number.isSafeInteger(drand_round) ||
     drand_round < 1 ||
-    padding_size == null ||
+    padding_size === undefined ||
+    padding_size === null ||
     !Number.isSafeInteger(padding_size) ||
     padding_size < 64 ||
     padding_size > maxPadding ||
