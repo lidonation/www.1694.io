@@ -5,6 +5,7 @@ export type TabItem = {
   value: string;
   label: string;
   content: ReactNode;
+  keepMounted?: boolean;
   disabled?: boolean;
 };
 

@@ -32,4 +32,33 @@ describe('Public survey detail', () => {
     cy.contains('Preview fixture').should('not.exist');
     cy.get('[role="tablist"]').should('not.exist');
   });
+
+  it('ranks with keyboard buttons on mobile and keeps focus with the moved option', () => {
+    cy.intercept('**/auth/governance/session', {
+      role: 'stakeholder',
+      credential: 'fixture-key',
+      expiresAt: '2027-01-01',
+    });
+    cy.intercept('**/auth/governance/roles', []);
+    cy.viewport(375, 812);
+    cy.visit(`${path}/3`);
+    function press(name: string) {
+      cy.get(`button[aria-label="${name}"]`).focus();
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+    }
+    cy.contains('button', 'Answer this survey').click();
+    press('Add First');
+    cy.focused().should('have.attr', 'aria-label', 'Remove First');
+    press('Add Second');
+    press('Move up Second');
+    cy.focused().should('have.attr', 'aria-label', 'Remove Second');
+    cy.contains('[role="status"]', 'Second is ranked 1.');
+    press('Move down Second');
+    cy.contains('[role="status"]', 'Second is ranked 2.');
+    press('Remove Second');
+    cy.focused().should('have.attr', 'aria-label', 'Add Second');
+    cy.contains('button', 'Review').focus();
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.focused().should('have.text', 'Your answers are ready for review');
+  });
 });

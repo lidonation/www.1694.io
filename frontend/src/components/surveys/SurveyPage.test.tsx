@@ -25,8 +25,13 @@ import { cancelSurvey } from '@/services/requests/surveyBuilder';
 
 const refresh = vi.hoisted(() => vi.fn());
 const session = vi.hoisted(() => ({
+  credential: 'fixture-key',
   read: vi.fn<() => { data?: { role: string; credential?: string } }>(() => ({
-    data: { role: 'stakeholder' },
+    data: {
+      role: 'stakeholder',
+      credential: session.credential,
+      expiresAt: '2027-01-01',
+    },
   })),
 }));
 vi.mock('@/services/requests/surveyBuilder', () => ({ cancelSurvey: vi.fn() }));
@@ -40,8 +45,15 @@ vi.mock('next/navigation', async (original) => ({
   useRouter: () => ({ refresh }),
 }));
 
-vi.mock('@/components/votingCenter/useVotingCenter', () => ({
+vi.mock('@/components/votingCenter/useVotingCenter', async (original) => ({
+  ...(await original<
+    typeof import('@/components/votingCenter/useVotingCenter')
+  >()),
   useGovernanceSession: session.read,
+}));
+vi.mock('@/auth/governanceSession', async (original) => ({
+  ...(await original<typeof import('@/auth/governanceSession')>()),
+  getVerifiedRoles: vi.fn(async () => []),
 }));
 
 vi.mock('@/services/requests/getSurveyTally', async (original) => ({
@@ -503,4 +515,32 @@ test('loads the tally only on Results and uses verified presentation labels', as
     screen.getByRole('heading', { name: 'Verified prompt' }),
   ).toBeVisible();
   expect(read).toHaveBeenCalledTimes(1);
+});
+
+test('does not resurrect a review after switching credentials and back', () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByText('Your answers are ready for review')).toBeVisible();
+  session.credential = 'other-key';
+  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
+  session.credential = 'fixture-key';
+  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
+  expect(screen.queryByText('Your answers are ready for review')).toBeNull();
+});
+
+test('opens the form for an eligible session and preserves answers across review and tabs', () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  const radio = screen.getByRole('radio', { name: 'First' });
+  fireEvent.click(radio);
+  expect(radio).toBeChecked();
+  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
+  expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByText('Your answers are ready for review')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit answers' }));
+  expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
 });
