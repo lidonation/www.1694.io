@@ -78,7 +78,13 @@ export function configureSessionSecurity(
 
   app.enableCors({ origin: origins, credentials: true });
   app.use((req: Request, res: Response, next: () => void) => {
+    // This server-to-server route authenticates with its own configured secret, never a session.
+    const feedbackWebhook =
+      req.method === 'POST' &&
+      req.path === '/footer/community-feedback/mail/event' &&
+      typeof req.headers['x-gitlab-token'] === 'string';
     if (
+      !feedbackWebhook &&
       !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
       (!req.headers.origin || !origins.includes(req.headers.origin))
     ) {

@@ -183,19 +183,19 @@ test('signed out starts at roles, without a redundant connect action', async () 
   expect(state.ownership).toHaveBeenCalledWith('');
 });
 
-test('a stake-only session can find the offline claim route without gaining a DRep role', async () => {
+test('a stake-only session can start independent DRep verification', async () => {
   Object.assign(state, { connected: true, hasDrepKey: false });
   renderUi(<WalletDropdown />);
   const menu = await open();
   fireEvent.click(within(menu).getByTestId('wallet-menu-roles'));
   const drep = await screen.findByRole('menuitem', { name: /^DRep/ });
-  expect(drep).toHaveTextContent('This session did not discover a DRep key.');
-  expect(drep).toHaveTextContent('Not verified');
-  expect(drep).toHaveAttribute('aria-disabled', 'true');
+  expect(drep).toHaveTextContent('Sign in');
+  expect(drep).not.toHaveAttribute('aria-disabled', 'true');
   expect(
     screen.getByRole('menuitem', { name: /Find your DRep profile/ }),
   ).toHaveAttribute('href', '/en/dreps/list');
-  expect(getRoleMenuState().signingIn).toBeNull();
+  fireEvent.click(drep);
+  expect(getRoleMenuState().signingIn).toBe('drep');
 });
 test('connecting trigger is busy, disabled and cannot start a second login', async () => {
   state.connecting = true;

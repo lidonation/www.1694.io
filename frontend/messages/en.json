@@ -662,7 +662,47 @@
       },
       "feedback": {
         "title": "Community feedback",
-        "action": "Report an issue or request a feature"
+        "action": "Report an issue or request a feature",
+        "submissions": "Submissions · All time",
+        "email": "Email for updates (optional)",
+        "emailPrivacy": "We keep your address private and only use it for this report. Updates start after you confirm.",
+        "emailInvalid": "Enter a valid email address.",
+        "verifyHint": "Check your email to confirm updates. If nothing arrives, wait 20 minutes before requesting another link.",
+        "resendEmail": "Resend verification link",
+        "resendRequested": "If a new link can be sent, it will arrive shortly.",
+        "mailFailed": "We couldn’t complete the request. Try again.",
+        "updatesTitle": "Feedback email updates",
+        "linkInvalid": "This link is invalid, expired or already used.",
+        "confirmedEmail": "Email confirmed. You can now receive status updates.",
+        "stoppedEmail": "Email updates have been stopped.",
+        "confirmEmail": "Confirm email updates",
+        "stopEmail": "Stop email updates",
+        "closureNote": "Closed does not necessarily mean fixed or shipped.",
+        "byStatus": "By status",
+        "byType": "By type",
+        "open": "Open",
+        "closed": "Closed",
+        "bugs": "Bug reports",
+        "features": "Feature requests",
+        "privacy": "Your title and description will be public on GitLab. Do not include personal information or secrets.",
+        "kind": "Feedback type",
+        "issue": "Issue",
+        "request": "Feature request",
+        "summary": "Title",
+        "details": "Description",
+        "required": "Enter text in this field.",
+        "invalid": "Check the title and description and try again.",
+        "sending": "Sending feedback…",
+        "checking": "We’re checking whether your feedback was received.",
+        "failed": "GitLab did not accept your feedback. Your draft is still here.",
+        "missing": "We haven’t found your submission yet. Retry uses the same receipt so it won’t create a duplicate.",
+        "limited": "Too many attempts. Wait a minute before trying again.",
+        "checkAgain": "Check receipt again",
+        "submit": "Submit feedback",
+        "retrySubmit": "Retry submission",
+        "received": "GitLab confirmed your submission.",
+        "issueLink": "View issue #{iid}",
+        "reportAnother": "Report something else"
       }
     }
   },
@@ -5943,6 +5983,7 @@
       "rationaleSaveFailed": "Your rationale was not saved. Try again."
     },
     "roleBallot": {
+      "voteWithoutSurvey": "You can still vote. No survey answer will be included.",
       "surveyOptedOut": "Survey answer not included by your choice.",
       "surveyUnavailable": "No survey admitting this role is ready yet. Your vote can still be submitted.",
       "closesEpoch": "Closes at the end of epoch {epoch, number}"
@@ -5974,6 +6015,7 @@
       "allLive": "See all live actions"
     },
     "actionSentiment": {
+      "noMatch": "No survey matches this action.",
       "partial": "Partial sentiment",
       "network": "Network sentiment",
       "pool": "Your pool’s delegators",

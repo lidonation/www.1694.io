@@ -59,6 +59,7 @@ const api = vi.hoisted(() => ({
   getNote: vi.fn(),
   serverSession: null as null | { expiresAt: string },
   push: vi.fn(),
+  queueFailure: false,
 }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
@@ -414,7 +415,10 @@ beforeEach(() => {
       });
     if (url === '/voting-center/role-votes/queue')
       return Promise.resolve({ data: { actions: queue.actions } });
-    if (url === '/voting-center/queue') return Promise.resolve({ data: queue });
+    if (url === '/voting-center/queue')
+      return api.queueFailure
+        ? Promise.reject(failed(503))
+        : Promise.resolve({ data: queue });
     if (url.endsWith('/review')) return Promise.resolve({ data: review });
     return Promise.reject(new Error(`unexpected ${url}`));
   });
@@ -427,6 +431,7 @@ afterEach(() => {
   api.owner = null;
   api.account = null;
   api.serverSession = null;
+  api.queueFailure = false;
   resetRoleMenuForTests();
   api.getNote.mockReset();
   api.post.mockReset();
@@ -437,18 +442,21 @@ function renderPage(ui: ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
-    <QueryClientProvider client={client}>
-      <NextIntlClientProvider
-        locale="en"
-        messages={en}
-        timeZone="UTC"
-        now={new Date('2026-12-05T00:00:00Z')}
-      >
-        {ui}
-      </NextIntlClientProvider>
-    </QueryClientProvider>,
-  );
+  function Wrapper({ children }: { children: React.ReactNode }) {
+    return (
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider
+          locale="en"
+          messages={en}
+          timeZone="UTC"
+          now={new Date('2026-12-05T00:00:00Z')}
+        >
+          {children}
+        </NextIntlClientProvider>
+      </QueryClientProvider>
+    );
+  }
+  return render(ui, { wrapper: Wrapper });
 }
 
 test('a visitor can read public actions before selecting a voting role', async () => {
@@ -466,8 +474,11 @@ test('a visitor can read public actions before selecting a voting role', async (
   expect(api.post).not.toHaveBeenCalled();
 });
 
-test('a DRep enters the voting queue explicitly and can return to read view', async () => {
-  api.session = { role: 'drep', credential: drep };
+test('a DRep with a matching site wallet can still use the browser-wallet ballot', async () => {
+  const credential = drepKeyHashToBech32('11'.repeat(28));
+  api.session = { role: 'drep', credential };
+  api.owner = credential;
+  api.account = { stake, method: AuthMethod.HOT_WALLET, wallet: {} };
   renderPage(<VotingCenterEntry />);
   const table = await screen.findByRole('table', {
     name: 'Live actions you can vote on',
@@ -485,6 +496,41 @@ test('a DRep enters the voting queue explicitly and can return to read view', as
     await screen.findByRole('button', { name: 'Cast votes' }),
   ).toBeVisible();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+});
+
+test('a DRep-only session can read live actions and open Cast votes even if its read queue fails', async () => {
+  api.session = { role: 'drep', credential: drep };
+  api.queueFailure = true;
+  renderPage(<VotingCenterEntry />);
+  await screen.findByText(en.votingCenter.failed.title);
+  expect(
+    await screen.findByRole('link', { name: 'Public action' }),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+  expect(
+    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
+  ).toBeGreaterThan(0);
+  expect(api.get).toHaveBeenCalledWith('/voting-center/role-votes/queue');
+  expect(api.requestSignIn).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Read view' }));
+  expect(
+    await screen.findByRole('link', { name: 'Public action' }),
+  ).toBeVisible();
+});
+
+test('a DRep-only browser wallet can switch to its normal casting flow without site sign-in', async () => {
+  api.session = { role: 'drep', credential: drep };
+  renderPage(<VotingCenterEntry />);
+  await screen.findByRole('table', { name: 'Live actions you can vote on' });
+  fireEvent.click(screen.getByRole('button', { name: 'Cast votes' }));
+  expect(
+    (await screen.findAllByRole('combobox', { name: /Vote on/ })).length,
+  ).toBeGreaterThan(0);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Sign with your browser wallet' }),
+  );
+  expect((await screen.findAllByRole('radio')).length).toBeGreaterThan(0);
+  expect(api.requestSignIn).not.toHaveBeenCalled();
 });
 
 test('a DRep session sees the queue closing soonest first with each status', async () => {
@@ -608,6 +654,29 @@ test('a verified role from another account is ended when a different account sig
   expect(api.delete).toHaveBeenCalledOnce();
   expect(
     screen.queryByText(/Voting as stake_test1previous/),
+  ).not.toBeInTheDocument();
+});
+
+test('switching a mounted site account to a different stake key clears the previous DRep session', async () => {
+  const credential = drepKeyHashToBech32('11'.repeat(28));
+  api.session = { role: 'drep', credential };
+  api.owner = credential;
+  api.account = { stake, method: AuthMethod.HOT_WALLET, wallet: {} };
+  api.delete.mockResolvedValue({});
+  const { rerender } = renderPage(<VotingCenterEntry />);
+  await screen.findByRole('table', { name: 'Live actions you can vote on' });
+  api.owner = null;
+  api.account = {
+    stake: 'stake_test1different',
+    method: AuthMethod.HOT_WALLET,
+    wallet: {},
+  };
+  rerender(<VotingCenterEntry />);
+  await vi.waitFor(() =>
+    expect(api.delete).toHaveBeenCalledWith('/auth/governance/session'),
+  );
+  expect(
+    screen.queryByRole('table', { name: 'Live actions you can vote on' }),
   ).not.toBeInTheDocument();
 });
 
@@ -760,6 +829,48 @@ test.each([
     );
   },
 );
+
+test('a site account with no discovered DRep key can verify the DRep role independently', async () => {
+  api.account = { stake, method: AuthMethod.HOT_WALLET, wallet: {} };
+  const credential = drepKeyHashToBech32('11'.repeat(28));
+  stubRoleProof();
+  renderPage(
+    <>
+      <VotingCenterEntry />
+      <RoleSignInHost />
+    </>,
+  );
+  act(() => startRoleSignIn('drep'));
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Sign in as a DRep',
+  });
+  fireEvent.input(within(dialog).getByRole('textbox'), {
+    target: { value: credential },
+  });
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Get the signing request' }),
+  );
+  await within(dialog).findByRole('region', {
+    name: en.signedMessage.offlineCommand,
+  });
+  fireEvent.input(
+    within(dialog).getByRole('textbox', { name: 'Paste signature JSON' }),
+    {
+      target: { value: '{"COSE_Sign1_hex":"84","COSE_Key_hex":"a4"}' },
+    },
+  );
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Verify signature' }),
+  );
+  expect(
+    await screen.findByRole('table', { name: 'Live actions you can vote on' }),
+  ).toBeVisible();
+  expect(api.post).toHaveBeenLastCalledWith(
+    '/auth/governance/login',
+    expect.objectContaining({ role: 'drep', credential }),
+  );
+  expect(api.delete).not.toHaveBeenCalled();
+});
 
 test('a Cardano Signer account can verify a DRep key offline without a browser wallet', async () => {
   api.account = { stake, method: AuthMethod.CARDANO_SIGNER };

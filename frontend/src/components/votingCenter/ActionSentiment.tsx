@@ -126,14 +126,14 @@ type Audience =
   | { role: GovernanceRole; credential: string; networkOnly?: boolean }
   | { role?: never; credential?: never; networkOnly: true };
 
-export function ActionSentiment({
+function useActionSentiment({
   action,
   role,
   credential,
   networkOnly,
-}: { action: string } & Audience) {
-  const t = useTranslations('votingCenter');
-  const query = useQuery({
+  enabled = true,
+}: { action: string; enabled?: boolean } & Audience) {
+  return useQuery({
     queryKey: role
       ? votingCenterKey(
           credential,
@@ -159,8 +159,39 @@ export function ActionSentiment({
         throw new Error('Sentiment action mismatch');
       return parsed;
     },
+    enabled,
     retry: false,
   });
+}
+
+function noMatchingSurvey({
+  pool,
+  network,
+}: {
+  pool?: unknown;
+  network?: unknown;
+}) {
+  return pool === null && network === null;
+}
+
+export function usePoolSurveyMissing(credential: string, action?: string) {
+  const query = useActionSentiment({
+    action: action ?? '',
+    credential,
+    role: 'spo',
+    enabled: Boolean(action),
+  });
+  return Boolean(action && query.isSuccess && noMatchingSurvey(query.data));
+}
+
+export function ActionSentiment({
+  action,
+  role,
+  credential,
+  networkOnly,
+}: { action: string } & Audience) {
+  const t = useTranslations('votingCenter');
+  const query = useActionSentiment({ action, role, credential, networkOnly });
   if (query.isPending)
     return (
       <section aria-busy="true">
@@ -185,6 +216,11 @@ export function ActionSentiment({
   const { network, pool } = query.data;
   return (
     <div className="grid min-w-0 gap-6" data-action-sentiment>
+      {!networkOnly && role === 'spo' && noMatchingSurvey(query.data) && (
+        <p className="type-body-small text-text-secondary">
+          {t('actionSentiment.noMatch')}
+        </p>
+      )}
       {!networkOnly && role === 'spo' && pool && (
         <section className="grid min-w-0 gap-3">
           <SentimentPanel

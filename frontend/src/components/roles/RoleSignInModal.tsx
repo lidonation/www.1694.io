@@ -125,13 +125,20 @@ function RoleSignInModal({
   const stakeAddress = isAuthenticated
     ? accountInfo?.stakeKeyBech32
     : undefined;
-  const drepId = stakeAddress ? accountInfo?.dRepInfo?.dRepIdBech32 : undefined;
+  const drepId = isAuthenticated
+    ? accountInfo?.dRepInfo?.dRepIdBech32
+    : undefined;
   const offline =
     !browserProof &&
-    (!isAuthenticated || activeProvider === AuthMethod.CARDANO_SIGNER);
+    (!isAuthenticated ||
+      activeProvider === AuthMethod.CARDANO_SIGNER ||
+      (role === 'drep' && (!drepId || !walletApi?.cip95?.getPubDRepKey)));
   const canSignWalletRole =
     offline ||
-    Boolean(browserProof || (role === 'keyholder' ? walletApi : stakeAddress));
+    Boolean(
+      browserProof ||
+      (role === 'drep' || role === 'keyholder' ? walletApi : stakeAddress),
+    );
   const knownCredential =
     role === 'keyholder' ? undefined : role === 'drep' ? drepId : stakeAddress;
   const enterCredential = offline && !knownCredential;

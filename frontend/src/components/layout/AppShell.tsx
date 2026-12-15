@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { Background } from '@/components/atoms/Background';
 import { Header } from '@/components/atoms/Header';
-import { FooterWithWallet } from './FooterWithWallet';
+import { FooterWithFeedback } from './FooterWithFeedback';
 import { ActionPageNavigation } from '@/components/governance/ActionPageNavigation';
 import { Container } from './Container';
 import { RouteCloud } from './RouteCloud';
@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ActionPageNavigation>{children}</ActionPageNavigation>
           </Container>
         </main>
-        <FooterWithWallet showTranslationVolunteers />
+        <FooterWithFeedback />
       </div>
     </>
   );

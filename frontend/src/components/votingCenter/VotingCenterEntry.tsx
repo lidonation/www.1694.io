@@ -182,11 +182,28 @@ function EntryMode({
   title: string;
 }) {
   const [casting, setCasting] = useState(false);
+  const [offline, setOffline] = useState<boolean>();
   const t = useTranslations('votingCenter');
+  const wallet = useTranslations('walletSignIn');
   if (signedIn && !casting)
-    return <VotingCenter onCast={() => setCasting(true)} />;
+    return (
+      <VotingCenter
+        onCast={() => setCasting(true)}
+        readFallback={<LiveActions />}
+      />
+    );
   if (casting && signedIn)
-    return <VotingCenter onRead={() => setCasting(false)} />;
+    return (
+      <VotingCenter
+        onRead={() => setCasting(false)}
+        offlineCasting={offline}
+        castMode={(usingOffline) => (
+          <Button variant="text" onClick={() => setOffline(!usingOffline)}>
+            {usingOffline ? t('roleSigning.wallet') : wallet('fileTab')}
+          </Button>
+        )}
+      />
+    );
   return (
     <>
       {roleBar}
