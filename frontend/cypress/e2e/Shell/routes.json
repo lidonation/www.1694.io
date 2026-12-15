@@ -11,6 +11,7 @@
   "cardano-governance-proposals/[id]/page.tsx",
   "cardano-governance-proposals/page.tsx",
   "cardano-governance-pulse/page.tsx",
+  "cardano-governance-surveys/[tx_hash]/[index]/page.tsx",
   "cardano-governance-surveys/page.tsx",
   "cardano-mbos-groups/[slug]/page.tsx",
   "cardano-mbos-groups/page.tsx",
