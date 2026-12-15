@@ -590,7 +590,29 @@
       "refreshFailed": "Refresh failed. Please try again.",
       "translations": {
         "title": "AI translations",
-        "action": "Sign up to verify AI translations"
+        "action": "Sign up to verify AI translations",
+        "supported": "Supported languages",
+        "source": "English is the source language.",
+        "approved": "Approved reviewers",
+        "privacy": "We share your Weblate username and chosen language only with the translation team. Signing up does not grant approval rights.",
+        "register": "Create a Weblate account",
+        "reviewProcess": "Read the review guide",
+        "username": "Weblate username",
+        "usernameHint": "Use your exact Weblate username, not your email address.",
+        "language": "Target language",
+        "submit": "Send request",
+        "sending": "Sending…",
+        "retrySignup": "Retry signup",
+        "received": "Request received. The translation team will review it. This does not grant reviewer access.",
+        "failed": "We could not confirm receipt. Your entries are still here; you can safely retry.",
+        "limited": "Too many requests. Wait a minute, then try again.",
+        "languages": {
+          "de": "German",
+          "ja": "Japanese",
+          "sw": "Swahili",
+          "zh": "Chinese (Simplified)",
+          "vi": "Vietnamese"
+        }
       },
       "sponsorship": {
         "title": "Sponsorship wallet",

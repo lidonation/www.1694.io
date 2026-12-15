@@ -7,6 +7,12 @@ import * as bodyParser from 'body-parser';
  * which holds a 50,000-unit source in any script (at most 3 UTF-8 bytes per unit).
  */
 export function configureInteractionBodies(app: INestApplication) {
+  const volunteers = /^\/translation-volunteers\/?$/i;
+  app.use(volunteers, bodyParser.json({ limit: '2kb' }));
+  app.use(
+    volunteers,
+    bodyParser.urlencoded({ limit: '2kb', extended: false, parameterLimit: 2 }),
+  );
   for (const path of [
     /^\/entities\/[^/]+\/disputes\/?$/i,
     /^\/entity-review\/disputes\/[^/]+\/close\/?$/i,

@@ -590,7 +590,29 @@
       "refreshFailed": "Không thể làm mới. Vui lòng thử lại.",
       "translations": {
         "title": "Bản dịch AI",
-        "action": "Đăng ký kiểm tra bản dịch AI"
+        "action": "Đăng ký kiểm tra bản dịch AI",
+        "supported": "Ngôn ngữ được hỗ trợ",
+        "source": "Tiếng Anh là ngôn ngữ nguồn.",
+        "approved": "Người duyệt đã được cấp quyền",
+        "privacy": "Chúng tôi chỉ chia sẻ tên người dùng Weblate và ngôn ngữ bạn chọn với nhóm dịch thuật. Đăng ký không cấp quyền phê duyệt bản dịch.",
+        "register": "Tạo tài khoản Weblate",
+        "reviewProcess": "Đọc hướng dẫn duyệt bản dịch",
+        "username": "Tên người dùng Weblate",
+        "usernameHint": "Nhập chính xác tên người dùng Weblate, không phải địa chỉ email.",
+        "language": "Ngôn ngữ đích",
+        "submit": "Gửi yêu cầu",
+        "sending": "Đang gửi…",
+        "retrySignup": "Gửi lại yêu cầu",
+        "received": "Đã nhận yêu cầu. Nhóm dịch thuật sẽ xem xét. Bạn chưa được cấp quyền duyệt.",
+        "failed": "Không thể xác nhận đã nhận yêu cầu. Thông tin đã nhập vẫn còn; bạn có thể gửi lại.",
+        "limited": "Có quá nhiều yêu cầu. Hãy đợi một phút rồi thử lại.",
+        "languages": {
+          "de": "Tiếng Đức",
+          "ja": "Tiếng Nhật",
+          "sw": "Tiếng Swahili",
+          "zh": "Tiếng Trung (giản thể)",
+          "vi": "Tiếng Việt"
+        }
       },
       "sponsorship": {
         "title": "Ví tài trợ",

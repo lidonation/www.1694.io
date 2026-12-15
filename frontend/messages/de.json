@@ -590,7 +590,29 @@
       "refreshFailed": "Aktualisierung fehlgeschlagen. Bitte erneut versuchen.",
       "translations": {
         "title": "KI-Übersetzungen",
-        "action": "Für die Prüfung von KI-Übersetzungen anmelden"
+        "action": "Für die Prüfung von KI-Übersetzungen anmelden",
+        "supported": "Unterstützte Sprachen",
+        "source": "Englisch ist die Ausgangssprache.",
+        "approved": "Freigabeberechtigte Personen",
+        "privacy": "Nur das Übersetzungsteam erhält deinen Weblate-Benutzernamen und die gewählte Sprache. Durch die Anmeldung erhältst du keine Freigaberechte.",
+        "register": "Weblate-Konto erstellen",
+        "reviewProcess": "Leitfaden zur Prüfung lesen",
+        "username": "Weblate-Benutzername",
+        "usernameHint": "Gib deinen genauen Weblate-Benutzernamen ein, nicht deine E-Mail-Adresse.",
+        "language": "Zielsprache",
+        "submit": "Anfrage senden",
+        "sending": "Wird gesendet…",
+        "retrySignup": "Anmeldung erneut senden",
+        "received": "Anfrage erhalten. Das Übersetzungsteam prüft sie. Damit erhältst du noch keine Freigaberechte.",
+        "failed": "Wir konnten den Eingang nicht bestätigen. Deine Eingaben bleiben erhalten; du kannst es erneut versuchen.",
+        "limited": "Zu viele Anfragen. Warte eine Minute und versuche es erneut.",
+        "languages": {
+          "de": "Deutsch",
+          "ja": "Japanisch",
+          "sw": "Suaheli",
+          "zh": "Chinesisch (vereinfacht)",
+          "vi": "Vietnamesisch"
+        }
       },
       "sponsorship": {
         "title": "Wallet für gesponserte Transaktionen",

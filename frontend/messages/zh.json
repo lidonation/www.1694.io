@@ -590,7 +590,29 @@
       "refreshFailed": "刷新失败，请重试。",
       "translations": {
         "title": "AI 翻译",
-        "action": "报名审核 AI 翻译"
+        "action": "报名审核 AI 翻译",
+        "supported": "支持的语言",
+        "source": "英语是源语言。",
+        "approved": "已获批准的审阅者",
+        "privacy": "你的 Weblate 用户名和所选语言仅与翻译团队共享。报名不会授予翻译批准权限。",
+        "register": "创建 Weblate 账户",
+        "reviewProcess": "阅读审阅指南",
+        "username": "Weblate 用户名",
+        "usernameHint": "请填写准确的 Weblate 用户名，而不是电子邮件地址。",
+        "language": "目标语言",
+        "submit": "提交申请",
+        "sending": "正在提交…",
+        "retrySignup": "重试提交",
+        "received": "已收到申请。翻译团队会进行审核。这不代表已获得审阅权限。",
+        "failed": "无法确认是否收到申请。所填内容已保留，可以安全重试。",
+        "limited": "请求过多。请等待一分钟后重试。",
+        "languages": {
+          "de": "德语",
+          "ja": "日语",
+          "sw": "斯瓦希里语",
+          "zh": "简体中文",
+          "vi": "越南语"
+        }
       },
       "sponsorship": {
         "title": "赞助钱包",

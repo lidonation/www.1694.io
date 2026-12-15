@@ -6,6 +6,7 @@ import { Link } from '@/navigation';
 import { Logo } from '@/components/ui/Logo';
 import { Container } from '@/components/layout/Container';
 import { FooterContributionRow } from '@/components/layout/FooterContributionRow';
+import { TranslationFooterContributions } from '@/components/layout/TranslationFooterContributions';
 import type { FooterContributions } from '@/components/layout/footerContributions';
 import {
   footerExploreLinks,
@@ -13,7 +14,13 @@ import {
   NOTES_FOOTER_ENABLED,
 } from '@/components/layout/footer';
 
-const Footer = ({ contributions }: { contributions?: FooterContributions }) => {
+const Footer = ({
+  contributions,
+  showTranslationVolunteers = false,
+}: {
+  contributions?: FooterContributions;
+  showTranslationVolunteers?: boolean;
+}) => {
   const t = useTranslations('footer');
   const externalGroups = [
     {
@@ -85,9 +92,11 @@ const Footer = ({ contributions }: { contributions?: FooterContributions }) => {
             </nav>
           ))}
         </div>
-        {contributions && (
+        {showTranslationVolunteers ? (
+          <TranslationFooterContributions contributions={contributions} />
+        ) : contributions ? (
           <FooterContributionRow contributions={contributions} />
-        )}
+        ) : null}
         <p className="footer-independence type-caption">{t('independence')}</p>
       </Container>
     </footer>
