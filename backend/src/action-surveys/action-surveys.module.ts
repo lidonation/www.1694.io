@@ -14,6 +14,7 @@ import { SurveyAnchorsService } from './survey-anchors.service';
 import { SurveyBuildController } from './survey-build.controller';
 import { SurveyBuildService } from './survey-build.service';
 import { SurveyPublisher } from './survey-publisher';
+import { SurveyRecordsController } from './survey-records.controller';
 import { SurveysReadController } from './surveys-read.controller';
 import { SurveysReadService } from './surveys-read.service';
 
@@ -28,6 +29,7 @@ import { SurveysReadService } from './surveys-read.service';
   controllers: [
     ActionSurveysController,
     SurveysReadController,
+    SurveyRecordsController,
     SurveyBuildController,
     SurveyAnchorsController,
   ],
