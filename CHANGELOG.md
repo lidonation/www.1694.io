@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Fixed
+
+- Wallet role-picker browser checks follow the shared heading copy for voting and survey roles while verifying exact text and focus.
+- Profile browser checks follow cursor-paginated delegators, including page boundaries and cached navigation.
+
 ## [v2.7.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.7.0) 2026-12-14
 
 ### Added
