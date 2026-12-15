@@ -23,18 +23,32 @@ function enter() {
     );
   }
 }
-function contrast(foreground: string, background: string) {
-  const luminance = (color: string) => {
-    const [r, g, b] = color
-      .match(/[\d.]+/g)!
-      .slice(0, 3)
-      .map(Number)
-      .map((n) => {
-        const channel = n / 255;
-        return channel <= 0.04045
-          ? channel / 12.92
-          : ((channel + 0.055) / 1.055) ** 2.4;
-      });
+function contrast(item: HTMLElement, panel: Element) {
+  const doc = item.ownerDocument;
+  const win = doc.defaultView!;
+  const canvas = doc.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext('2d')!;
+  const paint = (color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+  };
+  const pixel = () => ctx.getImageData(0, 0, 1, 1).data;
+  const style = win.getComputedStyle(item);
+  paint(win.getComputedStyle(panel).backgroundColor);
+  expect(pixel()[3], 'opaque wallet menu surface').to.equal(255);
+  // The keyboard highlight is a translucent tint, not the text's backdrop on its own.
+  paint(style.backgroundColor);
+  const background = pixel();
+  paint(style.color);
+  const foreground = pixel();
+  const luminance = (color: Uint8ClampedArray) => {
+    const [r, g, b] = Array.from(color.slice(0, 3), (n) => {
+      const channel = n / 255;
+      return channel <= 0.04045
+        ? channel / 12.92
+        : ((channel + 0.055) / 1.055) ** 2.4;
+    });
     return r * 0.2126 + g * 0.7152 + b * 0.0722;
   };
   const a = luminance(foreground),
@@ -83,15 +97,16 @@ describe('header dropdowns', () => {
           .and('not.contain', 'Connect wallet')
           .and('contain', en.votingCenter.roleAccess.menu)
           .and('contain', 'Preferences');
-        cy.get('[role=menuitem]').should(($item) => {
-          const style = $item[0].ownerDocument.defaultView!.getComputedStyle(
-            $item[0],
-          );
-          expect(contrast(style.color, style.backgroundColor)).to.be.at.least(
-            4.5,
-          );
+        cy.focused().should(($item) => {
+          expect($item).to.have.attr('data-testid', 'wallet-menu-roles');
+          const panel = $item[0].closest('[role=menu][aria-label=Wallet]');
+          expect(panel, 'wallet menu surface behind the focused item').not.to.be
+            .null;
+          expect(
+            contrast($item[0], panel!),
+            'focused Roles text contrast',
+          ).to.be.at.least(4.5);
         });
-        cy.focused().should('have.attr', 'data-testid', 'wallet-menu-roles');
         cy.press(Cypress.Keyboard.Keys.DOWN);
         cy.focused().should('have.attr', 'data-preferences-entry');
         cy.press(Cypress.Keyboard.Keys.DOWN);

@@ -179,16 +179,21 @@ export function baselineChanges(
   };
 }
 
-// Local runs compare with the release target; CI supplies the MR base or the previous push.
-const localCatalogBase = 'origin/release/2.0.0';
 export function catalogBaseRef(
   env: Record<string, string | undefined> = process.env,
 ): string {
   const before = env.CI_COMMIT_BEFORE_SHA;
+  const branch = env.CI_COMMIT_BRANCH;
+  // Without a previous push SHA, a canonical branch compares against its
+  // first parent instead of comparing against its own remote tip.
+  const fallback =
+    branch && (branch === 'dev' || branch === env.CI_DEFAULT_BRANCH)
+      ? 'HEAD^1'
+      : 'origin/dev';
   return (
     env.CATALOG_BASE_REF ||
     env.CI_MERGE_REQUEST_DIFF_BASE_SHA ||
-    (before && !/^0+$/.test(before) ? before : localCatalogBase)
+    (before && !/^0+$/.test(before) ? before : fallback)
   );
 }
 // Missing or shallow history is a failure, never a skipped guard.

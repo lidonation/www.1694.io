@@ -111,10 +111,34 @@ test('the catalog base prefers an explicit ref, then the MR base, then a real pr
     }),
   ).toBe('abc');
   expect(catalogBaseRef({ CI_COMMIT_BEFORE_SHA: 'def' })).toBe('def');
-  expect(catalogBaseRef({ CI_COMMIT_BEFORE_SHA: '0000000000' })).toBe(
-    'origin/release/2.0.0',
-  );
-  expect(catalogBaseRef({})).toBe('origin/release/2.0.0');
+});
+
+test('first feature pushes and local runs use the maintained integration branch', () => {
+  expect(
+    catalogBaseRef({
+      CI_COMMIT_BRANCH: 'fix/translation',
+      CI_COMMIT_BEFORE_SHA: '0'.repeat(40),
+      CI_DEFAULT_BRANCH: 'main',
+    }),
+  ).toBe('origin/dev');
+  expect(catalogBaseRef({})).toBe('origin/dev');
+});
+
+test.each(['dev', 'main'])('%s does not fall back to its own tip', (branch) => {
+  expect(
+    catalogBaseRef({
+      CI_COMMIT_BRANCH: branch,
+      CI_COMMIT_BEFORE_SHA: '0'.repeat(40),
+      CI_DEFAULT_BRANCH: 'main',
+    }),
+  ).toBe('HEAD^1');
+  expect(
+    catalogBaseRef({
+      CI_COMMIT_BRANCH: branch,
+      CI_COMMIT_BEFORE_SHA: 'previous',
+      CI_DEFAULT_BRANCH: 'main',
+    }),
+  ).toBe('previous');
 });
 
 test('missing catalog history fails with the way to supply it', () => {

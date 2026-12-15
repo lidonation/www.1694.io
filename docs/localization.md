@@ -140,9 +140,11 @@ exceptions to make tests pass; pruning does not bless untracked debt.
 The monotonic test reads Git history locally, without network requests. GitLab
 frontend jobs use `GIT_DEPTH: "0"`. MR checks use
 `CI_MERGE_REQUEST_DIFF_BASE_SHA`; branch checks use `CI_COMMIT_BEFORE_SHA` when
-nonzero. Local checks default to the merge base with `origin/release/2.0.0`:
-fetch that branch before testing. Set `CATALOG_BASE_REF` to compare a different
-target. Missing history/ref is a failure, not an exemption. Preserve both baseline
+nonzero. Without a previous SHA, `dev` and the default branch compare with their
+first parent. First feature pushes and local runs compare with the merge base
+with `origin/dev`. CI fetches that ref when needed; locally, fetch `dev` before
+testing. Set `CATALOG_BASE_REF` to compare a different target. Missing history/ref
+is a failure, not an exemption. Preserve both baseline
 files even when empty so an emptied list cannot silently reset its history.
 
 #459 drafts all 37 Preferences keys in de/ja/sw/zh/vi (UTC is invariant).

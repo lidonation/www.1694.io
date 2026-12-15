@@ -8,9 +8,10 @@ import { governanceActionRef } from '@/lib/governanceActionId';
 // null is the public network-sentiment schema's explicit no-survey state.
 afterEach(() => vi.unstubAllGlobals());
 
-test('public sentiment defaults require GET and the exact encoded archive action ref', () => {
+test('public action detail defaults require GET and the exact archive action identifiers', () => {
   const intercept = vi.fn();
   vi.stubGlobal('cy', { intercept });
+  vi.stubGlobal('expect', expect);
   const backend = 'http://127.0.0.1:8000';
   stubPublicActionSentiment(backend);
   const records = [
@@ -21,17 +22,34 @@ test('public sentiment defaults require GET and the exact encoded archive action
   const expectedActions = ['ab', '0a', '0b', '0c', '0d', '0e', '0f', '02'].map(
     (hash) => `${hash.repeat(32)}#0`,
   );
-  expect(intercept).toHaveBeenCalledTimes(records.length);
+  expect(intercept).toHaveBeenCalledTimes(records.length * 2);
   for (const [index, record] of records.entries()) {
     const action = governanceActionRef(record.id);
     expect(action).toBe(expectedActions[index]);
-    expect(intercept.mock.calls[index]).toEqual([
+    expect(intercept.mock.calls[index * 2]).toEqual([
       {
         method: 'GET',
         url: `${backend}/voting-center/actions/${encodeURIComponent(action!)}/network-sentiment`,
       },
       { action, network: null },
     ]);
-    expect(intercept.mock.calls[index][0].url).not.toContain('*');
+    expect(intercept.mock.calls[index * 2][0].url).not.toContain('*');
+
+    const [matcher, handle] = intercept.mock.calls[index * 2 + 1];
+    expect(matcher).toEqual({
+      method: 'GET',
+      url: `${backend}/surveys?*`,
+      pathname: '/surveys',
+      query: { action: record.id },
+    });
+    const reply = vi.fn();
+    handle({ query: { action: record.id }, reply });
+    expect(reply).toHaveBeenCalledExactlyOnceWith({
+      data: [],
+      next_cursor: null,
+    });
+    expect(() =>
+      handle({ query: { action: record.id, after: 'unexpected' }, reply }),
+    ).toThrow();
   }
 });
