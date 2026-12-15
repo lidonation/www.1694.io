@@ -596,7 +596,7 @@
         "title": "スポンサー用ウォレット",
         "action": "1694.io に寄付する",
         "mainnet": "Cardano メインネット",
-        "preview": "Cardano Preview",
+        "preview": "Cardano Preview テストネット",
         "currentBalance": "現在の残高 · {network}",
         "allTime": "確定済みトランザクション · 全期間",
         "sponsoredTransactions": "手数料を負担した取引件数",

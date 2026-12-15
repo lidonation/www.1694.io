@@ -596,7 +596,7 @@
         "title": "赞助钱包",
         "action": "向 1694.io 捐赠",
         "mainnet": "Cardano 主网",
-        "preview": "Cardano Preview",
+        "preview": "Cardano Preview 测试网",
         "currentBalance": "当前余额 · {network}",
         "allTime": "已确认交易 · 历史累计",
         "sponsoredTransactions": "已赞助的免费交易",

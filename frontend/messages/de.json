@@ -596,7 +596,7 @@
         "title": "Wallet für gesponserte Transaktionen",
         "action": "An 1694.io spenden",
         "mainnet": "Cardano Mainnet",
-        "preview": "Cardano Preview",
+        "preview": "Cardano-Preview-Testnetz",
         "currentBalance": "Aktueller Kontostand · {network}",
         "allTime": "Bestätigte Transaktionen · Gesamtzeitraum",
         "sponsoredTransactions": "Gesponserte kostenlose Transaktionen",

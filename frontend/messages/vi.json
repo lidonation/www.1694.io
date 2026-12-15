@@ -596,7 +596,7 @@
         "title": "Ví tài trợ",
         "action": "Quyên góp cho 1694.io",
         "mainnet": "Mạng chính Cardano",
-        "preview": "Cardano Preview",
+        "preview": "Mạng thử nghiệm Cardano Preview",
         "currentBalance": "Số dư hiện tại · {network}",
         "allTime": "Giao dịch đã xác nhận · Từ trước đến nay",
         "sponsoredTransactions": "Giao dịch miễn phí được tài trợ",
