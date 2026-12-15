@@ -322,6 +322,8 @@ Six reasons reach the page, each with a sentence: `invalid_roles` ("It names a r
 
 [`assets/26-survey-vectors/`](assets/26-survey-vectors/) holds, for each of the seven question types, one definition, its responses and one cancellation, as JSON in the CIP's style and as CBOR hex, with the expected tally under the rules of section 10; one vector per invalid case with its single expected reason; a sealed survey with a real quicknet ciphertext and its revealed tally; and a governance link anchor with two failing variants. `check_vectors.py` re-decodes every vector and recomputes every expectation with a second implementation. The build proves 1694.io matches them, then runs them against Civitas Explorer and DRepTalk (the CIP's acceptance criterion), recording any difference as a finding for the CIP authors rather than changing the vectors silently. `vectors.md` lists eleven places where the CIP text left a choice and the choice made (for example: a response must answer at least one question; only counted responses compete for "latest"; an even median is the exact mean of the two middle values). Check results at the time of writing: 1,182 checks passed, the gateway's own decoder and decision code agree on all 67 responses, and four sealed answers decrypt against live quicknet beacons.
 
+[Verification results and Preview operator checklist for #681](../../implementation/681-survey-verification.md).
+
 ## 18. Requirements the boards cannot show
 
 - **Keyboard.** Ranking is fully usable with the buttons; drag is optional. Points fields move focus in option order and the remaining-points line is a live region. Every chart has a table.
