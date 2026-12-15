@@ -594,7 +594,20 @@
       },
       "sponsorship": {
         "title": "スポンサー用ウォレット",
-        "action": "1694.io に寄付する"
+        "action": "1694.io に寄付する",
+        "mainnet": "Cardano メインネット",
+        "preview": "Cardano Preview",
+        "currentBalance": "現在の残高 · {network}",
+        "allTime": "確定済みトランザクション · 全期間",
+        "sponsoredTransactions": "手数料を負担した取引件数",
+        "feesCovered": "負担した手数料",
+        "purpose": "寄付は 1694.io の手数料と維持費に使われます。Cardano トレジャリーへの寄付ではありません。",
+        "receivingNetwork": "受取ネットワーク：{network}",
+        "copyAddress": "アドレスをコピー",
+        "checkingAddress": "受取アドレスを確認中…",
+        "unverifiedAddress": "このネットワークに確認済みの受取アドレスはありません。",
+        "copied": "アドレスをコピーしました。",
+        "failed": "コピーできませんでした。アドレスを選択し、手動でコピーしてください。"
       },
       "feedback": {
         "title": "コミュニティからのフィードバック",

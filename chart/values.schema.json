@@ -222,6 +222,12 @@
           "maxLength": 253,
           "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$",
           "description": "Existing Secret with a payment-key entry for sponsored Voting Center fees; empty disables sponsorship."
+        },
+        "votingCenterVerifiedDonationDestination": {
+          "type": "string",
+          "pattern": "^(|mainnet:addr1[0-9a-z]+|preview:addr_test1[0-9a-z]+)$",
+          "maxLength": 140,
+          "description": "Public network:address approved by the platform owner. Must match the deployed fee wallet; empty disables address display and copy."
         }
       }
     }

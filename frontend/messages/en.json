@@ -594,7 +594,20 @@
       },
       "sponsorship": {
         "title": "Sponsorship wallet",
-        "action": "Donate to 1694.io"
+        "action": "Donate to 1694.io",
+        "mainnet": "Cardano mainnet",
+        "preview": "Cardano Preview",
+        "currentBalance": "Current balance · {network}",
+        "allTime": "Confirmed transactions · All time",
+        "sponsoredTransactions": "Free transactions sponsored",
+        "feesCovered": "Fees covered",
+        "purpose": "Donations support 1694.io fees and maintenance, not the Cardano Treasury.",
+        "receivingNetwork": "Receiving network: {network}",
+        "copyAddress": "Copy address",
+        "checkingAddress": "Checking the receiving address…",
+        "unverifiedAddress": "No verified receiving address is available for this network.",
+        "copied": "Address copied.",
+        "failed": "Could not copy. Select the address to copy it manually."
       },
       "feedback": {
         "title": "Community feedback",

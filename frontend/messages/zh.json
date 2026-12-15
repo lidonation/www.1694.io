@@ -594,7 +594,20 @@
       },
       "sponsorship": {
         "title": "赞助钱包",
-        "action": "向 1694.io 捐赠"
+        "action": "向 1694.io 捐赠",
+        "mainnet": "Cardano 主网",
+        "preview": "Cardano Preview",
+        "currentBalance": "当前余额 · {network}",
+        "allTime": "已确认交易 · 历史累计",
+        "sponsoredTransactions": "已赞助的免费交易",
+        "feesCovered": "已支付的费用",
+        "purpose": "捐款用于支付 1694.io 的费用和维护开支，不会进入 Cardano 国库。",
+        "receivingNetwork": "接收网络：{network}",
+        "copyAddress": "复制地址",
+        "checkingAddress": "正在核验接收地址…",
+        "unverifiedAddress": "此网络暂无经过核验的接收地址。",
+        "copied": "地址已复制。",
+        "failed": "无法复制。请选择地址并手动复制。"
       },
       "feedback": {
         "title": "社区反馈",

@@ -594,7 +594,20 @@
       },
       "sponsorship": {
         "title": "Ví tài trợ",
-        "action": "Quyên góp cho 1694.io"
+        "action": "Quyên góp cho 1694.io",
+        "mainnet": "Mạng chính Cardano",
+        "preview": "Cardano Preview",
+        "currentBalance": "Số dư hiện tại · {network}",
+        "allTime": "Giao dịch đã xác nhận · Từ trước đến nay",
+        "sponsoredTransactions": "Giao dịch miễn phí được tài trợ",
+        "feesCovered": "Phí đã chi trả",
+        "purpose": "Khoản đóng góp hỗ trợ phí và chi phí bảo trì 1694.io, không gửi vào Kho bạc Cardano.",
+        "receivingNetwork": "Mạng nhận: {network}",
+        "copyAddress": "Sao chép địa chỉ",
+        "checkingAddress": "Đang kiểm tra địa chỉ nhận…",
+        "unverifiedAddress": "Chưa có địa chỉ nhận đã xác minh cho mạng này.",
+        "copied": "Đã sao chép địa chỉ.",
+        "failed": "Không thể sao chép. Hãy chọn địa chỉ để sao chép thủ công."
       },
       "feedback": {
         "title": "Phản hồi từ cộng đồng",
