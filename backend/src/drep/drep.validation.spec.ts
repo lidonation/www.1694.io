@@ -28,7 +28,9 @@ import {
 describe('DrepController request validation', () => {
   let app: INestApplication;
   const drepService = {
-    getAllDReps: vi.fn(async () => ({})),
+    getAllDReps: vi.fn(
+      async (..._args: Parameters<DrepService['getAllDReps']>) => ({}),
+    ),
     verifyOwnership: vi.fn(async () => ({ result: true })),
     getSessionClaimedProfiles: vi.fn(async () => []),
     getSingleDrepViaVoterID: vi.fn(async () => ({})),
@@ -102,6 +104,14 @@ describe('DrepController request validation', () => {
         undefined,
       );
     });
+
+    it.each(['false', 'undefined', 'yes'])(
+      'does not include retired DReps for %s',
+      async (includeRetired) => {
+        await http().get('/dreps').query({ includeRetired }).expect(200);
+        expect(drepService.getAllDReps.mock.calls[0][7]).toBe(false);
+      },
+    );
 
     it('passes the list page filters through', async () => {
       await http()

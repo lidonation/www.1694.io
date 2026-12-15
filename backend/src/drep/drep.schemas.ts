@@ -46,8 +46,7 @@ export const listDRepsQuerySchema = z.object({
   order: z.string().optional(),
   onChainStatus: listFilter(['active', 'inactive']),
   campaignStatus: listFilter(['claimed', 'unclaimed']),
-  // Kept as a string: the handler applies Boolean(), so any non-empty value
-  // (including "false") means "include retired", exactly as before.
+  // Only the literal "true" opts in; other strings leave retirement excluded.
   includeRetired: z.string().optional(),
   type: z.string().optional(),
 });

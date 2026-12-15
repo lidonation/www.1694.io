@@ -121,7 +121,7 @@ export class DrepController {
       order,
       onChainStatus,
       campaignStatus,
-      Boolean(includeRetired),
+      includeRetired === 'true',
       type as 'has_script',
       ...(matches ? ([matches] as const) : []),
     );
