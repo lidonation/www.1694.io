@@ -10,6 +10,8 @@ const pathFor = (file: string) =>
     .replace('[drepid]', drep)
     .replace('[voterId]', voter)
     .replace('[id]', '20')
+    .replace('[tx_hash]', 'a'.repeat(64))
+    .replace('[index]', '0')
     .replace('[slug]', 'pragma')
     .replace('[noteid]', '1')
     .replace('[[...parts]]', 'claims')
