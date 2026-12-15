@@ -593,6 +593,7 @@ describe('live stake page ordering contract', () => {
     async (order, values) => {
       const { gateway, data, query } = pageFor([...values], order);
       await expect(getPinnedDRepPage(gateway, query)).resolves.toMatchObject({
+        snapshot: 'capture-token',
         rows: data,
       });
     },
