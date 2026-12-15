@@ -46,3 +46,21 @@ export type SurveyListRow = z.infer<typeof surveyListRow>;
 export type SurveyListPage = z.infer<typeof surveyListPage>;
 export type SurveyListRead =
   { kind: 'ok'; data: SurveyListPage } | { kind: 'unavailable' };
+
+export const govtoolSurveyPage = z.object({
+  data: z.array(
+    z.object({
+      source: z.literal('govtool'),
+      routeId: z.string().min(1).optional(),
+      proposalId: z.string().regex(/^[1-9][0-9]{0,14}$/),
+      pollId: z.string().regex(/^[1-9][0-9]{0,14}$/),
+      title: z.string().nullable(),
+      status: z.enum(['open', 'closed']),
+      responses: count,
+    }),
+  ),
+  next_cursor: z.string().nullable(),
+});
+export type GovtoolSurveyRow = z.infer<
+  typeof govtoolSurveyPage
+>['data'][number];

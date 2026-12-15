@@ -51,6 +51,7 @@ const page = (
   next_cursor: string | null = null,
 ): SurveyListPage => ({ data, next_cursor });
 const fetchMock = vi.fn<typeof fetch>();
+const govtoolFetch = vi.fn<typeof fetch>();
 const json = (body: unknown, status = 200) =>
   Promise.resolve(
     new Response(JSON.stringify(body), {
@@ -59,17 +60,28 @@ const json = (body: unknown, status = 200) =>
     }),
   );
 const requested = () =>
-  fetchMock.mock.calls.map(([url]) => new URL(String(url)).searchParams);
+  fetchMock.mock.calls
+    .map(([url]) => new URL(String(url)))
+    .filter((url) => url.pathname === '/surveys')
+    .map((url) => url.searchParams);
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'https://api.example');
-  vi.stubGlobal('fetch', fetchMock);
+  vi.stubGlobal(
+    'fetch',
+    (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
+      new URL(String(input)).pathname === '/surveys/govtool'
+        ? govtoolFetch(input, init)
+        : fetchMock(input, init),
+  );
+  govtoolFetch.mockImplementation(() => json({ data: [], next_cursor: null }));
   session.roles = [];
 });
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   fetchMock.mockReset();
+  govtoolFetch.mockReset();
   navigation.push.mockReset();
 });
 
@@ -258,10 +270,12 @@ test('choosing a filter writes the shareable URL, and Clear filters resets it', 
   );
 });
 
-test('no match offers Clear filters; an empty network says so without it', () => {
+test('no match offers Clear filters; an empty network says so without it', async () => {
   const { unmount } = view({ status: 'cancelled' }, page([]));
   expect(
-    screen.getByRole('heading', { name: 'No survey matches these filters' }),
+    await screen.findByRole('heading', {
+      name: 'No survey matches these filters',
+    }),
   ).toBeVisible();
   fireEvent.click(
     within(
@@ -274,7 +288,9 @@ test('no match offers Clear filters; an empty network says so without it', () =>
   );
   unmount();
   view({}, page([]));
-  expect(screen.getByRole('heading', { name: 'No surveys yet' })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'No surveys yet' }),
+  ).toBeVisible();
   expect(
     screen.queryByRole('button', { name: 'Clear filters' }),
   ).not.toBeInTheDocument();
@@ -382,4 +398,112 @@ test('an unknown source or status degrades its row, never the list', async () =>
   expect(first).toHaveTextContent('CIP-179');
   expect(first).toHaveTextContent(row.title!);
   expect(first).not.toHaveTextContent('Open');
+});
+
+const openPoll = {
+  source: 'govtool',
+  proposalId: '23',
+  pollId: '27',
+  title: 'Libraries',
+  status: 'open',
+  responses: 0,
+};
+
+test('GovTool rows appear with ledger surveys but only link to the proposal', async () => {
+  govtoolFetch.mockImplementation(() =>
+    json({
+      data: [
+        { ...openPoll, routeId: 'canonical#1' },
+        {
+          ...openPoll,
+          proposalId: '24',
+          pollId: '28',
+          title: null,
+          status: 'closed',
+        },
+      ],
+      next_cursor: null,
+    }),
+  );
+  view({}, page([row]));
+  const polls = await screen.findByRole('region', {
+    name: 'GovTool budget polls',
+  });
+  expect(screen.getByRole('table')).toHaveTextContent(row.title!);
+  expect(within(polls).getAllByText('GovTool · off chain')).toHaveLength(2);
+  expect(polls).toHaveTextContent('DReps');
+  expect(polls).toHaveTextContent(en.pollResponse.question);
+  expect(polls).toHaveTextContent(en.pollResponse.yes);
+  expect(polls).toHaveTextContent(en.pollResponse.no);
+  expect(polls).toHaveTextContent('Open');
+  expect(polls).toHaveTextContent('Closed');
+  expect(
+    within(polls).getByRole('link', {
+      name: 'Answer on the proposal page: Libraries',
+    }),
+  ).toHaveAttribute(
+    'href',
+    '/en/cardano-governance-proposals/canonical%231#poll-response-title',
+  );
+  expect(
+    within(polls).getByRole('link', {
+      name: 'View the proposal page: Budget proposal 24',
+    }),
+  ).toHaveAttribute(
+    'href',
+    '/en/cardano-governance-proposals/24#poll-response-title',
+  );
+  expect(within(polls).queryByRole('radio')).not.toBeInTheDocument();
+  expect(polls.querySelector('form')).toBeNull();
+});
+
+test('the GovTool source filter is shareable and pages without requesting the ledger', async () => {
+  govtoolFetch.mockImplementationOnce(() =>
+    json({ data: [openPoll], next_cursor: 'closing.1.27' }),
+  );
+  govtoolFetch.mockImplementationOnce(() =>
+    json({
+      data: [
+        { ...openPoll, pollId: '25', proposalId: '21', title: 'New poll' },
+      ],
+      next_cursor: null,
+    }),
+  );
+  view({ source: 'govtool', role: '0' });
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: 'Load more GovTool budget polls',
+    }),
+  );
+  expect(await screen.findByText('New poll')).toBeVisible();
+  expect(fetchMock).not.toHaveBeenCalled();
+  const url = new URL(String(govtoolFetch.mock.calls[1]?.[0]));
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    role: '0',
+    order: 'closing',
+    after: 'closing.1.27',
+  });
+  expect(govtoolFetch.mock.calls[0]?.[1]?.credentials).toBe('omit');
+});
+
+test('an unavailable GovTool source does not hide readable on-chain surveys', async () => {
+  govtoolFetch.mockImplementation(() => json({}, 503));
+  view({}, page([row]));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'GovTool budget polls are unavailable',
+  );
+  expect(screen.getByRole('table')).toHaveTextContent(row.title!);
+});
+
+test('GovTool results are not described as an empty list when the ledger has no matches', async () => {
+  govtoolFetch.mockImplementation(() =>
+    json({ data: [openPoll], next_cursor: null }),
+  );
+  view({}, page([]));
+  expect(
+    await screen.findByRole('link', {
+      name: 'Answer on the proposal page: Libraries',
+    }),
+  ).toBeVisible();
+  expect(screen.queryByText('No surveys yet')).not.toBeInTheDocument();
 });

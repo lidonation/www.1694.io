@@ -6268,7 +6268,7 @@
   },
   "surveyList": {
     "title": "Umfragen",
-    "lead": "Umfragen und Abstimmungen, die nach CIP-179 auf Cardano erfasst wurden, aus jedem beliebigen Tool. Jede Person kann sie lesen; wer antworten darf, legt jede Umfrage selbst fest.",
+    "lead": "Hier finden Sie On-Chain-Umfragen nach CIP-179 und Off-Chain-Haushaltsabstimmungen von GovTool. Alle können sie lesen; jede Umfrage legt fest, wer antworten darf.",
     "search": "Nach Titel suchen",
     "filters": {
       "status": "Status der Umfrage",
@@ -6307,6 +6307,17 @@
       "cip179": "CIP-179",
       "voting-center": "1694.io-Abstimmungszentrum",
       "govtool": "GovTool · außerhalb der Chain"
+    },
+    "govtool": {
+      "heading": "GovTool-Haushaltsabstimmungen",
+      "proposal": "Haushaltsvorschlag {id}",
+      "answer": "Auf der Vorschlagsseite antworten",
+      "view": "Vorschlagsseite ansehen",
+      "more": "Weitere GovTool-Haushaltsabstimmungen laden",
+      "unavailable": "GovTool-Haushaltsabstimmungen sind nicht verfügbar",
+      "failureHelp": "Das Abstimmungsregister hat nicht geantwortet. Versuchen Sie es erneut.",
+      "responses": "{count, plural, one {# registrierte Antwort} other {# registrierte Antworten}}",
+      "empty": "Keine GovTool-Haushaltsabstimmung entspricht diesen Filtern"
     },
     "order": {
       "closing": "endet am frühesten",

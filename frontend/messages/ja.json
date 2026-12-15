@@ -6268,7 +6268,7 @@
   },
   "surveyList": {
     "title": "アンケート",
-    "lead": "どのツールで作成されたものでも、CIP-179 に基づいて Cardano に記録されたアンケートと投票調査です。誰でも閲覧できます。回答できる人は各アンケートで設定されています。",
+    "lead": "オンチェーンのCIP-179アンケートと、GovToolのオフチェーン予算投票を確認できます。閲覧は誰でもでき、回答資格はアンケートごとに異なります。",
     "search": "タイトルで検索",
     "filters": {
       "status": "ステータス",
@@ -6307,6 +6307,17 @@
       "cip179": "CIP-179",
       "voting-center": "1694.io 投票センター",
       "govtool": "GovTool · オフチェーン"
+    },
+    "govtool": {
+      "heading": "GovToolの予算投票",
+      "proposal": "予算提案 {id}",
+      "answer": "提案ページで回答する",
+      "view": "提案ページを表示",
+      "more": "GovToolの予算投票をさらに読み込む",
+      "unavailable": "GovToolの予算投票を表示できません",
+      "failureHelp": "予算投票の登録データを取得できませんでした。もう一度お試しください。",
+      "responses": "登録済みの回答：{count}件",
+      "empty": "条件に一致するGovToolの予算投票はありません"
     },
     "order": {
       "closing": "締め切りが近い順",

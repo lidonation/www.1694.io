@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { RadioGroup } from '@/components/ui/RadioGroup';
+import { SingleChoiceQuestion } from '@/components/surveys/SingleChoiceQuestion';
 import { AdaAmount } from '@/components/formatting/Values';
 import {
   PollResponseError,
@@ -317,7 +317,7 @@ export function PollResponse({
         {changing ? (
           <p>{t('currentChoice', { response: label(own) })}</p>
         ) : null}
-        <RadioGroup
+        <SingleChoiceQuestion
           label={t('question')}
           name="poll-response"
           value={choice}

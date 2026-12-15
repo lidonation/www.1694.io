@@ -6268,7 +6268,7 @@
   },
   "surveyList": {
     "title": "问卷",
-    "lead": "依据 CIP-179 记录在 Cardano 上的问卷和投票调查，无论由哪种工具创建。任何人都可以查看；谁可以回答由每份问卷自行设定。",
+    "lead": "浏览链上的 CIP-179 调查和 GovTool 的链下预算投票。任何人都可以查看；每项调查自行规定谁可以作答。",
     "search": "按标题搜索",
     "filters": {
       "status": "状态",
@@ -6307,6 +6307,17 @@
       "cip179": "CIP-179",
       "voting-center": "1694.io 投票中心",
       "govtool": "GovTool · 链下"
+    },
+    "govtool": {
+      "heading": "GovTool 预算投票",
+      "proposal": "预算提案 {id}",
+      "answer": "在提案页面作答",
+      "view": "查看提案页面",
+      "more": "加载更多 GovTool 预算投票",
+      "unavailable": "无法加载 GovTool 预算投票",
+      "failureHelp": "预算投票登记库未响应。请重试加载 GovTool 投票。",
+      "responses": "已登记 {count} 份答复",
+      "empty": "没有符合筛选条件的 GovTool 预算投票"
     },
     "order": {
       "closing": "最先截止",
