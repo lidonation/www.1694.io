@@ -71,9 +71,13 @@ export function DrepQueue({
   onSignOut,
   onCast,
   onRead,
+  readFallback,
+  castMode,
 }: {
   onRead?: () => void;
   onCast?: () => void;
+  readFallback?: ReactNode;
+  castMode?: ReactNode;
   session: GovernanceSession;
   onSignOut: () => void;
 }) {
@@ -383,7 +387,10 @@ export function DrepQueue({
         ) : null}
       </header>
       {onCast ? (
-        <div className="flex min-w-0 flex-col gap-5">{renderBody()}</div>
+        <div className="flex min-w-0 flex-col gap-5">
+          {renderBody()}
+          {(query.isError || (query.isSuccess && !rows.length)) && readFallback}
+        </div>
       ) : (
         <div className="grid min-w-0 items-start gap-8 min-[1280px]:grid-cols-[minmax(0,1fr)_432px]">
           <div className="flex min-w-0 flex-col gap-5">{renderBody()}</div>
@@ -394,7 +401,8 @@ export function DrepQueue({
           />
         </div>
       )}
-      <div>
+      <div className="flex flex-wrap gap-2">
+        {castMode}
         <Button variant="text" onClick={onSignOut}>
           {t('signOut')}
         </Button>
