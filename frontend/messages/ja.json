@@ -34,6 +34,35 @@
       "notCounted": "集計対象外",
       "sealed": "封印済み",
       "excludedAtClose": "締め切り時に除外"
+    },
+    "exclusions": {
+      "replaced": "この回答は新しい回答に差し替えられました",
+      "malformed": "形式が不正な回答",
+      "unsupported_version": "対応していないバージョン",
+      "self_reference": "回答が自身のトランザクションを参照しています",
+      "survey_not_found": "アンケートが見つかりません",
+      "survey_invalid": "無効なアンケートです",
+      "survey_cancelled": "アンケートは取り消されました",
+      "after_end_epoch": "アンケートの終了後に送信されました",
+      "role_not_eligible": "この役割ではアンケートに回答できません",
+      "answer_shape_mismatch": "回答がアンケートの質問と一致しません",
+      "duplicate_question": "同じ質問に複数回回答しています",
+      "unknown_question": "回答が不明な質問を参照しています",
+      "wrong_answer_tag": "回答の種類が質問の種類と一致しません",
+      "invalid_option": "回答に無効な選択肢が含まれています",
+      "selection_count": "選択または順位付けした項目の数が許容範囲外です",
+      "numeric_out_of_range": "数値が許容範囲外です",
+      "numeric_step": "数値が指定の刻み幅に合っていません",
+      "points_budget": "配分したポイントが上限を超えています",
+      "rating_out_of_scale": "評価値が指定の尺度の範囲外です",
+      "rating_incomplete": "評価が必須の項目に未評価のものがあります",
+      "missing_required": "必須の質問に回答していません",
+      "no_proof": "トランザクションの署名者が回答に使った認証情報と一致しません",
+      "role_not_held": "回答時点でこの認証情報はこの役割を持っていませんでした",
+      "sealed_not_revealed": "まだ封印されています。署名者と役割は確認済みです",
+      "sealed_unreadable": "封印された回答を開けませんでした",
+      "role_lost_at_end_epoch": "締切エポックの終了時点では、この認証情報はその役割を失っていました",
+      "unknown": "ゲートウェイが不明な理由を返しました"
     }
   },
   "surveyResults": {
@@ -70,7 +99,7 @@
       "pool": "ステークプール",
       "committee": "委員会メンバー",
       "stakeholder": "ステークホルダー",
-      "keyholder": "鍵の保有者"
+      "keyholder": "鍵保有者"
     },
     "sources": {
       "drep_voting_power": "DRepの投票権",
@@ -193,7 +222,7 @@
     "retry": "再試行",
     "status": {
       "open": "受付中",
-      "sealed": "封印中",
+      "sealed": "封印済み",
       "closed": "終了",
       "cancelled": "キャンセル済み",
       "invalid": "無効",
@@ -206,7 +235,7 @@
       "spo": "ステークプール",
       "committee": "委員会メンバー",
       "stakeholder": "ステークホルダー",
-      "keyholder": "鍵の保有者"
+      "keyholder": "鍵保有者"
     },
     "yourRole": "あなたの役割：{role}",
     "closes": "終了日時",
@@ -590,7 +619,29 @@
       "refreshFailed": "更新できませんでした。もう一度お試しください。",
       "translations": {
         "title": "AI翻訳",
-        "action": "AI翻訳の確認に参加する"
+        "action": "AI翻訳の確認に参加する",
+        "supported": "対応言語",
+        "source": "原文の言語は英語です。",
+        "approved": "承認権限のあるレビュアー",
+        "privacy": "Weblateのユーザー名と選択した言語は翻訳チームにのみ共有されます。申し込んでも承認権限は付与されません。",
+        "register": "Weblateアカウントを作成",
+        "reviewProcess": "レビューガイドを読む",
+        "username": "Weblateユーザー名",
+        "usernameHint": "メールアドレスではなく、Weblateのユーザー名を正確に入力してください。",
+        "language": "対象言語",
+        "submit": "申し込む",
+        "sending": "送信中…",
+        "retrySignup": "申し込みを再送する",
+        "received": "申し込みを受け付けました。翻訳チームが確認します。承認権限はまだ付与されていません。",
+        "failed": "受け付けを確認できませんでした。入力内容は残っていますので、再送できます。",
+        "limited": "リクエストが多すぎます。1分待ってからもう一度お試しください。",
+        "languages": {
+          "de": "ドイツ語",
+          "ja": "日本語",
+          "sw": "スワヒリ語",
+          "zh": "中国語（簡体字）",
+          "vi": "ベトナム語"
+        }
       },
       "sponsorship": {
         "title": "スポンサー用ウォレット",
@@ -6438,7 +6489,7 @@
     "answersCancelled": "{count, plural, other {#件の回答を受信、集計なし}}",
     "notCounted": "集計対象外",
     "public": "公開",
-    "sealed": "封印",
+    "sealed": "封印済み",
     "sealedUntil": "{date}まで封印",
     "sealedOpened": "封印済み、現在は開封",
     "linkedCount": "{count, plural, =0 {リンクなし} other {アクション#件}}",

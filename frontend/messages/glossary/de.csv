@@ -38,3 +38,12 @@ Project,Projekt,"A piece of work that receives funding, such as Amaru; not the g
 Programme,Programm,"A funding programme a group runs for others, such as Cardano PRIME; not a project, a group or a software program."
 Administrator,Verwalter,"The funding role of a group that administers money for others; not a recipient, a project or a site administrator."
 Cardano Entities,Cardano-Organisationen,"Use for the public directory, its breadcrumb and the footer; the directory includes people as well as organisations."
+Survey,Umfrage,"A CIP-179 questionnaire, not its individual answers."
+respondent,antwortende Person,A participant who submitted an answer.
+abstain,Frage auslassen,"In a survey, skip one question in a submitted answer. Not a missing submission and not a governance vote."
+Sealed,Versiegelt,An answer that remains encrypted until its designated Drand round.
+provisional,vorläufig,A tally that can still change; eligibility is checked again when the survey closes.
+Keyholder,Schlüsselinhaber,The survey role that uses a payment key as the answering credential.
+Stakeholder,Stake-Berechtigte,The survey role that uses a registered and delegated stake key.
+Committee member,Ausschussmitglied,A member of the Constitutional Committee.
+Stake pool operator,Stake-Pool-Betreiber,The operator of a stake pool.

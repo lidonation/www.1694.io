@@ -32,8 +32,37 @@
       "counted": "Imehesabiwa",
       "replaced": "Imebadilishwa",
       "notCounted": "Haijahesabiwa",
-      "sealed": "Imefungwa",
+      "sealed": "Imefungwa kwa usiri",
       "excludedAtClose": "Imeondolewa wakati wa kufunga"
+    },
+    "exclusions": {
+      "replaced": "Jibu jipya limechukua nafasi ya jibu hili",
+      "malformed": "Jibu lina muundo usio sahihi",
+      "unsupported_version": "Toleo halitumiki",
+      "self_reference": "Jibu linarejelea muamala wake lenyewe",
+      "survey_not_found": "Utafiti haukupatikana",
+      "survey_invalid": "Utafiti si halali",
+      "survey_cancelled": "Utafiti ulighairiwa",
+      "after_end_epoch": "Jibu lilitumwa baada ya utafiti kufungwa",
+      "role_not_eligible": "Jukumu hili haliruhusiwi kujibu utafiti huu",
+      "answer_shape_mismatch": "Jibu halilingani na maswali ya utafiti",
+      "duplicate_question": "Swali lilijibiwa zaidi ya mara moja",
+      "unknown_question": "Jibu linarejelea swali lisilojulikana",
+      "wrong_answer_tag": "Aina ya jibu hailingani na aina ya swali",
+      "invalid_option": "Jibu lina chaguo lisilo halali",
+      "selection_count": "Idadi ya chaguo zilizochaguliwa au kupangwa iko nje ya mipaka inayoruhusiwa",
+      "numeric_out_of_range": "Nambari iko nje ya mipaka inayoruhusiwa",
+      "numeric_step": "Nambari hailingani na hatua inayoruhusiwa",
+      "points_budget": "Alama zilizogawiwa zinazidi bajeti",
+      "rating_out_of_scale": "Ukadiriaji mmoja uko nje ya kipimo kinachoruhusiwa",
+      "rating_incomplete": "Si chaguo zote zinazohitajika zilizokadiriwa",
+      "missing_required": "Swali la lazima halikujibiwa",
+      "no_proof": "Mtia saini wa muamala si kitambulisho kilichotumika kujibu",
+      "role_not_held": "Kitambulisho hakikuwa na jukumu hili wakati wa kujibu",
+      "sealed_not_revealed": "Jibu bado limefungwa kwa usiri; mtia saini na jukumu wamehakikiwa",
+      "sealed_unreadable": "Jibu lililofungwa kwa usiri halikuweza kufunguliwa",
+      "role_lost_at_end_epoch": "Kitambulisho hakikuwa tena na jukumu hili mwishoni mwa epoch ya kufunga utafiti",
+      "unknown": "Lango limeripoti sababu isiyojulikana"
     }
   },
   "surveyResults": {
@@ -68,7 +97,7 @@
     "roles": {
       "drep": "DReps",
       "pool": "Vikundi vya staking",
-      "committee": "Wanachama wa kamati",
+      "committee": "Wajumbe wa kamati",
       "stakeholder": "Wenye hisa",
       "keyholder": "Wamiliki wa funguo"
     },
@@ -193,7 +222,7 @@
     "retry": "Jaribu tena",
     "status": {
       "open": "Uko wazi",
-      "sealed": "Umefungwa kwa usiri",
+      "sealed": "Imefungwa kwa usiri",
       "closed": "Umefungwa",
       "cancelled": "Umeghairiwa",
       "invalid": "Si halali",
@@ -204,7 +233,7 @@
     "roles": {
       "drep": "DRep",
       "spo": "Kikundi cha staking",
-      "committee": "Mwanachama wa kamati",
+      "committee": "Mjumbe wa kamati",
       "stakeholder": "Mwenye hisa",
       "keyholder": "Mmiliki wa ufunguo"
     },
@@ -590,7 +619,29 @@
       "refreshFailed": "Imeshindikana kusasisha. Tafadhali jaribu tena.",
       "translations": {
         "title": "Tafsiri za AI",
-        "action": "Jisajili kukagua tafsiri za AI"
+        "action": "Jisajili kukagua tafsiri za AI",
+        "supported": "Lugha zinazotumika",
+        "source": "Kiingereza ndiyo lugha chanzo.",
+        "approved": "Wakaguzi walioidhinishwa",
+        "privacy": "Tunashiriki jina lako la mtumiaji wa Weblate na lugha uliyochagua na timu ya tafsiri pekee. Kujisajili hakupi ruhusa ya kuidhinisha tafsiri.",
+        "register": "Fungua akaunti ya Weblate",
+        "reviewProcess": "Soma mwongozo wa ukaguzi",
+        "username": "Jina la mtumiaji wa Weblate",
+        "usernameHint": "Tumia jina lako halisi la mtumiaji wa Weblate, si anwani yako ya barua pepe.",
+        "language": "Lugha lengwa",
+        "submit": "Tuma ombi",
+        "sending": "Inatuma…",
+        "retrySignup": "Jaribu kutuma ombi tena",
+        "received": "Ombi limepokelewa. Timu ya tafsiri italipitia. Hujapewa ruhusa ya kuwa mkaguzi.",
+        "failed": "Hatukuweza kuthibitisha kupokea ombi. Taarifa ulizoingiza bado zipo; unaweza kujaribu tena.",
+        "limited": "Maombi mengi mno. Subiri dakika moja, kisha ujaribu tena.",
+        "languages": {
+          "de": "Kijerumani",
+          "ja": "Kijapani",
+          "sw": "Kiswahili",
+          "zh": "Kichina (kilichorahisishwa)",
+          "vi": "Kivietinamu"
+        }
       },
       "sponsorship": {
         "title": "Pochi ya ufadhili",
@@ -6201,7 +6252,7 @@
     "bindingUnknown": "Haijulikani ikiwa kura bado zinaweza kubeba jibu."
   },
   "surveyBuilder": {
-    "create": "Unda tafiti",
+    "create": "Unda utafiti",
     "backToSurveys": "Rudi kwenye Tafiti",
     "checking": "Inakagua…",
     "statusFailed": "Hali haikuweza kukaguliwa.",
@@ -6221,7 +6272,7 @@
     "sizeWallet": "Unganisha pochi inayolipa ada ili kukagua ukubwa wa muamala.",
     "sizeFailed": "Ukubwa wa muamala haukuweza kukaguliwa. Kagua pochi inayolipa ada na ujaribu tena.",
     "measuring": "Inakagua ukubwa wa muamala…",
-    "title": "Kichwa cha tafiti",
+    "title": "Kichwa cha utafiti",
     "description": "Maelezo",
     "pieces": "Baiti {bytes, number}, zimehifadhiwa katika {pieces, plural, one {kipande #} other {vipande #}}",
     "textLimit": "Tumia baiti 8,192 au chini ya hapo.",
@@ -6353,16 +6404,16 @@
     "roleOption": {
       "drep": "DReps",
       "pool": "Vikundi vya staking",
-      "committee": "Wanachama wa kamati",
-      "stakeholder": "Wadau",
-      "keyholder": "Wenye funguo"
+      "committee": "Wajumbe wa kamati",
+      "stakeholder": "Wenye hisa",
+      "keyholder": "Wamiliki wa funguo"
     },
     "roleWord": {
       "drep": "DReps",
       "pool": "vikundi vya staking",
-      "committee": "wanachama wa kamati",
-      "stakeholder": "wadau",
-      "keyholder": "wenye funguo"
+      "committee": "wajumbe wa kamati",
+      "stakeholder": "wenye hisa",
+      "keyholder": "wamiliki wa funguo"
     },
     "noRoles": "Hakuna jukumu lililotajwa",
     "sourceBadge": {
@@ -6438,7 +6489,7 @@
     "answersCancelled": "{count, plural, one {Jibu # limepokelewa, hakuna lililohesabiwa} other {Majibu # yamepokelewa, hakuna lililohesabiwa}}",
     "notCounted": "Haijahesabiwa",
     "public": "Ya umma",
-    "sealed": "Imefichwa",
+    "sealed": "Imefungwa kwa usiri",
     "sealedUntil": "Imefichwa hadi {date}",
     "sealedOpened": "Ilifichwa, sasa imefunguliwa",
     "linkedCount": "{count, plural, =0 {Haijaunganishwa} one {Hatua #} other {Hatua #}}",

@@ -109,25 +109,30 @@ function DonationDetails({
 
 export function FooterWithWallet({
   network = CONFIGURED_NETWORK,
+  showTranslationVolunteers = false,
   contributions,
 }: {
   network?: Network;
+  showTranslationVolunteers?: boolean;
   contributions?: FooterContributions;
 }) {
   return (
     <NetworkFooter
       key={network}
       network={network}
+      showTranslationVolunteers={showTranslationVolunteers}
       contributions={contributions}
     />
   );
 }
 
 function NetworkFooter({
+  showTranslationVolunteers,
   network,
   contributions,
 }: {
   network: Network;
+  showTranslationVolunteers: boolean;
   contributions?: FooterContributions;
 }) {
   const t = useTranslations('footer.contribution.sponsorship');
@@ -191,6 +196,7 @@ function NetworkFooter({
   }
   return (
     <Footer
+      showTranslationVolunteers={showTranslationVolunteers}
       contributions={{
         ...contributions,
         sponsorship: {

@@ -128,7 +128,9 @@ test('serves redacted response records and a downloadable CSV from public HTTP r
   const response = await api().get(`${url}/response-records`).expect(200);
   expect(response.body).toMatchObject({
     data: [],
-    unreadable: [{ reason_text: 'Unsupported version' }],
+    unreadable: [
+      { reason: 'unsupported_version', reason_text: 'Unsupported version' },
+    ],
     reasons: [{ reason: 'unsupported_version', count: 1 }],
   });
   expect(response.text).not.toContain(other);

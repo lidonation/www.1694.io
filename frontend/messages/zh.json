@@ -32,8 +32,37 @@
       "counted": "已计入",
       "replaced": "已替换",
       "notCounted": "未计入",
-      "sealed": "已密封",
+      "sealed": "已封存",
       "excludedAtClose": "截止时排除"
+    },
+    "exclusions": {
+      "replaced": "此回答已被更新的回答替换",
+      "malformed": "回答格式错误",
+      "unsupported_version": "不支持的版本",
+      "self_reference": "回答引用了其自身所在的交易",
+      "survey_not_found": "找不到问卷",
+      "survey_invalid": "问卷无效",
+      "survey_cancelled": "问卷已取消",
+      "after_end_epoch": "在问卷关闭后发送",
+      "role_not_eligible": "此角色无权回答此问卷",
+      "answer_shape_mismatch": "回答与问卷中的问题不匹配",
+      "duplicate_question": "同一问题被回答了多次",
+      "unknown_question": "回答引用了未知问题",
+      "wrong_answer_tag": "答案类型与题型不符",
+      "invalid_option": "回答包含无效选项",
+      "selection_count": "已选择或排名的选项数量超出允许范围",
+      "numeric_out_of_range": "数值超出允许范围",
+      "numeric_step": "数值不符合规定的步长",
+      "points_budget": "分配的点数超出预算",
+      "rating_out_of_scale": "某项评分超出允许的量表范围",
+      "rating_incomplete": "部分必评选项未评分",
+      "missing_required": "有一道必答题未回答",
+      "no_proof": "交易签名者与用于回答的凭证不符",
+      "role_not_held": "该凭证在作答时不具备此角色",
+      "sealed_not_revealed": "仍处于封存状态；签名者和角色已核验",
+      "sealed_unreadable": "无法打开封存的回答",
+      "role_lost_at_end_epoch": "在问卷关闭所在纪元结束时，该凭证已不再具备此角色",
+      "unknown": "网关报告了无法识别的原因"
     }
   },
   "surveyResults": {
@@ -184,7 +213,7 @@
       "reviewOptionValue": "{option}: {value}"
     },
     "home": "首页",
-    "survey": "调查",
+    "survey": "问卷",
     "untitled": "未命名调查",
     "notFound": "未找到调查",
     "notFoundBody": "未找到与此交易和索引对应的调查。",
@@ -590,7 +619,29 @@
       "refreshFailed": "刷新失败，请重试。",
       "translations": {
         "title": "AI 翻译",
-        "action": "报名审核 AI 翻译"
+        "action": "报名审核 AI 翻译",
+        "supported": "支持的语言",
+        "source": "英语是源语言。",
+        "approved": "已获批准的审阅者",
+        "privacy": "你的 Weblate 用户名和所选语言仅与翻译团队共享。报名不会授予翻译批准权限。",
+        "register": "创建 Weblate 账户",
+        "reviewProcess": "阅读审阅指南",
+        "username": "Weblate 用户名",
+        "usernameHint": "请填写准确的 Weblate 用户名，而不是电子邮件地址。",
+        "language": "目标语言",
+        "submit": "提交申请",
+        "sending": "正在提交…",
+        "retrySignup": "重试提交",
+        "received": "已收到申请。翻译团队会进行审核。这不代表已获得审阅权限。",
+        "failed": "无法确认是否收到申请。所填内容已保留，可以安全重试。",
+        "limited": "请求过多。请等待一分钟后重试。",
+        "languages": {
+          "de": "德语",
+          "ja": "日语",
+          "sw": "斯瓦希里语",
+          "zh": "简体中文",
+          "vi": "越南语"
+        }
       },
       "sponsorship": {
         "title": "赞助钱包",
@@ -6354,15 +6405,15 @@
       "drep": "DRep",
       "pool": "权益池",
       "committee": "委员会成员",
-      "stakeholder": "权益持有人",
-      "keyholder": "密钥持有人"
+      "stakeholder": "权益持有者",
+      "keyholder": "密钥持有者"
     },
     "roleWord": {
       "drep": "DRep",
       "pool": "权益池",
       "committee": "委员会成员",
-      "stakeholder": "权益持有人",
-      "keyholder": "密钥持有人"
+      "stakeholder": "权益持有者",
+      "keyholder": "密钥持有者"
     },
     "noRoles": "未指定角色",
     "sourceBadge": {
@@ -6438,7 +6489,7 @@
     "answersCancelled": "{count, plural, other {已收到 # 份回答，均未计入}}",
     "notCounted": "未计入",
     "public": "公开",
-    "sealed": "密封",
+    "sealed": "已封存",
     "sealedUntil": "密封至 {date}",
     "sealedOpened": "曾密封，现已开启",
     "linkedCount": "{count, plural, =0 {未关联} other {# 项治理行动}}",
