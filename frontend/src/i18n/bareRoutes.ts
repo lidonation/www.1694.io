@@ -26,6 +26,7 @@ export const bareRoutePatterns = [
   '/cardano-treasury-funded-entities/[slug]/claim',
   '/cardano-treasury-funded-entities/[slug]/dispute',
   '/cardano-governance-pulse',
+  '/cardano-governance-surveys',
   '/dreps',
   '/dreps/[drepid]',
   '/dreps/[drepid]/delegators',

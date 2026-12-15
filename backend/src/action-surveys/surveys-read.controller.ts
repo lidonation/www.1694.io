@@ -1,6 +1,9 @@
-import { Controller, Get, Header, Param, Query } from '@nestjs/common';
+import { Controller, Get, Header, Param, Query, Req } from '@nestjs/common';
+import type { Request } from 'express';
 import { z } from 'zod';
+import { GovernanceSessionService } from '../auth/governance-session.service';
 import { ZodValidationPipe } from '../common/validation';
+import { governanceSigner } from '../voting-center-fees/voting-center-fees.service';
 import { GatewaySurveys } from './gateway-surveys';
 import {
   surveyIndex,
@@ -27,12 +30,22 @@ export class SurveysReadController {
   constructor(
     private readonly read: SurveysReadService,
     private readonly gateway: GatewaySurveys,
+    private readonly sessions: GovernanceSessionService,
   ) {}
 
   @Get()
   @Header('Cache-Control', 'no-store')
-  list(@Query(new ZodValidationPipe(surveyListQuery)) query: SurveyListQuery) {
-    return this.read.list(query);
+  async list(
+    @Req() request: Request,
+    @Query(new ZodValidationPipe(surveyListQuery)) query: SurveyListQuery,
+  ) {
+    if (!query.mine) return this.read.list(query);
+    // Created by me: every key this browser has verified a role with, the
+    // same key a survey it creates names as its owner (D5).
+    const keys = (await this.sessions.roles(request)).flatMap(
+      (identity) => governanceSigner(identity)?.to_hex() ?? [],
+    );
+    return this.read.list(query, [...new Set(keys)]);
   }
 
   @Get('unreadable')

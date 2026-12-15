@@ -178,6 +178,11 @@ const tally = z.object({
 });
 
 type Query = Parameters<BlockfrostService['readGatewayGovernance']>[1];
+/** The filters the gateway applies; SurveysReadService resolves the rest. */
+export type GatewayListQuery = Omit<
+  SurveyListQuery,
+  'source' | 'linked' | 'mine'
+>;
 
 export type GatewaySurvey = z.infer<typeof gatewaySurvey>;
 export type SurveyDetail = z.infer<typeof surveyDetail>;
@@ -281,11 +286,27 @@ export class GatewaySurveys {
     );
   }
 
-  list({ action, ...query }: SurveyListQuery) {
+  list({ action, ...query }: GatewayListQuery) {
     return this.page(
       'surveys',
       { ...query, ...(action && { action: canonicalActionId(action) }) },
       gatewaySurvey,
+    );
+  }
+
+  /**
+   * Every row of a filtered list, for a filter the gateway cannot apply. Past
+   * `maxPages` pages it refuses rather than return a list cut short.
+   */
+  listAll(
+    { action, ...query }: Omit<GatewayListQuery, 'after'>,
+    maxPages: number,
+  ) {
+    return this.walk(
+      'surveys',
+      { ...query, ...(action && { action: canonicalActionId(action) }) },
+      gatewaySurvey,
+      maxPages,
     );
   }
 
@@ -454,8 +475,9 @@ export class GatewaySurveys {
 
   private async walk<T>(
     route: string,
-    query: Record<string, string | number>,
+    query: NonNullable<Query>,
     row: z.ZodType<T>,
+    maxPages = Infinity,
   ): Promise<SurveyRead<T>> {
     try {
       const rows: T[] = [];
@@ -464,7 +486,12 @@ export class GatewaySurveys {
       let slot = Infinity;
       let epoch = Infinity;
       let current = true;
+      let pages = 0;
       do {
+        if (++pages > maxPages)
+          throw new ServiceUnavailableException(
+            'Too many CIP-179 surveys to read in one list',
+          );
         const page = await this.chain.readGatewayGovernance<unknown>(route, {
           ...query,
           limit: PAGE,

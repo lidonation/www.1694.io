@@ -50,6 +50,7 @@
     "learn": "Jifunze",
     "offChain": "Nje ya mnyororo",
     "onChain": "Kwenye mnyororo",
+    "surveys": "Tafiti",
     "aboutDreps": "Kuhusu DReps",
     "cip1694": "CIP-1694",
     "constitution": "Katiba",
@@ -281,6 +282,7 @@
     "dreps": "DReps",
     "offChain": "Mapendekezo nje ya mnyororo",
     "onChain": "Hatua kwenye mnyororo",
+    "surveys": "Tafiti",
     "analytics": "Takwimu",
     "pulse": "Mapigo",
     "aboutDreps": "Kuhusu DReps",
@@ -5765,5 +5767,121 @@
     "command": "Endesha amri hii, kisha bandika saini na ufunguo wa umma inaochapisha.",
     "back": "Rudi",
     "cancel": "Ghairi"
+  },
+  "surveyList": {
+    "title": "Tafiti",
+    "lead": "Tafiti na kura za maoni zilizorekodiwa kwenye Cardano chini ya CIP-179, kutoka zana yoyote. Mtu yeyote anaweza kuzisoma; anayeruhusiwa kujibu huamuliwa na kila utafiti.",
+    "search": "Tafuta kwa kichwa",
+    "filters": {
+      "status": "Hali",
+      "any": "yoyote",
+      "role": "Anayeruhusiwa kujibu",
+      "anyRole": "jukumu lolote",
+      "source": "Chanzo",
+      "anySource": "zana yoyote",
+      "linked": "Imeunganishwa na hatua",
+      "mine": "Iliyoundwa na mimi",
+      "order": "Mpangilio"
+    },
+    "statusOption": {
+      "open": "Wazi",
+      "closed": "Imefungwa",
+      "sealed": "Imefichwa, inasubiri kufunguliwa",
+      "cancelled": "Imeghairiwa",
+      "invalid": "Si halali"
+    },
+    "roleOption": {
+      "drep": "DReps",
+      "pool": "Vikundi vya staking",
+      "committee": "Wanachama wa kamati",
+      "stakeholder": "Wadau",
+      "keyholder": "Wenye funguo"
+    },
+    "roleWord": {
+      "drep": "DReps",
+      "pool": "vikundi vya staking",
+      "committee": "wanachama wa kamati",
+      "stakeholder": "wadau",
+      "keyholder": "wenye funguo"
+    },
+    "noRoles": "Hakuna jukumu lililotajwa",
+    "sourceBadge": {
+      "cip179": "CIP-179",
+      "voting-center": "Kituo cha Upigaji Kura cha 1694.io",
+      "govtool": "GovTool · nje ya mnyororo"
+    },
+    "order": {
+      "closing": "inayofungwa mapema zaidi",
+      "newest": "mpya zaidi",
+      "answers": "majibu mengi zaidi"
+    },
+    "count": "{count, plural, one {Utafiti #} other {Tafiti #}} · mpangilio: {order}",
+    "countMore": "{count, plural, one {Utafiti #} other {Tafiti #}} hadi sasa · mpangilio: {order}",
+    "results": "Tafiti",
+    "columns": {
+      "survey": "Utafiti",
+      "questions": "Maswali",
+      "status": "Hali",
+      "answers": "Majibu",
+      "linked": "Imeunganishwa"
+    },
+    "untitled": "Utafiti usio na kichwa",
+    "questions": "{count, plural, one {Swali #} other {Maswali #}}: {types}",
+    "questionCount": "{count, plural, one {Swali #} other {Maswali #}}",
+    "type": {
+      "custom": "maalum",
+      "singleChoice": "chaguo moja",
+      "multiSelect": "chaguo nyingi",
+      "ranking": "upangaji wa nafasi",
+      "numericRange": "masafa ya nambari",
+      "points": "pointi",
+      "rating": "ukadiriaji"
+    },
+    "statusBadge": {
+      "open": "Wazi",
+      "closed": "Imefungwa",
+      "sealed": "Imefichwa, inasubiri kufunguliwa",
+      "cancelled": "Imeghairiwa",
+      "invalid": "Si halali",
+      "unsupported": "Toleo {version} halitumiki"
+    },
+    "closes": "Inafungwa mwishoni mwa epoch {epoch}",
+    "closesWhen": "Inafungwa mwishoni mwa epoch {epoch}, <when></when>",
+    "noEnd": "Hakuna epoch ya kufungwa iliyorekodiwa",
+    "closedFinal": "Ilifungwa mwishoni mwa epoch {epoch} · matokeo ya mwisho",
+    "closedChecking": "Ilifungwa mwishoni mwa epoch {epoch} · matokeo yanakaguliwa",
+    "closedSealed": "Ilifungwa mwishoni mwa epoch {epoch} · majibu yanafunguliwa baada ya mzunguko wa Drand",
+    "cancelledLine": "Ilighairiwa na mmiliki wake",
+    "invalidReason": {
+      "invalid_roles": "Inataja jukumu ambalo CIP-179 haifafanui",
+      "invalid_question": "Mipaka ya swali haiwezi kutimizwa",
+      "end_epoch_not_future": "Inafungwa katika epoch ambayo ilikuwa tayari imeanza wakati utafiti ulipoandikwa kwenye mnyororo",
+      "owner_not_proven": "Muamala haukusainiwa na mmiliki anayetajwa ndani yake",
+      "malformed": "Haiwezi kusomwa kama CIP-179",
+      "unsupported_version": "Inatumia toleo la CIP-179 ambalo 1694.io haisomi",
+      "unknown": "Inakiuka kanuni ya CIP-179"
+    },
+    "unsupportedLine": "1694.io inasoma toleo la 5 la CIP-179, kwa hivyo haihesabiwi",
+    "answersCounted": "{count, plural, one {Jibu # limehesabiwa} other {Majibu # yamehesabiwa}}",
+    "answersSealed": "{count, plural, one {Jibu # lililofichwa limepokelewa} other {Majibu # yaliyofichwa yamepokelewa}}",
+    "answersCancelled": "{count, plural, one {Jibu # limepokelewa, hakuna lililohesabiwa} other {Majibu # yamepokelewa, hakuna lililohesabiwa}}",
+    "notCounted": "Haijahesabiwa",
+    "public": "Ya umma",
+    "sealed": "Imefichwa",
+    "sealedUntil": "Imefichwa hadi {date}",
+    "sealedOpened": "Ilifichwa, sasa imefunguliwa",
+    "linkedCount": "{count, plural, =0 {Haijaunganishwa} one {Hatua #} other {Hatua #}}",
+    "loading": "Inapakia tafiti…",
+    "nothingMatches": "Hakuna utafiti unaolingana na vichujio hivi",
+    "noMatchHelp": "Jaribu utafutaji mfupi zaidi, au futa kichujio.",
+    "clear": "Futa vichujio",
+    "empty": "Bado hakuna tafiti",
+    "emptyHelp": "Bado hakuna utafiti wa CIP-179 uliorekodiwa kwenye mtandao huu.",
+    "unavailable": "Tafiti haziwezi kusomwa kwa sasa",
+    "failureHelp": "Hakuna tatizo kwenye tafiti zenyewe; kisomaji cha mnyororo hakikujibu.",
+    "retry": "Jaribu tena",
+    "more": "Onyesha zaidi",
+    "loadingMore": "Inapakia tafiti zaidi…",
+    "moreFailed": "Tafiti zaidi hazikuweza kupakiwa"
   }
 }

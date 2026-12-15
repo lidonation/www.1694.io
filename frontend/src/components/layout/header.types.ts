@@ -3,6 +3,7 @@ export const headerDestinations = {
   dreps: '/dreps/list',
   offChain: '/cardano-governance-proposals',
   onChain: '/cardano-governance-actions',
+  surveys: '/cardano-governance-surveys',
   analytics: '/analytics',
   pulse: '/cardano-governance-pulse',
   aboutDreps: '/dreps',

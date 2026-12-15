@@ -86,5 +86,6 @@
   "Entities/dispute.cy.ts": 39,
   "Entities/editDetails.cy.ts": 12,
   "Entities/localization.cy.ts": 6,
-  "Entities/ties.cy.ts": 21
+  "Entities/ties.cy.ts": 21,
+  "Surveys/list.cy.ts": 40
 }

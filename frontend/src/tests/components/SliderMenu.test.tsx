@@ -170,6 +170,7 @@ test('modal has a Home icon named once, canonical ordered localized links and se
     '/de/dreps/list',
     '/de/cardano-governance-proposals',
     '/de/cardano-governance-actions',
+    '/de/cardano-governance-surveys',
     '/de/analytics',
     '/de/cardano-governance-pulse',
     '/de/dreps',
@@ -211,6 +212,7 @@ test('Escape and Close return focus, and opening again still closes on the curre
 
 test.each([
   ['/de/cardano-governance-actions/42', 'On chain'],
+  ['/de/cardano-governance-surveys', 'Surveys'],
   ['/de/learn/cardano-governance-constitution', 'Constitution'],
   ['/de/dreps/list', 'DReps'],
   ['/de/dreps/drep1owned', 'DReps'],

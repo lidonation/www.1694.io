@@ -159,6 +159,8 @@ describe('shared header', () => {
     '/cardano-governance-proposals/42',
     '/cardano-governance-actions',
     '/cardano-governance-actions/id',
+    '/cardano-governance-surveys',
+    '/cardano-governance-surveys/abc/0',
   ])('marks Proposals current on %s', (path) => {
     state.path = `/en${path}`;
     view();
@@ -183,6 +185,7 @@ describe('shared header', () => {
       [
         ['Off chain', '/cardano-governance-proposals'],
         ['On chain', '/cardano-governance-actions'],
+        ['Surveys', '/cardano-governance-surveys'],
       ],
     ],
     [
@@ -204,6 +207,12 @@ describe('shared header', () => {
           'href',
           `/en${href}`,
         );
+      const menu = screen
+        .getByRole('link', { name: items[0][0] })
+        .closest('ul')!;
+      expect(
+        [...menu.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+      ).toEqual(items.map(([, href]) => `/en${href}`));
       for (const a of screen.getAllByRole('link'))
         expect(a.getAttribute('href')).not.toMatch(
           /^\/en\/(proposals|dreps\/notes|cardano-mbos-groups|cardano-treasury-funded-entities)(\/|$)/,

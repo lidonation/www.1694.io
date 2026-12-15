@@ -50,6 +50,7 @@
     "learn": "学习",
     "offChain": "链下",
     "onChain": "链上",
+    "surveys": "问卷",
     "aboutDreps": "关于 DRep",
     "cip1694": "CIP-1694",
     "constitution": "宪法",
@@ -281,6 +282,7 @@
     "dreps": "DRep",
     "offChain": "链下提案",
     "onChain": "链上行动",
+    "surveys": "问卷",
     "analytics": "分析",
     "pulse": "动态",
     "aboutDreps": "关于 DRep",
@@ -5765,5 +5767,121 @@
     "command": "运行此命令，然后粘贴它输出的签名和公钥。",
     "back": "返回",
     "cancel": "取消"
+  },
+  "surveyList": {
+    "title": "问卷",
+    "lead": "依据 CIP-179 记录在 Cardano 上的问卷和投票调查，无论由哪种工具创建。任何人都可以查看；谁可以回答由每份问卷自行设定。",
+    "search": "按标题搜索",
+    "filters": {
+      "status": "状态",
+      "any": "全部",
+      "role": "谁可以回答",
+      "anyRole": "任意角色",
+      "source": "来源",
+      "anySource": "任意工具",
+      "linked": "已关联治理行动",
+      "mine": "由我创建",
+      "order": "排序"
+    },
+    "statusOption": {
+      "open": "开放中",
+      "closed": "已截止",
+      "sealed": "已密封，等待开启",
+      "cancelled": "已取消",
+      "invalid": "无效"
+    },
+    "roleOption": {
+      "drep": "DRep",
+      "pool": "权益池",
+      "committee": "委员会成员",
+      "stakeholder": "权益持有人",
+      "keyholder": "密钥持有人"
+    },
+    "roleWord": {
+      "drep": "DRep",
+      "pool": "权益池",
+      "committee": "委员会成员",
+      "stakeholder": "权益持有人",
+      "keyholder": "密钥持有人"
+    },
+    "noRoles": "未指定角色",
+    "sourceBadge": {
+      "cip179": "CIP-179",
+      "voting-center": "1694.io 投票中心",
+      "govtool": "GovTool · 链下"
+    },
+    "order": {
+      "closing": "最先截止",
+      "newest": "最新",
+      "answers": "回答最多"
+    },
+    "count": "{count, plural, other {# 份问卷}} · 按{order}排序",
+    "countMore": "目前 {count, plural, other {# 份问卷}} · 按{order}排序",
+    "results": "问卷",
+    "columns": {
+      "survey": "问卷",
+      "questions": "问题",
+      "status": "状态",
+      "answers": "回答",
+      "linked": "关联"
+    },
+    "untitled": "无标题问卷",
+    "questions": "{count, plural, other {# 个问题}}：{types}",
+    "questionCount": "{count, plural, other {# 个问题}}",
+    "type": {
+      "custom": "自定义",
+      "singleChoice": "单选",
+      "multiSelect": "多选",
+      "ranking": "排序",
+      "numericRange": "数值范围",
+      "points": "点数分配",
+      "rating": "评分"
+    },
+    "statusBadge": {
+      "open": "开放中",
+      "closed": "已截止",
+      "sealed": "已密封，等待开启",
+      "cancelled": "已取消",
+      "invalid": "无效",
+      "unsupported": "不支持的版本 {version}"
+    },
+    "closes": "于第 {epoch} 纪元结束时截止",
+    "closesWhen": "于第 {epoch} 纪元结束时截止，<when></when>",
+    "noEnd": "未记录截止纪元",
+    "closedFinal": "已于第 {epoch} 纪元结束时截止 · 最终结果",
+    "closedChecking": "已于第 {epoch} 纪元结束时截止 · 结果核查中",
+    "closedSealed": "已于第 {epoch} 纪元结束时截止 · 回答将在 Drand 轮次后开启",
+    "cancelledLine": "已被其所有者取消",
+    "invalidReason": {
+      "invalid_roles": "它指定了 CIP-179 未定义的角色",
+      "invalid_question": "某个问题的限制条件无法满足",
+      "end_epoch_not_future": "它的截止纪元在记录时就已经开始",
+      "owner_not_proven": "该交易未由其指定的所有者签名",
+      "malformed": "无法按 CIP-179 格式读取",
+      "unsupported_version": "它使用了 1694.io 无法读取的 CIP-179 版本",
+      "unknown": "它违反了 CIP-179 的某项规则"
+    },
+    "unsupportedLine": "1694.io 读取的是 CIP-179 第 5 版，因此不计入",
+    "answersCounted": "{count, plural, other {已计入 # 份回答}}",
+    "answersSealed": "{count, plural, other {已收到 # 份密封回答}}",
+    "answersCancelled": "{count, plural, other {已收到 # 份回答，均未计入}}",
+    "notCounted": "未计入",
+    "public": "公开",
+    "sealed": "密封",
+    "sealedUntil": "密封至 {date}",
+    "sealedOpened": "曾密封，现已开启",
+    "linkedCount": "{count, plural, =0 {未关联} other {# 项治理行动}}",
+    "loading": "正在加载问卷…",
+    "nothingMatches": "没有符合这些筛选条件的问卷",
+    "noMatchHelp": "请尝试更短的搜索词，或清除某个筛选条件。",
+    "clear": "清除筛选",
+    "empty": "暂无问卷",
+    "emptyHelp": "此网络上尚未记录任何 CIP-179 问卷。",
+    "unavailable": "目前无法读取问卷",
+    "failureHelp": "问卷本身没有任何问题；链上数据读取器没有响应。",
+    "retry": "重试",
+    "more": "显示更多",
+    "loadingMore": "正在加载更多问卷…",
+    "moreFailed": "无法加载更多问卷"
   }
 }

@@ -50,6 +50,7 @@
     "learn": "Tìm hiểu",
     "offChain": "Ngoài chuỗi",
     "onChain": "Trên chuỗi",
+    "surveys": "Khảo sát",
     "aboutDreps": "Về DRep",
     "cip1694": "CIP-1694",
     "constitution": "Hiến pháp",
@@ -281,6 +282,7 @@
     "dreps": "DRep",
     "offChain": "Đề xuất ngoài chuỗi",
     "onChain": "Hành động trên chuỗi",
+    "surveys": "Khảo sát",
     "analytics": "Phân tích",
     "pulse": "Nhịp đập",
     "aboutDreps": "Về DRep",
@@ -5765,5 +5767,121 @@
     "command": "Chạy lệnh này, sau đó dán chữ ký và khóa công khai mà nó in ra.",
     "back": "Quay lại",
     "cancel": "Hủy"
+  },
+  "surveyList": {
+    "title": "Khảo sát",
+    "lead": "Các khảo sát và cuộc thăm dò được ghi nhận trên Cardano theo CIP-179, từ bất kỳ công cụ nào. Ai cũng có thể xem; người được phép trả lời do từng khảo sát quy định.",
+    "search": "Tìm theo tiêu đề",
+    "filters": {
+      "status": "Trạng thái",
+      "any": "bất kỳ",
+      "role": "Ai được trả lời",
+      "anyRole": "mọi vai trò",
+      "source": "Nguồn",
+      "anySource": "mọi công cụ",
+      "linked": "Liên kết với một hành động",
+      "mine": "Do tôi tạo",
+      "order": "Thứ tự"
+    },
+    "statusOption": {
+      "open": "Đang mở",
+      "closed": "Đã đóng",
+      "sealed": "Đã niêm phong, đang chờ mở",
+      "cancelled": "Đã hủy",
+      "invalid": "Không hợp lệ"
+    },
+    "roleOption": {
+      "drep": "DRep",
+      "pool": "Nhóm cổ phần",
+      "committee": "Thành viên ủy ban",
+      "stakeholder": "Người nắm giữ cổ phần",
+      "keyholder": "Người giữ khóa"
+    },
+    "roleWord": {
+      "drep": "DRep",
+      "pool": "nhóm cổ phần",
+      "committee": "thành viên ủy ban",
+      "stakeholder": "người nắm giữ cổ phần",
+      "keyholder": "người giữ khóa"
+    },
+    "noRoles": "Không nêu vai trò nào",
+    "sourceBadge": {
+      "cip179": "CIP-179",
+      "voting-center": "Trung tâm bỏ phiếu 1694.io",
+      "govtool": "GovTool · ngoài chuỗi"
+    },
+    "order": {
+      "closing": "sắp đóng nhất",
+      "newest": "mới nhất",
+      "answers": "nhiều câu trả lời nhất"
+    },
+    "count": "{count, plural, other {# khảo sát}} · sắp xếp theo {order}",
+    "countMore": "{count, plural, other {# khảo sát}} đến nay · sắp xếp theo {order}",
+    "results": "Khảo sát",
+    "columns": {
+      "survey": "Khảo sát",
+      "questions": "Câu hỏi",
+      "status": "Trạng thái",
+      "answers": "Câu trả lời",
+      "linked": "Liên kết"
+    },
+    "untitled": "Khảo sát chưa có tiêu đề",
+    "questions": "{count, plural, other {# câu hỏi}}: {types}",
+    "questionCount": "{count, plural, other {# câu hỏi}}",
+    "type": {
+      "custom": "tùy chỉnh",
+      "singleChoice": "chọn một",
+      "multiSelect": "chọn nhiều",
+      "ranking": "xếp hạng",
+      "numericRange": "khoảng số",
+      "points": "điểm",
+      "rating": "đánh giá"
+    },
+    "statusBadge": {
+      "open": "Đang mở",
+      "closed": "Đã đóng",
+      "sealed": "Đã niêm phong, đang chờ mở",
+      "cancelled": "Đã hủy",
+      "invalid": "Không hợp lệ",
+      "unsupported": "Phiên bản {version} không được hỗ trợ"
+    },
+    "closes": "Đóng vào cuối epoch {epoch}",
+    "closesWhen": "Đóng vào cuối epoch {epoch}, <when></when>",
+    "noEnd": "Không ghi nhận epoch đóng",
+    "closedFinal": "Đã đóng vào cuối epoch {epoch} · kết quả cuối cùng",
+    "closedChecking": "Đã đóng vào cuối epoch {epoch} · kết quả đang được kiểm tra",
+    "closedSealed": "Đã đóng vào cuối epoch {epoch} · câu trả lời sẽ mở sau vòng Drand",
+    "cancelledLine": "Đã bị chủ sở hữu hủy",
+    "invalidReason": {
+      "invalid_roles": "Khảo sát nêu một vai trò mà CIP-179 không định nghĩa",
+      "invalid_question": "Giới hạn của một câu hỏi không thể đáp ứng",
+      "end_epoch_not_future": "Khảo sát đóng vào một epoch đã bắt đầu khi nó được ghi nhận",
+      "owner_not_proven": "Giao dịch không được ký bởi chủ sở hữu mà nó nêu",
+      "malformed": "Không thể đọc khảo sát theo CIP-179",
+      "unsupported_version": "Khảo sát dùng phiên bản CIP-179 mà 1694.io không đọc được",
+      "unknown": "Khảo sát vi phạm một quy tắc của CIP-179"
+    },
+    "unsupportedLine": "1694.io đọc CIP-179 phiên bản 5, nên khảo sát này không được tính",
+    "answersCounted": "{count, plural, other {Đã tính # câu trả lời}}",
+    "answersSealed": "{count, plural, other {Đã nhận # câu trả lời niêm phong}}",
+    "answersCancelled": "{count, plural, other {Đã nhận # câu trả lời, không câu nào được tính}}",
+    "notCounted": "Không được tính",
+    "public": "Công khai",
+    "sealed": "Niêm phong",
+    "sealedUntil": "Niêm phong đến {date}",
+    "sealedOpened": "Đã niêm phong, nay đã mở",
+    "linkedCount": "{count, plural, =0 {Chưa liên kết} other {# hành động}}",
+    "loading": "Đang tải các khảo sát…",
+    "nothingMatches": "Không có khảo sát nào phù hợp với các bộ lọc này",
+    "noMatchHelp": "Hãy thử từ khóa ngắn hơn hoặc xóa một bộ lọc.",
+    "clear": "Xóa bộ lọc",
+    "empty": "Chưa có khảo sát nào",
+    "emptyHelp": "Chưa có khảo sát CIP-179 nào được ghi nhận trên mạng này.",
+    "unavailable": "Hiện không thể đọc các khảo sát",
+    "failureHelp": "Bản thân các khảo sát không có vấn đề gì; trình đọc chuỗi không phản hồi.",
+    "retry": "Thử lại",
+    "more": "Hiển thị thêm",
+    "loadingMore": "Đang tải thêm khảo sát…",
+    "moreFailed": "Không thể tải thêm khảo sát"
   }
 }

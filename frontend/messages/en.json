@@ -50,6 +50,7 @@
     "learn": "Learn",
     "offChain": "Off chain",
     "onChain": "On chain",
+    "surveys": "Surveys",
     "aboutDreps": "About DReps",
     "cip1694": "CIP-1694",
     "constitution": "Constitution",
@@ -281,6 +282,7 @@
     "dreps": "DReps",
     "offChain": "Off-chain proposals",
     "onChain": "On-chain actions",
+    "surveys": "Surveys",
     "analytics": "Analytics",
     "pulse": "Pulse",
     "aboutDreps": "About DReps",
@@ -5765,5 +5767,121 @@
     "command": "Run this command, then paste the signature and public key it prints.",
     "back": "Back",
     "cancel": "Cancel"
+  },
+  "surveyList": {
+    "title": "Surveys",
+    "lead": "Surveys and polls recorded on Cardano under CIP-179, from any tool. Anyone can read them; who may answer is set by each survey.",
+    "search": "Search by title",
+    "filters": {
+      "status": "Status",
+      "any": "any",
+      "role": "Who may answer",
+      "anyRole": "any role",
+      "source": "Source",
+      "anySource": "any tool",
+      "linked": "Linked to an action",
+      "mine": "Created by me",
+      "order": "Order"
+    },
+    "statusOption": {
+      "open": "Open",
+      "closed": "Closed",
+      "sealed": "Sealed, waiting to open",
+      "cancelled": "Cancelled",
+      "invalid": "Not valid"
+    },
+    "roleOption": {
+      "drep": "DReps",
+      "pool": "Stake pools",
+      "committee": "Committee members",
+      "stakeholder": "Stakeholders",
+      "keyholder": "Keyholders"
+    },
+    "roleWord": {
+      "drep": "DReps",
+      "pool": "stake pools",
+      "committee": "committee members",
+      "stakeholder": "stakeholders",
+      "keyholder": "keyholders"
+    },
+    "noRoles": "No role named",
+    "sourceBadge": {
+      "cip179": "CIP-179",
+      "voting-center": "1694.io Voting Center",
+      "govtool": "GovTool · off chain"
+    },
+    "order": {
+      "closing": "closing soonest",
+      "newest": "newest",
+      "answers": "most answers"
+    },
+    "count": "{count, plural, one {# survey} other {# surveys}} · ordered by {order}",
+    "countMore": "{count, plural, one {# survey} other {# surveys}} so far · ordered by {order}",
+    "results": "Surveys",
+    "columns": {
+      "survey": "Survey",
+      "questions": "Questions",
+      "status": "Status",
+      "answers": "Answers",
+      "linked": "Linked"
+    },
+    "untitled": "Untitled survey",
+    "questions": "{count, plural, one {# question} other {# questions}}: {types}",
+    "questionCount": "{count, plural, one {# question} other {# questions}}",
+    "type": {
+      "custom": "custom",
+      "singleChoice": "single choice",
+      "multiSelect": "multi-select",
+      "ranking": "ranking",
+      "numericRange": "numeric range",
+      "points": "points",
+      "rating": "rating"
+    },
+    "statusBadge": {
+      "open": "Open",
+      "closed": "Closed",
+      "sealed": "Sealed, waiting to open",
+      "cancelled": "Cancelled",
+      "invalid": "Not valid",
+      "unsupported": "Unsupported version {version}"
+    },
+    "closes": "Closes at the end of epoch {epoch}",
+    "closesWhen": "Closes at the end of epoch {epoch}, <when></when>",
+    "noEnd": "No closing epoch recorded",
+    "closedFinal": "Closed at the end of epoch {epoch} · final results",
+    "closedChecking": "Closed at the end of epoch {epoch} · results being checked",
+    "closedSealed": "Closed at the end of epoch {epoch} · answers open after the Drand round",
+    "cancelledLine": "Cancelled by its owner",
+    "invalidReason": {
+      "invalid_roles": "It names a role CIP-179 does not define",
+      "invalid_question": "A question's limits cannot be met",
+      "end_epoch_not_future": "It closes in an epoch that had already begun when it was recorded",
+      "owner_not_proven": "The transaction was not signed by the owner it names",
+      "malformed": "It cannot be read as CIP-179",
+      "unsupported_version": "It uses a CIP-179 version 1694.io does not read",
+      "unknown": "It breaks a CIP-179 rule"
+    },
+    "unsupportedLine": "1694.io reads CIP-179 version 5, so it is not counted",
+    "answersCounted": "{count, plural, one {# answer counted} other {# answers counted}}",
+    "answersSealed": "{count, plural, one {# sealed answer received} other {# sealed answers received}}",
+    "answersCancelled": "{count, plural, one {# answer received, none counted} other {# answers received, none counted}}",
+    "notCounted": "Not counted",
+    "public": "Public",
+    "sealed": "Sealed",
+    "sealedUntil": "Sealed until {date}",
+    "sealedOpened": "Sealed, now open",
+    "linkedCount": "{count, plural, =0 {Not linked} one {# action} other {# actions}}",
+    "loading": "Loading surveys…",
+    "nothingMatches": "No survey matches these filters",
+    "noMatchHelp": "Try a shorter search, or clear a filter.",
+    "clear": "Clear filters",
+    "empty": "No surveys yet",
+    "emptyHelp": "No CIP-179 survey has been recorded on this network yet.",
+    "unavailable": "Surveys cannot be read right now",
+    "failureHelp": "Nothing is wrong with the surveys themselves; the chain reader did not answer.",
+    "retry": "Try again",
+    "more": "Show more",
+    "loadingMore": "Loading more surveys…",
+    "moreFailed": "More surveys could not be loaded"
   }
 }

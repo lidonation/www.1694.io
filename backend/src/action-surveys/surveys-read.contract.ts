@@ -45,6 +45,12 @@ export const surveyListQuery = surveyPageQuery.extend({
     )
     .optional(),
   order: z.enum(['closing', 'newest', 'answers']).default('closing'),
+  /** Only the 1694.io Voting Center's surveys: the platform key as owner. */
+  source: z.literal('voting-center').optional(),
+  /** Only surveys at least one action validly links. */
+  linked: z.literal('true').optional(),
+  /** Only surveys owned by a key of a role verified in this browser. */
+  mine: z.literal('true').optional(),
 });
 export const surveyResponsesQuery = surveyPageQuery.extend({
   role: role.optional(),
