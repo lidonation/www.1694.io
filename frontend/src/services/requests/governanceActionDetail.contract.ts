@@ -13,6 +13,7 @@ export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
   status: z.enum(actionStatuses).exclude(['pending']),
   isMandate: z.boolean(),
   submissionEpoch: epoch,
+  expirationEpoch: epoch.optional(),
   submissionDate: date,
   updatedAt: date,
   epoch,

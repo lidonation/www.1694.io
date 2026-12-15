@@ -89,6 +89,83 @@ describe('governance action detail (#419)', () => {
         cy.get('main nav').filter(':visible').contains('a', 'On chain').click();
         cy.location('pathname').should('equal', list);
       });
+  for (const width of [375, 1280])
+    it(`${width}px: lists survey links, the selection and failed link reason`, () => {
+      cy.viewport(width, 1000);
+      const txn = 'a'.repeat(64);
+      const action = { tx_hash: 'ab'.repeat(32), index: 0 };
+      const base = {
+        tx_hash: txn,
+        spec_version: 5,
+        valid: true,
+        end_epoch: 673,
+        eligible_roles: [0],
+        submission_mode: 0,
+        question_count: 2,
+      };
+      cy.intercept(
+        {
+          method: 'GET',
+          pathname: '/surveys',
+          query: { action: fixture.record.id },
+        },
+        {
+          data: [
+            {
+              ...base,
+              title: 'First survey',
+              survey_index: 0,
+              linked_actions: [{ ...action, valid: true }],
+            },
+            {
+              ...base,
+              title: 'Second survey',
+              survey_index: 1,
+              linked_actions: [{ ...action, valid: true }],
+            },
+            {
+              ...base,
+              title: 'Failed survey',
+              survey_index: 2,
+              end_epoch: 672,
+              linked_actions: [
+                {
+                  ...action,
+                  valid: false,
+                  invalid_reason: 'end_epoch_mismatch',
+                },
+              ],
+            },
+          ],
+          next_cursor: null,
+        },
+      );
+      cy.intercept('GET', '**/voting-center/actions/*/survey', {
+        action: `${action.tx_hash}#${action.index}`,
+        drep: { txHash: txn, index: 1 },
+        stakeholder: null,
+        spo: null,
+        committee: null,
+      });
+      cy.visit(path);
+      cy.get('[data-action-surveys]').within(() => {
+        cy.contains('a', 'First survey').should(
+          'have.attr',
+          'href',
+          `/en/cardano-governance-surveys/${txn}/0`,
+        );
+        cy.contains('a', 'Second survey')
+          .closest('li')
+          .should('contain.text', 'Used by the Voting Center');
+        cy.contains('Failed survey').should(
+          'contain.text',
+          'its close (epoch 672) is not the action’s expiry (epoch 673)',
+        );
+      });
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+      );
+    });
   it('does not send anonymous visitors to vote even with the GovTool view preference', () => {
     cy.visit(path, {
       onBeforeLoad(win) {

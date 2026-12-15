@@ -5,6 +5,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
+import { ActionSurveys } from '@/components/surveys/ActionSurveys';
 import { VoteSplitBar } from '@/components/votes/VoteSplitBar';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
@@ -163,6 +164,15 @@ export function GovernanceActionDetail({
           {record.status === 'voting' && <VotingCenterCta record={record} />}
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />
+          <ActionSurveys
+            action={record.id}
+            voting={record.status === 'voting' && record.stale !== true}
+            expiry={
+              record.expirationEpoch ??
+              record.lifecycle.votingDeadline?.epoch ??
+              null
+            }
+          />
           <PublicSentiment id={record.id} />
           {whoVoted}
           {record.type === 'treasury-withdrawal' && (

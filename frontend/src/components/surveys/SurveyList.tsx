@@ -97,6 +97,7 @@ function useSurveyListUrl(observed: SurveyListState) {
 export function SurveyList({ state: observed, initial }: Props) {
   const t = useTranslations('surveyList');
   const builder = useTranslations('surveyBuilder');
+  const links = useTranslations('surveyLinks');
   const locale = useLocale();
   const { state, write, isPending } = useSurveyListUrl(observed);
   const key = writeSurveyListParams(observed).toString();
@@ -403,9 +404,14 @@ export function SurveyList({ state: observed, initial }: Props) {
         <p className="type-body text-text-secondary max-w-[80ch]">
           {t('lead')}
         </p>
-        <Button href="/cardano-governance-surveys/new">
-          {builder('create')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button href="/cardano-governance-surveys/link" variant="secondary">
+            {links('check')}
+          </Button>
+          <Button href="/cardano-governance-surveys/new">
+            {builder('create')}
+          </Button>
+        </div>
       </div>
       <div className="gap-space-3 flex min-w-0 flex-col">
         <form

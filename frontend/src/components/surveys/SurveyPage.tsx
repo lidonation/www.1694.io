@@ -18,6 +18,7 @@ import {
   canInterpretSurvey,
   type SurveyPageRead,
 } from '@/services/requests/surveyDetail';
+import { SurveyLinkedActions } from './SurveyLinkedActions';
 import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
 import { SurveyAnswerForm } from './SurveyAnswerForm';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
@@ -46,6 +47,7 @@ function AvailableSurvey({
   presentation,
 }: Extract<SurveyPageRead, { kind: 'ok' }>) {
   const t = useTranslations('surveyDetail');
+  const linkText = useTranslations('surveyLinks');
   const a = useTranslations('surveyDetail.answerForm');
   const format = useFormatter();
   const now = useNow();
@@ -206,6 +208,24 @@ function AvailableSurvey({
           <span aria-live="polite">{outcome && t(outcome)}</span>
         </Fact>
       </dl>
+      <SurveyLinkedActions
+        links={survey.linked_actions}
+        canAnswer={
+          state === 'unknown' || state === 'unsupported'
+            ? null
+            : open && interpretable
+        }
+      />
+      {interpretable && survey.valid && (
+        <div className="mb-6">
+          <Button
+            href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
+            variant="text"
+          >
+            {linkText('viewKit')}
+          </Button>
+        </div>
+      )}
       {open && (
         <div className="mb-6">
           {survey.source === 'voting-center' ? (
