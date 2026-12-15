@@ -91,6 +91,9 @@ it.each([
     await expect(service.requireSurvey(request(token))).resolves.toMatchObject(
       stakeholder,
     );
+    await expect(
+      service.requireFeeSettlement(request(token)),
+    ).resolves.toMatchObject(stakeholder);
     await expect(service.require(request(token))).rejects.toMatchObject({
       response: { code: 'wrong_governance_role' },
     });

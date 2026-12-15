@@ -16,11 +16,13 @@ export function VotingFeeChoice({
   fallback,
   disabled,
   walletRequirement,
+  creatorPays = false,
 }: {
   value: FeeSelection;
   onChange: (choice: FeeSelection) => void;
   fallback?: FeeFallback;
   disabled?: boolean;
+  creatorPays?: boolean;
   walletRequirement?: { reason: string; connect: React.ReactNode };
 }) {
   const t = useTranslations('votingFees');
@@ -45,40 +47,44 @@ export function VotingFeeChoice({
         {t('title')}
       </legend>
       <p role="status">{fallback ? t(fallback) : ''}</p>
-      <RadioGroup
-        aria-labelledby={title}
-        value={value.mode}
-        disabled={disabled}
-        onValueChange={(mode) => {
-          if (
-            mode === 'sponsored' ||
-            (mode === 'self-pay' && !walletRequirement)
-          )
-            onChange({ ...value, mode });
-        }}
-      >
-        <label className="flex items-center gap-2">
-          <Radio
-            className={`${control} rounded-full`}
-            value="sponsored"
-            disabled={!!fallback}
-          >
-            <RadioIndicator className="size-2 rounded-full bg-current" />
-          </Radio>
-          {t('sponsored')}
-        </label>
-        <label className="flex items-center gap-2">
-          <Radio
-            className={`${control} rounded-full`}
-            value="self-pay"
-            disabled={Boolean(walletRequirement)}
-            aria-describedby={walletRequirement ? walletReason : undefined}
-          >
-            <RadioIndicator className="size-2 rounded-full bg-current" />
-          </Radio>
-          {t('selfPay')}
-        </label>
-      </RadioGroup>
+      {creatorPays ? (
+        <p>{t('selfPay')}</p>
+      ) : (
+        <RadioGroup
+          aria-labelledby={title}
+          value={value.mode}
+          disabled={disabled}
+          onValueChange={(mode) => {
+            if (
+              mode === 'sponsored' ||
+              (mode === 'self-pay' && !walletRequirement)
+            )
+              onChange({ ...value, mode });
+          }}
+        >
+          <label className="flex items-center gap-2">
+            <Radio
+              className={`${control} rounded-full`}
+              value="sponsored"
+              disabled={!!fallback}
+            >
+              <RadioIndicator className="size-2 rounded-full bg-current" />
+            </Radio>
+            {t('sponsored')}
+          </label>
+          <label className="flex items-center gap-2">
+            <Radio
+              className={`${control} rounded-full`}
+              value="self-pay"
+              disabled={Boolean(walletRequirement)}
+              aria-describedby={walletRequirement ? walletReason : undefined}
+            >
+              <RadioIndicator className="size-2 rounded-full bg-current" />
+            </Radio>
+            {t('selfPay')}
+          </label>
+        </RadioGroup>
+      )}
       {walletRequirement && (
         <div className="space-y-2">
           <p id={walletReason}>{walletRequirement.reason}</p>

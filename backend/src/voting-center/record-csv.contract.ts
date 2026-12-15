@@ -3,7 +3,11 @@ import type { Choice } from './drep-queue.contract';
 export type ExportFile =
   | { kind: 'answers' }
   | { kind: 'votes'; drep: string }
-  | { kind: 'survey'; tx: string; index: number };
+  | {
+      kind: 'survey' | 'surveyResponses' | 'surveyTally';
+      tx: string;
+      index: number;
+    };
 
 // Only pass the verified anchor and moderation decision, never note content.
 export type ExportNote =

@@ -22,6 +22,7 @@ import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
 import { SurveyAnswerForm } from './SurveyAnswerForm';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 import { SurveyResults } from './SurveyResults';
+import { SurveyResponses } from './SurveyResponses';
 import { SurveyDefinition, SurveyQuestions } from './SurveyPanels';
 import {
   definitionReasons,
@@ -371,8 +372,10 @@ function AvailableSurvey({
                   {
                     value: 'responses',
                     label: t('responses'),
-                    disabled: true,
-                    content: null,
+                    content:
+                      tab === 'responses' ? (
+                        <SurveyResponses survey={survey} revealDate={reveals} />
+                      ) : null,
                   },
                 ]
               : []),

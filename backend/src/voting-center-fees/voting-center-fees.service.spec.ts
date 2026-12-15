@@ -17,7 +17,11 @@ const platformAddress = address(platform).to_bech32();
 const walletAddress = address(wallet).to_bech32();
 const txHash = 'ab'.repeat(32);
 const scope = {} as Request;
-const sessions = { require: vi.fn() };
+const requireSession = vi.fn();
+const sessions = {
+  require: requireSession,
+  requireFeeSettlement: requireSession,
+};
 const chain = {
   getLatestBlock: vi.fn().mockResolvedValue({ slot: 1200 }),
   getEpochParameters: vi.fn().mockResolvedValue({

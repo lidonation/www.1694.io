@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Signed-in creators can build, review and publish CIP-179 surveys with public or sealed answers and optional governance-action linking.
+
+
+## [v2.8.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.8.0) 2026-12-15
+
+### Added
+
 - Surveys page (`/cardano-governance-surveys`), listed third in the Proposals menu, the phone menu and the footer: every CIP-179 survey with its source, roles, questions, status and close, answers and linked actions; filters by status, who may answer, source, linked to an action and Created by me, a title search and three orders, all kept in the URL.
 
 - On open CIP-179 surveys, eligible signed-in roles can fill in and validate an answer draft, explicitly skip optional questions, and add an optional public rationale. Review and signing are not yet available.
