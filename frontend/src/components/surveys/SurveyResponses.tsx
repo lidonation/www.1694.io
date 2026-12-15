@@ -53,9 +53,11 @@ const rowKey = (
 export function SurveyResponses({
   survey,
   revealDate,
+  cancelled = false,
 }: {
   survey: Ref;
   revealDate?: Date | null;
+  cancelled?: boolean;
 }) {
   const t = useTranslations('surveyResponses');
   const details = useTranslations('surveyDetail');
@@ -71,6 +73,7 @@ export function SurveyResponses({
       'survey-response-records',
       survey.tx_hash,
       survey.survey_index,
+      cancelled,
       filters,
       after,
     ],
@@ -129,31 +132,34 @@ export function SurveyResponses({
     {
       key: 'status',
       header: t('status'),
-      cell: ({ status, reason_text }) => (
-        <div className="space-y-1">
-          <Badge
-            kind={
-              status === 'counted'
-                ? 'success'
-                : status === 'sealed'
-                  ? 'info'
-                  : status === 'replaced'
-                    ? 'neutral'
-                    : 'warning'
-            }
-          >
-            {status === 'sealed' && revealDate
-              ? t('sealedUntil', {
-                  date: fmt.dateTime(revealDate, {
-                    dateStyle: 'medium',
-                    timeZone: 'UTC',
-                  }),
-                })
-              : t(`statuses.${status}`)}
-          </Badge>
-          {reason_text && <p>{reason_text}</p>}
-        </div>
-      ),
+      cell: ({ status, reason_text }) =>
+        cancelled ? (
+          <Badge kind="warning">{t('surveyCancelled')}</Badge>
+        ) : (
+          <div className="space-y-1">
+            <Badge
+              kind={
+                status === 'counted'
+                  ? 'success'
+                  : status === 'sealed'
+                    ? 'info'
+                    : status === 'replaced'
+                      ? 'neutral'
+                      : 'warning'
+              }
+            >
+              {status === 'sealed' && revealDate
+                ? t('sealedUntil', {
+                    date: fmt.dateTime(revealDate, {
+                      dateStyle: 'medium',
+                      timeZone: 'UTC',
+                    }),
+                  })
+                : t(`statuses.${status}`)}
+            </Badge>
+            {reason_text && <p>{reason_text}</p>}
+          </div>
+        ),
     },
     {
       key: 'answer',

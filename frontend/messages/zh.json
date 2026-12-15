@@ -1,5 +1,6 @@
 {
   "surveyResponses": {
+    "surveyCancelled": "未计入统计：调查已取消",
     "title": "调查答复",
     "responsesCsv": "下载答复 CSV",
     "tallyCsv": "下载统计 CSV",
@@ -6047,6 +6048,36 @@
     "command": "运行此命令，然后粘贴它输出的签名和公钥。",
     "back": "返回",
     "cancel": "取消"
+  },
+  "surveyCancellation": {
+    "cancel": "取消调查",
+    "keep": "保留调查",
+    "title": "要取消这项调查吗？",
+    "effect": "取消后，{count, plural, other {这 # 条回答}}现在和以后都不计入统计，调查也无法重新开放。调查及其回答将保留在链上，并标记为已取消。",
+    "effectUnknown": "取消后，所有回答现在和以后都不计入统计，调查也无法重新开放。调查及其回答将保留在链上，并标记为已取消。",
+    "owner": "所有者密钥：<code>{key}</code>",
+    "payer": "网络费用由你通过自己的钱包支付。这笔交易不受资助。",
+    "chooseWallet": "请选择支付网络费用的钱包。",
+    "noWallet": "未找到浏览器钱包。请安装或启用钱包后继续。",
+    "connecting": "正在连接钱包…",
+    "walletFailed": "无法在此网络上连接钱包。",
+    "buildFailed": "无法准备取消操作。请检查付款钱包后重试。",
+    "closed": "只能在调查关闭前取消调查。",
+    "notOwner": "只有所有者的密钥才能取消这项调查。",
+    "alreadyCancelled": "所有者已取消这项调查。正在刷新状态…",
+    "preparing": "正在准备…",
+    "signing": "正在等待签名…",
+    "declined": "签名被拒绝。未发送取消操作。",
+    "signFailed": "无法签名或提交取消操作。",
+    "retry": "网络不可用。请重试。",
+    "rejected": "网络拒绝了取消操作。",
+    "expired": "取消操作在确认前已过期。",
+    "progress": "取消进度",
+    "submitted": "已提交取消操作，正在等待确认。",
+    "offline": "必须使用所有者的密钥签名后才能发送取消操作。",
+    "confirmed": "取消交易已确认",
+    "indexing": "调查尚未标记为已取消，正在等待网关记录取消结果。",
+    "checkAgain": "重新检查"
   },
   "surveyLinks": {
     "title": "将调查关联到治理行动",

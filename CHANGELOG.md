@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Signed-in creators can build, review and publish CIP-179 surveys with public or sealed answers and optional governance-action linking.
+- Survey owners can cancel before the survey closes. Cancelled surveys and their responses remain visible, but no responses count.
 
 
 ## [v2.8.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.8.0) 2026-12-15

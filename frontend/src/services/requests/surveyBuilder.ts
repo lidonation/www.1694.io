@@ -19,12 +19,8 @@ const review = size.extend({
   feeLovelace: lovelace.nullable(),
   externalBytes: epoch,
 });
-const build = z
+const transaction = z
   .object({
-    size,
-    owner,
-    endEpoch: epoch,
-    submitActionInEpoch: epoch.optional(),
     txHash: z.string().regex(/^[0-9a-f]{64}$/),
     unsignedTx: z.string().regex(/^(?:[0-9a-f]{2})+$/i),
     feeLovelace: lovelace,
@@ -36,8 +32,28 @@ const build = z
       z.object({ signing: z.literal('offline'), batchId: z.uuid() }),
     ]),
   );
+const build = transaction.and(
+  z.object({
+    size,
+    owner,
+    endEpoch: epoch,
+    submitActionInEpoch: epoch.optional(),
+  }),
+);
 export type SurveyMeasure = z.infer<typeof review>;
+export type SurveyTransaction = z.infer<typeof transaction>;
 export type SurveyBuild = z.infer<typeof build>;
+
+export async function cancelSurvey(
+  tx: string,
+  index: number,
+  payment: FeeChoice,
+) {
+  const { data } = await axios.post(`/surveys/${tx}/${index}/cancel/build`, {
+    payment,
+  });
+  return transaction.parse(data);
+}
 
 export async function measureSurvey(
   survey: SurveyDraft,

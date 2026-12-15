@@ -1,5 +1,6 @@
 {
   "surveyResponses": {
+    "surveyCancelled": "Nicht gezählt: Umfrage abgebrochen",
     "title": "Umfrageantworten",
     "responsesCsv": "Antworten als CSV herunterladen",
     "tallyCsv": "Auswertung als CSV herunterladen",
@@ -6047,6 +6048,36 @@
     "command": "Führen Sie diesen Befehl aus und fügen Sie dann die ausgegebene Signatur und den öffentlichen Schlüssel ein.",
     "back": "Zurück",
     "cancel": "Abbrechen"
+  },
+  "surveyCancellation": {
+    "cancel": "Umfrage abbrechen",
+    "keep": "Umfrage behalten",
+    "title": "Diese Umfrage abbrechen?",
+    "effect": "Nach dem Abbruch {count, plural, one {wird ihre # Antwort} other {werden ihre # Antworten}} weder jetzt noch später gezählt. Die Umfrage kann nicht wieder geöffnet werden. Sie und ihre Antworten bleiben auf der Blockchain und sind als abgebrochen gekennzeichnet.",
+    "effectUnknown": "Nach dem Abbruch werden keine Antworten mehr gezählt. Die Umfrage kann nicht wieder geöffnet werden. Sie und ihre Antworten bleiben auf der Blockchain und sind als abgebrochen gekennzeichnet.",
+    "owner": "Schlüssel des Eigentümers: <code>{key}</code>",
+    "payer": "Du zahlst die Netzwerkgebühr aus deiner Wallet. Diese Transaktion wird nicht gesponsert.",
+    "chooseWallet": "Wähle die Wallet, die die Netzwerkgebühr bezahlt.",
+    "noWallet": "Keine Browser-Wallet gefunden. Installiere oder aktiviere eine Wallet, um fortzufahren.",
+    "connecting": "Verbindung mit der Wallet wird hergestellt…",
+    "walletFailed": "Die Wallet konnte in diesem Netzwerk nicht verbunden werden.",
+    "buildFailed": "Der Abbruch konnte nicht vorbereitet werden. Prüfe deine Zahlungs-Wallet und versuche es erneut.",
+    "closed": "Eine Umfrage kann nur vor ihrer Schließung abgebrochen werden.",
+    "notOwner": "Nur der Schlüssel des Eigentümers kann diese Umfrage abbrechen.",
+    "alreadyCancelled": "Der Eigentümer hat diese Umfrage bereits abgebrochen. Der Status wird aktualisiert…",
+    "preparing": "Wird vorbereitet…",
+    "signing": "Warten auf die Signatur…",
+    "declined": "Signatur abgelehnt. Es wurde kein Abbruch gesendet.",
+    "signFailed": "Der Abbruch konnte nicht signiert oder gesendet werden.",
+    "retry": "Das Netzwerk ist nicht verfügbar. Versuche es erneut.",
+    "rejected": "Das Netzwerk hat den Abbruch abgelehnt.",
+    "expired": "Der Abbruch ist vor der Bestätigung abgelaufen.",
+    "progress": "Fortschritt des Abbruchs",
+    "submitted": "Abbruch gesendet. Warten auf Bestätigung.",
+    "offline": "Der Schlüssel des Eigentümers muss den Abbruch signieren, bevor er gesendet werden kann.",
+    "confirmed": "Abbruchtransaktion bestätigt",
+    "indexing": "Die Umfrage ist noch nicht als abgebrochen gekennzeichnet. Das Gateway muss den Abbruch noch erfassen.",
+    "checkAgain": "Erneut prüfen"
   },
   "surveyLinks": {
     "title": "Umfrage mit einer Governance-Aktion verknüpfen",

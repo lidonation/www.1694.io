@@ -1,5 +1,6 @@
 {
   "surveyResponses": {
+    "surveyCancelled": "Không được tính: khảo sát đã hủy",
     "title": "Phản hồi khảo sát",
     "responsesCsv": "Tải CSV phản hồi",
     "tallyCsv": "Tải CSV thống kê",
@@ -6047,6 +6048,36 @@
     "command": "Chạy lệnh này, sau đó dán chữ ký và khóa công khai mà nó in ra.",
     "back": "Quay lại",
     "cancel": "Hủy"
+  },
+  "surveyCancellation": {
+    "cancel": "Hủy khảo sát",
+    "keep": "Giữ khảo sát",
+    "title": "Bạn muốn hủy khảo sát này?",
+    "effect": "Sau khi hủy, {count, plural, other {# câu trả lời này}} sẽ không được tính, dù bây giờ hay sau này, và không thể mở lại khảo sát. Khảo sát cùng các câu trả lời vẫn lưu trên chuỗi và được đánh dấu là đã hủy.",
+    "effectUnknown": "Sau khi hủy, không câu trả lời nào được tính, dù bây giờ hay sau này, và không thể mở lại khảo sát. Khảo sát cùng các câu trả lời vẫn lưu trên chuỗi và được đánh dấu là đã hủy.",
+    "owner": "Khóa của chủ sở hữu: <code>{key}</code>",
+    "payer": "Bạn trả phí mạng từ ví của mình. Giao dịch này không được tài trợ.",
+    "chooseWallet": "Chọn ví sẽ trả phí mạng.",
+    "noWallet": "Không tìm thấy ví trình duyệt. Hãy cài đặt hoặc bật ví để tiếp tục.",
+    "connecting": "Đang kết nối với ví của bạn…",
+    "walletFailed": "Không thể kết nối ví trên mạng này.",
+    "buildFailed": "Không thể chuẩn bị giao dịch hủy. Hãy kiểm tra ví thanh toán rồi thử lại.",
+    "closed": "Chỉ có thể hủy khảo sát trước khi khảo sát đóng.",
+    "notOwner": "Chỉ khóa của chủ sở hữu mới có thể hủy khảo sát này.",
+    "alreadyCancelled": "Chủ sở hữu đã hủy khảo sát này. Đang cập nhật trạng thái…",
+    "preparing": "Đang chuẩn bị…",
+    "signing": "Đang chờ chữ ký…",
+    "declined": "Đã từ chối ký. Chưa gửi giao dịch hủy.",
+    "signFailed": "Không thể ký hoặc gửi giao dịch hủy.",
+    "retry": "Không thể kết nối mạng. Hãy thử lại.",
+    "rejected": "Mạng đã từ chối giao dịch hủy.",
+    "expired": "Giao dịch hủy hết hạn trước khi được xác nhận.",
+    "progress": "Tiến độ hủy khảo sát",
+    "submitted": "Đã gửi giao dịch hủy. Đang chờ xác nhận.",
+    "offline": "Phải ký giao dịch hủy bằng khóa của chủ sở hữu trước khi gửi.",
+    "confirmed": "Đã xác nhận giao dịch hủy",
+    "indexing": "Khảo sát chưa được đánh dấu là đã hủy. Đang chờ cổng dữ liệu ghi nhận.",
+    "checkAgain": "Kiểm tra lại"
   },
   "surveyLinks": {
     "title": "Liên kết khảo sát với hành động quản trị",

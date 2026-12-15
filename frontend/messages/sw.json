@@ -1,5 +1,6 @@
 {
   "surveyResponses": {
+    "surveyCancelled": "Halijahesabiwa: utafiti umeghairiwa",
     "title": "Majibu ya utafiti",
     "responsesCsv": "Pakua CSV ya majibu",
     "tallyCsv": "Pakua CSV ya majumuisho",
@@ -6047,6 +6048,36 @@
     "command": "Endesha amri hii, kisha bandika saini na ufunguo wa umma inaochapisha.",
     "back": "Rudi",
     "cancel": "Ghairi"
+  },
+  "surveyCancellation": {
+    "cancel": "Ghairi utafiti",
+    "keep": "Weka utafiti",
+    "title": "Ungependa kughairi utafiti huu?",
+    "effect": "Utafiti ukighairiwa, hakuna litakalohesabiwa kati ya {count, plural, one {jibu #} other {majibu #}}, sasa au baadaye, na utafiti hauwezi kufunguliwa tena. Utafiti na majibu yake hubaki kwenye mnyororo yakiwa yamewekewa alama ya kughairiwa.",
+    "effectUnknown": "Utafiti ukighairiwa, hakuna jibu litakalohesabiwa, sasa au baadaye, na utafiti hauwezi kufunguliwa tena. Utafiti na majibu yake hubaki kwenye mnyororo yakiwa yamewekewa alama ya kughairiwa.",
+    "owner": "Ufunguo wa mmiliki: <code>{key}</code>",
+    "payer": "Utalipa ada ya mtandao kutoka kwenye pochi yako. Muamala huu haufadhiliwi.",
+    "chooseWallet": "Chagua pochi itakayolipa ada ya mtandao.",
+    "noWallet": "Hakuna pochi iliyopatikana kwenye kivinjari. Sakinisha au washa pochi ili kuendelea.",
+    "connecting": "Inaunganisha pochi yako…",
+    "walletFailed": "Imeshindwa kuunganisha pochi kwenye mtandao huu.",
+    "buildFailed": "Imeshindwa kuandaa ombi la kughairi. Kagua pochi yako ya malipo na ujaribu tena.",
+    "closed": "Utafiti unaweza kughairiwa kabla tu ya kufungwa.",
+    "notOwner": "Ufunguo wa mmiliki pekee ndio unaweza kughairi utafiti huu.",
+    "alreadyCancelled": "Mmiliki tayari ameghairi utafiti huu. Inasasisha hali yake…",
+    "preparing": "Inaandaa…",
+    "signing": "Inasubiri saini…",
+    "declined": "Usainishaji umekataliwa. Ombi la kughairi halikutumwa.",
+    "signFailed": "Ombi la kughairi halikuweza kusainiwa au kutumwa.",
+    "retry": "Mtandao haupatikani. Jaribu tena.",
+    "rejected": "Mtandao umekataa ombi la kughairi.",
+    "expired": "Ombi la kughairi liliisha muda kabla ya kuthibitishwa.",
+    "progress": "Maendeleo ya kughairi",
+    "submitted": "Ombi la kughairi limetumwa. Linasubiri uthibitisho.",
+    "offline": "Lazima ombi la kughairi lisainiwe kwa ufunguo wa mmiliki kabla ya kutumwa.",
+    "confirmed": "Muamala wa kughairi umethibitishwa",
+    "indexing": "Utafiti bado haujawekewa alama ya kughairiwa. Inasubiri lango lirekodi kughairiwa.",
+    "checkAgain": "Kagua tena"
   },
   "surveyLinks": {
     "title": "Unganisha utafiti na hatua ya utawala",
