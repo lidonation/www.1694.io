@@ -83,18 +83,14 @@ export function challengeFile(
 }
 
 export function offlineCommand(
-  challenge: Pick<SigningChallenge, 'networkId' | 'stakeAddress'>,
+  challenge: Pick<SigningChallenge, 'networkId' | 'stakeAddress' | 'dataHex'>,
   keyFile: 'stake.skey' | 'drep.skey' | 'payment.skey' = 'stake.skey',
 ): string {
   // CIP-30 mode is the CIP-8 structure wallets return; sign-in verifies the same shape.
-  const network = challenge.networkId === 1 ? '' : ' --testnet-magic';
+  const network = challenge.networkId === 1 ? '' : ' --testnet';
   // The reader pastes this into a shell: keep only bech32 characters from the server's address.
   const address = challenge.stakeAddress.replace(/[^0-9a-z_]/g, '');
-  return [
-    'cardano-signer sign --cip30 --json \\',
-    '  --data-file challenge.txt \\',
-    `  --secret-key ${keyFile} \\`,
-    `  --address ${address}${network} \\`,
-    '  --out-file signature.json',
-  ].join('\n');
+  if (!/^(?:[0-9a-f]{2})+$/i.test(challenge.dataHex))
+    throw new Error('invalid_challenge');
+  return `cardano-signer sign --cip30 --json --data-hex ${challenge.dataHex} --secret-key ${keyFile} --address ${address}${network}`;
 }

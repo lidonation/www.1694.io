@@ -65,9 +65,9 @@ test('bounds JSON parsing and accepts only a COSE response, never a reusable log
   ])
     expect(() => parseSignerJSON(invalid)).toThrow();
   expect(signerCommand(challenge)).toContain('--data-hex "abcd"');
-  expect(signerCommand(challenge)).toContain('--testnet-magic');
+  expect(signerCommand(challenge)).toContain('--testnet');
   expect(signerCommand({ ...challenge, networkId: 1 })).not.toContain(
-    '--testnet-magic',
+    '--testnet',
   );
   expect(signerCommand(challenge)).not.toContain('--data-file');
 });
@@ -115,9 +115,26 @@ test.each([false, true])(
       AuthMethod.CARDANO_SIGNER,
       expect.objectContaining({ challenge, signatureJSON: json, rememberMe }),
     );
-    expect(document.querySelector('input[type="file"]')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Choose signature file' }),
+    ).toBeVisible();
   },
 );
+test('a signature JSON file uses the same sign-in endpoint as pasted JSON', async () => {
+  mount();
+  await getData();
+  mocks.connect.mockResolvedValue({ success: true });
+  const file = new File([json], 'signature.json', { type: 'application/json' });
+  fireEvent.change(document.querySelector('input[type="file"]')!, {
+    target: { files: [file] },
+  });
+  await waitFor(() =>
+    expect(mocks.connect).toHaveBeenCalledWith(
+      AuthMethod.CARDANO_SIGNER,
+      expect.objectContaining({ challenge, signatureJSON: json }),
+    ),
+  );
+});
 test('copy failure is visible and JSON errors stay recoverable without a server login', async () => {
   mount();
   await getData();

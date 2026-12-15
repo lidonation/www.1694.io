@@ -160,26 +160,26 @@ test.each([
         name: 'My wallet cannot sign with the stake key',
       }),
     );
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'No transaction is needed',
-    );
+    expect(
+      screen.getByText(
+        'Sign with the stake key offline. No transaction is needed.',
+      ),
+    ).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Download the challenge' }),
     ).toBeVisible();
-    fireEvent.change(screen.getByLabelText('Upload the signature JSON'), {
-      target: {
-        files: [
-          {
-            size: 100,
-            text: async () =>
-              JSON.stringify({
-                COSE_Sign1_hex: signature.signature,
-                COSE_Key_hex: signature.key,
-              }),
-          },
-        ],
+    fireEvent.input(
+      screen.getByRole('textbox', { name: 'Paste signature JSON' }),
+      {
+        target: {
+          value: JSON.stringify({
+            COSE_Sign1_hex: signature.signature,
+            COSE_Key_hex: signature.key,
+          }),
+        },
       },
-    });
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Verify signature' }));
     await screen.findByText(outcome);
     expect(wallet.signData).not.toHaveBeenCalled();
     expect(JSON.parse(String(fetcher.mock.calls[1][1].body))).toMatchObject({
@@ -230,7 +230,7 @@ test('an unreadable offline signature file says so and posts nothing', async () 
       name: 'My wallet cannot sign with the stake key',
     }),
   );
-  fireEvent.change(screen.getByLabelText('Upload the signature JSON'), {
+  fireEvent.change(document.querySelector('input[type=file]')!, {
     target: { files: [{ size: 10, text: async () => 'not json' }] },
   });
   await screen.findByText(

@@ -1,10 +1,12 @@
 'use client';
 
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useNow, useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { Field } from '@/components/ui/Field';
+import { parseRawSignerJSON } from '@/auth/cardanoSigner';
+import { SignerCommand } from '@/components/signing/SignerCommand';
+import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
 import { Link } from '@/components/ui/Link';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
@@ -17,7 +19,6 @@ import type {
   SigningTransaction,
 } from './roleSigning.types';
 
-const hex = /^[a-f0-9]+$/i;
 const nearExpiryMs = 30 * 60 * 1000;
 // A cardano-cli witness envelope is a few hundred bytes; anything larger is not one.
 const maxWitnessBytes = 4096;
@@ -58,6 +59,18 @@ function PaymentStep({
   );
 }
 
+// Only offer a shell command for the hash shown on this transaction card.
+function matchesSignerCommand(tx: SigningTransaction) {
+  return (
+    /^[0-9a-f]{64}$/i.test(tx.txHash) &&
+    ['cold.skey', 'cc-hot.skey', 'drep.skey'].some(
+      (key) =>
+        tx.commands.sign ===
+        `cardano-signer sign --data-hex ${tx.txHash} --secret-key ${key} --json`,
+    )
+  );
+}
+
 // Re-checked at action time: the rendered expiry state can be up to a tick stale.
 function isExpired(tx: SigningTransaction) {
   const expiresAt = Date.parse(tx.expiresAt);
@@ -84,45 +97,21 @@ function ProofForm({
 }) {
   const t = useTranslations('votingCenter.roleSigning');
   const fileId = useId();
-  const [signature, setSignature] = useState('');
-  const [publicKey, setPublicKey] = useState('');
   const [file, setFile] = useState<File>();
-  const sig = signature.trim();
-  const key = publicKey.trim();
-  const valid =
-    sig.length === 128 && key.length === 64 && hex.test(sig) && hex.test(key);
-  function paste(event: FormEvent) {
-    event.preventDefault();
-    if (!disabled && valid)
-      void verify(async () => ({
-        method: 'cardano-signer',
-        signature: sig,
-        publicKey: key,
-      }));
-  }
+  const offlineText = useTranslations('signedMessage');
   return (
     <>
-      <form className="flex flex-col items-start gap-3" onSubmit={paste}>
-        <Field
-          label={t('signature')}
-          disabled={disabled}
-          value={signature}
-          onChange={(event) => setSignature(event.target.value)}
-          autoComplete="off"
-          spellCheck={false}
-        />
-        <Field
-          label={t('publicKey')}
-          disabled={disabled}
-          value={publicKey}
-          onChange={(event) => setPublicKey(event.target.value)}
-          autoComplete="off"
-          spellCheck={false}
-        />
-        <Button type="submit" variant="secondary" disabled={disabled || !valid}>
-          {t('verify')}
-        </Button>
-      </form>
+      <SignerJSONInput
+        busy={disabled}
+        submitLabel={t('verify')}
+        onSubmit={(json) => {
+          const proof = parseRawSignerJSON(json);
+          void verify(async () => ({ method: 'cardano-signer', ...proof }));
+        }}
+      />
+      <p className="type-caption text-text-secondary">
+        {offlineText('offlineSaveJSON')}
+      </p>
       <details className="flex flex-col gap-3">
         <summary className="type-label cursor-pointer">
           {t('otherMethods')}
@@ -325,7 +314,14 @@ function SigningBatchView({
             <Command label={s('hashCommand')} value={tx.commands.txid} />
             {state === 'awaiting_signature' && !expired && !sent ? (
               <>
-                <Command label={s('signCommand')} value={tx.commands.sign} />
+                <div className="grid min-w-0 gap-1">
+                  <span className="type-label">{s('signCommand')}</span>
+                  {matchesSignerCommand(tx) ? (
+                    <SignerCommand command={tx.commands.sign} />
+                  ) : (
+                    <p className="text-status-danger">{s('refused')}</p>
+                  )}
+                </div>
                 <ProofForm
                   tx={tx}
                   disabled={Boolean(busy)}
