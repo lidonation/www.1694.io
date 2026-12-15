@@ -21,6 +21,7 @@ import type {
   FeedbackReceipt,
 } from './community-feedback.contract';
 import { FeedbackGitLab } from './feedback-gitlab';
+import { FeedbackContactService } from './feedback-contact.service';
 
 const unavailable = () =>
   new ServiceUnavailableException('Feedback temporarily unavailable');
@@ -42,6 +43,7 @@ export class CommunityFeedbackService {
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly config: ConfigService,
+    private readonly contacts: FeedbackContactService,
   ) {}
 
   private gitlab() {
@@ -189,6 +191,7 @@ export class CommunityFeedbackService {
         );
         if (rows.length) {
           await this.quota(m, `writes:${gitlab.project}`, 3600, 30);
+          await this.contacts.attach(m, gitlab.project, id, input.followUp);
           return true;
         }
         const [row]: ReceiptRow[] = await m.query(
@@ -200,7 +203,10 @@ export class CommunityFeedbackService {
         return false;
       });
       if (!reserved) return await this.reconcile(gitlab, id);
-      const created = await gitlab.create(input).catch((): null => null);
+      const { kind, title, details } = input;
+      const created = await gitlab
+        .create({ receiptId: id, kind, title, details })
+        .catch((): null => null);
       if (created === 'rejected') {
         await this.db.query(
           `UPDATE community_feedback_receipt SET state = 'retryable' WHERE project = $1 AND id = $2 AND state = 'checking'`,
