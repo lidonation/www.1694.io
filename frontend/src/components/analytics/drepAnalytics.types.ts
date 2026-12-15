@@ -45,7 +45,7 @@ export const drepAnalyticsResponse = z.object({
   ),
   activeDReps: series(count),
   registeredDReps: series(count),
-  delegatingAddresses: series(count),
+  delegatingAddresses: series(count).extend({ reason: z.string().nullish() }),
   turnout: series(
     z.object({
       actionId: z.string().min(1),

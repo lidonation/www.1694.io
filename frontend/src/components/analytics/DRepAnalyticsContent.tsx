@@ -81,6 +81,15 @@ export function useDRepAnalyticsContent(
       : undefined;
   const turnout = latestTurnout?.percentage;
   const noRecentActions = latestTurnout?.actionCount === 0;
+  const previous =
+    noRecentActions && turnout == null
+      ? turnoutSeries?.rollingAverage.findLast(
+          (point) =>
+            point.epoch < last &&
+            point.actionCount > 0 &&
+            point.percentage !== null,
+        )
+      : undefined;
   const turnoutPoints = turnoutSeries?.points ?? [];
   const periodTurnout =
     turnoutSeries?.status === 'complete' &&
@@ -122,6 +131,7 @@ export function useDRepAnalyticsContent(
       | 'definitionsHref'
     >,
     Chart = ChartCard,
+    disabledMessage?: string,
   ) => ({
     id: '',
     title: props.title,
@@ -136,37 +146,46 @@ export function useDRepAnalyticsContent(
       view: 'chart' | 'table';
       period: AnalyticsPeriod;
       lastUpdatedEpoch?: number;
-    }) => (
-      <>
-        <Chart
-          {...props}
-          period={selection}
-          view={view}
-          source={series?.source ?? '—'}
-          onRecordFrom={firstEpoch(series)}
-          recordStartKnown={typeof series?.onRecordFromEpoch === 'number'}
-          updatedEpoch={series?.latestEpoch ?? null}
-          definitionsHref="#analytics-definitions"
-          onRetry={onRetry}
-          status={series?.status === 'unavailable' ? 'error' : 'ready'}
-          stale={
-            (typeof series?.latestEpoch === 'number' &&
-              series.latestEpoch < selection.to) ||
-            (lastUpdatedEpoch !== undefined && lastUpdatedEpoch < selection.to)
-          }
-        />
-        {series?.status === 'partial' ? (
-          <p className="type-caption text-text-secondary mt-2">
-            {t('partial')}
+    }) =>
+      disabledMessage ? (
+        <div className="p-space-5 rounded-lg border">
+          <h3 className="type-title-sm text-text-primary">{props.title}</h3>
+          <p className="type-body-small text-text-secondary mt-2">
+            {disabledMessage}
           </p>
-        ) : null}
-        {series && series.onRecordFromEpoch === null ? (
-          <p className="type-caption text-text-secondary mt-2">
-            {t('unknownCoverage')}
-          </p>
-        ) : null}
-      </>
-    ),
+        </div>
+      ) : (
+        <>
+          <Chart
+            {...props}
+            period={selection}
+            view={view}
+            source={series?.source ?? '—'}
+            onRecordFrom={firstEpoch(series)}
+            recordStartKnown={typeof series?.onRecordFromEpoch === 'number'}
+            updatedEpoch={series?.latestEpoch ?? null}
+            definitionsHref="#analytics-definitions"
+            onRetry={onRetry}
+            status={series?.status === 'unavailable' ? 'error' : 'ready'}
+            stale={
+              (typeof series?.latestEpoch === 'number' &&
+                series.latestEpoch < selection.to) ||
+              (lastUpdatedEpoch !== undefined &&
+                lastUpdatedEpoch < selection.to)
+            }
+          />
+          {series?.status === 'partial' ? (
+            <p className="type-caption text-text-secondary mt-2">
+              {t('partial')}
+            </p>
+          ) : null}
+          {series && series.onRecordFromEpoch === null ? (
+            <p className="type-caption text-text-secondary mt-2">
+              {t('unknownCoverage')}
+            </p>
+          ) : null}
+        </>
+      ),
   });
   const powerRows = rows(response?.votingPower.points, (point) => ({
     delegated: lovelaceToAda(point.delegatedToDReps),
@@ -331,6 +350,10 @@ export function useDRepAnalyticsContent(
           },
         },
         DelegatingAddressesChart,
+        response?.delegatingAddresses.status === 'unavailable' &&
+          response.delegatingAddresses.reason === 'delegation_count_disabled'
+          ? t('addressDisabled')
+          : undefined,
       ),
       id: 'drep-addresses',
     },
@@ -444,10 +467,12 @@ export function useDRepAnalyticsContent(
       },
       {
         label: directory('turnout'),
-        value: percent(turnout),
-        detail: noRecentActions
-          ? t('turnoutRecentEmpty')
-          : directory('turnoutNote', { epochs: 6 }),
+        value: percent(turnout ?? previous?.percentage),
+        detail: previous
+          ? t('turnoutPrevious', { epoch: String(previous.epoch) })
+          : noRecentActions
+            ? t('turnoutRecentEmpty')
+            : directory('turnoutNote', { epochs: 6 }),
       },
     ],
     charts: cards,

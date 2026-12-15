@@ -3808,6 +3808,8 @@
       "turnoutActionCount": "{count, plural, =0 {Hakuna hatua za utawala zilizofungwa} one {Hatua moja ya utawala ilifungwa} other {Hatua # za utawala zilifungwa}} katika kipindi hiki.",
       "turnoutPeriodAverage": "Wastani wa ushiriki wa DRep katika kipindi kilichochaguliwa: {value}.",
       "turnoutPeriodUnavailable": "Wastani wa ushiriki wa DRep katika kipindi kilichochaguliwa haupatikani.",
+      "addressDisabled": "Historia ya anwani haijawashwa kwenye mtandao huu.",
+      "turnoutPrevious": "Wastani wa mwisho wa epoch sita: epoch {epoch}. Hakuna hatua zilizofungwa katika kipindi cha sasa.",
       "turnoutRecentEmpty": "Hakuna hatua za utawala zilizofungwa katika epoch 6 zilizopita.",
       "turnoutRecentUnavailable": "Wastani wa epoch 6 zilizopita haupatikani.",
       "turnoutRecentAverage": "Katika epoch {epoch}, wastani wa epoch 6 zilizopita ulikuwa {value}.",

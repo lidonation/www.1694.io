@@ -3808,6 +3808,8 @@
       "turnoutActionCount": "この期間に{count, plural, =0 {ガバナンスアクションは終了しませんでした} one {1件のガバナンスアクションが終了しました} other {#件のガバナンスアクションが終了しました}}。",
       "turnoutPeriodAverage": "選択した期間のDRep投票参加率の平均：{value}。",
       "turnoutPeriodUnavailable": "選択した期間のDRep投票参加率の平均は取得できません。",
+      "addressDisabled": "このネットワークではアドレス履歴が有効になっていません。",
+      "turnoutPrevious": "前回の6エポック平均はエポック{epoch}時点の値です。現在の期間に終了したアクションはありません。",
       "turnoutRecentEmpty": "直近6エポックに終了したガバナンスアクションはありません。",
       "turnoutRecentUnavailable": "直近6エポックの平均は取得できません。",
       "turnoutRecentAverage": "エポック{epoch}時点の直近6エポックの平均は{value}でした。",

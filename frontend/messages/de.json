@@ -3808,6 +3808,8 @@
       "turnoutActionCount": "{count, plural, =0 {Keine Governance-Aktion wurde} one {Eine Governance-Aktion wurde} other {# Governance-Aktionen wurden}} in diesem Zeitraum abgeschlossen.",
       "turnoutPeriodAverage": "Durchschnittliche DRep-Beteiligung im ausgewählten Zeitraum: {value}.",
       "turnoutPeriodUnavailable": "Die durchschnittliche DRep-Beteiligung im ausgewählten Zeitraum ist nicht verfügbar.",
+      "addressDisabled": "Der Adressverlauf ist in diesem Netzwerk nicht aktiviert.",
+      "turnoutPrevious": "Letzter Durchschnitt über sechs Epochen: Epoche {epoch}. Im aktuellen Zeitraum endeten keine Aktionen.",
       "turnoutRecentEmpty": "In den letzten 6 Epochen wurde keine Governance-Aktion abgeschlossen.",
       "turnoutRecentUnavailable": "Der Durchschnitt der letzten 6 Epochen ist nicht verfügbar.",
       "turnoutRecentAverage": "In Epoche {epoch} betrug der Durchschnitt der letzten 6 Epochen {value}.",
