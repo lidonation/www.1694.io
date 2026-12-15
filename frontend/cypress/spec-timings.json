@@ -87,5 +87,7 @@
   "Entities/editDetails.cy.ts": 12,
   "Entities/localization.cy.ts": 6,
   "Entities/ties.cy.ts": 21,
-  "Surveys/list.cy.ts": 40
+  "Surveys/list.cy.ts": 40,
+  "Surveys/states.cy.ts": 11,
+  "_surveys_states_source": "Measured 15 December 2026 in completed Cypress spec results, GitLab pipeline 43012 job 291954: Duration 11 seconds (2 failing tests, including retries). MR !1204 pipeline 43013 was canceled before a Chrome run; !1202 predates this spec. This is measured runtime, not passing-test evidence."
 }
