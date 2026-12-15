@@ -20,7 +20,7 @@ type Props = {
 /** One read per request; "Created by me" needs the browser's cookies, so it reads there. */
 const readFirstPage = cache(async (query: string) => {
   const state = parseSurveyListParams(new URLSearchParams(query));
-  if (state.mine) return undefined;
+  if (state.mine || state.source === 'govtool') return undefined;
   // As the action list: a slow chain reader leaves the read to the browser.
   const read = await getSurveys(state, { timeoutMs: 5_000 });
   return read.kind === 'ok' ? read.data : undefined;

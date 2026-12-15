@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { readSurvey, surveyReference } from './surveyDetail';
+import { readSurvey, surveyDetail, surveyReference } from './surveyDetail';
 
 const hash = 'a'.repeat(64);
 const fixture = {
@@ -119,4 +119,26 @@ test('unsupported versions never request presentation', async () => {
     survey: { raw_payload: { payload_cbor: 'deadbeef' } },
   });
   expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+// Keep the runtime contract aligned with the gateway's bounded reveal states.
+test.each([
+  'waiting',
+  'opening',
+  'opened',
+  'drand_unavailable',
+  'unsupported_chain',
+  null,
+  undefined,
+])('accepts supported reveal status %s', (reveal_status) => {
+  expect(
+    surveyDetail.safeParse({ ...fixture.data, reveal_status }).success,
+  ).toBe(true);
+});
+
+test('rejects unknown reveal statuses rather than widening the gateway contract', () => {
+  expect(
+    surveyDetail.safeParse({ ...fixture.data, reveal_status: 'unknown' })
+      .success,
+  ).toBe(false);
 });

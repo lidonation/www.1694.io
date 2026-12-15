@@ -19,6 +19,7 @@ export type PinnedRowInput = {
   drep_id: string;
   amount: string;
   retired?: boolean;
+  registered?: boolean;
   active?: boolean;
   voted_actions?: number;
   delegating_addresses?: number;
@@ -33,14 +34,15 @@ function pinnedRow(input: PinnedRowInput) {
         bech32.fromWords(bech32.decode(input.drep_id).words),
       ).toString('hex');
   const retired = input.retired ?? false;
+  const registered = input.registered ?? (!option && !retired);
   return {
     drep_id: input.drep_id,
     hex,
     has_script: hex.startsWith('23'),
     amount: input.amount,
     retired,
-    registered: !retired,
-    active: input.active ?? !retired,
+    registered,
+    active: input.active ?? registered,
     voted_actions: input.voted_actions ?? 0,
     delegating_addresses: input.delegating_addresses ?? 0,
     metadata: input.metadata ?? null,
@@ -135,7 +137,12 @@ export function pinnedDirectoryGateway(
         .filter(
           (row) =>
             (!params.status || row.active === (params.status === 'active')) &&
-            (params.credential !== 'script' || row.has_script),
+            (params.credential !== 'script' || row.has_script) &&
+            (!params.registration ||
+              (!isVotingOption(row.drep_id) &&
+                (row.registered ||
+                  (params.registration === 'registered_or_retired' &&
+                    row.retired)))),
         )
         .sort((a, b) => {
           const left = BigInt(a.amount);

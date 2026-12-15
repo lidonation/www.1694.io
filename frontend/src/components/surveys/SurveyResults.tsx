@@ -13,6 +13,7 @@ import {
   type TallyRole,
 } from '@/services/requests/getSurveyTally';
 import { SurveyQuestionResult } from './SurveyQuestionResult';
+import { SurveyCsvLinks } from './SurveyResponses';
 import type { ResultDefinition } from './surveyResultFigures';
 
 export type SurveyResultsDetail = {
@@ -238,6 +239,7 @@ function ResultsRead({
 
   return (
     <div className="min-w-0 space-y-4">
+      {data && <SurveyCsvLinks survey={survey} tally={requested} />}
       {!sealed && (data || count !== 'credential') && (
         <RadioGroup
           label={t('count')}

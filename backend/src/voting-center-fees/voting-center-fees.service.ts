@@ -386,7 +386,7 @@ export class VotingCenterFeesService {
   }
 
   async submit(request: Request, form: FeeSubmission) {
-    const identity = await this.sessions.require(request);
+    const identity = await this.sessions.requireFeeSettlement(request);
     return this.send(identity, form.txHash, form.walletCbor);
   }
 
@@ -473,7 +473,7 @@ export class VotingCenterFeesService {
   }
 
   async status(request: Request, txHash: string) {
-    const identity = await this.sessions.require(request);
+    const identity = await this.sessions.requireFeeSettlement(request);
     const row = await this.store.find(identity, txHash);
     if (
       row.state === 'pending' ||

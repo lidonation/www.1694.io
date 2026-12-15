@@ -32,7 +32,7 @@ function safeMethodLink(value: string) {
   }
 }
 
-function QuestionRule({ question }: { question: SurveyQuestion }) {
+export function QuestionRule({ question }: { question: SurveyQuestion }) {
   const t = useTranslations('surveyDetail');
   const spec = question.spec ?? {};
   const exact = (value: unknown) =>
@@ -183,11 +183,25 @@ function SurveyOptions({
   );
 }
 
+export function surveyQuestionText(
+  survey: Pick<Survey, 'content_anchor'>,
+  presentation: SurveyPresentation,
+  question: SurveyQuestion,
+) {
+  if (!survey.content_anchor)
+    return { prompt: question.prompt, options: question.options };
+  const external =
+    presentation.status === 'verified'
+      ? presentation.document.questions[question.question_index]
+      : undefined;
+  return { prompt: external?.prompt, options: external?.options };
+}
+
 export function SurveyQuestions({
   survey,
   presentation,
 }: {
-  survey: Survey;
+  survey: Pick<Survey, 'questions' | 'content_anchor'>;
   presentation: SurveyPresentation;
 }) {
   const t = useTranslations('surveyDetail');
@@ -196,16 +210,11 @@ export function SurveyQuestions({
       {survey.questions.map((question) => {
         const number = question.question_index + 1;
         const numbered = t('questionNumber', { number });
-        const external =
-          presentation.status === 'verified'
-            ? presentation.document.questions[question.question_index]
-            : undefined;
-        const prompt = survey.content_anchor
-          ? external?.prompt
-          : question.prompt;
-        const options = survey.content_anchor
-          ? external?.options
-          : question.options;
+        const { prompt, options } = surveyQuestionText(
+          survey,
+          presentation,
+          question,
+        );
         return (
           <li
             key={question.question_index}

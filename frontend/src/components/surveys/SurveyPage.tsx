@@ -13,12 +13,20 @@ import { Tabs } from '@/components/ui/Tabs';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { useCopyOutcome } from '@/hooks/useCopyOutcome';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { governanceKeyHash } from '@/lib/cardano/governanceKeyHash';
+import { SurveyCancellation } from './SurveyCancellation';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import {
   canInterpretSurvey,
   type SurveyPageRead,
 } from '@/services/requests/surveyDetail';
+import { SurveyLinkedActions } from './SurveyLinkedActions';
+import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
+import { SurveyAnswerForm } from './SurveyAnswerForm';
+import { SurveyAnswerReview } from './SurveyAnswerReview';
+import type { SurveyAnswerDraft } from './surveyAnswerDraft';
 import { SurveyResults } from './SurveyResults';
+import { SurveyResponses } from './SurveyResponses';
 import { SurveyDefinition, SurveyQuestions } from './SurveyPanels';
 import {
   definitionReasons,
@@ -42,6 +50,8 @@ function AvailableSurvey({
   presentation,
 }: Extract<SurveyPageRead, { kind: 'ok' }>) {
   const t = useTranslations('surveyDetail');
+  const cancelText = useTranslations('surveyCancellation');
+  const linkText = useTranslations('surveyLinks');
   const format = useFormatter();
   const now = useNow();
   const relativeTime = format.relativeTime;
@@ -52,13 +62,36 @@ function AvailableSurvey({
   const interpretable = canInterpretSurvey(survey);
   const [tab, setTab] = useState(interpretable ? 'questions' : 'definition');
   const questionHeading = useRef<HTMLHeadingElement>(null);
+  const reviewTrigger = useRef<HTMLElement | null>(null);
+  const [formKey, setFormKey] = useState<string>();
+  const [review, setReview] = useState<SurveyAnswerDraft>();
   const role = session.data?.role;
-  const surveyRole = role === 'delegator' ? 'stakeholder' : role;
-  const eligible =
-    surveyRole && survey.eligible_roles?.includes(roles.indexOf(surveyRole));
+  const surveyRole = roles.find((item) => item === role);
+  const scriptDRep = useScriptDRep(session.data);
   const requiredCustom = survey.questions.some(
     (question) => question.required && question.type_tag === 0,
   );
+  const eligible =
+    surveyRole &&
+    survey.eligible_roles?.includes(roles.indexOf(surveyRole)) &&
+    !(surveyRole === 'drep' && scriptDRep);
+  const identity = session.data;
+  const identityKey =
+    identity && JSON.stringify([identity.role, identity.credential]);
+  const answerable =
+    open &&
+    interpretable &&
+    survey.source === 'cip179' &&
+    !requiredCustom &&
+    (survey.submission_mode === 0 || survey.submission_mode === 1);
+  const editing = Boolean(
+    answerable && eligible && identity?.credential && formKey === identityKey,
+  );
+  // Leaving the editor unmounts its answers. Discard the matching review too.
+  if (formKey && !editing) {
+    setFormKey(undefined);
+    setReview(undefined);
+  }
   const external =
     presentation.status === 'verified' ? presentation.document : undefined;
   const title = survey.content_anchor
@@ -89,6 +122,11 @@ function AvailableSurvey({
   );
   const ending = survey.end_epoch ?? t('unknown');
   const cancel = survey.cancellation;
+  const ownerKey = survey.owner?.kind === 0 ? survey.owner.hash : undefined;
+  const ownsSurvey =
+    session.data && ownerKey && governanceKeyHash(session.data) === ownerKey;
+  const pastEnd = survey.end_epoch !== null && epoch > survey.end_epoch;
+  const canCancel = open && survey.end_epoch !== null && !pastEnd;
   // Preview starts at slot zero; on mainnet the slot duration changed at Shelley.
   const cancelDate =
     cancel &&
@@ -107,6 +145,24 @@ function AvailableSurvey({
           code: (chunks) => <code>{chunks}</code>,
         })
       : t('cancelled');
+  let cancellationAction: ReactNode;
+  if (interpretable && state !== 'cancelled' && (canCancel || pastEnd)) {
+    if (ownsSurvey && session.data && ownerKey) {
+      cancellationAction = (
+        <SurveyCancellation
+          key={`${ref}:${session.data.role}:${session.data.credential}`}
+          survey={survey}
+          ownerKey={ownerKey}
+          identity={session.data}
+          mayCancel={canCancel}
+        />
+      );
+    } else if (pastEnd || session.data) {
+      cancellationAction = (
+        <p className="mb-4">{cancelText(pastEnd ? 'closed' : 'notOwner')}</p>
+      );
+    }
+  }
   return (
     <>
       <h1 className="type-title-xl mt-space-8 wrap-anywhere">
@@ -178,6 +234,25 @@ function AvailableSurvey({
           <span aria-live="polite">{outcome && t(outcome)}</span>
         </Fact>
       </dl>
+      {cancellationAction}
+      <SurveyLinkedActions
+        links={survey.linked_actions}
+        canAnswer={
+          state === 'unknown' || state === 'unsupported'
+            ? null
+            : open && interpretable
+        }
+      />
+      {interpretable && survey.valid && (
+        <div className="mb-6">
+          <Button
+            href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
+            variant="text"
+          >
+            {linkText('viewKit')}
+          </Button>
+        </div>
+      )}
       {open && (
         <div className="mb-6">
           {survey.source === 'voting-center' ? (
@@ -190,25 +265,21 @@ function AvailableSurvey({
             )
           ) : requiredCustom ? (
             <p>{t('requiredCustom')}</p>
-          ) : eligible ? (
-            <Button
-              onClick={() => {
+          ) : !answerable ? null : session.isPending || session.isError ? (
+            <p>{t(session.isPending ? 'checkingRole' : 'roleUnavailable')}</p>
+          ) : (
+            <SurveyAnswerAccess
+              tags={survey.eligible_roles}
+              session={identity}
+              scriptDRep={scriptDRep}
+              onAnswer={() => {
+                if (!identityKey) return;
+                setReview(undefined);
+                setFormKey(identityKey);
                 setTab('questions');
                 requestAnimationFrame(() => questionHeading.current?.focus());
               }}
-            >
-              {t('answer')}
-            </Button>
-          ) : (
-            <p>
-              {session.isPending
-                ? t('checkingRole')
-                : session.isError
-                  ? t('roleUnavailable')
-                  : role
-                    ? t('notEligible')
-                    : t('signIn')}
-            </p>
+            />
           )}
         </div>
       )}
@@ -257,6 +328,7 @@ function AvailableSurvey({
               ? [
                   {
                     value: 'questions',
+                    keepMounted: editing,
                     label: t('questions'),
                     content: (
                       <>
@@ -267,10 +339,39 @@ function AvailableSurvey({
                         >
                           {t('questions')}
                         </h2>
-                        <SurveyQuestions
-                          survey={survey}
-                          presentation={presentation}
-                        />
+                        {editing && identity ? (
+                          <>
+                            <SurveyAnswerForm
+                              key={formKey}
+                              survey={survey}
+                              presentation={presentation}
+                              identity={identity}
+                              onReview={(draft) => {
+                                const focused = document.activeElement;
+                                reviewTrigger.current =
+                                  focused instanceof HTMLElement &&
+                                  focused !== document.body
+                                    ? focused
+                                    : null;
+                                setReview(draft);
+                              }}
+                            />
+                            <SurveyAnswerReview
+                              survey={survey}
+                              presentation={presentation}
+                              draft={review}
+                              finalFocus={() =>
+                                reviewTrigger.current ?? questionHeading.current
+                              }
+                              onEdit={() => setReview(undefined)}
+                            />
+                          </>
+                        ) : (
+                          <SurveyQuestions
+                            survey={survey}
+                            presentation={presentation}
+                          />
+                        )}
                       </>
                     ),
                   },
@@ -304,8 +405,15 @@ function AvailableSurvey({
                   {
                     value: 'responses',
                     label: t('responses'),
-                    disabled: true,
-                    content: null,
+                    content:
+                      tab === 'responses' ? (
+                        <SurveyResponses
+                          key={`${ref}:${state === 'cancelled'}`}
+                          survey={survey}
+                          revealDate={reveals}
+                          cancelled={state === 'cancelled'}
+                        />
+                      ) : null,
                   },
                 ]
               : []),

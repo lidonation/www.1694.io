@@ -140,6 +140,9 @@ export class GroupDetailService {
       identity,
       fundingRoles: group.fundingRoles,
       relationships: group.relationships,
+      reportedFigures: group.reportedFigures.filter(
+        ({ mark }) => mark === 'reported',
+      ),
       correction: {
         corrected:
           requestedCycle !== undefined &&

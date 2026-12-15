@@ -1,26 +1,83 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getSurveyTally } from '@/services/requests/getSurveyTally';
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import {
+  checkVotingFees,
+  signVotingFees,
+} from '@/lib/cardano/votingCenterFees';
+import { getSurveyResponses } from '@/services/requests/getSurveyResponses';
+import { CONFIGURED_NETWORK_ID } from '@/constants/urls';
 import { NextIntlClientProvider } from 'next-intl';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { SurveyPage } from './SurveyPage';
 import { surveyDetail } from '@/services/requests/surveyDetail';
 import messages from '../../../messages/en.json';
 import { definitionReasons } from './surveyPresentation';
+import { rewardAddressFromKeyHash } from '@/lib/cardano/address';
+import { cancelSurvey } from '@/services/requests/surveyBuilder';
+
+const refresh = vi.hoisted(() => vi.fn());
+const session = vi.hoisted(() => ({
+  credential: 'fixture-key',
+  read: vi.fn<() => { data?: { role: string; credential?: string } }>(() => ({
+    data: {
+      role: 'stakeholder',
+      credential: session.credential,
+      expiresAt: '2027-01-01',
+    },
+  })),
+}));
+vi.mock('@/services/requests/surveyBuilder', () => ({ cancelSurvey: vi.fn() }));
+vi.mock('@/constants/urls', async (original) => ({
+  ...(await original<typeof import('@/constants/urls')>()),
+  CONFIGURED_NETWORK_ID: 1,
+}));
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ refresh }),
 }));
 
-vi.mock('@/components/votingCenter/useVotingCenter', () => ({
-  useGovernanceSession: () => ({ data: { role: 'stakeholder' } }),
+vi.mock('@/components/votingCenter/useVotingCenter', async (original) => ({
+  ...(await original<
+    typeof import('@/components/votingCenter/useVotingCenter')
+  >()),
+  useGovernanceSession: session.read,
+}));
+vi.mock('@/auth/governanceSession', async (original) => ({
+  ...(await original<typeof import('@/auth/governanceSession')>()),
+  getVerifiedRoles: vi.fn(async () => []),
 }));
 
 vi.mock('@/services/requests/getSurveyTally', async (original) => ({
   ...(await original<typeof import('@/services/requests/getSurveyTally')>()),
   getSurveyTally: vi.fn(),
 }));
+
+vi.mock('@/lib/cardano/votingCenterFees', async (original) => ({
+  ...(await original<typeof import('@/lib/cardano/votingCenterFees')>()),
+  checkVotingFees: vi.fn(),
+  signVotingFees: vi.fn(),
+}));
+vi.mock('@/services/requests/getSurveyResponses', async (original) => ({
+  ...(await original<
+    typeof import('@/services/requests/getSurveyResponses')
+  >()),
+  getSurveyResponses: vi.fn(),
+}));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  session.read.mockReset();
+});
 
 const hash = 'a'.repeat(64);
 const fixture = {
@@ -35,7 +92,7 @@ const fixture = {
   submission_mode: 0,
   content_anchor: null,
   cancellation: null,
-  owner: { kind: 0, hash: 'b'.repeat(56) },
+  owner: { kind: 0 as const, hash: 'b'.repeat(56) },
   source: 'cip179',
   linked_actions: [],
   title: 'Survey fixture',
@@ -55,6 +112,7 @@ const fixture = {
 function show(
   overrides = {},
   presentation: 'unavailable' | 'mismatch' | 'verified' = 'unavailable',
+  epoch = 613,
 ) {
   const survey = surveyDetail.parse({ ...fixture, ...overrides });
   return render(
@@ -64,7 +122,7 @@ function show(
           result={{
             kind: 'ok',
             survey,
-            epoch: 613,
+            epoch,
             presentation:
               presentation === 'verified'
                 ? {
@@ -86,6 +144,191 @@ function show(
     </NextIntlClientProvider>,
   );
 }
+
+test.each([
+  ['owner', fixture.owner.hash, 614, true, undefined],
+  [
+    'closed',
+    fixture.owner.hash,
+    615,
+    false,
+    'A survey can be cancelled only before it closes.',
+  ],
+  [
+    'another key',
+    'c'.repeat(56),
+    613,
+    false,
+    'Only the owner’s key can cancel this survey.',
+  ],
+  ['signed out', undefined, 613, false, undefined],
+] as const)(
+  'shows cancellation availability for %s',
+  (_, key, epoch, allowed, reason) => {
+    session.read.mockReturnValueOnce({
+      data: key
+        ? {
+            role: 'stakeholder',
+            credential: rewardAddressFromKeyHash(1, key).bech32,
+          }
+        : undefined,
+    });
+    show({}, 'unavailable', epoch);
+    expect(
+      Boolean(screen.queryByRole('button', { name: 'Cancel survey' })),
+    ).toBe(allowed);
+    if (reason) expect(screen.getByText(reason)).toBeVisible();
+  },
+);
+
+test('names the count, key, and payer; keeping the survey makes no request', () => {
+  session.read.mockReturnValueOnce({
+    data: {
+      role: 'stakeholder',
+      credential: rewardAddressFromKeyHash(1, fixture.owner.hash).bech32,
+    },
+  });
+  show({ answers_received: 1234 });
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel survey' }));
+  expect(
+    screen.getByRole('dialog', { name: 'Cancel this survey?' }),
+  ).toBeVisible();
+  expect(
+    screen.getByText(/none of its 1,234 answers are counted/),
+  ).toBeVisible();
+  expect(screen.getByText(/not sponsored/)).toBeVisible();
+  expect(screen.getByText(/Owner key:/)).toHaveTextContent(fixture.owner.hash);
+  fireEvent.click(screen.getByRole('button', { name: 'Keep the survey' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(cancelSurvey).not.toHaveBeenCalled();
+});
+
+const cancelHash = 'd'.repeat(64);
+const walletDraft = {
+  signing: 'wallet',
+  txHash: cancelHash,
+  unsignedTx: 'aa',
+  feeLovelace: '190000',
+  mode: 'self-pay',
+} as const;
+
+async function confirmWithWallet() {
+  session.read.mockReturnValue({
+    data: {
+      role: 'stakeholder',
+      credential: rewardAddressFromKeyHash(1, fixture.owner.hash).bech32,
+    },
+  });
+  const wallet = {
+    getNetworkId: async () => CONFIGURED_NETWORK_ID,
+    getUtxos: async () => ['funding-cbor'],
+    getChangeAddress: async () => 'change-address',
+  };
+  vi.stubGlobal('cardano', {
+    fixture: { name: 'Test wallet', enable: async () => wallet },
+  });
+  show({ answers_received: 2 });
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel survey' }));
+  const dialog = within(screen.getByRole('dialog'));
+  fireEvent.click(dialog.getByRole('button', { name: 'Test wallet' }));
+  const confirm = dialog.getByRole('button', { name: 'Cancel survey' });
+  await waitFor(() => expect(confirm).toBeEnabled());
+  expect(cancelSurvey).not.toHaveBeenCalled();
+  fireEvent.click(confirm);
+  return wallet;
+}
+
+test('submits self-pay once and waits for the gateway after chain confirmation', async () => {
+  vi.mocked(cancelSurvey).mockResolvedValueOnce(walletDraft);
+  vi.mocked(signVotingFees).mockResolvedValueOnce({
+    status: 'pending',
+    hash: cancelHash,
+  });
+  vi.mocked(checkVotingFees).mockResolvedValueOnce({
+    txHash: cancelHash,
+    state: 'confirmed',
+  });
+  const wallet = await confirmWithWallet();
+  expect(
+    await screen.findByText('Cancellation transaction confirmed'),
+  ).toBeVisible();
+  expect(cancelSurvey).toHaveBeenCalledExactlyOnceWith(hash, 0, {
+    mode: 'self-pay',
+    wallet: { changeAddress: 'change-address', utxos: ['funding-cbor'] },
+  });
+  expect(signVotingFees).toHaveBeenCalledExactlyOnceWith(wallet, walletDraft);
+  expect(refresh).toHaveBeenCalled();
+  expect(
+    screen.queryByText('Cancelled', { exact: true }),
+  ).not.toBeInTheDocument();
+});
+
+test('does not request a signature after leaving during preparation', async () => {
+  const draft = Promise.withResolvers<typeof walletDraft>();
+  vi.mocked(cancelSurvey).mockReturnValueOnce(draft.promise);
+  await confirmWithWallet();
+  await waitFor(() => expect(cancelSurvey).toHaveBeenCalledOnce());
+  cleanup();
+  draft.resolve(walletDraft);
+  await draft.promise;
+  expect(signVotingFees).not.toHaveBeenCalled();
+});
+
+test('allows a new fee wallet after abandoning a failed attempt', async () => {
+  vi.mocked(cancelSurvey).mockRejectedValueOnce(new Error('funding'));
+  await confirmWithWallet();
+  await screen.findByText(/Could not prepare the cancellation/);
+  fireEvent.click(screen.getByRole('button', { name: 'Keep the survey' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel survey' }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByRole('button', { name: 'Test wallet' })).toBeVisible();
+  expect(dialog.getByRole('button', { name: 'Cancel survey' })).toBeDisabled();
+});
+
+test('handles a survey closing during review without requesting a signature', async () => {
+  vi.mocked(cancelSurvey).mockRejectedValueOnce({
+    response: { data: { code: 'survey_closed' } },
+  });
+  await confirmWithWallet();
+  expect(
+    await screen.findByText('A survey can be cancelled only before it closes.'),
+  ).toBeVisible();
+  expect(signVotingFees).not.toHaveBeenCalled();
+});
+
+test('gateway cancellation keeps the response visible without counting it', async () => {
+  vi.mocked(getSurveyResponses).mockResolvedValueOnce({
+    data: [
+      {
+        tx_hash: hash,
+        response_index: 0,
+        tx_index: 0,
+        slot: 1,
+        epoch: 613,
+        status: 'counted',
+        reason_text: null,
+        role: 3,
+        credential: fixture.owner,
+        rationale: null,
+        answers: null,
+      },
+    ],
+    unreadable: [],
+    next_cursor: null,
+    reasons: [],
+  });
+  show({ cancellation: { tx_hash: cancelHash, slot: 100 }, status: 'open' });
+  expect(screen.getByText(/Cancelled by its owner on/)).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Cancel survey' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('tab', { name: 'Responses' }));
+  expect(
+    await within(
+      await screen.findByRole('table', { name: 'Survey responses' }),
+    ).findByText('Not counted: survey cancelled'),
+  ).toBeVisible();
+});
 
 test('shows numbered read-only questions and does not interpret survey text as markup or links', () => {
   show();
@@ -272,4 +515,106 @@ test('loads the tally only on Results and uses verified presentation labels', as
     screen.getByRole('heading', { name: 'Verified prompt' }),
   ).toBeVisible();
   expect(read).toHaveBeenCalledTimes(1);
+});
+
+test('does not resurrect a review after switching credentials and back', () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByText('Your answers are ready for review')).toBeVisible();
+  session.credential = 'other-key';
+  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
+  session.credential = 'fixture-key';
+  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
+  expect(screen.queryByText('Your answers are ready for review')).toBeNull();
+});
+
+test('opens the form for an eligible session and preserves answers across review and tabs', () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  const radio = screen.getByRole('radio', { name: 'First' });
+  fireEvent.click(radio);
+  expect(radio).toBeChecked();
+  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
+  expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByText('Your answers are ready for review')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit answers' }));
+  expect(screen.getByRole('radio', { name: 'First' })).toBeChecked();
+});
+
+test('reviews public answer labels, skipped questions, identity and rationale without sending', () => {
+  show({
+    questions: [
+      fixture.questions[0],
+      {
+        ...fixture.questions[0],
+        question_index: 1,
+        prompt: 'Optional question',
+        required: false,
+      },
+    ],
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getAllByRole('radio', { name: 'First' })[0]);
+  fireEvent.click(screen.getByRole('checkbox', { name: /skip/i }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Add a rationale' }));
+  fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
+    target: { value: 'My public rationale' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const review = within(
+    screen.getByRole('dialog', { name: 'Your answers are ready for review' }),
+  );
+  expect(review.getByText('First')).toBeVisible();
+  expect(
+    review.getByRole('heading', { name: '2. Optional question' }),
+  ).toBeVisible();
+  expect(review.getByText('Skipped')).toBeVisible();
+  expect(review.getByText('fixture-key')).toBeVisible();
+  expect(review.getByText('My public rationale')).toBeVisible();
+  expect(review.getByText(/recorded on Cardano for good/)).toBeVisible();
+  expect(review.getByText(/Nothing has been sent/)).toBeVisible();
+  expect(
+    review.queryByRole('button', { name: /sign and submit/i }),
+  ).not.toBeInTheDocument();
+});
+
+test('does not promise secrecy for an already public beacon', () => {
+  show({
+    submission_mode: 1,
+    status: 'sealed',
+    drand_chain_hash:
+      '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971',
+    drand_round: 1,
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const review = within(screen.getByRole('dialog'));
+  expect(review.getByText(/cannot be verified/)).toBeVisible();
+  expect(review.queryByText(/locked until/)).not.toBeInTheDocument();
+});
+
+test('reviews the sealed reveal time and round without exposing a rationale field', () => {
+  show({
+    submission_mode: 1,
+    status: 'sealed',
+    drand_chain_hash:
+      '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971',
+    drand_round: 129985012,
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  expect(
+    screen.queryByRole('checkbox', { name: 'Add a rationale' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  const review = within(screen.getByRole('dialog'));
+  expect(review.getByText(/Drand round 129,985,012/)).toBeVisible();
+  expect(
+    review.queryByText(/recorded on Cardano for good/),
+  ).not.toBeInTheDocument();
 });

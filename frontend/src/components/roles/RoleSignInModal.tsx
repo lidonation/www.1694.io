@@ -14,7 +14,10 @@ import {
   type OfflineGovernanceChallenge,
 } from '@/auth/governanceSession';
 import { OfflineSigning } from '@/components/signing/OfflineSigning';
-import { accountDestinations as routes } from '@/components/layout/header.types';
+import {
+  accountDestinations as routes,
+  headerDestinations,
+} from '@/components/layout/header.types';
 import { useSetGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -158,7 +161,8 @@ function RoleSignInModal({
     endRoleSignIn();
     if (
       !isSurveyRole(session.role) &&
-      !pathname.startsWith(routes.votingCenter)
+      !pathname.startsWith(routes.votingCenter) &&
+      !pathname.startsWith(`${headerDestinations.surveys}/`)
     )
       router.push(routes.votingCenter);
   };

@@ -8,8 +8,7 @@ export const surveyStatuses = [
 ] as const;
 /** CIP-179 roles: DRep, stake pool, committee member, stakeholder, keyholder. */
 export const surveyRoles = [0, 1, 2, 3, 4] as const;
-/** GovTool budget polls join with #679; until then only the Voting Center. */
-export const surveySources = ['voting-center'] as const;
+export const surveySources = ['voting-center', 'govtool'] as const;
 export const surveyOrders = ['closing', 'newest', 'answers'] as const;
 /** The gateway searches at most 256 UTF-8 bytes of title. */
 export const SURVEY_SEARCH_MAX_BYTES = 256;

@@ -12,6 +12,7 @@ import { MetadataFetcher } from '../drep/metadata-fetcher';
 import { ActionSurveysService } from './action-surveys.service';
 import { GatewaySurveys } from './gateway-surveys';
 import { SurveysReadController } from './surveys-read.controller';
+import { SurveyRecordsController } from './survey-records.controller';
 import { SurveysReadService } from './surveys-read.service';
 
 const tx = 'a'.repeat(64);
@@ -71,7 +72,7 @@ beforeEach(async () => {
   getEpoch.mockResolvedValue({ epoch: 5, start_time: 1000, end_time: 2000 });
   query.mockResolvedValue([]);
   const module = await Test.createTestingModule({
-    controllers: [SurveysReadController],
+    controllers: [SurveysReadController, SurveyRecordsController],
     providers: [
       GatewaySurveys,
       SurveysReadService,
@@ -94,6 +95,56 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.useRealTimers();
   await app?.close();
+});
+
+test('serves redacted response records and a downloadable CSV from public HTTP routes', async () => {
+  const row = {
+    tx_hash: tx,
+    slot: 480,
+    tx_index: 0,
+    epoch: 5,
+    response_index: 0,
+    counted: false,
+    role: 3,
+    credential: { kind: 0, hash: other },
+    is_latest: false,
+    phase: 'provisional',
+    exclusion_reason: 'unsupported_version',
+    answers: [{ question: 0, tag: 1, option: 1 }],
+  };
+  readGatewayGovernance.mockImplementation((route) => {
+    if (route.endsWith('/responses')) return envelope([row]);
+    if (route.endsWith('/tally'))
+      return envelope({
+        phase: 'provisional',
+        answers_received: 1,
+        answers_counted: 0,
+        replaced: 0,
+        exclusion_counts: { unsupported_version: 1 },
+        roles: [],
+      });
+    return envelope(definition);
+  });
+  const response = await api().get(`${url}/response-records`).expect(200);
+  expect(response.body).toMatchObject({
+    data: [],
+    unreadable: [{ reason_text: 'Unsupported version' }],
+    reasons: [{ reason: 'unsupported_version', count: 1 }],
+  });
+  expect(response.text).not.toContain(other);
+  const csv = await api()
+    .get(`${url}/responses.csv`)
+    .expect(200)
+    .expect('Content-Type', /^text\/csv/)
+    .expect('Content-Disposition', /responses-\d{4}-\d{2}-\d{2}\.csv/);
+  expect(csv.text).toContain('unsupported_version,Unsupported version');
+  expect(csv.text).not.toContain(other);
+  expect(csv.text.trim().split('\r\n')).toHaveLength(2);
+  await api()
+    .get(`${url}/tally.csv`)
+    .expect(200)
+    .expect('Content-Disposition', /tally-\d{4}-\d{2}-\d{2}\.csv/);
+  await api().get(`${url}/tally.csv?count=unknown`).expect(400);
 });
 
 test('passes all list filters and repeated owners in one page', async () => {
@@ -634,6 +685,20 @@ test('Created by me sends every verified role key, and reads nothing without one
   ).toMatchObject({ data: [], next_cursor: null });
   expect(readGatewayGovernance).not.toHaveBeenCalled();
   await api().get('/surveys?mine=false').expect(400);
+});
+
+test('action-filtered surveys retain the gateway link failure reason', async () => {
+  const link = {
+    tx_hash: tx,
+    index: 0,
+    valid: false,
+    invalid_reason: 'end_epoch_mismatch',
+  };
+  readGatewayGovernance.mockResolvedValue(
+    envelope([{ ...definition, linked_actions: [link] }]),
+  );
+  const response = await api().get(`/surveys?action=${tx}`).expect(200);
+  expect(response.body).toMatchObject({ data: [{ linked_actions: [link] }] });
 });
 
 test('linked to an action reads every page and keeps only validly linked surveys', async () => {

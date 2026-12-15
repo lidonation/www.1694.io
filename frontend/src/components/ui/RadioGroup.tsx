@@ -22,6 +22,7 @@ export function RadioGroup({
   onValueChange,
   name,
   disabled,
+  horizontal,
 }: RadioGroupProps) {
   const id = useId();
   return (
@@ -39,7 +40,7 @@ export function RadioGroup({
         }}
         name={name}
         required={required}
-        className="flex flex-col"
+        className={horizontal ? 'flex flex-wrap gap-x-4' : 'flex flex-col'}
       >
         {options.map((option) => (
           <div key={option.value} className="flex flex-col">

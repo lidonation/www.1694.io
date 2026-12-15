@@ -10,6 +10,7 @@ import { readFile } from "node:fs/promises";
 import { once } from "node:events";
 import { decisionFixtureResponse } from "../frontend/scripts/decision-fixture.mjs";
 import { proposalFrameFixtureResponse } from "../frontend/scripts/proposal-frame-fixture.mjs";
+import { surveyStatesFixtureResponse } from "../frontend/scripts/survey-states-fixture.mjs";
 
 // Mirrors PAGE_SIZE in backend/src/cip-history/history.controller.ts.
 export const ARCHIVE_PAGE_SIZE = 20;
@@ -185,6 +186,12 @@ export async function startArchiveFixture(origin) {
       } catch {
         response.writeHead(400).end();
       }
+      return;
+    }
+    const survey = request.method === "GET" && surveyStatesFixtureResponse(path.pathname);
+    if (survey) {
+      response.writeHead(survey.status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      response.end(JSON.stringify(survey.body));
       return;
     }
     const decision = request.method === "GET" && decisionFixtureResponse(path.pathname);

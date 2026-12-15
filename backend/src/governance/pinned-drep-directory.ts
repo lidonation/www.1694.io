@@ -292,6 +292,7 @@ function validateRows(rows: Row[]) {
 export type PinnedPageQuery = {
   page: number;
   limit: number;
+  registration: 'registered' | 'registered_or_retired';
   status?: 'active' | 'inactive';
   credential?: 'script';
   sort?: 'live_stake';
@@ -335,6 +336,12 @@ const savedPages = new WeakMap<
   BlockfrostService,
   Map<string, { value: DirectoryPage; expiresAt: number }>
 >();
+class RegistrationMismatch extends Error {}
+
+const registrationBackoff = new WeakMap<
+  BlockfrostService,
+  Partial<Record<PinnedPageQuery['registration'], number>>
+>();
 const pageBackoff = new WeakMap<
   BlockfrostService,
   { until: number; canFallback: boolean }
@@ -351,6 +358,7 @@ export async function getPinnedDRepPage(
     network,
     query.page,
     query.limit,
+    query.registration,
     query.status,
     query.credential,
     query.sort,
@@ -371,6 +379,9 @@ export async function getPinnedDRepPage(
     pages.delete(key);
     throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
   };
+  const blockedUntil = registrationBackoff.get(gateway)?.[query.registration];
+  if (blockedUntil && Date.now() < blockedUntil)
+    throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);
   const backoff = pageBackoff.get(gateway);
   if (backoff && Date.now() < backoff.until) {
     if (backoff.canFallback) return getLastGood();
@@ -395,6 +406,14 @@ export async function getPinnedDRepPage(
     for (const [index, row] of value.data.entries()) {
       const prior = value.data[index - 1];
       const ordered = !prior || directoryPairOrdered(prior, row, query);
+      if (
+        isVotingOption(row.drep_id) ||
+        !(
+          row.registered ||
+          (query.registration === 'registered_or_retired' && row.retired)
+        )
+      )
+        throw new RegistrationMismatch('Unexpected directory registration');
       if (
         (query.status && row.active !== (query.status === 'active')) ||
         (query.credential === 'script' && !row.has_script) ||
@@ -427,7 +446,15 @@ export async function getPinnedDRepPage(
       (error instanceof GatewayGovernanceUnavailable &&
         (error.status === null || error.status >= 500)) ||
       (error instanceof Error && error.name === 'TimeoutError');
-    pageBackoff.set(gateway, { until: Date.now() + retryMs, canFallback });
+    const until = Date.now() + retryMs;
+    if (error instanceof RegistrationMismatch) {
+      registrationBackoff.set(gateway, {
+        ...registrationBackoff.get(gateway),
+        [query.registration]: until,
+      });
+    } else {
+      pageBackoff.set(gateway, { until, canFallback });
+    }
     if (canFallback) return getLastGood();
     pages.delete(key);
     throw new ServiceUnavailableException(DIRECTORY_UNAVAILABLE);

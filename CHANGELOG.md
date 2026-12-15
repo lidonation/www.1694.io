@@ -7,11 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- Discover off-chain GovTool budget polls in Surveys and open their proposal page to answer.
+
+- Signed-in creators can build, review and publish CIP-179 surveys with public or sealed answers and optional governance-action linking.
+- Survey owners can cancel before the survey closes. Cancelled surveys and their responses remain visible, but no responses count.
+
+### Fixed
+
+- Survey detail validation keeps the bounded reveal-state contract without a duplicate key, and browser CI serves the same detail, hash-mismatch and unavailable fixtures as the focused survey runner.
+
+- Browser CI shard contracts include the measured survey recovery-spec runtime and report shard loads without masking failures with an invalid assertion message.
+
 ## [v2.8.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.8.0) 2026-12-15
 
 ### Added
 
 - Surveys page (`/cardano-governance-surveys`), listed third in the Proposals menu, the phone menu and the footer: every CIP-179 survey with its source, roles, questions, status and close, answers and linked actions; filters by status, who may answer, source, linked to an action and Created by me, a title search and three orders, all kept in the URL.
+
+- On open CIP-179 surveys, eligible signed-in roles can fill in and validate an answer draft, explicitly skip optional questions, and add an optional public rationale. Review and signing are not yet available.
 
 ### Fixed
 

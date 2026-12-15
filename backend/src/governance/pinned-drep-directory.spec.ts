@@ -225,7 +225,10 @@ describe('pinned gateway directory', () => {
       ],
     });
     expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
-      ['drep-directory', { page: 4, limit: 1, status: 'active' }],
+      [
+        'drep-directory',
+        { page: 4, limit: 1, registration: 'registered', status: 'active' },
+      ],
     ]);
     expect(query.mock.calls).toContainEqual([
       expect.stringContaining('FROM signature s'),
@@ -257,6 +260,7 @@ describe('pinned gateway directory', () => {
     expect(read.mock.calls[0]?.[1]).toEqual({
       page: 1,
       limit: 1,
+      registration: 'registered',
       status: 'inactive',
       credential: 'script',
     });
@@ -277,6 +281,49 @@ describe('pinned gateway directory', () => {
       );
       expect(read).toHaveBeenCalledTimes(1);
       expect(find).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    [
+      'retired by default',
+      { ...row, active: false, registered: false, retired: true },
+      false,
+    ],
+    ['never registered', { ...row, active: false, registered: false }, true],
+    [
+      'an automatic voting option',
+      {
+        ...row,
+        drep_id: 'drep_always_abstain',
+        hex: '',
+        active: false,
+        registered: false,
+      },
+      true,
+    ],
+  ] as const)(
+    'rejects a gateway page containing %s',
+    async (_label, invalid, includeRetired) => {
+      const { service, read, query } = setup();
+      read.mockResolvedValueOnce({
+        ...envelope,
+        data: [invalid],
+        pagination: { page: 1, limit: 1, total: 1, total_pages: 1 },
+      });
+      await expect(
+        service.getAllDReps(
+          '',
+          1,
+          1,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          includeRetired,
+        ),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      expect(query).not.toHaveBeenCalled();
     },
   );
 
@@ -336,13 +383,24 @@ describe('pinned gateway directory', () => {
     ]);
     expect(read).toHaveBeenCalledWith(
       'drep-directory',
-      { page: 1, limit: 1, sort: 'live_stake', order: 'asc' },
+      {
+        page: 1,
+        limit: 1,
+        registration: 'registered',
+        sort: 'live_stake',
+        order: 'asc',
+      },
       expect.any(AbortSignal),
     );
   });
 
   it('serves a first directory page with one page read and one figures read', async () => {
     const { service, controller, existingMetrics, read, query } = setup();
+    read.mockResolvedValueOnce({
+      ...envelope,
+      data: [row],
+      pagination: { page: 1, limit: 1, total: 2, total_pages: 2 },
+    });
     const [list, metrics] = await Promise.all([
       service.getAllDReps('', 1, 1),
       controller.getMetrics('directory'),
@@ -350,7 +408,12 @@ describe('pinned gateway directory', () => {
     expect(list).toMatchObject({
       epoch: 1199,
       chainEpoch: 1200,
-      pagination: { page: 1, perPage: 1, total: 6, totalPages: 6 },
+      pagination: {
+        page: 1,
+        perPage: 1,
+        total: metrics.totalRegisteredDReps,
+        totalPages: 2,
+      },
       data: [{ view: keyId, voting_power: 4, live_stake: null }],
     });
     expect(metrics).toMatchObject({
@@ -372,7 +435,7 @@ describe('pinned gateway directory', () => {
     });
     expect(existingMetrics).not.toHaveBeenCalled();
     expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
-      ['drep-directory', { page: 1, limit: 1 }],
+      ['drep-directory', { page: 1, limit: 1, registration: 'registered' }],
       ['drep-directory/figures', {}],
     ]);
     expect(
@@ -388,7 +451,10 @@ describe('pinned gateway directory', () => {
       pagination: { page: 2 ** 32, total: 6, totalPages: 6 },
     });
     expect(read.mock.calls.map(([route, params]) => [route, params])).toEqual([
-      ['drep-directory', { page: 0xffff_ffff, limit: 1 }],
+      [
+        'drep-directory',
+        { page: 0xffff_ffff, limit: 1, registration: 'registered' },
+      ],
     ]);
   });
 
@@ -501,7 +567,13 @@ describe('live stake page ordering contract', () => {
       gateway,
       read,
       data,
-      query: { page: 1, limit: 24, sort: 'live_stake' as const, order },
+      query: {
+        page: 1,
+        limit: 24,
+        registration: 'registered' as const,
+        sort: 'live_stake' as const,
+        order,
+      },
     };
   };
 
@@ -525,6 +597,30 @@ describe('live stake page ordering contract', () => {
       });
     },
   );
+
+  it('keeps a registration mismatch from blocking the other scope', async () => {
+    const { gateway, read, query, data } = pageFor(['123'], 'asc');
+    const retired = {
+      ...data[0],
+      registered: false,
+      retired: true,
+      active: false,
+    };
+    data[0] = retired;
+    await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    await expect(
+      getPinnedDRepPage(gateway, {
+        ...query,
+        registration: 'registered_or_retired',
+      }),
+    ).resolves.toMatchObject({ rows: [retired] });
+    await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(read).toHaveBeenCalledTimes(2);
+  });
 
   it('serves the last validated exact page on a timeout, without refreshing its timestamp', async () => {
     const { gateway, read, data, query } = pageFor(['123'], 'asc');
@@ -551,6 +647,12 @@ describe('live stake page ordering contract', () => {
       expect(read).toHaveBeenCalledTimes(2);
       await expect(
         getPinnedDRepPage(gateway, { ...query, order: 'desc' }),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      await expect(
+        getPinnedDRepPage(gateway, {
+          ...query,
+          registration: 'registered_or_retired',
+        }),
       ).rejects.toBeInstanceOf(ServiceUnavailableException);
       clock.mockReturnValue(1_000_000 + 15 * 60_000);
       await expect(getPinnedDRepPage(gateway, query)).rejects.toBeInstanceOf(

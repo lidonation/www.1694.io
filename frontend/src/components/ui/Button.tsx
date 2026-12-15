@@ -16,6 +16,11 @@ const variants: Record<ButtonVariant, string> = {
     'ui-hover:bg-action-primary-hover',
     'aria-busy:bg-action-primary/15 aria-busy:text-action-primary',
   ),
+  destructive: cx(
+    'bg-status-danger text-status-danger-bg',
+    'ui-hover:underline',
+    'aria-busy:bg-status-danger-bg aria-busy:text-status-danger',
+  ),
   secondary: cx(
     'border border-border-control bg-surface-raised text-action-primary',
     'ui-hover:bg-surface-sunken',

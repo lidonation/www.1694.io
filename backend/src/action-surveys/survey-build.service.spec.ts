@@ -179,7 +179,12 @@ describe('create', () => {
     expect(store.save).toHaveBeenCalledOnce();
     await expect(
       service.size(scope, { survey: draft(), payment: selfPay }),
-    ).resolves.toEqual({ ...built.size, fits: true });
+    ).resolves.toMatchObject({
+      ...built.size,
+      fits: true,
+      owner: built.owner,
+      feeLovelace: built.feeLovelace,
+    });
   });
 
   it('refuses sponsorship and lets the creator add a donation (D3)', async () => {
@@ -272,12 +277,22 @@ describe('create', () => {
       survey: tight,
       payment: selfPay,
     });
-    expect(under).toEqual({ size, max: size, external: false, fits: true });
+    expect(under).toMatchObject({
+      size,
+      max: size,
+      external: false,
+      fits: true,
+      externalBytes: 0,
+      endEpoch: tight.endEpoch,
+      owner: drepHash.to_hex(),
+    });
+    expect(under.feeLovelace).toMatch(/^\d+$/);
     const built = await service.build(scope, {
       survey: tight,
       payment: selfPay,
     });
     expect(built.size).toEqual({ size, max: size, external: false });
+    expect(under.feeLovelace).toBe(built.feeLovelace);
 
     chain.getEpochParameters.mockResolvedValue({
       ...protocol,
