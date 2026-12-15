@@ -13,8 +13,8 @@ vi.mock('@/components/atoms/Header', () => ({
     throw new Promise(() => {});
   },
 }));
-vi.mock('@/components/layout/FooterWithWallet', () => ({
-  FooterWithWallet: () => <footer>Footer</footer>,
+vi.mock('@/components/layout/FooterWithFeedback', () => ({
+  FooterWithFeedback: () => <footer>Footer</footer>,
 }));
 vi.mock('@/components/layout/Container', () => ({
   Container: ({ children }: { children: ReactNode }) => <>{children}</>,

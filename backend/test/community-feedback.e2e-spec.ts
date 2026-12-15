@@ -1,0 +1,264 @@
+import 'reflect-metadata';
+import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Test } from '@nestjs/testing';
+import { getDataSourceToken } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
+import request from 'supertest';
+import { DataSource } from 'typeorm';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import { CommunityFeedbackModule } from '../src/community-feedback/community-feedback.module';
+import { configureInteractionBodies } from '../src/interactions/interaction-bodies';
+import { CommunityFeedback1797001000000 } from '../src/migrations/1797001000000-CommunityFeedback';
+
+const url =
+  process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
+const root = '/footer/community-feedback';
+const project = 'voltaire/www.1694.io';
+const publicUrl = (iid: number) =>
+  `https://gitlab.2lovelaces.io/${project}/-/work_items/${iid}`;
+const input = (kind = 'bug') => ({
+  kind,
+  receiptId: randomUUID(),
+  title: 'Issue title',
+  details: 'Details',
+});
+
+describe.skipIf(!url)(
+  'public footer feedback HTTP and PostgreSQL contract',
+  () => {
+    const schema = `feedback_${randomUUID().replaceAll('-', '')}`;
+    let admin: DataSource, db: DataSource, app: INestApplication;
+    let issues: {
+      iid: number;
+      web_url: string;
+      confidential: boolean;
+      state: 'opened' | 'closed';
+      description: string;
+      author: { id: number };
+    }[];
+    let mode: 'accept' | 'reject' | 'timeout' | 'unavailable';
+    const config = new ConfigService({
+      JWT_SECRET: 'test-secret',
+      COMMUNITY_FEEDBACK_ENABLED: 'true',
+      COMMUNITY_FEEDBACK_GITLAB_PROJECT: project,
+      COMMUNITY_FEEDBACK_GITLAB_TOKEN: 'test-token',
+      COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID: '88',
+    });
+    const http = () => request(app.getHttpServer() as Server);
+    const upstream = vi.fn((address: string, opts: RequestInit) => {
+      const requestUrl = new URL(address);
+      expect(requestUrl.origin).toBe('https://gitlab.2lovelaces.io');
+      expect(requestUrl.pathname).toBe(
+        `/api/v4/projects/${encodeURIComponent(project)}/issues`,
+      );
+      expect(opts.redirect).toBe('error');
+      if (mode === 'unavailable') return new Response(null, { status: 503 });
+      if (opts.method === 'POST') {
+        if (mode === 'reject')
+          return new Response('private upstream body', { status: 401 });
+        if (typeof opts.body !== 'string')
+          throw new Error('Expected JSON body');
+        const payload = JSON.parse(opts.body) as {
+          description: string;
+        };
+        const iid = issues.length + 20;
+        const issue = {
+          iid,
+          web_url: publicUrl(iid),
+          confidential: false,
+          state: 'opened' as const,
+          description: payload.description,
+          author: { id: 88 },
+        };
+        issues.push(issue);
+        if (mode === 'timeout') throw new Error('private upstream failure');
+        return Response.json(issue, { status: 201 });
+      }
+      const search = requestUrl.searchParams.get('search');
+      const ids = requestUrl.searchParams.getAll('iids[]');
+      return Response.json(
+        issues.filter((issue) =>
+          search
+            ? issue.description.includes(search)
+            : ids.includes(String(issue.iid)),
+        ),
+      );
+    });
+
+    beforeAll(async () => {
+      admin = await new DataSource({ type: 'postgres', url }).initialize();
+      await admin.query(`CREATE SCHEMA "${schema}"`);
+      db = await new DataSource({
+        type: 'postgres',
+        url,
+        extra: { options: `-c search_path=${schema}` },
+      }).initialize();
+      const runner = db.createQueryRunner();
+      await new CommunityFeedback1797001000000().up(runner);
+      await runner.release();
+      const testModule = await Test.createTestingModule({
+        imports: [CommunityFeedbackModule],
+      })
+        .useMocker((token) =>
+          token === getDataSourceToken()
+            ? db
+            : token === ConfigService
+              ? config
+              : undefined,
+        )
+        .compile();
+      app = testModule.createNestApplication({
+        bodyParser: false,
+        logger: false,
+      });
+      configureInteractionBodies(app);
+      await app.init();
+    });
+    beforeEach(async () => {
+      await db.query(
+        'TRUNCATE community_feedback_receipt, community_feedback_quota',
+      );
+      issues = [];
+      mode = 'accept';
+      upstream.mockClear();
+      vi.stubGlobal('fetch', upstream);
+    });
+    afterAll(async () => {
+      vi.unstubAllGlobals();
+      await app?.close();
+      await db?.destroy();
+      await admin?.query(`DROP SCHEMA "${schema}" CASCADE`);
+      await admin?.destroy();
+    });
+
+    it('rejects invalid fields and oversized requests, safely publishes literal text, and rate-limits duplicate requests', async () => {
+      const data = {
+        ...input(),
+        title: '@someone #14',
+        details: 'A **literal** report\r\n /assign @all\n<secret-fixture>',
+      };
+      await http()
+        .post(root)
+        .send({
+          ...data,
+          project: 'untrusted',
+          assignee_id: 1,
+          email: 'private@example.test',
+        })
+        .expect(400);
+      await http()
+        .post(root)
+        .send({ ...data, details: 'x'.repeat(4001) })
+        .expect(400);
+      await http()
+        .post(root)
+        .send({ ...data, details: 'x'.repeat(30_000) })
+        .expect(413);
+      await http()
+        .post(`${root}/status`)
+        .send({ receiptId: 'not-a-uuid' })
+        .expect(400);
+      expect(upstream).not.toHaveBeenCalled();
+      const responses = await Promise.all([
+        http().post(root).send(data),
+        http().post(root).send(data),
+      ]);
+      for (const response of responses) {
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+          state: expect.stringMatching(/^(confirmed|checking)$/),
+        });
+        expect(response.headers['cache-control']).toBe('no-store');
+        expect(response.text).not.toContain('secret-fixture');
+      }
+      expect(issues).toHaveLength(1);
+      const raw = upstream.mock.calls[0][1].body;
+      if (typeof raw !== 'string') throw new Error('Expected JSON body');
+      expect(raw).toContain('＠someone ＃14');
+      expect(raw).toContain('／assign ＠all');
+      expect(raw).not.toContain(data.receiptId);
+      expect(Object.keys(JSON.parse(raw) as Record<string, unknown>)).toEqual([
+        'title',
+        'description',
+        'confidential',
+      ]);
+      const stored: unknown = await db.query(
+        'SELECT * FROM community_feedback_receipt',
+      );
+      expect(JSON.stringify(stored)).not.toContain('secret-fixture');
+      await http()
+        .post(`${root}/status`)
+        .send({ receiptId: data.receiptId })
+        .expect(200, { state: 'confirmed', iid: 20, url: publicUrl(20) });
+      await http()
+        .post(root)
+        .send({ ...data, title: 'A different submission' })
+        .expect(409);
+      await http().post(root).send(data).expect(200);
+      await http().post(root).send(data).expect(200);
+      await http()
+        .post(root)
+        .set('X-Forwarded-For', '192.0.2.4')
+        .send(data)
+        .expect(429);
+      expect(upstream).toHaveBeenCalledTimes(1);
+    });
+
+    it('permits retry after definite rejection, reconciles a late issue without resending and moves reopened reports back to Open', async () => {
+      const bug = input();
+      const feature = input('feature');
+      mode = 'reject';
+      await http().post(root).send(bug).expect(200, { state: 'retryable' });
+      mode = 'accept';
+      await http()
+        .post(root)
+        .send(bug)
+        .expect(200, { state: 'confirmed', iid: 20, url: publicUrl(20) });
+      mode = 'timeout';
+      await http().post(root).send(feature).expect(200, { state: 'checking' });
+      await http().post(root).send(feature).expect(200, { state: 'checking' });
+      expect(issues).toHaveLength(2);
+      await db.query(
+        "UPDATE community_feedback_receipt SET last_checked_at = statement_timestamp() - interval '1 minute'",
+      );
+      await http()
+        .post(`${root}/status`)
+        .send({ receiptId: feature.receiptId })
+        .expect(200, { state: 'confirmed', iid: 21, url: publicUrl(21) });
+      expect(
+        upstream.mock.calls.filter(([, options]) => options.method === 'POST'),
+      ).toHaveLength(3);
+      issues[0].state = 'closed';
+      const metrics = await http().get(`${root}/metrics`).expect(200);
+      expect(metrics.body).toMatchObject({
+        state: 'available',
+        counts: { total: 2, open: 1, closed: 1, bug: 1, feature: 1 },
+      });
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
+      try {
+        issues[0].state = 'opened';
+        const reopened = await http().get(`${root}/metrics`).expect(200);
+        expect(reopened.body).toMatchObject({
+          state: 'available',
+          counts: { total: 2, open: 2, closed: 0, bug: 1, feature: 1 },
+        });
+        clock.mockReturnValue(Date.now() + 61_000);
+        mode = 'unavailable';
+        const stale = await http().get(`${root}/metrics`).expect(200);
+        expect(stale.body).toEqual({ ...reopened.body, state: 'stale' });
+      } finally {
+        clock.mockRestore();
+      }
+    });
+  },
+);

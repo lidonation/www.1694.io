@@ -338,3 +338,23 @@ document text. Inputs outside the comparison's bounded work budget return
 `422` rather than monopolize the API. The API process remembers each
 comparison outcome, including a `422`, for as long as it keeps both parsed
 texts, so a repeated request costs no comparison work.
+
+## Footer community feedback (#688)
+
+Disabled until the backend sets `COMMUNITY_FEEDBACK_ENABLED=true`. Apply the
+receipt migration first. Put `COMMUNITY_FEEDBACK_GITLAB_PROJECT`,
+`COMMUNITY_FEEDBACK_GITLAB_AUTHOR_ID` (the numeric bot ID from GitLab `/api/v4/user`)
+and a dedicated project-scoped `COMMUNITY_FEEDBACK_GITLAB_TOKEN` in the backend
+secret only. Verify a public issue-enabled target, use an isolated public test
+project and database on Preview, and verify trusted proxy addresses before
+turning on production intake. Do not use a personal access token. Keep the same
+bot identity through token rotation so pending receipts can be reconciled.
+
+A receipt in `checking` may represent an accepted write. Do not delete the row,
+remove its first-line GitLab marker or retry the GitLab write by hand. Status
+checks and metric refreshes look up that marker on the configured bot’s issues;
+if it cannot be found, the receipt remains uncertain. Roll back by disabling
+intake, not by dropping the receipt table. Only confirmed receipts contribute to
+public totals. If a previously confirmed issue cannot be read, the last complete
+snapshot is stale rather than silently dropping the issue. Private follow-up is
+not collected by this feature.
