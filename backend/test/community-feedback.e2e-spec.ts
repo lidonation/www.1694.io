@@ -200,6 +200,41 @@ describe.skipIf(!url)(
         .set('x-gitlab-token', key)
         .send(input);
 
+    it('discards the rejected contact before a retry without email', async () => {
+      const report = input();
+      mode = 'reject';
+      await http()
+        .post(root)
+        .send({ ...report, followUp: { email, resendKey: randomUUID() } })
+        .expect(200, { state: 'retryable' });
+      mode = 'accept';
+      await http().post(root).send(report).expect(200);
+      await tick();
+      expect(mail).not.toHaveBeenCalled();
+      expect(
+        await db.query('SELECT 1 FROM community_feedback_contact'),
+      ).toEqual([]);
+    });
+
+    it('honors stop links for uppercase receipt UUIDs', async () => {
+      await http()
+        .post(root)
+        .send({
+          ...input(),
+          receiptId: 'AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA',
+          followUp: { email, resendKey: randomUUID() },
+        })
+        .expect(200);
+      await tick();
+      await http()
+        .post(`${root}/mail/stop`)
+        .send({ token: token(0, 'stop') })
+        .expect(204);
+      expect(
+        await db.query('SELECT 1 FROM community_feedback_contact'),
+      ).toEqual([]);
+    });
+
     it('keeps the email out of GitLab and receipts, verifies once, deduplicates updates and erases contact data on stop', async () => {
       const data = { ...input(), followUp: { email, resendKey: randomUUID() } };
       const receipt = await http().post(root).send(data).expect(200);

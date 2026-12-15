@@ -209,7 +209,13 @@ export class CommunityFeedbackService {
         .catch((): null => null);
       if (created === 'rejected') {
         await this.db.query(
-          `UPDATE community_feedback_receipt SET state = 'retryable' WHERE project = $1 AND id = $2 AND state = 'checking'`,
+          `WITH rejected AS (
+            UPDATE community_feedback_receipt SET state = 'retryable'
+            WHERE project = $1 AND id = $2 AND state = 'checking'
+            RETURNING project, id
+          )
+          DELETE FROM community_feedback_contact c USING rejected r
+          WHERE c.project = r.project AND c.id = r.id`,
           [gitlab.project, id],
         );
       } else if (created) {

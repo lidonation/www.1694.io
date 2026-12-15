@@ -87,7 +87,7 @@ export class FeedbackContactService {
 
   private stopToken(secret: string, project: string, id: string) {
     return createHmac('sha256', secret)
-      .update(`stop:${project}:${id}`)
+      .update(`stop:${project}:${id.toLowerCase()}`)
       .digest('hex');
   }
 
