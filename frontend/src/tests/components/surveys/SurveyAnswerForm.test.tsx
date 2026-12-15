@@ -129,6 +129,12 @@ test('ranking retains focus on moved items, and checks both bounds', async () =>
   });
 });
 
+test('shows only the valid neighbor at an uneven upper bound', () => {
+  show([question(4, { min: 0, max: 10, step: 4 }, true)]);
+  fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '9' } });
+  expect(screen.getByText('Enter a number from 0 to 8.')).toBeVisible();
+});
+
 test('numeric range gives bounds and neighboring steps; buttons step from the grid', async () => {
   const { review, onReview } = show([
     question(4, { min: -5, max: 10, step: 5 }, true),

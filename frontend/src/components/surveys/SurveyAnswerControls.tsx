@@ -26,12 +26,8 @@ function OptionsPage({
 }) {
   const t = useTranslations('surveyDetail');
   const [offset, setOffset] = useState(zero);
-  const start =
-    offset < count
-      ? offset
-      : count > zero
-        ? ((count - one) / pageSize) * pageSize
-        : zero;
+  const lastPage = count > zero ? ((count - one) / pageSize) * pageSize : zero;
+  const start = offset < count ? offset : lastPage;
   const end = start + pageSize < count ? start + pageSize : count;
   const page = Array.from(
     { length: Number(end - start) },
@@ -109,15 +105,9 @@ function Ranking({
     const option = items[position]!;
     items[position] = items[target]!;
     items[target] = option;
-    update(
-      items,
-      option,
-      target === 0 || target === items.length - 1
-        ? 'remove'
-        : direction === -1
-          ? 'up'
-          : 'down',
-    );
+    const action = direction === -1 ? 'up' : 'down';
+    const atEdge = target === 0 || target === items.length - 1;
+    update(items, option, atEdge ? 'remove' : action);
   }
   const ranked = new Set(choices);
   const unranked = labels.flatMap((_, index) =>
@@ -293,23 +283,16 @@ export function SurveyAnswerControls({
         />
       );
     case 4: {
-      const { min, max, step: increment } = rule;
+      const { min, max: last, step: increment } = rule;
       const current = exactInteger(draft.number);
-      const last = max - ((max - min) % increment);
       function step(direction: -1 | 1) {
         if (current === null) return min;
         if (current < min) return min;
         if (current > last) return last;
         const remainder = (current - min) % increment;
-        const next =
-          current -
-          remainder +
-          (direction === 1
-            ? increment
-            : remainder === zero
-              ? -increment
-              : zero);
-        return next < min ? min : next > last ? last : next;
+        const lower = current - remainder;
+        if (direction === 1) return lower < last ? lower + increment : last;
+        return remainder === zero && lower > min ? lower - increment : lower;
       }
       return (
         <div className="flex flex-wrap items-start gap-2">
@@ -318,7 +301,7 @@ export function SurveyAnswerControls({
             error={error}
             type="number"
             min={String(min)}
-            max={String(max)}
+            max={String(last)}
             step={String(increment)}
             value={draft.number ?? ''}
             onChange={(event) =>

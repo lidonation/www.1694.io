@@ -13,6 +13,7 @@ vi.mock('next/navigation', async (original) => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
+const session = vi.hoisted(() => ({ credential: 'fixture-key' }));
 vi.mock('@/components/votingCenter/useVotingCenter', async (original) => ({
   ...(await original<
     typeof import('@/components/votingCenter/useVotingCenter')
@@ -20,7 +21,7 @@ vi.mock('@/components/votingCenter/useVotingCenter', async (original) => ({
   useGovernanceSession: () => ({
     data: {
       role: 'stakeholder',
-      credential: 'fixture-key',
+      credential: session.credential,
       expiresAt: '2027-01-01',
     },
   }),
@@ -285,6 +286,19 @@ test('loads the tally only on Results and uses verified presentation labels', as
     screen.getByRole('heading', { name: 'Verified prompt' }),
   ).toBeVisible();
   expect(read).toHaveBeenCalledTimes(1);
+});
+
+test('does not resurrect a review after switching credentials and back', () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Answer this survey' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByText('Your answers are ready for review')).toBeVisible();
+  session.credential = 'other-key';
+  fireEvent.click(screen.getByRole('tab', { name: 'Definition' }));
+  session.credential = 'fixture-key';
+  fireEvent.click(screen.getByRole('tab', { name: 'Questions' }));
+  expect(screen.queryByText('Your answers are ready for review')).toBeNull();
 });
 
 test('opens the form for an eligible session and preserves answers across review and tabs', () => {

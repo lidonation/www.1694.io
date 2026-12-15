@@ -79,7 +79,10 @@ export function parseAnswerRule(question: SurveyQuestion): AnswerRule | null {
     }
     case 4: {
       const limits = grid(spec);
-      return limits && { ...base, tag, ...limits };
+      if (!limits) return null;
+      const { min, max, step } = limits;
+      // Normalize to the last reachable value for both the field and the buttons.
+      return { ...base, tag, min, max: max - ((max - min) % step), step };
     }
     case 5: {
       const budget = exactInteger(spec.budget);
@@ -114,11 +117,10 @@ export function parseAnswerRule(question: SurveyQuestion): AnswerRule | null {
         scale.labels.every((item): item is string => typeof item === 'string')
           ? scale.labels
           : undefined;
-      const count = labels
-        ? BigInt(labels.length)
-        : scale.kind === 'count' && 'count' in scale
-          ? exactInteger(scale.count)
-          : null;
+      let count: bigint | null = null;
+      if (labels) count = BigInt(labels.length);
+      else if (scale.kind === 'count' && 'count' in scale)
+        count = exactInteger(scale.count);
       return count !== null && count >= 2
         ? {
             ...common,
@@ -217,7 +219,7 @@ export function checkAnswer(rule: AnswerRule, draft: QuestionDraft): Check {
         return refusal('numericStep', {
           step: String(rule.step),
           low: String(low),
-          high: high <= rule.max ? String(high) : String(low),
+          high: String(high),
         });
       }
       return { answer: [tag, index, String(value)] };

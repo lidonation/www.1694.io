@@ -81,6 +81,11 @@ function AvailableSurvey({
   const editing = Boolean(
     answerable && eligible && identity?.credential && formKey === identityKey,
   );
+  // Leaving the editor unmounts its answers. Discard the matching review too.
+  if (formKey && !editing) {
+    setFormKey(undefined);
+    setReview(undefined);
+  }
   const external =
     presentation.status === 'verified' ? presentation.document : undefined;
   const title = survey.content_anchor
@@ -221,7 +226,7 @@ function AvailableSurvey({
               scriptDRep={scriptDRep}
               onAnswer={() => {
                 if (!identityKey) return;
-                if (formKey !== identityKey) setReview(undefined);
+                setReview(undefined);
                 setFormKey(identityKey);
                 setTab('questions');
                 requestAnimationFrame(() => questionHeading.current?.focus());
