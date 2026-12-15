@@ -38,6 +38,22 @@ vi.mock('@/context/globalNotificationContext', () => ({
   useGlobalNotifications: () => ({ addErrorAlert: vi.fn() }),
 }));
 
+test.each(['delegator', 'stakeholder', 'keyholder', 'drep'] as const)(
+  'CardanoSigner preserves the selected %s role',
+  async (role) => {
+    mount({ roleFirst: role });
+    fireEvent.click(await screen.findByRole('tab', { name: 'CardanoSigner' }));
+    expect(screen.queryByLabelText('Stake address')).not.toBeInTheDocument();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: messages.roleSignIn.title[role],
+      }),
+    );
+    expect(getRoleMenuState().signingIn).toBe(role);
+    endRoleSignIn();
+  },
+);
+
 function mount(props = {}) {
   return render(
     <NextIntlClientProvider locale="en" messages={messages}>

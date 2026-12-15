@@ -726,6 +726,41 @@ test('a wallet staked with a pool but delegated to no DRep is refused as before'
   expect(screen.queryByText(/· Cardanizen/)).not.toBeInTheDocument();
 });
 
+const payment = addressHexToBech32(
+  `6${CONFIGURED_NETWORK_ID}${'22'.repeat(28)}`,
+);
+test.each([
+  ['delegator', stake, 'stake.skey', stake],
+  ['stakeholder', stake, 'stake.skey', stake],
+  ['keyholder', payment, 'payment.skey', payment],
+  ['drep', drepKeyHashToBech32('22'.repeat(28)), 'drep.skey', payment],
+  ['committee', 'cc_hot1fixture', 'cc-hot.skey', 'aabb'],
+  ['spo', 'pool1fixture', 'cold.skey', 'aabb'],
+] as const)(
+  'signed-out CardanoSigner uses the %s credential and key',
+  async (role, credential, key, address) => {
+    stubRoleProof();
+    renderWithRolePopup();
+    act(() => startRoleSignIn(role));
+    const dialog = within(
+      await screen.findByRole('dialog', { name: en.roleSignIn.title[role] }),
+    );
+    fireEvent.change(dialog.getByRole('textbox'), {
+      target: { value: credential },
+    });
+    fireEvent.click(
+      dialog.getByRole('button', { name: en.roleSignIn.challenge }),
+    );
+    const command = await dialog.findByText(/cardano-signer sign/);
+    expect(command).toHaveTextContent(`--secret-key ${key}`);
+    expect(command).toHaveTextContent(address);
+    expect(api.post).toHaveBeenCalledExactlyOnceWith(
+      '/auth/governance/challenge',
+      { role, credential },
+    );
+  },
+);
+
 test('a Cardano Signer account can verify a DRep key offline without a browser wallet', async () => {
   api.account = { stake, method: AuthMethod.CARDANO_SIGNER };
   const roleDrep = drepKeyHashToBech32('11'.repeat(28));

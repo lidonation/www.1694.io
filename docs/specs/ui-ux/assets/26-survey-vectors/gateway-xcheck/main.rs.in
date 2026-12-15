@@ -12,7 +12,9 @@ mod koios_first {
         if v.len() % 2 != 0 {
             return None;
         }
-        (0..v.len() / 2).map(|i| u8::from_str_radix(&v[2 * i..2 * i + 2], 16).ok()).collect()
+        (0..v.len() / 2)
+            .map(|i| u8::from_str_radix(&v[2 * i..2 * i + 2], 16).ok())
+            .collect()
     }
 }
 
@@ -28,16 +30,53 @@ mod dbsync {
     }
     pub mod native {
         pub mod surveys {
-            #[path = "{{KOIOS_GATEWAY_SRC}}/dbsync/native/surveys/payload.rs"]
-            pub mod payload;
             #[path = "{{KOIOS_GATEWAY_SRC}}/dbsync/native/surveys/decide.rs"]
             pub mod decide;
+            #[path = "{{KOIOS_GATEWAY_SRC}}/dbsync/native/surveys/payload.rs"]
+            pub mod payload;
+            #[path = "{{KOIOS_GATEWAY_SRC}}/dbsync/native/surveys/tally.rs"]
+            pub mod tally;
+            use super::super::super::{BTreeSet, HashMap, Value};
+            use payload::{Definition, Response};
+
+            pub(crate) type SurveyKey = (String, i32);
+            pub(crate) type Definitions = HashMap<SurveyKey, (Definition, Option<&'static str>)>;
+            pub(crate) type CountedInputs = Vec<(SurveyKey, Response, Option<&'static str>)>;
+
+            pub(crate) fn summarize(
+                defs: Definitions,
+                cancelled: BTreeSet<String>,
+                to_count: CountedInputs,
+                winners: std::collections::HashSet<usize>,
+            ) -> serde_json::Map<String, Value> {
+                let mut summaries = HashMap::new();
+                for (n, (key, response, reason)) in to_count.into_iter().enumerate() {
+                    summaries
+                        .entry(key)
+                        .or_insert_with(tally::Summary::default)
+                        .record(response, reason, winners.contains(&n));
+                }
+                defs.into_iter()
+                    .map(|((tx, index), (def, problem))| {
+                        let key = format!("{tx}#{index}");
+                        let summary = summaries.remove(&(tx, index)).unwrap_or_default();
+                        let body = summary.result(
+                            (problem.is_none() && !cancelled.contains(&key)).then_some(&def),
+                            "final",
+                            false,
+                        );
+                        (key, body)
+                    })
+                    .collect()
+            }
         }
     }
 }
 
 use dbsync::governance_cbor::{decode, label_metadatum};
-use dbsync::native::surveys::decide::{decide, definition_problem, newest_counted, ResponseFacts, SurveyState};
+use dbsync::native::surveys::decide::{
+    decide, definition_problem, newest_counted, ResponseFacts, SurveyState,
+};
 use dbsync::native::surveys::payload::{decode_payload, Definition, Payload, Submission};
 use koios_first::{encode_hex, hex_bytes};
 use serde_json::{json, Value};
@@ -51,66 +90,119 @@ fn main() {
     let input: Value = serde_json::from_reader(std::io::stdin()).unwrap();
     let mut defs: HashMap<(String, i32), (Definition, Option<&'static str>)> = HashMap::new();
     for d in input["definitions"].as_array().unwrap() {
-        let Payload::Definitions(items) = payload(d["metadata"].as_str().unwrap()) else { panic!("not definitions") };
+        let Payload::Definitions(items) = payload(d["metadata"].as_str().unwrap()) else {
+            panic!("not definitions")
+        };
         for (i, item) in items.into_iter().enumerate() {
             let def = item.expect("definition decodes");
             let problem = definition_problem(&def, d["epoch"].as_i64().unwrap() as i32);
-            defs.insert((d["txId"].as_str().unwrap().to_string(), i as i32), (def, problem));
+            defs.insert(
+                (d["txId"].as_str().unwrap().to_string(), i as i32),
+                (def, problem),
+            );
         }
     }
-    let cancelled: BTreeSet<String> =
-        input["cancelled"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+    let mut cancelled = BTreeSet::new();
+    for c in input["cancellations"].as_array().unwrap() {
+        let Payload::Cancellations(items) = payload(c["metadata"].as_str().unwrap()) else {
+            panic!("not cancellations")
+        };
+        let expected = c["items"].as_array().unwrap();
+        assert_eq!(items.len(), expected.len());
+        for (item, expected) in items.into_iter().zip(expected) {
+            let item = item.expect("cancellation decodes");
+            assert_eq!(
+                json!([encode_hex(&item.tx_hash), item.index]),
+                expected["surveyRef"]
+            );
+            // Effectiveness depends on SQL facts not available in this harness.
+            if expected["expected"]["effective"].as_bool().unwrap() {
+                cancelled.insert(format!("{}#{}", encode_hex(&item.tx_hash), item.index));
+            }
+        }
+    }
     let empty = BTreeSet::new();
     let mut linked: HashMap<String, BTreeSet<String>> = HashMap::new();
     for (k, v) in input["linked"].as_object().unwrap() {
-        linked.insert(k.clone(), v.as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect());
+        linked.insert(
+            k.clone(),
+            v.as_array()
+                .unwrap()
+                .iter()
+                .map(|x| x.as_str().unwrap().to_string())
+                .collect(),
+        );
     }
     let mut out = vec![];
     let mut for_dedup = vec![];
+    let mut to_count = vec![];
     for (n, r) in input["responses"].as_array().unwrap().iter().enumerate() {
-        let Payload::Responses(items) = payload(r["metadata"].as_str().unwrap()) else { panic!("not responses") };
+        let Payload::Responses(items) = payload(r["metadata"].as_str().unwrap()) else {
+            panic!("not responses")
+        };
         let idx = r["index"].as_u64().unwrap() as usize;
         let resp = items[idx].clone().expect("response decodes");
         let tx = r["txId"].as_str().unwrap();
         let sref = encode_hex(&resp.survey.tx_hash);
         let key = format!("{sref}#{}", resp.survey.index);
-        let votes: Vec<String> =
-            r["voteActions"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        let votes: Vec<String> = r["voteActions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect();
         let facts = ResponseFacts {
             self_reference: sref == tx,
             epoch: r["epoch"].as_i64().unwrap() as i32,
             role: Some(resp.role),
             answers: resp.answers.as_deref(),
             sealed: resp.sealed.is_some(),
-            signer_proof: r["signerProof"].as_bool().unwrap().then_some("required_signers"),
+            reveal_problem: None,
+            signer_proof: r["signerProof"]
+                .as_bool()
+                .unwrap()
+                .then_some("required_signers"),
             vote_actions: &votes,
             role_held: r["roleHeld"].as_bool().unwrap(),
             role_held_end_epoch: Some(r["roleHeldEnd"].as_bool().unwrap()),
         };
-        let state = defs.get(&(sref.clone(), resp.survey.index)).map(|(d, problem)| SurveyState {
-            valid: problem.is_none(),
-            cancelled: cancelled.contains(&key),
-            end_epoch: d.end_epoch,
-            eligible_roles: &d.eligible_roles,
-            sealed: matches!(d.submission, Submission::Sealed { .. }),
-            questions: &d.questions,
-            is_final: true,
-            linked_actions: linked.get(&key).unwrap_or(&empty),
-        });
+        let state = defs
+            .get(&(sref.clone(), resp.survey.index))
+            .map(|(d, problem)| SurveyState {
+                valid: problem.is_none(),
+                cancelled: cancelled.contains(&key),
+                end_epoch: d.end_epoch,
+                eligible_roles: &d.eligible_roles,
+                sealed: matches!(d.submission, Submission::Sealed { .. }),
+                questions: &d.questions,
+                is_final: true,
+                linked_actions: linked.get(&key).unwrap_or(&empty),
+            });
         let decision = decide(&facts, state.as_ref());
         let pos = r["position"].as_array().unwrap();
         for_dedup.push((
             n,
             decision.counted,
-            (key.clone(), resp.role, encode_hex(&resp.credential.hash), resp.credential.script),
-            (pos[0].as_i64().unwrap(), pos[1].as_i64().unwrap() as i32, pos[2].as_i64().unwrap() as i32),
+            (
+                key.clone(),
+                resp.role,
+                encode_hex(&resp.credential.hash),
+                resp.credential.script,
+            ),
+            (
+                pos[0].as_i64().unwrap(),
+                pos[1].as_i64().unwrap() as i32,
+                pos[2].as_i64().unwrap() as i32,
+            ),
         ));
         out.push(json!({"where": r["where"], "counted": decision.counted, "reason": decision.reason,
                         "proof": decision.proof, "answers": resp.answers.as_ref().map(|a| a.iter().map(|x| x.json()).collect::<Vec<_>>())}));
+        to_count.push(((sref, resp.survey.index), resp, decision.reason));
     }
     let winners = newest_counted(for_dedup);
     for (n, o) in out.iter_mut().enumerate() {
         o["wins"] = json!(winners.contains(&n));
     }
-    println!("{}", serde_json::to_string(&out).unwrap());
+    let tallies = dbsync::native::surveys::summarize(defs, cancelled, to_count, winners);
+    println!("{}", json!({"responses": out, "tallies": tallies}));
 }

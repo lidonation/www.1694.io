@@ -1,3 +1,4 @@
+import { openWalletLogin } from '../../support/walletMenu';
 import type { CardanoBrowserWallet } from '@/models/wallet';
 import {
   fixtureDRep,
@@ -91,7 +92,7 @@ function connect(cip95: boolean) {
     },
   });
   cy.get('[data-wallet-trigger]').click();
-  cy.contains('[role="menuitem"]', 'Connect wallet').click();
+  openWalletLogin();
   cy.contains('[role="tab"]', 'CardanoSigner').should('be.visible');
   cy.contains('button', 'Eternl').click();
   cy.contains('button', 'Sign in to your account only').should('be.visible');

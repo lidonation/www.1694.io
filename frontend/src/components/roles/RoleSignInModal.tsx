@@ -122,11 +122,15 @@ function RoleSignInModal({
     ? accountInfo?.stakeKeyBech32
     : undefined;
   const drepId = stakeAddress ? accountInfo?.dRepInfo?.dRepIdBech32 : undefined;
-  const offline = !browserProof && activeProvider === AuthMethod.CARDANO_SIGNER;
+  const offline =
+    !browserProof &&
+    (!isAuthenticated || activeProvider === AuthMethod.CARDANO_SIGNER);
   const canSignWalletRole =
-    role === 'keyholder'
-      ? Boolean(browserProof || (isAuthenticated && walletApi))
-      : Boolean(stakeAddress || browserProof);
+    offline ||
+    Boolean(browserProof || (role === 'keyholder' ? walletApi : stakeAddress));
+  const knownCredential =
+    role === 'keyholder' ? undefined : role === 'drep' ? drepId : stakeAddress;
+  const enterCredential = offline && !knownCredential;
   const walletRole = isWalletRole(role) ? role : null;
 
   const [keepSignedIn, setKeepSignedIn] = useState(
@@ -185,8 +189,8 @@ function RoleSignInModal({
   const signWithWallet = () =>
     run(async (signal) => {
       if (!walletRole || !canSignWalletRole) throw new Error('account_changed');
-      if (offline && walletRole !== 'keyholder') {
-        const accountCredential = walletRole === 'drep' ? drepId : stakeAddress;
+      if (offline) {
+        const accountCredential = knownCredential || credential.trim();
         if (!accountCredential) throw new Error('wallet_credential_missing');
         const next = await requestOfflineGovernanceChallenge(
           walletRole,
@@ -239,7 +243,13 @@ function RoleSignInModal({
             ...walletChallenge,
             stakeAddress: walletChallenge.signingAddress,
           }}
-          keyFile={walletRole === 'drep' ? 'drep.skey' : 'stake.skey'}
+          keyFile={
+            walletRole === 'drep'
+              ? 'drep.skey'
+              : walletRole === 'keyholder'
+                ? 'payment.skey'
+                : 'stake.skey'
+          }
           busy={pending}
           intro={errorText('offlineIntro')}
           onProof={(proof) => {
@@ -260,7 +270,7 @@ function RoleSignInModal({
           }}
         />
       );
-    if (walletRole)
+    if (walletRole && !enterCredential)
       return (
         <>
           <p>{t(`intro.${walletRole}`)}</p>
@@ -274,6 +284,10 @@ function RoleSignInModal({
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
+            if (walletRole) {
+              void signWithWallet();
+              return;
+            }
             void run(async (signal) => {
               const next = await requestRoleChallenge(
                 role as 'spo' | 'committee',
@@ -287,6 +301,9 @@ function RoleSignInModal({
           <p>{t(`intro.${role}`)}</p>
           <Field
             label={t(`credential.${role}`)}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             required
             maxLength={128}
             value={credential}
@@ -359,7 +376,7 @@ function RoleSignInModal({
         setWalletChallenge(undefined);
         setError(undefined);
       });
-    if (walletRole)
+    if (walletRole && !enterCredential)
       return (
         <>
           <Button variant="secondary" disabled={pending} onClick={close}>

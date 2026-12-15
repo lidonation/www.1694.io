@@ -7,6 +7,8 @@ import type {
   GovernanceSession,
   GovernanceRole,
 } from '@/auth/governanceSession';
+import { Link } from '@/navigation';
+import { PATHS } from '@/constants/paths';
 import { Icon } from '@/components/ui/Icon';
 import { PICKER_ROLES } from './roleMenu';
 
@@ -40,7 +42,7 @@ export function RolePicker({
   function status(role: GovernanceRole): RoleStatus {
     if (active?.role === role) return 'active';
     if (verified.some((item) => item.role === role)) return 'verified';
-    // A signed-in wallet without a DRep key cannot prove the DRep role.
+    // Profile proof is an alternative path, not a verified voting role.
     if (role === 'drep' && signedIn && !hasDrepKey) return 'unavailable';
     return 'available';
   }
@@ -83,12 +85,23 @@ export function RolePicker({
                     : 'border-border-subtle text-text-secondary border'
                 }`}
               >
-                {t(`status.${state === 'unavailable' ? 'available' : state}`)}
+                {state === 'unavailable'
+                  ? t('drepNotVerified')
+                  : t(`status.${state}`)}
               </span>
             </MenuItem>
           );
         })}
       </div>
+      {status('drep') === 'unavailable' && (
+        <MenuItem
+          value="drep-offline-claim"
+          render={<Link href={PATHS.drepList} />}
+          className={`${rowClass} data-highlighted:bg-state-hover`}
+        >
+          {t('findDrepToClaim')}
+        </MenuItem>
+      )}
       {active && (
         <>
           <MenuSeparator className="border-border-subtle my-2 border-t" />

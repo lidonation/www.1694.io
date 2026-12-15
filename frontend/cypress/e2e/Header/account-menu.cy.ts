@@ -1,3 +1,4 @@
+import { openWalletLogin } from '../../support/walletMenu';
 import { bech32 } from 'bech32';
 import { blake2b } from 'blakejs';
 import { PROFILE_LIMITS } from '../../../src/tests/fixtures/profileLimits';
@@ -79,7 +80,7 @@ function signIn(theme = 'light', owner = true) {
     },
   });
   cy.get('[data-wallet-trigger]').click();
-  cy.contains('[role=menuitem]', 'Connect wallet').click();
+  openWalletLogin();
   cy.contains('button', 'Eternl').click();
   cy.contains('button', 'Sign in to your account only').click();
   cy.wait('@login', { requestTimeout: 15000 });
@@ -182,7 +183,7 @@ for (const theme of ['light', 'dark']) {
       // Session state clears before the asynchronous sign-out menu closes.
       cy.get('[role=menu]').should('not.exist');
       cy.get('[data-wallet-trigger]').click();
-      cy.contains('[role=menuitem]', 'Connect wallet', {
+      cy.contains('[role=menuitem]', 'Voting and survey roles', {
         timeout: 10000,
       }).should('be.visible');
       cy.contains('[role=menu]', 'Your profiles').should('not.exist');

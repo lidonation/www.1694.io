@@ -475,6 +475,33 @@ test_shared_gateway:
     - python3 ci/tests/release.test.py
   rules: *test_rules
 
+# Public MR pipelines run the portable check. Only trusted protected branches
+# can fetch the pinned reader from the private infrastructure project.
+.survey_vectors_job:
+  stage: test
+  needs: []
+  dependencies: []
+  tags: [lido-ci]
+  services: []
+  before_script: []
+  cache: {}
+
+test_survey_vectors:
+  extends: .survey_vectors_job
+  image: python:3.13.12-slim-bookworm
+  script:
+    - python3 ci/tests/check-survey-vectors.test.py
+    - python3 docs/specs/ui-ux/assets/26-survey-vectors/check_vectors.py --offline
+  rules: *test_rules
+
+test_survey_gateway_vectors:
+  extends: .survey_vectors_job
+  image: rust:1.96.0-bookworm
+  script:
+    - sh ci/check-survey-vectors.sh
+  rules:
+    - if: '$CI_PROJECT_PATH == "voltaire/www.1694.io" && $CI_COMMIT_BRANCH == "dev" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push"'
+
 # Quota regression checks use disposable CI services, never the deployed database/Redis.
 test_cardano_quota:
   stage: test

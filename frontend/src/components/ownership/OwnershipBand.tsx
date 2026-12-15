@@ -22,6 +22,7 @@ interface DRepBandProps {
   editHref?: string;
   settingsHref?: string;
   notesAvailable?: boolean;
+  offerOfflineClaim?: boolean;
 }
 
 /** Another profile family supplies its own wording and actions in the band. */
@@ -56,6 +57,7 @@ function DRepOwnershipBand({
   editHref = PATHS.editDrepProfile,
   notesAvailable = true,
   settingsHref,
+  offerOfflineClaim = false,
 }: DRepBandProps) {
   const t = useTranslations('ownership');
   const owner = state === 'owner-unclaimed' || state === 'owner-claimed';
@@ -98,6 +100,13 @@ function DRepOwnershipBand({
           {state === 'owner-unclaimed' && (
             <div>
               <Button onClick={onSignIn}>{t('claim')}</Button>
+            </div>
+          )}
+          {state === 'not-owner' && offerOfflineClaim && (
+            <div>
+              <Button variant="secondary" onClick={onSignIn}>
+                {t('proveDrepOffline')}
+              </Button>
             </div>
           )}
           {owner && settingsHref && (

@@ -820,6 +820,7 @@
     "notNow": "Để sau"
   },
   "ownership": {
+    "proveDrepOffline": "Chứng minh quyền kiểm soát bằng khóa DRep ngoại tuyến",
     "settings": "Cài đặt hồ sơ",
     "yourId": "ID DRep của bạn",
     "checking": "Đang kiểm tra xem ví có kiểm soát ID DRep này không…",
@@ -1435,6 +1436,9 @@
     "epochHeading": "Kỷ nguyên"
   },
   "claimEntry": {
+    "signOffline": "Ký ngoại tuyến",
+    "confirmOffline": "Dùng khóa ký của {drep} để nhận hồ sơ này. Việc ủy quyền từ ví stake không chứng minh quyền kiểm soát.",
+    "notRegisteredBody": "Chỉ có thể nhận hồ sơ DRep đã đăng ký và dùng khóa.",
     "invalidTitle": "Chọn hồ sơ DRep",
     "invalidBody": "Địa chỉ này không chứa ID DRep hợp lệ. Hãy chọn hồ sơ từ danh sách DRep.",
     "unsupportedTitle": "Không thể nhận quyền sở hữu hồ sơ này",
@@ -4964,6 +4968,8 @@
     "offlineDownloadStep": "Tải yêu cầu ký xuống",
     "offlineDownload": "Tải tệp yêu cầu ký",
     "offlineSignStep": "Ký bằng khóa cổ phần (CIP-8)",
+    "offlinePaymentSignStep": "Ký bằng khóa thanh toán (CIP-8)",
+    "offlineDrepSignStep": "Ký bằng khóa DRep (CIP-8)",
     "offlineCommand": "Lệnh dành cho cardano-signer",
     "offlineUploadStep": "Tải chữ ký lên",
     "offlineUpload": "Chọn tệp chữ ký",
@@ -5730,7 +5736,9 @@
       "choose": "Chọn vai trò của bạn",
       "chooseBody": "Đăng nhập riêng cho từng vai trò bạn dùng để biểu quyết hoặc trả lời khảo sát.",
       "change": "Đổi vai trò biểu quyết",
-      "noDrepKey": "Ví này không có khóa DRep",
+      "noDrepKey": "Phiên này không phát hiện khóa DRep.",
+      "findDrepToClaim": "Tìm hồ sơ DRep để chứng minh quyền kiểm soát ngoại tuyến",
+      "drepNotVerified": "Chưa xác minh",
       "hint": {
         "delegator": "Chia sẻ ý kiến với DRep và nhóm của bạn",
         "drep": "Bỏ phiếu bằng khóa DRep",
@@ -6053,6 +6061,10 @@
       "keyholder": "Ký thông điệp bằng khóa thanh toán để tham gia khảo sát. Không có giao dịch hay phí."
     },
     "credential": {
+      "delegator": "Địa chỉ stake",
+      "stakeholder": "Địa chỉ stake",
+      "drep": "ID DRep",
+      "keyholder": "Địa chỉ thanh toán",
       "spo": "ID nhóm",
       "committee": "Thông tin xác thực nóng của ủy ban"
     },

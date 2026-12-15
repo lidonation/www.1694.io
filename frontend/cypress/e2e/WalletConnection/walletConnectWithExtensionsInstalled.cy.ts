@@ -1,4 +1,5 @@
 import 'cypress-axe';
+import { openWalletLogin } from '../../support/walletMenu';
 import en from '../../../messages/en.json';
 import type { CardanoBrowserWallet } from '@/models/wallet';
 import {
@@ -30,7 +31,7 @@ function visitWithWallet(
   });
   cy.wait('@firstEpoch', { timeout: 30000 });
   cy.get('header button[aria-label="Wallet"]').filter(':visible').click();
-  cy.contains('[role="menuitem"]', 'Connect wallet').click();
+  openWalletLogin();
 }
 
 for (const width of [375, 767, 768, 1280]) {
@@ -210,7 +211,7 @@ describe('Cancelling a pending wallet prompt', () => {
       'aria-disabled',
     );
     cy.get('header button[aria-label="Wallet"]').filter(':visible').click();
-    cy.contains('[role="menuitem"]', 'Connect wallet').click();
+    openWalletLogin();
     cy.contains('button', 'Eternl').should('be.visible');
   });
 });

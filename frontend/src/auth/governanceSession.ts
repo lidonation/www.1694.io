@@ -1,6 +1,7 @@
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import {
   addressHexToBech32,
+  addressBech32ToHex,
   drepKeyHash,
   drepKeyHashToBech32,
   ed25519KeyHash,
@@ -150,7 +151,7 @@ export function sessionMatchesAccount(
 }
 
 export async function requestOfflineGovernanceChallenge(
-  role: Exclude<WalletGovernanceRole, 'keyholder'>,
+  role: WalletGovernanceRole,
   accountCredential: string,
 ): Promise<OfflineGovernanceChallenge> {
   let credential = accountCredential;
@@ -162,6 +163,12 @@ export async function requestOfflineGovernanceChallenge(
     // Cardano Signer expects an address; the verifier accepts this CIP-19
     // enterprise header for the same DRep key hash on the configured network.
     signingAddress = addressHexToBech32(`6${CONFIGURED_NETWORK_ID}${hash}`);
+  } else if (role === 'keyholder') {
+    const hex = addressBech32ToHex(credential);
+    if (!/^[0246]/.test(hex) || addressHexToBech32(hex) !== credential)
+      throw new Error('wallet_credential_missing');
+    if (Number(hex[1]) !== CONFIGURED_NETWORK_ID)
+      throw new Error('wrong_network');
   } else if (networkIdFromRewardAddress(credential) !== CONFIGURED_NETWORK_ID) {
     throw new Error('wrong_network');
   }

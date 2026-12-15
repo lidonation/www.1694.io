@@ -820,6 +820,7 @@
     "notNow": "暂时不要"
   },
   "ownership": {
+    "proveDrepOffline": "使用离线 DRep 密钥证明控制权",
     "settings": "个人资料设置",
     "yourId": "你的 DRep ID",
     "checking": "正在检查你的钱包是否控制此 DRep ID…",
@@ -1435,6 +1436,9 @@
     "epochHeading": "纪元"
   },
   "claimEntry": {
+    "signOffline": "离线签名",
+    "confirmOffline": "使用 {drep} 的签名密钥认领此资料。质押钱包的委托不能证明控制权。",
+    "notRegisteredBody": "只能认领已注册且使用密钥的 DRep 资料。",
     "invalidTitle": "选择 DRep 资料",
     "invalidBody": "此地址不包含有效的 DRep ID。请从 DRep 列表中选择资料。",
     "unsupportedTitle": "无法认领此资料",
@@ -4964,6 +4968,8 @@
     "offlineDownloadStep": "下载签名请求",
     "offlineDownload": "下载签名请求文件",
     "offlineSignStep": "使用质押密钥签名（CIP-8）",
+    "offlinePaymentSignStep": "使用支付密钥签名（CIP-8）",
+    "offlineDrepSignStep": "使用 DRep 密钥签名（CIP-8）",
     "offlineCommand": "cardano-signer 命令",
     "offlineUploadStep": "上传签名",
     "offlineUpload": "选择签名文件",
@@ -5730,7 +5736,9 @@
       "choose": "选择角色",
       "chooseBody": "请分别登录用于投票或回答问卷的每个角色。",
       "change": "更换投票角色",
-      "noDrepKey": "此钱包没有 DRep 密钥",
+      "noDrepKey": "此会话未检测到 DRep 密钥。",
+      "findDrepToClaim": "查找你的 DRep 资料以离线证明控制权",
+      "drepNotVerified": "未验证",
       "hint": {
         "delegator": "与你的 DRep 和权益池分享观点",
         "drep": "使用 DRep 密钥投票",
@@ -6053,6 +6061,10 @@
       "keyholder": "使用支付密钥签署消息，即可参与问卷。无需交易，也不会产生费用。"
     },
     "credential": {
+      "delegator": "质押地址",
+      "stakeholder": "质押地址",
+      "drep": "DRep 标识符",
+      "keyholder": "支付地址",
       "spo": "权益池 ID",
       "committee": "委员会热凭证"
     },

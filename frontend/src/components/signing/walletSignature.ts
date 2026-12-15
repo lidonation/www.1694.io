@@ -84,7 +84,7 @@ export function challengeFile(
 
 export function offlineCommand(
   challenge: Pick<SigningChallenge, 'networkId' | 'stakeAddress'>,
-  keyFile: 'stake.skey' | 'drep.skey' = 'stake.skey',
+  keyFile: 'stake.skey' | 'drep.skey' | 'payment.skey' = 'stake.skey',
 ): string {
   // CIP-30 mode is the CIP-8 structure wallets return; sign-in verifies the same shape.
   const network = challenge.networkId === 1 ? '' : ' --testnet-magic';
