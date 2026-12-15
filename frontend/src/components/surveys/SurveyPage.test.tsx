@@ -79,7 +79,7 @@ const fixture = {
   submission_mode: 0,
   content_anchor: null,
   cancellation: null,
-  owner: { kind: 0, hash: 'b'.repeat(56) },
+  owner: { kind: 0 as const, hash: 'b'.repeat(56) },
   source: 'cip179',
   linked_actions: [],
   title: 'Survey fixture',
